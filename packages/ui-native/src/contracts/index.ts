@@ -5,6 +5,15 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 
 /** Все .ts/.tsx файлы папки, рекурсивно. */
+/**
+ * Признаки анимации в исходнике: Reanimated (стили, тайминги, пружины,
+ * layout-анимации entering/exiting) и анимации ядра React Native. Одно правило
+ * для обоих контрактов: «слушает уменьшение движения» и «проверен в
+ * reduced-motion.test.tsx».
+ */
+export const ANIMATED =
+  /useAnimatedStyle|useAnimatedReaction|withTiming|withRepeat|withSpring|withDecay|\bentering=|\bexiting=|LayoutAnimation|Animated\.(?:timing|spring|decay)/;
+
 export function collectSourceFiles(dir: string, acc: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);

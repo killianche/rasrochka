@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import { renderWithTheme } from "../testing/renderWithTheme";
 import { UiGallery } from "./UiGallery";
 
-describe("UiGallery", () => {
+// Галерея рисует весь UI-кит целиком: отдельно тест идёт ~1 с, но в общей
+// проверке (turbo гоняет пакеты и базу параллельно на 4 ядрах) доходил до 6,5 с
+// и падал по умолчательному пределу 5 с. Проверки не меняются — только время.
+describe("UiGallery", { timeout: 15_000 }, () => {
   it("клиентская: главная сумма на материале, рассрочки, график, состояния", () => {
     const r = renderWithTheme(<UiGallery app="client" />, { initialReduceMotion: true });
     expect(r.getByLabelText("84968 рублей")).toBeTruthy();

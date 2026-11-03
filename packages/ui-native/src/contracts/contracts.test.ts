@@ -8,6 +8,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  ANIMATED,
   animatedStyleKeys,
   collectSourceFiles,
   findColorLiterals,
@@ -60,6 +61,21 @@ describe("помощники контрактов", () => {
   it("выделяют блоки <TextInput …/> и пропускают тип useRef<TextInput>", () => {
     const src = "const r = useRef<TextInput>(null);\n<TextInput\n  style={{ fontSize: 16 }}\n/>";
     expect(textInputBlocks(src)).toEqual(["<TextInput\n  style={{ fontSize: 16 }}\n/>"]);
+  });
+
+  it("признак анимации ловит Reanimated, layout-анимации и анимации ядра RN", () => {
+    for (const src of [
+      "useAnimatedStyle(() => ({}))",
+      "x.value = withSpring(1)",
+      "x.value = withDecay({ velocity: 1 })",
+      "<Animated.View entering={FadeIn} />",
+      "<Animated.View exiting={FadeOut} />",
+      "LayoutAnimation.easeInEaseOut()",
+      "Animated.timing(v, { toValue: 1 })",
+    ]) {
+      expect({ src, animated: ANIMATED.test(src) }).toEqual({ src, animated: true });
+    }
+    expect(ANIMATED.test('import Animated from "react-native-reanimated";')).toBe(false);
   });
 
   it("достают ключи из useAnimatedStyle", () => {
@@ -155,7 +171,7 @@ describe("контракт движения: только transform и opacity",
 
   it("каждый анимированный компонент слушает уменьшение движения", () => {
     const offenders = sources
-      .filter((file) => /useAnimatedStyle|withTiming/.test(read(file)))
+      .filter((file) => ANIMATED.test(read(file)))
       .filter((file) => !read(file).includes("reduceMotion"))
       .map(rel);
     expect(offenders).toEqual([]);
@@ -175,9 +191,7 @@ describe("контракт уменьшения движения", () => {
   it("каждый анимированный файл импортирован в motion/reduced-motion.test.tsx", () => {
     const motionDir = join(SRC, "motion");
     const motionTest = read(join(motionDir, "reduced-motion.test.tsx"));
-    const animated = sources.filter((file) =>
-      /useAnimatedStyle|withTiming|withRepeat|useAnimatedReaction/.test(read(file)),
-    );
+    const animated = sources.filter((file) => ANIMATED.test(read(file)));
     expect(animated.length).toBeGreaterThan(0);
     const untested = animated
       .filter((file) => {
