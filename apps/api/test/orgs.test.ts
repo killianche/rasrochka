@@ -1,54 +1,21 @@
 // Регистрация магазина (E1.1, 03 US-02, D-051): POST /v1/orgs и функция базы
 // register_org. Магазин создаётся только ею: прямой insert под ролью API
 // по-прежнему запрещён RLS.
-import { randomInt } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { type App, buildApp } from "../src/app";
-import type { CodeOtpProvider } from "../src/auth/otp-provider";
+import type { App } from "../src/app";
 import { withRlsContext } from "../src/db/rls";
-import { testConfig } from "./support/config";
+import { bearer, type CapturedCodes, login as loginAs, startApp } from "./support/business";
 import { createTestDatabase, type TestDatabase } from "./support/database";
 import { expectPgError } from "./support/pg-error";
-
-/** Перехватывает коды, которые сервер отдал бы в SMS. */
-class CapturedCodes implements CodeOtpProvider {
-  readonly method = "code";
-  readonly name = "test-capture";
-  private readonly codes = new Map<string, string>();
-  async send(phone: string, code: string): Promise<void> {
-    this.codes.set(phone, code);
-  }
-  codeFor(phone: string): string {
-    const code = this.codes.get(phone);
-    if (code === undefined) throw new Error(`кода для ${phone} не было`);
-    return code;
-  }
-}
 
 let t: TestDatabase;
 let codes: CapturedCodes;
 let app: App;
-let ipCounter = 0;
-
-const randomPhone = () => `+7928${String(randomInt(0, 10_000_000)).padStart(7, "0")}`;
-const nextIp = () => {
-  ipCounter += 1;
-  return `10.30.${Math.floor(ipCounter / 250)}.${(ipCounter % 250) + 1}`;
-};
-const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 
 beforeAll(async () => {
   t = await createTestDatabase();
-  codes = new CapturedCodes();
-  app = buildApp({
-    config: testConfig(t.appUrl),
-    pool: t.appPool,
-    otpProvider: codes,
-    captcha: null,
-    auth: { callPollIntervalMs: 0 },
-  });
-  await app.ready();
+  ({ app, codes } = await startApp(t));
 });
 
 afterAll(async () => {
@@ -56,26 +23,7 @@ afterAll(async () => {
   await t.drop();
 });
 
-async function login(appName: "client" | "business" = "business") {
-  const phone = randomPhone();
-  const ip = nextIp();
-  const started = await app.inject({
-    method: "POST",
-    url: "/v1/auth/otp/start",
-    payload: { phone },
-    remoteAddress: ip,
-  });
-  expect(started.statusCode).toBe(200);
-  const res = await app.inject({
-    method: "POST",
-    url: "/v1/auth/otp/verify",
-    payload: { otpId: started.json().otpId, code: codes.codeFor(phone), app: appName },
-    remoteAddress: ip,
-  });
-  expect(res.statusCode).toBe(200);
-  const body = res.json<{ accessToken: string; user: { id: string } }>();
-  return { phone, accessToken: body.accessToken, userId: body.user.id };
-}
+const login = (appName: "client" | "business" = "business") => loginAs(app, codes, appName);
 
 function register(accessToken: string, payload: object) {
   return app.inject({

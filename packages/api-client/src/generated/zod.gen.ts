@@ -187,3 +187,356 @@ export const zRegisterOrgResponse = z.object({
         ])
     })
 });
+
+/**
+ * Default Response
+ */
+export const zListTariffsResponse = z.object({
+    items: z.array(z.object({
+        name: z.string().min(1).max(60),
+        description: z.string().max(300).nullable(),
+        terms: z.array(z.int().gte(3).lte(60)).min(1).max(24),
+        markup: z.union([
+            z.object({
+                mode: z.enum(['table']),
+                table: z.record(z.string(), z.int().gte(0).lte(100000))
+            }),
+            z.object({
+                mode: z.enum(['per_month']),
+                perMonthBp: z.int().gte(0).lte(10000)
+            }),
+            z.object({
+                mode: z.enum(['linear']),
+                baseBp: z.int().gte(0).lte(100000),
+                perMonthBp: z.int().gte(0).lte(10000)
+            }),
+            z.object({
+                mode: z.enum(['price_ranges']),
+                ranges: z.array(z.object({
+                    fromKop: z.int().gte(1).lte(100000000000),
+                    toKop: z.int().gte(1).lte(100000000000),
+                    amountsKop: z.record(z.string(), z.int().gte(0).lte(100000000000))
+                })).min(1).max(20)
+            })
+        ]),
+        markupBase: z.enum(['financed', 'price']),
+        minMarkupKop: z.int().gte(0).lte(100000000000),
+        priceMinKop: z.int().gte(1).lte(100000000000),
+        priceMaxKop: z.int().gte(1).lte(100000000000),
+        downMinBp: z.int().gte(0).lte(10000),
+        downMaxBp: z.int().gte(0).lte(10000),
+        allowZeroDown: z.boolean(),
+        paymentRoundKop: z.union([
+            z.literal(100),
+            z.literal(1000),
+            z.literal(5000),
+            z.literal(10000)
+        ]),
+        equalPayments: z.boolean(),
+        graceDays: z.int().gte(0).lte(15),
+        guarantorsRequired: z.int().gte(0).lte(3),
+        isActive: z.boolean(),
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        sort: z.int().gte(-9007199254740991).lte(9007199254740991),
+        updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+    }))
+});
+
+export const zCreateTariffBody = z.object({
+    name: z.string().min(1).max(60),
+    description: z.string().max(300).nullish(),
+    terms: z.array(z.int().gte(3).lte(60)).min(1).max(24),
+    markup: z.union([
+        z.object({
+            mode: z.enum(['table']),
+            table: z.record(z.string(), z.int().gte(0).lte(100000))
+        }),
+        z.object({
+            mode: z.enum(['per_month']),
+            perMonthBp: z.int().gte(0).lte(10000)
+        }),
+        z.object({
+            mode: z.enum(['linear']),
+            baseBp: z.int().gte(0).lte(100000),
+            perMonthBp: z.int().gte(0).lte(10000)
+        }),
+        z.object({
+            mode: z.enum(['price_ranges']),
+            ranges: z.array(z.object({
+                fromKop: z.int().gte(1).lte(100000000000),
+                toKop: z.int().gte(1).lte(100000000000),
+                amountsKop: z.record(z.string(), z.int().gte(0).lte(100000000000))
+            })).min(1).max(20)
+        })
+    ]),
+    markupBase: z.enum(['financed', 'price']).optional().default('financed'),
+    minMarkupKop: z.int().gte(0).lte(100000000000).optional().default(0),
+    priceMinKop: z.int().gte(1).lte(100000000000),
+    priceMaxKop: z.int().gte(1).lte(100000000000),
+    downMinBp: z.int().gte(0).lte(10000),
+    downMaxBp: z.int().gte(0).lte(10000),
+    allowZeroDown: z.boolean().optional().default(false),
+    paymentRoundKop: z.union([
+        z.literal(100),
+        z.literal(1000),
+        z.literal(5000),
+        z.literal(10000)
+    ]).optional().default(5000),
+    equalPayments: z.boolean().optional().default(false),
+    graceDays: z.int().gte(0).lte(15).optional().default(3),
+    guarantorsRequired: z.int().gte(0).lte(3).optional().default(0),
+    isActive: z.boolean().optional().default(true)
+});
+
+/**
+ * Default Response
+ */
+export const zCreateTariffResponse = z.object({
+    name: z.string().min(1).max(60),
+    description: z.string().max(300).nullable(),
+    terms: z.array(z.int().gte(3).lte(60)).min(1).max(24),
+    markup: z.union([
+        z.object({
+            mode: z.enum(['table']),
+            table: z.record(z.string(), z.int().gte(0).lte(100000))
+        }),
+        z.object({
+            mode: z.enum(['per_month']),
+            perMonthBp: z.int().gte(0).lte(10000)
+        }),
+        z.object({
+            mode: z.enum(['linear']),
+            baseBp: z.int().gte(0).lte(100000),
+            perMonthBp: z.int().gte(0).lte(10000)
+        }),
+        z.object({
+            mode: z.enum(['price_ranges']),
+            ranges: z.array(z.object({
+                fromKop: z.int().gte(1).lte(100000000000),
+                toKop: z.int().gte(1).lte(100000000000),
+                amountsKop: z.record(z.string(), z.int().gte(0).lte(100000000000))
+            })).min(1).max(20)
+        })
+    ]),
+    markupBase: z.enum(['financed', 'price']),
+    minMarkupKop: z.int().gte(0).lte(100000000000),
+    priceMinKop: z.int().gte(1).lte(100000000000),
+    priceMaxKop: z.int().gte(1).lte(100000000000),
+    downMinBp: z.int().gte(0).lte(10000),
+    downMaxBp: z.int().gte(0).lte(10000),
+    allowZeroDown: z.boolean(),
+    paymentRoundKop: z.union([
+        z.literal(100),
+        z.literal(1000),
+        z.literal(5000),
+        z.literal(10000)
+    ]),
+    equalPayments: z.boolean(),
+    graceDays: z.int().gte(0).lte(15),
+    guarantorsRequired: z.int().gte(0).lte(3),
+    isActive: z.boolean(),
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    sort: z.int().gte(-9007199254740991).lte(9007199254740991),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zGetTariffPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zGetTariffResponse = z.object({
+    name: z.string().min(1).max(60),
+    description: z.string().max(300).nullable(),
+    terms: z.array(z.int().gte(3).lte(60)).min(1).max(24),
+    markup: z.union([
+        z.object({
+            mode: z.enum(['table']),
+            table: z.record(z.string(), z.int().gte(0).lte(100000))
+        }),
+        z.object({
+            mode: z.enum(['per_month']),
+            perMonthBp: z.int().gte(0).lte(10000)
+        }),
+        z.object({
+            mode: z.enum(['linear']),
+            baseBp: z.int().gte(0).lte(100000),
+            perMonthBp: z.int().gte(0).lte(10000)
+        }),
+        z.object({
+            mode: z.enum(['price_ranges']),
+            ranges: z.array(z.object({
+                fromKop: z.int().gte(1).lte(100000000000),
+                toKop: z.int().gte(1).lte(100000000000),
+                amountsKop: z.record(z.string(), z.int().gte(0).lte(100000000000))
+            })).min(1).max(20)
+        })
+    ]),
+    markupBase: z.enum(['financed', 'price']),
+    minMarkupKop: z.int().gte(0).lte(100000000000),
+    priceMinKop: z.int().gte(1).lte(100000000000),
+    priceMaxKop: z.int().gte(1).lte(100000000000),
+    downMinBp: z.int().gte(0).lte(10000),
+    downMaxBp: z.int().gte(0).lte(10000),
+    allowZeroDown: z.boolean(),
+    paymentRoundKop: z.union([
+        z.literal(100),
+        z.literal(1000),
+        z.literal(5000),
+        z.literal(10000)
+    ]),
+    equalPayments: z.boolean(),
+    graceDays: z.int().gte(0).lte(15),
+    guarantorsRequired: z.int().gte(0).lte(3),
+    isActive: z.boolean(),
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    sort: z.int().gte(-9007199254740991).lte(9007199254740991),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zUpdateTariffBody = z.object({
+    name: z.string().min(1).max(60),
+    description: z.string().max(300).nullable(),
+    terms: z.array(z.int().gte(3).lte(60)).min(1).max(24),
+    markup: z.union([
+        z.object({
+            mode: z.enum(['table']),
+            table: z.record(z.string(), z.int().gte(0).lte(100000))
+        }),
+        z.object({
+            mode: z.enum(['per_month']),
+            perMonthBp: z.int().gte(0).lte(10000)
+        }),
+        z.object({
+            mode: z.enum(['linear']),
+            baseBp: z.int().gte(0).lte(100000),
+            perMonthBp: z.int().gte(0).lte(10000)
+        }),
+        z.object({
+            mode: z.enum(['price_ranges']),
+            ranges: z.array(z.object({
+                fromKop: z.int().gte(1).lte(100000000000),
+                toKop: z.int().gte(1).lte(100000000000),
+                amountsKop: z.record(z.string(), z.int().gte(0).lte(100000000000))
+            })).min(1).max(20)
+        })
+    ]),
+    markupBase: z.enum(['financed', 'price']),
+    minMarkupKop: z.int().gte(0).lte(100000000000),
+    priceMinKop: z.int().gte(1).lte(100000000000),
+    priceMaxKop: z.int().gte(1).lte(100000000000),
+    downMinBp: z.int().gte(0).lte(10000),
+    downMaxBp: z.int().gte(0).lte(10000),
+    allowZeroDown: z.boolean(),
+    paymentRoundKop: z.union([
+        z.literal(100),
+        z.literal(1000),
+        z.literal(5000),
+        z.literal(10000)
+    ]),
+    equalPayments: z.boolean(),
+    graceDays: z.int().gte(0).lte(15),
+    guarantorsRequired: z.int().gte(0).lte(3),
+    isActive: z.boolean()
+});
+
+export const zUpdateTariffPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zUpdateTariffResponse = z.object({
+    name: z.string().min(1).max(60),
+    description: z.string().max(300).nullable(),
+    terms: z.array(z.int().gte(3).lte(60)).min(1).max(24),
+    markup: z.union([
+        z.object({
+            mode: z.enum(['table']),
+            table: z.record(z.string(), z.int().gte(0).lte(100000))
+        }),
+        z.object({
+            mode: z.enum(['per_month']),
+            perMonthBp: z.int().gte(0).lte(10000)
+        }),
+        z.object({
+            mode: z.enum(['linear']),
+            baseBp: z.int().gte(0).lte(100000),
+            perMonthBp: z.int().gte(0).lte(10000)
+        }),
+        z.object({
+            mode: z.enum(['price_ranges']),
+            ranges: z.array(z.object({
+                fromKop: z.int().gte(1).lte(100000000000),
+                toKop: z.int().gte(1).lte(100000000000),
+                amountsKop: z.record(z.string(), z.int().gte(0).lte(100000000000))
+            })).min(1).max(20)
+        })
+    ]),
+    markupBase: z.enum(['financed', 'price']),
+    minMarkupKop: z.int().gte(0).lte(100000000000),
+    priceMinKop: z.int().gte(1).lte(100000000000),
+    priceMaxKop: z.int().gte(1).lte(100000000000),
+    downMinBp: z.int().gte(0).lte(10000),
+    downMaxBp: z.int().gte(0).lte(10000),
+    allowZeroDown: z.boolean(),
+    paymentRoundKop: z.union([
+        z.literal(100),
+        z.literal(1000),
+        z.literal(5000),
+        z.literal(10000)
+    ]),
+    equalPayments: z.boolean(),
+    graceDays: z.int().gte(0).lte(15),
+    guarantorsRequired: z.int().gte(0).lte(3),
+    isActive: z.boolean(),
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    sort: z.int().gte(-9007199254740991).lte(9007199254740991),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zQuoteTariffBody = z.object({
+    priceKop: z.int().gte(1).lte(100000000000),
+    termMonths: z.int().gte(3).lte(60).optional(),
+    downKop: z.int().gte(0).lte(100000000000).optional()
+});
+
+export const zQuoteTariffPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zQuoteTariffResponse = z.object({
+    options: z.array(z.union([z.object({
+            termMonths: z.int().gte(-9007199254740991).lte(9007199254740991),
+            ok: z.literal(true),
+            quote: z.object({
+                priceKop: z.int().gte(0).lte(9007199254740991),
+                downKop: z.int().gte(0).lte(9007199254740991),
+                financedKop: z.int().gte(0).lte(9007199254740991),
+                markupKop: z.int().gte(0).lte(9007199254740991),
+                totalKop: z.int().gte(0).lte(9007199254740991),
+                remainingKop: z.int().gte(0).lte(9007199254740991),
+                regularKop: z.int().gte(0).lte(9007199254740991),
+                lastKop: z.int().gte(0).lte(9007199254740991),
+                termMonths: z.int().gte(-9007199254740991).lte(9007199254740991),
+                minDownKop: z.int().gte(0).lte(9007199254740991),
+                maxDownKop: z.int().gte(0).lte(9007199254740991)
+            })
+        }), z.object({
+            termMonths: z.int().gte(-9007199254740991).lte(9007199254740991),
+            ok: z.literal(false),
+            code: z.string(),
+            message: z.string()
+        })])),
+    warnings: z.array(z.object({
+        termMonths: z.int().gte(-9007199254740991).lte(9007199254740991),
+        code: z.string(),
+        text: z.string()
+    }))
+});

@@ -24,7 +24,7 @@ describe("раскладка по ролям", () => {
     for (const name of ["Сегодня", "Договоры", "Клиенты", "Отчёты"]) {
       expect(within(nav).getByRole("link", { name })).toBeInTheDocument();
     }
-    for (const name of ["Тарифы", "Сотрудники", "Магазины на проверке", "Аудит"]) {
+    for (const name of ["Условия рассрочки", "Сотрудники", "Магазины на проверке", "Аудит"]) {
       expect(within(nav).queryByRole("link", { name })).toBeNull();
     }
   });
@@ -33,7 +33,7 @@ describe("раскладка по ролям", () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     renderApp("/today");
     const nav = await menu();
-    expect(within(nav).getByRole("link", { name: "Тарифы" })).toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: "Условия рассрочки" })).toBeInTheDocument();
     expect(within(nav).getByRole("link", { name: "Сотрудники" })).toBeInTheDocument();
   });
 

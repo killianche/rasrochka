@@ -6,6 +6,8 @@ export type CoreErrorCode =
   | "down_out_of_range"
   | "no_markup_for_term"
   | "price_out_of_ranges"
+  | "price_out_of_tariff"
+  | "term_not_in_tariff"
   | "unknown_markup_mode"
   | "split_failed"
   | "invalid_date"

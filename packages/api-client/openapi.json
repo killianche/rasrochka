@@ -1650,6 +1650,2724 @@
           }
         }
       }
+    },
+    "/v1/org/tariffs": {
+      "get": {
+        "operationId": "listTariffs",
+        "summary": "Условия рассрочки магазина",
+        "tags": [
+          "tariffs"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                          },
+                          "description": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "terms": {
+                            "minItems": 1,
+                            "maxItems": 24,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 3,
+                              "maximum": 60
+                            }
+                          },
+                          "markup": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "mode": {
+                                    "type": "string",
+                                    "enum": [
+                                      "table"
+                                    ]
+                                  },
+                                  "table": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string",
+                                      "pattern": "^(?:[3-9]|[1-5]\\d|60)$"
+                                    },
+                                    "additionalProperties": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 100000
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "mode",
+                                  "table"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "mode": {
+                                    "type": "string",
+                                    "enum": [
+                                      "per_month"
+                                    ]
+                                  },
+                                  "perMonthBp": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 10000
+                                  }
+                                },
+                                "required": [
+                                  "mode",
+                                  "perMonthBp"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "mode": {
+                                    "type": "string",
+                                    "enum": [
+                                      "linear"
+                                    ]
+                                  },
+                                  "baseBp": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 100000
+                                  },
+                                  "perMonthBp": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 10000
+                                  }
+                                },
+                                "required": [
+                                  "mode",
+                                  "baseBp",
+                                  "perMonthBp"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "mode": {
+                                    "type": "string",
+                                    "enum": [
+                                      "price_ranges"
+                                    ]
+                                  },
+                                  "ranges": {
+                                    "minItems": 1,
+                                    "maxItems": 20,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "fromKop": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 100000000000
+                                        },
+                                        "toKop": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 100000000000
+                                        },
+                                        "amountsKop": {
+                                          "type": "object",
+                                          "propertyNames": {
+                                            "type": "string",
+                                            "pattern": "^(?:[3-9]|[1-5]\\d|60)$"
+                                          },
+                                          "additionalProperties": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 100000000000
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "fromKop",
+                                        "toKop",
+                                        "amountsKop"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "mode",
+                                  "ranges"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ],
+                            "description": "Как считается наценка: table — за весь срок по таблице, per_month — за каждый месяц, linear — база плюс за месяц, price_ranges — сумма по диапазону цены"
+                          },
+                          "markupBase": {
+                            "type": "string",
+                            "enum": [
+                              "financed",
+                              "price"
+                            ]
+                          },
+                          "minMarkupKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100000000000
+                          },
+                          "priceMinKop": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000000000
+                          },
+                          "priceMaxKop": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000000000
+                          },
+                          "downMinBp": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 10000
+                          },
+                          "downMaxBp": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 10000
+                          },
+                          "allowZeroDown": {
+                            "type": "boolean"
+                          },
+                          "paymentRoundKop": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "enum": [
+                                  100
+                                ]
+                              },
+                              {
+                                "type": "number",
+                                "enum": [
+                                  1000
+                                ]
+                              },
+                              {
+                                "type": "number",
+                                "enum": [
+                                  5000
+                                ]
+                              },
+                              {
+                                "type": "number",
+                                "enum": [
+                                  10000
+                                ]
+                              }
+                            ],
+                            "description": "Кратность платежа: 1, 10, 50 или 100 ₽"
+                          },
+                          "equalPayments": {
+                            "type": "boolean"
+                          },
+                          "graceDays": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 15
+                          },
+                          "guarantorsRequired": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 3
+                          },
+                          "isActive": {
+                            "type": "boolean"
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "sort": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "description",
+                          "terms",
+                          "markup",
+                          "markupBase",
+                          "minMarkupKop",
+                          "priceMinKop",
+                          "priceMaxKop",
+                          "downMinBp",
+                          "downMaxBp",
+                          "allowZeroDown",
+                          "paymentRoundKop",
+                          "equalPayments",
+                          "graceDays",
+                          "guarantorsRequired",
+                          "isActive",
+                          "id",
+                          "sort",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createTariff",
+        "summary": "Создать условия рассрочки (владелец)",
+        "tags": [
+          "tariffs"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "description": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "terms": {
+                    "minItems": 1,
+                    "maxItems": 24,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 3,
+                      "maximum": 60
+                    }
+                  },
+                  "markup": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "table"
+                            ]
+                          },
+                          "table": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "pattern": "^(?:[3-9]|[1-5]\\d|60)$"
+                            },
+                            "additionalProperties": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100000
+                            }
+                          }
+                        },
+                        "required": [
+                          "mode",
+                          "table"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "per_month"
+                            ]
+                          },
+                          "perMonthBp": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 10000
+                          }
+                        },
+                        "required": [
+                          "mode",
+                          "perMonthBp"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "linear"
+                            ]
+                          },
+                          "baseBp": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100000
+                          },
+                          "perMonthBp": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 10000
+                          }
+                        },
+                        "required": [
+                          "mode",
+                          "baseBp",
+                          "perMonthBp"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "price_ranges"
+                            ]
+                          },
+                          "ranges": {
+                            "minItems": 1,
+                            "maxItems": 20,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "fromKop": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 100000000000
+                                },
+                                "toKop": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 100000000000
+                                },
+                                "amountsKop": {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string",
+                                    "pattern": "^(?:[3-9]|[1-5]\\d|60)$"
+                                  },
+                                  "additionalProperties": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 100000000000
+                                  }
+                                }
+                              },
+                              "required": [
+                                "fromKop",
+                                "toKop",
+                                "amountsKop"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "mode",
+                          "ranges"
+                        ]
+                      }
+                    ],
+                    "description": "Как считается наценка: table — за весь срок по таблице, per_month — за каждый месяц, linear — база плюс за месяц, price_ranges — сумма по диапазону цены"
+                  },
+                  "markupBase": {
+                    "default": "financed",
+                    "type": "string",
+                    "enum": [
+                      "financed",
+                      "price"
+                    ]
+                  },
+                  "minMarkupKop": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000000000
+                  },
+                  "priceMinKop": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000000
+                  },
+                  "priceMaxKop": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000000
+                  },
+                  "downMinBp": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "downMaxBp": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "allowZeroDown": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "paymentRoundKop": {
+                    "default": 5000,
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          100
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          1000
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          5000
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          10000
+                        ]
+                      }
+                    ],
+                    "description": "Кратность платежа: 1, 10, 50 или 100 ₽"
+                  },
+                  "equalPayments": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "graceDays": {
+                    "default": 3,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 15
+                  },
+                  "guarantorsRequired": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "isActive": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "terms",
+                  "markup",
+                  "priceMinKop",
+                  "priceMaxKop",
+                  "downMinBp",
+                  "downMaxBp"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "description": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 300
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "terms": {
+                      "minItems": 1,
+                      "maxItems": 24,
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 3,
+                        "maximum": 60
+                      }
+                    },
+                    "markup": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "table"
+                              ]
+                            },
+                            "table": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string",
+                                "pattern": "^(?:[3-9]|[1-5]\\d|60)$"
+                              },
+                              "additionalProperties": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100000
+                              }
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "table"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "per_month"
+                              ]
+                            },
+                            "perMonthBp": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 10000
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "perMonthBp"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "linear"
+                              ]
+                            },
+                            "baseBp": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100000
+                            },
+                            "perMonthBp": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 10000
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "baseBp",
+                            "perMonthBp"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "price_ranges"
+                              ]
+                            },
+                            "ranges": {
+                              "minItems": 1,
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "fromKop": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 100000000000
+                                  },
+                                  "toKop": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 100000000000
+                                  },
+                                  "amountsKop": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string",
+                                      "pattern": "^(?:[3-9]|[1-5]\\d|60)$"
+                                    },
+                                    "additionalProperties": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 100000000000
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "fromKop",
+                                  "toKop",
+                                  "amountsKop"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "ranges"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ],
+                      "description": "Как считается наценка: table — за весь срок по таблице, per_month — за каждый месяц, linear — база плюс за месяц, price_ranges — сумма по диапазону цены"
+                    },
+                    "markupBase": {
+                      "type": "string",
+                      "enum": [
+                        "financed",
+                        "price"
+                      ]
+                    },
+                    "minMarkupKop": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100000000000
+                    },
+                    "priceMinKop": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100000000000
+                    },
+                    "priceMaxKop": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100000000000
+                    },
+                    "downMinBp": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "downMaxBp": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "allowZeroDown": {
+                      "type": "boolean"
+                    },
+                    "paymentRoundKop": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "enum": [
+                            100
+                          ]
+                        },
+                        {
+                          "type": "number",
+                          "enum": [
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "number",
+                          "enum": [
+                            5000
+                          ]
+                        },
+                        {
+                          "type": "number",
+                          "enum": [
+                            10000
+                          ]
+                        }
+                      ],
+                      "description": "Кратность платежа: 1, 10, 50 или 100 ₽"
+                    },
+                    "equalPayments": {
+                      "type": "boolean"
+                    },
+                    "graceDays": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 15
+                    },
+                    "guarantorsRequired": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "isActive": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "sort": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "description",
+                    "terms",
+                    "markup",
+                    "markupBase",
+                    "minMarkupKop",
+                    "priceMinKop",
+                    "priceMaxKop",
+                    "downMinBp",
+                    "downMaxBp",
+                    "allowZeroDown",
+                    "paymentRoundKop",
+                    "equalPayments",
+                    "graceDays",
+                    "guarantorsRequired",
+                    "isActive",
+                    "id",
+                    "sort",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/org/tariffs/{id}": {
+      "get": {
+        "operationId": "getTariff",
+        "summary": "Условия рассрочки по id",
+        "tags": [
+          "tariffs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "description": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 300
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "terms": {
+                      "minItems": 1,
+                      "maxItems": 24,
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 3,
+                        "maximum": 60
+                      }
+                    },
+                    "markup": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "table"
+                              ]
+                            },
+                            "table": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string",
+                                "pattern": "^(?:[3-9]|[1-5]\\d|60)$"
+                              },
+                              "additionalProperties": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100000
+                              }
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "table"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "per_month"
+                              ]
+                            },
+                            "perMonthBp": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 10000
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "perMonthBp"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "linear"
+                              ]
+                            },
+                            "baseBp": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100000
+                            },
+                            "perMonthBp": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 10000
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "baseBp",
+                            "perMonthBp"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "price_ranges"
+                              ]
+                            },
+                            "ranges": {
+                              "minItems": 1,
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "fromKop": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 100000000000
+                                  },
+                                  "toKop": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 100000000000
+                                  },
+                                  "amountsKop": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string",
+                                      "pattern": "^(?:[3-9]|[1-5]\\d|60)$"
+                                    },
+                                    "additionalProperties": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 100000000000
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "fromKop",
+                                  "toKop",
+                                  "amountsKop"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "ranges"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ],
+                      "description": "Как считается наценка: table — за весь срок по таблице, per_month — за каждый месяц, linear — база плюс за месяц, price_ranges — сумма по диапазону цены"
+                    },
+                    "markupBase": {
+                      "type": "string",
+                      "enum": [
+                        "financed",
+                        "price"
+                      ]
+                    },
+                    "minMarkupKop": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100000000000
+                    },
+                    "priceMinKop": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100000000000
+                    },
+                    "priceMaxKop": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100000000000
+                    },
+                    "downMinBp": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "downMaxBp": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "allowZeroDown": {
+                      "type": "boolean"
+                    },
+                    "paymentRoundKop": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "enum": [
+                            100
+                          ]
+                        },
+                        {
+                          "type": "number",
+                          "enum": [
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "number",
+                          "enum": [
+                            5000
+                          ]
+                        },
+                        {
+                          "type": "number",
+                          "enum": [
+                            10000
+                          ]
+                        }
+                      ],
+                      "description": "Кратность платежа: 1, 10, 50 или 100 ₽"
+                    },
+                    "equalPayments": {
+                      "type": "boolean"
+                    },
+                    "graceDays": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 15
+                    },
+                    "guarantorsRequired": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "isActive": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "sort": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "description",
+                    "terms",
+                    "markup",
+                    "markupBase",
+                    "minMarkupKop",
+                    "priceMinKop",
+                    "priceMaxKop",
+                    "downMinBp",
+                    "downMaxBp",
+                    "allowZeroDown",
+                    "paymentRoundKop",
+                    "equalPayments",
+                    "graceDays",
+                    "guarantorsRequired",
+                    "isActive",
+                    "id",
+                    "sort",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateTariff",
+        "summary": "Заменить условия рассрочки целиком (владелец): все поля обязательны; подписанные договоры не меняются",
+        "tags": [
+          "tariffs"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "description": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "terms": {
+                    "minItems": 1,
+                    "maxItems": 24,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 3,
+                      "maximum": 60
+                    }
+                  },
+                  "markup": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "table"
+                            ]
+                          },
+                          "table": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "pattern": "^(?:[3-9]|[1-5]\\d|60)$"
+                            },
+                            "additionalProperties": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100000
+                            }
+                          }
+                        },
+                        "required": [
+                          "mode",
+                          "table"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "per_month"
+                            ]
+                          },
+                          "perMonthBp": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 10000
+                          }
+                        },
+                        "required": [
+                          "mode",
+                          "perMonthBp"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "linear"
+                            ]
+                          },
+                          "baseBp": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100000
+                          },
+                          "perMonthBp": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 10000
+                          }
+                        },
+                        "required": [
+                          "mode",
+                          "baseBp",
+                          "perMonthBp"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "price_ranges"
+                            ]
+                          },
+                          "ranges": {
+                            "minItems": 1,
+                            "maxItems": 20,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "fromKop": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 100000000000
+                                },
+                                "toKop": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 100000000000
+                                },
+                                "amountsKop": {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string",
+                                    "pattern": "^(?:[3-9]|[1-5]\\d|60)$"
+                                  },
+                                  "additionalProperties": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 100000000000
+                                  }
+                                }
+                              },
+                              "required": [
+                                "fromKop",
+                                "toKop",
+                                "amountsKop"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "mode",
+                          "ranges"
+                        ]
+                      }
+                    ],
+                    "description": "Как считается наценка: table — за весь срок по таблице, per_month — за каждый месяц, linear — база плюс за месяц, price_ranges — сумма по диапазону цены"
+                  },
+                  "markupBase": {
+                    "type": "string",
+                    "enum": [
+                      "financed",
+                      "price"
+                    ]
+                  },
+                  "minMarkupKop": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000000000
+                  },
+                  "priceMinKop": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000000
+                  },
+                  "priceMaxKop": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000000
+                  },
+                  "downMinBp": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "downMaxBp": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "allowZeroDown": {
+                    "type": "boolean"
+                  },
+                  "paymentRoundKop": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          100
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          1000
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          5000
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          10000
+                        ]
+                      }
+                    ],
+                    "description": "Кратность платежа: 1, 10, 50 или 100 ₽"
+                  },
+                  "equalPayments": {
+                    "type": "boolean"
+                  },
+                  "graceDays": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 15
+                  },
+                  "guarantorsRequired": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "isActive": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "description",
+                  "terms",
+                  "markup",
+                  "markupBase",
+                  "minMarkupKop",
+                  "priceMinKop",
+                  "priceMaxKop",
+                  "downMinBp",
+                  "downMaxBp",
+                  "allowZeroDown",
+                  "paymentRoundKop",
+                  "equalPayments",
+                  "graceDays",
+                  "guarantorsRequired",
+                  "isActive"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "description": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 300
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "terms": {
+                      "minItems": 1,
+                      "maxItems": 24,
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 3,
+                        "maximum": 60
+                      }
+                    },
+                    "markup": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "table"
+                              ]
+                            },
+                            "table": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string",
+                                "pattern": "^(?:[3-9]|[1-5]\\d|60)$"
+                              },
+                              "additionalProperties": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100000
+                              }
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "table"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "per_month"
+                              ]
+                            },
+                            "perMonthBp": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 10000
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "perMonthBp"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "linear"
+                              ]
+                            },
+                            "baseBp": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100000
+                            },
+                            "perMonthBp": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 10000
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "baseBp",
+                            "perMonthBp"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "price_ranges"
+                              ]
+                            },
+                            "ranges": {
+                              "minItems": 1,
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "fromKop": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 100000000000
+                                  },
+                                  "toKop": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 100000000000
+                                  },
+                                  "amountsKop": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string",
+                                      "pattern": "^(?:[3-9]|[1-5]\\d|60)$"
+                                    },
+                                    "additionalProperties": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 100000000000
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "fromKop",
+                                  "toKop",
+                                  "amountsKop"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "ranges"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ],
+                      "description": "Как считается наценка: table — за весь срок по таблице, per_month — за каждый месяц, linear — база плюс за месяц, price_ranges — сумма по диапазону цены"
+                    },
+                    "markupBase": {
+                      "type": "string",
+                      "enum": [
+                        "financed",
+                        "price"
+                      ]
+                    },
+                    "minMarkupKop": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100000000000
+                    },
+                    "priceMinKop": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100000000000
+                    },
+                    "priceMaxKop": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100000000000
+                    },
+                    "downMinBp": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "downMaxBp": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "allowZeroDown": {
+                      "type": "boolean"
+                    },
+                    "paymentRoundKop": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "enum": [
+                            100
+                          ]
+                        },
+                        {
+                          "type": "number",
+                          "enum": [
+                            1000
+                          ]
+                        },
+                        {
+                          "type": "number",
+                          "enum": [
+                            5000
+                          ]
+                        },
+                        {
+                          "type": "number",
+                          "enum": [
+                            10000
+                          ]
+                        }
+                      ],
+                      "description": "Кратность платежа: 1, 10, 50 или 100 ₽"
+                    },
+                    "equalPayments": {
+                      "type": "boolean"
+                    },
+                    "graceDays": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 15
+                    },
+                    "guarantorsRequired": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "isActive": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "sort": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "description",
+                    "terms",
+                    "markup",
+                    "markupBase",
+                    "minMarkupKop",
+                    "priceMinKop",
+                    "priceMaxKop",
+                    "downMinBp",
+                    "downMaxBp",
+                    "allowZeroDown",
+                    "paymentRoundKop",
+                    "equalPayments",
+                    "graceDays",
+                    "guarantorsRequired",
+                    "isActive",
+                    "id",
+                    "sort",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/org/tariffs/{id}/quote": {
+      "post": {
+        "operationId": "quoteTariff",
+        "summary": "Расчёт по условиям: платёж, наценка, стоимость в рассрочку",
+        "tags": [
+          "tariffs"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "priceKop": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000000,
+                    "description": "Цена товара при оплате сразу, копейки"
+                  },
+                  "termMonths": {
+                    "description": "Не задан — расчёт по всем срокам тарифа",
+                    "type": "integer",
+                    "minimum": 3,
+                    "maximum": 60
+                  },
+                  "downKop": {
+                    "description": "Не задан — минимальный взнос по тарифу",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000000000
+                  }
+                },
+                "required": [
+                  "priceKop"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "termMonths": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "ok": {
+                                "type": "boolean",
+                                "enum": [
+                                  true
+                                ]
+                              },
+                              "quote": {
+                                "type": "object",
+                                "properties": {
+                                  "priceKop": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "downKop": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "financedKop": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "markupKop": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "totalKop": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991,
+                                    "description": "Стоимость в рассрочку: цена + наценка"
+                                  },
+                                  "remainingKop": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "regularKop": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991,
+                                    "description": "Обычный платёж в месяц"
+                                  },
+                                  "lastKop": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991,
+                                    "description": "Последний платёж"
+                                  },
+                                  "termMonths": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "minDownKop": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "maxDownKop": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "priceKop",
+                                  "downKop",
+                                  "financedKop",
+                                  "markupKop",
+                                  "totalKop",
+                                  "remainingKop",
+                                  "regularKop",
+                                  "lastKop",
+                                  "termMonths",
+                                  "minDownKop",
+                                  "maxDownKop"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "termMonths",
+                              "ok",
+                              "quote"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "termMonths": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "ok": {
+                                "type": "boolean",
+                                "enum": [
+                                  false
+                                ]
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "termMonths",
+                              "ok",
+                              "code",
+                              "message"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "termMonths": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "termMonths",
+                          "code",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "options",
+                    "warnings"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

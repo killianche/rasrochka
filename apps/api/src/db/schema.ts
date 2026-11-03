@@ -1,4 +1,4 @@
-// Схема Drizzle для таблиц фазы 0. Источник истины — SQL-миграции
+// Схема Drizzle для таблиц, с которыми работает API. Источник истины — SQL-миграции
 // (db/migrations, первая — docs/spec/schema.sql 1:1). Здесь — столбцы, типы,
 // умолчания, первичные ключи и уникальность, чтобы запросы были типизированы.
 // CHECK, внешние ключи, индексы, триггеры и политики RLS живут только в SQL:
@@ -188,6 +188,57 @@ export const orgMembers = pgTable(
   },
   (t) => [primaryKey({ name: "org_members_pkey", columns: [t.orgId, t.userId] })],
 );
+
+// ---------------------------------------------------------------- тарифы
+
+/** Тариф магазина (04 §3, D-043): условия рассрочки. Суммы — копейки, доли — bp. */
+export const tariffs = pgTable("tariffs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  orgId: uuid("org_id").notNull(),
+  name: text("name").notNull(),
+  description: text("description"),
+  isActive: boolean("is_active").notNull().default(true),
+  sort: integer("sort").notNull().default(0),
+  priceMin: money("price_min").notNull(),
+  priceMax: money("price_max").notNull(),
+  terms: smallint("terms").array().notNull(),
+  markupMode: text("markup_mode", {
+    enum: ["table", "per_month", "linear", "price_ranges", "fixed"],
+  }).notNull(),
+  /** {"3": 1000, "6": 1800} — срок → bp за весь срок. */
+  markupTable: jsonb("markup_table").$type<Record<string, number>>(),
+  markupPerMonthBp: integer("markup_per_month_bp"),
+  /** {"base_bp": 900, "per_month_bp": 300}. */
+  markupLinear: jsonb("markup_linear").$type<{ base_bp: number; per_month_bp: number }>(),
+  /** [{"from": 100, "to": 2000000, "amounts": {"3": 200000}}] — копейки. */
+  markupRanges:
+    jsonb("markup_ranges").$type<
+      Array<{ from: number; to: number; amounts: Record<string, number> }>
+    >(),
+  minMarkup: money("min_markup").notNull().default(zeroKop),
+  markupBase: text("markup_base", { enum: ["financed", "price"] })
+    .notNull()
+    .default("financed"),
+  downMinBp: integer("down_min_bp").notNull(),
+  downMaxBp: integer("down_max_bp").notNull(),
+  allowZeroDown: boolean("allow_zero_down").notNull().default(false),
+  paymentRound: money("payment_round").notNull().default(sql`5000`),
+  equalPayments: boolean("equal_payments").notNull().default(false),
+  graceDays: smallint("grace_days").notNull().default(3),
+  guarantorsRequired: smallint("guarantors_required").notNull().default(0),
+  guarantorRules: jsonb("guarantor_rules").$type<Json>().notNull().default({}),
+  eligibility: jsonb("eligibility").$type<Json>().notNull().default({}),
+  minAge: smallint("min_age"),
+  maxAge: smallint("max_age"),
+  requiredDocuments: jsonb("required_documents").$type<unknown[]>().notNull().default([]),
+  maxActivePerClient: smallint("max_active_per_client"),
+  allocationOrder: text("allocation_order", { enum: ["fifo", "from_end"] })
+    .notNull()
+    .default("fifo"),
+  charityPenalty: jsonb("charity_penalty").$type<Json>(),
+  createdAt: createdAt(),
+  updatedAt: tstz("updated_at").notNull().defaultNow(),
+});
 
 // ---------------------------------------------------------------- договоры и деньги
 

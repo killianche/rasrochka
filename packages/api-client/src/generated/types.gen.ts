@@ -579,3 +579,652 @@ export type RegisterOrgResponses = {
 };
 
 export type RegisterOrgResponse = RegisterOrgResponses[keyof RegisterOrgResponses];
+
+export type ListTariffsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/tariffs';
+};
+
+export type ListTariffsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListTariffsError = ListTariffsErrors[keyof ListTariffsErrors];
+
+export type ListTariffsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            name: string;
+            description: string | null;
+            terms: Array<number>;
+            /**
+             * Как считается наценка: table — за весь срок по таблице, per_month — за каждый месяц, linear — база плюс за месяц, price_ranges — сумма по диапазону цены
+             */
+            markup: {
+                mode: 'table';
+                table: {
+                    [key: string]: number;
+                };
+            } | {
+                mode: 'per_month';
+                perMonthBp: number;
+            } | {
+                mode: 'linear';
+                baseBp: number;
+                perMonthBp: number;
+            } | {
+                mode: 'price_ranges';
+                ranges: Array<{
+                    fromKop: number;
+                    toKop: number;
+                    amountsKop: {
+                        [key: string]: number;
+                    };
+                }>;
+            };
+            markupBase: 'financed' | 'price';
+            minMarkupKop: number;
+            priceMinKop: number;
+            priceMaxKop: number;
+            downMinBp: number;
+            downMaxBp: number;
+            allowZeroDown: boolean;
+            /**
+             * Кратность платежа: 1, 10, 50 или 100 ₽
+             */
+            paymentRoundKop: 100 | 1000 | 5000 | 10000;
+            equalPayments: boolean;
+            graceDays: number;
+            guarantorsRequired: number;
+            isActive: boolean;
+            id: string;
+            sort: number;
+            updatedAt: string;
+        }>;
+    };
+};
+
+export type ListTariffsResponse = ListTariffsResponses[keyof ListTariffsResponses];
+
+export type CreateTariffData = {
+    body: {
+        name: string;
+        description?: string | null;
+        terms: Array<number>;
+        /**
+         * Как считается наценка: table — за весь срок по таблице, per_month — за каждый месяц, linear — база плюс за месяц, price_ranges — сумма по диапазону цены
+         */
+        markup: {
+            mode: 'table';
+            table: {
+                [key: string]: number;
+            };
+        } | {
+            mode: 'per_month';
+            perMonthBp: number;
+        } | {
+            mode: 'linear';
+            baseBp: number;
+            perMonthBp: number;
+        } | {
+            mode: 'price_ranges';
+            ranges: Array<{
+                fromKop: number;
+                toKop: number;
+                amountsKop: {
+                    [key: string]: number;
+                };
+            }>;
+        };
+        markupBase?: 'financed' | 'price';
+        minMarkupKop?: number;
+        priceMinKop: number;
+        priceMaxKop: number;
+        downMinBp: number;
+        downMaxBp: number;
+        allowZeroDown?: boolean;
+        /**
+         * Кратность платежа: 1, 10, 50 или 100 ₽
+         */
+        paymentRoundKop?: 100 | 1000 | 5000 | 10000;
+        equalPayments?: boolean;
+        graceDays?: number;
+        guarantorsRequired?: number;
+        isActive?: boolean;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/org/tariffs';
+};
+
+export type CreateTariffErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type CreateTariffError = CreateTariffErrors[keyof CreateTariffErrors];
+
+export type CreateTariffResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        name: string;
+        description: string | null;
+        terms: Array<number>;
+        /**
+         * Как считается наценка: table — за весь срок по таблице, per_month — за каждый месяц, linear — база плюс за месяц, price_ranges — сумма по диапазону цены
+         */
+        markup: {
+            mode: 'table';
+            table: {
+                [key: string]: number;
+            };
+        } | {
+            mode: 'per_month';
+            perMonthBp: number;
+        } | {
+            mode: 'linear';
+            baseBp: number;
+            perMonthBp: number;
+        } | {
+            mode: 'price_ranges';
+            ranges: Array<{
+                fromKop: number;
+                toKop: number;
+                amountsKop: {
+                    [key: string]: number;
+                };
+            }>;
+        };
+        markupBase: 'financed' | 'price';
+        minMarkupKop: number;
+        priceMinKop: number;
+        priceMaxKop: number;
+        downMinBp: number;
+        downMaxBp: number;
+        allowZeroDown: boolean;
+        /**
+         * Кратность платежа: 1, 10, 50 или 100 ₽
+         */
+        paymentRoundKop: 100 | 1000 | 5000 | 10000;
+        equalPayments: boolean;
+        graceDays: number;
+        guarantorsRequired: number;
+        isActive: boolean;
+        id: string;
+        sort: number;
+        updatedAt: string;
+    };
+};
+
+export type CreateTariffResponse = CreateTariffResponses[keyof CreateTariffResponses];
+
+export type GetTariffData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/tariffs/{id}';
+};
+
+export type GetTariffErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetTariffError = GetTariffErrors[keyof GetTariffErrors];
+
+export type GetTariffResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        name: string;
+        description: string | null;
+        terms: Array<number>;
+        /**
+         * Как считается наценка: table — за весь срок по таблице, per_month — за каждый месяц, linear — база плюс за месяц, price_ranges — сумма по диапазону цены
+         */
+        markup: {
+            mode: 'table';
+            table: {
+                [key: string]: number;
+            };
+        } | {
+            mode: 'per_month';
+            perMonthBp: number;
+        } | {
+            mode: 'linear';
+            baseBp: number;
+            perMonthBp: number;
+        } | {
+            mode: 'price_ranges';
+            ranges: Array<{
+                fromKop: number;
+                toKop: number;
+                amountsKop: {
+                    [key: string]: number;
+                };
+            }>;
+        };
+        markupBase: 'financed' | 'price';
+        minMarkupKop: number;
+        priceMinKop: number;
+        priceMaxKop: number;
+        downMinBp: number;
+        downMaxBp: number;
+        allowZeroDown: boolean;
+        /**
+         * Кратность платежа: 1, 10, 50 или 100 ₽
+         */
+        paymentRoundKop: 100 | 1000 | 5000 | 10000;
+        equalPayments: boolean;
+        graceDays: number;
+        guarantorsRequired: number;
+        isActive: boolean;
+        id: string;
+        sort: number;
+        updatedAt: string;
+    };
+};
+
+export type GetTariffResponse = GetTariffResponses[keyof GetTariffResponses];
+
+export type UpdateTariffData = {
+    body: {
+        name: string;
+        description: string | null;
+        terms: Array<number>;
+        /**
+         * Как считается наценка: table — за весь срок по таблице, per_month — за каждый месяц, linear — база плюс за месяц, price_ranges — сумма по диапазону цены
+         */
+        markup: {
+            mode: 'table';
+            table: {
+                [key: string]: number;
+            };
+        } | {
+            mode: 'per_month';
+            perMonthBp: number;
+        } | {
+            mode: 'linear';
+            baseBp: number;
+            perMonthBp: number;
+        } | {
+            mode: 'price_ranges';
+            ranges: Array<{
+                fromKop: number;
+                toKop: number;
+                amountsKop: {
+                    [key: string]: number;
+                };
+            }>;
+        };
+        markupBase: 'financed' | 'price';
+        minMarkupKop: number;
+        priceMinKop: number;
+        priceMaxKop: number;
+        downMinBp: number;
+        downMaxBp: number;
+        allowZeroDown: boolean;
+        /**
+         * Кратность платежа: 1, 10, 50 или 100 ₽
+         */
+        paymentRoundKop: 100 | 1000 | 5000 | 10000;
+        equalPayments: boolean;
+        graceDays: number;
+        guarantorsRequired: number;
+        isActive: boolean;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/tariffs/{id}';
+};
+
+export type UpdateTariffErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type UpdateTariffError = UpdateTariffErrors[keyof UpdateTariffErrors];
+
+export type UpdateTariffResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        name: string;
+        description: string | null;
+        terms: Array<number>;
+        /**
+         * Как считается наценка: table — за весь срок по таблице, per_month — за каждый месяц, linear — база плюс за месяц, price_ranges — сумма по диапазону цены
+         */
+        markup: {
+            mode: 'table';
+            table: {
+                [key: string]: number;
+            };
+        } | {
+            mode: 'per_month';
+            perMonthBp: number;
+        } | {
+            mode: 'linear';
+            baseBp: number;
+            perMonthBp: number;
+        } | {
+            mode: 'price_ranges';
+            ranges: Array<{
+                fromKop: number;
+                toKop: number;
+                amountsKop: {
+                    [key: string]: number;
+                };
+            }>;
+        };
+        markupBase: 'financed' | 'price';
+        minMarkupKop: number;
+        priceMinKop: number;
+        priceMaxKop: number;
+        downMinBp: number;
+        downMaxBp: number;
+        allowZeroDown: boolean;
+        /**
+         * Кратность платежа: 1, 10, 50 или 100 ₽
+         */
+        paymentRoundKop: 100 | 1000 | 5000 | 10000;
+        equalPayments: boolean;
+        graceDays: number;
+        guarantorsRequired: number;
+        isActive: boolean;
+        id: string;
+        sort: number;
+        updatedAt: string;
+    };
+};
+
+export type UpdateTariffResponse = UpdateTariffResponses[keyof UpdateTariffResponses];
+
+export type QuoteTariffData = {
+    body: {
+        /**
+         * Цена товара при оплате сразу, копейки
+         */
+        priceKop: number;
+        /**
+         * Не задан — расчёт по всем срокам тарифа
+         */
+        termMonths?: number;
+        /**
+         * Не задан — минимальный взнос по тарифу
+         */
+        downKop?: number;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/tariffs/{id}/quote';
+};
+
+export type QuoteTariffErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type QuoteTariffError = QuoteTariffErrors[keyof QuoteTariffErrors];
+
+export type QuoteTariffResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        options: Array<{
+            termMonths: number;
+            ok: true;
+            quote: {
+                priceKop: number;
+                downKop: number;
+                financedKop: number;
+                markupKop: number;
+                /**
+                 * Стоимость в рассрочку: цена + наценка
+                 */
+                totalKop: number;
+                remainingKop: number;
+                /**
+                 * Обычный платёж в месяц
+                 */
+                regularKop: number;
+                /**
+                 * Последний платёж
+                 */
+                lastKop: number;
+                termMonths: number;
+                minDownKop: number;
+                maxDownKop: number;
+            };
+        } | {
+            termMonths: number;
+            ok: false;
+            code: string;
+            message: string;
+        }>;
+        warnings: Array<{
+            termMonths: number;
+            code: string;
+            text: string;
+        }>;
+    };
+};
+
+export type QuoteTariffResponse = QuoteTariffResponses[keyof QuoteTariffResponses];

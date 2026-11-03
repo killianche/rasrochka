@@ -18,7 +18,7 @@ export {
   markup,
   type PriceRange,
 } from "./installments/markup";
-export { type Quote, type QuoteInput, quote } from "./installments/quote";
+export { downRange, type Quote, type QuoteInput, quote } from "./installments/quote";
 export {
   type RestructureOptions,
   type RestructureResult,
@@ -26,6 +26,26 @@ export {
 } from "./installments/restructure";
 export { type ScheduleSource, schedule } from "./installments/schedule";
 export { type Split, split } from "./installments/split";
+export {
+  type LowestMonthly,
+  lowestMonthly,
+  MARKUP_BP_MAX,
+  type MarkupKop,
+  PAYMENT_ROUNDS,
+  quoteAllTerms,
+  quoteTariff,
+  type Tariff,
+  type TariffField,
+  type TariffIssue,
+  type TariffIssueCode,
+  type TariffKop,
+  type TariffQuoteRequest,
+  TERM_MAX,
+  TERM_MIN,
+  type TermOption,
+  tariffFromKop,
+  validateTariff,
+} from "./installments/tariff";
 export type { Allocation, AllocationOrder, InstallmentRow } from "./installments/types";
 export { divCeil, divFloor, divRound, RUB } from "./money";
 export {

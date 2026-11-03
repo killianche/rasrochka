@@ -13,3 +13,11 @@ export const switchOrg = vi.fn();
 export const registerOrg = vi.fn();
 export const getMe = vi.fn();
 export const getMeQueryKey = () => [{ _id: "getMe", baseUrl: "http://localhost" }];
+export const listTariffs = vi.fn();
+export const getTariff = vi.fn();
+export const createTariff = vi.fn();
+export const updateTariff = vi.fn();
+export const listTariffsQueryKey = () => [{ _id: "listTariffs", baseUrl: "http://localhost" }];
+export const getTariffQueryKey = (options: { path: { id: string } }) => [
+  { _id: "getTariff", baseUrl: "http://localhost", path: options.path },
+];

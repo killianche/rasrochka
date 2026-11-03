@@ -119,12 +119,12 @@ export const SECTIONS: readonly Section[] = [
     id: "tariffs",
     area: "cabinet",
     path: "/tariffs",
-    title: "Тарифы",
+    title: "Условия рассрочки",
     icon: Tags,
     roles: OWNER_ONLY,
     empty: {
-      title: "Тарифов пока нет",
-      text: "Здесь появятся тарифы магазина: сроки, наценка и первый взнос.",
+      title: "Условий пока нет",
+      text: "Задайте сроки и наценку один раз — платёж в месяц для любого товара посчитается сам.",
     },
   },
   {

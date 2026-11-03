@@ -4,3 +4,4 @@ export * from "./auth";
 export * from "./errors";
 export * from "./health";
 export * from "./orgs";
+export * from "./tariffs";

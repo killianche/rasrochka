@@ -55,7 +55,9 @@ function validate({ price, down, minDownBp, maxDownBp, termMonths }: QuoteInput)
 }
 
 /** Границы первого взноса: минимум вверх до рубля, максимум вниз до рубля (04 §4.3). */
-function downRange(input: QuoteInput): { minDown: bigint; maxDown: bigint } {
+export function downRange(
+  input: Pick<QuoteInput, "price" | "minDownBp" | "maxDownBp" | "allowZeroDown">,
+): { minDown: bigint; maxDown: bigint } {
   const { price, minDownBp, maxDownBp, allowZeroDown } = input;
   const minDown = allowZeroDown ? 0n : divCeil(price * bpToBigInt(minDownBp), BP_SCALE * RUB) * RUB;
   const maxDown = divFloor(price * bpToBigInt(maxDownBp), BP_SCALE * RUB) * RUB;

@@ -4,8 +4,8 @@ import * as z from 'zod';
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, LogoutData, LogoutErrors, LogoutResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RegisterDeviceData, RegisterDeviceErrors, RegisterDeviceResponses, RegisterOrgData, RegisterOrgErrors, RegisterOrgResponses, StartOtpData, StartOtpErrors, StartOtpResponses, SwitchOrgData, SwitchOrgErrors, SwitchOrgResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses } from './types.gen';
-import { zGetHealthResponse, zGetMeResponse, zLogoutBody, zLogoutResponse, zRefreshSessionBody, zRefreshSessionResponse, zRegisterDeviceBody, zRegisterDeviceResponse, zRegisterOrgBody, zRegisterOrgResponse, zStartOtpBody, zStartOtpResponse, zSwitchOrgBody, zSwitchOrgResponse, zVerifyOtpBody, zVerifyOtpResponse } from './zod.gen';
+import type { CreateTariffData, CreateTariffErrors, CreateTariffResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, GetTariffData, GetTariffErrors, GetTariffResponses, ListTariffsData, ListTariffsErrors, ListTariffsResponses, LogoutData, LogoutErrors, LogoutResponses, QuoteTariffData, QuoteTariffErrors, QuoteTariffResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RegisterDeviceData, RegisterDeviceErrors, RegisterDeviceResponses, RegisterOrgData, RegisterOrgErrors, RegisterOrgResponses, StartOtpData, StartOtpErrors, StartOtpResponses, SwitchOrgData, SwitchOrgErrors, SwitchOrgResponses, UpdateTariffData, UpdateTariffErrors, UpdateTariffResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses } from './types.gen';
+import { zCreateTariffBody, zCreateTariffResponse, zGetHealthResponse, zGetMeResponse, zGetTariffPath, zGetTariffResponse, zListTariffsResponse, zLogoutBody, zLogoutResponse, zQuoteTariffBody, zQuoteTariffPath, zQuoteTariffResponse, zRefreshSessionBody, zRefreshSessionResponse, zRegisterDeviceBody, zRegisterDeviceResponse, zRegisterOrgBody, zRegisterOrgResponse, zStartOtpBody, zStartOtpResponse, zSwitchOrgBody, zSwitchOrgResponse, zUpdateTariffBody, zUpdateTariffPath, zUpdateTariffResponse, zVerifyOtpBody, zVerifyOtpResponse } from './zod.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -172,6 +172,93 @@ export const registerOrg = <ThrowOnError extends boolean = false>(options: Optio
     responseValidator: async (data) => await zRegisterOrgResponse.parseAsync(data),
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/orgs',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Условия рассрочки магазина
+ */
+export const listTariffs = <ThrowOnError extends boolean = false>(options?: Options<ListTariffsData, ThrowOnError>): RequestResult<ListTariffsResponses, ListTariffsErrors, ThrowOnError> => (options?.client ?? client).get<ListTariffsResponses, ListTariffsErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: z.never().optional(),
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zListTariffsResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/tariffs',
+    ...options
+});
+
+/**
+ * Создать условия рассрочки (владелец)
+ */
+export const createTariff = <ThrowOnError extends boolean = false>(options: Options<CreateTariffData, ThrowOnError>): RequestResult<CreateTariffResponses, CreateTariffErrors, ThrowOnError> => (options.client ?? client).post<CreateTariffResponses, CreateTariffErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zCreateTariffBody,
+        path: z.never().optional(),
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zCreateTariffResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/tariffs',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Условия рассрочки по id
+ */
+export const getTariff = <ThrowOnError extends boolean = false>(options: Options<GetTariffData, ThrowOnError>): RequestResult<GetTariffResponses, GetTariffErrors, ThrowOnError> => (options.client ?? client).get<GetTariffResponses, GetTariffErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zGetTariffPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zGetTariffResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/tariffs/{id}',
+    ...options
+});
+
+/**
+ * Заменить условия рассрочки целиком (владелец): все поля обязательны; подписанные договоры не меняются
+ */
+export const updateTariff = <ThrowOnError extends boolean = false>(options: Options<UpdateTariffData, ThrowOnError>): RequestResult<UpdateTariffResponses, UpdateTariffErrors, ThrowOnError> => (options.client ?? client).put<UpdateTariffResponses, UpdateTariffErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zUpdateTariffBody,
+        path: zUpdateTariffPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zUpdateTariffResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/tariffs/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Расчёт по условиям: платёж, наценка, стоимость в рассрочку
+ */
+export const quoteTariff = <ThrowOnError extends boolean = false>(options: Options<QuoteTariffData, ThrowOnError>): RequestResult<QuoteTariffResponses, QuoteTariffErrors, ThrowOnError> => (options.client ?? client).post<QuoteTariffResponses, QuoteTariffErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zQuoteTariffBody,
+        path: zQuoteTariffPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zQuoteTariffResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/tariffs/{id}/quote',
     ...options,
     headers: {
         'Content-Type': 'application/json',

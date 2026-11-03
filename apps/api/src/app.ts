@@ -26,6 +26,7 @@ import { authRoutes } from "./routes/auth";
 import { healthRoutes } from "./routes/health";
 import { meRoutes } from "./routes/me";
 import { orgRoutes } from "./routes/orgs";
+import { tariffRoutes } from "./routes/tariffs";
 
 export interface AppDeps {
   config: Config;
@@ -88,6 +89,7 @@ export function buildApp({ config, pool, logger, otpProvider, captcha, auth }: A
       await v1.register(authRoutes, { service, authenticate: requireAuth });
       await v1.register(meRoutes, { authenticate: requireAuth });
       await v1.register(orgRoutes, { authenticate: requireAuth });
+      await v1.register(tariffRoutes, { authenticate: requireAuth });
       v1.get("/openapi.json", { schema: { hide: true } }, async () => app.swagger());
     },
     { prefix: "/v1" },

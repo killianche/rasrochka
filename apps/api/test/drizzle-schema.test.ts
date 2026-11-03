@@ -28,6 +28,7 @@ const tables: PgTable[] = [
   schema.personPhones,
   schema.orgs,
   schema.orgMembers,
+  schema.tariffs,
   schema.contracts,
   schema.installments,
   schema.payments,
@@ -68,7 +69,7 @@ async function checkValues(table: string, column: string): Promise<string[] | un
 }
 
 describe("схема Drizzle совпадает с базой", () => {
-  it("описаны все 11 таблиц фазы 0", () => {
+  it("описаны все 12 таблиц, с которыми работает API", () => {
     expect(tables.map((table) => getTableConfig(table).name).sort()).toEqual([
       "contracts",
       "devices",
@@ -80,6 +81,7 @@ describe("схема Drizzle совпадает с базой", () => {
       "person_phones",
       "persons",
       "sessions",
+      "tariffs",
       "users",
     ]);
   });

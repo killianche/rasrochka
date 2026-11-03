@@ -7,9 +7,15 @@
 // бросают только тело ошибки). Ключи кэша — сгенерированные (getMeQueryKey).
 import {
   configureApiClient,
+  createTariff,
   type GetMeResponse,
+  type GetTariffResponse,
   getMe,
   getMeQueryKey,
+  getTariff,
+  getTariffQueryKey,
+  listTariffs,
+  listTariffsQueryKey,
   logout,
   type RegisterOrgData,
   refreshSession,
@@ -17,6 +23,8 @@ import {
   type StartOtpResponse,
   startOtp,
   switchOrg,
+  type UpdateTariffData,
+  updateTariff,
   verifyOtp,
 } from "@rasrochka/api-client";
 import { queryOptions } from "@tanstack/react-query";
@@ -233,4 +241,32 @@ export function meQueryOptions() {
     queryKey: getMeQueryKey(),
     queryFn: async ({ signal }) => toMe(await unwrap(getMe({ signal, throwOnError: false }))),
   });
+}
+
+// ------------------------------------------------------------------ условия рассрочки
+
+export type TariffDto = GetTariffResponse;
+/** Все поля условий: форма отправляет их целиком и при создании, и при замене. */
+export type TariffBody = UpdateTariffData["body"];
+
+export function tariffsQueryOptions() {
+  return queryOptions({
+    queryKey: listTariffsQueryKey(),
+    queryFn: async ({ signal }) =>
+      (await unwrap(listTariffs({ signal, throwOnError: false }))).items,
+  });
+}
+
+export function tariffQueryOptions(id: string) {
+  return queryOptions({
+    queryKey: getTariffQueryKey({ path: { id } }),
+    queryFn: ({ signal }) => unwrap(getTariff({ path: { id }, signal, throwOnError: false })),
+  });
+}
+
+/** Создать или изменить условия; id нет — создать. */
+export function saveTariff(input: { id?: string; body: TariffBody }): Promise<TariffDto> {
+  return input.id === undefined
+    ? unwrap(createTariff({ body: input.body, throwOnError: false }))
+    : unwrap(updateTariff({ path: { id: input.id }, body: input.body, throwOnError: false }));
 }

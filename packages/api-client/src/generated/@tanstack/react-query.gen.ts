@@ -3,8 +3,8 @@
 import { queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { getHealth, getMe, logout, type Options, refreshSession, registerDevice, registerOrg, startOtp, switchOrg, verifyOtp } from '../sdk.gen';
-import type { GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, LogoutData, LogoutError, LogoutResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RegisterDeviceData, RegisterDeviceError, RegisterDeviceResponse, RegisterOrgData, RegisterOrgError, RegisterOrgResponse, StartOtpData, StartOtpError, StartOtpResponse, SwitchOrgData, SwitchOrgError, SwitchOrgResponse, VerifyOtpData, VerifyOtpError, VerifyOtpResponse } from '../types.gen';
+import { createTariff, getHealth, getMe, getTariff, listTariffs, logout, type Options, quoteTariff, refreshSession, registerDevice, registerOrg, startOtp, switchOrg, updateTariff, verifyOtp } from '../sdk.gen';
+import type { CreateTariffData, CreateTariffError, CreateTariffResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, GetTariffData, GetTariffError, GetTariffResponse, ListTariffsData, ListTariffsError, ListTariffsResponse, LogoutData, LogoutError, LogoutResponse, QuoteTariffData, QuoteTariffError, QuoteTariffResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RegisterDeviceData, RegisterDeviceError, RegisterDeviceResponse, RegisterOrgData, RegisterOrgError, RegisterOrgResponse, StartOtpData, StartOtpError, StartOtpResponse, SwitchOrgData, SwitchOrgError, SwitchOrgResponse, UpdateTariffData, UpdateTariffError, UpdateTariffResponse, VerifyOtpData, VerifyOtpError, VerifyOtpResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -184,6 +184,93 @@ export const registerOrgMutation = (options?: Partial<Options<RegisterOrgData>>)
     const mutationOptions: UseMutationOptions<RegisterOrgResponse, RegisterOrgError, Options<RegisterOrgData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await registerOrg({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listTariffsQueryKey = (options?: Options<ListTariffsData>) => createQueryKey('listTariffs', options);
+
+/**
+ * Условия рассрочки магазина
+ */
+export const listTariffsOptions = (options?: Options<ListTariffsData>) => queryOptions<ListTariffsResponse, ListTariffsError, ListTariffsResponse, ReturnType<typeof listTariffsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listTariffs({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listTariffsQueryKey(options)
+});
+
+/**
+ * Создать условия рассрочки (владелец)
+ */
+export const createTariffMutation = (options?: Partial<Options<CreateTariffData>>): UseMutationOptions<CreateTariffResponse, CreateTariffError, Options<CreateTariffData>> => {
+    const mutationOptions: UseMutationOptions<CreateTariffResponse, CreateTariffError, Options<CreateTariffData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createTariff({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getTariffQueryKey = (options: Options<GetTariffData>) => createQueryKey('getTariff', options);
+
+/**
+ * Условия рассрочки по id
+ */
+export const getTariffOptions = (options: Options<GetTariffData>) => queryOptions<GetTariffResponse, GetTariffError, GetTariffResponse, ReturnType<typeof getTariffQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getTariff({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getTariffQueryKey(options)
+});
+
+/**
+ * Заменить условия рассрочки целиком (владелец): все поля обязательны; подписанные договоры не меняются
+ */
+export const updateTariffMutation = (options?: Partial<Options<UpdateTariffData>>): UseMutationOptions<UpdateTariffResponse, UpdateTariffError, Options<UpdateTariffData>> => {
+    const mutationOptions: UseMutationOptions<UpdateTariffResponse, UpdateTariffError, Options<UpdateTariffData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateTariff({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Расчёт по условиям: платёж, наценка, стоимость в рассрочку
+ */
+export const quoteTariffMutation = (options?: Partial<Options<QuoteTariffData>>): UseMutationOptions<QuoteTariffResponse, QuoteTariffError, Options<QuoteTariffData>> => {
+    const mutationOptions: UseMutationOptions<QuoteTariffResponse, QuoteTariffError, Options<QuoteTariffData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await quoteTariff({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

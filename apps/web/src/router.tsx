@@ -11,7 +11,7 @@ import {
   type RouterHistory,
   redirect,
 } from "@tanstack/react-router";
-import { SECTIONS } from "@/access/sections";
+import { SECTIONS, type SectionId } from "@/access/sections";
 import { session } from "@/api/session";
 import { LoginPage } from "@/features/auth/login-page";
 import { RegisterStorePage } from "@/features/org/register-page";
@@ -19,6 +19,8 @@ import { HomePage } from "@/features/sections/home-page";
 import { NotFoundPage } from "@/features/sections/not-found-page";
 import { SectionPage } from "@/features/sections/section-page";
 import { AppLayout } from "@/features/shell/app-layout";
+import { TariffEditorPage } from "@/features/tariffs/tariff-editor";
+import { TariffsPage } from "@/features/tariffs/tariffs-page";
 
 export interface RouterContext {
   queryClient: QueryClient;
@@ -64,18 +66,38 @@ const homeRoute = createRoute({
   component: HomePage,
 });
 
+/** Разделы, у которых уже есть свой экран; остальные — честная заглушка. */
+const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
+  tariffs: () => <TariffsPage />,
+};
+
 const sectionRoutes = SECTIONS.map((section) =>
   createRoute({
     getParentRoute: () => appRoute,
     path: section.path,
-    component: () => <SectionPage id={section.id} />,
+    component: SECTION_PAGES[section.id] ?? (() => <SectionPage id={section.id} />),
   }),
 );
+
+const newTariffRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/tariffs/new",
+  component: () => <TariffEditorPage />,
+});
+
+const editTariffRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/tariffs/$tariffId",
+  component: function EditTariff() {
+    const { tariffId } = editTariffRoute.useParams();
+    return <TariffEditorPage id={tariffId} />;
+  },
+});
 
 const routeTree = rootRoute.addChildren([
   loginRoute,
   registerRoute,
-  appRoute.addChildren([homeRoute, ...sectionRoutes]),
+  appRoute.addChildren([homeRoute, ...sectionRoutes, newTariffRoute, editTariffRoute]),
 ]);
 
 export function createAppRouter({
