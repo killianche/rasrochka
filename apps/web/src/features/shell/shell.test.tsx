@@ -64,10 +64,14 @@ describe("раскладка по ролям", () => {
     expect(await pageTitle("Нет доступа")).toBeInTheDocument();
   });
 
-  it("без магазина и без роли платформы — объясняем, что делать", async () => {
+  it("без магазина и без роли платформы — предлагаем зарегистрировать магазин (D-051)", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: null })));
     renderApp("/");
-    expect(await pageTitle("Нет доступа")).toBeInTheDocument();
+    expect(await pageTitle("Магазина пока нет")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Зарегистрировать магазин" })).toHaveAttribute(
+      "href",
+      "/register",
+    );
     expect(screen.getByText(/пригласить вас по номеру/)).toBeInTheDocument();
   });
 

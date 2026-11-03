@@ -490,3 +490,92 @@ export type RegisterDeviceResponses = {
 };
 
 export type RegisterDeviceResponse = RegisterDeviceResponses[keyof RegisterDeviceResponses];
+
+export type RegisterOrgData = {
+    body: {
+        /**
+         * store — магазин продаёт свой товар; installment_company — мурабаха
+         */
+        kind: 'store' | 'installment_company';
+        /**
+         * Название для клиентов
+         */
+        name: string;
+        /**
+         * ИНН: 10 цифр у организации, 12 — у ИП
+         */
+        inn?: string;
+        address?: string;
+        /**
+         * Мобильный номер магазина в любой записи: +7 928 …, 8 928 …
+         */
+        phone?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/orgs';
+};
+
+export type RegisterOrgErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type RegisterOrgError = RegisterOrgErrors[keyof RegisterOrgErrors];
+
+export type RegisterOrgResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        org: {
+            id: string;
+            name: string;
+            /**
+             * store — магазин продаёт свой товар; installment_company — мурабаха
+             */
+            kind: 'store' | 'installment_company';
+            status: 'pending' | 'active' | 'suspended' | 'blocked';
+        };
+    };
+};
+
+export type RegisterOrgResponse = RegisterOrgResponses[keyof RegisterOrgResponses];

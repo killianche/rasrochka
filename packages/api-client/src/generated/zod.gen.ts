@@ -162,3 +162,28 @@ export const zRegisterDeviceBody = z.object({
 export const zRegisterDeviceResponse = z.object({
     deviceId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
 });
+
+export const zRegisterOrgBody = z.object({
+    kind: z.enum(['store', 'installment_company']),
+    name: z.string().min(2).max(120),
+    inn: z.string().regex(/^\d{10}(\d{2})?$/).optional(),
+    address: z.string().min(1).max(300).optional(),
+    phone: z.string().min(1).max(32).optional()
+});
+
+/**
+ * Default Response
+ */
+export const zRegisterOrgResponse = z.object({
+    org: z.object({
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        name: z.string(),
+        kind: z.enum(['store', 'installment_company']),
+        status: z.enum([
+            'pending',
+            'active',
+            'suspended',
+            'blocked'
+        ])
+    })
+});

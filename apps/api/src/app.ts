@@ -25,6 +25,7 @@ import { createLogger } from "./logger";
 import { authRoutes } from "./routes/auth";
 import { healthRoutes } from "./routes/health";
 import { meRoutes } from "./routes/me";
+import { orgRoutes } from "./routes/orgs";
 
 export interface AppDeps {
   config: Config;
@@ -86,6 +87,7 @@ export function buildApp({ config, pool, logger, otpProvider, captcha, auth }: A
       await v1.register(healthRoutes, { pool });
       await v1.register(authRoutes, { service, authenticate: requireAuth });
       await v1.register(meRoutes, { authenticate: requireAuth });
+      await v1.register(orgRoutes, { authenticate: requireAuth });
       v1.get("/openapi.json", { schema: { hide: true } }, async () => app.swagger());
     },
     { prefix: "/v1" },

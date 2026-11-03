@@ -1,0 +1,54 @@
+// Магазин (docs/12-api.md §3.1): регистрация. Те же правила полей проверяет
+// функция register_org в базе — здесь они нужны, чтобы ошибка пришла у поля.
+import { z } from "zod";
+
+export const ORG_KINDS = ["store", "installment_company"] as const;
+export const ORG_STATUSES = ["pending", "active", "suspended", "blocked"] as const;
+
+export const orgKindSchema = z
+  .enum(ORG_KINDS)
+  .meta({ description: "store — магазин продаёт свой товар; installment_company — мурабаха" });
+
+export const orgStatusSchema = z.enum(ORG_STATUSES);
+
+/**
+ * Управляющие и невидимые символы (Cc, Cf): нулевой байт ломает запрос к
+ * базе, а U+200B и смена направления текста подменяют название в списках.
+ */
+const HIDDEN_CHARS = /[\p{Cc}\p{Cf}]/u;
+const visibleText = (min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .min(min)
+    .max(max)
+    .refine((value) => !HIDDEN_CHARS.test(value), { message: "недопустимые символы" });
+
+export const orgRegisterBodySchema = z.object({
+  kind: orgKindSchema,
+  name: visibleText(2, 120).meta({
+    description: "Название для клиентов",
+    example: "Электроника Назрань",
+  }),
+  inn: z
+    .string()
+    .regex(/^\d{10}(\d{2})?$/)
+    .optional()
+    .meta({ description: "ИНН: 10 цифр у организации, 12 — у ИП" }),
+  address: visibleText(1, 300).optional(),
+  phone: z.string().min(1).max(32).optional().meta({
+    description: "Мобильный номер магазина в любой записи: +7 928 …, 8 928 …",
+  }),
+});
+
+export const orgRegisterResponseSchema = z.object({
+  org: z.object({
+    id: z.uuid(),
+    name: z.string(),
+    kind: orgKindSchema,
+    status: orgStatusSchema,
+  }),
+});
+
+export type OrgRegisterBody = z.infer<typeof orgRegisterBodySchema>;
+export type OrgRegisterResponse = z.infer<typeof orgRegisterResponseSchema>;

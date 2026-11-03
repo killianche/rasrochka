@@ -3,8 +3,8 @@
 import { queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { getHealth, getMe, logout, type Options, refreshSession, registerDevice, startOtp, switchOrg, verifyOtp } from '../sdk.gen';
-import type { GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, LogoutData, LogoutError, LogoutResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RegisterDeviceData, RegisterDeviceError, RegisterDeviceResponse, StartOtpData, StartOtpError, StartOtpResponse, SwitchOrgData, SwitchOrgError, SwitchOrgResponse, VerifyOtpData, VerifyOtpError, VerifyOtpResponse } from '../types.gen';
+import { getHealth, getMe, logout, type Options, refreshSession, registerDevice, registerOrg, startOtp, switchOrg, verifyOtp } from '../sdk.gen';
+import type { GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, LogoutData, LogoutError, LogoutResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RegisterDeviceData, RegisterDeviceError, RegisterDeviceResponse, RegisterOrgData, RegisterOrgError, RegisterOrgResponse, StartOtpData, StartOtpError, StartOtpResponse, SwitchOrgData, SwitchOrgError, SwitchOrgResponse, VerifyOtpData, VerifyOtpError, VerifyOtpResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -167,6 +167,23 @@ export const registerDeviceMutation = (options?: Partial<Options<RegisterDeviceD
     const mutationOptions: UseMutationOptions<RegisterDeviceResponse, RegisterDeviceError, Options<RegisterDeviceData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await registerDevice({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Регистрация магазина: статус «на проверке», вы — владелец
+ */
+export const registerOrgMutation = (options?: Partial<Options<RegisterOrgData>>): UseMutationOptions<RegisterOrgResponse, RegisterOrgError, Options<RegisterOrgData>> => {
+    const mutationOptions: UseMutationOptions<RegisterOrgResponse, RegisterOrgError, Options<RegisterOrgData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await registerOrg({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

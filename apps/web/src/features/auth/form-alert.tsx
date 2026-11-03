@@ -8,14 +8,21 @@ import { cn } from "@/lib/utils";
 export function FormAlert({
   children,
   tone = "danger",
+  live = true,
 }: {
   children: ReactNode;
   tone?: "danger" | "info";
+  /**
+   * Объявлять ли сразу (role alert/status). Ошибка у поля — нет: её читают
+   * вместе с полем через aria-describedby, а фокус переходит к полю.
+   */
+  live?: boolean;
 }) {
   const Icon = tone === "danger" ? CircleAlert : Info;
+  const role = tone === "danger" ? "alert" : "status";
   return (
     <div
-      role={tone === "danger" ? "alert" : "status"}
+      {...(live ? { role } : {})}
       className={cn(
         "flex items-start gap-sm text-small",
         tone === "danger" ? "text-danger-ink" : "text-mute",

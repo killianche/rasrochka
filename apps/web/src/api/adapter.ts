@@ -11,7 +11,9 @@ import {
   getMe,
   getMeQueryKey,
   logout,
+  type RegisterOrgData,
   refreshSession,
+  registerOrg,
   type StartOtpResponse,
   startOtp,
   switchOrg,
@@ -148,6 +150,22 @@ export async function selectOrg(orgId: string): Promise<void> {
   const result = await unwrap(switchOrg({ body: { orgId }, throwOnError: false }));
   session.setAccess(result.accessToken);
   session.setOrg(result.org.id);
+}
+
+// ------------------------------------------------------------------ магазин
+
+export type StoreRegistration = RegisterOrgData["body"];
+
+/**
+ * Зарегистрировать магазин (статус «на проверке», вы — владелец) и сразу
+ * открыть его в кабинете. Возвращает id магазина.
+ */
+export async function registerStore(input: StoreRegistration): Promise<string> {
+  const { org } = await unwrap(registerOrg({ body: input, throwOnError: false }));
+  // Магазин уже создан: сбой выбора не должен звать к повторной отправке —
+  // повтор создал бы второй магазин. Кабинет выберет его сам (OrgGate).
+  await selectOrg(org.id).catch(() => undefined);
+  return org.id;
 }
 
 // ------------------------------------------------------------------ профиль

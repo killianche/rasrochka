@@ -20,11 +20,12 @@ export const CODE_CHALLENGE = {
 };
 
 type Role = "owner" | "manager" | "cashier" | "viewer";
+type OrgStatus = "pending" | "active" | "suspended" | "blocked";
 
 export function meResponse(
   options: {
     role?: Role | null;
-    orgs?: Array<{ id: string; name: string; role: Role }>;
+    orgs?: Array<{ id: string; name: string; role: Role; status?: OrgStatus }>;
     platformRole?: string;
     totpRequired?: boolean;
   } = {},
@@ -36,7 +37,7 @@ export function meResponse(
     user: { id: USER_ID, phone: "+79280000001", displayName: null },
     surface: "business",
     org: role === null || orgs.length === 0 ? null : { id: orgs[0]?.id ?? SHOP_ID, role },
-    orgs: orgs.map((org) => ({ ...org, status: "active" })),
+    orgs: orgs.map((org) => ({ status: "active", ...org })),
     needsIdentityLink: false,
     ...(options.platformRole === undefined ? {} : { platformRole: options.platformRole }),
     ...(options.totpRequired === undefined ? {} : { totpRequired: options.totpRequired }),

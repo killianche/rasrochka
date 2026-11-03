@@ -12,6 +12,7 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { TotpScreen } from "@/features/auth/totp-screen";
 import { MeContext } from "./me-context";
 import { OrgPicker } from "./org-picker";
+import { PendingOrgNotice } from "./pending-org-notice";
 import { Sidebar, SidebarFallback, SidebarSkeleton } from "./sidebar";
 
 export function AppLayout() {
@@ -44,6 +45,7 @@ export function AppLayout() {
     <MeContext.Provider value={data}>
       <OrgGate me={data}>
         <Frame sidebar={<Sidebar />} dataUpdatedAt={me.dataUpdatedAt}>
+          <PendingOrgNotice />
           <Outlet />
         </Frame>
       </OrgGate>

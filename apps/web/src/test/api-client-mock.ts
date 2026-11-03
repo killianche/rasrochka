@@ -10,5 +10,6 @@ export const verifyOtp = vi.fn();
 export const refreshSession = vi.fn();
 export const logout = vi.fn();
 export const switchOrg = vi.fn();
+export const registerOrg = vi.fn();
 export const getMe = vi.fn();
 export const getMeQueryKey = () => [{ _id: "getMe", baseUrl: "http://localhost" }];

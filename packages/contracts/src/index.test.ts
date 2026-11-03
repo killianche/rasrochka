@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   deviceBodySchema,
   errorResponseSchema,
+  orgRegisterBodySchema,
   otpStartResponseSchema,
   otpVerifyBodySchema,
 } from "./index";
@@ -54,5 +55,40 @@ describe("формат ошибки", () => {
       true,
     );
     expect(errorResponseSchema.safeParse({ error: { code: "x" } }).success).toBe(false);
+  });
+});
+
+describe("регистрация магазина", () => {
+  const ok = { kind: "store", name: "Электроника Назрань" };
+
+  it("обязательны только тип и название; название обрезается по краям", () => {
+    const parsed = orgRegisterBodySchema.safeParse({ ...ok, name: "  Мебель Магас  " });
+    expect(parsed.success && parsed.data.name).toBe("Мебель Магас");
+    expect(orgRegisterBodySchema.safeParse({ name: ok.name }).success).toBe(false);
+    expect(orgRegisterBodySchema.safeParse({ ...ok, kind: "bank" }).success).toBe(false);
+  });
+
+  it("название — от 2 до 120 символов после обрезки", () => {
+    expect(orgRegisterBodySchema.safeParse({ ...ok, name: " А " }).success).toBe(false);
+    expect(orgRegisterBodySchema.safeParse({ ...ok, name: "Я".repeat(121) }).success).toBe(false);
+    expect(orgRegisterBodySchema.safeParse({ ...ok, name: "Я".repeat(120) }).success).toBe(true);
+  });
+
+  it("длина — в символах, не в UTF-16; невидимые и управляющие символы запрещены", () => {
+    expect(orgRegisterBodySchema.safeParse({ ...ok, name: "😀" }).success).toBe(false);
+    expect(orgRegisterBodySchema.safeParse({ ...ok, name: "😀😀" }).success).toBe(true);
+    for (const name of ["Мага\u0000зин", "Мага\u200Bзин", "\u202Eнизам", "Мага\tзин"]) {
+      expect(orgRegisterBodySchema.safeParse({ ...ok, name }).success).toBe(false);
+    }
+    expect(orgRegisterBodySchema.safeParse({ ...ok, address: "ул.\u200BМира" }).success).toBe(
+      false,
+    );
+  });
+
+  it("ИНН — 10 или 12 цифр", () => {
+    expect(orgRegisterBodySchema.safeParse({ ...ok, inn: "0601012345" }).success).toBe(true);
+    expect(orgRegisterBodySchema.safeParse({ ...ok, inn: "060101234567" }).success).toBe(true);
+    expect(orgRegisterBodySchema.safeParse({ ...ok, inn: "06010123456" }).success).toBe(false);
+    expect(orgRegisterBodySchema.safeParse({ ...ok, inn: "06010l2345" }).success).toBe(false);
   });
 });

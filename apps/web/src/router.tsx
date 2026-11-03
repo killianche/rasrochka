@@ -14,6 +14,7 @@ import {
 import { SECTIONS } from "@/access/sections";
 import { session } from "@/api/session";
 import { LoginPage } from "@/features/auth/login-page";
+import { RegisterStorePage } from "@/features/org/register-page";
 import { HomePage } from "@/features/sections/home-page";
 import { NotFoundPage } from "@/features/sections/not-found-page";
 import { SectionPage } from "@/features/sections/section-page";
@@ -35,6 +36,16 @@ const loginRoute = createRoute({
     if (session.hasSession()) throw redirect({ to: "/" });
   },
   component: LoginPage,
+});
+
+/** Регистрация магазина: за входом, но без меню — у человека ещё нет магазина. */
+const registerRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/register",
+  beforeLoad: () => {
+    if (!session.hasSession()) throw redirect({ to: "/login" });
+  },
+  component: RegisterStorePage,
 });
 
 /** Всё за входом: боковое меню по ролям и разделы. */
@@ -63,6 +74,7 @@ const sectionRoutes = SECTIONS.map((section) =>
 
 const routeTree = rootRoute.addChildren([
   loginRoute,
+  registerRoute,
   appRoute.addChildren([homeRoute, ...sectionRoutes]),
 ]);
 
