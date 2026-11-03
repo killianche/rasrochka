@@ -13,6 +13,7 @@ import {
   FileText,
   IdCard,
   type LucideIcon,
+  Package,
   ScrollText,
   Store,
   Tags,
@@ -54,6 +55,7 @@ export interface Viewer {
 export type SectionId =
   | "today"
   | "contracts"
+  | "products"
   | "clients"
   | "tariffs"
   | "staff"
@@ -101,6 +103,18 @@ export const SECTIONS: readonly Section[] = [
     empty: {
       title: "Договоров пока нет",
       text: "Здесь появятся договоры рассрочки, оформленные в магазине: остаток, следующий платёж и статус.",
+    },
+  },
+  {
+    id: "products",
+    area: "cabinet",
+    path: "/products",
+    title: "Товары",
+    icon: Package,
+    roles: EVERY_ROLE,
+    empty: {
+      title: "Товаров пока нет",
+      text: "Добавьте товар — платёж в месяц по вашим условиям посчитается сам.",
     },
   },
   {

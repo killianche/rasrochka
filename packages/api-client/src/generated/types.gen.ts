@@ -1228,3 +1228,920 @@ export type QuoteTariffResponses = {
 };
 
 export type QuoteTariffResponse = QuoteTariffResponses[keyof QuoteTariffResponses];
+
+export type ListProductsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        q?: string;
+        filter?: 'active' | 'hidden' | 'archived' | 'no_photo' | 'all';
+        cursor?: string;
+        limit?: number;
+    };
+    url: '/v1/org/products';
+};
+
+export type ListProductsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListProductsError = ListProductsErrors[keyof ListProductsErrors];
+
+export type ListProductsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: string;
+            title: string;
+            priceKop: number;
+            sku: string;
+            barcode: string | null;
+            description: string | null;
+            stockStatus: 'in_stock' | 'on_order' | 'out';
+            status: 'active' | 'hidden';
+            installmentEnabled: boolean;
+            archived: boolean;
+            photos: Array<{
+                fileId: string;
+                url: string;
+                thumbUrl: string;
+                sort: number;
+            }>;
+            updatedAt: string;
+        }>;
+        nextCursor: string | null;
+    };
+};
+
+export type ListProductsResponse = ListProductsResponses[keyof ListProductsResponses];
+
+export type CreateProductData = {
+    body: {
+        title: string;
+        /**
+         * Цена при оплате сразу, копейки (не меньше 1 ₽)
+         */
+        priceKop: number;
+        sku?: string | null;
+        /**
+         * Штрихкод: 8–14 цифр
+         */
+        barcode?: string | null;
+        description?: string | null;
+        stockStatus?: 'in_stock' | 'on_order' | 'out';
+        /**
+         * hidden — скрыт в магазине
+         */
+        status?: 'active' | 'hidden';
+        installmentEnabled?: boolean;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/org/products';
+};
+
+export type CreateProductErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type CreateProductError = CreateProductErrors[keyof CreateProductErrors];
+
+export type CreateProductResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        id: string;
+        title: string;
+        priceKop: number;
+        sku: string;
+        barcode: string | null;
+        description: string | null;
+        stockStatus: 'in_stock' | 'on_order' | 'out';
+        status: 'active' | 'hidden';
+        installmentEnabled: boolean;
+        archived: boolean;
+        photos: Array<{
+            fileId: string;
+            url: string;
+            thumbUrl: string;
+            sort: number;
+        }>;
+        updatedAt: string;
+    };
+};
+
+export type CreateProductResponse = CreateProductResponses[keyof CreateProductResponses];
+
+export type GetProductData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/products/{id}';
+};
+
+export type GetProductErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetProductError = GetProductErrors[keyof GetProductErrors];
+
+export type GetProductResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        title: string;
+        priceKop: number;
+        sku: string;
+        barcode: string | null;
+        description: string | null;
+        stockStatus: 'in_stock' | 'on_order' | 'out';
+        status: 'active' | 'hidden';
+        installmentEnabled: boolean;
+        archived: boolean;
+        photos: Array<{
+            fileId: string;
+            url: string;
+            thumbUrl: string;
+            sort: number;
+        }>;
+        updatedAt: string;
+    };
+};
+
+export type GetProductResponse = GetProductResponses[keyof GetProductResponses];
+
+export type UpdateProductData = {
+    body: {
+        title: string;
+        /**
+         * Цена при оплате сразу, копейки (не меньше 1 ₽)
+         */
+        priceKop: number;
+        sku: string | null;
+        /**
+         * Штрихкод: 8–14 цифр
+         */
+        barcode: string | null;
+        description: string | null;
+        stockStatus: 'in_stock' | 'on_order' | 'out';
+        /**
+         * hidden — скрыт в магазине
+         */
+        status: 'active' | 'hidden';
+        installmentEnabled: boolean;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/products/{id}';
+};
+
+export type UpdateProductErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type UpdateProductError = UpdateProductErrors[keyof UpdateProductErrors];
+
+export type UpdateProductResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        title: string;
+        priceKop: number;
+        sku: string;
+        barcode: string | null;
+        description: string | null;
+        stockStatus: 'in_stock' | 'on_order' | 'out';
+        status: 'active' | 'hidden';
+        installmentEnabled: boolean;
+        archived: boolean;
+        photos: Array<{
+            fileId: string;
+            url: string;
+            thumbUrl: string;
+            sort: number;
+        }>;
+        updatedAt: string;
+    };
+};
+
+export type UpdateProductResponse = UpdateProductResponses[keyof UpdateProductResponses];
+
+export type ArchiveProductData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/products/{id}/archive';
+};
+
+export type ArchiveProductErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ArchiveProductError = ArchiveProductErrors[keyof ArchiveProductErrors];
+
+export type ArchiveProductResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        title: string;
+        priceKop: number;
+        sku: string;
+        barcode: string | null;
+        description: string | null;
+        stockStatus: 'in_stock' | 'on_order' | 'out';
+        status: 'active' | 'hidden';
+        installmentEnabled: boolean;
+        archived: boolean;
+        photos: Array<{
+            fileId: string;
+            url: string;
+            thumbUrl: string;
+            sort: number;
+        }>;
+        updatedAt: string;
+    };
+};
+
+export type ArchiveProductResponse = ArchiveProductResponses[keyof ArchiveProductResponses];
+
+export type RestoreProductData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/products/{id}/restore';
+};
+
+export type RestoreProductErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type RestoreProductError = RestoreProductErrors[keyof RestoreProductErrors];
+
+export type RestoreProductResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        title: string;
+        priceKop: number;
+        sku: string;
+        barcode: string | null;
+        description: string | null;
+        stockStatus: 'in_stock' | 'on_order' | 'out';
+        status: 'active' | 'hidden';
+        installmentEnabled: boolean;
+        archived: boolean;
+        photos: Array<{
+            fileId: string;
+            url: string;
+            thumbUrl: string;
+            sort: number;
+        }>;
+        updatedAt: string;
+    };
+};
+
+export type RestoreProductResponse = RestoreProductResponses[keyof RestoreProductResponses];
+
+export type BulkProductsData = {
+    body: {
+        ids: Array<string>;
+        action: {
+            kind: 'hide';
+        } | {
+            kind: 'show';
+        } | {
+            kind: 'archive';
+        } | {
+            kind: 'restore';
+        } | {
+            kind: 'installment';
+            enabled: boolean;
+        } | {
+            kind: 'stock';
+            stockStatus: 'in_stock' | 'on_order' | 'out';
+        } | {
+            kind: 'price_set';
+            /**
+             * Цена при оплате сразу, копейки (не меньше 1 ₽)
+             */
+            priceKop: number;
+        } | {
+            kind: 'price_add';
+            deltaKop: number;
+        } | {
+            kind: 'price_percent';
+            deltaBp: number;
+        };
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/org/products/bulk';
+};
+
+export type BulkProductsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type BulkProductsError = BulkProductsErrors[keyof BulkProductsErrors];
+
+export type BulkProductsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        updated: number;
+        clamped: number;
+    };
+};
+
+export type BulkProductsResponse = BulkProductsResponses[keyof BulkProductsResponses];
+
+export type AddProductPhotoData = {
+    body: {
+        image: string;
+        thumb: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/products/{id}/photos';
+};
+
+export type AddProductPhotoErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AddProductPhotoError = AddProductPhotoErrors[keyof AddProductPhotoErrors];
+
+export type AddProductPhotoResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        id: string;
+        title: string;
+        priceKop: number;
+        sku: string;
+        barcode: string | null;
+        description: string | null;
+        stockStatus: 'in_stock' | 'on_order' | 'out';
+        status: 'active' | 'hidden';
+        installmentEnabled: boolean;
+        archived: boolean;
+        photos: Array<{
+            fileId: string;
+            url: string;
+            thumbUrl: string;
+            sort: number;
+        }>;
+        updatedAt: string;
+    };
+};
+
+export type AddProductPhotoResponse = AddProductPhotoResponses[keyof AddProductPhotoResponses];
+
+export type DeleteProductPhotoData = {
+    body?: never;
+    path: {
+        id: string;
+        fileId: string;
+    };
+    query?: never;
+    url: '/v1/org/products/{id}/photos/{fileId}';
+};
+
+export type DeleteProductPhotoErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type DeleteProductPhotoError = DeleteProductPhotoErrors[keyof DeleteProductPhotoErrors];
+
+export type DeleteProductPhotoResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        title: string;
+        priceKop: number;
+        sku: string;
+        barcode: string | null;
+        description: string | null;
+        stockStatus: 'in_stock' | 'on_order' | 'out';
+        status: 'active' | 'hidden';
+        installmentEnabled: boolean;
+        archived: boolean;
+        photos: Array<{
+            fileId: string;
+            url: string;
+            thumbUrl: string;
+            sort: number;
+        }>;
+        updatedAt: string;
+    };
+};
+
+export type DeleteProductPhotoResponse = DeleteProductPhotoResponses[keyof DeleteProductPhotoResponses];
+
+export type OrderProductPhotosData = {
+    body: {
+        fileIds: Array<string>;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/products/{id}/photos/order';
+};
+
+export type OrderProductPhotosErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type OrderProductPhotosError = OrderProductPhotosErrors[keyof OrderProductPhotosErrors];
+
+export type OrderProductPhotosResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        title: string;
+        priceKop: number;
+        sku: string;
+        barcode: string | null;
+        description: string | null;
+        stockStatus: 'in_stock' | 'on_order' | 'out';
+        status: 'active' | 'hidden';
+        installmentEnabled: boolean;
+        archived: boolean;
+        photos: Array<{
+            fileId: string;
+            url: string;
+            thumbUrl: string;
+            sort: number;
+        }>;
+        updatedAt: string;
+    };
+};
+
+export type OrderProductPhotosResponse = OrderProductPhotosResponses[keyof OrderProductPhotosResponses];
+
+export type GetFileData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query: {
+        exp: number;
+        sig: string;
+    };
+    url: '/v1/files/{id}';
+};
+
+export type GetFileResponses = {
+    /**
+     * Default Response
+     */
+    200: unknown;
+};

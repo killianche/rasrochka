@@ -49,6 +49,11 @@ const fields = z.object({
   SMSRU_API_ID: z.string().min(20, { error: "ключ SMS.ru — не короче 20 символов" }).optional(),
   /** Серверный ключ Yandex SmartCaptcha; без него капча выключена. */
   CAPTCHA_SERVER_KEY: z.string().optional(),
+  /**
+   * Папка файлов (фото каталога) на диске. В разработке и тестах по умолчанию —
+   * временная папка; в проде — обязательна, пока не выбрано S3-хранилище (D-028).
+   */
+  FILES_DIR: z.string().min(1).optional(),
 });
 
 /** Провайдер кода, выбранный явно или по наличию ключа SMS.ru. */
@@ -63,6 +68,13 @@ const schema = fields.superRefine((env, ctx) => {
       code: "custom",
       path: ["OTP_PROVIDER"],
       message: "в production код входа не уходит в лог (dev) — задайте SMSRU_API_ID",
+    });
+  }
+  if (env.NODE_ENV === "production" && env.FILES_DIR === undefined) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["FILES_DIR"],
+      message: "в production нужна постоянная папка файлов (FILES_DIR)",
     });
   }
   if (provider === "smsru_callcheck" && env.SMSRU_API_ID === undefined) {

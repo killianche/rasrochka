@@ -26,6 +26,9 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+/** tsvector — поисковый индекс названия и описания товара (вычисляется базой). */
+const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
+
 /** bytea — зашифрованные паспорт, TOTP и HMAC для поиска дублей. */
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   dataType: () => "bytea",
@@ -239,6 +242,76 @@ export const tariffs = pgTable("tariffs", {
   createdAt: createdAt(),
   updatedAt: tstz("updated_at").notNull().defaultNow(),
 });
+
+// ---------------------------------------------------------------- файлы и каталог
+
+/** Файл в хранилище (фото товаров и др.); байты — в хранилище, здесь — учёт. */
+export const files = pgTable(
+  "files",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    bucket: text("bucket").notNull(),
+    key: text("key").notNull(),
+    mime: text("mime").notNull(),
+    sizeBytes: bigint("size_bytes", { mode: "bigint" }).notNull(),
+    sha256: text("sha256").notNull(),
+    visibility: text("visibility", { enum: ["private", "public"] }).notNull(),
+    ownerUserId: uuid("owner_user_id"),
+    orgId: uuid("org_id"),
+    createdAt: createdAt(),
+    deletedAt: tstz("deleted_at"),
+  },
+  (t) => [unique("files_bucket_key_key").on(t.bucket, t.key)],
+);
+
+/** Товар магазина (D-053, D-057, D-060, D-061). Цена — копейки. */
+export const products = pgTable("products", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  orgId: uuid("org_id").notNull(),
+  categoryId: integer("category_id"),
+  title: text("title").notNull(),
+  description: text("description"),
+  price: money("price").notNull(),
+  /** Жизнь товара в магазине; показ клиентам — listing. */
+  status: text("status", { enum: ["active", "hidden"] })
+    .notNull()
+    .default("active"),
+  stockStatus: text("stock_status", { enum: ["in_stock", "on_order", "out"] })
+    .notNull()
+    .default("in_stock"),
+  installmentEnabled: boolean("installment_enabled").notNull().default(true),
+  attributes: jsonb("attributes").$type<Json>().notNull().default({}),
+  /** Вычисляет база (0000): название — вес A, описание — C. Не пишем. */
+  search: tsvector("search").generatedAlwaysAs(
+    sql`setweight(to_tsvector('russian', coalesce(title,'')), 'A') || setweight(to_tsvector('russian', coalesce(description,'')), 'C')`,
+  ),
+  createdAt: createdAt(),
+  updatedAt: tstz("updated_at").notNull().defaultNow(),
+  /** Артикул: пустой — присваивает база («Т-000001»). */
+  sku: text("sku"),
+  barcode: text("barcode"),
+  archivedAt: tstz("archived_at"),
+  listing: text("listing", { enum: ["off", "pending", "listed", "rejected"] })
+    .notNull()
+    .default("off"),
+  listingNote: text("listing_note"),
+  createdBy: uuid("created_by"),
+  source: text("source", { enum: ["manual", "contract", "import", "feed"] })
+    .notNull()
+    .default("manual"),
+});
+
+export const productPhotos = pgTable(
+  "product_photos",
+  {
+    productId: uuid("product_id").notNull(),
+    fileId: uuid("file_id").notNull(),
+    sort: smallint("sort").notNull().default(0),
+    /** Малое фото для списка (320 px). */
+    thumbFileId: uuid("thumb_file_id"),
+  },
+  (t) => [primaryKey({ columns: [t.productId, t.fileId] })],
+);
 
 // ---------------------------------------------------------------- договоры и деньги
 

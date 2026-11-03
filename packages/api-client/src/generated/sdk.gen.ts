@@ -4,8 +4,8 @@ import * as z from 'zod';
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateTariffData, CreateTariffErrors, CreateTariffResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, GetTariffData, GetTariffErrors, GetTariffResponses, ListTariffsData, ListTariffsErrors, ListTariffsResponses, LogoutData, LogoutErrors, LogoutResponses, QuoteTariffData, QuoteTariffErrors, QuoteTariffResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RegisterDeviceData, RegisterDeviceErrors, RegisterDeviceResponses, RegisterOrgData, RegisterOrgErrors, RegisterOrgResponses, StartOtpData, StartOtpErrors, StartOtpResponses, SwitchOrgData, SwitchOrgErrors, SwitchOrgResponses, UpdateTariffData, UpdateTariffErrors, UpdateTariffResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses } from './types.gen';
-import { zCreateTariffBody, zCreateTariffResponse, zGetHealthResponse, zGetMeResponse, zGetTariffPath, zGetTariffResponse, zListTariffsResponse, zLogoutBody, zLogoutResponse, zQuoteTariffBody, zQuoteTariffPath, zQuoteTariffResponse, zRefreshSessionBody, zRefreshSessionResponse, zRegisterDeviceBody, zRegisterDeviceResponse, zRegisterOrgBody, zRegisterOrgResponse, zStartOtpBody, zStartOtpResponse, zSwitchOrgBody, zSwitchOrgResponse, zUpdateTariffBody, zUpdateTariffPath, zUpdateTariffResponse, zVerifyOtpBody, zVerifyOtpResponse } from './zod.gen';
+import type { AddProductPhotoData, AddProductPhotoErrors, AddProductPhotoResponses, ArchiveProductData, ArchiveProductErrors, ArchiveProductResponses, BulkProductsData, BulkProductsErrors, BulkProductsResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreateTariffData, CreateTariffErrors, CreateTariffResponses, DeleteProductPhotoData, DeleteProductPhotoErrors, DeleteProductPhotoResponses, GetFileData, GetFileResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, GetProductData, GetProductErrors, GetProductResponses, GetTariffData, GetTariffErrors, GetTariffResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListTariffsData, ListTariffsErrors, ListTariffsResponses, LogoutData, LogoutErrors, LogoutResponses, OrderProductPhotosData, OrderProductPhotosErrors, OrderProductPhotosResponses, QuoteTariffData, QuoteTariffErrors, QuoteTariffResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RegisterDeviceData, RegisterDeviceErrors, RegisterDeviceResponses, RegisterOrgData, RegisterOrgErrors, RegisterOrgResponses, RestoreProductData, RestoreProductErrors, RestoreProductResponses, StartOtpData, StartOtpErrors, StartOtpResponses, SwitchOrgData, SwitchOrgErrors, SwitchOrgResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdateTariffData, UpdateTariffErrors, UpdateTariffResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses } from './types.gen';
+import { zAddProductPhotoBody, zAddProductPhotoPath, zAddProductPhotoResponse, zArchiveProductPath, zArchiveProductResponse, zBulkProductsBody, zBulkProductsResponse, zCreateProductBody, zCreateProductResponse, zCreateTariffBody, zCreateTariffResponse, zDeleteProductPhotoPath, zDeleteProductPhotoResponse, zGetFilePath, zGetFileQuery, zGetHealthResponse, zGetMeResponse, zGetProductPath, zGetProductResponse, zGetTariffPath, zGetTariffResponse, zListProductsQuery, zListProductsResponse, zListTariffsResponse, zLogoutBody, zLogoutResponse, zOrderProductPhotosBody, zOrderProductPhotosPath, zOrderProductPhotosResponse, zQuoteTariffBody, zQuoteTariffPath, zQuoteTariffResponse, zRefreshSessionBody, zRefreshSessionResponse, zRegisterDeviceBody, zRegisterDeviceResponse, zRegisterOrgBody, zRegisterOrgResponse, zRestoreProductPath, zRestoreProductResponse, zStartOtpBody, zStartOtpResponse, zSwitchOrgBody, zSwitchOrgResponse, zUpdateProductBody, zUpdateProductPath, zUpdateProductResponse, zUpdateTariffBody, zUpdateTariffPath, zUpdateTariffResponse, zVerifyOtpBody, zVerifyOtpResponse } from './zod.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -264,4 +264,187 @@ export const quoteTariff = <ThrowOnError extends boolean = false>(options: Optio
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Товары магазина: свежие сверху, поиск по артикулу, штрихкоду и названию
+ */
+export const listProducts = <ThrowOnError extends boolean = false>(options?: Options<ListProductsData, ThrowOnError>): RequestResult<ListProductsResponses, ListProductsErrors, ThrowOnError> => (options?.client ?? client).get<ListProductsResponses, ListProductsErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: z.never().optional(),
+        query: zListProductsQuery.optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zListProductsResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/products',
+    ...options
+});
+
+/**
+ * Добавить товар (владелец, продавец); пустой артикул присвоит база
+ */
+export const createProduct = <ThrowOnError extends boolean = false>(options: Options<CreateProductData, ThrowOnError>): RequestResult<CreateProductResponses, CreateProductErrors, ThrowOnError> => (options.client ?? client).post<CreateProductResponses, CreateProductErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zCreateProductBody,
+        path: z.never().optional(),
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zCreateProductResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/products',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Товар по id
+ */
+export const getProduct = <ThrowOnError extends boolean = false>(options: Options<GetProductData, ThrowOnError>): RequestResult<GetProductResponses, GetProductErrors, ThrowOnError> => (options.client ?? client).get<GetProductResponses, GetProductErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zGetProductPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zGetProductResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/products/{id}',
+    ...options
+});
+
+/**
+ * Заменить поля товара целиком (владелец, продавец)
+ */
+export const updateProduct = <ThrowOnError extends boolean = false>(options: Options<UpdateProductData, ThrowOnError>): RequestResult<UpdateProductResponses, UpdateProductErrors, ThrowOnError> => (options.client ?? client).put<UpdateProductResponses, UpdateProductErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zUpdateProductBody,
+        path: zUpdateProductPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zUpdateProductResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/products/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Убрать товар в архив; договоры и история остаются
+ */
+export const archiveProduct = <ThrowOnError extends boolean = false>(options: Options<ArchiveProductData, ThrowOnError>): RequestResult<ArchiveProductResponses, ArchiveProductErrors, ThrowOnError> => (options.client ?? client).post<ArchiveProductResponses, ArchiveProductErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zArchiveProductPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zArchiveProductResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/products/{id}/archive',
+    ...options
+});
+
+/**
+ * Вернуть товар из архива («Отменить»)
+ */
+export const restoreProduct = <ThrowOnError extends boolean = false>(options: Options<RestoreProductData, ThrowOnError>): RequestResult<RestoreProductResponses, RestoreProductErrors, ThrowOnError> => (options.client ?? client).post<RestoreProductResponses, RestoreProductErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zRestoreProductPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zRestoreProductResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/products/{id}/restore',
+    ...options
+});
+
+/**
+ * Одно действие для многих товаров (≤ 500) одной операцией
+ */
+export const bulkProducts = <ThrowOnError extends boolean = false>(options: Options<BulkProductsData, ThrowOnError>): RequestResult<BulkProductsResponses, BulkProductsErrors, ThrowOnError> => (options.client ?? client).post<BulkProductsResponses, BulkProductsErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zBulkProductsBody,
+        path: z.never().optional(),
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zBulkProductsResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/products/bulk',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Добавить фото (браузер шлёт уменьшенное основное и малое для списка)
+ */
+export const addProductPhoto = <ThrowOnError extends boolean = false>(options: Options<AddProductPhotoData, ThrowOnError>): RequestResult<AddProductPhotoResponses, AddProductPhotoErrors, ThrowOnError> => (options.client ?? client).post<AddProductPhotoResponses, AddProductPhotoErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zAddProductPhotoBody,
+        path: zAddProductPhotoPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zAddProductPhotoResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/products/{id}/photos',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Убрать фото у товара
+ */
+export const deleteProductPhoto = <ThrowOnError extends boolean = false>(options: Options<DeleteProductPhotoData, ThrowOnError>): RequestResult<DeleteProductPhotoResponses, DeleteProductPhotoErrors, ThrowOnError> => (options.client ?? client).delete<DeleteProductPhotoResponses, DeleteProductPhotoErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zDeleteProductPhotoPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zDeleteProductPhotoResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/products/{id}/photos/{fileId}',
+    ...options
+});
+
+/**
+ * Порядок фото: первое — главное
+ */
+export const orderProductPhotos = <ThrowOnError extends boolean = false>(options: Options<OrderProductPhotosData, ThrowOnError>): RequestResult<OrderProductPhotosResponses, OrderProductPhotosErrors, ThrowOnError> => (options.client ?? client).put<OrderProductPhotosResponses, OrderProductPhotosErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zOrderProductPhotosBody,
+        path: zOrderProductPhotosPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zOrderProductPhotosResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/products/{id}/photos/order',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Файл по подписанной ссылке (ссылки отдаёт API вместе с товаром)
+ */
+export const getFile = <ThrowOnError extends boolean = false>(options: Options<GetFileData, ThrowOnError>): RequestResult<GetFileResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetFileResponses, unknown, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zGetFilePath,
+        query: zGetFileQuery
+    }).parseAsync(data),
+    url: '/v1/files/{id}',
+    ...options
 });

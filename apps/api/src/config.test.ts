@@ -88,9 +88,22 @@ describe("loadConfig", () => {
     );
     expect(() => loadConfig({ ...REQ, NODE_ENV: "production" })).toThrow(/OTP_PROVIDER/);
     expect(
-      loadConfig({ ...REQ, NODE_ENV: "production", SMSRU_API_ID: "synthetic-smsru-api-id-0000" })
-        .OTP_PROVIDER,
+      loadConfig({
+        ...REQ,
+        NODE_ENV: "production",
+        SMSRU_API_ID: "synthetic-smsru-api-id-0000",
+        FILES_DIR: "/srv/rasrochka/files",
+      }).OTP_PROVIDER,
     ).toBe("smsru_callcheck");
+  });
+
+  it("в production нужна постоянная папка файлов; в разработке — по умолчанию временная", () => {
+    const prod = { ...REQ, NODE_ENV: "production", SMSRU_API_ID: "synthetic-smsru-api-id-0000" };
+    expect(() => loadConfig(prod)).toThrow(/FILES_DIR/);
+    expect(loadConfig({ ...prod, FILES_DIR: "/srv/rasrochka/files" }).FILES_DIR).toBe(
+      "/srv/rasrochka/files",
+    );
+    expect(loadConfig({ ...REQ }).FILES_DIR).toBeUndefined();
   });
 
   it("обратный звонок без ключа SMS.ru не запускается", () => {

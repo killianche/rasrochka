@@ -29,11 +29,11 @@ const insertContractSql = (number: string, totalPrice: number) => ({
 });
 
 describe("схема применяется миграциями", () => {
-  it("в базе все 46 таблиц спецификации", async () => {
+  it("в базе 46 таблиц спецификации и счётчик номеров магазина (0004)", async () => {
     const { rows } = await t.adminPool.query<{ n: number }>(
       "select count(*)::int as n from information_schema.tables where table_schema = 'public'",
     );
-    expect(rows[0]?.n).toBe(46);
+    expect(rows[0]?.n).toBe(47);
   });
 });
 

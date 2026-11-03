@@ -4,6 +4,7 @@ import { randomInt } from "node:crypto";
 import { expect } from "vitest";
 import { type App, buildApp } from "../../src/app";
 import type { CodeOtpProvider } from "../../src/auth/otp-provider";
+import type { FileStorage } from "../../src/files/storage";
 import { testConfig } from "./config";
 import type { TestDatabase } from "./database";
 
@@ -31,17 +32,32 @@ export interface Session {
   accessToken: string;
 }
 
-export async function startApp(t: TestDatabase): Promise<{ app: App; codes: CapturedCodes }> {
+/** Файлы в памяти: тесты не оставляют следов на диске. */
+export class MemoryStorage implements FileStorage {
+  readonly files = new Map<string, Buffer>();
+  async put(key: string, bytes: Buffer): Promise<void> {
+    this.files.set(key, bytes);
+  }
+  async get(key: string): Promise<Buffer | null> {
+    return this.files.get(key) ?? null;
+  }
+}
+
+export async function startApp(
+  t: TestDatabase,
+): Promise<{ app: App; codes: CapturedCodes; storage: MemoryStorage }> {
   const codes = new CapturedCodes();
+  const storage = new MemoryStorage();
   const app = buildApp({
     config: testConfig(t.appUrl),
     pool: t.appPool,
     otpProvider: codes,
     captcha: null,
     auth: { callPollIntervalMs: 0 },
+    storage,
   });
   await app.ready();
-  return { app, codes };
+  return { app, codes, storage };
 }
 
 let ipCounter = 0;

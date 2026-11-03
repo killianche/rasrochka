@@ -15,6 +15,8 @@ import { SECTIONS, type SectionId } from "@/access/sections";
 import { session } from "@/api/session";
 import { LoginPage } from "@/features/auth/login-page";
 import { RegisterStorePage } from "@/features/org/register-page";
+import { ProductEditorPage } from "@/features/products/product-editor";
+import { ProductsPage } from "@/features/products/products-page";
 import { HomePage } from "@/features/sections/home-page";
 import { NotFoundPage } from "@/features/sections/not-found-page";
 import { SectionPage } from "@/features/sections/section-page";
@@ -69,6 +71,7 @@ const homeRoute = createRoute({
 /** Разделы, у которых уже есть свой экран; остальные — честная заглушка. */
 const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
   tariffs: () => <TariffsPage />,
+  products: () => <ProductsPage />,
 };
 
 const sectionRoutes = SECTIONS.map((section) =>
@@ -85,6 +88,21 @@ const newTariffRoute = createRoute({
   component: () => <TariffEditorPage />,
 });
 
+const newProductRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/products/new",
+  component: () => <ProductEditorPage />,
+});
+
+const editProductRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/products/$productId",
+  component: function EditProduct() {
+    const { productId } = editProductRoute.useParams();
+    return <ProductEditorPage id={productId} />;
+  },
+});
+
 const editTariffRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/tariffs/$tariffId",
@@ -97,7 +115,14 @@ const editTariffRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   loginRoute,
   registerRoute,
-  appRoute.addChildren([homeRoute, ...sectionRoutes, newTariffRoute, editTariffRoute]),
+  appRoute.addChildren([
+    homeRoute,
+    ...sectionRoutes,
+    newTariffRoute,
+    editTariffRoute,
+    newProductRoute,
+    editProductRoute,
+  ]),
 ]);
 
 export function createAppRouter({

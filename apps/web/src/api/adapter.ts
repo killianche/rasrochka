@@ -6,28 +6,48 @@
 // ошибку можно разобрать по статусу и Retry-After (generated queryOptions
 // бросают только тело ошибки). Ключи кэша — сгенерированные (getMeQueryKey).
 import {
+  addProductPhoto,
+  archiveProduct,
+  type BulkProductsData,
+  bulkProducts,
   configureApiClient,
+  createProduct,
   createTariff,
+  deleteProductPhoto,
   type GetMeResponse,
+  type GetProductResponse,
   type GetTariffResponse,
   getMe,
   getMeQueryKey,
+  getProduct,
+  getProductQueryKey,
   getTariff,
   getTariffQueryKey,
+  type ListProductsData,
+  listProducts,
   listTariffs,
   listTariffsQueryKey,
   logout,
+  orderProductPhotos,
   type RegisterOrgData,
   refreshSession,
   registerOrg,
+  restoreProduct,
   type StartOtpResponse,
   startOtp,
   switchOrg,
+  type UpdateProductData,
   type UpdateTariffData,
+  updateProduct,
   updateTariff,
   verifyOtp,
 } from "@rasrochka/api-client";
-import { queryOptions } from "@tanstack/react-query";
+import {
+  type InfiniteData,
+  infiniteQueryOptions,
+  type QueryClient,
+  queryOptions,
+} from "@tanstack/react-query";
 import {
   type ActiveOrg,
   type OrgRole,
@@ -269,4 +289,150 @@ export function saveTariff(input: { id?: string; body: TariffBody }): Promise<Ta
   return input.id === undefined
     ? unwrap(createTariff({ body: input.body, throwOnError: false }))
     : unwrap(updateTariff({ path: { id: input.id }, body: input.body, throwOnError: false }));
+}
+
+// ------------------------------------------------------------------ товары
+
+export type ProductDto = GetProductResponse;
+/** Все поля товара — форма отправляет их целиком и при создании, и при замене. */
+export type ProductBody = UpdateProductData["body"];
+export type ProductFilter = NonNullable<NonNullable<ListProductsData["query"]>["filter"]>;
+export type BulkAction = BulkProductsData["body"]["action"];
+
+/** Ключ кэша списка: все страницы одного поиска и фильтра. */
+export const productsKey = (q: string, filter: ProductFilter) =>
+  ["products", { q, filter }] as const;
+
+export function productsQueryOptions(q: string, filter: ProductFilter) {
+  return infiniteQueryOptions({
+    queryKey: productsKey(q, filter),
+    initialPageParam: null as string | null,
+    queryFn: ({ pageParam, signal }) =>
+      unwrap(
+        listProducts({
+          query: {
+            filter,
+            limit: 50,
+            ...(q ? { q } : {}),
+            ...(pageParam ? { cursor: pageParam } : {}),
+          },
+          signal,
+          throwOnError: false,
+        }),
+      ),
+    getNextPageParam: (last) => last.nextCursor,
+  });
+}
+
+export function productQueryOptions(id: string) {
+  return queryOptions({
+    queryKey: getProductQueryKey({ path: { id } }),
+    queryFn: ({ signal }) => unwrap(getProduct({ path: { id }, signal, throwOnError: false })),
+  });
+}
+
+export function saveProduct(input: { id?: string; body: ProductBody }): Promise<ProductDto> {
+  return input.id === undefined
+    ? unwrap(createProduct({ body: input.body, throwOnError: false }))
+    : unwrap(updateProduct({ path: { id: input.id }, body: input.body, throwOnError: false }));
+}
+
+export function setProductArchived(id: string, archived: boolean): Promise<ProductDto> {
+  const call = archived ? archiveProduct : restoreProduct;
+  return unwrap(call({ path: { id }, throwOnError: false }));
+}
+
+/** Сервер берёт за раз до 500 товаров; больше — по частям, итог суммируется. */
+export const BULK_CHUNK = 500;
+
+/** Сколько изменено и у скольких цена упёрлась в границу (1 ₽ или 1 млрд ₽). */
+export async function bulkUpdateProducts(
+  ids: string[],
+  action: BulkAction,
+): Promise<{ updated: number; clamped: number }> {
+  const total = { updated: 0, clamped: 0 };
+  for (let i = 0; i < ids.length; i += BULK_CHUNK) {
+    const part = await unwrap(
+      bulkProducts({ body: { ids: ids.slice(i, i + BULK_CHUNK), action }, throwOnError: false }),
+    );
+    total.updated += part.updated;
+    total.clamped += part.clamped;
+  }
+  return total;
+}
+
+/**
+ * Цена одного товара — только цена (не замена всех полей): правка в строке не
+ * вернёт в продажу товар, который только что скрыли.
+ */
+export async function setProductPrice(id: string, priceKop: number): Promise<void> {
+  await unwrap(
+    bulkProducts({
+      body: { ids: [id], action: { kind: "price_set", priceKop } },
+      throwOnError: false,
+    }),
+  );
+}
+
+type ProductPages = InfiniteData<{ items: ProductDto[]; nextCursor: string | null }>;
+
+/** Поправить товар во всех загруженных списках на месте — строка не прыгает. */
+export function patchProductInLists(
+  queryClient: QueryClient,
+  id: string,
+  patch: Partial<ProductDto>,
+): void {
+  queryClient.setQueriesData<ProductPages>({ queryKey: ["products"] }, (data) =>
+    data === undefined
+      ? data
+      : {
+          ...data,
+          pages: data.pages.map((page) => ({
+            ...page,
+            items: page.items.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+          })),
+        },
+  );
+}
+
+/** Карточки товаров устарели (ключ getProduct не под префиксом ["products"]). */
+export function invalidateProductCards(queryClient: QueryClient): Promise<void> {
+  return queryClient.invalidateQueries({
+    predicate: (query) =>
+      (query.queryKey[0] as { _id?: unknown } | undefined)?._id === "getProduct",
+  });
+}
+
+/** Списки и карточки товаров устарели: следующий показ возьмёт свежие с сервера. */
+export async function invalidateProducts(queryClient: QueryClient): Promise<void> {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["products"] }),
+    invalidateProductCards(queryClient),
+  ]);
+}
+
+/** Карточка товара в кэше — та, что вернул сервер после изменения. */
+export function rememberProduct(queryClient: QueryClient, product: ProductDto): void {
+  queryClient.setQueryData(productQueryOptions(product.id).queryKey, product);
+}
+
+export function uploadProductPhoto(
+  id: string,
+  photo: { image: string; thumb: string },
+): Promise<ProductDto> {
+  return unwrap(addProductPhoto({ path: { id }, body: photo, throwOnError: false }));
+}
+
+export function removeProductPhoto(id: string, fileId: string): Promise<ProductDto> {
+  return unwrap(deleteProductPhoto({ path: { id, fileId }, throwOnError: false }));
+}
+
+export function reorderProductPhotos(id: string, fileIds: string[]): Promise<ProductDto> {
+  return unwrap(orderProductPhotos({ path: { id }, body: { fileIds }, throwOnError: false }));
+}
+
+/** Ссылка на файл от API («/v1/files/…?sig») — тем же адресом, что и API. */
+export function fileUrl(path: string): string {
+  const base = import.meta.env.VITE_API_URL ?? "";
+  return `${base}${path}`;
 }

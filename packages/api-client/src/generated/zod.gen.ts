@@ -540,3 +540,389 @@ export const zQuoteTariffResponse = z.object({
         text: z.string()
     }))
 });
+
+export const zListProductsQuery = z.object({
+    q: z.string().max(100).optional(),
+    filter: z.enum([
+        'active',
+        'hidden',
+        'archived',
+        'no_photo',
+        'all'
+    ]).optional().default('all'),
+    cursor: z.string().max(200).optional(),
+    limit: z.int().gte(1).lte(200).optional().default(50)
+});
+
+/**
+ * Default Response
+ */
+export const zListProductsResponse = z.object({
+    items: z.array(z.object({
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        title: z.string(),
+        priceKop: z.int().gte(-9007199254740991).lte(9007199254740991),
+        sku: z.string(),
+        barcode: z.string().nullable(),
+        description: z.string().nullable(),
+        stockStatus: z.enum([
+            'in_stock',
+            'on_order',
+            'out'
+        ]),
+        status: z.enum(['active', 'hidden']),
+        installmentEnabled: z.boolean(),
+        archived: z.boolean(),
+        photos: z.array(z.object({
+            fileId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+            url: z.string(),
+            thumbUrl: z.string(),
+            sort: z.int().gte(-9007199254740991).lte(9007199254740991)
+        })),
+        updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+    })),
+    nextCursor: z.string().nullable()
+});
+
+export const zCreateProductBody = z.object({
+    title: z.string().min(1).max(200),
+    priceKop: z.int().gte(100).lte(100000000000),
+    sku: z.string().max(40).nullish(),
+    barcode: z.string().regex(/^\d{8,14}$/).nullish().default(null),
+    description: z.string().max(5000).nullish().default(null),
+    stockStatus: z.enum([
+        'in_stock',
+        'on_order',
+        'out'
+    ]).optional().default('in_stock'),
+    status: z.enum(['active', 'hidden']).optional().default('active'),
+    installmentEnabled: z.boolean().optional().default(true)
+});
+
+/**
+ * Default Response
+ */
+export const zCreateProductResponse = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    title: z.string(),
+    priceKop: z.int().gte(-9007199254740991).lte(9007199254740991),
+    sku: z.string(),
+    barcode: z.string().nullable(),
+    description: z.string().nullable(),
+    stockStatus: z.enum([
+        'in_stock',
+        'on_order',
+        'out'
+    ]),
+    status: z.enum(['active', 'hidden']),
+    installmentEnabled: z.boolean(),
+    archived: z.boolean(),
+    photos: z.array(z.object({
+        fileId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        url: z.string(),
+        thumbUrl: z.string(),
+        sort: z.int().gte(-9007199254740991).lte(9007199254740991)
+    })),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zGetProductPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zGetProductResponse = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    title: z.string(),
+    priceKop: z.int().gte(-9007199254740991).lte(9007199254740991),
+    sku: z.string(),
+    barcode: z.string().nullable(),
+    description: z.string().nullable(),
+    stockStatus: z.enum([
+        'in_stock',
+        'on_order',
+        'out'
+    ]),
+    status: z.enum(['active', 'hidden']),
+    installmentEnabled: z.boolean(),
+    archived: z.boolean(),
+    photos: z.array(z.object({
+        fileId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        url: z.string(),
+        thumbUrl: z.string(),
+        sort: z.int().gte(-9007199254740991).lte(9007199254740991)
+    })),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zUpdateProductBody = z.object({
+    title: z.string().min(1).max(200),
+    priceKop: z.int().gte(100).lte(100000000000),
+    sku: z.string().max(40).nullable(),
+    barcode: z.string().regex(/^\d{8,14}$/).nullable(),
+    description: z.string().max(5000).nullable(),
+    stockStatus: z.enum([
+        'in_stock',
+        'on_order',
+        'out'
+    ]),
+    status: z.enum(['active', 'hidden']),
+    installmentEnabled: z.boolean()
+});
+
+export const zUpdateProductPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zUpdateProductResponse = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    title: z.string(),
+    priceKop: z.int().gte(-9007199254740991).lte(9007199254740991),
+    sku: z.string(),
+    barcode: z.string().nullable(),
+    description: z.string().nullable(),
+    stockStatus: z.enum([
+        'in_stock',
+        'on_order',
+        'out'
+    ]),
+    status: z.enum(['active', 'hidden']),
+    installmentEnabled: z.boolean(),
+    archived: z.boolean(),
+    photos: z.array(z.object({
+        fileId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        url: z.string(),
+        thumbUrl: z.string(),
+        sort: z.int().gte(-9007199254740991).lte(9007199254740991)
+    })),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zArchiveProductPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zArchiveProductResponse = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    title: z.string(),
+    priceKop: z.int().gte(-9007199254740991).lte(9007199254740991),
+    sku: z.string(),
+    barcode: z.string().nullable(),
+    description: z.string().nullable(),
+    stockStatus: z.enum([
+        'in_stock',
+        'on_order',
+        'out'
+    ]),
+    status: z.enum(['active', 'hidden']),
+    installmentEnabled: z.boolean(),
+    archived: z.boolean(),
+    photos: z.array(z.object({
+        fileId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        url: z.string(),
+        thumbUrl: z.string(),
+        sort: z.int().gte(-9007199254740991).lte(9007199254740991)
+    })),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zRestoreProductPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zRestoreProductResponse = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    title: z.string(),
+    priceKop: z.int().gte(-9007199254740991).lte(9007199254740991),
+    sku: z.string(),
+    barcode: z.string().nullable(),
+    description: z.string().nullable(),
+    stockStatus: z.enum([
+        'in_stock',
+        'on_order',
+        'out'
+    ]),
+    status: z.enum(['active', 'hidden']),
+    installmentEnabled: z.boolean(),
+    archived: z.boolean(),
+    photos: z.array(z.object({
+        fileId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        url: z.string(),
+        thumbUrl: z.string(),
+        sort: z.int().gte(-9007199254740991).lte(9007199254740991)
+    })),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zBulkProductsBody = z.object({
+    ids: z.array(z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)).min(1).max(500),
+    action: z.union([
+        z.object({
+            kind: z.enum(['hide'])
+        }),
+        z.object({
+            kind: z.enum(['show'])
+        }),
+        z.object({
+            kind: z.enum(['archive'])
+        }),
+        z.object({
+            kind: z.enum(['restore'])
+        }),
+        z.object({
+            kind: z.enum(['installment']),
+            enabled: z.boolean()
+        }),
+        z.object({
+            kind: z.enum(['stock']),
+            stockStatus: z.enum([
+                'in_stock',
+                'on_order',
+                'out'
+            ])
+        }),
+        z.object({
+            kind: z.enum(['price_set']),
+            priceKop: z.int().gte(100).lte(100000000000)
+        }),
+        z.object({
+            kind: z.enum(['price_add']),
+            deltaKop: z.int().gte(-100000000000).lte(100000000000)
+        }),
+        z.object({
+            kind: z.enum(['price_percent']),
+            deltaBp: z.int().gte(-9000).lte(100000)
+        })
+    ])
+});
+
+/**
+ * Default Response
+ */
+export const zBulkProductsResponse = z.object({
+    updated: z.int().gte(-9007199254740991).lte(9007199254740991),
+    clamped: z.int().gte(-9007199254740991).lte(9007199254740991)
+});
+
+export const zAddProductPhotoBody = z.object({
+    image: z.string().max(4194308).regex(/^[A-Za-z0-9+\/]+={0,2}$/),
+    thumb: z.string().max(273071).regex(/^[A-Za-z0-9+\/]+={0,2}$/)
+});
+
+export const zAddProductPhotoPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zAddProductPhotoResponse = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    title: z.string(),
+    priceKop: z.int().gte(-9007199254740991).lte(9007199254740991),
+    sku: z.string(),
+    barcode: z.string().nullable(),
+    description: z.string().nullable(),
+    stockStatus: z.enum([
+        'in_stock',
+        'on_order',
+        'out'
+    ]),
+    status: z.enum(['active', 'hidden']),
+    installmentEnabled: z.boolean(),
+    archived: z.boolean(),
+    photos: z.array(z.object({
+        fileId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        url: z.string(),
+        thumbUrl: z.string(),
+        sort: z.int().gte(-9007199254740991).lte(9007199254740991)
+    })),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zDeleteProductPhotoPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    fileId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zDeleteProductPhotoResponse = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    title: z.string(),
+    priceKop: z.int().gte(-9007199254740991).lte(9007199254740991),
+    sku: z.string(),
+    barcode: z.string().nullable(),
+    description: z.string().nullable(),
+    stockStatus: z.enum([
+        'in_stock',
+        'on_order',
+        'out'
+    ]),
+    status: z.enum(['active', 'hidden']),
+    installmentEnabled: z.boolean(),
+    archived: z.boolean(),
+    photos: z.array(z.object({
+        fileId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        url: z.string(),
+        thumbUrl: z.string(),
+        sort: z.int().gte(-9007199254740991).lte(9007199254740991)
+    })),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zOrderProductPhotosBody = z.object({
+    fileIds: z.array(z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)).min(1).max(10)
+});
+
+export const zOrderProductPhotosPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zOrderProductPhotosResponse = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    title: z.string(),
+    priceKop: z.int().gte(-9007199254740991).lte(9007199254740991),
+    sku: z.string(),
+    barcode: z.string().nullable(),
+    description: z.string().nullable(),
+    stockStatus: z.enum([
+        'in_stock',
+        'on_order',
+        'out'
+    ]),
+    status: z.enum(['active', 'hidden']),
+    installmentEnabled: z.boolean(),
+    archived: z.boolean(),
+    photos: z.array(z.object({
+        fileId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        url: z.string(),
+        thumbUrl: z.string(),
+        sort: z.int().gte(-9007199254740991).lte(9007199254740991)
+    })),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zGetFilePath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+export const zGetFileQuery = z.object({
+    exp: z.int().gte(-9007199254740991).lte(9007199254740991),
+    sig: z.string().min(1).max(100)
+});

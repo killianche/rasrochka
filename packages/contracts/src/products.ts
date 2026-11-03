@@ -1,0 +1,153 @@
+// Товары магазина (этап 2 плана каталога, D-053, D-057, D-060, D-061). Цена —
+// копейки, граница — 1 млрд ₽ (как у условий рассрочки, MONEY_MAX_KOP).
+import { z } from "zod";
+import { MONEY_MAX_KOP } from "./tariffs";
+
+const HIDDEN_CHARS = /[\p{Cc}\p{Cf}]/u;
+const visible = (value: string) => !HIDDEN_CHARS.test(value);
+
+const priceKop = z.int().min(100).max(MONEY_MAX_KOP).meta({
+  description: "Цена при оплате сразу, копейки (не меньше 1 ₽)",
+});
+
+export const STOCK_STATUSES = ["in_stock", "on_order", "out"] as const;
+export const PRODUCT_STATUSES = ["active", "hidden"] as const;
+
+/** Поля товара, которые меняет магазин; все обязательны при замене (PUT). */
+const productFields = {
+  title: z.string().trim().min(1).max(200).refine(visible, { message: "недопустимые символы" }),
+  priceKop,
+  /**
+   * Пусто — при создании артикул присвоит база («Т-000001»), при замене
+   * останется прежним: артикул — ключ товара для загрузки из Excel (D-057).
+   */
+  sku: z
+    .string()
+    .trim()
+    .max(40)
+    .refine(visible, { message: "недопустимые символы" })
+    .transform((value) => (value === "" ? null : value))
+    .nullable(),
+  barcode: z
+    .string()
+    .regex(/^\d{8,14}$/)
+    .nullable()
+    .meta({ description: "Штрихкод: 8–14 цифр" }),
+  description: z
+    .string()
+    .trim()
+    .max(5000)
+    .refine(visible, { message: "недопустимые символы" })
+    .nullable(),
+  stockStatus: z.enum(STOCK_STATUSES),
+  status: z.enum(PRODUCT_STATUSES).meta({ description: "hidden — скрыт в магазине" }),
+  installmentEnabled: z.boolean(),
+};
+
+export const productReplaceBodySchema = z.object(productFields);
+
+/** Создание: необязательное — обычное значение. */
+export const productBodySchema = z.object({
+  ...productFields,
+  sku: productFields.sku.default(null),
+  barcode: productFields.barcode.default(null),
+  description: productFields.description.default(null),
+  stockStatus: productFields.stockStatus.default("in_stock"),
+  status: productFields.status.default("active"),
+  installmentEnabled: productFields.installmentEnabled.default(true),
+});
+
+export const productPhotoSchema = z.object({
+  fileId: z.uuid(),
+  /** Подписанная ссылка на фото (действует до конца следующего часа). */
+  url: z.string(),
+  /** Малое фото для списка (320 px); нет малого — то же фото. */
+  thumbUrl: z.string(),
+  sort: z.int(),
+});
+
+/** Base64 картинки: основное ≤ 3 МБ, малое ≤ 200 КБ (после декодирования). */
+const base64 = (maxBytes: number) =>
+  z
+    .string()
+    .max(Math.ceil((maxBytes * 4) / 3) + 4)
+    .regex(/^[A-Za-z0-9+/]+={0,2}$/);
+
+export const PHOTO_MAX_BYTES = 3 * 1024 * 1024;
+export const THUMB_MAX_BYTES = 200 * 1024;
+
+/** Браузер уменьшает снимок сам (до 1600 и 320 px) и шлёт оба в одном запросе. */
+export const productPhotoUploadSchema = z.object({
+  image: base64(PHOTO_MAX_BYTES),
+  thumb: base64(THUMB_MAX_BYTES),
+});
+
+export const productPhotoParamsSchema = z.object({ id: z.uuid(), fileId: z.uuid() });
+
+export const productPhotoOrderSchema = z.object({ fileIds: z.array(z.uuid()).min(1).max(10) });
+
+export const productSchema = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  priceKop: z.int(),
+  sku: z.string(),
+  barcode: z.string().nullable(),
+  description: z.string().nullable(),
+  stockStatus: z.enum(STOCK_STATUSES),
+  status: z.enum(PRODUCT_STATUSES),
+  installmentEnabled: z.boolean(),
+  archived: z.boolean(),
+  photos: z.array(productPhotoSchema),
+  updatedAt: z.iso.datetime(),
+});
+
+export const PRODUCT_FILTERS = ["active", "hidden", "archived", "no_photo", "all"] as const;
+
+export const productListQuerySchema = z.object({
+  q: z.string().trim().max(100).refine(visible, { message: "недопустимые символы" }).optional(),
+  filter: z.enum(PRODUCT_FILTERS).default("all"),
+  cursor: z.string().max(200).optional(),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+});
+
+export const productListSchema = z.object({
+  items: z.array(productSchema),
+  nextCursor: z.string().nullable(),
+});
+
+export const productIdParamsSchema = z.object({ id: z.uuid() });
+
+export const productBulkBodySchema = z.object({
+  ids: z.array(z.uuid()).min(1).max(500),
+  action: z.discriminatedUnion("kind", [
+    z.object({ kind: z.literal("hide") }),
+    z.object({ kind: z.literal("show") }),
+    z.object({ kind: z.literal("archive") }),
+    z.object({ kind: z.literal("restore") }),
+    z.object({ kind: z.literal("installment"), enabled: z.boolean() }),
+    z.object({ kind: z.literal("stock"), stockStatus: z.enum(STOCK_STATUSES) }),
+    z.object({ kind: z.literal("price_set"), priceKop }),
+    z.object({
+      kind: z.literal("price_add"),
+      /** ± рублей, копейки. */
+      deltaKop: z.int().min(-MONEY_MAX_KOP).max(MONEY_MAX_KOP),
+    }),
+    z.object({
+      kind: z.literal("price_percent"),
+      /** ± доля цены, bp: +10 % = 1000. Итог округляется до рубля. */
+      deltaBp: z.int().min(-9_000).max(100_000),
+    }),
+  ]),
+});
+
+export const productBulkResultSchema = z.object({
+  updated: z.int(),
+  /** Цена упёрлась в границу (1 ₽ или 1 млрд ₽) — у скольких товаров. */
+  clamped: z.int(),
+});
+
+export type ProductBody = z.infer<typeof productBodySchema>;
+export type ProductReplaceBody = z.infer<typeof productReplaceBodySchema>;
+export type ProductDto = z.infer<typeof productSchema>;
+export type ProductListQuery = z.infer<typeof productListQuerySchema>;
+export type ProductBulkBody = z.infer<typeof productBulkBodySchema>;

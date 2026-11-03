@@ -21,3 +21,16 @@ export const listTariffsQueryKey = () => [{ _id: "listTariffs", baseUrl: "http:/
 export const getTariffQueryKey = (options: { path: { id: string } }) => [
   { _id: "getTariff", baseUrl: "http://localhost", path: options.path },
 ];
+export const listProducts = vi.fn();
+export const getProduct = vi.fn();
+export const createProduct = vi.fn();
+export const updateProduct = vi.fn();
+export const archiveProduct = vi.fn();
+export const restoreProduct = vi.fn();
+export const bulkProducts = vi.fn();
+export const addProductPhoto = vi.fn();
+export const deleteProductPhoto = vi.fn();
+export const orderProductPhotos = vi.fn();
+export const getProductQueryKey = (options: { path: { id: string } }) => [
+  { _id: "getProduct", baseUrl: "http://localhost", path: options.path },
+];

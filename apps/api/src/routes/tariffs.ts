@@ -37,6 +37,7 @@ import { authOf } from "../auth/authenticate";
 import type { RequestAuth } from "../auth/service";
 import { orgs, tariffs } from "../db/schema";
 import { ApiError, errorResponseSchema } from "../http/errors";
+import { staffOf, staffWithRole } from "../http/staff";
 import { quoteDto, rowValues, toDto } from "../tariffs/mapping";
 import { BEARER } from "./auth";
 
@@ -50,20 +51,13 @@ const errors = {
   404: errorResponseSchema,
 } as const;
 
-/** Сотрудник выбранного магазина в бизнес-кабинете. */
-function staffOf(auth: RequestAuth): { orgId: string; role: NonNullable<RequestAuth["role"]> } {
-  if (auth.surface !== "business" || auth.orgId === null || auth.role === null) {
-    throw new ApiError(403, "org.required", "Сначала выберите магазин");
-  }
-  return { orgId: auth.orgId, role: auth.role };
-}
-
 function ownerOf(auth: RequestAuth): string {
-  const staff = staffOf(auth);
-  if (staff.role !== "owner") {
-    throw new ApiError(403, "org.owner_only", "Условия рассрочки меняет только владелец магазина");
-  }
-  return staff.orgId;
+  return staffWithRole(
+    auth,
+    ["owner"],
+    "org.owner_only",
+    "Условия рассрочки меняет только владелец магазина",
+  ).orgId;
 }
 
 /** Поле ядра → ключ тела запроса: ошибка у того же поля, что и у ошибок zod. */

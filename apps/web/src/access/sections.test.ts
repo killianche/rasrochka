@@ -22,7 +22,7 @@ const ids = (viewer: Viewer) => {
 describe("меню по ролям", () => {
   it("продавец видит кабинет без тарифов и сотрудников и не видит админку", () => {
     expect(ids(seller)).toEqual({
-      cabinet: ["today", "contracts", "clients", "reports"],
+      cabinet: ["today", "contracts", "products", "clients", "reports"],
       admin: [],
     });
   });
@@ -31,6 +31,7 @@ describe("меню по ролям", () => {
     expect(ids(owner).cabinet).toEqual([
       "today",
       "contracts",
+      "products",
       "clients",
       "tariffs",
       "staff",

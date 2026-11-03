@@ -1,6 +1,9 @@
 // Сборка приложения Fastify без listen: её используют тесты (inject),
 // server.ts (listen) и генерация клиента из OpenAPI (E0.6). Подключение к базе
 // здесь не открывается — пул ленивый.
+
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import swagger from "@fastify/swagger";
 import Fastify, { type FastifyBaseLogger } from "fastify";
 import {
@@ -18,14 +21,18 @@ import { AuthService } from "./auth/service";
 import { AccessTokens } from "./auth/tokens";
 import type { Config } from "./config";
 import { createDb } from "./db/client";
+import { SignedFileUrls } from "./files/signed-url";
+import { DiskStorage, type FileStorage } from "./files/storage";
 import { errorHandler, notFoundHandler } from "./http/errors";
 import { registerRequestContext } from "./http/request-context";
 import { TRUSTED_PROXIES } from "./http/trust-proxy";
 import { createLogger } from "./logger";
 import { authRoutes } from "./routes/auth";
+import { fileRoutes } from "./routes/files";
 import { healthRoutes } from "./routes/health";
 import { meRoutes } from "./routes/me";
 import { orgRoutes } from "./routes/orgs";
+import { productRoutes } from "./routes/products";
 import { tariffRoutes } from "./routes/tariffs";
 
 export interface AppDeps {
@@ -38,9 +45,11 @@ export interface AppDeps {
   /** Капча; по умолчанию — Yandex SmartCaptcha, если задан ключ, иначе выключена. */
   captcha?: CaptchaVerifier | null;
   auth?: { callPollIntervalMs?: number };
+  /** Хранилище байтов файлов; по умолчанию — диск (FILES_DIR или временная папка). */
+  storage?: FileStorage;
 }
 
-export function buildApp({ config, pool, logger, otpProvider, captcha, auth }: AppDeps) {
+export function buildApp({ config, pool, logger, otpProvider, captcha, auth, storage }: AppDeps) {
   const loggerInstance: FastifyBaseLogger = logger ?? createLogger(config);
   const app = Fastify({
     loggerInstance,
@@ -55,6 +64,8 @@ export function buildApp({ config, pool, logger, otpProvider, captcha, auth }: A
   registerRequestContext(app, db);
   registerAuthDecorator(app);
   const tokens = new AccessTokens(config.JWT_SECRET);
+  const files = storage ?? new DiskStorage(config.FILES_DIR ?? join(tmpdir(), "rasrochka-files"));
+  const urls = new SignedFileUrls(config.JWT_SECRET);
   const service = new AuthService({
     db,
     config,
@@ -90,6 +101,8 @@ export function buildApp({ config, pool, logger, otpProvider, captcha, auth }: A
       await v1.register(meRoutes, { authenticate: requireAuth });
       await v1.register(orgRoutes, { authenticate: requireAuth });
       await v1.register(tariffRoutes, { authenticate: requireAuth });
+      await v1.register(productRoutes, { authenticate: requireAuth, storage: files, urls });
+      await v1.register(fileRoutes, { db, storage: files, urls });
       v1.get("/openapi.json", { schema: { hide: true } }, async () => app.swagger());
     },
     { prefix: "/v1" },

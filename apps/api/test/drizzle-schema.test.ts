@@ -29,6 +29,9 @@ const tables: PgTable[] = [
   schema.orgs,
   schema.orgMembers,
   schema.tariffs,
+  schema.files,
+  schema.products,
+  schema.productPhotos,
   schema.contracts,
   schema.installments,
   schema.payments,
@@ -69,10 +72,11 @@ async function checkValues(table: string, column: string): Promise<string[] | un
 }
 
 describe("схема Drizzle совпадает с базой", () => {
-  it("описаны все 12 таблиц, с которыми работает API", () => {
+  it("описаны все 15 таблиц, с которыми работает API", () => {
     expect(tables.map((table) => getTableConfig(table).name).sort()).toEqual([
       "contracts",
       "devices",
+      "files",
       "installments",
       "org_members",
       "orgs",
@@ -80,6 +84,8 @@ describe("схема Drizzle совпадает с базой", () => {
       "payments",
       "person_phones",
       "persons",
+      "product_photos",
+      "products",
       "sessions",
       "tariffs",
       "users",
@@ -94,7 +100,9 @@ describe("схема Drizzle совпадает с базой", () => {
           name: c.name,
           type: c.getSQLType(),
           notNull: c.notNull,
-          hasDefault: c.hasDefault,
+          // Вычисляемый столбец (generated always as) база считает «со значением
+          // по умолчанию» (atthasdef), Drizzle — отдельным признаком generated.
+          hasDefault: c.hasDefault || c.generated !== undefined,
         }))
         .sort((a, b) => a.name.localeCompare(b.name));
       const fromDb = (await dbColumns(name)).sort((a, b) => a.name.localeCompare(b.name));

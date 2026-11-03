@@ -11,6 +11,6 @@ export function renderApp(path: string) {
   const history = createMemoryHistory({ initialEntries: [path] });
   const router = createAppRouter({ queryClient, history });
   const user = userEvent.setup();
-  render(<App router={router} queryClient={queryClient} />);
-  return { router, queryClient, user };
+  const { unmount } = render(<App router={router} queryClient={queryClient} />);
+  return { router, queryClient, user, unmount };
 }
