@@ -193,7 +193,7 @@ export const zRegisterOrgResponse = z.object({
  */
 export const zListTariffsResponse = z.object({
     items: z.array(z.object({
-        name: z.string().min(1).max(60),
+        name: z.string(),
         description: z.string().max(300).nullable(),
         terms: z.array(z.int().gte(3).lte(60)).min(1).max(24),
         markup: z.union([
@@ -292,7 +292,7 @@ export const zCreateTariffBody = z.object({
  * Default Response
  */
 export const zCreateTariffResponse = z.object({
-    name: z.string().min(1).max(60),
+    name: z.string(),
     description: z.string().max(300).nullable(),
     terms: z.array(z.int().gte(3).lte(60)).min(1).max(24),
     markup: z.union([
@@ -348,7 +348,7 @@ export const zGetTariffPath = z.object({
  * Default Response
  */
 export const zGetTariffResponse = z.object({
-    name: z.string().min(1).max(60),
+    name: z.string(),
     description: z.string().max(300).nullable(),
     terms: z.array(z.int().gte(3).lte(60)).min(1).max(24),
     markup: z.union([
@@ -450,7 +450,7 @@ export const zUpdateTariffPath = z.object({
  * Default Response
  */
 export const zUpdateTariffResponse = z.object({
-    name: z.string().min(1).max(60),
+    name: z.string(),
     description: z.string().max(300).nullable(),
     terms: z.array(z.int().gte(3).lte(60)).min(1).max(24),
     markup: z.union([

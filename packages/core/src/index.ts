@@ -27,6 +27,7 @@ export {
 export { type ScheduleSource, schedule } from "./installments/schedule";
 export { type Split, split } from "./installments/split";
 export {
+  DOWN_BP_MAX,
   type LowestMonthly,
   lowestMonthly,
   MARKUP_BP_MAX,
@@ -34,6 +35,8 @@ export {
   PAYMENT_ROUNDS,
   quoteAllTerms,
   quoteTariff,
+  type SuggestedOption,
+  suggestOptions,
   type Tariff,
   type TariffField,
   type TariffIssue,

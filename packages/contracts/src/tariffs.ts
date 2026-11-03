@@ -60,9 +60,23 @@ const paymentRoundSchema = z
   .union(PAYMENT_ROUNDS_KOP.map((value) => z.literal(value)))
   .meta({ description: "Кратность платежа: 1, 10, 50 или 100 ₽" });
 
+/** Слова и знаки, которых не бывает в исламской рассрочке, — клиенту их не показываем. */
+const NOT_FOR_CLIENT = /%|кредит|за[её]м|процент|ставк|переплат|пени|пеня/i;
+const clientSafe = (value: string) => !NOT_FOR_CLIENT.test(value);
+
 /** Все поля условий; обязательные — для замены целиком (PUT). */
 const tariffFields = {
-  name: z.string().trim().min(1).max(60).refine(visible, { message: "недопустимые символы" }),
+  /** Название видят клиенты (04 §3): без «%» и без слов, которых в рассрочке нет (D-054). */
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(60)
+    .refine(visible, { message: "недопустимые символы" })
+    .refine(clientSafe, {
+      message:
+        "Название видят клиенты: без знака % и слов «кредит», «процент», «ставка», «переплата»",
+    }),
   /** Пустое после обрезки — «описания нет». */
   description: z
     .string()
@@ -112,6 +126,8 @@ export const tariffBodySchema = z.object({
  * а превращение работает только на вход (zod 4: ZodEncodeError).
  */
 export const tariffSchema = tariffReplaceBodySchema.extend({
+  // Ответ — как есть: проверка слов действует на ввод, старые названия не роняют ответ.
+  name: z.string(),
   description: z.string().max(300).nullable(),
   id: z.uuid(),
   sort: z.int(),

@@ -9,6 +9,7 @@ import {
   quoteAllTerms,
   quoteTariff,
   RUB,
+  suggestOptions,
   type Tariff,
   type TariffIssueCode,
   tariffFromKop,
@@ -341,6 +342,9 @@ describe("validateTariff — нельзя сохранить неверный т
     expect(codes({ ...standard, priceMax: rub(999) })).toEqual(["price_bounds_invalid"]);
     expect(codes({ ...standard, minDownBp: 9000 })).toEqual(["down_bounds_invalid"]);
     expect(codes({ ...standard, maxDownBp: 10_001 })).toEqual(["down_bounds_invalid"]);
+    // «До 100 %» — на рассрочку не остаётся ничего.
+    expect(codes({ ...standard, maxDownBp: 10_000 })).toEqual(["down_bounds_invalid"]);
+    expect(codes({ ...standard, maxDownBp: 9_900 })).toEqual([]);
     expect(codes({ ...standard, minDownBp: -1 })).toEqual(["down_bounds_invalid"]);
     // Взнос «от» — вся цена: платить частями нечего.
     expect(codes({ ...standard, minDownBp: 10_000, maxDownBp: 10_000 })).toEqual([
@@ -412,5 +416,79 @@ describe("tariffFromKop — условия из API в ядро", () => {
       mode: "price_ranges",
       ranges: [{ from: rub(1_000), to: rub(20_000), amounts: { 4: rub(3_000) } }],
     });
+  });
+});
+
+describe("suggestOptions — «подобрать под платёж» (04 §4.4)", () => {
+  it("по каждому сроку — наименьший взнос, при котором платёж не больше желаемого", () => {
+    const options = suggestOptions(standard, rub(45_990), rub(6_000), 5);
+    // 10 мес хватает минимального взноса; 6 и 3 мес — взнос побольше.
+    expect(options.map((o) => [o.termMonths, o.quote.down, o.quote.regular])).toEqual([
+      [10, rub(9_198), rub(4_650)],
+      [6, rub(15_482), rub(6_000)],
+      [3, rub(29_626), rub(6_000)],
+    ]);
+    // Рубль меньше — уже больше желаемого: взнос действительно наименьший.
+    const six = quoteTariff(standard, { price: rub(45_990), termMonths: 6, down: rub(15_481) });
+    expect(six.regular > rub(6_000)).toBe(true);
+  });
+
+  it("на каждом варианте и на случайных ценах: платёж ≤ желаемого, взнос на рубль меньше — уже нет", () => {
+    for (let price = 1_000; price <= 400_000; price += 13_777) {
+      for (const desired of [500, 2_000, 9_000]) {
+        for (const option of suggestOptions(standard, rub(price), rub(desired), 10)) {
+          expect(option.quote.regular <= rub(desired)).toBe(true);
+          if (option.quote.down > option.quote.minDown) {
+            const less = quoteTariff(standard, {
+              price: rub(price),
+              termMonths: option.termMonths,
+              down: option.quote.down - RUB,
+            });
+            expect(less.regular > rub(desired)).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it("сначала меньший взнос; при равном — короче срок; не больше limit", () => {
+    const cheap: Tariff = {
+      ...standard,
+      terms: [6, 3, 10],
+      rule: { mode: "table", table: { 3: 0, 6: 0, 10: 0 } },
+    };
+    const options = suggestOptions(cheap, rub(10_000), rub(5_000));
+    expect(options.map((o) => o.termMonths)).toEqual([3, 6, 10]);
+    expect(options.every((o) => o.quote.down === rub(2_000))).toBe(true);
+    expect(suggestOptions(cheap, rub(10_000), rub(5_000), 1)).toHaveLength(1);
+  });
+
+  it("цена вне условий, невыполнимый платёж и срок без наценки — пусто или без этого срока", () => {
+    expect(suggestOptions(standard, rub(10), rub(1_000))).toEqual([]);
+    expect(suggestOptions(standard, rub(45_990), rub(1))).toEqual([]);
+    const ranges: Tariff = {
+      ...standard,
+      terms: [3, 6],
+      rule: {
+        mode: "price_ranges",
+        ranges: [{ from: rub(1_000), to: rub(100_000), amounts: { 3: rub(2_000) } }],
+      },
+    };
+    expect(suggestOptions(ranges, rub(30_000), rub(20_000)).map((o) => o.termMonths)).toEqual([3]);
+    const narrow: Tariff = { ...standard, minDownBp: 9_999, maxDownBp: 9_999 };
+    expect(suggestOptions(narrow, rub(1_001), rub(1_000))).toEqual([]);
+  });
+
+  it("старые условия со взносом до 100 %: варианты есть, взнос всегда меньше цены", () => {
+    const full: Tariff = { ...standard, maxDownBp: 10_000 };
+    const options = suggestOptions(full, rub(45_990), rub(6_000));
+    expect(options.length).toBeGreaterThan(0);
+    expect(options.every((o) => o.quote.down < rub(45_990))).toBe(true);
+  });
+
+  it("желаемый платёж — больше нуля; не ошибку ядра не глотает", () => {
+    expectCode(() => suggestOptions(standard, rub(45_990), 0n), "invalid_argument");
+    const broken = { ...standard, rule: { mode: "table", table: null } } as unknown as Tariff;
+    expect(() => suggestOptions(broken, rub(45_990), rub(5_000))).toThrow(TypeError);
   });
 });

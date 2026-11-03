@@ -51,6 +51,7 @@ import {
 import { STOCK_OPTIONS, useCanEditProducts } from "./products-page";
 
 const PRODUCTS_PATH: string = sectionById("products").path;
+const CALCULATOR_PATH: string = sectionById("calculator").path;
 const MAX_PHOTOS = 10;
 
 /** Товар сохранён, а часть фото — нет: повторное «Сохранить» догрузит их. */
@@ -446,6 +447,7 @@ function ProductEditor({
           tariffs={tariffs.data}
           tariffsError={tariffs.isError}
           onRetry={() => void tariffs.refetch()}
+          {...(product ? { productId: product.id } : {})}
         />
       </div>
 
@@ -815,7 +817,9 @@ function MiniCalculator({
   tariffs,
   tariffsError,
   onRetry,
+  productId,
 }: {
+  productId?: string;
   priceKop: number | null;
   enabled: boolean;
   tariffs: TariffDto[] | undefined;
@@ -923,6 +927,15 @@ function MiniCalculator({
           <p className="text-small text-mute tabular">
             Первый взнос от {formatRub(options[0].quote.minDown)}
           </p>
+        ) : null}
+        {productId ? (
+          <Link
+            to={CALCULATOR_PATH}
+            search={{ product: productId }}
+            className="flex min-h-touch w-fit items-center text-small text-brand underline-offset-4 hover:underline"
+          >
+            Посчитать с другим взносом — в калькуляторе
+          </Link>
         ) : null}
       </div>
     );

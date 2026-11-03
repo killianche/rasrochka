@@ -14,6 +14,7 @@ import {
 import { SECTIONS, type SectionId } from "@/access/sections";
 import { session } from "@/api/session";
 import { LoginPage } from "@/features/auth/login-page";
+import { CalculatorPage } from "@/features/calculator/calculator-page";
 import { RegisterStorePage } from "@/features/org/register-page";
 import { ImportPage } from "@/features/products/import-page";
 import { PhotosPage } from "@/features/products/photos-page";
@@ -73,6 +74,7 @@ const homeRoute = createRoute({
 /** Разделы, у которых уже есть свой экран; остальные — честная заглушка. */
 const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
   tariffs: () => <TariffsPage />,
+  calculator: () => <CalculatorPage />,
   products: () => <ProductsPage />,
 };
 

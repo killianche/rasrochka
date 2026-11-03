@@ -5,6 +5,8 @@ import {
   orgRegisterBodySchema,
   otpStartResponseSchema,
   otpVerifyBodySchema,
+  tariffReplaceBodySchema,
+  tariffSchema,
 } from "./index";
 
 const OTP_ID = "169c7157-fb46-4c86-9e5d-3a67465bc742";
@@ -90,5 +92,25 @@ describe("регистрация магазина", () => {
     expect(orgRegisterBodySchema.safeParse({ ...ok, inn: "060101234567" }).success).toBe(true);
     expect(orgRegisterBodySchema.safeParse({ ...ok, inn: "06010123456" }).success).toBe(false);
     expect(orgRegisterBodySchema.safeParse({ ...ok, inn: "06010l2345" }).success).toBe(false);
+  });
+});
+
+describe("название условий видят клиенты (D-054)", () => {
+  const name = tariffReplaceBodySchema.shape.name;
+  it("без знака % и слов, которых нет в исламской рассрочке", () => {
+    expect(name.safeParse("Экспресс").success).toBe(true);
+    for (const bad of [
+      "Рассрочка 0 %",
+      "Без процентов",
+      "Кредит на 12 мес",
+      "Заём",
+      "Без переплаты",
+    ]) {
+      expect(name.safeParse(bad).success, bad).toBe(false);
+    }
+  });
+
+  it("ответ со старым названием не падает", () => {
+    expect(tariffSchema.shape.name.safeParse("Старое 0 %").success).toBe(true);
   });
 });

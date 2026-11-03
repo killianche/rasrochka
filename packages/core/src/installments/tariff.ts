@@ -34,6 +34,8 @@ export interface Tariff {
 /** D-030: минимум 3 ежемесячных платежа; 60 месяцев — разумный предел сверху. */
 export const TERM_MIN = 3;
 export const TERM_MAX = 60;
+/** Первый взнос — не больше 99 % цены: что-то должно остаться на рассрочку. */
+export const DOWN_BP_MAX = 9_900;
 /** Наценка за весь срок — не больше ×11 цены (100 000 bp): защита от опечатки. */
 export const MARKUP_BP_MAX = 100_000;
 /** Наценка в месяц — не больше 100 % (10 000 bp), как ограничивает база. */
@@ -120,6 +122,63 @@ export function lowestMonthly(tariff: Tariff, price: bigint): LowestMonthly | nu
     }
   }
   return best;
+}
+
+export interface SuggestedOption {
+  termMonths: number;
+  quote: Quote;
+}
+
+/**
+ * «Подобрать под платёж» (04 §4.4): клиент может платить не больше desired в
+ * месяц. Для каждого срока — наименьший первый взнос (в целых рублях, в
+ * границах тарифа), при котором обычный платёж не больше desired. Платёж не
+ * растёт при большем взносе (наценка не растёт с меньшим остатком), поэтому
+ * взнос ищется делением пополам — 30 котировок на срок, мгновенно на
+ * устройстве. Варианты: сначала с меньшим взносом, при равном — короче срок;
+ * не больше limit. Пусто — цена вне условий или даже наибольший взнос не
+ * помогает.
+ */
+export function suggestOptions(
+  tariff: Tariff,
+  price: bigint,
+  desired: bigint,
+  limit = 3,
+): SuggestedOption[] {
+  if (desired <= 0n)
+    throw new CoreError("invalid_argument", "Желаемый платёж должен быть больше нуля");
+  if (price < tariff.priceMin || price > tariff.priceMax) return [];
+  const { minDown, maxDown } = downRange({
+    price,
+    minDownBp: tariff.minDownBp,
+    maxDownBp: tariff.maxDownBp,
+    allowZeroDown: tariff.allowZeroDown,
+  });
+  const options: SuggestedOption[] = [];
+  for (const termMonths of [...tariff.terms].sort((a, b) => a - b)) {
+    const at = (rubles: bigint) => quoteTariff(tariff, { price, termMonths, down: rubles * RUB });
+    let lo = minDown / RUB;
+    // Взнос, равный цене, — уже не рассрочка (старые условия «до 100 %»).
+    const below = price / RUB - 1n;
+    // biome-ignore lint/complexity/useMathMinMax: bigint — Math.min с ним не работает
+    let hi = maxDown / RUB < below ? maxDown / RUB : below;
+    try {
+      if (lo > hi || at(hi).regular > desired) continue;
+      while (lo < hi) {
+        const mid = (lo + hi) / 2n;
+        if (at(mid).regular <= desired) hi = mid;
+        else lo = mid + 1n;
+      }
+      options.push({ termMonths, quote: at(lo) });
+    } catch (error) {
+      // По этому сроку посчитать нельзя (нет наценки для цены) — остальные считаются.
+      if (!(error instanceof CoreError)) throw error;
+    }
+  }
+  // Разница взносов — копейки до 10¹¹: в number точна.
+  return options
+    .sort((a, b) => Number(a.quote.down - b.quote.down) || a.termMonths - b.termMonths)
+    .slice(0, limit);
 }
 
 export type TariffIssueCode =
@@ -323,11 +382,13 @@ export function validateTariff(tariff: Tariff): TariffIssue[] {
       code: "down_bounds_invalid",
       message: "Первый взнос: «от» не больше «до», обе границы — от 0 до всей цены",
     });
-  } else if (minDownBp === 10_000) {
+  } else if (maxDownBp > DOWN_BP_MAX) {
+    // Взнос «до 100 %» оставляет на рассрочку 0 ₽: калькулятор показал бы
+    // такой вариант, а посчитать его нельзя.
     issues.push({
       field: "down",
       code: "down_bounds_invalid",
-      message: "Первый взнос «от» должен быть меньше всей цены, иначе платить частями нечего",
+      message: "Первый взнос — не больше 99 % цены, иначе платить частями нечего",
     });
   }
   if (!isWholeRubles(tariff.minMarkup)) {

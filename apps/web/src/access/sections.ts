@@ -8,6 +8,7 @@
 // админку фазы 0; права на действия проверяет сервер.
 import {
   Bell,
+  Calculator,
   CalendarDays,
   ChartColumn,
   FileText,
@@ -54,6 +55,7 @@ export interface Viewer {
 
 export type SectionId =
   | "today"
+  | "calculator"
   | "contracts"
   | "products"
   | "clients"
@@ -91,6 +93,18 @@ export const SECTIONS: readonly Section[] = [
     empty: {
       title: "На сегодня ничего нет",
       text: "Здесь появятся платежи, которые ждём сегодня, просрочка и сообщения клиентов об оплате.",
+    },
+  },
+  {
+    id: "calculator",
+    area: "cabinet",
+    path: "/calculator",
+    title: "Калькулятор",
+    icon: Calculator,
+    roles: EVERY_ROLE,
+    empty: {
+      title: "Калькулятор",
+      text: "Цена товара → платёж в месяц по условиям магазина.",
     },
   },
   {
