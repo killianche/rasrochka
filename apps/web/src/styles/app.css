@@ -1,0 +1,205 @@
+/*
+ * Тема Tailwind из токенов «Премиум» (09 §10). Значения живут в
+ * virtual:tokens.css (генерирует @rasrochka/tokens); здесь только имена
+ * классов. Палитра, радиусы, кегли и тени Tailwind по умолчанию выключены:
+ * в разметке бывают только токены — bg-surface, text-ink, rounded-lg, text-body.
+ */
+@import "tailwindcss";
+@import "./fonts.css";
+
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --ease-*: initial;
+  --animate-*: initial;
+
+  /* Раскладка веба: ширина бокового меню, колонки формы входа и содержимого. */
+  --spacing-sidebar: 288px;
+  --spacing-form: 400px;
+  --spacing-content: 880px;
+}
+
+/* Служебная анимация (пульс скелетона, вращение, мигание курсора) — длительности из токенов движения. */
+@theme inline {
+  --animate-pulse: pulse calc(var(--duration-count) * 2) var(--ease) infinite;
+  --animate-spin: spin var(--duration-count) linear infinite;
+  --animate-caret-blink: caret-blink calc(var(--duration-count) * 1.5) ease-out infinite;
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes caret-blink {
+    0%,
+    70%,
+    100% {
+      opacity: 1;
+    }
+    20%,
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+@theme inline reference {
+  --font-sans: var(--font-sans);
+
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-surface-pressed: var(--color-surface-pressed);
+  --color-sheet: var(--color-sheet);
+  --color-thumb: var(--color-thumb);
+  --color-ink: var(--color-ink);
+  --color-mute: var(--color-mute);
+  --color-hairline: var(--color-hairline);
+  --color-field-edge: var(--color-field-edge);
+  --color-brand: var(--color-brand);
+  --color-on-brand: var(--color-on-brand);
+  --color-brand-pressed: var(--color-brand-pressed);
+  --color-brand-soft: var(--color-brand-soft);
+  --color-brand-soft-ink: var(--color-brand-soft-ink);
+  --color-badge: var(--color-badge);
+  --color-badge-ink: var(--color-badge-ink);
+  --color-outline: var(--color-outline);
+  --color-danger: var(--color-danger);
+  --color-danger-ink: var(--color-danger-ink);
+  --color-danger-soft: var(--color-danger-soft);
+  --color-warning-ink: var(--color-warning-ink);
+  --color-warning-soft: var(--color-warning-soft);
+  --color-scrim: var(--color-scrim);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-full: var(--radius-full);
+
+  --spacing-xxs: var(--space-xxs);
+  --spacing-xs: var(--space-xs);
+  --spacing-sm: var(--space-sm);
+  --spacing-md: var(--space-md);
+  --spacing-lg: var(--space-lg);
+  --spacing-xl: var(--space-xl);
+  --spacing-xxl: var(--space-xxl);
+  --spacing-xxxl: var(--space-xxxl);
+
+  --spacing-touch: var(--size-touch);
+  --spacing-button: var(--size-button);
+  --spacing-input: var(--size-input);
+  --spacing-row: var(--size-list-row);
+  --spacing-initials: var(--size-initials);
+  --spacing-icon: var(--size-icon);
+  --spacing-icon-sm: var(--size-icon-small);
+  --spacing-icon-md: var(--size-icon-medium);
+
+  --text-display: var(--font-size-display);
+  --text-display--line-height: var(--line-height-display);
+  --text-display--font-weight: var(--font-weight-display);
+  --text-display--letter-spacing: var(--letter-spacing-display);
+  --text-title: var(--font-size-title);
+  --text-title--line-height: var(--line-height-title);
+  --text-title--font-weight: var(--font-weight-title);
+  --text-title--letter-spacing: var(--letter-spacing-title);
+  --text-heading: var(--font-size-heading);
+  --text-heading--line-height: var(--line-height-heading);
+  --text-heading--font-weight: var(--font-weight-heading);
+  --text-heading--letter-spacing: var(--letter-spacing-heading);
+  --text-body-strong: var(--font-size-body-strong);
+  --text-body-strong--line-height: var(--line-height-body-strong);
+  --text-body-strong--font-weight: var(--font-weight-body-strong);
+  --text-body-strong--letter-spacing: var(--letter-spacing-body-strong);
+  --text-body: var(--font-size-body);
+  --text-body--line-height: var(--line-height-body);
+  --text-body--font-weight: var(--font-weight-body);
+  --text-body--letter-spacing: var(--letter-spacing-body);
+  --text-small: var(--font-size-small);
+  --text-small--line-height: var(--line-height-small);
+  --text-small--font-weight: var(--font-weight-small);
+  --text-small--letter-spacing: var(--letter-spacing-small);
+  --text-small-strong: var(--font-size-small-strong);
+  --text-small-strong--line-height: var(--line-height-small-strong);
+  --text-small-strong--font-weight: var(--font-weight-small-strong);
+  --text-small-strong--letter-spacing: var(--letter-spacing-small-strong);
+  --text-caption: var(--font-size-caption);
+  --text-caption--line-height: var(--line-height-caption);
+  --text-caption--font-weight: var(--font-weight-caption);
+  --text-caption--letter-spacing: var(--letter-spacing-caption);
+
+  --ease-premium: var(--ease);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+    letter-spacing: var(--letter-spacing-body);
+  }
+
+  /* Видимый фокус с клавиатуры — край цвета бренда. */
+  :focus-visible {
+    outline: var(--size-selected-edge) solid var(--color-brand);
+    outline-offset: var(--size-selected-edge);
+  }
+
+  ::selection {
+    background-color: var(--color-brand-soft);
+    color: var(--color-brand-soft-ink);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Появление блоков экрана (09 §6): 420 мс, сдвиг 12 → 0, ступенька 60 мс. */
+@utility rise {
+  animation: rise var(--duration-rise) var(--ease) both;
+  animation-delay: calc(var(--rise-step, 0) * var(--duration-step));
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise-offset));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Уменьшение движения: сразу конечный вид (не 0.01ms — ломает снимки). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

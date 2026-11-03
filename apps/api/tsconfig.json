@@ -1,0 +1,10 @@
+{
+  "extends": "@rasrochka/config/tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // DOM — только ради типов fetch (BodyInit) в сгенерированном клиенте, который
+    // тесты API вызывают против сервера.
+    "lib": ["ES2023", "DOM"]
+  },
+  "include": ["src", "test", "scripts", "*.ts"]
+}

@@ -1,0 +1,686 @@
+// Галерея UI-кита /dev/ui: все компоненты в их состояниях на синтетических
+// данных макета «Премиум». Живёт в ui-native, чтобы клиентское и
+// бизнес-приложение показывали одно и то же; различается только верх экрана —
+// главная клиента или «Сегодня» магазина. Переключатели сверху: тема,
+// крупный шрифт ×2, уменьшение движения.
+
+import { formatRub } from "@rasrochka/core";
+import { radius, size, space } from "@rasrochka/tokens";
+import { type ReactNode, useState } from "react";
+import { View } from "react-native";
+import { AppErrorBoundary } from "../components/AppErrorBoundary";
+import { AppText } from "../components/AppText";
+import { Badge } from "../components/Badge";
+import { Button } from "../components/Button";
+import { Card } from "../components/Card";
+import { Chip } from "../components/Chip";
+import { Icon } from "../components/Icon";
+import { Initials } from "../components/Initials";
+import { Input } from "../components/Input";
+import {
+  Bell,
+  ChevronRight,
+  Clock,
+  Inbox,
+  Lock,
+  MessageCircle,
+  Phone,
+  Plus,
+  ScanLine,
+  TriangleAlert,
+} from "../components/icons";
+import { LinkButton } from "../components/LinkButton";
+import { ListRow } from "../components/ListRow";
+import { MaterialCard } from "../components/MaterialCard";
+import { ProductPhoto } from "../components/ProductPhoto";
+import { QuickAction } from "../components/QuickAction";
+import { Screen } from "../components/Screen";
+import { ScreenHeader } from "../components/ScreenHeader";
+import { SearchField } from "../components/SearchField";
+import { SegmentedControl } from "../components/SegmentedControl";
+import { Sheet, SheetSurface } from "../components/Sheet";
+import { SkeletonList } from "../components/Skeleton";
+import { EmptyState, ErrorState, OfflineBanner } from "../components/States";
+import { PAYMENT_STATUSES, StatusPill } from "../components/StatusPill";
+import { Appear } from "../motion/Appear";
+import { ContractRow } from "../rasrochka/ContractRow";
+import { CountUpMoney } from "../rasrochka/CountUpMoney";
+import { Money } from "../rasrochka/Money";
+import { ProgressLine } from "../rasrochka/ProgressLine";
+import { ScheduleList } from "../rasrochka/ScheduleList";
+import { type ThemeMode, useTheme } from "../theme/ThemeProvider";
+import { CONTRACTS, PHOTO_CREDITS, PHOTOS, PRICE, SCHEDULE, SCHEDULE_LATE } from "./demo";
+
+const NB = " ";
+
+export type GalleryApp = "client" | "business";
+
+export interface UiGalleryProps {
+  app: GalleryApp;
+}
+
+export function UiGallery({ app }: UiGalleryProps) {
+  return (
+    <Screen testID="ui-gallery">
+      <ScreenHeader
+        title={app === "client" ? "Рассрочки" : "Сегодня"}
+        action={{ icon: Bell, label: "Уведомления" }}
+      />
+      <DevPanel app={app} />
+      {app === "client" ? <ClientTop /> : <BusinessTop />}
+      <ContractDetail />
+      <Statuses />
+      <Buttons />
+      <ChipsAndSegments />
+      <Fields />
+      <PhotosAndPeople />
+      <SheetDemo />
+      <StatesDemo />
+      <TypeScale />
+      <AppText variant="caption" tone="mute" style={{ marginTop: space.xxl }}>
+        {PHOTO_CREDITS}
+      </AppText>
+    </Screen>
+  );
+}
+
+// ——— Обвязка ———
+
+function Section({
+  title,
+  children,
+  gap = space.sm,
+}: {
+  title: string;
+  children: ReactNode;
+  gap?: number;
+}) {
+  return (
+    <View style={{ marginTop: space.xxl, gap }}>
+      <AppText variant="heading" role="heading">
+        {title}
+      </AppText>
+      {children}
+    </View>
+  );
+}
+
+function Wrap({ children, gap = space.sm }: { children: ReactNode; gap?: number }) {
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap }}>
+      {children}
+    </View>
+  );
+}
+
+/** Строка «ключ — значение» с суммой справа. */
+function KeyValue({
+  label,
+  kop,
+  strong = false,
+}: {
+  label: string;
+  kop: bigint;
+  strong?: boolean;
+}) {
+  return (
+    <View
+      style={{ flexDirection: "row", alignItems: "baseline", gap: space.md, minHeight: space.xl }}
+    >
+      <AppText
+        variant={strong ? "smallStrong" : "small"}
+        tone={strong ? "ink" : "mute"}
+        style={{ flex: 1 }}
+      >
+        {label}
+      </AppText>
+      <Money kop={kop} variant={strong ? "smallStrong" : "small"} />
+    </View>
+  );
+}
+
+const THEME_ITEMS: { value: ThemeMode; label: string }[] = [
+  { value: "system", label: "Как в системе" },
+  { value: "light", label: "Светлая" },
+  { value: "dark", label: "Тёмная" },
+];
+
+function DevPanel({ app }: { app: GalleryApp }) {
+  const theme = useTheme();
+  return (
+    // На canvas, а не в карточке: мягкие сегменты и чипы — это surface.
+    <View style={{ marginTop: space.xs, gap: space.sm }}>
+      <AppText variant="small" tone="mute">
+        {`Галерея UI-кита · ${app === "client" ? "клиентское приложение" : "бизнес-приложение"}`}
+      </AppText>
+      <SegmentedControl
+        label="Тема оформления"
+        items={THEME_ITEMS}
+        value={theme.mode}
+        onChange={theme.setMode}
+        sizing="content"
+      />
+      <Wrap>
+        <Chip
+          toggle
+          label="Крупный шрифт"
+          selected={theme.largeText}
+          onPress={() => theme.setLargeText(!theme.largeText)}
+        />
+        <Chip
+          toggle
+          label="Уменьшить движение"
+          selected={theme.forceReduceMotion}
+          onPress={() => theme.setForceReduceMotion(!theme.forceReduceMotion)}
+        />
+      </Wrap>
+    </View>
+  );
+}
+
+// ——— Верх экрана: главная клиента ———
+
+function ClientTop() {
+  return (
+    <>
+      <Appear index={0} style={{ marginTop: space.xl }}>
+        <MaterialCard>
+          <CountUpMoney kop={8496800n} variant="display" tone="onMaterial" />
+          <AppText tone="onMaterialSecondary" style={{ marginTop: space.xs }}>
+            осталось по 3 рассрочкам
+          </AppText>
+          <AppText tone="onMaterial" style={{ marginTop: space.xxs }}>
+            {"Ближайший платёж "}
+            <AppText variant="bodyStrong" tone="onMaterial" numeric>
+              {`5${NB}декабря, ${formatRub(710000n)}`}
+            </AppText>
+          </AppText>
+        </MaterialCard>
+      </Appear>
+
+      <Appear index={1} style={{ marginTop: space.xxl }}>
+        <Card>
+          <View style={{ flexDirection: "row", alignItems: "flex-start", gap: space.md }}>
+            <Icon icon={TriangleAlert} tone="danger" />
+            <View style={{ flex: 1 }}>
+              <AppText variant="bodyStrong" tone="dangerInk" role="heading">
+                {`Просрочен платёж ${formatRub(590000n)}`}
+              </AppText>
+              <AppText variant="small" tone="mute">
+                {`Бытовая техника Сунжа, 3${NB}дня`}
+              </AppText>
+            </View>
+          </View>
+          <View style={{ marginTop: space.lg }}>
+            <Wrap gap={space.md}>
+              <Button title="Как оплатить" />
+              <LinkButton title="Мне трудно платить" />
+            </Wrap>
+          </View>
+        </Card>
+      </Appear>
+
+      <Appear index={2}>
+        <Section title="Мои рассрочки" gap={0}>
+          {CONTRACTS.map((contract, i) => (
+            <ContractRow
+              key={contract.key}
+              title={contract.title}
+              store={contract.store}
+              photo={contract.photo}
+              remainingKop={contract.remainingKop}
+              next={"next" in contract ? contract.next : undefined}
+              overdue={"overdue" in contract}
+              separator={i > 0}
+              onPress={() => {}}
+            />
+          ))}
+        </Section>
+      </Appear>
+    </>
+  );
+}
+
+// ——— Верх экрана: «Сегодня» магазина ———
+
+function BusinessTop() {
+  return (
+    <>
+      <AppText tone="mute" style={{ marginTop: space.xl }}>
+        {`Среда, 2${NB}декабря`}
+      </AppText>
+      <Appear index={0} style={{ marginTop: space.md }}>
+        <CountUpMoney kop={2140000n} variant="display" />
+        <AppText tone="mute" style={{ marginTop: space.xs }}>
+          принято сегодня
+        </AppText>
+        <AppText style={{ marginTop: space.xxs }}>
+          {"Ждём ещё 12 платежей на "}
+          <AppText variant="bodyStrong" numeric>
+            {formatRub(4530000n)}
+          </AppText>
+        </AppText>
+        <View style={{ flexDirection: "row", gap: space.lg, marginTop: space.md }}>
+          <QuickAction icon={Plus} label="Новая рассрочка" />
+          <QuickAction icon={ScanLine} label="Сканировать QR" />
+        </View>
+      </Appear>
+
+      <Appear index={1} style={{ marginTop: space.lg }}>
+        <Card>
+          <AppText variant="heading" role="heading">
+            Проверьте оплату
+          </AppText>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "baseline",
+              gap: space.md,
+              marginTop: space.xs,
+            }}
+          >
+            <AppText style={{ flex: 1 }}>Зарема Евлоева</AppText>
+            <Money kop={710000n} variant="strong" />
+          </View>
+          <AppText variant="small" tone="mute">
+            Перевод по СБП, есть скриншот
+          </AppText>
+          <View
+            style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm, marginTop: space.md }}
+          >
+            <Button title="Подтвердить" style={{ flexGrow: 1, flexBasis: "40%" }} />
+            <Button title="Не нашёл" variant="outline" style={{ flexGrow: 1, flexBasis: "40%" }} />
+          </View>
+        </Card>
+      </Appear>
+
+      <Appear index={2} style={{ marginTop: space.xl, gap: space.sm }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+          <Icon icon={TriangleAlert} tone="danger" />
+          <AppText variant="heading" tone="dangerInk" role="heading" style={{ flexShrink: 1 }}>
+            {`Просрочено ${formatRub(1420000n)}`}
+          </AppText>
+        </View>
+        <Card variant="list">
+          <ListRow
+            title="Ахмед Мальсагов"
+            subtitle={`${formatRub(590000n)}, 3${NB}дня`}
+            trailing={<Chip label="Позвонить" variant="outline" icon={Phone} />}
+          />
+          <ListRow
+            separator
+            title="Луиза Аушева"
+            subtitle={`${formatRub(710000n)}, 9${NB}дней`}
+            trailing={
+              <View style={{ flexDirection: "row", alignItems: "center", gap: space.xxs }}>
+                <AppText variant="small">Просит отсрочку</AppText>
+                <Icon icon={ChevronRight} size={size.iconSmall} />
+              </View>
+            }
+            onPress={() => {}}
+          />
+          <ListRow
+            separator
+            title="Ещё 1 клиент"
+            trailing={<Money kop={120000n} />}
+            onPress={() => {}}
+          />
+        </Card>
+      </Appear>
+
+      <Appear index={3} style={{ marginTop: space.xxl }}>
+        <AppText variant="small" tone="mute" style={{ marginBottom: space.sm }}>
+          Итог в оформлении договора
+        </AppText>
+        <MaterialCard>
+          <View
+            style={{
+              flexDirection: "row",
+              flexWrap: "wrap",
+              alignItems: "baseline",
+              columnGap: space.sm,
+            }}
+          >
+            <Money kop={710000n} variant="display" tone="onMaterial" />
+            <AppText variant="heading" tone="onMaterial">
+              в месяц
+            </AppText>
+          </View>
+          <AppText variant="small" tone="onMaterialSecondary" style={{ marginTop: space.xs }}>
+            {`5 платежей по ${formatRub(710000n)} и последний ${formatRub(696800n)}`}
+          </AppText>
+          <AppText variant="small" tone="onMaterialSecondary">
+            {`Первый платёж 5${NB}января`}
+          </AppText>
+        </MaterialCard>
+      </Appear>
+    </>
+  );
+}
+
+// ——— Общие разделы ———
+
+function ContractDetail() {
+  return (
+    <Section title="Договор" gap={space.md}>
+      <ScreenHeader variant="detail" backLabel="Рассрочки" />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+        <ProductPhoto source={PHOTOS.phone} size="header" />
+        <View style={{ flex: 1 }}>
+          <AppText variant="heading">Samsung Galaxy A55</AppText>
+          <AppText variant="small" tone="mute">
+            Договор А-000123
+          </AppText>
+        </View>
+      </View>
+      <View>
+        <Money kop={PRICE.remainingKop} variant="display" />
+        <AppText tone="mute" style={{ marginTop: space.xs }}>
+          {`осталось из ${formatRub(PRICE.financedKop)}`}
+        </AppText>
+        <ProgressLine
+          paidKop={PRICE.paidKop}
+          totalKop={PRICE.financedKop}
+          style={{ marginTop: space.md }}
+        />
+      </View>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.md }}>
+        <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: "45%" }}>
+          <AppText variant="bodyStrong">Электроника Назрань</AppText>
+          <AppText variant="small" tone="mute">
+            пр. Базоркина, 12
+          </AppText>
+        </View>
+        <View style={{ flexDirection: "row", gap: space.sm }}>
+          <QuickAction icon={Phone} label="Позвонить" />
+          <QuickAction icon={MessageCircle} label="Написать" />
+        </View>
+      </View>
+      <ScheduleList items={SCHEDULE} />
+      <Card style={{ paddingVertical: space.md }}>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: space.sm,
+            marginBottom: space.xs,
+          }}
+        >
+          <Icon icon={Lock} size={size.iconSmall} />
+          <AppText variant="smallStrong" style={{ flexShrink: 1 }}>
+            {`Цена закреплена 5${NB}сентября 2026`}
+          </AppText>
+        </View>
+        <KeyValue label="Цена товара" kop={PRICE.productKop} />
+        <KeyValue label="Наценка" kop={PRICE.markupKop} />
+        <KeyValue label="Стоимость в рассрочку" kop={PRICE.totalKop} strong />
+        <KeyValue label="Первый взнос" kop={PRICE.downKop} />
+      </Card>
+      <AppText variant="small" tone="mute">
+        График с просрочкой и частичной оплатой
+      </AppText>
+      <ScheduleList items={SCHEDULE_LATE} label="График: Холодильник Atlant" />
+      <Button title="Сообщить об оплате" />
+    </Section>
+  );
+}
+
+function Statuses() {
+  return (
+    <Section title="Статусы и бейджи">
+      <Wrap>
+        {PAYMENT_STATUSES.map((status) => (
+          <StatusPill key={status} status={status} />
+        ))}
+      </Wrap>
+      <Wrap>
+        <StatusPill status="overdue" label={`Просрочка 3${NB}дня`} />
+        <StatusPill status="partial" label={`Оплачено 3${NB}000 из 7${NB}100`} />
+        <Badge label={`через 3${NB}дня`} />
+        <Badge label="Сегодня" icon={Clock} />
+        <Badge label="Закрыта" />
+      </Wrap>
+    </Section>
+  );
+}
+
+function Buttons() {
+  return (
+    <Section title="Кнопки">
+      <Button title="Отправить магазину" />
+      <Wrap>
+        <Button title="Подтвердить" />
+        <Button title="Не нашёл" variant="outline" />
+        <Button title="Позвонить" variant="soft" icon={Phone} />
+      </Wrap>
+      <Wrap>
+        <Button title="Далее" disabled />
+        <Button title="Отправить магазину" loading />
+      </Wrap>
+    </Section>
+  );
+}
+
+function ChipsAndSegments() {
+  const [plan, setPlan] = useState<"express" | "standard" | "economy">("standard");
+  const [term, setTerm] = useState<"3" | "6" | "9" | "12">("6");
+  const [share, setShare] = useState<20 | 30 | null>(null);
+  return (
+    <Section title="Чипы, сегменты, быстрые действия">
+      <AppText variant="small" tone="mute">
+        Тариф
+      </AppText>
+      <SegmentedControl
+        label="Тариф"
+        value={plan}
+        onChange={setPlan}
+        items={[
+          { value: "express", label: "Экспресс" },
+          { value: "standard", label: "Стандарт" },
+          { value: "economy", label: "Эконом" },
+        ]}
+      />
+      <AppText variant="small" tone="mute">
+        Срок
+      </AppText>
+      <SegmentedControl
+        label="Срок"
+        value={term}
+        onChange={setTerm}
+        items={[
+          { value: "3", label: "3 мес" },
+          { value: "6", label: "6 мес" },
+          { value: "9", label: "9 мес" },
+          { value: "12", label: "12 мес" },
+        ]}
+      />
+      <Wrap>
+        <Chip label={`20${NB}%`} selected={share === 20} onPress={() => setShare(20)} />
+        <Chip label={`30${NB}%`} selected={share === 30} onPress={() => setShare(30)} />
+        <Chip label="Позвонить" variant="outline" icon={Phone} />
+      </Wrap>
+      <Wrap gap={space.lg}>
+        <QuickAction icon={Plus} label="Новая рассрочка" />
+        <QuickAction icon={ScanLine} label="Сканировать QR" />
+        <QuickAction icon={Phone} label="Позвонить" />
+        <QuickAction icon={MessageCircle} label="Написать" />
+      </Wrap>
+    </Section>
+  );
+}
+
+function Fields() {
+  const [down, setDown] = useState(`10${NB}000${NB}₽`);
+  const [phone, setPhone] = useState("+7 (928) 123-45");
+  const [query, setQuery] = useState("");
+  return (
+    <Section title="Поля" gap={space.lg}>
+      <Input
+        label="Первый взнос"
+        value={down}
+        onChangeText={setDown}
+        inputMode="numeric"
+        numeric
+        hint={`от 9${NB}198 до 36${NB}792${NB}₽`}
+      />
+      <Input
+        label="Телефон клиента"
+        value={phone}
+        onChangeText={setPhone}
+        inputMode="tel"
+        numeric
+        error="Номер неполный: нужно 10 цифр после +7"
+      />
+      <SearchField value={query} onChangeText={setQuery} placeholder="Имя, телефон или товар" />
+    </Section>
+  );
+}
+
+function PhotosAndPeople() {
+  return (
+    <Section title="Фото товаров и инициалы">
+      <Wrap gap={space.md}>
+        <ProductPhoto source={PHOTOS.phone} size="header" />
+        <ProductPhoto source={PHOTOS.sofa} />
+        <ProductPhoto source={PHOTOS.fridgeAtlant} />
+        <ProductPhoto source={PHOTOS.fridgeLg} />
+        <ProductPhoto />
+      </Wrap>
+      <View
+        style={{ flexDirection: "row", alignItems: "center", gap: space.md, marginTop: space.sm }}
+      >
+        <Initials name="Мурад Албаков" />
+        <View style={{ flex: 1 }}>
+          <AppText variant="heading">Мурад Албаков</AppText>
+          <AppText variant="small" tone="mute" numeric>
+            {`+7${NB}928 •••${NB}45${NB}67, 34${NB}года`}
+          </AppText>
+        </View>
+      </View>
+      <ListRow
+        title="Холодильник LG GA-B509"
+        subtitle={`Следующий платёж 15${NB}декабря`}
+        leading={<ProductPhoto source={PHOTOS.fridgeLg} />}
+        trailing={<Money kop={2130000n} variant="strong" />}
+        trailingSub={
+          <AppText variant="small" tone="mute">
+            осталось
+          </AppText>
+        }
+      />
+    </Section>
+  );
+}
+
+function SheetDemo() {
+  const [open, setOpen] = useState(false);
+  const body = (
+    <>
+      <View style={{ marginTop: space.sm }}>
+        <Money kop={710000n} variant="display" />
+        <AppText tone="mute" style={{ marginTop: space.xs }}>
+          {`платёж 5${NB}декабря`}
+        </AppText>
+      </View>
+      <AppText variant="small" tone="mute" style={{ marginTop: space.lg }}>
+        Магазин проверит перевод и пришлёт чек
+      </AppText>
+      <Button title="Отправить магазину" style={{ marginTop: space.lg }} />
+    </>
+  );
+  return (
+    <Section title="Шторка">
+      <SheetPreview>
+        <SheetSurface title="Сообщить об оплате" onClose={() => {}}>
+          {body}
+        </SheetSurface>
+      </SheetPreview>
+      <Button title="Открыть шторку" variant="soft" onPress={() => setOpen(true)} />
+      <Sheet visible={open} onClose={() => setOpen(false)} title="Сообщить об оплате">
+        {body}
+      </Sheet>
+    </Section>
+  );
+}
+
+/** Шторка в рамке «экрана» под затемнением — как на экране 3 макета. */
+function SheetPreview({ children }: { children: ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={{
+        borderRadius: radius.lg,
+        overflow: "hidden",
+        backgroundColor: colors.canvas,
+        borderWidth: size.hairline,
+        borderColor: colors.hairline,
+      }}
+    >
+      <View style={{ backgroundColor: colors.scrim, paddingTop: space.xxxl }}>{children}</View>
+    </View>
+  );
+}
+
+function Divider() {
+  const { colors } = useTheme();
+  return <View style={{ height: size.hairline, backgroundColor: colors.hairline }} />;
+}
+
+function Fragile({ broken }: { broken: boolean }) {
+  if (broken) throw new Error("Синтетическая ошибка галереи");
+  return (
+    <AppText variant="small" tone="mute">
+      Компонент работает. Нажмите «Сломать», чтобы увидеть запасной экран.
+    </AppText>
+  );
+}
+
+function StatesDemo() {
+  const [broken, setBroken] = useState(false);
+  return (
+    <Section title="Состояния экрана" gap={space.md}>
+      <OfflineBanner updatedAt={`сегодня в 10:14`} />
+      <SkeletonList rows={2} />
+      <EmptyState
+        icon={Inbox}
+        title="Рассрочек пока нет"
+        message="Когда магазин оформит рассрочку, она появится здесь"
+      />
+      <Divider />
+      <ErrorState onRetry={() => {}} />
+      <Divider />
+      <Card>
+        <AppErrorBoundary onReset={() => setBroken(false)}>
+          <Fragile broken={broken} />
+        </AppErrorBoundary>
+        {broken ? null : (
+          <Button
+            title="Сломать"
+            variant="outline"
+            onPress={() => setBroken(true)}
+            style={{ marginTop: space.md }}
+          />
+        )}
+      </Card>
+    </Section>
+  );
+}
+
+function TypeScale() {
+  return (
+    <Section title="Шрифт Inter">
+      <AppText variant="display" numeric>
+        {formatRub(5246800n)}
+      </AppText>
+      <AppText variant="title">Рассрочки</AppText>
+      <AppText variant="heading">Мои рассрочки</AppText>
+      <AppText variant="bodyStrong">Samsung Galaxy A55</AppText>
+      <AppText>Магазин проверит перевод и пришлёт чек</AppText>
+      <AppText variant="small" tone="mute">
+        Электроника Назрань, пр. Базоркина, 12
+      </AppText>
+      <AppText variant="smallStrong">Стандарт</AppText>
+      <AppText variant="caption">Новая рассрочка</AppText>
+    </Section>
+  );
+}

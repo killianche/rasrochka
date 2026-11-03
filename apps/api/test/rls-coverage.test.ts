@@ -1,0 +1,124 @@
+// Страж RLS: правило «новая таблица с org_id без политики — дефект» (CLAUDE.md,
+// docs/11 §4) проверяется по живой базе, а не на ревью. Исключения — явным
+// списком с причиной; любая новая таблица без RLS роняет тест.
+import { sql } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { withRlsContext } from "../src/db/rls";
+import { createTestDatabase, type TestDatabase } from "./support/database";
+import { ids, seedBase } from "./support/fixtures";
+import { seedEveryTable } from "./support/seed-every-table";
+
+/** Таблицы без RLS — сознательно (docs/spec/schema.sql, раздел RLS). */
+const WITHOUT_RLS: Record<string, string> = {
+  users: "модуль входа работает с ней до появления контекста запроса",
+  sessions: "модуль входа: вход и обновление токена — до контекста",
+  devices: "модуль входа: регистрация push-токена своей сессии",
+  otp_codes: "модуль входа: коды до появления пользователя",
+  persons: "люди глобальны, доступ только через функции API (docs/11 §5)",
+  person_phones: "телефоны людей — как persons (docs/11 §5)",
+};
+
+let t: TestDatabase;
+
+beforeAll(async () => {
+  t = await createTestDatabase();
+  await seedBase(t.adminDb);
+  await seedEveryTable(t.adminPool);
+});
+
+afterAll(async () => {
+  await t.drop();
+});
+
+interface TableInfo {
+  name: string;
+  rls: boolean;
+  policies: number;
+  scoped: boolean;
+}
+
+async function publicTables(): Promise<TableInfo[]> {
+  const { rows } = await t.adminPool.query<TableInfo>(
+    `select c.relname as name, c.relrowsecurity as rls,
+            (select count(*)::int from pg_policy p where p.polrelid = c.oid) as policies,
+            exists (select 1 from pg_attribute a where a.attrelid = c.oid and not a.attisdropped
+                      and a.attname in ('org_id', 'contract_id')) as scoped
+       from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relkind in ('r', 'p')
+      order by c.relname`,
+  );
+  return rows;
+}
+
+describe("страж RLS", () => {
+  it("каждая таблица с org_id или contract_id — под RLS и с политиками", async () => {
+    const holes = (await publicTables())
+      .filter((table) => table.scoped && (!table.rls || table.policies === 0))
+      .map((table) => table.name);
+    expect(holes).toEqual([]);
+  });
+
+  it("без RLS только таблицы из явного списка исключений", async () => {
+    const withoutRls = (await publicTables())
+      .filter((table) => !table.rls)
+      .map((table) => table.name)
+      .sort();
+    expect(withoutRls).toEqual(Object.keys(WITHOUT_RLS).sort());
+  });
+
+  it("у каждой таблицы под RLS есть хотя бы одна политика", async () => {
+    const empty = (await publicTables())
+      .filter((table) => table.rls && table.policies === 0)
+      .map((table) => table.name);
+    expect(empty).toEqual([]);
+  });
+
+  it("без контекста — пусто в каждой таблице под RLS (и данные там есть)", async () => {
+    const tables = (await publicTables()).filter((table) => table.rls).map((table) => table.name);
+    expect(tables.length).toBeGreaterThan(30);
+    const leaks: string[] = [];
+    const unseeded: string[] = [];
+    for (const name of tables) {
+      const total = await t.adminPool.query<{ n: number }>(
+        `select count(*)::int as n from ${name}`,
+      );
+      if (total.rows[0]?.n === 0) unseeded.push(name);
+      const seen = await t.appPool.query<{ n: number }>(`select count(*)::int as n from ${name}`);
+      if (seen.rows[0]?.n !== 0) leaks.push(`${name}: ${seen.rows[0]?.n}`);
+    }
+    expect(unseeded, "в этих таблицах нет строк — проверка была бы пустой").toEqual([]);
+    expect(leaks).toEqual([]);
+  });
+
+  it("поверхность system под app_api не видит ничего: фоновые задачи — только ролью app_system", async () => {
+    const tables = (await publicTables()).filter((table) => table.rls).map((table) => table.name);
+    const leaks = await withRlsContext(
+      t.appDb,
+      { userId: ids.ownerA, orgId: ids.orgA, surface: "system" },
+      async (tx) => {
+        const found: string[] = [];
+        for (const name of tables) {
+          const res = await tx.execute<{ n: number }>(
+            sql.raw(`select count(*)::int as n from ${name}`),
+          );
+          if (res.rows[0]?.n !== 0) found.push(name);
+        }
+        return found;
+      },
+    );
+    expect(leaks).toEqual([]);
+  });
+
+  it("новые таблицы не получают права app_api молча — только явным grant вместе с RLS", async () => {
+    await t.adminPool.query("create table zz_rls_guard (id int primary key, org_id uuid)");
+    try {
+      const { rows } = await t.adminPool.query<{ select: boolean; insert: boolean }>(
+        `select has_table_privilege('app_api', 'zz_rls_guard', 'select') as select,
+                has_table_privilege('app_api', 'zz_rls_guard', 'insert') as insert`,
+      );
+      expect(rows[0]).toEqual({ select: false, insert: false });
+    } finally {
+      await t.adminPool.query("drop table zz_rls_guard");
+    }
+  });
+});

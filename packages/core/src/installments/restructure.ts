@@ -1,0 +1,63 @@
+// Реструктуризация (отсрочка, 04 §7): остаток переносится на новые даты,
+// общий долг НЕ растёт (P4). Вход не мутируется.
+import { CoreError } from "../errors";
+import { RUB } from "../money";
+import { remainingOf } from "./allocate";
+import { schedule } from "./schedule";
+import { split } from "./split";
+import type { InstallmentRow } from "./types";
+
+export interface RestructureOptions {
+  /** С какого номера платежа переносить неоплаченное. */
+  fromSeq: number;
+  /** На сколько новых платежей растянуть остаток. */
+  newCount: number;
+  /** Дата первого нового платежа, YYYY-MM-DD. */
+  firstDue: string;
+  /** Кратность платежа, по умолчанию 50 ₽. */
+  paymentRound?: bigint;
+}
+
+export interface RestructureResult {
+  /** Перенесённый остаток. */
+  rest: bigint;
+  /**
+   * Новый график по (дата, номер): оставшиеся строки (оплаченные, закрытые частичные,
+   * открытые до fromSeq) с прежними номерами и новые платежи с номерами после наибольшего.
+   */
+  rows: InstallmentRow[];
+}
+
+const totalOf = (rows: readonly InstallmentRow[]) => rows.reduce((s, r) => s + r.amount, 0n);
+
+const byDueThenSeq = (a: InstallmentRow, b: InstallmentRow) =>
+  a.due === b.due ? a.seq - b.seq : a.due < b.due ? -1 : 1;
+
+export function restructure(
+  rows: readonly InstallmentRow[],
+  { fromSeq, newCount, firstDue, paymentRound = 50n * RUB }: RestructureOptions,
+): RestructureResult {
+  const moves = (r: InstallmentRow) => r.seq >= fromSeq && r.paid < r.amount;
+  const keep = rows.filter((r) => !moves(r)).map((r) => ({ ...r }));
+  const open = rows.filter(moves);
+  if (open.length === 0) {
+    throw new CoreError("nothing_to_restructure", "Нет неоплаченных платежей для переноса");
+  }
+  const rest = remainingOf(open);
+  // Частично оплаченный платёж закрываем на оплаченную сумму, остаток уходит в новый график.
+  const closedPartials = open.filter((r) => r.paid > 0n).map((r) => ({ ...r, amount: r.paid }));
+  // Оставшиеся строки уже есть в базе — номера не переписываем; новые идут после наибольшего,
+  // чтобы номера активных строк не повторялись (installments_active_seq), в т. ч. после
+  // разнесения «с конца» и сторно, когда оплачен поздний платёж при открытом раннем.
+  const kept = [...keep, ...closedPartials];
+  const nextSeq = kept.reduce((m, r) => Math.max(m, r.seq), 0) + 1;
+  const parts = split(rest, newCount, paymentRound);
+  const fresh = schedule({ termMonths: newCount, remaining: rest, ...parts }, firstDue).map(
+    (r, i) => ({ ...r, seq: nextSeq + i }),
+  );
+  const next = [...kept, ...fresh];
+  if (totalOf(next) > totalOf(rows)) {
+    throw new CoreError("debt_increase_forbidden", "Реструктуризация не может увеличить долг");
+  }
+  return { rest, rows: next.sort(byDueThenSeq) };
+}

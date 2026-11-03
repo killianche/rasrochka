@@ -1,0 +1,34 @@
+# зависимости и сборки
+node_modules/
+dist/
+build/
+.expo/
+.turbo/
+*.tsbuildinfo
+coverage/
+
+# окружение и секреты — никогда в git
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.mobileprovision
+*.keystore
+*.jks
+google-services.json
+GoogleService-Info.plist
+
+# системное
+.DS_Store
+*.log
+
+# служебные файлы дизайн-скилов (скриншоты, проверки)
+.hallmark/
+**/.hallmark/
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/build/
+
+# временные задания и журналы запусков агентов
+.tmp-task/

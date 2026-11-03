@@ -1,0 +1,67 @@
+// Кнопка shadcn/ui, перекрашенная токенами «Премиум» (09 §4): главная —
+// пилюля 48 цвета brand, вторичная — контурная (край outline, фон canvas),
+// мягкая — на surface. Нажатие — сжатие 0,97 за 120 мс и цвет нажатия.
+import { cva, type VariantProps } from "class-variance-authority";
+import { Slot } from "radix-ui";
+import type * as React from "react";
+import { cn } from "@/lib/utils";
+
+const buttonVariants = cva(
+  [
+    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-sm whitespace-nowrap rounded-full",
+    "text-body-strong select-none",
+    "transition-[transform,background-color,color] duration-(--duration-press) ease-premium",
+    "active:scale-(--press-scale)",
+    "disabled:pointer-events-none disabled:bg-surface disabled:text-mute",
+    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon-md",
+  ],
+  {
+    variants: {
+      variant: {
+        primary: "bg-brand text-on-brand hover:bg-brand-pressed active:bg-brand-pressed",
+        outline:
+          "border border-outline bg-canvas text-ink hover:bg-surface active:bg-surface-pressed",
+        soft: "bg-surface text-ink hover:bg-surface-pressed active:bg-surface-pressed",
+        ghost: "bg-transparent text-ink hover:bg-surface active:bg-surface-pressed",
+        link: "h-auto rounded-sm px-0 text-brand underline-offset-4 hover:underline active:scale-100",
+      },
+      size: {
+        default: "h-button px-xl",
+        sm: "h-touch px-lg text-small-strong",
+        icon: "size-touch",
+      },
+    },
+    compoundVariants: [{ variant: "link", className: "h-auto px-0" }],
+    defaultVariants: {
+      variant: "primary",
+      size: "default",
+    },
+  },
+);
+
+function Button({
+  className,
+  variant = "primary",
+  size = "default",
+  asChild = false,
+  type = "button",
+  ...props
+}: React.ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean;
+  }) {
+  const Comp = asChild ? Slot.Root : "button";
+
+  return (
+    <Comp
+      data-slot="button"
+      data-variant={variant}
+      data-size={size}
+      className={cn(buttonVariants({ variant, size, className }))}
+      {...(asChild ? {} : { type })}
+      {...props}
+    />
+  );
+}
+
+export { Button, buttonVariants };

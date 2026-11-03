@@ -1,0 +1,81 @@
+// Публичный API UI-кита «Revolut Премиум» (D-050, docs/09-design-system.md).
+
+export { AppErrorBoundary, type AppErrorBoundaryProps } from "./components/AppErrorBoundary";
+export {
+  AppText,
+  type AppTextProps,
+  type TextTone,
+  textStyle,
+  toneColor,
+  variantScale,
+} from "./components/AppText";
+export { Badge, type BadgeProps } from "./components/Badge";
+export { Button, type ButtonProps, type ButtonVariant } from "./components/Button";
+export { Card, type CardProps } from "./components/Card";
+export { Chip, type ChipProps } from "./components/Chip";
+export { Icon, type IconProps } from "./components/Icon";
+export { Initials, type InitialsProps, initialsOf } from "./components/Initials";
+export { Input, type InputProps } from "./components/Input";
+export type { LucideIcon } from "./components/icons";
+export * as icons from "./components/icons";
+export { LinkButton, type LinkButtonProps } from "./components/LinkButton";
+export { ListRow, type ListRowProps } from "./components/ListRow";
+export { gradientPoints, MaterialCard, type MaterialCardProps } from "./components/MaterialCard";
+export { ProductPhoto, type ProductPhotoProps } from "./components/ProductPhoto";
+export { QuickAction, type QuickActionProps } from "./components/QuickAction";
+export { Screen, type ScreenProps } from "./components/Screen";
+export {
+  IconButton,
+  type IconButtonProps,
+  ScreenHeader,
+  type ScreenHeaderProps,
+} from "./components/ScreenHeader";
+export { SearchField, type SearchFieldProps } from "./components/SearchField";
+export {
+  SegmentedControl,
+  type SegmentedControlProps,
+  type SegmentItem,
+} from "./components/SegmentedControl";
+export { Sheet, type SheetProps, SheetSurface, type SheetSurfaceProps } from "./components/Sheet";
+export { Skeleton, SkeletonList, type SkeletonProps, SkeletonRow } from "./components/Skeleton";
+export {
+  EmptyState,
+  type EmptyStateProps,
+  ErrorState,
+  type ErrorStateProps,
+  OfflineBanner,
+  type OfflineBannerProps,
+} from "./components/States";
+export {
+  PAYMENT_STATUSES,
+  type PaymentStatus,
+  Pill,
+  type StatusAppearance,
+  StatusPill,
+  type StatusPillProps,
+  statusAppearance,
+} from "./components/StatusPill";
+export { type GalleryApp, UiGallery, type UiGalleryProps } from "./gallery/UiGallery";
+export { Appear, type AppearProps } from "./motion/Appear";
+export { EASE } from "./motion/easing";
+export { PressableScale, type PressableScaleProps } from "./motion/PressableScale";
+export { ContractRow, type ContractRowProps } from "./rasrochka/ContractRow";
+export { CountUpMoney, type CountUpMoneyProps } from "./rasrochka/CountUpMoney";
+export { Money, type MoneyProps, type MoneyVariant } from "./rasrochka/Money";
+export { ProgressLine, type ProgressLineProps, paidFraction } from "./rasrochka/ProgressLine";
+export {
+  type ScheduleItem,
+  ScheduleList,
+  type ScheduleListProps,
+  type ScheduleStatus,
+} from "./rasrochka/ScheduleList";
+export {
+  LARGE_TEXT_LAYOUT_SCALE,
+  LARGE_TEXT_SCALE,
+  type Theme,
+  type ThemeMode,
+  ThemeProvider,
+  type ThemeProviderProps,
+  useLargeTextLayout,
+  useTheme,
+} from "./theme/ThemeProvider";

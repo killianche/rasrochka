@@ -1,0 +1,167 @@
+# Выдержка: Taiga UI (github.com/taiga-family/taiga-ui), ветка main @ 0f89460538a5d87a6ce771be45b8949aba100b23, скачано 2026-11-02
+# Цель: показать, что ОТКРЫТАЯ тема Taiga по умолчанию не фирменная (акцент #526ed3, шрифт Manrope),
+# а фирменные значения Т-Банк подставляет в те же имена --tui-* в продакшене (см. tbank-ios-css-variables.txt).
+
+## styles/mixins/theme/variables.less — шрифт и радиусы
+    --tui-typography-family-text: 'Manrope', system-ui, sans-serif;
+    --tui-typography-family-display: 'Manrope', system-ui, sans-serif;
+    --tui-typography-heading-h1: bold calc(var(--tui-font-offset) + 3.125rem) / calc(56 / 50) var(--tui-typography-family-display);
+    --tui-typography-heading-h2: bold calc(var(--tui-font-offset) + 2.75rem) / calc(48 / 44) var(--tui-typography-family-display);
+    --tui-typography-heading-h3: bold calc(var(--tui-font-offset) + 2.25rem) / calc(40 / 36) var(--tui-typography-family-display);
+    --tui-typography-heading-h4: bold calc(var(--tui-font-offset) + 1.75rem) / calc(32 / 28) var(--tui-typography-family-display);
+    --tui-typography-heading-h5: bold calc(var(--tui-font-offset) + 1.5rem) / calc(28 / 24) var(--tui-typography-family-display);
+    --tui-typography-heading-h6: bold calc(var(--tui-font-offset) + 1.25rem) / calc(24 / 20) var(--tui-typography-family-display);
+    --tui-typography-body-l: normal calc(var(--tui-font-offset) + 1.0625rem) / calc(28 / 17) var(--tui-typography-family-text);
+    --tui-typography-body-m: normal calc(var(--tui-font-offset) + 1rem) / calc(24 / 16) var(--tui-typography-family-text);
+    --tui-typography-body-s: normal calc(var(--tui-font-offset) + 0.875rem) / calc(20 / 14) var(--tui-typography-family-text);
+    --tui-typography-body-xs: normal calc(var(--tui-font-offset) + 0.75rem) / calc(16 / 12) var(--tui-typography-family-text);
+    --tui-typography-ui-l: normal calc(var(--tui-font-offset) + 1.0625rem) / calc(24 / 17) var(--tui-typography-family-text);
+    --tui-typography-ui-m: normal calc(var(--tui-font-offset) + 1rem) / calc(20 / 16) var(--tui-typography-family-text);
+    --tui-typography-ui-s: normal calc(var(--tui-font-offset) + 0.875rem) / calc(16 / 14) var(--tui-typography-family-text);
+    --tui-typography-ui-xs: normal calc(var(--tui-font-offset) + 0.75rem) / calc(15 / 12) var(--tui-typography-family-text);
+    --tui-typography-ui-2xs: normal calc(var(--tui-font-offset) + 0.6875rem) / calc(12 / 11) var(--tui-typography-family-text);
+    --tui-radius-xs: 0.25rem;
+    --tui-radius-s: 0.5rem;
+    --tui-radius-m: 0.625rem;
+    --tui-radius-l: 0.75rem;
+    --tui-radius-xl: 1.5rem;
+    --tui-height-s: 2rem;
+    --tui-height-m: 2.75rem;
+    --tui-height-l: 3.5rem;
+
+## styles/taiga-ui-fonts.less
+// stylelint-disable-next-line -- https://github.com/stackblitz/core/issues/2104#issuecomment-1397086512
+@import (optional) url(https://fonts.googleapis.com/css2?family=Manrope:wght@500;800&display=swap);
+
+## styles/mixins/theme/palette.less — светлая тема (фрагмент)
+    --tui-background-base: #fff;
+    --tui-background-base-alt: #f6f6f6;
+    --tui-background-accent-1: #526ed3;
+    --tui-background-accent-1-hover: #6c86e2;
+    --tui-background-accent-1-pressed: #314692;
+    --tui-background-accent-2: #ff7043;
+    --tui-background-accent-2-hover: #ff9a94;
+    --tui-background-accent-2-pressed: #e7716a;
+
+## addon-mobile/styles/common/button.less — радиусы кнопок (mobile)
+8:    &[data-size='xs'],
+9:    &[data-size='s'],
+10:    &[data-size='l'] {
+11:        --t-radius: 1rem;
+14:    &[data-size='s'] {
+15:        --t-size: 1.875rem;
+18:    &[data-size='m'] {
+19:        --t-radius: 0.75rem;
+22:    &[data-size='l'] {
+23:        font: var(--tui-typography-body-l);
+24:        font-weight: bold;
+
+## addon-mobile/styles/common/card-large.less — отступы карточки (mobile)
+[tuiCardLarge][data-space] {
+    &[data-space='normal'] {
+        --t-padding: 1.25rem;
+        --tui-padding-inline: 1.25rem;
+        --t-space: 1.25rem;
+    }
+
+    &[data-space='compact'] {
+        --t-padding: 1rem;
+        --tui-padding-inline: 1rem;
+        --t-space: 1rem;
+        --t-comp: -0.125rem;
+    }
+
+
+## styles/components/card-large.less — радиусы карточки
+[tuiCardLarge][data-space]:where(*&) {
+    --t-space: 0.75rem;
+    --t-radius: var(--tui-radius-l);
+    --t-comp: -0.25rem;
+    --t-dim: calc(var(--t-padding) + var(--t-comp));
+    --t-padding: 0.75rem;
+    --tui-padding-inline: 0.75rem;
+
+    padding: var(--t-padding) var(--tui-padding-inline);
+    border-radius: var(--t-radius);
+    box-sizing: border-box;
+    text-align: start;
+
+    &[data-space='normal'] {
+        --t-radius: 1.5rem;
+        --t-space: 1.5rem;
+        --t-padding: 1.5rem;
+        --tui-padding-inline: 1.5rem;
+    }
+
+    &[data-space='compact'] {
+        --t-radius: 1rem;
+        --t-space: 1.25rem;
+        --t-padding: 1.25rem;
+        --tui-padding-inline: 1.25rem;
+    }
+
+## addon-mobile/components/tab-bar/tab-bar.style.less — классический таб-бар
+:host {
+    --tui-active-color: var(--tui-text-action);
+
+    position: relative;
+    display: flex;
+    font:
+        normal 0.625rem/0.75rem system-ui,
+        sans-serif;
+    block-size: var(--tui-height-l);
+    color: var(--tui-text-secondary);
+    backdrop-filter: blur(0.3125rem);
+
+    &::before {
+        .fullsize();
+
+        content: '';
+        background: var(--tui-background-base-alt);
+        box-shadow: inset 0 1px var(--tui-border-normal);
+        opacity: 0.8;
+
+        [tuiTheme='dark'] & {
+            opacity: 0.7;
+        }
+    }
+
+## addon-mobile/styles/ios/tab-bar.less — Liquid Glass таб-бар (фрагмент)
+@t-tab-width: 5.875rem;
+
+&.tui-liquid-glass {
+    nav[tuiTabBar] {
+        justify-content: center;
+        isolation: isolate;
+        inline-size: fit-content;
+        margin-inline: auto;
+        margin-block-end: var(--t-tabbar-offset);
+        padding: 0.25rem;
+        border-radius: 62.5rem;
+        block-size: 3.375rem;
+        backdrop-filter: none;
+
+        .liquid-glass-vars();
+
+        --t-tabbar-offset: max(env(safe-area-inset-bottom), 1.25rem);
+        --t-tabbar-active: rgba(255, 255, 255, 0.9);
+        // the tab bar has its own bevel lighting angles
+        --t-glass-bevel-filter: brightness(1.05);
+
+## addon-mobile/styles/ios/app-bar.less — шапка (фрагмент)
+// Narrower than Pro Max iPhones (428px+)
+@tui-mobile-small: ~'(max-width: 427.4px)';
+
+&.tui-liquid-glass {
+    tui-app-bar {
+        --t-padding: 1.25rem;
+
+        @media @tui-mobile-small {
+            --t-padding: 1rem;
+
+            [tuiAppBarButton] > [tuiButton] {
+                --t-padding: 0.375rem 0.75rem;
+            }
+        }
+
+        background: transparent;

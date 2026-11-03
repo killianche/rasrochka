@@ -1,0 +1,28 @@
+# Окружение разработки на этом сервере (docs/10-architecture.md §8).
+# Только синтетические данные (D-017). Порт базы открыт лишь на 127.0.0.1.
+#   docker compose up -d                         — поднять PostgreSQL 17
+#   pnpm --filter @rasrochka/api db:migrate      — миграции и вход роли app_api
+#   docker compose down                          — остановить (данные в томе остаются)
+# Пароль и порт — из корневого .env (пример: .env.example).
+name: rasrochka
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: rasrochka
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev_postgres_synthetic}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5440}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rasrochka"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:

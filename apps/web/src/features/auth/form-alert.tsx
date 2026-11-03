@@ -1,0 +1,54 @@
+// Сообщение формы входа: знак + текст (не только цвет, 09 §1), спокойный тон.
+import { CircleAlert, Info } from "lucide-react";
+import type { ReactNode } from "react";
+import { ApiFailure } from "@/api/errors";
+import { formatWait } from "@/lib/countdown";
+import { cn } from "@/lib/utils";
+
+export function FormAlert({
+  children,
+  tone = "danger",
+}: {
+  children: ReactNode;
+  tone?: "danger" | "info";
+}) {
+  const Icon = tone === "danger" ? CircleAlert : Info;
+  return (
+    <div
+      role={tone === "danger" ? "alert" : "status"}
+      className={cn(
+        "flex items-start gap-sm text-small",
+        tone === "danger" ? "text-danger-ink" : "text-mute",
+      )}
+    >
+      <span className="flex h-(--line-height-small) shrink-0 items-center">
+        <Icon
+          className={cn("size-icon-sm", tone === "danger" ? "text-danger" : "text-mute")}
+          aria-hidden="true"
+        />
+      </span>
+      <span>{children}</span>
+    </div>
+  );
+}
+
+function attemptsLeft(details: unknown): number | null {
+  if (typeof details !== "object" || details === null) return null;
+  const value = (details as { attemptsLeft?: unknown }).attemptsLeft;
+  return typeof value === "number" ? value : null;
+}
+
+/**
+ * Текст ошибки входа. 429 — отсчёт до повтора (пока он идёт); неверный код —
+ * сообщение сервера и сколько попыток осталось; остальное — как сказал сервер.
+ */
+export function failureText(error: unknown, secondsLeft: number): string | null {
+  if (!(error instanceof ApiFailure)) return error ? "Что-то пошло не так. Повторите" : null;
+  if (error.kind === "rate_limited") {
+    return secondsLeft > 0
+      ? `Слишком много попыток. Повторить можно через\u00a0${formatWait(secondsLeft)}`
+      : null;
+  }
+  const left = error.code === "auth.code_invalid" ? attemptsLeft(error.details) : null;
+  return left === null ? error.message : `${error.message}. Осталось попыток: ${left}`;
+}

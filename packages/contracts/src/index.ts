@@ -1,0 +1,5 @@
+// zod-схемы запросов и ответов API — общие для сервера (валидация, OpenAPI) и
+// клиентов (через сгенерированный @rasrochka/api-client).
+export * from "./auth";
+export * from "./errors";
+export * from "./health";

@@ -1,0 +1,1432 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Вариант дизайна «Клеймо» для платформы исламской рассрочки: шесть экранов приложений покупателя и магазина. Цена после подписи закреплена клеймом, у каждого платежа свой знак состояния.">
+<title>Вариант «Клеймо»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Podkova:wght@800&amp;display=swap" rel="stylesheet">
+<style>
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom
+ * paper: oklch(92.5% 0.007 235) · accent: oklch(51% 0.125 47) · display: Podkova · body: system UI
+ * nav: iOS tab bar and navigation stack inside each phone, a quiet page head with the theme switch · signature: the hallmark ring (struck, dashed, hollow, notched) and the price stamp on the contract · states: paid, checking, due, late, selected, focus, disabled
+ * axes: tin/Podkova/copper · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: H, the home screen ran 72px under the tab bar; set the overdue line on one row and tightened the plan rows so the copper field and all three bars sit above it */
+/* Hallmark · waive 3 · div.shots holds three figures, each a 390 by 844 phone screen with one caption · a mockup page shows the screens at true device width, so the three columns must match */
+/* Hallmark · waive 39b · button.row-link rows of 58 and 80px and the 65px button.band-row hold two or three lines of an iOS list · a tappable list row grows with its lines, as in the iOS Settings and Wallet lists */
+/* Hallmark · waive 72 · div.screen left 16px is the 34px large title on the iOS 16 pt layout margin of the phone · iPhone screens keep the large title on the system margin, as Settings and Wallet do */
+/* Hallmark · dismissed 23 · .band is the copper shell band of the home screen under the committed posture, one 390 by 140 strip inside one phone, the field the direction asks for */
+/* Hallmark · dismissed F4 · six phones are six separate screens, each with one copper primary; the others are the theme segment, tabs and icon buttons */
+/* Hallmark · answered F19 · iOS text styles need regular, semibold and bold in the system face; Podkova appears only at 800 for sums and the stamp */
+
+:root {
+  color-scheme: light;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Podkova", "Rockwell", "Roboto Slab", Georgia, serif;
+
+  --color-page: oklch(90% 0.008 235);
+  --color-canvas: oklch(92.5% 0.007 235);
+  --color-surface: oklch(97.6% 0.004 235);
+  --color-fill: oklch(88.5% 0.008 235);
+  --color-line: oklch(85% 0.008 235);
+  --color-edge: oklch(58% 0.012 240);
+  --color-ink: oklch(23% 0.015 245);
+  --color-ink-2: oklch(45% 0.014 245);
+  --color-accent: oklch(51% 0.125 47);
+  --color-accent-hover: oklch(46% 0.12 47);
+  --color-link: oklch(48% 0.115 48);
+  --color-accent-soft: oklch(90% 0.03 55);
+  --color-accent-ink: oklch(97% 0.012 70);
+  --color-accent-ink-2: oklch(91% 0.03 62);
+  --color-verdigris: oklch(50% 0.08 178);
+  --color-verdigris-ink: oklch(46% 0.08 178);
+  --color-verdigris-soft: oklch(91% 0.03 178);
+  --color-rust: oklch(50% 0.16 27);
+  --color-track: oklch(89% 0.01 235);
+  --color-bar: oklch(56% 0.12 48);
+  --color-bezel: oklch(24% 0.01 250);
+  --color-bezel-edge: oklch(42% 0.01 250);
+  --color-island: oklch(12% 0.005 250);
+  --color-backdrop: oklch(22% 0.01 245);
+  --color-on-backdrop: oklch(96% 0.005 235);
+  --color-behind: oklch(52% 0.01 240);
+  --color-shadow: oklch(25% 0.02 245 / 0.16);
+  --color-focus: oklch(48% 0.115 48);
+  --color-selection: oklch(84% 0.05 55);
+  --color-raised: oklch(97.6% 0.004 235);
+  --color-band-line: oklch(97% 0.012 70 / 0.3);
+
+  --text-hero: 3.5rem;
+  --text-sum: 2.5rem;
+  --text-sum-s: 2rem;
+  --text-stamp: 1.75rem;
+  --text-page-title: 4rem;
+  --text-page-h2: 2rem;
+  --text-large-title: 2.125rem;
+  --text-title1: 1.75rem;
+  --text-title2: 1.375rem;
+  --text-title3: 1.25rem;
+  --text-body: 1.0625rem;
+  --text-callout: 1rem;
+  --text-subhead: 0.9375rem;
+  --text-footnote: 0.8125rem;
+  --text-caption: 0.75rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  --radius-cell: 16px;
+  --radius-field: 12px;
+  --radius-pill: 999px;
+
+  --dur-micro: 120ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-page: oklch(16.5% 0.008 245);
+    --color-canvas: oklch(20.5% 0.008 245);
+    --color-surface: oklch(26% 0.01 245);
+    --color-fill: oklch(33% 0.012 245);
+    --color-line: oklch(36% 0.01 245);
+    --color-edge: oklch(60% 0.012 240);
+    --color-ink: oklch(94% 0.005 235);
+    --color-ink-2: oklch(74% 0.012 240);
+    --color-accent: oklch(55% 0.135 46);
+    --color-accent-hover: oklch(50% 0.13 46);
+    --color-link: oklch(76% 0.105 60);
+    --color-accent-soft: oklch(31% 0.04 55);
+    --color-accent-ink: oklch(99% 0.004 70);
+    --color-accent-ink-2: oklch(97% 0.012 70);
+    --color-verdigris: oklch(74% 0.09 175);
+    --color-verdigris-ink: oklch(76% 0.09 175);
+    --color-verdigris-soft: oklch(29% 0.035 178);
+    --color-rust: oklch(71% 0.14 30);
+    --color-track: oklch(35% 0.012 245);
+    --color-bar: oklch(68% 0.1 56);
+    --color-bezel: oklch(30% 0.01 250);
+    --color-bezel-edge: oklch(44% 0.01 250);
+    --color-island: oklch(8% 0.005 250);
+    --color-backdrop: oklch(9% 0.005 245);
+    --color-on-backdrop: oklch(94% 0.005 235);
+    --color-behind: oklch(24% 0.01 245);
+    --color-shadow: oklch(5% 0.01 250 / 0.5);
+    --color-focus: oklch(76% 0.105 60);
+    --color-selection: oklch(40% 0.06 55);
+    --color-raised: oklch(44% 0.012 245);
+    --color-band-line: oklch(99% 0.004 70 / 0.3);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-page: oklch(16.5% 0.008 245);
+  --color-canvas: oklch(20.5% 0.008 245);
+  --color-surface: oklch(26% 0.01 245);
+  --color-fill: oklch(33% 0.012 245);
+  --color-line: oklch(36% 0.01 245);
+  --color-edge: oklch(60% 0.012 240);
+  --color-ink: oklch(94% 0.005 235);
+  --color-ink-2: oklch(74% 0.012 240);
+  --color-accent: oklch(55% 0.135 46);
+  --color-accent-hover: oklch(50% 0.13 46);
+  --color-link: oklch(76% 0.105 60);
+  --color-accent-soft: oklch(31% 0.04 55);
+  --color-accent-ink: oklch(99% 0.004 70);
+  --color-accent-ink-2: oklch(97% 0.012 70);
+  --color-verdigris: oklch(74% 0.09 175);
+  --color-verdigris-ink: oklch(76% 0.09 175);
+  --color-verdigris-soft: oklch(29% 0.035 178);
+  --color-rust: oklch(71% 0.14 30);
+  --color-track: oklch(35% 0.012 245);
+  --color-bar: oklch(68% 0.1 56);
+  --color-bezel: oklch(30% 0.01 250);
+  --color-bezel-edge: oklch(44% 0.01 250);
+  --color-island: oklch(8% 0.005 250);
+  --color-backdrop: oklch(9% 0.005 245);
+  --color-on-backdrop: oklch(94% 0.005 235);
+  --color-behind: oklch(24% 0.01 245);
+  --color-shadow: oklch(5% 0.01 250 / 0.5);
+  --color-focus: oklch(76% 0.105 60);
+  --color-selection: oklch(40% 0.06 55);
+  --color-raised: oklch(44% 0.012 245);
+  --color-band-line: oklch(99% 0.004 70 / 0.3);
+}
+
+/* Страница-обёртка */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--color-edge) var(--color-page); caret-color: var(--color-link); }
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--color-selection); color: var(--color-ink); }
+p, h1, h2, h3, h4, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+a { color: var(--color-link); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.wrap {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-10) var(--space-24);
+}
+.page-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-6) var(--space-10);
+  align-items: start;
+  padding-bottom: var(--space-12);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  margin-left: calc(var(--space-2) * -1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-field);
+  font-size: var(--text-subhead);
+  font-weight: 600;
+  text-decoration: none;
+}
+.back svg { width: 18px; height: 18px; }
+.back:hover { text-decoration: underline; }
+.page-title {
+  text-wrap: balance;
+  margin-top: var(--space-4);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-page-title);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.page-lede {
+  max-width: 62ch;
+  margin-top: var(--space-4);
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: 1.55;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin-top: var(--space-6);
+  font-size: var(--text-subhead);
+  color: var(--color-ink);
+}
+.legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.legend svg { width: 22px; height: 22px; flex: none; }
+
+.theme {
+  display: inline-flex;
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
+  margin-top: var(--space-12);
+}
+.theme button {
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink);
+  font-size: var(--text-subhead);
+  font-weight: 400;
+  white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.theme button:hover { background: var(--color-line); }
+.theme button[aria-pressed="true"] { background: var(--color-raised); box-shadow: 0 1px 3px var(--color-shadow); font-weight: 600; }
+.theme button:active { background: var(--color-line); }
+.theme button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.app-section { padding-top: var(--space-16); }
+.app-section h2 {
+  text-wrap: balance;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-page-h2);
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.app-section > p {
+  max-width: 60ch;
+  margin-top: var(--space-2);
+  color: var(--color-ink-2);
+}
+.shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-10);
+  margin-top: var(--space-8);
+}
+.shot {
+  width: min-content;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.shot figcaption {
+  font-size: var(--text-subhead);
+  line-height: 1.45;
+  color: var(--color-ink-2);
+}
+.page-foot {
+  margin-top: var(--space-16);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-line);
+  font-size: var(--text-subhead);
+  color: var(--color-ink-2);
+}
+
+@media (max-width: 760px) {
+  .wrap { padding: var(--space-8) var(--space-4) var(--space-16); }
+  .page-head { grid-template-columns: minmax(0, 1fr); }
+  .theme { margin-top: 0; }
+  .page-title { font-size: var(--text-hero); }
+}
+@media (max-width: 449px) { .phone { zoom: 0.84; } }
+@media (max-width: 379px) { .phone { zoom: 0.78; } }
+@media (max-width: 354px) { .phone { zoom: 0.68; } }
+
+/* Телефон */
+.phone {
+  width: 414px;
+  padding: var(--space-3);
+  border-radius: 60px;
+  background: var(--color-bezel);
+  box-shadow: inset 0 0 0 1px var(--color-bezel-edge), 0 24px 48px -20px var(--color-shadow);
+}
+.screen {
+  position: relative;
+  width: 390px;
+  height: 844px;
+  overflow: hidden;
+  border-radius: 48px;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: 1.3;
+}
+.island {
+  position: absolute;
+  top: 11px;
+  left: 133px;
+  width: 124px;
+  height: 36px;
+  border-radius: 18px;
+  background: var(--color-island);
+  z-index: 5;
+}
+.status {
+  position: relative;
+  z-index: 4;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-8) 0 var(--space-10);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.status-icons { display: flex; align-items: center; gap: var(--space-1); }
+.status-icons svg { height: 12px; width: auto; display: block; }
+.home-ind {
+  position: absolute;
+  bottom: 8px;
+  left: 128px;
+  width: 134px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--color-ink);
+  z-index: 6;
+}
+.body { padding: 0 var(--space-4); }
+
+/* Общие элементы интерфейса телефона */
+.lt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  margin-top: var(--space-1);
+}
+.large-title {
+  font-size: var(--text-large-title);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.lt-date { margin-top: -2px; font-size: var(--text-subhead); color: var(--color-ink-2); }
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  border-radius: 22px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 1px 3px var(--color-shadow);
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.icon-btn svg { width: 22px; height: 22px; }
+.icon-btn:hover { background: var(--color-fill); }
+.icon-btn:active { background: var(--color-line); }
+.icon-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.icon-btn.soft { background: var(--color-accent-soft); color: var(--color-link); box-shadow: none; }
+
+.cell { background: var(--color-surface); border-radius: var(--radius-cell); }
+.sub { font-size: var(--text-subhead); color: var(--color-ink-2); line-height: 1.33; }
+.hl { font-size: var(--text-body); font-weight: 600; line-height: 1.3; }
+.list-head {
+  margin: var(--space-5) var(--space-4) var(--space-2);
+  font-size: var(--text-subhead);
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+.foot-note { margin: var(--space-2) var(--space-4) 0; font-size: var(--text-footnote); color: var(--color-ink-2); line-height: 1.35; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+}
+.btn:active { opacity: 0.86; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-fill { background: var(--color-accent); color: var(--color-accent-ink); }
+.btn-fill:hover { background: var(--color-accent-hover); }
+.btn-verd { background: var(--color-verdigris-soft); color: var(--color-verdigris-ink); }
+.btn-verd:hover { background: var(--color-line); }
+.btn-strong { background: var(--color-ink); color: var(--color-surface); }
+.btn-strong:hover { background: var(--color-ink-2); }
+.btn-stamp .strike { width: 22px; height: 22px; flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .btn-stamp:hover .strike, .btn-stamp:focus-visible .strike, .btn-stamp:active .strike { animation: strike 420ms var(--ease-out) both; }
+}
+@keyframes strike {
+  from { transform: scale(1.7) rotate(-16deg); opacity: 0.3; }
+  to { transform: none; opacity: 1; }
+}
+.btn-plain { background: transparent; color: var(--color-ink-2); padding: 0 var(--space-3); }
+.btn-plain:hover { background: var(--color-fill); }
+.btn-l { width: 100%; min-height: 52px; font-size: var(--text-body); }
+.btn-link {
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: var(--color-link);
+  font-size: var(--text-subhead);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.btn-link:hover { background: var(--color-accent-soft); }
+.btn-link:active { background: var(--color-fill); }
+.btn-link:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.mark { width: 20px; height: 20px; flex: none; display: block; }
+.mark-s { width: 18px; height: 18px; }
+.is-paid { color: var(--color-verdigris); }
+.is-check { color: var(--color-link); }
+.is-due { color: var(--color-ink-2); }
+.is-late { color: var(--color-rust); }
+
+.navbar {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-2);
+}
+.nav-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 0 var(--space-2) 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: var(--color-link);
+  font-size: var(--text-body);
+}
+.nav-back svg { width: 24px; height: 24px; }
+.nav-back:hover { background: var(--color-accent-soft); }
+.nav-title { font-size: var(--text-body); font-weight: 600; }
+
+.tabbar {
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: 22px;
+  z-index: 3;
+  height: 62px;
+  display: flex;
+  padding: var(--space-1);
+  border-radius: 31px;
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px var(--color-shadow), 0 1px 3px var(--color-shadow);
+}
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  border-radius: 27px;
+  background: transparent;
+  color: var(--color-ink-2);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tab svg { width: 24px; height: 24px; }
+.tab:hover { color: var(--color-ink); }
+.tab[aria-current="page"] { background: var(--color-accent); color: var(--color-accent-ink); }
+
+.dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: var(--space-3) var(--space-4) var(--space-8);
+  background: var(--color-canvas);
+}
+.dock.above-tabs { padding-bottom: var(--space-24); background: transparent; }
+
+/* Экран 1: главная покупателя */
+.late {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-2);
+  margin-top: var(--space-3);
+}
+.late .mark { width: 24px; height: 24px; margin-top: 1px; }
+.late-sum {
+  margin-top: var(--space-1);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-sum);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.late .acts { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+.late .btn { min-height: 44px; padding: 0 var(--space-4); }
+
+.band {
+  margin: var(--space-2) calc(var(--space-4) * -1) 0;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.band-top { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-5) var(--space-3); }
+.mini-stamp { width: 48px; height: 48px; flex: none; display: block; color: var(--color-accent-ink); }
+.mini-stamp .rim { fill: none; stroke: currentColor; }
+.mini-stamp .mini-val { font-family: var(--font-display); font-weight: 800; font-size: 22px; fill: currentColor; }
+.band-sum { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-2); font-size: var(--text-subhead); color: var(--color-accent-ink-2); }
+.band-num { font-family: var(--font-display); font-weight: 800; font-size: var(--text-title2); line-height: 1.15; color: var(--color-accent-ink); }
+.band-note { font-size: var(--text-subhead); line-height: 1.3; color: var(--color-accent-ink-2); }
+.band-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-5) var(--space-3);
+  border: 0;
+  border-top: 1px solid var(--color-band-line);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.band-row > span { flex: 1; min-width: 0; }
+.band-row:hover { background: var(--color-accent-hover); }
+.band-row:active { background: var(--color-accent-hover); }
+.band-row:focus-visible { outline: 2px solid var(--color-accent-ink); outline-offset: -4px; }
+.band-next { font-weight: 600; }
+.band-row .chev { width: 18px; height: 18px; flex: none; }
+
+.plans { margin-top: var(--space-3); }
+.plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  line-height: 1.25;
+  border-bottom: 1px solid var(--color-line);
+}
+.plan:last-child { border-bottom: 0; }
+.plan .p-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plan .p-sum { font-weight: 600; text-align: right; }
+.plan .p-meta { grid-column: 1 / -1; font-size: var(--text-subhead); line-height: 1.25; color: var(--color-ink-2); }
+.plan .p-state {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-subhead);
+  line-height: 1.25;
+}
+.plan .p-state.is-late { font-weight: 600; }
+.plan .p-state .is-late-text { color: var(--color-rust); }
+.bar {
+  grid-column: 1 / -1;
+  display: block;
+  width: calc(var(--len) * 100%);
+  height: 6px;
+  margin-top: var(--space-1);
+  border-radius: 3px;
+  background: var(--color-track);
+  overflow: hidden;
+}
+.bar > span { display: block; height: 100%; width: calc(var(--paid) * 100%); background: var(--color-bar); }
+
+/* Экран 2: договор */
+.d-title { margin-top: 0; font-size: var(--text-title1); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+.store {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+}
+.store > div { flex: 1; min-width: 0; }
+.lock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 164px;
+  gap: var(--space-4);
+  align-items: center;
+  margin-top: var(--space-3);
+  padding: 0 var(--space-1);
+}
+.sum-l {
+  margin-top: var(--space-1);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-sum);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.stamp { width: 164px; height: 164px; display: block; color: var(--color-link); }
+.stamp .rim { fill: none; stroke: currentColor; }
+.stamp .ins { font-family: var(--font-display); font-weight: 800; font-size: 14px; fill: currentColor; }
+.stamp .lbl { font-family: var(--font-ui); font-size: 13px; fill: var(--color-ink-2); }
+.stamp .val { font-family: var(--font-display); font-weight: 800; font-size: 27px; fill: var(--color-ink); }
+.parts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+}
+.parts dt { font-size: var(--text-footnote); color: var(--color-ink-2); }
+.parts dd { font-weight: 600; }
+.sched li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 38px;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+  line-height: 1.25;
+}
+.sched li:last-child { border-bottom: 0; }
+.sched .when { display: flex; align-items: baseline; gap: var(--space-2); }
+.sched .st { font-size: var(--text-footnote); color: var(--color-ink-2); }
+.sched .is-next { background: var(--color-accent-soft); }
+.sched .is-next .when > span:first-child { font-weight: 600; }
+.sched .is-next .st { color: var(--color-link); font-weight: 600; }
+.sched li:first-child { border-radius: var(--radius-cell) var(--radius-cell) 0 0; }
+.sched li:last-child { border-radius: 0 0 var(--radius-cell) var(--radius-cell); }
+
+/* Экран 3: лист «Сообщить об оплате» */
+.screen.on-backdrop { background: transparent; color: var(--color-on-backdrop); }
+.backdrop { position: absolute; inset: 0; background: var(--color-backdrop); }
+.behind {
+  position: absolute;
+  top: 52px;
+  left: var(--space-5);
+  right: var(--space-5);
+  height: 40px;
+  border-radius: 14px;
+  background: var(--color-behind);
+}
+.sheet {
+  position: absolute;
+  top: 62px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+.grabber { width: 36px; height: 5px; margin: var(--space-2) auto 0; border-radius: 3px; background: var(--color-edge); }
+.sheet-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 44px;
+  padding: 0 var(--space-2);
+}
+.sheet-nav .btn-link { justify-self: start; font-size: var(--text-body); font-weight: 400; }
+.sheet-sub { text-align: center; }
+.pay {
+  margin-top: var(--space-6);
+  text-align: center;
+}
+.sum-xl {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-hero);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.pay .sub { margin-top: var(--space-1); }
+.methods li { border-bottom: 1px solid var(--color-line); }
+.methods li:last-child { border-bottom: 0; }
+.method {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+.methods li:first-child .method { border-radius: var(--radius-cell) var(--radius-cell) 0 0; }
+.methods li:last-child .method { border-radius: 0 0 var(--radius-cell) var(--radius-cell); }
+.method:hover { background: var(--color-fill); }
+.method > span { flex: 1; min-width: 0; }
+.method .tick { width: 22px; height: 22px; color: var(--color-link); flex: none; }
+.attach {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+}
+.thumb {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 52px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--color-fill);
+  color: var(--color-ink-2);
+}
+.thumb svg { width: 22px; height: 22px; }
+.attach > div { flex: 1; min-width: 0; }
+.note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) var(--space-4) 0;
+  font-size: var(--text-subhead);
+  color: var(--color-ink-2);
+}
+
+/* Строка списка: знак, имя, сумма, одно действие */
+.r4 { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: var(--space-3); row-gap: 0; align-items: center; }
+.r4 > .mark { grid-column: 1; grid-row: 1 / span 2; }
+.r4 > .t { grid-column: 2; grid-row: 1; min-width: 0; }
+.r4 > .v { grid-column: 3; grid-row: 1; text-align: right; font-weight: 600; white-space: nowrap; }
+.r4 > .m { grid-column: 2 / 4; grid-row: 2; }
+.r4 > .act { grid-column: 4; grid-row: 1 / span 2; }
+.r4.wide > .mark, .r4.wide > .act { grid-row: 1 / span 3; }
+.r4.wide > .t { grid-column: 2 / 4; }
+.r4.wide > .v { grid-column: 2 / 4; grid-row: 2; text-align: left; }
+.r4.wide > .m { grid-column: 2 / 4; grid-row: 3; }
+
+/* Экран 4: «Сегодня» продавца */
+.who {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 20px;
+  background: var(--color-fill);
+  color: var(--color-ink);
+  font-size: var(--text-subhead);
+  font-weight: 600;
+}
+.confirm { padding: var(--space-4) var(--space-4) var(--space-3); }
+.sum-s {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-sum-s);
+  line-height: 1;
+}
+.confirm-acts {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--space-3);
+  margin-left: calc(var(--space-3) * -1);
+}
+.people li {
+  min-height: 64px;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+}
+.people li:last-child { border-bottom: 0; }
+.people li.more { min-height: 44px; padding: 0; }
+.people li.more .row-link { min-height: 44px; border-radius: 0 0 var(--radius-cell) var(--radius-cell); color: var(--color-link); font-weight: 600; }
+.people li.more .v { font-weight: 400; color: var(--color-ink-2); }
+.row-link {
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.row-link:hover { background: var(--color-fill); }
+.row-link .chev { width: 16px; height: 16px; color: var(--color-ink-2); flex: none; }
+.rows li { border-bottom: 1px solid var(--color-line); }
+.rows li:last-child { border-bottom: 0; }
+.rows li:first-child .row-link { border-radius: var(--radius-cell) var(--radius-cell) 0 0; }
+.rows li:last-child .row-link { border-radius: 0 0 var(--radius-cell) var(--radius-cell); }
+
+/* Экран 5: условия */
+.nav-two { display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+.nav-two small { font-size: var(--text-footnote); color: var(--color-ink-2); }
+.step-bar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); margin-top: var(--space-1); }
+.step-bar span { height: 4px; border-radius: 2px; background: var(--color-track); }
+.step-bar span.on { background: var(--color-accent); }
+.f-label-s { margin: var(--space-3) 0 var(--space-2); font-size: var(--text-subhead); font-weight: 600; }
+.seg {
+  display: flex;
+  padding: var(--space-1);
+  border-radius: var(--radius-field);
+  background: var(--color-fill);
+}
+.seg button {
+  flex: 1;
+  min-height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: var(--text-subhead);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.seg button:hover { background: var(--color-line); }
+.seg button[aria-pressed="true"] { background: var(--color-raised); font-weight: 600; box-shadow: 0 1px 3px var(--color-shadow); }
+.money {
+  display: flex;
+  gap: var(--space-2);
+}
+.money label { flex: 1; min-width: 0; position: relative; display: block; }
+.money input {
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--space-8) 0 var(--space-4);
+  border: 1px solid var(--color-edge);
+  border-radius: var(--radius-field);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.money input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+.money input:disabled { opacity: 0.5; cursor: not-allowed; }
+.money .unit { position: absolute; right: 16px; top: 14px; color: var(--color-ink-2); font-weight: 600; }
+.chip {
+  height: 48px;
+  min-width: 64px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-edge);
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: var(--color-ink);
+  font-size: var(--text-subhead);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.chip:hover { background: var(--color-fill); }
+.chip:active { background: var(--color-line); }
+.chip:disabled { opacity: 0.5; cursor: not-allowed; }
+.hint { margin-top: var(--space-2); font-size: var(--text-footnote); color: var(--color-ink-2); }
+.total { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); }
+.total .month { display: flex; align-items: baseline; gap: var(--space-2); }
+.total .month .sum-l { margin-top: 0; }
+.total .terms { margin-top: var(--space-2); font-size: var(--text-subhead); color: var(--color-ink-2); }
+.kv { margin-top: var(--space-3); border-top: 1px solid var(--color-line); padding-top: var(--space-2); }
+.kv div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); min-height: 28px; padding: var(--space-1) 0; }
+.kv dt { color: var(--color-ink-2); font-size: var(--text-subhead); }
+.kv dt small { display: block; font-size: var(--text-footnote); }
+.kv dd { font-weight: 600; text-align: right; }
+.kv .grand dt, .kv .grand dd { color: var(--color-ink); font-weight: 700; }
+.preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px;
+  gap: var(--space-3);
+  align-items: center;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+.kv-stack div + div { margin-top: var(--space-3); }
+.kv-stack dt { font-size: var(--text-subhead); color: var(--color-ink-2); }
+.kv-stack dd { font-weight: 600; }
+.stamp-preview { width: 132px; height: 132px; color: var(--color-ink-2); }
+.stamp-preview .ins { font-size: 18px; }
+.stamp-preview .lbl { font-size: 16px; }
+.stamp-preview .val { font-size: 28px; }
+
+/* Экран 6: клиент */
+.person { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-2); }
+.person .who { width: 56px; height: 56px; border-radius: 28px; font-size: var(--text-title3); }
+.person-name { font-size: var(--text-title2); font-weight: 700; line-height: 1.2; }
+.consent { display: flex; align-items: center; gap: var(--space-2); margin: 0 var(--space-4) var(--space-2); font-size: var(--text-footnote); color: var(--color-ink-2); }
+.consent svg { width: 18px; height: 18px; flex: none; }
+.hist { padding: var(--space-4); }
+.hist-grade { font-size: var(--text-title3); font-weight: 700; }
+.strip { display: flex; justify-content: space-between; margin-top: var(--space-3); }
+.strip svg { width: 16px; height: 16px; flex: none; }
+.strip-note { margin-top: var(--space-2); font-size: var(--text-subhead); }
+.hist .kv dd { font-weight: 600; }
+.wm { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--color-line); font-size: var(--text-footnote); color: var(--color-ink-2); }
+.wm svg { width: 16px; height: 16px; flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  .btn-stamp .strike { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" class="vh" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="m-paid" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM5.6 12a6.4 6.4 0 1 0 12.8 0a6.4 6.4 0 1 0-12.8 0zM6.9 12a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0-10.2 0z"/></symbol>
+    <symbol id="m-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="3.4 2.88"/></symbol>
+    <symbol id="m-due" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="m-late" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19.36 8.87A8 8 0 1 1 15.13 4.64"/><path d="M13.8 7.4L21 5.4" stroke-linecap="round"/></g></symbol>
+
+    <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></g></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5.2 4.5h3l1.6 4.1-2 1.3a11 11 0 0 0 6.3 6.3l1.3-2 4.1 1.6v3a1.6 1.6 0 0 1-1.7 1.6A16.4 16.4 0 0 1 3.6 6.2a1.6 1.6 0 0 1 1.6-1.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24"><path d="M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.5 3.5v-3.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5V5a1 1 0 0 1 1-1h3.5M15.5 4H19a1 1 0 0 1 1 1v3.5M20 15.5V19a1 1 0 0 1-1 1h-3.5M8.5 20H5a1 1 0 0 1-1-1v-3.5"/><path d="M8.5 8.5h3v3h-3zM12.5 12.5h3v3h-3z"/></g></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-stack" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M6.5 6h11M9 3h6"/></g></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></g></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 8.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></g></symbol>
+    <symbol id="i-today" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4M9 15l2 2 4-4"/></g></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.5a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/><path d="M14 3.5V8h4M9.5 12.5h5M9.5 16h5"/></g></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/><path d="M3.5 19c.6-3 2.7-4.7 5.5-4.7s4.9 1.7 5.5 4.7"/><path d="M15.5 5.8a3 3 0 0 1 0 5.4M17 14.6c1.9.5 3.1 2 3.5 4.4"/></g></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor"><rect x="4.6" y="10.6" width="2.8" height="2.8" rx="1.4"/><rect x="10.6" y="10.6" width="2.8" height="2.8" rx="1.4"/><rect x="16.6" y="10.6" width="2.8" height="2.8" rx="1.4"/></g></symbol>
+    <symbol id="i-tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 16l4.5-4.5 4 4 2.5-2.5L20 18"/><path d="M17 8.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></g></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></g></symbol>
+
+    <symbol id="s-signal" viewBox="0 0 18 12"><g fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></g></symbol>
+    <symbol id="s-wifi" viewBox="0 0 16 12"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1 4.2a10 10 0 0 1 14 0"/><path d="M3.6 6.9a6.3 6.3 0 0 1 8.8 0"/></g><path d="M6.1 9.4a2.7 2.7 0 0 1 3.8 0L8 11.4z" fill="currentColor"/></symbol>
+    <symbol id="s-batt" viewBox="0 0 27 12"><rect x="0.6" y="0.6" width="22.8" height="10.8" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.5"/><rect x="2.2" y="2.2" width="17.6" height="7.6" rx="1.6" fill="currentColor"/><path d="M25 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity="0.5"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="page-head">
+    <div>
+      <a class="back" href="../../"><svg aria-hidden="true"><use href="#i-back"/></svg>Все варианты</a>
+      <h1 class="page-title">Клеймо</h1>
+      <p class="page-lede">Главная мысль: цена после подписи не меняется. Итоговая цена договора стоит внутри клейма с датой подписи, как знак мастера на медной вещи. У каждого платежа свой знак, и по форме сразу видно, оплачен он, проверяется магазином, ещё впереди или опоздал.</p>
+      <ul class="legend" aria-label="Знаки платежей">
+        <li><svg class="is-paid" aria-hidden="true"><use href="#m-paid"/></svg>оплачен и подтверждён</li>
+        <li><svg class="is-check" aria-hidden="true"><use href="#m-check"/></svg>магазин проверяет</li>
+        <li><svg class="is-due" aria-hidden="true"><use href="#m-due"/></svg>впереди</li>
+        <li><svg class="is-late" aria-hidden="true"><use href="#m-late"/></svg>просрочен</li>
+      </ul>
+    </div>
+    <div class="theme" role="group" aria-label="Тема телефонов">
+      <button type="button" data-set-theme="system" aria-pressed="true">Как в системе</button>
+      <button type="button" data-set-theme="light" aria-pressed="false">Светлая</button>
+      <button type="button" data-set-theme="dark" aria-pressed="false">Тёмная</button>
+    </div>
+  </header>
+
+  <main>
+  <section class="app-section" aria-labelledby="h-client">
+    <h2 id="h-client">Приложение покупателя</h2>
+    <p>Зарема Евлоева, рассрочки в трёх магазинах. Сегодня среда, 2 декабря.</p>
+    <div class="shots">
+
+      <!-- Экран 1: главная покупателя -->
+      <figure class="shot">
+        <div class="phone">
+          <div class="screen">
+            <div class="island" aria-hidden="true"></div>
+            <div class="status" aria-hidden="true"><span>9:41</span><span class="status-icons"><svg viewBox="0 0 18 12" style="width:18px"><use href="#s-signal"/></svg><svg viewBox="0 0 16 12" style="width:16px"><use href="#s-wifi"/></svg><svg viewBox="0 0 27 12" style="width:27px"><use href="#s-batt"/></svg></span></div>
+            <div class="body">
+              <div class="lt-row">
+                <h3 class="large-title">Рассрочки</h3>
+                <button type="button" class="icon-btn" aria-label="Уведомления"><svg aria-hidden="true"><use href="#i-bell"/></svg></button>
+              </div>
+
+              <section class="band" aria-label="Все рассрочки">
+                <div class="band-top">
+                  <svg class="mini-stamp" viewBox="0 0 48 48" aria-hidden="true">
+                    <circle class="rim" cx="24" cy="24" r="22" stroke-width="2.4"/>
+                    <circle class="rim" cx="24" cy="24" r="17.5" stroke-width="1"/>
+                    <text class="mini-val" x="24" y="31.5" text-anchor="middle">₽</text>
+                  </svg>
+                  <div>
+                    <p class="band-sum"><span>Осталось по всем</span><span class="band-num num">84&nbsp;968&nbsp;₽</span></p>
+                    <p class="band-note">Цены закреплены при подписи</p>
+                  </div>
+                </div>
+                <button type="button" class="band-row">
+                  <span><span class="band-next">Ближайший: 5 декабря, 7&nbsp;100&nbsp;₽</span><br><span class="band-note">Сообщить об оплате, Электроника Назрань</span></span>
+                  <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
+                </button>
+              </section>
+
+              <section class="cell late" aria-label="Просрочка">
+                <svg class="mark is-late" role="img" aria-label="Просрочен"><use href="#m-late"/></svg>
+                <div>
+                  <p class="hl">Просрочен платёж, 3 дня</p>
+                  <p class="sub">Бытовая техника Сунжа</p>
+                  <p class="late-sum num">5&nbsp;900&nbsp;₽</p>
+                </div>
+                <div class="acts">
+                  <button type="button" class="btn btn-strong">Как оплатить</button>
+                  <button type="button" class="btn-link">Мне трудно платить</button>
+                </div>
+              </section>
+
+              <ul class="cell plans" aria-label="Мои рассрочки">
+                <li class="plan">
+                  <span class="p-name">Samsung Galaxy A55</span><span class="p-sum num">28&nbsp;268&nbsp;₽</span>
+                  <span class="p-meta">Электроника Назрань, оплачено 2 из 6</span>
+                  <span class="p-state"><svg class="mark mark-s is-due" role="img" aria-label="Впереди"><use href="#m-due"/></svg>5 декабря, 7&nbsp;100&nbsp;₽</span>
+                  <span class="bar" style="--len: 0.3279; --paid: 0.4612" role="img" aria-label="Договор 52 468 рублей, оплачено 24 200"><span></span></span>
+                </li>
+                <li class="plan">
+                  <span class="p-name">Диван угловой «Марсель»</span><span class="p-sum num">39&nbsp;000&nbsp;₽</span>
+                  <span class="p-meta">Мебель Магас, оплачено 9 из 12</span>
+                  <span class="p-state"><svg class="mark mark-s is-due" role="img" aria-label="Впереди"><use href="#m-due"/></svg>В графике, 10 декабря, 13&nbsp;000&nbsp;₽</span>
+                  <span class="bar" style="--len: 0.975; --paid: 0.75" role="img" aria-label="Договор 156 000 рублей, оплачено 117 000"><span></span></span>
+                </li>
+                <li class="plan">
+                  <span class="p-name">Холодильник Atlant</span><span class="p-sum num">17&nbsp;700&nbsp;₽</span>
+                  <span class="p-meta">Бытовая техника Сунжа</span>
+                  <span class="p-state is-late"><svg class="mark mark-s is-late" role="img" aria-label="Просрочен"><use href="#m-late"/></svg><span class="is-late-text">Просрочка 5&nbsp;900&nbsp;₽</span></span>
+                  <span class="bar" style="--len: 0.2213; --paid: 0.5" role="img" aria-label="Договор 35 400 рублей, оплачено 17 700"><span></span></span>
+                </li>
+              </ul>
+            </div>
+            <nav class="tabbar" aria-label="Разделы">
+              <button type="button" class="tab" aria-current="page"><svg aria-hidden="true"><use href="#i-stack"/></svg>Рассрочки</button>
+              <button type="button" class="tab"><svg aria-hidden="true"><use href="#i-cal"/></svg>Платежи</button>
+              <button type="button" class="tab"><svg aria-hidden="true"><use href="#i-person"/></svg>Профиль</button>
+            </nav>
+            <div class="home-ind" aria-hidden="true"></div>
+          </div>
+        </div>
+        <figcaption>Главная: медная полоса с остатком и закреплёнными ценами ведёт к оплате, просрочка набрана крупнее всего, договоры сравнимы на одной шкале рублей.</figcaption>
+      </figure>
+
+      <!-- Экран 2: договор -->
+      <figure class="shot">
+        <div class="phone">
+          <div class="screen">
+            <div class="island" aria-hidden="true"></div>
+            <div class="status" aria-hidden="true"><span>9:41</span><span class="status-icons"><svg viewBox="0 0 18 12" style="width:18px"><use href="#s-signal"/></svg><svg viewBox="0 0 16 12" style="width:16px"><use href="#s-wifi"/></svg><svg viewBox="0 0 27 12" style="width:27px"><use href="#s-batt"/></svg></span></div>
+            <div class="navbar">
+              <button type="button" class="nav-back"><svg aria-hidden="true"><use href="#i-back"/></svg>Рассрочки</button>
+            </div>
+            <div class="body">
+              <h3 class="d-title">Samsung Galaxy A55</h3>
+              <p class="sub">8/256 ГБ, договор А-000123</p>
+
+              <div class="cell store">
+                <div>
+                  <p class="hl">Электроника Назрань</p>
+                  <p class="sub">пр. Базоркина, 12</p>
+                </div>
+                <button type="button" class="icon-btn soft" aria-label="Позвонить"><svg aria-hidden="true"><use href="#i-phone"/></svg></button>
+                <button type="button" class="icon-btn soft" aria-label="Написать"><svg aria-hidden="true"><use href="#i-msg"/></svg></button>
+              </div>
+
+              <div class="lock">
+                <div>
+                  <p class="sub">Осталось заплатить</p>
+                  <p class="sum-l num">28&nbsp;268&nbsp;₽</p>
+                  <p class="sub">из 42&nbsp;468&nbsp;₽</p>
+                </div>
+                <svg class="stamp" viewBox="0 0 180 180" role="img" aria-label="Клеймо: итого 52 468 рублей, цена закреплена 5 сентября 2026">
+                  <defs>
+                    <path id="arc-top" d="M24 90A66 66 0 0 1 156 90"/>
+                    <path id="arc-bot" d="M15 90A75 75 0 0 0 165 90"/>
+                  </defs>
+                  <circle class="rim" cx="90" cy="90" r="86" stroke-width="3"/>
+                  <circle class="rim" cx="90" cy="90" r="81.5" stroke-width="1"/>
+                  <circle class="rim" cx="90" cy="90" r="60" stroke-width="1.5"/>
+                  <text class="ins"><textPath href="#arc-top" startOffset="50%" text-anchor="middle">цена закреплена</textPath></text>
+                  <text class="ins"><textPath href="#arc-bot" startOffset="50%" text-anchor="middle">5 сентября 2026</textPath></text>
+                  <text class="lbl" x="90" y="76" text-anchor="middle">итого</text>
+                  <text class="val" x="90" y="104" text-anchor="middle">52&#160;468&#160;₽</text>
+                </svg>
+              </div>
+
+              <dl class="cell parts">
+                <div><dt>Цена товара</dt><dd class="num">45&nbsp;990&nbsp;₽</dd></div>
+                <div><dt>Наценка</dt><dd class="num">6&nbsp;478&nbsp;₽</dd></div>
+                <div><dt>Первый взнос</dt><dd class="num">10&nbsp;000&nbsp;₽</dd></div>
+              </dl>
+
+              <h4 class="list-head">График платежей</h4>
+              <ol class="cell sched">
+                <li><svg class="mark is-paid" role="img" aria-label="Оплачен"><use href="#m-paid"/></svg><span class="when"><span>5 октября</span><span class="st">оплачен</span></span><span class="num">7&nbsp;100&nbsp;₽</span></li>
+                <li><svg class="mark is-paid" role="img" aria-label="Оплачен"><use href="#m-paid"/></svg><span class="when"><span>5 ноября</span><span class="st">оплачен</span></span><span class="num">7&nbsp;100&nbsp;₽</span></li>
+                <li class="is-next"><svg class="mark is-due" role="img" aria-label="Впереди"><use href="#m-due"/></svg><span class="when"><span>5 декабря</span><span class="st">через 3 дня</span></span><span class="num">7&nbsp;100&nbsp;₽</span></li>
+                <li><svg class="mark is-due" role="img" aria-label="Впереди"><use href="#m-due"/></svg><span class="when"><span>5 января</span></span><span class="num">7&nbsp;100&nbsp;₽</span></li>
+                <li><svg class="mark is-due" role="img" aria-label="Впереди"><use href="#m-due"/></svg><span class="when"><span>5 февраля</span></span><span class="num">7&nbsp;100&nbsp;₽</span></li>
+                <li><svg class="mark is-due" role="img" aria-label="Впереди"><use href="#m-due"/></svg><span class="when"><span>5 марта</span></span><span class="num">6&nbsp;968&nbsp;₽</span></li>
+              </ol>
+            </div>
+            <div class="dock">
+              <button type="button" class="btn btn-fill btn-l">Сообщить об оплате</button>
+            </div>
+            <div class="home-ind" aria-hidden="true"></div>
+          </div>
+        </div>
+        <figcaption>Договор: итоговая цена выбита в клейме с датой подписи, у каждого платежа в графике свой знак.</figcaption>
+      </figure>
+
+      <!-- Экран 3: сообщить об оплате -->
+      <figure class="shot">
+        <div class="phone">
+          <div class="screen on-backdrop">
+            <div class="backdrop" aria-hidden="true"></div>
+            <div class="island" aria-hidden="true"></div>
+            <div class="status" aria-hidden="true"><span>9:41</span><span class="status-icons"><svg viewBox="0 0 18 12" style="width:18px"><use href="#s-signal"/></svg><svg viewBox="0 0 16 12" style="width:16px"><use href="#s-wifi"/></svg><svg viewBox="0 0 27 12" style="width:27px"><use href="#s-batt"/></svg></span></div>
+            <div class="behind" aria-hidden="true"></div>
+            <section class="sheet" role="dialog" aria-label="Сообщить об оплате">
+              <div class="grabber" aria-hidden="true"></div>
+              <div class="sheet-nav">
+                <button type="button" class="btn-link">Отмена</button>
+                <h3 class="nav-title">Сообщить об оплате</h3>
+                <span></span>
+              </div>
+              <div class="body">
+                <p class="sub sheet-sub">Samsung Galaxy A55, Электроника Назрань</p>
+                <div class="pay">
+                  <p class="sum-xl num">7&nbsp;100&nbsp;₽</p>
+                  <p class="sub">платёж 5 декабря</p>
+                </div>
+
+                <h4 class="list-head">Как оплатили</h4>
+                <ul class="cell methods">
+                  <li><button type="button" class="method" aria-pressed="true"><span><span class="hl">Перевод по СБП</span><br><span class="sub">на +7 928 ••• 12 30, Магомед А.</span></span><svg class="tick" aria-hidden="true"><use href="#i-tick"/></svg></button></li>
+                  <li><button type="button" class="method" aria-pressed="false"><span>Перевод на карту</span></button></li>
+                  <li><button type="button" class="method" aria-pressed="false"><span>Наличными в магазине</span></button></li>
+                </ul>
+
+                <div class="cell attach">
+                  <span class="thumb" aria-hidden="true"><svg><use href="#i-image"/></svg></span>
+                  <div>
+                    <p class="hl">Скриншот перевода</p>
+                    <p class="sub">прикреплён</p>
+                  </div>
+                  <button type="button" class="btn-link">Заменить</button>
+                </div>
+
+                <p class="note"><svg class="mark is-check" aria-hidden="true"><use href="#m-check"/></svg>Магазин проверит перевод и пришлёт чек.</p>
+              </div>
+              <div class="dock">
+                <button type="button" class="btn btn-fill btn-l">Отправить магазину</button>
+              </div>
+            </section>
+            <div class="home-ind" aria-hidden="true"></div>
+          </div>
+        </div>
+        <figcaption>Сообщить об оплате: сумма, способ и скриншот; пока магазин проверяет, у платежа пунктирный знак.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="app-section" aria-labelledby="h-shop">
+    <h2 id="h-shop">Приложение магазина</h2>
+    <p>Электроника Назрань, продавец Магомед.</p>
+    <div class="shots">
+
+      <!-- Экран 4: сегодня -->
+      <figure class="shot">
+        <div class="phone">
+          <div class="screen">
+            <div class="island" aria-hidden="true"></div>
+            <div class="status" aria-hidden="true"><span>9:41</span><span class="status-icons"><svg viewBox="0 0 18 12" style="width:18px"><use href="#s-signal"/></svg><svg viewBox="0 0 16 12" style="width:16px"><use href="#s-wifi"/></svg><svg viewBox="0 0 27 12" style="width:27px"><use href="#s-batt"/></svg></span></div>
+            <div class="body">
+              <div class="lt-row">
+                <div>
+                  <h3 class="large-title">Сегодня</h3>
+                  <p class="lt-date">Среда, 2 декабря</p>
+                </div>
+                <button type="button" class="icon-btn" aria-label="Сканировать QR клиента"><svg aria-hidden="true"><use href="#i-qr"/></svg></button>
+              </div>
+
+              <h4 class="list-head">Подтвердить оплату</h4>
+              <section class="cell confirm" aria-label="Подтвердить оплату">
+                <div class="r4">
+                  <svg class="mark is-check" role="img" aria-label="Проверяется"><use href="#m-check"/></svg>
+                  <p class="t hl">Зарема Евлоева</p>
+                  <span class="v sum-s num">7&nbsp;100&nbsp;₽</span>
+                  <p class="m sub">Перевод СБП, есть скриншот</p>
+                </div>
+                <div class="confirm-acts">
+                  <button type="button" class="btn btn-plain">Не нашёл</button>
+                  <button type="button" class="btn btn-verd btn-stamp"><svg class="strike" aria-hidden="true"><use href="#m-paid"/></svg>Подтвердить</button>
+                </div>
+              </section>
+
+              <h4 class="list-head">Просрочено 14&nbsp;200&nbsp;₽ у 3 клиентов</h4>
+              <ul class="cell people">
+                <li class="r4">
+                  <svg class="mark is-late" role="img" aria-label="Просрочен"><use href="#m-late"/></svg>
+                  <span class="t hl">Ахмед Мальсагов</span>
+                  <span class="v num">5&nbsp;900&nbsp;₽</span>
+                  <span class="m sub">3 дня</span>
+                  <button type="button" class="act icon-btn soft" aria-label="Позвонить Ахмеду"><svg aria-hidden="true"><use href="#i-phone"/></svg></button>
+                </li>
+                <li class="r4">
+                  <svg class="mark is-late" role="img" aria-label="Просрочен"><use href="#m-late"/></svg>
+                  <span class="t hl">Луиза Аушева</span>
+                  <span class="v num">7&nbsp;100&nbsp;₽</span>
+                  <span class="m sub">9 дней, просит отсрочку</span>
+                  <button type="button" class="act icon-btn soft" aria-label="Ответить на просьбу Луизы"><svg aria-hidden="true"><use href="#i-msg"/></svg></button>
+                </li>
+                <li class="more"><button type="button" class="row-link r4"><span class="mark" aria-hidden="true"></span><span class="t">Все просроченные</span><span class="v">3 клиента</span><svg class="act chev" aria-hidden="true"><use href="#i-chev"/></svg></button></li>
+              </ul>
+
+              <ul class="cell rows" style="margin-top: var(--space-4)">
+                <li><button type="button" class="row-link r4"><svg class="mark is-due" role="img" aria-label="Впереди"><use href="#m-due"/></svg><span class="t">Ждём сегодня</span><span class="v num">45&nbsp;300&nbsp;₽</span><span class="m sub">12 платежей</span><svg class="act chev" aria-hidden="true"><use href="#i-chev"/></svg></button></li>
+                <li><button type="button" class="row-link r4"><svg class="mark is-paid" role="img" aria-label="Принято"><use href="#m-paid"/></svg><span class="t">Принято сегодня</span><span class="v num">21&nbsp;400&nbsp;₽</span><svg class="act chev" aria-hidden="true"><use href="#i-chev"/></svg></button></li>
+              </ul>
+            </div>
+            <div class="dock above-tabs">
+              <button type="button" class="btn btn-fill btn-l"><svg aria-hidden="true" style="width:22px;height:22px"><use href="#i-plus"/></svg>Новая рассрочка</button>
+            </div>
+            <nav class="tabbar" aria-label="Разделы">
+              <button type="button" class="tab" aria-current="page"><svg aria-hidden="true"><use href="#i-today"/></svg>Сегодня</button>
+              <button type="button" class="tab"><svg aria-hidden="true"><use href="#i-doc"/></svg>Договоры</button>
+              <button type="button" class="tab"><svg aria-hidden="true"><use href="#i-people"/></svg>Клиенты</button>
+              <button type="button" class="tab"><svg aria-hidden="true"><use href="#i-more"/></svg>Ещё</button>
+            </nav>
+            <div class="home-ind" aria-hidden="true"></div>
+          </div>
+        </div>
+        <figcaption>Утро продавца: подтвердить перевод ударом клейма, связаться с теми, кто опоздал, и начать новую рассрочку.</figcaption>
+      </figure>
+
+      <!-- Экран 5: новая рассрочка, условия -->
+      <figure class="shot">
+        <div class="phone">
+          <div class="screen">
+            <div class="island" aria-hidden="true"></div>
+            <div class="status" aria-hidden="true"><span>9:41</span><span class="status-icons"><svg viewBox="0 0 18 12" style="width:18px"><use href="#s-signal"/></svg><svg viewBox="0 0 16 12" style="width:16px"><use href="#s-wifi"/></svg><svg viewBox="0 0 27 12" style="width:27px"><use href="#s-batt"/></svg></span></div>
+            <div class="navbar">
+              <button type="button" class="nav-back"><svg aria-hidden="true"><use href="#i-back"/></svg>Назад</button>
+              <h3 class="nav-title nav-two">Условия<small>Шаг 3 из 5</small></h3>
+              <button type="button" class="btn-link" style="font-size: var(--text-body); font-weight: 400">Отмена</button>
+            </div>
+            <div class="body">
+              <span class="step-bar" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span></span>
+
+              <p class="f-label-s">Тариф</p>
+              <div class="seg" role="group" aria-label="Тариф">
+                <button type="button" aria-pressed="false">Экспресс</button>
+                <button type="button" aria-pressed="true">Стандарт</button>
+                <button type="button" aria-pressed="false">Эконом</button>
+              </div>
+
+              <p class="f-label-s">Срок, месяцев</p>
+              <div class="seg" role="group" aria-label="Срок в месяцах">
+                <button type="button" aria-pressed="false">3</button>
+                <button type="button" aria-pressed="true">6</button>
+                <button type="button" aria-pressed="false">9</button>
+                <button type="button" aria-pressed="false">12</button>
+              </div>
+
+              <p class="f-label-s" id="dp-label">Первый взнос</p>
+              <div class="money">
+                <label><span class="vh">Первый взнос, рублей</span><input type="text" inputmode="numeric" value="10 000" aria-describedby="dp-hint"><span class="unit" aria-hidden="true">₽</span></label>
+                <button type="button" class="chip">20&nbsp;%</button>
+                <button type="button" class="chip">30&nbsp;%</button>
+              </div>
+              <p class="hint" id="dp-hint">Можно от 9&nbsp;198 до 36&nbsp;792&nbsp;₽</p>
+
+              <section class="cell total" aria-label="Итог">
+                <p class="month"><span class="sum-l num">7&nbsp;100&nbsp;₽</span><span>в месяц</span></p>
+                <p class="terms">5 платежей и последний 6&nbsp;968&nbsp;₽, первый платёж 5 января</p>
+                <div class="preview">
+                  <dl class="kv-stack">
+                    <div><dt>Цена товара</dt><dd class="num">45&nbsp;990&nbsp;₽</dd></div>
+                    <div><dt>Наценка, 14&nbsp;% от цены</dt><dd class="num">6&nbsp;478&nbsp;₽</dd></div>
+                  </dl>
+                  <svg class="stamp stamp-preview" viewBox="0 0 180 180" role="img" aria-label="Предпросмотр клейма: итого 52 468 рублей, цена закрепится при подписи">
+                    <defs>
+                      <path id="arc-top-p" d="M24 90A66 66 0 0 1 156 90"/>
+                      <path id="arc-bot-p" d="M15 90A75 75 0 0 0 165 90"/>
+                    </defs>
+                    <circle class="rim" cx="90" cy="90" r="86" stroke-width="1.5"/>
+                    <circle class="rim" cx="90" cy="90" r="60" stroke-width="1.5"/>
+                    <text class="ins"><textPath href="#arc-top-p" startOffset="50%" text-anchor="middle">цена закрепится</textPath></text>
+                    <text class="ins"><textPath href="#arc-bot-p" startOffset="50%" text-anchor="middle">при подписи</textPath></text>
+                    <text class="lbl" x="90" y="72" text-anchor="middle">итого</text>
+                    <text class="val" x="90" y="102" text-anchor="middle">52&#160;468&#160;₽</text>
+                  </svg>
+                </div>
+              </section>
+              <button type="button" class="btn-link" style="margin-top: var(--space-1); margin-left: calc(var(--space-2) * -1)">Подобрать под платёж клиента</button>
+            </div>
+            <div class="dock">
+              <button type="button" class="btn btn-fill btn-l">Далее</button>
+            </div>
+            <div class="home-ind" aria-hidden="true"></div>
+          </div>
+        </div>
+        <figcaption>Условия: тариф, срок и взнос сразу дают платёж в месяц, а итоговая цена видна в клейме, которое будет выбито при подписи.</figcaption>
+      </figure>
+
+      <!-- Экран 6: клиент -->
+      <figure class="shot">
+        <div class="phone">
+          <div class="screen">
+            <div class="island" aria-hidden="true"></div>
+            <div class="status" aria-hidden="true"><span>9:41</span><span class="status-icons"><svg viewBox="0 0 18 12" style="width:18px"><use href="#s-signal"/></svg><svg viewBox="0 0 16 12" style="width:16px"><use href="#s-wifi"/></svg><svg viewBox="0 0 27 12" style="width:27px"><use href="#s-batt"/></svg></span></div>
+            <div class="navbar">
+              <button type="button" class="nav-back"><svg aria-hidden="true"><use href="#i-back"/></svg>Клиенты</button>
+            </div>
+            <div class="body">
+              <div class="person">
+                <span class="who" aria-hidden="true">МА</span>
+                <div>
+                  <h3 class="person-name">Мурад Албаков</h3>
+                  <p class="sub">+7 928 ••• 45 67, 34 года</p>
+                </div>
+              </div>
+
+              <h4 class="list-head">История на платформе</h4>
+              <p class="consent"><svg aria-hidden="true"><use href="#i-eye"/></svg>Открыта с согласия клиента до 1 января</p>
+              <section class="cell hist" aria-label="История на платформе">
+                <p class="hist-grade">Хорошая, 78</p>
+                <div class="strip" role="img" aria-label="19 платежей вовремя и 1 с опозданием">
+                  <svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-paid"><use href="#m-paid"/></svg><svg class="is-late"><use href="#m-late"/></svg>
+                </div>
+                <p class="strip-note">Вовремя 19 из 20 платежей</p>
+                <dl class="kv">
+                  <div><dt>Закрыто</dt><dd class="num">3 рассрочки на 186&nbsp;000&nbsp;₽</dd></div>
+                  <div><dt>Сейчас</dt><dd class="num">1 активная, 7&nbsp;100&nbsp;₽ в месяц</dd></div>
+                  <div><dt>Новых за 30 дней</dt><dd class="num">0</dd></div>
+                  <div><dt>Оценка магазинов<small>«Платил вовремя» ×3</small></dt><dd class="num">4,8 из 3 отзывов</dd></div>
+                </dl>
+                <p class="wm"><svg aria-hidden="true"><use href="#i-doc"/></svg>Запросил: Электроника Назрань, Магомед, 2 декабря 10:14</p>
+              </section>
+              <p class="foot-note">Названия других магазинов не показываются.</p>
+
+              <h4 class="list-head">У вас</h4>
+              <ul class="cell rows">
+                <li><button type="button" class="row-link r4 wide"><svg class="mark is-due" role="img" aria-label="Впереди"><use href="#m-due"/></svg><span class="t">Холодильник LG GA-B509</span><span class="m sub">следующий 15 декабря</span><span class="v num">Осталось 21&nbsp;300&nbsp;₽</span><svg class="act chev" aria-hidden="true"><use href="#i-chev"/></svg></button></li>
+              </ul>
+            </div>
+            <div class="dock">
+              <button type="button" class="btn btn-fill btn-l">Оформить рассрочку</button>
+            </div>
+            <div class="home-ind" aria-hidden="true"></div>
+          </div>
+        </div>
+        <figcaption>Клиент: история на платформе видна только с его согласия, знаки показывают 19 платежей вовремя и 1 с опозданием.</figcaption>
+      </figure>
+    </div>
+  </section>
+  </main>
+
+  <footer class="page-foot">
+    <p>Люди и магазины вымышленные. Суммы взяты из эталонного расчёта платформы.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll('[data-set-theme]');
+  function apply(value) {
+    if (value === 'light' || value === 'dark') { root.setAttribute('data-theme', value); }
+    else { root.removeAttribute('data-theme'); value = 'system'; }
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-set-theme') === value));
+    }
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('kleimo-theme'); } catch (e) { saved = null; }
+  apply(saved);
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener('click', function () {
+      var value = this.getAttribute('data-set-theme');
+      try { localStorage.setItem('kleimo-theme', value); } catch (e) { /* хранилище недоступно */ }
+      apply(value);
+    });
+  }
+})();
+</script>
+</body>
+</html>

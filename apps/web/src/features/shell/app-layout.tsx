@@ -1,0 +1,111 @@
+// Всё за входом. Пока /v1/me грузится — скелетон раскладки; ошибка — карточка
+// с «Повторить»; 401 после неудачного refresh — выход на страницу входа.
+// Дальше — шаг TOTP (если сервер просит), выбор магазина и меню по ролям.
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Outlet, useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
+import { type Me, meQueryOptions, selectOrg, signOut } from "@/api/adapter";
+import { ApiFailure } from "@/api/errors";
+import { ErrorState } from "@/components/states/error-state";
+import { OfflineBanner } from "@/components/states/offline-banner";
+import { PageSkeleton } from "@/components/states/page-skeleton";
+import { TotpScreen } from "@/features/auth/totp-screen";
+import { MeContext } from "./me-context";
+import { OrgPicker } from "./org-picker";
+import { Sidebar, SidebarFallback, SidebarSkeleton } from "./sidebar";
+
+export function AppLayout() {
+  const me = useQuery(meQueryOptions());
+  const unauthorized = me.error instanceof ApiFailure && me.error.kind === "unauthorized";
+
+  useEffect(() => {
+    if (unauthorized) void signOut();
+  }, [unauthorized]);
+
+  if (me.data === undefined) {
+    if (me.isError && !unauthorized) {
+      return (
+        <Frame sidebar={<SidebarFallback />}>
+          <ErrorState error={me.error} onRetry={() => void me.refetch()} retrying={me.isFetching} />
+        </Frame>
+      );
+    }
+    return (
+      <Frame sidebar={<SidebarSkeleton />}>
+        <PageSkeleton />
+      </Frame>
+    );
+  }
+
+  const data = me.data;
+  if (data.totpRequired) return <TotpScreen />;
+
+  return (
+    <MeContext.Provider value={data}>
+      <OrgGate me={data}>
+        <Frame sidebar={<Sidebar />} dataUpdatedAt={me.dataUpdatedAt}>
+          <Outlet />
+        </Frame>
+      </OrgGate>
+    </MeContext.Provider>
+  );
+}
+
+function Frame({
+  sidebar,
+  children,
+  dataUpdatedAt,
+}: {
+  sidebar: React.ReactNode;
+  children: React.ReactNode;
+  dataUpdatedAt?: number;
+}) {
+  return (
+    <div className="min-h-dvh bg-canvas text-ink lg:grid lg:grid-cols-[var(--spacing-sidebar)_minmax(0,1fr)]">
+      {sidebar}
+      <main className="min-w-0 px-lg py-xl sm:px-xxl lg:py-xxl">
+        <div className="flex w-full max-w-content flex-col gap-xl">
+          <OfflineBanner {...(dataUpdatedAt === undefined ? {} : { dataUpdatedAt })} />
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+/**
+ * Магазин в токене не выбран (сразу после входа): единственный выбираем сами,
+ * из нескольких — спрашиваем. Админ платформы без выбора попадает в админку.
+ */
+function OrgGate({ me, children }: { me: Me; children: React.ReactNode }) {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const needsOrg = me.activeOrg === null && me.orgs.length > 0;
+  const only = needsOrg && me.orgs.length === 1 ? me.orgs[0] : undefined;
+  const choose = useMutation({
+    mutationFn: selectOrg,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: meQueryOptions().queryKey });
+      await navigate({ to: "/" });
+    },
+  });
+
+  // Ref, а не choose.isIdle: в StrictMode эффект запускается дважды до перерисовки.
+  const started = useRef(false);
+  const { mutate } = choose;
+  useEffect(() => {
+    if (only === undefined || started.current) return;
+    started.current = true;
+    mutate(only.orgId);
+  }, [only, mutate]);
+
+  if (!needsOrg || (me.platformRole !== null && only === undefined)) return children;
+  if (only !== undefined && !choose.isError) {
+    return (
+      <Frame sidebar={<SidebarSkeleton />}>
+        <PageSkeleton />
+      </Frame>
+    );
+  }
+  return <OrgPicker orgs={me.orgs} choose={choose} />;
+}

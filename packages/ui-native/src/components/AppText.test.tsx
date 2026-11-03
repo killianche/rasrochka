@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { renderWithTheme } from "../testing/renderWithTheme";
+import { AppText } from "./AppText";
+
+const style = (el: HTMLElement) => getComputedStyle(el);
+
+describe("AppText", () => {
+  it("вариант body: Inter 400, 16/24, цвет ink", () => {
+    const r = renderWithTheme(<AppText>Основной текст</AppText>);
+    const s = style(r.getByText("Основной текст"));
+    expect(s.fontSize).toBe("16px");
+    expect(s.lineHeight).toBe("24px");
+    expect(s.fontFamily).toContain("Inter_400Regular");
+    expect(s.color).toBe("rgb(25, 28, 31)");
+  });
+
+  it("тон берётся из токенов текущей темы", () => {
+    const r = renderWithTheme(<AppText tone="mute">Вторичный</AppText>, { initialMode: "dark" });
+    expect(style(r.getByText("Вторичный")).color).toBe("rgb(184, 184, 184)");
+  });
+
+  it("крупный шрифт ×2 увеличивает размер и строку", () => {
+    const r = renderWithTheme(<AppText variant="heading">Заголовок</AppText>, {
+      initialLargeText: true,
+    });
+    const s = style(r.getByText("Заголовок"));
+    expect(s.fontSize).toBe("40px");
+    expect(s.lineHeight).toBe("56px");
+  });
+
+  it("главная сумма растёт не больше чем в 1,5 раза — иначе не влезает в экран", () => {
+    const r = renderWithTheme(<AppText variant="display">84 968 ₽</AppText>, {
+      initialLargeText: true,
+    });
+    expect(style(r.getByText("84 968 ₽")).fontSize).toBe("72px");
+  });
+
+  it("numeric — табличные цифры", () => {
+    const r = renderWithTheme(<AppText numeric>7 100</AppText>);
+    expect(style(r.getByText("7 100")).fontVariant).toBe("tabular-nums");
+  });
+});

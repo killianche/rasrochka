@@ -1,0 +1,114 @@
+// Профиль и устройства вошедшего пользователя: GET /v1/me, POST /v1/me/devices.
+
+import { deviceBodySchema, deviceResponseSchema, meResponseSchema } from "@rasrochka/contracts";
+import { and, asc, eq, sql } from "drizzle-orm";
+import type { onRequestHookHandler } from "fastify";
+import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
+import { authOf } from "../auth/authenticate";
+import { devices, orgMembers, orgs, persons, sessions, users } from "../db/schema";
+import { errorResponseSchema } from "../http/errors";
+import { BEARER } from "./auth";
+
+export const meRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandler }> = async (
+  app,
+  { authenticate },
+) => {
+  app.addHook("onRequest", authenticate);
+
+  app.get(
+    "/me",
+    {
+      schema: {
+        operationId: "getMe",
+        tags: ["me"],
+        summary: "Профиль, магазины и роли",
+        security: BEARER,
+        response: { 200: meResponseSchema, 401: errorResponseSchema, 403: errorResponseSchema },
+      },
+    },
+    async (request) => {
+      const auth = authOf(request);
+      return request.withRls(async (tx) => {
+        const [user] = await tx
+          .select({ id: users.id, phone: users.phone, displayName: users.displayName })
+          .from(users)
+          .where(eq(users.id, auth.userId));
+        if (user === undefined) throw new Error("пользователь сессии не найден");
+        const memberships = await tx
+          .select({ id: orgs.id, name: orgs.name, role: orgMembers.role, status: orgs.status })
+          .from(orgMembers)
+          .innerJoin(orgs, eq(orgs.id, orgMembers.orgId))
+          .where(and(eq(orgMembers.userId, auth.userId), eq(orgMembers.status, "active")))
+          .orderBy(asc(orgs.name));
+        const [person] = await tx
+          .select({ id: persons.id })
+          .from(persons)
+          .where(eq(persons.userId, auth.userId))
+          .limit(1);
+        return {
+          user,
+          surface: auth.surface,
+          org:
+            auth.orgId !== null && auth.role !== null ? { id: auth.orgId, role: auth.role } : null,
+          orgs: memberships,
+          needsIdentityLink: person === undefined,
+        };
+      });
+    },
+  );
+
+  app.post(
+    "/me/devices",
+    {
+      schema: {
+        operationId: "registerDevice",
+        tags: ["me"],
+        summary: "Push-токен устройства; повтор не создаёт новую запись",
+        security: BEARER,
+        body: deviceBodySchema,
+        response: {
+          200: deviceResponseSchema,
+          400: errorResponseSchema,
+          401: errorResponseSchema,
+          403: errorResponseSchema,
+        },
+      },
+    },
+    async (request) => {
+      const auth = authOf(request);
+      const body = request.body;
+      return request.withRls(async (tx) => {
+        // Токен push принадлежит устройству: вошёл другой человек — запись переходит к нему.
+        const [device] = await tx
+          .insert(devices)
+          .values({
+            userId: auth.userId,
+            app: body.app,
+            platform: body.platform,
+            pushProvider: body.provider,
+            pushToken: body.token,
+            appVersion: body.appVersion,
+            osVersion: body.osVersion,
+          })
+          .onConflictDoUpdate({
+            target: [devices.pushProvider, devices.pushToken],
+            set: {
+              userId: auth.userId,
+              app: body.app,
+              platform: body.platform,
+              appVersion: body.appVersion ?? null,
+              osVersion: body.osVersion ?? null,
+              lastSeenAt: sql`now()`,
+            },
+          })
+          .returning({ id: devices.id });
+        if (device === undefined) throw new Error("устройство не записано");
+        await tx
+          .update(sessions)
+          .set({ deviceId: device.id })
+          .where(eq(sessions.id, auth.sessionId));
+        return { deviceId: device.id };
+      });
+    },
+  );
+};

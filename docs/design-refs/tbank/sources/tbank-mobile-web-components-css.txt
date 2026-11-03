@@ -1,0 +1,42 @@
+# Выдержка: CSS мобильных модулей официального сайта Т-Банка (зеркало www.tbank-online.com, скачано 2026-11-02)
+# Кнопка: https://cdn.tbank-online.com/s3aas/boxy/mm/independent-mobile-button/8.90.3/independent-mobile-button.css
+[button] abcU-R7PD[data-size=l] => --tui-button-border-radius:16px;--tui-button-content-padding:0 8px;--tui-button-min-height:56px;--tui-button-padding:8px 16px
+[button] abcU-R7PD[data-size=m] => --tui-button-border-radius:12px;--tui-button-content-padding:0 8px;--tui-button-min-height:44px;--tui-button-padding:6px 10px
+[button] abcU-R7PD[data-size=s] => --tui-button-border-radius:100px;--tui-button-content-padding:0 4px;--tui-button-min-height:30px;--tui-button-padding:2px 7px
+[button] abcU-R7PD[data-appearance=primary] => --tui-button-background-color:var(--tui-background-accent-1,#ffdd2d);--tui-button-background-active-color:var(--tui-background-accent-1-pressed,#ffcd33);--tui-button-color:var(--tui-text-primary-on-accent-1,#333)
+[button] abcU-R7PD[data-appearance=accent] => --tui-button-background-color:var(--tui-background-accent-2,#428bf9);--tui-button-background-active-color:var(--tui-background-accent-2-pressed,#126df7);--tui-button-color:var(--tui-text-primary-on-dark,#fff)
+[button] abcU-R7PD[data-appearance=primary-grayscale] => --tui-button-background-color:var(--tui-background-accent-opposite,#000);--tui-button-background-active-color:var(--tui-background-accent-opposite-pressed,#2c2c2e);--tui-button-color:var(--tui-text-primary-on-opposite,#fff)
+[button] abcU-R7PD[data-appearance=secondary] => --tui-button-background-color:var(--tui-background-neutral-1,#00102408);--tui-button-background-active-color:var(--tui-background-neutral-1-pressed,#0010240f);--tui-button-color:var(--tui-text-action,#428bf9)
+[button] abcU-R7PD[data-appearance=flat] => --tui-button-background-color:#0000;--tui-button-background-active-color:var(--tui-background-neutral-1-pressed,#0010240f);--tui-button-color:var(--tui-text-action,#428bf9)
+[button] abvGcP-wY[data-appearance=primary] => --tui-link-color:var(--tui-text-primary,#333);--tui-link-underline-color:var(--tui-service-underline-grayscale,#9299a2);--tui-link-color-active:var(--tui-text-primary-pressed,#575b61);--tui-link-underline-color-active:var(--tui-service-underline-grayscale-pressed,#9299a2)
+[button] abvGcP-wY[data-appearance=secondary] => --tui-link-color:var(--tui-text-secondary,#9299a2);--tui-link-underline-color:var(--tui-service-underline-grayscale,#9299a2);--tui-link-color-active:var(--tui-text-secondary-pressed,#575b61);--tui-link-underline-color-active:var(--tui-service-underline-grayscale-pressed,#9299a2)
+
+# Панели: https://cdn.tbank-online.com/s3aas/boxy/mm/mobile-icon-list-panel/0.100.3/mobile-icon-list-panel.css
+# Сегменты: https://cdn.tbank-online.com/s3aas/boxy/mm/mobile-tabs-container/13.132.2/mobile-tabs-container.css
+# Навигация/шторка/ячейки: https://cdn.tbank-online.com/s3aas/boxy/mm/mobile-navigation/0.183.0/mobile-navigation.css
+# Уведомление-плашка: https://cdn.tbank-online.com/s3aas/apps/pwaplatform/prod/compiled/platform.ab3c617a8cabf81c.css
+[mobile-icon-list-panel] .abGGfdfq4 => border-radius:24px;height:100%;overflow:hidden;position:relative;transform:scaleX(1);transition-duration:var(--tui-animation-duration-fast);transition-property:transform;transition-timing-function:var(--tui-animation-curve-productive-standard);width:100%
+[mobile-icon-list-panel] .bbzH1DdY4 => border-radius:24px;padding:20px 24px;position:relative
+[mobile-icon-list-panel] .cbr9MKIiu => border-radius:24px;display:flex;flex-wrap:wrap;justify-content:space-between;padding:24px 12px
+[mobile-tabs-container] .ebOD4ZGs7[data-size=l] => --t-height:56px;--t-padding:0 14px;--t-separator:16px;border-radius:16px;font-size:min(var(--tui-font-text-mobile-l-base-font-size,17px) + 6px,var(--tui-font-text-mobile-l-font-size,calc(var(--tui-font-offset, 0px) + var(--tui-font-text-mobile-l-base-font-size, 17px))));line-height:var(--tui-font-te
+[mobile-tabs-container] .ebOD4ZGs7[data-size=m] => --t-height:44px;--t-padding:0 8px;--t-separator:16px;border-radius:12px;font-size:min(var(--tui-font-text-mobile-m-base-font-size,15px) + 6px,var(--tui-font-text-mobile-m-font-size,calc(var(--tui-font-offset, 0px) + var(--tui-font-text-mobile-m-base-font-size, 15px))));line-height:var(--tui-font-tex
+[mobile-tabs-container] .ebOD4ZGs7[data-size=s] => --t-height:32px;--t-padding:0 6px;--t-separator:12px;border-radius:10px;font-size:min(var(--tui-font-text-mobile-s-base-font-size,13px) + 6px,var(--tui-font-text-mobile-s-font-size,calc(var(--tui-font-offset, 0px) + var(--tui-font-text-mobile-s-base-font-size, 13px))));line-height:var(--tui-font-tex
+[mobile-navigation] .ab936Pof4[data-size=l] => --tui-button-border-radius:16px;--tui-button---tui-button-content-padding:0 8px;--tui-button-min-height:56px;--tui-button-padding:8px 16px
+[mobile-navigation] .gbTIpzKQO:before => background-color:var(--bottom-sheet-background-color);border-radius:var(--bottom-sheet-border-radius,12px 12px 0 0);content:"";display:block;height:300%;top:0;z-index:-1
+[mobile-navigation] bTIpzKQO:not([data-has-bar=true]):before => border-radius:var(--bottom-sheet-border-radius,24px 24px 0 0)
+[mobile-navigation] TIpzKQO[data-appearance=onboarding-flow] => --bottom-sheet-border-radius:10px 10px 0 0;--t-bottom-sheet-without-bar-padding-top:0;border-radius:var(--bottom-sheet-border-radius);overflow:hidden
+[mobile-navigation] .mbTIpzKQO => background-color:var(--bottom-sheet-background-color);border-radius:24px 24px 0 0;position:sticky;top:0
+[mobile-navigation] .hbKf1z2hc[data-height-mode=compact] => --tui-cell-height:var(--vertical-padding,32px);padding:var(--vertical-padding,8px) var(--horizontal-padding)
+[mobile-navigation] .hbKf1z2hc[data-height-mode=default] => --tui-cell-height:var(--vertical-padding,40px);padding:var(--vertical-padding,8px) var(--horizontal-padding)
+[mobile-navigation] .hbKf1z2hc[data-height-mode=spacious] => --tui-cell-height:var(--vertical-padding,40px);padding:var(--vertical-padding,20px) var(--horizontal-padding)
+[mobile-navigation] .abfaBWU6s[data-appearance=elevated] => --tui-surface-shadow:var(--tui-shadow-medium,0px 6px 34px 0px #0000001f);background-color:var(--tui-background-elevation-1,#fff);border-radius:24px
+[mobile-navigation] .abfaBWU6s[data-appearance=flat] => background-color:var(--tui-background-neutral-1,#244a7f0f);border-radius:24px
+[mobile-navigation] .abfaBWU6s[data-appearance=plain] => background-color:var(--tui-background-neutral-1-on-base,#f6f7f8);border-radius:24px
+[mobile-navigation] BWU6s[data-appearance=elevated-on-modal] => --tui-surface-shadow:var(--tui-shadow-medium,0px 6px 34px 0px #0000001f);background-color:var(--tui-background-elevation-2,#fff);border-radius:24px
+[mobile-navigation] bfaBWU6s[data-appearance=plain-on-modal] => background-color:var(--tui-background-neutral-1-on-elevation-1,#f6f7f8);border-radius:24px
+[platform] .fyt0en => border-radius:12px;min-height:56px;padding:16px 54px 16px 16px
+[platform] .hyt0en => border-radius:8px;min-height:44px;padding:12px 50px 12px 12px
+[platform] .jyt0en => border-radius:8px;min-height:32px;padding:6px 40px 6px 8px
+[platform] .aKtYxc => --t-toast-offset-y:calc(var(--t-toast-height)*-2);background:var(--tui-background-elevation-3,#fff);border:1px solid var(--tui-border-darkmode-only,#00000000);border-radius:16px;box-shadow:0 8px 28px 0 rgba(0,0,0,.16);color:var(--tui-text-primary,#000000cc);min-height:56px;opacity:0;position:absolut
+[platform] .agWxl-- => --t-toast-offset-y:calc(var(--t-toast-height)*-2);align-items:center;background:var(--tui-background-elevation-3,#fff);border-radius:24px;box-shadow:var(--tui-shadow-medium,0 6px 34px 0 #0000001f);box-sizing:border-box;color:var(--tui-text-primary,#333);display:flex;justify-content:center;margin-lef
+[platform] .arceao[data-size=l] => --tui-button-border-radius:16px;--tui-button---tui-button-content-padding:0 8px;--tui-button-min-height:56px;--tui-button-padding:8px 16px

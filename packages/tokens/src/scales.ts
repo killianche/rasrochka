@@ -1,0 +1,141 @@
+// Шкалы «Revolut Премиум»: шрифт (09 §3), форма (09 §4), движение (09 §6).
+
+export type FontWeight = "400" | "500" | "600";
+
+export interface TypeStyle {
+  fontSize: number;
+  lineHeight: number;
+  fontWeight: FontWeight;
+  letterSpacing: number;
+}
+
+export type TypeToken =
+  | "display"
+  | "title"
+  | "heading"
+  | "bodyStrong"
+  | "body"
+  | "small"
+  | "smallStrong"
+  | "caption";
+
+export const typography: Readonly<Record<TypeToken, TypeStyle>> = {
+  /** Главная сумма экрана. */
+  display: { fontSize: 48, lineHeight: 48, fontWeight: "500", letterSpacing: -0.48 },
+  /** Заголовок корня вкладки. */
+  title: { fontSize: 32, lineHeight: 38, fontWeight: "500", letterSpacing: -0.32 },
+  /** Заголовок карточки и раздела. */
+  heading: { fontSize: 20, lineHeight: 28, fontWeight: "500", letterSpacing: 0 },
+  /** Название и сумма в строке, кнопка. */
+  bodyStrong: { fontSize: 16, lineHeight: 24, fontWeight: "600", letterSpacing: 0.16 },
+  body: { fontSize: 16, lineHeight: 24, fontWeight: "400", letterSpacing: 0.24 },
+  /** Вторая строка, подписи, «ключ — значение». */
+  small: { fontSize: 14, lineHeight: 20, fontWeight: "400", letterSpacing: 0 },
+  /** Чипы, сегменты. */
+  smallStrong: { fontSize: 14, lineHeight: 20, fontWeight: "600", letterSpacing: 0 },
+  /** Подписи вкладок и быстрых действий, бейджи. Меньше 13 не бывает. */
+  caption: { fontSize: 13, lineHeight: 18, fontWeight: "400", letterSpacing: 0 },
+};
+
+/**
+ * Inter по весам: статические начертания `@expo-google-fonts/inter`.
+ * В приложениях вес задаётся семейством, а не `fontWeight`, иначе система
+ * подставит свой шрифт или нарисует жирность сама.
+ */
+export const fontFamily: Readonly<Record<FontWeight, string>> = {
+  "400": "Inter_400Regular",
+  "500": "Inter_500Medium",
+  "600": "Inter_600SemiBold",
+};
+
+/** Шрифт для веба (переменный Inter) с системным запасом. */
+export const webFontStack =
+  '"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
+
+export const space = {
+  xxs: 4,
+  xs: 6,
+  sm: 8,
+  md: 14,
+  lg: 16,
+  xl: 24,
+  xxl: 32,
+  xxxl: 48,
+} as const;
+
+export const radius = {
+  /** Мелкие превью. */
+  sm: 8,
+  /** Поля, фото, плитки. */
+  md: 12,
+  /** Карточки, материальная карточка. */
+  lg: 20,
+  /** Верхние углы шторки. */
+  xl: 28,
+  /** Кнопки, чипы, бейджи, круглые действия. */
+  full: 9999,
+} as const;
+
+/** Размеры элементов (09 §4, §5, §7.2), pt. */
+export const size = {
+  /** Минимальная цель нажатия. */
+  touch: 44,
+  /** Главная и контурная кнопки. */
+  button: 48,
+  /** Поле ввода. */
+  input: 56,
+  /** Круг быстрого действия. */
+  quickAction: 48,
+  /** Минимальная ширина быстрого действия вместе с подписью. */
+  quickActionMinWidth: 72,
+  /** Фото товара в строке списка. */
+  photo: 48,
+  /** Фото товара в шапке договора. */
+  photoLarge: 64,
+  /** Круг с инициалами. */
+  initials: 56,
+  /** Полоса оплаты. */
+  progress: 4,
+  /** Минимальная высота строки списка. */
+  listRow: 52,
+  /** Иконка Lucide. */
+  icon: 24,
+  /** Мелкая иконка в строке и бейдже. */
+  iconSmall: 16,
+  /** Иконка в строке графика. */
+  iconMedium: 20,
+  /** Ручка шторки. */
+  grabberWidth: 36,
+  grabberHeight: 5,
+  /** Толщина линии иконок Lucide. */
+  iconStroke: 2,
+  /** Край выбранного сегмента. */
+  selectedEdge: 2,
+  /** Тонкие края: поле, контурная кнопка, разделитель, край фото. */
+  hairline: 1,
+} as const;
+
+export type CubicBezier = readonly [number, number, number, number];
+
+export const motion = {
+  /** ease-out `cubic-bezier(0.16, 1, 0.3, 1)`, без пружин. */
+  ease: [0.16, 1, 0.3, 1] as CubicBezier,
+  /** Появление блока: прозрачность 0 → 1 и сдвиг riseOffset → 0. */
+  rise: 420,
+  riseOffset: 12,
+  /** Ступенька между блоками экрана. */
+  step: 60,
+  /** Счёт главной суммы от 0 до итога. */
+  count: 800,
+  /** Полоса оплаты: scaleX 0 → доля оплаченного. */
+  fill: 380,
+  /** Шторка снизу. */
+  sheet: 420,
+  /** Затемнение под шторкой. */
+  scrim: 320,
+  /** Нажатие: сжатие до pressScale. */
+  press: 120,
+  pressScale: 0.97,
+  /** Экран успокаивается не позже. */
+  settle: 1200,
+} as const;

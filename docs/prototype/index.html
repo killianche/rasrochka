@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Варианты дизайна приложений платформы исламской рассрочки: выбранный стиль Revolut и два варианта на его основе, Премиум и Воздух. Ниже архив отклонённых вариантов. Одни и те же шесть экранов, вымышленные данные.">
+<title>Варианты дизайна рассрочки</title>
+<style>
+/* Hallmark · shape: index · genre: modern-minimal · theme: custom
+ * paper: oklch(97% 0.004 250) · accent: oklch(32% 0.02 250) · display: system UI · body: system UI
+ * nav: one back link per variant page, this page links out to the chosen variant, two variants built on it, four archived ones and the old mockup · signature: each current variant shown by its own two screens, side by side, at one scale
+ * axes: graphite/system/neutral · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E5 S4 R5 V3 · weakest: V, an index of cards is the expected form; kept it because the screens must be compared at one scale, the archive is smaller and below so it does not compete */
+/* Hallmark · waive 59 · body > main.wrap is an index of variants, not a landing page · the three current variants sit 40px below the short intro so all three are seen at 1280 x 800 */
+/* Hallmark · waive 78 · section.variants h3 names each variant at 24px · variant names under one section head, not section heads */
+/* Hallmark · waive 77 · body > main.wrap holds an intro, the current comparison, the archive and a footer · an index exists to send the owner to a variant, more sections would bury the choice */
+/* Hallmark · waive 3 · section.variants holds figures of equal width, one per design variant · a comparison of options has to give each the same size or it ranks them */
+:root {
+  --paper: oklch(97% 0.004 250);
+  --surface: oklch(99.5% 0.005 250);
+  --ink: oklch(22% 0.015 250);
+  --ink-soft: oklch(42% 0.015 250);
+  --line: oklch(88% 0.008 250);
+  --focus: oklch(50% 0.13 250);
+  --shadow: oklch(22% 0.015 250 / 0.10);
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: oklch(18% 0.01 250);
+    --surface: oklch(23% 0.012 250);
+    --ink: oklch(95% 0.005 250);
+    --ink-soft: oklch(76% 0.01 250);
+    --line: oklch(34% 0.012 250);
+    --focus: oklch(75% 0.12 250);
+    --shadow: oklch(0% 0 0 / 0.35);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.5 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-inline: 24px;
+  padding-block: 48px 64px;
+  display: grid;
+  gap: 40px;
+}
+header { display: grid; gap: 12px; }
+h1 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+header p { margin: 0; max-width: 64ch; color: var(--ink-soft); text-wrap: pretty; }
+.variants {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 32px;
+}
+.variant {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.shots {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px -12px var(--shadow);
+}
+.shots img { width: 100%; height: auto; display: block; }
+.variant h3 { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700; }
+section { display: grid; gap: 24px; }
+section > h2 { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; }
+section > p { margin: 0; color: var(--ink-soft); text-wrap: pretty; }
+.nowrap { white-space: nowrap; }
+.archive .variants { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 24px; }
+.archive .shots { grid-template-columns: minmax(0, 1fr); max-width: 200px; padding: 12px; box-shadow: none; border: 1px solid var(--line); }
+.archive .variant h3 { font-size: 20px; }
+.archive .open { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.archive .open:hover { background: var(--surface); }
+.variant p { margin: 0; color: var(--ink-soft); text-wrap: pretty; }
+.variant .fit { color: var(--ink); }
+.chosen .variants { grid-template-columns: minmax(0, 560px); }
+.tag {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.variant p.tag { color: var(--ink); }
+.others .shots { box-shadow: none; border: 1px solid var(--line); }
+.open {
+  align-self: flex-start;
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 150ms ease-out, background-color 150ms ease-out;
+}
+.open:hover { background: var(--ink-soft); }
+.open:active { transform: translateY(1px); }
+.open:focus-visible, footer a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+footer {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  display: grid;
+  gap: 8px;
+}
+footer a { color: var(--ink); text-underline-offset: 3px; }
+::selection { background: var(--ink); color: var(--paper); }
+@media (prefers-reduced-motion: reduce) { .open { transition: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Варианты дизайна</h1>
+    <p>Владелец выбрал «Revolut Премиум» 2 ноября 2026. По нему делаются приложения; дизайн-система описана в docs/09. Везде одни и те же шесть экранов покупателя и магазина. Люди, магазины и суммы вымышлены, суммы посчитаны эталонным калькулятором.</p>
+  </header>
+
+  <section class="chosen" aria-labelledby="h-chosen">
+    <h2 id="h-chosen">Рабочий вариант</h2>
+    <div class="variants">
+      <figure class="variant">
+        <div class="shots">
+          <img src="thumbs/revolut-premium-1.png" width="390" height="844" alt="Revolut Премиум: главная покупателя, остаток 84 968 ₽ на изумрудной карточке">
+          <img src="thumbs/revolut-premium-2.png" width="390" height="844" alt="Revolut Премиум: договор с фото телефона, осталось 28 268 ₽">
+        </div>
+        <p class="tag">Выбран владельцем</p>
+        <h3>Revolut Премиум</h3>
+        <p>Revolut с фирменным изумрудным цветом, фото товаров и плавной анимацией: карточки появляются, <span class="nowrap">суммы досчитываются.</span></p>
+        <a class="open" href="variants/revolut-premium/" aria-label="Открыть вариант Revolut Премиум">Открыть вариант</a>
+      </figure>
+    </div>
+  </section>
+
+  <section class="others" aria-labelledby="h-others">
+    <h2 id="h-others">Другие варианты на основе Revolut</h2>
+    <p>Не выбраны, оставлены для сравнения.</p>
+    <div class="variants">
+      <figure class="variant">
+        <div class="shots">
+          <img src="thumbs/revolut-1.png" width="390" height="844" alt="Стиль Revolut: главная покупателя, остаток 84 968 ₽" loading="lazy">
+          <img src="thumbs/revolut-2.png" width="390" height="844" alt="Стиль Revolut: договор, осталось 28 268 ₽ и график платежей" loading="lazy">
+        </div>
+        <h3>Revolut</h3>
+        <p>База «Премиума»: чёрное и белое, крупные суммы, серые карточки без теней. Цвет только для внимания: красный у просрочки, синий у ближайшего платежа.</p>
+        <a class="open" href="variants/revolut/" aria-label="Открыть вариант Revolut">Открыть вариант</a>
+      </figure>
+
+      <figure class="variant">
+        <div class="shots">
+          <img src="thumbs/revolut-air-1.png" width="390" height="844" alt="Revolut Воздух: главная покупателя, остаток 84 968 ₽" loading="lazy">
+          <img src="thumbs/revolut-air-2.png" width="390" height="844" alt="Revolut Воздух: договор, осталось 28 268 ₽ и график платежей" loading="lazy">
+        </div>
+        <h3>Revolut Воздух</h3>
+        <p>Просторнее: меньше строк на экране, значки у товаров и действий, мягкий синий у ближайшего платежа и выбранных кнопок.</p>
+        <a class="open" href="variants/revolut-air/" aria-label="Открыть вариант Revolut Воздух">Открыть вариант</a>
+      </figure>
+    </div>
+  </section>
+
+  <section class="archive" aria-labelledby="h-archive">
+    <h2 id="h-archive">Архив (отклонено)</h2>
+    <p>Отклонены 2 ноября 2026, оставлены для истории.</p>
+    <div class="variants">
+      <figure class="variant">
+        <div class="shots"><img src="thumbs/tbank-1.png" width="390" height="844" alt="Стиль Т-Банка: главная покупателя" loading="lazy"></div>
+        <h3>Т-Банк</h3>
+        <a class="open" href="variants/tbank/" aria-label="Открыть отклонённый вариант в стиле Т-Банка">Открыть</a>
+      </figure>
+      <figure class="variant">
+        <div class="shots"><img src="thumbs/kleimo-1.png" width="414" height="868" alt="«Клеймо»: главная покупателя" loading="lazy"></div>
+        <h3>Клеймо</h3>
+        <a class="open" href="variants/kleimo/" aria-label="Открыть отклонённый вариант Клеймо">Открыть</a>
+      </figure>
+      <figure class="variant">
+        <div class="shots"><img src="thumbs/kalendar-1.png" width="410" height="864" alt="«Календарь»: главная покупателя" loading="lazy"></div>
+        <h3>Календарь</h3>
+        <a class="open" href="variants/kalendar/" aria-label="Открыть отклонённый вариант Календарь">Открыть</a>
+      </figure>
+      <figure class="variant">
+        <div class="shots"><img src="thumbs/tablo-1.png" width="414" height="868" alt="«Табло»: главная покупателя" loading="lazy"></div>
+        <h3>Табло</h3>
+        <a class="open" href="variants/tablo/" aria-label="Открыть отклонённый вариант Табло">Открыть</a>
+      </figure>
+    </div>
+  </section>
+
+  <footer>
+    <span><a href="v0/">Прежний макет</a> для сравнения.</span>
+    <span>Исходники: docs/prototype в репозитории; дизайн-системы: docs/design-refs.</span>
+  </footer>
+</main>
+</body>
+</html>

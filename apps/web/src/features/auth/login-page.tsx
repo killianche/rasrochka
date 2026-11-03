@@ -1,0 +1,315 @@
+// Вход по коду (10 §4.2): телефон → код (или обратный звонок) → кабинет.
+// Второй фактор админов — экран TotpScreen за входом, по флагу из /v1/me.
+// Состояния: отправка, неверный код, лимит (429 + Retry-After — отсчёт),
+// нет сети, сервер недоступен — всё через ApiFailure адаптера.
+import { useMutation } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
+import { type FormEvent, useState } from "react";
+import { confirmLogin, type LoginChallenge, startLogin } from "@/api/adapter";
+import { ApiFailure } from "@/api/errors";
+import { Spinner } from "@/components/spinner";
+import { Button } from "@/components/ui/button";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { Label } from "@/components/ui/label";
+import { formatWait, useSecondsLeft } from "@/lib/countdown";
+import { formatPhone, isMobileNational, toE164 } from "@/lib/phone";
+import { AuthLayout, StepHeader } from "./auth-layout";
+import { FormAlert, failureText } from "./form-alert";
+import { PhoneField } from "./phone-field";
+
+const CODE_LENGTH = 6;
+
+/** Отказ по существу (неверный номер или код) — красим поле; сеть и 429 — нет. */
+function isRejection(error: unknown): boolean {
+  return error instanceof ApiFailure && error.kind === "rejected";
+}
+
+type Step = { name: "phone" } | { name: "confirm"; challenge: LoginChallenge; sentAt: number };
+
+/** Лимит 429 общий для номера: и для «Получить код», и для «Отправить ещё раз». */
+function useRateLimit() {
+  const [retryAt, setRetryAt] = useState<number | null>(null);
+  const secondsLeft = useSecondsLeft(retryAt);
+  const noteFailure = (error: unknown) => {
+    if (error instanceof ApiFailure && error.kind === "rate_limited") {
+      setRetryAt(Date.now() + (error.retryAfterSec ?? 60) * 1000);
+    }
+  };
+  return { secondsLeft, noteFailure };
+}
+
+export function LoginPage() {
+  const [phone, setPhone] = useState("");
+  const [step, setStep] = useState<Step>({ name: "phone" });
+  const rateLimit = useRateLimit();
+
+  return (
+    <AuthLayout>
+      {step.name === "phone" ? (
+        <PhoneStep
+          phone={phone}
+          onPhoneChange={setPhone}
+          rateLimit={rateLimit}
+          onSent={(challenge) => setStep({ name: "confirm", challenge, sentAt: Date.now() })}
+        />
+      ) : step.challenge.method === "code" ? (
+        <CodeStep
+          key={step.challenge.otpId}
+          phone={phone}
+          challenge={step.challenge}
+          sentAt={step.sentAt}
+          rateLimit={rateLimit}
+          onBack={() => setStep({ name: "phone" })}
+          onResent={(challenge) => setStep({ name: "confirm", challenge, sentAt: Date.now() })}
+        />
+      ) : (
+        <CallStep
+          phone={phone}
+          challenge={step.challenge}
+          onBack={() => setStep({ name: "phone" })}
+        />
+      )}
+    </AuthLayout>
+  );
+}
+
+type RateLimit = ReturnType<typeof useRateLimit>;
+
+function PhoneStep({
+  phone,
+  onPhoneChange,
+  rateLimit,
+  onSent,
+}: {
+  phone: string;
+  onPhoneChange: (national: string) => void;
+  rateLimit: RateLimit;
+  onSent: (challenge: LoginChallenge) => void;
+}) {
+  const [hint, setHint] = useState<string | null>(null);
+  const send = useMutation({
+    mutationFn: (national: string) => startLogin(toE164(national)),
+    onSuccess: onSent,
+    onError: rateLimit.noteFailure,
+  });
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (phone.length < 10) {
+      setHint("Введите номер полностью: 10 цифр после +7");
+      return;
+    }
+    if (!isMobileNational(phone)) {
+      setHint("Нужен мобильный номер — он начинается с 9");
+      return;
+    }
+    setHint(null);
+    send.mutate(phone);
+  };
+
+  const waiting = rateLimit.secondsLeft > 0;
+  const message = hint ?? failureText(send.error, rateLimit.secondsLeft);
+  const invalid = hint !== null || isRejection(send.error);
+
+  return (
+    <form className="flex flex-col gap-xl" onSubmit={submit} noValidate>
+      <StepHeader title="Вход в кабинет">
+        Для владельцев и сотрудников магазинов. Пришлём код в SMS.
+      </StepHeader>
+      <div className="flex flex-col gap-sm">
+        <Label htmlFor="phone">Номер телефона</Label>
+        <PhoneField
+          id="phone"
+          name="phone"
+          autoFocus
+          value={phone}
+          onValueChange={(next) => {
+            onPhoneChange(next);
+            setHint(null);
+          }}
+          aria-invalid={invalid || undefined}
+          aria-describedby={message ? "phone-message" : undefined}
+        />
+        <div id="phone-message">{message ? <FormAlert>{message}</FormAlert> : null}</div>
+      </div>
+      <Button type="submit" disabled={send.isPending || waiting} className="w-full">
+        {send.isPending ? <Spinner /> : null}
+        {send.isPending ? "Отправляем код" : "Получить код"}
+      </Button>
+    </form>
+  );
+}
+
+function BackButton({ onClick }: { onClick: () => void }) {
+  return (
+    <Button variant="ghost" size="sm" className="-ml-md self-start" onClick={onClick}>
+      <ArrowLeft aria-hidden="true" />
+      Изменить номер
+    </Button>
+  );
+}
+
+function useSignedIn() {
+  const navigate = useNavigate();
+  return () => navigate({ to: "/" });
+}
+
+function CodeStep({
+  phone,
+  challenge,
+  sentAt,
+  rateLimit,
+  onBack,
+  onResent,
+}: {
+  phone: string;
+  challenge: Extract<LoginChallenge, { method: "code" }>;
+  sentAt: number;
+  rateLimit: RateLimit;
+  onBack: () => void;
+  onResent: (challenge: LoginChallenge) => void;
+}) {
+  const [code, setCode] = useState("");
+  const signedIn = useSignedIn();
+  const confirm = useMutation({
+    mutationFn: (value: string) => confirmLogin(challenge.otpId, value),
+    onSuccess: (result) => {
+      if (result.status === "signed_in") void signedIn();
+    },
+    onError: (error) => {
+      rateLimit.noteFailure(error);
+      setCode("");
+    },
+  });
+  const resend = useMutation({
+    mutationFn: () => startLogin(toE164(phone)),
+    onSuccess: onResent,
+    onError: rateLimit.noteFailure,
+  });
+
+  const resendLeft = useSecondsLeft(sentAt + challenge.resendInSec * 1000);
+  const waitLeft = Math.max(resendLeft, rateLimit.secondsLeft);
+  const error = confirm.error ?? resend.error;
+  const message = failureText(error, rateLimit.secondsLeft);
+  const invalid = isRejection(confirm.error);
+
+  const submit = (value: string) => {
+    if (value.length === CODE_LENGTH && !confirm.isPending) confirm.mutate(value);
+  };
+
+  return (
+    <form
+      className="flex flex-col gap-xl"
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit(code);
+      }}
+      noValidate
+    >
+      <BackButton onClick={onBack} />
+      <StepHeader title="Введите код">
+        Отправили SMS на{" "}
+        <span className="tabular whitespace-nowrap text-ink">{formatPhone(phone)}</span>
+      </StepHeader>
+      <div className="flex flex-col gap-sm">
+        <InputOTP
+          maxLength={CODE_LENGTH}
+          value={code}
+          onChange={setCode}
+          onComplete={submit}
+          autoFocus
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="^\d+$"
+          pushPasswordManagerStrategy="none"
+          aria-label="Код из SMS"
+          aria-invalid={invalid || undefined}
+        >
+          <InputOTPGroup>
+            {Array.from({ length: CODE_LENGTH }, (_, index) => (
+              <InputOTPSlot key={index} index={index} aria-invalid={invalid || undefined} />
+            ))}
+          </InputOTPGroup>
+        </InputOTP>
+        {message ? <FormAlert>{message}</FormAlert> : null}
+        {challenge.devCode ? (
+          <p className="self-start rounded-md bg-badge px-md py-xs text-small text-badge-ink">
+            Код для разработки:{" "}
+            <span className="tabular text-small-strong">{challenge.devCode}</span>
+          </p>
+        ) : null}
+      </div>
+      <div className="flex flex-col gap-md">
+        <Button
+          type="submit"
+          disabled={code.length < CODE_LENGTH || confirm.isPending}
+          className="w-full"
+        >
+          {confirm.isPending ? <Spinner /> : null}
+          {confirm.isPending ? "Проверяем" : "Войти"}
+        </Button>
+        {waitLeft > 0 ? (
+          <p className="text-center text-small text-mute">
+            Отправить код ещё раз можно через{" "}
+            <span className="tabular">{formatWait(waitLeft)}</span>
+          </p>
+        ) : (
+          <Button
+            variant="ghost"
+            className="w-full"
+            disabled={resend.isPending}
+            onClick={() => resend.mutate()}
+          >
+            {resend.isPending ? <Spinner /> : null}
+            Отправить код ещё раз
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+function CallStep({
+  phone,
+  challenge,
+  onBack,
+}: {
+  phone: string;
+  challenge: Extract<LoginChallenge, { method: "call" }>;
+  onBack: () => void;
+}) {
+  const signedIn = useSignedIn();
+  const [waitingNote, setWaitingNote] = useState(false);
+  const check = useMutation({
+    mutationFn: () => confirmLogin(challenge.otpId),
+    onSuccess: (result) => {
+      if (result.status === "signed_in") void signedIn();
+      else setWaitingNote(true);
+    },
+  });
+  const message = failureText(check.error, 0);
+
+  return (
+    <div className="flex flex-col gap-xl">
+      <BackButton onClick={onBack} />
+      <StepHeader title="Позвоните на номер">
+        Звонок бесплатный и сразу сбросится. Звоните с номера{" "}
+        <span className="tabular whitespace-nowrap text-ink">{formatPhone(phone)}</span>.
+      </StepHeader>
+      <a
+        href={`tel:+${challenge.callPhone.replace(/\D/g, "")}`}
+        className="tabular rounded-lg bg-surface px-lg py-xl text-center text-title text-ink"
+      >
+        {challenge.callPhonePretty}
+      </a>
+      {message ? <FormAlert>{message}</FormAlert> : null}
+      {waitingNote && !message ? (
+        <FormAlert tone="info">Звонка пока не было. Позвоните и нажмите ещё раз</FormAlert>
+      ) : null}
+      <Button className="w-full" disabled={check.isPending} onClick={() => check.mutate()}>
+        {check.isPending ? <Spinner /> : null}Я позвонил
+      </Button>
+    </div>
+  );
+}

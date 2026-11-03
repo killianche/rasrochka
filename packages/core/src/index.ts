@@ -1,0 +1,39 @@
+// Публичный API ядра: чистая доменная логика без IO. Деньги — bigint копеек.
+export { CoreError, type CoreErrorCode } from "./errors";
+export { formatRub, rubAccessibilityLabel } from "./format";
+export { type AllocateResult, allocate, remainingOf } from "./installments/allocate";
+export {
+  checkDumChr2026,
+  type DumChrCheck,
+  type DumChrInput,
+  type DumChrWarning,
+  type DumChrWarningCode,
+} from "./installments/dum-chr-2026";
+export {
+  type MarkupBase,
+  type MarkupInput,
+  type MarkupMode,
+  type MarkupRule,
+  type MarkupTerms,
+  markup,
+  type PriceRange,
+} from "./installments/markup";
+export { type Quote, type QuoteInput, quote } from "./installments/quote";
+export {
+  type RestructureOptions,
+  type RestructureResult,
+  restructure,
+} from "./installments/restructure";
+export { type ScheduleSource, schedule } from "./installments/schedule";
+export { type Split, split } from "./installments/split";
+export type { Allocation, AllocationOrder, InstallmentRow } from "./installments/types";
+export { divCeil, divFloor, divRound, RUB } from "./money";
+export {
+  FORMULA_VERSION,
+  type MaturedPayment,
+  type RatingFacts,
+  type RatingResult,
+  type RatingTier,
+  type Review,
+  score,
+} from "./rating/score";

@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Экраны платформы рассрочки</title>
+<style>
+:root{
+  --bg:#F1F3F6; --surface:#FFFFFF; --ink:#14171B; --muted:#5B6370; --line:#DCE1E8; --accent:#0071E3; --accent-ink:#0066CC;
+  /* палитра приложений — токены docs/09-design-system.md */
+  --ph-canvas:#FFFFFF; --ph-page:#F7F7F7; --ph-card:#FFFFFF; --ph-ink:#171717; --ph-body:#4D4D4D; --ph-mute:#888888;
+  --ph-mute-deep:#666666; --ph-hair:#EBEBEB; --ph-soft:#F5F5F5; --ph-accent:#0071E3; --ph-accent-ink:#0066CC;
+  --ph-accent-soft:#E8F1FD; --ph-on-accent:#FFFFFF; --ph-success:#16A34A; --ph-success-ink:#147A3A; --ph-success-soft:#E7F6EC;
+  --ph-warning-ink:#A15C00; --ph-warning-soft:#FFF3DC; --ph-error:#D70015; --ph-error-ink:#B3261E; --ph-error-soft:#FDECEA;
+  --ph-glass:rgba(250,250,252,.74); --ph-glass-line:rgba(0,0,0,.08); --ph-shadow:rgba(0,0,0,.06); --ph-dim:rgba(0,0,0,.32);
+  --ph-frame:#1C1C1E;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D0F12; --surface:#15181D; --ink:#EEF1F5; --muted:#9AA3AF; --line:#262B33; --accent:#0071E3; --accent-ink:#409CFF;
+    --ph-canvas:#0A0A0A; --ph-page:#0A0A0A; --ph-card:#161616; --ph-ink:#FAFAFA; --ph-body:#B8B8B8; --ph-mute:#999999;
+    --ph-mute-deep:#999999; --ph-hair:#333333; --ph-soft:#222222; --ph-accent:#0071E3; --ph-accent-ink:#409CFF;
+    --ph-accent-soft:#10233A; --ph-success:#30D158; --ph-success-ink:#30D158; --ph-success-soft:#0F2A19;
+    --ph-warning-ink:#FFB340; --ph-warning-soft:#33240A; --ph-error:#D70015; --ph-error-ink:#FF6961; --ph-error-soft:#3A1414;
+    --ph-glass:rgba(38,38,40,.72); --ph-glass-line:rgba(255,255,255,.10); --ph-shadow:rgba(0,0,0,.4); --ph-dim:rgba(0,0,0,.55);
+    --ph-frame:#2A2A2D; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D0F12; --surface:#15181D; --ink:#EEF1F5; --muted:#9AA3AF; --line:#262B33; --accent:#0071E3; --accent-ink:#409CFF;
+  --ph-canvas:#0A0A0A; --ph-page:#0A0A0A; --ph-card:#161616; --ph-ink:#FAFAFA; --ph-body:#B8B8B8; --ph-mute:#999999;
+  --ph-mute-deep:#999999; --ph-hair:#333333; --ph-soft:#222222; --ph-accent:#0071E3; --ph-accent-ink:#409CFF;
+  --ph-accent-soft:#10233A; --ph-success:#30D158; --ph-success-ink:#30D158; --ph-success-soft:#0F2A19;
+  --ph-warning-ink:#FFB340; --ph-warning-soft:#33240A; --ph-error:#D70015; --ph-error-ink:#FF6961; --ph-error-soft:#3A1414;
+  --ph-glass:rgba(38,38,40,.72); --ph-glass-line:rgba(255,255,255,.10); --ph-shadow:rgba(0,0,0,.4); --ph-dim:rgba(0,0,0,.55);
+  --ph-frame:#2A2A2D; color-scheme:dark;
+}
+/* переключатель «тема макетов» — переопределяет только палитру телефонов */
+.phones[data-mock="light"]{
+  --ph-canvas:#FFFFFF; --ph-page:#F7F7F7; --ph-card:#FFFFFF; --ph-ink:#171717; --ph-body:#4D4D4D; --ph-mute:#888888;
+  --ph-mute-deep:#666666; --ph-hair:#EBEBEB; --ph-soft:#F5F5F5; --ph-accent-ink:#0066CC; --ph-accent-soft:#E8F1FD;
+  --ph-success:#16A34A; --ph-success-ink:#147A3A; --ph-success-soft:#E7F6EC; --ph-warning-ink:#A15C00; --ph-warning-soft:#FFF3DC;
+  --ph-error-ink:#B3261E; --ph-error-soft:#FDECEA; --ph-glass:rgba(250,250,252,.74); --ph-glass-line:rgba(0,0,0,.08);
+  --ph-shadow:rgba(0,0,0,.06); --ph-dim:rgba(0,0,0,.32); --ph-frame:#1C1C1E;
+}
+.phones[data-mock="dark"]{
+  --ph-canvas:#0A0A0A; --ph-page:#0A0A0A; --ph-card:#161616; --ph-ink:#FAFAFA; --ph-body:#B8B8B8; --ph-mute:#999999;
+  --ph-mute-deep:#999999; --ph-hair:#333333; --ph-soft:#222222; --ph-accent-ink:#409CFF; --ph-accent-soft:#10233A;
+  --ph-success:#30D158; --ph-success-ink:#30D158; --ph-success-soft:#0F2A19; --ph-warning-ink:#FFB340; --ph-warning-soft:#33240A;
+  --ph-error-ink:#FF6961; --ph-error-soft:#3A1414; --ph-glass:rgba(38,38,40,.72); --ph-glass-line:rgba(255,255,255,.10);
+  --ph-shadow:rgba(0,0,0,.4); --ph-dim:rgba(0,0,0,.55); --ph-frame:#2A2A2D;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  padding-inline:16px;padding-block:28px 56px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+.intro{display:grid;gap:14px;max-width:760px}
+.intro h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+.intro p{margin:0;color:var(--muted);max-width:64ch}
+.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:6px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted)}
+.sw{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 5px;font-variant-numeric:tabular-nums}
+.sw i{width:16px;height:16px;border-radius:50%;display:inline-block}
+section{display:grid;gap:18px}
+section>header h2{margin:0;font-size:24px;letter-spacing:-.01em}
+section>header p{margin:4px 0 0;color:var(--muted);max-width:70ch}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,372px),1fr));gap:28px 22px;justify-items:center}
+figure{margin:0;display:grid;gap:12px;justify-items:center;width:100%;max-width:372px}
+figcaption{font-size:14px;color:var(--muted);line-height:1.45;max-width:340px}
+figcaption b{color:var(--ink);font-weight:600}
+.foot{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px;display:grid;gap:6px}
+code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+
+/* ---------------- телефон ---------------- */
+.phone{width:372px;max-width:100%;padding:9px;background:var(--ph-frame);border-radius:56px;box-shadow:0 24px 48px -24px rgba(0,0,0,.45)}
+.scr{position:relative;height:780px;border-radius:47px;overflow:hidden;background:var(--ph-page);color:var(--ph-ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:17px;line-height:22px;letter-spacing:-.41px}
+.scr.canvas{background:var(--ph-canvas)}
+.status{height:50px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px;font-size:16px;font-weight:600;letter-spacing:-.3px}
+.status .ic{display:flex;gap:5px;align-items:center}
+.status svg{width:18px;height:12px;fill:var(--ph-ink)}
+.body{padding:0 16px;display:flex;flex-direction:column;gap:12px}
+.lt-row{display:flex;align-items:center;justify-content:space-between;padding-top:6px}
+.lt{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.37px;margin:0}
+.sub{font-size:15px;line-height:20px;letter-spacing:-.24px;color:var(--ph-mute-deep);margin-top:-8px}
+.circ{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ph-glass);border:.5px solid var(--ph-glass-line);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);color:var(--ph-ink);position:relative}
+.circ svg{width:20px;height:20px}
+.dot{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--ph-error);border:2px solid var(--ph-page)}
+.card{background:var(--ph-card);border-radius:20px;padding:16px;box-shadow:0 2px 8px var(--ph-shadow)}
+.money{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero{font-size:40px;line-height:46px;font-weight:700;letter-spacing:-.5px}
+.lbl{font-size:15px;line-height:20px;color:var(--ph-mute-deep);letter-spacing:-.24px}
+.fn{font-size:13px;line-height:18px;color:var(--ph-mute-deep);letter-spacing:-.08px}
+.semi{font-weight:600}
+.row{display:flex;align-items:center;gap:12px}
+.spread{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 10px;font-size:13px;line-height:18px;font-weight:600;letter-spacing:-.08px;white-space:nowrap}
+.pill svg{width:14px;height:14px}
+.p-ok{background:var(--ph-success-soft);color:var(--ph-success-ink)}
+.p-warn{background:var(--ph-warning-soft);color:var(--ph-warning-ink)}
+.p-err{background:var(--ph-error-soft);color:var(--ph-error-ink)}
+.p-acc{background:var(--ph-accent-soft);color:var(--ph-accent-ink)}
+.p-mute{background:var(--ph-soft);color:var(--ph-mute-deep)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;font-weight:600;font-size:17px;line-height:22px;height:50px;padding:0 20px;border:0}
+.btn.acc{background:var(--ph-accent);color:var(--ph-on-accent)}
+.btn.sec{background:var(--ph-accent-soft);color:var(--ph-accent-ink)}
+.btn.sm{height:36px;font-size:15px;padding:0 14px}
+.btn.wide{width:100%}
+.link{color:var(--ph-accent-ink);font-weight:600;font-size:15px}
+.ava{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:600;flex:none;color:#1F2937}
+.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none;background:var(--ph-accent-soft);color:var(--ph-accent-ink)}
+.bar{height:6px;border-radius:3px;background:var(--ph-soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ph-success);border-radius:3px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin-top:6px}
+.sec-h h3{margin:0;font-size:22px;line-height:28px;font-weight:700;letter-spacing:.35px}
+.list{background:var(--ph-card);border-radius:20px;overflow:hidden;box-shadow:0 2px 8px var(--ph-shadow)}
+.li{display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:52px;position:relative}
+.li+.li::before{content:"";position:absolute;top:0;left:68px;right:0;height:.5px;background:var(--ph-hair)}
+.li.flat+.li.flat::before{left:16px}
+.li .grow{flex:1;min-width:0}
+.li .t{font-size:17px;line-height:22px}
+.li .s{font-size:15px;line-height:20px;color:var(--ph-mute-deep);letter-spacing:-.24px}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ico{width:22px;height:22px;flex:none}
+.c-ok{color:var(--ph-success-ink)} .c-acc{color:var(--ph-accent-ink)} .c-err{color:var(--ph-error-ink)} .c-warn{color:var(--ph-warning-ink)} .c-mute{color:var(--ph-mute)}
+
+/* стекло навигационного слоя: только меню, строка навигации, плавающие кнопки */
+.glass{background:var(--ph-glass);border:.5px solid var(--ph-glass-line);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+.tabbar{position:absolute;left:14px;right:14px;bottom:24px;height:64px;border-radius:32px;display:flex;justify-content:space-around;align-items:center;padding:0 6px;box-shadow:0 8px 24px var(--ph-shadow)}
+.tab{display:grid;justify-items:center;gap:1px;font-size:10.5px;line-height:13px;font-weight:600;color:var(--ph-ink);padding:6px 12px;border-radius:24px;letter-spacing:0}
+.tab svg{width:25px;height:25px}
+.tab.on{color:var(--ph-accent-ink);background:var(--ph-soft)}
+.fab{position:absolute;right:18px;bottom:104px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--ph-accent);color:#fff;box-shadow:0 10px 24px rgba(0,113,227,.35)}
+.fab svg{width:26px;height:26px}
+.bottombar{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 30px;border-radius:0}
+.navrow{display:flex;justify-content:space-between;align-items:center;padding:4px 16px 0}
+.navrow .ttl{font-size:17px;font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:40px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;font-size:16px;font-weight:600;background:var(--ph-card);color:var(--ph-ink);border:1px solid var(--ph-hair);font-variant-numeric:tabular-nums}
+.chip.on{background:var(--ph-accent);border-color:var(--ph-accent);color:#fff}
+.segc{display:flex;background:var(--ph-soft);border-radius:12px;padding:3px}
+.segc span{flex:1;text-align:center;font-size:15px;font-weight:600;padding:7px 0;border-radius:9px;color:var(--ph-ink)}
+.segc span.on{background:var(--ph-card);box-shadow:0 1px 4px var(--ph-shadow)}
+.field{background:var(--ph-soft);border:1.5px solid var(--ph-hair);border-radius:14px;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:20px;font-weight:600}
+.field.focus{border-color:var(--ph-accent)}
+.kv{display:flex;justify-content:space-between;font-size:15px;line-height:24px;letter-spacing:-.24px}
+.kv span:first-child{color:var(--ph-mute-deep)}
+.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.progress-steps{display:flex;gap:5px;padding:0 16px}
+.progress-steps i{flex:1;height:4px;border-radius:2px;background:var(--ph-hair)}
+.progress-steps i.on{background:var(--ph-accent)}
+.stat{flex:1;background:var(--ph-card);border-radius:16px;padding:10px 12px;box-shadow:0 2px 8px var(--ph-shadow);display:grid;gap:2px}
+.stat .n{font-size:20px;line-height:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat .l{font-size:12px;line-height:15px;color:var(--ph-mute-deep);font-weight:600;text-transform:none}
+.dim{position:absolute;inset:0;background:var(--ph-dim)}
+.sheet{position:absolute;left:0;right:0;top:58px;bottom:0;background:var(--ph-page);border-radius:30px 30px 0 0;padding:8px 16px 28px;display:flex;flex-direction:column;gap:14px}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--ph-hair);margin:0 auto 4px}
+.thumb{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--ph-accent-soft),var(--ph-soft));display:grid;place-items:center;flex:none}
+.check{width:26px;height:26px;border-radius:50%;background:var(--ph-accent);color:#fff;display:grid;place-items:center;flex:none}
+.check svg{width:16px;height:16px}
+.ring{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ph-hair);flex:none}
+.sel{background:var(--ph-accent-soft)}
+.sched .li{padding-block:8px;min-height:44px}
+.sched .li+.li::before{left:52px}
+.num{width:24px;text-align:center;color:var(--ph-mute);font-size:15px;font-variant-numeric:tabular-nums;flex:none}
+@media (prefers-reduced-motion:no-preference){.seg button{transition:background .15s ease}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></symbol>
+    <symbol id="i-call" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20.5l1.5-5A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></symbol>
+    <symbol id="i-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5"/><path d="M12 16.5h.01"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></symbol>
+    <symbol id="i-stack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/><path d="M7 15h4"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-today" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="m9 15 2 2 4-4"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.6h.01"/></symbol>
+    <symbol id="sig" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></symbol>
+    <symbol id="bat" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2.3" y="2.3" width="17" height="7.4" rx="1.8"/><rect x="23.6" y="4" width="1.8" height="4" rx=".9" opacity=".45"/></symbol>
+  </defs>
+</svg>
+
+<main class="wrap">
+  <header class="intro">
+    <h1>Экраны платформы рассрочки</h1>
+    <p>Шесть ключевых экранов клиентского и бизнес-приложения. Стиль взят у xtrud — iOS 26 Liquid Glass, системный шрифт, карточки с мягкой тенью, — акцент заменён на синий Apple. Люди и магазины вымышленные; все суммы посчитаны эталонным калькулятором из <code>docs/spec</code>.</p>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Тема макетов">
+        <button type="button" id="mock-auto" data-mock="" aria-pressed="true">Как в системе</button>
+        <button type="button" id="mock-light" data-mock="light" aria-pressed="false">Светлая</button>
+        <button type="button" id="mock-dark" data-mock="dark" aria-pressed="false">Тёмная</button>
+      </div>
+      <div class="swatches" aria-label="Цвета акцента">
+        <span class="sw"><i style="background:#0071E3"></i>#0071E3 заливка</span>
+        <span class="sw"><i style="background:#0066CC"></i>#0066CC текст, светлая</span>
+        <span class="sw"><i style="background:#409CFF"></i>#409CFF текст, тёмная</span>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <header>
+      <h2>Клиентское приложение</h2>
+      <p>Все рассрочки человека во всех магазинах платформы — одной лентой. Сначала то, что требует действия.</p>
+    </header>
+    <div class="phones" data-phones>
+
+      <!-- 1. Главная клиента -->
+      <figure>
+        <div class="phone"><div class="scr">
+          <div class="status"><span>9:41</span><span class="ic"><svg><use href="#sig"/></svg><svg style="width:26px"><use href="#bat"/></svg></span></div>
+          <div class="body">
+            <div class="lt-row"><h1 class="lt">Рассрочки</h1><span class="circ" aria-label="Уведомления"><svg><use href="#i-bell"/></svg><span class="dot"></span></span></div>
+
+            <div class="card" style="background:var(--ph-error-soft);box-shadow:none;display:grid;gap:10px">
+              <div class="row" style="align-items:flex-start"><svg class="ico c-err"><use href="#i-warn"/></svg>
+                <div><div class="semi">Просрочен платёж <span class="money">5&nbsp;900&nbsp;₽</span></div><div class="lbl">Бытовая техника «Сунжа» · 3 дня</div></div></div>
+              <div class="row" style="gap:10px;padding-left:34px"><span class="btn acc sm">Как оплатить</span><span class="link">Мне трудно платить</span></div>
+            </div>
+
+            <div class="card" style="display:grid;gap:4px">
+              <div class="lbl">Осталось по всем рассрочкам</div>
+              <div class="hero money">84&nbsp;968&nbsp;₽</div>
+              <div class="lbl" style="color:var(--ph-body)">Дальше: 5 декабря · <span class="money semi" style="color:var(--ph-ink)">7&nbsp;100&nbsp;₽</span> · Электроника Назрань</div>
+            </div>
+
+            <div class="sec-h"><h3>Активные</h3><span class="lbl">3</span></div>
+
+            <div class="card" style="display:grid;gap:10px">
+              <div class="row"><span class="logo">ЭН</span><div class="grow" style="min-width:0"><div class="lbl">Электроника Назрань</div><div class="semi ell">Samsung Galaxy A55</div></div><span class="pill p-warn"><svg><use href="#i-clock"/></svg>5 дек</span></div>
+              <div class="spread"><span class="lbl">Осталось</span><span class="money semi">28&nbsp;268&nbsp;₽</span></div>
+              <div class="bar"><i style="width:33%"></i></div>
+              <div class="fn">Оплачено 2 из 6 · следующий <span class="money">7&nbsp;100&nbsp;₽</span></div>
+            </div>
+
+            <div class="card" style="display:grid;gap:10px">
+              <div class="row"><span class="logo">ММ</span><div class="grow" style="min-width:0"><div class="lbl">Мебель Магас</div><div class="semi ell">Диван угловой «Марсель»</div></div><span class="pill p-ok"><svg><use href="#i-ok"/></svg>В графике</span></div>
+              <div class="spread"><span class="lbl">Осталось</span><span class="money semi">39&nbsp;000&nbsp;₽</span></div>
+              <div class="bar"><i style="width:75%"></i></div>
+            </div>
+          </div>
+          <nav class="tabbar glass" aria-label="Вкладки"><span class="tab on"><svg><use href="#i-stack"/></svg>Рассрочки</span><span class="tab"><svg><use href="#i-cal"/></svg>Платежи</span><span class="tab"><svg><use href="#i-user"/></svg>Профиль</span></nav>
+        </div></div>
+        <figcaption><b>Главная.</b> Просрочка — первой, с выходом «Мне трудно платить» (отсрочка без надбавки). Остаток по всем магазинам одной суммой; у каждой рассрочки — магазин, товар, прогресс, ближайший платёж.</figcaption>
+      </figure>
+
+      <!-- 2. Договор -->
+      <figure>
+        <div class="phone"><div class="scr">
+          <div class="status"><span>9:41</span><span class="ic"><svg><use href="#sig"/></svg><svg style="width:26px"><use href="#bat"/></svg></span></div>
+          <div class="navrow"><span class="circ"><svg><use href="#i-back"/></svg></span><span class="circ"><svg><use href="#i-dots"/></svg></span></div>
+          <div class="body" style="gap:12px;padding-top:8px">
+            <div class="row"><span class="thumb"><svg style="width:30px;height:30px" class="c-acc"><use href="#i-device"/></svg></span>
+              <div><div style="font-size:22px;line-height:28px;font-weight:700">Samsung Galaxy A55</div><div class="lbl">Договор А-000123 · 8/256 ГБ</div></div></div>
+            <div class="list"><div class="li flat"><span class="logo">ЭН</span><div class="grow"><div class="t semi">Электроника Назрань</div><div class="s">пр. Базоркина, 12</div></div><span class="circ" style="width:36px;height:36px;color:var(--ph-accent-ink)"><svg style="width:18px;height:18px"><use href="#i-call"/></svg></span><span class="circ" style="width:36px;height:36px;color:var(--ph-accent-ink)"><svg style="width:18px;height:18px"><use href="#i-msg"/></svg></span></div></div>
+            <div class="card" style="display:grid;gap:8px">
+              <div class="spread"><span class="lbl">Осталось</span><span class="pill p-warn"><svg><use href="#i-clock"/></svg>Через 3 дня</span></div>
+              <div style="font-size:30px;line-height:36px;font-weight:700" class="money">28&nbsp;268&nbsp;₽ <span class="lbl" style="font-weight:400">из 42&nbsp;468&nbsp;₽</span></div>
+              <div class="bar"><i style="width:33%"></i></div>
+              <div class="fn">45&nbsp;990 цена + 6&nbsp;478 наценка = 52&nbsp;468&nbsp;₽ · взнос 10&nbsp;000&nbsp;₽</div>
+            </div>
+            <div class="sec-h" style="margin-top:2px"><h3 style="font-size:20px">График</h3><span class="link">Чеки</span></div>
+            <div class="list sched">
+              <div class="li"><span class="num">1</span><div class="grow"><div class="t">5 октября</div></div><span class="money">7&nbsp;100&nbsp;₽</span><svg class="ico c-ok"><use href="#i-ok"/></svg></div>
+              <div class="li"><span class="num">2</span><div class="grow"><div class="t">5 ноября</div></div><span class="money">7&nbsp;100&nbsp;₽</span><svg class="ico c-ok"><use href="#i-ok"/></svg></div>
+              <div class="li" style="background:var(--ph-accent-soft)"><span class="num" style="color:var(--ph-accent-ink)">3</span><div class="grow"><div class="t semi">5 декабря</div></div><span class="money semi">7&nbsp;100&nbsp;₽</span><svg class="ico c-acc"><use href="#i-clock"/></svg></div>
+              <div class="li"><span class="num">4</span><div class="grow"><div class="t">5 января</div></div><span class="money">7&nbsp;100&nbsp;₽</span><span class="ico"></span></div>
+              <div class="li"><span class="num">5</span><div class="grow"><div class="t">5 февраля</div></div><span class="money">7&nbsp;100&nbsp;₽</span><span class="ico"></span></div>
+              <div class="li"><span class="num">6</span><div class="grow"><div class="t">5 марта</div></div><span class="money">6&nbsp;968&nbsp;₽</span><span class="ico"></span></div>
+            </div>
+          </div>
+          <div class="bottombar glass"><span class="btn acc wide">Сообщить об оплате</span></div>
+        </div></div>
+        <figcaption><b>Договор.</b> Цена товара, наценка и итог — суммами, без слов «процент» и «ставка». График с чеками; последний платёж меньше — так обычные платежи остаются круглыми (7&nbsp;100 × 5 + 6&nbsp;968).</figcaption>
+      </figure>
+
+      <!-- 3. Сообщить об оплате -->
+      <figure>
+        <div class="phone"><div class="scr">
+          <div class="status"><span>9:41</span><span class="ic"><svg><use href="#sig"/></svg><svg style="width:26px"><use href="#bat"/></svg></span></div>
+          <div class="dim"></div>
+          <div class="sheet">
+            <div class="grab"></div>
+            <div class="spread"><h2 style="margin:0;font-size:28px;line-height:34px;letter-spacing:.36px">Сообщить об оплате</h2><span class="circ" style="width:32px;height:32px;background:var(--ph-soft)"><svg style="width:16px;height:16px"><use href="#i-x"/></svg></span></div>
+            <div class="lbl" style="margin-top:-6px">Samsung Galaxy A55 · Электроника Назрань</div>
+            <div style="display:grid;gap:6px"><span class="lbl semi" style="color:var(--ph-ink)">Сумма</span><div class="field focus money"><span>7&nbsp;100&nbsp;₽</span><span class="fn">платёж 5 декабря</span></div></div>
+            <div style="display:grid;gap:6px"><span class="lbl semi" style="color:var(--ph-ink)">Как оплатили</span>
+              <div class="list">
+                <div class="li flat sel"><div class="grow"><div class="t semi">Перевод по СБП</div><div class="s">на +7 928 ••• 12 30, Магомед А.</div></div><span class="check"><svg><use href="#i-tick"/></svg></span></div>
+                <div class="li flat"><div class="grow t">Перевод на карту</div><span class="ring"></span></div>
+                <div class="li flat"><div class="grow t">Наличными в магазине</div><span class="ring"></span></div>
+              </div></div>
+            <div class="list"><div class="li flat"><span class="thumb" style="width:44px;height:44px"><svg class="ico c-acc"><use href="#i-image"/></svg></span><div class="grow"><div class="t">Скриншот перевода</div><div class="s c-ok" style="color:var(--ph-success-ink)">Прикреплён</div></div><svg class="ico c-mute"><use href="#i-chev"/></svg></div></div>
+            <div class="row fn" style="align-items:flex-start"><svg class="ico c-mute" style="width:18px;height:18px"><use href="#i-info"/></svg><span>Магазин проверит перевод и пришлёт чек. До подтверждения платёж виден как «Проверяется магазином».</span></div>
+            <div style="flex:1"></div>
+            <span class="btn acc wide">Отправить магазину</span>
+          </div>
+        </div></div>
+        <figcaption><b>«Я оплатил».</b> То, что сейчас идёт через переписку со скриншотом, становится одним действием: магазин подтверждает в один тап, клиенту приходит чек.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <header>
+      <h2>Бизнес-приложение</h2>
+      <p>Инструмент прилавка: кто должен сегодня, оформление за три минуты, история клиента — только с его согласия.</p>
+    </header>
+    <div class="phones" data-phones>
+
+      <!-- 4. Сегодня -->
+      <figure>
+        <div class="phone"><div class="scr">
+          <div class="status"><span>9:41</span><span class="ic"><svg><use href="#sig"/></svg><svg style="width:26px"><use href="#bat"/></svg></span></div>
+          <div class="body">
+            <div class="lt-row"><h1 class="lt">Сегодня</h1><span class="circ" aria-label="Сканировать QR клиента"><svg><use href="#i-scan"/></svg></span></div>
+            <div class="sub">Среда, 2 декабря</div>
+            <div class="row" style="gap:8px">
+              <div class="stat"><span class="l">Ждём</span><span class="n money">45&nbsp;300</span><span class="fn">12 платежей</span></div>
+              <div class="stat"><span class="l">Просрочено</span><span class="n money c-err">14&nbsp;200</span><span class="fn">3 клиента</span></div>
+              <div class="stat"><span class="l">Принято</span><span class="n money c-ok">21&nbsp;400</span><span class="fn">5 платежей</span></div>
+            </div>
+            <div class="sec-h"><h3 style="font-size:20px">Подтвердить оплату</h3><span class="pill p-warn">1</span></div>
+            <div class="card" style="display:grid;gap:12px">
+              <div class="row"><span class="ava" style="background:#FCE7F3">ЗЕ</span><div class="grow" style="min-width:0"><div class="semi">Зарема Евлоева</div><div class="lbl">Перевод СБП · скриншот</div></div><span class="money semi">7&nbsp;100&nbsp;₽</span></div>
+              <div class="row" style="gap:8px"><span class="btn acc sm" style="flex:1">Подтвердить</span><span class="btn sec sm" style="flex:1">Не нашёл</span></div>
+            </div>
+            <div class="sec-h"><h3 style="font-size:20px">Просрочка</h3><span class="link">Все</span></div>
+            <div class="list">
+              <div class="li"><span class="ava" style="background:#DBEAFE">АМ</span><div class="grow" style="min-width:0"><div class="t">Ахмед Мальсагов</div><div class="s"><span class="money">5&nbsp;900&nbsp;₽</span> · 3 дня</div></div><span class="circ" style="width:36px;height:36px;color:var(--ph-accent-ink)"><svg style="width:17px;height:17px"><use href="#i-call"/></svg></span></div>
+              <div class="li"><span class="ava" style="background:#FEF3C7">ЛА</span><div class="grow" style="min-width:0"><div class="t">Луиза Аушева</div><div class="s"><span class="money">7&nbsp;100&nbsp;₽</span> · 9 дней</div></div><span class="pill p-acc">Просит отсрочку</span></div>
+            </div>
+          </div>
+          <span class="fab glass" style="background:var(--ph-accent);border:0" aria-label="Новая рассрочка"><svg><use href="#i-plus"/></svg></span>
+          <nav class="tabbar glass" aria-label="Вкладки"><span class="tab on"><svg><use href="#i-today"/></svg>Сегодня</span><span class="tab"><svg><use href="#i-doc"/></svg>Договоры</span><span class="tab"><svg><use href="#i-people"/></svg>Клиенты</span><span class="tab"><svg><use href="#i-grid"/></svg>Ещё</span></nav>
+        </div></div>
+        <figcaption><b>Сегодня.</b> Порядок по срочности: сообщения «я оплатил» → просрочка → кто должен сегодня. Заявление «трудно платить» видно сразу. Плавающий «+» — новая рассрочка; сканер — QR клиента.</figcaption>
+      </figure>
+
+      <!-- 5. Новая рассрочка: условия -->
+      <figure>
+        <div class="phone"><div class="scr">
+          <div class="status"><span>9:41</span><span class="ic"><svg><use href="#sig"/></svg><svg style="width:26px"><use href="#bat"/></svg></span></div>
+          <div class="navrow"><span class="circ"><svg><use href="#i-back"/></svg></span><span class="ttl">Новая рассрочка</span><span class="circ"><svg><use href="#i-x"/></svg></span></div>
+          <div class="progress-steps" style="margin-top:10px" aria-label="Шаг 3 из 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+          <div class="body" style="padding-top:12px;gap:14px">
+            <h2 style="margin:0;font-size:28px;line-height:34px;letter-spacing:.36px">Условия</h2>
+            <div class="segc"><span>Экспресс</span><span class="on">Стандарт</span><span>Эконом</span></div>
+            <div style="display:grid;gap:8px"><span class="lbl semi" style="color:var(--ph-ink)">Срок</span><div class="chips"><span class="chip">3 мес</span><span class="chip on">6 мес</span><span class="chip">9 мес</span><span class="chip">12 мес</span></div></div>
+            <div style="display:grid;gap:8px"><div class="spread"><span class="lbl semi" style="color:var(--ph-ink)">Первый взнос</span><span class="fn money">от 9&nbsp;198 до 36&nbsp;792</span></div>
+              <div class="field focus money"><span>10&nbsp;000&nbsp;₽</span><span class="chips"><span class="pill p-mute">20%</span><span class="pill p-mute">30%</span></span></div></div>
+            <div class="card" style="display:grid;gap:6px">
+              <div class="lbl">Платёж в месяц</div>
+              <div class="hero money">7&nbsp;100&nbsp;₽</div>
+              <div class="fn" style="margin-top:-4px">× 5, последний <span class="money">6&nbsp;968&nbsp;₽</span> · с 5 января</div>
+              <div style="height:6px"></div>
+              <div class="kv"><span>Цена товара</span><b>45&nbsp;990&nbsp;₽</b></div>
+              <div class="kv"><span>Наценка за 6 мес · 14% от цены</span><b>6&nbsp;478&nbsp;₽</b></div>
+              <div class="kv"><span>Итого в рассрочку</span><b>52&nbsp;468&nbsp;₽</b></div>
+            </div>
+            <span class="link">Подобрать под платёж клиента</span>
+          </div>
+          <div class="bottombar glass"><div class="spread"><div><div class="fn">Итого 52&nbsp;468&nbsp;₽</div><div class="semi money">7&nbsp;100&nbsp;₽ × 6</div></div><span class="btn acc" style="padding:0 28px">Далее</span></div></div>
+        </div></div>
+        <figcaption><b>Оформление, шаг «Условия».</b> Тарифы магазина сегментами, срок чипами (минимум 3 платежа), взнос в пределах тарифа. Итог считается на устройстве тем же кодом, что на сервере, и виден на каждом шаге.</figcaption>
+      </figure>
+
+      <!-- 6. Клиент: история с согласия -->
+      <figure>
+        <div class="phone"><div class="scr">
+          <div class="status"><span>9:41</span><span class="ic"><svg><use href="#sig"/></svg><svg style="width:26px"><use href="#bat"/></svg></span></div>
+          <div class="navrow"><span class="circ"><svg><use href="#i-back"/></svg></span><span class="ttl">Клиент</span><span class="circ"><svg><use href="#i-dots"/></svg></span></div>
+          <div class="body" style="padding-top:12px;gap:14px">
+            <div class="row"><span class="ava" style="width:60px;height:60px;font-size:20px;background:#E0E7FF">МА</span><div><div style="font-size:22px;line-height:28px;font-weight:700">Мурад Албаков</div><div class="lbl">+7 928 ••• 45 67 · 34 года</div></div></div>
+            <div class="card" style="display:grid;gap:12px">
+              <div class="spread"><span class="semi">История на платформе</span><span class="pill p-ok">Хорошая · 78</span></div>
+              <div class="row" style="gap:10px"><svg class="ico c-ok"><use href="#i-ok"/></svg><span>Вовремя 19 из 20 платежей</span></div>
+              <div class="row" style="gap:10px"><svg class="ico c-ok"><use href="#i-ok"/></svg><span>Закрыто 3 рассрочки на <span class="money">186&nbsp;000&nbsp;₽</span></span></div>
+              <div class="row" style="gap:10px"><svg class="ico c-acc"><use href="#i-info"/></svg><span>Сейчас 1 активная · <span class="money">7&nbsp;100&nbsp;₽</span>/мес</span></div>
+              <div class="row" style="gap:10px"><svg class="ico c-acc"><use href="#i-info"/></svg><span>Новых за 30 дней: 0</span></div>
+              <div class="row" style="gap:10px"><svg class="ico c-warn"><use href="#i-star"/></svg><span>Магазины: 4,8 · «Платил вовремя» ×3</span></div>
+              <div class="row fn" style="gap:8px;border-top:.5px solid var(--ph-hair);padding-top:10px"><svg style="width:16px;height:16px;flex:none" class="c-mute"><use href="#i-lock"/></svg><span>Открыто с согласия клиента до 1 января. Названия других магазинов не показываются.</span></div>
+            </div>
+            <div class="sec-h"><h3 style="font-size:20px">У вас</h3></div>
+            <div class="list"><div class="li"><span class="logo">ЭН</span><div class="grow" style="min-width:0"><div class="t ell">Samsung Galaxy A55</div><div class="s">осталось <span class="money">28&nbsp;268&nbsp;₽</span> · 5 дек</div></div><svg class="ico c-mute"><use href="#i-chev"/></svg></div></div>
+          </div>
+          <div class="bottombar glass"><span class="btn acc wide">Оформить рассрочку</span></div>
+        </div></div>
+        <figcaption><b>Клиент.</b> Сводка — только после «Разрешить» в приложении клиента или кода из SMS. Факты вместо ярлыков: платежи, нагрузка в месяц, новые рассрочки за 30 дней.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span><a href="../">Все варианты дизайна</a>. Исходник — <code>docs/prototype/v0/index.html</code>. Токены — <code>docs/09-design-system.md</code>; почему заливка <code>#0071E3</code>, а не системный <code>#0088FF</code>: белый текст на нём даёт 4,7:1 (норма AA), на системном — 3,5:1.</span>
+    <span>Это макеты, а не интерфейс: кнопки не нажимаются.</span>
+  </footer>
+</main>
+
+<script>
+(function(){
+  var groups = document.querySelectorAll('[data-phones]');
+  var buttons = document.querySelectorAll('.seg button');
+  function apply(mode){
+    groups.forEach(function(g){ if(mode){ g.setAttribute('data-mock', mode); } else { g.removeAttribute('data-mock'); } });
+    buttons.forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-mock') === mode)); });
+    try { localStorage.setItem('mock-theme', mode); } catch (e) {}
+  }
+  buttons.forEach(function(b){ b.addEventListener('click', function(){ apply(b.getAttribute('data-mock')); }); });
+  var saved = '';
+  try { saved = localStorage.getItem('mock-theme') || ''; } catch (e) {}
+  if (saved === 'light' || saved === 'dark') apply(saved);
+})();
+</script>

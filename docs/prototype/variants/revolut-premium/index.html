@@ -1,0 +1,1654 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Вариант «Revolut Премиум»: макет приложений рассрочки с изумрудным фирменным цветом, фото товаров и плавной анимацией, шесть экранов в светлой и тёмной теме.">
+<title>Revolut Премиум: макет приложений рассрочки</title>
+<!-- impeccable-disable overused-font -- Inter задан в DESIGN.md варианта: прямой шрифт для текста и замена Aeonik Pro для крупных размеров -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<script>
+  document.documentElement.classList.add('js');
+  try { var t = localStorage.getItem('rasrochka-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<style>
+/* Hallmark · theme: custom, the Revolut DESIGN.md with one emerald brand colour by request · shape: app screen · posture: restrained · surface: absolute · nav: a back link and a theme switch, no menu · footer: one quiet line crediting the product photos · hero: none, six phone screens are the page · job: show six app screens to the owner · copy: verbatim, the screen copy and the photo credit line are given word for word by the brief */
+/* Hallmark · pre-emit critique: P3 H5 E4 S4 R4 V3 · weakest: V, the layout is the chosen Revolut variant by request; the change is one emerald, one material card per screen at most, real product photos and one short entrance per screen */
+/* Hallmark · waive 7b · surface: absolute is stamped, canvas white and true black come from the Revolut DESIGN.md · the Revolut canvas tokens are pure white and true black for both screens */
+/* Hallmark · waive 3 · three phone screens per row at 1440 · each column is one phone screen of the same app and its top svg row is the status bar, not a feature tile */
+/* Hallmark · waive 39b · two-line list rows 72 to 76px tall inside the phone screens · a list row carries a name and a store on two lines beside a 48px product photo like any phone list, the hit target stays the whole row */
+/* Hallmark · answered F4 · the theme switch is a segmented control with one pressed segment, and the second button beside the primary is the outline button of the Revolut DESIGN.md */
+/* Hallmark · answered F5 · round quick actions with a caption under them are asked for by the brief; the circle is the neutral soft surface, not a colour */
+/* Hallmark · answered F7 · rounded.full is the Revolut radius for every button and pill; crumb, back and the round actions are controls, the home bar is device chrome */
+
+/*
+  Соответствия «сайт → приложение» по DESIGN.md (вариант «Revolut Премиум» = база «Revolut» + изумруд):
+  - холст экрана = canvas-light #ffffff / canvas-dark #000000 (чёрный, не почти чёрный);
+  - карточка-группа = surface-soft #f4f4f4 / surface-elevated #16181a, rounded.lg 20 px,
+    без теней и рамок: глубина только сменой поверхности; внутренний отступ 16 px
+    (spacing.lg) вместо 32 px сайта: на мобильном сайт так же сжимает отступы;
+  - фирменный цвет = изумруд, выросший из accent-teal #00a87e; он заменяет кобальт primary
+    #494fdf и остаётся единственным цветом бренда (Don't: второго цвета бренда нет).
+    Роли: главная кнопка, материальная карточка, линия прогресса оплаты, ближайший платёж,
+    выбранный сегмент и переключатель, активная вкладка, ссылки, выделение текста.
+    Полоса шагов (экран 5) и ссылка «Подобрать под платёж клиента» — цвета текста, как в базе;
+    Контраст (WCAG):
+      светлая: brand #007a5c — белый на нём 5.33; как текст на #ffffff 5.33, на #f4f4f4 4.85;
+               нажатие brand-deep #005c45 — белый на нём 8.03;
+               выбранный сегмент: тинт #e6f4ef, текст #005c45 7.09, край #007a5c к холсту 5.33;
+               бейдж ближайшего платежа: #d9eee5, текст #005c45 6.62;
+      тёмная:  brand #00a87e — как текст на #000000 6.90, на #16181a 5.85; ЧЁРНЫЙ текст на нём 6.90,
+               так главная кнопка повторяет белую пилюлю button-primary;
+               нажатие #009572 — чёрный на нём 5.54;
+               выбранный сегмент: color-mix 18 % к чёрному = #001e17, текст #00a87e 5.75;
+               бейдж: color-mix 16 % к #16181a = #122f2a, текст #00a87e 4.70;
+  - материальная карточка (аналог карт Metal) = градиент 145° #0b5e48 → #04241b и блик в углу
+    (белый 12 %), rounded.lg 20, одинаковая в обеих темах; только под главной суммой
+    экранов 1 и 5. Белый текст: на #0b5e48 7.75, в самой светлой точке блика #28715e 5.79;
+    вторичный текст белый 84 %: в точке блика 4.62, на #0b5e48 6.00;
+  - глубина: в светлой теме у материальной карточки и у листа одна мягкая тень цвета
+    brand-deep 35 %; в тёмной теней нет, вместо них внутренний край 1 px белый 8 %;
+    у остальных карточек теней нет, как в базе;
+  - фото товаров: плитки rounded.md 12, object-fit: cover; в тёмной теме внутренний край 1 px
+    белый 8 %, в светлой — ink 6 %, чтобы светлый фон фото не сливался с карточкой;
+  - главная кнопка = button-primary в цвете бренда: пилюля 48 px, button-md;
+  - вторичная кнопка рядом с главной = button-outline-light / button-outline-dark;
+  - сегменты, чипы, круглые быстрые действия = button-pill-sm (44 px на мобильном) и button-soft;
+  - нажатые состояния: кнопки сжимаются до 0.97 за 120 мс и темнеют до цвета нажатия;
+    мягкие кнопки нажаты = hairline-light #e2e2e7 (светлая) и наложение hairline-dark
+    rgba(255,255,255,0.12) на surface-elevated (тёмная);
+  - поле = text-input 56 px, rounded.md 12; край поля stone #8d969e, чтобы край читался 3:1
+    (hairline-light даёт 1.29:1);
+  - лист поверх экрана = surface-card / surface-elevated, верхние углы rounded.xl 28;
+    затемнение под листом = canvas-dark с прозрачностью 40 % (светлая) и 60 % (тёмная);
+  - корпус телефона = product-mockup: rounded.xl 28 на корпусе, экран rounded.lg 20;
+    в светлой теме корпус hairline-strong #191c1f, в тёмной canvas-dark с рамкой hairline-dark;
+  - просрочка: знак accent-danger #e23b4a (3:1 и выше на всех поверхностях);
+    текст красным = accent-deep-red #8b0000 в светлой теме. В тёмной заголовок на чёрном холсте
+    = accent-danger (4.96:1); внутри карточек surface-elevated ни один красный из палитры
+    не даёт 4.5:1, поэтому там текст on-dark, а красный несёт знак-треугольник;
+  - шрифт Inter (ось opsz) вместо Aeonik Pro; крупное 500 с трекингом по таблице, текст 400/600;
+  - движение: ease-out cubic-bezier(0.16, 1, 0.3, 1), только transform и opacity, без пружин;
+    появление 420 мс со ступенькой 60 мс, счёт суммы 800 мс, лист 420 мс, нажатие 120 мс;
+    экран успокаивается не позже 1.2 с. При reduced-motion всё сразу в конечном виде.
+*/
+
+:root {
+  color-scheme: light;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-canvas: #ffffff;
+  --color-surface: #f4f4f4;
+  --color-soft: #f4f4f4;
+  --color-soft-pressed: #e2e2e7;
+  --color-sheet: #ffffff;
+  --color-thumb: #f4f4f4;
+  --color-ink: #191c1f;
+  --color-mute: #505a63;
+  --color-hairline: #e2e2e7;
+  --color-field-edge: #8d969e;
+  --color-brand: #007a5c;
+  --color-btn: #007a5c;
+  --color-btn-ink: #ffffff;
+  --color-btn-pressed: #005c45;
+  --color-sel-bg: #e6f4ef;
+  --color-sel-ink: #005c45;
+  --color-sel-edge: #007a5c;
+  --color-badge-bg: #d9eee5;
+  --color-badge-ink: #005c45;
+  --color-outline: #191c1f;
+  --color-outline-bg: #ffffff;
+  --color-danger: #e23b4a;
+  --color-danger-ink: #8b0000;
+  --color-danger-head: #8b0000;
+  --color-link: #007a5c;
+  --color-frame: #191c1f;
+  --color-frame-edge: transparent;
+  --color-scrim: rgba(0, 0, 0, 0.4);
+  --color-grabber: #c9c9cd;
+  --color-photo-edge: rgba(25, 28, 31, 0.06);
+  --link-weight: 400;
+
+  /* Материал: одинаковый в обеих темах */
+  --mat-bg: linear-gradient(145deg, #0b5e48 0%, #04241b 100%);
+  --mat-glint: radial-gradient(90% 75% at 100% 0%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 60%);
+  --mat-ink: #ffffff;
+  --mat-mute: rgba(255, 255, 255, 0.84);
+  /* Глубина: тень только в светлой теме */
+  --shadow-mat: 0 16px 40px -16px rgba(0, 92, 69, 0.35);
+  --shadow-sheet: 0 -16px 40px -16px rgba(0, 92, 69, 0.35);
+
+  --space-xxs: 4px;
+  --space-xs: 6px;
+  --space-sm: 8px;
+  --space-md: 14px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-xxl: 32px;
+  --space-xxxl: 48px;
+  --space-block: 80px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-press: 120ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-canvas: #000000;
+    --color-surface: #16181a;
+    --color-soft: #16181a;
+    --color-soft-pressed: color-mix(in srgb, #ffffff 12%, #16181a);
+    --color-sheet: #16181a;
+    --color-thumb: #000000;
+    --color-ink: #ffffff;
+    --color-mute: rgba(255, 255, 255, 0.72);
+    --color-hairline: rgba(255, 255, 255, 0.12);
+    --color-field-edge: #8d969e;
+    --color-brand: #00a87e;
+    --color-btn: #00a87e;
+    --color-btn-ink: #000000;
+    --color-btn-pressed: #009572;
+    --color-sel-bg: color-mix(in srgb, #00a87e 18%, #000000);
+    --color-sel-ink: #00a87e;
+    --color-sel-edge: #00a87e;
+    --color-badge-bg: color-mix(in srgb, #00a87e 16%, #16181a);
+    --color-badge-ink: #00a87e;
+    --color-outline: #ffffff;
+    --color-outline-bg: #000000;
+    --color-danger: #e23b4a;
+    --color-danger-ink: #ffffff;
+    --color-danger-head: #e23b4a;
+    --color-link: #00a87e;
+    --color-frame: #000000;
+    --color-frame-edge: rgba(255, 255, 255, 0.12);
+    --color-scrim: rgba(0, 0, 0, 0.6);
+    --color-grabber: rgba(255, 255, 255, 0.12);
+    --color-photo-edge: rgba(255, 255, 255, 0.08);
+    --link-weight: 600;
+    --shadow-mat: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --shadow-sheet: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #000000;
+  --color-surface: #16181a;
+  --color-soft: #16181a;
+  --color-soft-pressed: color-mix(in srgb, #ffffff 12%, #16181a);
+  --color-sheet: #16181a;
+  --color-thumb: #000000;
+  --color-ink: #ffffff;
+  --color-mute: rgba(255, 255, 255, 0.72);
+  --color-hairline: rgba(255, 255, 255, 0.12);
+  --color-field-edge: #8d969e;
+  --color-brand: #00a87e;
+  --color-btn: #00a87e;
+  --color-btn-ink: #000000;
+  --color-btn-pressed: #009572;
+  --color-sel-bg: color-mix(in srgb, #00a87e 18%, #000000);
+  --color-sel-ink: #00a87e;
+  --color-sel-edge: #00a87e;
+  --color-badge-bg: color-mix(in srgb, #00a87e 16%, #16181a);
+  --color-badge-ink: #00a87e;
+  --color-outline: #ffffff;
+  --color-outline-bg: #000000;
+  --color-danger: #e23b4a;
+  --color-danger-ink: #ffffff;
+  --color-danger-head: #e23b4a;
+  --color-link: #00a87e;
+  --color-frame: #000000;
+  --color-frame-edge: rgba(255, 255, 255, 0.12);
+  --color-scrim: rgba(0, 0, 0, 0.6);
+  --color-grabber: rgba(255, 255, 255, 0.12);
+  --color-photo-edge: rgba(255, 255, 255, 0.08);
+  --link-weight: 600;
+  --shadow-mat: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-sheet: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* Ниже блока токенов литералов цвета нет */
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: 0.24px;
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--color-ink);
+  scrollbar-color: var(--color-mute) var(--color-canvas);
+}
+::selection { background: var(--color-brand); color: var(--color-btn-ink); }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset { margin: 0; }
+h1, h2, h3, h4 { font-weight: 500; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+ul, ol { padding: 0; list-style: none; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+legend { padding: 0; }
+p, li, dd, dt { text-wrap: pretty; }
+button {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+button:disabled { cursor: not-allowed; opacity: 0.4; }
+a, button, input, label { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.nowrap { white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+.mute { color: var(--color-mute); }
+
+/* ===== Страница-обёртка ===== */
+.page {
+  max-width: 1378px;
+  margin-inline: auto;
+  padding: var(--space-xxxl) var(--space-xxxl) var(--space-block);
+}
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  min-height: 44px;
+  padding-inline-end: var(--space-sm);
+  margin-inline-start: calc(var(--space-sm) * -1);
+  border-radius: var(--radius-full);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.crumb:hover { text-decoration: underline; text-underline-offset: 3px; }
+.intro h1 {
+  margin-top: var(--space-xl);
+  font-size: 48px;
+  line-height: 1;
+  letter-spacing: -0.48px;
+}
+.lede {
+  margin-top: var(--space-lg);
+  max-width: 60ch;
+  font-size: 18px;
+  line-height: 1.56;
+  letter-spacing: -0.09px;
+  color: var(--color-mute);
+  text-wrap: balance;
+}
+.switch {
+  margin-top: var(--space-xl);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.switch .chip[aria-pressed="true"] { background: var(--color-btn); color: var(--color-btn-ink); }
+.app { margin-top: var(--space-block); }
+.app h2 {
+  font-size: 32px;
+  line-height: 1.19;
+  letter-spacing: -0.32px;
+}
+.devices {
+  margin-top: var(--space-xxl);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xxl);
+}
+.device, .shot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+}
+/* Кнопка повтора нужна только с JS и только когда движение разрешено */
+.chip.replay { display: none; color: var(--color-mute); font-weight: 400; }
+.js .chip.replay { display: inline-flex; }
+.credits {
+  margin-top: var(--space-block);
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--color-hairline);
+  max-width: 80ch;
+  color: var(--color-mute);
+}
+.credits a {
+  color: var(--color-link);
+  font-weight: var(--link-weight);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.device figcaption {
+  max-width: 406px;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--color-mute);
+}
+.phone {
+  padding: var(--space-sm);
+  border-radius: var(--radius-xl);
+  background: var(--color-frame);
+  outline: 1px solid var(--color-frame-edge);
+  outline-offset: -1px;
+}
+
+/* ===== Экран ===== */
+.screen {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 390px;
+  height: 844px;
+  overflow: clip;
+  border-radius: var(--radius-lg);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+.sb {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 54px;
+  padding-inline: var(--space-xxl);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.16px;
+}
+.sb-icons { display: flex; align-items: center; gap: var(--space-xs); }
+.home-ind {
+  position: absolute;
+  z-index: 4;
+  inset-inline: 0;
+  bottom: 8px;
+  width: 134px;
+  height: 5px;
+  margin-inline: auto;
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+}
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-inline: var(--space-lg);
+}
+.dock {
+  flex: none;
+  padding: var(--space-sm) var(--space-lg) var(--space-xxl);
+}
+
+/* Иконки: одна линейная система (Lucide, ISC) */
+.i {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.i-20 { width: 20px; height: 20px; }
+.i-18 { width: 18px; height: 18px; }
+.i-16 { width: 16px; height: 16px; }
+.i-danger { color: var(--color-danger); }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* Типографика по таблице DESIGN.md */
+.t-display-xl { font-size: 80px; font-weight: 500; line-height: 1; letter-spacing: -0.8px; }
+.t-display { font-size: 48px; font-weight: 500; line-height: 1; letter-spacing: -0.48px; }
+.t-title { font-size: 32px; font-weight: 500; line-height: 1.19; letter-spacing: -0.32px; }
+.t-heading { font-size: 20px; font-weight: 500; line-height: 1.4; letter-spacing: 0; }
+.t-strong { font-size: 16px; font-weight: 600; line-height: 1.5; letter-spacing: 0.16px; }
+.t-small { font-size: 14px; font-weight: 400; line-height: 1.43; letter-spacing: 0; }
+.t-small-strong { font-size: 14px; font-weight: 600; line-height: 1.43; letter-spacing: 0; }
+.t-caption { font-size: 13px; font-weight: 400; line-height: 1.4; letter-spacing: 0; }
+
+/* Шапки экранов */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.nav-3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  min-height: 44px;
+}
+.nav-title { font-size: 16px; font-weight: 600; line-height: 1.5; letter-spacing: 0.16px; }
+.nav-meta { justify-self: end; font-size: 14px; line-height: 1.43; letter-spacing: 0; color: var(--color-mute); }
+.back {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  min-height: 44px;
+  padding-inline-end: var(--space-sm);
+  margin-inline-start: calc(var(--space-sm) * -1);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-end: calc(var(--space-sm) * -1);
+  border-radius: var(--radius-full);
+}
+
+/* Главная цифра экрана */
+.hero { margin-top: var(--space-md); }
+.hero-sub { margin-top: var(--space-xs); color: var(--color-mute); }
+.hero-line { margin-top: var(--space-xxs); }
+.hero-line b { font-weight: 600; }
+
+/* Карточки и списки */
+.card {
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  padding: var(--space-lg);
+}
+.sec { margin-top: var(--space-xxl); }
+.sec > h4 { margin-bottom: var(--space-sm); }
+.list { padding-top: 0; padding-bottom: 0; }
+.list > li + li > .row { border-top: 1px solid var(--color-hairline); }
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-md);
+  width: 100%;
+  min-height: 52px;
+  padding-top: var(--space-md); padding-bottom: var(--space-md);
+}
+.row-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.row-amount { justify-self: end; font-weight: 600; letter-spacing: 0.16px; }
+.row-sub { min-width: 0; font-size: 14px; line-height: 1.43; letter-spacing: 0; color: var(--color-mute); }
+.row-2 { display: flex; flex-direction: column; align-items: stretch; }
+.line { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); }
+.row-main { display: flex; flex-direction: column; min-width: 0; }
+.row-end {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  white-space: nowrap;
+}
+.row-end .i { color: var(--color-mute); }
+.late {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  font-weight: 600;
+  color: var(--color-danger-ink);
+}
+.late .i { color: var(--color-danger); }
+
+/* Кнопки */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  height: 48px;
+  padding-inline: 28px;
+  border-radius: var(--radius-full);
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.24px;
+  white-space: nowrap;
+  transition: background-color var(--dur-press) var(--ease), transform var(--dur-press) var(--ease);
+}
+.btn:active { background: var(--color-btn-pressed); transform: scale(0.97); }
+.btn-block { width: 100%; }
+.btn-outline {
+  border: 1px solid var(--color-outline);
+  background: var(--color-outline-bg);
+  color: var(--color-ink);
+}
+.btn-outline:active { background: var(--color-soft-pressed); transform: scale(0.97); }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding-inline: var(--space-lg);
+  border-radius: var(--radius-full);
+  background: var(--color-soft);
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.43;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-press) var(--ease), color var(--dur-press) var(--ease), transform var(--dur-press) var(--ease);
+}
+.chip:active { background: var(--color-soft-pressed); transform: scale(0.97); }
+.chip-outline {
+  border: 1px solid var(--color-outline);
+  background: var(--color-outline-bg);
+}
+.chip input {
+  appearance: none;
+  width: 0;
+  height: 0;
+  margin: 0;
+  border: 0;
+}
+.seg .chip { border: 2px solid transparent; }
+.seg .chip:has(input:checked) { background: var(--color-sel-bg); color: var(--color-sel-ink); border-color: var(--color-sel-edge); }
+.chip:has(input:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-link);
+  font-weight: var(--link-weight);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.link-quiet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  line-height: 1.43;
+  letter-spacing: 0;
+  color: var(--color-mute);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.act {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 72px;
+  border-radius: var(--radius-md);
+}
+.act-ico {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: var(--color-soft);
+  transition: background-color var(--dur-press) var(--ease), transform var(--dur-press) var(--ease);
+}
+.act:active .act-ico { background: var(--color-soft-pressed); transform: scale(0.97); }
+.icon-btn, .back, .tab, .row, .link, .link-quiet { transition: transform var(--dur-press) var(--ease); }
+.icon-btn:active, .back:active, .tab:active, .row:active, .link:active, .link-quiet:active { transform: scale(0.97); }
+.act-label { font-size: 13px; line-height: 1.4; letter-spacing: 0; white-space: nowrap; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-xxs) 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-badge-bg);
+  color: var(--color-badge-ink);
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .btn:hover { background: var(--color-btn-pressed); }
+  .btn-outline:hover, .chip:hover { background: var(--color-soft-pressed); }
+  .act:hover .act-ico { background: var(--color-soft-pressed); }
+  .link:hover, .link-quiet:hover { text-decoration-thickness: 2px; }
+}
+
+/* Нижняя панель */
+.tabbar {
+  flex: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: var(--space-xs) var(--space-sm) var(--space-xxl);
+  border-top: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
+}
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xxs);
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  color: var(--color-mute);
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+.tab[aria-current="page"] { color: var(--color-brand); font-weight: 600; }
+
+/* Экран 1 */
+.alert { margin-top: var(--space-xxl); }
+.home .hero { margin-top: var(--space-xl); }
+.alert-head { display: flex; align-items: flex-start; gap: var(--space-md); }
+.alert-title { color: var(--color-danger-ink); }
+.alert-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+/* Экран 2 */
+.title-block { margin-top: 0; }
+.shop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+.shop-info { min-width: 0; }
+.acts { display: flex; gap: var(--space-sm); }
+.plan { margin-top: var(--space-lg); padding-top: var(--space-xs); padding-bottom: var(--space-xs); }
+.plan-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 30px;
+}
+.plan-date { flex: 1; display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
+.plan-sum { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.is-paid { color: var(--color-mute); }
+.is-next { font-weight: 600; letter-spacing: 0.16px; }
+.is-next .badge { font-weight: 400; }
+.price { margin-top: var(--space-lg); padding-top: var(--space-md); padding-bottom: var(--space-md); }
+.price-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+}
+.kv > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.kv dt { color: var(--color-mute); }
+.kv dd { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: end; }
+.kv-small > div { min-height: 24px; font-size: 14px; line-height: 1.43; letter-spacing: 0; }
+.kv-total dt, .kv-total dd { color: var(--color-ink); font-weight: 600; }
+
+/* Экран 3 */
+.under { pointer-events: none; }
+.scrim {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: var(--color-scrim);
+}
+.sheet {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-lg) var(--space-xxl);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--color-sheet);
+}
+.grabber {
+  align-self: center;
+  width: 36px;
+  height: 5px;
+  margin-top: var(--space-xs);
+  border-radius: var(--radius-full);
+  background: var(--color-grabber);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-xs);
+}
+.sheet .hero { margin-top: var(--space-sm); }
+.methods { margin-top: var(--space-xl); }
+.methods legend { margin-bottom: var(--space-xxs); }
+.opt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 52px;
+  padding-top: var(--space-sm); padding-bottom: var(--space-sm);
+  cursor: pointer;
+}
+.opt + .opt { border-top: 1px solid var(--color-hairline); }
+.opt-text { display: flex; flex-direction: column; min-width: 0; }
+.sr-radio {
+  appearance: none;
+  width: 0;
+  height: 0;
+  margin: 0;
+  border: 0;
+}
+.radio {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--color-field-edge);
+  border-radius: var(--radius-full);
+  color: var(--color-sheet);
+}
+.radio > * { grid-area: 1 / 1; }
+.radio .i { visibility: hidden; stroke-width: 3; }
+.radio:has(.sr-radio:checked) { border-color: var(--color-brand); background: var(--color-brand); color: var(--color-btn-ink); }
+.radio:has(.sr-radio:checked) .i { visibility: visible; }
+.radio:has(.sr-radio:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.attach {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-hairline);
+}
+.thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 52px;
+  border-radius: var(--radius-sm);
+  background: var(--color-thumb);
+  color: var(--color-mute);
+}
+.attach-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.sheet-note { margin-top: var(--space-lg); color: var(--color-mute); }
+.sheet .btn { margin-top: var(--space-lg); }
+
+/* Экран 4 */
+.date { color: var(--color-mute); }
+.quick { display: flex; gap: var(--space-lg); margin-top: var(--space-xl); }
+.check { margin-top: var(--space-lg); }
+.check-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-xs);
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+.pair .btn { padding-inline: var(--space-lg); }
+.head-late {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-danger-head);
+}
+.sec-tight { margin-top: var(--space-xl); }
+.row-static { cursor: default; }
+.late-list { padding-top: var(--space-xxs); padding-bottom: var(--space-xxs); }
+.late-list .row { padding-top: var(--space-sm); padding-bottom: var(--space-sm); }
+.today .hero { margin-top: var(--space-md); }
+.today .quick { margin-top: var(--space-md); }
+.late-list .row-1 { min-height: 44px; }
+.row-static .chip { justify-self: end; }
+
+/* Экран 5 */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-xxs);
+  margin-top: var(--space-xxs);
+}
+.steps span { height: 4px; border-radius: var(--radius-full); background: var(--color-hairline); }
+.steps .on { background: var(--color-ink); }
+.field { margin-top: var(--space-lg); }
+.field + .field { margin-top: var(--space-lg); }
+.field-label {
+  display: block;
+  margin-bottom: var(--space-sm);
+  font-size: 14px;
+  line-height: 1.43;
+  letter-spacing: 0;
+  color: var(--color-mute);
+}
+.seg { display: grid; gap: var(--space-sm); }
+.seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.seg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.seg .chip { gap: 0; padding-inline: var(--space-sm); }
+.input {
+  display: block;
+  width: 100%;
+  height: 56px;
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-field-edge);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 16px;
+  letter-spacing: 0.24px;
+  font-variant-numeric: tabular-nums;
+}
+.input:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.input:disabled { cursor: not-allowed; opacity: 0.4; }
+.hint-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+.hint { color: var(--color-mute); }
+.chips { display: flex; gap: var(--space-sm); }
+.monthly { display: flex; align-items: baseline; gap: var(--space-sm); }
+.terms { margin-top: var(--space-md); padding-top: var(--space-md); padding-bottom: var(--space-md); }
+.terms .kv > div { min-height: 28px; align-items: center; }
+.pick { margin-top: var(--space-xs); align-self: flex-start; color: var(--color-ink); }
+
+/* Экран 6 */
+.person { display: flex; align-items: center; gap: var(--space-md); }
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.score { margin-top: var(--space-xl); }
+.score .t-strong { margin-top: var(--space-sm); }
+.facts { margin-top: var(--space-xl); padding-top: var(--space-xxs); padding-bottom: var(--space-xxs); }
+.facts > div { min-height: 40px; padding-top: var(--space-sm); padding-bottom: var(--space-sm); }
+.facts > div + div { border-top: 1px solid var(--color-hairline); }
+.facts .kv-wrap { flex-wrap: wrap; row-gap: 0; }
+.facts .kv-note {
+  flex-basis: 100%;
+  text-align: start;
+  white-space: normal;
+  font-size: 14px;
+  line-height: 1.43;
+  letter-spacing: 0;
+  color: var(--color-mute);
+}
+.yours { margin-top: var(--space-xl); }
+.yours .own { padding-top: var(--space-sm); }
+.watermark { margin-top: var(--space-lg); color: var(--color-mute); }
+
+/* ===== Премиум: материал, фото, прогресс, счётчик ===== */
+/* Материальная карточка главной суммы (экраны 1, 4, 5) */
+.mat {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  background: var(--mat-bg);
+  color: var(--mat-ink);
+  box-shadow: var(--shadow-mat);
+}
+.mat::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--mat-glint);
+  pointer-events: none;
+}
+.mat .hero-sub, .mat .mute { color: var(--mat-mute); }
+.sheet { box-shadow: var(--shadow-sheet); }
+
+/* Фото товаров: плитки rounded.md */
+.ph {
+  flex: none;
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  background: var(--color-thumb);
+  outline: 1px solid var(--color-photo-edge);
+  outline-offset: -1px;
+}
+.ph-lg { width: 64px; height: 64px; }
+.row-ph {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-md);
+}
+.row-lines { display: flex; flex-direction: column; min-width: 0; }
+.row-ph .line { gap: var(--space-xs); }
+.list-flat > li + li > .row { position: relative; border-top: 0; }
+.list-flat > li + li > .row::before {
+  content: "";
+  position: absolute;
+  inset-inline: calc(48px + var(--space-md)) 0;
+  top: 0;
+  border-top: 1px solid var(--color-hairline);
+}
+.product { display: flex; align-items: center; gap: var(--space-md); }
+.product-text { min-width: 0; }
+.own {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-md);
+}
+.own .line { gap: var(--space-xs); }
+
+/* Линия прогресса оплаты (экран 2): ширина = доля оплаченного, анимируется только scaleX */
+.progress {
+  margin-top: var(--space-md);
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-hairline);
+  overflow: hidden;
+}
+.progress-fill {
+  display: block;
+  width: calc(var(--p) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-brand);
+  transform-origin: left center;
+}
+.steps [data-fill] { transform-origin: left center; }
+
+/* Счётчик суммы: итог стоит в разметке всегда, живые цифры — в той же ячейке сетки,
+   поэтому ширина и высота строки не меняются; читалка всегда слышит итог */
+.count { display: grid; justify-items: start; }
+.count > span { grid-area: 1 / 1; }
+.count-live { display: none; }
+.count.is-counting .count-final { opacity: 0; }
+.count.is-counting .count-live { display: block; }
+
+/* Схема скриншота перевода (экран 3) */
+.receipt { flex: none; display: block; width: 44px; height: 52px; }
+.rc-bg { fill: var(--color-thumb); }
+.rc-ok { fill: var(--color-brand); }
+.rc-tick { fill: none; stroke: var(--color-btn-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rc-sum { fill: var(--color-ink); }
+.rc-line { fill: var(--color-field-edge); }
+
+/* Начальные состояния анимации: только под классом .js и только пока экран ждёт показа.
+   Без JS и при reduced-motion атрибута data-anim нет, всё видно сразу */
+.js .screen[data-anim="pending"] [data-step] { opacity: 0; }
+.js .screen[data-anim="pending"] [data-fill] { transform: scaleX(0); }
+.js .screen[data-anim="pending"] .sheet { transform: translateY(100%); }
+.js .screen[data-anim="pending"] .scrim { opacity: 0; }
+
+@media (max-width: 1377px) {
+  .devices { justify-content: center; }
+}
+@media (max-width: 440px) {
+  .page { padding: var(--space-xl) 0 var(--space-xxxl); }
+  .intro, .app h2, .device figcaption, .credits { padding-inline: var(--space-lg); }
+  .intro h1 { font-size: 40px; letter-spacing: -0.4px; }
+  .devices { flex-direction: column; flex-wrap: nowrap; gap: var(--space-xxxl); }
+  .device, .shot { align-items: stretch; }
+  .replay { align-self: center; }
+  .phone { padding: 0; border-radius: 0; background: none; outline: none; }
+  .screen { width: 100%; border-radius: 0; }
+  .device + .device { padding-top: var(--space-xxxl); border-top: 1px solid var(--color-hairline); }
+  .device figcaption { max-width: none; }
+}
+@media print {
+  .screen [data-step], .screen .scrim, .count-final { opacity: 1 !important; }
+  .screen [data-step], .screen .sheet, .screen [data-fill] { transform: none !important; }
+  .count-live { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .js .chip.replay { display: none; }
+}
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+  <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 15h5"/><path d="M8 11h5a2 2 0 1 0 0-4h-3v10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><path d="M10 10v4"/><path d="M14 10v4"/><path d="M22 14v-4"/><path d="M6 10v4"/><rect x="2" y="6" width="16" height="12" rx="2"/></symbol>
+</svg>
+
+<main class="page">
+  <header class="intro">
+    <nav aria-label="Навигация по макетам">
+      <a class="crumb" href="../../"><svg class="i i-20" aria-hidden="true"><use href="#i-chev-left"/></svg>Все варианты</a>
+    </nav>
+    <h1>Revolut Премиум</h1>
+    <p class="lede">Тот же Revolut, но со своим изумрудным цветом, фото товаров и плавной анимацией. Изумрудный выглядит спокойно и дорого, и его не спутать с красным цветом просрочки.</p>
+    <div class="switch" role="group" aria-label="Тема оформления">
+      <button class="chip" type="button" data-theme-set="system" aria-pressed="true">Как в системе</button>
+      <button class="chip" type="button" data-theme-set="light" aria-pressed="false">Светлая</button>
+      <button class="chip" type="button" data-theme-set="dark" aria-pressed="false">Тёмная</button>
+    </div>
+  </header>
+
+  <section class="app" aria-labelledby="app-buyer">
+    <h2 id="app-buyer">Приложение покупателя</h2>
+    <div class="devices">
+
+      <!-- Экран 1. Главная -->
+      <div class="device">
+        <figure class="shot">
+        <div class="phone">
+          <div class="screen home" role="group" aria-label="Экран 1. Главная">
+            <div class="sb" aria-hidden="true"><span>9:41</span><span class="sb-icons"><svg class="i i-18"><use href="#i-signal"/></svg><svg class="i i-18"><use href="#i-wifi"/></svg><svg class="i i-18"><use href="#i-battery"/></svg></span></div>
+            <div class="body">
+              <div class="topbar">
+                <h3 class="t-title">Рассрочки</h3>
+                <button class="icon-btn" type="button" aria-label="Уведомления"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button>
+              </div>
+              <div class="hero mat" data-step>
+                <p class="t-display num nowrap count" data-count="84968"><span class="count-final">84&nbsp;968&nbsp;₽</span><span class="count-live" aria-hidden="true"></span></p>
+                <p class="hero-sub">осталось по 3 рассрочкам</p>
+                <p class="hero-line">Ближайший платёж <b class="nowrap num">5&nbsp;декабря, 7&nbsp;100&nbsp;₽</b></p>
+              </div>
+
+              <section class="card alert" data-step aria-labelledby="s1-late">
+                <div class="alert-head">
+                  <svg class="i i-danger" aria-hidden="true"><use href="#i-alert"/></svg>
+                  <div>
+                    <h4 id="s1-late" class="t-strong alert-title">Просрочен платёж <span class="nowrap num">5&nbsp;900&nbsp;₽</span></h4>
+                    <p class="t-small mute">Бытовая техника Сунжа, 3&nbsp;дня</p>
+                  </div>
+                </div>
+                <div class="alert-actions">
+                  <button class="btn" type="button">Как оплатить</button>
+                  <button class="link-quiet" type="button">Мне трудно платить</button>
+                </div>
+              </section>
+
+              <section class="sec" data-step aria-labelledby="s1-list">
+                <h4 id="s1-list" class="t-heading">Мои рассрочки</h4>
+                <ul class="list list-flat">
+                  <li><button class="row row-ph" type="button">
+                    <img class="ph" src="img/phone.jpg" alt="" width="48" height="48" decoding="async">
+                    <span class="row-lines">
+                      <span class="line"><span class="row-title nowrap">Samsung Galaxy A55</span><span class="row-amount nowrap num">28&nbsp;268&nbsp;₽</span></span>
+                      <span class="line"><span class="row-sub nowrap">Электроника Назрань</span><span class="row-sub nowrap num">5&nbsp;дек, 7&nbsp;100&nbsp;₽</span></span>
+                    </span>
+                  </button></li>
+                  <li><button class="row row-ph" type="button">
+                    <img class="ph" src="img/sofa.jpg" alt="" width="48" height="48" decoding="async">
+                    <span class="row-lines">
+                      <span class="line"><span class="row-title nowrap">Диван угловой «Марсель»</span><span class="row-amount nowrap num">39&nbsp;000&nbsp;₽</span></span>
+                      <span class="line"><span class="row-sub nowrap">Мебель Магас</span><span class="row-sub nowrap num">10&nbsp;дек, 13&nbsp;000&nbsp;₽</span></span>
+                    </span>
+                  </button></li>
+                  <li><button class="row row-ph" type="button">
+                    <img class="ph" src="img/fridge-atlant.jpg" alt="" width="48" height="48" decoding="async">
+                    <span class="row-lines">
+                      <span class="line"><span class="row-title nowrap">Холодильник Atlant</span><span class="row-amount nowrap num">17&nbsp;700&nbsp;₽</span></span>
+                      <span class="line"><span class="row-sub nowrap">Бытовая техника Сунжа</span><span class="row-sub late nowrap"><svg class="i i-16" aria-hidden="true"><use href="#i-alert"/></svg>Просрочка</span></span>
+                    </span>
+                  </button></li>
+                </ul>
+              </section>
+            </div>
+            <nav class="tabbar" aria-label="Разделы приложения покупателя">
+              <button class="tab" type="button" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-wallet"/></svg>Рассрочки</button>
+              <button class="tab" type="button"><svg class="i" aria-hidden="true"><use href="#i-receipt"/></svg>Платежи</button>
+              <button class="tab" type="button"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Профиль</button>
+            </nav>
+            <span class="home-ind" aria-hidden="true"></span>
+          </div>
+        </div>
+        <figcaption>Главная: сколько осталось и что просрочено</figcaption>
+        </figure>
+        <button class="chip replay" type="button" data-replay="0" aria-label="Повторить анимацию экрана 1"><svg class="i i-16" aria-hidden="true"><use href="#i-replay"/></svg>Повторить анимацию</button>
+      </div>
+
+      <!-- Экран 2. Договор -->
+      <div class="device">
+        <figure class="shot">
+        <div class="phone">
+          <div class="screen" role="group" aria-label="Экран 2. Договор">
+            <div class="sb" aria-hidden="true"><span>9:41</span><span class="sb-icons"><svg class="i i-18"><use href="#i-signal"/></svg><svg class="i i-18"><use href="#i-wifi"/></svg><svg class="i i-18"><use href="#i-battery"/></svg></span></div>
+            <div class="body">
+              <div class="nav">
+                <button class="back" type="button"><svg class="i" aria-hidden="true"><use href="#i-chev-left"/></svg>Рассрочки</button>
+              </div>
+              <div class="title-block product" data-step>
+                <img class="ph ph-lg" src="img/phone.jpg" alt="" width="64" height="64" decoding="async">
+                <div class="product-text">
+                  <h3 class="t-heading">Samsung Galaxy A55</h3>
+                  <p class="t-small mute">Договор А-000123</p>
+                </div>
+              </div>
+              <div class="hero" data-step>
+                <p class="t-display num nowrap count" data-count="28268"><span class="count-final">28&nbsp;268&nbsp;₽</span><span class="count-live" aria-hidden="true"></span></p>
+                <p class="hero-sub">осталось из <span class="nowrap num">42&nbsp;468&nbsp;₽</span></p>
+                <div class="progress" role="img" aria-label="Оплачено 14&nbsp;200&nbsp;₽ из 42&nbsp;468&nbsp;₽, 2 платежа из 6"><span class="progress-fill" data-fill style="--p: 0.3344"></span></div>
+              </div>
+
+              <section class="shop" data-step aria-label="Магазин">
+                <div class="shop-info">
+                  <p class="t-strong nowrap">Электроника Назрань</p>
+                  <p class="t-small mute nowrap">пр. Базоркина, 12</p>
+                </div>
+                <div class="acts">
+                  <button class="act" type="button"><span class="act-ico"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg></span><span class="act-label">Позвонить</span></button>
+                  <button class="act" type="button"><span class="act-ico"><svg class="i" aria-hidden="true"><use href="#i-message"/></svg></span><span class="act-label">Написать</span></button>
+                </div>
+              </section>
+
+              <section data-step aria-label="График платежей">
+                <ol class="card plan">
+                  <li class="plan-row is-paid"><span class="plan-date"><svg class="i i-20" role="img" aria-label="Оплачен"><use href="#i-check-circle"/></svg><span class="nowrap">5&nbsp;октября</span></span><span class="plan-sum">7&nbsp;100&nbsp;₽</span></li>
+                  <li class="plan-row is-paid"><span class="plan-date"><svg class="i i-20" role="img" aria-label="Оплачен"><use href="#i-check-circle"/></svg><span class="nowrap">5&nbsp;ноября</span></span><span class="plan-sum">7&nbsp;100&nbsp;₽</span></li>
+                  <li class="plan-row is-next"><span class="plan-date"><svg class="i i-20" role="img" aria-label="Ближайший"><use href="#i-clock"/></svg><span class="nowrap">5&nbsp;декабря</span><span class="badge">через 3&nbsp;дня</span></span><span class="plan-sum">7&nbsp;100&nbsp;₽</span></li>
+                  <li class="plan-row"><span class="plan-date"><svg class="i i-20 mute" aria-hidden="true"><use href="#i-circle"/></svg><span class="nowrap">5&nbsp;января</span></span><span class="plan-sum">7&nbsp;100&nbsp;₽</span></li>
+                  <li class="plan-row"><span class="plan-date"><svg class="i i-20 mute" aria-hidden="true"><use href="#i-circle"/></svg><span class="nowrap">5&nbsp;февраля</span></span><span class="plan-sum">7&nbsp;100&nbsp;₽</span></li>
+                  <li class="plan-row"><span class="plan-date"><svg class="i i-20 mute" aria-hidden="true"><use href="#i-circle"/></svg><span class="nowrap">5&nbsp;марта</span></span><span class="plan-sum">6&nbsp;968&nbsp;₽</span></li>
+                </ol>
+              </section>
+
+              <section class="card price" data-step aria-labelledby="s2-price">
+                <h4 id="s2-price" class="price-head t-small-strong"><svg class="i i-16" aria-hidden="true"><use href="#i-lock"/></svg><span>Цена закреплена <span class="nowrap">5&nbsp;сентября 2026</span></span></h4>
+                <dl class="kv kv-small">
+                  <div><dt>Цена товара</dt><dd>45&nbsp;990&nbsp;₽</dd></div>
+                  <div><dt>Наценка</dt><dd>6&nbsp;478&nbsp;₽</dd></div>
+                  <div class="kv-total"><dt>Стоимость в рассрочку</dt><dd>52&nbsp;468&nbsp;₽</dd></div>
+                  <div><dt>Первый взнос</dt><dd>10&nbsp;000&nbsp;₽</dd></div>
+                </dl>
+              </section>
+            </div>
+            <div class="dock"><button class="btn btn-block" type="button">Сообщить об оплате</button></div>
+            <span class="home-ind" aria-hidden="true"></span>
+          </div>
+        </div>
+        <figcaption>Договор: график и закреплённая цена</figcaption>
+        </figure>
+        <button class="chip replay" type="button" data-replay="1" aria-label="Повторить анимацию экрана 2"><svg class="i i-16" aria-hidden="true"><use href="#i-replay"/></svg>Повторить анимацию</button>
+      </div>
+
+      <!-- Экран 3. Сообщить об оплате -->
+      <div class="device">
+        <figure class="shot">
+        <div class="phone">
+          <div class="screen" role="group" aria-label="Экран 3. Сообщить об оплате">
+            <div class="sb" aria-hidden="true"><span>9:41</span><span class="sb-icons"><svg class="i i-18"><use href="#i-signal"/></svg><svg class="i i-18"><use href="#i-wifi"/></svg><svg class="i i-18"><use href="#i-battery"/></svg></span></div>
+            <div class="body under" inert aria-hidden="true">
+              <div class="nav">
+                <span class="back"><svg class="i"><use href="#i-chev-left"/></svg>Рассрочки</span>
+              </div>
+              <div class="title-block product">
+                <img class="ph ph-lg" src="img/phone.jpg" alt="" width="64" height="64" decoding="async">
+                <div class="product-text">
+                  <p class="t-heading">Samsung Galaxy A55</p>
+                  <p class="t-small mute">Договор А-000123</p>
+                </div>
+              </div>
+              <div class="hero">
+                <p class="t-display num nowrap">28&nbsp;268&nbsp;₽</p>
+                <p class="hero-sub">осталось из <span class="nowrap num">42&nbsp;468&nbsp;₽</span></p>
+              </div>
+            </div>
+            <div class="scrim" aria-hidden="true"></div>
+            <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="s3-title">
+              <span class="grabber" aria-hidden="true"></span>
+              <div class="sheet-head">
+                <h3 id="s3-title" class="t-heading">Сообщить об оплате</h3>
+                <button class="icon-btn" type="button" aria-label="Закрыть"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+              </div>
+              <div class="hero">
+                <p class="t-display num nowrap">7&nbsp;100&nbsp;₽</p>
+                <p class="hero-sub">платёж 5&nbsp;декабря</p>
+              </div>
+              <fieldset class="methods">
+                <legend class="t-strong">Способ оплаты</legend>
+                <label class="opt"><span class="radio"><input class="sr-radio" type="radio" name="s3-method" checked><svg class="i i-16" aria-hidden="true"><use href="#i-check"/></svg></span><span class="opt-text"><span class="nowrap">Перевод по СБП</span><span class="t-small mute nowrap">на +7&nbsp;928 •••&nbsp;12&nbsp;30, Магомед&nbsp;А.</span></span></label>
+                <label class="opt"><span class="radio"><input class="sr-radio" type="radio" name="s3-method"><svg class="i i-16" aria-hidden="true"><use href="#i-check"/></svg></span><span class="opt-text"><span class="nowrap">Перевод на карту</span></span></label>
+                <label class="opt"><span class="radio"><input class="sr-radio" type="radio" name="s3-method"><svg class="i i-16" aria-hidden="true"><use href="#i-check"/></svg></span><span class="opt-text"><span class="nowrap">Наличными в магазине</span></span></label>
+              </fieldset>
+              <div class="attach">
+                <svg class="receipt" viewBox="0 0 44 52" aria-hidden="true" focusable="false"><rect class="rc-bg" width="44" height="52" rx="8"/><circle class="rc-ok" cx="22" cy="15" r="6"/><path class="rc-tick" d="m19.2 15.1 1.9 1.9 3.7-3.7"/><rect class="rc-sum" x="12" y="25" width="20" height="4" rx="2"/><rect class="rc-line" x="9" y="34" width="26" height="2.5" rx="1.25"/><rect class="rc-line" x="9" y="40" width="18" height="2.5" rx="1.25"/></svg>
+                <span class="attach-text"><span class="nowrap">Скриншот перевода</span><span class="t-small mute nowrap">Прикреплён</span></span>
+                <button class="link" type="button">Заменить</button>
+              </div>
+              <p class="sheet-note t-small">Магазин проверит перевод и пришлёт чек</p>
+              <button class="btn btn-block" type="button">Отправить магазину</button>
+            </section>
+            <span class="home-ind" aria-hidden="true"></span>
+          </div>
+        </div>
+        <figcaption>Сообщить об оплате: сумма, способ и скриншот</figcaption>
+        </figure>
+        <button class="chip replay" type="button" data-replay="2" aria-label="Повторить анимацию экрана 3"><svg class="i i-16" aria-hidden="true"><use href="#i-replay"/></svg>Повторить анимацию</button>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="app" aria-labelledby="app-shop">
+    <h2 id="app-shop">Приложение магазина</h2>
+    <div class="devices">
+
+      <!-- Экран 4. Сегодня -->
+      <div class="device">
+        <figure class="shot">
+        <div class="phone">
+          <div class="screen today" role="group" aria-label="Экран 4. Сегодня">
+            <div class="sb" aria-hidden="true"><span>9:41</span><span class="sb-icons"><svg class="i i-18"><use href="#i-signal"/></svg><svg class="i i-18"><use href="#i-wifi"/></svg><svg class="i i-18"><use href="#i-battery"/></svg></span></div>
+            <div class="body">
+              <div class="topbar">
+                <div>
+                  <h3 class="t-title">Сегодня</h3>
+                  <p class="date">Среда, 2&nbsp;декабря</p>
+                </div>
+              </div>
+              <div class="hero" data-step>
+                <p class="t-display num nowrap count" data-count="21400"><span class="count-final">21&nbsp;400&nbsp;₽</span><span class="count-live" aria-hidden="true"></span></p>
+                <p class="hero-sub">принято сегодня</p>
+                <p class="hero-line">Ждём ещё 12 платежей на <b class="nowrap num">45&nbsp;300&nbsp;₽</b></p>
+                <div class="quick">
+                  <button class="act" type="button"><span class="act-ico"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span><span class="act-label">Новая рассрочка</span></button>
+                  <button class="act" type="button"><span class="act-ico"><svg class="i" aria-hidden="true"><use href="#i-scan"/></svg></span><span class="act-label">Сканировать QR</span></button>
+                </div>
+              </div>
+
+              <section class="card check" data-step aria-labelledby="s4-check">
+                <h4 id="s4-check" class="t-heading">Проверьте оплату</h4>
+                <div class="check-line">
+                  <span class="nowrap">Зарема Евлоева</span>
+                  <span class="t-strong nowrap num">7&nbsp;100&nbsp;₽</span>
+                </div>
+                <p class="t-small mute">Перевод по СБП, есть скриншот</p>
+                <div class="pair">
+                  <button class="btn" type="button">Подтвердить</button>
+                  <button class="btn btn-outline" type="button">Не нашёл</button>
+                </div>
+              </section>
+
+              <section class="sec-tight" data-step aria-labelledby="s4-late">
+                <h4 id="s4-late" class="t-heading head-late"><svg class="i i-danger" aria-hidden="true"><use href="#i-alert"/></svg><span>Просрочено <span class="nowrap num">14&nbsp;200&nbsp;₽</span></span></h4>
+                <ul class="card list late-list">
+                  <li class="row row-static">
+                    <span class="row-main"><span class="nowrap">Ахмед Мальсагов</span><span class="row-sub nowrap num">5&nbsp;900&nbsp;₽, 3&nbsp;дня</span></span>
+                    <button class="chip chip-outline" type="button"><svg class="i i-16" aria-hidden="true"><use href="#i-phone"/></svg>Позвонить</button>
+                  </li>
+                  <li><button class="row" type="button">
+                    <span class="row-main"><span class="nowrap">Луиза Аушева</span><span class="row-sub nowrap num">7&nbsp;100&nbsp;₽, 9&nbsp;дней</span></span>
+                    <span class="row-end t-small">Просит отсрочку<svg class="i i-16" aria-hidden="true"><use href="#i-chev-right"/></svg></span>
+                  </button></li>
+                  <li><button class="row row-1" type="button">
+                    <span class="nowrap">Ещё 1 клиент</span>
+                    <span class="row-end num">1&nbsp;200&nbsp;₽<svg class="i i-16" aria-hidden="true"><use href="#i-chev-right"/></svg></span>
+                  </button></li>
+                </ul>
+              </section>
+            </div>
+            <nav class="tabbar" aria-label="Разделы приложения магазина">
+              <button class="tab" type="button" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-house"/></svg>Сегодня</button>
+              <button class="tab" type="button"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg>Договоры</button>
+              <button class="tab" type="button"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Клиенты</button>
+              <button class="tab" type="button"><svg class="i" aria-hidden="true"><use href="#i-dots"/></svg>Ещё</button>
+            </nav>
+            <span class="home-ind" aria-hidden="true"></span>
+          </div>
+        </div>
+        <figcaption>Сегодня: деньги за день и кого проверить</figcaption>
+        </figure>
+        <button class="chip replay" type="button" data-replay="3" aria-label="Повторить анимацию экрана 4"><svg class="i i-16" aria-hidden="true"><use href="#i-replay"/></svg>Повторить анимацию</button>
+      </div>
+
+      <!-- Экран 5. Условия -->
+      <div class="device">
+        <figure class="shot">
+        <div class="phone">
+          <div class="screen" role="group" aria-label="Экран 5. Новая рассрочка, условия">
+            <div class="sb" aria-hidden="true"><span>9:41</span><span class="sb-icons"><svg class="i i-18"><use href="#i-signal"/></svg><svg class="i i-18"><use href="#i-wifi"/></svg><svg class="i i-18"><use href="#i-battery"/></svg></span></div>
+            <div class="body">
+              <div class="nav-3">
+                <button class="back" type="button"><svg class="i" aria-hidden="true"><use href="#i-chev-left"/></svg>Назад</button>
+                <h3 class="nav-title">Условия</h3>
+                <p class="nav-meta nowrap">Шаг 3 из 5</p>
+              </div>
+              <div class="steps" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on" data-fill></span><span></span><span></span></div>
+
+              <fieldset class="field" data-step>
+                <legend class="field-label">Тариф</legend>
+                <div class="seg seg-3">
+                  <label class="chip"><input type="radio" name="s5-plan">Экспресс</label>
+                  <label class="chip"><input type="radio" name="s5-plan" checked>Стандарт</label>
+                  <label class="chip"><input type="radio" name="s5-plan">Эконом</label>
+                </div>
+              </fieldset>
+              <fieldset class="field" data-step>
+                <legend class="field-label">Срок</legend>
+                <div class="seg seg-4">
+                  <label class="chip"><input type="radio" name="s5-term">3&nbsp;мес</label>
+                  <label class="chip"><input type="radio" name="s5-term" checked>6&nbsp;мес</label>
+                  <label class="chip"><input type="radio" name="s5-term">9&nbsp;мес</label>
+                  <label class="chip"><input type="radio" name="s5-term">12&nbsp;мес</label>
+                </div>
+              </fieldset>
+              <div class="field" data-step>
+                <label class="field-label" for="s5-down">Первый взнос</label>
+                <input class="input" id="s5-down" type="text" inputmode="numeric" value="10&nbsp;000&nbsp;₽" aria-describedby="s5-hint">
+                <div class="hint-row">
+                  <p class="hint t-small nowrap num" id="s5-hint">от 9&nbsp;198 до 36&nbsp;792&nbsp;₽</p>
+                  <div class="chips">
+                    <button class="chip" type="button">20&nbsp;%</button>
+                    <button class="chip" type="button">30&nbsp;%</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hero mat" data-step>
+                <p class="monthly"><span class="t-display num nowrap">7&nbsp;100&nbsp;₽</span><span class="t-heading nowrap">в месяц</span></p>
+                <p class="hero-sub t-small">5 платежей по <span class="nowrap">7&nbsp;100&nbsp;₽</span> и последний <span class="nowrap">6&nbsp;968&nbsp;₽</span></p>
+                <p class="t-small mute">Первый платёж <span class="nowrap">5&nbsp;января</span></p>
+              </div>
+
+              <dl class="card terms kv" data-step>
+                <div><dt>Цена</dt><dd>45&nbsp;990&nbsp;₽</dd></div>
+                <div><dt>Наценка <span class="nowrap">(14&nbsp;% от цены)</span></dt><dd>6&nbsp;478&nbsp;₽</dd></div>
+                <div class="kv-total"><dt>Итого</dt><dd>52&nbsp;468&nbsp;₽</dd></div>
+              </dl>
+              <button class="link pick" type="button" data-step>Подобрать под платёж клиента</button>
+            </div>
+            <div class="dock"><button class="btn btn-block" type="button">Далее</button></div>
+            <span class="home-ind" aria-hidden="true"></span>
+          </div>
+        </div>
+        <figcaption>Новая рассрочка: условия и платёж в месяц</figcaption>
+        </figure>
+        <button class="chip replay" type="button" data-replay="4" aria-label="Повторить анимацию экрана 5"><svg class="i i-16" aria-hidden="true"><use href="#i-replay"/></svg>Повторить анимацию</button>
+      </div>
+
+      <!-- Экран 6. Клиент -->
+      <div class="device">
+        <figure class="shot">
+        <div class="phone">
+          <div class="screen" role="group" aria-label="Экран 6. Клиент">
+            <div class="sb" aria-hidden="true"><span>9:41</span><span class="sb-icons"><svg class="i i-18"><use href="#i-signal"/></svg><svg class="i i-18"><use href="#i-wifi"/></svg><svg class="i i-18"><use href="#i-battery"/></svg></span></div>
+            <div class="body">
+              <div class="nav">
+                <button class="back" type="button"><svg class="i" aria-hidden="true"><use href="#i-chev-left"/></svg>Клиенты</button>
+              </div>
+              <div class="person" data-step>
+                <span class="avatar" aria-hidden="true">МА</span>
+                <div>
+                  <h3 class="t-heading">Мурад Албаков</h3>
+                  <p class="t-small mute nowrap">+7&nbsp;928 •••&nbsp;45&nbsp;67, 34&nbsp;года</p>
+                </div>
+              </div>
+
+              <div class="score" data-step>
+                <p class="t-display-xl num">78</p>
+                <p class="t-strong">Хорошая история платежей</p>
+                <p class="t-small mute">Открыто с согласия клиента до <span class="nowrap">1&nbsp;января</span></p>
+              </div>
+
+              <dl class="card facts kv" data-step>
+                <div><dt>Вовремя</dt><dd>19 из 20 платежей</dd></div>
+                <div><dt>Закрыто</dt><dd>3 рассрочки на <span class="num">186&nbsp;000&nbsp;₽</span></dd></div>
+                <div><dt>Сейчас</dt><dd>1 рассрочка, <span class="num">7&nbsp;100&nbsp;₽</span> в месяц</dd></div>
+                <div><dt>Новых за 30 дней</dt><dd>0</dd></div>
+                <div class="kv-wrap"><dt>Отзывы магазинов</dt><dd>4,8</dd><dd class="kv-note">3 отзыва, «Платил вовремя» ×3</dd></div>
+              </dl>
+
+              <section class="yours" data-step aria-labelledby="s6-yours">
+                <h4 id="s6-yours" class="t-heading">У вас</h4>
+                <div class="own">
+                  <img class="ph" src="img/fridge-lg.jpg" alt="" width="48" height="48" decoding="async">
+                  <div class="row-lines">
+                    <p class="line"><span class="row-title nowrap">Холодильник LG GA-B509</span><span class="row-amount nowrap num">21&nbsp;300&nbsp;₽</span></p>
+                    <p class="line"><span class="row-sub nowrap">Следующий платёж <span class="nowrap">15&nbsp;декабря</span></span><span class="row-sub nowrap">осталось</span></p>
+                  </div>
+                </div>
+              </section>
+
+              <p class="watermark t-caption" data-step>Запросил: Электроника&nbsp;Назрань, Магомед, 2&nbsp;декабря&nbsp;10:14</p>
+            </div>
+            <div class="dock"><button class="btn btn-block" type="button">Оформить рассрочку</button></div>
+            <span class="home-ind" aria-hidden="true"></span>
+          </div>
+        </div>
+        <figcaption>Клиент: история платежей с его согласия</figcaption>
+        </figure>
+        <button class="chip replay" type="button" data-replay="5" aria-label="Повторить анимацию экрана 6"><svg class="i i-16" aria-hidden="true"><use href="#i-replay"/></svg>Повторить анимацию</button>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="credits">
+    <p class="t-small">Фото товаров: Wikimedia Commons — PantheraLeo1359531 (CC&nbsp;BY&nbsp;4.0), Maria4940, Mr.ちゅらさん, Matti Blume (CC&nbsp;BY-SA&nbsp;4.0). Подробно: <a href="img/SOURCES.md">источники</a></p>
+  </footer>
+</main>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var KEY = 'rasrochka-theme';
+    var buttons = document.querySelectorAll('[data-theme-set]');
+    function apply(value) {
+      if (value === 'light' || value === 'dark') root.setAttribute('data-theme', value);
+      else root.removeAttribute('data-theme');
+      var current = value === 'light' || value === 'dark' ? value : 'system';
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-theme-set') === current));
+      }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    apply(saved);
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () {
+        var value = this.getAttribute('data-theme-set');
+        try {
+          if (value === 'system') localStorage.removeItem(KEY);
+          else localStorage.setItem(KEY, value);
+        } catch (e) {}
+        apply(value);
+      });
+    }
+  })();
+  /*
+    Анимации экранов. Контракт для проверки и видео:
+    - у каждого .screen атрибут data-anim: pending (ждёт показа) → running → done;
+      ставится только если движение разрешено и есть IntersectionObserver;
+    - window.__replay(i) — проиграть экран i (0…5) заново, возвращает Promise;
+    - при prefers-reduced-motion: reduce атрибута нет, всё сразу в конечном виде.
+    Двигаются только transform и opacity; смена темы ничего не перезапускает.
+  */
+  (function () {
+    var screens = Array.prototype.slice.call(document.querySelectorAll('.screen'));
+    var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+    var EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+    var STEP = 60;       // ступенька появления, мс
+    var RISE = 420;      // появление одного блока, мс
+    var COUNT = 800;     // счёт суммы, мс
+    var COUNT_DELAY = 80;
+    var runs = screens.map(function () { return 0; });
+
+    function fmt(n) {
+      return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+    }
+    function countUp(el, delay, run, i) {
+      var target = Number(el.getAttribute('data-count'));
+      var live = el.querySelector('.count-live');
+      el.classList.add('is-counting');
+      live.textContent = fmt(0);
+      return new Promise(function (resolve) {
+        var t0 = null;
+        function frame(now) {
+          if (runs[i] !== run) { resolve(); return; }
+          if (t0 === null) t0 = now + delay;
+          var t = Math.min(1, Math.max(0, (now - t0) / COUNT));
+          var e = 1 - Math.pow(1 - t, 3);
+          live.textContent = fmt(Math.round(target * e));
+          if (t < 1) { requestAnimationFrame(frame); return; }
+          el.classList.remove('is-counting');
+          live.textContent = '';
+          resolve();
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+    function stopCounters(s) {
+      var els = s.querySelectorAll('.count.is-counting');
+      for (var k = 0; k < els.length; k++) {
+        els[k].classList.remove('is-counting');
+        els[k].querySelector('.count-live').textContent = '';
+      }
+    }
+    function play(i) {
+      var s = screens[i];
+      if (!s) return Promise.resolve();
+      var run = ++runs[i];
+      s.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
+      stopCounters(s);
+      var anims = [];
+      var waits = [];
+      var steps = s.querySelectorAll('[data-step]');
+      for (var k = 0; k < steps.length; k++) {
+        anims.push(steps[k].animate(
+          [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
+          { duration: RISE, delay: k * STEP, easing: EASE, fill: 'backwards' }
+        ));
+      }
+      var sheet = s.querySelector('.sheet');
+      var scrim = s.querySelector('.scrim');
+      if (scrim) anims.push(scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out', fill: 'backwards' }));
+      if (sheet) anims.push(sheet.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: RISE, delay: 60, easing: EASE, fill: 'backwards' }));
+      var counts = s.querySelectorAll('[data-count]');
+      for (var c = 0; c < counts.length; c++) waits.push(countUp(counts[c], COUNT_DELAY, run, i));
+      var fills = s.querySelectorAll('[data-fill]');
+      for (var f = 0; f < fills.length; f++) {
+        // на экране 2 линия заполняется после счётчика, на экране 5 — вместе с появлением
+        var after = counts.length ? COUNT_DELAY + COUNT - 60 : 200;
+        anims.push(fills[f].animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 380, delay: after, easing: EASE, fill: 'backwards' }));
+      }
+      s.setAttribute('data-anim', 'running');
+      return Promise.all(anims.map(function (a) { return a.finished; }).concat(waits)).then(function () {
+        if (runs[i] === run) s.setAttribute('data-anim', 'done');
+      }, function () { /* отменено новым повтором */ });
+    }
+    function finishAll() {
+      screens.forEach(function (s, i) {
+        runs[i]++;
+        s.getAnimations({ subtree: true }).forEach(function (a) { a.finish(); });
+        stopCounters(s);
+        s.removeAttribute('data-anim');
+      });
+    }
+
+    // печать: всё сразу в конечном виде
+    window.addEventListener('beforeprint', finishAll);
+
+    window.__replay = function (i) {
+      if (reduce.matches || !screens[i] || !screens[i].animate) return Promise.resolve();
+      return play(i);
+    };
+    var replayButtons = document.querySelectorAll('[data-replay]');
+    for (var r = 0; r < replayButtons.length; r++) {
+      replayButtons[r].addEventListener('click', function () {
+        window.__replay(Number(this.getAttribute('data-replay')));
+      });
+    }
+
+    if (reduce.matches || !('IntersectionObserver' in window) || !document.body.animate) return;
+    screens.forEach(function (s) { s.setAttribute('data-anim', 'pending'); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        if (en.target.getAttribute('data-anim') === 'pending') play(screens.indexOf(en.target));
+      });
+    }, { threshold: 0.35 });
+    screens.forEach(function (s) { io.observe(s); });
+    if (reduce.addEventListener) reduce.addEventListener('change', function () { if (reduce.matches) { io.disconnect(); finishAll(); } });
+  })();
+</script>
+</body>
+</html>

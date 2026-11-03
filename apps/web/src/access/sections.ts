@@ -1,0 +1,225 @@
+// Разделы веба и кто их видит (D-003, 03 §2, 08 §3). Один список — из него
+// строятся и боковое меню, и маршруты, и проверка «Нет доступа» по адресу.
+//
+// Роли магазина — org_members.role: owner (владелец), manager (продавец),
+// cashier (кассир), viewer (наблюдатель). Админ платформы — users.platform_role
+// не пусто (superadmin, moderator, support, finance). Матрицы по ролям
+// платформы в документах пока нет, поэтому любая роль платформы видит всю
+// админку фазы 0; права на действия проверяет сервер.
+import {
+  Bell,
+  CalendarDays,
+  ChartColumn,
+  FileText,
+  IdCard,
+  type LucideIcon,
+  ScrollText,
+  Store,
+  Tags,
+  UserSearch,
+  Users,
+} from "lucide-react";
+
+export const ORG_ROLES = ["owner", "manager", "cashier", "viewer"] as const;
+export type OrgRole = (typeof ORG_ROLES)[number];
+export const PLATFORM_ROLES = ["superadmin", "moderator", "support", "finance"] as const;
+export type PlatformRole = (typeof PLATFORM_ROLES)[number];
+
+export const ORG_ROLE_LABEL: Record<OrgRole, string> = {
+  owner: "Владелец",
+  manager: "Продавец",
+  cashier: "Кассир",
+  viewer: "Наблюдатель",
+};
+
+export const PLATFORM_ROLE_LABEL: Record<PlatformRole, string> = {
+  superadmin: "Администратор платформы",
+  moderator: "Модератор платформы",
+  support: "Поддержка платформы",
+  finance: "Финансы платформы",
+};
+
+export interface ActiveOrg {
+  orgId: string;
+  name: string;
+  role: OrgRole;
+}
+
+/** Кто смотрит: роль платформы и выбранный магазин (из /v1/me). */
+export interface Viewer {
+  platformRole: PlatformRole | null;
+  activeOrg: ActiveOrg | null;
+}
+
+export type SectionId =
+  | "today"
+  | "contracts"
+  | "clients"
+  | "tariffs"
+  | "staff"
+  | "reports"
+  | "admin-orgs"
+  | "admin-people"
+  | "admin-notifications"
+  | "admin-audit";
+
+export interface Section {
+  id: SectionId;
+  area: "cabinet" | "admin";
+  path: string;
+  title: string;
+  icon: LucideIcon;
+  /** Честное пустое состояние: что здесь появится. */
+  empty: { title: string; text: string };
+  /** Роли магазина с доступом; для админки не используется. */
+  roles?: readonly OrgRole[];
+}
+
+const EVERY_ROLE = ORG_ROLES;
+const OWNER_ONLY: readonly OrgRole[] = ["owner"];
+
+export const SECTIONS: readonly Section[] = [
+  {
+    id: "today",
+    area: "cabinet",
+    path: "/today",
+    title: "Сегодня",
+    icon: CalendarDays,
+    roles: EVERY_ROLE,
+    empty: {
+      title: "На сегодня ничего нет",
+      text: "Здесь появятся платежи, которые ждём сегодня, просрочка и сообщения клиентов об оплате.",
+    },
+  },
+  {
+    id: "contracts",
+    area: "cabinet",
+    path: "/contracts",
+    title: "Договоры",
+    icon: FileText,
+    roles: EVERY_ROLE,
+    empty: {
+      title: "Договоров пока нет",
+      text: "Здесь появятся договоры рассрочки, оформленные в магазине: остаток, следующий платёж и статус.",
+    },
+  },
+  {
+    id: "clients",
+    area: "cabinet",
+    path: "/clients",
+    title: "Клиенты",
+    icon: Users,
+    roles: EVERY_ROLE,
+    empty: {
+      title: "Клиентов пока нет",
+      text: "Здесь появятся покупатели, с которыми магазин оформил рассрочку. Искать можно будет по ФИО, телефону и номеру договора.",
+    },
+  },
+  {
+    id: "tariffs",
+    area: "cabinet",
+    path: "/tariffs",
+    title: "Тарифы",
+    icon: Tags,
+    roles: OWNER_ONLY,
+    empty: {
+      title: "Тарифов пока нет",
+      text: "Здесь появятся тарифы магазина: сроки, наценка и первый взнос.",
+    },
+  },
+  {
+    id: "staff",
+    area: "cabinet",
+    path: "/staff",
+    title: "Сотрудники",
+    icon: IdCard,
+    roles: OWNER_ONLY,
+    empty: {
+      title: "Сотрудников пока нет",
+      text: "Здесь появятся продавцы и кассиры, которых вы пригласите по номеру телефона.",
+    },
+  },
+  {
+    id: "reports",
+    area: "cabinet",
+    path: "/reports",
+    title: "Отчёты",
+    icon: ChartColumn,
+    roles: EVERY_ROLE,
+    empty: {
+      title: "Отчётов пока нет",
+      text: "Здесь появятся портфель, поступления и просрочка по срокам — когда в магазине будут договоры.",
+    },
+  },
+  {
+    id: "admin-orgs",
+    area: "admin",
+    path: "/admin/orgs",
+    title: "Магазины на проверке",
+    icon: Store,
+    empty: {
+      title: "Заявок на проверку нет",
+      text: "Здесь появятся магазины, которые зарегистрировались и ждут проверки.",
+    },
+  },
+  {
+    id: "admin-people",
+    area: "admin",
+    path: "/admin/people",
+    title: "Поиск людей",
+    icon: UserSearch,
+    empty: {
+      title: "Здесь будет поиск людей",
+      text: "Найти человека можно будет по телефону, ФИО или номеру договора. Каждый поиск записывается в аудит.",
+    },
+  },
+  {
+    id: "admin-notifications",
+    area: "admin",
+    path: "/admin/notifications",
+    title: "Журнал уведомлений",
+    icon: Bell,
+    empty: {
+      title: "Отправок пока нет",
+      text: "Здесь появятся отправленные push и SMS: кому, когда, доставлено ли и сколько стоило.",
+    },
+  },
+  {
+    id: "admin-audit",
+    area: "admin",
+    path: "/admin/audit",
+    title: "Аудит",
+    icon: ScrollText,
+    empty: {
+      title: "Записей пока нет",
+      text: "Здесь появятся действия сотрудников и администраторов: кто, что и когда изменил.",
+    },
+  },
+];
+
+export function sectionById(id: SectionId): Section {
+  const section = SECTIONS.find((s) => s.id === id);
+  if (!section) throw new Error(`Нет раздела ${id}`);
+  return section;
+}
+
+export function canAccess(viewer: Viewer, id: SectionId): boolean {
+  const section = sectionById(id);
+  if (section.area === "admin") return viewer.platformRole !== null;
+  const role = viewer.activeOrg?.role;
+  return role !== undefined && (section.roles ?? []).includes(role);
+}
+
+export function visibleSections(viewer: Viewer): { cabinet: Section[]; admin: Section[] } {
+  const allowed = SECTIONS.filter((s) => canAccess(viewer, s.id));
+  return {
+    cabinet: allowed.filter((s) => s.area === "cabinet"),
+    admin: allowed.filter((s) => s.area === "admin"),
+  };
+}
+
+/** Куда вести после входа: первый доступный раздел; кабинет магазина — раньше админки. */
+export function homePath(viewer: Viewer): string | null {
+  const { cabinet, admin } = visibleSections(viewer);
+  return (cabinet[0] ?? admin[0])?.path ?? null;
+}

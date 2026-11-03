@@ -1,0 +1,28 @@
+// Публичный API токенов «Revolut Премиум» (D-050, docs/09-design-system.md).
+export { COLOR_TOKENS, type ColorToken, type ColorTokens, colors, type ThemeName } from "./colors";
+export {
+  type ColorRef,
+  type ContrastPair,
+  composite,
+  contrast,
+  contrastPairs,
+  GLINT_PEAK,
+  parseColor,
+  type Rgba,
+  resolvePair,
+} from "./contrast";
+export { buildTokensCss, toCssVariables } from "./css";
+export { material } from "./material";
+export {
+  type CubicBezier,
+  type FontWeight,
+  fontFamily,
+  motion,
+  radius,
+  size,
+  space,
+  type TypeStyle,
+  type TypeToken,
+  typography,
+  webFontStack,
+} from "./scales";

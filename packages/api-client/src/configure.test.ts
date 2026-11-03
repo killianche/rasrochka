@@ -1,0 +1,141 @@
+// Настройка сгенерированного клиента: сеть подменена, проверяем, что уходит в
+// запросах и как клиент ведёт себя на 401.
+import { describe, expect, it } from "vitest";
+import { configureApiClient, getMe, refreshSession } from "./index";
+
+const ME = {
+  user: { id: "4cd6834e-9034-4c65-9f01-133bf987bc73", phone: "+79280000001", displayName: null },
+  surface: "client",
+  org: null,
+  orgs: [],
+  needsIdentityLink: true,
+};
+const UNAUTHORIZED = { error: { code: "auth.token_expired", message: "Токен устарел" } };
+
+interface Seen {
+  url: string;
+  authorization: string | null;
+}
+
+/** Сервер-подделка: /v1/me пускает только с токеном `good`. */
+function fakeServer(options: { delayMs?: number } = {}) {
+  const seen: Seen[] = [];
+  const impl = (async (input: Request) => {
+    seen.push({ url: input.url, authorization: input.headers.get("authorization") });
+    if (options.delayMs) await new Promise((r) => setTimeout(r, options.delayMs));
+    if (input.url.endsWith("/v1/me")) {
+      return input.headers.get("authorization") === "Bearer good"
+        ? Response.json(ME)
+        : Response.json(UNAUTHORIZED, { status: 401 });
+    }
+    if (input.url.endsWith("/v1/auth/refresh")) return Response.json(UNAUTHORIZED, { status: 401 });
+    return new Response(null, { status: 404 });
+  }) as typeof fetch;
+  return { impl, seen };
+}
+
+describe("configureApiClient", () => {
+  it("адрес API и Bearer из колбэка уходят в защищённый запрос", async () => {
+    const server = fakeServer();
+    configureApiClient({
+      baseUrl: "http://api.test",
+      getAccessToken: () => "good",
+      refreshAccessToken: async () => null,
+      fetch: server.impl,
+    });
+    const { data, response } = await getMe();
+    expect(response?.status).toBe(200);
+    expect(data?.user.phone).toBe("+79280000001");
+    expect(server.seen).toEqual([{ url: "http://api.test/v1/me", authorization: "Bearer good" }]);
+  });
+
+  it("401 → одно обновление токена и повтор запроса с новым токеном", async () => {
+    const server = fakeServer();
+    let token = "stale";
+    let refreshes = 0;
+    configureApiClient({
+      baseUrl: "http://api.test",
+      getAccessToken: () => token,
+      refreshAccessToken: async () => {
+        refreshes += 1;
+        token = "good";
+        return token;
+      },
+      fetch: server.impl,
+    });
+    const { data } = await getMe();
+    expect(data?.user.id).toBe(ME.user.id);
+    expect(refreshes).toBe(1);
+    expect(server.seen.map((s) => s.authorization)).toEqual(["Bearer stale", "Bearer good"]);
+  });
+
+  it("повторный 401 не зацикливается: одна попытка, ответ 401 отдаётся как есть", async () => {
+    const server = fakeServer();
+    let refreshes = 0;
+    configureApiClient({
+      baseUrl: "http://api.test",
+      getAccessToken: () => "stale",
+      refreshAccessToken: async () => {
+        refreshes += 1;
+        return "still-bad";
+      },
+      fetch: server.impl,
+    });
+    const { error, response } = await getMe();
+    expect(response?.status).toBe(401);
+    expect(error).toEqual(UNAUTHORIZED);
+    expect(refreshes).toBe(1);
+    expect(server.seen).toHaveLength(2);
+  });
+
+  it("обновление не удалось (null) — без повтора, приложение отправит на вход", async () => {
+    const server = fakeServer();
+    configureApiClient({
+      baseUrl: "http://api.test",
+      getAccessToken: () => "stale",
+      refreshAccessToken: async () => null,
+      fetch: server.impl,
+    });
+    const { response } = await getMe();
+    expect(response?.status).toBe(401);
+    expect(server.seen).toHaveLength(1);
+  });
+
+  it("параллельные 401 — одно обновление на всех: старый refresh не предъявляется дважды", async () => {
+    const server = fakeServer({ delayMs: 5 });
+    let token = "stale";
+    let refreshes = 0;
+    configureApiClient({
+      baseUrl: "http://api.test",
+      getAccessToken: () => token,
+      refreshAccessToken: async () => {
+        refreshes += 1;
+        await new Promise((r) => setTimeout(r, 20));
+        token = "good";
+        return token;
+      },
+      fetch: server.impl,
+    });
+    const results = await Promise.all([getMe(), getMe(), getMe()]);
+    expect(results.map((r) => r.response?.status)).toEqual([200, 200, 200]);
+    expect(refreshes).toBe(1);
+  });
+
+  it("запросы входа (/v1/auth/*) на 401 не повторяются", async () => {
+    const server = fakeServer();
+    let refreshes = 0;
+    configureApiClient({
+      baseUrl: "http://api.test",
+      getAccessToken: () => "stale",
+      refreshAccessToken: async () => {
+        refreshes += 1;
+        return "good";
+      },
+      fetch: server.impl,
+    });
+    const { response } = await refreshSession({ body: { refreshToken: "x" } });
+    expect(response?.status).toBe(401);
+    expect(refreshes).toBe(0);
+    expect(server.seen).toHaveLength(1);
+  });
+});

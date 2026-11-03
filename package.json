@@ -1,0 +1,22 @@
+{
+  "name": "rasrochka",
+  "private": true,
+  "packageManager": "pnpm@10.26.2",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "check": "biome ci . && pnpm api:check && turbo run typecheck test",
+    "api:generate": "pnpm --filter @rasrochka/api api:generate",
+    "api:check": "pnpm --filter @rasrochka/api api:check",
+    "lint": "biome ci .",
+    "format": "biome check --write .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:"
+  }
+}
