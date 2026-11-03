@@ -2,9 +2,11 @@
 
 Платформа исламской рассрочки для магазинов Ингушетии: клиентское и
 бизнес-приложение (Expo), веб-кабинет + админка (Vite/React), API (Fastify +
-PostgreSQL 17). Сейчас стадия — **фаза 0 «Фундамент»** из
-[`docs/13-roadmap.md`](docs/13-roadmap.md); план и статус эпиков —
-[`docs/superpowers/plans/2026-11-02-phase-0.md`](docs/superpowers/plans/2026-11-02-phase-0.md).
+PostgreSQL 17). Сейчас стадия — **фаза 1 «веб-первый»** (D-051: магазин —
+сначала в веб-кабинете, клиент — в телефоне); план и статус эпиков —
+[`docs/superpowers/plans/2026-11-03-phase-1-web-first.md`](docs/superpowers/plans/2026-11-03-phase-1-web-first.md).
+Фаза 0 закрыта по коду, кроме того, что ждёт владельца (staging в РФ, сборки,
+пробы push/SMS) — [`docs/superpowers/plans/2026-11-02-phase-0.md`](docs/superpowers/plans/2026-11-02-phase-0.md).
 
 ## Читать перед работой
 
