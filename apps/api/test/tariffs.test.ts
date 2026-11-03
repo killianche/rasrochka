@@ -49,6 +49,7 @@ const full = {
   graceDays: 3,
   guarantorsRequired: 0,
   isActive: true,
+  appliesTo: "all",
 };
 
 function post(token: string, url: string, payload: object) {

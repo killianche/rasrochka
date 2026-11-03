@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { addProductPhoto, applyImport, archiveProduct, bulkProducts, createProduct, createTariff, deleteProductPhoto, exportProducts, getFile, getHealth, getImport, getMe, getProduct, getTariff, importErrorsFile, listImports, listProducts, listTariffs, logout, lookupProducts, mapImport, type Options, orderProductPhotos, productsTemplate, quoteTariff, refreshSession, registerDevice, registerOrg, restoreProduct, startOtp, switchOrg, undoImport, updateProduct, updateTariff, uploadImport, verifyOtp } from '../sdk.gen';
-import type { AddProductPhotoData, AddProductPhotoError, AddProductPhotoResponse, ApplyImportData, ApplyImportError, ApplyImportResponse, ArchiveProductData, ArchiveProductError, ArchiveProductResponse, BulkProductsData, BulkProductsError, BulkProductsResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateTariffData, CreateTariffError, CreateTariffResponse, DeleteProductPhotoData, DeleteProductPhotoError, DeleteProductPhotoResponse, ExportProductsData, ExportProductsError, ExportProductsResponse, GetFileData, GetHealthData, GetHealthError, GetHealthResponse, GetImportData, GetImportError, GetImportResponse, GetMeData, GetMeError, GetMeResponse, GetProductData, GetProductError, GetProductResponse, GetTariffData, GetTariffError, GetTariffResponse, ImportErrorsFileData, ImportErrorsFileError, ImportErrorsFileResponse, ListImportsData, ListImportsError, ListImportsResponse, ListProductsData, ListProductsError, ListProductsResponse, ListTariffsData, ListTariffsError, ListTariffsResponse, LogoutData, LogoutError, LogoutResponse, LookupProductsData, LookupProductsError, LookupProductsResponse, MapImportData, MapImportError, MapImportResponse, OrderProductPhotosData, OrderProductPhotosError, OrderProductPhotosResponse, ProductsTemplateData, ProductsTemplateError, ProductsTemplateResponse, QuoteTariffData, QuoteTariffError, QuoteTariffResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RegisterDeviceData, RegisterDeviceError, RegisterDeviceResponse, RegisterOrgData, RegisterOrgError, RegisterOrgResponse, RestoreProductData, RestoreProductError, RestoreProductResponse, StartOtpData, StartOtpError, StartOtpResponse, SwitchOrgData, SwitchOrgError, SwitchOrgResponse, UndoImportData, UndoImportError, UndoImportResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateTariffData, UpdateTariffError, UpdateTariffResponse, UploadImportData, UploadImportError, UploadImportResponse, VerifyOtpData, VerifyOtpError, VerifyOtpResponse } from '../types.gen';
+import { addProductPhoto, applyImport, archiveProduct, bulkProducts, createPhotoLink, createProduct, createTariff, deleteProductPhoto, exportProducts, getFile, getHealth, getImport, getMe, getProduct, getTariff, importErrorsFile, listImports, listProducts, listTariffProducts, listTariffs, logout, lookupProducts, mapImport, type Options, orderProductPhotos, photoLinkInfo, photoLinkUpload, productsTemplate, quoteTariff, refreshSession, registerDevice, registerOrg, restoreProduct, revokePhotoLink, setTariffProducts, startOtp, switchOrg, undoImport, updateProduct, updateTariff, uploadImport, verifyOtp } from '../sdk.gen';
+import type { AddProductPhotoData, AddProductPhotoError, AddProductPhotoResponse, ApplyImportData, ApplyImportError, ApplyImportResponse, ArchiveProductData, ArchiveProductError, ArchiveProductResponse, BulkProductsData, BulkProductsError, BulkProductsResponse, CreatePhotoLinkData, CreatePhotoLinkError, CreatePhotoLinkResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateTariffData, CreateTariffError, CreateTariffResponse, DeleteProductPhotoData, DeleteProductPhotoError, DeleteProductPhotoResponse, ExportProductsData, ExportProductsError, ExportProductsResponse, GetFileData, GetHealthData, GetHealthError, GetHealthResponse, GetImportData, GetImportError, GetImportResponse, GetMeData, GetMeError, GetMeResponse, GetProductData, GetProductError, GetProductResponse, GetTariffData, GetTariffError, GetTariffResponse, ImportErrorsFileData, ImportErrorsFileError, ImportErrorsFileResponse, ListImportsData, ListImportsError, ListImportsResponse, ListProductsData, ListProductsError, ListProductsResponse, ListTariffProductsData, ListTariffProductsError, ListTariffProductsResponse, ListTariffsData, ListTariffsError, ListTariffsResponse, LogoutData, LogoutError, LogoutResponse, LookupProductsData, LookupProductsError, LookupProductsResponse, MapImportData, MapImportError, MapImportResponse, OrderProductPhotosData, OrderProductPhotosError, OrderProductPhotosResponse, PhotoLinkInfoData, PhotoLinkInfoError, PhotoLinkInfoResponse, PhotoLinkUploadData, PhotoLinkUploadError, PhotoLinkUploadResponse, ProductsTemplateData, ProductsTemplateError, ProductsTemplateResponse, QuoteTariffData, QuoteTariffError, QuoteTariffResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RegisterDeviceData, RegisterDeviceError, RegisterDeviceResponse, RegisterOrgData, RegisterOrgError, RegisterOrgResponse, RestoreProductData, RestoreProductError, RestoreProductResponse, RevokePhotoLinkData, RevokePhotoLinkError, RevokePhotoLinkResponse, SetTariffProductsData, SetTariffProductsError, SetTariffProductsResponse, StartOtpData, StartOtpError, StartOtpResponse, SwitchOrgData, SwitchOrgError, SwitchOrgResponse, UndoImportData, UndoImportError, UndoImportResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateTariffData, UpdateTariffError, UpdateTariffResponse, UploadImportData, UploadImportError, UploadImportResponse, VerifyOtpData, VerifyOtpError, VerifyOtpResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -254,6 +254,41 @@ export const updateTariffMutation = (options?: Partial<Options<UpdateTariffData>
     const mutationOptions: UseMutationOptions<UpdateTariffResponse, UpdateTariffError, Options<UpdateTariffData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await updateTariff({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listTariffProductsQueryKey = (options: Options<ListTariffProductsData>) => createQueryKey('listTariffProducts', options);
+
+/**
+ * Товары особых условий
+ */
+export const listTariffProductsOptions = (options: Options<ListTariffProductsData>) => queryOptions<ListTariffProductsResponse, ListTariffProductsError, ListTariffProductsResponse, ReturnType<typeof listTariffProductsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listTariffProducts({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listTariffProductsQueryKey(options)
+});
+
+/**
+ * Заменить список товаров особых условий (владелец)
+ */
+export const setTariffProductsMutation = (options?: Partial<Options<SetTariffProductsData>>): UseMutationOptions<SetTariffProductsResponse, SetTariffProductsError, Options<SetTariffProductsData>> => {
+    const mutationOptions: UseMutationOptions<SetTariffProductsResponse, SetTariffProductsError, Options<SetTariffProductsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setTariffProducts({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -529,6 +564,75 @@ export const getFileOptions = (options: Options<GetFileData>) => queryOptions<un
     },
     queryKey: getFileQueryKey(options)
 });
+
+/**
+ * Отозвать эту ссылку «снять телефоном» (окно с QR закрыли)
+ */
+export const revokePhotoLinkMutation = (options?: Partial<Options<RevokePhotoLinkData>>): UseMutationOptions<RevokePhotoLinkResponse, RevokePhotoLinkError, Options<RevokePhotoLinkData>> => {
+    const mutationOptions: UseMutationOptions<RevokePhotoLinkResponse, RevokePhotoLinkError, Options<RevokePhotoLinkData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await revokePhotoLink({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Ссылка «снять телефоном» для QR: 15 минут, этот товар, до 10 снимков
+ */
+export const createPhotoLinkMutation = (options?: Partial<Options<CreatePhotoLinkData>>): UseMutationOptions<CreatePhotoLinkResponse, CreatePhotoLinkError, Options<CreatePhotoLinkData>> => {
+    const mutationOptions: UseMutationOptions<CreatePhotoLinkResponse, CreatePhotoLinkError, Options<CreatePhotoLinkData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createPhotoLink({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const photoLinkInfoQueryKey = (options?: Options<PhotoLinkInfoData>) => createQueryKey('photoLinkInfo', options);
+
+/**
+ * Страница на телефоне: что за товар и сколько ещё снимков
+ */
+export const photoLinkInfoOptions = (options?: Options<PhotoLinkInfoData>) => queryOptions<PhotoLinkInfoResponse, PhotoLinkInfoError, PhotoLinkInfoResponse, ReturnType<typeof photoLinkInfoQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await photoLinkInfo({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: photoLinkInfoQueryKey(options)
+});
+
+/**
+ * Снимок с телефона (телефон уменьшает его сам, как кабинет)
+ */
+export const photoLinkUploadMutation = (options?: Partial<Options<PhotoLinkUploadData>>): UseMutationOptions<PhotoLinkUploadResponse, PhotoLinkUploadError, Options<PhotoLinkUploadData>> => {
+    const mutationOptions: UseMutationOptions<PhotoLinkUploadResponse, PhotoLinkUploadError, Options<PhotoLinkUploadData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await photoLinkUpload({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 export const productsTemplateQueryKey = (options?: Options<ProductsTemplateData>) => createQueryKey('productsTemplate', options);
 

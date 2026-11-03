@@ -13,6 +13,7 @@ import {
   type BulkProductsData,
   bulkProducts,
   configureApiClient,
+  createPhotoLink,
   createProduct,
   createTariff,
   deleteProductPhoto,
@@ -34,6 +35,7 @@ import {
   listImports,
   listImportsQueryKey,
   listProducts,
+  listTariffProducts,
   listTariffs,
   listTariffsQueryKey,
   logout,
@@ -41,12 +43,16 @@ import {
   type MapImportData,
   mapImport,
   orderProductPhotos,
+  photoLinkInfo,
+  photoLinkUpload,
   productsTemplate,
   type RegisterOrgData,
   refreshSession,
   registerOrg,
   restoreProduct,
+  revokePhotoLink,
   type StartOtpResponse,
+  setTariffProducts,
   startOtp,
   switchOrg,
   type UpdateProductData,
@@ -541,4 +547,57 @@ export function findProductsBySku(
   skus: string[],
 ): Promise<Array<{ sku: string; id: string; photos: number }>> {
   return unwrap(lookupProducts({ body: { skus }, throwOnError: false })).then((r) => r.items);
+}
+
+// ------------------------------------------------------------------ снять телефоном
+
+export function startPhotoLink(
+  productId: string,
+): Promise<{ token: string; expiresAt: string; expiresInSec: number }> {
+  return unwrap(createPhotoLink({ path: { id: productId }, throwOnError: false }));
+}
+
+/** Отозвать именно эту ссылку (окно закрыли и сразу открыли — новый QR живёт). */
+export async function stopPhotoLink(productId: string, token: string): Promise<void> {
+  await unwrap(
+    revokePhotoLink({
+      path: { id: productId },
+      headers: { "x-photo-link": token },
+      throwOnError: false,
+    }),
+  );
+}
+
+/** Телефон: секрет — заголовком (в адресе и журналах его нет). */
+export function phonePhotoInfo(token: string) {
+  return unwrap(photoLinkInfo({ headers: { "x-photo-link": token }, throwOnError: false }));
+}
+
+export function phonePhotoUpload(
+  token: string,
+  photo: { image: string; thumb: string },
+): Promise<{ photosLeft: number }> {
+  return unwrap(
+    photoLinkUpload({ headers: { "x-photo-link": token }, body: photo, throwOnError: false }),
+  );
+}
+
+// ------------------------------------------------------------------ особые условия
+
+export type TariffProduct = { id: string; title: string; sku: string; priceKop: number };
+
+export function tariffProductsOptions(tariffId: string) {
+  return queryOptions({
+    queryKey: ["tariff-products", tariffId] as const,
+    queryFn: ({ signal }) =>
+      unwrap(listTariffProducts({ path: { id: tariffId }, signal, throwOnError: false })).then(
+        (r) => r.items,
+      ),
+  });
+}
+
+export function saveTariffProducts(tariffId: string, productIds: string[]): Promise<TariffDto> {
+  return unwrap(
+    setTariffProducts({ path: { id: tariffId }, body: { productIds }, throwOnError: false }),
+  );
 }

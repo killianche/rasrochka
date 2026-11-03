@@ -17,6 +17,7 @@ const savedTariff = {
   ...presetBody,
   id: TARIFF_ID,
   sort: 1,
+  productCount: 0,
   updatedAt: "2026-11-03T10:00:00.000Z",
 };
 /** Первый экран под нагрузкой полной проверки бывает дольше секунды по умолчанию. */

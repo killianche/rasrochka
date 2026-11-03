@@ -64,6 +64,10 @@ export async function seedEveryTable(admin: pg.Pool): Promise<void> {
      insert into imports (id, org_id, file_id, created_by, kind) values ('${importId}', '${orgA}', '${file}', '${ownerA}', 'products');
      insert into import_rows (import_id, org_id, row_no, action) values ('${importId}', '${orgA}', 2, 'create');
      insert into import_photos (import_id, org_id, product_id, url, sort) values ('${importId}', '${orgA}', '${product}', 'https://example.ru/a.jpg', 0);
+     insert into photo_links (org_id, product_id, token_hash, created_by, expires_at)
+       values ('${orgA}', '${product}', repeat('a', 64), '${ownerA}', now() + interval '10 minutes');
+     insert into tariff_products (tariff_id, product_id, org_id)
+       select id, '${product}', '${orgA}' from tariffs where org_id = '${orgA}' limit 1;
      insert into audit_log (actor_user_id, actor_org_id, action, entity) values ('${ownerA}', '${orgA}', 'person.view_history', 'person');`,
   );
 }

@@ -241,7 +241,22 @@ export const tariffs = pgTable("tariffs", {
   charityPenalty: jsonb("charity_penalty").$type<Json>(),
   createdAt: createdAt(),
   updatedAt: tstz("updated_at").notNull().defaultNow(),
+  /** «Для всех товаров» или «для выбранных» (tariff_products, D-068). */
+  appliesTo: text("applies_to", { enum: ["all", "selected"] })
+    .notNull()
+    .default("all"),
 });
+
+/** Товары особых условий: у них считаются только эти условия (D-068). */
+export const tariffProducts = pgTable(
+  "tariff_products",
+  {
+    tariffId: uuid("tariff_id").notNull(),
+    productId: uuid("product_id").notNull(),
+    orgId: uuid("org_id").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.tariffId, t.productId] })],
+);
 
 // ---------------------------------------------------------------- файлы и каталог
 
@@ -314,6 +329,19 @@ export const productPhotos = pgTable(
   },
   (t) => [primaryKey({ columns: [t.productId, t.fileId] })],
 );
+
+/** «Снять телефоном»: ссылка на 15 минут для одного товара; в базе — sha256 (D-059). */
+export const photoLinks = pgTable("photo_links", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  orgId: uuid("org_id").notNull(),
+  productId: uuid("product_id").notNull(),
+  tokenHash: text("token_hash").notNull().unique(),
+  createdBy: uuid("created_by").notNull(),
+  createdAt: createdAt(),
+  expiresAt: tstz("expires_at").notNull(),
+  revokedAt: tstz("revoked_at"),
+  uploads: smallint("uploads").notNull().default(0),
+});
 
 // ---------------------------------------------------------------- загрузка из файла
 

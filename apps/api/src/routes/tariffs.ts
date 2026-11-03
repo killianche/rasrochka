@@ -16,6 +16,8 @@ import {
   tariffBodySchema,
   tariffIdParamsSchema,
   tariffListSchema,
+  tariffProductsBodySchema,
+  tariffProductsSchema,
   tariffReplaceBodySchema,
   tariffSchema,
 } from "@rasrochka/contracts";
@@ -30,12 +32,13 @@ import {
   tariffFromKop,
   validateTariff,
 } from "@rasrochka/core";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { authOf } from "../auth/authenticate";
 import type { RequestAuth } from "../auth/service";
-import { orgs, tariffs } from "../db/schema";
+import type { DbTx } from "../db/client";
+import { orgs, products, tariffProducts, tariffs } from "../db/schema";
 import { ApiError, errorResponseSchema } from "../http/errors";
 import { staffOf, staffWithRole } from "../http/staff";
 import { quoteDto, rowValues, toDto } from "../tariffs/mapping";
@@ -58,6 +61,16 @@ function ownerOf(auth: RequestAuth): string {
     "org.owner_only",
     "Условия рассрочки меняет только владелец магазина",
   ).orgId;
+}
+
+/** Сколько товаров в особых условиях — по каждому тарифу магазина. */
+async function productCounts(tx: DbTx, orgId: string): Promise<Map<string, number>> {
+  const rows = await tx
+    .select({ id: tariffProducts.tariffId, n: sql<number>`count(*)::int` })
+    .from(tariffProducts)
+    .where(eq(tariffProducts.orgId, orgId))
+    .groupBy(tariffProducts.tariffId);
+  return new Map(rows.map((r) => [r.id, r.n]));
 }
 
 /** Поле ядра → ключ тела запроса: ошибка у того же поля, что и у ошибок zod. */
@@ -119,18 +132,19 @@ export const tariffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
     },
     async (request) => {
       const { orgId } = staffOf(authOf(request));
-      const rows = await request.withRls((tx) =>
-        tx
+      const { rows, counts } = await request.withRls(async (tx) => ({
+        rows: await tx
           .select()
           .from(tariffs)
           .where(eq(tariffs.orgId, orgId))
           .orderBy(asc(tariffs.sort), asc(tariffs.createdAt)),
-      );
+        counts: await productCounts(tx, orgId),
+      }));
       // Строка, записанная мимо API и не подходящая под схему ответа, не роняет весь
       // список: её пропускаем и пишем в журнал — разбирать будет человек.
       const items: TariffDto[] = [];
       for (const row of rows) {
-        const dto = toDto(row);
+        const dto = toDto(row, counts.get(row.id) ?? 0);
         if (dto === null) continue;
         if (tariffSchema.safeParse(dto).success) items.push(dto);
         else request.log.warn({ tariffId: row.id }, "тариф не подходит под схему ответа");
@@ -194,14 +208,15 @@ export const tariffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
     },
     async (request) => {
       const { orgId } = staffOf(authOf(request));
-      const [row] = await request.withRls((tx) =>
-        tx
+      const { row, count } = await request.withRls(async (tx) => {
+        const [found] = await tx
           .select()
           .from(tariffs)
-          .where(and(eq(tariffs.id, request.params.id), eq(tariffs.orgId, orgId))),
-      );
+          .where(and(eq(tariffs.id, request.params.id), eq(tariffs.orgId, orgId)));
+        return { row: found, count: (await productCounts(tx, orgId)).get(request.params.id) ?? 0 };
+      });
       if (row === undefined) throw notFound();
-      return dtoOrNotFound(toDto(row));
+      return dtoOrNotFound(toDto(row, count));
     },
   );
 
@@ -224,19 +239,136 @@ export const tariffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
       validated(request.body);
       const [row] = await request.withRls(async (tx) => {
         // «Сумма вручную» (fixed) через этот маршрут не правится — как и не читается.
+        // Под замком: параллельная замена списка товаров не оставит строк при «для всех».
         const [current] = await tx
           .select({ mode: tariffs.markupMode })
           .from(tariffs)
-          .where(and(eq(tariffs.id, request.params.id), eq(tariffs.orgId, orgId)));
+          .where(and(eq(tariffs.id, request.params.id), eq(tariffs.orgId, orgId)))
+          .for("update");
         if (current === undefined || current.mode === "fixed") throw notFound();
-        return tx
+        // «Для всех товаров» — список выбранных больше не нужен.
+        if (request.body.appliesTo === "all") {
+          await tx.delete(tariffProducts).where(eq(tariffProducts.tariffId, request.params.id));
+        }
+        const updated = await tx
           .update(tariffs)
           .set({ ...rowValues(request.body), updatedAt: sql`now()` })
           .where(and(eq(tariffs.id, request.params.id), eq(tariffs.orgId, orgId)))
           .returning();
+        const count = (await productCounts(tx, orgId)).get(request.params.id) ?? 0;
+        return updated.map((r) => ({ r, count }));
       });
       if (row === undefined) throw notFound();
-      return dtoOrNotFound(toDto(row));
+      return dtoOrNotFound(toDto(row.r, row.count));
+    },
+  );
+
+  app.get(
+    "/org/tariffs/:id/products",
+    {
+      schema: {
+        operationId: "listTariffProducts",
+        tags: ["tariffs"],
+        summary: "Товары особых условий",
+        security: BEARER,
+        params: tariffIdParamsSchema,
+        response: { 200: tariffProductsSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const { orgId } = staffOf(authOf(request));
+      return request.withRls(async (tx) => {
+        const [tariff] = await tx
+          .select({ id: tariffs.id })
+          .from(tariffs)
+          .where(and(eq(tariffs.id, request.params.id), eq(tariffs.orgId, orgId)));
+        if (tariff === undefined) throw notFound();
+        const rows = await tx
+          .select({
+            id: products.id,
+            title: products.title,
+            sku: products.sku,
+            price: products.price,
+          })
+          .from(tariffProducts)
+          .innerJoin(products, eq(products.id, tariffProducts.productId))
+          .where(eq(tariffProducts.tariffId, tariff.id))
+          .orderBy(asc(products.title));
+        return {
+          items: rows.map((r) => ({
+            id: r.id,
+            title: r.title,
+            sku: r.sku ?? "",
+            priceKop: Number(r.price),
+          })),
+        };
+      });
+    },
+  );
+
+  app.put(
+    "/org/tariffs/:id/products",
+    {
+      schema: {
+        operationId: "setTariffProducts",
+        tags: ["tariffs"],
+        summary: "Заменить список товаров особых условий (владелец)",
+        security: BEARER,
+        params: tariffIdParamsSchema,
+        body: tariffProductsBodySchema,
+        response: { 200: tariffSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const orgId = ownerOf(authOf(request));
+      const ids = [...new Set(request.body.productIds)];
+      const { row, count } = await request.withRls(async (tx) => {
+        const [tariff] = await tx
+          .select()
+          .from(tariffs)
+          .where(and(eq(tariffs.id, request.params.id), eq(tariffs.orgId, orgId)))
+          .for("update");
+        if (tariff === undefined || tariff.markupMode === "fixed") throw notFound();
+        if (tariff.appliesTo === "all" && ids.length > 0) {
+          throw new ApiError(
+            400,
+            "tariff.applies_to_all",
+            "Эти условия — для всех товаров. Выберите «Только для выбранных товаров»",
+          );
+        }
+        // Только товары этого магазина: чужие id просто не найдутся.
+        const own =
+          ids.length === 0
+            ? []
+            : await tx
+                .select({ id: products.id })
+                .from(products)
+                .where(and(eq(products.orgId, orgId), inArray(products.id, ids)));
+        if (own.length !== ids.length) {
+          throw new ApiError(
+            400,
+            "tariff.products_unknown",
+            "Часть товаров не нашли — обновите страницу",
+          );
+        }
+        await tx.delete(tariffProducts).where(eq(tariffProducts.tariffId, tariff.id));
+        for (let i = 0; i < ids.length; i += 1000) {
+          await tx
+            .insert(tariffProducts)
+            .values(
+              ids
+                .slice(i, i + 1000)
+                .map((productId) => ({ tariffId: tariff.id, productId, orgId })),
+            );
+        }
+        const [touched] = await tx
+          .update(tariffs)
+          .set({ updatedAt: sql`now()` })
+          .where(eq(tariffs.id, tariff.id))
+          .returning();
+        return { row: touched as typeof tariff, count: ids.length };
+      });
+      return dtoOrNotFound(toDto(row, count));
     },
   );
 

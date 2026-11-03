@@ -236,8 +236,10 @@ export const zListTariffsResponse = z.object({
         graceDays: z.int().gte(0).lte(15),
         guarantorsRequired: z.int().gte(0).lte(3),
         isActive: z.boolean(),
+        appliesTo: z.enum(['all', 'selected']),
         id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
         sort: z.int().gte(-9007199254740991).lte(9007199254740991),
+        productCount: z.int().gte(-9007199254740991).lte(9007199254740991),
         updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
     }))
 });
@@ -285,7 +287,8 @@ export const zCreateTariffBody = z.object({
     equalPayments: z.boolean().optional().default(false),
     graceDays: z.int().gte(0).lte(15).optional().default(3),
     guarantorsRequired: z.int().gte(0).lte(3).optional().default(0),
-    isActive: z.boolean().optional().default(true)
+    isActive: z.boolean().optional().default(true),
+    appliesTo: z.enum(['all', 'selected']).optional().default('all')
 });
 
 /**
@@ -335,8 +338,10 @@ export const zCreateTariffResponse = z.object({
     graceDays: z.int().gte(0).lte(15),
     guarantorsRequired: z.int().gte(0).lte(3),
     isActive: z.boolean(),
+    appliesTo: z.enum(['all', 'selected']),
     id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
     sort: z.int().gte(-9007199254740991).lte(9007199254740991),
+    productCount: z.int().gte(-9007199254740991).lte(9007199254740991),
     updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
 });
 
@@ -391,8 +396,10 @@ export const zGetTariffResponse = z.object({
     graceDays: z.int().gte(0).lte(15),
     guarantorsRequired: z.int().gte(0).lte(3),
     isActive: z.boolean(),
+    appliesTo: z.enum(['all', 'selected']),
     id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
     sort: z.int().gte(-9007199254740991).lte(9007199254740991),
+    productCount: z.int().gte(-9007199254740991).lte(9007199254740991),
     updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
 });
 
@@ -439,7 +446,8 @@ export const zUpdateTariffBody = z.object({
     equalPayments: z.boolean(),
     graceDays: z.int().gte(0).lte(15),
     guarantorsRequired: z.int().gte(0).lte(3),
-    isActive: z.boolean()
+    isActive: z.boolean(),
+    appliesTo: z.enum(['all', 'selected'])
 });
 
 export const zUpdateTariffPath = z.object({
@@ -493,8 +501,88 @@ export const zUpdateTariffResponse = z.object({
     graceDays: z.int().gte(0).lte(15),
     guarantorsRequired: z.int().gte(0).lte(3),
     isActive: z.boolean(),
+    appliesTo: z.enum(['all', 'selected']),
     id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
     sort: z.int().gte(-9007199254740991).lte(9007199254740991),
+    productCount: z.int().gte(-9007199254740991).lte(9007199254740991),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zListTariffProductsPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zListTariffProductsResponse = z.object({
+    items: z.array(z.object({
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        title: z.string(),
+        sku: z.string(),
+        priceKop: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }))
+});
+
+export const zSetTariffProductsBody = z.object({
+    productIds: z.array(z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)).max(10000)
+});
+
+export const zSetTariffProductsPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zSetTariffProductsResponse = z.object({
+    name: z.string(),
+    description: z.string().max(300).nullable(),
+    terms: z.array(z.int().gte(3).lte(60)).min(1).max(24),
+    markup: z.union([
+        z.object({
+            mode: z.enum(['table']),
+            table: z.record(z.string(), z.int().gte(0).lte(100000))
+        }),
+        z.object({
+            mode: z.enum(['per_month']),
+            perMonthBp: z.int().gte(0).lte(10000)
+        }),
+        z.object({
+            mode: z.enum(['linear']),
+            baseBp: z.int().gte(0).lte(100000),
+            perMonthBp: z.int().gte(0).lte(10000)
+        }),
+        z.object({
+            mode: z.enum(['price_ranges']),
+            ranges: z.array(z.object({
+                fromKop: z.int().gte(1).lte(100000000000),
+                toKop: z.int().gte(1).lte(100000000000),
+                amountsKop: z.record(z.string(), z.int().gte(0).lte(100000000000))
+            })).min(1).max(20)
+        })
+    ]),
+    markupBase: z.enum(['financed', 'price']),
+    minMarkupKop: z.int().gte(0).lte(100000000000),
+    priceMinKop: z.int().gte(1).lte(100000000000),
+    priceMaxKop: z.int().gte(1).lte(100000000000),
+    downMinBp: z.int().gte(0).lte(10000),
+    downMaxBp: z.int().gte(0).lte(10000),
+    allowZeroDown: z.boolean(),
+    paymentRoundKop: z.union([
+        z.literal(100),
+        z.literal(1000),
+        z.literal(5000),
+        z.literal(10000)
+    ]),
+    equalPayments: z.boolean(),
+    graceDays: z.int().gte(0).lte(15),
+    guarantorsRequired: z.int().gte(0).lte(3),
+    isActive: z.boolean(),
+    appliesTo: z.enum(['all', 'selected']),
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    sort: z.int().gte(-9007199254740991).lte(9007199254740991),
+    productCount: z.int().gte(-9007199254740991).lte(9007199254740991),
     updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
 });
 
@@ -579,6 +667,7 @@ export const zListProductsResponse = z.object({
             thumbUrl: z.string(),
             sort: z.int().gte(-9007199254740991).lte(9007199254740991)
         })),
+        tariffIds: z.array(z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
         updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
     })),
     nextCursor: z.string().nullable()
@@ -623,6 +712,7 @@ export const zCreateProductResponse = z.object({
         thumbUrl: z.string(),
         sort: z.int().gte(-9007199254740991).lte(9007199254740991)
     })),
+    tariffIds: z.array(z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
     updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
 });
 
@@ -654,6 +744,7 @@ export const zGetProductResponse = z.object({
         thumbUrl: z.string(),
         sort: z.int().gte(-9007199254740991).lte(9007199254740991)
     })),
+    tariffIds: z.array(z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
     updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
 });
 
@@ -700,6 +791,7 @@ export const zUpdateProductResponse = z.object({
         thumbUrl: z.string(),
         sort: z.int().gte(-9007199254740991).lte(9007199254740991)
     })),
+    tariffIds: z.array(z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
     updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
 });
 
@@ -731,6 +823,7 @@ export const zArchiveProductResponse = z.object({
         thumbUrl: z.string(),
         sort: z.int().gte(-9007199254740991).lte(9007199254740991)
     })),
+    tariffIds: z.array(z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
     updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
 });
 
@@ -762,6 +855,7 @@ export const zRestoreProductResponse = z.object({
         thumbUrl: z.string(),
         sort: z.int().gte(-9007199254740991).lte(9007199254740991)
     })),
+    tariffIds: z.array(z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
     updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
 });
 
@@ -848,6 +942,7 @@ export const zAddProductPhotoResponse = z.object({
         thumbUrl: z.string(),
         sort: z.int().gte(-9007199254740991).lte(9007199254740991)
     })),
+    tariffIds: z.array(z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
     updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
 });
 
@@ -880,6 +975,7 @@ export const zDeleteProductPhotoResponse = z.object({
         thumbUrl: z.string(),
         sort: z.int().gte(-9007199254740991).lte(9007199254740991)
     })),
+    tariffIds: z.array(z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
     updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
 });
 
@@ -915,6 +1011,7 @@ export const zOrderProductPhotosResponse = z.object({
         thumbUrl: z.string(),
         sort: z.int().gte(-9007199254740991).lte(9007199254740991)
     })),
+    tariffIds: z.array(z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
     updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
 });
 
@@ -925,6 +1022,50 @@ export const zGetFilePath = z.object({
 export const zGetFileQuery = z.object({
     exp: z.int().gte(-9007199254740991).lte(9007199254740991),
     sig: z.string().min(1).max(100)
+});
+
+export const zRevokePhotoLinkPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zRevokePhotoLinkResponse = z.void();
+
+export const zCreatePhotoLinkPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zCreatePhotoLinkResponse = z.object({
+    token: z.string(),
+    expiresAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    expiresInSec: z.int().gte(-9007199254740991).lte(9007199254740991)
+});
+
+/**
+ * Default Response
+ */
+export const zPhotoLinkInfoResponse = z.object({
+    productTitle: z.string(),
+    storeName: z.string(),
+    photosLeft: z.int().gte(-9007199254740991).lte(9007199254740991),
+    expiresAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zPhotoLinkUploadBody = z.object({
+    image: z.string().max(4194308).regex(/^[A-Za-z0-9+\/]+={0,2}$/),
+    thumb: z.string().max(273071).regex(/^[A-Za-z0-9+\/]+={0,2}$/)
+});
+
+/**
+ * Default Response
+ */
+export const zPhotoLinkUploadResponse = z.object({
+    photosLeft: z.int().gte(-9007199254740991).lte(9007199254740991)
 });
 
 /**

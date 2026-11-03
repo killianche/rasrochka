@@ -39,6 +39,7 @@ export function rowValues(body: TariffBody) {
     equalPayments: body.equalPayments,
     graceDays: body.graceDays,
     guarantorsRequired: body.guarantorsRequired,
+    appliesTo: body.appliesTo,
   } satisfies Partial<TariffInsert>;
 }
 
@@ -46,7 +47,7 @@ export function rowValues(body: TariffBody) {
  * Строка базы → тело API. null — режим «fixed» (сумма вручную при оформлении):
  * такой тариф заранее не посчитать, в редактор и калькулятор он не попадает.
  */
-export function toDto(row: TariffRow): TariffDto | null {
+export function toDto(row: TariffRow, productCount = 0): TariffDto | null {
   const markup = dtoMarkup(row);
   if (markup === null) return null;
   return {
@@ -68,6 +69,8 @@ export function toDto(row: TariffRow): TariffDto | null {
     equalPayments: row.equalPayments,
     graceDays: row.graceDays,
     guarantorsRequired: row.guarantorsRequired,
+    appliesTo: row.appliesTo,
+    productCount,
     updatedAt: row.updatedAt.toISOString(),
   };
 }

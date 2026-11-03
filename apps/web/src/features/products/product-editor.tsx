@@ -38,6 +38,7 @@ import { NoAccess } from "@/features/sections/no-access";
 import { useMe } from "@/features/shell/me-context";
 import { monthsWord } from "@/features/tariffs/words";
 import { applicableTariffs, fromPayment } from "./from-payment";
+import { PhoneQrButton } from "./phone-qr";
 import { PhotoError, type ResizedPhoto, resizePhoto } from "./photos";
 import {
   draftFromDto,
@@ -258,7 +259,7 @@ function ProductEditor({
   const price = parsePrice(draft.price);
   const quick =
     price !== null && draft.installmentEnabled && tariffs.data
-      ? fromPayment(tariffs.data, price)
+      ? fromPayment(tariffs.data, price, product?.tariffIds)
       : null;
 
   return (
@@ -355,6 +356,22 @@ function ProductEditor({
               onQueued={setQueued}
               readOnly={readOnly}
             />
+            {readOnly ? null : product ? (
+              <div className="flex flex-wrap items-center gap-md">
+                <PhoneQrButton
+                  product={product}
+                  onProduct={(next) => {
+                    setProduct(next);
+                    rememberProduct(queryClient, next);
+                  }}
+                />
+                <span className="text-small text-mute">Фото в телефоне? Покажем QR-код</span>
+              </div>
+            ) : (
+              <p className="text-small text-mute">
+                Фото в телефоне? После сохранения можно будет снять телефоном по QR-коду.
+              </p>
+            )}
           </Card>
           <Card title="Продажа">
             <fieldset className="flex flex-col gap-sm">
@@ -447,6 +464,7 @@ function ProductEditor({
           tariffs={tariffs.data}
           tariffsError={tariffs.isError}
           onRetry={() => void tariffs.refetch()}
+          productTariffIds={product?.tariffIds ?? []}
           {...(product ? { productId: product.id } : {})}
         />
       </div>
@@ -818,8 +836,10 @@ function MiniCalculator({
   tariffsError,
   onRetry,
   productId,
+  productTariffIds,
 }: {
   productId?: string;
+  productTariffIds: readonly string[];
   priceKop: number | null;
   enabled: boolean;
   tariffs: TariffDto[] | undefined;
@@ -829,7 +849,9 @@ function MiniCalculator({
   const role = useMe().activeOrg?.role;
   const [pick, setPick] = useState(0);
   const applicable =
-    priceKop === null || tariffs === undefined ? [] : applicableTariffs(tariffs, priceKop);
+    priceKop === null || tariffs === undefined
+      ? []
+      : applicableTariffs(tariffs, priceKop, productTariffIds);
   const tariff = applicable[Math.min(pick, applicable.length - 1)];
   let body: ReactNode;
   if (!enabled)

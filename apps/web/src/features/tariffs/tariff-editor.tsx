@@ -9,7 +9,16 @@ import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ChevronDown, Plus, X } from "lucide-react";
 import { type FormEvent, type ReactNode, useId, useMemo, useRef, useState } from "react";
 import { sectionById } from "@/access/sections";
-import { saveTariff, type TariffDto, tariffQueryOptions, tariffsQueryOptions } from "@/api/adapter";
+import {
+  invalidateProducts,
+  saveTariff,
+  saveTariffProducts,
+  type TariffDto,
+  type TariffProduct,
+  tariffProductsOptions,
+  tariffQueryOptions,
+  tariffsQueryOptions,
+} from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
@@ -41,6 +50,7 @@ import {
   TERM_CHOICES,
   validateDraft,
 } from "./tariff-form";
+import { TariffProducts } from "./tariff-products";
 import { monthsWord } from "./words";
 
 const TARIFFS_PATH: string = sectionById("tariffs").path;
@@ -98,8 +108,13 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
   // Ref, а не состояние: проверка вызывается при переходе, после сохранения
   // перерисовки ещё не было, а старое значение заблокировало бы уход.
   const unsaved = useRef(false);
+  const createdId = useRef<string | undefined>(undefined);
   const [base] = useState(initial);
-  unsaved.current = draft !== base;
+  // Товары особых условий: у сохранённых — с сервера, у новых — пусто.
+  const stored = useQuery({ ...tariffProductsOptions(id ?? ""), enabled: id !== undefined });
+  const [picked, setPicked] = useState<TariffProduct[] | null>(null);
+  const chosen = picked ?? stored.data ?? [];
+  unsaved.current = draft !== base || picked !== null;
   useBlocker({
     shouldBlockFn: () =>
       unsaved.current && !window.confirm("Изменения не сохранены. Уйти без сохранения?"),
@@ -121,11 +136,27 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
   );
 
   const save = useMutation({
-    mutationFn: saveTariff,
+    mutationFn: async (input: Parameters<typeof saveTariff>[0]) => {
+      // Условия уже создались, а список товаров не сохранился (связь) — повтор
+      // заменяет их, а не создаёт вторые.
+      const target = input.id ?? createdId.current;
+      const result = await saveTariff(target ? { id: target, body: input.body } : input);
+      createdId.current = result.id;
+      // Особые условия — сразу и список товаров (он заменяется целиком).
+      return input.body.appliesTo === "selected"
+        ? saveTariffProducts(
+            result.id,
+            chosen.map((p) => p.id),
+          )
+        : result;
+    },
     onSuccess: async (result: TariffDto) => {
       unsaved.current = false;
       queryClient.setQueryData(tariffQueryOptions(result.id).queryKey, result);
       await queryClient.invalidateQueries({ queryKey: tariffsQueryOptions().queryKey });
+      await queryClient.invalidateQueries({ queryKey: ["tariff-products"] });
+      // «от X» у товаров считается по особым условиям — списки товаров устарели.
+      await invalidateProducts(queryClient);
       await navigate({ to: TARIFFS_PATH });
     },
     onError: (error) => {
@@ -142,6 +173,14 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
   };
 
   const errors: FieldErrors = attempted ? { ...validation.errors, ...server } : server;
+  // Список товаров условий ещё не пришёл с сервера — сохранять нельзя: замена
+  // целиком стёрла бы ненагруженных.
+  const productsLoading =
+    draft.appliesTo === "selected" &&
+    id !== undefined &&
+    picked === null &&
+    stored.data === undefined;
+  const noProducts = draft.appliesTo === "selected" && !productsLoading && chosen.length === 0;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -149,6 +188,10 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
     if (validation.body === null) {
       const first = Object.keys(validation.errors)[0];
       if (first !== undefined) focusField(first);
+      return;
+    }
+    if (noProducts || productsLoading) {
+      focusField("products");
       return;
     }
     save.mutate(id === undefined ? { body: validation.body } : { id, body: validation.body });
@@ -185,6 +228,48 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
               maxLength={60}
               onChange={(name) => update({ name })}
             />
+          </Card>
+
+          <Card title="Для каких товаров">
+            <Chips
+              id="appliesTo"
+              label="Для каких товаров"
+              value={draft.appliesTo}
+              options={[
+                { value: "all" as const, label: "Для всех товаров" },
+                { value: "selected" as const, label: "Только для выбранных" },
+              ]}
+              onChange={(appliesTo) => update({ appliesTo })}
+            />
+            {draft.appliesTo === "selected" ? (
+              productsLoading ? (
+                stored.isError ? (
+                  <div className="flex flex-wrap items-center gap-md">
+                    <FormAlert>Список товаров не загрузился.</FormAlert>
+                    <Button type="button" variant="soft" onClick={() => void stored.refetch()}>
+                      Повторить
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-sm text-small text-mute">
+                    <Spinner /> Загружаем выбранные товары…
+                  </div>
+                )
+              ) : (
+                <TariffProducts
+                  value={chosen}
+                  onChange={setPicked}
+                  priceMinKop={parseRubles(draft.priceMin)}
+                  priceMaxKop={parseRubles(draft.priceMax)}
+                  error={attempted && noProducts ? "Выберите хотя бы один товар" : undefined}
+                />
+              )
+            ) : (
+              <p className="text-small text-mute">
+                Подходят всем товарам, цена которых в границах этих условий, — кроме товаров,
+                выбранных в особых условиях.
+              </p>
+            )}
           </Card>
 
           <Card
@@ -274,7 +359,7 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
           <CompactExample options={options} term={term} />
           {general ? (
             <FormAlert>{general}</FormAlert>
-          ) : attempted && validation.body === null ? (
+          ) : attempted && (validation.body === null || noProducts) ? (
             <FormAlert>Проверьте поля, отмеченные красным</FormAlert>
           ) : (
             <p className="text-small text-mute">
@@ -282,7 +367,11 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
             </p>
           )}
         </div>
-        <Button type="submit" disabled={save.isPending} className="min-w-[200px]">
+        <Button
+          type="submit"
+          disabled={save.isPending || productsLoading}
+          className="min-w-[200px]"
+        >
           {save.isPending ? <Spinner /> : null}
           {save.isPending ? "Сохраняем" : "Сохранить"}
         </Button>

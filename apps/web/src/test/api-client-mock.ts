@@ -48,3 +48,9 @@ export const getImportQueryKey = (options: { path: { id: string } }) => [
   { _id: "getImport", baseUrl: "http://localhost", path: options.path },
 ];
 export const listImportsQueryKey = () => [{ _id: "listImports", baseUrl: "http://localhost" }];
+export const createPhotoLink = vi.fn();
+export const revokePhotoLink = vi.fn();
+export const photoLinkInfo = vi.fn();
+export const photoLinkUpload = vi.fn();
+export const listTariffProducts = vi.fn();
+export const setTariffProducts = vi.fn();

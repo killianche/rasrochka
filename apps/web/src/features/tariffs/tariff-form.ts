@@ -46,6 +46,8 @@ export interface TariffDraft {
   guarantors: number;
   graceDays: number;
   isActive: boolean;
+  /** «Для всех товаров» или «только для выбранных» (D-068). */
+  appliesTo: "all" | "selected";
 }
 
 /** Готовые «Основные условия»: магазину остаётся проверить и сохранить. */
@@ -71,6 +73,7 @@ export const PRESET: TariffDraft = {
   guarantors: 0,
   graceDays: 3,
   isActive: true,
+  appliesTo: "all",
 };
 
 // ------------------------------------------------------------------ числа
@@ -142,6 +145,7 @@ export function draftFromDto(dto: TariffDto): TariffDraft {
     guarantors: dto.guarantorsRequired,
     graceDays: dto.graceDays,
     isActive: dto.isActive,
+    appliesTo: dto.appliesTo,
   };
   const markup = dto.markup;
   switch (markup.mode) {
@@ -270,6 +274,7 @@ export function toBody(draft: TariffDraft): { body: TariffBody | null; errors: F
     graceDays: draft.graceDays,
     guarantorsRequired: draft.guarantors,
     isActive: draft.isActive,
+    appliesTo: draft.appliesTo,
   };
   return { body: Object.keys(errors).length === 0 ? body : null, errors };
 }

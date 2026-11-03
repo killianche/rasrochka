@@ -130,7 +130,8 @@ function CalculatorForm({ tariffs, productId }: { tariffs: TariffDto[]; productI
 
   const price = money(priceText);
   const priceKop = price === null ? null : BigInt(price);
-  const applicable = price === null ? [] : applicableTariffs(tariffs, price);
+  const applicable =
+    price === null ? [] : applicableTariffs(tariffs, price, product?.tariffIds ?? []);
   const start = priceKop === null ? null : bestStart(applicable, priceKop);
   const tariff =
     applicable.find((t) => t.id === tariffId) ??

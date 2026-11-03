@@ -15,17 +15,33 @@ export interface FromPayment {
   quote: Quote;
 }
 
-/** Условия, подходящие товару по цене (включённые). */
-export function applicableTariffs(tariffs: TariffDto[], priceKop: number): TariffDto[] {
-  return tariffs.filter(
-    (t) => t.isActive && priceKop >= t.priceMinKop && priceKop <= t.priceMaxKop,
+/**
+ * Условия, подходящие товару (включённые, по цене). Товар выбран в особых
+ * условиях — считаются только они, общие к нему не применяются (D-068);
+ * иначе — все условия «для всех товаров». Без товара (калькулятор по цене) —
+ * только общие.
+ */
+export function applicableTariffs(
+  tariffs: TariffDto[],
+  priceKop: number,
+  productTariffIds: readonly string[] = [],
+): TariffDto[] {
+  const active = tariffs.filter((t) => t.isActive);
+  const special = active.filter(
+    (t) => t.appliesTo === "selected" && productTariffIds.includes(t.id),
   );
+  const pool = special.length > 0 ? special : active.filter((t) => t.appliesTo !== "selected");
+  return pool.filter((t) => priceKop >= t.priceMinKop && priceKop <= t.priceMaxKop);
 }
 
-export function fromPayment(tariffs: TariffDto[], priceKop: number): FromPayment | null {
+export function fromPayment(
+  tariffs: TariffDto[],
+  priceKop: number,
+  productTariffIds: readonly string[] = [],
+): FromPayment | null {
   const price = BigInt(priceKop);
   let best: { tariff: TariffDto; low: LowestMonthly } | null = null;
-  for (const tariff of applicableTariffs(tariffs, priceKop)) {
+  for (const tariff of applicableTariffs(tariffs, priceKop, productTariffIds)) {
     const low = lowestMonthly(tariffFromKop(tariff), price);
     if (low !== null && (best === null || low.regular < best.low.regular)) best = { tariff, low };
   }

@@ -681,8 +681,10 @@ export type ListTariffsResponses = {
             graceDays: number;
             guarantorsRequired: number;
             isActive: boolean;
+            appliesTo: 'all' | 'selected';
             id: string;
             sort: number;
+            productCount: number;
             updatedAt: string;
         }>;
     };
@@ -735,6 +737,7 @@ export type CreateTariffData = {
         graceDays?: number;
         guarantorsRequired?: number;
         isActive?: boolean;
+        appliesTo?: 'all' | 'selected';
     };
     path?: never;
     query?: never;
@@ -844,8 +847,10 @@ export type CreateTariffResponses = {
         graceDays: number;
         guarantorsRequired: number;
         isActive: boolean;
+        appliesTo: 'all' | 'selected';
         id: string;
         sort: number;
+        productCount: number;
         updatedAt: string;
     };
 };
@@ -954,8 +959,10 @@ export type GetTariffResponses = {
         graceDays: number;
         guarantorsRequired: number;
         isActive: boolean;
+        appliesTo: 'all' | 'selected';
         id: string;
         sort: number;
+        productCount: number;
         updatedAt: string;
     };
 };
@@ -1007,6 +1014,7 @@ export type UpdateTariffData = {
         graceDays: number;
         guarantorsRequired: number;
         isActive: boolean;
+        appliesTo: 'all' | 'selected';
     };
     path: {
         id: string;
@@ -1108,13 +1116,199 @@ export type UpdateTariffResponses = {
         graceDays: number;
         guarantorsRequired: number;
         isActive: boolean;
+        appliesTo: 'all' | 'selected';
         id: string;
         sort: number;
+        productCount: number;
         updatedAt: string;
     };
 };
 
 export type UpdateTariffResponse = UpdateTariffResponses[keyof UpdateTariffResponses];
+
+export type ListTariffProductsData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/tariffs/{id}/products';
+};
+
+export type ListTariffProductsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListTariffProductsError = ListTariffProductsErrors[keyof ListTariffProductsErrors];
+
+export type ListTariffProductsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: string;
+            title: string;
+            sku: string;
+            priceKop: number;
+        }>;
+    };
+};
+
+export type ListTariffProductsResponse = ListTariffProductsResponses[keyof ListTariffProductsResponses];
+
+export type SetTariffProductsData = {
+    body: {
+        productIds: Array<string>;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/tariffs/{id}/products';
+};
+
+export type SetTariffProductsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SetTariffProductsError = SetTariffProductsErrors[keyof SetTariffProductsErrors];
+
+export type SetTariffProductsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        name: string;
+        description: string | null;
+        terms: Array<number>;
+        /**
+         * Как считается наценка: table — за весь срок по таблице, per_month — за каждый месяц, linear — база плюс за месяц, price_ranges — сумма по диапазону цены
+         */
+        markup: {
+            mode: 'table';
+            table: {
+                [key: string]: number;
+            };
+        } | {
+            mode: 'per_month';
+            perMonthBp: number;
+        } | {
+            mode: 'linear';
+            baseBp: number;
+            perMonthBp: number;
+        } | {
+            mode: 'price_ranges';
+            ranges: Array<{
+                fromKop: number;
+                toKop: number;
+                amountsKop: {
+                    [key: string]: number;
+                };
+            }>;
+        };
+        markupBase: 'financed' | 'price';
+        minMarkupKop: number;
+        priceMinKop: number;
+        priceMaxKop: number;
+        downMinBp: number;
+        downMaxBp: number;
+        allowZeroDown: boolean;
+        /**
+         * Кратность платежа: 1, 10, 50 или 100 ₽
+         */
+        paymentRoundKop: 100 | 1000 | 5000 | 10000;
+        equalPayments: boolean;
+        graceDays: number;
+        guarantorsRequired: number;
+        isActive: boolean;
+        appliesTo: 'all' | 'selected';
+        id: string;
+        sort: number;
+        productCount: number;
+        updatedAt: string;
+    };
+};
+
+export type SetTariffProductsResponse = SetTariffProductsResponses[keyof SetTariffProductsResponses];
 
 export type QuoteTariffData = {
     body: {
@@ -1308,6 +1502,7 @@ export type ListProductsResponses = {
                 thumbUrl: string;
                 sort: number;
             }>;
+            tariffIds: Array<string>;
             updatedAt: string;
         }>;
         nextCursor: string | null;
@@ -1417,6 +1612,7 @@ export type CreateProductResponses = {
             thumbUrl: string;
             sort: number;
         }>;
+        tariffIds: Array<string>;
         updatedAt: string;
     };
 };
@@ -1498,6 +1694,7 @@ export type GetProductResponses = {
             thumbUrl: string;
             sort: number;
         }>;
+        tariffIds: Array<string>;
         updatedAt: string;
     };
 };
@@ -1607,6 +1804,7 @@ export type UpdateProductResponses = {
             thumbUrl: string;
             sort: number;
         }>;
+        tariffIds: Array<string>;
         updatedAt: string;
     };
 };
@@ -1688,6 +1886,7 @@ export type ArchiveProductResponses = {
             thumbUrl: string;
             sort: number;
         }>;
+        tariffIds: Array<string>;
         updatedAt: string;
     };
 };
@@ -1769,6 +1968,7 @@ export type RestoreProductResponses = {
             thumbUrl: string;
             sort: number;
         }>;
+        tariffIds: Array<string>;
         updatedAt: string;
     };
 };
@@ -1956,6 +2156,7 @@ export type AddProductPhotoResponses = {
             thumbUrl: string;
             sort: number;
         }>;
+        tariffIds: Array<string>;
         updatedAt: string;
     };
 };
@@ -2038,6 +2239,7 @@ export type DeleteProductPhotoResponses = {
             thumbUrl: string;
             sort: number;
         }>;
+        tariffIds: Array<string>;
         updatedAt: string;
     };
 };
@@ -2121,6 +2323,7 @@ export type OrderProductPhotosResponses = {
             thumbUrl: string;
             sort: number;
         }>;
+        tariffIds: Array<string>;
         updatedAt: string;
     };
 };
@@ -2145,6 +2348,258 @@ export type GetFileResponses = {
      */
     200: unknown;
 };
+
+export type RevokePhotoLinkData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/products/{id}/photo-link';
+};
+
+export type RevokePhotoLinkErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type RevokePhotoLinkError = RevokePhotoLinkErrors[keyof RevokePhotoLinkErrors];
+
+export type RevokePhotoLinkResponses = {
+    /**
+     * Default Response
+     */
+    204: void;
+};
+
+export type RevokePhotoLinkResponse = RevokePhotoLinkResponses[keyof RevokePhotoLinkResponses];
+
+export type CreatePhotoLinkData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/products/{id}/photo-link';
+};
+
+export type CreatePhotoLinkErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type CreatePhotoLinkError = CreatePhotoLinkErrors[keyof CreatePhotoLinkErrors];
+
+export type CreatePhotoLinkResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        token: string;
+        expiresAt: string;
+        expiresInSec: number;
+    };
+};
+
+export type CreatePhotoLinkResponse = CreatePhotoLinkResponses[keyof CreatePhotoLinkResponses];
+
+export type PhotoLinkInfoData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/photo-link';
+};
+
+export type PhotoLinkInfoErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type PhotoLinkInfoError = PhotoLinkInfoErrors[keyof PhotoLinkInfoErrors];
+
+export type PhotoLinkInfoResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        productTitle: string;
+        storeName: string;
+        photosLeft: number;
+        expiresAt: string;
+    };
+};
+
+export type PhotoLinkInfoResponse = PhotoLinkInfoResponses[keyof PhotoLinkInfoResponses];
+
+export type PhotoLinkUploadData = {
+    body: {
+        image: string;
+        thumb: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/photo-link/photos';
+};
+
+export type PhotoLinkUploadErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type PhotoLinkUploadError = PhotoLinkUploadErrors[keyof PhotoLinkUploadErrors];
+
+export type PhotoLinkUploadResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        photosLeft: number;
+    };
+};
+
+export type PhotoLinkUploadResponse = PhotoLinkUploadResponses[keyof PhotoLinkUploadResponses];
 
 export type ProductsTemplateData = {
     body?: never;

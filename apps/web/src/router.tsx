@@ -16,6 +16,7 @@ import { session } from "@/api/session";
 import { LoginPage } from "@/features/auth/login-page";
 import { CalculatorPage } from "@/features/calculator/calculator-page";
 import { RegisterStorePage } from "@/features/org/register-page";
+import { PhonePhotoPage } from "@/features/phone-photo/phone-photo-page";
 import { ImportPage } from "@/features/products/import-page";
 import { PhotosPage } from "@/features/products/photos-page";
 import { ProductEditorPage } from "@/features/products/product-editor";
@@ -43,6 +44,13 @@ const loginRoute = createRoute({
     if (session.hasSession()) throw redirect({ to: "/" });
   },
   component: LoginPage,
+});
+
+/** «Снять телефоном»: страница на телефоне по QR — без входа (секрет в «#»). */
+const phonePhotoRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/photo",
+  component: PhonePhotoPage,
 });
 
 /** Регистрация магазина: за входом, но без меню — у человека ещё нет магазина. */
@@ -140,6 +148,7 @@ const editTariffRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   loginRoute,
   registerRoute,
+  phonePhotoRoute,
   appRoute.addChildren([
     homeRoute,
     ...sectionRoutes,

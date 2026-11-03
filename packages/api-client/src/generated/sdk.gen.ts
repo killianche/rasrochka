@@ -4,8 +4,8 @@ import * as z from 'zod';
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddProductPhotoData, AddProductPhotoErrors, AddProductPhotoResponses, ApplyImportData, ApplyImportErrors, ApplyImportResponses, ArchiveProductData, ArchiveProductErrors, ArchiveProductResponses, BulkProductsData, BulkProductsErrors, BulkProductsResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreateTariffData, CreateTariffErrors, CreateTariffResponses, DeleteProductPhotoData, DeleteProductPhotoErrors, DeleteProductPhotoResponses, ExportProductsData, ExportProductsErrors, ExportProductsResponses, GetFileData, GetFileResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetImportData, GetImportErrors, GetImportResponses, GetMeData, GetMeErrors, GetMeResponses, GetProductData, GetProductErrors, GetProductResponses, GetTariffData, GetTariffErrors, GetTariffResponses, ImportErrorsFileData, ImportErrorsFileErrors, ImportErrorsFileResponses, ListImportsData, ListImportsErrors, ListImportsResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListTariffsData, ListTariffsErrors, ListTariffsResponses, LogoutData, LogoutErrors, LogoutResponses, LookupProductsData, LookupProductsErrors, LookupProductsResponses, MapImportData, MapImportErrors, MapImportResponses, OrderProductPhotosData, OrderProductPhotosErrors, OrderProductPhotosResponses, ProductsTemplateData, ProductsTemplateErrors, ProductsTemplateResponses, QuoteTariffData, QuoteTariffErrors, QuoteTariffResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RegisterDeviceData, RegisterDeviceErrors, RegisterDeviceResponses, RegisterOrgData, RegisterOrgErrors, RegisterOrgResponses, RestoreProductData, RestoreProductErrors, RestoreProductResponses, StartOtpData, StartOtpErrors, StartOtpResponses, SwitchOrgData, SwitchOrgErrors, SwitchOrgResponses, UndoImportData, UndoImportErrors, UndoImportResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdateTariffData, UpdateTariffErrors, UpdateTariffResponses, UploadImportData, UploadImportErrors, UploadImportResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses } from './types.gen';
-import { zAddProductPhotoBody, zAddProductPhotoPath, zAddProductPhotoResponse, zApplyImportBody, zApplyImportPath, zApplyImportResponse, zArchiveProductPath, zArchiveProductResponse, zBulkProductsBody, zBulkProductsResponse, zCreateProductBody, zCreateProductResponse, zCreateTariffBody, zCreateTariffResponse, zDeleteProductPhotoPath, zDeleteProductPhotoResponse, zExportProductsResponse, zGetFilePath, zGetFileQuery, zGetHealthResponse, zGetImportPath, zGetImportResponse, zGetMeResponse, zGetProductPath, zGetProductResponse, zGetTariffPath, zGetTariffResponse, zImportErrorsFilePath, zImportErrorsFileResponse, zListImportsResponse, zListProductsQuery, zListProductsResponse, zListTariffsResponse, zLogoutBody, zLogoutResponse, zLookupProductsBody, zLookupProductsResponse, zMapImportBody, zMapImportPath, zMapImportResponse, zOrderProductPhotosBody, zOrderProductPhotosPath, zOrderProductPhotosResponse, zProductsTemplateResponse, zQuoteTariffBody, zQuoteTariffPath, zQuoteTariffResponse, zRefreshSessionBody, zRefreshSessionResponse, zRegisterDeviceBody, zRegisterDeviceResponse, zRegisterOrgBody, zRegisterOrgResponse, zRestoreProductPath, zRestoreProductResponse, zStartOtpBody, zStartOtpResponse, zSwitchOrgBody, zSwitchOrgResponse, zUndoImportPath, zUndoImportResponse, zUpdateProductBody, zUpdateProductPath, zUpdateProductResponse, zUpdateTariffBody, zUpdateTariffPath, zUpdateTariffResponse, zUploadImportBody, zUploadImportResponse, zVerifyOtpBody, zVerifyOtpResponse } from './zod.gen';
+import type { AddProductPhotoData, AddProductPhotoErrors, AddProductPhotoResponses, ApplyImportData, ApplyImportErrors, ApplyImportResponses, ArchiveProductData, ArchiveProductErrors, ArchiveProductResponses, BulkProductsData, BulkProductsErrors, BulkProductsResponses, CreatePhotoLinkData, CreatePhotoLinkErrors, CreatePhotoLinkResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreateTariffData, CreateTariffErrors, CreateTariffResponses, DeleteProductPhotoData, DeleteProductPhotoErrors, DeleteProductPhotoResponses, ExportProductsData, ExportProductsErrors, ExportProductsResponses, GetFileData, GetFileResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetImportData, GetImportErrors, GetImportResponses, GetMeData, GetMeErrors, GetMeResponses, GetProductData, GetProductErrors, GetProductResponses, GetTariffData, GetTariffErrors, GetTariffResponses, ImportErrorsFileData, ImportErrorsFileErrors, ImportErrorsFileResponses, ListImportsData, ListImportsErrors, ListImportsResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListTariffProductsData, ListTariffProductsErrors, ListTariffProductsResponses, ListTariffsData, ListTariffsErrors, ListTariffsResponses, LogoutData, LogoutErrors, LogoutResponses, LookupProductsData, LookupProductsErrors, LookupProductsResponses, MapImportData, MapImportErrors, MapImportResponses, OrderProductPhotosData, OrderProductPhotosErrors, OrderProductPhotosResponses, PhotoLinkInfoData, PhotoLinkInfoErrors, PhotoLinkInfoResponses, PhotoLinkUploadData, PhotoLinkUploadErrors, PhotoLinkUploadResponses, ProductsTemplateData, ProductsTemplateErrors, ProductsTemplateResponses, QuoteTariffData, QuoteTariffErrors, QuoteTariffResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RegisterDeviceData, RegisterDeviceErrors, RegisterDeviceResponses, RegisterOrgData, RegisterOrgErrors, RegisterOrgResponses, RestoreProductData, RestoreProductErrors, RestoreProductResponses, RevokePhotoLinkData, RevokePhotoLinkErrors, RevokePhotoLinkResponses, SetTariffProductsData, SetTariffProductsErrors, SetTariffProductsResponses, StartOtpData, StartOtpErrors, StartOtpResponses, SwitchOrgData, SwitchOrgErrors, SwitchOrgResponses, UndoImportData, UndoImportErrors, UndoImportResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdateTariffData, UpdateTariffErrors, UpdateTariffResponses, UploadImportData, UploadImportErrors, UploadImportResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses } from './types.gen';
+import { zAddProductPhotoBody, zAddProductPhotoPath, zAddProductPhotoResponse, zApplyImportBody, zApplyImportPath, zApplyImportResponse, zArchiveProductPath, zArchiveProductResponse, zBulkProductsBody, zBulkProductsResponse, zCreatePhotoLinkPath, zCreatePhotoLinkResponse, zCreateProductBody, zCreateProductResponse, zCreateTariffBody, zCreateTariffResponse, zDeleteProductPhotoPath, zDeleteProductPhotoResponse, zExportProductsResponse, zGetFilePath, zGetFileQuery, zGetHealthResponse, zGetImportPath, zGetImportResponse, zGetMeResponse, zGetProductPath, zGetProductResponse, zGetTariffPath, zGetTariffResponse, zImportErrorsFilePath, zImportErrorsFileResponse, zListImportsResponse, zListProductsQuery, zListProductsResponse, zListTariffProductsPath, zListTariffProductsResponse, zListTariffsResponse, zLogoutBody, zLogoutResponse, zLookupProductsBody, zLookupProductsResponse, zMapImportBody, zMapImportPath, zMapImportResponse, zOrderProductPhotosBody, zOrderProductPhotosPath, zOrderProductPhotosResponse, zPhotoLinkInfoResponse, zPhotoLinkUploadBody, zPhotoLinkUploadResponse, zProductsTemplateResponse, zQuoteTariffBody, zQuoteTariffPath, zQuoteTariffResponse, zRefreshSessionBody, zRefreshSessionResponse, zRegisterDeviceBody, zRegisterDeviceResponse, zRegisterOrgBody, zRegisterOrgResponse, zRestoreProductPath, zRestoreProductResponse, zRevokePhotoLinkPath, zRevokePhotoLinkResponse, zSetTariffProductsBody, zSetTariffProductsPath, zSetTariffProductsResponse, zStartOtpBody, zStartOtpResponse, zSwitchOrgBody, zSwitchOrgResponse, zUndoImportPath, zUndoImportResponse, zUpdateProductBody, zUpdateProductPath, zUpdateProductResponse, zUpdateTariffBody, zUpdateTariffPath, zUpdateTariffResponse, zUploadImportBody, zUploadImportResponse, zVerifyOtpBody, zVerifyOtpResponse } from './zod.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -248,6 +248,40 @@ export const updateTariff = <ThrowOnError extends boolean = false>(options: Opti
 });
 
 /**
+ * Товары особых условий
+ */
+export const listTariffProducts = <ThrowOnError extends boolean = false>(options: Options<ListTariffProductsData, ThrowOnError>): RequestResult<ListTariffProductsResponses, ListTariffProductsErrors, ThrowOnError> => (options.client ?? client).get<ListTariffProductsResponses, ListTariffProductsErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zListTariffProductsPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zListTariffProductsResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/tariffs/{id}/products',
+    ...options
+});
+
+/**
+ * Заменить список товаров особых условий (владелец)
+ */
+export const setTariffProducts = <ThrowOnError extends boolean = false>(options: Options<SetTariffProductsData, ThrowOnError>): RequestResult<SetTariffProductsResponses, SetTariffProductsErrors, ThrowOnError> => (options.client ?? client).put<SetTariffProductsResponses, SetTariffProductsErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zSetTariffProductsBody,
+        path: zSetTariffProductsPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zSetTariffProductsResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/tariffs/{id}/products',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Расчёт по условиям: платёж, наценка, стоимость в рассрочку
  */
 export const quoteTariff = <ThrowOnError extends boolean = false>(options: Options<QuoteTariffData, ThrowOnError>): RequestResult<QuoteTariffResponses, QuoteTariffErrors, ThrowOnError> => (options.client ?? client).post<QuoteTariffResponses, QuoteTariffErrors, ThrowOnError>({
@@ -447,6 +481,68 @@ export const getFile = <ThrowOnError extends boolean = false>(options: Options<G
     }).parseAsync(data),
     url: '/v1/files/{id}',
     ...options
+});
+
+/**
+ * Отозвать эту ссылку «снять телефоном» (окно с QR закрыли)
+ */
+export const revokePhotoLink = <ThrowOnError extends boolean = false>(options: Options<RevokePhotoLinkData, ThrowOnError>): RequestResult<RevokePhotoLinkResponses, RevokePhotoLinkErrors, ThrowOnError> => (options.client ?? client).delete<RevokePhotoLinkResponses, RevokePhotoLinkErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zRevokePhotoLinkPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zRevokePhotoLinkResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/products/{id}/photo-link',
+    ...options
+});
+
+/**
+ * Ссылка «снять телефоном» для QR: 15 минут, этот товар, до 10 снимков
+ */
+export const createPhotoLink = <ThrowOnError extends boolean = false>(options: Options<CreatePhotoLinkData, ThrowOnError>): RequestResult<CreatePhotoLinkResponses, CreatePhotoLinkErrors, ThrowOnError> => (options.client ?? client).post<CreatePhotoLinkResponses, CreatePhotoLinkErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zCreatePhotoLinkPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zCreatePhotoLinkResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/products/{id}/photo-link',
+    ...options
+});
+
+/**
+ * Страница на телефоне: что за товар и сколько ещё снимков
+ */
+export const photoLinkInfo = <ThrowOnError extends boolean = false>(options?: Options<PhotoLinkInfoData, ThrowOnError>): RequestResult<PhotoLinkInfoResponses, PhotoLinkInfoErrors, ThrowOnError> => (options?.client ?? client).get<PhotoLinkInfoResponses, PhotoLinkInfoErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: z.never().optional(),
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zPhotoLinkInfoResponse.parseAsync(data),
+    url: '/v1/photo-link',
+    ...options
+});
+
+/**
+ * Снимок с телефона (телефон уменьшает его сам, как кабинет)
+ */
+export const photoLinkUpload = <ThrowOnError extends boolean = false>(options: Options<PhotoLinkUploadData, ThrowOnError>): RequestResult<PhotoLinkUploadResponses, PhotoLinkUploadErrors, ThrowOnError> => (options.client ?? client).post<PhotoLinkUploadResponses, PhotoLinkUploadErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zPhotoLinkUploadBody,
+        path: z.never().optional(),
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zPhotoLinkUploadResponse.parseAsync(data),
+    url: '/v1/photo-link/photos',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 /**

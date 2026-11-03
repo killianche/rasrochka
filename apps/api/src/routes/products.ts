@@ -8,7 +8,6 @@
 //   POST /v1/org/products/bulk         одно действие сразу для многих (≤ 500)
 // Видимость — RLS (кабинет видит только свои товары, Б-6), права ролей — здесь.
 
-import { createHash, randomUUID } from "node:crypto";
 import {
   PHOTO_MAX_BYTES,
   type ProductDto,
@@ -31,7 +30,8 @@ import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { authOf } from "../auth/authenticate";
 import type { DbTx } from "../db/client";
-import { files, productPhotos, products } from "../db/schema";
+import { files, productPhotos, products, tariffProducts } from "../db/schema";
+import { storeProductPhoto } from "../files/product-photo";
 import { type SignedFileUrls, sniffImage } from "../files/signed-url";
 import type { FileStorage } from "../files/storage";
 import { ApiError, errorResponseSchema } from "../http/errors";
@@ -59,7 +59,12 @@ const skuTaken = () =>
 type ProductRow = typeof products.$inferSelect;
 type PhotoRow = typeof productPhotos.$inferSelect;
 
-function toDto(row: ProductRow, photos: PhotoRow[], urls: SignedFileUrls): ProductDto {
+function toDto(
+  row: ProductRow,
+  photos: PhotoRow[],
+  urls: SignedFileUrls,
+  tariffIds: string[] = [],
+): ProductDto {
   return {
     id: row.id,
     title: row.title,
@@ -80,27 +85,28 @@ function toDto(row: ProductRow, photos: PhotoRow[], urls: SignedFileUrls): Produ
         thumbUrl: urls.url(p.thumbFileId ?? p.fileId),
         sort: p.sort,
       })),
+    tariffIds,
     updatedAt: row.updatedAt.toISOString(),
   };
 }
 
-/** Фото всех товаров страницы — одним запросом, а не по запросу на строку. */
+/** Фото и особые условия всех товаров страницы — по запросу, а не по запросу на строку. */
 async function withPhotos(
   tx: DbTx,
   rows: ProductRow[],
   urls: SignedFileUrls,
 ): Promise<ProductDto[]> {
   if (rows.length === 0) return [];
-  const photos = await tx
-    .select()
-    .from(productPhotos)
-    .where(
-      inArray(
-        productPhotos.productId,
-        rows.map((r) => r.id),
-      ),
-    );
-  return rows.map((row) => toDto(row, photos, urls));
+  const ids = rows.map((r) => r.id);
+  const photos = await tx.select().from(productPhotos).where(inArray(productPhotos.productId, ids));
+  const links = await tx
+    .select({ productId: tariffProducts.productId, tariffId: tariffProducts.tariffId })
+    .from(tariffProducts)
+    .where(inArray(tariffProducts.productId, ids));
+  const byProduct = new Map<string, string[]>();
+  for (const l of links)
+    byProduct.set(l.productId, [...(byProduct.get(l.productId) ?? []), l.tariffId]);
+  return rows.map((row) => toDto(row, photos, urls, byProduct.get(row.id) ?? []));
 }
 
 /** SQLSTATE ошибки PostgreSQL сквозь обёртки Drizzle. */
@@ -480,44 +486,20 @@ export const productRoutes: FastifyPluginAsyncZod<{
       }
       const dto = await request
         .withRls(async (tx) => {
-          // Замок на товар — до номера порядка: параллельные загрузки по очереди,
-          // иначе две получили бы один sort (23505) вместо 201.
-          const [product] = await tx
-            .select()
-            .from(products)
-            .where(and(eq(products.id, request.params.id), eq(products.orgId, staff.orgId)))
-            .for("update");
-          if (product === undefined) throw notFound();
-          const stored: Array<{ id: string; key: string; bytes: Buffer; mime: string }> = [
-            { id: randomUUID(), key: "", bytes: image, mime: imageType },
-            { id: randomUUID(), key: "", bytes: thumb, mime: thumbType },
-          ].map((f) => ({ ...f, key: `catalog/${staff.orgId}/${f.id}` }));
-          await tx.insert(files).values(
-            stored.map((f) => ({
-              id: f.id,
-              bucket: "catalog",
-              key: f.key,
-              mime: f.mime,
-              sizeBytes: BigInt(f.bytes.length),
-              sha256: createHash("sha256").update(f.bytes).digest("hex"),
-              visibility: "private" as const,
-              ownerUserId: staff.userId,
-              orgId: staff.orgId,
-            })),
-          );
-          const [main, small] = stored as [(typeof stored)[number], (typeof stored)[number]];
-          await tx.insert(productPhotos).values({
-            productId: product.id,
-            fileId: main.id,
-            thumbFileId: small.id,
-            sort: sql`(select coalesce(max(${productPhotos.sort}) + 1, 0) from ${productPhotos} where ${productPhotos.productId} = ${product.id})`,
+          const product = await storeProductPhoto(tx, storage, {
+            orgId: staff.orgId,
+            userId: staff.userId,
+            productId: request.params.id,
+            image,
+            thumb,
+            imageType,
+            thumbType,
           });
-          // Байты — последними: сбой записи откатывает и учёт, «пустых» фото нет.
-          for (const f of stored) await storage.put(f.key, f.bytes);
+          if (product === null) throw notFound();
           const [updated] = await tx
             .update(products)
             .set({ updatedAt: sql`now()` })
-            .where(eq(products.id, product.id))
+            .where(eq(products.id, product))
             .returning();
           const [result] = await withPhotos(tx, [updated as ProductRow], urls);
           return result as ProductDto;

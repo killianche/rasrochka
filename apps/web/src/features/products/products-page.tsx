@@ -529,7 +529,7 @@ function paymentLines(
   if (pricing.state === "loading") return { main: "Считаем платёж…", detail: null, from: null };
   if (pricing.state === "error")
     return { main: "Условия не загрузились", detail: null, from: null };
-  const from = fromPayment(pricing.tariffs, product.priceKop);
+  const from = fromPayment(pricing.tariffs, product.priceKop, product.tariffIds);
   if (from === null) return { main: "Нет условий для этой цены", detail: null, from: null };
   const { regular, termMonths, down, markup } = from.quote;
   // Две короткие строки: платёж и срок, затем взнос и наценка (в карточке — все сроки).

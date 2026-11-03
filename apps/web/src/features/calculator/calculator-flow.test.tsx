@@ -16,6 +16,7 @@ const tariff = {
   ...(toBody(PRESET).body as NonNullable<ReturnType<typeof toBody>["body"]>),
   id: "0190a000-0000-7000-8000-0000000000d1",
   sort: 1,
+  productCount: 0,
   updatedAt: "2026-11-03T10:00:00.000Z",
 };
 const product = {
@@ -30,6 +31,7 @@ const product = {
   installmentEnabled: true,
   archived: false,
   photos: [],
+  tariffIds: [],
   updatedAt: "2026-11-03T10:00:00.000Z",
 };
 

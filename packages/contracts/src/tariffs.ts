@@ -99,6 +99,8 @@ const tariffFields = {
   graceDays: z.int().min(0).max(15),
   guarantorsRequired: z.int().min(0).max(3),
   isActive: z.boolean(),
+  /** «selected» — только для выбранных товаров; у них общие условия не считаются (D-068). */
+  appliesTo: z.enum(["all", "selected"]),
 };
 
 /**
@@ -119,6 +121,7 @@ export const tariffBodySchema = z.object({
   graceDays: tariffFields.graceDays.default(3),
   guarantorsRequired: tariffFields.guarantorsRequired.default(0),
   isActive: tariffFields.isActive.default(true),
+  appliesTo: tariffFields.appliesTo.default("all"),
 });
 
 /**
@@ -131,7 +134,18 @@ export const tariffSchema = tariffReplaceBodySchema.extend({
   description: z.string().max(300).nullable(),
   id: z.uuid(),
   sort: z.int(),
+  /** Сколько товаров в особых условиях (для «для всех товаров» — 0). */
+  productCount: z.int(),
   updatedAt: z.iso.datetime(),
+});
+
+/** Товары особых условий — весь список заменяется целиком. */
+export const tariffProductsBodySchema = z.object({
+  productIds: z.array(z.uuid()).max(10_000),
+});
+
+export const tariffProductsSchema = z.object({
+  items: z.array(z.object({ id: z.uuid(), title: z.string(), sku: z.string(), priceKop: z.int() })),
 });
 
 export const tariffListSchema = z.object({ items: z.array(tariffSchema) });

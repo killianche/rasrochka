@@ -13,6 +13,7 @@ import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { buttonVariants } from "@/components/ui/button";
+import { productsWord } from "@/features/products/words";
 import { NoAccess } from "@/features/sections/no-access";
 import { useCanEditTariffs } from "./access";
 import { formatPer100, parseRubles } from "./tariff-form";
@@ -71,6 +72,11 @@ export function TariffsPage() {
                           Выключены
                         </span>
                       )}
+                      {tariff.appliesTo === "selected" ? (
+                        <span className="rounded-full bg-canvas px-sm py-xxs text-caption text-mute">
+                          Для выбранных: {tariff.productCount} {productsWord(tariff.productCount)}
+                        </span>
+                      ) : null}
                     </span>
                     <span className="text-small text-mute">{summary(tariff)}</span>
                     <span className="text-small tabular">{example(tariff)}</span>

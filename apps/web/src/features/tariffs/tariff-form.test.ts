@@ -64,6 +64,7 @@ describe("готовые «Основные условия»", () => {
       graceDays: 3,
       guarantorsRequired: 0,
       isActive: true,
+      appliesTo: "all",
     });
   });
 
@@ -150,6 +151,7 @@ describe("черновик ↔ ответ API", () => {
     ...(toBody(PRESET).body as NonNullable<ReturnType<typeof toBody>["body"]>),
     id: "0190a000-0000-7000-8000-0000000000d1",
     sort: 1,
+    productCount: 0,
     updatedAt: "2026-11-03T10:00:00.000Z",
   };
 

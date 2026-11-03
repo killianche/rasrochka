@@ -98,7 +98,27 @@ export const productSchema = z.object({
   installmentEnabled: z.boolean(),
   archived: z.boolean(),
   photos: z.array(productPhotoSchema),
+  /** Особые условия, куда выбран товар: у него считаются только они (D-068). */
+  tariffIds: z.array(z.uuid()),
   updatedAt: z.iso.datetime(),
+});
+
+/** «Снять телефоном»: ссылка для QR (15 минут, один товар, до 10 снимков). */
+export const photoLinkSchema = z.object({
+  /** Секрет ссылки — только в QR; в базе хранится sha256. */
+  token: z.string(),
+  expiresAt: z.iso.datetime(),
+  /** Сколько секунд живёт — по часам сервера. */
+  expiresInSec: z.int(),
+});
+
+/** Что видит телефон: только название товара и магазина, без цены и служебного. */
+export const photoLinkInfoSchema = z.object({
+  productTitle: z.string(),
+  storeName: z.string(),
+  /** Сколько ещё снимков можно добавить. */
+  photosLeft: z.int(),
+  expiresAt: z.iso.datetime(),
 });
 
 export const PRODUCT_FILTERS = ["active", "hidden", "archived", "no_photo", "all"] as const;
