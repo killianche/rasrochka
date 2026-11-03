@@ -2145,3 +2145,947 @@ export type GetFileResponses = {
      */
     200: unknown;
 };
+
+export type ProductsTemplateData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/products/template';
+};
+
+export type ProductsTemplateErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ProductsTemplateError = ProductsTemplateErrors[keyof ProductsTemplateErrors];
+
+export type ProductsTemplateResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        fileName: string;
+        contentBase64: string;
+    };
+};
+
+export type ProductsTemplateResponse = ProductsTemplateResponses[keyof ProductsTemplateResponses];
+
+export type ExportProductsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/products/export';
+};
+
+export type ExportProductsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ExportProductsError = ExportProductsErrors[keyof ExportProductsErrors];
+
+export type ExportProductsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        fileName: string;
+        contentBase64: string;
+    };
+};
+
+export type ExportProductsResponse = ExportProductsResponses[keyof ExportProductsResponses];
+
+export type LookupProductsData = {
+    body: {
+        skus: Array<string>;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/org/products/lookup';
+};
+
+export type LookupProductsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type LookupProductsError = LookupProductsErrors[keyof LookupProductsErrors];
+
+export type LookupProductsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            sku: string;
+            id: string;
+            photos: number;
+        }>;
+    };
+};
+
+export type LookupProductsResponse = LookupProductsResponses[keyof LookupProductsResponses];
+
+export type ListImportsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/imports';
+};
+
+export type ListImportsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListImportsError = ListImportsErrors[keyof ListImportsErrors];
+
+export type ListImportsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: string;
+            fileName: string;
+            status: 'ready' | 'importing' | 'done' | 'failed';
+            needsMapping: boolean;
+            headerRow: number;
+            columns: Array<{
+                index: number;
+                header: string;
+                field: 'title' | 'price' | 'sku' | 'barcode' | 'stock' | 'installment' | 'description' | 'photos' | null;
+                samples: Array<string>;
+            }>;
+            stats: {
+                total: number;
+                create: number;
+                update: number;
+                unchanged: number;
+                errors: number;
+                priceJumps: number;
+                sameTitle: number;
+                photoLinks: number;
+            };
+            issues: Array<{
+                code: string;
+                level: 'error' | 'warning' | 'info';
+                text: string;
+                rows: Array<number>;
+                count: number;
+            }>;
+            result: {
+                created: number;
+                updated: number;
+                skipped: number;
+            } | null;
+            photos: {
+                total: number;
+                done: number;
+                failed: number;
+            };
+            createdAt: string;
+            startedAt: string | null;
+            finishedAt: string | null;
+            undoneAt: string | null;
+            undoUntil: string | null;
+        }>;
+    };
+};
+
+export type ListImportsResponse = ListImportsResponses[keyof ListImportsResponses];
+
+export type UploadImportData = {
+    body: {
+        fileName: string;
+        contentBase64: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/org/imports';
+};
+
+export type UploadImportErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type UploadImportError = UploadImportErrors[keyof UploadImportErrors];
+
+export type UploadImportResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        id: string;
+        fileName: string;
+        status: 'ready' | 'importing' | 'done' | 'failed';
+        needsMapping: boolean;
+        headerRow: number;
+        columns: Array<{
+            index: number;
+            header: string;
+            field: 'title' | 'price' | 'sku' | 'barcode' | 'stock' | 'installment' | 'description' | 'photos' | null;
+            samples: Array<string>;
+        }>;
+        stats: {
+            total: number;
+            create: number;
+            update: number;
+            unchanged: number;
+            errors: number;
+            priceJumps: number;
+            sameTitle: number;
+            photoLinks: number;
+        };
+        issues: Array<{
+            code: string;
+            level: 'error' | 'warning' | 'info';
+            text: string;
+            rows: Array<number>;
+            count: number;
+        }>;
+        result: {
+            created: number;
+            updated: number;
+            skipped: number;
+        } | null;
+        photos: {
+            total: number;
+            done: number;
+            failed: number;
+        };
+        createdAt: string;
+        startedAt: string | null;
+        finishedAt: string | null;
+        undoneAt: string | null;
+        undoUntil: string | null;
+    };
+};
+
+export type UploadImportResponse = UploadImportResponses[keyof UploadImportResponses];
+
+export type GetImportData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/imports/{id}';
+};
+
+export type GetImportErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetImportError = GetImportErrors[keyof GetImportErrors];
+
+export type GetImportResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        fileName: string;
+        status: 'ready' | 'importing' | 'done' | 'failed';
+        needsMapping: boolean;
+        headerRow: number;
+        columns: Array<{
+            index: number;
+            header: string;
+            field: 'title' | 'price' | 'sku' | 'barcode' | 'stock' | 'installment' | 'description' | 'photos' | null;
+            samples: Array<string>;
+        }>;
+        stats: {
+            total: number;
+            create: number;
+            update: number;
+            unchanged: number;
+            errors: number;
+            priceJumps: number;
+            sameTitle: number;
+            photoLinks: number;
+        };
+        issues: Array<{
+            code: string;
+            level: 'error' | 'warning' | 'info';
+            text: string;
+            rows: Array<number>;
+            count: number;
+        }>;
+        result: {
+            created: number;
+            updated: number;
+            skipped: number;
+        } | null;
+        photos: {
+            total: number;
+            done: number;
+            failed: number;
+        };
+        createdAt: string;
+        startedAt: string | null;
+        finishedAt: string | null;
+        undoneAt: string | null;
+        undoUntil: string | null;
+    };
+};
+
+export type GetImportResponse = GetImportResponses[keyof GetImportResponses];
+
+export type MapImportData = {
+    body: {
+        columns: Array<{
+            index: number;
+            field: 'title' | 'price' | 'sku' | 'barcode' | 'stock' | 'installment' | 'description' | 'photos' | null;
+        }>;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/imports/{id}/mapping';
+};
+
+export type MapImportErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type MapImportError = MapImportErrors[keyof MapImportErrors];
+
+export type MapImportResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        fileName: string;
+        status: 'ready' | 'importing' | 'done' | 'failed';
+        needsMapping: boolean;
+        headerRow: number;
+        columns: Array<{
+            index: number;
+            header: string;
+            field: 'title' | 'price' | 'sku' | 'barcode' | 'stock' | 'installment' | 'description' | 'photos' | null;
+            samples: Array<string>;
+        }>;
+        stats: {
+            total: number;
+            create: number;
+            update: number;
+            unchanged: number;
+            errors: number;
+            priceJumps: number;
+            sameTitle: number;
+            photoLinks: number;
+        };
+        issues: Array<{
+            code: string;
+            level: 'error' | 'warning' | 'info';
+            text: string;
+            rows: Array<number>;
+            count: number;
+        }>;
+        result: {
+            created: number;
+            updated: number;
+            skipped: number;
+        } | null;
+        photos: {
+            total: number;
+            done: number;
+            failed: number;
+        };
+        createdAt: string;
+        startedAt: string | null;
+        finishedAt: string | null;
+        undoneAt: string | null;
+        undoUntil: string | null;
+    };
+};
+
+export type MapImportResponse = MapImportResponses[keyof MapImportResponses];
+
+export type ApplyImportData = {
+    body: {
+        includePriceJumps?: boolean;
+        includeSameTitle?: boolean;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/imports/{id}/apply';
+};
+
+export type ApplyImportErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ApplyImportError = ApplyImportErrors[keyof ApplyImportErrors];
+
+export type ApplyImportResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        fileName: string;
+        status: 'ready' | 'importing' | 'done' | 'failed';
+        needsMapping: boolean;
+        headerRow: number;
+        columns: Array<{
+            index: number;
+            header: string;
+            field: 'title' | 'price' | 'sku' | 'barcode' | 'stock' | 'installment' | 'description' | 'photos' | null;
+            samples: Array<string>;
+        }>;
+        stats: {
+            total: number;
+            create: number;
+            update: number;
+            unchanged: number;
+            errors: number;
+            priceJumps: number;
+            sameTitle: number;
+            photoLinks: number;
+        };
+        issues: Array<{
+            code: string;
+            level: 'error' | 'warning' | 'info';
+            text: string;
+            rows: Array<number>;
+            count: number;
+        }>;
+        result: {
+            created: number;
+            updated: number;
+            skipped: number;
+        } | null;
+        photos: {
+            total: number;
+            done: number;
+            failed: number;
+        };
+        createdAt: string;
+        startedAt: string | null;
+        finishedAt: string | null;
+        undoneAt: string | null;
+        undoUntil: string | null;
+    };
+};
+
+export type ApplyImportResponse = ApplyImportResponses[keyof ApplyImportResponses];
+
+export type UndoImportData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/imports/{id}/undo';
+};
+
+export type UndoImportErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type UndoImportError = UndoImportErrors[keyof UndoImportErrors];
+
+export type UndoImportResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        fileName: string;
+        status: 'ready' | 'importing' | 'done' | 'failed';
+        needsMapping: boolean;
+        headerRow: number;
+        columns: Array<{
+            index: number;
+            header: string;
+            field: 'title' | 'price' | 'sku' | 'barcode' | 'stock' | 'installment' | 'description' | 'photos' | null;
+            samples: Array<string>;
+        }>;
+        stats: {
+            total: number;
+            create: number;
+            update: number;
+            unchanged: number;
+            errors: number;
+            priceJumps: number;
+            sameTitle: number;
+            photoLinks: number;
+        };
+        issues: Array<{
+            code: string;
+            level: 'error' | 'warning' | 'info';
+            text: string;
+            rows: Array<number>;
+            count: number;
+        }>;
+        result: {
+            created: number;
+            updated: number;
+            skipped: number;
+        } | null;
+        photos: {
+            total: number;
+            done: number;
+            failed: number;
+        };
+        createdAt: string;
+        startedAt: string | null;
+        finishedAt: string | null;
+        undoneAt: string | null;
+        undoUntil: string | null;
+    };
+};
+
+export type UndoImportResponse = UndoImportResponses[keyof UndoImportResponses];
+
+export type ImportErrorsFileData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/imports/{id}/errors';
+};
+
+export type ImportErrorsFileErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ImportErrorsFileError = ImportErrorsFileErrors[keyof ImportErrorsFileErrors];
+
+export type ImportErrorsFileResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        fileName: string;
+        contentBase64: string;
+    };
+};
+
+export type ImportErrorsFileResponse = ImportErrorsFileResponses[keyof ImportErrorsFileResponses];

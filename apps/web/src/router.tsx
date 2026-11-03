@@ -15,6 +15,8 @@ import { SECTIONS, type SectionId } from "@/access/sections";
 import { session } from "@/api/session";
 import { LoginPage } from "@/features/auth/login-page";
 import { RegisterStorePage } from "@/features/org/register-page";
+import { ImportPage } from "@/features/products/import-page";
+import { PhotosPage } from "@/features/products/photos-page";
 import { ProductEditorPage } from "@/features/products/product-editor";
 import { ProductsPage } from "@/features/products/products-page";
 import { HomePage } from "@/features/sections/home-page";
@@ -94,6 +96,27 @@ const newProductRoute = createRoute({
   component: () => <ProductEditorPage />,
 });
 
+const importRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/products/import",
+  component: () => <ImportPage />,
+});
+
+const importDoneRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/products/import/$importId",
+  component: function ImportById() {
+    const { importId } = importDoneRoute.useParams();
+    return <ImportPage id={importId} />;
+  },
+});
+
+const photosRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/products/photos",
+  component: () => <PhotosPage />,
+});
+
 const editProductRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/products/$productId",
@@ -121,6 +144,9 @@ const routeTree = rootRoute.addChildren([
     newTariffRoute,
     editTariffRoute,
     newProductRoute,
+    importRoute,
+    importDoneRoute,
+    photosRoute,
     editProductRoute,
   ]),
 ]);

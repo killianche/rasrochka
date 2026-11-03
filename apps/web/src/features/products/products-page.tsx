@@ -15,7 +15,10 @@ import { sectionById } from "@/access/sections";
 import {
   type BulkAction,
   bulkUpdateProducts,
+  downloadExport,
+  downloadTemplate,
   fileUrl,
+  importsQueryOptions,
   invalidateProductCards,
   invalidateProducts,
   type ProductDto,
@@ -159,35 +162,43 @@ export function ProductsPage() {
   return (
     <Page title="Товары">
       <div className="flex flex-col gap-lg">
-        <div className="flex flex-wrap items-center gap-md">
-          <div className="relative min-w-[240px] flex-1">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-lg size-icon-md -translate-y-1/2 text-mute"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              autoFocus
-              aria-label="Найти товар"
-              placeholder="Название, артикул или штрихкод"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && search.trim() !== "") {
-                  event.preventDefault();
-                  setOpenWhenFound(search.trim());
-                }
-              }}
-              className="pl-xxxl"
-            />
-          </div>
-          {canEdit ? (
+        {/* Действия — строкой сверху, поиск — во всю ширину: поле не сжимается кнопками. */}
+        {canEdit ? (
+          <div className="flex flex-wrap gap-sm">
             <Link to="/products/new" className={buttonVariants({ variant: "primary" })}>
               <Plus aria-hidden="true" />
               Добавить товар
             </Link>
-          ) : null}
+            {isOwner ? (
+              <Link to="/products/import" className={buttonVariants({ variant: "soft" })}>
+                Загрузить из Excel
+              </Link>
+            ) : null}
+            <MoreMenu />
+          </div>
+        ) : null}
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-lg size-icon-md -translate-y-1/2 text-mute"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            autoFocus
+            aria-label="Найти товар"
+            placeholder="Название, артикул или штрихкод"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && search.trim() !== "") {
+                event.preventDefault();
+                setOpenWhenFound(search.trim());
+              }
+            }}
+            className="pl-xxxl"
+          />
         </div>
+        {isOwner ? <LastImport /> : null}
         <FilterChips value={filter} onChange={setFilter} />
         {noTariffs && items.length > 0 ? (
           <FormAlert tone="info">
@@ -221,9 +232,16 @@ export function ProductsPage() {
             title="Товаров пока нет"
             action={
               canEdit ? (
-                <Link to="/products/new" className={buttonVariants({ variant: "primary" })}>
-                  Добавить товар
-                </Link>
+                <div className="flex flex-wrap justify-center gap-sm">
+                  <Link to="/products/new" className={buttonVariants({ variant: "primary" })}>
+                    Добавить товар
+                  </Link>
+                  {isOwner ? (
+                    <Link to="/products/import" className={buttonVariants({ variant: "soft" })}>
+                      Загрузить из Excel
+                    </Link>
+                  ) : null}
+                </div>
               ) : null
             }
           >
@@ -286,6 +304,78 @@ export function ProductsPage() {
         <NoticeBar notice={notice} onNotice={setNotice} />
       ) : null}
     </Page>
+  );
+}
+
+/** Реже нужное — в одном меню: выгрузка, фото папкой, образец Excel. */
+function MoreMenu() {
+  const navigate = useNavigate();
+  const isOwner = useMe().activeOrg?.role === "owner";
+  const download = useMutation({ mutationFn: (run: () => Promise<void>) => run() });
+  return (
+    <div className="flex flex-col items-end gap-xxs">
+      <Menu label="Excel и фото" disabled={download.isPending}>
+        <DropdownMenuItem onSelect={() => download.mutate(downloadExport)}>
+          Выгрузить товары в Excel
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void navigate({ to: "/products/photos" })}>
+          Фото папкой или архивом
+        </DropdownMenuItem>
+        {isOwner ? (
+          <DropdownMenuItem onSelect={() => download.mutate(downloadTemplate)}>
+            Скачать образец Excel
+          </DropdownMenuItem>
+        ) : null}
+      </Menu>
+      {download.isPending ? <p className="text-small text-mute">Готовим файл…</p> : null}
+      {download.isError ? (
+        <FormAlert>{failureText(download.error, 0) ?? "Файл не скачался. Повторите"}</FormAlert>
+      ) : null}
+    </div>
+  );
+}
+
+/** Последняя загрузка из Excel: идёт, прервалась, можно отменить или качаются фото — плашка. */
+function LastImport() {
+  const imports = useQuery({
+    ...importsQueryOptions(),
+    // Пока пишется или качаются фото — ход обновляется сам.
+    refetchInterval: (q) => {
+      const last = q.state.data?.[0];
+      const running =
+        last !== undefined &&
+        !last.undoneAt &&
+        (last.status === "importing" || last.photos.total > last.photos.done + last.photos.failed);
+      return running ? 5000 : false;
+    },
+  });
+  const last = imports.data?.[0];
+  if (!last || last.undoneAt) return null;
+  const photosLeft = last.photos.total - last.photos.done - last.photos.failed;
+  const canUndo = last.undoUntil !== null && new Date(last.undoUntil).getTime() > Date.now();
+  if (!canUndo && photosLeft <= 0 && last.status !== "importing" && last.status !== "failed") {
+    return null;
+  }
+  const r = last.result;
+  const n = (v: number) => new Intl.NumberFormat("ru-RU").format(v);
+  return (
+    <div className="flex flex-wrap items-center gap-md rounded-md bg-surface px-lg py-sm">
+      <p className="text-small">
+        {last.status === "importing"
+          ? `Идёт загрузка «${last.fileName}»`
+          : last.status === "failed"
+            ? `Загрузка «${last.fileName}» прервалась`
+            : `Загрузили «${last.fileName}»${r ? `: новых ${n(r.created)}, обновлено ${n(r.updated)}` : ""}`}
+        {photosLeft > 0 ? ` · фото ${n(last.photos.done)} из ${n(last.photos.total)}` : ""}
+      </p>
+      <Link
+        to="/products/import/$importId"
+        params={{ importId: last.id }}
+        className="flex min-h-touch items-center text-small text-brand underline-offset-4 hover:underline"
+      >
+        {last.status === "failed" ? "Продолжить" : canUndo ? "Открыть · можно отменить" : "Открыть"}
+      </Link>
+    </div>
   );
 }
 
@@ -442,10 +532,10 @@ function paymentLines(
   const from = fromPayment(pricing.tariffs, product.priceKop);
   if (from === null) return { main: "Нет условий для этой цены", detail: null, from: null };
   const { regular, termMonths, down, markup } = from.quote;
+  // Две короткие строки: платёж и срок, затем взнос и наценка (в карточке — все сроки).
   return {
-    main: `от ${formatRub(regular)} в месяц`,
-    // «мес.» — чтобы строка списка помещалась в две строки; в карточке — полностью.
-    detail: `${termMonths} мес., взнос ${formatRub(down)}, наценка ${formatRub(markup)}`,
+    main: `от ${formatRub(regular)} в месяц · ${termMonths} мес.`,
+    detail: `взнос ${formatRub(down)}, наценка ${formatRub(markup)}`,
     from,
   };
 }

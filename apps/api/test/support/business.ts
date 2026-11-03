@@ -2,7 +2,7 @@
 // регистрируется через API и выбирается — как это делает человек.
 import { randomInt } from "node:crypto";
 import { expect } from "vitest";
-import { type App, buildApp } from "../../src/app";
+import { type App, type AppDeps, buildApp } from "../../src/app";
 import type { CodeOtpProvider } from "../../src/auth/otp-provider";
 import type { FileStorage } from "../../src/files/storage";
 import { testConfig } from "./config";
@@ -45,6 +45,7 @@ export class MemoryStorage implements FileStorage {
 
 export async function startApp(
   t: TestDatabase,
+  extra: Partial<Pick<AppDeps, "photoFetcher">> = {},
 ): Promise<{ app: App; codes: CapturedCodes; storage: MemoryStorage }> {
   const codes = new CapturedCodes();
   const storage = new MemoryStorage();
@@ -55,6 +56,7 @@ export async function startApp(
     captcha: null,
     auth: { callPollIntervalMs: 0 },
     storage,
+    ...extra,
   });
   await app.ready();
   return { app, codes, storage };

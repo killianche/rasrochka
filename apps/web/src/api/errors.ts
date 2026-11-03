@@ -102,5 +102,13 @@ export function failureFromThrown(error: unknown): ApiFailure {
   // fetch бросает TypeError, когда запрос не ушёл: нет сети, DNS, обрыв.
   if (error instanceof TypeError)
     return new ApiFailure({ kind: "offline", message: OFFLINE_MESSAGE });
+  // Клиент проверил запрос по схеме API и не отправил его: это не «сервер
+  // недоступен» — так человек ждал бы впустую.
+  if (error instanceof Error && error.name === "ZodError") {
+    return new ApiFailure({
+      kind: "rejected",
+      message: "Данные не подошли. Проверьте введённое и повторите",
+    });
+  }
   return new ApiFailure({ kind: "unavailable", message: UNAVAILABLE_MESSAGE });
 }

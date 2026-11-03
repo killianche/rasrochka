@@ -260,6 +260,8 @@ export const files = pgTable(
     orgId: uuid("org_id"),
     createdAt: createdAt(),
     deletedAt: tstz("deleted_at"),
+    /** Откуда скачали фото (загрузка из Excel): по той же ссылке не качаем снова. */
+    sourceUrl: text("source_url"),
   },
   (t) => [unique("files_bucket_key_key").on(t.bucket, t.key)],
 );
@@ -312,6 +314,71 @@ export const productPhotos = pgTable(
   },
   (t) => [primaryKey({ columns: [t.productId, t.fileId] })],
 );
+
+// ---------------------------------------------------------------- загрузка из файла
+
+/** Загрузка файла (товары; позже — договоры). Строки — import_rows. */
+export const imports = pgTable("imports", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  orgId: uuid("org_id").notNull(),
+  fileId: uuid("file_id").notNull(),
+  status: text("status", {
+    enum: ["uploaded", "mapped", "validating", "ready", "importing", "done", "failed"],
+  })
+    .notNull()
+    .default("uploaded"),
+  mapping: jsonb("mapping").$type<Json>(),
+  stats: jsonb("stats").$type<Json>(),
+  errors: jsonb("errors").$type<Json>(),
+  createdBy: uuid("created_by").notNull(),
+  createdAt: createdAt(),
+  kind: text("kind", { enum: ["contracts", "products"] })
+    .notNull()
+    .default("contracts"),
+  fileName: text("file_name"),
+  startedAt: tstz("started_at"),
+  finishedAt: tstz("finished_at"),
+  undoneAt: tstz("undone_at"),
+  undoneBy: uuid("undone_by"),
+});
+
+/** Строка файла: что с ней сделаем, что было и что стало (для отмены). */
+export const importRows = pgTable(
+  "import_rows",
+  {
+    importId: uuid("import_id").notNull(),
+    orgId: uuid("org_id").notNull(),
+    rowNo: integer("row_no").notNull(),
+    action: text("action", {
+      enum: ["create", "update", "unchanged", "skip", "error"],
+    }).notNull(),
+    productId: uuid("product_id"),
+    raw: jsonb("raw").$type<string[]>().notNull().default([]),
+    after: jsonb("after").$type<Json>(),
+    before: jsonb("before").$type<Json>(),
+    issues: jsonb("issues").$type<unknown[]>().notNull().default([]),
+    appliedAt: tstz("applied_at"),
+  },
+  (t) => [primaryKey({ columns: [t.importId, t.rowNo] })],
+);
+
+/** Очередь фото по ссылкам из файла (скачиваются в фоне). */
+export const importPhotos = pgTable("import_photos", {
+  // bigserial в базе: тип bigint и умолчание из последовательности.
+  id: bigint("id", { mode: "bigint" }).primaryKey().default(sql`nextval('import_photos_id_seq')`),
+  importId: uuid("import_id").notNull(),
+  orgId: uuid("org_id").notNull(),
+  productId: uuid("product_id").notNull(),
+  url: text("url").notNull(),
+  sort: smallint("sort").notNull(),
+  status: text("status", { enum: ["pending", "working", "done", "failed", "skipped"] })
+    .notNull()
+    .default("pending"),
+  error: text("error"),
+  attempts: smallint("attempts").notNull().default(0),
+  lockedAt: tstz("locked_at"),
+  updatedAt: tstz("updated_at").notNull().defaultNow(),
+});
 
 // ---------------------------------------------------------------- договоры и деньги
 

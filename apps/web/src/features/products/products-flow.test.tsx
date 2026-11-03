@@ -80,10 +80,10 @@ describe("товары", () => {
     );
     // Широкий экран — колонка, узкий — строка под товаром: в разметке обе.
     expect(
-      (await screen.findAllByText(rub("от 4 000 ₽ в месяц"), {}, SLOW))[0],
+      (await screen.findAllByText(rub("от 4 000 ₽ в месяц · 12 мес."), {}, SLOW))[0],
     ).toBeInTheDocument();
     expect(
-      screen.getAllByText(rub("12 мес., взнос 9 198 ₽, наценка 11 038 ₽"), { exact: false })[0],
+      screen.getAllByText(rub("взнос 9 198 ₽, наценка 11 038 ₽"), { exact: false })[0],
     ).toBeInTheDocument();
   });
 

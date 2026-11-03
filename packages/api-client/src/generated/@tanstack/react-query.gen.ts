@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { addProductPhoto, archiveProduct, bulkProducts, createProduct, createTariff, deleteProductPhoto, getFile, getHealth, getMe, getProduct, getTariff, listProducts, listTariffs, logout, type Options, orderProductPhotos, quoteTariff, refreshSession, registerDevice, registerOrg, restoreProduct, startOtp, switchOrg, updateProduct, updateTariff, verifyOtp } from '../sdk.gen';
-import type { AddProductPhotoData, AddProductPhotoError, AddProductPhotoResponse, ArchiveProductData, ArchiveProductError, ArchiveProductResponse, BulkProductsData, BulkProductsError, BulkProductsResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateTariffData, CreateTariffError, CreateTariffResponse, DeleteProductPhotoData, DeleteProductPhotoError, DeleteProductPhotoResponse, GetFileData, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, GetProductData, GetProductError, GetProductResponse, GetTariffData, GetTariffError, GetTariffResponse, ListProductsData, ListProductsError, ListProductsResponse, ListTariffsData, ListTariffsError, ListTariffsResponse, LogoutData, LogoutError, LogoutResponse, OrderProductPhotosData, OrderProductPhotosError, OrderProductPhotosResponse, QuoteTariffData, QuoteTariffError, QuoteTariffResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RegisterDeviceData, RegisterDeviceError, RegisterDeviceResponse, RegisterOrgData, RegisterOrgError, RegisterOrgResponse, RestoreProductData, RestoreProductError, RestoreProductResponse, StartOtpData, StartOtpError, StartOtpResponse, SwitchOrgData, SwitchOrgError, SwitchOrgResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateTariffData, UpdateTariffError, UpdateTariffResponse, VerifyOtpData, VerifyOtpError, VerifyOtpResponse } from '../types.gen';
+import { addProductPhoto, applyImport, archiveProduct, bulkProducts, createProduct, createTariff, deleteProductPhoto, exportProducts, getFile, getHealth, getImport, getMe, getProduct, getTariff, importErrorsFile, listImports, listProducts, listTariffs, logout, lookupProducts, mapImport, type Options, orderProductPhotos, productsTemplate, quoteTariff, refreshSession, registerDevice, registerOrg, restoreProduct, startOtp, switchOrg, undoImport, updateProduct, updateTariff, uploadImport, verifyOtp } from '../sdk.gen';
+import type { AddProductPhotoData, AddProductPhotoError, AddProductPhotoResponse, ApplyImportData, ApplyImportError, ApplyImportResponse, ArchiveProductData, ArchiveProductError, ArchiveProductResponse, BulkProductsData, BulkProductsError, BulkProductsResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateTariffData, CreateTariffError, CreateTariffResponse, DeleteProductPhotoData, DeleteProductPhotoError, DeleteProductPhotoResponse, ExportProductsData, ExportProductsError, ExportProductsResponse, GetFileData, GetHealthData, GetHealthError, GetHealthResponse, GetImportData, GetImportError, GetImportResponse, GetMeData, GetMeError, GetMeResponse, GetProductData, GetProductError, GetProductResponse, GetTariffData, GetTariffError, GetTariffResponse, ImportErrorsFileData, ImportErrorsFileError, ImportErrorsFileResponse, ListImportsData, ListImportsError, ListImportsResponse, ListProductsData, ListProductsError, ListProductsResponse, ListTariffsData, ListTariffsError, ListTariffsResponse, LogoutData, LogoutError, LogoutResponse, LookupProductsData, LookupProductsError, LookupProductsResponse, MapImportData, MapImportError, MapImportResponse, OrderProductPhotosData, OrderProductPhotosError, OrderProductPhotosResponse, ProductsTemplateData, ProductsTemplateError, ProductsTemplateResponse, QuoteTariffData, QuoteTariffError, QuoteTariffResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RegisterDeviceData, RegisterDeviceError, RegisterDeviceResponse, RegisterOrgData, RegisterOrgError, RegisterOrgResponse, RestoreProductData, RestoreProductError, RestoreProductResponse, StartOtpData, StartOtpError, StartOtpResponse, SwitchOrgData, SwitchOrgError, SwitchOrgResponse, UndoImportData, UndoImportError, UndoImportResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateTariffData, UpdateTariffError, UpdateTariffResponse, UploadImportData, UploadImportError, UploadImportResponse, VerifyOtpData, VerifyOtpError, VerifyOtpResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -528,4 +528,179 @@ export const getFileOptions = (options: Options<GetFileData>) => queryOptions<un
         return data;
     },
     queryKey: getFileQueryKey(options)
+});
+
+export const productsTemplateQueryKey = (options?: Options<ProductsTemplateData>) => createQueryKey('productsTemplate', options);
+
+/**
+ * Образец Excel для загрузки товаров
+ */
+export const productsTemplateOptions = (options?: Options<ProductsTemplateData>) => queryOptions<ProductsTemplateResponse, ProductsTemplateError, ProductsTemplateResponse, ReturnType<typeof productsTemplateQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await productsTemplate({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: productsTemplateQueryKey(options)
+});
+
+export const exportProductsQueryKey = (options?: Options<ExportProductsData>) => createQueryKey('exportProducts', options);
+
+/**
+ * Выгрузить товары магазина в Excel (без архива)
+ */
+export const exportProductsOptions = (options?: Options<ExportProductsData>) => queryOptions<ExportProductsResponse, ExportProductsError, ExportProductsResponse, ReturnType<typeof exportProductsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await exportProducts({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: exportProductsQueryKey(options)
+});
+
+/**
+ * Товары по артикулам (фото архивом или папкой: имя файла — артикул)
+ */
+export const lookupProductsMutation = (options?: Partial<Options<LookupProductsData>>): UseMutationOptions<LookupProductsResponse, LookupProductsError, Options<LookupProductsData>> => {
+    const mutationOptions: UseMutationOptions<LookupProductsResponse, LookupProductsError, Options<LookupProductsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await lookupProducts({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listImportsQueryKey = (options?: Options<ListImportsData>) => createQueryKey('listImports', options);
+
+/**
+ * Последние загрузки товаров магазина
+ */
+export const listImportsOptions = (options?: Options<ListImportsData>) => queryOptions<ListImportsResponse, ListImportsError, ListImportsResponse, ReturnType<typeof listImportsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listImports({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listImportsQueryKey(options)
+});
+
+/**
+ * Загрузить файл товаров: разбор и проверка без записи в каталог
+ */
+export const uploadImportMutation = (options?: Partial<Options<UploadImportData>>): UseMutationOptions<UploadImportResponse, UploadImportError, Options<UploadImportData>> => {
+    const mutationOptions: UseMutationOptions<UploadImportResponse, UploadImportError, Options<UploadImportData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await uploadImport({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getImportQueryKey = (options: Options<GetImportData>) => createQueryKey('getImport', options);
+
+/**
+ * Проверка или ход загрузки
+ */
+export const getImportOptions = (options: Options<GetImportData>) => queryOptions<GetImportResponse, GetImportError, GetImportResponse, ReturnType<typeof getImportQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getImport({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getImportQueryKey(options)
+});
+
+/**
+ * Какая колонка что значит; проверка заново
+ */
+export const mapImportMutation = (options?: Partial<Options<MapImportData>>): UseMutationOptions<MapImportResponse, MapImportError, Options<MapImportData>> => {
+    const mutationOptions: UseMutationOptions<MapImportResponse, MapImportError, Options<MapImportData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await mapImport({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Записать проверенные строки в каталог (пачками по 500)
+ */
+export const applyImportMutation = (options?: Partial<Options<ApplyImportData>>): UseMutationOptions<ApplyImportResponse, ApplyImportError, Options<ApplyImportData>> => {
+    const mutationOptions: UseMutationOptions<ApplyImportResponse, ApplyImportError, Options<ApplyImportData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await applyImport({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Отменить загрузку целиком: прежние значения, новые товары — в архив (24 часа)
+ */
+export const undoImportMutation = (options?: Partial<Options<UndoImportData>>): UseMutationOptions<UndoImportResponse, UndoImportError, Options<UndoImportData>> => {
+    const mutationOptions: UseMutationOptions<UndoImportResponse, UndoImportError, Options<UndoImportData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await undoImport({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const importErrorsFileQueryKey = (options: Options<ImportErrorsFileData>) => createQueryKey('importErrorsFile', options);
+
+/**
+ * Строки с ошибками: исправить и загрузить этот же файл
+ */
+export const importErrorsFileOptions = (options: Options<ImportErrorsFileData>) => queryOptions<ImportErrorsFileResponse, ImportErrorsFileError, ImportErrorsFileResponse, ReturnType<typeof importErrorsFileQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await importErrorsFile({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: importErrorsFileQueryKey(options)
 });

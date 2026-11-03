@@ -34,3 +34,17 @@ export const orderProductPhotos = vi.fn();
 export const getProductQueryKey = (options: { path: { id: string } }) => [
   { _id: "getProduct", baseUrl: "http://localhost", path: options.path },
 ];
+export const productsTemplate = vi.fn();
+export const exportProducts = vi.fn();
+export const lookupProducts = vi.fn();
+export const listImports = vi.fn();
+export const uploadImport = vi.fn();
+export const getImport = vi.fn();
+export const mapImport = vi.fn();
+export const applyImport = vi.fn();
+export const undoImport = vi.fn();
+export const importErrorsFile = vi.fn();
+export const getImportQueryKey = (options: { path: { id: string } }) => [
+  { _id: "getImport", baseUrl: "http://localhost", path: options.path },
+];
+export const listImportsQueryKey = () => [{ _id: "listImports", baseUrl: "http://localhost" }];

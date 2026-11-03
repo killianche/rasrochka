@@ -6,7 +6,9 @@
 // ошибку можно разобрать по статусу и Retry-After (generated queryOptions
 // бросают только тело ошибки). Ключи кэша — сгенерированные (getMeQueryKey).
 import {
+  type ApplyImportData,
   addProductPhoto,
+  applyImport,
   archiveProduct,
   type BulkProductsData,
   bulkProducts,
@@ -14,21 +16,32 @@ import {
   createProduct,
   createTariff,
   deleteProductPhoto,
+  exportProducts,
+  type GetImportResponse,
   type GetMeResponse,
   type GetProductResponse,
   type GetTariffResponse,
+  getImport,
+  getImportQueryKey,
   getMe,
   getMeQueryKey,
   getProduct,
   getProductQueryKey,
   getTariff,
   getTariffQueryKey,
+  importErrorsFile,
   type ListProductsData,
+  listImports,
+  listImportsQueryKey,
   listProducts,
   listTariffs,
   listTariffsQueryKey,
   logout,
+  lookupProducts,
+  type MapImportData,
+  mapImport,
   orderProductPhotos,
+  productsTemplate,
   type RegisterOrgData,
   refreshSession,
   registerOrg,
@@ -38,8 +51,10 @@ import {
   switchOrg,
   type UpdateProductData,
   type UpdateTariffData,
+  undoImport,
   updateProduct,
   updateTariff,
+  uploadImport,
   verifyOtp,
 } from "@rasrochka/api-client";
 import {
@@ -435,4 +450,95 @@ export function reorderProductPhotos(id: string, fileIds: string[]): Promise<Pro
 export function fileUrl(path: string): string {
   const base = import.meta.env.VITE_API_URL ?? "";
   return `${base}${path}`;
+}
+
+// ------------------------------------------------------------------ загрузка из Excel
+
+export type ImportDto = GetImportResponse;
+/** Файл загрузки не больше 20 МБ — как в API (IMPORT_FILE_MAX_BYTES в contracts). */
+export const IMPORT_FILE_MAX_BYTES = 20 * 1024 * 1024;
+export type ImportField = NonNullable<MapImportData["body"]["columns"][number]["field"]>;
+export type ImportApplyOptions = NonNullable<ApplyImportData["body"]>;
+
+export function importQueryOptions(id: string) {
+  return queryOptions({
+    queryKey: getImportQueryKey({ path: { id } }),
+    queryFn: ({ signal }) => unwrap(getImport({ path: { id }, signal, throwOnError: false })),
+  });
+}
+
+/** Последние загрузки магазина (только владелец): плашка «Загружено · Отменить». */
+export function importsQueryOptions() {
+  return queryOptions({
+    queryKey: listImportsQueryKey(),
+    queryFn: ({ signal }) =>
+      unwrap(listImports({ signal, throwOnError: false })).then((r) => r.items),
+  });
+}
+
+/** Файл с компьютера → base64 без «data:…,» (файл до 20 МБ). */
+export async function fileToBase64(file: Blob): Promise<string> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+
+export async function uploadProductsFile(file: File): Promise<ImportDto> {
+  return unwrap(
+    uploadImport({
+      body: { fileName: file.name, contentBase64: await fileToBase64(file) },
+      throwOnError: false,
+    }),
+  );
+}
+
+export function saveImportMapping(
+  id: string,
+  columns: Array<{ index: number; field: ImportField | null }>,
+): Promise<ImportDto> {
+  return unwrap(mapImport({ path: { id }, body: { columns }, throwOnError: false }));
+}
+
+export function runImport(id: string, options: ImportApplyOptions): Promise<ImportDto> {
+  return unwrap(applyImport({ path: { id }, body: options, throwOnError: false }));
+}
+
+export function cancelImport(id: string): Promise<ImportDto> {
+  return unwrap(undoImport({ path: { id }, throwOnError: false }));
+}
+
+/** Скачать файл, который вернул API (base64): шаблон, выгрузку, строки с ошибками. */
+export function saveDownload(file: { fileName: string; contentBase64: string }): void {
+  const binary = atob(file.contentBase64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const url = URL.createObjectURL(
+    new Blob([bytes], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = file.fileName;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+export const downloadTemplate = () =>
+  unwrap(productsTemplate({ throwOnError: false })).then(saveDownload);
+export const downloadExport = () =>
+  unwrap(exportProducts({ throwOnError: false })).then(saveDownload);
+export const downloadImportErrors = (id: string) =>
+  unwrap(importErrorsFile({ path: { id }, throwOnError: false })).then(saveDownload);
+
+/** Товары по артикулам (фото архивом или папкой). */
+export function findProductsBySku(
+  skus: string[],
+): Promise<Array<{ sku: string; id: string; photos: number }>> {
+  return unwrap(lookupProducts({ body: { skus }, throwOnError: false })).then((r) => r.items);
 }

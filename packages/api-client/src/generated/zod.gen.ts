@@ -926,3 +926,492 @@ export const zGetFileQuery = z.object({
     exp: z.int().gte(-9007199254740991).lte(9007199254740991),
     sig: z.string().min(1).max(100)
 });
+
+/**
+ * Default Response
+ */
+export const zProductsTemplateResponse = z.object({
+    fileName: z.string(),
+    contentBase64: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zExportProductsResponse = z.object({
+    fileName: z.string(),
+    contentBase64: z.string()
+});
+
+export const zLookupProductsBody = z.object({
+    skus: z.array(z.string().min(1).max(40)).min(1).max(10000)
+});
+
+/**
+ * Default Response
+ */
+export const zLookupProductsResponse = z.object({
+    items: z.array(z.object({
+        sku: z.string(),
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        photos: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }))
+});
+
+/**
+ * Default Response
+ */
+export const zListImportsResponse = z.object({
+    items: z.array(z.object({
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        fileName: z.string(),
+        status: z.enum([
+            'ready',
+            'importing',
+            'done',
+            'failed'
+        ]),
+        needsMapping: z.boolean(),
+        headerRow: z.int().gte(-9007199254740991).lte(9007199254740991),
+        columns: z.array(z.object({
+            index: z.int().gte(0).lte(9007199254740991),
+            header: z.string(),
+            field: z.enum([
+                'title',
+                'price',
+                'sku',
+                'barcode',
+                'stock',
+                'installment',
+                'description',
+                'photos'
+            ]).nullable(),
+            samples: z.array(z.string())
+        })),
+        stats: z.object({
+            total: z.int().gte(-9007199254740991).lte(9007199254740991),
+            create: z.int().gte(-9007199254740991).lte(9007199254740991),
+            update: z.int().gte(-9007199254740991).lte(9007199254740991),
+            unchanged: z.int().gte(-9007199254740991).lte(9007199254740991),
+            errors: z.int().gte(-9007199254740991).lte(9007199254740991),
+            priceJumps: z.int().gte(-9007199254740991).lte(9007199254740991),
+            sameTitle: z.int().gte(-9007199254740991).lte(9007199254740991),
+            photoLinks: z.int().gte(-9007199254740991).lte(9007199254740991)
+        }),
+        issues: z.array(z.object({
+            code: z.string(),
+            level: z.enum([
+                'error',
+                'warning',
+                'info'
+            ]),
+            text: z.string(),
+            rows: z.array(z.int().gte(-9007199254740991).lte(9007199254740991)),
+            count: z.int().gte(-9007199254740991).lte(9007199254740991)
+        })),
+        result: z.object({
+            created: z.int().gte(-9007199254740991).lte(9007199254740991),
+            updated: z.int().gte(-9007199254740991).lte(9007199254740991),
+            skipped: z.int().gte(-9007199254740991).lte(9007199254740991)
+        }).nullable(),
+        photos: z.object({
+            total: z.int().gte(-9007199254740991).lte(9007199254740991),
+            done: z.int().gte(-9007199254740991).lte(9007199254740991),
+            failed: z.int().gte(-9007199254740991).lte(9007199254740991)
+        }),
+        createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+        startedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+        finishedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+        undoneAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+        undoUntil: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable()
+    }))
+});
+
+export const zUploadImportBody = z.object({
+    fileName: z.string().min(1).max(255),
+    contentBase64: z.string().max(27962031).regex(/^[A-Za-z0-9+\/]*={0,2}$/)
+});
+
+/**
+ * Default Response
+ */
+export const zUploadImportResponse = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    fileName: z.string(),
+    status: z.enum([
+        'ready',
+        'importing',
+        'done',
+        'failed'
+    ]),
+    needsMapping: z.boolean(),
+    headerRow: z.int().gte(-9007199254740991).lte(9007199254740991),
+    columns: z.array(z.object({
+        index: z.int().gte(0).lte(9007199254740991),
+        header: z.string(),
+        field: z.enum([
+            'title',
+            'price',
+            'sku',
+            'barcode',
+            'stock',
+            'installment',
+            'description',
+            'photos'
+        ]).nullable(),
+        samples: z.array(z.string())
+    })),
+    stats: z.object({
+        total: z.int().gte(-9007199254740991).lte(9007199254740991),
+        create: z.int().gte(-9007199254740991).lte(9007199254740991),
+        update: z.int().gte(-9007199254740991).lte(9007199254740991),
+        unchanged: z.int().gte(-9007199254740991).lte(9007199254740991),
+        errors: z.int().gte(-9007199254740991).lte(9007199254740991),
+        priceJumps: z.int().gte(-9007199254740991).lte(9007199254740991),
+        sameTitle: z.int().gte(-9007199254740991).lte(9007199254740991),
+        photoLinks: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }),
+    issues: z.array(z.object({
+        code: z.string(),
+        level: z.enum([
+            'error',
+            'warning',
+            'info'
+        ]),
+        text: z.string(),
+        rows: z.array(z.int().gte(-9007199254740991).lte(9007199254740991)),
+        count: z.int().gte(-9007199254740991).lte(9007199254740991)
+    })),
+    result: z.object({
+        created: z.int().gte(-9007199254740991).lte(9007199254740991),
+        updated: z.int().gte(-9007199254740991).lte(9007199254740991),
+        skipped: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }).nullable(),
+    photos: z.object({
+        total: z.int().gte(-9007199254740991).lte(9007199254740991),
+        done: z.int().gte(-9007199254740991).lte(9007199254740991),
+        failed: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    startedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    finishedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    undoneAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    undoUntil: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable()
+});
+
+export const zGetImportPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zGetImportResponse = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    fileName: z.string(),
+    status: z.enum([
+        'ready',
+        'importing',
+        'done',
+        'failed'
+    ]),
+    needsMapping: z.boolean(),
+    headerRow: z.int().gte(-9007199254740991).lte(9007199254740991),
+    columns: z.array(z.object({
+        index: z.int().gte(0).lte(9007199254740991),
+        header: z.string(),
+        field: z.enum([
+            'title',
+            'price',
+            'sku',
+            'barcode',
+            'stock',
+            'installment',
+            'description',
+            'photos'
+        ]).nullable(),
+        samples: z.array(z.string())
+    })),
+    stats: z.object({
+        total: z.int().gte(-9007199254740991).lte(9007199254740991),
+        create: z.int().gte(-9007199254740991).lte(9007199254740991),
+        update: z.int().gte(-9007199254740991).lte(9007199254740991),
+        unchanged: z.int().gte(-9007199254740991).lte(9007199254740991),
+        errors: z.int().gte(-9007199254740991).lte(9007199254740991),
+        priceJumps: z.int().gte(-9007199254740991).lte(9007199254740991),
+        sameTitle: z.int().gte(-9007199254740991).lte(9007199254740991),
+        photoLinks: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }),
+    issues: z.array(z.object({
+        code: z.string(),
+        level: z.enum([
+            'error',
+            'warning',
+            'info'
+        ]),
+        text: z.string(),
+        rows: z.array(z.int().gte(-9007199254740991).lte(9007199254740991)),
+        count: z.int().gte(-9007199254740991).lte(9007199254740991)
+    })),
+    result: z.object({
+        created: z.int().gte(-9007199254740991).lte(9007199254740991),
+        updated: z.int().gte(-9007199254740991).lte(9007199254740991),
+        skipped: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }).nullable(),
+    photos: z.object({
+        total: z.int().gte(-9007199254740991).lte(9007199254740991),
+        done: z.int().gte(-9007199254740991).lte(9007199254740991),
+        failed: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    startedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    finishedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    undoneAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    undoUntil: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable()
+});
+
+export const zMapImportBody = z.object({
+    columns: z.array(z.object({
+        index: z.int().gte(0).lte(199),
+        field: z.enum([
+            'title',
+            'price',
+            'sku',
+            'barcode',
+            'stock',
+            'installment',
+            'description',
+            'photos'
+        ]).nullable()
+    })).max(200)
+});
+
+export const zMapImportPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zMapImportResponse = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    fileName: z.string(),
+    status: z.enum([
+        'ready',
+        'importing',
+        'done',
+        'failed'
+    ]),
+    needsMapping: z.boolean(),
+    headerRow: z.int().gte(-9007199254740991).lte(9007199254740991),
+    columns: z.array(z.object({
+        index: z.int().gte(0).lte(9007199254740991),
+        header: z.string(),
+        field: z.enum([
+            'title',
+            'price',
+            'sku',
+            'barcode',
+            'stock',
+            'installment',
+            'description',
+            'photos'
+        ]).nullable(),
+        samples: z.array(z.string())
+    })),
+    stats: z.object({
+        total: z.int().gte(-9007199254740991).lte(9007199254740991),
+        create: z.int().gte(-9007199254740991).lte(9007199254740991),
+        update: z.int().gte(-9007199254740991).lte(9007199254740991),
+        unchanged: z.int().gte(-9007199254740991).lte(9007199254740991),
+        errors: z.int().gte(-9007199254740991).lte(9007199254740991),
+        priceJumps: z.int().gte(-9007199254740991).lte(9007199254740991),
+        sameTitle: z.int().gte(-9007199254740991).lte(9007199254740991),
+        photoLinks: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }),
+    issues: z.array(z.object({
+        code: z.string(),
+        level: z.enum([
+            'error',
+            'warning',
+            'info'
+        ]),
+        text: z.string(),
+        rows: z.array(z.int().gte(-9007199254740991).lte(9007199254740991)),
+        count: z.int().gte(-9007199254740991).lte(9007199254740991)
+    })),
+    result: z.object({
+        created: z.int().gte(-9007199254740991).lte(9007199254740991),
+        updated: z.int().gte(-9007199254740991).lte(9007199254740991),
+        skipped: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }).nullable(),
+    photos: z.object({
+        total: z.int().gte(-9007199254740991).lte(9007199254740991),
+        done: z.int().gte(-9007199254740991).lte(9007199254740991),
+        failed: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    startedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    finishedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    undoneAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    undoUntil: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable()
+});
+
+export const zApplyImportBody = z.object({
+    includePriceJumps: z.boolean().optional().default(false),
+    includeSameTitle: z.boolean().optional().default(false)
+});
+
+export const zApplyImportPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zApplyImportResponse = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    fileName: z.string(),
+    status: z.enum([
+        'ready',
+        'importing',
+        'done',
+        'failed'
+    ]),
+    needsMapping: z.boolean(),
+    headerRow: z.int().gte(-9007199254740991).lte(9007199254740991),
+    columns: z.array(z.object({
+        index: z.int().gte(0).lte(9007199254740991),
+        header: z.string(),
+        field: z.enum([
+            'title',
+            'price',
+            'sku',
+            'barcode',
+            'stock',
+            'installment',
+            'description',
+            'photos'
+        ]).nullable(),
+        samples: z.array(z.string())
+    })),
+    stats: z.object({
+        total: z.int().gte(-9007199254740991).lte(9007199254740991),
+        create: z.int().gte(-9007199254740991).lte(9007199254740991),
+        update: z.int().gte(-9007199254740991).lte(9007199254740991),
+        unchanged: z.int().gte(-9007199254740991).lte(9007199254740991),
+        errors: z.int().gte(-9007199254740991).lte(9007199254740991),
+        priceJumps: z.int().gte(-9007199254740991).lte(9007199254740991),
+        sameTitle: z.int().gte(-9007199254740991).lte(9007199254740991),
+        photoLinks: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }),
+    issues: z.array(z.object({
+        code: z.string(),
+        level: z.enum([
+            'error',
+            'warning',
+            'info'
+        ]),
+        text: z.string(),
+        rows: z.array(z.int().gte(-9007199254740991).lte(9007199254740991)),
+        count: z.int().gte(-9007199254740991).lte(9007199254740991)
+    })),
+    result: z.object({
+        created: z.int().gte(-9007199254740991).lte(9007199254740991),
+        updated: z.int().gte(-9007199254740991).lte(9007199254740991),
+        skipped: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }).nullable(),
+    photos: z.object({
+        total: z.int().gte(-9007199254740991).lte(9007199254740991),
+        done: z.int().gte(-9007199254740991).lte(9007199254740991),
+        failed: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    startedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    finishedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    undoneAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    undoUntil: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable()
+});
+
+export const zUndoImportPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zUndoImportResponse = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    fileName: z.string(),
+    status: z.enum([
+        'ready',
+        'importing',
+        'done',
+        'failed'
+    ]),
+    needsMapping: z.boolean(),
+    headerRow: z.int().gte(-9007199254740991).lte(9007199254740991),
+    columns: z.array(z.object({
+        index: z.int().gte(0).lte(9007199254740991),
+        header: z.string(),
+        field: z.enum([
+            'title',
+            'price',
+            'sku',
+            'barcode',
+            'stock',
+            'installment',
+            'description',
+            'photos'
+        ]).nullable(),
+        samples: z.array(z.string())
+    })),
+    stats: z.object({
+        total: z.int().gte(-9007199254740991).lte(9007199254740991),
+        create: z.int().gte(-9007199254740991).lte(9007199254740991),
+        update: z.int().gte(-9007199254740991).lte(9007199254740991),
+        unchanged: z.int().gte(-9007199254740991).lte(9007199254740991),
+        errors: z.int().gte(-9007199254740991).lte(9007199254740991),
+        priceJumps: z.int().gte(-9007199254740991).lte(9007199254740991),
+        sameTitle: z.int().gte(-9007199254740991).lte(9007199254740991),
+        photoLinks: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }),
+    issues: z.array(z.object({
+        code: z.string(),
+        level: z.enum([
+            'error',
+            'warning',
+            'info'
+        ]),
+        text: z.string(),
+        rows: z.array(z.int().gte(-9007199254740991).lte(9007199254740991)),
+        count: z.int().gte(-9007199254740991).lte(9007199254740991)
+    })),
+    result: z.object({
+        created: z.int().gte(-9007199254740991).lte(9007199254740991),
+        updated: z.int().gte(-9007199254740991).lte(9007199254740991),
+        skipped: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }).nullable(),
+    photos: z.object({
+        total: z.int().gte(-9007199254740991).lte(9007199254740991),
+        done: z.int().gte(-9007199254740991).lte(9007199254740991),
+        failed: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    startedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    finishedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    undoneAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    undoUntil: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable()
+});
+
+export const zImportErrorsFilePath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zImportErrorsFileResponse = z.object({
+    fileName: z.string(),
+    contentBase64: z.string()
+});

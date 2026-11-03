@@ -9,11 +9,12 @@ export const extraIds = {
   payment: "60000000-0000-0000-0000-00000000000a",
   review: "70000000-0000-0000-0000-00000000000a",
   product: "80000000-0000-0000-0000-00000000000a",
+  importId: "90000000-0000-0000-0000-00000000000a",
 } as const;
 
 export async function seedEveryTable(admin: pg.Pool): Promise<void> {
   const { orgA, ownerA, clientUser, clientPerson, contractA, murabaha } = ids;
-  const { file, payment, review, product } = extraIds;
+  const { file, payment, review, product, importId } = extraIds;
   await admin.query(
     `insert into categories (slug, name) values ('phones', 'Телефоны');
      insert into holidays (day, name) values ('2026-12-31', 'Новый год');
@@ -60,7 +61,9 @@ export async function seedEveryTable(admin: pg.Pool): Promise<void> {
      insert into applications (org_id, user_id, items, cash_price) values ('${orgA}', '${clientUser}', '[]', 4599000);
      insert into subscriptions (org_id, plan_code, status, current_period_end) values ('${orgA}', 'start', 'trial', '2026-12-31');
      insert into usage_counters (org_id, period) values ('${orgA}', '2026-11-01');
-     insert into imports (org_id, file_id, created_by) values ('${orgA}', '${file}', '${ownerA}');
+     insert into imports (id, org_id, file_id, created_by, kind) values ('${importId}', '${orgA}', '${file}', '${ownerA}', 'products');
+     insert into import_rows (import_id, org_id, row_no, action) values ('${importId}', '${orgA}', 2, 'create');
+     insert into import_photos (import_id, org_id, product_id, url, sort) values ('${importId}', '${orgA}', '${product}', 'https://example.ru/a.jpg', 0);
      insert into audit_log (actor_user_id, actor_org_id, action, entity) values ('${ownerA}', '${orgA}', 'person.view_history', 'person');`,
   );
 }

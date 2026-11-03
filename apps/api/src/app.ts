@@ -19,6 +19,8 @@ import type { OtpProvider } from "./auth/otp-provider";
 import { createCaptcha, createOtpProvider } from "./auth/providers";
 import { AuthService } from "./auth/service";
 import { AccessTokens } from "./auth/tokens";
+import { type PhotoFetcher, SafePhotoFetcher } from "./catalog-import/photo-fetch";
+import { PhotoImporter } from "./catalog-import/photo-worker";
 import type { Config } from "./config";
 import { createDb } from "./db/client";
 import { SignedFileUrls } from "./files/signed-url";
@@ -30,6 +32,7 @@ import { createLogger } from "./logger";
 import { authRoutes } from "./routes/auth";
 import { fileRoutes } from "./routes/files";
 import { healthRoutes } from "./routes/health";
+import { importRoutes } from "./routes/imports";
 import { meRoutes } from "./routes/me";
 import { orgRoutes } from "./routes/orgs";
 import { productRoutes } from "./routes/products";
@@ -47,9 +50,20 @@ export interface AppDeps {
   auth?: { callPollIntervalMs?: number };
   /** Хранилище байтов файлов; по умолчанию — диск (FILES_DIR или временная папка). */
   storage?: FileStorage;
+  /** Скачивание фото по ссылкам из файла; по умолчанию — с защитой от SSRF. */
+  photoFetcher?: PhotoFetcher;
 }
 
-export function buildApp({ config, pool, logger, otpProvider, captcha, auth, storage }: AppDeps) {
+export function buildApp({
+  config,
+  pool,
+  logger,
+  otpProvider,
+  captcha,
+  auth,
+  storage,
+  photoFetcher,
+}: AppDeps) {
   const loggerInstance: FastifyBaseLogger = logger ?? createLogger(config);
   const app = Fastify({
     loggerInstance,
@@ -66,6 +80,15 @@ export function buildApp({ config, pool, logger, otpProvider, captcha, auth, sto
   const tokens = new AccessTokens(config.JWT_SECRET);
   const files = storage ?? new DiskStorage(config.FILES_DIR ?? join(tmpdir(), "rasrochka-files"));
   const urls = new SignedFileUrls(config.JWT_SECRET);
+  // Фото по ссылкам из файла — в фоне; очередь запускает server.ts (photoImporter.start).
+  const photoImporter = new PhotoImporter({
+    db,
+    storage: files,
+    fetcher: photoFetcher ?? new SafePhotoFetcher(),
+    logger: loggerInstance,
+  });
+  app.decorate("photoImporter", photoImporter);
+  app.addHook("onClose", async () => photoImporter.stop());
   const service = new AuthService({
     db,
     config,
@@ -103,6 +126,11 @@ export function buildApp({ config, pool, logger, otpProvider, captcha, auth, sto
       await v1.register(tariffRoutes, { authenticate: requireAuth });
       await v1.register(productRoutes, { authenticate: requireAuth, storage: files, urls });
       await v1.register(fileRoutes, { db, storage: files, urls });
+      await v1.register(importRoutes, {
+        authenticate: requireAuth,
+        storage: files,
+        photos: photoImporter,
+      });
       v1.get("/openapi.json", { schema: { hide: true } }, async () => app.swagger());
     },
     { prefix: "/v1" },
@@ -112,3 +140,10 @@ export function buildApp({ config, pool, logger, otpProvider, captcha, auth, sto
 }
 
 export type App = ReturnType<typeof buildApp>;
+
+declare module "fastify" {
+  interface FastifyInstance {
+    /** Очередь фото по ссылкам из загруженного файла. */
+    photoImporter: PhotoImporter;
+  }
+}

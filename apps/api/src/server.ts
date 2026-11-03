@@ -47,3 +47,5 @@ process.once("SIGINT", () => void shutdown("SIGINT"));
 process.once("SIGTERM", () => void shutdown("SIGTERM"));
 
 await app.listen({ port: config.PORT, host: config.HOST });
+// Фото по ссылкам из загруженных файлов — фоновая очередь в этом же процессе.
+app.photoImporter.start();
