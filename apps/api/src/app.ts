@@ -35,6 +35,7 @@ import { createLogger } from "./logger";
 import { adminRoutes } from "./routes/admin";
 import { authRoutes } from "./routes/auth";
 import { clientRoutes } from "./routes/clients";
+import { contractRoutes } from "./routes/contracts";
 import { fileRoutes } from "./routes/files";
 import { healthRoutes } from "./routes/health";
 import { importRoutes } from "./routes/imports";
@@ -96,11 +97,13 @@ export function buildApp({
   });
   app.decorate("photoImporter", photoImporter);
   app.addHook("onClose", async () => photoImporter.stop());
+  // Один провайдер на вход и на подтверждение договора клиентом (D-031, D-075).
+  const provider = otpProvider ?? createOtpProvider(config, app.log);
   const service = new AuthService({
     db,
     config,
     tokens,
-    provider: otpProvider ?? createOtpProvider(config, app.log),
+    provider,
     captcha: captcha === undefined ? createCaptcha(config) : captcha,
     log: app.log,
     callPollIntervalMs: auth?.callPollIntervalMs,
@@ -144,6 +147,14 @@ export function buildApp({
       await v1.register(personRoutes, { authenticate: requireAuth });
       await v1.register(clientRoutes, { authenticate: requireAuth, vault });
       await v1.register(tariffRoutes, { authenticate: requireAuth });
+      await v1.register(contractRoutes, {
+        authenticate: requireAuth,
+        db,
+        config,
+        provider,
+        storage: files,
+        vault,
+      });
       await v1.register(productRoutes, { authenticate: requireAuth, storage: files, urls });
       await v1.register(fileRoutes, { db, storage: files, urls });
       await v1.register(photoLinkRoutes, { authenticate: requireAuth, db, storage: files });

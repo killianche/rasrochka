@@ -2781,6 +2781,2790 @@ export type QuoteTariffResponses = {
 
 export type QuoteTariffResponse = QuoteTariffResponses[keyof QuoteTariffResponses];
 
+export type GetContractDocumentFileData = {
+    body?: never;
+    path: {
+        docId: string;
+    };
+    query: {
+        exp: number;
+        sig: string;
+    };
+    url: '/v1/contract-documents/{docId}';
+};
+
+export type GetContractDocumentFileResponses = {
+    /**
+     * Default Response
+     */
+    200: unknown;
+};
+
+export type ListContractsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        status?: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
+        q?: string;
+        personId?: string;
+        offset?: number;
+    };
+    url: '/v1/org/contracts';
+};
+
+export type ListContractsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    428: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListContractsError = ListContractsErrors[keyof ListContractsErrors];
+
+export type ListContractsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: string;
+            number: string;
+            status: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
+            client: {
+                id: string;
+                lastName: string;
+                firstName: string;
+                middleName: string | null;
+                phone: string | null;
+            };
+            totalKop: number;
+            downKop: number;
+            remainingKop: number;
+            termMonths: number;
+            nextDueDate: string | null;
+            overdueKop: number;
+            createdAt: string;
+        }>;
+        total: number;
+        pageSize: number;
+    };
+};
+
+export type ListContractsResponse = ListContractsResponses[keyof ListContractsResponses];
+
+export type CreateContractDraftData = {
+    body: {
+        personId: string;
+        tariffId: string;
+        items: Array<{
+            productId?: string | null;
+            name: string;
+            serial?: string | null;
+            qty: number;
+            unitPriceKop: number;
+        }>;
+        termMonths: number;
+        downKop: number;
+        /**
+         * День первого платежа, число месяца 1–28
+         */
+        firstDueDate: string;
+        clauses?: Array<'acceleration' | 'collection_costs'>;
+        /**
+         * Причина, если у клиента просрочка в этом магазине (только владелец, HAL-61)
+         */
+        overrideReason?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/org/contracts';
+};
+
+export type CreateContractDraftErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    428: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type CreateContractDraftError = CreateContractDraftErrors[keyof CreateContractDraftErrors];
+
+export type CreateContractDraftResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        id: string;
+        number: string;
+        status: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
+        createdAt: string;
+        updatedAt: string;
+        activatedAt: string | null;
+        signedOn: string | null;
+        closedAt: string | null;
+        createdByName: string | null;
+        client: {
+            id: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            passportMasked: string | null;
+        };
+        tariffId: string | null;
+        tariffName: string | null;
+        shariaProfile: 'shafii' | 'aaoifi' | 'dum_chr_2026';
+        priceKop: number;
+        downKop: number;
+        financedKop: number;
+        markupKop: number;
+        totalKop: number;
+        remainingKop: number;
+        termMonths: number;
+        paymentDay: number;
+        firstDueDate: string;
+        markupShareBp: number | null;
+        overdueKop: number;
+        clauses: Array<'acceleration' | 'collection_costs'>;
+        goodsInspectedAt: string | null;
+        confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
+        confirmedByClient: boolean;
+        items: Array<{
+            id: string;
+            productId: string | null;
+            name: string;
+            serial: string | null;
+            qty: number;
+            unitPriceKop: number;
+            amountKop: number;
+        }>;
+        schedule: Array<{
+            seq: number;
+            dueDate: string;
+            amountKop: number;
+            paidKop: number;
+            status: string;
+        }>;
+        guarantors: Array<{
+            personId: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            relation: string | null;
+            status: string;
+        }>;
+        signatures: Array<{
+            role: string;
+            method: string;
+            signedAt: string;
+        }>;
+        documents: Array<{
+            id: string;
+            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            createdAt: string;
+        }>;
+        payments: Array<{
+            id: string;
+            amountKop: number;
+            paidOn: string;
+            method: string;
+            status: string;
+            kind: 'regular' | 'down_payment';
+        }>;
+        events: Array<{
+            id: number;
+            type: string;
+            createdAt: string;
+            actorName: string | null;
+        }>;
+    };
+};
+
+export type CreateContractDraftResponse = CreateContractDraftResponses[keyof CreateContractDraftResponses];
+
+export type GetContractData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}';
+};
+
+export type GetContractErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    428: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetContractError = GetContractErrors[keyof GetContractErrors];
+
+export type GetContractResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        number: string;
+        status: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
+        createdAt: string;
+        updatedAt: string;
+        activatedAt: string | null;
+        signedOn: string | null;
+        closedAt: string | null;
+        createdByName: string | null;
+        client: {
+            id: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            passportMasked: string | null;
+        };
+        tariffId: string | null;
+        tariffName: string | null;
+        shariaProfile: 'shafii' | 'aaoifi' | 'dum_chr_2026';
+        priceKop: number;
+        downKop: number;
+        financedKop: number;
+        markupKop: number;
+        totalKop: number;
+        remainingKop: number;
+        termMonths: number;
+        paymentDay: number;
+        firstDueDate: string;
+        markupShareBp: number | null;
+        overdueKop: number;
+        clauses: Array<'acceleration' | 'collection_costs'>;
+        goodsInspectedAt: string | null;
+        confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
+        confirmedByClient: boolean;
+        items: Array<{
+            id: string;
+            productId: string | null;
+            name: string;
+            serial: string | null;
+            qty: number;
+            unitPriceKop: number;
+            amountKop: number;
+        }>;
+        schedule: Array<{
+            seq: number;
+            dueDate: string;
+            amountKop: number;
+            paidKop: number;
+            status: string;
+        }>;
+        guarantors: Array<{
+            personId: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            relation: string | null;
+            status: string;
+        }>;
+        signatures: Array<{
+            role: string;
+            method: string;
+            signedAt: string;
+        }>;
+        documents: Array<{
+            id: string;
+            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            createdAt: string;
+        }>;
+        payments: Array<{
+            id: string;
+            amountKop: number;
+            paidOn: string;
+            method: string;
+            status: string;
+            kind: 'regular' | 'down_payment';
+        }>;
+        events: Array<{
+            id: number;
+            type: string;
+            createdAt: string;
+            actorName: string | null;
+        }>;
+    };
+};
+
+export type GetContractResponse = GetContractResponses[keyof GetContractResponses];
+
+export type UpdateContractDraftData = {
+    body: {
+        personId: string;
+        tariffId: string;
+        items: Array<{
+            productId?: string | null;
+            name: string;
+            serial?: string | null;
+            qty: number;
+            unitPriceKop: number;
+        }>;
+        termMonths: number;
+        downKop: number;
+        /**
+         * День первого платежа, число месяца 1–28
+         */
+        firstDueDate: string;
+        clauses?: Array<'acceleration' | 'collection_costs'>;
+        /**
+         * Причина, если у клиента просрочка в этом магазине (только владелец, HAL-61)
+         */
+        overrideReason?: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}';
+};
+
+export type UpdateContractDraftErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    428: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type UpdateContractDraftError = UpdateContractDraftErrors[keyof UpdateContractDraftErrors];
+
+export type UpdateContractDraftResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        number: string;
+        status: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
+        createdAt: string;
+        updatedAt: string;
+        activatedAt: string | null;
+        signedOn: string | null;
+        closedAt: string | null;
+        createdByName: string | null;
+        client: {
+            id: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            passportMasked: string | null;
+        };
+        tariffId: string | null;
+        tariffName: string | null;
+        shariaProfile: 'shafii' | 'aaoifi' | 'dum_chr_2026';
+        priceKop: number;
+        downKop: number;
+        financedKop: number;
+        markupKop: number;
+        totalKop: number;
+        remainingKop: number;
+        termMonths: number;
+        paymentDay: number;
+        firstDueDate: string;
+        markupShareBp: number | null;
+        overdueKop: number;
+        clauses: Array<'acceleration' | 'collection_costs'>;
+        goodsInspectedAt: string | null;
+        confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
+        confirmedByClient: boolean;
+        items: Array<{
+            id: string;
+            productId: string | null;
+            name: string;
+            serial: string | null;
+            qty: number;
+            unitPriceKop: number;
+            amountKop: number;
+        }>;
+        schedule: Array<{
+            seq: number;
+            dueDate: string;
+            amountKop: number;
+            paidKop: number;
+            status: string;
+        }>;
+        guarantors: Array<{
+            personId: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            relation: string | null;
+            status: string;
+        }>;
+        signatures: Array<{
+            role: string;
+            method: string;
+            signedAt: string;
+        }>;
+        documents: Array<{
+            id: string;
+            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            createdAt: string;
+        }>;
+        payments: Array<{
+            id: string;
+            amountKop: number;
+            paidOn: string;
+            method: string;
+            status: string;
+            kind: 'regular' | 'down_payment';
+        }>;
+        events: Array<{
+            id: number;
+            type: string;
+            createdAt: string;
+            actorName: string | null;
+        }>;
+    };
+};
+
+export type UpdateContractDraftResponse = UpdateContractDraftResponses[keyof UpdateContractDraftResponses];
+
+export type RemoveContractGuarantorData = {
+    body?: never;
+    path: {
+        id: string;
+        personId: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/guarantors/{personId}';
+};
+
+export type RemoveContractGuarantorErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    428: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type RemoveContractGuarantorError = RemoveContractGuarantorErrors[keyof RemoveContractGuarantorErrors];
+
+export type RemoveContractGuarantorResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        number: string;
+        status: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
+        createdAt: string;
+        updatedAt: string;
+        activatedAt: string | null;
+        signedOn: string | null;
+        closedAt: string | null;
+        createdByName: string | null;
+        client: {
+            id: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            passportMasked: string | null;
+        };
+        tariffId: string | null;
+        tariffName: string | null;
+        shariaProfile: 'shafii' | 'aaoifi' | 'dum_chr_2026';
+        priceKop: number;
+        downKop: number;
+        financedKop: number;
+        markupKop: number;
+        totalKop: number;
+        remainingKop: number;
+        termMonths: number;
+        paymentDay: number;
+        firstDueDate: string;
+        markupShareBp: number | null;
+        overdueKop: number;
+        clauses: Array<'acceleration' | 'collection_costs'>;
+        goodsInspectedAt: string | null;
+        confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
+        confirmedByClient: boolean;
+        items: Array<{
+            id: string;
+            productId: string | null;
+            name: string;
+            serial: string | null;
+            qty: number;
+            unitPriceKop: number;
+            amountKop: number;
+        }>;
+        schedule: Array<{
+            seq: number;
+            dueDate: string;
+            amountKop: number;
+            paidKop: number;
+            status: string;
+        }>;
+        guarantors: Array<{
+            personId: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            relation: string | null;
+            status: string;
+        }>;
+        signatures: Array<{
+            role: string;
+            method: string;
+            signedAt: string;
+        }>;
+        documents: Array<{
+            id: string;
+            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            createdAt: string;
+        }>;
+        payments: Array<{
+            id: string;
+            amountKop: number;
+            paidOn: string;
+            method: string;
+            status: string;
+            kind: 'regular' | 'down_payment';
+        }>;
+        events: Array<{
+            id: number;
+            type: string;
+            createdAt: string;
+            actorName: string | null;
+        }>;
+    };
+};
+
+export type RemoveContractGuarantorResponse = RemoveContractGuarantorResponses[keyof RemoveContractGuarantorResponses];
+
+export type SetContractGuarantorData = {
+    body: {
+        relation?: string | null;
+    };
+    path: {
+        id: string;
+        personId: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/guarantors/{personId}';
+};
+
+export type SetContractGuarantorErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    428: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SetContractGuarantorError = SetContractGuarantorErrors[keyof SetContractGuarantorErrors];
+
+export type SetContractGuarantorResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        number: string;
+        status: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
+        createdAt: string;
+        updatedAt: string;
+        activatedAt: string | null;
+        signedOn: string | null;
+        closedAt: string | null;
+        createdByName: string | null;
+        client: {
+            id: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            passportMasked: string | null;
+        };
+        tariffId: string | null;
+        tariffName: string | null;
+        shariaProfile: 'shafii' | 'aaoifi' | 'dum_chr_2026';
+        priceKop: number;
+        downKop: number;
+        financedKop: number;
+        markupKop: number;
+        totalKop: number;
+        remainingKop: number;
+        termMonths: number;
+        paymentDay: number;
+        firstDueDate: string;
+        markupShareBp: number | null;
+        overdueKop: number;
+        clauses: Array<'acceleration' | 'collection_costs'>;
+        goodsInspectedAt: string | null;
+        confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
+        confirmedByClient: boolean;
+        items: Array<{
+            id: string;
+            productId: string | null;
+            name: string;
+            serial: string | null;
+            qty: number;
+            unitPriceKop: number;
+            amountKop: number;
+        }>;
+        schedule: Array<{
+            seq: number;
+            dueDate: string;
+            amountKop: number;
+            paidKop: number;
+            status: string;
+        }>;
+        guarantors: Array<{
+            personId: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            relation: string | null;
+            status: string;
+        }>;
+        signatures: Array<{
+            role: string;
+            method: string;
+            signedAt: string;
+        }>;
+        documents: Array<{
+            id: string;
+            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            createdAt: string;
+        }>;
+        payments: Array<{
+            id: string;
+            amountKop: number;
+            paidOn: string;
+            method: string;
+            status: string;
+            kind: 'regular' | 'down_payment';
+        }>;
+        events: Array<{
+            id: number;
+            type: string;
+            createdAt: string;
+            actorName: string | null;
+        }>;
+    };
+};
+
+export type SetContractGuarantorResponse = SetContractGuarantorResponses[keyof SetContractGuarantorResponses];
+
+export type MarkContractGoodsInspectedData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/goods-inspected';
+};
+
+export type MarkContractGoodsInspectedErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    428: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type MarkContractGoodsInspectedError = MarkContractGoodsInspectedErrors[keyof MarkContractGoodsInspectedErrors];
+
+export type MarkContractGoodsInspectedResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        number: string;
+        status: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
+        createdAt: string;
+        updatedAt: string;
+        activatedAt: string | null;
+        signedOn: string | null;
+        closedAt: string | null;
+        createdByName: string | null;
+        client: {
+            id: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            passportMasked: string | null;
+        };
+        tariffId: string | null;
+        tariffName: string | null;
+        shariaProfile: 'shafii' | 'aaoifi' | 'dum_chr_2026';
+        priceKop: number;
+        downKop: number;
+        financedKop: number;
+        markupKop: number;
+        totalKop: number;
+        remainingKop: number;
+        termMonths: number;
+        paymentDay: number;
+        firstDueDate: string;
+        markupShareBp: number | null;
+        overdueKop: number;
+        clauses: Array<'acceleration' | 'collection_costs'>;
+        goodsInspectedAt: string | null;
+        confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
+        confirmedByClient: boolean;
+        items: Array<{
+            id: string;
+            productId: string | null;
+            name: string;
+            serial: string | null;
+            qty: number;
+            unitPriceKop: number;
+            amountKop: number;
+        }>;
+        schedule: Array<{
+            seq: number;
+            dueDate: string;
+            amountKop: number;
+            paidKop: number;
+            status: string;
+        }>;
+        guarantors: Array<{
+            personId: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            relation: string | null;
+            status: string;
+        }>;
+        signatures: Array<{
+            role: string;
+            method: string;
+            signedAt: string;
+        }>;
+        documents: Array<{
+            id: string;
+            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            createdAt: string;
+        }>;
+        payments: Array<{
+            id: string;
+            amountKop: number;
+            paidOn: string;
+            method: string;
+            status: string;
+            kind: 'regular' | 'down_payment';
+        }>;
+        events: Array<{
+            id: number;
+            type: string;
+            createdAt: string;
+            actorName: string | null;
+        }>;
+    };
+};
+
+export type MarkContractGoodsInspectedResponse = MarkContractGoodsInspectedResponses[keyof MarkContractGoodsInspectedResponses];
+
+export type StartContractSigningData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/sign/start';
+};
+
+export type StartContractSigningErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    428: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type StartContractSigningError = StartContractSigningErrors[keyof StartContractSigningErrors];
+
+export type StartContractSigningResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        number: string;
+        status: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
+        createdAt: string;
+        updatedAt: string;
+        activatedAt: string | null;
+        signedOn: string | null;
+        closedAt: string | null;
+        createdByName: string | null;
+        client: {
+            id: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            passportMasked: string | null;
+        };
+        tariffId: string | null;
+        tariffName: string | null;
+        shariaProfile: 'shafii' | 'aaoifi' | 'dum_chr_2026';
+        priceKop: number;
+        downKop: number;
+        financedKop: number;
+        markupKop: number;
+        totalKop: number;
+        remainingKop: number;
+        termMonths: number;
+        paymentDay: number;
+        firstDueDate: string;
+        markupShareBp: number | null;
+        overdueKop: number;
+        clauses: Array<'acceleration' | 'collection_costs'>;
+        goodsInspectedAt: string | null;
+        confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
+        confirmedByClient: boolean;
+        items: Array<{
+            id: string;
+            productId: string | null;
+            name: string;
+            serial: string | null;
+            qty: number;
+            unitPriceKop: number;
+            amountKop: number;
+        }>;
+        schedule: Array<{
+            seq: number;
+            dueDate: string;
+            amountKop: number;
+            paidKop: number;
+            status: string;
+        }>;
+        guarantors: Array<{
+            personId: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            relation: string | null;
+            status: string;
+        }>;
+        signatures: Array<{
+            role: string;
+            method: string;
+            signedAt: string;
+        }>;
+        documents: Array<{
+            id: string;
+            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            createdAt: string;
+        }>;
+        payments: Array<{
+            id: string;
+            amountKop: number;
+            paidOn: string;
+            method: string;
+            status: string;
+            kind: 'regular' | 'down_payment';
+        }>;
+        events: Array<{
+            id: number;
+            type: string;
+            createdAt: string;
+            actorName: string | null;
+        }>;
+    };
+};
+
+export type StartContractSigningResponse = StartContractSigningResponses[keyof StartContractSigningResponses];
+
+export type StartContractConfirmData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/confirm/start';
+};
+
+export type StartContractConfirmErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    428: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type StartContractConfirmError = StartContractConfirmErrors[keyof StartContractConfirmErrors];
+
+export type StartContractConfirmResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        method: 'call';
+        otpId: string;
+        expiresInSec: number;
+        clientPhoneMasked: string;
+        callPhone: string;
+        callPhonePretty: string;
+    } | {
+        method: 'code';
+        otpId: string;
+        expiresInSec: number;
+        clientPhoneMasked: string;
+        devCode?: string;
+    };
+};
+
+export type StartContractConfirmResponse = StartContractConfirmResponses[keyof StartContractConfirmResponses];
+
+export type VerifyContractConfirmData = {
+    body: {
+        otpId: string;
+        /**
+         * Код — только у провайдера dev (разработка и демо)
+         */
+        code?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/confirm/verify';
+};
+
+export type VerifyContractConfirmErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    428: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type VerifyContractConfirmError = VerifyContractConfirmErrors[keyof VerifyContractConfirmErrors];
+
+export type VerifyContractConfirmResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        number: string;
+        status: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
+        createdAt: string;
+        updatedAt: string;
+        activatedAt: string | null;
+        signedOn: string | null;
+        closedAt: string | null;
+        createdByName: string | null;
+        client: {
+            id: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            passportMasked: string | null;
+        };
+        tariffId: string | null;
+        tariffName: string | null;
+        shariaProfile: 'shafii' | 'aaoifi' | 'dum_chr_2026';
+        priceKop: number;
+        downKop: number;
+        financedKop: number;
+        markupKop: number;
+        totalKop: number;
+        remainingKop: number;
+        termMonths: number;
+        paymentDay: number;
+        firstDueDate: string;
+        markupShareBp: number | null;
+        overdueKop: number;
+        clauses: Array<'acceleration' | 'collection_costs'>;
+        goodsInspectedAt: string | null;
+        confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
+        confirmedByClient: boolean;
+        items: Array<{
+            id: string;
+            productId: string | null;
+            name: string;
+            serial: string | null;
+            qty: number;
+            unitPriceKop: number;
+            amountKop: number;
+        }>;
+        schedule: Array<{
+            seq: number;
+            dueDate: string;
+            amountKop: number;
+            paidKop: number;
+            status: string;
+        }>;
+        guarantors: Array<{
+            personId: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            relation: string | null;
+            status: string;
+        }>;
+        signatures: Array<{
+            role: string;
+            method: string;
+            signedAt: string;
+        }>;
+        documents: Array<{
+            id: string;
+            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            createdAt: string;
+        }>;
+        payments: Array<{
+            id: string;
+            amountKop: number;
+            paidOn: string;
+            method: string;
+            status: string;
+            kind: 'regular' | 'down_payment';
+        }>;
+        events: Array<{
+            id: number;
+            type: string;
+            createdAt: string;
+            actorName: string | null;
+        }>;
+    };
+    /**
+     * Default Response
+     */
+    202: {
+        status: 'waiting';
+        retryInSec: number;
+    };
+};
+
+export type VerifyContractConfirmResponse = VerifyContractConfirmResponses[keyof VerifyContractConfirmResponses];
+
+export type SignContractOnPaperData = {
+    body: {
+        image: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/sign/paper';
+};
+
+export type SignContractOnPaperErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    428: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SignContractOnPaperError = SignContractOnPaperErrors[keyof SignContractOnPaperErrors];
+
+export type SignContractOnPaperResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        number: string;
+        status: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
+        createdAt: string;
+        updatedAt: string;
+        activatedAt: string | null;
+        signedOn: string | null;
+        closedAt: string | null;
+        createdByName: string | null;
+        client: {
+            id: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            passportMasked: string | null;
+        };
+        tariffId: string | null;
+        tariffName: string | null;
+        shariaProfile: 'shafii' | 'aaoifi' | 'dum_chr_2026';
+        priceKop: number;
+        downKop: number;
+        financedKop: number;
+        markupKop: number;
+        totalKop: number;
+        remainingKop: number;
+        termMonths: number;
+        paymentDay: number;
+        firstDueDate: string;
+        markupShareBp: number | null;
+        overdueKop: number;
+        clauses: Array<'acceleration' | 'collection_costs'>;
+        goodsInspectedAt: string | null;
+        confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
+        confirmedByClient: boolean;
+        items: Array<{
+            id: string;
+            productId: string | null;
+            name: string;
+            serial: string | null;
+            qty: number;
+            unitPriceKop: number;
+            amountKop: number;
+        }>;
+        schedule: Array<{
+            seq: number;
+            dueDate: string;
+            amountKop: number;
+            paidKop: number;
+            status: string;
+        }>;
+        guarantors: Array<{
+            personId: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            relation: string | null;
+            status: string;
+        }>;
+        signatures: Array<{
+            role: string;
+            method: string;
+            signedAt: string;
+        }>;
+        documents: Array<{
+            id: string;
+            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            createdAt: string;
+        }>;
+        payments: Array<{
+            id: string;
+            amountKop: number;
+            paidOn: string;
+            method: string;
+            status: string;
+            kind: 'regular' | 'down_payment';
+        }>;
+        events: Array<{
+            id: number;
+            type: string;
+            createdAt: string;
+            actorName: string | null;
+        }>;
+    };
+};
+
+export type SignContractOnPaperResponse = SignContractOnPaperResponses[keyof SignContractOnPaperResponses];
+
+export type ActivateContractData = {
+    body: {
+        downPaymentMethod?: 'cash' | 'card_transfer' | null;
+    };
+    headers: {
+        'idempotency-key': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/activate';
+};
+
+export type ActivateContractErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    428: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ActivateContractError = ActivateContractErrors[keyof ActivateContractErrors];
+
+export type ActivateContractResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        number: string;
+        status: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
+        createdAt: string;
+        updatedAt: string;
+        activatedAt: string | null;
+        signedOn: string | null;
+        closedAt: string | null;
+        createdByName: string | null;
+        client: {
+            id: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            passportMasked: string | null;
+        };
+        tariffId: string | null;
+        tariffName: string | null;
+        shariaProfile: 'shafii' | 'aaoifi' | 'dum_chr_2026';
+        priceKop: number;
+        downKop: number;
+        financedKop: number;
+        markupKop: number;
+        totalKop: number;
+        remainingKop: number;
+        termMonths: number;
+        paymentDay: number;
+        firstDueDate: string;
+        markupShareBp: number | null;
+        overdueKop: number;
+        clauses: Array<'acceleration' | 'collection_costs'>;
+        goodsInspectedAt: string | null;
+        confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
+        confirmedByClient: boolean;
+        items: Array<{
+            id: string;
+            productId: string | null;
+            name: string;
+            serial: string | null;
+            qty: number;
+            unitPriceKop: number;
+            amountKop: number;
+        }>;
+        schedule: Array<{
+            seq: number;
+            dueDate: string;
+            amountKop: number;
+            paidKop: number;
+            status: string;
+        }>;
+        guarantors: Array<{
+            personId: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            relation: string | null;
+            status: string;
+        }>;
+        signatures: Array<{
+            role: string;
+            method: string;
+            signedAt: string;
+        }>;
+        documents: Array<{
+            id: string;
+            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            createdAt: string;
+        }>;
+        payments: Array<{
+            id: string;
+            amountKop: number;
+            paidOn: string;
+            method: string;
+            status: string;
+            kind: 'regular' | 'down_payment';
+        }>;
+        events: Array<{
+            id: number;
+            type: string;
+            createdAt: string;
+            actorName: string | null;
+        }>;
+    };
+};
+
+export type ActivateContractResponse = ActivateContractResponses[keyof ActivateContractResponses];
+
+export type CancelContractData = {
+    body: {
+        reason: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/cancel';
+};
+
+export type CancelContractErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    428: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type CancelContractError = CancelContractErrors[keyof CancelContractErrors];
+
+export type CancelContractResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        number: string;
+        status: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
+        createdAt: string;
+        updatedAt: string;
+        activatedAt: string | null;
+        signedOn: string | null;
+        closedAt: string | null;
+        createdByName: string | null;
+        client: {
+            id: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            passportMasked: string | null;
+        };
+        tariffId: string | null;
+        tariffName: string | null;
+        shariaProfile: 'shafii' | 'aaoifi' | 'dum_chr_2026';
+        priceKop: number;
+        downKop: number;
+        financedKop: number;
+        markupKop: number;
+        totalKop: number;
+        remainingKop: number;
+        termMonths: number;
+        paymentDay: number;
+        firstDueDate: string;
+        markupShareBp: number | null;
+        overdueKop: number;
+        clauses: Array<'acceleration' | 'collection_costs'>;
+        goodsInspectedAt: string | null;
+        confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
+        confirmedByClient: boolean;
+        items: Array<{
+            id: string;
+            productId: string | null;
+            name: string;
+            serial: string | null;
+            qty: number;
+            unitPriceKop: number;
+            amountKop: number;
+        }>;
+        schedule: Array<{
+            seq: number;
+            dueDate: string;
+            amountKop: number;
+            paidKop: number;
+            status: string;
+        }>;
+        guarantors: Array<{
+            personId: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            relation: string | null;
+            status: string;
+        }>;
+        signatures: Array<{
+            role: string;
+            method: string;
+            signedAt: string;
+        }>;
+        documents: Array<{
+            id: string;
+            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            createdAt: string;
+        }>;
+        payments: Array<{
+            id: string;
+            amountKop: number;
+            paidOn: string;
+            method: string;
+            status: string;
+            kind: 'regular' | 'down_payment';
+        }>;
+        events: Array<{
+            id: number;
+            type: string;
+            createdAt: string;
+            actorName: string | null;
+        }>;
+    };
+};
+
+export type CancelContractResponse = CancelContractResponses[keyof CancelContractResponses];
+
+export type GetContractDocumentLinkData = {
+    body?: never;
+    path: {
+        id: string;
+        docId: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/documents/{docId}';
+};
+
+export type GetContractDocumentLinkErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    428: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetContractDocumentLinkError = GetContractDocumentLinkErrors[keyof GetContractDocumentLinkErrors];
+
+export type GetContractDocumentLinkResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        url: string;
+        expiresInSec: number;
+    };
+};
+
+export type GetContractDocumentLinkResponse = GetContractDocumentLinkResponses[keyof GetContractDocumentLinkResponses];
+
 export type ListProductsData = {
     body?: never;
     path?: never;

@@ -148,22 +148,31 @@ describe("деньги на границе с базой", () => {
   it("копейки читаются как bigint без потери точности (больше 2^53)", async () => {
     // 2^53 + 1 не представимо в number: при чтении через parseInt/Number станет …992.
     const huge = 9007199254740993n;
+    // Подписанный график не меняется (0015) — проверяем на черновике.
+    const draft = "40000000-0000-0000-0000-0000000000dd";
     await t.adminPool.query(
-      "update installments set amount = $1 where contract_id = $2 and seq = 1",
-      [huge.toString(), ids.contractA],
+      `insert into contracts (id, org_id, number, person_id, created_by, tariff_snapshot, cash_price,
+         down_payment, financed_amount, markup_amount, total_price, installments_total, term_months,
+         payment_day, first_due_date, remaining_total)
+       select $1, org_id, 'А-999999', person_id, created_by, '{}', cash_price, down_payment,
+         financed_amount, markup_amount, total_price, installments_total, term_months, payment_day,
+         first_due_date, remaining_total from contracts where id = $2;
+       insert into installments (contract_id, seq, due_date, amount) values ($1, 1, '2026-12-05', $3)`
+        .replace("$1", `'${draft}'`)
+        .replace("$1", `'${draft}'`)
+        .replace("$2", `'${ids.contractA}'`)
+        .replace("$3", huge.toString()),
     );
     try {
       const [row] = await t.adminDb
         .select({ amount: schema.installments.amount })
         .from(schema.installments)
-        .where(eq(schema.installments.contractId, ids.contractA))
-        .orderBy(schema.installments.seq)
+        .where(eq(schema.installments.contractId, draft))
         .limit(1);
       expect(row?.amount).toBe(huge);
     } finally {
       await t.adminPool.query(
-        "update installments set amount = 710000 where contract_id = $1 and seq = 1",
-        [ids.contractA],
+        `delete from installments where contract_id = '${draft}'; delete from contracts where id = '${draft}'`,
       );
     }
   });

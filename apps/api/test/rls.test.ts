@@ -95,10 +95,10 @@ describe("RLS: изоляция магазинов", () => {
     );
   });
 
-  it("магазин A видит свои 2 договора и 6 платежей графика", async () => {
+  it("магазин A видит свои 2 договора и их 12 платежей графика", async () => {
     const seen = await visible(businessA);
     expect(seen.contracts).toBe(2);
-    expect(seen.installments).toBe(6);
+    expect(seen.installments).toBe(12);
   });
 });
 
@@ -107,16 +107,19 @@ describe("RLS: клиент", () => {
     expect((await visible(client)).contracts).toBe(2);
   });
 
-  it("клиент может сообщить об оплате (pending)", async () => {
-    const pending = await withRlsContext(t.appDb, client, async (tx) => {
-      await tx.insert(payments).values(clientPayment("client_report", "pending"));
-      const rows = await tx
-        .select({ status: payments.status, source: payments.source })
-        .from(payments)
-        .where(sql`${payments.source} = 'client_report'`);
-      return rows;
-    });
-    expect(pending).toContainEqual({ status: "pending", source: "client_report" });
+  it("платёж напрямую не пишет никто: ни клиент, ни магазин — только функции базы (0015, Ш-5)", async () => {
+    await expectPgError(
+      withRlsContext(t.appDb, client, (tx) =>
+        tx.insert(payments).values(clientPayment("client_report", "pending")),
+      ),
+      "42501",
+    );
+    await expectPgError(
+      withRlsContext(t.appDb, businessA, (tx) =>
+        tx.insert(payments).values(clientPayment("merchant", "confirmed")),
+      ),
+      "42501",
+    );
   });
 
   it("клиент не может сам подтвердить платёж", async () => {
@@ -301,14 +304,19 @@ describe("RLS: клиент и админка не пишут в договор 
 
   it("клиент не отмечает свой график оплаченным и не удаляет строки", async () => {
     const before = await scheduleState();
-    const changed = await withRlsContext(t.appDb, client, async (tx) => {
-      const upd = await tx.execute(
-        sql`update installments set paid_amount = amount, status = 'paid'`,
-      );
-      const del = await tx.execute(sql`delete from installments where seq = 6`);
-      return { updated: upd.rowCount, deleted: del.rowCount };
-    });
-    expect(changed).toEqual({ updated: 0, deleted: 0 });
+    // С 0015 у роли API нет прав на запись в график — отказ ещё до RLS.
+    await expectPgError(
+      withRlsContext(t.appDb, client, (tx) =>
+        tx.execute(sql`update installments set paid_amount = amount, status = 'paid'`),
+      ),
+      "42501",
+    );
+    await expectPgError(
+      withRlsContext(t.appDb, client, (tx) =>
+        tx.execute(sql`delete from installments where seq = 6`),
+      ),
+      "42501",
+    );
     expect(await scheduleState()).toEqual(before);
   });
 
@@ -358,17 +366,25 @@ describe("RLS: клиент и админка не пишут в договор 
   });
 
   it("админка видит графики, но не списывает долг и не правит закупку мурабахи", async () => {
-    const result = await withRlsContext(t.appDb, adminSurface, async (tx) => {
-      const [visible] = await tx.select({ n: count() }).from(installments);
-      const waive = await tx.execute(
-        sql`update installments set waived_amount = amount - paid_amount, status = 'waived'`,
-      );
-      const murabaha = await tx.execute(
-        sql`update murabaha_purchases set goods_received_at = now()`,
-      );
-      return { visible: visible?.n, waived: waive.rowCount, murabaha: murabaha.rowCount };
+    const visible = await withRlsContext(t.appDb, adminSurface, async (tx) => {
+      const [row] = await tx.select({ n: count() }).from(installments);
+      return row?.n;
     });
-    expect(result).toEqual({ visible: 6, waived: 0, murabaha: 0 });
+    expect(visible).toBe(12);
+    await expectPgError(
+      withRlsContext(t.appDb, adminSurface, (tx) =>
+        tx.execute(
+          sql`update installments set waived_amount = amount - paid_amount, status = 'waived'`,
+        ),
+      ),
+      "42501",
+    );
+    await expectPgError(
+      withRlsContext(t.appDb, adminSurface, (tx) =>
+        tx.execute(sql`update murabaha_purchases set goods_received_at = now()`),
+      ),
+      "42501",
+    );
   });
 
   it("админка не создаёт споры о просрочке", async () => {
@@ -429,12 +445,21 @@ describe("триггеры-стражи видят всю базу и под RLS
       ),
     );
     try {
+      // Роль API договор напрямую не активирует (0015) — это делает функция
+      // владельца схемы; триггер-страж и там видит всех сотрудников.
       await expectPgError(
         withRlsContext(t.appDb, businessA, (tx) =>
           tx
             .update(contracts)
             .set({ status: "active", activatedAt: new Date() })
             .where(eq(contracts.id, ids.murabaha)),
+        ),
+        "42501",
+      );
+      await expectPgError(
+        t.adminPool.query(
+          "update contracts set status = 'active', activated_at = now() where id = $1",
+          [ids.murabaha],
         ),
         "P0001",
         "сотрудник поставщика",

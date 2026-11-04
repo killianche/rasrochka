@@ -8,6 +8,7 @@ import { auth } from "./ru/auth";
 import { calculator } from "./ru/calculator";
 import { clients } from "./ru/clients";
 import { common } from "./ru/common";
+import { contracts } from "./ru/contracts";
 import { core } from "./ru/core";
 import { domain } from "./ru/domain";
 import { errors } from "./ru/errors";
@@ -40,6 +41,7 @@ export const ru = {
   tariffs,
   states,
   clients,
+  contracts,
   native,
   core,
 } as const;

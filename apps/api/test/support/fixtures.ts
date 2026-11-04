@@ -4,6 +4,11 @@ import { sql } from "drizzle-orm";
 import type { Db } from "../../src/db/client";
 import { contracts, installments, orgMembers, orgs, persons, users } from "../../src/db/schema";
 
+/** Товар договора — на всю цену (база сверяет товары с ценой при подписи, 0015). */
+const item = (contractId: string) =>
+  sql`insert into contract_items (contract_id, name, qty, unit_price, amount)
+      values (${contractId}, 'Samsung Galaxy A55', 1, 4599000, 4599000)`;
+
 export const ids = {
   ownerA: "00000000-0000-0000-0000-00000000000a",
   ownerB: "00000000-0000-0000-0000-00000000000b",
@@ -67,39 +72,55 @@ export async function seedBase(db: Db): Promise<void> {
     insert into tariffs (id, org_id, name, price_min, price_max, terms, markup_mode, markup_table, down_min_bp, down_max_bp)
     values (${ids.tariffA}, ${ids.orgA}, 'Стандарт', 1000000, 100000000, '{3,6,12}', 'table',
             '{"3":1000,"6":1800,"12":3000}', 2000, 8000)`);
-  await db.insert(contracts).values({
-    id: ids.contractA,
-    orgId: ids.orgA,
-    number: "А-000001",
-    personId: ids.clientPerson,
-    createdBy: ids.ownerA,
-    tariffId: ids.tariffA,
-    tariffSnapshot: {},
-    ...exampleContract,
-    status: "active",
-    activatedAt: new Date(),
+  // Договор и его график — одной транзакцией: в подписанный договор график
+  // позже не добавить (0015, contract_children_frozen_guard).
+  await db.transaction(async (tx) => {
+    await tx.insert(contracts).values({
+      id: ids.contractA,
+      orgId: ids.orgA,
+      number: "А-000001",
+      personId: ids.clientPerson,
+      createdBy: ids.ownerA,
+      tariffId: ids.tariffA,
+      tariffSnapshot: {},
+      ...exampleContract,
+      status: "active",
+      activatedAt: new Date(),
+    });
+    await tx.insert(installments).values(
+      schedule.map(([dueDate, amount], i) => ({
+        contractId: ids.contractA,
+        seq: i + 1,
+        dueDate,
+        amount,
+      })),
+    );
+    await tx.execute(item(ids.contractA));
   });
-  await db.insert(installments).values(
-    schedule.map(([dueDate, amount], i) => ({
-      contractId: ids.contractA,
-      seq: i + 1,
-      dueDate,
-      amount,
-    })),
-  );
   await db
     .insert(orgMembers)
     .values({ orgId: ids.orgA, userId: ids.ownerA, role: "owner", status: "active" });
-  await db.insert(contracts).values({
-    id: ids.murabaha,
-    orgId: ids.orgA,
-    number: "М-000001",
-    personId: ids.clientPerson,
-    createdBy: ids.ownerA,
-    tariffSnapshot: {},
-    dealType: "murabaha",
-    costPrice: 4599000n,
-    ...exampleContract,
-    status: "awaiting_signature",
+  await db.transaction(async (tx) => {
+    await tx.insert(contracts).values({
+      id: ids.murabaha,
+      orgId: ids.orgA,
+      number: "М-000001",
+      personId: ids.clientPerson,
+      createdBy: ids.ownerA,
+      tariffSnapshot: {},
+      dealType: "murabaha",
+      costPrice: 4599000n,
+      ...exampleContract,
+      status: "awaiting_signature",
+    });
+    await tx.insert(installments).values(
+      schedule.map(([dueDate, amount], i) => ({
+        contractId: ids.murabaha,
+        seq: i + 1,
+        dueDate,
+        amount,
+      })),
+    );
+    await tx.execute(item(ids.murabaha));
   });
 }

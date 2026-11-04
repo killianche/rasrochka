@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { addProductPhoto, adminAudit, adminGetOrg, adminListOrgs, adminOverview, adminReviewOrg, applyImport, archiveProduct, bulkProducts, createClient, createPhotoLink, createProduct, createTariff, deleteProductPhoto, exportProducts, getClient, getFile, getHealth, getImport, getMe, getProduct, getTariff, importErrorsFile, linkClient, listClients, listImports, listProducts, listTariffProducts, listTariffs, logout, lookupPerson, lookupProducts, mapImport, type Options, orderProductPhotos, photoLinkInfo, photoLinkUpload, productsTemplate, quoteTariff, refreshSession, registerDevice, registerOrg, restoreProduct, revealClientPassport, revokePhotoLink, secondStepDemoCode, setTariffProducts, startOtp, switchOrg, undoImport, updateClientNote, updateProduct, updateTariff, uploadImport, verifyOtp, verifySecondStep } from '../sdk.gen';
-import type { AddProductPhotoData, AddProductPhotoError, AddProductPhotoResponse, AdminAuditData, AdminAuditError, AdminAuditResponse, AdminGetOrgData, AdminGetOrgError, AdminGetOrgResponse, AdminListOrgsData, AdminListOrgsError, AdminListOrgsResponse, AdminOverviewData, AdminOverviewError, AdminOverviewResponse, AdminReviewOrgData, AdminReviewOrgError, AdminReviewOrgResponse, ApplyImportData, ApplyImportError, ApplyImportResponse, ArchiveProductData, ArchiveProductError, ArchiveProductResponse, BulkProductsData, BulkProductsError, BulkProductsResponse, CreateClientData, CreateClientError, CreateClientResponse, CreatePhotoLinkData, CreatePhotoLinkError, CreatePhotoLinkResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateTariffData, CreateTariffError, CreateTariffResponse, DeleteProductPhotoData, DeleteProductPhotoError, DeleteProductPhotoResponse, ExportProductsData, ExportProductsError, ExportProductsResponse, GetClientData, GetClientError, GetClientResponse, GetFileData, GetHealthData, GetHealthError, GetHealthResponse, GetImportData, GetImportError, GetImportResponse, GetMeData, GetMeError, GetMeResponse, GetProductData, GetProductError, GetProductResponse, GetTariffData, GetTariffError, GetTariffResponse, ImportErrorsFileData, ImportErrorsFileError, ImportErrorsFileResponse, LinkClientData, LinkClientError, LinkClientResponse, ListClientsData, ListClientsError, ListClientsResponse, ListImportsData, ListImportsError, ListImportsResponse, ListProductsData, ListProductsError, ListProductsResponse, ListTariffProductsData, ListTariffProductsError, ListTariffProductsResponse, ListTariffsData, ListTariffsError, ListTariffsResponse, LogoutData, LogoutError, LogoutResponse, LookupPersonData, LookupPersonError, LookupPersonResponse, LookupProductsData, LookupProductsError, LookupProductsResponse, MapImportData, MapImportError, MapImportResponse, OrderProductPhotosData, OrderProductPhotosError, OrderProductPhotosResponse, PhotoLinkInfoData, PhotoLinkInfoError, PhotoLinkInfoResponse, PhotoLinkUploadData, PhotoLinkUploadError, PhotoLinkUploadResponse, ProductsTemplateData, ProductsTemplateError, ProductsTemplateResponse, QuoteTariffData, QuoteTariffError, QuoteTariffResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RegisterDeviceData, RegisterDeviceError, RegisterDeviceResponse, RegisterOrgData, RegisterOrgError, RegisterOrgResponse, RestoreProductData, RestoreProductError, RestoreProductResponse, RevealClientPassportData, RevealClientPassportError, RevealClientPassportResponse, RevokePhotoLinkData, RevokePhotoLinkError, RevokePhotoLinkResponse, SecondStepDemoCodeData, SecondStepDemoCodeError, SecondStepDemoCodeResponse, SetTariffProductsData, SetTariffProductsError, SetTariffProductsResponse, StartOtpData, StartOtpError, StartOtpResponse, SwitchOrgData, SwitchOrgError, SwitchOrgResponse, UndoImportData, UndoImportError, UndoImportResponse, UpdateClientNoteData, UpdateClientNoteError, UpdateClientNoteResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateTariffData, UpdateTariffError, UpdateTariffResponse, UploadImportData, UploadImportError, UploadImportResponse, VerifyOtpData, VerifyOtpError, VerifyOtpResponse, VerifySecondStepData, VerifySecondStepError, VerifySecondStepResponse } from '../types.gen';
+import { activateContract, addProductPhoto, adminAudit, adminGetOrg, adminListOrgs, adminOverview, adminReviewOrg, applyImport, archiveProduct, bulkProducts, cancelContract, createClient, createContractDraft, createPhotoLink, createProduct, createTariff, deleteProductPhoto, exportProducts, getClient, getContract, getContractDocumentFile, getContractDocumentLink, getFile, getHealth, getImport, getMe, getProduct, getTariff, importErrorsFile, linkClient, listClients, listContracts, listImports, listProducts, listTariffProducts, listTariffs, logout, lookupPerson, lookupProducts, mapImport, markContractGoodsInspected, type Options, orderProductPhotos, photoLinkInfo, photoLinkUpload, productsTemplate, quoteTariff, refreshSession, registerDevice, registerOrg, removeContractGuarantor, restoreProduct, revealClientPassport, revokePhotoLink, secondStepDemoCode, setContractGuarantor, setTariffProducts, signContractOnPaper, startContractConfirm, startContractSigning, startOtp, switchOrg, undoImport, updateClientNote, updateContractDraft, updateProduct, updateTariff, uploadImport, verifyContractConfirm, verifyOtp, verifySecondStep } from '../sdk.gen';
+import type { ActivateContractData, ActivateContractError, ActivateContractResponse, AddProductPhotoData, AddProductPhotoError, AddProductPhotoResponse, AdminAuditData, AdminAuditError, AdminAuditResponse, AdminGetOrgData, AdminGetOrgError, AdminGetOrgResponse, AdminListOrgsData, AdminListOrgsError, AdminListOrgsResponse, AdminOverviewData, AdminOverviewError, AdminOverviewResponse, AdminReviewOrgData, AdminReviewOrgError, AdminReviewOrgResponse, ApplyImportData, ApplyImportError, ApplyImportResponse, ArchiveProductData, ArchiveProductError, ArchiveProductResponse, BulkProductsData, BulkProductsError, BulkProductsResponse, CancelContractData, CancelContractError, CancelContractResponse, CreateClientData, CreateClientError, CreateClientResponse, CreateContractDraftData, CreateContractDraftError, CreateContractDraftResponse, CreatePhotoLinkData, CreatePhotoLinkError, CreatePhotoLinkResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateTariffData, CreateTariffError, CreateTariffResponse, DeleteProductPhotoData, DeleteProductPhotoError, DeleteProductPhotoResponse, ExportProductsData, ExportProductsError, ExportProductsResponse, GetClientData, GetClientError, GetClientResponse, GetContractData, GetContractDocumentFileData, GetContractDocumentLinkData, GetContractDocumentLinkError, GetContractDocumentLinkResponse, GetContractError, GetContractResponse, GetFileData, GetHealthData, GetHealthError, GetHealthResponse, GetImportData, GetImportError, GetImportResponse, GetMeData, GetMeError, GetMeResponse, GetProductData, GetProductError, GetProductResponse, GetTariffData, GetTariffError, GetTariffResponse, ImportErrorsFileData, ImportErrorsFileError, ImportErrorsFileResponse, LinkClientData, LinkClientError, LinkClientResponse, ListClientsData, ListClientsError, ListClientsResponse, ListContractsData, ListContractsError, ListContractsResponse, ListImportsData, ListImportsError, ListImportsResponse, ListProductsData, ListProductsError, ListProductsResponse, ListTariffProductsData, ListTariffProductsError, ListTariffProductsResponse, ListTariffsData, ListTariffsError, ListTariffsResponse, LogoutData, LogoutError, LogoutResponse, LookupPersonData, LookupPersonError, LookupPersonResponse, LookupProductsData, LookupProductsError, LookupProductsResponse, MapImportData, MapImportError, MapImportResponse, MarkContractGoodsInspectedData, MarkContractGoodsInspectedError, MarkContractGoodsInspectedResponse, OrderProductPhotosData, OrderProductPhotosError, OrderProductPhotosResponse, PhotoLinkInfoData, PhotoLinkInfoError, PhotoLinkInfoResponse, PhotoLinkUploadData, PhotoLinkUploadError, PhotoLinkUploadResponse, ProductsTemplateData, ProductsTemplateError, ProductsTemplateResponse, QuoteTariffData, QuoteTariffError, QuoteTariffResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RegisterDeviceData, RegisterDeviceError, RegisterDeviceResponse, RegisterOrgData, RegisterOrgError, RegisterOrgResponse, RemoveContractGuarantorData, RemoveContractGuarantorError, RemoveContractGuarantorResponse, RestoreProductData, RestoreProductError, RestoreProductResponse, RevealClientPassportData, RevealClientPassportError, RevealClientPassportResponse, RevokePhotoLinkData, RevokePhotoLinkError, RevokePhotoLinkResponse, SecondStepDemoCodeData, SecondStepDemoCodeError, SecondStepDemoCodeResponse, SetContractGuarantorData, SetContractGuarantorError, SetContractGuarantorResponse, SetTariffProductsData, SetTariffProductsError, SetTariffProductsResponse, SignContractOnPaperData, SignContractOnPaperError, SignContractOnPaperResponse, StartContractConfirmData, StartContractConfirmError, StartContractConfirmResponse, StartContractSigningData, StartContractSigningError, StartContractSigningResponse, StartOtpData, StartOtpError, StartOtpResponse, SwitchOrgData, SwitchOrgError, SwitchOrgResponse, UndoImportData, UndoImportError, UndoImportResponse, UpdateClientNoteData, UpdateClientNoteError, UpdateClientNoteResponse, UpdateContractDraftData, UpdateContractDraftError, UpdateContractDraftResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateTariffData, UpdateTariffError, UpdateTariffResponse, UploadImportData, UploadImportError, UploadImportResponse, VerifyContractConfirmData, VerifyContractConfirmError, VerifyContractConfirmResponse, VerifyOtpData, VerifyOtpError, VerifyOtpResponse, VerifySecondStepData, VerifySecondStepError, VerifySecondStepResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -649,6 +649,295 @@ export const quoteTariffMutation = (options?: Partial<Options<QuoteTariffData>>)
     };
     return mutationOptions;
 };
+
+export const getContractDocumentFileQueryKey = (options: Options<GetContractDocumentFileData>) => createQueryKey('getContractDocumentFile', options);
+
+/**
+ * Документ договора по подписанной ссылке (живёт 5 минут)
+ */
+export const getContractDocumentFileOptions = (options: Options<GetContractDocumentFileData>) => queryOptions<unknown, DefaultError, unknown, ReturnType<typeof getContractDocumentFileQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getContractDocumentFile({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getContractDocumentFileQueryKey(options)
+});
+
+export const listContractsQueryKey = (options?: Options<ListContractsData>) => createQueryKey('listContracts', options);
+
+/**
+ * Договоры магазина: поиск по номеру, ФИО и цифрам телефона, фильтр по статусу
+ */
+export const listContractsOptions = (options?: Options<ListContractsData>) => queryOptions<ListContractsResponse, ListContractsError, ListContractsResponse, ReturnType<typeof listContractsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listContracts({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listContractsQueryKey(options)
+});
+
+export const listContractsInfiniteQueryKey = (options?: Options<ListContractsData>): QueryKey<Options<ListContractsData>> => createQueryKey('listContracts', options, true);
+
+/**
+ * Договоры магазина: поиск по номеру, ФИО и цифрам телефона, фильтр по статусу
+ */
+export const listContractsInfiniteOptions = (options?: Options<ListContractsData>) => {
+    const opts = infiniteQueryOptions<ListContractsResponse, ListContractsError, InfiniteData<ListContractsResponse>, QueryKey<Options<ListContractsData>>, number | Pick<QueryKey<Options<ListContractsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListContractsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    offset: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listContracts({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listContractsInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Черновик договора: клиент, товары, условия, срок, взнос, первый платёж
+ */
+export const createContractDraftMutation = (options?: Partial<Options<CreateContractDraftData>>): UseMutationOptions<CreateContractDraftResponse, CreateContractDraftError, Options<CreateContractDraftData>> => {
+    const mutationOptions: UseMutationOptions<CreateContractDraftResponse, CreateContractDraftError, Options<CreateContractDraftData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createContractDraft({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getContractQueryKey = (options: Options<GetContractData>) => createQueryKey('getContract', options);
+
+/**
+ * Договор: товары, график, поручители, подписи, документы, платежи, журнал
+ */
+export const getContractOptions = (options: Options<GetContractData>) => queryOptions<GetContractResponse, GetContractError, GetContractResponse, ReturnType<typeof getContractQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getContract({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getContractQueryKey(options)
+});
+
+/**
+ * Правка черновика целиком (после фиксации условий — нельзя)
+ */
+export const updateContractDraftMutation = (options?: Partial<Options<UpdateContractDraftData>>): UseMutationOptions<UpdateContractDraftResponse, UpdateContractDraftError, Options<UpdateContractDraftData>> => {
+    const mutationOptions: UseMutationOptions<UpdateContractDraftResponse, UpdateContractDraftError, Options<UpdateContractDraftData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateContractDraft({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Убрать поручителя из черновика
+ */
+export const removeContractGuarantorMutation = (options?: Partial<Options<RemoveContractGuarantorData>>): UseMutationOptions<RemoveContractGuarantorResponse, RemoveContractGuarantorError, Options<RemoveContractGuarantorData>> => {
+    const mutationOptions: UseMutationOptions<RemoveContractGuarantorResponse, RemoveContractGuarantorError, Options<RemoveContractGuarantorData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await removeContractGuarantor({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Поручитель черновика (фаза 1 — подпись на бумаге)
+ */
+export const setContractGuarantorMutation = (options?: Partial<Options<SetContractGuarantorData>>): UseMutationOptions<SetContractGuarantorResponse, SetContractGuarantorError, Options<SetContractGuarantorData>> => {
+    const mutationOptions: UseMutationOptions<SetContractGuarantorResponse, SetContractGuarantorError, Options<SetContractGuarantorData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setContractGuarantor({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * «Клиент видел товар» — без этого в шафиитском профиле договор не подписать
+ */
+export const markContractGoodsInspectedMutation = (options?: Partial<Options<MarkContractGoodsInspectedData>>): UseMutationOptions<MarkContractGoodsInspectedResponse, MarkContractGoodsInspectedError, Options<MarkContractGoodsInspectedData>> => {
+    const mutationOptions: UseMutationOptions<MarkContractGoodsInspectedResponse, MarkContractGoodsInspectedError, Options<MarkContractGoodsInspectedData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await markContractGoodsInspected({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Зафиксировать условия: PDF договора, после этого условия не меняются
+ */
+export const startContractSigningMutation = (options?: Partial<Options<StartContractSigningData>>): UseMutationOptions<StartContractSigningResponse, StartContractSigningError, Options<StartContractSigningData>> => {
+    const mutationOptions: UseMutationOptions<StartContractSigningResponse, StartContractSigningError, Options<StartContractSigningData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await startContractSigning({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Подтверждение клиентом: номер, на который он звонит со своего телефона (D-031)
+ */
+export const startContractConfirmMutation = (options?: Partial<Options<StartContractConfirmData>>): UseMutationOptions<StartContractConfirmResponse, StartContractConfirmError, Options<StartContractConfirmData>> => {
+    const mutationOptions: UseMutationOptions<StartContractConfirmResponse, StartContractConfirmError, Options<StartContractConfirmData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await startContractConfirm({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Проверить звонок клиента (или код у провайдера dev); 202 — звонка ещё нет
+ */
+export const verifyContractConfirmMutation = (options?: Partial<Options<VerifyContractConfirmData>>): UseMutationOptions<VerifyContractConfirmResponse, VerifyContractConfirmError, Options<VerifyContractConfirmData>> => {
+    const mutationOptions: UseMutationOptions<VerifyContractConfirmResponse, VerifyContractConfirmError, Options<VerifyContractConfirmData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await verifyContractConfirm({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Подписан на бумаге: фото подписанной страницы (в общий рейтинг не идёт)
+ */
+export const signContractOnPaperMutation = (options?: Partial<Options<SignContractOnPaperData>>): UseMutationOptions<SignContractOnPaperResponse, SignContractOnPaperError, Options<SignContractOnPaperData>> => {
+    const mutationOptions: UseMutationOptions<SignContractOnPaperResponse, SignContractOnPaperError, Options<SignContractOnPaperData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await signContractOnPaper({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Первый взнос и начало договора. Повтор с тем же Idempotency-Key не создаёт второй платёж
+ */
+export const activateContractMutation = (options?: Partial<Options<ActivateContractData>>): UseMutationOptions<ActivateContractResponse, ActivateContractError, Options<ActivateContractData>> => {
+    const mutationOptions: UseMutationOptions<ActivateContractResponse, ActivateContractError, Options<ActivateContractData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await activateContract({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Отмена с причиной: черновик, на подтверждении или сутки без платежей
+ */
+export const cancelContractMutation = (options?: Partial<Options<CancelContractData>>): UseMutationOptions<CancelContractResponse, CancelContractError, Options<CancelContractData>> => {
+    const mutationOptions: UseMutationOptions<CancelContractResponse, CancelContractError, Options<CancelContractData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await cancelContract({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getContractDocumentLinkQueryKey = (options: Options<GetContractDocumentLinkData>) => createQueryKey('getContractDocumentLink', options);
+
+/**
+ * Ссылка на документ договора на 5 минут; каждая выдача — в журнал договора
+ */
+export const getContractDocumentLinkOptions = (options: Options<GetContractDocumentLinkData>) => queryOptions<GetContractDocumentLinkResponse, GetContractDocumentLinkError, GetContractDocumentLinkResponse, ReturnType<typeof getContractDocumentLinkQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getContractDocumentLink({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getContractDocumentLinkQueryKey(options)
+});
 
 export const listProductsQueryKey = (options?: Options<ListProductsData>) => createQueryKey('listProducts', options);
 

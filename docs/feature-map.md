@@ -170,6 +170,46 @@
   `clients.passportReveal`. **Правила:** `CLIENTS` (лимиты, длины),
   `PERSON_LOOKUP`, статус — `ORG_STATUS_RULES.*.lookup`, `.passportReveal`.
 
+## Договоры (E1.4, D-075)
+
+- **Ядро:** `packages/core` — `quoteTariff`, `schedule`, `split` (цена и график),
+  `formatShareBp` («= X % от цены», только ДУМ ЧР). На сервере —
+  `apps/api/src/contracts/pricing.ts` (`priceContract`, `draftPayload`):
+  договор = котировка калькулятора.
+- **API:** `apps/api/src/routes/contracts.ts` — `/v1/org/contracts` (список,
+  черновик), `/:id` (карточка, правка черновика), `/:id/guarantors/:personId`,
+  `/:id/goods-inspected`, `/:id/sign/start` (фиксация условий + PDF),
+  `/:id/confirm/start` и `/confirm/verify` (звонок клиента, у dev — код),
+  `/:id/sign/paper` (фото подписи), `/:id/activate` (взнос, `Idempotency-Key`),
+  `/:id/cancel`, `/:id/documents/:docId` (ссылка на 5 минут) и
+  `/v1/contract-documents/:docId` (байты по подписи). Провайдер звонка — тот же,
+  что у входа (`auth/otp-provider.ts`, `smsru-callcheck.ts`; общий в `app.ts`).
+  PDF — `apps/api/src/contracts/pdf.ts` (pdfkit, Inter TTF).
+- **База:** миграция 0015 — `create_contract_draft`, `update_contract_draft`,
+  `contract_set_guarantor`, `contract_goods_inspected`, `contract_sign_start`,
+  `contract_confirm_start`, `contract_sign_confirm`, `contract_sign_paper`,
+  `contract_activate`, `cancel_contract`, `org_contract_list`,
+  `org_contract_card`, `org_contract_pdf_data`, `org_contract_document`,
+  `contract_file_for_download`; стражи — `contracts_frozen_guard`,
+  `contract_children_frozen_guard` (график, товары, поручители),
+  `contracts_schedule_guard`, `contract_items_goods_guard`,
+  `payments_frozen_guard`; общие — `app_contract_guard`, `app_contract_check`,
+  `app_person_overdue`, `app_goods_forbidden`. Из 0000 —
+  `contracts_sharia_guard`, `contracts_murabaha_guard`, `contracts_price_guard`,
+  цепочка `contract_events`. Роль API в таблицы договора и платежей не пишет.
+- **Тесты:** `apps/api/test/contracts.test.ts` (сценарии, права, изоляция,
+  гонка номеров, повтор взноса, PDF → текст и PNG первой страницы в
+  `docs/shots/phase-1/e1-4/`), `apps/api/src/contracts/pricing.test.ts`
+  (свойства, 3 000 условий), `schema-invariants.test.ts` (заморозка),
+  `rls.test.ts`, `permissions.test.ts`.
+- **Тексты:** `t.contracts` (мастер, список, карточка, журнал, пункты
+  договора, шаблон PDF `t.contracts.pdf`), `t.api.contracts`,
+  `t.domain.actionPhrase`. **Права:** `contracts.view`, `contracts.create`,
+  `contracts.sign`, `contracts.cancel`, `contracts.overrideOverdue`,
+  `payments.record`. **Правила:** `CONTRACTS` (`packages/rules/src/contracts.ts`:
+  подтверждение, паспорт, поручитель, лимиты, номер, запрещённые товары, срок
+  ссылки), `ORG_STATUS_RULES.*.paymentsRecord`.
+
 ## Компоненты приложений (телефон)
 
 - **Код:** `packages/ui-native/src` (общие для `apps/client`, `apps/business`).

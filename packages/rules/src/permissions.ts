@@ -13,6 +13,7 @@ import { ORG_ROLES, PLATFORM_ROLES } from "./roles";
 const EVERY = ORG_ROLES;
 const EDITORS = ["owner", "manager"] as const satisfies readonly OrgRole[];
 const OWNER = ["owner"] as const satisfies readonly OrgRole[];
+const TILL = ["owner", "manager", "cashier"] as const satisfies readonly OrgRole[];
 
 /** Действия сотрудника в кабинете магазина. */
 export const ORG_ACTIONS = {
@@ -40,9 +41,20 @@ export const ORG_ACTIONS = {
   "clients.edit": EDITORS,
   /** Открыть паспорт клиента полностью (запись в журнал, D-074). */
   "clients.passportReveal": EDITORS,
+  /** Смотреть договоры, их график, журнал и PDF. */
+  "contracts.view": EVERY,
+  /** Оформить договор: черновик, товары, условия, поручители, отправить на подтверждение (03 §2). */
+  "contracts.create": EDITORS,
+  /** Принять подтверждение клиента: звонок или подписанная бумага (E1.4, D-075). */
+  "contracts.sign": EDITORS,
+  /** Отменить договор: черновик или 24 ч без платежей; продавец — только свой (03 §2). */
+  "contracts.cancel": EDITORS,
+  /** Оформить клиенту с просрочкой в этом магазине новый договор (HAL-61) — с причиной. */
+  "contracts.overrideOverdue": OWNER,
+  /** Принять деньги: первый взнос, позже — платежи по графику (03 §2). */
+  "payments.record": TILL,
   /** Разделы, которых ещё нет: видимость в меню. */
   "today.view": EVERY,
-  "contracts.view": EVERY,
   "reports.view": EVERY,
   "staff.manage": OWNER,
   /** Видеть причину решения админки по магазину (отказ, блокировка). */
@@ -69,8 +81,13 @@ export const ORG_ACTION_NEEDS = {
   "clients.create": "lookup",
   "clients.edit": "write",
   "clients.passportReveal": "passportReveal",
-  "today.view": "read",
   "contracts.view": "read",
+  "contracts.create": "write",
+  "contracts.sign": "write",
+  "contracts.cancel": "write",
+  "contracts.overrideOverdue": "write",
+  "payments.record": "paymentsRecord",
+  "today.view": "read",
   "reports.view": "read",
   "staff.manage": "write",
   "org.reviewNote": "read",

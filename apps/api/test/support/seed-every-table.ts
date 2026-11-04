@@ -10,11 +10,12 @@ export const extraIds = {
   review: "70000000-0000-0000-0000-00000000000a",
   product: "80000000-0000-0000-0000-00000000000a",
   importId: "90000000-0000-0000-0000-00000000000a",
+  draft: "40000000-0000-0000-0000-0000000000cc",
 } as const;
 
 export async function seedEveryTable(admin: pg.Pool): Promise<void> {
   const { orgA, ownerA, clientUser, clientPerson, contractA, murabaha } = ids;
-  const { file, payment, review, product, importId } = extraIds;
+  const { file, payment, review, product, importId, draft } = extraIds;
   await admin.query(
     `insert into categories (slug, name) values ('phones', 'Телефоны');
      insert into holidays (day, name) values ('2026-12-31', 'Новый год');
@@ -31,8 +32,14 @@ export async function seedEveryTable(admin: pg.Pool): Promise<void> {
      insert into lookup_grants (org_id, person_id, requested_by, method) values ('${orgA}', '${clientPerson}', '${ownerA}', 'push');
      insert into files (id, bucket, key, mime, size_bytes, sha256, visibility, org_id)
        values ('${file}', 'private', 'a/contract.pdf', 'application/pdf', 1000, 'synthetic-sha', 'private', '${orgA}');
-     insert into contract_items (contract_id, name, unit_price, amount) values ('${contractA}', 'Смартфон', 4599000, 4599000);
-     insert into contract_guarantors (contract_id, person_id) values ('${contractA}', '${clientPerson}');
+     -- Товар договора A уже есть (seedBase); поручитель — у черновика: в подписанный
+     -- договор поручителя не добавить (0015).
+     insert into contracts (id, org_id, number, person_id, created_by, tariff_snapshot, cash_price, down_payment,
+         financed_amount, markup_amount, total_price, installments_total, term_months, payment_day, first_due_date,
+         remaining_total)
+       values ('${draft}', '${orgA}', 'А-000002', '${clientPerson}', '${ownerA}', '{}', 4599000, 1000000, 3599000,
+         647800, 5246800, 4246800, 6, 5, '2026-12-05', 4246800);
+     insert into contract_guarantors (contract_id, person_id) values ('${draft}', '${clientPerson}');
      insert into contract_documents (contract_id, kind, file_id, sha256) values ('${contractA}', 'contract_pdf', '${file}', 'synthetic-sha');
      insert into contract_signatures (contract_id, signer_person_id, role, method, document_sha256)
        values ('${contractA}', '${clientPerson}', 'client', 'otp', 'synthetic-sha');

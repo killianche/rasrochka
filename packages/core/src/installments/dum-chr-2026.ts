@@ -37,8 +37,9 @@ function capFor(termMonths: number): number | null {
   return null;
 }
 
-/** 1409 bp → «14,09%», 1250 → «12,5%», 1200 → «12%» (текст для магазина, не для клиента). */
-function bpText(bp: bigint): string {
+/** 1409 bp → «14,09%», 1250 → «12,5%», 1200 → «12%» (только ДУМ ЧР: «наценка = X % от цены»). */
+export function formatShareBp(value: number | bigint): string {
+  const bp = BigInt(value);
   const whole = groupDigits(bp / 100n);
   const cents = bp % 100n;
   if (cents === 0n) return `${whole}%`;
@@ -63,7 +64,7 @@ export function checkDumChr2026({ price, markup, termMonths }: DumChrInput): Dum
   } else if (markup > divRound(price * BigInt(capBp), BP_SCALE * RUB) * RUB) {
     warnings.push({
       code: "dum_chr_cap",
-      text: t.core.dum.markupOver(bpText(shareBp), bpText(BigInt(capBp))),
+      text: t.core.dum.markupOver(formatShareBp(shareBp), formatShareBp(BigInt(capBp))),
     });
   }
   if (markup * 3n > price) {

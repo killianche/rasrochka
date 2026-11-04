@@ -551,4 +551,8 @@ export const payments = pgTable("payments", {
   idempotencyKey: uuid("idempotency_key").notNull().unique("payments_idempotency_key_key"),
   deviceRecordedAt: tstz("device_recorded_at"),
   createdAt: createdAt(),
+  // Первый взнос — не по графику (0015).
+  kind: text("kind", { enum: ["regular", "down_payment"] })
+    .notNull()
+    .default("regular"),
 }).enableRLS();

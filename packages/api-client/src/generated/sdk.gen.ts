@@ -4,8 +4,8 @@ import * as z from 'zod';
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddProductPhotoData, AddProductPhotoErrors, AddProductPhotoResponses, AdminAuditData, AdminAuditErrors, AdminAuditResponses, AdminGetOrgData, AdminGetOrgErrors, AdminGetOrgResponses, AdminListOrgsData, AdminListOrgsErrors, AdminListOrgsResponses, AdminOverviewData, AdminOverviewErrors, AdminOverviewResponses, AdminReviewOrgData, AdminReviewOrgErrors, AdminReviewOrgResponses, ApplyImportData, ApplyImportErrors, ApplyImportResponses, ArchiveProductData, ArchiveProductErrors, ArchiveProductResponses, BulkProductsData, BulkProductsErrors, BulkProductsResponses, CreateClientData, CreateClientErrors, CreateClientResponses, CreatePhotoLinkData, CreatePhotoLinkErrors, CreatePhotoLinkResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreateTariffData, CreateTariffErrors, CreateTariffResponses, DeleteProductPhotoData, DeleteProductPhotoErrors, DeleteProductPhotoResponses, ExportProductsData, ExportProductsErrors, ExportProductsResponses, GetClientData, GetClientErrors, GetClientResponses, GetFileData, GetFileResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetImportData, GetImportErrors, GetImportResponses, GetMeData, GetMeErrors, GetMeResponses, GetProductData, GetProductErrors, GetProductResponses, GetTariffData, GetTariffErrors, GetTariffResponses, ImportErrorsFileData, ImportErrorsFileErrors, ImportErrorsFileResponses, LinkClientData, LinkClientErrors, LinkClientResponses, ListClientsData, ListClientsErrors, ListClientsResponses, ListImportsData, ListImportsErrors, ListImportsResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListTariffProductsData, ListTariffProductsErrors, ListTariffProductsResponses, ListTariffsData, ListTariffsErrors, ListTariffsResponses, LogoutData, LogoutErrors, LogoutResponses, LookupPersonData, LookupPersonErrors, LookupPersonResponses, LookupProductsData, LookupProductsErrors, LookupProductsResponses, MapImportData, MapImportErrors, MapImportResponses, OrderProductPhotosData, OrderProductPhotosErrors, OrderProductPhotosResponses, PhotoLinkInfoData, PhotoLinkInfoErrors, PhotoLinkInfoResponses, PhotoLinkUploadData, PhotoLinkUploadErrors, PhotoLinkUploadResponses, ProductsTemplateData, ProductsTemplateErrors, ProductsTemplateResponses, QuoteTariffData, QuoteTariffErrors, QuoteTariffResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RegisterDeviceData, RegisterDeviceErrors, RegisterDeviceResponses, RegisterOrgData, RegisterOrgErrors, RegisterOrgResponses, RestoreProductData, RestoreProductErrors, RestoreProductResponses, RevealClientPassportData, RevealClientPassportErrors, RevealClientPassportResponses, RevokePhotoLinkData, RevokePhotoLinkErrors, RevokePhotoLinkResponses, SecondStepDemoCodeData, SecondStepDemoCodeErrors, SecondStepDemoCodeResponses, SetTariffProductsData, SetTariffProductsErrors, SetTariffProductsResponses, StartOtpData, StartOtpErrors, StartOtpResponses, SwitchOrgData, SwitchOrgErrors, SwitchOrgResponses, UndoImportData, UndoImportErrors, UndoImportResponses, UpdateClientNoteData, UpdateClientNoteErrors, UpdateClientNoteResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdateTariffData, UpdateTariffErrors, UpdateTariffResponses, UploadImportData, UploadImportErrors, UploadImportResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses, VerifySecondStepData, VerifySecondStepErrors, VerifySecondStepResponses } from './types.gen';
-import { zAddProductPhotoBody, zAddProductPhotoPath, zAddProductPhotoResponse, zAdminAuditQuery, zAdminAuditResponse, zAdminGetOrgPath, zAdminGetOrgResponse, zAdminListOrgsQuery, zAdminListOrgsResponse, zAdminOverviewResponse, zAdminReviewOrgBody, zAdminReviewOrgPath, zAdminReviewOrgResponse, zApplyImportBody, zApplyImportPath, zApplyImportResponse, zArchiveProductPath, zArchiveProductResponse, zBulkProductsBody, zBulkProductsResponse, zCreateClientBody, zCreateClientResponse, zCreatePhotoLinkPath, zCreatePhotoLinkResponse, zCreateProductBody, zCreateProductResponse, zCreateTariffBody, zCreateTariffResponse, zDeleteProductPhotoPath, zDeleteProductPhotoResponse, zExportProductsResponse, zGetClientPath, zGetClientResponse, zGetFilePath, zGetFileQuery, zGetHealthResponse, zGetImportPath, zGetImportResponse, zGetMeResponse, zGetProductPath, zGetProductResponse, zGetTariffPath, zGetTariffResponse, zImportErrorsFilePath, zImportErrorsFileResponse, zLinkClientBody, zLinkClientResponse, zListClientsQuery, zListClientsResponse, zListImportsResponse, zListProductsQuery, zListProductsResponse, zListTariffProductsPath, zListTariffProductsResponse, zListTariffsResponse, zLogoutBody, zLogoutResponse, zLookupPersonBody, zLookupPersonResponse, zLookupProductsBody, zLookupProductsResponse, zMapImportBody, zMapImportPath, zMapImportResponse, zOrderProductPhotosBody, zOrderProductPhotosPath, zOrderProductPhotosResponse, zPhotoLinkInfoResponse, zPhotoLinkUploadBody, zPhotoLinkUploadResponse, zProductsTemplateResponse, zQuoteTariffBody, zQuoteTariffPath, zQuoteTariffResponse, zRefreshSessionBody, zRefreshSessionResponse, zRegisterDeviceBody, zRegisterDeviceResponse, zRegisterOrgBody, zRegisterOrgResponse, zRestoreProductPath, zRestoreProductResponse, zRevealClientPassportPath, zRevealClientPassportResponse, zRevokePhotoLinkPath, zRevokePhotoLinkResponse, zSecondStepDemoCodeResponse, zSetTariffProductsBody, zSetTariffProductsPath, zSetTariffProductsResponse, zStartOtpBody, zStartOtpResponse, zSwitchOrgBody, zSwitchOrgResponse, zUndoImportPath, zUndoImportResponse, zUpdateClientNoteBody, zUpdateClientNotePath, zUpdateClientNoteResponse, zUpdateProductBody, zUpdateProductPath, zUpdateProductResponse, zUpdateTariffBody, zUpdateTariffPath, zUpdateTariffResponse, zUploadImportBody, zUploadImportResponse, zVerifyOtpBody, zVerifyOtpResponse, zVerifySecondStepBody, zVerifySecondStepResponse } from './zod.gen';
+import type { ActivateContractData, ActivateContractErrors, ActivateContractResponses, AddProductPhotoData, AddProductPhotoErrors, AddProductPhotoResponses, AdminAuditData, AdminAuditErrors, AdminAuditResponses, AdminGetOrgData, AdminGetOrgErrors, AdminGetOrgResponses, AdminListOrgsData, AdminListOrgsErrors, AdminListOrgsResponses, AdminOverviewData, AdminOverviewErrors, AdminOverviewResponses, AdminReviewOrgData, AdminReviewOrgErrors, AdminReviewOrgResponses, ApplyImportData, ApplyImportErrors, ApplyImportResponses, ArchiveProductData, ArchiveProductErrors, ArchiveProductResponses, BulkProductsData, BulkProductsErrors, BulkProductsResponses, CancelContractData, CancelContractErrors, CancelContractResponses, CreateClientData, CreateClientErrors, CreateClientResponses, CreateContractDraftData, CreateContractDraftErrors, CreateContractDraftResponses, CreatePhotoLinkData, CreatePhotoLinkErrors, CreatePhotoLinkResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreateTariffData, CreateTariffErrors, CreateTariffResponses, DeleteProductPhotoData, DeleteProductPhotoErrors, DeleteProductPhotoResponses, ExportProductsData, ExportProductsErrors, ExportProductsResponses, GetClientData, GetClientErrors, GetClientResponses, GetContractData, GetContractDocumentFileData, GetContractDocumentFileResponses, GetContractDocumentLinkData, GetContractDocumentLinkErrors, GetContractDocumentLinkResponses, GetContractErrors, GetContractResponses, GetFileData, GetFileResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetImportData, GetImportErrors, GetImportResponses, GetMeData, GetMeErrors, GetMeResponses, GetProductData, GetProductErrors, GetProductResponses, GetTariffData, GetTariffErrors, GetTariffResponses, ImportErrorsFileData, ImportErrorsFileErrors, ImportErrorsFileResponses, LinkClientData, LinkClientErrors, LinkClientResponses, ListClientsData, ListClientsErrors, ListClientsResponses, ListContractsData, ListContractsErrors, ListContractsResponses, ListImportsData, ListImportsErrors, ListImportsResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListTariffProductsData, ListTariffProductsErrors, ListTariffProductsResponses, ListTariffsData, ListTariffsErrors, ListTariffsResponses, LogoutData, LogoutErrors, LogoutResponses, LookupPersonData, LookupPersonErrors, LookupPersonResponses, LookupProductsData, LookupProductsErrors, LookupProductsResponses, MapImportData, MapImportErrors, MapImportResponses, MarkContractGoodsInspectedData, MarkContractGoodsInspectedErrors, MarkContractGoodsInspectedResponses, OrderProductPhotosData, OrderProductPhotosErrors, OrderProductPhotosResponses, PhotoLinkInfoData, PhotoLinkInfoErrors, PhotoLinkInfoResponses, PhotoLinkUploadData, PhotoLinkUploadErrors, PhotoLinkUploadResponses, ProductsTemplateData, ProductsTemplateErrors, ProductsTemplateResponses, QuoteTariffData, QuoteTariffErrors, QuoteTariffResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RegisterDeviceData, RegisterDeviceErrors, RegisterDeviceResponses, RegisterOrgData, RegisterOrgErrors, RegisterOrgResponses, RemoveContractGuarantorData, RemoveContractGuarantorErrors, RemoveContractGuarantorResponses, RestoreProductData, RestoreProductErrors, RestoreProductResponses, RevealClientPassportData, RevealClientPassportErrors, RevealClientPassportResponses, RevokePhotoLinkData, RevokePhotoLinkErrors, RevokePhotoLinkResponses, SecondStepDemoCodeData, SecondStepDemoCodeErrors, SecondStepDemoCodeResponses, SetContractGuarantorData, SetContractGuarantorErrors, SetContractGuarantorResponses, SetTariffProductsData, SetTariffProductsErrors, SetTariffProductsResponses, SignContractOnPaperData, SignContractOnPaperErrors, SignContractOnPaperResponses, StartContractConfirmData, StartContractConfirmErrors, StartContractConfirmResponses, StartContractSigningData, StartContractSigningErrors, StartContractSigningResponses, StartOtpData, StartOtpErrors, StartOtpResponses, SwitchOrgData, SwitchOrgErrors, SwitchOrgResponses, UndoImportData, UndoImportErrors, UndoImportResponses, UpdateClientNoteData, UpdateClientNoteErrors, UpdateClientNoteResponses, UpdateContractDraftData, UpdateContractDraftErrors, UpdateContractDraftResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdateTariffData, UpdateTariffErrors, UpdateTariffResponses, UploadImportData, UploadImportErrors, UploadImportResponses, VerifyContractConfirmData, VerifyContractConfirmErrors, VerifyContractConfirmResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses, VerifySecondStepData, VerifySecondStepErrors, VerifySecondStepResponses } from './types.gen';
+import { zActivateContractBody, zActivateContractHeaders, zActivateContractPath, zActivateContractResponse, zAddProductPhotoBody, zAddProductPhotoPath, zAddProductPhotoResponse, zAdminAuditQuery, zAdminAuditResponse, zAdminGetOrgPath, zAdminGetOrgResponse, zAdminListOrgsQuery, zAdminListOrgsResponse, zAdminOverviewResponse, zAdminReviewOrgBody, zAdminReviewOrgPath, zAdminReviewOrgResponse, zApplyImportBody, zApplyImportPath, zApplyImportResponse, zArchiveProductPath, zArchiveProductResponse, zBulkProductsBody, zBulkProductsResponse, zCancelContractBody, zCancelContractPath, zCancelContractResponse, zCreateClientBody, zCreateClientResponse, zCreateContractDraftBody, zCreateContractDraftResponse, zCreatePhotoLinkPath, zCreatePhotoLinkResponse, zCreateProductBody, zCreateProductResponse, zCreateTariffBody, zCreateTariffResponse, zDeleteProductPhotoPath, zDeleteProductPhotoResponse, zExportProductsResponse, zGetClientPath, zGetClientResponse, zGetContractDocumentFilePath, zGetContractDocumentFileQuery, zGetContractDocumentLinkPath, zGetContractDocumentLinkResponse, zGetContractPath, zGetContractResponse, zGetFilePath, zGetFileQuery, zGetHealthResponse, zGetImportPath, zGetImportResponse, zGetMeResponse, zGetProductPath, zGetProductResponse, zGetTariffPath, zGetTariffResponse, zImportErrorsFilePath, zImportErrorsFileResponse, zLinkClientBody, zLinkClientResponse, zListClientsQuery, zListClientsResponse, zListContractsQuery, zListContractsResponse, zListImportsResponse, zListProductsQuery, zListProductsResponse, zListTariffProductsPath, zListTariffProductsResponse, zListTariffsResponse, zLogoutBody, zLogoutResponse, zLookupPersonBody, zLookupPersonResponse, zLookupProductsBody, zLookupProductsResponse, zMapImportBody, zMapImportPath, zMapImportResponse, zMarkContractGoodsInspectedPath, zMarkContractGoodsInspectedResponse, zOrderProductPhotosBody, zOrderProductPhotosPath, zOrderProductPhotosResponse, zPhotoLinkInfoResponse, zPhotoLinkUploadBody, zPhotoLinkUploadResponse, zProductsTemplateResponse, zQuoteTariffBody, zQuoteTariffPath, zQuoteTariffResponse, zRefreshSessionBody, zRefreshSessionResponse, zRegisterDeviceBody, zRegisterDeviceResponse, zRegisterOrgBody, zRegisterOrgResponse, zRemoveContractGuarantorPath, zRemoveContractGuarantorResponse, zRestoreProductPath, zRestoreProductResponse, zRevealClientPassportPath, zRevealClientPassportResponse, zRevokePhotoLinkPath, zRevokePhotoLinkResponse, zSecondStepDemoCodeResponse, zSetContractGuarantorBody, zSetContractGuarantorPath, zSetContractGuarantorResponse, zSetTariffProductsBody, zSetTariffProductsPath, zSetTariffProductsResponse, zSignContractOnPaperBody, zSignContractOnPaperPath, zSignContractOnPaperResponse, zStartContractConfirmPath, zStartContractConfirmResponse, zStartContractSigningPath, zStartContractSigningResponse, zStartOtpBody, zStartOtpResponse, zSwitchOrgBody, zSwitchOrgResponse, zUndoImportPath, zUndoImportResponse, zUpdateClientNoteBody, zUpdateClientNotePath, zUpdateClientNoteResponse, zUpdateContractDraftBody, zUpdateContractDraftPath, zUpdateContractDraftResponse, zUpdateProductBody, zUpdateProductPath, zUpdateProductResponse, zUpdateTariffBody, zUpdateTariffPath, zUpdateTariffResponse, zUploadImportBody, zUploadImportResponse, zVerifyContractConfirmBody, zVerifyContractConfirmPath, zVerifyContractConfirmResponse, zVerifyOtpBody, zVerifyOtpResponse, zVerifySecondStepBody, zVerifySecondStepResponse } from './zod.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -532,6 +532,258 @@ export const quoteTariff = <ThrowOnError extends boolean = false>(options: Optio
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Документ договора по подписанной ссылке (живёт 5 минут)
+ */
+export const getContractDocumentFile = <ThrowOnError extends boolean = false>(options: Options<GetContractDocumentFileData, ThrowOnError>): RequestResult<GetContractDocumentFileResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetContractDocumentFileResponses, unknown, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zGetContractDocumentFilePath,
+        query: zGetContractDocumentFileQuery
+    }).parseAsync(data),
+    url: '/v1/contract-documents/{docId}',
+    ...options
+});
+
+/**
+ * Договоры магазина: поиск по номеру, ФИО и цифрам телефона, фильтр по статусу
+ */
+export const listContracts = <ThrowOnError extends boolean = false>(options?: Options<ListContractsData, ThrowOnError>): RequestResult<ListContractsResponses, ListContractsErrors, ThrowOnError> => (options?.client ?? client).get<ListContractsResponses, ListContractsErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: z.never().optional(),
+        query: zListContractsQuery.optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zListContractsResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/contracts',
+    ...options
+});
+
+/**
+ * Черновик договора: клиент, товары, условия, срок, взнос, первый платёж
+ */
+export const createContractDraft = <ThrowOnError extends boolean = false>(options: Options<CreateContractDraftData, ThrowOnError>): RequestResult<CreateContractDraftResponses, CreateContractDraftErrors, ThrowOnError> => (options.client ?? client).post<CreateContractDraftResponses, CreateContractDraftErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zCreateContractDraftBody,
+        path: z.never().optional(),
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zCreateContractDraftResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/contracts',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Договор: товары, график, поручители, подписи, документы, платежи, журнал
+ */
+export const getContract = <ThrowOnError extends boolean = false>(options: Options<GetContractData, ThrowOnError>): RequestResult<GetContractResponses, GetContractErrors, ThrowOnError> => (options.client ?? client).get<GetContractResponses, GetContractErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zGetContractPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zGetContractResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/contracts/{id}',
+    ...options
+});
+
+/**
+ * Правка черновика целиком (после фиксации условий — нельзя)
+ */
+export const updateContractDraft = <ThrowOnError extends boolean = false>(options: Options<UpdateContractDraftData, ThrowOnError>): RequestResult<UpdateContractDraftResponses, UpdateContractDraftErrors, ThrowOnError> => (options.client ?? client).put<UpdateContractDraftResponses, UpdateContractDraftErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zUpdateContractDraftBody,
+        path: zUpdateContractDraftPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zUpdateContractDraftResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/contracts/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Убрать поручителя из черновика
+ */
+export const removeContractGuarantor = <ThrowOnError extends boolean = false>(options: Options<RemoveContractGuarantorData, ThrowOnError>): RequestResult<RemoveContractGuarantorResponses, RemoveContractGuarantorErrors, ThrowOnError> => (options.client ?? client).delete<RemoveContractGuarantorResponses, RemoveContractGuarantorErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zRemoveContractGuarantorPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zRemoveContractGuarantorResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/contracts/{id}/guarantors/{personId}',
+    ...options
+});
+
+/**
+ * Поручитель черновика (фаза 1 — подпись на бумаге)
+ */
+export const setContractGuarantor = <ThrowOnError extends boolean = false>(options: Options<SetContractGuarantorData, ThrowOnError>): RequestResult<SetContractGuarantorResponses, SetContractGuarantorErrors, ThrowOnError> => (options.client ?? client).put<SetContractGuarantorResponses, SetContractGuarantorErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zSetContractGuarantorBody,
+        path: zSetContractGuarantorPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zSetContractGuarantorResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/contracts/{id}/guarantors/{personId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * «Клиент видел товар» — без этого в шафиитском профиле договор не подписать
+ */
+export const markContractGoodsInspected = <ThrowOnError extends boolean = false>(options: Options<MarkContractGoodsInspectedData, ThrowOnError>): RequestResult<MarkContractGoodsInspectedResponses, MarkContractGoodsInspectedErrors, ThrowOnError> => (options.client ?? client).post<MarkContractGoodsInspectedResponses, MarkContractGoodsInspectedErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zMarkContractGoodsInspectedPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zMarkContractGoodsInspectedResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/contracts/{id}/goods-inspected',
+    ...options
+});
+
+/**
+ * Зафиксировать условия: PDF договора, после этого условия не меняются
+ */
+export const startContractSigning = <ThrowOnError extends boolean = false>(options: Options<StartContractSigningData, ThrowOnError>): RequestResult<StartContractSigningResponses, StartContractSigningErrors, ThrowOnError> => (options.client ?? client).post<StartContractSigningResponses, StartContractSigningErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zStartContractSigningPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zStartContractSigningResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/contracts/{id}/sign/start',
+    ...options
+});
+
+/**
+ * Подтверждение клиентом: номер, на который он звонит со своего телефона (D-031)
+ */
+export const startContractConfirm = <ThrowOnError extends boolean = false>(options: Options<StartContractConfirmData, ThrowOnError>): RequestResult<StartContractConfirmResponses, StartContractConfirmErrors, ThrowOnError> => (options.client ?? client).post<StartContractConfirmResponses, StartContractConfirmErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zStartContractConfirmPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zStartContractConfirmResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/contracts/{id}/confirm/start',
+    ...options
+});
+
+/**
+ * Проверить звонок клиента (или код у провайдера dev); 202 — звонка ещё нет
+ */
+export const verifyContractConfirm = <ThrowOnError extends boolean = false>(options: Options<VerifyContractConfirmData, ThrowOnError>): RequestResult<VerifyContractConfirmResponses, VerifyContractConfirmErrors, ThrowOnError> => (options.client ?? client).post<VerifyContractConfirmResponses, VerifyContractConfirmErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zVerifyContractConfirmBody,
+        path: zVerifyContractConfirmPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zVerifyContractConfirmResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/contracts/{id}/confirm/verify',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Подписан на бумаге: фото подписанной страницы (в общий рейтинг не идёт)
+ */
+export const signContractOnPaper = <ThrowOnError extends boolean = false>(options: Options<SignContractOnPaperData, ThrowOnError>): RequestResult<SignContractOnPaperResponses, SignContractOnPaperErrors, ThrowOnError> => (options.client ?? client).post<SignContractOnPaperResponses, SignContractOnPaperErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zSignContractOnPaperBody,
+        path: zSignContractOnPaperPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zSignContractOnPaperResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/contracts/{id}/sign/paper',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Первый взнос и начало договора. Повтор с тем же Idempotency-Key не создаёт второй платёж
+ */
+export const activateContract = <ThrowOnError extends boolean = false>(options: Options<ActivateContractData, ThrowOnError>): RequestResult<ActivateContractResponses, ActivateContractErrors, ThrowOnError> => (options.client ?? client).post<ActivateContractResponses, ActivateContractErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zActivateContractBody,
+        headers: zActivateContractHeaders,
+        path: zActivateContractPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zActivateContractResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/contracts/{id}/activate',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Отмена с причиной: черновик, на подтверждении или сутки без платежей
+ */
+export const cancelContract = <ThrowOnError extends boolean = false>(options: Options<CancelContractData, ThrowOnError>): RequestResult<CancelContractResponses, CancelContractErrors, ThrowOnError> => (options.client ?? client).post<CancelContractResponses, CancelContractErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zCancelContractBody,
+        path: zCancelContractPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zCancelContractResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/contracts/{id}/cancel',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Ссылка на документ договора на 5 минут; каждая выдача — в журнал договора
+ */
+export const getContractDocumentLink = <ThrowOnError extends boolean = false>(options: Options<GetContractDocumentLinkData, ThrowOnError>): RequestResult<GetContractDocumentLinkResponses, GetContractDocumentLinkErrors, ThrowOnError> => (options.client ?? client).get<GetContractDocumentLinkResponses, GetContractDocumentLinkErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zGetContractDocumentLinkPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zGetContractDocumentLinkResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/contracts/{id}/documents/{docId}',
+    ...options
 });
 
 /**

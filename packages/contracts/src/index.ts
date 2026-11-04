@@ -3,6 +3,7 @@
 export * from "./admin";
 export * from "./auth";
 export * from "./clients";
+export * from "./contracts";
 export * from "./errors";
 export * from "./health";
 export * from "./imports";

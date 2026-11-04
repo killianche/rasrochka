@@ -8,6 +8,7 @@ export {
   type DumChrInput,
   type DumChrWarning,
   type DumChrWarningCode,
+  formatShareBp,
 } from "./installments/dum-chr-2026";
 export {
   type MarkupBase,

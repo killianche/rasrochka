@@ -189,8 +189,58 @@ describe("инварианты цены", () => {
            where id = $1`,
           [ids.contractA],
         ),
-        "P0001",
-        "Нельзя увеличить стоимость подписанного договора",
+        "RS412",
+        "условия после отправки на подпись не меняются",
+      );
+    });
+  });
+
+  it("у подписанного договора не меняются ни даты, ни суммы платежей, ни товары (Ш-1)", async () => {
+    await step(async (c) => {
+      await expectPgError(
+        c.query(
+          "update installments set due_date = due_date + 30 where contract_id = $1 and seq = 1",
+          [ids.contractA],
+        ),
+        "RS412",
+        "после отправки договора на подпись не меняется",
+      );
+    });
+    await step(async (c) => {
+      // Переложить сумму между платежами — итог тот же, но график другой.
+      await expectPgError(
+        c.query(
+          "update installments set amount = amount + case seq when 1 then 100 when 2 then -100 end where contract_id = $1 and seq in (1, 2)",
+          [ids.contractA],
+        ),
+        "RS412",
+        "после отправки договора на подпись не меняется",
+      );
+    });
+    await step(async (c) => {
+      await expectPgError(
+        c.query(
+          "insert into installments (contract_id, seq, due_date, amount) values ($1, 7, '2027-06-05', 100)",
+          [ids.contractA],
+        ),
+        "RS412",
+        "после отправки договора на подпись не меняется",
+      );
+    });
+    await step(async (c) => {
+      await expectPgError(
+        c.query("update contracts set first_due_date = first_due_date + 1 where id = $1", [
+          ids.contractA,
+        ]),
+        "RS412",
+        "условия после отправки на подпись не меняются",
+      );
+    });
+    await step(async (c) => {
+      await expectPgError(
+        c.query("update contracts set status = 'draft' where id = $1", [ids.contractA]),
+        "RS412",
+        "невозможен",
       );
     });
   });
@@ -217,7 +267,13 @@ describe("инварианты цены", () => {
     await step(async (c) => {
       await expectPgError(
         c.query(
-          `update contracts set clauses = '{"charity_pledge":{"amount":50000}}' where id = $1`,
+          `insert into contracts (org_id, number, person_id, created_by, tariff_snapshot, cash_price,
+             down_payment, financed_amount, markup_amount, total_price, installments_total, term_months,
+             payment_day, first_due_date, remaining_total, clauses)
+           select org_id, 'А-900001', person_id, created_by, '{}', cash_price, down_payment,
+             financed_amount, markup_amount, total_price, installments_total, term_months, payment_day,
+             first_due_date, remaining_total, '{"charity_pledge":{"amount":50000}}'
+             from contracts where id = $1`,
           [ids.contractA],
         ),
         "P0001",
