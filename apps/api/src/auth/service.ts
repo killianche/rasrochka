@@ -377,6 +377,8 @@ export class AuthService {
         );
       }
       const tokens = await this.createSession(tx, user.id, app, client);
+      // persons под RLS (0012): человек видит только себя — в своём контексте.
+      await applyRlsContext(tx, { userId: user.id, orgId: null, surface: app });
       const [person] = await tx
         .select({ id: persons.id })
         .from(persons)

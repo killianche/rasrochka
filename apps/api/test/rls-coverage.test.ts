@@ -15,8 +15,6 @@ const WITHOUT_RLS: Record<string, string> = {
   devices: "модуль входа: регистрация push-токена своей сессии",
   otp_codes: "модуль входа: коды до появления пользователя",
   admin_totp_attempts: "модуль входа: попытки второго шага админа до контекста (0010)",
-  persons: "люди глобальны, доступ только через функции API (docs/11 §5)",
-  person_phones: "телефоны людей — как persons (docs/11 §5)",
 };
 
 let t: TestDatabase;

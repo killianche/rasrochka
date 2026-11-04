@@ -430,6 +430,23 @@ export const zRegisterOrgResponse = z.object({
     })
 });
 
+export const zLookupPersonBody = z.object({
+    phone: z.string().min(1).max(32)
+});
+
+/**
+ * Default Response
+ */
+export const zLookupPersonResponse = z.object({
+    found: z.boolean(),
+    person: z.object({
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+        displayName: z.string(),
+        isClient: z.boolean()
+    }).nullable(),
+    leftToday: z.int().gte(0).lte(9007199254740991)
+});
+
 /**
  * Default Response
  */

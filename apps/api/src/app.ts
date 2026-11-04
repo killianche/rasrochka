@@ -37,6 +37,7 @@ import { healthRoutes } from "./routes/health";
 import { importRoutes } from "./routes/imports";
 import { meRoutes } from "./routes/me";
 import { orgRoutes } from "./routes/orgs";
+import { personRoutes } from "./routes/persons";
 import { photoLinkRoutes } from "./routes/photo-links";
 import { productRoutes } from "./routes/products";
 import { tariffRoutes } from "./routes/tariffs";
@@ -128,6 +129,7 @@ export function buildApp({
       await v1.register(adminRoutes, { authenticate: requireAuth, db });
       await v1.register(meRoutes, { authenticate: requireAuth });
       await v1.register(orgRoutes, { authenticate: requireAuth });
+      await v1.register(personRoutes, { authenticate: requireAuth });
       await v1.register(tariffRoutes, { authenticate: requireAuth });
       await v1.register(productRoutes, { authenticate: requireAuth, storage: files, urls });
       await v1.register(fileRoutes, { db, storage: files, urls });

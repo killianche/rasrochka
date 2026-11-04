@@ -1170,6 +1170,89 @@ export type RegisterOrgResponses = {
 
 export type RegisterOrgResponse = RegisterOrgResponses[keyof RegisterOrgResponses];
 
+export type LookupPersonData = {
+    body: {
+        /**
+         * Мобильный номер клиента в любой записи: +7 928 …, 8 928 …
+         */
+        phone: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/org/persons/lookup';
+};
+
+export type LookupPersonErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type LookupPersonError = LookupPersonErrors[keyof LookupPersonErrors];
+
+export type LookupPersonResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        found: boolean;
+        person: {
+            /**
+             * Только если человек уже ваш клиент; чужой id магазину не отдаётся
+             */
+            id: string | null;
+            /**
+             * Имя и первая буква фамилии: «Мурад А.»
+             */
+            displayName: string;
+            /**
+             * Уже клиент вашего магазина
+             */
+            isClient: boolean;
+        } | null;
+        leftToday: number;
+    };
+};
+
+export type LookupPersonResponse = LookupPersonResponses[keyof LookupPersonResponses];
+
 export type ListTariffsData = {
     body?: never;
     path?: never;
