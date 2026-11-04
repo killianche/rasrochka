@@ -17,7 +17,8 @@ export type CoreErrorCode =
   | "nothing_to_pay"
   | "amount_exceeds_remaining"
   | "nothing_to_restructure"
-  | "debt_increase_forbidden";
+  | "debt_increase_forbidden"
+  | "discount_out_of_range";
 
 export class CoreError extends Error {
   override readonly name = "CoreError";

@@ -7,6 +7,7 @@ declare module "*/installments.reference.mjs" {
     due: string;
     amount: number;
     paid: number;
+    waived?: number;
   }
   export interface RefQuote {
     price: number;
@@ -48,6 +49,25 @@ declare module "*/installments.reference.mjs" {
     rows: RefRow[],
     opts: { fromSeq: number; newCount: number; firstDue: string; paymentRound?: number },
   ): { rest: number; rows: RefRow[] };
+  type RefAllocation = { seq: number; amount: number };
+  export function earlyPayoff(
+    rows: RefRow[],
+    discount?: number,
+  ): {
+    pay: number;
+    discount: number;
+    allocations: RefAllocation[];
+    waivers: RefAllocation[];
+    rows: RefRow[];
+  };
+  export function waiveFromEnd(
+    rows: RefRow[],
+    amount: number,
+  ): { amount: number; waivers: RefAllocation[]; rows: RefRow[]; closes: boolean };
+  export function returnFull(
+    rows: RefRow[],
+    down: number,
+  ): { annulled: number; refund: number; waivers: RefAllocation[]; rows: RefRow[] };
   export function checkDumChr2026(input: {
     price: number;
     markup: number;

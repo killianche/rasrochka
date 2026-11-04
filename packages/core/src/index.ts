@@ -4,6 +4,7 @@ export { formatRub, parseRubInput, rubAccessibilityLabel, rubInputText } from ".
 export {
   type AllocateResult,
   allocate,
+  openOf,
   type ReplayPayment,
   type ReplayResult,
   remainingOf,
@@ -26,6 +27,16 @@ export {
   markup,
   type PriceRange,
 } from "./installments/markup";
+export {
+  type EarlyPayoffResult,
+  earlyPayoff,
+  openSummary,
+  type ReturnFullResult,
+  returnFull,
+  type ScheduleSummary,
+  type WaiveResult,
+  waiveFromEnd,
+} from "./installments/operations";
 export { downRange, type Quote, type QuoteInput, quote } from "./installments/quote";
 export {
   type RestructureOptions,

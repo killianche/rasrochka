@@ -4,7 +4,7 @@
 import { t } from "@rasrochka/texts";
 import { CoreError } from "../errors";
 import { RUB } from "../money";
-import { remainingOf } from "./allocate";
+import { openOf, remainingOf } from "./allocate";
 import { schedule } from "./schedule";
 import { split } from "./split";
 import type { InstallmentRow } from "./types";
@@ -39,15 +39,18 @@ export function restructure(
   rows: readonly InstallmentRow[],
   { fromSeq, newCount, firstDue, paymentRound = 50n * RUB }: RestructureOptions,
 ): RestructureResult {
-  const moves = (r: InstallmentRow) => r.seq >= fromSeq && r.paid < r.amount;
+  const moves = (r: InstallmentRow) => r.seq >= fromSeq && openOf(r) > 0n;
   const keep = rows.filter((r) => !moves(r)).map((r) => ({ ...r }));
   const open = rows.filter(moves);
   if (open.length === 0) {
     throw new CoreError("nothing_to_restructure", t.core.calc.nothingToReschedule);
   }
   const rest = remainingOf(open);
-  // Частично оплаченный платёж закрываем на оплаченную сумму, остаток уходит в новый график.
-  const closedPartials = open.filter((r) => r.paid > 0n).map((r) => ({ ...r, amount: r.paid }));
+  // Частично оплаченный (или частично прощённый) платёж закрываем на оплаченное и
+  // списанное — эти суммы остаются на своей дате; открытое уходит в новый график.
+  const closedPartials = open
+    .filter((r) => r.paid + (r.waived ?? 0n) > 0n)
+    .map((r) => ({ ...r, amount: r.paid + (r.waived ?? 0n) }));
   // Оставшиеся строки уже есть в базе — номера не переписываем; новые идут после наибольшего,
   // чтобы номера активных строк не повторялись (installments_active_seq), в т. ч. после
   // разнесения «с конца» и сторно, когда оплачен поздний платёж при открытом раннем.

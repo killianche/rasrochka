@@ -118,22 +118,25 @@ export function schedule(q, firstDue /* 'YYYY-MM-DD' */) {
   return rows;
 }
 
+/** Открыто по строке: не оплачено и не списано магазином (waived — скидка, прощение, возврат). */
+export const openOf = (r) => r.amount - r.paid - (r.waived ?? 0);
+
 /** Разнесение платежа: по порядку (FIFO) или с конца графика. */
 export function allocate(rows, amount, order = "fifo") {
-  const left = rows.reduce((s, r) => s + (r.amount - r.paid), 0);
+  const left = rows.reduce((s, r) => s + openOf(r), 0);
   if (amount <= 0) throw new Error("сумма платежа > 0");
   if (amount > left) throw new Error(`платёж ${amount} больше остатка ${left}: используйте досрочное погашение`);
   const idx = rows.map((_, i) => i);
   if (order === "from_end") {
     // Сначала текущий просроченный/ближайший платёж, затем — с конца графика.
-    const firstOpen = rows.findIndex((r) => r.paid < r.amount);
+    const firstOpen = rows.findIndex((r) => openOf(r) > 0);
     idx.splice(0, idx.length, firstOpen, ...rows.map((_, i) => i).filter((i) => i !== firstOpen).reverse());
   }
   const out = [];
   let a = amount;
   for (const i of idx) {
     if (a === 0) break;
-    const open = rows[i].amount - rows[i].paid;
+    const open = openOf(rows[i]);
     if (open <= 0) continue;
     const x = Math.min(open, a);
     rows[i].paid += x;
@@ -145,11 +148,12 @@ export function allocate(rows, amount, order = "fifo") {
 
 /** Реструктуризация: остаток переносится на новые даты; общий долг НЕ растёт. */
 export function restructure(rows, { fromSeq, newCount, firstDue, paymentRound = 50 * RUB }) {
-  const keep = rows.filter((r) => r.seq < fromSeq || r.paid >= r.amount);
-  const open = rows.filter((r) => r.seq >= fromSeq && r.paid < r.amount);
-  const rest = open.reduce((s, r) => s + (r.amount - r.paid), 0);
-  // Частично оплаченный платёж закрываем на оплаченную сумму, остаток уходит в новый график.
-  const closedPartials = open.filter((r) => r.paid > 0).map((r) => ({ ...r, amount: r.paid }));
+  const keep = rows.filter((r) => r.seq < fromSeq || openOf(r) <= 0);
+  const open = rows.filter((r) => r.seq >= fromSeq && openOf(r) > 0);
+  const rest = open.reduce((s, r) => s + openOf(r), 0);
+  // Частично оплаченный (или прощённый) платёж закрываем на оплаченное и списанное, открытое — в новый график.
+  const settled = (r) => r.paid + (r.waived ?? 0);
+  const closedPartials = open.filter((r) => settled(r) > 0).map((r) => ({ ...r, amount: settled(r) }));
   // Оставшиеся строки уже есть в базе — их номера не переписываем; новые идут после наибольшего,
   // чтобы номера активных строк не повторялись (installments_active_seq), в т. ч. после
   // разнесения «с конца» и сторно, когда оплачен поздний платёж при открытом раннем.
@@ -162,6 +166,56 @@ export function restructure(rows, { fromSeq, newCount, firstDue, paymentRound = 
   if (after > before) throw new Error("реструктуризация увеличила долг — запрещено");
   const byDueThenSeq = (a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : a.seq - b.seq);
   return { rest, rows: [...kept, ...fresh].sort(byDueThenSeq) };
+}
+
+// ---------------------------------------------------------------- операции после подписи (04 §7, D-083)
+// Подписанная сумма графика не меняется: долг уменьшают только списания (waived).
+
+/** Списать amount с последних платежей; мутирует rows, возвращает [{seq, amount}]. */
+function waiveTail(rows, amount) {
+  const out = [];
+  let a = amount;
+  for (let i = rows.length - 1; i >= 0 && a > 0; i--) {
+    const x = Math.min(openOf(rows[i]), a);
+    if (x <= 0) continue;
+    rows[i].waived = (rows[i].waived ?? 0) + x;
+    a -= x;
+    out.push({ seq: rows[i].seq, amount: x });
+  }
+  return out;
+}
+
+const leftOf = (rows) => rows.reduce((s, r) => s + openOf(r), 0);
+
+/** Досрочно весь остаток: скидка магазина (0 ≤ скидка < остатка) — с конца, остальное — платёж FIFO. */
+export function earlyPayoff(rows, discount = 0) {
+  const left = leftOf(rows);
+  if (left <= 0) throw new Error("график полностью оплачен");
+  if (discount < 0 || discount >= left) throw new Error("скидка — от 0 и меньше остатка");
+  const next = rows.map((r) => ({ ...r }));
+  const waivers = waiveTail(next, discount);
+  const allocations = allocate(next, left - discount);
+  return { pay: left - discount, discount, allocations, waivers, rows: next };
+}
+
+/** Прощение части долга / уменьшение цены (арш): с последних платежей, 0 < сумма ≤ остатка. */
+export function waiveFromEnd(rows, amount) {
+  const left = leftOf(rows);
+  if (left <= 0) throw new Error("график полностью оплачен");
+  if (amount <= 0) throw new Error("сумма > 0");
+  if (amount > left) throw new Error("сумма больше остатка");
+  const next = rows.map((r) => ({ ...r }));
+  const waivers = waiveTail(next, amount);
+  return { amount, waivers, rows: next, closes: amount === left };
+}
+
+/** Возврат всего товара: остаток аннулирован, к возврату — взнос и всё оплаченное (HAL-80/81). */
+export function returnFull(rows, down) {
+  if (down < 0) throw new Error("взнос не отрицательный");
+  const next = rows.map((r) => ({ ...r }));
+  const annulled = leftOf(next);
+  const waivers = waiveTail(next, annulled);
+  return { annulled, refund: down + next.reduce((s, r) => s + r.paid, 0), waivers, rows: next };
 }
 
 // ---------------------------------------------------------------- примеры
@@ -250,3 +304,21 @@ const c2 = checkDumChr2026({ price: q10.price, markup: q10.markup, termMonths: 6
 console.log(`  проверка: 12% от 45 990 ₽ = 5 518,80 ₽, наценка ${fmt(q10.markup)} → ${say(c2)} (разница 20 коп. — округление до рубля)`);
 const c3 = checkDumChr2026({ price: 10000 * RUB, markup: q1b.markup, termMonths: 3 });
 console.log(`  пример 1б на 3 мес (наценка ${fmt(q1b.markup)} на цену 10 000 ₽) → ${say(c3)}`);
+
+// 11–14. Операции после подписи (04 §7, D-083): долг не растёт, сумма графика та же.
+const total = (rows) => rows.reduce((s, r) => s + r.amount, 0);
+const rows11 = schedule(q2, "2026-12-05");
+allocate(rows11, rows11[0].amount);
+const p11 = earlyPayoff(rows11, 2000 * RUB);
+console.log(`\nПример 11 — досрочно после 1-го платежа со скидкой: остаток ${fmt(leftOf(rows11))}, скидка ${fmt(p11.discount)} (с последнего платежа №${p11.waivers[0].seq}) → платёж ${fmt(p11.pay)}; после — остаток ${fmt(leftOf(p11.rows))}, сумма графика ${fmt(total(p11.rows))} = ${fmt(total(rows11))}`);
+const w12 = waiveFromEnd(rows11, 3000 * RUB);
+console.log(`Пример 12 — магазин простил ${fmt(w12.amount)}: списано ${w12.waivers.map((x) => `№${x.seq} ${fmt(x.amount)}`).join(", ")}; долг ${fmt(leftOf(rows11))} → ${fmt(leftOf(w12.rows))}, ближайший платёж тот же ${fmt(openOf(w12.rows[1]))}`);
+const rows13 = schedule(q2, "2026-12-05");
+allocate(rows13, rows13[0].amount + rows13[1].amount);
+const r13 = returnFull(rows13, q2.down);
+console.log(`Пример 13 — возврат товара после 2 платежей: аннулировано ${fmt(r13.annulled)}, вернуть клиенту ${fmt(r13.refund)} (взнос ${fmt(q2.down)} + платежи), удержаний нет`);
+const rows14 = schedule(q2, "2026-12-05");
+allocate(rows14, rows14[0].amount + 3000 * RUB);
+Object.assign(rows14.at(-1), waiveFromEnd(rows14, 500 * RUB).rows.at(-1)); // раньше магазин простил 500 ₽
+const r14 = restructure(rows14, { fromSeq: 2, newCount: 8, firstDue: "2027-01-10" });
+console.log(`Пример 14 — отсрочка: частично оплаченный №2 закрыт на 3 000 ₽, прощённые 500 ₽ остались за №${rows14.at(-1).seq}; долг ${fmt(leftOf(rows14))} → ${fmt(leftOf(r14.rows))}, сумма графика ${fmt(total(rows14))} → ${fmt(total(r14.rows))}`);

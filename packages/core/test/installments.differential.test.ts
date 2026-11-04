@@ -4,12 +4,15 @@ import { describe, expect, it } from "vitest";
 import {
   allocate,
   checkDumChr2026,
+  earlyPayoff,
   markup,
   type Quote,
   quote,
   restructure,
+  returnFull,
   schedule,
   split,
+  waiveFromEnd,
 } from "../src/index";
 import {
   dateArb,
@@ -19,6 +22,7 @@ import {
   type RefQuoteInput,
   roundArb,
   rowsArb,
+  rowsWithWaivedArb,
   termArb,
   toCoreQuoteInput,
   toCoreRows,
@@ -209,7 +213,7 @@ describe("ядро = эталон", () => {
   it("restructure: любой этап оплаты, любой fromSeq, ядро не мутирует вход", () => {
     const o = outcomes();
     // fromSeq — в пределах графика и на один дальше (тогда переносить нечего).
-    const rowsAndFrom = rowsArb.chain((rows) =>
+    const rowsAndFrom = rowsWithWaivedArb.chain((rows) =>
       fc.tuple(fc.constant(rows), fc.integer({ min: 0, max: rows.length + 1 })),
     );
     fc.assert(
@@ -239,7 +243,7 @@ describe("ядро = эталон", () => {
                 }),
               // Переносить нечего: эталон падает на делении нуля, ядро говорит прямо.
               (e) =>
-                rows.some((r) => r.seq >= fromSeq && r.paid < r.amount)
+                rows.some((r) => r.seq >= fromSeq && r.paid + (r.waived ?? 0) < r.amount)
                   ? codeForReferenceError(e)
                   : "nothing_to_restructure",
             ),
@@ -250,6 +254,36 @@ describe("ядро = эталон", () => {
       { numRuns: RUNS },
     );
     expect(o.seen.same).toBeGreaterThan(RUNS * 0.5);
+    expect(o.seen.both_threw).toBeGreaterThan(0);
+  });
+
+  it("операции после подписи (D-083): досрочка, прощение, возврат — то же, что эталон", () => {
+    const o = outcomes();
+    fc.assert(
+      fc.property(rowsWithWaivedArb, fc.integer({ min: -10, max: 20_000_000 }), (rows, amount) => {
+        const coreRows = toCoreRows(rows);
+        const snapshot = structuredClone(coreRows);
+        const cases: [() => unknown, () => unknown][] = [
+          [
+            () => ref.earlyPayoff(structuredClone(rows), amount),
+            () => earlyPayoff(coreRows, BigInt(amount)),
+          ],
+          [() => ref.earlyPayoff(structuredClone(rows)), () => earlyPayoff(coreRows)],
+          [
+            () => ref.waiveFromEnd(structuredClone(rows), amount),
+            () => waiveFromEnd(coreRows, BigInt(amount)),
+          ],
+          [
+            () => ref.returnFull(structuredClone(rows), amount),
+            () => returnFull(coreRows, BigInt(amount)),
+          ],
+        ];
+        for (const [runRef, runCore] of cases) o.add(sameAsReference(runRef, runCore));
+        expect(coreRows).toEqual(snapshot);
+      }),
+      { numRuns: RUNS },
+    );
+    expect(o.seen.same).toBeGreaterThan(RUNS);
     expect(o.seen.both_threw).toBeGreaterThan(0);
   });
 

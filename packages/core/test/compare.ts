@@ -29,6 +29,11 @@ const REFERENCE_ERRORS: [RegExp, CoreErrorCode][] = [
   [/^сумма платежа > 0/, "amount_not_positive"],
   [/^платёж .* больше остатка/, "amount_exceeds_remaining"],
   [/^реструктуризация увеличила долг/, "debt_increase_forbidden"],
+  [/^график полностью оплачен/, "nothing_to_pay"],
+  [/^скидка — от 0 и меньше остатка/, "discount_out_of_range"],
+  [/^сумма > 0/, "amount_not_positive"],
+  [/^сумма больше остатка/, "amount_exceeds_remaining"],
+  [/^взнос не отрицательный/, "invalid_argument"],
 ];
 
 export function codeForReferenceError(error: Error): CoreErrorCode {

@@ -12,13 +12,16 @@ export interface AllocateResult {
   allocations: Allocation[];
 }
 
-/** Неоплаченный остаток графика. */
+/** Открыто по строке: не оплачено и не списано. */
+export const openOf = (r: InstallmentRow): bigint => r.amount - r.paid - (r.waived ?? 0n);
+
+/** Остаток долга по графику: не оплачено и не списано. */
 export const remainingOf = (rows: readonly InstallmentRow[]): bigint =>
-  rows.reduce((s, r) => s + (r.amount - r.paid), 0n);
+  rows.reduce((s, r) => s + openOf(r), 0n);
 
 /** «С конца»: сначала первый неоплаченный (текущий или просроченный), затем с конца графика. */
 function fromEnd(rows: InstallmentRow[]): InstallmentRow[] {
-  const first = rows.findIndex((r) => r.paid < r.amount);
+  const first = rows.findIndex((r) => openOf(r) > 0n);
   const others = rows.filter((_, i) => i !== first).reverse();
   return [...rows.slice(first, first + 1), ...others];
 }
@@ -50,7 +53,7 @@ export function allocate(
   let rest = amount;
   for (const row of order === "from_end" ? fromEnd(next) : next) {
     if (rest === 0n) break;
-    const open = row.amount - row.paid;
+    const open = openOf(row);
     if (open <= 0n) continue;
     // biome-ignore lint/complexity/useMathMinMax: Math.min не принимает bigint
     const part = open < rest ? open : rest;

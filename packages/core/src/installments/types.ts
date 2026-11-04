@@ -7,6 +7,8 @@ export interface InstallmentRow {
   due: string;
   amount: bigint;
   paid: bigint;
+  /** Списано магазином (скидка, прощение, возврат, D-083); нет — 0. Не уменьшается. */
+  waived?: bigint;
 }
 
 /** Часть платежа, легшая на строку графика. */

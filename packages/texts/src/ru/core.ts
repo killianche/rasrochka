@@ -17,6 +17,13 @@ export const core = {
     exceeds: (amount: string, left: string) =>
       `Платёж ${amount} больше остатка ${left}: используйте досрочное погашение`,
   },
+  /** Операции над договором после подписи (D-083). */
+  operations: {
+    discountRange: (left: string) =>
+      `Скидка — от 0 и меньше остатка ${left}: простить весь остаток — «Простить часть»`,
+    amountPositive: "Сумма должна быть больше нуля",
+    amountOver: (amount: string, left: string) => `Сумма ${amount} больше остатка ${left}`,
+  },
   dueDate: {
     format: (text: string) => `Дата платежа должна быть в виде ГГГГ-ММ-ДД: ${text}`,
     day: "День платежа — с 1 по 28, чтобы дата не прыгала по концу месяца",

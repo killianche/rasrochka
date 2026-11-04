@@ -213,6 +213,7 @@ export interface RefRow {
   due: string;
   amount: number;
   paid: number;
+  waived?: number;
 }
 
 /** График в любом состоянии оплаты: строки не оплачены, оплачены частично или целиком. */
@@ -241,7 +242,25 @@ export const rowsArb: fc.Arbitrary<RefRow[]> = fc
   );
 
 export const toCoreRows = (rows: readonly RefRow[]): InstallmentRow[] =>
-  rows.map((r) => ({ ...r, amount: BigInt(r.amount), paid: BigInt(r.paid) }));
+  rows.map(({ waived, ...r }) => ({
+    ...r,
+    amount: BigInt(r.amount),
+    paid: BigInt(r.paid),
+    ...(waived === undefined ? {} : { waived: BigInt(waived) }),
+  }));
+
+/** График, где магазин раньше что-то простил (D-083): списание — часть открытого. */
+export const rowsWithWaivedArb: fc.Arbitrary<RefRow[]> = rowsArb.chain((rows) =>
+  fc
+    .array(fc.integer({ min: 0, max: 1000 }), { minLength: rows.length, maxLength: rows.length })
+    .map((shares) =>
+      rows.map((r, i) => {
+        const share = shares[i] ?? 0;
+        const waived = Math.floor(((r.amount - r.paid) * share) / 2000);
+        return share % 3 === 0 ? r : { ...r, waived };
+      }),
+    ),
+);
 
 export const leftOfRef = (rows: readonly RefRow[]): number =>
   rows.reduce((s, r) => s + r.amount - r.paid, 0);
