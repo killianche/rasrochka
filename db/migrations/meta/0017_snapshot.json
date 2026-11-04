@@ -1,5 +1,5 @@
 {
-  "id": "2328096c-7fa4-441f-baad-6e3baaf0e6bc",
+  "id": "f08d8304-23a2-4957-99f5-869c0e5aedf4",
   "prevId": "faa075dc-be4d-496a-8421-349509139c79",
   "version": "7",
   "dialect": "postgresql",
@@ -1326,6 +1326,12 @@
         "reversal_code": {
           "name": "reversal_code",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "confirmed_at": {
+          "name": "confirmed_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },

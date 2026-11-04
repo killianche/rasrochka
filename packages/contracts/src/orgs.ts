@@ -59,3 +59,14 @@ export const orgRegisterResponseSchema = z.object({
 
 export type OrgRegisterBody = z.infer<typeof orgRegisterBodySchema>;
 export type OrgRegisterResponse = z.infer<typeof orgRegisterResponseSchema>;
+
+/** Сотрудники своего магазина — для фильтров («кто оформил», касса). */
+export const orgMembersResponseSchema = z.object({
+  items: z.array(
+    z.object({
+      userId: z.uuid(),
+      name: z.string().nullable(),
+      role: z.enum(["owner", "manager", "cashier", "viewer"]),
+    }),
+  ),
+});

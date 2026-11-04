@@ -103,7 +103,9 @@ export const ORG_ACTION_NEEDS = {
   "contracts.cancel": "write",
   "contracts.overrideOverdue": "write",
   "payments.accept": "paymentsRecord",
-  "payments.reverse": "paymentsRecord",
+  // Сторно увеличивает долг клиента — только магазину, который может менять
+  // данные: приостановленный принимает платежи, но не сторнирует (ревью E1.5а, п. 9).
+  "payments.reverse": "write",
   "payments.confirmClaim": "paymentsRecord",
   "cash.view": "read",
   "today.view": "read",

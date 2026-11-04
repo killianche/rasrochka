@@ -9,6 +9,7 @@ import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { authOf } from "../auth/authenticate";
 import { normalizePhone } from "../auth/phone";
+import { sqlState } from "../db/sql-state";
 import { ApiError, errorResponseSchema } from "../http/errors";
 import { BEARER } from "./auth";
 
@@ -95,14 +96,3 @@ export const orgRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandl
     },
   );
 };
-
-/** SQLSTATE ошибки PostgreSQL сквозь обёртки Drizzle (DrizzleQueryError.cause). */
-function sqlState(error: unknown): string | undefined {
-  let current: unknown = error;
-  for (let depth = 0; depth < 5 && current instanceof Error; depth++) {
-    const code = (current as { code?: unknown }).code;
-    if (typeof code === "string" && /^[0-9A-Z]{5}$/.test(code)) return code;
-    current = current.cause;
-  }
-  return undefined;
-}

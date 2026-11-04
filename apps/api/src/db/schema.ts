@@ -555,6 +555,8 @@ export const payments = pgTable("payments", {
   reversalReason: text("reversal_reason"),
   /** Код причины сторно — PAYMENTS.reverse.reasons (0017). */
   reversalCode: text("reversal_code"),
+  /** Когда деньги приняты в кассу (0017): касса за день, срок сторно своим. */
+  confirmedAt: tstz("confirmed_at"),
   // Ключ создаёт устройство: повтор из офлайн-очереди не задваивает платёж.
   idempotencyKey: uuid("idempotency_key").notNull().unique("payments_idempotency_key_key"),
   deviceRecordedAt: tstz("device_recorded_at"),

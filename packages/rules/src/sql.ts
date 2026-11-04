@@ -6,12 +6,13 @@ import { CONTRACTS } from "./contracts";
 import { ADMIN_STEP, CLIENTS, PERSON_LOOKUP, PRODUCTS, REGISTRATION, REVIEW } from "./limits";
 import { ORG_STATUS_RULES } from "./org-status";
 import { CASH, PAYMENTS } from "./payments";
-import { ORG_ACTIONS, PLATFORM_ACTIONS } from "./permissions";
+import { ORG_ACTION_NEEDS, ORG_ACTIONS, PLATFORM_ACTIONS } from "./permissions";
 
 export function sqlRules() {
   return {
     orgStatus: ORG_STATUS_RULES,
     orgActions: ORG_ACTIONS,
+    orgActionNeeds: ORG_ACTION_NEEDS,
     platformActions: PLATFORM_ACTIONS,
     personLookup: PERSON_LOOKUP,
     registration: REGISTRATION,

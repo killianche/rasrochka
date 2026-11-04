@@ -38,7 +38,68 @@ alter table public.payments add constraint payments_reversal_reason
 alter table public.payments add constraint payments_reversal_code
   check (reversal_code is null or kind = 'regular');
 --> statement-breakpoint
-create index payments_org_day on public.payments (org_id, paid_on, received_by) where status in ('confirmed', 'reversed');
+-- Когда деньги приняты в кассу (приём, подтверждение «я оплатил»): касса за
+-- день и срок сторно своим считаются от неё, а не от даты, которую указал
+-- покупатель (ревью E1.5а, п. 4).
+alter table public.payments add column confirmed_at timestamptz;
+--> statement-breakpoint
+update public.payments set confirmed_at = created_at where status in ('confirmed', 'reversed');
+--> statement-breakpoint
+alter table public.payments add constraint payments_confirmed_at
+  check (status not in ('confirmed', 'reversed') or confirmed_at is not null);
+--> statement-breakpoint
+create index payments_org_confirmed on public.payments (org_id, confirmed_at) where confirmed_at is not null;
+--> statement-breakpoint
+-- Касса — по московскому дню приёма.
+create or replace function public.app_msk_day(p_at timestamptz) returns date
+language sql immutable
+set search_path = pg_catalog, pg_temp
+as $$ select (p_at at time zone 'Europe/Moscow')::date $$;
+--> statement-breakpoint
+-- Право действия магазина и что оно требует от статуса магазина — из правил
+-- (ORG_ACTIONS, ORG_ACTION_NEEDS), а не своей строкой в каждой функции.
+create or replace function public.app_action_guard(p_action text) returns text
+language plpgsql stable security definer
+set search_path = pg_catalog, pg_temp
+as $$
+declare v_need text := public.app_rules() -> 'orgActionNeeds' ->> p_action;
+begin
+  if v_need is null then
+    raise exception 'app_action_guard: нет правила %', p_action using errcode = 'P0002';
+  end if;
+  return public.app_contract_guard(p_action, v_need);
+end
+$$;
+--> statement-breakpoint
+revoke all on function public.app_action_guard(text) from public;
+--> statement-breakpoint
+-- Замок договора до расчёта разнесения в API (ревью E1.5а, п. 2): параллельные
+-- приём, сторно и подтверждение одного договора идут по очереди, и API
+-- разносит по свежему графику. По платежу — замок его договора.
+create or replace function public.payment_lock(p_contract uuid, p_payment uuid) returns uuid
+language plpgsql volatile security definer
+set search_path = pg_catalog, pg_temp
+as $$
+declare
+  v_contract uuid := p_contract;
+  c public.contracts;
+begin
+  perform public.app_action_guard('contracts.view');
+  if v_contract is null then
+    select p.contract_id into v_contract from public.payments p
+     where p.id = p_payment and p.org_id = public.app_org();
+    if v_contract is null then
+      raise exception 'payments: платежа нет' using errcode = 'RS404';
+    end if;
+  end if;
+  c := public.app_contract_lock(v_contract);
+  return c.id;
+end
+$$;
+--> statement-breakpoint
+revoke all on function public.payment_lock(uuid, uuid) from public;
+--> statement-breakpoint
+grant execute on function public.payment_lock(uuid, uuid) to app_api;
 --> statement-breakpoint
 revoke insert, update, delete on public.notifications from app_api;
 --> statement-breakpoint
@@ -120,6 +181,22 @@ begin
   end if;
   if new.status = 'completed' and new.remaining_total <> 0 then
     raise exception 'Договор %: завершён только при нулевом остатке', old.number using errcode = 'RS412';
+  end if;
+  return new;
+end
+$$;
+--> statement-breakpoint
+
+-- График сверяется при начале договора («на подписи» → «действует»), а не
+-- при возврате завершённого в «действует» после сторно: у завершённого первая
+-- дата обычно уже прошла (ревью E1.5а, п. 1).
+create or replace function public.contracts_schedule_guard() returns trigger
+language plpgsql
+set search_path = pg_catalog, pg_temp
+as $$
+begin
+  if new.status = 'active' and old.status = 'awaiting_signature' and new.source <> 'import' then
+    perform public.app_contract_check(new.id);
   end if;
   return new;
 end
@@ -214,8 +291,14 @@ declare
   v_n int := 0;
 begin
   for v_id in select c.id from public.contracts c where c.status = 'active' order by c.id loop
-    perform public.app_contract_recalc(v_id);
-    v_n := v_n + 1;
+    -- Сбой одного договора (например, разнесение не сходится) не роняет
+    -- остальные: предупреждение в журнал PostgreSQL (ревью E1.5а, п. 8).
+    begin
+      perform public.app_contract_recalc(v_id);
+      v_n := v_n + 1;
+    exception when others then
+      raise warning 'app_overdue_nightly: договор %: %', v_id, sqlerrm;
+    end;
   end loop;
   return v_n;
 end
@@ -323,7 +406,7 @@ declare
   v_id uuid;
   v_note uuid;
 begin
-  perform public.app_contract_guard('payments.accept', 'paymentsRecord');
+  perform public.app_action_guard('payments.accept');
   if p_key is null then
     raise exception 'payments: нужен ключ повтора' using errcode = '22023';
   end if;
@@ -352,9 +435,9 @@ begin
     raise exception 'payments: больше очередного платежа' using errcode = 'RSP03';
   end if;
   insert into public.payments (org_id, contract_id, amount, paid_on, method, source, status,
-                               received_by, idempotency_key, kind, comment)
+                               received_by, idempotency_key, kind, comment, confirmed_at)
   values (c.org_id, p_contract, p_amount, public.app_msk_today(), p_method, 'merchant', 'confirmed',
-          public.app_user(), p_key, 'regular', nullif(p_comment, ''))
+          public.app_user(), p_key, 'regular', nullif(p_comment, ''), now())
   returning id into v_id;
   perform public.app_payment_allocate(c, v_id, p_allocations);
   c := public.app_contract_recalc(p_contract);
@@ -388,7 +471,7 @@ declare
   r record;
   v_note uuid;
 begin
-  v_role := public.app_contract_guard('payments.reverse', 'paymentsRecord');
+  v_role := public.app_action_guard('payments.reverse');
   select * into p from public.payments where id = p_payment and org_id = public.app_org();
   if p.id is null then
     raise exception 'payments: платежа нет' using errcode = 'RS404';
@@ -405,7 +488,7 @@ begin
     if p.received_by is distinct from public.app_user() then
       raise exception 'payments: сторно чужого платежа' using errcode = 'RSP04';
     end if;
-    if p.paid_on < public.app_msk_today() - public.app_rule_int('payments.reverse.ownDays') then
+    if public.app_msk_day(p.confirmed_at) < public.app_msk_today() - public.app_rule_int('payments.reverse.ownDays') then
       raise exception 'payments: сторно позже срока' using errcode = 'RSP05';
     end if;
   end if;
@@ -471,6 +554,7 @@ begin
   end if;
   if p_key is null or p_amount is null or p_amount <= 0 or p_method not in ('card_transfer', 'bank_transfer')
      or p_paid_on is null or p_paid_on > public.app_msk_today()
+     or p_paid_on < public.app_msk_today() - public.app_rule_int('payments.claimMaxAgeDays')
      or pg_catalog.length(coalesce(p_comment, '')) > public.app_rule_int('payments.commentMax') then
     raise exception 'payments: сумма, способ или дата' using errcode = '22023';
   end if;
@@ -483,6 +567,9 @@ begin
   end if;
   if c.status <> 'active' then
     raise exception 'payments: договор не действует' using errcode = 'RS412';
+  end if;
+  if p_paid_on < coalesce(public.app_msk_day(c.activated_at), p_paid_on) then
+    raise exception 'payments: оплата раньше начала договора' using errcode = '22023';
   end if;
   if p_amount > c.remaining_total then
     raise exception 'payments: больше остатка' using errcode = 'RSP02';
@@ -523,7 +610,7 @@ declare
   c public.contracts;
   v_note uuid;
 begin
-  perform public.app_contract_guard('payments.confirmClaim', 'paymentsRecord');
+  perform public.app_action_guard('payments.confirmClaim');
   select * into p from public.payments where id = p_payment and org_id = public.app_org();
   if p.id is null then
     raise exception 'payments: платежа нет' using errcode = 'RS404';
@@ -553,7 +640,8 @@ begin
   if p.amount > c.remaining_total then
     raise exception 'payments: больше остатка' using errcode = 'RSP02';
   end if;
-  update public.payments set status = 'confirmed', received_by = public.app_user() where id = p_payment;
+  update public.payments set status = 'confirmed', received_by = public.app_user(), confirmed_at = now()
+   where id = p_payment;
   perform public.app_payment_allocate(c, p_payment, p_allocations);
   c := public.app_contract_recalc(c.id);
   perform public.app_contract_event(c, 'payment.claim_confirmed', pg_catalog.jsonb_build_object(
@@ -607,14 +695,14 @@ begin
     raise exception 'contracts: клиент ещё не подтвердил договор' using errcode = 'RSC09';
   end if;
   if c.down_payment > 0 then
-    perform public.app_contract_guard('payments.accept', 'paymentsRecord');
+    perform public.app_action_guard('payments.accept');
     if p_method is null or not (public.app_rule('contracts.downMethods') ? p_method) then
       raise exception 'contracts: способ взноса' using errcode = '22023';
     end if;
     insert into public.payments (org_id, contract_id, amount, paid_on, method, source, status,
-                                 received_by, idempotency_key, kind)
+                                 received_by, idempotency_key, kind, confirmed_at)
     values (c.org_id, p_id, c.down_payment, public.app_msk_today(), p_method, 'merchant', 'confirmed',
-            public.app_user(), p_key, 'down_payment')
+            public.app_user(), p_key, 'down_payment', now())
     returning id into v_payment;
   end if;
   update public.contracts set status = 'active', activated_at = now(), signed_on = public.app_msk_today(),
@@ -697,7 +785,7 @@ set search_path = pg_catalog, pg_temp
 as $$
 declare v_today date := public.app_msk_today();
 begin
-  perform public.app_contract_guard('today.view', 'read');
+  perform public.app_action_guard('today.view');
   return pg_catalog.jsonb_build_object(
     'claims', coalesce((
       select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(

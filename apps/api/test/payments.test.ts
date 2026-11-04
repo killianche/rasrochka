@@ -13,6 +13,7 @@ import {
   bearer,
   type CapturedCodes,
   login,
+  type MemoryStorage,
   ownerWithStore,
   randomPhone,
   startApp,
@@ -38,12 +39,13 @@ class CapturedSms implements SmsSender {
 
 let t: TestDatabase;
 let codes: CapturedCodes;
+let storage: MemoryStorage;
 let app: App;
 const sms = new CapturedSms();
 
 beforeAll(async () => {
   t = await createTestDatabase();
-  ({ app, codes } = await startApp(t, { env: KEYS, sms }));
+  ({ app, codes, storage } = await startApp(t, { env: KEYS, sms }));
 });
 
 afterAll(async () => {
@@ -359,7 +361,11 @@ describe("сторно", () => {
     const c = await t.adminPool.connect();
     try {
       await c.query("set session_replication_role = replica");
-      await c.query("update payments set paid_on = paid_on - 1 where id = $1", [yesterday.id]);
+      // Срок сторно своим — от дня приёма в кассу (confirmed_at), не от даты клиента.
+      await c.query(
+        "update payments set confirmed_at = confirmed_at - interval '1 day' where id = $1",
+        [yesterday.id],
+      );
     } finally {
       await c.query("set session_replication_role = origin");
       c.release();
@@ -511,8 +517,8 @@ describe("инварианты в базе", () => {
       const org = (await c.query("select org_id from contracts where id = $1", [id])).rows[0]
         .org_id;
       const p = await c.query(
-        `insert into payments (org_id, contract_id, amount, paid_on, method, source, status, idempotency_key, kind)
-         values ($1, $2, 500, current_date, 'cash', 'merchant', 'confirmed', gen_random_uuid(), 'regular') returning id`,
+        `insert into payments (org_id, contract_id, amount, paid_on, method, source, status, idempotency_key, kind, confirmed_at)
+         values ($1, $2, 500, current_date, 'cash', 'merchant', 'confirmed', gen_random_uuid(), 'regular', now()) returning id`,
         [org, id],
       );
       const inst = (
@@ -558,5 +564,132 @@ describe("инварианты в базе", () => {
       texts.payments.receipt.reversedSms("7 100 ₽", "4 ноября", "Электроника", "Ошибка в сумме"),
     ];
     for (const text of sample) expect(findForbiddenWords(text)).toEqual([]);
+  });
+});
+
+// Ревью денег и безопасности E1.5а (отдельный агент, differential-review).
+describe("ревью E1.5а", () => {
+  async function buyerToken(personId: string, phone: string) {
+    const s = await login(app, codes, "client", phone);
+    await t.adminPool.query("update persons set user_id = $2 where id = $1", [personId, s.userId]);
+    return s.accessToken;
+  }
+  const mskToday = () =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date());
+
+  it("п. 1: сторно на завершённом договоре, у которого первая дата уже прошла", async () => {
+    const { owner, id, card } = await activeContract();
+    const all = (await accept(owner.orgToken, id, card.remainingKop)).json().payment;
+    await shiftScheduleBack(id, 40);
+    const c = await t.adminPool.connect();
+    try {
+      await c.query("set session_replication_role = replica");
+      await c.query("update contracts set first_due_date = first_due_date - 40 where id = $1", [
+        id,
+      ]);
+    } finally {
+      await c.query("set session_replication_role = origin");
+      c.release();
+    }
+    const res = await call(owner.orgToken, "POST", `/v1/org/payments/${all.id}/reverse`, {
+      reason: "wrong_amount",
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    const row = await contractRow(id);
+    expect(row.status).toBe("active");
+    expect(Number(row.overdue_amount)).toBeGreaterThan(0);
+  });
+
+  it("п. 2: сторно и приём одновременно — приём ложится по свежему графику (FIFO)", async () => {
+    const { owner, id, card } = await activeContract();
+    const first = card.schedule[0].amountKop as number;
+    const p1 = (await accept(owner.orgToken, id, first)).json().payment;
+    await shiftScheduleBack(id, 40);
+    const cashier = await member(owner.orgId, "cashier");
+    const [rev, acc] = await Promise.all([
+      call(owner.orgToken, "POST", `/v1/org/payments/${p1.id}/reverse`, { reason: "duplicate" }),
+      accept(cashier.orgToken, id, first),
+    ]);
+    expect([rev.statusCode, acc.statusCode]).toEqual([200, 200]);
+    const list = (await call(owner.orgToken, "GET", `/v1/org/contracts/${id}/payments`)).json()
+      .items;
+    const fresh = list.find((p: { id: string }) => p.id === acc.json().payment.id);
+    expect(fresh.allocations).toEqual([{ seq: 1, amountKop: first }]);
+    expect(Number((await contractRow(id)).overdue_amount)).toBe(0);
+  });
+
+  it("п. 3: два платежа одновременно — в чеке настоящий остаток", async () => {
+    const { owner, id, card } = await activeContract();
+    const before = sms.sent.length;
+    await Promise.all([accept(owner.orgToken, id, 100_000), accept(owner.orgToken, id, 100_000)]);
+    const texts = sms.sent.slice(before).map((m) => m.text);
+    const left = Number((await contractRow(id)).remaining_total);
+    expect(card.remainingKop - left).toBe(200_000);
+    // Последний чек — с остатком после обоих платежей.
+    const rub = new Intl.NumberFormat("ru-RU").format(left / 100).replace(/\s/g, "\u00a0");
+    expect(texts.some((x) => x.includes(rub))).toBe(true);
+  });
+
+  it("п. 4: «я оплатил» задним числом — нельзя старше срока; подтверждённое — в кассе дня подтверждения", async () => {
+    const { owner, id, personId, phone } = await activeContract();
+    const buyer = await buyerToken(personId, phone);
+    const old = await call(
+      buyer,
+      "POST",
+      `/v1/me/contracts/${id}/payment-claims`,
+      { amountKop: 100_000, method: "card_transfer", paidOn: "2001-01-01" },
+      key(),
+    );
+    expect(old.statusCode).toBe(400);
+    const ok = await call(
+      buyer,
+      "POST",
+      `/v1/me/contracts/${id}/payment-claims`,
+      { amountKop: 100_000, method: "card_transfer", paidOn: mskToday() },
+      key(),
+    );
+    expect(ok.statusCode, ok.body).toBe(200);
+    const cashier = await member(owner.orgId, "cashier");
+    const decided = await call(
+      cashier.orgToken,
+      "POST",
+      `/v1/org/payments/${ok.json().paymentId}/claim`,
+      {
+        decision: "confirm",
+      },
+    );
+    expect(decided.statusCode, decided.body).toBe(200);
+    expect(decided.json().payment.canReverse).toBe(true);
+    const cash = (await call(cashier.orgToken, "GET", "/v1/org/cash")).json();
+    expect(cash.totalKop).toBe(100_000);
+  });
+
+  it("п. 5: скриншот к чужому договору не попадает в хранилище", async () => {
+    const mine = await activeContract();
+    const foreign = await activeContract();
+    const buyer = await buyerToken(mine.personId, mine.phone);
+    const png =
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+    const files = storage.files.size;
+    const res = await call(
+      buyer,
+      "POST",
+      `/v1/me/contracts/${foreign.id}/payment-claims`,
+      { amountKop: 100, method: "card_transfer", paidOn: mskToday(), screenshot: png },
+      key(),
+    );
+    expect(res.statusCode).toBe(403);
+    expect(storage.files.size).toBe(files);
+  });
+
+  it("п. 9: приостановленный магазин принимает, но не сторнирует", async () => {
+    const { owner, id } = await activeContract();
+    const p = (await accept(owner.orgToken, id, 100_000)).json().payment;
+    await t.adminPool.query(`update orgs set status = 'suspended' where id = $1`, [owner.orgId]);
+    expect((await accept(owner.orgToken, id, 100_000)).statusCode).toBe(200);
+    const rev = await call(owner.orgToken, "POST", `/v1/org/payments/${p.id}/reverse`, {
+      reason: "duplicate",
+    });
+    expect(rev.statusCode).toBe(403);
   });
 });

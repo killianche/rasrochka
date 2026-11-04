@@ -49,8 +49,8 @@ export async function seedEveryTable(admin: pg.Pool): Promise<void> {
      insert into murabaha_purchases (contract_id, supplier_name, purchase_price, paid_by_company, purchased_at)
        values ('${murabaha}', 'Поставщик', 4599000, true, now());
      insert into contract_events (contract_id, org_id, type) values ('${contractA}', '${orgA}', 'contract.activated');
-     insert into payments (id, org_id, contract_id, amount, paid_on, method, source, status, idempotency_key)
-       values ('${payment}', '${orgA}', '${contractA}', 710000, '2026-12-05', 'cash', 'merchant', 'confirmed', gen_random_uuid());
+     insert into payments (id, org_id, contract_id, amount, paid_on, method, source, status, idempotency_key, confirmed_at)
+       values ('${payment}', '${orgA}', '${contractA}', 710000, '2026-12-05', 'cash', 'merchant', 'confirmed', gen_random_uuid(), now());
      insert into payment_allocations (payment_id, installment_id, amount)
        select '${payment}', id, 710000 from installments where contract_id = '${contractA}' and seq = 1;
      insert into hardship_requests (contract_id, person_id) values ('${contractA}', '${clientPerson}');

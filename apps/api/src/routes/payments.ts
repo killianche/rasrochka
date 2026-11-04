@@ -10,6 +10,7 @@
 //   GET  /v1/org/payments/:paymentId/evidence скриншот перевода
 //   GET  /v1/org/today                        «Сегодня»
 //   GET  /v1/org/cash?date=                   касса за день по сотрудникам
+//   GET  /v1/org/members                      сотрудники (фильтр «кто оформил»)
 //   POST /v1/me/contracts/:id/payment-claims  покупатель: «я оплатил»
 
 import { createHash, randomUUID } from "node:crypto";
@@ -17,6 +18,7 @@ import {
   cashQuerySchema,
   cashResponseSchema,
   contractIdParamsSchema,
+  orgMembersResponseSchema,
   type PaymentDto,
   paymentAcceptBodySchema,
   paymentClaimBodySchema,
@@ -36,7 +38,7 @@ import {
   type InstallmentRow,
   replayPayments,
 } from "@rasrochka/core";
-import { CASH, PAYMENTS, type ReverseReason } from "@rasrochka/rules";
+import { CASH, findForbiddenWords, PAYMENTS, type ReverseReason } from "@rasrochka/rules";
 import { formatDate, t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
 import type { FastifyRequest, onRequestHookHandler } from "fastify";
@@ -119,7 +121,8 @@ function canReverse(auth: RequestAuth, p: Json): boolean {
   return (
     ownRoles.includes(auth.role) &&
     p.received_by === auth.userId &&
-    day(p.paid_on) >= daysBefore(mskToday(), ownDays)
+    p.confirmed_day !== null &&
+    day(p.confirmed_day) >= daysBefore(mskToday(), ownDays)
   );
 }
 
@@ -127,7 +130,7 @@ const PAYMENT_SELECT = sql`
   select p.id, p.contract_id, p.amount, p.paid_on, p.method, p.source, p.status, p.kind,
          p.created_at, p.received_by, u.display_name as received_by_name, p.comment,
          p.reject_reason, p.reversed_at, p.reversal_code, p.reversal_reason,
-         p.evidence_file_id is not null as has_evidence,
+         p.evidence_file_id is not null as has_evidence, public.app_msk_day(p.confirmed_at) as confirmed_day,
          coalesce((select jsonb_agg(jsonb_build_object('seq', i.seq, 'amountKop', a.amount) order by i.seq)
                      from public.payment_allocations a join public.installments i on i.id = a.installment_id
                     where a.payment_id = p.id), '[]'::jsonb) as allocations
@@ -205,6 +208,17 @@ async function contractState(tx: DbTx, contractId: string): Promise<ContractStat
       paid: big(i.paid),
     })),
   };
+}
+
+/**
+ * Замок договора в этой транзакции — до чтения графика: параллельные операции
+ * одного договора идут по очереди, разнесение и чек — по свежим данным.
+ */
+async function lockContract(tx: DbTx, contractId: string | null, paymentId: string | null) {
+  const { rows } = await tx.execute<{ id: string }>(
+    sql`select public.payment_lock(${contractId}::uuid, ${paymentId}::uuid) as id`,
+  );
+  return String(rows[0]?.id);
 }
 
 /** Разнести сумму ядром; больше остатка — отказ языком ядра. */
@@ -339,6 +353,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
         for (let attempt = 0; ; attempt += 1) {
           try {
             const out = await request.withRls(async (tx) => {
+              await lockContract(tx, request.params.id, null);
               const state = await contractState(tx, request.params.id);
               const allocations =
                 state.status === "active" && amount <= state.remaining
@@ -390,6 +405,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
         }
         const out = await request
           .withRls(async (tx) => {
+            await lockContract(tx, null, paymentId);
             const { rows } = await tx.execute<Json>(
               sql`select contract_id, amount, paid_on from public.payments where id = ${paymentId}::uuid`,
             );
@@ -413,7 +429,12 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
                 p.allocations.map((a) => ({ seq: a.seq, amount: Number(a.amount) })),
               ]),
             );
-            const label = text || t.payments.reverse.reasons[reason];
+            // В SMS клиенту — название причины; свой текст — только для «другое»
+            // и без запрещённых слов (ревью E1.5а, п. 7).
+            const label =
+              reason === "other" && text && findForbiddenWords(text).length === 0
+                ? text.slice(0, 100)
+                : t.payments.reverse.reasons[reason];
             const notice = t.payments.receipt.reversedSms(
               formatRub(big(target.amount)),
               formatDate(day(target.paid_on)),
@@ -460,6 +481,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
         }
         const out = await request
           .withRls(async (tx) => {
+            await lockContract(tx, null, paymentId);
             const { rows } = await tx.execute<Json>(
               sql`select contract_id, amount, status from public.payments where id = ${paymentId}::uuid`,
             );
@@ -522,6 +544,35 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
     );
 
     org.get(
+      "/org/members",
+      {
+        config: { action: "contracts.view" },
+        schema: {
+          operationId: "listOrgMembers",
+          tags: ["orgs"],
+          summary: "Сотрудники магазина: имя и роль — для фильтра «кто оформил» и кассы",
+          security: BEARER,
+          response: { 200: orgMembersResponseSchema, ...errors },
+        },
+      },
+      async (request) => {
+        staffOf(authOf(request));
+        const { rows } = await request.withRls((tx) =>
+          tx.execute<Json>(sql`select m.user_id, u.display_name, m.role from public.org_members m
+                                 left join public.users u on u.id = m.user_id
+                                where m.status = 'active' order by m.role, u.display_name`),
+        );
+        return {
+          items: rows.map((r) => ({
+            userId: String(r.user_id),
+            name: str(r.display_name),
+            role: r.role as "owner" | "manager" | "cashier" | "viewer",
+          })),
+        };
+      },
+    );
+
+    org.get(
       "/org/today",
       {
         config: { action: "today.view" },
@@ -543,7 +594,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
           const j = rows[0]?.j ?? {};
           const { rows: totals } = await tx.execute<Json>(sql`
             select coalesce(sum(p.amount), 0) as amount, count(*) as n from public.payments p
-             where p.status = 'confirmed' and p.paid_on = ${today}::date
+             where p.status = 'confirmed' and public.app_msk_day(p.confirmed_at) = ${today}::date
                and (${allStaff} or p.received_by = ${staff.userId}::uuid)`);
           type Client = {
             personId: string;
@@ -609,15 +660,15 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
               from public.payments p
               left join public.users u on u.id = p.received_by
               left join public.org_members m on m.org_id = p.org_id and m.user_id = p.received_by
-             where p.status = 'confirmed' and p.paid_on = ${date}::date and p.received_by is not null and ${own}
+             where p.status = 'confirmed' and public.app_msk_day(p.confirmed_at) = ${date}::date and p.received_by is not null and ${own}
              group by p.received_by, u.display_name, m.role order by sum(p.amount) desc`);
           const { rows: methods } = await tx.execute<Json>(sql`
             select p.method, sum(p.amount) as amount, count(*) as n from public.payments p
-             where p.status = 'confirmed' and p.paid_on = ${date}::date and ${own}
+             where p.status = 'confirmed' and public.app_msk_day(p.confirmed_at) = ${date}::date and ${own}
              group by p.method order by sum(p.amount) desc`);
           const { rows: reversed } = await tx.execute<Json>(sql`
             select coalesce(sum(p.amount), 0) as amount, count(*) as n from public.payments p
-             where p.status = 'reversed' and p.paid_on = ${date}::date and ${own}`);
+             where p.status = 'reversed' and public.app_msk_day(p.reversed_at) = ${date}::date and ${own}`);
           const totalKop = methods.reduce((s, m) => s + num(m.amount), 0);
           const count = methods.reduce((s, m) => s + num(m.n), 0);
           return {
@@ -694,8 +745,6 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             sha: createHash("sha256").update(bytes).digest("hex"),
             bytes,
           };
-          // Файл — до записи в базе: строка files без байтов хуже лишнего файла.
-          await storage.put(file.key, file.bytes);
         }
         const paymentId = await request
           .withRls(async (tx) => {
@@ -705,7 +754,15 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
                     ${file?.mime ?? null}, ${file?.size ?? null}, ${file?.sha ?? null},
                     ${comment ?? null}) as id`,
             );
-            return String(rows[0]?.id);
+            const id = String(rows[0]?.id);
+            // Байты — только когда база приняла сообщение (свой договор, ключ,
+            // сумма): чужой договор не оставит файла (ревью E1.5а, п. 5). Повтор
+            // с тем же ключом файла не пишет: база вернула прежний платёж.
+            const { rows: own } = await tx.execute<{ file: string | null }>(
+              sql`select evidence_file_id as file from public.payments where id = ${id}::uuid`,
+            );
+            if (file !== null && own[0]?.file === file.id) await storage.put(file.key, file.bytes);
+            return id;
           })
           .catch(rethrow);
         return { paymentId };
