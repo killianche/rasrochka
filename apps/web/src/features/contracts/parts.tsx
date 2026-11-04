@@ -13,7 +13,8 @@ const STATUS_TONE: Record<ContractStatus, string> = {
   completed: "bg-surface text-ink",
   cancelled: "bg-surface text-mute",
   returned: "bg-surface text-mute",
-  written_off: "bg-danger-soft text-danger-ink",
+  // Пока только «прощён» (D-083): не тревожный цвет.
+  written_off: "bg-surface text-mute",
 };
 
 export function StatusBadge({ status }: { status: ContractStatus }) {

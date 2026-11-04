@@ -24,6 +24,7 @@ import { ClientsPage } from "@/features/clients/clients-page";
 import { validateContractsSearch } from "@/features/contracts/contract-filters";
 import { validateWizardSearch } from "@/features/contracts/contract-form";
 import { ContractsPage } from "@/features/contracts/contracts-page";
+import { OPERATION_SCREENS, type OperationScreen } from "@/features/contracts/operations/screens";
 import { HomePage } from "@/features/sections/home-page";
 import { NotFoundPage } from "@/features/sections/not-found-page";
 import { SectionPage } from "@/features/sections/section-page";
@@ -46,6 +47,10 @@ const ClientNewPage = lazyPage(() => import("@/features/clients/client-new-page"
 const ContractCardPage = lazyPage(
   () => import("@/features/contracts/contract-card-page"),
   "ContractCardPage",
+);
+const OperationPage = lazyPage(
+  () => import("@/features/contracts/operations/operation-page"),
+  "OperationPage",
 );
 const ContractNewPage = lazyPage(
   () => import("@/features/contracts/contract-new-page"),
@@ -272,6 +277,25 @@ const contractRoute = createRoute({
   },
 });
 
+// Операция над договором (E1.9): /contracts/:id/change/restructure и т. д.
+const operationRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/contracts/$contractId/change/$screen",
+  component: function ContractOperation() {
+    const { contractId, screen } = operationRoute.useParams();
+    const known = (OPERATION_SCREENS as readonly string[]).includes(screen);
+    return known ? (
+      <OperationPage
+        key={`${contractId}-${screen}`}
+        id={contractId}
+        screen={screen as OperationScreen}
+      />
+    ) : (
+      <ContractCardPage key={contractId} id={contractId} />
+    );
+  },
+});
+
 const adminOrgRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/admin/orgs/$orgId",
@@ -313,6 +337,7 @@ const routeTree = rootRoute.addChildren([
     clientRoute,
     newContractRoute,
     contractRoute,
+    operationRoute,
     adminOrgRoute,
   ]),
 ]);

@@ -95,6 +95,12 @@ export const signContractOnPaper = vi.fn();
 export const activateContract = vi.fn();
 export const cancelContract = vi.fn();
 export const getContractDocumentLink = vi.fn();
+// Операции над договором (E1.9).
+export const previewContractOperation = vi.fn();
+export const earlyPayoffContract = vi.fn();
+export const restructureContract = vi.fn();
+export const forgiveContractDebt = vi.fn();
+export const returnContractGoods = vi.fn();
 export const getContractQueryKey = (options: { path: { id: string } }) => [
   { _id: "getContract", baseUrl: "http://localhost", path: options.path },
 ];

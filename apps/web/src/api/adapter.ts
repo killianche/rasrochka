@@ -44,7 +44,11 @@ import {
   deleteProductPhoto,
   demoLogin,
   disableStaff,
+  type EarlyPayoffContractData,
+  earlyPayoffContract,
   exportProducts,
+  type ForgiveContractDebtData,
+  forgiveContractDebt,
   type GetCashDayResponse,
   type GetClientResponse,
   type GetContractResponse,
@@ -101,16 +105,24 @@ import {
   mapImport,
   markContractGoodsInspected,
   orderProductPhotos,
+  type PreviewContractOperationData,
+  type PreviewContractOperationResponse,
   photoLinkInfo,
   photoLinkUpload,
+  previewContractOperation,
   productsTemplate,
   type RegisterOrgData,
+  type RestructureContractData,
+  type RestructureContractResponse,
+  type ReturnContractGoodsData,
   type RevealClientPassportResponse,
   type ReversePaymentData,
   refreshSession,
   registerOrg,
   removeContractGuarantor,
   restoreProduct,
+  restructureContract,
+  returnContractGoods,
   revealClientPassport,
   reversePayment,
   revokePhotoLink,
@@ -1070,6 +1082,60 @@ export async function contractDocumentUrl(id: string, docId: string): Promise<st
     getContractDocumentLink({ path: { id, docId }, throwOnError: false }),
   );
   return fileUrl(url);
+}
+
+// ------------------------------------------------------------------ операции над договором (E1.9)
+
+export type OperationRequest = PreviewContractOperationData["body"];
+export type OperationKind = OperationRequest["kind"];
+export type OperationPreview = PreviewContractOperationResponse;
+export type OperationApplied = RestructureContractResponse;
+
+/** «Было / станет»: считает сервер ядром, ничего не пишет. */
+export function previewOperation(
+  contractId: string,
+  body: OperationRequest,
+  signal?: AbortSignal,
+): Promise<OperationPreview> {
+  return unwrap(
+    previewContractOperation({ path: { id: contractId }, body, signal, throwOnError: false }),
+  );
+}
+
+/**
+ * Применить операцию. key — один на открытый экран операции: второе нажатие и
+ * повтор после обрыва связи отвечают тем же результатом (вторая скидка не
+ * ставится). expectedRemainingKop — остаток из предпросмотра.
+ */
+export function applyOperation(
+  contractId: string,
+  key: string,
+  body: OperationRequest & { expectedRemainingKop: number },
+): Promise<OperationApplied> {
+  const options = {
+    path: { id: contractId },
+    headers: { "idempotency-key": key },
+    throwOnError: false as const,
+  };
+  switch (body.kind) {
+    case "early_payoff":
+      return unwrap(
+        earlyPayoffContract({ ...options, body: body as EarlyPayoffContractData["body"] }),
+      );
+    case "restructure":
+      return unwrap(
+        restructureContract({ ...options, body: body as RestructureContractData["body"] }),
+      );
+    case "forgive":
+      return unwrap(
+        forgiveContractDebt({ ...options, body: body as ForgiveContractDebtData["body"] }),
+      );
+    case "return_partial":
+    case "return_full":
+      return unwrap(
+        returnContractGoods({ ...options, body: body as ReturnContractGoodsData["body"] }),
+      );
+  }
 }
 
 // ------------------------------------------------------------------ платежи и касса (E1.5)

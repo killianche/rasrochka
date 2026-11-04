@@ -4,12 +4,19 @@
 // отмена — по правилам базы (черновик, на подписи или сутки без платежей).
 import { formatRub } from "@rasrochka/core";
 import { CONTRACTS } from "@rasrochka/rules";
-import { formatDate, formatDateTime, formatPhoneE164, nameOrPhone, t } from "@rasrochka/texts";
+import {
+  formatDate,
+  formatDateTime,
+  formatPhoneE164,
+  formatTime,
+  nameOrPhone,
+  t,
+} from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { ArrowLeft, FileText, Printer } from "lucide-react";
-import { useId, useRef, useState } from "react";
-import { useCan } from "@/access/can";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, ChevronDown, FileText, Printer } from "lucide-react";
+import { useId, useState } from "react";
+import { can, useCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
 import {
   type ContractCard,
@@ -20,15 +27,25 @@ import {
   paymentsQueryOptions,
 } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
+import { ModalDialog } from "@/components/modal-dialog";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { fullName } from "@/features/clients/client-form";
 import { AcceptDialog } from "@/features/payments/accept-dialog";
 import { ReverseDialog } from "@/features/payments/reverse-dialog";
+import { useMe } from "@/features/shell/me-context";
+import { OPERATION_SCREENS, SCREEN_ACTION } from "./operations/screens";
 import { openDocument, ScheduleTable, StatusBadge, TotalsBlock } from "./parts";
 
 const CONTRACTS_PATH: string = sectionById("contracts").path;
@@ -73,6 +90,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const canCreate = useCan("contracts.create");
   const canDocs = useCan("contracts.documents");
   const [docError, setDocError] = useState<unknown>(null);
+  const [cancelling, setCancelling] = useState(false);
   const pdf = card.documents.findLast((d) => d.kind === "contract_pdf");
   const inProgress = card.status === "draft" || card.status === "awaiting_signature";
   const statuses = Object.fromEntries(
@@ -147,6 +165,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
               {t.contracts.wizard.print}
             </Button>
           ) : null}
+          <MoreMenu card={card} onCancel={() => setCancelling(true)} />
         </div>
         {docError ? (
           <FormAlert>
@@ -237,7 +256,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
               ))}
             </ol>
           </Section>
-          <CancelBlock card={card} />
+          {cancelling ? <CancelDialog card={card} onClose={() => setCancelling(false)} /> : null}
         </div>
         <aside className="flex flex-col gap-lg rounded-lg bg-surface p-xl lg:sticky lg:top-xl">
           <TotalsBlock
@@ -374,11 +393,70 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-/** Отмена с причиной: черновик, «на подписи» или сутки без платежей (решает база). */
-function CancelBlock({ card }: { card: ContractCard }) {
-  const canCancel = useCan("contracts.cancel");
+/**
+ * «Ещё» (08 §3 «Договор»): операции после подписи — по правам роли
+ * (OPERATION_ACTION) и состоянию договора; отмена — черновик, «на подписи» или
+ * до срока с сервера (cancelUntil), после — пункт серым с причиной.
+ */
+function MoreMenu({ card, onCancel }: { card: ContractCard; onCancel: () => void }) {
+  const me = useMe();
+  const navigate = useNavigate();
+  const M = t.operations.menu;
+  const active = card.status === "active";
+  const screens = active ? OPERATION_SCREENS.filter((s) => can(me, SCREEN_ACTION[s])) : [];
+  const canCancel = can(me, "contracts.cancel");
+  const early = card.status === "draft" || card.status === "awaiting_signature";
+  const cancelOpen = canCancel && (early || card.cancelUntil !== null);
+  const cancelShown = canCancel && (early || active);
+  if (screens.length === 0 && !cancelShown) return null;
+  const paid = card.schedule.some((r) => r.paidKop > 0);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="soft" aria-label={M.label}>
+          {M.open}
+          <ChevronDown aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {screens.map((s) => (
+          <DropdownMenuItem
+            key={s}
+            onSelect={() =>
+              void navigate({
+                to: "/contracts/$contractId/change/$screen",
+                params: { contractId: card.id, screen: s },
+              })
+            }
+          >
+            {M[s]}
+          </DropdownMenuItem>
+        ))}
+        {cancelShown ? (
+          <>
+            <DropdownMenuItem disabled={!cancelOpen} onSelect={onCancel} className="text-danger">
+              {M.cancel}
+            </DropdownMenuItem>
+            <DropdownMenuLabel>
+              {cancelOpen
+                ? card.cancelUntil
+                  ? M.cancelUntil(formatTime(card.cancelUntil))
+                  : null
+                : paid
+                  ? M.cancelPaid
+                  : M.cancelLate}
+            </DropdownMenuLabel>
+          </>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** Отмена с причиной: черновик, «на подписи» или до срока с сервера (решает база). */
+function CancelDialog({ card, onClose }: { card: ContractCard; onClose: () => void }) {
   const queryClient = useQueryClient();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const me = useMe();
   const [reason, setReason] = useState("");
   const id = useId();
   const cancel = useMutation({
@@ -386,41 +464,20 @@ function CancelBlock({ card }: { card: ContractCard }) {
     onSuccess: (next) => {
       queryClient.setQueryData(contractKey(next.id), next);
       void queryClient.invalidateQueries({ queryKey: ["contracts"] });
-      dialog.current?.close();
+      onClose();
     },
   });
-  const withinWindow =
-    card.status === "active" &&
-    card.activatedAt !== null &&
-    Date.now() - Date.parse(card.activatedAt) < CONTRACTS.cancelHours * 3_600_000;
-  if (
-    !canCancel ||
-    !(card.status === "draft" || card.status === "awaiting_signature" || withinWindow)
-  ) {
-    return null;
-  }
   const W = t.contracts.wizard;
   return (
-    <>
-      <Button variant="danger" className="self-start" onClick={() => dialog.current?.showModal()}>
-        {W.cancel}
-      </Button>
-      <dialog
-        ref={dialog}
-        aria-labelledby={`${id}-title`}
-        className="m-auto w-full max-w-form rounded-lg bg-sheet p-xl text-ink backdrop:bg-scrim"
-      >
+    <ModalDialog title={W.cancelTitle} onClose={onClose}>
+      {() => (
         <form
-          method="dialog"
           className="flex flex-col gap-lg"
           onSubmit={(e) => {
             e.preventDefault();
             if (reason.trim()) cancel.mutate();
           }}
         >
-          <h2 id={`${id}-title`} className="text-heading">
-            {W.cancelTitle}
-          </h2>
           <div className="flex flex-col gap-xs">
             <Label htmlFor={`${id}-reason`}>{W.cancelReason}</Label>
             <textarea
@@ -439,8 +496,19 @@ function CancelBlock({ card }: { card: ContractCard }) {
                 : t.common.somethingWrongRetry}
             </FormAlert>
           ) : null}
+          {cancel.error instanceof ApiFailure &&
+          cancel.error.code === "contract.cancel_too_late" &&
+          can(me, "contracts.return") ? (
+            <Link
+              to="/contracts/$contractId/change/$screen"
+              params={{ contractId: card.id, screen: "return" }}
+              className={buttonVariants({ variant: "outline", className: "self-start" })}
+            >
+              {t.operations.menu.return}
+            </Link>
+          ) : null}
           <div className="flex flex-wrap justify-end gap-sm">
-            <Button variant="ghost" onClick={() => dialog.current?.close()}>
+            <Button variant="ghost" type="button" onClick={onClose}>
               {W.cancelKeep}
             </Button>
             <Button type="submit" variant="danger" disabled={!reason.trim() || cancel.isPending}>
@@ -448,7 +516,7 @@ function CancelBlock({ card }: { card: ContractCard }) {
             </Button>
           </div>
         </form>
-      </dialog>
-    </>
+      )}
+    </ModalDialog>
   );
 }

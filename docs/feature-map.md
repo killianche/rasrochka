@@ -327,6 +327,15 @@
   `cancelUntil`, `operations` (`routes/contracts.ts`); покупатель —
   `operations` в `GET /v1/me/contracts/:id` (`routes/buyer.ts`); схемы —
   `packages/contracts/src/operations.ts`.
+- **Кабинет:** «Ещё» в карточке — `MoreMenu` и `CancelDialog`
+  (`apps/web/src/features/contracts/contract-card-page.tsx`; пункты — по
+  `SCREEN_ACTION`, `features/contracts/operations/screens.ts`); экран
+  `/contracts/$contractId/change/$screen` —
+  `features/contracts/operations/operation-page.tsx` (маршрут в `router.tsx`);
+  компоненты кита — `components/before-after.tsx` (`BeforeAfter`, `Verdict`),
+  `components/choice-chips.tsx`; запросы — `api/adapter.ts` («операции над
+  договором»: `previewOperation`, `applyOperation`); тест —
+  `features/contracts/operations/operations-flow.test.tsx`.
 - **Тексты:** `t.operations` (`packages/texts/src/ru/operations.ts`: названия,
   меню «Ещё», причины, «было / станет», итог, история, SMS, лист PDF, ошибки);
   журнал — `t.contracts.events["contract.restructure"…]`; статусы
