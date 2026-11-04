@@ -1,0 +1,362 @@
+{
+  "code": "f25484d (до исправления)",
+  "summary": {
+    "print": {
+      "runs": 20,
+      "signedOut": 0
+    },
+    "tabs": {
+      "runs": 20,
+      "signedOut": 20
+    },
+    "reload": {
+      "runs": 20,
+      "signedOut": 20
+    }
+  },
+  "note": "print и tabs — вывод прогона (журнал событий не сохранён: фоновую задачу остановил предел времени); reload — events ниже",
+  "events": [
+    {
+      "run": "reload#1",
+      "tab": "основная",
+      "at": 2795,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#1",
+      "tab": "основная",
+      "at": 2970,
+      "sent": "b1ca0eef.P1Ywao",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    },
+    {
+      "run": "reload#2",
+      "tab": "основная",
+      "at": 9230,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#2",
+      "tab": "основная",
+      "at": 9383,
+      "sent": "bcf7ad89.6SF2qh",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    },
+    {
+      "run": "reload#3",
+      "tab": "основная",
+      "at": 15291,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#3",
+      "tab": "основная",
+      "at": 15449,
+      "sent": "a5c7efa8.uNswmF",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    },
+    {
+      "run": "reload#4",
+      "tab": "основная",
+      "at": 21656,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#4",
+      "tab": "основная",
+      "at": 21790,
+      "sent": "65c269a9.VCE9mD",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    },
+    {
+      "run": "reload#5",
+      "tab": "основная",
+      "at": 27558,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#5",
+      "tab": "основная",
+      "at": 27714,
+      "sent": "345ac379._7wVzQ",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    },
+    {
+      "run": "reload#6",
+      "tab": "основная",
+      "at": 33950,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#6",
+      "tab": "основная",
+      "at": 34097,
+      "sent": "025a9ba0.oroA2T",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    },
+    {
+      "run": "reload#7",
+      "tab": "основная",
+      "at": 40288,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#7",
+      "tab": "основная",
+      "at": 40453,
+      "sent": "b6eb8b32.2lMuSt",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    },
+    {
+      "run": "reload#8",
+      "tab": "основная",
+      "at": 46651,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#8",
+      "tab": "основная",
+      "at": 46789,
+      "sent": "89e8b0d3.5rlTrS",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    },
+    {
+      "run": "reload#9",
+      "tab": "основная",
+      "at": 53047,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#9",
+      "tab": "основная",
+      "at": 53176,
+      "sent": "b490b071.9oa-Vj",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    },
+    {
+      "run": "reload#10",
+      "tab": "основная",
+      "at": 59480,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#10",
+      "tab": "основная",
+      "at": 59622,
+      "sent": "da954acc.FNJLAK",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    },
+    {
+      "run": "reload#11",
+      "tab": "основная",
+      "at": 65849,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#11",
+      "tab": "основная",
+      "at": 65968,
+      "sent": "de04cd88.CqQNIO",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    },
+    {
+      "run": "reload#12",
+      "tab": "основная",
+      "at": 72325,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#13",
+      "tab": "основная",
+      "at": 78810,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#13",
+      "tab": "основная",
+      "at": 78952,
+      "sent": "636fb8e6.smXQcc",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    },
+    {
+      "run": "reload#14",
+      "tab": "основная",
+      "at": 85200,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#14",
+      "tab": "основная",
+      "at": 85338,
+      "sent": "c4ea9e6a.QrwnOe",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    },
+    {
+      "run": "reload#15",
+      "tab": "основная",
+      "at": 91118,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#15",
+      "tab": "основная",
+      "at": 91250,
+      "sent": "19e76b5d.xjBU5Q",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    },
+    {
+      "run": "reload#16",
+      "tab": "основная",
+      "at": 97461,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#16",
+      "tab": "основная",
+      "at": 97610,
+      "sent": "0ac5d549.BLn-Hg",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    },
+    {
+      "run": "reload#17",
+      "tab": "основная",
+      "at": 103842,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#17",
+      "tab": "основная",
+      "at": 103962,
+      "sent": "683d6d66.98Hl0u",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    },
+    {
+      "run": "reload#18",
+      "tab": "основная",
+      "at": 110160,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#18",
+      "tab": "основная",
+      "at": 110324,
+      "sent": "975d9d1b.BJhx5-",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    },
+    {
+      "run": "reload#19",
+      "tab": "основная",
+      "at": 116594,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#20",
+      "tab": "основная",
+      "at": 122943,
+      "sent": "—",
+      "status": "в пути",
+      "got": "—",
+      "code": ""
+    },
+    {
+      "run": "reload#20",
+      "tab": "основная",
+      "at": 123117,
+      "sent": "e60977bc.njMAHG",
+      "status": "401",
+      "got": "—",
+      "code": "auth.refresh_reused"
+    }
+  ]
+}

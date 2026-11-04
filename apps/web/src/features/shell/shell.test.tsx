@@ -228,3 +228,33 @@ describe("телефон: шапка в одну строку и нижняя п
     expect(screen.queryByRole("dialog", { name: "Все разделы" })).toBeNull();
   });
 });
+
+// Разбор 2026-11-04-payments-and-session, угол 1: 401 при живой сессии — сбой
+// на полпути (обновление сессии оборвалось), а не «войдите заново».
+describe("401 от /v1/me", () => {
+  beforeEach(() => {
+    session.signIn(TOKENS);
+  });
+
+  it("сессия цела — не выходим и не отзываем её на сервере, «Повторить»", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkFail(401, "auth.required", "Нужно войти"));
+    vi.mocked(api.refreshSession).mockReturnValue(
+      sdkFail(503, "request.internal", "Сервер недоступен"),
+    );
+    renderApp("/calculator");
+    expect(await screen.findByRole("button", { name: "Повторить" })).toBeInTheDocument();
+    expect(session.hasSession()).toBe(true);
+    expect(api.logout).not.toHaveBeenCalled();
+  });
+
+  it("сервер отозвал сессию — выход на страницу входа", async () => {
+    // Клиент API на 401 обновляет сессию; сервер отказал — сессия стёрта.
+    vi.mocked(api.getMe).mockImplementation(() => {
+      session.signOut();
+      return sdkFail(401, "auth.session_revoked", "Сессия завершена — войдите заново");
+    });
+    renderApp("/calculator");
+    expect(await screen.findByLabelText("Номер телефона")).toBeInTheDocument();
+    expect(session.hasSession()).toBe(false);
+  });
+});

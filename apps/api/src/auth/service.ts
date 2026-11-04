@@ -14,9 +14,9 @@ import type {
   SessionTokens,
   SwitchOrgResponse,
 } from "@rasrochka/contracts";
-import { type OrgStatus, OTP, orgCan, type PlatformRole } from "@rasrochka/rules";
+import { type OrgStatus, OTP, orgCan, type PlatformRole, SESSION } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, or, sql } from "drizzle-orm";
 import type { Config } from "../config";
 import type { Db, DbTx } from "../db/client";
 import { applyRlsContext } from "../db/rls";
@@ -52,7 +52,7 @@ export const OTP_MAX_ATTEMPTS = OTP.maxAttempts;
 /** Повторный запрос кода — не раньше чем через минуту (лимит номера). */
 const RESEND_SEC = OTP.resendSec;
 /** Как часто приложению спрашивать «был ли звонок». */
-const CALL_RETRY_SEC = 3;
+const CALL_RETRY_SEC = OTP.callRetrySec;
 /** К провайдеру звонка — не чаще раза в 2 секунды на попытку входа (из xtrud). */
 export const CALL_POLL_INTERVAL_MS = 2_000;
 const REFRESH_TTL = sql.raw(`interval '${REFRESH_TTL_DAYS} days'`);
@@ -521,6 +521,12 @@ export class AuthService {
   /**
    * Ротация refresh. Предъявили не текущий секрет сессии (старый, уже
    * обменянный, или подделку) — значит, токен утёк: сессия отзывается целиком.
+   * Исключение (D-078): только что заменённый токен — ответ с новым мог не
+   * дойти (страницу обновили, пока шёл запрос). Он принимается не позже
+   * SESSION.refreshReuseSec после замены и только с того же адреса; приём —
+   * тоже ротация (заменённым становится выданный тогда токен) и запись
+   * auth.refresh_grace в аудите. Повтор с другого адреса, позже окна или
+   * токена старше последнего заменённого — кража.
    */
   async refresh(
     input: { refreshToken: string; orgId?: string },
@@ -541,6 +547,8 @@ export class AuthService {
           app: sessions.app,
           ip: sessions.ip,
           hash: sessions.refreshTokenHash,
+          prevHash: sessions.prevRefreshTokenHash,
+          inReuseWindow: sql<boolean>`coalesce(${sessions.rotatedAt} > now() - make_interval(secs => ${SESSION.refreshReuseSec}), false)`,
           revokedAt: sessions.revokedAt,
           expired: sql<boolean>`${sessions.expiresAt} <= now()`,
           userStatus: users.status,
@@ -554,9 +562,20 @@ export class AuthService {
       if (s.expired) return { kind: "expired" };
       const revoke = () =>
         tx.update(sessions).set({ revokedAt: sql`now()` }).where(eq(sessions.id, parsed.sessionId));
+      const address = normalizeIp(client.ip);
+      let grace = false;
       if (!sameHash(s.hash, parsed.hash)) {
-        await revoke();
-        return { kind: "reused", userId: s.userId };
+        grace =
+          s.prevHash !== null &&
+          sameHash(s.prevHash, parsed.hash) &&
+          s.inReuseWindow &&
+          // Адрес замены неизвестен — окна нет (ревью угла 1, п. 5).
+          s.ip !== null &&
+          s.ip === address;
+        if (!grace) {
+          await revoke();
+          return { kind: "reused", userId: s.userId };
+        }
       }
       if (s.userStatus !== "active") {
         await revoke();
@@ -576,15 +595,25 @@ export class AuthService {
         .update(sessions)
         .set({
           refreshTokenHash: next.hash,
+          // Заменённый сейчас — тот, что был текущим (при повторном приёме —
+          // выданный в потерянном ответе): недолго принимается ещё раз.
+          prevRefreshTokenHash: s.hash,
+          rotatedAt: sql`now()`,
           lastUsedAt: sql`now()`,
-          ip: normalizeIp(client.ip),
+          ip: address,
           expiresAt: sql`now() + ${REFRESH_TTL}`,
           // Второй шаг админа привязан к адресу: refresh с другого адреса (украденный
           // токен) не получает админку без нового кода из приложения.
-          ...(s.ip !== null && s.ip !== normalizeIp(client.ip) ? { totpVerifiedAt: null } : {}),
+          ...(s.ip !== null && s.ip !== address ? { totpVerifiedAt: null } : {}),
         })
         .where(eq(sessions.id, parsed.sessionId))
         .returning({ expiresAt: sessions.expiresAt });
+      if (grace) {
+        await applyRlsContext(tx, { userId: s.userId, orgId: null, surface });
+        await tx.execute(sql`insert into audit_log (actor_user_id, action, entity, entity_id, ip, meta)
+          values (${s.userId}, 'auth.refresh_grace', 'session', ${parsed.sessionId}, ${address}::inet,
+                  ${JSON.stringify({ windowSec: SESSION.refreshReuseSec })}::jsonb)`);
+      }
       const access = await tokens.sign({
         userId: s.userId,
         sessionId: parsed.sessionId,
@@ -633,7 +662,9 @@ export class AuthService {
         and(
           eq(sessions.id, parsed.sessionId),
           isNull(sessions.revokedAt),
-          eq(sessions.refreshTokenHash, parsed.hash),
+          // И только что заменённым: «Выйти», пока другая вкладка обновляла
+          // сессию, должно отозвать её (ревью угла 1, п. 1).
+          or(eq(sessions.refreshTokenHash, parsed.hash), eq(sessions.prevRefreshTokenHash, parsed.hash)),
         ),
       );
   }

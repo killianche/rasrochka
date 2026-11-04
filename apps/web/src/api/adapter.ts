@@ -151,57 +151,106 @@ async function unwrap<T>(call: Promise<SdkResult<T>>): Promise<T> {
 // ------------------------------------------------------------------ настройка
 
 let refreshing: Promise<string | null> | null = null;
+/** Растёт при каждом «Выйти»: ответ обновления, пришедший после, не впускает обратно. */
+let signOutEpoch = 0;
+
+/** Почему не удалось обновить сессию, если она цела (нет сети, сервер недоступен). */
+let lastRefreshFailure: ApiFailure | null = null;
+
+/** Отказ сервера во входе: сессия отозвана, истекла, refresh не тот, человек заблокирован. */
+const signsOut = (failure: ApiFailure) =>
+  failure.status === 401 || (failure.status === 403 && failure.code === "auth.account_blocked");
 
 /** Магазин из токена закрыт: заблокирован (Б-1) или человек там больше не работает. */
 const LOST_ORG = new Set(["auth.org_blocked", "auth.org_forbidden"]);
 /** Почему пришлось забыть магазин при обновлении токена — покажет выбор магазина. */
 let lostOrgCode: string | null = null;
 
+/**
+ * Одно обновление сессии на все вкладки (D-078): замок браузера (Web Locks),
+ * внутри — свежий refresh из общего хранилища: если другая вкладка только что
+ * его сменила, берём новый, а не повторяем старый (повтор сервер считает
+ * кражей). Без Web Locks (старый браузер) — без замка: страхует окно
+ * повторного приёма на сервере.
+ */
+function withRefreshLock<T>(run: () => Promise<T>): Promise<T> {
+  const locks = globalThis.navigator?.locks;
+  return locks ? locks.request(REFRESH_LOCK, run) : run();
+}
+const REFRESH_LOCK = "rasrochka.refresh";
+
+/** Обменять этот refresh на пару токенов (с магазином вкладки, если он ещё открыт). */
+async function exchange(refreshToken: string) {
+  const refresh = (orgId: string | null) =>
+    unwrap(
+      refreshSession({
+        body: { refreshToken, ...(orgId === null ? {} : { orgId }) },
+        throwOnError: false,
+      }),
+    );
+  try {
+    return await refresh(session.orgId());
+  } catch (error) {
+    // Магазин из прошлого входа закрыт (заблокирован или человека убрали):
+    // сессия цела — refresh не обменян, берём access без магазина, кабинет
+    // покажет выбор с пометкой, а не выкинет на вход.
+    if (
+      !(error instanceof ApiFailure) ||
+      !LOST_ORG.has(error.code ?? "") ||
+      session.orgId() === null
+    ) {
+      throw error;
+    }
+    session.setOrg(null);
+    lostOrgCode = error.code;
+    return refresh(null);
+  }
+}
+
 /** Обновить access по refresh. null — сессии нет или она отозвана (тогда выходим). */
 export function refreshAccess(): Promise<string | null> {
-  refreshing ??= (async () => {
-    const refreshToken = session.refreshToken();
-    if (refreshToken === null) return null;
-    const refresh = (orgId: string | null) =>
-      unwrap(
-        refreshSession({
-          body: { refreshToken, ...(orgId === null ? {} : { orgId }) },
-          throwOnError: false,
-        }),
-      );
-    try {
-      let tokens: Awaited<ReturnType<typeof refresh>>;
-      try {
-        tokens = await refresh(session.orgId());
-      } catch (error) {
-        // Магазин из прошлого входа закрыт (заблокирован или человека убрали):
-        // сессия цела — refresh не обменян, берём access без магазина, кабинет
-        // покажет выбор с пометкой, а не выкинет на вход.
-        if (
-          !(error instanceof ApiFailure) ||
-          !LOST_ORG.has(error.code ?? "") ||
-          session.orgId() === null
-        ) {
-          throw error;
-        }
-        session.setOrg(null);
-        lostOrgCode = error.code;
-        tokens = await refresh(null);
-      }
-      session.signIn(tokens);
-      return tokens.accessToken;
-    } catch (error) {
-      // Без сети сессию не трогаем — вернётся связь, обновим снова.
-      if (
-        error instanceof ApiFailure &&
-        (error.kind === "offline" || error.kind === "unavailable")
-      ) {
-        return null;
-      }
-      session.signOut();
+  refreshing ??= withRefreshLock(async () => {
+    // В хранилище вход другого человека, а эта вкладка не узнала (была
+    // заморожена): его токен не трогаем — открываем вкладку заново.
+    if (session.switchedElsewhere()) {
+      globalThis.location?.reload();
       return null;
     }
-  })().finally(() => {
+    let refreshToken = session.refreshToken();
+    if (refreshToken === null) return null;
+    const epoch = signOutEpoch;
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        const tokens = await exchange(refreshToken);
+        lastRefreshFailure = null;
+        // Пока шёл запрос, человек нажал «Выйти» — отзываем и новый токен.
+        if (epoch !== signOutEpoch) {
+          await revoke(tokens.refreshToken);
+          return null;
+        }
+        session.signIn(tokens);
+        return tokens.accessToken;
+      } catch (error) {
+        const failure = failureFromThrown(error);
+        // Пока шёл запрос, другая вкладка сменила токен (браузер без Web
+        // Locks) — один раз пробуем свежий, а не выходим из-за неё.
+        const latest = session.refreshToken();
+        if (attempt === 0 && latest !== null && latest !== refreshToken) {
+          refreshToken = latest;
+          continue;
+        }
+        // Выходим, только когда сервер прямо отказал во входе. Нет сети,
+        // сервер недоступен, запрос оборван (страницу обновляют) — сессию не
+        // трогаем: вернётся связь, обновим снова (разбор 2026-11-04, угол 1).
+        if (!signsOut(failure)) {
+          lastRefreshFailure = failure;
+          return null;
+        }
+        session.signOut();
+        return null;
+      }
+    }
+  }).finally(() => {
     refreshing = null;
   });
   return refreshing;
@@ -212,7 +261,16 @@ export function refreshAccess(): Promise<string | null> {
  * сначала обновляем его по refresh, а не ждём 401 на первом запросе.
  */
 export async function accessTokenForRequest(): Promise<string | null> {
-  return session.accessToken() ?? (session.hasSession() ? refreshAccess() : null);
+  session.touch();
+  const access = session.accessToken();
+  if (access !== null || !session.hasSession()) return access;
+  const fresh = await refreshAccess();
+  // Сессия цела, но обновить её не вышло (нет сети) — запрос без входа
+  // вернул бы 401 и выкинул бы на страницу входа; показываем «нет связи».
+  if (fresh === null && session.hasSession()) {
+    throw lastRefreshFailure ?? failureFromThrown(new TypeError("refresh"));
+  }
+  return fresh;
 }
 
 /** Адрес API: VITE_API_URL или тот же источник (в разработке /v1 проксирует Vite). */
@@ -222,6 +280,8 @@ export function setupApiClient(baseUrl: string = import.meta.env.VITE_API_URL ??
     getAccessToken: accessTokenForRequest,
     refreshAccessToken: refreshAccess,
   });
+  // Забытые входы (прошлая версия кабинета, долгое бездействие) — отозвать.
+  for (const orphan of session.takeOrphans()) void revoke(orphan);
 }
 
 // ------------------------------------------------------------------ вход
@@ -278,12 +338,25 @@ export async function demoSignIn(who: DemoLoginData["body"]["who"]): Promise<"ho
   return result.next;
 }
 
-export async function signOut(): Promise<void> {
-  const refreshToken = session.refreshToken();
-  session.signOut();
-  if (refreshToken === null) return;
-  // Выходим локально в любом случае; отзыв на сервере — по возможности.
+/** Отозвать refresh на сервере; без сети — молча (сессия истечёт сама). */
+async function revoke(refreshToken: string): Promise<void> {
   await unwrap(logout({ body: { refreshToken }, throwOnError: false })).catch(() => undefined);
+}
+
+/**
+ * Выйти. Под тем же замком, что обновление сессии: если другая вкладка как раз
+ * меняет токен, ждём и отзываем уже новый — иначе её ответ впустил бы обратно
+ * (ревью угла 1, п. 1).
+ */
+export async function signOut(): Promise<void> {
+  signOutEpoch += 1;
+  const refreshToken = await withRefreshLock(async () => {
+    const token = session.refreshToken();
+    session.signOut();
+    return token;
+  });
+  // Отзыв — уже без замка: медленная сеть не держит другие вкладки.
+  if (refreshToken !== null) await revoke(refreshToken);
 }
 
 /** Выбрать магазин: новый access с магазином и ролью; магазин запоминается для refresh. */

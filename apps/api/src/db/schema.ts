@@ -79,6 +79,12 @@ export const sessions = pgTable("sessions", {
   revokedAt: tstz("revoked_at"),
   /** Второй шаг (TOTP) админа пройден в этой сессии. */
   totpVerifiedAt: tstz("totp_verified_at"),
+  /**
+   * Refresh, заменённый последней ротацией (SHA-256 секрета), и когда это было:
+   * ответ с новым мог не дойти — старый принимается недолго (SESSION, D-078).
+   */
+  prevRefreshTokenHash: text("prev_refresh_token_hash"),
+  rotatedAt: tstz("rotated_at"),
 });
 
 /** Попытки второго шага входа админа: лимит и журнал входа (0010). */

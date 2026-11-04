@@ -7,6 +7,7 @@ import { Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { type Me, meQueryOptions, selectOrg, signOut } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
+import { session } from "@/api/session";
 import { ErrorState } from "@/components/states/error-state";
 import { OfflineBanner } from "@/components/states/offline-banner";
 import { PageSkeleton } from "@/components/states/page-skeleton";
@@ -18,7 +19,11 @@ import { Sidebar, SidebarFallback, SidebarSkeleton } from "./sidebar";
 
 export function AppLayout() {
   const me = useQuery(meQueryOptions());
-  const unauthorized = me.error instanceof ApiFailure && me.error.kind === "unauthorized";
+  // 401 — выход, только если сессии больше нет (refresh отклонён сервером).
+  // Сессия цела — это сбой связи на полпути, а не «войдите заново»: карточка
+  // с «Повторить» (разбор 2026-11-04-payments-and-session, угол 1).
+  const unauthorized =
+    me.error instanceof ApiFailure && me.error.kind === "unauthorized" && !session.hasSession();
 
   useEffect(() => {
     if (unauthorized) void signOut();

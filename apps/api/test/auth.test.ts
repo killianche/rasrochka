@@ -13,6 +13,7 @@ import {
   DevOtpProvider,
 } from "../src/auth/otp-provider";
 import { AccessTokens } from "../src/auth/tokens";
+import { SESSION } from "@rasrochka/rules";
 import type { Config } from "../src/config";
 import { TEST_JWT_SECRET, testConfig } from "./support/config";
 import { createTestDatabase, type TestDatabase } from "./support/database";
@@ -129,11 +130,12 @@ async function login(appName: "client" | "business" = "client", phone = randomPh
   return { ...body, phone, ip };
 }
 
-function refresh(refreshToken: string, extra: object = {}) {
+function refresh(refreshToken: string, extra: object = {}, ip = "127.0.0.1") {
   return app.inject({
     method: "POST",
     url: "/v1/auth/refresh",
     payload: { refreshToken, ...extra },
+    remoteAddress: ip,
   });
 }
 
@@ -496,14 +498,16 @@ describe("POST /v1/auth/refresh", () => {
   it("повтор старого refresh отзывает всю цепочку сессии", async () => {
     const session = await login();
     const rotated = (await refresh(session.refreshToken)).json();
+    // Новый refresh уже в работе у владельца — значит, старый у кого-то другого.
+    const next = (await refresh(rotated.refreshToken)).json();
     const reuse = await refresh(session.refreshToken);
     expect(reuse.statusCode).toBe(401);
     expect(reuse.json().error.code).toBe("auth.refresh_reused");
     // Отозвана вся сессия: и свежий refresh, и свежий access больше не работают.
-    const fresh = await refresh(rotated.refreshToken);
+    const fresh = await refresh(next.refreshToken);
     expect(fresh.statusCode).toBe(401);
     expect(fresh.json().error.code).toBe("auth.session_revoked");
-    expect((await me(rotated.accessToken)).statusCode).toBe(401);
+    expect((await me(next.accessToken)).statusCode).toBe(401);
   });
 
   it("мусор вместо refresh — 401 auth.refresh_invalid", async () => {
@@ -521,6 +525,111 @@ describe("POST /v1/auth/refresh", () => {
     const res = await refresh(session.refreshToken);
     expect(res.statusCode).toBe(401);
     expect(res.json().error.code).toBe("auth.session_expired");
+  });
+});
+
+// Разбор 2026-11-04-payments-and-session, угол 1 (D-078): ответ с новым refresh
+// не дошёл (страницу обновили, пока шёл запрос) — тот же старый токен
+// принимается один раз, недолго и только с того же адреса. Кража — нет.
+describe("refresh: потерянный ответ и кража", () => {
+  const sessionRow = async (token: string) =>
+    (
+      await t.adminPool.query(
+        "select revoked_at is not null as revoked from sessions where id = $1",
+        [token.split(".")[0]],
+      )
+    ).rows[0] as { revoked: boolean };
+
+  it("ответ не дошёл: тот же refresh сразу ещё раз — новая пара, сессия жива, запись в аудите", async () => {
+    const session = await login();
+    const lost = await refresh(session.refreshToken);
+    expect(lost.statusCode).toBe(200);
+    const again = await refresh(session.refreshToken);
+    expect(again.statusCode, again.body).toBe(200);
+    const next = again.json();
+    expect(next.refreshToken).not.toBe(lost.json().refreshToken);
+    expect((await me(next.accessToken)).statusCode).toBe(200);
+    expect((await refresh(next.refreshToken)).statusCode).toBe(200);
+    expect((await sessionRow(next.refreshToken)).revoked).toBe(false);
+    const { rows } = await t.adminPool.query(
+      "select action, entity_id from audit_log where actor_user_id = $1 and action = 'auth.refresh_grace'",
+      [session.user.id],
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0].entity_id).toBe(session.refreshToken.split(".")[0]);
+  });
+
+  it("после повторного приёма самый первый токен — уже кража; заменённый — недолго принимается", async () => {
+    const session = await login();
+    const lost = (await refresh(session.refreshToken)).json();
+    expect((await refresh(session.refreshToken)).statusCode).toBe(200);
+    // Ответ «lost» мог дойти до другой вкладки — он только что заменён, принимается.
+    const tab = await refresh(lost.refreshToken);
+    expect(tab.statusCode, tab.body).toBe(200);
+    // А самый первый токен заменён уже дважды — его повтор кража.
+    const old = await refresh(session.refreshToken);
+    expect(old.statusCode).toBe(401);
+    expect(old.json().error.code).toBe("auth.refresh_reused");
+  });
+
+  it("повтор с другого адреса — кража: сессия отозвана", async () => {
+    const session = await login();
+    await refresh(session.refreshToken, {}, "10.77.0.1");
+    const thief = await refresh(session.refreshToken, {}, "10.77.0.2");
+    expect(thief.statusCode).toBe(401);
+    expect(thief.json().error.code).toBe("auth.refresh_reused");
+    expect((await sessionRow(session.refreshToken)).revoked).toBe(true);
+  });
+
+  it("повтор позже окна — кража: сессия отозвана", async () => {
+    const session = await login();
+    await refresh(session.refreshToken);
+    await t.adminPool.query(
+      "update sessions set rotated_at = now() - make_interval(secs => $2) where id = $1",
+      [session.refreshToken.split(".")[0], SESSION.refreshReuseSec + 1],
+    );
+    const late = await refresh(session.refreshToken);
+    expect(late.statusCode).toBe(401);
+    expect(late.json().error.code).toBe("auth.refresh_reused");
+  });
+
+  it("второй повторный приём того же токена — кража", async () => {
+    const session = await login();
+    await refresh(session.refreshToken);
+    expect((await refresh(session.refreshToken)).statusCode).toBe(200);
+    const third = await refresh(session.refreshToken);
+    expect(third.statusCode).toBe(401);
+    expect(third.json().error.code).toBe("auth.refresh_reused");
+  });
+
+  it("выход только что заменённым токеном (другая вкладка обновила сессию) — сессия отозвана", async () => {
+    const session = await login();
+    const next = (await refresh(session.refreshToken)).json();
+    const out = await app.inject({
+      method: "POST",
+      url: "/v1/auth/logout",
+      payload: { refreshToken: session.refreshToken },
+    });
+    expect(out.statusCode).toBe(204);
+    expect((await sessionRow(session.refreshToken)).revoked).toBe(true);
+    expect((await refresh(next.refreshToken)).json().error.code).toBe("auth.session_revoked");
+  });
+
+  it("адрес замены неизвестен — повтор не принимается", async () => {
+    const session = await login();
+    await refresh(session.refreshToken);
+    await t.adminPool.query("update sessions set ip = null where id = $1", [
+      session.refreshToken.split(".")[0],
+    ]);
+    const again = await refresh(session.refreshToken);
+    expect(again.json().error.code).toBe("auth.refresh_reused");
+  });
+
+  it("два одновременных обновления одним токеном — оба получают пару, сессия жива", async () => {
+    const session = await login();
+    const [a, b] = await Promise.all([refresh(session.refreshToken), refresh(session.refreshToken)]);
+    expect([a.statusCode, b.statusCode]).toEqual([200, 200]);
+    expect((await sessionRow(session.refreshToken)).revoked).toBe(false);
   });
 });
 

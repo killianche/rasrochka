@@ -57,7 +57,7 @@ describe("вход по коду", () => {
     );
     expect(session.accessToken()).toBe("access-2");
     expect(session.refreshToken()).toBe(TOKENS.refreshToken);
-    expect(sessionStorage.getItem("rasrochka.refresh")).toBe(TOKENS.refreshToken);
+    expect(localStorage.getItem("rasrochka.refresh")).toBe(TOKENS.refreshToken);
   });
 
   it("вставка номера в любом формате", async () => {
