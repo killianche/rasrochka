@@ -478,6 +478,62 @@ export type SecondStepDemoCodeResponses = {
 
 export type SecondStepDemoCodeResponse = SecondStepDemoCodeResponses[keyof SecondStepDemoCodeResponses];
 
+export type DemoLoginData = {
+    body: {
+        who: 'owner-electronics' | 'seller' | 'cashier' | 'viewer' | 'owner-furniture' | 'owner-review' | 'new' | 'admin';
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/demo-login';
+};
+
+export type DemoLoginErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type DemoLoginError = DemoLoginErrors[keyof DemoLoginErrors];
+
+export type DemoLoginResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        accessToken: string;
+        accessExpiresAt: string;
+        refreshToken: string;
+        refreshExpiresAt: string;
+        /**
+         * Магазин, уже выбранный в access; null — выбор магазина или регистрация
+         */
+        orgId: string | null;
+        /**
+         * Куда кабинету открыть после входа
+         */
+        next: 'home' | 'register';
+    };
+};
+
+export type DemoLoginResponse = DemoLoginResponses[keyof DemoLoginResponses];
+
 export type AdminOverviewData = {
     body?: never;
     path?: never;

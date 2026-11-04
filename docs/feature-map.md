@@ -39,6 +39,23 @@
 - **Тесты:** `apps/api/test/auth.test.ts`, `admin.test.ts`; `login-flow.test.tsx`.
 - **Тексты:** `t.auth` (экран), `t.api.auth.secondStep*`. **Правила:** `ADMIN_STEP`.
 
+## Вход в демо по ссылке (только демо, D-077)
+
+- **Кто есть кто:** `apps/api/src/demo/people.ts` (`DEMO_PEOPLE`, `DEMO_STORES`,
+  `DEMO_LOGIN_TARGETS`) — его же берёт сид `apps/api/scripts/demo-seed.ts`;
+  список ролей — `DEMO_LOGINS` в `packages/contracts/src/auth.ts`.
+- **API:** `/v1/auth/demo-login` (`routes/auth.ts`, `AuthService.demoLogin`) —
+  только при `DEMO_LOGIN=1`; запрет в production и с настоящими SMS — `config.ts`.
+- **Веб:** `/demo/$who` — `apps/web/src/features/auth/demo-login-page.tsx`,
+  маршрут в `router.tsx` только при `VITE_DEMO_LOGIN=1` (ставит
+  `deploy/demo/build.sh`); `demoSignIn` в `api/adapter.ts`.
+- **Главная демо:** кнопки «Войти как …» — `deploy/demo/landing/index.html`.
+- **Тесты:** `apps/api/test/demo-login.test.ts` (вход, аудит админа, 404 без
+  флага, запуск в production, кнопки главной = список ролей),
+  `apps/web/src/features/auth/demo-login.test.tsx`; рабочая сборка без следов
+  входа — `apps/web/scripts/check-prod-build.mjs` (в `pnpm check`).
+- **Тексты:** `t.auth.demoLink`.
+
 ## Магазины: регистрация, выбор, статус
 
 - **API:** `/v1/orgs` — `apps/api/src/routes/orgs.ts`; `/v1/me` — `routes/me.ts`;

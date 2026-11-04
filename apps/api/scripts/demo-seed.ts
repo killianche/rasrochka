@@ -14,6 +14,7 @@ import pg from "pg";
 import sharp from "sharp";
 import * as XLSX from "xlsx";
 import { parseDataKey, SecretBox } from "../src/crypto/secret-box";
+import { DEMO_PEOPLE, DEMO_STORES, type DemoPerson } from "../src/demo/people";
 import { enrollAdmin } from "./admin-totp";
 
 const API = process.env.DEMO_API ?? "http://127.0.0.1:3210";
@@ -23,20 +24,9 @@ if (ADMIN_URL === undefined) throw new Error("нужен MIGRATION_DATABASE_URL"
 
 // ---------------------------------------------------------------- люди
 
-interface Person {
-  phone: string;
-  name: string;
-}
+type Person = DemoPerson;
 
-const PEOPLE = {
-  electroOwner: { phone: "+79000000001", name: "Ибрагим Мальсагов" },
-  seller: { phone: "+79000000002", name: "Тимур Арчаков" },
-  cashier: { phone: "+79000000003", name: "Хадижат Белхароева" },
-  viewer: { phone: "+79000000004", name: "Лейла Доскиева" },
-  furnitureOwner: { phone: "+79000000005", name: "Магомед Цороев" },
-  homeOwner: { phone: "+79000000006", name: "Зарема Куштова" },
-  admin: { phone: "+79000000007", name: "Ахмед Оздоев" },
-} satisfies Record<string, Person>;
+const PEOPLE = DEMO_PEOPLE;
 
 // ---------------------------------------------------------------- HTTP
 
@@ -771,7 +761,7 @@ try {
   const electroStore = await seedStore(
     {
       owner: PEOPLE.electroOwner,
-      name: "Электроника Назрань",
+      name: DEMO_STORES.electronics,
       inn: "0608000001",
       address: "Назрань, пр. Базоркина, 12",
       phone: "+79000001001",
@@ -784,7 +774,7 @@ try {
   const furnitureStore = await seedStore(
     {
       owner: PEOPLE.furnitureOwner,
-      name: "Мебель Магас",
+      name: DEMO_STORES.furniture,
       inn: "0606000002",
       address: "Магас, ул. Зязикова, 8",
       phone: "+79000001002",
@@ -797,7 +787,7 @@ try {
   const homeStore = await seedStore(
     {
       owner: PEOPLE.homeOwner,
-      name: "Дом и уют Карабулак",
+      name: DEMO_STORES.home,
       inn: "0605000003",
       address: "Карабулак, ул. Джабагиева, 21",
       phone: "+79000001003",

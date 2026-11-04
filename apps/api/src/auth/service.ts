@@ -6,6 +6,8 @@
 // контексте самого пользователя (политика «свои места работы»).
 import { randomBytes, randomUUID } from "node:crypto";
 import type {
+  DemoLogin,
+  DemoLoginResponse,
   OtpStartResponse,
   OtpVerifyResponse,
   OtpWaitingResponse,
@@ -19,6 +21,7 @@ import type { Config } from "../config";
 import type { Db, DbTx } from "../db/client";
 import { applyRlsContext } from "../db/rls";
 import { orgMembers, orgs, otpCodes, persons, sessions, users } from "../db/schema";
+import { DEMO_LOGIN_TARGETS, freshDemoPhone } from "../demo/people";
 import { ApiError } from "../http/errors";
 import type { CaptchaVerifier } from "./captcha";
 import { DevOtpProvider, type OtpProvider } from "./otp-provider";
@@ -428,6 +431,88 @@ export class AuthService {
       accessExpiresAt: access.expiresAt.toISOString(),
       refreshToken: refresh.token,
       refreshExpiresAt: (row?.expiresAt ?? new Date()).toISOString(),
+    };
+  }
+
+  // ------------------------------------------------------------ демо: вход по ссылке
+
+  /** Вход по демо-ссылке включён (и это не production — проверяет и конфиг). */
+  get demoLoginEnabled(): boolean {
+    const { config } = this.deps;
+    return config.DEMO_LOGIN === "1" && config.NODE_ENV !== "production";
+  }
+
+  /**
+   * Только демо: вход за выдуманного человека без номера и кода. Записи — как
+   * у обычного входа (пользователь, отметка входа, сессия кабинета); у админа
+   * второй шаг отмечен пройденным и, как при коде, — строка admin.login в
+   * аудите. Магазин сразу выбран в access, как после «Выбрать магазин».
+   */
+  async demoLogin(who: DemoLogin, client: ClientInfo): Promise<DemoLoginResponse> {
+    if (!this.demoLoginEnabled)
+      throw new ApiError(404, "route.not_found", t.api.request.notFoundAddress);
+    const target = DEMO_LOGIN_TARGETS[who];
+    const phone = target.person?.phone ?? freshDemoPhone();
+    const result = await this.deps.db.transaction(async (tx) => {
+      const [user] = await tx
+        .insert(users)
+        .values({ phone, phoneVerifiedAt: sql`now()`, lastLoginAt: sql`now()` })
+        .onConflictDoUpdate({ target: users.phone, set: { lastLoginAt: sql`now()` } })
+        .returning({ id: users.id, status: users.status });
+      if (user === undefined) throw new Error("пользователь не записан");
+      if (user.status !== "active") {
+        throw new ApiError(403, "auth.account_blocked", t.api.auth.accountBlocked);
+      }
+      const tokens = await this.createSession(tx, user.id, "business", client);
+      const sessionId = parseRefreshToken(tokens.refreshToken)?.sessionId;
+      if (sessionId === undefined) throw new Error("сессия не записана");
+      if (target.admin) {
+        await tx
+          .update(sessions)
+          .set({ totpVerifiedAt: sql`now()` })
+          .where(eq(sessions.id, sessionId));
+        await applyRlsContext(tx, { userId: user.id, orgId: null, surface: "admin" });
+        await tx.execute(sql`insert into audit_log (actor_user_id, action, entity, entity_id, ip, meta)
+          values (${user.id}, 'admin.login', 'session', ${sessionId}, ${normalizeIp(client.ip)}::inet,
+                  ${JSON.stringify({ via: "demo_link" })}::jsonb)`);
+      }
+      if (target.store === null) return { userId: user.id, sessionId, tokens, orgId: null };
+      await applyRlsContext(tx, { userId: user.id, orgId: null, surface: "business" });
+      const [org] = await tx
+        .select({ id: orgs.id })
+        .from(orgMembers)
+        .innerJoin(orgs, eq(orgs.id, orgMembers.orgId))
+        .where(and(eq(orgMembers.userId, user.id), eq(orgs.name, target.store)))
+        .limit(1);
+      if (org === undefined) return { userId: user.id, sessionId, tokens, orgId: null };
+      const role = await activeRole(tx, user.id, org.id);
+      if (role === null) return { userId: user.id, sessionId, tokens, orgId: null };
+      const access = await this.deps.tokens.sign({
+        userId: user.id,
+        sessionId,
+        surface: "business",
+        orgId: org.id,
+        role,
+      });
+      return {
+        userId: user.id,
+        sessionId,
+        tokens: {
+          ...tokens,
+          accessToken: access.token,
+          accessExpiresAt: access.expiresAt.toISOString(),
+        },
+        orgId: org.id,
+      };
+    });
+    this.deps.log.info(
+      { userId: result.userId, sessionId: result.sessionId, who },
+      "вход по демо-ссылке",
+    );
+    return {
+      ...result.tokens,
+      orgId: result.orgId,
+      next: target.person === null ? "register" : "home",
     };
   }
 

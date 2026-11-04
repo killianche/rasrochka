@@ -56,6 +56,7 @@ export const listTariffProducts = vi.fn();
 export const setTariffProducts = vi.fn();
 export const verifySecondStep = vi.fn();
 export const secondStepDemoCode = vi.fn();
+export const demoLogin = vi.fn();
 export const adminOverview = vi.fn();
 export const adminListOrgs = vi.fn();
 export const adminGetOrg = vi.fn();

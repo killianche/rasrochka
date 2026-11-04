@@ -87,6 +87,12 @@ const fields = z.object({
    * экране входа, как код SMS. В production запуск с этим флагом невозможен.
    */
   TOTP_DEMO_ON_SCREEN: z.enum(["0", "1"], { error: "ожидается 0 или 1" }).optional(),
+  /**
+   * Только демо (выдуманные данные): вход по постоянной ссылке /demo/<кто>
+   * без номера и кода (POST /v1/auth/demo-login). В production запуск с этим
+   * флагом невозможен, без флага адреса нет вовсе.
+   */
+  DEMO_LOGIN: z.enum(["0", "1"], { error: "ожидается 0 или 1" }).optional(),
 });
 
 /** Провайдер кода, выбранный явно или по наличию ключа SMS.ru. */
@@ -140,6 +146,14 @@ const schema = fields.superRefine((env, ctx) => {
       code: "custom",
       path: ["TOTP_DEMO_ON_SCREEN"],
       message: "код второго шага на экране — только в демо, не в production",
+    });
+  }
+  if (env.DEMO_LOGIN === "1" && (env.NODE_ENV === "production" || provider !== "dev")) {
+    // Вход без кода — только там, где и код не настоящий (провайдер dev).
+    ctx.addIssue({
+      code: "custom",
+      path: ["DEMO_LOGIN"],
+      message: "вход по демо-ссылке — только в демо (провайдер кода dev, не production)",
     });
   }
   if (env.TOTP_DEMO_ON_SCREEN === "1" && provider !== "dev") {

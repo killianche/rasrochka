@@ -93,6 +93,24 @@ const phonePhotoRoute = createRoute({
   component: PhonePhotoPage,
 });
 
+/**
+ * Только сборка демо (VITE_DEMO_LOGIN=1): вход по ссылке /demo/<кто>. В рабочей
+ * сборке условие ложно при сборке — маршрута и куска страницы в ней нет вовсе.
+ */
+const demoRoutes = import.meta.env.VITE_DEMO_LOGIN === "1" ? [demoLoginRoute()] : [];
+
+function demoLoginRoute() {
+  const Page = lazyPage(() => import("@/features/auth/demo-login-page"), "DemoLoginPage");
+  const route = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/demo/$who",
+    component: function DemoLogin() {
+      return <Page who={route.useParams().who} />;
+    },
+  });
+  return route;
+}
+
 /** Регистрация магазина: за входом, но без меню — у человека ещё нет магазина. */
 const registerRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -255,6 +273,7 @@ const routeTree = rootRoute.addChildren([
   loginRoute,
   registerRoute,
   phonePhotoRoute,
+  ...demoRoutes,
   appRoute.addChildren([
     homeRoute,
     ...sectionRoutes,

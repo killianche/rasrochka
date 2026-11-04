@@ -34,7 +34,9 @@ import {
   createPhotoLink,
   createProduct,
   createTariff,
+  type DemoLoginData,
   deleteProductPhoto,
+  demoLogin,
   exportProducts,
   type GetClientResponse,
   type GetContractResponse,
@@ -262,6 +264,18 @@ export async function demoTotpCode(): Promise<{ code: string; expiresInSec: numb
     if (error instanceof ApiFailure && (error.status === 404 || error.status === 403)) return null;
     throw error;
   }
+}
+
+/**
+ * Только демо: войти за выдуманного человека по ссылке /demo/<кто>. Прежний
+ * вход этой вкладки закрывается. Возвращает, куда открыть кабинет.
+ */
+export async function demoSignIn(who: DemoLoginData["body"]["who"]): Promise<"home" | "register"> {
+  await signOut();
+  const result = await unwrap(demoLogin({ body: { who }, throwOnError: false }));
+  session.signIn(result);
+  session.setOrg(result.orgId);
+  return result.next;
 }
 
 export async function signOut(): Promise<void> {

@@ -37,7 +37,9 @@ NODE_ENV=development CI=1 pnpm install --frozen-lockfile --reporter=append-only 
   | tail -3
 
 log "3. кабинет (Vite)"
-(cd apps/web && pnpm build | tail -2)
+# VITE_DEMO_LOGIN=1 — вход по ссылке /demo/<кто>; в рабочей сборке его нет
+# (проверка apps/web/scripts/check-prod-build.mjs в pnpm check).
+(cd apps/web && VITE_DEMO_LOGIN=1 pnpm build | tail -2)
 
 log "4. приложения клиента и магазина (Expo web)"
 for app in client business; do

@@ -25,6 +25,7 @@ export async function buildOpenApi(): Promise<unknown> {
     // Адрес демо-кода второго шага есть только в демо; в описании API он
     // нужен, чтобы веб умел его показать. Рабочий сервер его не регистрирует.
     TOTP_DEMO_ON_SCREEN: "1",
+    DEMO_LOGIN: "1",
   });
   const pool = createPool(config.DATABASE_URL);
   const app = buildApp({ config, pool });

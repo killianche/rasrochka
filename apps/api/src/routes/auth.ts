@@ -1,6 +1,8 @@
 // Маршруты входа /v1/auth/* (docs/12-api.md §2).
 
 import {
+  demoLoginBodySchema,
+  demoLoginResponseSchema,
   logoutBodySchema,
   otpStartBodySchema,
   otpStartResponseSchema,
@@ -185,6 +187,28 @@ export const authRoutes: FastifyPluginAsyncZod<AuthRoutesOptions> = async (
         },
       },
       async (request) => adminStep.demoCode(authOf(request)),
+    );
+  }
+
+  // Только демо с выдуманными данными (DEMO_LOGIN=1, не production): вход по
+  // постоянной ссылке без номера и кода. В рабочем режиме адреса нет вовсе.
+  if (service.demoLoginEnabled) {
+    app.post(
+      "/auth/demo-login",
+      {
+        schema: {
+          operationId: "demoLogin",
+          tags: ["auth"],
+          summary: "Только демо: войти за выдуманного человека по ссылке",
+          body: demoLoginBodySchema,
+          response: {
+            200: demoLoginResponseSchema,
+            400: errorResponseSchema,
+            403: errorResponseSchema,
+          },
+        },
+      },
+      async (request) => service.demoLogin(request.body.who, client(request)),
     );
   }
 };

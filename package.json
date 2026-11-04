@@ -6,7 +6,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "check": "biome ci . && node scripts/check-texts.mjs && pnpm api:check && turbo run typecheck test --concurrency=2",
+    "check": "biome ci . && node scripts/check-texts.mjs && node apps/web/scripts/check-prod-build.mjs && pnpm api:check && turbo run typecheck test --concurrency=2",
     "api:generate": "pnpm --filter @rasrochka/api api:generate",
     "api:check": "pnpm --filter @rasrochka/api api:check",
     "lint": "biome ci .",
