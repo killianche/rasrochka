@@ -1,0 +1,615 @@
+// Демо-данные (deploy/demo/reset.sh): три магазина Ингушетии, сотрудники по
+// ролям, условия рассрочки, товары с фото. Всё выдумано: номера вида
+// +7 900 000-00-0N никуда не звонят (провайдер кода dev), названия, адреса и
+// ИНН — придуманы. Запись — через настоящий API, как человек в кабинете (вход
+// по коду, регистрация магазина, условия, загрузка Excel, товары, фото); чего
+// у API ещё нет (проверка магазина админом — E1.1б, сотрудники), — SQL
+// владельцем схемы.
+//   DEMO_API=http://127.0.0.1:3210 DEMO_PHOTOS=… MIGRATION_DATABASE_URL=… \
+//     tsx scripts/demo-seed.ts
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import pg from "pg";
+import sharp from "sharp";
+import * as XLSX from "xlsx";
+
+const API = process.env.DEMO_API ?? "http://127.0.0.1:3210";
+const PHOTOS = process.env.DEMO_PHOTOS ?? "";
+const ADMIN_URL = process.env.MIGRATION_DATABASE_URL;
+if (ADMIN_URL === undefined) throw new Error("нужен MIGRATION_DATABASE_URL");
+
+// ---------------------------------------------------------------- люди
+
+interface Person {
+  phone: string;
+  name: string;
+}
+
+const PEOPLE = {
+  electroOwner: { phone: "+79000000001", name: "Ибрагим Мальсагов" },
+  seller: { phone: "+79000000002", name: "Тимур Арчаков" },
+  cashier: { phone: "+79000000003", name: "Хадижат Белхароева" },
+  viewer: { phone: "+79000000004", name: "Лейла Доскиева" },
+  furnitureOwner: { phone: "+79000000005", name: "Магомед Цороев" },
+  homeOwner: { phone: "+79000000006", name: "Зарема Куштова" },
+} satisfies Record<string, Person>;
+
+// ---------------------------------------------------------------- HTTP
+
+async function call<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  token?: string,
+  extra?: Record<string, string>,
+): Promise<T> {
+  const headers: Record<string, string> = { ...extra };
+  if (body !== undefined) headers["content-type"] = "application/json";
+  if (token) headers.authorization = `Bearer ${token}`;
+  const res = await fetch(`${API}/v1${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`${method} ${path} → ${res.status}: ${text.slice(0, 600)}`);
+  return (text === "" ? null : JSON.parse(text)) as T;
+}
+
+async function login(person: Person): Promise<string> {
+  const start = await call<{ otpId: string; devCode?: string }>("POST", "/auth/otp/start", {
+    phone: person.phone,
+  });
+  if (!start.devCode) throw new Error("нет devCode: API должен работать с NODE_ENV=development");
+  const verified = await call<{ accessToken: string }>("POST", "/auth/otp/verify", {
+    otpId: start.otpId,
+    code: start.devCode,
+    app: "business",
+  });
+  return verified.accessToken;
+}
+
+async function asOrg(token: string, orgId: string): Promise<string> {
+  const res = await call<{ accessToken: string }>("POST", "/auth/switch-org", { orgId }, token);
+  return res.accessToken;
+}
+
+// ---------------------------------------------------------------- фото
+
+const photoCache = new Map<string, { image: string; thumb: string } | null>();
+
+/** Фото товара так же, как готовит браузер: до 1600 px и малое 320 px. */
+async function photo(name: string) {
+  if (photoCache.has(name)) return photoCache.get(name) ?? null;
+  const file = join(PHOTOS, `${name}.jpg`);
+  if (!existsSync(file)) {
+    console.warn(`  фото ${name}.jpg нет — товар без фото`);
+    photoCache.set(name, null);
+    return null;
+  }
+  const source = readFileSync(file);
+  const image = await sharp(source)
+    .resize(1600, 1600, { fit: "inside", withoutEnlargement: true })
+    .jpeg({ quality: 82 })
+    .toBuffer();
+  const thumb = await sharp(source)
+    .resize(320, 320, { fit: "cover" })
+    .jpeg({ quality: 78 })
+    .toBuffer();
+  const ready = { image: image.toString("base64"), thumb: thumb.toString("base64") };
+  photoCache.set(name, ready);
+  return ready;
+}
+
+// ---------------------------------------------------------------- каталог
+
+type Stock = "in_stock" | "on_order" | "out";
+
+interface Item {
+  title: string;
+  rub: number;
+  photo?: string;
+  sku?: string;
+  barcode?: string;
+  description?: string;
+  stock?: Stock;
+  installment?: boolean;
+  hidden?: boolean;
+  archived?: boolean;
+  /** В особые условия магазина (ключ условий). */
+  special?: string;
+}
+
+const ELECTRONICS: Item[] = [
+  {
+    title: "Samsung Galaxy A55 8/256 ГБ, тёмно-синий",
+    rub: 38_990,
+    photo: "phone-samsung",
+    sku: "ЭН-0101",
+    barcode: "8806095467924",
+    description: "Экран 6,6″ Super AMOLED, камера 50 Мп, защита от воды IP67. Гарантия 1 год.",
+    special: "phones",
+  },
+  {
+    title: "Samsung Galaxy S24 8/256 ГБ, серый",
+    rub: 74_990,
+    photo: "phone-samsung",
+    sku: "ЭН-0102",
+    description: "Флагман: экран 6,2″, камера 50 Мп с трёхкратным зумом.",
+    special: "phones",
+  },
+  {
+    title: "Apple iPhone 15 128 ГБ, чёрный",
+    rub: 79_990,
+    photo: "phone-iphone",
+    sku: "ЭН-0103",
+    barcode: "0195949035364",
+    special: "phones",
+  },
+  {
+    title: "Apple iPhone 13 128 ГБ, белый",
+    rub: 52_990,
+    photo: "phone-iphone",
+    sku: "ЭН-0104",
+    special: "phones",
+  },
+  {
+    title: "Xiaomi Redmi Note 13 8/256 ГБ",
+    rub: 21_990,
+    photo: "phone-xiaomi",
+    sku: "ЭН-0105",
+    special: "phones",
+  },
+  {
+    title: "Samsung Galaxy A54 8/128 ГБ",
+    rub: 29_990,
+    photo: "phone-samsung",
+    sku: "ЭН-0099",
+    description: "Снят с продажи — пришла новая модель.",
+    archived: true,
+  },
+  { title: "Планшет Samsung Galaxy Tab A9+ 64 ГБ", rub: 19_990, photo: "tablet", sku: "ЭН-0201" },
+  {
+    title: "Ноутбук Lenovo IdeaPad Slim 3, 15,6″, 16/512 ГБ",
+    rub: 62_990,
+    photo: "laptop",
+    sku: "ЭН-0202",
+  },
+  {
+    title: "Телевизор LG 55″ 4K Smart TV",
+    rub: 49_990,
+    photo: "tv",
+    sku: "ЭН-0301",
+    description: "Диагональ 139 см, 4K, голосовое управление, настенное крепление в комплекте.",
+  },
+  {
+    title: "Телевизор Haier 43″ Smart TV",
+    rub: 27_990,
+    photo: "tv",
+    sku: "ЭН-0302",
+    stock: "on_order",
+  },
+  {
+    title: "Холодильник Atlant ХМ-4024, двухкамерный",
+    rub: 41_990,
+    photo: "fridge-2door",
+    sku: "ЭН-0401",
+    barcode: "4810834011553",
+  },
+  { title: "Холодильник LG GA-B509, No Frost", rub: 64_990, photo: "fridge-2door", sku: "ЭН-0402" },
+  {
+    title: "Холодильник Side-by-Side Haier HRF-541",
+    rub: 119_990,
+    photo: "fridge-sbs",
+    sku: "ЭН-0403",
+  },
+  { title: "Стиральная машина LG F2J3, 6 кг", rub: 32_990, photo: "washer", sku: "ЭН-0501" },
+  {
+    title: "Стиральная машина Indesit, 7 кг",
+    rub: 24_990,
+    photo: "washer",
+    sku: "ЭН-0502",
+    stock: "out",
+  },
+  {
+    title: "Сплит-система Ballu, до 25 м²",
+    rub: 28_990,
+    photo: "aircon",
+    sku: "ЭН-0601",
+    description: "Цена с установкой по Назрани.",
+  },
+  { title: "Сплит-система Haier, до 35 м²", rub: 39_990, photo: "aircon", sku: "ЭН-0602" },
+  { title: "Микроволновая печь Samsung, 23 л", rub: 9_990, photo: "microwave", sku: "ЭН-0701" },
+  { title: "Пылесос Dyson V12, беспроводной", rub: 54_990, photo: "vacuum", sku: "ЭН-0702" },
+  { title: "Пылесос Samsung с контейнером", rub: 12_990, photo: "vacuum", sku: "ЭН-0703" },
+  { title: "Газовая плита Gefest, 4 конфорки", rub: 26_990, photo: "cooker", sku: "ЭН-0801" },
+  { title: "Водонагреватель Ariston, 80 л", rub: 18_990, photo: "water-heater", sku: "ЭН-0802" },
+  {
+    title: "Наушники Apple AirPods Pro 2",
+    rub: 22_990,
+    photo: "headphones",
+    sku: "ЭН-0901",
+    hidden: true,
+    description: "Скрыты, пока не придёт новая партия.",
+  },
+  {
+    title: "Электрочайник Xiaomi",
+    rub: 2_990,
+    photo: "kettle",
+    sku: "ЭН-0902",
+    installment: false,
+  },
+  { title: "Кабель HDMI, 2 м", rub: 690, sku: "ЭН-0903", installment: false },
+];
+
+const FURNITURE: Item[] = [
+  {
+    title: "Диван угловой «Мадрид»",
+    rub: 89_900,
+    photo: "sofa-corner",
+    description: "Спальное место 160×220, ящик для белья. Ткань — велюр, 12 цветов на выбор.",
+  },
+  { title: "Диван прямой «Лондон», трёхместный", rub: 54_900, photo: "sofa" },
+  { title: "Кресло «Честер»", rub: 24_900, photo: "armchair" },
+  { title: "Кровать «Амира» 160×200, подъёмный механизм", rub: 46_900, photo: "bed" },
+  {
+    title: "Спальный гарнитур «Мадина»: кровать, шкаф, две тумбы",
+    rub: 159_000,
+    photo: "bed",
+  },
+  { title: "Шкаф-купе «Гранд», 180 см", rub: 52_900, photo: "wardrobe" },
+  {
+    title: "Кухня «Альба», 2,4 м",
+    rub: 129_000,
+    photo: "kitchen",
+    description: "По вашим размерам: замер бесплатно, срок изготовления — 3 недели.",
+    special: "kitchens",
+  },
+  {
+    title: "Кухня «Сканди», угловая 3 × 1,8 м",
+    rub: 189_000,
+    photo: "kitchen",
+    special: "kitchens",
+  },
+  { title: "Обеденная группа «Ривьера»: стол и 4 стула", rub: 39_900, photo: "dining" },
+  { title: "Стул «Ньютон», 2 шт.", rub: 9_800, photo: "chair" },
+  { title: "Комод «Лайт», 4 ящика", rub: 14_900, photo: "dresser" },
+  { title: "Матрас ортопедический 160×200", rub: 27_900, photo: "mattress" },
+  { title: "Детская кровать-чердак «Юниор»", rub: 34_900, photo: "kids-bed", stock: "on_order" },
+  { title: "Тумба под телевизор «Лофт»", rub: 12_900 },
+];
+
+const HOME: Item[] = [
+  { title: "Ковёр «Кашан», 2 × 3 м", rub: 18_900, photo: "carpet" },
+  { title: "Ковёр «Персия», 3 × 4 м", rub: 34_900, photo: "carpet" },
+  { title: "Набор посуды, 12 предметов", rub: 8_900, photo: "dishes" },
+  { title: "Швейная машина Janome", rub: 16_900, photo: "sewing" },
+  { title: "Блендер погружной", rub: 4_900, photo: "blender" },
+  { title: "Утюг с парогенератором", rub: 7_900, photo: "iron" },
+  { title: "Водонагреватель, 50 л", rub: 14_900, photo: "water-heater" },
+  { title: "Газовая плита, 4 конфорки", rub: 21_900, photo: "cooker" },
+];
+
+// ---------------------------------------------------------------- условия
+
+const kop = (rub: number) => rub * 100;
+
+type TariffInput = Record<string, unknown> & { name: string };
+
+const ELECTRONICS_TARIFFS: Record<string, TariffInput> = {
+  main: {
+    name: "Основные",
+    description: "Для всей техники: от 3 до 12 месяцев",
+    terms: [3, 6, 10, 12],
+    markup: { mode: "table", table: { 3: 600, 6: 1200, 10: 1900, 12: 2300 } },
+    priceMinKop: kop(3_000),
+    priceMaxKop: kop(500_000),
+    downMinBp: 1000,
+    downMaxBp: 9000,
+    paymentRoundKop: 10_000,
+  },
+  phones: {
+    name: "Смартфоны: 3 месяца без наценки",
+    description: "Только для смартфонов из списка",
+    terms: [3, 6],
+    markup: { mode: "table", table: { 3: 0, 6: 900 } },
+    priceMinKop: kop(10_000),
+    priceMaxKop: kop(200_000),
+    downMinBp: 2000,
+    downMaxBp: 9000,
+    paymentRoundKop: 10_000,
+    appliesTo: "selected",
+  },
+  holiday: {
+    name: "К Ураза-байраму",
+    description: "Включаем на праздники",
+    terms: [3, 6],
+    markup: { mode: "table", table: { 3: 300, 6: 800 } },
+    priceMinKop: kop(5_000),
+    priceMaxKop: kop(300_000),
+    downMinBp: 1000,
+    downMaxBp: 9000,
+    paymentRoundKop: 10_000,
+    isActive: false,
+  },
+};
+
+const FURNITURE_TARIFFS: Record<string, TariffInput> = {
+  main: {
+    name: "Мебель",
+    description: "Вся мебель — до 2 лет",
+    terms: [6, 12, 18, 24],
+    markup: { mode: "per_month", perMonthBp: 150 },
+    priceMinKop: kop(5_000),
+    priceMaxKop: kop(1_000_000),
+    downMinBp: 2000,
+    downMaxBp: 9000,
+    paymentRoundKop: 10_000,
+  },
+  kitchens: {
+    name: "Кухни на заказ",
+    description: "Первый взнос побольше: с него начинаем изготовление",
+    terms: [6, 12, 18],
+    markup: { mode: "linear", baseBp: 500, perMonthBp: 120 },
+    priceMinKop: kop(50_000),
+    priceMaxKop: kop(1_000_000),
+    downMinBp: 3000,
+    downMaxBp: 9000,
+    paymentRoundKop: 10_000,
+    appliesTo: "selected",
+  },
+};
+
+const HOME_TARIFFS: Record<string, TariffInput> = {
+  main: {
+    name: "Основные",
+    description: "Наценка — твёрдой суммой, зависит от цены",
+    terms: [3, 6],
+    markup: {
+      mode: "price_ranges",
+      ranges: [
+        { fromKop: kop(3_000), toKop: kop(20_000), amountsKop: { 3: kop(1_000), 6: kop(2_000) } },
+        { fromKop: kop(20_001), toKop: kop(60_000), amountsKop: { 3: kop(3_000), 6: kop(5_500) } },
+      ],
+    },
+    priceMinKop: kop(3_000),
+    priceMaxKop: kop(60_000),
+    downMinBp: 1000,
+    downMaxBp: 9000,
+    paymentRoundKop: 5_000,
+  },
+};
+
+// ---------------------------------------------------------------- магазин
+
+interface Store {
+  owner: Person;
+  name: string;
+  inn: string;
+  address: string;
+  phone: string;
+  tariffs: Record<string, TariffInput>;
+  items: Item[];
+  /** Товары — загрузкой из Excel (видна «История загрузок»), иначе по одному. */
+  viaExcel: boolean;
+}
+
+interface Product {
+  id: string;
+  title: string;
+}
+
+async function createTariffs(token: string, tariffs: Record<string, TariffInput>) {
+  const ids: Record<string, string> = {};
+  for (const [key, body] of Object.entries(tariffs)) {
+    const created = await call<{ id: string }>("POST", "/org/tariffs", body, token);
+    ids[key] = created.id;
+  }
+  return ids;
+}
+
+async function importExcel(token: string, items: Item[]): Promise<void> {
+  const rows = [
+    ["Название", "Цена", "Артикул", "Наличие", "Рассрочка", "Штрихкод", "Описание"],
+    ...items.map((i) => [
+      i.title,
+      i.rub,
+      i.sku ?? "",
+      { in_stock: "в наличии", on_order: "под заказ", out: "нет" }[i.stock ?? "in_stock"],
+      i.installment === false ? "нет" : "да",
+      i.barcode ?? "",
+      i.description ?? "",
+    ]),
+  ];
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows), "Товары");
+  const bytes = XLSX.write(book, { type: "buffer", bookType: "xlsx" }) as Buffer;
+  const uploaded = await call<{ id: string; needsMapping: boolean; stats: { create: number } }>(
+    "POST",
+    "/org/imports",
+    { fileName: "Прайс Электроника Назрань.xlsx", contentBase64: bytes.toString("base64") },
+    token,
+  );
+  if (uploaded.needsMapping) throw new Error("загрузка: колонки не узнаны");
+  let state = await call<{ status: string }>(
+    "POST",
+    `/org/imports/${uploaded.id}/apply`,
+    { includePriceJumps: false, includeSameTitle: false },
+    token,
+  );
+  for (let i = 0; i < 60 && state.status === "importing"; i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    state = await call("GET", `/org/imports/${uploaded.id}`, undefined, token);
+  }
+  if (state.status !== "done") throw new Error(`загрузка не завершилась: ${state.status}`);
+  console.log(`  из Excel: ${uploaded.stats.create} товаров`);
+}
+
+async function listProducts(token: string): Promise<Product[]> {
+  const res = await call<{ items: Product[] }>(
+    "GET",
+    "/org/products?filter=all&limit=200",
+    undefined,
+    token,
+  );
+  return res.items;
+}
+
+async function seedStore(store: Store, db: pg.Client) {
+  console.log(`== ${store.name}`);
+  const bare = await login(store.owner);
+  const { org } = await call<{ org: { id: string } }>(
+    "POST",
+    "/orgs",
+    { kind: "store", name: store.name, inn: store.inn, address: store.address, phone: store.phone },
+    bare,
+  );
+  const token = await asOrg(bare, org.id);
+  const tariffIds = await createTariffs(token, store.tariffs);
+  console.log(`  условий: ${Object.keys(tariffIds).length}`);
+
+  const byTitle = new Map<string, string>();
+  if (store.viaExcel) {
+    await importExcel(token, store.items);
+    for (const p of await listProducts(token)) byTitle.set(p.title, p.id);
+  } else {
+    for (const item of store.items) {
+      const created = await call<Product>(
+        "POST",
+        "/org/products",
+        {
+          title: item.title,
+          priceKop: kop(item.rub),
+          sku: item.sku ?? null,
+          barcode: item.barcode ?? null,
+          description: item.description ?? null,
+          stockStatus: item.stock ?? "in_stock",
+          installmentEnabled: item.installment ?? true,
+        },
+        token,
+      );
+      byTitle.set(item.title, created.id);
+    }
+    console.log(`  товаров по одному: ${store.items.length}`);
+  }
+  const idOf = (item: Item) => {
+    const id = byTitle.get(item.title);
+    if (id === undefined) throw new Error(`товар не найден: ${item.title}`);
+    return id;
+  };
+
+  let photos = 0;
+  for (const item of store.items) {
+    if (!item.photo) continue;
+    const ready = await photo(item.photo);
+    if (ready === null) continue;
+    await call("POST", `/org/products/${idOf(item)}/photos`, ready, token);
+    photos++;
+  }
+  console.log(`  фото: ${photos}`);
+
+  for (const [key, tariffId] of Object.entries(tariffIds)) {
+    const ids = store.items.filter((i) => i.special === key).map(idOf);
+    if (ids.length > 0) {
+      await call("PUT", `/org/tariffs/${tariffId}/products`, { productIds: ids }, token);
+      console.log(`  в особых условиях «${store.tariffs[key]?.name}»: ${ids.length}`);
+    }
+  }
+
+  const hidden = store.items.filter((i) => i.hidden).map(idOf);
+  if (hidden.length > 0) {
+    await call("POST", "/org/products/bulk", { ids: hidden, action: { kind: "hide" } }, token);
+  }
+  const archived = store.items.filter((i) => i.archived).map(idOf);
+  if (archived.length > 0) {
+    await call("POST", "/org/products/bulk", { ids: archived, action: { kind: "archive" } }, token);
+  }
+
+  await db.query("update users set display_name = $2 where phone = $1", [
+    store.owner.phone,
+    store.owner.name,
+  ]);
+  return org.id;
+}
+
+// ---------------------------------------------------------------- запуск
+
+const db = new pg.Client({ connectionString: ADMIN_URL });
+await db.connect();
+try {
+  const electro = await seedStore(
+    {
+      owner: PEOPLE.electroOwner,
+      name: "Электроника Назрань",
+      inn: "0608000001",
+      address: "Назрань, пр. Базоркина, 12",
+      phone: "+79000001001",
+      tariffs: ELECTRONICS_TARIFFS,
+      items: ELECTRONICS,
+      viaExcel: true,
+    },
+    db,
+  );
+  const furniture = await seedStore(
+    {
+      owner: PEOPLE.furnitureOwner,
+      name: "Мебель Магас",
+      inn: "0606000002",
+      address: "Магас, ул. Зязикова, 8",
+      phone: "+79000001002",
+      tariffs: FURNITURE_TARIFFS,
+      items: FURNITURE,
+      viaExcel: false,
+    },
+    db,
+  );
+  const home = await seedStore(
+    {
+      owner: PEOPLE.homeOwner,
+      name: "Дом и уют Карабулак",
+      inn: "0605000003",
+      address: "Карабулак, ул. Джабагиева, 21",
+      phone: "+79000001003",
+      tariffs: HOME_TARIFFS,
+      items: HOME,
+      viaExcel: false,
+    },
+    db,
+  );
+
+  // Сотрудники: войти один раз (так появляется пользователь), роль — SQL.
+  const staff: [Person, string, string][] = [
+    [PEOPLE.seller, electro, "manager"],
+    [PEOPLE.seller, furniture, "manager"],
+    [PEOPLE.cashier, electro, "cashier"],
+    [PEOPLE.viewer, electro, "viewer"],
+  ];
+  for (const person of new Set(staff.map(([p]) => p))) {
+    await login(person);
+    await db.query("update users set display_name = $2 where phone = $1", [
+      person.phone,
+      person.name,
+    ]);
+  }
+  for (const [person, orgId, role] of staff) {
+    await db.query(
+      `insert into org_members (org_id, user_id, role, status, invited_by)
+       select $1, u.id, $3, 'active', (select m.user_id from org_members m where m.org_id = $1 and m.role = 'owner')
+         from users u where u.phone = $2`,
+      [orgId, person.phone, role],
+    );
+  }
+  console.log(`== сотрудники: ${staff.length}`);
+
+  // Проверку магазинов делает админка платформы (E1.1б) — её ещё нет.
+  // «Дом и уют Карабулак» остаётся «На проверке».
+  await db.query(
+    "update orgs set status = 'active', verified_at = now() where id = any($1::uuid[])",
+    [[electro, furniture]],
+  );
+  console.log(
+    `== проверены: Электроника Назрань, Мебель Магас; на проверке — ${home ? "Дом и уют Карабулак" : ""}`,
+  );
+} finally {
+  await db.end();
+}

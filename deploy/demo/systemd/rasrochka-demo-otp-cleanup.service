@@ -1,0 +1,10 @@
+[Unit]
+Description=Рассрочка · демо: убрать использованные и истёкшие коды входа
+After=docker.service
+
+[Service]
+Type=oneshot
+# Лимиты частоты входа (3 кода в час на номер, 10 с адреса) считаются по
+# otp_codes. В демо владелец входит под разными ролями много раз подряд —
+# использованные и истёкшие коды убираем, лимит «раз в минуту» остаётся.
+ExecStart=/usr/bin/docker exec rasrochka-demo-pg psql -qAt -U postgres -d rasrochka -c "delete from otp_codes o where o.purpose = 'login' and (o.consumed_at is not null or o.expires_at < now())"

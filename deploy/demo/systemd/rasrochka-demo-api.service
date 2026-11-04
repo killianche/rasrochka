@@ -1,0 +1,21 @@
+[Unit]
+Description=Рассрочка · демо: API (выдуманные данные, сброс каждую ночь)
+After=network-online.target docker.service
+Wants=network-online.target docker.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/rasrochka-demo/current/apps/api
+EnvironmentFile=/opt/rasrochka-demo/env
+# Сборка через tsx, как `pnpm start` API; база — контейнер rasrochka-demo-pg
+# (docker --restart unless-stopped), поэтому ждём её с повтором.
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 60); do docker exec rasrochka-demo-pg pg_isready -q -U postgres && exit 0; sleep 1; done; exit 1'
+ExecStart=/opt/rasrochka-demo/current/apps/api/node_modules/.bin/tsx src/server.ts
+Restart=always
+RestartSec=3
+MemoryMax=600M
+Nice=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

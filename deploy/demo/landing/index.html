@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Рассрочка — демо</title>
+    <link rel="icon" href="data:," />
+    <style>
+      /* Цвета — токены «Премиум» (packages/tokens/src/colors.ts), обе темы. */
+      :root {
+        --canvas: #ffffff;
+        --surface: #f4f4f4;
+        --pressed: #e2e2e7;
+        --ink: #191c1f;
+        --mute: #505a63;
+        --hairline: #e2e2e7;
+        --brand: #007a5c;
+        --brand-pressed: #005c45;
+        --brand-soft: #e6f4ef;
+        --on-brand: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --canvas: #000000;
+          --surface: #16181a;
+          --pressed: #323435;
+          --ink: #ffffff;
+          --mute: #b8b8b8;
+          --hairline: rgba(255, 255, 255, 0.12);
+          --brand: #00a87e;
+          --brand-pressed: #009572;
+          --brand-soft: #001e17;
+          --on-brand: #000000;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--ink);
+        font: 400 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .demo {
+        padding: 8px 16px;
+        background: #ffd84d;
+        color: #1a1a1a;
+        font-size: 14px;
+        line-height: 20px;
+      }
+      .demo b { letter-spacing: 0.04em; }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 28px 16px calc(48px + env(safe-area-inset-bottom));
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+      }
+      h1 { margin: 0; font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -0.01em; }
+      h2 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; }
+      h3 { margin: 0; font-size: 17px; line-height: 24px; font-weight: 600; }
+      p { margin: 0; }
+      .lead { color: var(--mute); font-size: 17px; line-height: 26px; }
+      section { display: flex; flex-direction: column; gap: 16px; }
+      .card {
+        background: var(--surface);
+        border-radius: 20px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        padding: 2px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        background: var(--brand-soft);
+        color: var(--brand);
+      }
+      .pill.wait { background: var(--pressed); color: var(--ink); }
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 52px;
+        padding: 0 24px;
+        border-radius: 999px;
+        background: var(--brand);
+        color: var(--on-brand);
+        font-weight: 600;
+        font-size: 17px;
+        text-decoration: none;
+      }
+      .button:active { background: var(--brand-pressed); }
+      .button.soft { background: var(--pressed); color: var(--ink); }
+      .button:focus-visible, a:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+      ol, ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+      .people { list-style: none; padding: 0; gap: 0; }
+      .people li {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 2px 12px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .people li:last-child { border-bottom: 0; padding-bottom: 0; }
+      .people li:first-child { padding-top: 0; }
+      .who { font-weight: 600; }
+      .phone {
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        font-size: 17px;
+        white-space: nowrap;
+        user-select: all;
+      }
+      .can { grid-column: 1 / -1; color: var(--mute); font-size: 15px; line-height: 22px; }
+      .mute { color: var(--mute); }
+      .small { font-size: 14px; line-height: 20px; }
+      a { color: var(--brand); }
+      .steps li::marker { font-weight: 700; color: var(--brand); }
+    </style>
+  </head>
+  <body>
+    <div class="demo" role="note"><b>ДЕМО</b> <span>· все люди, магазины и товары выдуманы</span></div>
+    <main>
+      <header style="display: flex; flex-direction: column; gap: 12px">
+        <h1>Рассрочка — демо</h1>
+        <p class="lead">
+          Здесь можно посмотреть и понажимать то, что уже сделано. Ничего не бойтесь: каждую ночь в
+          4:00 по Москве всё возвращается как было.
+        </p>
+      </header>
+
+      <section aria-labelledby="cabinet">
+        <div class="row">
+          <h2 id="cabinet">Кабинет магазина</h2>
+          <span class="pill">Работает</span>
+        </div>
+        <p>
+          Здесь магазин настраивает условия рассрочки, ведёт товары и считает платёж для покупателя.
+          Открывается и на телефоне, и на компьютере.
+        </p>
+        <div class="card">
+          <h3>Как войти</h3>
+          <ol class="steps">
+            <li>Нажмите «Открыть кабинет».</li>
+            <li>Введите номер из списка ниже — за того, кого хотите посмотреть.</li>
+            <li>Код из SMS не нужен: он появится прямо на экране под полем. Введите его.</li>
+            <li>Чтобы войти за другого — кнопка «Выйти» в меню, и снова по шагам. Новый код на тот же номер — не раньше чем через минуту.</li>
+          </ol>
+          <a class="button" href="https://rasrochka-kabinet.217-177-75-68.sslip.io/login">Открыть кабинет</a>
+        </div>
+
+        <div class="card">
+          <h3>Кто есть в демо</h3>
+          <ul class="people">
+            <li>
+              <span class="who">Владелец магазина «Электроника Назрань»</span>
+              <span class="phone">900 000-00-01</span>
+              <span class="can">Может всё: условия рассрочки, товары, загрузка из Excel, калькулятор.</span>
+            </li>
+            <li>
+              <span class="who">Продавец — в двух магазинах</span>
+              <span class="phone">900 000-00-02</span>
+              <span class="can">
+                Работает и в «Электронике Назрань», и в «Мебели Магас»: после входа выберите магазин,
+                сменить его можно, нажав на название магазина в меню. Меняет товары и фото, считает в калькуляторе; условия рассрочки ему не видны.
+              </span>
+            </li>
+            <li>
+              <span class="who">Кассир «Электроники Назрань»</span>
+              <span class="phone">900 000-00-03</span>
+              <span class="can">Считает в калькуляторе и смотрит товары, но менять их не может.</span>
+            </li>
+            <li>
+              <span class="who">Наблюдатель «Электроники Назрань»</span>
+              <span class="phone">900 000-00-04</span>
+              <span class="can">Например, бухгалтер: только смотрит.</span>
+            </li>
+            <li>
+              <span class="who">Владелец магазина «Мебель Магас»</span>
+              <span class="phone">900 000-00-05</span>
+              <span class="can">Мебель до 2 лет и особые условия для кухонь на заказ.</span>
+            </li>
+            <li>
+              <span class="who">Владелец «Дом и уют Карабулак»</span>
+              <span class="phone">900 000-00-06</span>
+              <span class="can">Магазин только зарегистрировался и ждёт проверки — так это выглядит.</span>
+            </li>
+            <li>
+              <span class="who">Новый магазин</span>
+              <span class="phone">любой номер на 9</span>
+              <span class="can">Например, 900 123-45-67: кабинет предложит зарегистрировать свой магазин.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Что попробовать</h3>
+          <ol class="steps">
+            <li>
+              <b>Товары.</b> Найдите «Samsung». У каждого товара сразу видно «от … ₽ в месяц». Нажмите на
+              цену и поправьте её прямо в строке — внизу появится «Отменить».
+            </li>
+            <li>
+              <b>Карточка товара.</b> Фото, наличие и маленький калькулятор: срок и первый взнос меняются
+              кнопками.
+            </li>
+            <li>
+              <b>Калькулятор.</b> Введите цену или найдите товар. Попробуйте «Подобрать под платёж» —
+              сколько покупатель может платить в месяц — и «Показать клиенту».
+            </li>
+            <li>
+              <b>Условия рассрочки</b> (только владелец). Поменяйте наценку или сроки — пример в рублях
+              пересчитается сразу. У смартфонов в «Электронике» свои условия: 3 месяца без наценки.
+            </li>
+            <li>
+              <b>Загрузка из Excel</b> (владелец и продавец). «Товары» → «Загрузить из Excel»: скачайте
+              образец, впишите пару товаров и загрузите. Загрузку можно отменить целиком.
+            </li>
+            <li>
+              <b>Фото с телефона.</b> Откройте кабинет на компьютере, в карточке товара нажмите «Снять
+              телефоном» и наведите камеру телефона на QR-код. Сфотографируйте — фото появится на
+              компьютере само.
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section aria-labelledby="later">
+        <div class="row">
+          <h2 id="later">Ещё в работе</h2>
+          <span class="pill wait">Пока не работает</span>
+        </div>
+        <p>
+          Клиентов, оформления договора, графика и приёма платежей, напоминаний и админки платформы
+          пока нет. Поэтому нет и входа за покупателя и за админа: они появятся вместе с этими
+          частями. Как это будет выглядеть, уже можно посмотреть:
+        </p>
+        <div class="card">
+          <div class="row">
+            <h3>Приложение покупателя</h3>
+          </div>
+          <p class="mute">
+            Готовы экранные элементы: «Мои рассрочки», договор с графиком платежей, просрочка,
+            «Сообщить об оплате». Цифры в них — примерные, входа пока нет.
+          </p>
+          <a class="button soft" href="https://rasrochka-klient.217-177-75-68.sslip.io/">Открыть</a>
+        </div>
+        <div class="card">
+          <h3>Приложение магазина</h3>
+          <p class="mute">
+            Те же элементы для магазина: «Сегодня», новая рассрочка, карточка клиента. Цифры — примерные.
+          </p>
+          <a class="button soft" href="https://rasrochka-magazin.217-177-75-68.sslip.io/">Открыть</a>
+        </div>
+        <div class="card">
+          <h3>Макеты экранов</h3>
+          <p class="mute">Картинки будущих экранов: как покупатель видит свои рассрочки и как магазин ведёт день.</p>
+          <a class="button soft" href="https://rasrochka.217-177-75-68.sslip.io/">Открыть</a>
+        </div>
+      </section>
+
+      <footer class="small mute" style="display: flex; flex-direction: column; gap: 8px">
+        <p>
+          Номера в демо никому не звонят и SMS не отправляют. Фото товаров — с Wikimedia Commons под
+          свободными лицензиями: <a href="credits.html">авторы и лицензии</a>.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Демо «Рассрочки» на этом сервере: собрать выпуск и переключиться на него.
+#   bash deploy/demo/build.sh
+# Берёт рабочую копию репозитория (отслеживаемые и новые файлы без
+# игнорируемых), кладёт её в /opt/rasrochka-demo/releases/<выпуск>, ставит
+# зависимости из общего хранилища pnpm, собирает боевые сборки (кабинет —
+# Vite, приложения — Expo web), ставит плашку «ДЕМО» и переключает `current`.
+# Разработка в репозитории дальше не трогает работающее демо.
+# Данные не сбрасывает — это reset.sh (первый запуск: build.sh, затем reset.sh).
+set -euo pipefail
+
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+ROOT=/opt/rasrochka-demo
+SHA="$(git -C "$REPO" rev-parse --short HEAD)"
+DIRTY=""
+[[ -n "$(git -C "$REPO" status --porcelain)" ]] && DIRTY="-dirty"
+ID="$(date +%Y%m%d-%H%M%S)-$SHA$DIRTY"
+REL="$ROOT/releases/$ID"
+
+log() { printf '\n== %s\n' "$*"; }
+
+log "1. снимок рабочей копии → $REL"
+mkdir -p "$REL"
+git -C "$REPO" ls-files -z -co --exclude-standard \
+  | (cd "$REPO" && tar --null -T - -cf -) | tar -xf - -C "$REL"
+printf '%s\n' "$ID" > "$REL/RELEASE"
+
+log "2. зависимости (из общего хранилища pnpm)"
+cd "$REL"
+# На сервере NODE_ENV=production: без явного development pnpm не поставит
+# devDependencies, а сборщики (Vite, Expo) — в них.
+NODE_ENV=development CI=1 pnpm install --frozen-lockfile --reporter=append-only \
+  --filter '@rasrochka/api...' --filter '@rasrochka/web...' \
+  --filter '@rasrochka/client...' --filter '@rasrochka/business...' \
+  | tail -3
+
+log "3. кабинет (Vite)"
+(cd apps/web && pnpm build | tail -2)
+
+log "4. приложения клиента и магазина (Expo web)"
+for app in client business; do
+  (cd "apps/$app" && npx expo export --platform web --output-dir dist/web | tail -2)
+done
+
+log "5. плашка «ДЕМО» и запрет индексации"
+node "$REL/deploy/demo/inject-banner.mjs" \
+  apps/web/dist/index.html apps/client/dist/web/index.html apps/business/dist/web/index.html
+if [[ -f deploy/demo/photos/SOURCES.md ]]; then
+  node deploy/demo/credits.mjs deploy/demo/photos/SOURCES.md deploy/demo/landing/credits.html
+fi
+
+log "6. переключение и перезапуск API"
+ln -sfn "$REL" "$ROOT/current.next"
+mv -T "$ROOT/current.next" "$ROOT/current"
+if systemctl is-enabled --quiet rasrochka-demo-api 2>/dev/null; then
+  systemctl restart rasrochka-demo-api
+  for _ in $(seq 1 30); do
+    curl -fsS http://127.0.0.1:3210/v1/health >/dev/null 2>&1 && break
+    sleep 1
+  done
+  curl -fsS http://127.0.0.1:3210/v1/health && echo
+fi
+
+log "7. старые выпуски: оставляем три последних"
+ls -1dt "$ROOT"/releases/*/ | tail -n +4 | while read -r old; do
+  [[ "$(readlink -f "$ROOT/current")/" == "$old" ]] || rm -rf "$old"
+done
+
+echo "Готово: выпуск $ID"

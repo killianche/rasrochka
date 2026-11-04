@@ -1,0 +1,8 @@
+[Unit]
+Description=Рассрочка · демо: вернуть данные к исходным
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/rasrochka-demo/current/deploy/demo/reset.sh
+Nice=10
