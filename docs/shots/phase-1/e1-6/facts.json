@@ -1,0 +1,59 @@
+{
+  "taps": 5,
+  "links": {
+    "buyer": {
+      "ms": 4782,
+      "path": "/",
+      "wide": 0,
+      "remaining": true,
+      "overdue": false,
+      "empty": false
+    },
+    "buyer-overdue": {
+      "ms": 4830,
+      "path": "/",
+      "wide": 0,
+      "remaining": true,
+      "overdue": true,
+      "empty": false
+    },
+    "buyer-two-stores": {
+      "ms": 4774,
+      "path": "/",
+      "wide": 0,
+      "remaining": true,
+      "overdue": false,
+      "empty": false
+    },
+    "buyer-closed": {
+      "ms": 4488,
+      "path": "/",
+      "wide": 0,
+      "remaining": true,
+      "overdue": false,
+      "empty": false
+    },
+    "buyer-new": {
+      "ms": 4509,
+      "path": "/",
+      "wide": 0,
+      "remaining": false,
+      "overdue": false,
+      "empty": true
+    }
+  },
+  "copied": true,
+  "msToSent": 6974,
+  "tapsWithoutCopy": 4,
+  "remainingBefore": "120 950 ₽",
+  "remainingAfter": "100 750 ₽",
+  "wide200:installments": 0,
+  "wide200:contract": 0,
+  "wide200:pay": 0,
+  "perfRuns": [
+    4795,
+    5015,
+    5090
+  ],
+  "perfMedian": 5015
+}

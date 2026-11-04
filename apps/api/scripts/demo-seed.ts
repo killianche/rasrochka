@@ -14,7 +14,7 @@ import pg from "pg";
 import sharp from "sharp";
 import * as XLSX from "xlsx";
 import { parseDataKey, SecretBox } from "../src/crypto/secret-box";
-import { DEMO_PEOPLE, DEMO_STORES, type DemoPerson } from "../src/demo/people";
+import { DEMO_BUYERS, DEMO_PEOPLE, DEMO_STORES, type DemoPerson } from "../src/demo/people";
 import { enrollAdmin } from "./admin-totp";
 
 const API = process.env.DEMO_API ?? "http://127.0.0.1:3210";
@@ -563,28 +563,28 @@ interface ClientSeed {
 
 const CLIENTS_ELECTRO: ClientSeed[] = [
   {
-    lastName: "Котиев",
-    firstName: "Ислам",
+    lastName: DEMO_BUYERS.kotiev.lastName,
+    firstName: DEMO_BUYERS.kotiev.firstName,
     middleName: "Магомедович",
     birthDate: "1990-05-01",
-    phone: "+79380000101",
-    passport: { series: "0000", number: "100101" },
+    phone: DEMO_BUYERS.kotiev.phone,
+    passport: DEMO_BUYERS.kotiev.passport,
     address: "Назрань, ул. Выдуманная, 1",
     note: "Платит наличными по пятницам",
   },
   {
-    lastName: "Евлоева",
-    firstName: "Зарема",
+    lastName: DEMO_BUYERS.evloeva.lastName,
+    firstName: DEMO_BUYERS.evloeva.firstName,
     middleName: "Ахмедовна",
-    phone: "+79380000102",
-    passport: { series: "0000", number: "100102" },
+    phone: DEMO_BUYERS.evloeva.phone,
+    passport: DEMO_BUYERS.evloeva.passport,
   },
   { lastName: "Галаев", firstName: "Руслан", phone: "+79380000103" },
   {
-    lastName: "ГӀазиков",
-    firstName: "Адам",
-    phone: "+79380000104",
-    passport: { series: "0000", number: "100104" },
+    lastName: DEMO_BUYERS.gazikov.lastName,
+    firstName: DEMO_BUYERS.gazikov.firstName,
+    phone: DEMO_BUYERS.gazikov.phone,
+    passport: DEMO_BUYERS.gazikov.passport,
     note: "Фамилия с палочкой — ищется и как «Гiазиков», и как «Г1азиков»",
   },
   { lastName: "Мальсагова", firstName: "Лейла", phone: "+79380000105" },
@@ -592,11 +592,11 @@ const CLIENTS_ELECTRO: ClientSeed[] = [
 
 const CLIENTS_FURNITURE: ClientSeed[] = [
   {
-    lastName: "Барахоев",
-    firstName: "Тимур",
+    lastName: DEMO_BUYERS.barakhoev.lastName,
+    firstName: DEMO_BUYERS.barakhoev.firstName,
     birthDate: "1985-11-20",
-    phone: "+79380000201",
-    passport: { series: "0000", number: "100201" },
+    phone: DEMO_BUYERS.barakhoev.phone,
+    passport: DEMO_BUYERS.barakhoev.passport,
     address: "Магас, ул. Придуманная, 7",
   },
   { lastName: "Хамхоева", firstName: "Мадина", phone: "+79380000202" },
@@ -633,12 +633,11 @@ function firstDue(): string {
 }
 
 /**
- * Договоры «Электроники» в разных состояниях — через API, как в кабинете:
- * черновик, ждёт подтверждения, действует (взнос наличными), отменён; плюс
- * просроченный договор из тетради (SQL, как будущий импорт) — у клиента в
- * мастере видна плашка «просрочка».
+ * Оформление договоров через API, как в кабинете: черновик по первым
+ * условиям магазина, «клиент видел товар», подтверждение кодом (провайдер
+ * dev), взнос наличными. Общие для договоров «Электроники» и «Мебели».
  */
-async function seedContracts(token: string, orgId: string, db: pg.Client) {
+async function contractTools(token: string) {
   const tariffs = await call<{ items: { id: string; isActive: boolean; terms: number[] }[] }>(
     "GET",
     "/org/tariffs",
@@ -714,6 +713,17 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
     });
   };
 
+  return { draft, activate, freeze, byName, goods, tariff };
+}
+
+/**
+ * Договоры «Электроники» в разных состояниях — через API, как в кабинете:
+ * черновик, ждёт подтверждения, действует (взнос наличными), отменён; плюс
+ * просроченный договор из тетради (SQL, как будущий импорт) — у клиента в
+ * мастере видна плашка «просрочка».
+ */
+async function seedContracts(token: string, orgId: string, db: pg.Client) {
+  const { draft, activate, freeze, byName, goods, tariff } = await contractTools(token);
   // Действует: клиент подтвердил кодом, взнос наличными.
   const active = await draft(byName("ГӀазиков"), goods("Samsung"));
   await activate(active.id);
@@ -796,12 +806,7 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
   // «Я оплатил»: ГӀазиков вошёл в приложение клиента и прислал скриншот перевода.
   const buyer = CLIENTS_ELECTRO.find((c) => c.lastName === "ГӀазиков");
   if (!buyer) throw new Error("нет ГӀазикова");
-  const buyerToken = await loginClient(buyer.phone);
-  await db.query(
-    `update persons set user_id = u.id from users u, org_clients oc
-      where u.phone = $1 and oc.org_id = $2 and oc.phone = $1 and persons.id = oc.person_id`,
-    [buyer.phone, orgId],
-  );
+  const buyerToken = await loginClient(DEMO_BUYERS.gazikov);
   const card = await call<{ schedule: { amountKop: number }[] }>(
     "GET",
     `/org/contracts/${active.id}`,
@@ -827,6 +832,67 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
   );
 }
 
+/**
+ * «Мебель Магас» (E1.6): у Котиева рассрочка и здесь — в приложении покупателя
+ * две рассрочки в двух магазинах; Барахоев оплатил свою полностью — закрытая.
+ */
+async function seedFurnitureContracts(token: string, db: pg.Client) {
+  const { draft, activate, byName, goods } = await contractTools(token);
+  const kotiev = await draft(byName(DEMO_BUYERS.kotiev.lastName), goods("Диван"));
+  await activate(kotiev.id);
+  const closed = await draft(byName(DEMO_BUYERS.barakhoev.lastName), goods("Обеденная"));
+  await activate(closed.id);
+  const card = await call<{ remainingKop: number }>(
+    "GET",
+    `/org/contracts/${closed.id}`,
+    undefined,
+    token,
+  );
+  // Принял весь остаток сразу (можно больше очередного платежа, но не больше остатка).
+  await call(
+    "POST",
+    `/org/contracts/${closed.id}/payments`,
+    { amountKop: card.remainingKop, method: "cash" },
+    token,
+    { "idempotency-key": crypto.randomUUID() },
+  );
+  await db.query("select public.app_overdue_nightly()");
+  console.log("== Мебель Магас: Котиев — вторая рассрочка, Барахоев — оплачена полностью");
+}
+
+/** Реквизиты для оплаты (E1.6): покупатель видит их в «Как оплатить». */
+async function seedPaymentDetails(electroToken: string, furnitureToken: string) {
+  await call(
+    "PUT",
+    "/org/payment-details",
+    {
+      sbpPhone: PEOPLE.electroOwner.phone,
+      sbpBank: "Т-Банк",
+      recipient: "Ибрагим М.",
+      cardNumber: "2200000000001234",
+      cashAddress: null,
+      cashHours: "9:00–19:00, без выходных",
+      note: "В комментарии к переводу укажите номер договора и фамилию",
+    },
+    electroToken,
+  );
+  await call(
+    "PUT",
+    "/org/payment-details",
+    {
+      sbpPhone: PEOPLE.furnitureOwner.phone,
+      sbpBank: "Сбербанк",
+      recipient: "Магомед Ц.",
+      cardNumber: null,
+      cashAddress: null,
+      cashHours: "10:00–18:00, кроме пятницы",
+      note: null,
+    },
+    furnitureToken,
+  );
+  console.log("== реквизиты для оплаты: Электроника Назрань, Мебель Магас");
+}
+
 /** Сдвинуть график договора на days дней (демо: «прошло время»), мимо заморозки. */
 async function shiftSchedule(db: pg.Client, contractId: string, days: number) {
   await db.query("begin");
@@ -842,8 +908,15 @@ async function shiftSchedule(db: pg.Client, contractId: string, days: number) {
   await db.query("commit");
 }
 
-/** Вход в приложение клиента (код dev) — токен покупателя. */
-async function loginClient(phone: string): Promise<string> {
+/**
+ * Вход в приложение покупателя (код dev) и подтверждение личности на этом
+ * входе — 4 последние цифры паспорта (D-079), как сделал бы человек.
+ */
+async function loginClient(buyer: {
+  phone: string;
+  passport: { number: string };
+}): Promise<string> {
+  const phone = buyer.phone;
   const start = await call<{ otpId: string; devCode?: string }>("POST", "/auth/otp/start", {
     phone,
   });
@@ -853,6 +926,12 @@ async function loginClient(phone: string): Promise<string> {
     code: start.devCode,
     app: "client",
   });
+  await call(
+    "POST",
+    "/me/identity",
+    { passportTail: buyer.passport.number.slice(-4) },
+    verified.accessToken,
+  );
   return verified.accessToken;
 }
 
@@ -978,7 +1057,11 @@ try {
   await call(
     "POST",
     "/org/clients/link",
-    { phone: "+79380000101", lastName: "Котиев", passport: { series: "0000", number: "100101" } },
+    {
+      phone: DEMO_BUYERS.kotiev.phone,
+      lastName: DEMO_BUYERS.kotiev.lastName,
+      passport: DEMO_BUYERS.kotiev.passport,
+    },
     furnitureStore.token,
   );
   console.log(
@@ -986,6 +1069,8 @@ try {
   );
 
   await seedContracts(electroStore.token, electro, db);
+  await seedFurnitureContracts(furnitureStore.token, db);
+  await seedPaymentDetails(electroStore.token, furnitureStore.token);
 } finally {
   await db.end();
 }

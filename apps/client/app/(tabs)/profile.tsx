@@ -46,6 +46,7 @@ export default function ProfileScreen() {
         </Card>
         <SegmentedControl
           label={P.theme}
+          sizing="content"
           items={MODES.map((m) => ({ value: m, label: P.themes[m] }))}
           value={mode}
           onChange={(m) => {

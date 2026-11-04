@@ -48,11 +48,35 @@ rasrochka-kabinet.217-177-75-68.sslip.io {
 	}
 }
 
-# Приложение клиента (Expo web): пока галерея экранных элементов.
+# Приложение покупателя (Expo web, E1.6) + тот же API демо. Вход по ссылке
+# /demo/<кто> — отдельная страница deploy/demo/client-demo (в сборке
+# приложения её нет). CSP — как у кабинета.
 rasrochka-klient.217-177-75-68.sslip.io {
 	import rasrochka_demo_common
-	root * /opt/rasrochka-demo/current/apps/client/dist/web
-	import rasrochka_demo_spa
+	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+	header X-Frame-Options "DENY"
+	header Referrer-Policy "no-referrer"
+	handle /v1/* {
+		reverse_proxy 127.0.0.1:3210 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+	handle /demo/login.js {
+		root * /opt/rasrochka-demo/current/deploy/demo/client-demo
+		rewrite * /login.js
+		header Cache-Control "no-cache"
+		file_server
+	}
+	handle /demo/* {
+		root * /opt/rasrochka-demo/current/deploy/demo/client-demo
+		rewrite * /index.html
+		header Cache-Control "no-cache"
+		file_server
+	}
+	handle {
+		root * /opt/rasrochka-demo/current/apps/client/dist/web
+		import rasrochka_demo_spa
+	}
 }
 
 # Приложение магазина (Expo web): пока галерея экранных элементов.

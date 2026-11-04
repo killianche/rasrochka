@@ -41,10 +41,11 @@ log "3. кабинет (Vite)"
 # (проверка apps/web/scripts/check-prod-build.mjs в pnpm check).
 (cd apps/web && VITE_DEMO_LOGIN=1 pnpm build | tail -2)
 
-log "4. приложения клиента и магазина (Expo web)"
-for app in client business; do
-  (cd "apps/$app" && npx expo export --platform web --output-dir dist/web | tail -2)
-done
+log "4. приложения покупателя и магазина (Expo web)"
+# Покупатель — export:web (tree shaking Metro, E1.6: «Рассрочки» на слабом
+# телефоне); вход по ссылке /demo/<кто> — страница deploy/demo/client-demo.
+(cd apps/client && pnpm export:web | tail -2)
+(cd apps/business && npx expo export --platform web --output-dir dist/web | tail -2)
 
 log "5. плашка «ДЕМО» и запрет индексации"
 node "$REL/deploy/demo/inject-banner.mjs" \
