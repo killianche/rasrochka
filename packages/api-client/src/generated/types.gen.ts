@@ -781,6 +781,7 @@ export type AdminGetOrgResponses = {
             at: string;
             action: string;
             actorPhone: string | null;
+            actorName: string | null;
             from: string | null;
             to: string | null;
             reason: string | null;
@@ -901,6 +902,7 @@ export type AdminReviewOrgResponses = {
             at: string;
             action: string;
             actorPhone: string | null;
+            actorName: string | null;
             from: string | null;
             to: string | null;
             reason: string | null;
@@ -1369,6 +1371,7 @@ export type ListMyContractsResponses = {
                 number: string;
                 date: string;
                 amountKop: number;
+                late: boolean;
                 store: string;
             } | null;
         };
@@ -1868,6 +1871,10 @@ export type RegisterOrgData = {
          */
         inn?: string;
         address?: string;
+        /**
+         * Как зовут владельца: «Руслан К.». Пишется, если имени ещё нет
+         */
+        ownerName?: string;
         /**
          * Мобильный номер магазина в любой записи: +7 928 …, 8 928 …
          */
@@ -6607,6 +6614,7 @@ export type AcceptPaymentResponses = {
         remainingKop: number;
         completed: boolean;
         receiptSent: boolean;
+        receipt: 'sent' | 'failed' | 'noPhone';
         replay: boolean;
     };
 };
@@ -6742,6 +6750,7 @@ export type ReversePaymentResponses = {
         remainingKop: number;
         completed: boolean;
         receiptSent: boolean;
+        receipt: 'sent' | 'failed' | 'noPhone';
         replay: boolean;
     };
 };
@@ -6877,6 +6886,7 @@ export type DecidePaymentClaimResponses = {
         remainingKop: number;
         completed: boolean;
         receiptSent: boolean;
+        receipt: 'sent' | 'failed' | 'noPhone';
         replay: boolean;
     };
 };
@@ -7239,6 +7249,13 @@ export type GetTodayResponses = {
         total: {
             amountKop: number;
             count: number;
+        };
+        setup: {
+            tariffs: boolean;
+            paymentDetails: boolean;
+            products: boolean;
+            clients: boolean;
+            contracts: boolean;
         };
     };
 };

@@ -69,13 +69,21 @@ export interface RouteRow {
 export const PNG_1PX =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
+/** 5-е число следующего месяца: первый платёж в пределах 60 дней (04 §5). */
+const nextFifth = () => {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 5))
+    .toISOString()
+    .slice(0, 10);
+};
+
 const draftBody = {
   personId: "@personA",
   tariffId: "@tariffA",
   items: [{ productId: null, name: "Товар Б", qty: 1, unitPriceKop: 4_599_000 }],
   termMonths: 6,
   downKop: 1_000_000,
-  firstDueDate: "2027-01-05",
+  firstDueDate: nextFifth(),
 };
 
 const tariffBody = {

@@ -3,7 +3,7 @@
 // рассрочки, реквизиты магазина, «я оплатил» с лимитом частоты и ключом
 // повтора, решение магазина видно покупателю, PDF своего договора.
 import { randomUUID } from "node:crypto";
-import { CLIENT, PAYMENTS } from "@rasrochka/rules";
+import { businessToday, CLIENT, PAYMENTS } from "@rasrochka/rules";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { App } from "../src/app";
@@ -34,8 +34,7 @@ afterAll(async () => {
   await t.drop();
 });
 
-const today = () =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date());
+const today = () => businessToday();
 
 /** Новый вход на тот же номер (как новый телефон): код раз в минуту тесту не мешает. */
 async function relogin(phone: string) {

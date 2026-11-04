@@ -288,6 +288,35 @@
   магазин, «я оплатил», «Сегодня», касса, инварианты базы, ночной пересчёт, блок
   «ревью E1.5а»); веб — `apps/web/src/features/today/payments-flow.test.tsx`.
 
+## Бизнес-дата и часовой пояс (цикл 6)
+
+- **Один источник:** `packages/rules/src/business-time.ts` — `BUSINESS_TIME`
+  (пояс, время ночного пересчёта и сброса демо, шаг догона), `businessToday()`,
+  `businessDay(at)`, `addDays`, `daysBetween`. Первый платёж —
+  `CONTRACTS.firstDue`, `defaultFirstDue`, `firstDueValid` (`contracts.ts`).
+- **База:** `db/migrations/0022_business_time.sql` — `app_business_tz()` (тело
+  пишет `writeRules` в `apps/api/src/db/migrate.ts` из `BUSINESS_TIME`),
+  `app_business_today()`, `app_business_day(ts)`, `app_business_day_start()`;
+  `app_first_due_ok`; догон пересчёта — `app_clock`, `app_overdue_catch_up()`.
+- **API:** «сегодня» — `businessToday()` в `routes/contracts.ts`, `routes/payments.ts`;
+  догон просрочки раз в минуту — `apps/api/src/db/overdue-clock.ts` (запуск в `server.ts`).
+- **Показ:** даты и время событий — `packages/texts/src/format.ts`
+  (`formatDateTime`, `formatTime` — бизнес-пояс; `formatDate`, `formatDayMonth`,
+  `formatWeekdayDay` — календарный день без перевода поясов); кабинет —
+  `features/sections/section-page.tsx` (подпись дня), мастер договора —
+  `features/contracts/contract-form.ts` (`firstDueByDefault`, `dueValid`),
+  приложение — `apps/client/src/format.ts` (`businessToday`).
+- **Таймеры:** шаблоны `deploy/demo/systemd/*.timer` (`@BUSINESS_TZ@`,
+  `@OVERDUE_AT@`, `@DEMO_RESET_AT@`) → `pnpm --filter @rasrochka/api exec tsx
+  scripts/render-timers.ts deploy/demo/systemd <куда>`.
+- **Проверка:** `scripts/check-sources.mjs` (в `pnpm check`) — пояс IANA в коде
+  вне `business-time.ts` — ошибка (миграции 0000–0021 — история).
+- **Тесты:** `packages/rules/src/rules.test.ts` (полночь, 29 февраля, первый
+  платёж на каждый день 2024–2028), `packages/texts/src/format.test.ts`,
+  `packages/core/test/installments.invariants.test.ts` (график по календарю),
+  `apps/api/test/business-time.test.ts` (пояс в базе, касса около полуночи,
+  догон, ближайший платёж в льготные дни, 60 дней).
+
 ## Изоляция: кто какой маршрут зовёт (цикл 5)
 
 - **Матрица:** `apps/api/test/support/route-matrix.ts` — строка на каждый маршрут

@@ -57,6 +57,7 @@ const today = (over: object = {}) => ({
   overdue: [],
   dueToday: [row()],
   total: { amountKop: 0, count: 0 },
+  setup: { tariffs: true, paymentDetails: true, products: true, clients: true, contracts: true },
   ...over,
 });
 
@@ -66,6 +67,39 @@ beforeEach(() => {
 });
 
 describe("«Сегодня» и приём", () => {
+  it("новый магазин: «Первые шаги» вместо «никто не должен платить» (цикл 6, В-1)", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.getToday).mockReturnValue(
+      sdkOk(
+        today({
+          dueToday: [],
+          setup: {
+            tariffs: true,
+            paymentDetails: false,
+            products: false,
+            clients: false,
+            contracts: false,
+          },
+        }),
+      ),
+    );
+    renderApp("/today");
+    const steps = await screen.findByRole("region", { name: "Первые шаги" });
+    expect(within(steps).getByText(/До первой рассрочки — 2 шага/)).toBeInTheDocument();
+    expect(
+      within(steps).getByRole("link", { name: "Задайте условия рассрочки. Сделано" }),
+    ).toHaveAttribute("href", "/tariffs");
+    expect(within(steps).getByRole("link", { name: /Укажите, как вам платят/ })).toHaveAttribute(
+      "href",
+      "/payment-details",
+    );
+    expect(within(steps).getByRole("link", { name: /Оформите первый договор/ })).toHaveAttribute(
+      "href",
+      "/contracts/new",
+    );
+    expect(screen.queryByText("Сегодня никто не должен платить")).not.toBeInTheDocument();
+  });
+
   it("строка «Ждём сегодня» → «Принять» → «Принять 7 100 ₽» → «Принято»; ключ повтора — один", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "cashier" })));
     vi.mocked(api.getToday).mockReturnValue(sdkOk(today()));
@@ -75,6 +109,7 @@ describe("«Сегодня» и приём", () => {
         remainingKop: 3_550_000,
         completed: false,
         receiptSent: true,
+        receipt: "sent",
         replay: false,
       }),
     );
@@ -143,6 +178,7 @@ describe("сторно", () => {
         remainingKop: 4_260_000,
         completed: false,
         receiptSent: true,
+        receipt: "sent",
         replay: false,
       }),
     );

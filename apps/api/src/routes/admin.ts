@@ -301,9 +301,10 @@ async function orgCard(tx: DbTx, id: string) {
     created_at: Date;
     action: string;
     phone: string | null;
+    name: string | null;
     meta: Record<string, unknown>;
   }>(sql`
-    select a.created_at, a.action, u.phone, a.meta from audit_log a
+    select a.created_at, a.action, u.phone, u.display_name as name, a.meta from audit_log a
       left join users u on u.id = a.actor_user_id
      where a.entity = 'org' and a.entity_id = ${id}
      order by a.id desc limit 50`);
@@ -330,6 +331,7 @@ async function orgCard(tx: DbTx, id: string) {
       at: new Date(h.created_at).toISOString(),
       action: h.action,
       actorPhone: h.phone,
+      actorName: h.name,
       from: text(h.meta?.from),
       to: text(h.meta?.to),
       reason: text(h.meta?.reason),

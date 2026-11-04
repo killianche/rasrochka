@@ -82,9 +82,12 @@ function Installments({ data }: { data: MyContracts }) {
           ? {
               next: {
                 label: H.next,
-                text: H.nextAt(day(summary.next.date), rub(summary.next.amountKop)),
+                text: (summary.next.late ? H.lateAt : H.nextAt)(
+                  day(summary.next.date),
+                  rub(summary.next.amountKop),
+                ),
                 store: summary.next.store,
-                accessibilityLabel: H.nextLabel(
+                accessibilityLabel: (summary.next.late ? H.lateLabel : H.nextLabel)(
                   day(summary.next.date),
                   rubSpoken(summary.next.amountKop),
                   summary.next.store,

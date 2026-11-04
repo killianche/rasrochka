@@ -10,6 +10,7 @@ import { demoSignIn } from "@/api/adapter";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { AuthLayout, StepHeader } from "./auth-layout";
+import { DEMO_WHO_KEY } from "./demo-who";
 
 type Who = Parameters<typeof demoSignIn>[0];
 
@@ -28,6 +29,7 @@ export function DemoLoginPage({ who }: { who: string }) {
     // Роль проверяет сервер: неизвестная — 400 и экран ошибки.
     demoSignIn(who as Who)
       .then(async (next) => {
+        localStorage.setItem(DEMO_WHO_KEY, who);
         queryClient.clear();
         await navigate({ to: next === "register" ? "/register" : "/", replace: true });
       })

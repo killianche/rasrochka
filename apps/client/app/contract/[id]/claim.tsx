@@ -3,6 +3,7 @@
 // магазину». Ключ повтора — один на открытый экран: двойное нажатие или
 // повтор после обрыва связи не создадут второе сообщение.
 
+import { isUnknownOutcome } from "@rasrochka/api-client";
 import { parseRubInput, rubInputText } from "@rasrochka/core";
 import { PAYMENTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
@@ -24,7 +25,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Image, View } from "react-native";
 import { contractQuery, invalidateMine, type MyContract, sendClaim } from "@/api/queries";
-import { mskToday, rub } from "@/format";
+import { businessToday, rub } from "@/format";
 import { QueryView } from "@/ui/query-view";
 
 const K = t.buyer.claim;
@@ -88,7 +89,7 @@ function ClaimForm({ c }: { c: MyContract }) {
         key,
         amountKop: Number(kop),
         method,
-        paidOn: mskToday(),
+        paidOn: businessToday(),
         comment: comment.trim() === "" ? null : comment.trim(),
         screenshot: shot?.base64 ?? null,
       }),
@@ -167,11 +168,13 @@ function ClaimForm({ c }: { c: MyContract }) {
       />
       {send.isError ? (
         <AppText tone="dangerInk" role="alert">
-          {send.error.message}
+          {isUnknownOutcome(send.error) ? K.unknownOutcome : send.error.message}
         </AppText>
       ) : null}
       <Button
-        title={send.isPending ? K.sending : K.submit}
+        title={
+          send.isPending ? K.sending : isUnknownOutcome(send.error) ? t.common.retry : K.submit
+        }
         loading={send.isPending}
         onPress={() => {
           setTouched(true);

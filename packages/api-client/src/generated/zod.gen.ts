@@ -264,6 +264,7 @@ export const zAdminGetOrgResponse = z.object({
         at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
         action: z.string(),
         actorPhone: z.nullable(z.string()),
+        actorName: z.nullable(z.string()),
         from: z.nullable(z.string()),
         to: z.nullable(z.string()),
         reason: z.nullable(z.string())
@@ -330,6 +331,7 @@ export const zAdminReviewOrgResponse = z.object({
         at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
         action: z.string(),
         actorPhone: z.nullable(z.string()),
+        actorName: z.nullable(z.string()),
         from: z.nullable(z.string()),
         to: z.nullable(z.string()),
         reason: z.nullable(z.string())
@@ -481,6 +483,7 @@ export const zListMyContractsResponse = z.object({
             number: z.string(),
             date: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
             amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            late: z.boolean(),
             store: z.string()
         }))
     }),
@@ -737,6 +740,7 @@ export const zRegisterOrgBody = z.object({
     name: z.string().check(z.minLength(2), z.maxLength(120)),
     inn: z.optional(z.string().check(z.regex(/^\d{10}(\d{2})?$/))),
     address: z.optional(z.string().check(z.minLength(1), z.maxLength(300))),
+    ownerName: z.optional(z.string().check(z.minLength(2), z.maxLength(40))),
     phone: z.optional(z.string().check(z.minLength(1), z.maxLength(32)))
 });
 
@@ -2941,6 +2945,11 @@ export const zAcceptPaymentResponse = z.object({
     remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     completed: z.boolean(),
     receiptSent: z.boolean(),
+    receipt: z.enum([
+        'sent',
+        'failed',
+        'noPhone'
+    ]),
     replay: z.boolean()
 });
 
@@ -3006,6 +3015,11 @@ export const zReversePaymentResponse = z.object({
     remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     completed: z.boolean(),
     receiptSent: z.boolean(),
+    receipt: z.enum([
+        'sent',
+        'failed',
+        'noPhone'
+    ]),
     replay: z.boolean()
 });
 
@@ -3065,6 +3079,11 @@ export const zDecidePaymentClaimResponse = z.object({
     remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     completed: z.boolean(),
     receiptSent: z.boolean(),
+    receipt: z.enum([
+        'sent',
+        'failed',
+        'noPhone'
+    ]),
     replay: z.boolean()
 });
 
@@ -3143,6 +3162,13 @@ export const zGetTodayResponse = z.object({
     total: z.object({
         amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         count: z.int().check(z.gte(0), z.lte(9007199254740991))
+    }),
+    setup: z.object({
+        tariffs: z.boolean(),
+        paymentDetails: z.boolean(),
+        products: z.boolean(),
+        clients: z.boolean(),
+        contracts: z.boolean()
     })
 });
 

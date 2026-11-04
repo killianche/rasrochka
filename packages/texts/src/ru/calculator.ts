@@ -1,5 +1,6 @@
 // Тексты: «Калькулятор» у прилавка и экран «Показать клиенту».
 import { common } from "./common";
+import { domain } from "./domain";
 
 /** «7 250 ₽ в месяц» */
 const perMonth = (amount: string) => `${amount} в месяц`;
@@ -32,11 +33,12 @@ export const calculator = {
   showClient: "Показать клиенту",
   /** В мастер договора с тем же товаром и условиями (E1.4). */
   issue: "Оформить договор",
-  /** «5 платежей по 7 250 ₽» */
-  paymentsEqual: (n: number, word: string, regular: string) => `${n} ${word} по ${regular}`,
-  /** «4 платежа по 7 250 ₽ и последний 7 165 ₽» */
-  paymentsLast: (n: number, word: string, regular: string, last: string) =>
-    `${n} ${word} по ${regular} и последний ${last}`,
+  /** «5 платежей по 7 250 ₽» — общая фраза (domain.installment.paymentsPhrase). */
+  paymentsEqual: (n: number, _word: string, regular: string) =>
+    domain.installment.paymentsPhrase(n, regular, regular),
+  /** «5 платежей — 4 по 7 250 ₽ и последний 7 165 ₽» */
+  paymentsLast: (n: number, _word: string, regular: string, last: string) =>
+    domain.installment.paymentsPhrase(n, regular, last),
   result: {
     enterPrice: "Введите цену — здесь сразу появится платёж в месяц.",
     payNow: "Этот товар продаётся только с оплатой сразу.",

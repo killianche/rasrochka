@@ -223,7 +223,7 @@ function OrgCard({ org }: { org: AdminOrg }) {
               </span>
               <span className="text-small text-mute tabular">
                 {formatDateTime(h.at)}
-                {h.actorPhone ? ` · ${prettyPhone(h.actorPhone)}` : ""}
+                {h.actorPhone ? ` · ${h.actorName ?? prettyPhone(h.actorPhone)}` : ""}
               </span>
               {h.reason ? (
                 <span className="text-small">{t.common.reasonQuoted(h.reason)}</span>

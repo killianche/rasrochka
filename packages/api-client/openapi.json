@@ -2194,6 +2194,12 @@
                               "null"
                             ]
                           },
+                          "actorName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "from": {
                             "type": [
                               "string",
@@ -2217,6 +2223,7 @@
                           "at",
                           "action",
                           "actorPhone",
+                          "actorName",
                           "from",
                           "to",
                           "reason"
@@ -2632,6 +2639,12 @@
                               "null"
                             ]
                           },
+                          "actorName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "from": {
                             "type": [
                               "string",
@@ -2655,6 +2668,7 @@
                           "at",
                           "action",
                           "actorPhone",
+                          "actorName",
                           "from",
                           "to",
                           "reason"
@@ -4142,6 +4156,9 @@
                                   "minimum": 0,
                                   "maximum": 9007199254740991
                                 },
+                                "late": {
+                                  "type": "boolean"
+                                },
                                 "store": {
                                   "type": "string"
                                 }
@@ -4151,6 +4168,7 @@
                                 "number",
                                 "date",
                                 "amountKop",
+                                "late",
                                 "store"
                               ],
                               "additionalProperties": false
@@ -6352,6 +6370,12 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 300
+                  },
+                  "ownerName": {
+                    "description": "Как зовут владельца: «Руслан К.». Пишется, если имени ещё нет",
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 40
                   },
                   "phone": {
                     "description": "Мобильный номер магазина в любой записи: +7 928 …, 8 928 …",
@@ -25538,6 +25562,14 @@
                     "receiptSent": {
                       "type": "boolean"
                     },
+                    "receipt": {
+                      "type": "string",
+                      "enum": [
+                        "sent",
+                        "failed",
+                        "noPhone"
+                      ]
+                    },
                     "replay": {
                       "type": "boolean"
                     }
@@ -25547,6 +25579,7 @@
                     "remainingKop",
                     "completed",
                     "receiptSent",
+                    "receipt",
                     "replay"
                   ],
                   "additionalProperties": false
@@ -26074,6 +26107,14 @@
                     "receiptSent": {
                       "type": "boolean"
                     },
+                    "receipt": {
+                      "type": "string",
+                      "enum": [
+                        "sent",
+                        "failed",
+                        "noPhone"
+                      ]
+                    },
                     "replay": {
                       "type": "boolean"
                     }
@@ -26083,6 +26124,7 @@
                     "remainingKop",
                     "completed",
                     "receiptSent",
+                    "receipt",
                     "replay"
                   ],
                   "additionalProperties": false
@@ -26607,6 +26649,14 @@
                     "receiptSent": {
                       "type": "boolean"
                     },
+                    "receipt": {
+                      "type": "string",
+                      "enum": [
+                        "sent",
+                        "failed",
+                        "noPhone"
+                      ]
+                    },
                     "replay": {
                       "type": "boolean"
                     }
@@ -26616,6 +26666,7 @@
                     "remainingKop",
                     "completed",
                     "receiptSent",
+                    "receipt",
                     "replay"
                   ],
                   "additionalProperties": false
@@ -27832,6 +27883,34 @@
                         "count"
                       ],
                       "additionalProperties": false
+                    },
+                    "setup": {
+                      "type": "object",
+                      "properties": {
+                        "tariffs": {
+                          "type": "boolean"
+                        },
+                        "paymentDetails": {
+                          "type": "boolean"
+                        },
+                        "products": {
+                          "type": "boolean"
+                        },
+                        "clients": {
+                          "type": "boolean"
+                        },
+                        "contracts": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "tariffs",
+                        "paymentDetails",
+                        "products",
+                        "clients",
+                        "contracts"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -27839,7 +27918,8 @@
                     "claims",
                     "overdue",
                     "dueToday",
-                    "total"
+                    "total",
+                    "setup"
                   ],
                   "additionalProperties": false
                 }

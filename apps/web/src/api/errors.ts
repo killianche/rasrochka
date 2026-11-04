@@ -6,6 +6,7 @@ export {
   type FailureKind,
   failureFromResponse,
   failureFromThrown,
+  isUnknownOutcome,
   OFFLINE_MESSAGE,
   parseRetryAfter,
   UNAVAILABLE_MESSAGE,

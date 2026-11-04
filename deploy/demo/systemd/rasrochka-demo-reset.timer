@@ -2,7 +2,7 @@
 Description=Рассрочка · демо: каждую ночь исходные данные
 
 [Timer]
-OnCalendar=*-*-* 04:00:00 Europe/Moscow
+OnCalendar=*-*-* @DEMO_RESET_AT@:00 @BUSINESS_TZ@
 Persistent=true
 
 [Install]

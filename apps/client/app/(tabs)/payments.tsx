@@ -16,7 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { type MyPayments, paymentsQuery } from "@/api/queries";
-import { day, mskToday, rub, rubSpoken } from "@/format";
+import { businessToday, day, rub, rubSpoken } from "@/format";
 import { PaymentRow } from "@/ui/payment-row";
 import { QueryView } from "@/ui/query-view";
 import { useNobody } from "@/use-mine";
@@ -40,7 +40,7 @@ export default function PaymentsScreen() {
 
 function Feed({ data }: { data: MyPayments }) {
   const router = useRouter();
-  const today = mskToday();
+  const today = businessToday();
   if (data.due.length === 0 && data.history.length === 0) {
     return (
       <View style={{ marginTop: space.xl }}>

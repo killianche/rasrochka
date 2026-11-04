@@ -8,6 +8,7 @@
 import { CLIENT, PAYMENTS } from "@rasrochka/rules";
 import { count } from "../format";
 import { common } from "./common";
+import { domain } from "./domain";
 import { native } from "./native";
 import { payments } from "./payments";
 
@@ -52,6 +53,10 @@ export const buyer = {
     nextAt: (date: string, amount: string) => `${date} · ${amount}`,
     nextLabel: (date: string, amount: string, store: string) =>
       `Ближайший платёж ${date}, ${amount}, ${store}. Как оплатить`,
+    /** Срок прошёл, льготные дни идут (К-1): «Срок был 4 ноября · 20 200 ₽». */
+    lateAt: (date: string, amount: string) => `Срок был ${date} · ${amount}`,
+    lateLabel: (date: string, amount: string, store: string) =>
+      `Платёж ${amount} в ${store}, срок был ${date}. Как оплатить`,
     /** «На проверке у магазина: 7 100 ₽» */
     pending: (amount: string) => `На проверке у магазина: ${amount}`,
     allPaid: "Все рассрочки оплачены",
@@ -94,8 +99,8 @@ export const buyer = {
     terms: "Условия",
     cashPrice: "Цена товара",
     downPayment: "Первый взнос",
-    markup: "Наценка магазина",
-    totalPrice: "Итого по договору",
+    markup: domain.installment.markupTotal,
+    totalPrice: domain.installment.totalPrice,
     /** «6 месяцев» */
     term: (n: number) => count(n, "месяц", "месяца", "месяцев"),
     termLabel: "Срок",
@@ -142,6 +147,9 @@ export const buyer = {
 
   claim: {
     title: "Сообщить об оплате",
+    /** Нет ответа (В-10): повтор с тем же ключом — второго сообщения не будет. */
+    unknownOutcome:
+      "Не знаем, дошло ли сообщение до магазина: связь оборвалась. Нажмите «Повторить» — второго сообщения не будет.",
     amount: "Сумма, ₽",
     amountRequired: "Введите сумму",
     /** «Больше остатка: осталось 35 368 ₽» */

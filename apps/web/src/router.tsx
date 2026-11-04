@@ -13,6 +13,7 @@ import {
   useSearch,
 } from "@tanstack/react-router";
 import { SECTIONS, type SectionId } from "@/access/sections";
+import { rememberReturnTo } from "@/api/return-to";
 import { session } from "@/api/session";
 import { lazyPage } from "@/components/lazy-page";
 import { AdminGate } from "@/features/admin/admin-gate";
@@ -133,8 +134,12 @@ const registerRoute = createRoute({
 const appRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "app",
-  beforeLoad: () => {
-    if (!session.hasSession()) throw redirect({ to: "/login" });
+  beforeLoad: ({ location }) => {
+    if (!session.hasSession()) {
+      // Вернуться сюда после входа (В-11): мастер договора хранит введённое в адресе.
+      rememberReturnTo(location.href);
+      throw redirect({ to: "/login" });
+    }
   },
   component: AppLayout,
 });

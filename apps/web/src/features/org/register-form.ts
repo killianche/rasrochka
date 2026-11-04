@@ -6,7 +6,7 @@ import type { StoreRegistration } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { isMobileNational, toE164 } from "@/lib/phone";
 
-export type RegisterField = "name" | "inn" | "address" | "phone";
+export type RegisterField = "name" | "inn" | "address" | "phone" | "ownerName";
 
 export interface RegisterValues {
   kind: StoreRegistration["kind"];
@@ -15,6 +15,8 @@ export interface RegisterValues {
   address: string;
   /** 10 национальных цифр, как отдаёт PhoneField; пусто — не указан. */
   phone: string;
+  /** Как зовут владельца (В-4); пусто — не указано. */
+  ownerName: string;
 }
 
 export type FieldErrors = Partial<Record<RegisterField, string>>;
@@ -25,12 +27,19 @@ export const EMPTY_VALUES: RegisterValues = {
   inn: "",
   address: "",
   phone: "",
+  ownerName: "",
 };
 
-export const LIMITS = { nameMin: 2, nameMax: 120, addressMax: 300 } as const;
+export const LIMITS = {
+  nameMin: 2,
+  nameMax: 120,
+  addressMax: 300,
+  ownerNameMin: 2,
+  ownerNameMax: 40,
+} as const;
 
 /** Порядок полей на экране: к первому неверному переводим фокус. */
-export const FIELD_ORDER: RegisterField[] = ["name", "inn", "address", "phone"];
+export const FIELD_ORDER: RegisterField[] = ["name", "inn", "address", "phone", "ownerName"];
 
 /** Управляющие и невидимые символы — их отклоняют и API, и база. */
 const HIDDEN_CHARS = /[\p{Cc}\p{Cf}]/u;
@@ -62,6 +71,15 @@ export function validate(values: RegisterValues): FieldErrors {
     errors.address = t.org.validation.maxChars(LIMITS.addressMax);
   }
 
+  const owner = values.ownerName.trim();
+  if (HIDDEN_CHARS.test(owner)) errors.ownerName = HIDDEN_TEXT;
+  else if (
+    owner !== "" &&
+    (charLength(owner) < LIMITS.ownerNameMin || charLength(owner) > LIMITS.ownerNameMax)
+  ) {
+    errors.ownerName = t.org.validation.nameRange(LIMITS.ownerNameMin, LIMITS.ownerNameMax);
+  }
+
   if (values.phone !== "") {
     if (values.phone.length < 10) errors.phone = t.auth.phone.incomplete;
     else if (!isMobileNational(values.phone)) errors.phone = t.auth.phone.notMobile;
@@ -79,6 +97,7 @@ export function toRequest(values: RegisterValues): StoreRegistration {
     ...(inn === "" ? {} : { inn }),
     ...(address === "" ? {} : { address }),
     ...(values.phone === "" ? {} : { phone: toE164(values.phone) }),
+    ...(values.ownerName.trim() === "" ? {} : { ownerName: values.ownerName.trim() }),
   };
 }
 
@@ -87,6 +106,7 @@ const SERVER_FIELDS: Record<string, RegisterField> = {
   "body.inn": "inn",
   "body.address": "address",
   "body.phone": "phone",
+  "body.ownerName": "ownerName",
 };
 
 /** Ошибки полей из ответа 400 (details: [{ field: "body.name", … }]). */
@@ -106,4 +126,5 @@ const FIELD_MESSAGES: Record<RegisterField, string> = {
   inn: t.org.validation.inn,
   address: t.org.validation.maxChars(LIMITS.addressMax),
   phone: t.auth.phone.notMobile,
+  ownerName: t.org.validation.nameRange(LIMITS.ownerNameMin, LIMITS.ownerNameMax),
 };

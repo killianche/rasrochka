@@ -408,8 +408,13 @@ describe("оформление от черновика до «действует
     expect(text).toContain("356789012345678");
     expect(text).toMatch(/переходит в собственность покупателя в момент подписания/);
     expect(text).not.toMatch(/собственност[а-я]* продавца до|скидк|страхов|забер/i);
-    // Первая страница — PNG: смотрим глазами (docs/shots/phase-1/e1-4).
-    const out = resolve(__dirname, "../../../docs/shots/phase-1/e1-4");
+    // Первая страница — PNG: смотрим глазами. В docs/shots/phase-1/e1-4 — только
+    // по UPDATE_SHOTS=1: в договоре случайный телефон, и каждый прогон тестов
+    // менял снимок в рабочей копии (разбор цикла 6).
+    const out =
+      process.env.UPDATE_SHOTS === "1"
+        ? resolve(__dirname, "../../../docs/shots/phase-1/e1-4")
+        : mkdtempSync(join(tmpdir(), "contract-pdf-png-"));
     mkdirSync(out, { recursive: true });
     execFileSync("pdftoppm", [
       "-png",

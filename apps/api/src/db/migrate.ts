@@ -1,7 +1,7 @@
 // Применение миграций db/migrations и включение входа для роли API.
 import { createHash, createHmac, pbkdf2Sync, randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { sqlRules } from "@rasrochka/rules";
+import { BUSINESS_TIME, sqlRules } from "@rasrochka/rules";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
@@ -60,6 +60,19 @@ export async function writeRules(client: pg.Client): Promise<void> {
      language sql stable set search_path = pg_catalog, pg_temp
      as $rules$ select ${json}::jsonb $rules$`,
   );
+  // Бизнес-пояс (BUSINESS_TIME, 0022) — константой: функции дня зовут её на
+  // каждой строке, разбирать JSON правил на каждой строке незачем.
+  const { rows } = await client.query<{ exists: boolean }>(
+    "select to_regprocedure('public.app_business_tz()') is not null as exists",
+  );
+  if (rows[0]?.exists) {
+    const zone = client.escapeLiteral(BUSINESS_TIME.timeZone);
+    await client.query(
+      `create or replace function public.app_business_tz() returns text
+       language sql stable set search_path = pg_catalog, pg_temp
+       as $tz$ select ${zone}::text $tz$`,
+    );
+  }
 }
 
 /**

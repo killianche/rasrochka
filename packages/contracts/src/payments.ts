@@ -80,6 +80,8 @@ export const paymentResultSchema = z.object({
   completed: z.boolean(),
   /** Чек ушёл клиенту (SMS); false — у клиента нет телефона. */
   receiptSent: z.boolean(),
+  /** Чек: ушёл, не ушёл (сбой SMS), некуда (у клиента нет телефона). На повтор — как в первый раз. */
+  receipt: z.enum(["sent", "failed", "noPhone"]),
   /** Повтор с тем же Idempotency-Key: второго платежа нет. */
   replay: z.boolean(),
 });
@@ -125,6 +127,17 @@ export const todayResponseSchema = z.object({
   dueToday: z.array(todayRowSchema),
   /** Итог дня — что видит этот сотрудник (CASH.allStaffRoles — всех). */
   total: z.object({ amountKop: kop, count: z.int().min(0) }),
+  /**
+   * Первые шаги нового магазина (разбор цикла 6, В-1): что уже есть. Кабинет
+   * показывает список, пока нет ни одного оформленного договора.
+   */
+  setup: z.object({
+    tariffs: z.boolean(),
+    paymentDetails: z.boolean(),
+    products: z.boolean(),
+    clients: z.boolean(),
+    contracts: z.boolean(),
+  }),
 });
 
 export const cashQuerySchema = z.object({ date: isoDate.optional() });

@@ -70,6 +70,11 @@ export const orgRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandl
           );
           const id = rows[0]?.id;
           if (id === undefined) throw new Error("register_org не вернула id");
+          // Имя владельца — только если его ещё нет (чужое имя не перезаписываем).
+          if (body.ownerName !== undefined) {
+            await tx.execute(sql`update public.users set display_name = ${body.ownerName}
+                                  where id = ${auth.userId}::uuid and display_name is null`);
+          }
           return id;
         });
       } catch (error) {

@@ -7,6 +7,5 @@ export const rub = (kop: number): string => formatRub(BigInt(kop));
 export const rubSpoken = (kop: number): string => rubAccessibilityLabel(BigInt(kop));
 export const day = (iso: string): string => formatDayMonth(iso);
 
-/** Сегодня по Москве — дата перевода в «Сообщить об оплате» (как на сервере). */
-export const mskToday = (): string =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date());
+/** Сегодня по бизнес-поясу — дата перевода в «Сообщить об оплате» (как на сервере). */
+export { businessToday } from "@rasrochka/rules";

@@ -10,6 +10,7 @@
 //     tsx scripts/demo-seed.ts
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { businessToday, daysBetween, defaultFirstDue } from "@rasrochka/rules";
 import pg from "pg";
 import sharp from "sharp";
 import * as XLSX from "xlsx";
@@ -623,13 +624,9 @@ const OVERDUE_CLIENT: ClientSeed = {
   note: "Старый договор из тетради — платёж просрочен",
 };
 
-/** Первый платёж — через месяц, число не больше 28 (D-021). */
+/** Первый платёж — по правилу CONTRACTS.firstDue (04 §5). */
 function firstDue(): string {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date());
-  const [y, m, d] = today.split("-").map(Number) as [number, number, number];
-  const month = m === 12 ? 1 : m + 1;
-  const year = m === 12 ? y + 1 : y;
-  return `${year}-${String(month).padStart(2, "0")}-${String(Math.min(d, 28)).padStart(2, "0")}`;
+  return defaultFirstDue(businessToday());
 }
 
 /**
@@ -773,9 +770,8 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
   await activate(dueToday.id);
   const partial = await draft(byName("Евлоева"), goods("Apple"));
   await activate(partial.id);
-  // График «сегодня»: первый платёж — сегодня по Москве.
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date());
-  const days = Math.round((Date.parse(firstDue()) - Date.parse(today)) / 86_400_000);
+  // График «сегодня»: первый платёж — сегодня по бизнес-поясу.
+  const days = daysBetween(businessToday(), firstDue());
   await shiftSchedule(db, dueToday.id, -days);
   // Кассир принял часть первого платежа, потом прошло 40 дней — частичная просрочка.
   // Кассир уже входил в этом сиде: лимит «код раз в минуту» сиду не нужен.
@@ -819,7 +815,7 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
     {
       amountKop: card.schedule[0]?.amountKop ?? 100_000,
       method: "card_transfer",
-      paidOn: today,
+      paidOn: businessToday(),
       comment: "Перевёл с карты жены",
       screenshot: (await transferScreenshot()).toString("base64"),
     },

@@ -1183,8 +1183,8 @@ function paymentsLine(option: Extract<TermOption, { ok: true }>): string {
   return regular === last
     ? t.tariffs.editor.preview.paymentsEqual(n, paymentsWord(n), formatRub(regular))
     : t.tariffs.editor.preview.paymentsLast(
-        n - 1,
-        paymentsWord(n - 1),
+        n,
+        paymentsWord(n),
         formatRub(regular),
         formatRub(last),
       );

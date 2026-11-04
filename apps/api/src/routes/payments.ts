@@ -38,7 +38,14 @@ import {
   type InstallmentRow,
   replayPayments,
 } from "@rasrochka/core";
-import { CASH, findForbiddenWords, PAYMENTS, type ReverseReason } from "@rasrochka/rules";
+import {
+  addDays,
+  businessToday,
+  CASH,
+  findForbiddenWords,
+  PAYMENTS,
+  type ReverseReason,
+} from "@rasrochka/rules";
 import { formatDate, t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
 import type { FastifyRequest, onRequestHookHandler } from "fastify";
@@ -112,12 +119,6 @@ const str = (v: unknown) => (v === null || v === undefined ? null : String(v));
 const iso = (v: unknown) => new Date(String(v)).toISOString();
 const day = (v: unknown) => String(v).slice(0, 10);
 
-/** Сегодня по Москве (04 §10). */
-const mskToday = () =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date());
-const daysBefore = (date: string, days: number) =>
-  new Date(Date.parse(`${date}T00:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10);
-
 /** Может ли этот сотрудник сделать сторно платежа (PAYMENTS.reverse). */
 function canReverse(auth: RequestAuth, p: Json): boolean {
   if (p.status !== "confirmed" || p.kind !== "regular" || auth.role === null) return false;
@@ -127,7 +128,7 @@ function canReverse(auth: RequestAuth, p: Json): boolean {
     ownRoles.includes(auth.role) &&
     p.received_by === auth.userId &&
     p.confirmed_day !== null &&
-    day(p.confirmed_day) >= daysBefore(mskToday(), ownDays)
+    day(p.confirmed_day) >= addDays(businessToday(), -ownDays)
   );
 }
 
@@ -135,7 +136,7 @@ const PAYMENT_SELECT = sql`
   select p.id, p.contract_id, p.amount, p.paid_on, p.method, p.source, p.status, p.kind,
          p.created_at, p.received_by, u.display_name as received_by_name, p.comment,
          p.reject_reason, p.reversed_at, p.reversal_code, p.reversal_reason,
-         p.evidence_file_id is not null as has_evidence, public.app_msk_day(p.confirmed_at) as confirmed_day,
+         p.evidence_file_id is not null as has_evidence, public.app_business_day(p.confirmed_at) as confirmed_day,
          coalesce((select jsonb_agg(jsonb_build_object('seq', i.seq, 'amountKop', a.amount) order by i.seq)
                      from public.payment_allocations a join public.installments i on i.id = a.installment_id
                     where a.payment_id = p.id), '[]'::jsonb) as allocations
@@ -281,6 +282,18 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
     return result.ok;
   };
 
+  /** Что стало с чеком этого платежа: по записи уведомления (payment_receipt_sent). */
+  const receiptOf = async (request: FastifyRequest, paymentId: string) => {
+    const { rows } = await request.withRls((tx) =>
+      tx.execute<{ status: string }>(sql`select n.status from public.notifications n
+         where n.code = 'payment.receipt' and n.payload ->> 'paymentId' = ${paymentId}
+         order by n.created_at desc limit 1`),
+    );
+    const status = rows[0]?.status;
+    if (status === undefined) return "noPhone" as const;
+    return status === "sent" || status === "delivered" ? ("sent" as const) : ("failed" as const);
+  };
+
   /** Результат операции с платежом: сам платёж, остаток, чек. */
   const resultOf = async (
     request: FastifyRequest,
@@ -288,7 +301,15 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
     out: { notificationId: string | null; replay: boolean },
   ) => {
     const auth = authOf(request);
-    const receiptSent = await sendReceipt(request, out.notificationId);
+    // Повтор с тем же ключом (обрыв связи): чек уже ушёл с первым запросом —
+    // отвечаем, что с ним стало, а не «нет телефона» (разбор цикла 6, В-9).
+    const receipt: "sent" | "failed" | "noPhone" = out.replay
+      ? await receiptOf(request, paymentId)
+      : out.notificationId === null
+        ? "noPhone"
+        : (await sendReceipt(request, out.notificationId))
+          ? "sent"
+          : "failed";
     return request.withRls(async (tx) => {
       const payment = await loadPayment(tx, auth, paymentId);
       const { rows } = await tx.execute<Json>(
@@ -299,7 +320,8 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
         payment,
         remainingKop: num(c.remaining_total),
         completed: c.status === "completed",
-        receiptSent,
+        receiptSent: receipt === "sent",
+        receipt,
         replay: out.replay,
       };
     });
@@ -599,14 +621,14 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
       async (request) => {
         const auth = authOf(request);
         const staff = staffOf(auth);
-        const today = mskToday();
+        const today = businessToday();
         const allStaff = CASH.allStaffRoles.includes(staff.role);
         return request.withRls(async (tx) => {
           const { rows } = await tx.execute<{ j: Json }>(sql`select public.org_today() as j`);
           const j = rows[0]?.j ?? {};
           const { rows: totals } = await tx.execute<Json>(sql`
             select coalesce(sum(p.amount), 0) as amount, count(*) as n from public.payments p
-             where p.status = 'confirmed' and public.app_msk_day(p.confirmed_at) = ${today}::date
+             where p.status = 'confirmed' and public.app_business_day(p.confirmed_at) = ${today}::date
                and (${allStaff} or p.received_by = ${staff.userId}::uuid)`);
           type Client = {
             personId: string;
@@ -625,7 +647,23 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             remainingKop: num(c.remainingKop),
           });
           const contracts = (j.contracts as Json[]) ?? [];
+          // Первые шаги (В-1): по одной строке на вопрос, под RLS магазина.
+          const { rows: setupRows } = await tx.execute<Json>(sql`
+            select exists (select 1 from public.tariffs where is_active) as tariffs,
+                   exists (select 1 from public.org_payment_details
+                            where sbp_phone is not null or card_number is not null) as payment_details,
+                   exists (select 1 from public.products where archived_at is null) as products,
+                   exists (select 1 from public.org_clients) as clients,
+                   exists (select 1 from public.contracts where status <> 'draft') as contracts`);
+          const setup = setupRows[0] ?? {};
           return {
+            setup: {
+              tariffs: Boolean(setup.tariffs),
+              paymentDetails: Boolean(setup.payment_details),
+              products: Boolean(setup.products),
+              clients: Boolean(setup.clients),
+              contracts: Boolean(setup.contracts),
+            },
             date: today,
             claims: ((j.claims as Json[]) ?? []).map((c) => ({
               paymentId: String(c.paymentId),
@@ -663,7 +701,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
       },
       async (request) => {
         const staff = staffOf(authOf(request));
-        const date = request.query.date ?? mskToday();
+        const date = request.query.date ?? businessToday();
         const onlyOwn = !CASH.allStaffRoles.includes(staff.role);
         const own = sql`(${!onlyOwn} or p.received_by = ${staff.userId}::uuid)`;
         return request.withRls(async (tx) => {
@@ -672,15 +710,15 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
               from public.payments p
               left join public.users u on u.id = p.received_by
               left join public.org_members m on m.org_id = p.org_id and m.user_id = p.received_by
-             where p.status = 'confirmed' and public.app_msk_day(p.confirmed_at) = ${date}::date and p.received_by is not null and ${own}
+             where p.status = 'confirmed' and public.app_business_day(p.confirmed_at) = ${date}::date and p.received_by is not null and ${own}
              group by p.received_by, u.display_name, m.role order by sum(p.amount) desc`);
           const { rows: methods } = await tx.execute<Json>(sql`
             select p.method, sum(p.amount) as amount, count(*) as n from public.payments p
-             where p.status = 'confirmed' and public.app_msk_day(p.confirmed_at) = ${date}::date and ${own}
+             where p.status = 'confirmed' and public.app_business_day(p.confirmed_at) = ${date}::date and ${own}
              group by p.method order by sum(p.amount) desc`);
           const { rows: reversed } = await tx.execute<Json>(sql`
             select coalesce(sum(p.amount), 0) as amount, count(*) as n from public.payments p
-             where p.status = 'reversed' and public.app_msk_day(p.reversed_at) = ${date}::date and ${own}`);
+             where p.status = 'reversed' and public.app_business_day(p.reversed_at) = ${date}::date and ${own}`);
           const totalKop = methods.reduce((s, m) => s + num(m.amount), 0);
           const count = methods.reduce((s, m) => s + num(m.n), 0);
           return {

@@ -11,6 +11,7 @@
 
 import { randomBytes, randomUUID } from "node:crypto";
 import {
+  businessToday,
   canOrg,
   canPlatform,
   isOrgAction,
@@ -121,8 +122,7 @@ const foreignIds = () => [
   ...Object.values(foreign).filter((v) => v !== ""),
 ];
 
-const mskToday = () =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(new Date());
+const mskToday = () => businessToday();
 
 /** Отпечаток данных магазина A по всем таблицам с org_id или contract_id. */
 async function fingerprintA(): Promise<Record<string, string>> {

@@ -7,7 +7,7 @@ import { formatDayMonth, formatPhoneE164, t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { CalendarCheck, ImageIcon, Phone } from "lucide-react";
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { useCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
 import {
@@ -17,7 +17,6 @@ import {
   type TodayRow,
   todayQueryOptions,
 } from "@/api/adapter";
-import { ApiFailure } from "@/api/errors";
 import { lazyPart } from "@/components/lazy-page";
 import { Page } from "@/components/page";
 import { Spinner } from "@/components/spinner";
@@ -29,6 +28,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { FormAlert } from "@/features/auth/form-alert";
 import type { AcceptTarget } from "@/features/payments/accept-dialog";
 import { invalidateMoney } from "@/features/payments/invalidate";
+import { moneyErrorText, retryLabel } from "@/features/payments/money-error";
+import { FirstSteps } from "./first-steps";
 
 // Окна — отдельными кусками: «Сегодня» — первый экран, он грузится сразу.
 const AcceptDialog = lazyPart(() => import("@/features/payments/accept-dialog"), "AcceptDialog");
@@ -64,7 +65,9 @@ export function TodayPage() {
         // data-wide — на компьютере шире обычной колонки: две колонки блоков (как мастер договора).
         <div data-wide className="flex flex-col gap-xl">
           {today.isError ? <OfflineBanner dataUpdatedAt={today.dataUpdatedAt} /> : null}
-          {data.claims.length + data.overdue.length + data.dueToday.length === 0 ? (
+          {data.setup.contracts ? null : <FirstSteps setup={data.setup} />}
+          {data.setup.contracts &&
+          data.claims.length + data.overdue.length + data.dueToday.length === 0 ? (
             <StateCard
               icon={CalendarCheck}
               title={T.emptyTitle}
@@ -110,6 +113,7 @@ export function TodayPage() {
                       key={r.contractId}
                       row={r}
                       overdue={false}
+                      today={data.date}
                       onAccept={canAccept ? () => setAccepting(targetOf(r)) : null}
                     />
                   ))}
@@ -161,12 +165,16 @@ function Block({ title, count, children }: { title: string; count: number; child
 function DueRow({
   row,
   overdue,
+  today,
   onAccept,
 }: {
   row: TodayRow;
   overdue: boolean;
+  /** Бизнес-день «Сегодня»: дата раньше него — «срок был …» (льготные дни, К-1). */
+  today?: string;
   onAccept: (() => void) | null;
 }) {
+  const late = !overdue && today !== undefined && row.dueDate !== null && row.dueDate < today;
   const who = shortName(row.client);
   const amount = formatRub(BigInt(row.dueKop));
   return (
@@ -182,7 +190,12 @@ function DueRow({
             overdue ? "text-small text-danger-ink tabular" : "text-small text-mute tabular"
           }
         >
-          {[amount, overdue ? T.overdueDays(row.overdueDays) : null, row.number]
+          {[
+            amount,
+            overdue ? T.overdueDays(row.overdueDays) : null,
+            late && row.dueDate ? T.dueWas(formatDayMonth(row.dueDate)) : null,
+            row.number,
+          ]
             .filter(Boolean)
             .join(" · ")}
         </span>
@@ -218,6 +231,17 @@ function ClaimRow({ claim, canDecide }: { claim: TodayClaim; canDecide: boolean 
     mutationFn: () => decideClaim(claim.paymentId, "confirm", null),
     onSuccess: () => invalidateMoney(queryClient, claim.contractId),
   });
+  // Второе нажатие до перерисовки (кнопка ещё не disabled) — без второго запроса (М-8).
+  const busy = useRef(false);
+  const confirmOnce = () => {
+    if (busy.current) return;
+    busy.current = true;
+    confirm.mutate(undefined, {
+      onSettled: () => {
+        busy.current = false;
+      },
+    });
+  };
   const evidence = useMutation({
     mutationFn: () => claimEvidenceUrl(claim.paymentId),
     onSuccess: (url) => window.open(url, "_blank", "noopener"),
@@ -253,12 +277,12 @@ function ClaimRow({ claim, canDecide }: { claim: TodayClaim; canDecide: boolean 
           {canDecide ? (
             <>
               <Button
-                onClick={() => confirm.mutate()}
+                onClick={confirmOnce}
                 disabled={confirm.isPending}
                 className="h-auto min-h-touch max-w-full shrink whitespace-normal"
               >
                 {confirm.isPending ? <Spinner /> : null}
-                {C.confirmFull(amount)}
+                {retryLabel(confirm.error, C.confirmFull(amount))}
               </Button>
               <Button variant="ghost" onClick={() => setRejecting(true)}>
                 {C.reject}
@@ -269,11 +293,7 @@ function ClaimRow({ claim, canDecide }: { claim: TodayClaim; canDecide: boolean 
       </div>
       {claim.comment ? <p className="text-small text-mute">{claim.comment}</p> : null}
       {confirm.error || evidence.error ? (
-        <FormAlert>
-          {(confirm.error ?? evidence.error) instanceof ApiFailure
-            ? ((confirm.error ?? evidence.error) as ApiFailure).message
-            : t.common.somethingWrongRetry}
-        </FormAlert>
+        <FormAlert>{moneyErrorText(confirm.error ?? evidence.error)}</FormAlert>
       ) : null}
       {rejecting ? (
         <RejectClaimDialog

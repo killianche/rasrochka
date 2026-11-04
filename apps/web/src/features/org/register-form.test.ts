@@ -53,6 +53,7 @@ describe("проверка формы регистрации", () => {
         inn: "0601012345",
         address: "Магас",
         phone: "9281112233",
+        ownerName: "",
       }),
     ).toEqual({
       kind: "installment_company",

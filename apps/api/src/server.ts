@@ -2,6 +2,7 @@
 // Сервер не стартует, если подключён ролью, на которую не действует RLS.
 import { buildApp } from "./app";
 import { type Config, loadConfig } from "./config";
+import { type OverdueClock, startOverdueClock } from "./db/overdue-clock";
 import { createPool } from "./db/pool";
 import { checkDbRole } from "./db/rls";
 import { createLogger } from "./logger";
@@ -38,8 +39,10 @@ if (problems.length > 0) {
 
 const app = buildApp({ config, pool, logger });
 
+let clock: OverdueClock | null = null;
 async function shutdown(signal: string): Promise<void> {
   app.log.info({ signal }, "остановка API");
+  clock?.stop();
   await app.close();
   await pool.end();
 }
@@ -49,3 +52,5 @@ process.once("SIGTERM", () => void shutdown("SIGTERM"));
 await app.listen({ port: config.PORT, host: config.HOST });
 // Фото по ссылкам из загруженных файлов — фоновая очередь в этом же процессе.
 app.photoImporter.start();
+// Просрочка нового бизнес-дня — не только по ночному таймеру (В-7).
+clock = startOverdueClock(pool, app.log);

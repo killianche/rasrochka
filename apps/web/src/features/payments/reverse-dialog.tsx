@@ -12,20 +12,19 @@ import {
   type ReverseReason,
   reverseContractPayment,
 } from "@/api/adapter";
-import { ApiFailure } from "@/api/errors";
 import { ModalDialog } from "@/components/modal-dialog";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { invalidateMoney } from "./invalidate";
+import { moneyErrorText, retryLabel } from "./money-error";
 
 const R = t.payments.reverse;
 const textareaClass =
   "min-h-reason rounded-md border border-field-edge bg-canvas p-lg text-body text-ink focus-visible:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand aria-invalid:border-danger";
 
-const failureText = (error: unknown) =>
-  error instanceof ApiFailure ? error.message : t.common.somethingWrongRetry;
+const failureText = moneyErrorText;
 
 export function ReverseDialog({ payment, onClose }: { payment: Payment; onClose: () => void }) {
   const queryClient = useQueryClient();
@@ -116,7 +115,7 @@ export function ReverseDialog({ payment, onClose }: { payment: Payment; onClose:
             </Button>
             <Button type="submit" variant="danger" disabled={reverse.isPending}>
               {reverse.isPending ? <Spinner /> : null}
-              {reverse.isPending ? R.sending : R.submit(amount)}
+              {reverse.isPending ? R.sending : retryLabel(reverse.error, R.submit(amount))}
             </Button>
           </div>
         </form>

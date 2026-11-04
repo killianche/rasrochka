@@ -3,7 +3,7 @@
 // Дальше — шаг TOTP (если сервер просит), выбор магазина и меню по ролям.
 import { t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Outlet, useNavigate } from "@tanstack/react-router";
+import { Outlet } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { type Me, meQueryOptions, selectOrg, signOut } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
@@ -99,19 +99,17 @@ function Frame({
  */
 function OrgGate({ me, children }: { me: Me; children: React.ReactNode }) {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const needsOrg = me.activeOrg === null && me.orgs.length > 0;
   // Заблокированный магазин выбрать нельзя (Б-1). Единственный доступный
   // выбираем сами — если только человека не выкинуло из закрытого магазина:
   // тогда показываем выбор, чтобы он увидел, что случилось.
   const selectable = me.orgs.filter((org) => org.status !== "blocked");
   const only = needsOrg && selectable.length === 1 && !me.lostOrg ? selectable[0] : undefined;
+  // После выбора — та же страница: ссылка на договор или раздел, открытая в
+  // новой вкладке (магазин у вкладки ещё не выбран), не уводит на «Сегодня» (В-2).
   const choose = useMutation({
     mutationFn: selectOrg,
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: meQueryOptions().queryKey });
-      await navigate({ to: "/" });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: meQueryOptions().queryKey }),
   });
 
   // Ref, а не choose.isIdle: в StrictMode эффект запускается дважды до перерисовки.

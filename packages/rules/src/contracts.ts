@@ -6,6 +6,8 @@
 //   «Паспорт для договора не обязателен» → passportRequired: false
 //   «Поручитель подтверждает сам»        → guarantorConfirm: "call" (когда будет вход поручителя)
 
+import { daysBetween } from "./business-time";
+
 /** Как клиент подтверждает договор. */
 export const CONTRACT_CONFIRM_METHODS = ["call", "paper"] as const;
 export type ContractConfirmMethod = (typeof CONTRACT_CONFIRM_METHODS)[number];
@@ -59,6 +61,11 @@ export const CONTRACTS = {
   /** Ссылка на PDF договора живёт секунд (12 §3.3). */
   documentLinkTtlSec: 300,
   /**
+   * Первый платёж (04 §5, D-021): по умолчанию — через месяц, то же число, но не
+   * больше 28-го; не раньше завтра и не дальше 60 дней от дня оформления.
+   */
+  firstDue: { minDaysAhead: 1, maxDaysAhead: 60, dayMax: 28 },
+  /**
    * Нельзя в рассрочку (HAL-06): слова денег и металлов в названии товара.
    * Существительные, а не прилагательные: «золотой iPhone» — цвет, «золото
    * 585» — металл. Регулярные выражения общие для JS (флаг i) и PostgreSQL (~*).
@@ -91,4 +98,23 @@ export function isForbiddenGoods(name: string): boolean {
 /** Номер договора по счётчику магазина: 123 → «А-000123». */
 export function contractNumber(value: number): string {
   return `${CONTRACTS.numberPrefix}${String(value).padStart(CONTRACTS.numberDigits, "0")}`;
+}
+
+/** Первый платёж по умолчанию: через месяц от `today`, число ≤ 28 (04 §5). */
+export function defaultFirstDue(today: string): string {
+  const [y, m, d] = today.split("-").map(Number) as [number, number, number];
+  const month = m === 12 ? 1 : m + 1;
+  const year = m === 12 ? y + 1 : y;
+  const day = Math.min(d, CONTRACTS.firstDue.dayMax);
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+/** Дата первого платежа годится: число 1–28, от завтра до 60 дней от `today`. */
+export function firstDueValid(due: string, today: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(due);
+  if (m === null) return false;
+  const day = Number(m[3]);
+  const ahead = daysBetween(today, due);
+  const { minDaysAhead, maxDaysAhead, dayMax } = CONTRACTS.firstDue;
+  return day >= 1 && day <= dayMax && ahead >= minDaysAhead && ahead <= maxDaysAhead;
 }

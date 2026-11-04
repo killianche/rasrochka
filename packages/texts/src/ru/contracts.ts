@@ -6,6 +6,9 @@
 // это тоже проверяет тест PDF.
 import { CONTRACTS } from "@rasrochka/rules";
 import { count, plural } from "../format";
+import { domain } from "./domain";
+
+const I = domain.installment;
 
 export const contracts = {
   newContract: "Новый договор",
@@ -102,7 +105,7 @@ export const contracts = {
     termsDownRange: (min: string, max: string) => `от ${min} до ${max}`,
     termsDownZero: "Без взноса",
     termsFirstDue: "Первый платёж",
-    termsFirstDueHint: "Число месяца — от 1 до 28: так дата не сдвигается в коротком месяце.",
+    termsFirstDueHint: `Число месяца — от 1 до ${CONTRACTS.firstDue.dayMax}: так дата не сдвигается в коротком месяце. Не позже чем через ${CONTRACTS.firstDue.maxDaysAhead} дней.`,
     termsNoTariffs: "Нет условий рассрочки под эту цену. Проверьте раздел «Условия».",
     termsClauses: "Дополнительные пункты",
     termsClausesHint: "По желанию. Каждый пункт попадёт в договор с объяснением.",
@@ -176,14 +179,14 @@ export const contracts = {
   summary: {
     empty: "Итог и график появятся, когда выбраны товар и условия.",
     regular: (payment: string, n: number) => `${payment} × ${n}`,
-    total: (sum: string) => `итого ${sum}`,
-    price: "Цена товара",
-    down: "Первый взнос",
-    markup: "Наценка за весь срок",
+    total: (sum: string) => `${I.totalPrice.toLowerCase()} ${sum}`,
+    price: I.price,
+    down: I.downPayment,
+    markup: I.markupTotal,
     markupShare: (share: string) => `= ${share} от цены товара`,
-    totalPrice: "Цена в рассрочку",
-    remaining: "Остаток к оплате",
-    monthly: "Платёж в месяц",
+    totalPrice: I.totalPrice,
+    remaining: I.remaining,
+    monthly: I.monthly,
     lastPayment: (sum: string) => `последний — ${sum}`,
     schedule: "График платежей",
     scheduleRow: (n: number) => `${n}-й платёж`,
@@ -300,17 +303,15 @@ export const contracts = {
     serial: (s: string) => `IMEI / серийный номер: ${s}`,
     priceTitle: "2. Цена и оплата",
     priceRows: {
-      price: "Цена товара при оплате сразу",
-      down: "Первый взнос в день подписания",
-      markup: "Наценка за рассрочку на весь срок",
-      total: "Цена товара в рассрочку",
-      remaining: "Остаток к оплате по графику",
+      price: `${I.price} при оплате сразу`,
+      down: `${I.downPayment} в день подписания`,
+      markup: I.markupTotal,
+      total: I.totalPrice,
+      remaining: `${I.remaining} по графику`,
     },
     markupShare: (share: string) => `Наценка = ${share} от цены товара.`,
     payments: (n: number, regular: string, last: string) =>
-      n > 1 && regular !== last
-        ? `Остаток вносится ${n} ${plural(n, "платежом", "платежами", "платежами")}: по ${regular}, последний — ${last}.`
-        : `Остаток вносится ${n} ${plural(n, "платежом", "платежами", "платежами")} по ${regular}.`,
+      `${I.remaining}: ${I.paymentsPhrase(n, regular, last)}.`,
     scheduleTitle: "3. График платежей",
     scheduleHead: ["№", "Дата", "Сумма"] as const,
     scheduleTotal: "Итого по графику",

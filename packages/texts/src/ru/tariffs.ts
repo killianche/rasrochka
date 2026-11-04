@@ -168,9 +168,10 @@ export const tariffs = {
       /** «в месяц · 6 платежей по 8 000 ₽» */
       perMonth: (payments: string) => `в месяц · ${payments}`,
       /** «6 платежей по 8 000 ₽» */
-      paymentsEqual: (n: number, word: string, regular: string) => `${n} ${word} по ${regular}`,
-      paymentsLast: (n: number, word: string, regular: string, last: string) =>
-        `${n} ${word} по ${regular}, последний ${last}`,
+      paymentsEqual: (n: number, _word: string, regular: string) =>
+        domain.installment.paymentsPhrase(n, regular, regular),
+      paymentsLast: (n: number, _word: string, regular: string, last: string) =>
+        domain.installment.paymentsPhrase(n, regular, last),
       priceCol: common.fields.price,
       markupCol: domain.installment.markup,
       total: domain.installment.total,

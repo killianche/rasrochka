@@ -12,7 +12,7 @@ import { PRESET, toBody } from "@/features/tariffs/tariff-form";
 import { meResponse, TOKENS } from "@/test/fixtures";
 import { renderApp } from "@/test/render-app";
 import { sdkOk } from "@/test/sdk";
-import { defaultFirstDue, encodeItems } from "./contract-form";
+import { encodeItems, firstDueByDefault } from "./contract-form";
 
 vi.mock("@rasrochka/api-client", () => import("@/test/api-client-mock"));
 
@@ -41,7 +41,7 @@ const CLIENT = {
 };
 const PRICE = 4_599_000;
 const TERM = tariff.terms[1] as number;
-const due = defaultFirstDue();
+const due = firstDueByDefault();
 const quote = quoteTariff(tariffFromKop(tariff), { price: BigInt(PRICE), termMonths: TERM });
 const rows = schedule(quote, due);
 

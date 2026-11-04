@@ -36,6 +36,7 @@ const card = (over: Partial<typeof ORG> & Record<string, unknown> = {}) => ({
       at: "2026-11-03T10:00:00.000Z",
       action: "org.register",
       actorPhone: "+79000000006",
+      actorName: null,
       from: null,
       to: null,
       reason: null,

@@ -10,7 +10,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CircleCheck } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { acceptContractPayment, type PaymentResult } from "@/api/adapter";
-import { ApiFailure } from "@/api/errors";
 import { ModalDialog } from "@/components/modal-dialog";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
@@ -19,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { invalidateMoney } from "./invalidate";
 import { moneyText, parseMoneyKop } from "./money";
+import { moneyErrorText, retryLabel } from "./money-error";
 
 const A = t.payments.accept;
 
@@ -99,6 +99,29 @@ export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClos
             <p id={`${amountId}-hint`} className="text-small text-mute">
               {A.amountHint(formatRub(BigInt(target.remainingKop)))}
             </p>
+            {/* Быстрые суммы (08 §2.2): очередной платёж и весь остаток. */}
+            <div className="flex flex-wrap gap-sm">
+              {[
+                ...(target.dueKop > 0 && target.dueKop < target.remainingKop
+                  ? [{ kop: target.dueKop, label: A.quickDue(formatRub(BigInt(target.dueKop))) }]
+                  : []),
+                {
+                  kop: target.remainingKop,
+                  label: A.quickAll(formatRub(BigInt(target.remainingKop))),
+                },
+              ].map((q) => (
+                <Button
+                  key={q.label}
+                  type="button"
+                  variant="soft"
+                  size="sm"
+                  aria-pressed={amount === q.kop}
+                  onClick={() => setText(moneyText(q.kop))}
+                >
+                  {q.label}
+                </Button>
+              ))}
+            </div>
             {tried && amountError ? <FormAlert>{amountError}</FormAlert> : null}
           </div>
           <fieldset className="flex flex-col gap-xs">
@@ -122,13 +145,7 @@ export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClos
               ))}
             </div>
           </fieldset>
-          {accept.error ? (
-            <FormAlert>
-              {accept.error instanceof ApiFailure
-                ? accept.error.message
-                : t.common.somethingWrongRetry}
-            </FormAlert>
-          ) : null}
+          {accept.error ? <FormAlert>{moneyErrorText(accept.error)}</FormAlert> : null}
           <div className="flex flex-col-reverse gap-sm sm:flex-row sm:justify-end">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t.common.cancel}
@@ -139,7 +156,9 @@ export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClos
               className="h-auto min-h-touch max-w-full shrink whitespace-normal"
             >
               {accept.isPending ? <Spinner /> : null}
-              {accept.isPending ? A.sending : A.submit(formatRub(BigInt(amount ?? 0)))}
+              {accept.isPending
+                ? A.sending
+                : retryLabel(accept.error, A.submit(formatRub(BigInt(amount ?? 0))))}
             </Button>
           </div>
         </form>
@@ -155,7 +174,11 @@ function Done({ result, onClose }: { result: PaymentResult; onClose: () => void 
         <div className="flex flex-col gap-lg" role="status">
           <p className="flex items-center gap-sm text-body">
             <CircleCheck className="size-icon-md text-brand" aria-hidden="true" />
-            {result.receiptSent ? A.doneReceipt : A.doneNoPhone}
+            {result.receipt === "sent"
+              ? A.doneReceipt
+              : result.receipt === "failed"
+                ? A.doneReceiptFailed
+                : A.doneNoPhone}
           </p>
           <p className="text-title tabular">{formatRub(BigInt(result.payment.amountKop))}</p>
           <p className="text-body text-mute tabular">

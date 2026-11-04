@@ -16,6 +16,8 @@ export const org = {
       installment_company: "Покупаете товар под клиента и продаёте ему",
     },
     nameHint: "Так магазин увидят клиенты",
+    ownerName: "Ваше имя",
+    ownerNameHint: "Так вас увидят сотрудники, касса и журнал договора: «Руслан К.»",
     optional: common.optional,
     submitting: "Регистрируем",
     submit: "Зарегистрировать",

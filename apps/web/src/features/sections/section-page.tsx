@@ -1,7 +1,8 @@
 // Раздел без своего экрана. Готовый (данных пока нет) — честное пустое
 // состояние. Будущий этап плана («soon») — «скоро»: что появится и где
 // работать уже сейчас, чтобы раздел не выглядел работающим, но пустым.
-import { t } from "@rasrochka/texts";
+import { businessToday } from "@rasrochka/rules";
+import { formatWeekdayDay, t } from "@rasrochka/texts";
 import { Link } from "@tanstack/react-router";
 import { canAccess, type SectionId, sectionById, visibleSections } from "@/access/sections";
 import { Page } from "@/components/page";
@@ -11,15 +12,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { useMe } from "@/features/shell/me-context";
 import { NoAccess } from "./no-access";
 
-const dayFormat = new Intl.DateTimeFormat("ru-RU", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-});
-
-/** «понедельник, 2 ноября» — под заголовком «Сегодня». */
+/** «понедельник, 2 ноября» — под заголовком «Сегодня», бизнес-день (не пояс компьютера). */
 function todayLabel(): string {
-  return dayFormat.format(new Date());
+  return formatWeekdayDay(businessToday());
 }
 
 export function SectionPage({ id }: { id: SectionId }) {

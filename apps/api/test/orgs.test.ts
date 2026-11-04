@@ -93,6 +93,23 @@ describe("POST /v1/orgs", () => {
     expect(switched.json().org).toEqual({ id: org.id, role: "owner" });
   });
 
+  it("имя владельца пишется, только если его ещё нет (цикл 6, В-4)", async () => {
+    const s = await login();
+    const name = async () =>
+      (await t.adminPool.query("select display_name from users where id = $1", [s.userId])).rows[0]
+        ?.display_name;
+    expect((await register(s.accessToken, { ...store, ownerName: "Руслан К." })).statusCode).toBe(
+      201,
+    );
+    expect(await name()).toBe("Руслан К.");
+    // Вторая заявка с другим именем — имя не меняется.
+    expect(
+      (await register(s.accessToken, { ...store, name: "Второй", ownerName: "Кто-то" })).statusCode,
+    ).toBe(201);
+    expect(await name()).toBe("Руслан К.");
+    expect((await register(s.accessToken, { ...store, ownerName: "x" })).statusCode).toBe(400);
+  });
+
   it("пишет регистрацию в журнал аудита", async () => {
     const owner = await login();
     const res = await app.inject({

@@ -51,6 +51,8 @@ export const adminOrgHistoryItemSchema = z.object({
   at: isoDateTime,
   action: z.string(),
   actorPhone: z.string().nullable(),
+  /** Имя автора, если есть (М-6): «Ахмед Оздоев», иначе — номер. */
+  actorName: z.string().nullable(),
   from: z.string().nullable(),
   to: z.string().nullable(),
   reason: z.string().nullable(),

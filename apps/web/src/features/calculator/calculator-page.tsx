@@ -329,12 +329,7 @@ function paymentsLine(q: Quote): string {
   const n = q.termMonths;
   if (q.last === q.regular)
     return t.calculator.paymentsEqual(n, paymentsWord(n), formatRub(q.regular));
-  return t.calculator.paymentsLast(
-    n - 1,
-    paymentsWord(n - 1),
-    formatRub(q.regular),
-    formatRub(q.last),
-  );
+  return t.calculator.paymentsLast(n, paymentsWord(n), formatRub(q.regular), formatRub(q.last));
 }
 
 const paymentsWord = t.domain.installment.payments;
@@ -385,7 +380,7 @@ function Result({
       <dl className="flex flex-col divide-y divide-hairline text-body tabular">
         <Row label={t.domain.installment.price} value={formatRub(quote.price)} />
         <Row label={t.domain.installment.downPayment} value={formatRub(quote.down)} />
-        <Row label={t.domain.installment.markup} value={formatRub(quote.markup)} />
+        <Row label={t.domain.installment.markupTotal} value={formatRub(quote.markup)} />
         <Row label={t.calculator.result.total} value={formatRub(quote.total)} strong />
       </dl>
       {tariff && tariff.guarantorsRequired > 0 ? (
@@ -580,7 +575,7 @@ function ClientView({
         <dl className="flex flex-col text-heading">
           {line(t.domain.installment.price, formatRub(quote.price))}
           {line(t.domain.installment.downPayment, formatRub(quote.down))}
-          {line(t.domain.installment.markup, formatRub(quote.markup))}
+          {line(t.domain.installment.markupTotal, formatRub(quote.markup))}
           {line(t.calculator.result.total, formatRub(quote.total))}
         </dl>
         {guarantors > 0 ? (

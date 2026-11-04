@@ -130,3 +130,13 @@ export async function unwrap<T>(call: Promise<SdkResult<T>>): Promise<T> {
     ? failureFromResponse(result.response, result.error)
     : failureFromThrown(result.error);
 }
+
+/**
+ * Денежное действие (принять, сторно, «я оплатил», подтвердить оплату) не
+ * получило ответа: нет связи или сервер ответил 5xx. Прошло ли оно — не
+ * знаем; повтор с тем же ключом (Idempotency-Key) безопасен — второго
+ * платежа не будет (как у Stripe: тот же ключ — тот же результат).
+ */
+export function isUnknownOutcome(error: unknown): boolean {
+  return error instanceof ApiFailure && (error.kind === "offline" || error.kind === "unavailable");
+}

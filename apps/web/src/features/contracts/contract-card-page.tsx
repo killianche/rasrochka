@@ -4,7 +4,7 @@
 // отмена — по правилам базы (черновик, на подписи или сутки без платежей).
 import { formatRub } from "@rasrochka/core";
 import { CONTRACTS } from "@rasrochka/rules";
-import { formatDate, formatDateTime, formatPhoneE164, t } from "@rasrochka/texts";
+import { formatDate, formatDateTime, formatPhoneE164, nameOrPhone, t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, FileText, Printer } from "lucide-react";
@@ -220,7 +220,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
                   </span>
                   <span className="text-mute">
                     {formatDateTime(e.createdAt)}
-                    {e.actorName ? ` · ${e.actorName}` : ""}
+                    {e.actorName ? ` · ${nameOrPhone(e.actorName)}` : ""}
                   </span>
                 </li>
               ))}
@@ -243,7 +243,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
             }}
           />
           {card.createdByName ? (
-            <p className="text-small text-mute">{C.createdBy(card.createdByName)}</p>
+            <p className="text-small text-mute">{C.createdBy(nameOrPhone(card.createdByName))}</p>
           ) : null}
         </aside>
       </div>

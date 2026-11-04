@@ -93,6 +93,8 @@ export const clientContractsResponseSchema = z.object({
         number: z.string(),
         date: isoDate,
         amountKop: kop,
+        /** Дата прошла, но льготные дни ещё идут: не просрочка, а «срок был …». */
+        late: z.boolean(),
         store: z.string(),
       })
       .nullable(),

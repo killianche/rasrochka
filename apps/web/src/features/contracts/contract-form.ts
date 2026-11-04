@@ -11,9 +11,12 @@ import {
   tariffFromKop,
 } from "@rasrochka/core";
 import {
+  businessToday,
   CONTRACT_CLAUSES,
   CONTRACTS,
   type ContractClause,
+  defaultFirstDue,
+  firstDueValid,
   isForbiddenGoods,
 } from "@rasrochka/rules";
 import type { ContractCard, ContractDraftBody, TariffDto } from "@/api/adapter";
@@ -129,23 +132,11 @@ export function decodeItems(text: string | undefined): Item[] {
   }
 }
 
-/** Сегодня по Москве, YYYY-MM-DD. */
-export const mskToday = () =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date());
+/** Первый платёж по умолчанию — правило CONTRACTS.firstDue (04 §5). */
+export const firstDueByDefault = (today = businessToday()) => defaultFirstDue(today);
 
-/** Первый платёж по умолчанию — через месяц, число ≤ 28 (D-021). */
-export function defaultFirstDue(today = mskToday()): string {
-  const [y, m, d] = today.split("-").map(Number) as [number, number, number];
-  const month = m === 12 ? 1 : m + 1;
-  const year = m === 12 ? y + 1 : y;
-  return `${year}-${String(month).padStart(2, "0")}-${String(Math.min(d, 28)).padStart(2, "0")}`;
-}
-
-/** Дата первого платежа годится: не раньше сегодня и число 1–28. */
-export function dueValid(due: string, today = mskToday()): boolean {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(due);
-  return m !== null && Number(m[3]) >= 1 && Number(m[3]) <= 28 && due >= today;
-}
+/** Дата первого платежа годится: от завтра до 60 дней, число 1–28 (то же проверяет база). */
+export const dueValid = (due: string, today = businessToday()) => firstDueValid(due, today);
 
 export function stateFromSearch(search: WizardSearch): WizardState {
   const clauses = (search.clauses ?? "")
@@ -157,7 +148,7 @@ export function stateFromSearch(search: WizardSearch): WizardState {
     tariffId: search.tariff ?? null,
     termMonths: search.term ?? null,
     downKop: search.down ?? null,
-    firstDueDate: search.due ?? defaultFirstDue(),
+    firstDueDate: search.due ?? firstDueByDefault(),
     clauses,
   };
 }

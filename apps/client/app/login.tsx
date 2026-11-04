@@ -3,7 +3,7 @@
 // та же логика сессии, что у кабинета (@rasrochka/api-client).
 
 import { OTP } from "@rasrochka/rules";
-import { t } from "@rasrochka/texts";
+import { formatPhoneTyped, t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import { AppText, Button, Input, Screen } from "@rasrochka/ui-native";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -67,7 +67,7 @@ export default function LoginScreen() {
             <AppText variant="display" numeric selectable>
               {challenge.callPhonePretty}
             </AppText>
-            <AppText tone="mute">{`${t.auth.call.lead} ${phone}`}</AppText>
+            <AppText tone="mute">{`${t.auth.call.lead} ${formatPhoneTyped(phone)}`}</AppText>
             {waiting ? <AppText tone="mute">{t.auth.call.notYet}</AppText> : null}
             <Button
               title={t.auth.call.done}
@@ -77,7 +77,7 @@ export default function LoginScreen() {
           </>
         ) : (
           <>
-            <AppText tone="mute">{`${t.auth.code.sentTo} ${phone}`}</AppText>
+            <AppText tone="mute">{`${t.auth.code.sentTo} ${formatPhoneTyped(phone)}`}</AppText>
             {challenge.devCode ? (
               <AppText tone="mute">{`${t.auth.code.devCode} ${challenge.devCode}`}</AppText>
             ) : null}

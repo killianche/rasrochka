@@ -1,8 +1,8 @@
 [Unit]
-Description=Рассрочка · демо: пересчёт просрочки в 00:05 по Москве
+Description=Рассрочка · демо: ночной пересчёт просрочки (время и пояс — BUSINESS_TIME в packages/rules)
 
 [Timer]
-OnCalendar=*-*-* 00:05:00 Europe/Moscow
+OnCalendar=*-*-* @OVERDUE_AT@:00 @BUSINESS_TZ@
 Persistent=true
 
 [Install]

@@ -1,5 +1,5 @@
 import { allocate } from "@rasrochka/core";
-import { findForbiddenWords, PAYMENTS } from "@rasrochka/rules";
+import { businessToday, findForbiddenWords, PAYMENTS } from "@rasrochka/rules";
 import { t as texts } from "@rasrochka/texts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { App } from "../src/app";
@@ -118,6 +118,36 @@ describe("приём платежа", () => {
       [id],
     );
     expect(rows[0].n).toBe(1);
+  });
+
+  it("«Сегодня»: первые шаги нового магазина — по его данным (цикл 6, В-1)", async () => {
+    const fresh = await ownerWithStore(app, codes);
+    const empty = await call(fresh.orgToken, "GET", "/v1/org/today");
+    expect(empty.statusCode, empty.body).toBe(200);
+    expect(empty.json().setup).toEqual({
+      tariffs: false,
+      paymentDetails: false,
+      products: false,
+      clients: false,
+      contracts: false,
+    });
+    const { owner } = await activeContract();
+    const ready = (await call(owner.orgToken, "GET", "/v1/org/today")).json();
+    expect(ready.setup).toMatchObject({ tariffs: true, clients: true, contracts: true });
+  });
+
+  it("повтор после обрыва (тот же ключ): тот же платёж и тот же ответ о чеке (цикл 6, В-9)", async () => {
+    const { owner, id } = await activeContract();
+    const headers = key();
+    const first = await accept(owner.orgToken, id, 300_000, headers);
+    expect(first.json()).toMatchObject({ replay: false, receipt: "sent", receiptSent: true });
+    const sent = sms.sent.length;
+    const again = await accept(owner.orgToken, id, 300_000, headers);
+    expect(again.statusCode, again.body).toBe(200);
+    // Раньше: receiptSent false → «Чек не отправлен: у клиента нет телефона».
+    expect(again.json()).toMatchObject({ replay: true, receipt: "sent", receiptSent: true });
+    expect(again.json().payment.id).toBe(first.json().payment.id);
+    expect(sms.sent.length).toBe(sent);
   });
 
   it("тот же ключ с другой суммой — отказ, а не второй платёж", async () => {
@@ -332,9 +362,7 @@ describe("«я оплатил», «Сегодня», касса", () => {
     const buyer = await buyerToken(personId, phone);
     const png =
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
-    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(
-      new Date(),
-    );
+    const today = businessToday();
     const claim = await call(
       buyer,
       "POST",
@@ -469,8 +497,7 @@ describe("ревью E1.5а", () => {
   async function buyerToken(personId: string, phone: string) {
     return buyerLogin(personId, phone);
   }
-  const mskToday = () =>
-    new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date());
+  const mskToday = () => businessToday();
 
   it("п. 1: сторно на завершённом договоре, у которого первая дата уже прошла", async () => {
     const { owner, id, card } = await activeContract();

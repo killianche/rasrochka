@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  addDays,
+  BUSINESS_TIME,
+  businessDay,
+  businessToday,
   canClient,
   canOrg,
   canPlatform,
+  daysBetween,
+  defaultFirstDue,
   findForbiddenWords,
+  firstDueValid,
   ORG_ACTIONS,
   ORG_ROLES,
   ORG_STATUS_RULES,
@@ -68,4 +75,51 @@ describe("слова", () => {
 
 it("правила для базы — обычный JSON", () => {
   expect(JSON.parse(JSON.stringify(sqlRules()))).toEqual(sqlRules());
+});
+
+describe("бизнес-время (04 §10)", () => {
+  it("23:30 и 00:30 по Москве — разные бизнес-дни, сервер в любом поясе", () => {
+    expect(businessToday(new Date("2026-11-04T20:30:00Z"))).toBe("2026-11-04");
+    expect(businessToday(new Date("2026-11-04T21:30:00Z"))).toBe("2026-11-05");
+    expect(businessDay("2026-11-30T20:59:59Z")).toBe("2026-11-30");
+    expect(businessDay("2026-11-30T21:00:00Z")).toBe("2026-12-01");
+    expect(businessDay("2028-02-28T21:00:00Z")).toBe("2028-02-29");
+    expect(businessDay("2026-12-31T21:00:00Z")).toBe("2027-01-01");
+  });
+
+  it("сложение дней: 29 февраля, конец года", () => {
+    expect(addDays("2028-02-28", 1)).toBe("2028-02-29");
+    expect(addDays("2027-02-28", 1)).toBe("2027-03-01");
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
+    expect(daysBetween("2028-02-01", "2028-03-01")).toBe(29);
+  });
+
+  it("первый платёж по умолчанию: 29, 30, 31 и 29 февраля → 28-е следующего месяца", () => {
+    expect(defaultFirstDue("2027-01-31")).toBe("2027-02-28");
+    expect(defaultFirstDue("2027-01-29")).toBe("2027-02-28");
+    expect(defaultFirstDue("2026-10-30")).toBe("2026-11-28");
+    expect(defaultFirstDue("2026-12-31")).toBe("2027-01-28");
+    expect(defaultFirstDue("2028-02-29")).toBe("2028-03-28");
+    expect(defaultFirstDue("2026-11-05")).toBe("2026-12-05");
+  });
+
+  it("по умолчанию — всегда допустимая дата: каждый день 2024–2028", () => {
+    for (let day = "2024-01-01"; day <= "2028-12-31"; day = addDays(day, 1)) {
+      expect(firstDueValid(defaultFirstDue(day), day), day).toBe(true);
+    }
+  });
+
+  it("дата первого платежа: не сегодня, не дальше 60 дней, число ≤ 28", () => {
+    expect(firstDueValid("2026-11-05", "2026-11-05")).toBe(false);
+    expect(firstDueValid("2026-11-06", "2026-11-05")).toBe(true);
+    expect(firstDueValid("2027-01-04", "2026-11-05")).toBe(true);
+    expect(firstDueValid("2027-01-05", "2026-11-05")).toBe(false);
+    expect(firstDueValid("2026-11-29", "2026-11-05")).toBe(false);
+    expect(firstDueValid("2026-11-xx", "2026-11-05")).toBe(false);
+  });
+
+  it("пояс уходит в базу вместе с правилами", () => {
+    expect((sqlRules().businessTime as { timeZone: string }).timeZone).toBe(BUSINESS_TIME.timeZone);
+  });
 });

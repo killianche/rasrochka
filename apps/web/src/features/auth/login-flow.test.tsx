@@ -60,6 +60,40 @@ describe("вход по коду", () => {
     expect(localStorage.getItem("rasrochka.refresh")).toBe(TOKENS.refreshToken);
   });
 
+  it("сессия кончилась на странице — после входа обратно на неё, с адресом (цикл 6, В-11)", async () => {
+    vi.mocked(api.startOtp).mockReturnValue(sdkOk(CODE_CHALLENGE));
+    vi.mocked(api.verifyOtp).mockReturnValue(sdkOk(TOKENS));
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    const { user, router } = renderApp("/calculator?price=4599000");
+    // Входа нет — на вход; адрес калькулятора запомнен.
+    await requestCode(user);
+    await user.type(await codeField(), "123456");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Калькулятор" }, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(router.state.location.href).toBe("/calculator?price=4599000");
+  });
+
+  it("ссылка на раздел в новой вкладке: магазин выбирается сам, страница та же (цикл 6, В-2)", async () => {
+    session.signIn(TOKENS);
+    vi.mocked(api.getMe)
+      .mockReturnValueOnce(sdkOk({ ...meResponse({ role: "owner" }), org: null }))
+      .mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.switchOrg).mockReturnValue(
+      sdkOk({
+        accessToken: "access-2",
+        accessExpiresAt: TOKENS.accessExpiresAt,
+        org: { id: SHOP_ID, role: "owner" },
+      }),
+    );
+    const { router } = renderApp("/calculator");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Калькулятор" }, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(api.switchOrg).toHaveBeenCalled();
+    expect(router.state.location.pathname).toBe("/calculator");
+  });
+
   it("вставка номера в любом формате", async () => {
     const { user } = renderApp("/login");
     const field = await phoneField();

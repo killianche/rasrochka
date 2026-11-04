@@ -295,3 +295,40 @@ describe("инварианты реструктуризации", () => {
     expect(checked).toBeGreaterThan(RUNS * 0.5);
   });
 });
+
+describe("график по календарю (цикл 6, угол 2а)", () => {
+  // Любой день 1–28, любой месяц, срок до 60 платежей: каждый платёж — то же
+  // число следующего месяца, дата существует в календаре (февраль, 29 февраля
+  // високосного года не нужен — число ≤ 28), год переходит в январе.
+  it("то же число каждый месяц, настоящие даты, переход года", () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 2024, max: 2040 }),
+        fc.integer({ min: 1, max: 12 }),
+        fc.integer({ min: 1, max: 28 }),
+        fc.integer({ min: 1, max: 60 }),
+        (year, month, day, n) => {
+          const first = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const rows = schedule(
+            { termMonths: n, regular: 100n, last: 100n, remaining: 100n * BigInt(n) },
+            first,
+          );
+          rows.forEach((r, i) => {
+            const at = new Date(Date.UTC(year, month - 1 + i, day));
+            expect(r.due).toBe(at.toISOString().slice(0, 10));
+            expect(Number(r.due.slice(8))).toBe(day);
+          });
+        },
+      ),
+      { numRuns: 3000 },
+    );
+  });
+
+  it("29, 30, 31 число — не день платежа (D-021): ошибка, а не сдвиг", () => {
+    for (const d of ["2027-01-29", "2027-01-30", "2027-01-31", "2028-02-29"]) {
+      expect(() =>
+        schedule({ termMonths: 3, regular: 100n, last: 100n, remaining: 300n }, d),
+      ).toThrow();
+    }
+  });
+});

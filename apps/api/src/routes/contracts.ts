@@ -40,7 +40,7 @@ import {
   type TariffDto,
 } from "@rasrochka/contracts";
 import { formatShareBp } from "@rasrochka/core";
-import { CLIENTS, CONTRACTS, type ContractClause, OTP } from "@rasrochka/rules";
+import { businessToday, CLIENTS, CONTRACTS, type ContractClause, OTP } from "@rasrochka/rules";
 import { formatPhoneE164, t } from "@rasrochka/texts";
 import { and, eq, sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
@@ -257,10 +257,6 @@ async function loadTariff(tx: DbTx, orgId: string, tariffId: string): Promise<Ta
     throw new ApiError(400, "contract.tariff_not_found", t.api.contracts.tariffNotFound);
   return dto;
 }
-
-/** Сегодня по Москве — бизнес-дата договора (04 §10). */
-const mskToday = () =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date());
 
 const fullName = (p: { lastName: string; firstName: string; middleName: string | null }) =>
   [p.lastName, p.firstName, p.middleName].filter(Boolean).join(" ");
@@ -603,7 +599,7 @@ export const contractRoutes: FastifyPluginAsyncZod<{
             const passport = enc === null ? null : vault.open(personId, Buffer.from(enc, "base64"));
             const input: ContractPdfInput = {
               number: c.number,
-              date: mskToday(),
+              date: businessToday(),
               seller: {
                 name: String(org.legalName ?? org.name),
                 inn: str(org.inn),

@@ -10,13 +10,15 @@ import { ArrowLeft } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { confirmLogin, type LoginChallenge, startLogin } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
+import { takeReturnTo } from "@/api/return-to";
 import { Spinner } from "@/components/spinner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
 import { formatWait, useSecondsLeft } from "@/lib/countdown";
 import { formatPhone, isMobileNational, toE164 } from "@/lib/phone";
 import { AuthLayout, StepHeader } from "./auth-layout";
+import { DEMO_WHO_KEY } from "./demo-who";
 import { FormAlert, failureText } from "./form-alert";
 import { PhoneField } from "./phone-field";
 
@@ -48,6 +50,8 @@ export function LoginPage() {
 
   return (
     <AuthLayout>
+      {/* Только сборка демо: после ночного сброса — обратно в ту же роль (М-7). */}
+      {import.meta.env.VITE_DEMO_LOGIN === "1" ? <DemoAgain /> : null}
       {step.name === "phone" ? (
         <PhoneStep
           phone={phone}
@@ -73,6 +77,17 @@ export function LoginPage() {
         />
       )}
     </AuthLayout>
+  );
+}
+
+/** Демо: последняя ссылка входа (её запоминает страница /demo/<кто>). */
+function DemoAgain() {
+  const who = localStorage.getItem(DEMO_WHO_KEY);
+  if (who === null || !/^[a-z-]{2,40}$/.test(who)) return null;
+  return (
+    <a href={`/demo/${who}`} className={buttonVariants({ variant: "soft" })}>
+      {t.auth.demoLink.again}
+    </a>
   );
 }
 
@@ -150,9 +165,13 @@ function BackButton({ onClick }: { onClick: () => void }) {
   );
 }
 
+/** После входа — туда, откуда выкинуло истечение сессии (В-11), иначе на главную. */
 function useSignedIn() {
   const navigate = useNavigate();
-  return () => navigate({ to: "/" });
+  return () => {
+    const back = takeReturnTo();
+    return back ? navigate({ href: back }) : navigate({ to: "/" });
+  };
 }
 
 function CodeStep({

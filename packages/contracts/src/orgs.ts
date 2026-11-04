@@ -43,6 +43,10 @@ export const orgRegisterBodySchema = z.object({
     .optional()
     .meta({ description: "ИНН: 10 цифр у организации, 12 — у ИП" }),
   address: visibleText(1, 300).optional(),
+  /** Имя владельца — если у человека его ещё нет (журнал, касса, админка; разбор цикла 6, В-4). */
+  ownerName: visibleText(2, 40)
+    .optional()
+    .meta({ description: "Как зовут владельца: «Руслан К.». Пишется, если имени ещё нет" }),
   phone: z.string().min(1).max(32).optional().meta({
     description: "Мобильный номер магазина в любой записи: +7 928 …, 8 928 …",
   }),

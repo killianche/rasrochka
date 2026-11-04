@@ -3,6 +3,8 @@
 // а не через Intl.PluralRules: в Hermes (телефоны) его поддержка не
 // гарантирована. Совпадение с Intl.PluralRules("ru") проверяет тест.
 
+import { BUSINESS_TIME } from "@rasrochka/rules";
+
 /** Форма слова после целого числа: plural(5, "товар", "товара", "товаров") → «товаров». */
 export function plural(n: number | bigint, one: string, few: string, many: string): string {
   const abs = typeof n === "bigint" ? (n < 0n ? -n : n) : BigInt(Math.abs(Math.trunc(n)));
@@ -45,38 +47,83 @@ export function formatPhoneE164(phone: string): string {
   return m ? `+7 (${m[1]}) ${m[2]}-${m[3]}-${m[4]}` : phone;
 }
 
+// Время событий (журнал, документы, «изменено») — по бизнес-поясу, а не по
+// поясу браузера: договор, подписанный в 00:08 по Москве, везде «5 ноября»,
+// даже если компьютер или сервер в другом поясе (разбор цикла 6, К-2).
+/** Имя сотрудника, а если имени нет — его номер в человеческом виде (журнал, «Оформил»). */
+export const nameOrPhone = (value: string): string =>
+  /^\+7\d{10}$/.test(value) ? formatPhoneE164(value) : value;
+
+/** Номер, как его ввели («9990601122», «8 999 060-11-22»), — в виде «+7 (999) 060-11-22». */
+export function formatPhoneTyped(raw: string): string {
+  const d = raw.replace(/\D/g, "");
+  const national = d.length === 11 && (d.startsWith("7") || d.startsWith("8")) ? d.slice(1) : d;
+  return national.length === 10 ? formatPhoneE164(`+7${national}`) : raw;
+}
+
+const zone = BUSINESS_TIME.timeZone;
 const dateTime = new Intl.DateTimeFormat("ru-RU", {
   day: "numeric",
   month: "long",
   hour: "2-digit",
   minute: "2-digit",
+  timeZone: zone,
 });
-const dateOnly = new Intl.DateTimeFormat("ru-RU", {
+const timeOnly = new Intl.DateTimeFormat("ru-RU", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: zone,
+});
+// Календарный день: строка «1990-05-01» — без перевода поясов (полночь UTC и
+// формат в UTC), момент времени — день по бизнес-поясу.
+const dateOnly = {
+  day: new Intl.DateTimeFormat("ru-RU", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }),
+  at: new Intl.DateTimeFormat("ru-RU", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: zone,
+  }),
+};
+const dayMonth = {
+  day: new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", timeZone: "UTC" }),
+  at: new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", timeZone: zone }),
+};
+const weekdayDay = new Intl.DateTimeFormat("ru-RU", {
+  weekday: "long",
   day: "numeric",
   month: "long",
-  year: "numeric",
+  timeZone: "UTC",
 });
-const dayMonth = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long" });
-const timeOnly = new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit" });
 
-/**
- * Дата без времени («1990-05-01», бизнес-даты API) — календарный день, без
- * перевода поясов: иначе new Date("1990-05-01") — полночь UTC, и западнее
- * Гринвича получалось бы «30 апреля».
- */
-function toDate(at: string | Date): Date {
-  if (typeof at === "string") {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(at);
-    if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  }
-  return new Date(at);
+const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Дата без времени («YYYY-MM-DD», бизнес-даты API) → полночь UTC; иначе null. */
+function calendarDay(at: string | Date): Date | null {
+  if (typeof at !== "string") return null;
+  const m = ISO_DAY.exec(at);
+  return m ? new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : null;
 }
 
-/** «4 ноября в 01:26». */
+/** «4 ноября в 01:26» — по бизнес-поясу. */
 export const formatDateTime = (at: string | Date) => dateTime.format(new Date(at));
 /** «4 ноября 2026 г.». */
-export const formatDate = (at: string | Date) => dateOnly.format(toDate(at));
+export const formatDate = (at: string | Date) => {
+  const day = calendarDay(at);
+  return day ? dateOnly.day.format(day) : dateOnly.at.format(new Date(at));
+};
 /** «4 ноября». */
-export const formatDayMonth = (at: string | Date) => dayMonth.format(toDate(at));
-/** «01:26». */
+export const formatDayMonth = (at: string | Date) => {
+  const day = calendarDay(at);
+  return day ? dayMonth.day.format(day) : dayMonth.at.format(new Date(at));
+};
+/** «понедельник, 2 ноября» — для дня «YYYY-MM-DD». */
+export const formatWeekdayDay = (day: string) =>
+  weekdayDay.format(calendarDay(day) ?? new Date(day));
+/** «01:26» — по бизнес-поясу. */
 export const formatTime = (at: string | Date) => timeOnly.format(new Date(at));

@@ -5,7 +5,13 @@
 // расчётом, что сервер. «Зафиксировать условия» замораживает договор и делает
 // PDF; подтверждает клиент со своего телефона или подписью на бумаге.
 import { formatRub, quoteAllTerms, tariffFromKop } from "@rasrochka/core";
-import { CONTRACT_CLAUSES, CONTRACTS, type ContractClause } from "@rasrochka/rules";
+import {
+  addDays,
+  businessToday,
+  CONTRACT_CLAUSES,
+  CONTRACTS,
+  type ContractClause,
+} from "@rasrochka/rules";
 import { formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -55,7 +61,6 @@ import {
   itemsTotalKop,
   type LiveQuote,
   liveQuote,
-  mskToday,
   resumeStep,
   STEPS,
   type Step,
@@ -952,7 +957,8 @@ function TermsStep({
         <Input
           id={`${id}-due`}
           type="date"
-          min={mskToday()}
+          min={addDays(businessToday(), CONTRACTS.firstDue.minDaysAhead)}
+          max={addDays(businessToday(), CONTRACTS.firstDue.maxDaysAhead)}
           value={state.firstDueDate}
           aria-invalid={dueOk ? undefined : true}
           aria-describedby={`${id}-due-hint`}

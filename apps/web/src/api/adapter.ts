@@ -407,6 +407,10 @@ export function toMe(data: GetMeResponse): Me {
 export function meQueryOptions() {
   return queryOptions({
     queryKey: getMeQueryKey(),
+    // Решение админки по магазину (проверка, блокировка) доходит до открытого
+    // кабинета без перезагрузки: раз в 5 минут и при возврате во вкладку (М-1).
+    refetchInterval: 5 * 60_000,
+    refetchOnWindowFocus: true,
     queryFn: async ({ signal }) => {
       try {
         const me = toMe(await unwrap(getMe({ signal, throwOnError: false })));

@@ -160,6 +160,18 @@ export function RegisterStorePage() {
           <FieldMessage id="phone-message" error={errors.phone} />
         </div>
 
+        <TextField
+          id="ownerName"
+          label={t.org.register.ownerName}
+          optional
+          hint={t.org.register.ownerNameHint}
+          value={values.ownerName}
+          error={errors.ownerName}
+          maxLength={LIMITS.ownerNameMax}
+          autoComplete="name"
+          onChange={(value) => set("ownerName", value)}
+        />
+
         {message ? <FormAlert>{message}</FormAlert> : null}
         <Button type="submit" disabled={register.isPending} className="w-full">
           {register.isPending ? <Spinner /> : null}

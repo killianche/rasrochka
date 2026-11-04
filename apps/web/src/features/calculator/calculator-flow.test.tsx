@@ -51,13 +51,18 @@ describe("калькулятор у прилавка", () => {
     const result = screen.getByRole("complementary", { name: "Платёж в месяц" });
     // Эталон 04 §4.5 и каталога: 45 990 ₽ при взносе 9 198 ₽ — 12 мес по 4 000 ₽.
     expect(within(result).getAllByText(rub("4 000 ₽"))[0]).toBeInTheDocument();
-    expect(within(result).getByText(/11 платежей по 4[\s\u00a0\u202f]000 ₽/)).toBeInTheDocument();
-    expect(within(result).getByText(rub("Наценка"))).toBeInTheDocument();
+    // Одна фраза о платежах на всех поверхностях (цикл 6, В-5).
+    expect(
+      within(result).getByText(/12 платежей — 11 по 4[\s\u00a0\u202f]000 ₽ и последний/),
+    ).toBeInTheDocument();
+    expect(within(result).getByText(rub("Наценка за весь срок"))).toBeInTheDocument();
     expect(within(result).getByText(rub("11 038 ₽"))).toBeInTheDocument();
     expect(within(result).getByText(rub("57 028 ₽"))).toBeInTheDocument();
     await user.click(screen.getByLabelText(/6 месяцев/));
     expect(within(result).getAllByText(rub("7 250 ₽"))[0]).toBeInTheDocument();
-    expect(within(result).getByText(/5 платежей по 7[\s  ]250 ₽ и последний/)).toBeInTheDocument();
+    expect(
+      within(result).getByText(/6 платежей — 5 по 7[\s  ]250 ₽ и последний/),
+    ).toBeInTheDocument();
   });
 
   it("первый взнос: подсказка 50 %; вне границ — понятная ошибка", async () => {
