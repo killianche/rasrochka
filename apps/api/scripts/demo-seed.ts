@@ -10,13 +10,20 @@
 //     tsx scripts/demo-seed.ts
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { businessToday, daysBetween, defaultFirstDue } from "@rasrochka/rules";
+import {
+  addDays,
+  businessToday,
+  contractNumber,
+  daysBetween,
+  defaultFirstDue,
+} from "@rasrochka/rules";
 import pg from "pg";
 import sharp from "sharp";
 import * as XLSX from "xlsx";
 import { parseDataKey, SecretBox } from "../src/crypto/secret-box";
 import { DEMO_BUYERS, DEMO_PEOPLE, DEMO_STORES, type DemoPerson } from "../src/demo/people";
 import { enrollAdmin } from "./admin-totp";
+import { BIG_CONTRACTS, bigClients, bigPlan } from "./demo-big-store";
 
 const API = process.env.DEMO_API ?? "http://127.0.0.1:3210";
 const PHOTOS = process.env.DEMO_PHOTOS ?? "";
@@ -836,9 +843,38 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
     buyerToken,
     { "idempotency-key": crypto.randomUUID() },
   );
+  // Операции над договором (E1.9): под каждую — свой договор. Евлоева (просрочка,
+  // частичная оплата) — отсрочка и досрочка; Галаев — возврат после двух платежей
+  // и свежий договор для отмены (первые сутки, без платежей); Мальсагова — простить часть.
+  const forReturn = await draft(byName("Галаев"), goods("Стиральная машина LG"));
+  await activate(forReturn.id);
+  const returnCard = await call<{ schedule: { amountKop: number }[] }>(
+    "GET",
+    `/org/contracts/${forReturn.id}`,
+    undefined,
+    token,
+  );
+  await call(
+    "POST",
+    `/org/contracts/${forReturn.id}/payments`,
+    {
+      amountKop:
+        (returnCard.schedule[0]?.amountKop ?? 0) + (returnCard.schedule[1]?.amountKop ?? 0),
+      method: "cash",
+    },
+    token,
+    { "idempotency-key": crypto.randomUUID() },
+  );
+  const forForgive = await draft(byName("Мальсагова"), goods("Пылесос Dyson"));
+  await activate(forForgive.id);
+  const forCancel = await draft(byName("Галаев"), goods("Микроволновая"));
+  await activate(forCancel.id);
   await db.query("select public.app_overdue_nightly()");
   console.log(
     "== платежи: Котиев — платёж сегодня, Евлоева — частично и просрочка, ГӀазиков — «я оплатил», касса владельца и кассира",
+  );
+  console.log(
+    "== операции: Евлоева — отсрочка и досрочка, Галаев — возврат (2 платежа) и отмена (свежий), Мальсагова — простить часть",
   );
 }
 
@@ -957,6 +993,164 @@ async function transferScreenshot(): Promise<Buffer> {
   return sharp(Buffer.from(svg)).jpeg({ quality: 70 }).toBuffer();
 }
 
+// ---------------------------------------------------------------- «Большой магазин» (цикл 7)
+
+/**
+ * Обычный день пилота через три месяца (разбор цикла 7, угол 2): клиенты —
+ * через API, как в кабинете; 150 договоров «из прошлого» — одной транзакцией
+ * SQL по плану demo-big-store.ts (суммы и график — ядро), иначе сброс шёл бы
+ * минуты. Оплаты — с разнесением по строкам; выводимые поля — app_contract_recalc,
+ * сверку (0027) база делает на коммите.
+ */
+async function seedBigStore(token: string, orgId: string, db: pg.Client) {
+  const started = Date.now();
+  const clients = bigClients();
+  for (const c of clients) await call("POST", "/org/clients", c, token);
+  const tariffs = await call<{ items: Record<string, unknown>[] }>(
+    "GET",
+    "/org/tariffs",
+    undefined,
+    token,
+  );
+  const tariff = tariffs.items[0];
+  if (!tariff) throw new Error("нет условий у «Большого магазина»");
+  const products = (await listProducts(token)).filter((p) => p.priceKop >= 1_000_000);
+  const { rows: people } = await db.query<{ person_id: string; phone: string }>(
+    "select person_id, phone from org_clients where org_id = $1",
+    [orgId],
+  );
+  const personOf = new Map(people.map((p) => [p.phone, p.person_id]));
+  const { rows: staffRows } = await db.query<{ id: string; phone: string }>(
+    "select id, phone from users where phone = any($1)",
+    [[PEOPLE.bigOwner.phone, PEOPLE.bigSeller.phone, PEOPLE.bigCashier.phone]],
+  );
+  const userOf = (phone: string) => {
+    const u = staffRows.find((x) => x.phone === phone);
+    if (!u) throw new Error(`нет сотрудника ${phone}`);
+    return u.id;
+  };
+  const staff = [PEOPLE.bigOwner, PEOPLE.bigSeller, PEOPLE.bigCashier].map((p) => userOf(p.phone));
+  const today = businessToday();
+  const plan = bigPlan(
+    today,
+    tariff as never,
+    products.map((p) => BigInt(p.priceKop)),
+    clients.length,
+  );
+  // Метка времени «n дней назад, в рабочий час» — от сейчас, без поясов.
+  const ago = (day: string, hour = 0) => `${daysBetween(day, today)} days ${hour} hours`;
+  await db.query("begin");
+  for (const [i, c] of plan.entries()) {
+    const product = products[c.product];
+    const person = personOf.get(clients[c.client]?.phone ?? "");
+    if (!product || !person) throw new Error("план «Большого магазина»: нет товара или клиента");
+    const { rows } = await db.query<{ id: string }>(
+      `insert into contracts (org_id, number, person_id, created_by, source, status, tariff_snapshot,
+         cash_price, down_payment, financed_amount, markup_amount, total_price, installments_total,
+         term_months, payment_day, first_due_date, signed_on, activated_at, goods_inspected_at,
+         confirmed_by_client, client_confirmed_at, confirmation_method, remaining_total, created_at, updated_at)
+       values ($1, $2, $3, $4, 'store', 'active', $5, $6, $7, $6::bigint - $7::bigint, $8,
+         $6::bigint + $8::bigint, $9, $10, $11, $12, $13, now() - $14::interval, now() - $14::interval,
+         true, now() - $14::interval, 'otp', $9, now() - $14::interval, now() - $14::interval)
+       returning id`,
+      [
+        orgId,
+        contractNumber(i + 1),
+        person,
+        staff[c.createdBy],
+        JSON.stringify(tariff),
+        c.price,
+        c.down,
+        c.markup,
+        c.remaining,
+        c.term,
+        Number(c.firstDue.slice(8)),
+        c.firstDue,
+        c.signedOn,
+        ago(c.signedOn, 3),
+      ],
+    );
+    const id = rows[0]?.id;
+    await db.query(
+      `insert into contract_items (contract_id, product_id, name, qty, unit_price, amount)
+       values ($1, $2, $3, 1, $4, $4)`,
+      [id, product.id, product.title, c.price],
+    );
+    await db.query(
+      // direct-write: демо — график договора «из прошлого», в той же транзакции, что договор
+      `insert into installments (contract_id, seq, due_date, amount)
+       select $1, (r ->> 'seq')::int, (r ->> 'due')::date, (r ->> 'amount')::bigint
+         from jsonb_array_elements($2::jsonb) r`,
+      [
+        id,
+        JSON.stringify(c.rows.map((r) => ({ seq: r.seq, due: r.due, amount: String(r.amount) }))),
+      ],
+    );
+    if (c.down > 0n) {
+      await db.query(
+        `insert into payments (org_id, contract_id, amount, paid_on, method, source, status, received_by,
+           idempotency_key, kind, confirmed_at, created_at)
+         values ($1, $2, $3, $4, 'cash', 'merchant', 'confirmed', $5, gen_random_uuid(), 'down_payment',
+           now() - $6::interval, now() - $6::interval)`,
+        [orgId, id, c.down, c.signedOn, staff[c.createdBy], ago(c.signedOn, 3)],
+      );
+    }
+    for (const p of c.payments) {
+      const { rows: pay } = await db.query<{ id: string }>(
+        `insert into payments (org_id, contract_id, amount, paid_on, method, source, status, received_by,
+           idempotency_key, kind, confirmed_at, created_at)
+         values ($1, $2, $3, $4, $5, 'merchant', 'confirmed', $6, gen_random_uuid(), 'regular',
+           now() - $7::interval, now() - $7::interval)
+         returning id`,
+        [
+          orgId,
+          id,
+          p.amount,
+          p.paidOn,
+          p.staff === 2 ? "card_transfer" : "cash",
+          staff[p.staff],
+          ago(p.paidOn, p.paidOn === today ? 0 : 2),
+        ],
+      );
+      await db.query(
+        `insert into payment_allocations (payment_id, installment_id, amount)
+         select $1, i.id, $3 from installments i where i.contract_id = $2 and i.seq = $4 and i.is_active`,
+        [pay[0]?.id, id, p.amount, p.seq],
+      );
+      await db.query(
+        // direct-write: демо — оплачено по строке = разнесение (сверка 0027 на коммите)
+        "update installments set paid_amount = paid_amount + $3 where contract_id = $1 and seq = $2 and is_active",
+        [id, p.seq, p.amount],
+      );
+    }
+    if (c.claim !== null) {
+      await db.query(
+        `insert into payments (org_id, contract_id, amount, paid_on, method, source, status,
+           idempotency_key, kind, comment, created_at)
+         values ($1, $2, $3, $4, 'card_transfer', 'client_report', 'pending', gen_random_uuid(),
+           'regular', 'Перевёл на карту магазина', now() - interval '3 hours')`,
+        [orgId, id, c.claim, addDays(today, -1)],
+      );
+    }
+    await db.query(
+      `insert into contract_events (contract_id, org_id, type, actor_user_id, payload, created_at)
+       values ($1, $2, 'contract.activated', $3, '{}', now() - $4::interval)`,
+      [id, orgId, staff[c.createdBy], ago(c.signedOn, 3)],
+    );
+    await db.query("select public.app_contract_recalc($1)", [id]);
+  }
+  await db.query(
+    `insert into org_counters (org_id, name, value) values ($1, 'contract', $2)
+     on conflict (org_id, name) do update set value = excluded.value`,
+    [orgId, BIG_CONTRACTS],
+  );
+  await db.query("commit");
+  const overdue = plan.filter((c) => c.kind === "overdue").length;
+  console.log(
+    `== Большой магазин: ${clients.length} клиентов, ${plan.length} договоров, просрочек ${overdue}, «я оплатил» 2 — за ${Math.round((Date.now() - started) / 100) / 10} с`,
+  );
+}
+
 // ---------------------------------------------------------------- запуск
 
 const db = new pg.Client({ connectionString: ADMIN_URL });
@@ -1002,9 +1196,24 @@ try {
     db,
   );
 
+  const bigStore = await seedStore(
+    {
+      owner: PEOPLE.bigOwner,
+      name: DEMO_STORES.big,
+      inn: "0608000004",
+      address: "Назрань, ул. Московская, 40",
+      phone: "+79000001004",
+      tariffs: { main: ELECTRONICS_TARIFFS.main as TariffInput },
+      items: ELECTRONICS.filter((item) => item.rub >= 10_000).slice(0, 14),
+      viaExcel: false,
+    },
+    db,
+  );
+
   const electro = electroStore.id;
   const furniture = furnitureStore.id;
   const home = homeStore.id;
+  const big = bigStore.id;
 
   // Сотрудники: войти один раз (так появляется пользователь), роль — SQL.
   const staff: [Person, string, string][] = [
@@ -1012,6 +1221,8 @@ try {
     [PEOPLE.seller, furniture, "manager"],
     [PEOPLE.cashier, electro, "cashier"],
     [PEOPLE.viewer, electro, "viewer"],
+    [PEOPLE.bigSeller, big, "manager"],
+    [PEOPLE.bigCashier, big, "cashier"],
   ];
   for (const person of new Set(staff.map(([p]) => p))) {
     await login(person);
@@ -1053,7 +1264,7 @@ try {
     adminToken,
   );
   await call("POST", "/auth/second-step", { code }, adminToken);
-  for (const orgId of [electro, furniture]) {
+  for (const orgId of [electro, furniture, big]) {
     await call("POST", `/admin/orgs/${orgId}/review`, { action: "approve" }, adminToken);
   }
   console.log(
@@ -1081,6 +1292,7 @@ try {
 
   await seedContracts(electroStore.token, electro, db);
   await seedFurnitureContracts(furnitureStore.token, db);
+  await seedBigStore(bigStore.token, big, db);
   await seedPaymentDetails(electroStore.token, furnitureStore.token);
   // Приглашение, которое ждёт ответа (E1.8): /demo/invited → «Вас пригласили» → «Принять».
   await call(

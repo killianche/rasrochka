@@ -140,6 +140,7 @@ export const zDemoLoginBody = z.object({
         'new',
         'admin',
         'invited',
+        'owner-big',
         'buyer',
         'buyer-overdue',
         'buyer-two-stores',

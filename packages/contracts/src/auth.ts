@@ -155,6 +155,7 @@ export const DEMO_LOGINS = [
   "new",
   "admin",
   "invited",
+  "owner-big",
 ] as const;
 export type DemoLogin = (typeof DEMO_LOGINS)[number];
 

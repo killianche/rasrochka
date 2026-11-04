@@ -19,12 +19,18 @@ export const DEMO_PEOPLE = {
   admin: { phone: "+79000000007", name: "Ахмед Оздоев" },
   /** Приглашена кассиром в «Электронику» и ещё не ответила (E1.8). */
   invited: { phone: "+79000000008", name: "Амина Гагиева" },
+  /** «Большой магазин» (цикл 7): владелец, продавец и кассир — три человека в смене. */
+  bigOwner: { phone: "+79000000009", name: "Руслан Хамхоев" },
+  bigSeller: { phone: "+79000000010", name: "Ильяс Картоев" },
+  bigCashier: { phone: "+79000000011", name: "Седа Костоева" },
 } satisfies Record<string, DemoPerson>;
 
 export const DEMO_STORES = {
   electronics: "Электроника Назрань",
   furniture: "Мебель Магас",
   home: "Дом и уют Карабулак",
+  /** Через три месяца работы: 150 договоров, 20 просрочек, «я оплатил» ждут (цикл 7). */
+  big: "Большой магазин",
 } as const;
 
 export interface DemoLoginTarget {
@@ -46,6 +52,7 @@ export const DEMO_LOGIN_TARGETS: Record<DemoLogin, DemoLoginTarget> = {
   new: { person: null, store: null },
   admin: { person: DEMO_PEOPLE.admin, store: null, admin: true },
   invited: { person: DEMO_PEOPLE.invited, store: null },
+  "owner-big": { person: DEMO_PEOPLE.bigOwner, store: DEMO_STORES.big },
 };
 
 /**

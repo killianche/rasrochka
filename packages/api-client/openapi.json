@@ -1330,6 +1330,7 @@
                       "new",
                       "admin",
                       "invited",
+                      "owner-big",
                       "buyer",
                       "buyer-overdue",
                       "buyer-two-stores",
