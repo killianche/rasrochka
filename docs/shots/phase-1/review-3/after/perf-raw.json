@@ -1,0 +1,4759 @@
+{
+  "meta": {
+    "at": "2026-11-04T11:43:00.657Z",
+    "loadavg": [
+      0.53,
+      0.61,
+      0.78
+    ],
+    "cpus": 4,
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 3,
+      "isMobile": true,
+      "hasTouch": true
+    },
+    "ua": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
+    "net": {
+      "offline": false,
+      "latency": 150,
+      "downloadThroughput": 200000,
+      "uploadThroughput": 93750
+    },
+    "cpuRate": 4,
+    "runs": 3
+  },
+  "results": {
+    "login": [
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/login",
+        "error": null,
+        "wallMs": 5975,
+        "readyMs": 3465.199999988079,
+        "fcp": 820,
+        "lcp": {
+          "t": 3428,
+          "el": null,
+          "size": 3420
+        },
+        "dcl": 2960.199999988079,
+        "load": 2961.599999964237,
+        "ttfb": 8.199999988079071,
+        "js": {
+          "enc": 279171,
+          "dec": 995449,
+          "n": 9
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 67773,
+          "dec": 67004,
+          "n": 2
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "all": {
+          "enc": 358727,
+          "dec": 1108361,
+          "n": 13
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/login",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1482,
+            "decoded": 2709,
+            "ms": 160
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 159
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 1026
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 195
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1979
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1152
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1766
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1789
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1799
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 333
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 543
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 836
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1383
+          }
+        ]
+      },
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/login",
+        "error": null,
+        "wallMs": 5163,
+        "readyMs": 2647.099999964237,
+        "fcp": 764,
+        "lcp": {
+          "t": 2652,
+          "el": null,
+          "size": 3420
+        },
+        "dcl": 2512.599999964237,
+        "load": 2516.399999976158,
+        "ttfb": 13.599999964237213,
+        "js": {
+          "enc": 279171,
+          "dec": 995449,
+          "n": 9
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 67773,
+          "dec": 67004,
+          "n": 2
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "all": {
+          "enc": 358727,
+          "dec": 1108361,
+          "n": 13
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/login",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1482,
+            "decoded": 2709,
+            "ms": 157
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 160
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 1057
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 171
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1980
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1177
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1781
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1804
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1789
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 348
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 511
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 846
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1407
+          }
+        ]
+      },
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/login",
+        "error": null,
+        "wallMs": 5102,
+        "readyMs": 2590.199999988079,
+        "fcp": 764,
+        "lcp": {
+          "t": 2588,
+          "el": null,
+          "size": 3420
+        },
+        "dcl": 2487.399999976158,
+        "load": 2488,
+        "ttfb": 15.399999976158142,
+        "js": {
+          "enc": 279171,
+          "dec": 995449,
+          "n": 9
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 67773,
+          "dec": 67004,
+          "n": 2
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "all": {
+          "enc": 358727,
+          "dec": 1108361,
+          "n": 13
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/login",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1482,
+            "decoded": 2709,
+            "ms": 157
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 178
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 1065
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 179
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1986
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1175
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1813
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1782
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1791
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 326
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 511
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 856
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1410
+          }
+        ]
+      }
+    ],
+    "today": [
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/today",
+        "error": null,
+        "wallMs": 5513,
+        "readyMs": 2997.100000023842,
+        "fcp": 780,
+        "lcp": {
+          "t": 3016,
+          "el": "SPAN.truncate.text-body-strong",
+          "size": 3620
+        },
+        "dcl": 2549.600000023842,
+        "load": 2550.800000011921,
+        "ttfb": 14.900000035762787,
+        "js": {
+          "enc": 279171,
+          "dec": 995449,
+          "n": 9
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 67773,
+          "dec": 67004,
+          "n": 2
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 1564,
+          "dec": 1035,
+          "n": 2
+        },
+        "all": {
+          "enc": 360291,
+          "dec": 1109396,
+          "n": 15
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/today",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1482,
+            "decoded": 2709,
+            "ms": 161
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 163
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 1010
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 184
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1985
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1172
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1779
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1793
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1802
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 352
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 518
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 846
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1392
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/auth/refresh",
+            "method": "POST",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 834,
+            "decoded": 626,
+            "ms": 178
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/me",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 730,
+            "decoded": 409,
+            "ms": 158
+          }
+        ]
+      },
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/today",
+        "error": null,
+        "wallMs": 5537,
+        "readyMs": 3023.300000011921,
+        "fcp": 828,
+        "lcp": {
+          "t": 3044,
+          "el": "SPAN.truncate.text-body-strong",
+          "size": 3620
+        },
+        "dcl": 2556.400000035763,
+        "load": 2558.100000023842,
+        "ttfb": 23.600000023841858,
+        "js": {
+          "enc": 279171,
+          "dec": 995449,
+          "n": 9
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 67773,
+          "dec": 67004,
+          "n": 2
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 1565,
+          "dec": 1035,
+          "n": 2
+        },
+        "all": {
+          "enc": 360292,
+          "dec": 1109396,
+          "n": 15
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/today",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1482,
+            "decoded": 2709,
+            "ms": 164
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 157
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 1017
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 162
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1977
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1174
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1796
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1789
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1781
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 348
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 532
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 843
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1390
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/auth/refresh",
+            "method": "POST",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 835,
+            "decoded": 626,
+            "ms": 170
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/me",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 730,
+            "decoded": 409,
+            "ms": 166
+          }
+        ]
+      },
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/today",
+        "error": null,
+        "wallMs": 5650,
+        "readyMs": 3136.899999976158,
+        "fcp": 820,
+        "lcp": {
+          "t": 3152,
+          "el": "SPAN.truncate.text-body-strong",
+          "size": 3620
+        },
+        "dcl": 2649.300000011921,
+        "load": 2650.399999976158,
+        "ttfb": 28.899999976158142,
+        "js": {
+          "enc": 279171,
+          "dec": 995449,
+          "n": 9
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 67773,
+          "dec": 67004,
+          "n": 2
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 1562,
+          "dec": 1035,
+          "n": 2
+        },
+        "all": {
+          "enc": 360289,
+          "dec": 1109396,
+          "n": 15
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/today",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1482,
+            "decoded": 2709,
+            "ms": 158
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 161
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 960
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 188
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1979
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1177
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1782
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1789
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1802
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 346
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 519
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 831
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1392
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/auth/refresh",
+            "method": "POST",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 832,
+            "decoded": 626,
+            "ms": 179
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/me",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 730,
+            "decoded": 409,
+            "ms": 160
+          }
+        ]
+      }
+    ],
+    "calculator": [
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/calculator",
+        "error": null,
+        "wallMs": 5827,
+        "readyMs": 3293.400000035763,
+        "fcp": 792,
+        "lcp": {
+          "t": 3472,
+          "el": "P.text-body.text-mute",
+          "size": 13640
+        },
+        "dcl": 2541.900000035763,
+        "load": 2542.600000023842,
+        "ttfb": 33.19999998807907,
+        "js": {
+          "enc": 279171,
+          "dec": 995449,
+          "n": 9
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 69348,
+          "dec": 68200,
+          "n": 3
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 2596,
+          "dec": 2723,
+          "n": 3
+        },
+        "all": {
+          "enc": 362898,
+          "dec": 1112280,
+          "n": 17
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/calculator",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1482,
+            "decoded": 2709,
+            "ms": 161
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 162
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 1074
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 204
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1981
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1169
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1784
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1791
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1804
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 319
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 506
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 857
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1411
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/auth/refresh",
+            "method": "POST",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 829,
+            "decoded": 626,
+            "ms": 184
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/me",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 730,
+            "decoded": 409,
+            "ms": 162
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/tariffs",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 1037,
+            "decoded": 1688,
+            "ms": 161
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-ruble-wght-K2I3ZAmz.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 1575,
+            "decoded": 1196,
+            "ms": 167
+          }
+        ]
+      },
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/calculator",
+        "error": null,
+        "wallMs": 5709,
+        "readyMs": 3198.2999999523163,
+        "fcp": 776,
+        "lcp": {
+          "t": 3384,
+          "el": "P.text-body.text-mute",
+          "size": 13640
+        },
+        "dcl": 2558.399999976158,
+        "load": 2558.699999988079,
+        "ttfb": 21,
+        "js": {
+          "enc": 279171,
+          "dec": 995449,
+          "n": 9
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 69348,
+          "dec": 68200,
+          "n": 3
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 2598,
+          "dec": 2723,
+          "n": 3
+        },
+        "all": {
+          "enc": 362900,
+          "dec": 1112280,
+          "n": 17
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/calculator",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1482,
+            "decoded": 2709,
+            "ms": 159
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 168
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 1066
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 175
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1981
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1171
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1809
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1801
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1785
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 353
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 510
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 847
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1415
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/auth/refresh",
+            "method": "POST",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 831,
+            "decoded": 626,
+            "ms": 170
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/me",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 730,
+            "decoded": 409,
+            "ms": 162
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/tariffs",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 1037,
+            "decoded": 1688,
+            "ms": 159
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-ruble-wght-K2I3ZAmz.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 1575,
+            "decoded": 1196,
+            "ms": 164
+          }
+        ]
+      },
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/calculator",
+        "error": null,
+        "wallMs": 5698,
+        "readyMs": 3185.199999988079,
+        "fcp": 744,
+        "lcp": {
+          "t": 3368,
+          "el": "P.text-body.text-mute",
+          "size": 13640
+        },
+        "dcl": 2520.5,
+        "load": 2521.199999988079,
+        "ttfb": 18,
+        "js": {
+          "enc": 279171,
+          "dec": 995449,
+          "n": 9
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 69348,
+          "dec": 68200,
+          "n": 3
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 2602,
+          "dec": 2723,
+          "n": 3
+        },
+        "all": {
+          "enc": 362904,
+          "dec": 1112280,
+          "n": 17
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/calculator",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1482,
+            "decoded": 2709,
+            "ms": 160
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 159
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 1073
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 180
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1978
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1182
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1781
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1804
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1797
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 348
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 467
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 875
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1444
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/auth/refresh",
+            "method": "POST",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 835,
+            "decoded": 626,
+            "ms": 176
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/me",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 730,
+            "decoded": 409,
+            "ms": 156
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/tariffs",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 1037,
+            "decoded": 1688,
+            "ms": 162
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-ruble-wght-K2I3ZAmz.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 1575,
+            "decoded": 1196,
+            "ms": 169
+          }
+        ]
+      }
+    ],
+    "products": [
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/products",
+        "error": null,
+        "wallMs": 6397,
+        "readyMs": 3871.199999988079,
+        "fcp": 820,
+        "lcp": {
+          "t": 3608,
+          "el": "P.text-small",
+          "size": 11988
+        },
+        "dcl": 2527,
+        "load": 2527.199999988079,
+        "ttfb": 15.099999964237213,
+        "js": {
+          "enc": 287188,
+          "dec": 1018498,
+          "n": 10
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 69348,
+          "dec": 68200,
+          "n": 3
+        },
+        "image": {
+          "enc": 139096,
+          "dec": 134900,
+          "n": 12
+        },
+        "api": {
+          "enc": 9525,
+          "dec": 19951,
+          "n": 5
+        },
+        "all": {
+          "enc": 516940,
+          "dec": 1287457,
+          "n": 32
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/products",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1482,
+            "decoded": 2709,
+            "ms": 159
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 158
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 995
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 168
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1973
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1161
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1776
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1791
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1784
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 328
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 529
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 831
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1385
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/auth/refresh",
+            "method": "POST",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 829,
+            "decoded": 626,
+            "ms": 172
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/me",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 730,
+            "decoded": 409,
+            "ms": 158
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/products-page-Y9b3Qng2.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 8017,
+            "decoded": 23049,
+            "ms": 197
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/imports",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 1198,
+            "decoded": 1577,
+            "ms": 158
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/products?filter=all&limit=50",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 5731,
+            "decoded": 15651,
+            "ms": 194
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/tariffs",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 1037,
+            "decoded": 1688,
+            "ms": 162
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-ruble-wght-K2I3ZAmz.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 1575,
+            "decoded": 1196,
+            "ms": 166
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/0c4aa675-a4a8-44b3-967e-a5bb38ff451e?exp=1793797200&sig=RIvnRzEGqLIX3xaPQ0dq7h7PSM…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 6241,
+            "decoded": 5892,
+            "ms": 528
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/ea9281d5-4613-4b69-8a83-2420b74bd259?exp=1793797200&sig=rSFBJf5COqyVMWzeyhttT1n3IZ…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 7403,
+            "decoded": 7054,
+            "ms": 520
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/ef041bf8-d619-457b-8443-916be4c5eaf0?exp=1793797200&sig=zRIelfwCM-hllirNcq2zi2qAdf…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 13857,
+            "decoded": 13507,
+            "ms": 805
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/73206c6b-ce4f-4b0d-a6e8-3befcd26b76b?exp=1793797200&sig=dLJHk6Z_e8TbkhfMBIDlHiROSJ…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 9905,
+            "decoded": 9556,
+            "ms": 684
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/3eaa920c-7992-452e-933f-fbcd04d1fef0?exp=1793797200&sig=EbB9wqiIDlWeRPhsy-ZrR4rEuX…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 24569,
+            "decoded": 24217,
+            "ms": 895
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/0e167e12-ba15-416e-a344-db5dc3933a69?exp=1793797200&sig=D2xoAnx5MrKLuR9VY2jJepD9hQ…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 11873,
+            "decoded": 11523,
+            "ms": 759
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/796ee30f-42de-41c0-99bb-378eee84caf6?exp=1793797200&sig=_aB9H05paVGJ_2stRgQO1c80X_…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 8222,
+            "decoded": 7873,
+            "ms": 632
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/99f94638-33ca-41b7-b896-2300dde77a55?exp=1793797200&sig=gQ428a5B_dVAIROgMhXohEJm8N…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 10674,
+            "decoded": 10324,
+            "ms": 750
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/52fe9d36-5e1a-4736-8623-0fa8629f3946?exp=1793797200&sig=JGFiStnC2XJ5RfWvZsbNljmoLA…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 6324,
+            "decoded": 5975,
+            "ms": 569
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/b7d542e1-4620-4378-9fa7-33bd7af6e12f?exp=1793797200&sig=gtvc3_oBu4DTA7VCZSeNOAuKyc…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 8397,
+            "decoded": 8048,
+            "ms": 659
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/8ec3d7bd-2b0f-4048-b88d-a5d74c063f5b?exp=1793797200&sig=8CJxOchkeuEm1XJBK2FUymIur2…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 15225,
+            "decoded": 14875,
+            "ms": 831
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/bcdd9348-e19e-45a3-bd40-0aa6c0d8145d?exp=1793797200&sig=riZwT_n39PudZezYzGLwnpjixN…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 16406,
+            "decoded": 16056,
+            "ms": 846
+          }
+        ]
+      },
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/products",
+        "error": null,
+        "wallMs": 6440,
+        "readyMs": 3913.800000011921,
+        "fcp": 912,
+        "lcp": {
+          "t": 3716,
+          "el": "P.text-small",
+          "size": 11988
+        },
+        "dcl": 2691.300000011921,
+        "load": 2692.899999976158,
+        "ttfb": 23.399999976158142,
+        "js": {
+          "enc": 287188,
+          "dec": 1018498,
+          "n": 10
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 69348,
+          "dec": 68200,
+          "n": 3
+        },
+        "image": {
+          "enc": 139096,
+          "dec": 134900,
+          "n": 12
+        },
+        "api": {
+          "enc": 9529,
+          "dec": 19951,
+          "n": 5
+        },
+        "all": {
+          "enc": 516944,
+          "dec": 1287457,
+          "n": 32
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/products",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1482,
+            "decoded": 2709,
+            "ms": 157
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 159
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 1034
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 163
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1977
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1172
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1768
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1785
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1777
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 320
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 537
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 834
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1365
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/auth/refresh",
+            "method": "POST",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 833,
+            "decoded": 626,
+            "ms": 178
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/me",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 730,
+            "decoded": 409,
+            "ms": 158
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/products-page-Y9b3Qng2.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 8017,
+            "decoded": 23049,
+            "ms": 193
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/imports",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 1198,
+            "decoded": 1577,
+            "ms": 165
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/products?filter=all&limit=50",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 5731,
+            "decoded": 15651,
+            "ms": 195
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/tariffs",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 1037,
+            "decoded": 1688,
+            "ms": 171
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-ruble-wght-K2I3ZAmz.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 1575,
+            "decoded": 1196,
+            "ms": 163
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/0c4aa675-a4a8-44b3-967e-a5bb38ff451e?exp=1793797200&sig=RIvnRzEGqLIX3xaPQ0dq7h7PSM…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 6241,
+            "decoded": 5892,
+            "ms": 461
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/ea9281d5-4613-4b69-8a83-2420b74bd259?exp=1793797200&sig=rSFBJf5COqyVMWzeyhttT1n3IZ…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 7403,
+            "decoded": 7054,
+            "ms": 544
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/ef041bf8-d619-457b-8443-916be4c5eaf0?exp=1793797200&sig=zRIelfwCM-hllirNcq2zi2qAdf…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 13857,
+            "decoded": 13507,
+            "ms": 821
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/73206c6b-ce4f-4b0d-a6e8-3befcd26b76b?exp=1793797200&sig=dLJHk6Z_e8TbkhfMBIDlHiROSJ…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 9905,
+            "decoded": 9556,
+            "ms": 702
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/3eaa920c-7992-452e-933f-fbcd04d1fef0?exp=1793797200&sig=EbB9wqiIDlWeRPhsy-ZrR4rEuX…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 24569,
+            "decoded": 24217,
+            "ms": 908
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/0e167e12-ba15-416e-a344-db5dc3933a69?exp=1793797200&sig=D2xoAnx5MrKLuR9VY2jJepD9hQ…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 11873,
+            "decoded": 11523,
+            "ms": 750
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/796ee30f-42de-41c0-99bb-378eee84caf6?exp=1793797200&sig=_aB9H05paVGJ_2stRgQO1c80X_…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 8222,
+            "decoded": 7873,
+            "ms": 651
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/99f94638-33ca-41b7-b896-2300dde77a55?exp=1793797200&sig=gQ428a5B_dVAIROgMhXohEJm8N…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 10674,
+            "decoded": 10324,
+            "ms": 763
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/52fe9d36-5e1a-4736-8623-0fa8629f3946?exp=1793797200&sig=JGFiStnC2XJ5RfWvZsbNljmoLA…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 6324,
+            "decoded": 5975,
+            "ms": 590
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/b7d542e1-4620-4378-9fa7-33bd7af6e12f?exp=1793797200&sig=gtvc3_oBu4DTA7VCZSeNOAuKyc…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 8397,
+            "decoded": 8048,
+            "ms": 680
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/8ec3d7bd-2b0f-4048-b88d-a5d74c063f5b?exp=1793797200&sig=8CJxOchkeuEm1XJBK2FUymIur2…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 15225,
+            "decoded": 14875,
+            "ms": 851
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/bcdd9348-e19e-45a3-bd40-0aa6c0d8145d?exp=1793797200&sig=riZwT_n39PudZezYzGLwnpjixN…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 16406,
+            "decoded": 16056,
+            "ms": 858
+          }
+        ]
+      },
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/products",
+        "error": null,
+        "wallMs": 6176,
+        "readyMs": 3654.100000023842,
+        "fcp": 824,
+        "lcp": {
+          "t": 3524,
+          "el": "P.text-small",
+          "size": 11988
+        },
+        "dcl": 2512.300000011921,
+        "load": 2512.399999976158,
+        "ttfb": 20.899999976158142,
+        "js": {
+          "enc": 287188,
+          "dec": 1018498,
+          "n": 10
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 69348,
+          "dec": 68200,
+          "n": 3
+        },
+        "image": {
+          "enc": 139096,
+          "dec": 134900,
+          "n": 12
+        },
+        "api": {
+          "enc": 9525,
+          "dec": 19951,
+          "n": 5
+        },
+        "all": {
+          "enc": 516940,
+          "dec": 1287457,
+          "n": 32
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/products",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1482,
+            "decoded": 2709,
+            "ms": 156
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 159
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 997
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 175
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1978
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1171
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1792
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1784
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1776
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 326
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 521
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 843
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1390
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/auth/refresh",
+            "method": "POST",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 829,
+            "decoded": 626,
+            "ms": 166
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/me",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 730,
+            "decoded": 409,
+            "ms": 156
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/products-page-Y9b3Qng2.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 8017,
+            "decoded": 23049,
+            "ms": 195
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/imports",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 1198,
+            "decoded": 1577,
+            "ms": 162
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/products?filter=all&limit=50",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 5731,
+            "decoded": 15651,
+            "ms": 202
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/tariffs",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 1037,
+            "decoded": 1688,
+            "ms": 170
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-ruble-wght-K2I3ZAmz.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 1575,
+            "decoded": 1196,
+            "ms": 167
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/0c4aa675-a4a8-44b3-967e-a5bb38ff451e?exp=1793797200&sig=RIvnRzEGqLIX3xaPQ0dq7h7PSM…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 6241,
+            "decoded": 5892,
+            "ms": 321
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/ea9281d5-4613-4b69-8a83-2420b74bd259?exp=1793797200&sig=rSFBJf5COqyVMWzeyhttT1n3IZ…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 7403,
+            "decoded": 7054,
+            "ms": 500
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/ef041bf8-d619-457b-8443-916be4c5eaf0?exp=1793797200&sig=zRIelfwCM-hllirNcq2zi2qAdf…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 13857,
+            "decoded": 13507,
+            "ms": 800
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/73206c6b-ce4f-4b0d-a6e8-3befcd26b76b?exp=1793797200&sig=dLJHk6Z_e8TbkhfMBIDlHiROSJ…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 9905,
+            "decoded": 9556,
+            "ms": 672
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/3eaa920c-7992-452e-933f-fbcd04d1fef0?exp=1793797200&sig=EbB9wqiIDlWeRPhsy-ZrR4rEuX…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 24569,
+            "decoded": 24217,
+            "ms": 889
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/0e167e12-ba15-416e-a344-db5dc3933a69?exp=1793797200&sig=D2xoAnx5MrKLuR9VY2jJepD9hQ…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 11873,
+            "decoded": 11523,
+            "ms": 739
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/796ee30f-42de-41c0-99bb-378eee84caf6?exp=1793797200&sig=_aB9H05paVGJ_2stRgQO1c80X_…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 8222,
+            "decoded": 7873,
+            "ms": 641
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/99f94638-33ca-41b7-b896-2300dde77a55?exp=1793797200&sig=gQ428a5B_dVAIROgMhXohEJm8N…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 10674,
+            "decoded": 10324,
+            "ms": 746
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/52fe9d36-5e1a-4736-8623-0fa8629f3946?exp=1793797200&sig=JGFiStnC2XJ5RfWvZsbNljmoLA…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 6324,
+            "decoded": 5975,
+            "ms": 573
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/b7d542e1-4620-4378-9fa7-33bd7af6e12f?exp=1793797200&sig=gtvc3_oBu4DTA7VCZSeNOAuKyc…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 8397,
+            "decoded": 8048,
+            "ms": 649
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/8ec3d7bd-2b0f-4048-b88d-a5d74c063f5b?exp=1793797200&sig=8CJxOchkeuEm1XJBK2FUymIur2…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 15225,
+            "decoded": 14875,
+            "ms": 837
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/files/bcdd9348-e19e-45a3-bd40-0aa6c0d8145d?exp=1793797200&sig=riZwT_n39PudZezYzGLwnpjixN…",
+            "method": "GET",
+            "type": "Image",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 16406,
+            "decoded": 16056,
+            "ms": 844
+          }
+        ]
+      }
+    ],
+    "clients": [
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/clients",
+        "error": null,
+        "wallMs": 5779,
+        "readyMs": 3268.699999988079,
+        "fcp": 788,
+        "lcp": {
+          "t": 3288,
+          "el": "SPAN.text-small.text-mute",
+          "size": 8177
+        },
+        "dcl": 2577.800000011921,
+        "load": 2578,
+        "ttfb": 18.600000023841858,
+        "js": {
+          "enc": 279171,
+          "dec": 995449,
+          "n": 9
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 94116,
+          "dec": 92964,
+          "n": 3
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 2450,
+          "dec": 2402,
+          "n": 3
+        },
+        "all": {
+          "enc": 387897,
+          "dec": 1136723,
+          "n": 17
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/clients",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1859,
+            "decoded": 2709,
+            "ms": 167
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 165
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 1032
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 169
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1985
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1174
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1790
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1813
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1801
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 351
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 510
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 841
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1410
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/auth/refresh",
+            "method": "POST",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 835,
+            "decoded": 626,
+            "ms": 169
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/me",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 730,
+            "decoded": 409,
+            "ms": 159
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/clients?offset=0",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 885,
+            "decoded": 1367,
+            "ms": 161
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 26343,
+            "decoded": 25960,
+            "ms": 282
+          }
+        ]
+      },
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/clients",
+        "error": null,
+        "wallMs": 5669,
+        "readyMs": 3159.699999988079,
+        "fcp": 788,
+        "lcp": {
+          "t": 3216,
+          "el": "SPAN.text-small.text-mute",
+          "size": 8177
+        },
+        "dcl": 2505.2999999523163,
+        "load": 2505.5,
+        "ttfb": 18.099999964237213,
+        "js": {
+          "enc": 279171,
+          "dec": 995449,
+          "n": 9
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 94116,
+          "dec": 92964,
+          "n": 3
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 2449,
+          "dec": 2402,
+          "n": 3
+        },
+        "all": {
+          "enc": 387519,
+          "dec": 1136723,
+          "n": 17
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/clients",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1482,
+            "decoded": 2709,
+            "ms": 160
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 157
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 1061
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 179
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1984
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1181
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1795
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1811
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1800
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 345
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 493
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 851
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1428
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/auth/refresh",
+            "method": "POST",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 834,
+            "decoded": 626,
+            "ms": 192
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/me",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 730,
+            "decoded": 409,
+            "ms": 155
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/clients?offset=0",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 885,
+            "decoded": 1367,
+            "ms": 160
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 26343,
+            "decoded": 25960,
+            "ms": 287
+          }
+        ]
+      },
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/clients",
+        "error": null,
+        "wallMs": 5704,
+        "readyMs": 3192,
+        "fcp": 768,
+        "lcp": {
+          "t": 3232,
+          "el": "SPAN.text-small.text-mute",
+          "size": 8177
+        },
+        "dcl": 2556.199999988079,
+        "load": 2556.5,
+        "ttfb": 15.699999988079071,
+        "js": {
+          "enc": 279171,
+          "dec": 995449,
+          "n": 9
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 94116,
+          "dec": 92964,
+          "n": 3
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 2442,
+          "dec": 2402,
+          "n": 3
+        },
+        "all": {
+          "enc": 387512,
+          "dec": 1136723,
+          "n": 17
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/clients",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1482,
+            "decoded": 2709,
+            "ms": 161
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 156
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 1077
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 187
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1983
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1195
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1794
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1799
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1807
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 336
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 479
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 863
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1441
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/auth/refresh",
+            "method": "POST",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 827,
+            "decoded": 626,
+            "ms": 171
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/me",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 730,
+            "decoded": 409,
+            "ms": 158
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/clients?offset=0",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 885,
+            "decoded": 1367,
+            "ms": 161
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 26343,
+            "decoded": 25960,
+            "ms": 288
+          }
+        ]
+      }
+    ],
+    "card": [
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/clients/523b79c6-dc47-476b-8e55-d47445bcce4c",
+        "error": null,
+        "wallMs": 5742,
+        "readyMs": 3231.5,
+        "fcp": 796,
+        "lcp": {
+          "t": 3252,
+          "el": null,
+          "size": 13684
+        },
+        "dcl": 2558.800000011921,
+        "load": 2560.899999976158,
+        "ttfb": 16.80000001192093,
+        "js": {
+          "enc": 279171,
+          "dec": 995449,
+          "n": 9
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 69348,
+          "dec": 68200,
+          "n": 3
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 2990,
+          "dec": 1822,
+          "n": 4
+        },
+        "all": {
+          "enc": 363292,
+          "dec": 1111379,
+          "n": 18
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/clients/523b79c6-dc47-476b-8e55-d47445bcce4c",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1482,
+            "decoded": 2709,
+            "ms": 161
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 161
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 1008
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 180
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1979
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1192
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1775
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1805
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1781
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 325
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 518
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 845
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1399
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/auth/refresh",
+            "method": "POST",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 832,
+            "decoded": 626,
+            "ms": 167
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/me",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 730,
+            "decoded": 409,
+            "ms": 157
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/clients/523b79c6-dc47-476b-8e55-d47445bcce4c",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 686,
+            "decoded": 365,
+            "ms": 159
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/contracts?offset=0&personId=523b79c6-dc47-476b-8e55-d47445bcce4c",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 742,
+            "decoded": 422,
+            "ms": 160
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-ruble-wght-K2I3ZAmz.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 1575,
+            "decoded": 1196,
+            "ms": 169
+          }
+        ]
+      },
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/clients/523b79c6-dc47-476b-8e55-d47445bcce4c",
+        "error": null,
+        "wallMs": 5707,
+        "readyMs": 3199.400000035763,
+        "fcp": 780,
+        "lcp": {
+          "t": 3228,
+          "el": null,
+          "size": 13684
+        },
+        "dcl": 2563,
+        "load": 2563.2000000476837,
+        "ttfb": 24.600000023841858,
+        "js": {
+          "enc": 279171,
+          "dec": 995449,
+          "n": 9
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 69348,
+          "dec": 68200,
+          "n": 3
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 2992,
+          "dec": 1822,
+          "n": 4
+        },
+        "all": {
+          "enc": 363294,
+          "dec": 1111379,
+          "n": 18
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/clients/523b79c6-dc47-476b-8e55-d47445bcce4c",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1482,
+            "decoded": 2709,
+            "ms": 158
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 156
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 1002
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 169
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1975
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1172
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1772
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1794
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1803
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 346
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 508
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 839
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1408
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/auth/refresh",
+            "method": "POST",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 834,
+            "decoded": 626,
+            "ms": 162
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/me",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 730,
+            "decoded": 409,
+            "ms": 159
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/clients/523b79c6-dc47-476b-8e55-d47445bcce4c",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 686,
+            "decoded": 365,
+            "ms": 157
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/contracts?offset=0&personId=523b79c6-dc47-476b-8e55-d47445bcce4c",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 742,
+            "decoded": 422,
+            "ms": 160
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-ruble-wght-K2I3ZAmz.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 1575,
+            "decoded": 1196,
+            "ms": 166
+          }
+        ]
+      },
+      {
+        "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/clients/523b79c6-dc47-476b-8e55-d47445bcce4c",
+        "error": null,
+        "wallMs": 5701,
+        "readyMs": 3191.699999988079,
+        "fcp": 848,
+        "lcp": {
+          "t": 3212,
+          "el": null,
+          "size": 13684
+        },
+        "dcl": 2509.699999988079,
+        "load": 2509.800000011921,
+        "ttfb": 12.800000011920929,
+        "js": {
+          "enc": 279171,
+          "dec": 995449,
+          "n": 9
+        },
+        "css": {
+          "enc": 10301,
+          "dec": 43199,
+          "n": 1
+        },
+        "font": {
+          "enc": 69348,
+          "dec": 68200,
+          "n": 3
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 2991,
+          "dec": 1822,
+          "n": 4
+        },
+        "all": {
+          "enc": 363293,
+          "dec": 1111379,
+          "n": 18
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/clients/523b79c6-dc47-476b-8e55-d47445bcce4c",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 1482,
+            "decoded": 2709,
+            "ms": 161
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/theme-init.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 801,
+            "decoded": 579,
+            "ms": 163
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-De6-vewy.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 24627,
+            "decoded": 83719,
+            "ms": 1046
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/rolldown-runtime-WkwZ5CU-.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 796,
+            "decoded": 599,
+            "ms": 177
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/react-Dm1fmqBZ.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 71135,
+            "decoded": 218754,
+            "ms": 1979
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/zod-C_nKwgPr.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 27246,
+            "decoded": 90514,
+            "ms": 1160
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/tanstack-C_VhsR_0.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 49715,
+            "decoded": 145775,
+            "ms": 1795
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/vendor-S0OxMRJS.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50395,
+            "decoded": 143051,
+            "ms": 1771
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/spinner-BraZkbNc.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 50212,
+            "decoded": 302793,
+            "ms": 1780
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/src-DRxTpi77.js",
+            "method": "GET",
+            "type": "Script",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 4244,
+            "decoded": 9665,
+            "ms": 308
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/index-B2-FUN1e.css",
+            "method": "GET",
+            "type": "Stylesheet",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 10301,
+            "decoded": 43199,
+            "ms": 548
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 19131,
+            "decoded": 18748,
+            "ms": 832
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 48642,
+            "decoded": 48256,
+            "ms": 1370
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/auth/refresh",
+            "method": "POST",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h3",
+            "encoded": 833,
+            "decoded": 626,
+            "ms": 174
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/me",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 730,
+            "decoded": 409,
+            "ms": 158
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/clients/523b79c6-dc47-476b-8e55-d47445bcce4c",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 686,
+            "decoded": 365,
+            "ms": 159
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/v1/org/contracts?offset=0&personId=523b79c6-dc47-476b-8e55-d47445bcce4c",
+            "method": "GET",
+            "type": "Fetch",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 742,
+            "decoded": 422,
+            "ms": 160
+          },
+          {
+            "url": "https://rasrochka-kabinet.217-177-75-68.sslip.io/assets/inter-ruble-wght-K2I3ZAmz.woff2",
+            "method": "GET",
+            "type": "Font",
+            "status": 200,
+            "encoding": null,
+            "protocol": "h3",
+            "encoded": 1575,
+            "decoded": 1196,
+            "ms": 167
+          }
+        ]
+      }
+    ],
+    "demo": [
+      {
+        "url": "https://rasrochka-demo.217-177-75-68.sslip.io/",
+        "error": null,
+        "wallMs": 3079,
+        "readyMs": 567.0999999642372,
+        "fcp": 544,
+        "lcp": {
+          "t": 544,
+          "el": "P.lead",
+          "size": 34986
+        },
+        "dcl": 459.80000001192093,
+        "load": 467.0999999642372,
+        "ttfb": 247.0999999642372,
+        "js": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "css": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "font": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "all": {
+          "enc": 6447,
+          "dec": 19998,
+          "n": 1
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-demo.217-177-75-68.sslip.io/",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 6447,
+            "decoded": 19998,
+            "ms": 411
+          }
+        ]
+      },
+      {
+        "url": "https://rasrochka-demo.217-177-75-68.sslip.io/",
+        "error": null,
+        "wallMs": 2815,
+        "readyMs": 306.80000001192093,
+        "fcp": 292,
+        "lcp": {
+          "t": 292,
+          "el": "P.lead",
+          "size": 34986
+        },
+        "dcl": 234,
+        "load": 242.19999998807907,
+        "ttfb": 9.699999988079071,
+        "js": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "css": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "font": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "all": {
+          "enc": 6312,
+          "dec": 19998,
+          "n": 1
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-demo.217-177-75-68.sslip.io/",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 6312,
+            "decoded": 19998,
+            "ms": 189
+          }
+        ]
+      },
+      {
+        "url": "https://rasrochka-demo.217-177-75-68.sslip.io/",
+        "error": null,
+        "wallMs": 2796,
+        "readyMs": 281.80000001192093,
+        "fcp": 268,
+        "lcp": {
+          "t": 268,
+          "el": "P.lead",
+          "size": 34986
+        },
+        "dcl": 228.5999999642372,
+        "load": 258.80000001192093,
+        "ttfb": 8.599999964237213,
+        "js": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "css": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "font": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "image": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "api": {
+          "enc": 0,
+          "dec": 0,
+          "n": 0
+        },
+        "all": {
+          "enc": 6312,
+          "dec": 19998,
+          "n": 1
+        },
+        "requests": [
+          {
+            "url": "https://rasrochka-demo.217-177-75-68.sslip.io/",
+            "method": "GET",
+            "type": "Document",
+            "status": 200,
+            "encoding": "zstd",
+            "protocol": "h2",
+            "encoded": 6312,
+            "decoded": 19998,
+            "ms": 191
+          }
+        ]
+      }
+    ]
+  }
+}

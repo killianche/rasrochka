@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "at": "2026-11-04T10:31:47.174Z",
+    "loadavg": [
+      1.64,
+      0.96,
+      0.48
+    ],
+    "net": {
+      "offline": false,
+      "latency": 150,
+      "downloadThroughput": 200000,
+      "uploadThroughput": 93750
+    },
+    "cpuRate": 4,
+    "runs": 3
+  },
+  "out": {
+    "https://www.tbank.ru/": {
+      "fcp": null,
+      "lcp": null,
+      "load": null,
+      "jsEnc": 0,
+      "jsDec": 0,
+      "jsN": 0,
+      "cssEnc": 0,
+      "allEnc": 133774,
+      "info": {
+        "title": "Ошибка нарушения конфиденциальности",
+        "h1": "Подключение не защищено",
+        "text": "Подключение не защищено\n\nВозможно, злоумышленники пытаются похитить вашу информацию с сайта www.tbank.ru, например пароли, сообщения и данные кредитных карт. Подробнее об этом предупреждении…\n\nЧтобы б"
+      },
+      "errors": [
+        "net::ERR_CERT_AUTHORITY_INVALID at https://www.tbank.ru/",
+        "net::ERR_CERT_AUTHORITY_INVALID at https://www.tbank.ru/",
+        "net::ERR_CERT_AUTHORITY_INVALID at https://www.tbank.ru/"
+      ],
+      "runs": [
+        {
+          "js": 0
+        },
+        {
+          "js": 0
+        },
+        {
+          "js": 0
+        }
+      ]
+    },
+    "https://seller.ozon.ru/": {
+      "fcp": 2216,
+      "lcp": 2432,
+      "load": 1029.5999999642372,
+      "jsEnc": 42209,
+      "jsDec": 112509,
+      "jsN": 1,
+      "cssEnc": 3815,
+      "allEnc": 139500,
+      "info": {
+        "title": "Похоже, нет соединения",
+        "h1": null,
+        "text": "Похоже, нет соединения\nВыключите VPN, перезагрузите роутер или подключитесь к другой сети\nИнцидент: fab_chlg_20261104103153_01M6K1V0APE7X29WXH7Q0EESXD\nОбновить страницу\nОбратиться в поддержку"
+      },
+      "errors": [],
+      "runs": [
+        {
+          "fcp": 4468,
+          "lcp": 4732,
+          "load": 2481.800000011921,
+          "js": 42209
+        },
+        {
+          "fcp": 2180,
+          "lcp": 2424,
+          "load": 1029.5999999642372,
+          "js": 42065
+        },
+        {
+          "fcp": 2216,
+          "lcp": 2432,
+          "load": 1008.1999999880791,
+          "js": 42064
+        }
+      ]
+    }
+  }
+}

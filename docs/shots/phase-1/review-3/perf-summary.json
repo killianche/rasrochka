@@ -1,0 +1,253 @@
+{
+  "meta": {
+    "at": "2026-11-04T10:29:16.148Z",
+    "loadavg": [
+      0.52,
+      0.52,
+      0.27
+    ],
+    "cpus": 4,
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 3,
+      "isMobile": true,
+      "hasTouch": true
+    },
+    "ua": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
+    "net": {
+      "offline": false,
+      "latency": 150,
+      "downloadThroughput": 200000,
+      "uploadThroughput": 93750
+    },
+    "cpuRate": 4,
+    "runs": 3
+  },
+  "table": {
+    "login": {
+      "fcp": 748,
+      "lcp": 2752,
+      "lcpEl": null,
+      "ready": 2774.400000035763,
+      "load": 2615.699999988079,
+      "jsEnc": 303115,
+      "jsDec": 1017878,
+      "cssEnc": 9913,
+      "cssDec": 41547,
+      "fontEnc": 67773,
+      "apiN": 0,
+      "allEnc": 382016,
+      "errors": [],
+      "runs": [
+        {
+          "fcp": 808,
+          "lcp": 3740,
+          "ready": 3775.800000011921
+        },
+        {
+          "fcp": 748,
+          "lcp": 2752,
+          "ready": 2774.400000035763
+        },
+        {
+          "fcp": 712,
+          "lcp": 2632,
+          "ready": 2644.800000011921
+        }
+      ]
+    },
+    "today": {
+      "fcp": 748,
+      "lcp": 3184,
+      "lcpEl": "SPAN.truncate.text-body-strong",
+      "ready": 3157.800000011921,
+      "load": 2590.300000011921,
+      "jsEnc": 303115,
+      "jsDec": 1017878,
+      "cssEnc": 9913,
+      "cssDec": 41547,
+      "fontEnc": 67773,
+      "apiN": 2,
+      "allEnc": 383582,
+      "errors": [],
+      "runs": [
+        {
+          "fcp": 736,
+          "lcp": 3184,
+          "ready": 3157.800000011921
+        },
+        {
+          "fcp": 752,
+          "lcp": 3120,
+          "ready": 3112.199999988079
+        },
+        {
+          "fcp": 748,
+          "lcp": 3228,
+          "ready": 3215.399999976158
+        }
+      ]
+    },
+    "calculator": {
+      "fcp": 720,
+      "lcp": 3988,
+      "lcpEl": "P.text-body.text-mute",
+      "ready": 3399.600000023842,
+      "load": 2649,
+      "jsEnc": 303115,
+      "jsDec": 1017878,
+      "cssEnc": 9913,
+      "cssDec": 41547,
+      "fontEnc": 153234,
+      "apiN": 3,
+      "allEnc": 470081,
+      "errors": [],
+      "runs": [
+        {
+          "fcp": 720,
+          "lcp": 3984,
+          "ready": 3399.600000023842
+        },
+        {
+          "fcp": 704,
+          "lcp": 4060,
+          "ready": 3474.400000035763
+        },
+        {
+          "fcp": 728,
+          "lcp": 3988,
+          "ready": 3388.800000011921
+        }
+      ]
+    },
+    "products": {
+      "fcp": 772,
+      "lcp": 3604,
+      "lcpEl": "P.text-small",
+      "ready": 3827.699999988079,
+      "load": 2696.900000035763,
+      "jsEnc": 303115,
+      "jsDec": 1017878,
+      "cssEnc": 9913,
+      "cssDec": 41547,
+      "fontEnc": 153234,
+      "apiN": 5,
+      "allEnc": 616105,
+      "errors": [],
+      "runs": [
+        {
+          "fcp": 792,
+          "lcp": 3644,
+          "ready": 4041
+        },
+        {
+          "fcp": 772,
+          "lcp": 3604,
+          "ready": 3827.699999988079
+        },
+        {
+          "fcp": 728,
+          "lcp": 3436,
+          "ready": 3593.899999976158
+        }
+      ]
+    },
+    "clients": {
+      "fcp": 708,
+      "lcp": 3408,
+      "lcpEl": "SPAN.text-small.text-mute",
+      "ready": 3394.2000000476837,
+      "load": 2644.100000023842,
+      "jsEnc": 303115,
+      "jsDec": 1017878,
+      "cssEnc": 9913,
+      "cssDec": 41547,
+      "fontEnc": 94116,
+      "apiN": 3,
+      "allEnc": 410754,
+      "errors": [],
+      "runs": [
+        {
+          "fcp": 704,
+          "lcp": 3240,
+          "ready": 3228.2000000476837
+        },
+        {
+          "fcp": 708,
+          "lcp": 3508,
+          "ready": 3480.800000011921
+        },
+        {
+          "fcp": 800,
+          "lcp": 3408,
+          "ready": 3394.2000000476837
+        }
+      ]
+    },
+    "card": {
+      "fcp": 748,
+      "lcp": 3332,
+      "lcpEl": "P#client-note-message.text-small.text-mute",
+      "ready": 3270.5,
+      "load": 2553.199999988079,
+      "jsEnc": 303115,
+      "jsDec": 1017878,
+      "cssEnc": 9913,
+      "cssDec": 41547,
+      "fontEnc": 67773,
+      "apiN": 3,
+      "allEnc": 384165,
+      "errors": [],
+      "runs": [
+        {
+          "fcp": 732,
+          "lcp": 3332,
+          "ready": 3241.100000023842
+        },
+        {
+          "fcp": 776,
+          "lcp": 3472,
+          "ready": 3417.5
+        },
+        {
+          "fcp": 748,
+          "lcp": 3280,
+          "ready": 3270.5
+        }
+      ]
+    },
+    "demo": {
+      "fcp": 300,
+      "lcp": 300,
+      "lcpEl": "P.lead",
+      "ready": 317.39999997615814,
+      "load": 282.5,
+      "jsEnc": 0,
+      "jsDec": 0,
+      "cssEnc": 0,
+      "cssDec": 0,
+      "fontEnc": 0,
+      "apiN": 0,
+      "allEnc": 5711,
+      "errors": [],
+      "runs": [
+        {
+          "fcp": 456,
+          "lcp": 456,
+          "ready": 449.0999999642372
+        },
+        {
+          "fcp": 300,
+          "lcp": 300,
+          "ready": 311.5
+        },
+        {
+          "fcp": 296,
+          "lcp": 296,
+          "ready": 317.39999997615814
+        }
+      ]
+    }
+  }
+}

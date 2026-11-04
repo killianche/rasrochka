@@ -1,0 +1,410 @@
+{
+  "login": {
+    "light": {
+      "violations": [],
+      "incomplete": []
+    },
+    "dark": {
+      "violations": [],
+      "incomplete": []
+    },
+    "font200": {
+      "h1Before": 32,
+      "h1After": 64,
+      "scrollWidth": 395,
+      "clientWidth": 390,
+      "hScroll": true,
+      "over": [
+        {
+          "tag": "LABEL",
+          "cls": "flex h-touch min-w-touch flex-1 cursor-pointer items-center justify-center round",
+          "right": 395,
+          "text": "Тёмная"
+        }
+      ],
+      "clipped": [
+        {
+          "tag": "LEGEND",
+          "cls": "sr-only",
+          "text": "Тема",
+          "sw": 81,
+          "cw": 1
+        },
+        {
+          "tag": "SPAN",
+          "cls": "sr-only",
+          "text": "Как в системе",
+          "sw": 231,
+          "cw": 1
+        },
+        {
+          "tag": "SPAN",
+          "cls": "sr-only",
+          "text": "Светлая",
+          "sw": 132,
+          "cw": 1
+        },
+        {
+          "tag": "SPAN",
+          "cls": "sr-only",
+          "text": "Тёмная",
+          "sw": 119,
+          "cw": 1
+        }
+      ]
+    },
+    "reflow320": {
+      "scrollWidth": 320,
+      "clientWidth": 320
+    }
+  },
+  "today": {
+    "light": {
+      "violations": [],
+      "incomplete": []
+    },
+    "dark": {
+      "violations": [],
+      "incomplete": []
+    },
+    "font200": {
+      "h1Before": 32,
+      "h1After": 64,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "hScroll": false,
+      "over": [],
+      "clipped": [
+        {
+          "tag": "SPAN",
+          "cls": "truncate text-body-strong",
+          "text": "Электроника Назрань",
+          "sw": 361,
+          "cw": 346
+        },
+        {
+          "tag": "SPAN",
+          "cls": "max-w-full truncate",
+          "text": "Калькулятор",
+          "sw": 162,
+          "cw": 84
+        },
+        {
+          "tag": "SPAN",
+          "cls": "max-w-full truncate",
+          "text": "Товары",
+          "sw": 95,
+          "cw": 84
+        },
+        {
+          "tag": "SPAN",
+          "cls": "max-w-full truncate",
+          "text": "Клиенты",
+          "sw": 110,
+          "cw": 84
+        }
+      ]
+    },
+    "reflow320": {
+      "scrollWidth": 320,
+      "clientWidth": 320
+    }
+  },
+  "calculator": {
+    "light": {
+      "violations": [],
+      "incomplete": []
+    },
+    "dark": {
+      "violations": [],
+      "incomplete": []
+    },
+    "font200": {
+      "h1Before": 32,
+      "h1After": 64,
+      "scrollWidth": 414,
+      "clientWidth": 390,
+      "hScroll": true,
+      "over": [
+        {
+          "tag": "NAV",
+          "cls": "fixed inset-x-0 bottom-0 z-20 flex gap-xxs border-t border-hairline bg-canvas px",
+          "right": 414,
+          "text": "КалькуляторТоварыКлиентыЕщё"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "flex min-h-touch min-w-0 flex-1 cursor-pointer flex-col items-center justify-cen",
+          "right": 408,
+          "text": "Ещё"
+        }
+      ],
+      "clipped": [
+        {
+          "tag": "SPAN",
+          "cls": "truncate text-body-strong",
+          "text": "Электроника Назрань",
+          "sw": 361,
+          "cw": 346
+        },
+        {
+          "tag": "SPAN",
+          "cls": "max-w-full truncate",
+          "text": "Калькулятор",
+          "sw": 162,
+          "cw": 90
+        },
+        {
+          "tag": "SPAN",
+          "cls": "max-w-full truncate",
+          "text": "Товары",
+          "sw": 95,
+          "cw": 90
+        },
+        {
+          "tag": "SPAN",
+          "cls": "max-w-full truncate",
+          "text": "Клиенты",
+          "sw": 110,
+          "cw": 90
+        }
+      ]
+    },
+    "reflow320": {
+      "scrollWidth": 320,
+      "clientWidth": 320
+    }
+  },
+  "products": {
+    "light": {
+      "violations": [],
+      "incomplete": []
+    },
+    "dark": {
+      "violations": [],
+      "incomplete": []
+    },
+    "font200": {
+      "h1Before": 32,
+      "h1After": 64,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "hScroll": false,
+      "over": [],
+      "clipped": [
+        {
+          "tag": "SPAN",
+          "cls": "truncate text-body-strong",
+          "text": "Электроника Назрань",
+          "sw": 361,
+          "cw": 346
+        },
+        {
+          "tag": "SPAN",
+          "cls": "max-w-full truncate",
+          "text": "Калькулятор",
+          "sw": 162,
+          "cw": 84
+        },
+        {
+          "tag": "SPAN",
+          "cls": "max-w-full truncate",
+          "text": "Товары",
+          "sw": 95,
+          "cw": 84
+        },
+        {
+          "tag": "SPAN",
+          "cls": "max-w-full truncate",
+          "text": "Клиенты",
+          "sw": 110,
+          "cw": 84
+        },
+        {
+          "tag": "LEGEND",
+          "cls": "sr-only",
+          "text": "Какие товары показать",
+          "sw": 376,
+          "cw": 1
+        },
+        {
+          "tag": "SPAN",
+          "cls": "line-clamp-2 text-body-strong",
+          "text": "Наушники Apple AirPods Pro 2",
+          "sw": 167,
+          "cw": 53
+        },
+        {
+          "tag": "SPAN",
+          "cls": "flex min-w-0 items-center gap-x-sm overflow-hidden whitespace-nowrap text-small ",
+          "text": "Арт. ЭН-0901Скрыт",
+          "sw": 104,
+          "cw": 53
+        },
+        {
+          "tag": "SPAN",
+          "cls": "line-clamp-2 text-body-strong",
+          "text": "Кабель HDMI, 2 м",
+          "sw": 119,
+          "cw": 104
+        }
+      ]
+    },
+    "reflow320": {
+      "scrollWidth": 320,
+      "clientWidth": 320
+    }
+  },
+  "clients": {
+    "light": {
+      "violations": [],
+      "incomplete": []
+    },
+    "dark": {
+      "violations": [],
+      "incomplete": []
+    },
+    "font200": {
+      "h1Before": 32,
+      "h1After": 64,
+      "scrollWidth": 391,
+      "clientWidth": 390,
+      "hScroll": true,
+      "over": [
+        {
+          "tag": "A",
+          "cls": "inline-flex shrink-0 cursor-pointer items-center justify-center gap-sm whitespac",
+          "right": 391,
+          "text": "Добавить клиента"
+        }
+      ],
+      "clipped": [
+        {
+          "tag": "SPAN",
+          "cls": "truncate text-body-strong",
+          "text": "Электроника Назрань",
+          "sw": 361,
+          "cw": 346
+        },
+        {
+          "tag": "SPAN",
+          "cls": "max-w-full truncate",
+          "text": "Калькулятор",
+          "sw": 162,
+          "cw": 84
+        },
+        {
+          "tag": "SPAN",
+          "cls": "max-w-full truncate",
+          "text": "Товары",
+          "sw": 95,
+          "cw": 84
+        },
+        {
+          "tag": "SPAN",
+          "cls": "max-w-full truncate",
+          "text": "Клиенты",
+          "sw": 110,
+          "cw": 84
+        }
+      ]
+    },
+    "reflow320": {
+      "scrollWidth": 320,
+      "clientWidth": 320
+    }
+  },
+  "card": {
+    "light": {
+      "violations": [],
+      "incomplete": []
+    },
+    "dark": {
+      "violations": [],
+      "incomplete": []
+    },
+    "font200": {
+      "h1Before": 32,
+      "h1After": 64,
+      "scrollWidth": 451,
+      "clientWidth": 390,
+      "hScroll": true,
+      "over": [
+        {
+          "tag": "NAV",
+          "cls": "fixed inset-x-0 bottom-0 z-20 flex gap-xxs border-t border-hairline bg-canvas px",
+          "right": 451,
+          "text": "КалькуляторТоварыКлиентыЕщё"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "flex min-h-touch min-w-0 flex-1 cursor-pointer flex-col items-center justify-cen",
+          "right": 445,
+          "text": "Ещё"
+        },
+        {
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]",
+          "right": 402,
+          "text": ""
+        },
+        {
+          "tag": "SPAN",
+          "cls": "",
+          "right": 418,
+          "text": "Ещё"
+        }
+      ],
+      "clipped": [
+        {
+          "tag": "SPAN",
+          "cls": "truncate text-body-strong",
+          "text": "Электроника Назрань",
+          "sw": 361,
+          "cw": 346
+        },
+        {
+          "tag": "SPAN",
+          "cls": "max-w-full truncate",
+          "text": "Калькулятор",
+          "sw": 162,
+          "cw": 99
+        },
+        {
+          "tag": "SPAN",
+          "cls": "max-w-full truncate",
+          "text": "Клиенты",
+          "sw": 110,
+          "cw": 99
+        }
+      ]
+    },
+    "reflow320": {
+      "scrollWidth": 320,
+      "clientWidth": 320
+    }
+  },
+  "demo": {
+    "light": {
+      "violations": [],
+      "incomplete": []
+    },
+    "dark": {
+      "violations": [],
+      "incomplete": []
+    },
+    "font200": {
+      "h1Before": 32,
+      "h1After": 32,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "hScroll": false,
+      "over": [],
+      "clipped": []
+    },
+    "reflow320": {
+      "scrollWidth": 320,
+      "clientWidth": 320
+    }
+  }
+}

@@ -421,6 +421,7 @@ interface Store {
 interface Product {
   id: string;
   title: string;
+  priceKop: number;
 }
 
 async function createTariffs(token: string, tariffs: Record<string, TariffInput>) {
@@ -621,6 +622,147 @@ async function seedClients(token: string, clients: ClientSeed[]) {
   }
 }
 
+// ---------------------------------------------------------------- договоры (E1.4)
+
+/** Клиент с просрочкой в «Электронике»: старый договор «из тетради», платёж 40 дней назад. */
+const OVERDUE_CLIENT: ClientSeed = {
+  lastName: "Цечоев",
+  firstName: "Беслан",
+  phone: "+79380000106",
+  passport: { series: "0000", number: "100106" },
+  note: "Старый договор из тетради — платёж просрочен",
+};
+
+/** Первый платёж — через месяц, число не больше 28 (D-021). */
+function firstDue(): string {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date());
+  const [y, m, d] = today.split("-").map(Number) as [number, number, number];
+  const month = m === 12 ? 1 : m + 1;
+  const year = m === 12 ? y + 1 : y;
+  return `${year}-${String(month).padStart(2, "0")}-${String(Math.min(d, 28)).padStart(2, "0")}`;
+}
+
+/**
+ * Договоры «Электроники» в разных состояниях — через API, как в кабинете:
+ * черновик, ждёт подтверждения, действует (взнос наличными), отменён; плюс
+ * просроченный договор из тетради (SQL, как будущий импорт) — у клиента в
+ * мастере видна плашка «просрочка».
+ */
+async function seedContracts(token: string, orgId: string, db: pg.Client) {
+  const tariffs = await call<{ items: { id: string; isActive: boolean; terms: number[] }[] }>(
+    "GET",
+    "/org/tariffs",
+    undefined,
+    token,
+  );
+  const tariff = tariffs.items.find((x) => x.isActive && x.terms.includes(6)) ?? tariffs.items[0];
+  if (!tariff) throw new Error("нет условий рассрочки для договоров");
+  const clients = await call<{ items: { id: string; lastName: string }[] }>(
+    "GET",
+    "/org/clients",
+    undefined,
+    token,
+  );
+  const byName = (last: string) => {
+    const c = clients.items.find((x) => x.lastName === last);
+    if (!c) throw new Error(`нет клиента ${last}`);
+    return c.id;
+  };
+  const products = await listProducts(token);
+  const goods = (title: string) => {
+    const p = products.find((x) => x.title.startsWith(title)) ?? products[0];
+    if (!p) throw new Error("нет товаров");
+    return { productId: p.id, name: p.title, qty: 1, unitPriceKop: p.priceKop };
+  };
+  const draft = async (personId: string, item: ReturnType<typeof goods>, term = 6) => {
+    const q = await call<{ options: { ok: boolean; quote?: { downKop: number } }[] }>(
+      "POST",
+      `/org/tariffs/${tariff.id}/quote`,
+      { priceKop: item.unitPriceKop, termMonths: term },
+      token,
+    );
+    const downKop = q.options[0]?.quote?.downKop ?? 0;
+    return call<{ id: string; number: string }>(
+      "POST",
+      "/org/contracts",
+      {
+        personId,
+        tariffId: tariff.id,
+        items: [item],
+        termMonths: term,
+        downKop,
+        firstDueDate: firstDue(),
+        clauses: [],
+      },
+      token,
+    );
+  };
+  const freeze = async (id: string) => {
+    await call("POST", `/org/contracts/${id}/goods-inspected`, undefined, token);
+    await call("POST", `/org/contracts/${id}/sign/start`, undefined, token);
+  };
+
+  // Действует: клиент подтвердил кодом (провайдер dev), взнос наличными.
+  const active = await draft(byName("ГӀазиков"), goods("Samsung"));
+  await freeze(active.id);
+  const start = await call<{ otpId: string; devCode?: string }>(
+    "POST",
+    `/org/contracts/${active.id}/confirm/start`,
+    undefined,
+    token,
+  );
+  if (!start.devCode)
+    throw new Error("нет devCode подтверждения: API должен работать с NODE_ENV=development");
+  await call(
+    "POST",
+    `/org/contracts/${active.id}/confirm/verify`,
+    { otpId: start.otpId, code: start.devCode },
+    token,
+  );
+  await call("POST", `/org/contracts/${active.id}/activate`, { downPaymentMethod: "cash" }, token, {
+    "idempotency-key": crypto.randomUUID(),
+  });
+  // Ждёт подтверждения: условия зафиксированы, PDF готов.
+  const waiting = await draft(byName("Евлоева"), goods("Xiaomi"), tariff.terms[0]);
+  await freeze(waiting.id);
+  // Черновик.
+  await draft(byName("Котиев"), goods("Apple"), tariff.terms.at(-1));
+  // Отменён: клиент передумал.
+  const cancelled = await draft(byName("Евлоева"), goods("Холодильник"));
+  await call(
+    "POST",
+    `/org/contracts/${cancelled.id}/cancel`,
+    { reason: "Клиент передумал" },
+    token,
+  );
+
+  // Просрочка: клиент и договор из тетради (платёж 40 дней назад не оплачен).
+  await call("POST", "/org/clients", OVERDUE_CLIENT, token);
+  const owner = await db.query<{ user_id: string }>(
+    "select user_id from org_members where org_id = $1 and role = 'owner'",
+    [orgId],
+  );
+  const overdueClient = await db.query<{ id: string }>(
+    "select person_id as id from org_clients where org_id = $1 and phone = $2",
+    [orgId, OVERDUE_CLIENT.phone],
+  );
+  await db.query("begin");
+  await db.query(
+    `with c as (
+       insert into contracts (org_id, number, person_id, created_by, source, status, tariff_snapshot,
+         cash_price, down_payment, financed_amount, markup_amount, total_price, installments_total,
+         term_months, payment_day, first_due_date, remaining_total, activated_at, signed_on)
+       values ($1, 'Т-000017', $2, $3, 'import', 'active', '{}', 2000000, 400000, 1600000, 200000,
+         2200000, 1800000, 3, 5, current_date - 40, 1800000, now() - interval '70 days', current_date - 70)
+       returning id)
+     insert into installments (contract_id, seq, due_date, amount)
+     select c.id, s.seq, current_date - 40 + (s.seq - 1) * 30, 600000 from c, generate_series(1, 3) as s(seq)`,
+    [orgId, overdueClient.rows[0]?.id, owner.rows[0]?.user_id],
+  );
+  await db.query("commit");
+  console.log("== договоры: действует, ждёт подтверждения, черновик, отменён; Цечоев — просрочка");
+}
+
 // ---------------------------------------------------------------- запуск
 
 const db = new pg.Client({ connectionString: ADMIN_URL });
@@ -738,6 +880,8 @@ try {
   console.log(
     `== клиенты: ${CLIENTS_ELECTRO.length + CLIENTS_FURNITURE.length + CLIENTS_HOME.length}, Котиев — у двух магазинов`,
   );
+
+  await seedContracts(electroStore.token, electro, db);
 } finally {
   await db.end();
 }
