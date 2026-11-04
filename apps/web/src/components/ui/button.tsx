@@ -28,12 +28,15 @@ const buttonVariants = cva(
         link: "h-auto rounded-sm px-0 text-brand underline-offset-4 hover:underline active:scale-100",
       },
       size: {
-        default: "h-button px-xl",
-        sm: "h-touch px-lg text-small-strong",
+        default: "min-h-button px-xl",
+        sm: "min-h-touch px-lg text-small-strong",
         icon: "size-touch",
       },
     },
-    compoundVariants: [{ variant: "link", className: "h-auto px-0" }],
+    // Ссылка — текст: длинная переносится, а не раздвигает экран телефона.
+    compoundVariants: [
+      { variant: "link", className: "min-h-0 h-auto whitespace-normal px-0 text-left" },
+    ],
     defaultVariants: {
       variant: "primary",
       size: "default",

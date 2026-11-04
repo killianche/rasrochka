@@ -113,7 +113,7 @@ export const products = {
   },
   price: {
     /** «45 990 ₽» */
-    rub: (rubles: string) => `${rubles} ₽`,
+    rub: (rubles: string) => `${rubles}\u00a0₽`,
     /** «Цена «…»: 45 990 → 44 990 ₽» */
     changed: (title: string, before: string, after: string) =>
       `Цена «${title}»: ${before} → ${after} ₽`,

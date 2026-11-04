@@ -13,9 +13,13 @@ const kebab = (name: string) => name.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCas
 /**
  * tokens.css пакета токенов (тот же, что пишет его `build:css`) плюс размеры
  * элементов `--size-*` (поле 56, кнопка 48, строка 52…) — их tokens.css не отдаёт.
+ * Размеры — в rem (56 px = 3.5rem при 16 px): при крупном шрифте в браузере поле
+ * и кнопка растут вместе с текстом, а не обрезают его (разбор 2026-11-04, угол 2).
  */
 export function webTokensCss(): string {
-  const sizes = Object.entries(size).map(([name, value]) => `  --size-${kebab(name)}: ${value}px;`);
+  const sizes = Object.entries(size).map(
+    ([name, value]) => `  --size-${kebab(name)}: ${value / 16}rem;`,
+  );
   return `${buildTokensCss()}\n:root {\n${sizes.join("\n")}\n}\n`;
 }
 
@@ -47,6 +51,9 @@ export default defineConfig({
   preview: { host: "127.0.0.1", port: 4180, proxy },
   build: {
     target: "es2023",
+    // Шрифты — всегда файлами: CSP кабинета (font-src 'self') не пускает data:-шрифты,
+    // а знак ₽ (1 КБ) Vite встроил бы в CSS.
+    assetsInlineLimit: (file) => (file.endsWith(".woff2") ? false : undefined),
     rolldownOptions: {
       output: {
         // Библиотеки — отдельными файлами: кэшируются между выкладками кода.
@@ -55,7 +62,8 @@ export default defineConfig({
             { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
             { name: "tanstack", test: /node_modules[\\/]@tanstack[\\/]/ },
             { name: "zod", test: /node_modules[\\/]zod[\\/]/ },
-            { name: "vendor", test: /node_modules[\\/]/ },
+            // fflate (Excel/архив) и uqr (QR) нужны одному экрану — едут с ним, а не на старте.
+            { name: "vendor", test: /^(?!.*[\\/](fflate|uqr)[\\/]).*node_modules[\\/]/ },
           ],
         },
       },

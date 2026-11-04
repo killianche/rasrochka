@@ -10,7 +10,9 @@
     <script src="/theme-init.js"></script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Каркас до загрузки JS: шапка и серые полосы на токенах (стили — в CSS сборки);
+         React заменит его при первом рендере (разбор 2026-11-04, угол 2, п. 2). -->
+    <div id="root"><div class="boot" aria-hidden="true"><div class="boot-bar"></div><div class="boot-line"></div><div class="boot-line boot-line-short"></div><div class="boot-card"></div></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

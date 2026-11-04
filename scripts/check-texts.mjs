@@ -195,7 +195,8 @@ for (const file of walk(path.join(ROOT, "apps/web/src")).filter(inScope)) {
 }
 for (const css of fs.readdirSync(path.join(ROOT, "apps/web/src/styles"))) {
   const file = path.join(ROOT, "apps/web/src/styles", css);
-  if (!inScope(file)) continue;
+  // Только сами стили: в styles/fonts лежат файлы шрифта.
+  if (!css.endsWith(".css") || !inScope(file)) continue;
   fs.readFileSync(file, "utf8")
     .replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "))
     .split("\n")

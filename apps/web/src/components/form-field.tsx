@@ -80,3 +80,15 @@ export function TextField({
     </div>
   );
 }
+
+/**
+ * После отправки с ошибками — фокус на первое поле с ошибкой: диктор прочитает
+ * поле и его ошибку (aria-describedby), клавиатура сразу там (разбор
+ * 2026-11-04, угол 2, п. 5; GOV.UK «Error summary», HIG). Ошибки приходят из
+ * состояния — фокус ставим после отрисовки.
+ */
+export function focusFirstInvalid(form: HTMLFormElement | null): void {
+  requestAnimationFrame(() => {
+    form?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  });
+}

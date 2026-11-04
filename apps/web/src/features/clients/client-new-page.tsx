@@ -16,7 +16,7 @@ import {
   lookupPersonByPhone,
   type PersonLookup,
 } from "@/api/adapter";
-import { FieldLabel, FieldMessage, TextField } from "@/components/form-field";
+import { FieldLabel, FieldMessage, focusFirstInvalid, TextField } from "@/components/form-field";
 import { Page } from "@/components/page";
 import { Spinner } from "@/components/spinner";
 import { StateCard } from "@/components/states/state-card";
@@ -67,8 +67,15 @@ export function ClientNewPage() {
 
   const onFind = (event: FormEvent) => {
     event.preventDefault();
-    if (national.length < 10) return setPhoneError(t.auth.phone.incomplete);
-    if (!isMobileNational(national)) return setPhoneError(t.auth.phone.notMobile);
+    const form = event.currentTarget as HTMLFormElement;
+    if (national.length < 10) {
+      setPhoneError(t.auth.phone.incomplete);
+      return focusFirstInvalid(form);
+    }
+    if (!isMobileNational(national)) {
+      setPhoneError(t.auth.phone.notMobile);
+      return focusFirstInvalid(form);
+    }
     setPhoneError(null);
     lookup.mutate(toE164(national));
   };
@@ -184,6 +191,7 @@ function LinkByPassport({
     if (lastName.trim() === "") found.lastName = t.clients.form.required;
     setErrors(found);
     if (Object.keys(found).length === 0) link.mutate();
+    else focusFirstInvalid(event.currentTarget as HTMLFormElement);
   };
   return (
     <form
@@ -251,6 +259,7 @@ function NewClientForm({
     const built = buildClient(values, phone);
     setErrors(built.errors);
     if (built.body) create.mutate(built.body);
+    else focusFirstInvalid(event.currentTarget as HTMLFormElement);
   };
 
   return (
