@@ -7,6 +7,7 @@ import {
   type InstallmentRow,
   type Quote,
   quote,
+  replayPayments,
   restructure,
   schedule,
 } from "../src/index";
@@ -140,6 +141,107 @@ describe("инварианты разнесения", () => {
       }),
       { numRuns: RUNS },
     );
+  });
+});
+
+// Сторно (04 §6.2, E1.5): платёж отменяют — остальные разносятся заново.
+describe("инварианты повторного разнесения и сторно", () => {
+  /** Суммы платежей по долям остатка; каждый — не больше того, что осталось. */
+  function amountsFor(rows: readonly InstallmentRow[], permilles: readonly number[]): bigint[] {
+    let left = leftOf(rows);
+    const out: bigint[] = [];
+    for (const permille of permilles) {
+      if (left === 0n) break;
+      const share = (left * BigInt(permille)) / 1000n;
+      const amount = share > 0n ? share : 1n;
+      out.push(amount);
+      left -= amount;
+    }
+    return out;
+  }
+
+  it("повтор платежей по порядку = их приём по одному; сумма до = сумма после", () => {
+    fc.assert(
+      fc.property(
+        quoteInputArb,
+        paymentsArb,
+        fc.constantFrom("fifo", "from_end"),
+        (input, ps, order) => {
+          const q = tryQuote(input);
+          if (!q) return;
+          const fresh = schedule(q, "2027-01-15");
+          const amounts = amountsFor(
+            fresh,
+            ps.map(([p]) => p),
+          );
+          let oneByOne = fresh;
+          const expected = amounts.map((amount) => {
+            const r = allocate(oneByOne, amount, order);
+            oneByOne = r.rows;
+            return r.allocations;
+          });
+          const payments = amounts.map((amount, i) => ({ id: `p${i}`, amount }));
+          const replay = replayPayments(oneByOne, payments, order);
+          expect(replay.rows).toEqual(oneByOne);
+          expect(replay.payments.map((p) => p.allocations)).toEqual(expected);
+          expect(paidTotal(replay.rows)).toBe(amounts.reduce((s, a) => s + a, 0n));
+          expect(total(replay.rows)).toBe(total(fresh));
+        },
+      ),
+      { numRuns: RUNS },
+    );
+  });
+
+  it("сторно: без отменённого платежа оплачено ровно на его сумму меньше, строки в пределах", () => {
+    fc.assert(
+      fc.property(
+        quoteInputArb,
+        paymentsArb,
+        fc.nat(),
+        fc.constantFrom("fifo", "from_end"),
+        (input, ps, pick, order) => {
+          const q = tryQuote(input);
+          if (!q) return;
+          const fresh = schedule(q, "2027-01-15");
+          const amounts = amountsFor(
+            fresh,
+            ps.map(([p]) => p),
+          );
+          if (amounts.length === 0) return;
+          const payments = amounts.map((amount, i) => ({ id: `p${i}`, amount }));
+          const before = replayPayments(fresh, payments, order);
+          const cut = pick % payments.length;
+          const after = replayPayments(
+            fresh,
+            payments.filter((_, i) => i !== cut),
+            order,
+          );
+          const reversed = payments[cut]?.amount ?? 0n;
+          expect(paidTotal(after.rows)).toBe(paidTotal(before.rows) - reversed);
+          expect(after.rows.every((r) => r.paid >= 0n && r.paid <= r.amount)).toBe(true);
+          for (const p of after.payments) {
+            const amount = payments.find((x) => x.id === p.id)?.amount;
+            expect(p.allocations.reduce((s, a) => s + a.amount, 0n)).toBe(amount);
+          }
+          // Отменили и снова приняли ту же сумму последней — оплачено как до сторно.
+          const again = replayPayments(
+            fresh,
+            [...payments.filter((_, i) => i !== cut), payments[cut]!],
+            order,
+          );
+          expect(paidTotal(again.rows)).toBe(paidTotal(before.rows));
+        },
+      ),
+      { numRuns: RUNS },
+    );
+  });
+
+  it("пустой список платежей — график без оплат", () => {
+    const rows: InstallmentRow[] = [
+      { seq: 1, due: "2027-01-15", amount: 100n, paid: 100n },
+      { seq: 2, due: "2027-02-15", amount: 100n, paid: 30n },
+    ];
+    expect(replayPayments(rows, []).rows.map((r) => r.paid)).toEqual([0n, 0n]);
   });
 });
 

@@ -73,6 +73,7 @@ const TARIFF = {
   paymentRoundKop: 5000 as const,
   equalPayments: false,
   graceDays: 3,
+  allocationOrder: "fifo",
   guarantorsRequired: 0,
   appliesTo: "all" as const,
 };

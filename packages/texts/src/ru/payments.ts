@@ -1,0 +1,138 @@
+// Тексты: платежи и касса (E1.5, D-076) — приём у прилавка, сторно, «клиент
+// сообщил об оплате», чек клиенту, «Сегодня», касса за день. Суммы и даты
+// приходят уже отформатированными (formatRub, formatDate в packages/core).
+import { count } from "../format";
+
+export const payments = {
+  method: {
+    cash: "Наличные",
+    card_transfer: "Перевод на карту",
+    bank_transfer: "Перевод на счёт",
+    terminal: "Терминал",
+  },
+  accept: {
+    open: "Принять",
+    openFull: "Принять платёж",
+    /** «Мурад Аушев · А-000012» */
+    title: "Принять платёж",
+    next: (amount: string) => `Очередной платёж ${amount}`,
+    left: (amount: string) => `осталось ${amount}`,
+    amount: "Сумма, ₽",
+    amountHint: (left: string) => `Можно больше очередного платежа, но не больше остатка ${left}`,
+    method: "Способ",
+    comment: "Комментарий",
+    /** «Принять 7 100 ₽» */
+    submit: (amount: string) => `Принять ${amount}`,
+    sending: "Принимаем",
+    doneTitle: "Принято",
+    doneReceipt: "Чек отправлен клиенту",
+    doneNoPhone: "Чек не отправлен: у клиента нет телефона",
+    doneLeft: (amount: string) => `Осталось ${amount}`,
+    doneCompleted: "Договор оплачен полностью",
+    done: "Готово",
+    amountRequired: "Введите сумму",
+    amountTooBig: (left: string) => `Больше остатка: по договору осталось ${left}`,
+    notActive: "Принять платёж можно только по действующему договору",
+  },
+  reverse: {
+    open: "Сторно",
+    title: (amount: string, date: string) => `Сторно платежа ${amount} от ${date}`,
+    lead: "Платёж не удаляется: он останется в журнале с пометкой «сторно» и причиной.",
+    reason: "Причина",
+    reasonText: "Что случилось",
+    reasonTextRequired: "Опишите причину",
+    submit: (amount: string) => `Сторно ${amount}`,
+    sending: "Отменяем",
+    cancel: "Отмена",
+    done: (left: string) => `Платёж отменён. Остаток ${left}`,
+    reasons: {
+      wrong_amount: "Ошибка в сумме",
+      wrong_contract: "Не тот договор",
+      duplicate: "Принят дважды",
+      not_received: "Деньги не поступили",
+      other: "Другое",
+    },
+  },
+  claim: {
+    /** «Мурад А.: оплата 7 100 ₽» — без рода: клиент мог быть и клиенткой */
+    reported: (who: string, amount: string) => `${who}: оплата ${amount}`,
+    screenshot: "Скриншот",
+    noScreenshot: "Без скриншота",
+    confirm: "Подтвердить",
+    confirmFull: (amount: string) => `Подтвердить ${amount}`,
+    reject: "Не нашёл",
+    rejectTitle: "Оплату не нашли",
+    rejectReason: "Что сказать клиенту",
+    rejectReasonRequired: "Напишите, что не так",
+    rejectSubmit: "Отклонить",
+    confirmed: "Оплата подтверждена. Чек отправлен клиенту",
+    rejected: "Сообщение отклонено",
+  },
+  status: {
+    confirmed: "Принят",
+    pending: "Ждёт подтверждения",
+    rejected: "Отклонён",
+    reversed: "Сторно",
+  },
+  kind: {
+    down_payment: "Первый взнос",
+    regular: "Платёж",
+  },
+  /** Строка платежа: «Наличные · принял Тимур А.» */
+  receivedBy: (who: string) => `принял ${who}`,
+  reversedBecause: (reason: string) => `Сторно: ${reason}`,
+  /**
+   * Чек клиенту (04 §6.3) — SMS. Короткий: одна SMS кириллицей — 70 знаков,
+   * длиннее — несколько. Слова «кредит», «процент» и т. п. запрещены (check-texts).
+   */
+  receipt: {
+    sms: (amount: string, store: string, number: string, left: string) =>
+      `Принято ${amount} — ${store}, договор ${number}. Осталось ${left}`,
+    smsPaidOff: (amount: string, store: string, number: string) =>
+      `Принято ${amount} — ${store}, договор ${number}. Рассрочка оплачена полностью`,
+    reversedSms: (amount: string, date: string, store: string, reason: string) =>
+      `Платёж ${amount} от ${date} отменён магазином ${store}: ${reason}`,
+  },
+} as const;
+
+export const today = {
+  title: "Сегодня",
+  /** «Сегодня, 4 ноября» */
+  heading: (date: string) => `Сегодня, ${date}`,
+  claims: "Сообщили об оплате",
+  overdue: "Просрочка",
+  dueToday: "Ждём сегодня",
+  /** «12 дней» */
+  overdueDays: (days: number) => count(days, "день", "дня", "дней"),
+  call: "Позвонить",
+  /** «Позвонить Беслану Ц.» — для экранного диктора */
+  callLabel: (who: string) => `Позвонить: ${who}`,
+  acceptLabel: (who: string, amount: string) => `Принять ${amount}: ${who}`,
+  dayTotal: "Итог дня",
+  /** «принято 21 300 ₽ · 3 платежа» */
+  dayTotalText: (amount: string, n: number) =>
+    `принято ${amount} · ${count(n, "платёж", "платежа", "платежей")}`,
+  toCash: "Касса за день",
+  emptyTitle: "Сегодня никто не должен платить",
+  emptyText: "Просрочек нет, сообщений об оплате нет.",
+  toContracts: "Все договоры",
+  blockEmpty: "Нет",
+} as const;
+
+export const cash = {
+  title: "Касса за день",
+  /** «Касса · 4 ноября» */
+  heading: (date: string) => `Касса · ${date}`,
+  prevDay: "Предыдущий день",
+  nextDay: "Следующий день",
+  total: "Всего принято",
+  /** «3 платежа» */
+  payments: (n: number) => count(n, "платёж", "платежа", "платежей"),
+  /** «сторно: 1 на 7 100 ₽» */
+  reversed: (n: number, amount: string) => `сторно: ${n} на ${amount}`,
+  byMethod: "По способам",
+  byStaff: "По сотрудникам",
+  onlyOwn: "Вы видите свои платежи. Кассу всех сотрудников видит владелец.",
+  emptyTitle: "За этот день платежей нет",
+  emptyText: "Принятые платежи появятся здесь сразу.",
+} as const;

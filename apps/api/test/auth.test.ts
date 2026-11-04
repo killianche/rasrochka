@@ -2,6 +2,7 @@
 // звонок, токены, ротация refresh, выход, /me, выбор магазина, устройства.
 // Провайдеры подменены: код перехватывается, звонок управляется тестом.
 import { randomInt, randomUUID } from "node:crypto";
+import { SESSION } from "@rasrochka/rules";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type App, buildApp } from "../src/app";
 import type { CaptchaVerifier } from "../src/auth/captcha";
@@ -13,7 +14,6 @@ import {
   DevOtpProvider,
 } from "../src/auth/otp-provider";
 import { AccessTokens } from "../src/auth/tokens";
-import { SESSION } from "@rasrochka/rules";
 import type { Config } from "../src/config";
 import { TEST_JWT_SECRET, testConfig } from "./support/config";
 import { createTestDatabase, type TestDatabase } from "./support/database";
@@ -627,7 +627,10 @@ describe("refresh: потерянный ответ и кража", () => {
 
   it("два одновременных обновления одним токеном — оба получают пару, сессия жива", async () => {
     const session = await login();
-    const [a, b] = await Promise.all([refresh(session.refreshToken), refresh(session.refreshToken)]);
+    const [a, b] = await Promise.all([
+      refresh(session.refreshToken),
+      refresh(session.refreshToken),
+    ]);
     expect([a.statusCode, b.statusCode]).toEqual([200, 200]);
     expect((await sessionRow(session.refreshToken)).revoked).toBe(false);
   });

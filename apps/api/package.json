@@ -18,7 +18,8 @@
     "db:generate": "drizzle-kit generate && biome format --write ../../db/migrations/meta",
     "api:generate": "tsx scripts/generate-client.ts generate",
     "api:check": "tsx scripts/generate-client.ts check",
-    "admin:totp": "tsx --env-file-if-exists=../../.env scripts/admin-totp.ts"
+    "admin:totp": "tsx --env-file-if-exists=../../.env scripts/admin-totp.ts",
+    "overdue:nightly": "tsx --env-file-if-exists=../../.env scripts/overdue-nightly.ts"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "0.4.2",

@@ -2093,6 +2093,7 @@ export type ListTariffsResponses = {
             paymentRoundKop: 100 | 1000 | 5000 | 10000;
             equalPayments: boolean;
             graceDays: number;
+            allocationOrder: 'fifo' | 'from_end';
             guarantorsRequired: number;
             isActive: boolean;
             appliesTo: 'all' | 'selected';
@@ -2149,6 +2150,7 @@ export type CreateTariffData = {
         paymentRoundKop?: 100 | 1000 | 5000 | 10000;
         equalPayments?: boolean;
         graceDays?: number;
+        allocationOrder?: 'fifo' | 'from_end';
         guarantorsRequired?: number;
         isActive?: boolean;
         appliesTo?: 'all' | 'selected';
@@ -2259,6 +2261,7 @@ export type CreateTariffResponses = {
         paymentRoundKop: 100 | 1000 | 5000 | 10000;
         equalPayments: boolean;
         graceDays: number;
+        allocationOrder: 'fifo' | 'from_end';
         guarantorsRequired: number;
         isActive: boolean;
         appliesTo: 'all' | 'selected';
@@ -2371,6 +2374,7 @@ export type GetTariffResponses = {
         paymentRoundKop: 100 | 1000 | 5000 | 10000;
         equalPayments: boolean;
         graceDays: number;
+        allocationOrder: 'fifo' | 'from_end';
         guarantorsRequired: number;
         isActive: boolean;
         appliesTo: 'all' | 'selected';
@@ -2426,6 +2430,7 @@ export type UpdateTariffData = {
         paymentRoundKop: 100 | 1000 | 5000 | 10000;
         equalPayments: boolean;
         graceDays: number;
+        allocationOrder: 'fifo' | 'from_end';
         guarantorsRequired: number;
         isActive: boolean;
         appliesTo: 'all' | 'selected';
@@ -2528,6 +2533,7 @@ export type UpdateTariffResponses = {
         paymentRoundKop: 100 | 1000 | 5000 | 10000;
         equalPayments: boolean;
         graceDays: number;
+        allocationOrder: 'fifo' | 'from_end';
         guarantorsRequired: number;
         isActive: boolean;
         appliesTo: 'all' | 'selected';
@@ -2712,6 +2718,7 @@ export type SetTariffProductsResponses = {
         paymentRoundKop: 100 | 1000 | 5000 | 10000;
         equalPayments: boolean;
         graceDays: number;
+        allocationOrder: 'fifo' | 'from_end';
         guarantorsRequired: number;
         isActive: boolean;
         appliesTo: 'all' | 'selected';
@@ -2863,6 +2870,10 @@ export type ListContractsData = {
         status?: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
         q?: string;
         personId?: string;
+        overdue?: '1';
+        seller?: string;
+        from?: string;
+        to?: string;
         offset?: number;
     };
     url: '/v1/org/contracts';
@@ -2996,6 +3007,10 @@ export type ListContractsResponses = {
             nextDueDate: string | null;
             overdueKop: number;
             createdAt: string;
+            overdueDays: number;
+            nextDueKop: number | null;
+            sellerId: string | null;
+            sellerName: string | null;
         }>;
         total: number;
         pageSize: number;
@@ -5617,6 +5632,948 @@ export type GetContractDocumentLinkResponses = {
 };
 
 export type GetContractDocumentLinkResponse = GetContractDocumentLinkResponses[keyof GetContractDocumentLinkResponses];
+
+export type ListContractPaymentsData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/payments';
+};
+
+export type ListContractPaymentsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListContractPaymentsError = ListContractPaymentsErrors[keyof ListContractPaymentsErrors];
+
+export type ListContractPaymentsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: string;
+            contractId: string;
+            amountKop: number;
+            paidOn: string;
+            method: string;
+            source: 'merchant' | 'client_report' | 'online' | 'import';
+            status: 'pending' | 'confirmed' | 'rejected' | 'reversed';
+            kind: 'regular' | 'down_payment';
+            createdAt: string;
+            receivedById: string | null;
+            receivedByName: string | null;
+            comment: string | null;
+            rejectReason: string | null;
+            reversedAt: string | null;
+            reversalCode: 'wrong_amount' | 'wrong_contract' | 'duplicate' | 'not_received' | 'other' | null;
+            reversalReason: string | null;
+            hasEvidence: boolean;
+            allocations: Array<{
+                seq: number;
+                amountKop: number;
+            }>;
+            canReverse: boolean;
+        }>;
+    };
+};
+
+export type ListContractPaymentsResponse = ListContractPaymentsResponses[keyof ListContractPaymentsResponses];
+
+export type AcceptPaymentData = {
+    body: {
+        amountKop: number;
+        method: 'cash' | 'card_transfer' | 'bank_transfer' | 'terminal';
+        comment?: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/payments';
+};
+
+export type AcceptPaymentErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AcceptPaymentError = AcceptPaymentErrors[keyof AcceptPaymentErrors];
+
+export type AcceptPaymentResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        payment: {
+            id: string;
+            contractId: string;
+            amountKop: number;
+            paidOn: string;
+            method: string;
+            source: 'merchant' | 'client_report' | 'online' | 'import';
+            status: 'pending' | 'confirmed' | 'rejected' | 'reversed';
+            kind: 'regular' | 'down_payment';
+            createdAt: string;
+            receivedById: string | null;
+            receivedByName: string | null;
+            comment: string | null;
+            rejectReason: string | null;
+            reversedAt: string | null;
+            reversalCode: 'wrong_amount' | 'wrong_contract' | 'duplicate' | 'not_received' | 'other' | null;
+            reversalReason: string | null;
+            hasEvidence: boolean;
+            allocations: Array<{
+                seq: number;
+                amountKop: number;
+            }>;
+            canReverse: boolean;
+        };
+        remainingKop: number;
+        completed: boolean;
+        receiptSent: boolean;
+        replay: boolean;
+    };
+};
+
+export type AcceptPaymentResponse = AcceptPaymentResponses[keyof AcceptPaymentResponses];
+
+export type ReversePaymentData = {
+    body: {
+        reason: 'wrong_amount' | 'wrong_contract' | 'duplicate' | 'not_received' | 'other';
+        text?: string | null;
+    };
+    path: {
+        paymentId: string;
+    };
+    query?: never;
+    url: '/v1/org/payments/{paymentId}/reverse';
+};
+
+export type ReversePaymentErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ReversePaymentError = ReversePaymentErrors[keyof ReversePaymentErrors];
+
+export type ReversePaymentResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        payment: {
+            id: string;
+            contractId: string;
+            amountKop: number;
+            paidOn: string;
+            method: string;
+            source: 'merchant' | 'client_report' | 'online' | 'import';
+            status: 'pending' | 'confirmed' | 'rejected' | 'reversed';
+            kind: 'regular' | 'down_payment';
+            createdAt: string;
+            receivedById: string | null;
+            receivedByName: string | null;
+            comment: string | null;
+            rejectReason: string | null;
+            reversedAt: string | null;
+            reversalCode: 'wrong_amount' | 'wrong_contract' | 'duplicate' | 'not_received' | 'other' | null;
+            reversalReason: string | null;
+            hasEvidence: boolean;
+            allocations: Array<{
+                seq: number;
+                amountKop: number;
+            }>;
+            canReverse: boolean;
+        };
+        remainingKop: number;
+        completed: boolean;
+        receiptSent: boolean;
+        replay: boolean;
+    };
+};
+
+export type ReversePaymentResponse = ReversePaymentResponses[keyof ReversePaymentResponses];
+
+export type DecidePaymentClaimData = {
+    body: {
+        decision: 'confirm' | 'reject';
+        reason?: string | null;
+    };
+    path: {
+        paymentId: string;
+    };
+    query?: never;
+    url: '/v1/org/payments/{paymentId}/claim';
+};
+
+export type DecidePaymentClaimErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type DecidePaymentClaimError = DecidePaymentClaimErrors[keyof DecidePaymentClaimErrors];
+
+export type DecidePaymentClaimResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        payment: {
+            id: string;
+            contractId: string;
+            amountKop: number;
+            paidOn: string;
+            method: string;
+            source: 'merchant' | 'client_report' | 'online' | 'import';
+            status: 'pending' | 'confirmed' | 'rejected' | 'reversed';
+            kind: 'regular' | 'down_payment';
+            createdAt: string;
+            receivedById: string | null;
+            receivedByName: string | null;
+            comment: string | null;
+            rejectReason: string | null;
+            reversedAt: string | null;
+            reversalCode: 'wrong_amount' | 'wrong_contract' | 'duplicate' | 'not_received' | 'other' | null;
+            reversalReason: string | null;
+            hasEvidence: boolean;
+            allocations: Array<{
+                seq: number;
+                amountKop: number;
+            }>;
+            canReverse: boolean;
+        };
+        remainingKop: number;
+        completed: boolean;
+        receiptSent: boolean;
+        replay: boolean;
+    };
+};
+
+export type DecidePaymentClaimResponse = DecidePaymentClaimResponses[keyof DecidePaymentClaimResponses];
+
+export type GetPaymentEvidenceData = {
+    body?: never;
+    path: {
+        paymentId: string;
+    };
+    query?: never;
+    url: '/v1/org/payments/{paymentId}/evidence';
+};
+
+export type GetPaymentEvidenceErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetPaymentEvidenceError = GetPaymentEvidenceErrors[keyof GetPaymentEvidenceErrors];
+
+export type GetPaymentEvidenceResponses = {
+    /**
+     * Картинка (JPEG, PNG или WebP)
+     */
+    200: unknown;
+};
+
+export type GetTodayData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/today';
+};
+
+export type GetTodayErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetTodayError = GetTodayErrors[keyof GetTodayErrors];
+
+export type GetTodayResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        date: string;
+        claims: Array<{
+            paymentId: string;
+            contractId: string;
+            number: string;
+            client: {
+                personId: string;
+                lastName: string;
+                firstName: string;
+                phone: string | null;
+            };
+            amountKop: number;
+            method: string;
+            paidOn: string;
+            comment: string | null;
+            hasEvidence: boolean;
+            createdAt: string;
+        }>;
+        overdue: Array<{
+            contractId: string;
+            number: string;
+            client: {
+                personId: string;
+                lastName: string;
+                firstName: string;
+                phone: string | null;
+            };
+            dueKop: number;
+            dueDate: string | null;
+            overdueKop: number;
+            overdueDays: number;
+            remainingKop: number;
+        }>;
+        dueToday: Array<{
+            contractId: string;
+            number: string;
+            client: {
+                personId: string;
+                lastName: string;
+                firstName: string;
+                phone: string | null;
+            };
+            dueKop: number;
+            dueDate: string | null;
+            overdueKop: number;
+            overdueDays: number;
+            remainingKop: number;
+        }>;
+        total: {
+            amountKop: number;
+            count: number;
+        };
+    };
+};
+
+export type GetTodayResponse = GetTodayResponses[keyof GetTodayResponses];
+
+export type GetCashDayData = {
+    body?: never;
+    path?: never;
+    query?: {
+        date?: string;
+    };
+    url: '/v1/org/cash';
+};
+
+export type GetCashDayErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetCashDayError = GetCashDayErrors[keyof GetCashDayErrors];
+
+export type GetCashDayResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        date: string;
+        onlyOwn: boolean;
+        totalKop: number;
+        count: number;
+        reversedKop: number;
+        reversedCount: number;
+        byMethod: Array<{
+            method: string;
+            amountKop: number;
+            count: number;
+        }>;
+        byStaff: Array<{
+            userId: string;
+            name: string | null;
+            role: string | null;
+            amountKop: number;
+            count: number;
+        }>;
+    };
+};
+
+export type GetCashDayResponse = GetCashDayResponses[keyof GetCashDayResponses];
+
+export type ClaimPaymentData = {
+    body: {
+        amountKop: number;
+        method: 'card_transfer' | 'bank_transfer';
+        paidOn: string;
+        comment?: string | null;
+        screenshot?: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/contracts/{id}/payment-claims';
+};
+
+export type ClaimPaymentErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ClaimPaymentError = ClaimPaymentErrors[keyof ClaimPaymentErrors];
+
+export type ClaimPaymentResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        paymentId: string;
+    };
+};
+
+export type ClaimPaymentResponse = ClaimPaymentResponses[keyof ClaimPaymentResponses];
 
 export type ListProductsData = {
     body?: never;

@@ -67,6 +67,7 @@ function toTariff(t: TariffRaw): TariffDto {
     paymentRoundKop: t.paymentRoundKop as TariffDto["paymentRoundKop"],
     equalPayments: t.equalPayments,
     graceDays: 3,
+    allocationOrder: "fifo",
     guarantorsRequired: 0,
     appliesTo: "all",
     productCount: 0,

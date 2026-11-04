@@ -28,7 +28,8 @@ const args = Object.fromEntries(
 );
 const BASE = args.base ?? "http://127.0.0.1:4190";
 const RUNS = Number(args.runs ?? 20);
-const SCENARIOS = (args.scenario ?? "all") === "all" ? ["print", "tabs", "reload"] : [args.scenario];
+const SCENARIOS =
+  (args.scenario ?? "all") === "all" ? ["print", "tabs", "reload"] : [args.scenario];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const step = (...a) => process.env.STEPS && console.log("   шаг:", ...a);
 const T0 = Date.now();
@@ -190,7 +191,9 @@ async function runTabs(browser, run) {
     await clickText(second, "Клиенты").catch(() => {});
     await sleep(1500);
     const out = [await onLogin(first), await onLogin(second)];
-    return out.some(Boolean) ? `вышли (${out.map((x) => (x ? "вход" : "ок")).join(", ")})` : "в кабинете";
+    return out.some(Boolean)
+      ? `вышли (${out.map((x) => (x ? "вход" : "ок")).join(", ")})`
+      : "в кабинете";
   } finally {
     await ctx.close();
   }
@@ -205,7 +208,9 @@ async function runReload(browser, run) {
   try {
     await signIn(page);
     // Как продавец, дважды нажавший «Обновить» на медленной связи.
-    const refreshing = page.waitForRequest((r) => r.url().endsWith("/v1/auth/refresh"), { timeout: 20_000 });
+    const refreshing = page.waitForRequest((r) => r.url().endsWith("/v1/auth/refresh"), {
+      timeout: 20_000,
+    });
     await page.reload({ waitUntil: "domcontentloaded" });
     await refreshing;
     await page.reload({ waitUntil: "networkidle0" });

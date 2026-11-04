@@ -1,0 +1,10 @@
+[Unit]
+Description=Рассрочка · демо: ночной пересчёт просрочки (04 §9.1)
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/rasrochka-demo/current/apps/api
+EnvironmentFile=/opt/rasrochka-demo/env
+ExecStart=/opt/rasrochka-demo/current/apps/api/node_modules/.bin/tsx scripts/overdue-nightly.ts
+Nice=10

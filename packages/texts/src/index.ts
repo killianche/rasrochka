@@ -15,6 +15,7 @@ import { errors } from "./ru/errors";
 import { imports } from "./ru/imports";
 import { native } from "./ru/native";
 import { org } from "./ru/org";
+import { cash, payments, today } from "./ru/payments";
 import { phonePhoto } from "./ru/phonePhoto";
 import { photos } from "./ru/photos";
 import { products } from "./ru/products";
@@ -42,6 +43,9 @@ export const ru = {
   states,
   clients,
   contracts,
+  payments,
+  today,
+  cash,
   native,
   core,
 } as const;

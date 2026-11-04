@@ -1,0 +1,715 @@
+// Платежи и касса (E1.5, D-076; docs/12 §3.4). Пишут только функции базы 0017
+// (security definer). Разнесение считает ядро (allocate, replayPayments) по
+// порядку из снимка условий договора; база сверяет суммы. Чек клиенту — SMS
+// после записи (notify/sms.ts), текст — packages/texts.
+//
+//   GET  /v1/org/contracts/:id/payments       платежи договора с разнесением
+//   POST /v1/org/contracts/:id/payments       принять (Idempotency-Key)
+//   POST /v1/org/payments/:paymentId/reverse  сторно с причиной
+//   POST /v1/org/payments/:paymentId/claim    «я оплатил»: подтвердить / не нашёл
+//   GET  /v1/org/payments/:paymentId/evidence скриншот перевода
+//   GET  /v1/org/today                        «Сегодня»
+//   GET  /v1/org/cash?date=                   касса за день по сотрудникам
+//   POST /v1/me/contracts/:id/payment-claims  покупатель: «я оплатил»
+
+import { createHash, randomUUID } from "node:crypto";
+import {
+  cashQuerySchema,
+  cashResponseSchema,
+  contractIdParamsSchema,
+  type PaymentDto,
+  paymentAcceptBodySchema,
+  paymentClaimBodySchema,
+  paymentClaimDecideBodySchema,
+  paymentClaimResponseSchema,
+  paymentIdParamsSchema,
+  paymentListResponseSchema,
+  paymentResultSchema,
+  paymentReverseBodySchema,
+  todayResponseSchema,
+} from "@rasrochka/contracts";
+import {
+  type AllocationOrder,
+  allocate,
+  CoreError,
+  formatRub,
+  type InstallmentRow,
+  replayPayments,
+} from "@rasrochka/core";
+import { CASH, PAYMENTS, type ReverseReason } from "@rasrochka/rules";
+import { formatDate, t } from "@rasrochka/texts";
+import { sql } from "drizzle-orm";
+import type { FastifyRequest, onRequestHookHandler } from "fastify";
+import type { FastifyPluginAsyncZod, ZodTypeProvider } from "fastify-type-provider-zod";
+import { z } from "zod";
+import { authOf } from "../auth/authenticate";
+import type { RequestAuth } from "../auth/service";
+import type { DbTx } from "../db/client";
+import { sqlState } from "../db/sql-state";
+import { sniffImage } from "../files/signed-url";
+import type { FileStorage } from "../files/storage";
+import { ApiError, errorResponseSchema } from "../http/errors";
+import { staffOf } from "../http/staff";
+import type { SmsSender } from "../notify/sms";
+import { BEARER } from "./auth";
+
+const errors = {
+  400: errorResponseSchema,
+  401: errorResponseSchema,
+  403: errorResponseSchema,
+  404: errorResponseSchema,
+  409: errorResponseSchema,
+  412: errorResponseSchema,
+  422: errorResponseSchema,
+} as const;
+
+const P = t.api.payments;
+const notFound = () => new ApiError(404, "payment.not_found", P.notFound);
+
+/** Отказы функций 0017 — в ответы API. */
+const DB_ERRORS: Record<string, () => ApiError> = {
+  "42501": () => new ApiError(403, "payment.not_allowed", P.notAllowed),
+  "22023": () => new ApiError(400, "payment.invalid", t.api.request.invalid),
+  RS404: notFound,
+  RS412: () => new ApiError(412, "payment.wrong_state", P.wrongState),
+  RSC03: () => new ApiError(409, "payment.key_reused", P.keyReused),
+  RSP01: () => new ApiError(409, "payment.allocation_mismatch", P.allocationMismatch),
+  RSP02: () => new ApiError(422, "payment.exceeds_remaining", P.exceeds),
+  RSP03: () => new ApiError(422, "payment.over_next", P.overNext),
+  RSP04: () => new ApiError(403, "payment.reverse_not_own", P.reverseNotOwn),
+  RSP05: () => new ApiError(403, "payment.reverse_too_late", P.reverseTooLate),
+  RSP06: () => new ApiError(400, "payment.reason_required", P.reasonRequired),
+  RSP07: () => new ApiError(403, "payment.not_client", P.claimNotClient),
+};
+
+function rethrow(error: unknown): never {
+  if (error instanceof ApiError) throw error;
+  const known = DB_ERRORS[sqlState(error) ?? ""];
+  throw known ? known() : error;
+}
+
+/** Ключ повтора из заголовка (не в схеме: сгенерированный клиент проверял бы Headers как объект). */
+function idempotencyKey(request: FastifyRequest): string {
+  const raw = request.headers["idempotency-key"];
+  const key = typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(key)) {
+    throw new ApiError(400, "payment.idempotency_required", t.api.contracts.idempotencyRequired);
+  }
+  return key;
+}
+
+type Json = Record<string, unknown>;
+const num = (v: unknown) => Number(v ?? 0);
+const big = (v: unknown) => BigInt(String(v ?? 0));
+const str = (v: unknown) => (v === null || v === undefined ? null : String(v));
+const iso = (v: unknown) => new Date(String(v)).toISOString();
+const day = (v: unknown) => String(v).slice(0, 10);
+
+/** Сегодня по Москве (04 §10). */
+const mskToday = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date());
+const daysBefore = (date: string, days: number) =>
+  new Date(Date.parse(`${date}T00:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10);
+
+/** Может ли этот сотрудник сделать сторно платежа (PAYMENTS.reverse). */
+function canReverse(auth: RequestAuth, p: Json): boolean {
+  if (p.status !== "confirmed" || p.kind !== "regular" || auth.role === null) return false;
+  const { anyRoles, ownRoles, ownDays } = PAYMENTS.reverse;
+  if (anyRoles.includes(auth.role)) return true;
+  return (
+    ownRoles.includes(auth.role) &&
+    p.received_by === auth.userId &&
+    day(p.paid_on) >= daysBefore(mskToday(), ownDays)
+  );
+}
+
+const PAYMENT_SELECT = sql`
+  select p.id, p.contract_id, p.amount, p.paid_on, p.method, p.source, p.status, p.kind,
+         p.created_at, p.received_by, u.display_name as received_by_name, p.comment,
+         p.reject_reason, p.reversed_at, p.reversal_code, p.reversal_reason,
+         p.evidence_file_id is not null as has_evidence,
+         coalesce((select jsonb_agg(jsonb_build_object('seq', i.seq, 'amountKop', a.amount) order by i.seq)
+                     from public.payment_allocations a join public.installments i on i.id = a.installment_id
+                    where a.payment_id = p.id), '[]'::jsonb) as allocations
+    from public.payments p left join public.users u on u.id = p.received_by`;
+
+function toPayment(auth: RequestAuth, r: Json): PaymentDto {
+  return {
+    id: String(r.id),
+    contractId: String(r.contract_id),
+    amountKop: num(r.amount),
+    paidOn: day(r.paid_on),
+    method: String(r.method),
+    source: r.source as PaymentDto["source"],
+    status: r.status as PaymentDto["status"],
+    kind: r.kind as PaymentDto["kind"],
+    createdAt: iso(r.created_at),
+    receivedById: str(r.received_by),
+    receivedByName: str(r.received_by_name),
+    comment: str(r.comment),
+    rejectReason: str(r.reject_reason),
+    reversedAt: r.reversed_at ? iso(r.reversed_at) : null,
+    reversalCode: (r.reversal_code as ReverseReason | null) ?? null,
+    reversalReason: str(r.reversal_reason),
+    hasEvidence: Boolean(r.has_evidence),
+    allocations: (r.allocations as { seq: number; amountKop: number }[]).map((a) => ({
+      seq: num(a.seq),
+      amountKop: num(a.amountKop),
+    })),
+    canReverse: canReverse(auth, r),
+  };
+}
+
+async function loadPayment(tx: DbTx, auth: RequestAuth, id: string): Promise<PaymentDto> {
+  const { rows } = await tx.execute<Json>(sql`${PAYMENT_SELECT} where p.id = ${id}::uuid`);
+  const row = rows[0];
+  if (row === undefined) throw notFound();
+  return toPayment(auth, row);
+}
+
+/** Договор своего магазина для расчёта: остаток, порядок разнесения, график. */
+interface ContractState {
+  id: string;
+  number: string;
+  status: string;
+  remaining: bigint;
+  orgName: string;
+  order: AllocationOrder;
+  rows: InstallmentRow[];
+}
+
+async function contractState(tx: DbTx, contractId: string): Promise<ContractState> {
+  const { rows } = await tx.execute<Json>(sql`
+    select c.id, c.number, c.status, c.remaining_total, o.name as org_name,
+           coalesce(c.tariff_snapshot ->> 'allocationOrder', 'fifo') as allocation_order,
+           coalesce((select jsonb_agg(jsonb_build_object('seq', i.seq, 'due', i.due_date,
+                                       'amount', i.amount - i.waived_amount, 'paid', i.paid_amount)
+                                     order by i.due_date, i.seq)
+                       from public.installments i where i.contract_id = c.id and i.is_active), '[]'::jsonb)
+             as installments
+      from public.contracts c join public.orgs o on o.id = c.org_id
+     where c.id = ${contractId}::uuid`);
+  const c = rows[0];
+  if (c === undefined) throw new ApiError(404, "contract.not_found", t.api.contracts.notFound);
+  return {
+    id: String(c.id),
+    number: String(c.number),
+    status: String(c.status),
+    remaining: big(c.remaining_total),
+    orgName: String(c.org_name),
+    order: c.allocation_order === "from_end" ? "from_end" : "fifo",
+    rows: (c.installments as Json[]).map((i) => ({
+      seq: num(i.seq),
+      due: day(i.due),
+      amount: big(i.amount),
+      paid: big(i.paid),
+    })),
+  };
+}
+
+/** Разнести сумму ядром; больше остатка — отказ языком ядра. */
+function allocationsFor(state: ContractState, amount: bigint) {
+  try {
+    return allocate(state.rows, amount, state.order).allocations.map((a) => ({
+      seq: a.seq,
+      amount: Number(a.amount),
+    }));
+  } catch (error) {
+    if (error instanceof CoreError) {
+      throw new ApiError(422, "payment.exceeds_remaining", P.exceeds, [
+        { field: "body.amountKop", code: error.code, message: error.message },
+      ]);
+    }
+    throw error;
+  }
+}
+
+function receiptText(state: ContractState, amount: bigint): string {
+  const left = state.remaining - amount;
+  return left === 0n
+    ? t.payments.receipt.smsPaidOff(formatRub(amount), state.orgName, state.number)
+    : t.payments.receipt.sms(formatRub(amount), state.orgName, state.number, formatRub(left));
+}
+
+export interface PaymentRoutesOptions {
+  authenticate: onRequestHookHandler;
+  storage: FileStorage;
+  sms: SmsSender | null;
+}
+
+export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async (
+  app,
+  { authenticate, storage, sms },
+) => {
+  /** Отправить чек из очереди и отметить итог; сбой отправки платёж не отменяет. */
+  const sendReceipt = async (request: FastifyRequest, notificationId: string | null) => {
+    if (notificationId === null || sms === null) return false;
+    const { rows } = await request.withRls((tx) =>
+      tx.execute<Json>(sql`select n.phone, n.payload ->> 'text' as text from public.notifications n
+                            where n.id = ${notificationId}::uuid`),
+    );
+    const n = rows[0];
+    if (n === undefined) return false;
+    const result = await sms
+      .send(String(n.phone), String(n.text))
+      .catch((e: unknown) => ({ ok: false, providerId: undefined, error: String(e) }));
+    await request
+      .withRls((tx) =>
+        tx.execute(sql`select public.payment_receipt_sent(${notificationId}::uuid, ${result.ok},
+                        ${result.providerId ?? null}, ${result.error ?? null})`),
+      )
+      .catch((e: unknown) => request.log.warn({ err: e }, "чек: не отмечен"));
+    return result.ok;
+  };
+
+  /** Результат операции с платежом: сам платёж, остаток, чек. */
+  const resultOf = async (
+    request: FastifyRequest,
+    paymentId: string,
+    out: { notificationId: string | null; replay: boolean },
+  ) => {
+    const auth = authOf(request);
+    const receiptSent = await sendReceipt(request, out.notificationId);
+    return request.withRls(async (tx) => {
+      const payment = await loadPayment(tx, auth, paymentId);
+      const { rows } = await tx.execute<Json>(
+        sql`select remaining_total, status from public.contracts where id = ${payment.contractId}::uuid`,
+      );
+      const c = rows[0] ?? {};
+      return {
+        payment,
+        remainingKop: num(c.remaining_total),
+        completed: c.status === "completed",
+        receiptSent,
+        replay: out.replay,
+      };
+    });
+  };
+
+  await app.register(async (scope) => {
+    const org = scope.withTypeProvider<ZodTypeProvider>();
+    org.addHook("onRequest", authenticate);
+
+    org.get(
+      "/org/contracts/:id/payments",
+      {
+        config: { action: "contracts.view" },
+        schema: {
+          operationId: "listContractPayments",
+          tags: ["payments"],
+          summary: "Платежи договора с разнесением; canReverse — можно ли этому сотруднику сторно",
+          security: BEARER,
+          params: contractIdParamsSchema,
+          response: { 200: paymentListResponseSchema, ...errors },
+        },
+      },
+      async (request) => {
+        const auth = authOf(request);
+        const { rows } = await request.withRls((tx) =>
+          tx.execute<Json>(sql`${PAYMENT_SELECT} where p.contract_id = ${request.params.id}::uuid
+                                order by p.created_at desc, p.id`),
+        );
+        return { items: rows.map((r) => toPayment(auth, r)) };
+      },
+    );
+
+    org.post(
+      "/org/contracts/:id/payments",
+      {
+        config: { action: "payments.accept" },
+        schema: {
+          operationId: "acceptPayment",
+          tags: ["payments"],
+          summary:
+            "Принять платёж: сумма не больше остатка, разнесение — по условиям договора; чек клиенту SMS",
+          description:
+            "Обязателен заголовок Idempotency-Key (UUID, один на нажатие «Принять»). Повтор с тем же ключом, суммой и способом — тот же платёж (replay: true); с другими — 409 payment.key_reused.",
+          security: BEARER,
+          params: contractIdParamsSchema,
+          body: paymentAcceptBodySchema,
+          response: { 200: paymentResultSchema, ...errors },
+        },
+      },
+      async (request) => {
+        staffOf(authOf(request));
+        const key = idempotencyKey(request);
+        const amount = BigInt(request.body.amountKop);
+        // Две разные оплаты одного договора одновременно: вторая считала
+        // разнесение до первой — база откажет (RSP01), считаем ещё раз.
+        for (let attempt = 0; ; attempt += 1) {
+          try {
+            const out = await request.withRls(async (tx) => {
+              const state = await contractState(tx, request.params.id);
+              const allocations =
+                state.status === "active" && amount <= state.remaining
+                  ? allocationsFor(state, amount)
+                  : [];
+              const { rows } = await tx.execute<{ r: Json }>(
+                sql`select public.payment_accept(${state.id}::uuid, ${amount}, ${request.body.method},
+                      ${key}::uuid, ${JSON.stringify(allocations)}::jsonb,
+                      ${request.body.comment ?? null}, ${receiptText(state, amount)}) as r`,
+              );
+              return rows[0]?.r ?? {};
+            });
+            return await resultOf(request, String(out.paymentId), {
+              notificationId: str(out.notificationId),
+              replay: Boolean(out.replay),
+            });
+          } catch (error) {
+            if (attempt === 0 && sqlState(error) === "RSP01") continue;
+            rethrow(error);
+          }
+        }
+      },
+    );
+
+    org.post(
+      "/org/payments/:paymentId/reverse",
+      {
+        config: { action: "payments.reverse" },
+        schema: {
+          operationId: "reversePayment",
+          tags: ["payments"],
+          summary:
+            "Сторно с причиной: платёж остаётся в журнале, остальные платежи разносятся заново; клиенту SMS",
+          security: BEARER,
+          params: paymentIdParamsSchema,
+          body: paymentReverseBodySchema,
+          response: { 200: paymentResultSchema, ...errors },
+        },
+      },
+      async (request) => {
+        const auth = authOf(request);
+        staffOf(auth);
+        const { paymentId } = request.params;
+        const { reason, text } = request.body;
+        if (PAYMENTS.reverse.textRequiredFor.includes(reason) && !text) {
+          throw new ApiError(400, "payment.reason_required", P.reasonRequired, [
+            { field: "body.text", code: "required", message: P.reasonRequired },
+          ]);
+        }
+        const out = await request
+          .withRls(async (tx) => {
+            const { rows } = await tx.execute<Json>(
+              sql`select contract_id, amount, paid_on from public.payments where id = ${paymentId}::uuid`,
+            );
+            const target = rows[0];
+            if (target === undefined) throw notFound();
+            const state = await contractState(tx, String(target.contract_id));
+            const { rows: others } = await tx.execute<Json>(
+              sql`select id, amount from public.payments
+                   where contract_id = ${state.id}::uuid and status = 'confirmed' and kind = 'regular'
+                     and id <> ${paymentId}::uuid
+                   order by created_at, id`,
+            );
+            const replay = replayPayments(
+              state.rows,
+              others.map((p) => ({ id: String(p.id), amount: big(p.amount) })),
+              state.order,
+            );
+            const allocations = Object.fromEntries(
+              replay.payments.map((p) => [
+                p.id,
+                p.allocations.map((a) => ({ seq: a.seq, amount: Number(a.amount) })),
+              ]),
+            );
+            const label = text || t.payments.reverse.reasons[reason];
+            const notice = t.payments.receipt.reversedSms(
+              formatRub(big(target.amount)),
+              formatDate(day(target.paid_on)),
+              state.orgName,
+              label,
+            );
+            const res = await tx.execute<{ r: Json }>(
+              sql`select public.payment_reverse(${paymentId}::uuid, ${reason}, ${text ?? null},
+                    ${JSON.stringify(allocations)}::jsonb, ${notice}) as r`,
+            );
+            return res.rows[0]?.r ?? {};
+          })
+          .catch(rethrow);
+        return resultOf(request, paymentId, {
+          notificationId: str(out.notificationId),
+          replay: false,
+        });
+      },
+    );
+
+    org.post(
+      "/org/payments/:paymentId/claim",
+      {
+        config: { action: "payments.confirmClaim" },
+        schema: {
+          operationId: "decidePaymentClaim",
+          tags: ["payments"],
+          summary:
+            "«Клиент сообщил об оплате»: подтвердить (разнесение, чек) или «не нашёл» с причиной",
+          security: BEARER,
+          params: paymentIdParamsSchema,
+          body: paymentClaimDecideBodySchema,
+          response: { 200: paymentResultSchema, ...errors },
+        },
+      },
+      async (request) => {
+        staffOf(authOf(request));
+        const { paymentId } = request.params;
+        const confirm = request.body.decision === "confirm";
+        if (!confirm && !request.body.reason) {
+          throw new ApiError(400, "payment.reason_required", P.reasonRequired, [
+            { field: "body.reason", code: "required", message: P.reasonRequired },
+          ]);
+        }
+        const out = await request
+          .withRls(async (tx) => {
+            const { rows } = await tx.execute<Json>(
+              sql`select contract_id, amount, status from public.payments where id = ${paymentId}::uuid`,
+            );
+            const target = rows[0];
+            if (target === undefined) throw notFound();
+            const state = await contractState(tx, String(target.contract_id));
+            const amount = big(target.amount);
+            const pending = target.status === "pending";
+            const allocations =
+              confirm && pending && state.status === "active" && amount <= state.remaining
+                ? allocationsFor(state, amount)
+                : [];
+            const res = await tx.execute<{ r: Json }>(
+              sql`select public.payment_claim_decide(${paymentId}::uuid, ${confirm},
+                    ${request.body.reason ?? null}, ${JSON.stringify(allocations)}::jsonb,
+                    ${confirm ? receiptText(state, amount) : null}) as r`,
+            );
+            return res.rows[0]?.r ?? {};
+          })
+          .catch(rethrow);
+        return resultOf(request, paymentId, {
+          notificationId: str(out.notificationId),
+          replay: Boolean(out.replay),
+        });
+      },
+    );
+
+    org.get(
+      "/org/payments/:paymentId/evidence",
+      {
+        config: { action: "payments.confirmClaim" },
+        schema: {
+          operationId: "getPaymentEvidence",
+          tags: ["payments"],
+          summary: "Скриншот перевода, который прислал покупатель",
+          security: BEARER,
+          params: paymentIdParamsSchema,
+          response: {
+            200: z.any().meta({ description: "Картинка (JPEG, PNG или WebP)" }),
+            ...errors,
+          },
+        },
+      },
+      async (request, reply) => {
+        const { rows } = await request.withRls((tx) =>
+          tx.execute<Json>(sql`select f.key, f.mime from public.payments p
+                                 join public.files f on f.id = p.evidence_file_id
+                                where p.id = ${request.params.paymentId}::uuid`),
+        );
+        const file = rows[0];
+        if (file === undefined) throw notFound();
+        const bytes = await storage.get(String(file.key));
+        if (bytes === null) throw notFound();
+        return reply
+          .header("content-type", String(file.mime))
+          .header("cache-control", "no-store, private")
+          .header("x-content-type-options", "nosniff")
+          .send(bytes);
+      },
+    );
+
+    org.get(
+      "/org/today",
+      {
+        config: { action: "today.view" },
+        schema: {
+          operationId: "getToday",
+          tags: ["payments"],
+          summary: "«Сегодня»: сообщили об оплате, просрочка, ждём сегодня, итог дня",
+          security: BEARER,
+          response: { 200: todayResponseSchema, ...errors },
+        },
+      },
+      async (request) => {
+        const auth = authOf(request);
+        const staff = staffOf(auth);
+        const today = mskToday();
+        const allStaff = CASH.allStaffRoles.includes(staff.role);
+        return request.withRls(async (tx) => {
+          const { rows } = await tx.execute<{ j: Json }>(sql`select public.org_today() as j`);
+          const j = rows[0]?.j ?? {};
+          const { rows: totals } = await tx.execute<Json>(sql`
+            select coalesce(sum(p.amount), 0) as amount, count(*) as n from public.payments p
+             where p.status = 'confirmed' and p.paid_on = ${today}::date
+               and (${allStaff} or p.received_by = ${staff.userId}::uuid)`);
+          type Client = {
+            personId: string;
+            lastName: string;
+            firstName: string;
+            phone: string | null;
+          };
+          const row = (c: Json) => ({
+            contractId: String(c.contractId),
+            number: String(c.number),
+            client: c.client as Client,
+            dueKop: num(c.overdueKop) > 0 ? num(c.overdueKop) : num(c.nextDueKop),
+            dueDate: c.nextDueDate ? day(c.nextDueDate) : null,
+            overdueKop: num(c.overdueKop),
+            overdueDays: num(c.overdueDays),
+            remainingKop: num(c.remainingKop),
+          });
+          const contracts = (j.contracts as Json[]) ?? [];
+          return {
+            date: today,
+            claims: ((j.claims as Json[]) ?? []).map((c) => ({
+              paymentId: String(c.paymentId),
+              contractId: String(c.contractId),
+              number: String(c.number),
+              client: c.client as Client,
+              amountKop: num(c.amountKop),
+              method: String(c.method),
+              paidOn: day(c.paidOn),
+              comment: str(c.comment),
+              hasEvidence: Boolean(c.hasEvidence),
+              createdAt: iso(c.createdAt),
+            })),
+            overdue: contracts.filter((c) => num(c.overdueKop) > 0).map(row),
+            dueToday: contracts.filter((c) => num(c.overdueKop) === 0).map(row),
+            total: { amountKop: num(totals[0]?.amount), count: num(totals[0]?.n) },
+          };
+        });
+      },
+    );
+
+    org.get(
+      "/org/cash",
+      {
+        config: { action: "cash.view" },
+        schema: {
+          operationId: "getCashDay",
+          tags: ["payments"],
+          summary:
+            "Касса за день: принято по способам и по сотрудникам, сторно; не владельцу — только свои",
+          security: BEARER,
+          querystring: cashQuerySchema,
+          response: { 200: cashResponseSchema, ...errors },
+        },
+      },
+      async (request) => {
+        const staff = staffOf(authOf(request));
+        const date = request.query.date ?? mskToday();
+        const onlyOwn = !CASH.allStaffRoles.includes(staff.role);
+        const own = sql`(${!onlyOwn} or p.received_by = ${staff.userId}::uuid)`;
+        return request.withRls(async (tx) => {
+          const { rows: staffRows } = await tx.execute<Json>(sql`
+            select p.received_by, u.display_name, m.role, sum(p.amount) as amount, count(*) as n
+              from public.payments p
+              left join public.users u on u.id = p.received_by
+              left join public.org_members m on m.org_id = p.org_id and m.user_id = p.received_by
+             where p.status = 'confirmed' and p.paid_on = ${date}::date and p.received_by is not null and ${own}
+             group by p.received_by, u.display_name, m.role order by sum(p.amount) desc`);
+          const { rows: methods } = await tx.execute<Json>(sql`
+            select p.method, sum(p.amount) as amount, count(*) as n from public.payments p
+             where p.status = 'confirmed' and p.paid_on = ${date}::date and ${own}
+             group by p.method order by sum(p.amount) desc`);
+          const { rows: reversed } = await tx.execute<Json>(sql`
+            select coalesce(sum(p.amount), 0) as amount, count(*) as n from public.payments p
+             where p.status = 'reversed' and p.paid_on = ${date}::date and ${own}`);
+          const totalKop = methods.reduce((s, m) => s + num(m.amount), 0);
+          const count = methods.reduce((s, m) => s + num(m.n), 0);
+          return {
+            date,
+            onlyOwn,
+            totalKop,
+            count,
+            reversedKop: num(reversed[0]?.amount),
+            reversedCount: num(reversed[0]?.n),
+            byMethod: methods.map((m) => ({
+              method: String(m.method),
+              amountKop: num(m.amount),
+              count: num(m.n),
+            })),
+            byStaff: staffRows.map((s) => ({
+              userId: String(s.received_by),
+              name: str(s.display_name),
+              role: str(s.role),
+              amountKop: num(s.amount),
+              count: num(s.n),
+            })),
+          };
+        });
+      },
+    );
+  });
+
+  await app.register(async (scope) => {
+    const me = scope.withTypeProvider<ZodTypeProvider>();
+    me.addHook("onRequest", authenticate);
+
+    me.post(
+      "/me/contracts/:id/payment-claims",
+      {
+        bodyLimit: Math.ceil(PAYMENTS.claimFileMaxBytes * 1.4),
+        schema: {
+          operationId: "claimPayment",
+          tags: ["payments"],
+          summary:
+            "Покупатель: «я оплатил» переводом, со скриншотом; магазин подтвердит или отклонит",
+          description: "Обязателен заголовок Idempotency-Key (UUID, один на отправку).",
+          security: BEARER,
+          params: contractIdParamsSchema,
+          body: paymentClaimBodySchema,
+          response: { 200: paymentClaimResponseSchema, ...errors },
+        },
+      },
+      async (request) => {
+        const auth = authOf(request);
+        if (auth.surface !== "client")
+          throw new ApiError(403, "payment.not_client", P.claimNotClient);
+        const key = idempotencyKey(request);
+        const { amountKop, method, paidOn, comment, screenshot } = request.body;
+        let file: {
+          id: string;
+          key: string;
+          mime: string;
+          size: number;
+          sha: string;
+          bytes: Buffer;
+        } | null = null;
+        if (screenshot) {
+          const bytes = Buffer.from(screenshot, "base64");
+          const mime = sniffImage(bytes);
+          if (mime === null || bytes.length > PAYMENTS.claimFileMaxBytes) {
+            throw new ApiError(400, "payment.claim_file", P.claimFile);
+          }
+          const id = randomUUID();
+          file = {
+            id,
+            key: `payments/${request.params.id}/${id}`,
+            mime,
+            size: bytes.length,
+            sha: createHash("sha256").update(bytes).digest("hex"),
+            bytes,
+          };
+          // Файл — до записи в базе: строка files без байтов хуже лишнего файла.
+          await storage.put(file.key, file.bytes);
+        }
+        const paymentId = await request
+          .withRls(async (tx) => {
+            const { rows } = await tx.execute<{ id: string }>(
+              sql`select public.payment_claim(${request.params.id}::uuid, ${amountKop}, ${method},
+                    ${key}::uuid, ${paidOn}::date, ${file?.id ?? null}::uuid, ${file?.key ?? null},
+                    ${file?.mime ?? null}, ${file?.size ?? null}, ${file?.sha ?? null},
+                    ${comment ?? null}) as id`,
+            );
+            return String(rows[0]?.id);
+          })
+          .catch(rethrow);
+        return { paymentId };
+      },
+    );
+  });
+};

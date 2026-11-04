@@ -959,6 +959,12 @@ function Advanced({
             onChange={(graceDays) => update({ graceDays })}
           />
         </div>
+        <Check
+          checked={draft.allocationOrder === "from_end"}
+          onChange={(fromEnd) => update({ allocationOrder: fromEnd ? "from_end" : "fifo" })}
+        >
+          {t.tariffs.editor.advanced.allocationFromEnd}
+        </Check>
         <Check checked={draft.isActive} onChange={(isActive) => update({ isActive })}>
           {t.tariffs.editor.advanced.active}
         </Check>

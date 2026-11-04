@@ -237,9 +237,43 @@
   `t.domain.actionPhrase`. **Права:** `contracts.view`, `contracts.create`,
   `contracts.sign`, `contracts.cancel`, `contracts.overrideOverdue`,
   `contracts.documents` (PDF с паспортом),
-  `payments.record`. **Правила:** `CONTRACTS` (`packages/rules/src/contracts.ts`:
+  `payments.accept`. **Правила:** `CONTRACTS` (`packages/rules/src/contracts.ts`:
   подтверждение, паспорт, поручитель, лимиты, номер, запрещённые товары, срок
   ссылки), `ORG_STATUS_RULES.*.paymentsRecord`.
+
+## Платежи и касса (E1.5, D-076)
+
+- **Ядро:** `packages/core/src/installments/allocate.ts` — `allocate` (приём, FIFO /
+  «с конца»), `replayPayments` (сторно: остальные платежи заново); тесты —
+  `packages/core/test/installments.invariants.test.ts` (property: сумма до = сумма
+  после, сторно возвращает ровно сумму платежа).
+- **Порядок разнесения:** `allocationOrder` в условиях
+  (`packages/contracts/src/tariffs.ts`, `apps/api/src/tariffs/mapping.ts`, редактор
+  `features/tariffs/tariff-editor.tsx`) → снимок договора `tariff_snapshot`.
+- **База:** миграция `db/migrations/0017_payments.sql` — `payment_accept`,
+  `payment_reverse`, `payment_claim` (покупатель), `payment_claim_decide`,
+  `app_payment_allocate`, `app_contract_recalc` (выводимые поля и статусы строк),
+  `app_overdue_nightly` (00:05 по Москве), `payment_receipt_sent`, `org_today`,
+  `org_contract_list` (фильтры); триггеры сверки разнесения
+  `payments_allocation_balance`; `contract_activate` (право `payments.accept`).
+- **API:** `apps/api/src/routes/payments.ts` — `GET/POST /v1/org/contracts/:id/payments`,
+  `POST /v1/org/payments/:paymentId/reverse`, `…/claim`, `GET …/evidence`,
+  `GET /v1/org/today`, `GET /v1/org/cash?date=`, `POST /v1/me/contracts/:id/payment-claims`;
+  фильтры списка — `GET /v1/org/contracts?overdue=1&seller=&from=&to=`
+  (`routes/contracts.ts`); SMS-чек — `apps/api/src/notify/sms.ts`; коды ошибок базы —
+  `apps/api/src/db/sql-state.ts`.
+- **Ночной пересчёт:** функция `app_overdue_nightly()`; команда —
+  `pnpm --filter @rasrochka/api overdue:nightly`; таймер демо —
+  `deploy/demo/systemd/rasrochka-demo-overdue.*`.
+- **Правила:** `packages/rules/src/payments.ts` (`PAYMENTS`: способы, сторно — кто,
+  срок, причины; `CASH.allStaffRoles`), действия `payments.accept`,
+  `payments.reverse`, `payments.confirmClaim`, `cash.view`, `today.view`
+  (`permissions.ts`), `ORG_STATUS_RULES.*.paymentsRecord`.
+- **Тексты:** `t.payments` (приём, сторно, причины, чек SMS), `t.today`, `t.cash`
+  (`packages/texts/src/ru/payments.ts`), ошибки — `t.api.payments`.
+- **Тесты:** `apps/api/test/payments.test.ts` (приём, двойное нажатие, ключ с другой
+  суммой, остаток, «с конца», сторно и пересчёт, роли, статусы магазина, чужой
+  магазин, «я оплатил», «Сегодня», касса, инварианты базы, ночной пересчёт).
 
 ## Компоненты приложений (телефон)
 

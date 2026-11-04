@@ -96,6 +96,11 @@ const tariffFields = {
   paymentRoundKop: paymentRoundSchema,
   equalPayments: z.boolean(),
   graceDays: z.int().min(0).max(15),
+  /**
+   * Куда ложится то, что клиент принёс сверх очередного платежа (04 §6.2,
+   * D-020): fifo — на следующие платежи по датам; from_end — с конца графика.
+   */
+  allocationOrder: z.enum(["fifo", "from_end"]),
   guarantorsRequired: z.int().min(0).max(3),
   isActive: z.boolean(),
   /** «selected» — только для выбранных товаров; у них общие условия не считаются (D-068). */
@@ -118,6 +123,7 @@ export const tariffBodySchema = z.object({
   paymentRoundKop: tariffFields.paymentRoundKop.default(5000),
   equalPayments: tariffFields.equalPayments.default(false),
   graceDays: tariffFields.graceDays.default(3),
+  allocationOrder: tariffFields.allocationOrder.default("fifo"),
   guarantorsRequired: tariffFields.guarantorsRequired.default(0),
   isActive: tariffFields.isActive.default(true),
   appliesTo: tariffFields.appliesTo.default("all"),

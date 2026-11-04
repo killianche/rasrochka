@@ -60,3 +60,36 @@ export function allocate(
   }
   return { rows: next, allocations };
 }
+
+/** Платёж для повторного разнесения: в порядке приёма. */
+export interface ReplayPayment {
+  id: string;
+  amount: bigint;
+}
+
+export interface ReplayResult {
+  /** Строки графика после всех платежей. */
+  rows: InstallmentRow[];
+  /** Разнесение каждого платежа — в том же порядке, что на входе. */
+  payments: { id: string; allocations: Allocation[] }[];
+}
+
+/**
+ * Разнести платежи заново с пустого графика, по порядку приёма (сторно, 04
+ * §6.2): после отмены одного платежа остальные ложатся так, будто его не было.
+ * Оплачено в итоге = сумма платежей; сумма графика не меняется.
+ */
+export function replayPayments(
+  rows: readonly InstallmentRow[],
+  payments: readonly ReplayPayment[],
+  order: AllocationOrder = "fifo",
+): ReplayResult {
+  let current: InstallmentRow[] = rows.map((r) => ({ ...r, paid: 0n }));
+  const out: ReplayResult["payments"] = [];
+  for (const payment of payments) {
+    const result = allocate(current, payment.amount, order);
+    current = result.rows;
+    out.push({ id: payment.id, allocations: result.allocations });
+  }
+  return { rows: current, payments: out };
+}

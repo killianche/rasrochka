@@ -53,6 +53,7 @@ export interface TariffDraft {
   minMarkup: string;
   guarantors: number;
   graceDays: number;
+  allocationOrder: "fifo" | "from_end";
   isActive: boolean;
   /** «Для всех товаров» или «только для выбранных» (D-068). */
   appliesTo: "all" | "selected";
@@ -80,6 +81,7 @@ export const PRESET: TariffDraft = {
   minMarkup: "0",
   guarantors: 0,
   graceDays: 3,
+  allocationOrder: "fifo",
   isActive: true,
   appliesTo: "all",
 };
@@ -152,6 +154,7 @@ export function draftFromDto(dto: TariffDto): TariffDraft {
     minMarkup: rubText(dto.minMarkupKop),
     guarantors: dto.guarantorsRequired,
     graceDays: dto.graceDays,
+    allocationOrder: dto.allocationOrder,
     isActive: dto.isActive,
     appliesTo: dto.appliesTo,
   };
@@ -280,6 +283,7 @@ export function toBody(draft: TariffDraft): { body: TariffBody | null; errors: F
     paymentRoundKop: draft.paymentRound,
     equalPayments: draft.equalPayments,
     graceDays: draft.graceDays,
+    allocationOrder: draft.allocationOrder,
     guarantorsRequired: draft.guarantors,
     isActive: draft.isActive,
     appliesTo: draft.appliesTo,

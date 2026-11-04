@@ -1,0 +1,60 @@
+// Платежи и касса (E1.5, D-076). Умолчания выбраны без ответа владельца —
+// каждое меняется одной строкой; база читает то же через app_rule('payments.…'),
+// API и веб — отсюда.
+//
+//   «Кассир не принимает платежи»          → убрать "cashier" из payments.accept (permissions.ts)
+//   «Сторно своим — до трёх дней»          → PAYMENTS.reverse.ownDays: 2
+//   «Сторно только владельцу»              → PAYMENTS.reverse.ownRoles: []
+//   «Приостановленный не принимает»        → ORG_STATUS_RULES.suspended.paymentsRecord: false (org-status.ts)
+//   «Не больше очередного платежа»         → PAYMENTS.overNextAllowed: false
+//   «Кассу всех видит и продавец»          → CASH.allStaffRoles: добавить "manager"
+
+import type { OrgRole } from "./roles";
+
+/** Чем клиент заплатил — payments.method (0000_init.sql, check). */
+export const PAYMENT_METHODS = ["cash", "card_transfer", "bank_transfer", "terminal"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+/** Причина сторно — код; название — t.payments.reverseReasons. «other» — с текстом. */
+export const REVERSE_REASONS = [
+  "wrong_amount",
+  "wrong_contract",
+  "duplicate",
+  "not_received",
+  "other",
+] as const;
+export type ReverseReason = (typeof REVERSE_REASONS)[number];
+
+export const PAYMENTS = {
+  /** Способы приёма у прилавка; первый — по умолчанию. */
+  methods: PAYMENT_METHODS,
+  defaultMethod: "cash" as PaymentMethod,
+  /**
+   * Можно принять больше очередного платежа (лишнее ляжет по порядку
+   * разнесения из условий), но не больше остатка: полное досрочное погашение
+   * со скидкой — отдельная операция (04 §7.1).
+   */
+  overNextAllowed: true,
+  reverse: {
+    /** Кто отменяет любой платёж договора, в любой день. */
+    anyRoles: ["owner"] as readonly OrgRole[],
+    /** Кто отменяет только свой платёж… */
+    ownRoles: ["manager", "cashier"] as readonly OrgRole[],
+    /** …и только в день приёма (0) или ещё столько дней после (по Москве). */
+    ownDays: 0,
+    reasons: REVERSE_REASONS,
+    /** Причина «другое» — только с текстом. */
+    textRequiredFor: ["other"] as readonly ReverseReason[],
+  },
+  /** Текст причины (сторно, «не нашёл оплату»), символов. */
+  reasonMax: 500,
+  /** Комментарий к платежу, символов. */
+  commentMax: 300,
+  /** Скриншот перевода от клиента: байт. */
+  claimFileMaxBytes: 5 * 1024 * 1024,
+} as const;
+
+export const CASH = {
+  /** Кто видит кассу всех сотрудников; остальные — только свою строку (03 §2). */
+  allStaffRoles: ["owner", "viewer"] as readonly OrgRole[],
+} as const;

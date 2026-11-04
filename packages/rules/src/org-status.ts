@@ -13,9 +13,10 @@ export interface OrgStatusRule {
   /** Работает «снять телефоном» по QR (D-059). */
   photoByPhone: boolean;
   /**
-   * Можно отмечать оплаты клиентов. Приём платежей появится в E1.5: тогда
-   * этот признак проверят маршрут и политика платежей. Вопрос владельцу
-   * «отмечать ли оплаты приостановленному» — строка suspended ниже.
+   * Можно принимать оплаты клиентов, сторнировать и подтверждать «я оплатил»
+   * (E1.5, D-076). Приостановленный — да: деньги, которые клиент принёс,
+   * должны попасть в учёт, иначе у клиента ложная просрочка. Новых договоров
+   * у него нет (write: false). Передумали — строка suspended ниже.
    */
   paymentsRecord: boolean;
   /**
@@ -47,7 +48,7 @@ export const ORG_STATUS_RULES = {
     write: false,
     lookup: false,
     photoByPhone: false,
-    paymentsRecord: false,
+    paymentsRecord: true,
     passportReveal: false,
   },
   blocked: {

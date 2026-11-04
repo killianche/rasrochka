@@ -62,6 +62,7 @@ describe("готовые «Основные условия»", () => {
       paymentRoundKop: 5000,
       equalPayments: false,
       graceDays: 3,
+      allocationOrder: "fifo",
       guarantorsRequired: 0,
       isActive: true,
       appliesTo: "all",

@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION } from "@rasrochka/rules";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createSession } from "./session";
 
 const tokens = {

@@ -4,7 +4,6 @@
 //
 //   «Только бумага, без звонка»          → confirm.call: false
 //   «Паспорт для договора не обязателен» → passportRequired: false
-//   «Приостановленный отмечает оплаты»   → ORG_STATUS_RULES.suspended.paymentsRecord (org-status.ts)
 //   «Поручитель подтверждает сам»        → guarantorConfirm: "call" (когда будет вход поручителя)
 
 /** Как клиент подтверждает договор. */

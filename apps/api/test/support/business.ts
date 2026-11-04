@@ -45,7 +45,7 @@ export class MemoryStorage implements FileStorage {
 
 export async function startApp(
   t: TestDatabase,
-  extra: Partial<Pick<AppDeps, "photoFetcher">> & { env?: Record<string, string> } = {},
+  extra: Partial<Pick<AppDeps, "photoFetcher" | "sms">> & { env?: Record<string, string> } = {},
 ): Promise<{ app: App; codes: CapturedCodes; storage: MemoryStorage }> {
   const codes = new CapturedCodes();
   const storage = new MemoryStorage();

@@ -5,6 +5,7 @@
 import { CONTRACTS } from "./contracts";
 import { ADMIN_STEP, CLIENTS, PERSON_LOOKUP, PRODUCTS, REGISTRATION, REVIEW } from "./limits";
 import { ORG_STATUS_RULES } from "./org-status";
+import { CASH, PAYMENTS } from "./payments";
 import { ORG_ACTIONS, PLATFORM_ACTIONS } from "./permissions";
 
 export function sqlRules() {
@@ -19,5 +20,7 @@ export function sqlRules() {
     clients: CLIENTS,
     review: REVIEW,
     contracts: CONTRACTS,
+    payments: PAYMENTS,
+    cash: CASH,
   };
 }

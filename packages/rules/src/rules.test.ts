@@ -38,7 +38,9 @@ describe("статусы магазина", () => {
   it("менять можно только там, где можно читать; искать и фото — только где можно менять", () => {
     for (const rule of Object.values(ORG_STATUS_RULES)) {
       if (rule.write) expect(rule.read).toBe(true);
-      if (rule.lookup || rule.photoByPhone || rule.paymentsRecord) expect(rule.write).toBe(true);
+      if (rule.lookup || rule.photoByPhone) expect(rule.write).toBe(true);
+      // Принимать оплаты — только тому, кто видит данные (D-076: приостановленный принимает).
+      if (rule.paymentsRecord) expect(rule.read).toBe(true);
 
       if (rule.passportReveal) expect(rule.read).toBe(true);
     }

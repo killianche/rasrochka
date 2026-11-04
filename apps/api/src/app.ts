@@ -32,6 +32,7 @@ import { registerPermissions } from "./http/permissions";
 import { registerRequestContext } from "./http/request-context";
 import { TRUSTED_PROXIES } from "./http/trust-proxy";
 import { createLogger } from "./logger";
+import { createSmsSender, type SmsSender } from "./notify/sms";
 import { adminRoutes } from "./routes/admin";
 import { authRoutes } from "./routes/auth";
 import { clientRoutes } from "./routes/clients";
@@ -41,6 +42,7 @@ import { healthRoutes } from "./routes/health";
 import { importRoutes } from "./routes/imports";
 import { meRoutes } from "./routes/me";
 import { orgRoutes } from "./routes/orgs";
+import { paymentRoutes } from "./routes/payments";
 import { personRoutes } from "./routes/persons";
 import { photoLinkRoutes } from "./routes/photo-links";
 import { productRoutes } from "./routes/products";
@@ -60,6 +62,8 @@ export interface AppDeps {
   storage?: FileStorage;
   /** Скачивание фото по ссылкам из файла; по умолчанию — с защитой от SSRF. */
   photoFetcher?: PhotoFetcher;
+  /** SMS клиенту (чек); по умолчанию — журнал на dev, иначе нет отправителя. */
+  sms?: SmsSender | null;
 }
 
 export function buildApp({
@@ -71,6 +75,7 @@ export function buildApp({
   auth,
   storage,
   photoFetcher,
+  sms,
 }: AppDeps) {
   const loggerInstance: FastifyBaseLogger = logger ?? createLogger(config);
   const app = Fastify({
@@ -154,6 +159,11 @@ export function buildApp({
         provider,
         storage: files,
         vault,
+      });
+      await v1.register(paymentRoutes, {
+        authenticate: requireAuth,
+        storage: files,
+        sms: sms === undefined ? createSmsSender(config, app.log) : sms,
       });
       await v1.register(productRoutes, { authenticate: requireAuth, storage: files, urls });
       await v1.register(fileRoutes, { db, storage: files, urls });

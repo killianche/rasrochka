@@ -18,11 +18,9 @@ import { createTestDatabase, type TestDatabase } from "./support/database";
 /**
  * Действия без своего маршрута: видимость раздела в вебе или право, которое
  * проверяет база внутри другой операции (взнос — в contract_activate,
- * просрочка клиента — в create_contract_draft; приём платежей — E1.5).
+ * просрочка клиента — в create_contract_draft).
  */
 const NO_ROUTES_YET: readonly OrgAction[] = [
-  "today.view",
-  "payments.record",
   "contracts.overrideOverdue",
   "reports.view",
   "staff.manage",

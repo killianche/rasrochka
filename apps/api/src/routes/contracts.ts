@@ -57,6 +57,7 @@ import type { PassportVault } from "../crypto/passport";
 import type { Db, DbTx } from "../db/client";
 import { withRlsContext } from "../db/rls";
 import { otpCodes, tariffs } from "../db/schema";
+import { sqlState } from "../db/sql-state";
 import { sniffImage } from "../files/signed-url";
 import type { FileStorage } from "../files/storage";
 import { ApiError, errorResponseSchema } from "../http/errors";
@@ -78,22 +79,11 @@ const errors = {
 } as const;
 
 const SCAN_MAX_BYTES = 6 * 1024 * 1024;
-const CALL_RETRY_SEC = 3;
+const CALL_RETRY_SEC = OTP.callRetrySec;
 const CALL_POLL_INTERVAL_MS = 2_000;
 
 const notFound = () => new ApiError(404, "contract.not_found", t.api.contracts.notFound);
 const wrongState = () => new ApiError(412, "contract.wrong_state", t.api.contracts.wrongState);
-
-/** SQLSTATE ошибки PostgreSQL сквозь обёртки Drizzle (DrizzleQueryError.cause). */
-function sqlState(error: unknown): string | undefined {
-  let current: unknown = error;
-  for (let depth = 0; depth < 5 && current instanceof Error; depth++) {
-    const code = (current as { code?: unknown }).code;
-    if (typeof code === "string" && /^[0-9A-Z]{5}$/.test(code)) return code;
-    current = current.cause;
-  }
-  return undefined;
-}
 
 /** Отказы функций 0015 (свой SQLSTATE на каждый случай) — в ответы API. */
 const DB_ERRORS: Record<string, () => ApiError> = {
@@ -184,7 +174,8 @@ function toCard(j: Json): ContractCard {
     firstDueDate: String(c.first_due_date),
     markupShareBp:
       profile === "dum_chr_2026" ? markupShareBp(price, markup, num(c.term_months)) : null,
-    overdueKop: num(j.overdueKop),
+    // Выводимое поле договора (app_contract_recalc, с льготными днями) — как в списке.
+    overdueKop: c.status === "active" ? num(c.overdue_amount) : 0,
     clauses: Object.keys((c.clauses as Json) ?? {}).filter((k): k is ContractClause =>
       (CONTRACTS.clauses as readonly string[]).includes(k),
     ),
@@ -369,19 +360,21 @@ export const contractRoutes: FastifyPluginAsyncZod<{
         schema: {
           operationId: "listContracts",
           tags: ["contracts"],
-          summary: "Договоры магазина: поиск по номеру, ФИО и цифрам телефона, фильтр по статусу",
+          summary:
+            "Договоры магазина: поиск по номеру, ФИО и цифрам телефона; фильтры — статус, просрочка, кто оформил, период",
           security: BEARER,
           querystring: contractListQuerySchema,
           response: { 200: contractListResponseSchema, ...errors },
         },
       },
       async (request) => {
-        const { status, q, personId, offset } = request.query;
+        const { status, q, personId, overdue, seller, from, to, offset } = request.query;
         const rows = await request
           .withRls(async (tx) => {
             const res = await tx.execute<Json>(
               sql`select * from public.org_contract_list(${status ?? null}, ${q ?? null},
-                    ${personId ?? null}::uuid, ${CLIENTS.pageSize}, ${offset})`,
+                    ${personId ?? null}::uuid, ${overdue === "1"}, ${seller ?? null}::uuid,
+                    ${from ?? null}::date, ${to ?? null}::date, ${CLIENTS.pageSize}, ${offset})`,
             );
             return res.rows;
           })
@@ -404,6 +397,10 @@ export const contractRoutes: FastifyPluginAsyncZod<{
             termMonths: num(r.term_months),
             nextDueDate: r.next_due_date ? String(r.next_due_date).slice(0, 10) : null,
             overdueKop: num(r.overdue_amount),
+            overdueDays: num(r.overdue_days),
+            nextDueKop: r.next_due_amount === null ? null : num(r.next_due_amount),
+            sellerId: str(r.created_by),
+            sellerName: str(r.seller_name),
             createdAt: iso(r.created_at),
           })),
           total: num(rows[0]?.total ?? 0),

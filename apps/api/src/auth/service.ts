@@ -664,7 +664,10 @@ export class AuthService {
           isNull(sessions.revokedAt),
           // И только что заменённым: «Выйти», пока другая вкладка обновляла
           // сессию, должно отозвать её (ревью угла 1, п. 1).
-          or(eq(sessions.refreshTokenHash, parsed.hash), eq(sessions.prevRefreshTokenHash, parsed.hash)),
+          or(
+            eq(sessions.refreshTokenHash, parsed.hash),
+            eq(sessions.prevRefreshTokenHash, parsed.hash),
+          ),
         ),
       );
   }

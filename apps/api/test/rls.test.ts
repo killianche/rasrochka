@@ -25,8 +25,9 @@ beforeAll(async () => {
     amount: 710000n,
     paidOn: "2026-12-05",
     method: "cash",
-    source: "merchant",
-    status: "confirmed",
+    // «Ждёт подтверждения»: подтверждённый платёж без разнесения база не примет (0017).
+    source: "client_report",
+    status: "pending",
     receivedBy: ids.ownerA,
     idempotencyKey: randomUUID(),
   });

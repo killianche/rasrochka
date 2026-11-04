@@ -1488,7 +1488,7 @@ function DownStep({ card, onDone }: { card: ContractCard; onDone: (c: ContractCa
     mutationFn: (method: DownPaymentMethod | null) => activate(card.id, method),
     onSuccess: onDone,
   });
-  const canTake = useCan("payments.record");
+  const canTake = useCan("payments.accept");
   return (
     <div className="flex flex-col gap-lg">
       {card.downKop > 0 ? (

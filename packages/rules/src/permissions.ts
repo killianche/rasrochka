@@ -56,10 +56,20 @@ export const ORG_ACTIONS = {
   "contracts.cancel": EDITORS,
   /** Оформить клиенту с просрочкой в этом магазине новый договор (HAL-61) — с причиной. */
   "contracts.overrideOverdue": OWNER,
-  /** Принять деньги: первый взнос, позже — платежи по графику (03 §2). */
-  "payments.record": TILL,
-  /** Разделы, которых ещё нет: видимость в меню. */
+  /** Принять деньги: первый взнос и платежи по графику (03 §2, D-076). */
+  "payments.accept": TILL,
+  /**
+   * Сторно платежа с причиной. Кто какой платёж и до какого дня — PAYMENTS.reverse
+   * (payments.ts): владелец — любой, продавец и кассир — свой и в тот же день.
+   */
+  "payments.reverse": TILL,
+  /** Подтвердить или отклонить «клиент сообщил об оплате» (08 §4.3). */
+  "payments.confirmClaim": TILL,
+  /** Касса за день; всех сотрудников — CASH.allStaffRoles, остальным — своя строка. */
+  "cash.view": EVERY,
+  /** «Сегодня»: ждём, просрочка, сообщения об оплате, итог дня. */
   "today.view": EVERY,
+  /** Разделы, которых ещё нет: видимость в меню. */
   "reports.view": EVERY,
   "staff.manage": OWNER,
   /** Видеть причину решения админки по магазину (отказ, блокировка). */
@@ -92,7 +102,10 @@ export const ORG_ACTION_NEEDS = {
   "contracts.sign": "write",
   "contracts.cancel": "write",
   "contracts.overrideOverdue": "write",
-  "payments.record": "paymentsRecord",
+  "payments.accept": "paymentsRecord",
+  "payments.reverse": "paymentsRecord",
+  "payments.confirmClaim": "paymentsRecord",
+  "cash.view": "read",
   "today.view": "read",
   "reports.view": "read",
   "staff.manage": "write",

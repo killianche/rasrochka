@@ -1,7 +1,14 @@
 // Публичный API ядра: чистая доменная логика без IO. Деньги — bigint копеек.
 export { CoreError, type CoreErrorCode } from "./errors";
 export { formatRub, rubAccessibilityLabel } from "./format";
-export { type AllocateResult, allocate, remainingOf } from "./installments/allocate";
+export {
+  type AllocateResult,
+  allocate,
+  type ReplayPayment,
+  type ReplayResult,
+  remainingOf,
+  replayPayments,
+} from "./installments/allocate";
 export {
   checkDumChr2026,
   type DumChrCheck,

@@ -665,6 +665,7 @@ export const zListTariffsResponse = z.object({
         ]),
         equalPayments: z.boolean(),
         graceDays: z.int().gte(0).lte(15),
+        allocationOrder: z.enum(['fifo', 'from_end']),
         guarantorsRequired: z.int().gte(0).lte(3),
         isActive: z.boolean(),
         appliesTo: z.enum(['all', 'selected']),
@@ -717,6 +718,7 @@ export const zCreateTariffBody = z.object({
     ]).optional().default(5000),
     equalPayments: z.boolean().optional().default(false),
     graceDays: z.int().gte(0).lte(15).optional().default(3),
+    allocationOrder: z.enum(['fifo', 'from_end']).optional().default('fifo'),
     guarantorsRequired: z.int().gte(0).lte(3).optional().default(0),
     isActive: z.boolean().optional().default(true),
     appliesTo: z.enum(['all', 'selected']).optional().default('all')
@@ -767,6 +769,7 @@ export const zCreateTariffResponse = z.object({
     ]),
     equalPayments: z.boolean(),
     graceDays: z.int().gte(0).lte(15),
+    allocationOrder: z.enum(['fifo', 'from_end']),
     guarantorsRequired: z.int().gte(0).lte(3),
     isActive: z.boolean(),
     appliesTo: z.enum(['all', 'selected']),
@@ -825,6 +828,7 @@ export const zGetTariffResponse = z.object({
     ]),
     equalPayments: z.boolean(),
     graceDays: z.int().gte(0).lte(15),
+    allocationOrder: z.enum(['fifo', 'from_end']),
     guarantorsRequired: z.int().gte(0).lte(3),
     isActive: z.boolean(),
     appliesTo: z.enum(['all', 'selected']),
@@ -876,6 +880,7 @@ export const zUpdateTariffBody = z.object({
     ]),
     equalPayments: z.boolean(),
     graceDays: z.int().gte(0).lte(15),
+    allocationOrder: z.enum(['fifo', 'from_end']),
     guarantorsRequired: z.int().gte(0).lte(3),
     isActive: z.boolean(),
     appliesTo: z.enum(['all', 'selected'])
@@ -930,6 +935,7 @@ export const zUpdateTariffResponse = z.object({
     ]),
     equalPayments: z.boolean(),
     graceDays: z.int().gte(0).lte(15),
+    allocationOrder: z.enum(['fifo', 'from_end']),
     guarantorsRequired: z.int().gte(0).lte(3),
     isActive: z.boolean(),
     appliesTo: z.enum(['all', 'selected']),
@@ -1008,6 +1014,7 @@ export const zSetTariffProductsResponse = z.object({
     ]),
     equalPayments: z.boolean(),
     graceDays: z.int().gte(0).lte(15),
+    allocationOrder: z.enum(['fifo', 'from_end']),
     guarantorsRequired: z.int().gte(0).lte(3),
     isActive: z.boolean(),
     appliesTo: z.enum(['all', 'selected']),
@@ -1081,6 +1088,10 @@ export const zListContractsQuery = z.object({
     ]).optional(),
     q: z.string().max(100).optional(),
     personId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).optional(),
+    overdue: z.enum(['1']).optional(),
+    seller: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).optional(),
+    from: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/).optional(),
+    to: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/).optional(),
     offset: z.int().gte(0).lte(10000).optional().default(0)
 });
 
@@ -1113,7 +1124,11 @@ export const zListContractsResponse = z.object({
         termMonths: z.int().gte(-9007199254740991).lte(9007199254740991),
         nextDueDate: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/).nullable(),
         overdueKop: z.int().gte(0).lte(9007199254740991),
-        createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)
+        createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/),
+        overdueDays: z.int().gte(0).lte(9007199254740991),
+        nextDueKop: z.int().gte(0).lte(9007199254740991).nullable(),
+        sellerId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+        sellerName: z.string().nullable()
     })),
     total: z.int().gte(0).lte(9007199254740991),
     pageSize: z.int().gte(1).lte(9007199254740991)
@@ -2509,6 +2524,354 @@ export const zGetContractDocumentLinkPath = z.object({
 export const zGetContractDocumentLinkResponse = z.object({
     url: z.string(),
     expiresInSec: z.int().gte(-9007199254740991).lte(9007199254740991)
+});
+
+export const zListContractPaymentsPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zListContractPaymentsResponse = z.object({
+    items: z.array(z.object({
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        contractId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        amountKop: z.int().gte(0).lte(9007199254740991),
+        paidOn: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/),
+        method: z.string(),
+        source: z.enum([
+            'merchant',
+            'client_report',
+            'online',
+            'import'
+        ]),
+        status: z.enum([
+            'pending',
+            'confirmed',
+            'rejected',
+            'reversed'
+        ]),
+        kind: z.enum(['regular', 'down_payment']),
+        createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/),
+        receivedById: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+        receivedByName: z.string().nullable(),
+        comment: z.string().nullable(),
+        rejectReason: z.string().nullable(),
+        reversedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/).nullable(),
+        reversalCode: z.enum([
+            'wrong_amount',
+            'wrong_contract',
+            'duplicate',
+            'not_received',
+            'other'
+        ]).nullable(),
+        reversalReason: z.string().nullable(),
+        hasEvidence: z.boolean(),
+        allocations: z.array(z.object({
+            seq: z.int().gte(1).lte(9007199254740991),
+            amountKop: z.int().gte(0).lte(9007199254740991)
+        })),
+        canReverse: z.boolean()
+    }))
+});
+
+export const zAcceptPaymentBody = z.object({
+    amountKop: z.int().gte(1).lte(100000000000),
+    method: z.enum([
+        'cash',
+        'card_transfer',
+        'bank_transfer',
+        'terminal'
+    ]),
+    comment: z.string().max(300).nullish()
+});
+
+export const zAcceptPaymentPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zAcceptPaymentResponse = z.object({
+    payment: z.object({
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        contractId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        amountKop: z.int().gte(0).lte(9007199254740991),
+        paidOn: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/),
+        method: z.string(),
+        source: z.enum([
+            'merchant',
+            'client_report',
+            'online',
+            'import'
+        ]),
+        status: z.enum([
+            'pending',
+            'confirmed',
+            'rejected',
+            'reversed'
+        ]),
+        kind: z.enum(['regular', 'down_payment']),
+        createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/),
+        receivedById: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+        receivedByName: z.string().nullable(),
+        comment: z.string().nullable(),
+        rejectReason: z.string().nullable(),
+        reversedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/).nullable(),
+        reversalCode: z.enum([
+            'wrong_amount',
+            'wrong_contract',
+            'duplicate',
+            'not_received',
+            'other'
+        ]).nullable(),
+        reversalReason: z.string().nullable(),
+        hasEvidence: z.boolean(),
+        allocations: z.array(z.object({
+            seq: z.int().gte(1).lte(9007199254740991),
+            amountKop: z.int().gte(0).lte(9007199254740991)
+        })),
+        canReverse: z.boolean()
+    }),
+    remainingKop: z.int().gte(0).lte(9007199254740991),
+    completed: z.boolean(),
+    receiptSent: z.boolean(),
+    replay: z.boolean()
+});
+
+export const zReversePaymentBody = z.object({
+    reason: z.enum([
+        'wrong_amount',
+        'wrong_contract',
+        'duplicate',
+        'not_received',
+        'other'
+    ]),
+    text: z.string().max(500).nullish()
+});
+
+export const zReversePaymentPath = z.object({
+    paymentId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zReversePaymentResponse = z.object({
+    payment: z.object({
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        contractId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        amountKop: z.int().gte(0).lte(9007199254740991),
+        paidOn: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/),
+        method: z.string(),
+        source: z.enum([
+            'merchant',
+            'client_report',
+            'online',
+            'import'
+        ]),
+        status: z.enum([
+            'pending',
+            'confirmed',
+            'rejected',
+            'reversed'
+        ]),
+        kind: z.enum(['regular', 'down_payment']),
+        createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/),
+        receivedById: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+        receivedByName: z.string().nullable(),
+        comment: z.string().nullable(),
+        rejectReason: z.string().nullable(),
+        reversedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/).nullable(),
+        reversalCode: z.enum([
+            'wrong_amount',
+            'wrong_contract',
+            'duplicate',
+            'not_received',
+            'other'
+        ]).nullable(),
+        reversalReason: z.string().nullable(),
+        hasEvidence: z.boolean(),
+        allocations: z.array(z.object({
+            seq: z.int().gte(1).lte(9007199254740991),
+            amountKop: z.int().gte(0).lte(9007199254740991)
+        })),
+        canReverse: z.boolean()
+    }),
+    remainingKop: z.int().gte(0).lte(9007199254740991),
+    completed: z.boolean(),
+    receiptSent: z.boolean(),
+    replay: z.boolean()
+});
+
+export const zDecidePaymentClaimBody = z.object({
+    decision: z.enum(['confirm', 'reject']),
+    reason: z.string().max(500).nullish()
+});
+
+export const zDecidePaymentClaimPath = z.object({
+    paymentId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zDecidePaymentClaimResponse = z.object({
+    payment: z.object({
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        contractId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        amountKop: z.int().gte(0).lte(9007199254740991),
+        paidOn: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/),
+        method: z.string(),
+        source: z.enum([
+            'merchant',
+            'client_report',
+            'online',
+            'import'
+        ]),
+        status: z.enum([
+            'pending',
+            'confirmed',
+            'rejected',
+            'reversed'
+        ]),
+        kind: z.enum(['regular', 'down_payment']),
+        createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/),
+        receivedById: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+        receivedByName: z.string().nullable(),
+        comment: z.string().nullable(),
+        rejectReason: z.string().nullable(),
+        reversedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/).nullable(),
+        reversalCode: z.enum([
+            'wrong_amount',
+            'wrong_contract',
+            'duplicate',
+            'not_received',
+            'other'
+        ]).nullable(),
+        reversalReason: z.string().nullable(),
+        hasEvidence: z.boolean(),
+        allocations: z.array(z.object({
+            seq: z.int().gte(1).lte(9007199254740991),
+            amountKop: z.int().gte(0).lte(9007199254740991)
+        })),
+        canReverse: z.boolean()
+    }),
+    remainingKop: z.int().gte(0).lte(9007199254740991),
+    completed: z.boolean(),
+    receiptSent: z.boolean(),
+    replay: z.boolean()
+});
+
+export const zGetPaymentEvidencePath = z.object({
+    paymentId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zGetTodayResponse = z.object({
+    date: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/),
+    claims: z.array(z.object({
+        paymentId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        contractId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        number: z.string(),
+        client: z.object({
+            personId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+            lastName: z.string(),
+            firstName: z.string(),
+            phone: z.string().nullable()
+        }),
+        amountKop: z.int().gte(0).lte(9007199254740991),
+        method: z.string(),
+        paidOn: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/),
+        comment: z.string().nullable(),
+        hasEvidence: z.boolean(),
+        createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)
+    })),
+    overdue: z.array(z.object({
+        contractId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        number: z.string(),
+        client: z.object({
+            personId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+            lastName: z.string(),
+            firstName: z.string(),
+            phone: z.string().nullable()
+        }),
+        dueKop: z.int().gte(0).lte(9007199254740991),
+        dueDate: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/).nullable(),
+        overdueKop: z.int().gte(0).lte(9007199254740991),
+        overdueDays: z.int().gte(0).lte(9007199254740991),
+        remainingKop: z.int().gte(0).lte(9007199254740991)
+    })),
+    dueToday: z.array(z.object({
+        contractId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        number: z.string(),
+        client: z.object({
+            personId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+            lastName: z.string(),
+            firstName: z.string(),
+            phone: z.string().nullable()
+        }),
+        dueKop: z.int().gte(0).lte(9007199254740991),
+        dueDate: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/).nullable(),
+        overdueKop: z.int().gte(0).lte(9007199254740991),
+        overdueDays: z.int().gte(0).lte(9007199254740991),
+        remainingKop: z.int().gte(0).lte(9007199254740991)
+    })),
+    total: z.object({
+        amountKop: z.int().gte(0).lte(9007199254740991),
+        count: z.int().gte(0).lte(9007199254740991)
+    })
+});
+
+export const zGetCashDayQuery = z.object({
+    date: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/).optional()
+});
+
+/**
+ * Default Response
+ */
+export const zGetCashDayResponse = z.object({
+    date: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/),
+    onlyOwn: z.boolean(),
+    totalKop: z.int().gte(0).lte(9007199254740991),
+    count: z.int().gte(0).lte(9007199254740991),
+    reversedKop: z.int().gte(0).lte(9007199254740991),
+    reversedCount: z.int().gte(0).lte(9007199254740991),
+    byMethod: z.array(z.object({
+        method: z.string(),
+        amountKop: z.int().gte(0).lte(9007199254740991),
+        count: z.int().gte(0).lte(9007199254740991)
+    })),
+    byStaff: z.array(z.object({
+        userId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        name: z.string().nullable(),
+        role: z.string().nullable(),
+        amountKop: z.int().gte(0).lte(9007199254740991),
+        count: z.int().gte(0).lte(9007199254740991)
+    }))
+});
+
+export const zClaimPaymentBody = z.object({
+    amountKop: z.int().gte(1).lte(100000000000),
+    method: z.enum(['card_transfer', 'bank_transfer']),
+    paidOn: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/),
+    comment: z.string().max(300).nullish(),
+    screenshot: z.string().max(6990511).regex(/^$|^(?:[0-9a-zA-Z+\/]{4})*(?:(?:[0-9a-zA-Z+\/]{2}==)|(?:[0-9a-zA-Z+\/]{3}=))?$/).nullish()
+});
+
+export const zClaimPaymentPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zClaimPaymentResponse = z.object({
+    paymentId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
 });
 
 export const zListProductsQuery = z.object({

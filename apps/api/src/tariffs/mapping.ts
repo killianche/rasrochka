@@ -38,6 +38,7 @@ export function rowValues(body: TariffBody) {
     paymentRound: big(body.paymentRoundKop),
     equalPayments: body.equalPayments,
     graceDays: body.graceDays,
+    allocationOrder: body.allocationOrder,
     guarantorsRequired: body.guarantorsRequired,
     appliesTo: body.appliesTo,
   } satisfies Partial<TariffInsert>;
@@ -68,6 +69,7 @@ export function toDto(row: TariffRow, productCount = 0): TariffDto | null {
     paymentRoundKop: Number(row.paymentRound) as TariffDto["paymentRoundKop"],
     equalPayments: row.equalPayments,
     graceDays: row.graceDays,
+    allocationOrder: row.allocationOrder,
     guarantorsRequired: row.guarantorsRequired,
     appliesTo: row.appliesTo,
     productCount,

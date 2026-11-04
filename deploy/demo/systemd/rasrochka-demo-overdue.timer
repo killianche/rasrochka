@@ -1,0 +1,9 @@
+[Unit]
+Description=Рассрочка · демо: пересчёт просрочки в 00:05 по Москве
+
+[Timer]
+OnCalendar=*-*-* 00:05:00 Europe/Moscow
+Persistent=true
+
+[Install]
+WantedBy=timers.target

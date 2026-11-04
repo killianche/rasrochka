@@ -47,6 +47,7 @@ const full = {
   paymentRoundKop: 5000,
   equalPayments: false,
   graceDays: 3,
+  allocationOrder: "fifo",
   guarantorsRequired: 0,
   isActive: true,
   appliesTo: "all",
@@ -79,6 +80,7 @@ describe("владелец настраивает условия", () => {
       paymentRoundKop: 5000,
       equalPayments: false,
       graceDays: 3,
+      allocationOrder: "fifo",
       guarantorsRequired: 0,
     });
 

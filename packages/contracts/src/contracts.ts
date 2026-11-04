@@ -78,6 +78,13 @@ export const contractListQuerySchema = z.object({
   status: contractStatusSchema.optional(),
   q: z.string().max(100).optional(),
   personId: z.uuid().optional(),
+  /** Только с просрочкой (E1.5). */
+  overdue: z.enum(["1"]).optional(),
+  /** Оформил этот сотрудник (id пользователя). */
+  seller: z.uuid().optional(),
+  /** Оформлен с — по (дата по Москве, включительно). */
+  from: isoDate.optional(),
+  to: isoDate.optional(),
   offset: z.coerce.number().int().min(0).max(10_000).default(0),
 });
 
@@ -99,6 +106,10 @@ export const contractListItemSchema = z.object({
   nextDueDate: isoDate.nullable(),
   overdueKop: kop,
   createdAt: isoDateTime,
+  overdueDays: z.int().min(0),
+  nextDueKop: kop.nullable(),
+  sellerId: z.uuid().nullable(),
+  sellerName: z.string().nullable(),
 });
 
 export const contractListResponseSchema = z.object({
