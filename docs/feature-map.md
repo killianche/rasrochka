@@ -336,6 +336,12 @@
   `components/choice-chips.tsx`; запросы — `api/adapter.ts` («операции над
   договором»: `previewOperation`, `applyOperation`); тест —
   `features/contracts/operations/operations-flow.test.tsx`.
+- **Приложение покупателя:** «История» — `History` в
+  `apps/client/app/contract/[id]/index.tsx` (`t.operations.history`, те же слова,
+  что SMS); у отменённого нет «Осталось»; закрытые — `CLIENT.closedStatuses`
+  (с «отменён»); отменённый виден, только если был отправлен на подтверждение —
+  `app_client_contract_ids` (`db/migrations/0028_buyer_cancelled.sql`); тест —
+  `apps/client/test/screens.test.tsx`.
 - **Тексты:** `t.operations` (`packages/texts/src/ru/operations.ts`: названия,
   меню «Ещё», причины, «было / станет», итог, история, SMS, лист PDF, ошибки);
   журнал — `t.contracts.events["contract.restructure"…]`; статусы

@@ -176,7 +176,8 @@ function Row({ c, first, onPress }: { c: MyContractRow; first: boolean; onPress:
       store={
         c.status === "active" ? c.store.name : `${c.store.name} · ${t.contracts.status[c.status]}`
       }
-      remainingKop={BigInt(c.remainingKop)}
+      // У отменённого долга нет (М-1).
+      remainingKop={c.status === "cancelled" ? 0n : BigInt(c.remainingKop)}
       {...(c.nextDueDate && c.nextDueKop !== null
         ? { next: { date: day(c.nextDueDate), amountKop: BigInt(c.nextDueKop) } }
         : {})}

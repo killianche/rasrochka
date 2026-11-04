@@ -197,6 +197,13 @@
       "when": 1793834245362,
       "tag": "0027_contract_operations",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1793836117408,
+      "tag": "0028_buyer_cancelled",
+      "breakpoints": true
     }
   ]
 }

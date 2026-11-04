@@ -137,6 +137,7 @@ const card = {
     },
   ],
   documents: [],
+  operations: [],
   terms: {
     shariaProfile: "shafii",
     markupShareBp: null,
@@ -237,6 +238,39 @@ describe("договор и «Как оплатить»", () => {
       t.buyer.reversedBecause(t.payments.reverse.reasons.wrong_amount),
     );
     expect(r.container.textContent).not.toContain(t.payments.status.reversed);
+  });
+
+  it("история (E1.9): «Магазин перенёс платежи. Сумма долга не изменилась», «уменьшил долг на …»", async () => {
+    params = { id: "c1" };
+    const { default: Contract } = await import("../app/contract/[id]/index");
+    sdk.getMyContract.mockReturnValue(
+      ok({
+        ...card,
+        operations: [
+          {
+            id: "o1",
+            kind: "restructure",
+            amountKop: 0,
+            refundKop: null,
+            createdAt: "2026-11-05T10:00:00.000Z",
+            reasonCode: null,
+            documentId: null,
+          },
+          {
+            id: "o2",
+            kind: "forgive",
+            amountKop: 200_000,
+            refundKop: null,
+            createdAt: "2026-11-05T11:00:00.000Z",
+            reasonCode: null,
+            documentId: null,
+          },
+        ],
+      }),
+    );
+    renderScreen(<Contract />);
+    expect(await screen.findByText(t.operations.history.restructure)).toBeTruthy();
+    expect(screen.getByText(/Магазин уменьшил долг на 2\s000\s₽/)).toBeTruthy();
   });
 
   it("реквизиты с «Скопировать», комментарий «номер, фамилия», «Я оплатил» → форма", async () => {

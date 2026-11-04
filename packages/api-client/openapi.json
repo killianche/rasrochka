@@ -4210,7 +4210,8 @@
                               "active",
                               "completed",
                               "returned",
-                              "written_off"
+                              "written_off",
+                              "cancelled"
                             ]
                           },
                           "store": {
@@ -4583,7 +4584,8 @@
                         "active",
                         "completed",
                         "returned",
-                        "written_off"
+                        "written_off",
+                        "cancelled"
                       ]
                     },
                     "store": {

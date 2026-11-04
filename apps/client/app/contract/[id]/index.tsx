@@ -2,7 +2,7 @@
 // главное действие, магазин (позвонить, адрес), ближайшие платежи и весь
 // график, платежи (сторно — «Отменён» с причиной), PDF договора.
 
-import { t } from "@rasrochka/texts";
+import { formatDateTime, t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import {
   AppText,
@@ -65,19 +65,24 @@ function Contract({ c }: { c: MyContract }) {
         <AppText tone="mute">{`${c.store.name} · ${c.number} · ${t.contracts.status[c.status]}`}</AppText>
       </View>
 
-      <Card>
-        <AppText variant="bodyStrong" numeric>
-          {C.remainingOf(rub(c.remainingKop), rub(c.installmentsTotalKop))}
-        </AppText>
-        <ProgressLine
-          paidKop={BigInt(c.paidKop)}
-          totalKop={BigInt(c.installmentsTotalKop)}
-          style={{ marginTop: space.md }}
-        />
-        <AppText variant="small" tone="mute" style={{ marginTop: space.sm }}>
-          {t.buyer.home.progress(c.installmentsPaid, c.installmentsCount)}
-        </AppText>
-      </Card>
+      {/* У отменённого долга нет — «Осталось» не показываем (разбор цикла 7, М-1). */}
+      {c.status === "cancelled" ? null : (
+        <Card>
+          <AppText variant="bodyStrong" numeric>
+            {C.remainingOf(rub(c.remainingKop), rub(c.installmentsTotalKop))}
+          </AppText>
+          <ProgressLine
+            paidKop={BigInt(c.paidKop)}
+            totalKop={BigInt(c.installmentsTotalKop)}
+            style={{ marginTop: space.md }}
+          />
+          <AppText variant="small" tone="mute" style={{ marginTop: space.sm }}>
+            {t.buyer.home.progress(c.installmentsPaid, c.installmentsCount)}
+          </AppText>
+        </Card>
+      )}
+
+      <History c={c} />
 
       {c.terms.confirmation.isBuyer &&
       c.status === "awaiting_signature" &&
@@ -188,6 +193,47 @@ function Contract({ c }: { c: MyContract }) {
         </View>
       ) : null}
       <StatusLegend c={c} />
+    </View>
+  );
+}
+
+/**
+ * Что магазин сделал с договором после подписи (E1.9): «Магазин перенёс
+ * платежи. Сумма долга не изменилась», «Магазин уменьшил долг на …»,
+ * «Товар возвращён», «Договор отменён» — те же слова, что в SMS и кабинете.
+ */
+function History({ c }: { c: MyContract }) {
+  const H = t.operations.history;
+  const lines = c.operations.map((op) => ({
+    id: op.id,
+    at: op.createdAt,
+    text:
+      op.kind === "early_payoff"
+        ? H.early_payoff(op.amountKop > 0 ? rub(op.amountKop) : null)
+        : op.kind === "restructure"
+          ? H.restructure
+          : op.kind === "forgive"
+            ? H.forgive(rub(op.amountKop))
+            : op.kind === "return_partial"
+              ? H.return_partial(rub(op.amountKop))
+              : H.return_full(rub(op.refundKop ?? 0)),
+  }));
+  if (c.status === "cancelled")
+    lines.push({ id: "cancelled", at: c.closedAt ?? "", text: H.cancelled });
+  if (lines.length === 0) return null;
+  return (
+    <View>
+      <AppText variant="heading" role="heading" style={{ marginBottom: space.sm }}>
+        {H.title}
+      </AppText>
+      {lines.map((l, i) => (
+        <ListRow
+          key={l.id}
+          title={l.text}
+          subtitle={l.at ? formatDateTime(l.at) : undefined}
+          separator={i > 0}
+        />
+      ))}
     </View>
   );
 }

@@ -417,6 +417,21 @@ describe("покупатель видит изменения", () => {
   });
 });
 
+describe("покупатель видит отменённый договор", () => {
+  it("отменили после отправки на подтверждение — «Отменён» в списке покупателя", async () => {
+    const { owner, id, personId, phone } = await flow.awaitingContract();
+    const res = await flow.call(owner.orgToken, "POST", `/v1/org/contracts/${id}/cancel`, {
+      reason: "Клиент передумал",
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    const token = await flow.buyerLogin(personId, phone);
+    const list = await flow.call(token, "GET", "/v1/me/contracts");
+    const row = list.json().contracts.find((c: { id: string }) => c.id === id);
+    expect(row?.status).toBe("cancelled");
+    expect(list.json().summary.remainingKop).toBe(0);
+  });
+});
+
 describe("отмена по сроку (23 ч 59 мин и 24 ч 01 мин)", () => {
   it("срок — с сервера; в 23:59 отменяется, в 24:01 — нет и срока в карточке нет", async () => {
     const early = await flow.activeContract();

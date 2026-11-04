@@ -47,10 +47,19 @@ export const CLIENT = {
   /**
    * Какие договоры покупатель видит. Черновик — нет (его ещё нет у
    * покупателя); «ждёт подтверждения» — да: видно, что оформлено на него.
+   * Отменённый — только если уже был у покупателя (отправлен на подтверждение,
+   * база: app_client_contract_ids, 0028).
    */
-  contractStatuses: ["awaiting_signature", "active", "completed", "returned", "written_off"],
+  contractStatuses: [
+    "awaiting_signature",
+    "active",
+    "completed",
+    "returned",
+    "written_off",
+    "cancelled",
+  ],
   /** «Закрытые» — свёрнутым разделом на главной. */
-  closedStatuses: ["completed", "returned", "written_off"],
+  closedStatuses: ["completed", "returned", "written_off", "cancelled"],
   /** «Это не я» (D-081): почему; «другое» — с текстом. */
   disputeReasons: ["not_me", "wrong_terms", "other"],
   disputeCommentMax: 500,

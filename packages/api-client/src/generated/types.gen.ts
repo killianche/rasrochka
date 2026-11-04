@@ -1378,7 +1378,7 @@ export type ListMyContractsResponses = {
         contracts: Array<{
             id: string;
             number: string;
-            status: 'awaiting_signature' | 'active' | 'completed' | 'returned' | 'written_off';
+            status: 'awaiting_signature' | 'active' | 'completed' | 'returned' | 'written_off' | 'cancelled';
             store: {
                 id: string;
                 name: string;
@@ -1475,7 +1475,7 @@ export type GetMyContractResponses = {
     200: {
         id: string;
         number: string;
-        status: 'awaiting_signature' | 'active' | 'completed' | 'returned' | 'written_off';
+        status: 'awaiting_signature' | 'active' | 'completed' | 'returned' | 'written_off' | 'cancelled';
         store: {
             id: string;
             name: string;
