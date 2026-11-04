@@ -22,7 +22,7 @@ const ids = (viewer: Viewer) => {
 describe("меню по ролям", () => {
   it("продавец видит кабинет без тарифов и сотрудников и не видит админку", () => {
     expect(ids(seller)).toEqual({
-      cabinet: ["today", "calculator", "contracts", "clients", "products", "reports"],
+      cabinet: ["today", "calculator", "contracts", "clients", "cash", "products", "reports"],
       admin: [],
     });
   });
@@ -33,6 +33,7 @@ describe("меню по ролям", () => {
       "calculator",
       "contracts",
       "clients",
+      "cash",
       "products",
       "tariffs",
       "staff",
@@ -68,10 +69,11 @@ describe("доступ к разделу по адресу", () => {
 });
 
 describe("стартовая страница после входа", () => {
-  it("сотрудник — первый готовый раздел «Калькулятор» («Сегодня» ещё «скоро»), админ — «Обзор»", () => {
-    expect(homePath(seller)).toBe("/calculator");
+  it("сотрудник — «Сегодня» (E1.5), админ — «Обзор»", () => {
+    expect(homePath(seller)).toBe("/today");
+    expect(homePath(cashier)).toBe("/today");
     expect(homePath(admin)).toBe("/admin");
-    expect(homePath(adminWithShop)).toBe("/calculator");
+    expect(homePath(adminWithShop)).toBe("/today");
   });
 
   it("если доступных разделов нет — null (экран «Нет доступа»)", () => {

@@ -496,7 +496,7 @@ function ClientStep({
 }) {
   const client = useQuery({ ...clientQueryOptions(personId ?? ""), enabled: personId !== null });
   const contracts = useInfiniteQuery({
-    ...contractsQueryOptions("", "active", personId ?? undefined),
+    ...contractsQueryOptions({ status: "active", personId: personId ?? undefined }),
     enabled: personId !== null,
   });
   const canOverride = useCan("contracts.overrideOverdue");

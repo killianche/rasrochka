@@ -93,3 +93,11 @@ export const getContractDocumentLink = vi.fn();
 export const getContractQueryKey = (options: { path: { id: string } }) => [
   { _id: "getContract", baseUrl: "http://localhost", path: options.path },
 ];
+// Платежи и касса (E1.5).
+export const getToday = vi.fn();
+export const getCashDay = vi.fn();
+export const listContractPayments = vi.fn();
+export const acceptPayment = vi.fn();
+export const reversePayment = vi.fn();
+export const decidePaymentClaim = vi.fn();
+export const listOrgMembers = vi.fn();

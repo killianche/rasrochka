@@ -21,11 +21,11 @@ describe("раскладка по ролям", () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
     renderApp("/today");
     const nav = await menu();
-    for (const name of ["Калькулятор", "Договоры", "Товары", "Клиенты"]) {
+    for (const name of ["Сегодня", "Калькулятор", "Договоры", "Товары", "Клиенты", "Касса"]) {
       expect(within(nav).getByRole("link", { name })).toBeInTheDocument();
     }
     // Разделы будущих этапов — в меню, но с меткой «скоро».
-    for (const name of ["Сегодня", "Отчёты"]) {
+    for (const name of ["Отчёты"]) {
       expect(within(nav).getByRole("link", { name: `${name} скоро` })).toBeInTheDocument();
     }
     for (const name of ["Условия рассрочки", "Сотрудники", "Магазины на проверке", "Аудит"]) {
@@ -71,7 +71,7 @@ describe("раскладка по ролям", () => {
     renderApp("/staff");
     expect(await pageTitle("Нет доступа")).toBeInTheDocument();
     expect(screen.getByText(/только владельцу магазина/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Перейти к «Калькулятор»" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Перейти к «Сегодня»" })).toBeInTheDocument();
   });
 
   it("продавец по адресу админки — «Нет доступа»", async () => {
@@ -212,7 +212,7 @@ describe("телефон: шапка в одну строку и нижняя п
       within(nav)
         .getAllByRole("link")
         .map((l) => l.textContent),
-    ).toEqual(["Калькулятор", "Договоры", "Клиенты"]);
+    ).toEqual(["Сегодня", "Калькулятор", "Договоры"]);
     // В шапке — только магазин: ни темы, ни выхода.
     expect(screen.queryByRole("radio", { name: "Тёмная" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Выйти" })).toBeNull();

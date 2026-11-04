@@ -242,7 +242,7 @@ function NoteBlock({ id, note }: { id: string; note: string | null }) {
 /** Договоры клиента в этом магазине и «Новый договор» (клиент уже выбран). */
 function ClientContracts({ personId }: { personId: string }) {
   const canCreate = useCan("contracts.create");
-  const contracts = useInfiniteQuery(contractsQueryOptions("", null, personId));
+  const contracts = useInfiniteQuery(contractsQueryOptions({ personId }));
   const items = contracts.data?.pages.flatMap((p) => p.items);
   return (
     <section className="flex flex-col gap-md" aria-labelledby="contracts-title">

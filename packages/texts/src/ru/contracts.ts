@@ -32,6 +32,18 @@ export const contracts = {
     overdue: (sum: string) => `Просрочено ${sum}`,
     nextDue: (date: string) => `Платёж ${date}`,
     total_: (sum: string) => `Итого ${sum}`,
+    /** Фильтры (E1.5) — хранятся в адресе страницы. */
+    filters: "Фильтры",
+    overdueOnly: "С просрочкой",
+    seller: "Кто оформил",
+    allSellers: "Все сотрудники",
+    mine: "Мои",
+    from: "Оформлен с",
+    to: "по",
+    reset: "Сбросить фильтры",
+    /** «Осталось 35 500 ₽» */
+    left: (sum: string) => `Осталось ${sum}`,
+    overdueDays: (sum: string, days: string) => `Просрочено ${sum} · ${days}`,
   },
   steps: {
     client: "Клиент",

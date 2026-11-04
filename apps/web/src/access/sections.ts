@@ -29,6 +29,7 @@ import {
   Tags,
   UserSearch,
   Users,
+  Wallet,
 } from "lucide-react";
 
 export { ORG_ROLES, type OrgRole, PLATFORM_ROLES, type PlatformRole } from "@rasrochka/rules";
@@ -53,6 +54,7 @@ export type SectionId =
   | "today"
   | "calculator"
   | "contracts"
+  | "cash"
   | "products"
   | "clients"
   | "tariffs"
@@ -112,8 +114,9 @@ export const SECTIONS: readonly Section[] = [
   section("today", "cabinet", "/today", CalendarDays, "today.view"),
   section("calculator", "cabinet", "/calculator", Calculator, "tariffs.view"),
   section("contracts", "cabinet", "/contracts", FileText, "contracts.view"),
-  // У прилавка: калькулятор, договоры, клиенты — первые три (нижняя панель телефона).
+  // У прилавка: «Сегодня», калькулятор, договоры — первые три (нижняя панель телефона).
   section("clients", "cabinet", "/clients", Users, "clients.view"),
+  section("cash", "cabinet", "/cash", Wallet, "cash.view"),
   section("products", "cabinet", "/products", Package, "products.view"),
   section("tariffs", "cabinet", "/tariffs", Tags, "tariffs.manage"),
   section("staff", "cabinet", "/staff", IdCard, "staff.manage"),

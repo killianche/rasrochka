@@ -36,7 +36,7 @@ describe("вход по демо-ссылке", () => {
     const renderApp = await freshApp();
     renderApp("/demo/owner-electronics");
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Калькулятор" }, { timeout: 3000 }),
+      await screen.findByRole("heading", { level: 1, name: /^Сегодня/ }, { timeout: 3000 }),
     ).toBeInTheDocument();
     expect(sdk.demoLogin).toHaveBeenCalledTimes(1);
     expect(sdk.demoLogin).toHaveBeenCalledWith(

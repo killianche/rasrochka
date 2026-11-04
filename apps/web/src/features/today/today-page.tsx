@@ -1,0 +1,278 @@
+// «Сегодня» (03 п. 1.10, 08 §3, D-076) — главная кабинета: сверху вниз по
+// срочности «Сообщили об оплате» → «Просрочка» → «Ждём сегодня» и «Итог дня».
+// Из строки — «Принять» (2 нажатия до «Принято», 08 §4.2) и «Позвонить» (tel:).
+// 1440 — две колонки: слева сообщения и просрочка, справа ждём и итог дня.
+import { formatRub } from "@rasrochka/core";
+import { formatDate, formatPhoneE164, t } from "@rasrochka/texts";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { CalendarCheck, ImageIcon, Phone } from "lucide-react";
+import { type ReactNode, useId, useState } from "react";
+import { useCan } from "@/access/can";
+import { sectionById } from "@/access/sections";
+import {
+  claimEvidenceUrl,
+  decideClaim,
+  type TodayClaim,
+  type TodayRow,
+  todayQueryOptions,
+} from "@/api/adapter";
+import { ApiFailure } from "@/api/errors";
+import { Page } from "@/components/page";
+import { Spinner } from "@/components/spinner";
+import { ErrorState } from "@/components/states/error-state";
+import { OfflineBanner } from "@/components/states/offline-banner";
+import { PageSkeleton } from "@/components/states/page-skeleton";
+import { StateCard } from "@/components/states/state-card";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { FormAlert } from "@/features/auth/form-alert";
+import {
+  AcceptDialog,
+  type AcceptTarget,
+  invalidateMoney,
+} from "@/features/payments/accept-dialog";
+import { RejectClaimDialog } from "@/features/payments/reverse-dialog";
+
+const T = t.today;
+const shortName = (c: { lastName: string; firstName: string }) =>
+  `${c.firstName} ${c.lastName.slice(0, 1)}.`;
+
+export function TodayPage() {
+  const today = useQuery({ ...todayQueryOptions(), refetchInterval: 60_000 });
+  const canAccept = useCan("payments.accept");
+  const canClaims = useCan("payments.confirmClaim");
+  const [accepting, setAccepting] = useState<AcceptTarget | null>(null);
+  const data = today.data;
+
+  return (
+    <Page title={data ? T.heading(formatDate(data.date)) : T.title}>
+      {data === undefined ? (
+        today.isError ? (
+          <ErrorState
+            error={today.error}
+            onRetry={() => void today.refetch()}
+            retrying={today.isFetching}
+          />
+        ) : (
+          <PageSkeleton />
+        )
+      ) : (
+        <div className="flex flex-col gap-xl">
+          {today.isError ? <OfflineBanner dataUpdatedAt={today.dataUpdatedAt} /> : null}
+          {data.claims.length + data.overdue.length + data.dueToday.length === 0 ? (
+            <StateCard
+              icon={CalendarCheck}
+              title={T.emptyTitle}
+              action={
+                <Link
+                  to={sectionById("contracts").path as string}
+                  className={buttonVariants({ variant: "soft" })}
+                >
+                  {T.toContracts}
+                </Link>
+              }
+            >
+              <p>{T.emptyText}</p>
+            </StateCard>
+          ) : null}
+          <div className="grid gap-xl lg:grid-cols-2 lg:items-start">
+            <div className="flex flex-col gap-xl">
+              {data.claims.length > 0 ? (
+                <Block title={T.claims} count={data.claims.length}>
+                  {data.claims.map((c) => (
+                    <ClaimRow key={c.paymentId} claim={c} canDecide={canClaims} />
+                  ))}
+                </Block>
+              ) : null}
+              {data.overdue.length > 0 ? (
+                <Block title={T.overdue} count={data.overdue.length}>
+                  {data.overdue.map((r) => (
+                    <DueRow
+                      key={r.contractId}
+                      row={r}
+                      overdue
+                      onAccept={canAccept ? () => setAccepting(targetOf(r)) : null}
+                    />
+                  ))}
+                </Block>
+              ) : null}
+            </div>
+            <div className="flex flex-col gap-xl">
+              {data.dueToday.length > 0 ? (
+                <Block title={T.dueToday} count={data.dueToday.length}>
+                  {data.dueToday.map((r) => (
+                    <DueRow
+                      key={r.contractId}
+                      row={r}
+                      overdue={false}
+                      onAccept={canAccept ? () => setAccepting(targetOf(r)) : null}
+                    />
+                  ))}
+                </Block>
+              ) : null}
+              <section className="flex flex-col gap-xs rounded-lg bg-surface p-xl">
+                <h2 className="text-heading">{T.dayTotal}</h2>
+                <p className="text-body tabular">
+                  {T.dayTotalText(formatRub(BigInt(data.total.amountKop)), data.total.count)}
+                </p>
+                <Link
+                  to={sectionById("cash").path as string}
+                  className="self-start text-body text-brand underline-offset-4 hover:underline"
+                >
+                  {T.toCash}
+                </Link>
+              </section>
+            </div>
+          </div>
+        </div>
+      )}
+      {accepting ? <AcceptDialog target={accepting} onClose={() => setAccepting(null)} /> : null}
+    </Page>
+  );
+}
+
+function targetOf(r: TodayRow): AcceptTarget {
+  return {
+    contractId: r.contractId,
+    number: r.number,
+    clientName: `${r.client.lastName} ${r.client.firstName}`,
+    dueKop: r.dueKop,
+    remainingKop: r.remainingKop,
+  };
+}
+
+function Block({ title, count, children }: { title: string; count: number; children: ReactNode }) {
+  const id = useId();
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-md">
+      <h2 id={id} className="text-heading">
+        {title} <span className="text-mute tabular">· {count}</span>
+      </h2>
+      <ul className="flex flex-col overflow-hidden rounded-lg bg-surface">{children}</ul>
+    </section>
+  );
+}
+
+function DueRow({
+  row,
+  overdue,
+  onAccept,
+}: {
+  row: TodayRow;
+  overdue: boolean;
+  onAccept: (() => void) | null;
+}) {
+  const who = shortName(row.client);
+  const amount = formatRub(BigInt(row.dueKop));
+  return (
+    <li className="flex flex-wrap items-center gap-md border-b border-hairline px-lg py-md last:border-b-0">
+      <Link
+        to="/contracts/$contractId"
+        params={{ contractId: row.contractId }}
+        className="flex min-w-0 flex-1 flex-col gap-xxs"
+      >
+        <span className="text-body-strong">{who}</span>
+        <span
+          className={
+            overdue ? "text-small text-danger-ink tabular" : "text-small text-mute tabular"
+          }
+        >
+          {[amount, overdue ? T.overdueDays(row.overdueDays) : null, row.number]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
+      </Link>
+      <div className="flex flex-wrap gap-sm">
+        {overdue && row.client.phone ? (
+          <a
+            href={`tel:${row.client.phone}`}
+            aria-label={T.callLabel(`${who} ${formatPhoneE164(row.client.phone)}`)}
+            className={buttonVariants({ variant: "soft" })}
+          >
+            <Phone className="size-icon-md" aria-hidden="true" />
+            {T.call}
+          </a>
+        ) : null}
+        {onAccept ? (
+          <Button onClick={onAccept} aria-label={T.acceptLabel(who, amount)}>
+            {t.payments.accept.open}
+          </Button>
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+function ClaimRow({ claim, canDecide }: { claim: TodayClaim; canDecide: boolean }) {
+  const queryClient = useQueryClient();
+  const [rejecting, setRejecting] = useState(false);
+  const C = t.payments.claim;
+  const who = shortName(claim.client);
+  const amount = formatRub(BigInt(claim.amountKop));
+  const confirm = useMutation({
+    mutationFn: () => decideClaim(claim.paymentId, "confirm", null),
+    onSuccess: () => invalidateMoney(queryClient, claim.contractId),
+  });
+  const evidence = useMutation({
+    mutationFn: () => claimEvidenceUrl(claim.paymentId),
+    onSuccess: (url) => window.open(url, "_blank", "noopener"),
+  });
+  return (
+    <li className="flex flex-col gap-sm border-b border-hairline px-lg py-md last:border-b-0">
+      <div className="flex flex-wrap items-center gap-md">
+        <Link
+          to="/contracts/$contractId"
+          params={{ contractId: claim.contractId }}
+          className="flex min-w-0 flex-1 flex-col gap-xxs"
+        >
+          <span className="text-body-strong">{C.reported(who, amount)}</span>
+          <span className="text-small text-mute tabular">
+            {[
+              t.payments.method[claim.method as keyof typeof t.payments.method] ?? claim.method,
+              formatDate(claim.paidOn),
+              claim.number,
+            ].join(" · ")}
+          </span>
+        </Link>
+        <div className="flex flex-wrap gap-sm">
+          {claim.hasEvidence ? (
+            <Button variant="soft" onClick={() => evidence.mutate()} disabled={evidence.isPending}>
+              {evidence.isPending ? (
+                <Spinner />
+              ) : (
+                <ImageIcon className="size-icon-md" aria-hidden="true" />
+              )}
+              {C.screenshot}
+            </Button>
+          ) : null}
+          {canDecide ? (
+            <>
+              <Button onClick={() => confirm.mutate()} disabled={confirm.isPending}>
+                {confirm.isPending ? <Spinner /> : null}
+                {C.confirmFull(amount)}
+              </Button>
+              <Button variant="ghost" onClick={() => setRejecting(true)}>
+                {C.reject}
+              </Button>
+            </>
+          ) : null}
+        </div>
+      </div>
+      {claim.comment ? <p className="text-small text-mute">{claim.comment}</p> : null}
+      {confirm.error || evidence.error ? (
+        <FormAlert>
+          {(confirm.error ?? evidence.error) instanceof ApiFailure
+            ? ((confirm.error ?? evidence.error) as ApiFailure).message
+            : t.common.somethingWrongRetry}
+        </FormAlert>
+      ) : null}
+      {rejecting ? (
+        <RejectClaimDialog
+          paymentId={claim.paymentId}
+          contractId={claim.contractId}
+          onClose={() => setRejecting(false)}
+        />
+      ) : null}
+    </li>
+  );
+}

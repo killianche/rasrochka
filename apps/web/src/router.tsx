@@ -20,12 +20,14 @@ import { LoginPage } from "@/features/auth/login-page";
 import { CalculatorPage } from "@/features/calculator/calculator-page";
 import { ClientCardPage } from "@/features/clients/client-card-page";
 import { ClientsPage } from "@/features/clients/clients-page";
+import { validateContractsSearch } from "@/features/contracts/contract-filters";
 import { validateWizardSearch } from "@/features/contracts/contract-form";
 import { ContractsPage } from "@/features/contracts/contracts-page";
 import { HomePage } from "@/features/sections/home-page";
 import { NotFoundPage } from "@/features/sections/not-found-page";
 import { SectionPage } from "@/features/sections/section-page";
 import { AppLayout } from "@/features/shell/app-layout";
+import { validateCashSearch } from "@/features/today/cash-page";
 
 // Экраны, которые нужны не на старте (админка, загрузка Excel, фото, редакторы,
 // мастер договора), — отдельными кусками: первая загрузка на слабом телефоне
@@ -66,6 +68,8 @@ const TariffEditorPage = lazyPage(
   () => import("@/features/tariffs/tariff-editor"),
   "TariffEditorPage",
 );
+const TodayPage = lazyPage(() => import("@/features/today/today-page"), "TodayPage");
+const CashPage = lazyPage(() => import("@/features/today/cash-page"), "CashPage");
 const TariffsPage = lazyPage(() => import("@/features/tariffs/tariffs-page"), "TariffsPage");
 
 export interface RouterContext {
@@ -159,12 +163,21 @@ const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
   products: () => <ProductsPage />,
   clients: () => <ClientsPage />,
   contracts: () => <ContractsPage />,
+  today: () => <TodayPage />,
+  cash: () => <CashPage />,
+};
+
+/** Разделы, у которых состояние экрана — в адресе (фильтры, день). */
+const SECTION_SEARCH: Partial<Record<SectionId, (raw: Record<string, unknown>) => object>> = {
+  contracts: validateContractsSearch,
+  cash: validateCashSearch,
 };
 
 const sectionRoutes = SECTIONS.map((section) =>
   createRoute({
     getParentRoute: () => appRoute,
     path: section.path,
+    ...(SECTION_SEARCH[section.id] ? { validateSearch: SECTION_SEARCH[section.id] } : {}),
     component: SECTION_PAGES[section.id] ?? (() => <SectionPage id={section.id} />),
   }),
 );

@@ -6,6 +6,7 @@
 // ошибку можно разобрать по статусу и Retry-After (generated queryOptions
 // бросают только тело ошибки). Ключи кэша — сгенерированные (getMeQueryKey).
 import {
+  type AcceptPaymentResponse,
   type ActivateContractData,
   type AdminAuditResponse,
   type AdminGetOrgResponse,
@@ -13,6 +14,7 @@ import {
   type AdminOverviewResponse,
   type AdminReviewOrgData,
   type ApplyImportData,
+  acceptPayment,
   activateContract,
   addProductPhoto,
   adminAudit,
@@ -35,15 +37,19 @@ import {
   createProduct,
   createTariff,
   type DemoLoginData,
+  decidePaymentClaim,
   deleteProductPhoto,
   demoLogin,
   exportProducts,
+  type GetCashDayResponse,
   type GetClientResponse,
   type GetContractResponse,
   type GetImportResponse,
   type GetMeResponse,
   type GetProductResponse,
   type GetTariffResponse,
+  type GetTodayResponse,
+  getCashDay,
   getClient,
   getClientQueryKey,
   getContract,
@@ -57,17 +63,21 @@ import {
   getProductQueryKey,
   getTariff,
   getTariffQueryKey,
+  getToday,
   importErrorsFile,
   type ListClientsResponse,
+  type ListContractPaymentsResponse,
   type ListContractsData,
   type ListContractsResponse,
   type ListProductsData,
   type LookupPersonResponse,
   linkClient,
   listClients,
+  listContractPayments,
   listContracts,
   listImports,
   listImportsQueryKey,
+  listOrgMembers,
   listProducts,
   listTariffProducts,
   listTariffs,
@@ -84,11 +94,13 @@ import {
   productsTemplate,
   type RegisterOrgData,
   type RevealClientPassportResponse,
+  type ReversePaymentData,
   refreshSession,
   registerOrg,
   removeContractGuarantor,
   restoreProduct,
   revealClientPassport,
+  reversePayment,
   revokePhotoLink,
   type StartContractConfirmResponse,
   type StartOtpResponse,
@@ -929,26 +941,49 @@ export type ContractStatusFilter = NonNullable<NonNullable<ListContractsData["qu
 export type ContractConfirmStart = StartContractConfirmResponse;
 export type DownPaymentMethod = NonNullable<ActivateContractData["body"]["downPaymentMethod"]>;
 
-export const contractsKey = (q: string, status: ContractStatusFilter | null, personId?: string) =>
-  ["contracts", "list", q, status, personId ?? null] as const;
+/** Фильтры списка договоров — те же, что в адресе страницы (E1.5). */
+export interface ContractFilters {
+  q?: string;
+  status?: ContractStatusFilter | null;
+  personId?: string;
+  /** Только с просрочкой. */
+  overdue?: boolean;
+  /** Оформил этот сотрудник. */
+  seller?: string;
+  from?: string;
+  to?: string;
+}
 
-/** Договоры магазина страницами; поиск и фильтр — на сервере. */
-export function contractsQueryOptions(
-  q: string,
-  status: ContractStatusFilter | null,
-  personId?: string,
-) {
+export const contractsKey = (f: ContractFilters) =>
+  [
+    "contracts",
+    "list",
+    f.q ?? "",
+    f.status ?? null,
+    f.personId ?? null,
+    f.overdue ?? false,
+    f.seller ?? null,
+    f.from ?? null,
+    f.to ?? null,
+  ] as const;
+
+/** Договоры магазина страницами; поиск и фильтры — на сервере. */
+export function contractsQueryOptions(f: ContractFilters) {
   return infiniteQueryOptions({
-    queryKey: contractsKey(q, status, personId),
+    queryKey: contractsKey(f),
     initialPageParam: 0,
     queryFn: ({ pageParam, signal }) =>
       unwrap(
         listContracts({
           query: {
             offset: pageParam,
-            ...(q === "" ? {} : { q }),
-            ...(status === null ? {} : { status }),
-            ...(personId ? { personId } : {}),
+            ...(f.q ? { q: f.q } : {}),
+            ...(f.status ? { status: f.status } : {}),
+            ...(f.personId ? { personId: f.personId } : {}),
+            ...(f.overdue ? { overdue: "1" as const } : {}),
+            ...(f.seller ? { seller: f.seller } : {}),
+            ...(f.from ? { from: f.from } : {}),
+            ...(f.to ? { to: f.to } : {}),
           },
           signal,
           throwOnError: false,
@@ -1064,4 +1099,98 @@ export async function contractDocumentUrl(id: string, docId: string): Promise<st
     getContractDocumentLink({ path: { id, docId }, throwOnError: false }),
   );
   return fileUrl(url);
+}
+
+// ------------------------------------------------------------------ платежи и касса (E1.5)
+
+export type Today = GetTodayResponse;
+export type TodayRow = Today["overdue"][number];
+export type TodayClaim = Today["claims"][number];
+export type CashDay = GetCashDayResponse;
+export type Payment = ListContractPaymentsResponse["items"][number];
+export type PaymentResult = AcceptPaymentResponse;
+export type ReverseReason = ReversePaymentData["body"]["reason"];
+export type PaymentMethod = Payment["method"];
+
+export function todayQueryOptions() {
+  return queryOptions({
+    queryKey: ["today"] as const,
+    queryFn: ({ signal }) => unwrap(getToday({ signal, throwOnError: false })),
+  });
+}
+
+export function cashQueryOptions(date: string | null) {
+  return queryOptions({
+    queryKey: ["cash", date] as const,
+    queryFn: ({ signal }) =>
+      unwrap(getCashDay({ query: date ? { date } : {}, signal, throwOnError: false })),
+  });
+}
+
+export const paymentsKey = (contractId: string) => ["payments", contractId] as const;
+
+export function paymentsQueryOptions(contractId: string) {
+  return queryOptions({
+    queryKey: paymentsKey(contractId),
+    queryFn: ({ signal }) =>
+      unwrap(listContractPayments({ path: { id: contractId }, signal, throwOnError: false })),
+  });
+}
+
+/**
+ * Принять платёж. key — один на открытый лист «Принять»: повторное нажатие
+ * (или повтор после обрыва связи) с тем же ключом не создаст второй платёж.
+ */
+export function acceptContractPayment(
+  contractId: string,
+  key: string,
+  body: { amountKop: number; method: string; comment?: string | null },
+): Promise<PaymentResult> {
+  return unwrap(
+    acceptPayment({
+      path: { id: contractId },
+      headers: { "idempotency-key": key },
+      body: body as never,
+      throwOnError: false,
+    }),
+  );
+}
+
+export function reverseContractPayment(
+  paymentId: string,
+  reason: ReverseReason,
+  text: string | null,
+): Promise<PaymentResult> {
+  return unwrap(
+    reversePayment({ path: { paymentId }, body: { reason, text }, throwOnError: false }),
+  );
+}
+
+export function decideClaim(
+  paymentId: string,
+  decision: "confirm" | "reject",
+  reason: string | null,
+): Promise<PaymentResult> {
+  return unwrap(
+    decidePaymentClaim({ path: { paymentId }, body: { decision, reason }, throwOnError: false }),
+  );
+}
+
+/** Скриншот перевода — картинка с Bearer, на экране — адрес blob. */
+export async function claimEvidenceUrl(paymentId: string): Promise<string> {
+  const token = await accessTokenForRequest();
+  const base = import.meta.env.VITE_API_URL ?? location.origin;
+  const res = await fetch(`${base}/v1/org/payments/${paymentId}/evidence`, {
+    headers: token ? { authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) throw failureFromResponse(res, await res.json().catch(() => null));
+  return URL.createObjectURL(await res.blob());
+}
+
+export function orgMembersQueryOptions() {
+  return queryOptions({
+    queryKey: ["org", "members"] as const,
+    queryFn: ({ signal }) => unwrap(listOrgMembers({ signal, throwOnError: false })),
+    staleTime: 5 * 60_000,
+  });
 }

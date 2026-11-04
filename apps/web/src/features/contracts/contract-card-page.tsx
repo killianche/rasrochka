@@ -16,6 +16,8 @@ import {
   cancelContractWithReason,
   contractKey,
   contractQueryOptions,
+  type Payment,
+  paymentsQueryOptions,
 } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { ErrorState } from "@/components/states/error-state";
@@ -25,6 +27,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { fullName } from "@/features/clients/client-form";
+import { AcceptDialog } from "@/features/payments/accept-dialog";
+import { ReverseDialog } from "@/features/payments/reverse-dialog";
 import { openDocument, ScheduleTable, StatusBadge, TotalsBlock } from "./parts";
 
 const CONTRACTS_PATH: string = sectionById("contracts").path;
@@ -181,31 +185,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
               </ul>
             )}
           </Section>
-          {card.payments.length > 0 ? (
-            <Section title={C.payments}>
-              <ul className="flex flex-col gap-xs">
-                {card.payments.map((p) => (
-                  <li key={p.id} className="flex justify-between gap-md text-body">
-                    <span>
-                      {p.kind === "down_payment" ? t.contracts.summary.down : formatDate(p.paidOn)}
-                      <span className="text-small text-mute">
-                        {" "}
-                        · {t.contracts.payMethod[p.method] ?? p.method}
-                        {p.status === "reversed" ? ` · ${t.contracts.status.cancelled}` : ""}
-                      </span>
-                    </span>
-                    <span
-                      className={
-                        p.status === "reversed" ? "tabular text-mute line-through" : "tabular"
-                      }
-                    >
-                      {formatRub(BigInt(p.amountKop))}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
+          <PaymentsSection card={card} />
           <Section title={C.documents}>
             {!canDocs ? (
               <p className="text-body text-mute">{t.domain.deniedBy("contracts.documents")}</p>
@@ -267,6 +247,106 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
         </aside>
       </div>
     </div>
+  );
+}
+
+/**
+ * Платежи (E1.5): «Принять платёж» по действующему договору, строки с тем, кто
+ * принял, разнесением и сторно (кнопка — только если этому сотруднику можно:
+ * правила PAYMENTS.reverse, решает сервер, canReverse).
+ */
+function PaymentsSection({ card }: { card: ContractCard }) {
+  const payments = useQuery(paymentsQueryOptions(card.id));
+  const canAccept = useCan("payments.accept");
+  const canReverse = useCan("payments.reverse");
+  const [accepting, setAccepting] = useState(false);
+  const [reversing, setReversing] = useState<Payment | null>(null);
+  const P = t.payments;
+  const items = payments.data?.items ?? [];
+  const next = card.schedule.find((r) => r.paidKop < r.amountKop);
+  return (
+    <Section title={C.payments}>
+      {canAccept && card.status === "active" ? (
+        <Button className="self-start" onClick={() => setAccepting(true)}>
+          {P.accept.openFull}
+        </Button>
+      ) : null}
+      {payments.isError ? (
+        <ErrorState
+          error={payments.error}
+          onRetry={() => void payments.refetch()}
+          retrying={payments.isFetching}
+        />
+      ) : payments.data === undefined ? (
+        <p className="text-body text-mute">{t.common.loading}</p>
+      ) : items.length === 0 ? (
+        <p className="text-body text-mute">—</p>
+      ) : (
+        <ul className="flex flex-col">
+          {items.map((p) => (
+            <li
+              key={p.id}
+              className="flex flex-wrap items-center justify-between gap-md border-b border-hairline py-sm last:border-b-0"
+            >
+              <span className="flex min-w-0 flex-col">
+                <span className="text-body">
+                  {p.kind === "down_payment" ? P.kind.down_payment : formatDate(p.paidOn)}
+                  <span className="text-small text-mute">
+                    {" · "}
+                    {[
+                      P.method[p.method as keyof typeof P.method] ?? p.method,
+                      p.status === "confirmed" ? null : P.status[p.status],
+                      p.receivedByName ? P.receivedBy(p.receivedByName) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                </span>
+                {p.status === "reversed" && p.reversalCode ? (
+                  <span className="text-small text-mute">
+                    {P.reversedBecause(
+                      p.reversalCode === "other" && p.reversalReason
+                        ? p.reversalReason
+                        : P.reverse.reasons[p.reversalCode],
+                    )}
+                  </span>
+                ) : null}
+              </span>
+              <span className="flex items-center gap-sm">
+                <span
+                  className={
+                    p.status === "reversed" || p.status === "rejected"
+                      ? "text-body tabular text-mute line-through"
+                      : "text-body tabular"
+                  }
+                >
+                  {formatRub(BigInt(p.amountKop))}
+                </span>
+                {canReverse && p.canReverse ? (
+                  <Button variant="ghost" onClick={() => setReversing(p)}>
+                    {P.reverse.open}
+                  </Button>
+                ) : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {accepting ? (
+        <AcceptDialog
+          target={{
+            contractId: card.id,
+            number: card.number,
+            clientName: fullName(card.client),
+            dueKop:
+              card.overdueKop > 0 ? card.overdueKop : next ? next.amountKop - next.paidKop : 0,
+            remainingKop: card.remainingKop,
+          }}
+          onClose={() => setAccepting(false)}
+        />
+      ) : null}
+      {reversing ? <ReverseDialog payment={reversing} onClose={() => setReversing(null)} /> : null}
+    </Section>
   );
 }
 
