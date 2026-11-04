@@ -1,0 +1,21 @@
+// Правила, которые проверяет база. runMigrations после миграций записывает их
+// в функцию public.app_rules() (apps/api/src/db/migrate.ts), функции и
+// политики SQL читают app_rule('путь'). Поменяли правило здесь — после
+// следующего db:migrate (выкладка делает его всегда) база следует за ним.
+import { ADMIN_STEP, CLIENTS, PERSON_LOOKUP, PRODUCTS, REGISTRATION, REVIEW } from "./limits";
+import { ORG_STATUS_RULES } from "./org-status";
+import { ORG_ACTIONS, PLATFORM_ACTIONS } from "./permissions";
+
+export function sqlRules() {
+  return {
+    orgStatus: ORG_STATUS_RULES,
+    orgActions: ORG_ACTIONS,
+    platformActions: PLATFORM_ACTIONS,
+    personLookup: PERSON_LOOKUP,
+    registration: REGISTRATION,
+    products: { photosPerProduct: PRODUCTS.photosPerProduct },
+    adminStep: { ttlHours: ADMIN_STEP.ttlHours },
+    clients: CLIENTS,
+    review: REVIEW,
+  };
+}

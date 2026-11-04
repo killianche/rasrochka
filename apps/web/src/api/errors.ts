@@ -1,6 +1,7 @@
 // Ошибки обращения к API в одном виде для экранов: экран ветвится по `kind`,
 // показывает `message` (его пишет сервер для человека, docs/12 §1) или свой
 // текст для сети и недоступного сервера.
+import { t } from "@rasrochka/texts";
 
 export type FailureKind =
   /** Запрос не дошёл: нет сети. */
@@ -43,9 +44,9 @@ export class ApiFailure extends Error {
   }
 }
 
-export const OFFLINE_MESSAGE = "Нет связи. Проверьте интернет и повторите";
-export const UNAVAILABLE_MESSAGE = "Сервер недоступен. Попробуйте через минуту";
-const FALLBACK_MESSAGE = "Запрос не выполнен. Повторите";
+export const OFFLINE_MESSAGE = t.errors.offline;
+export const UNAVAILABLE_MESSAGE = t.errors.unavailable;
+const FALLBACK_MESSAGE = t.errors.fallback;
 
 /** Retry-After: секунды или дата HTTP. Секунды до повтора (≥ 1) или null. */
 export function parseRetryAfter(header: string | null, now: number = Date.now()): number | null {
@@ -107,7 +108,7 @@ export function failureFromThrown(error: unknown): ApiFailure {
   if (error instanceof Error && error.name === "ZodError") {
     return new ApiFailure({
       kind: "rejected",
-      message: "Данные не подошли. Проверьте введённое и повторите",
+      message: t.errors.invalidInput,
     });
   }
   return new ApiFailure({ kind: "unavailable", message: UNAVAILABLE_MESSAGE });

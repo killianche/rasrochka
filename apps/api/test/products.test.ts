@@ -249,7 +249,7 @@ describe("права и изоляция", () => {
     expect((await call(cashier, "GET", "/v1/org/products")).json().items).toHaveLength(1);
     const denied = await call(cashier, "POST", "/v1/org/products", phone);
     expect(denied.statusCode).toBe(403);
-    expect(denied.json().error.code).toBe("org.editor_only");
+    expect(denied.json().error.code).toBe("org.role_forbidden");
     expect((await call(cashier, "POST", `/v1/org/products/${id}/archive`)).statusCode).toBe(403);
     const manager = await staff(owner.orgId, "manager");
     expect((await call(manager, "POST", "/v1/org/products", phone)).statusCode).toBe(201);

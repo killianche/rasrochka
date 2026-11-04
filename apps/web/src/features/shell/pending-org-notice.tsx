@@ -1,11 +1,18 @@
 // Результат проверки магазина у его сотрудников (03 US-02, 05, D-070): на
 // проверке — работать можно; отклонён или приостановлен — только смотреть,
 // владельцу — причина от админа платформы. Работает — плашки нет.
+import { t } from "@rasrochka/texts";
 import { CircleAlert, Clock } from "lucide-react";
+import { useRoleCan } from "@/access/can";
 import { useMe } from "./me-context";
+
+/** Можно ли менять данные выбранного магазина: работает или на проверке. */
+export { useOrgWritable } from "@/access/can";
 
 export function PendingOrgNotice() {
   const me = useMe();
+  // Причину и путь «напишите в поддержку» видит тот, кто управляет магазином (владелец).
+  const owner = useRoleCan("org.reviewNote");
   const active = me.activeOrg;
   const org = me.orgs.find((o) => o.orgId === active?.orgId);
   if (org === undefined || org.status === "active" || org.status === "blocked") return null;
@@ -13,22 +20,21 @@ export function PendingOrgNotice() {
   if (org.status === "pending") {
     return (
       <Notice tone="warning" icon={Clock}>
-        <span className="text-small-strong">Магазин на проверке.</span> Работать в кабинете можно
-        уже сейчас. Запрос истории клиента откроется после проверки.
+        <span className="text-small-strong">{t.shell.orgNotice.pendingTitle}</span>{" "}
+        {t.shell.orgNotice.pendingText}
       </Notice>
     );
   }
-  const owner = active?.role === "owner";
   return (
     <Notice tone="danger" icon={CircleAlert}>
       <span className="text-small-strong">
-        {org.status === "rejected" ? "Заявка магазина отклонена." : "Магазин приостановлен."}
+        {org.status === "rejected"
+          ? t.shell.orgNotice.rejectedTitle
+          : t.shell.orgNotice.suspendedTitle}
       </span>{" "}
-      {owner && org.reviewNote ? <>Причина: «{org.reviewNote}». </> : null}
-      Данные можно смотреть, менять нельзя.{" "}
-      {owner
-        ? "Если причина устранена — напишите в поддержку платформы, магазин проверят снова."
-        : "Подробности — у владельца магазина."}
+      {owner && org.reviewNote ? <>{t.common.reasonQuoted(org.reviewNote)}. </> : null}
+      {t.shell.orgNotice.readOnly}{" "}
+      {owner ? t.shell.orgNotice.ownerHelp : t.shell.orgNotice.staffHelp}
     </Notice>
   );
 }
@@ -55,11 +61,4 @@ function Notice({
       <span>{children}</span>
     </div>
   );
-}
-
-/** Можно ли менять данные выбранного магазина: работает или на проверке. */
-export function useOrgWritable(): boolean {
-  const me = useMe();
-  const status = me.orgs.find((o) => o.orgId === me.activeOrg?.orgId)?.status;
-  return status === undefined || status === "active" || status === "pending";
 }

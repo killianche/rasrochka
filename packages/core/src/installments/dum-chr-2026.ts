@@ -1,5 +1,7 @@
 // Проверка по профилю «ДУМ ЧР 2026» (04 §12.5, D-042): рекомендация 13.10.2026.
 // Это предупреждение, а не запрет: вызывается в редакторе тарифа и в каждой котировке.
+
+import { t } from "@rasrochka/texts";
 import { invalidArgument } from "../errors";
 import { groupDigits } from "../format";
 import { BP_SCALE, divRound, RUB } from "../money";
@@ -49,23 +51,23 @@ function bpText(bp: bigint): string {
  * наценка, — превышение меньше 50 коп. от округления предупреждением не считается.
  */
 export function checkDumChr2026({ price, markup, termMonths }: DumChrInput): DumChrCheck {
-  if (price <= 0n) throw invalidArgument("Цена должна быть больше нуля");
+  if (price <= 0n) throw invalidArgument(t.core.calc.pricePositive);
   const capBp = capFor(termMonths);
   const shareBp = divRound(markup * BP_SCALE, price);
   const warnings: DumChrWarning[] = [];
   if (capBp === null) {
     warnings.push({
       code: "dum_chr_term",
-      text: "Срок больше 24 месяцев — вне рекомендаций ДУМ ЧР",
+      text: t.core.dum.termOver,
     });
   } else if (markup > divRound(price * BigInt(capBp), BP_SCALE * RUB) * RUB) {
     warnings.push({
       code: "dum_chr_cap",
-      text: `Наценка ${bpText(shareBp)} от цены — ДУМ ЧР рекомендует до ${bpText(BigInt(capBp))} на этот срок`,
+      text: t.core.dum.markupOver(bpText(shareBp), bpText(BigInt(capBp))),
     });
   }
   if (markup * 3n > price) {
-    warnings.push({ code: "dum_chr_third", text: "Наценка больше трети цены товара" });
+    warnings.push({ code: "dum_chr_third", text: t.core.dum.markupThird });
   }
   return { shareOfPriceBp: Number(shareBp), capBp, ok: warnings.length === 0, warnings };
 }

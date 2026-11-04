@@ -4,6 +4,7 @@
 // (import_rows.applied_at). «Что было» снимается в момент записи — отмена
 // возвращает его, но не трогает поле, которое после загрузки поменяли руками.
 import { randomUUID } from "node:crypto";
+import { t } from "@rasrochka/texts";
 import { and, asc, eq, inArray, isNull, type SQL, sql } from "drizzle-orm";
 import type { DbTx } from "../db/client";
 import { importPhotos, importRows, products } from "../db/schema";
@@ -20,7 +21,7 @@ const SKU_TAKEN = {
   code: "sku_taken",
   level: "error",
   field: "sku",
-  text: "Такой артикул уже есть у другого товара — его завели, пока шла загрузка",
+  text: t.api.importRows.skuTakenDuringImport,
 };
 
 export interface ApplyResult {

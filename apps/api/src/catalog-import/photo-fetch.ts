@@ -8,6 +8,7 @@ import { lookup as dnsLookup } from "node:dns/promises";
 import http from "node:http";
 import https from "node:https";
 import { BlockList, isIP } from "node:net";
+import { t } from "@rasrochka/texts";
 
 export const PHOTO_URL_MAX_BYTES = 15 * 1024 * 1024;
 const TIMEOUT_MS = 15_000;
@@ -100,18 +101,16 @@ export class SafePhotoFetcher implements PhotoFetcher {
         continue;
       }
       if (res.status >= 500 || res.status === 429) {
-        throw new PhotoFetchError(`Сайт с фото не ответил (${res.status})`, true);
+        throw new PhotoFetchError(t.api.photoFetch.serverDown(res.status), true);
       }
       if (res.status !== 200 || res.body === null) {
         throw new PhotoFetchError(
-          res.status === 404
-            ? "Фото по ссылке не найдено (404)"
-            : `Сайт с фото отказал (${res.status})`,
+          res.status === 404 ? t.api.photoFetch.notFound : t.api.photoFetch.refused(res.status),
         );
       }
       return res.body;
     }
-    throw new PhotoFetchError("Слишком много переадресаций по ссылке");
+    throw new PhotoFetchError(t.api.photoFetch.tooManyRedirects);
   }
 
   private async pick(hostname: string): Promise<{ address: string; family: number }> {
@@ -122,12 +121,12 @@ export class SafePhotoFetcher implements PhotoFetcher {
       try {
         found = await this.resolve(host);
       } catch {
-        throw new PhotoFetchError("Сайт по ссылке не найден", true);
+        throw new PhotoFetchError(t.api.photoFetch.hostNotFound, true);
       }
     }
     // Любой внутренний адрес среди ответов — отказ: иначе подмена по кругу.
     if (found.length === 0 || found.some((a) => !this.allowAddress(a.address))) {
-      throw new PhotoFetchError("Ссылка ведёт во внутреннюю сеть — такие адреса не открываем");
+      throw new PhotoFetchError(t.api.photoFetch.internalNetwork);
     }
     return found[0] as { address: string; family: number };
   }
@@ -138,18 +137,15 @@ function parseUrl(value: string): URL {
   try {
     url = new URL(value);
   } catch {
-    throw new PhotoFetchError("Это не ссылка");
+    throw new PhotoFetchError(t.api.photoFetch.notLink);
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") {
-    throw new PhotoFetchError("Нужна ссылка вида https://…");
+    throw new PhotoFetchError(t.api.photoFetch.needHttps);
   }
-  if (url.username || url.password)
-    throw new PhotoFetchError("Ссылка с логином и паролем не подойдёт");
+  if (url.username || url.password) throw new PhotoFetchError(t.api.photoFetch.withLogin);
   // Только обычные порты сайтов: служебные порты чужих машин — не наше дело.
   if (url.port !== "" && url.port !== "80" && url.port !== "443") {
-    throw new PhotoFetchError(
-      "Ссылка с необычным портом не подойдёт — нужна обычная ссылка на сайт",
-    );
+    throw new PhotoFetchError(t.api.photoFetch.oddPort);
   }
   return url;
 }
@@ -190,7 +186,7 @@ function request(
         const declared = Number(res.headers["content-length"] ?? 0);
         if (declared > PHOTO_URL_MAX_BYTES) {
           res.destroy();
-          reject(new PhotoFetchError("Фото по ссылке больше 15 МБ"));
+          reject(new PhotoFetchError(t.api.photoFetch.tooLarge(PHOTO_URL_MAX_BYTES / 1024 / 1024)));
           return;
         }
         const chunks: Buffer[] = [];
@@ -199,21 +195,23 @@ function request(
           size += chunk.length;
           if (size > PHOTO_URL_MAX_BYTES) {
             res.destroy();
-            reject(new PhotoFetchError("Фото по ссылке больше 15 МБ"));
+            reject(
+              new PhotoFetchError(t.api.photoFetch.tooLarge(PHOTO_URL_MAX_BYTES / 1024 / 1024)),
+            );
             return;
           }
           chunks.push(chunk);
         });
         res.on("end", () => resolve({ status, location: null, body: Buffer.concat(chunks) }));
-        res.on("error", () => reject(new PhotoFetchError("Связь с сайтом прервалась", true)));
+        res.on("error", () => reject(new PhotoFetchError(t.api.photoFetch.connectionLost, true)));
       },
     );
     req.on("error", (error) => {
-      if (signal.aborted) reject(new PhotoFetchError("Сайт с фото отвечает слишком долго", true));
+      if (signal.aborted) reject(new PhotoFetchError(t.api.photoFetch.timeout, true));
       else
         reject(
           new PhotoFetchError(
-            `Ссылка не открылась (${(error as NodeJS.ErrnoException).code ?? "сеть"})`,
+            t.api.photoFetch.networkError((error as NodeJS.ErrnoException).code),
             true,
           ),
         );

@@ -2,51 +2,38 @@
 // образец для заполнения, выгрузка товаров магазина (поправить и загрузить
 // обратно — по артикулу обновятся те же товары) и строки с ошибками с
 // колонкой «Что исправить» первой.
+import { t } from "@rasrochka/texts";
 import * as XLSX from "xlsx";
 
 /** Колонки шаблона и выгрузки — в этом порядке. Обязательны две первые. */
+const X = t.api.excel;
+
 export const TEMPLATE_COLUMNS = [
-  { header: "Название", hint: "обязательно", width: 44 },
-  { header: "Цена", hint: "обязательно", width: 12 },
-  { header: "Артикул", hint: "можно оставить пустым", width: 16 },
-  { header: "Наличие", hint: "можно оставить пустым", width: 14 },
-  { header: "Рассрочка", hint: "можно оставить пустым", width: 12 },
-  { header: "Штрихкод", hint: "можно оставить пустым", width: 16 },
-  { header: "Описание", hint: "можно оставить пустым", width: 40 },
-  { header: "Фото", hint: "можно оставить пустым", width: 40 },
+  { header: X.header.title, hint: X.required, width: 44 },
+  { header: X.header.price, hint: X.required, width: 12 },
+  { header: X.header.sku, hint: X.optional, width: 16 },
+  { header: X.header.stock, hint: X.optional, width: 14 },
+  { header: X.header.installment, hint: X.optional, width: 12 },
+  { header: X.header.barcode, hint: X.optional, width: 16 },
+  { header: X.header.description, hint: X.optional, width: 40 },
+  { header: X.header.photos, hint: X.optional, width: 40 },
 ] as const;
 
 const HOW_TO: string[][] = [
-  ["Как заполнить лист «Товары»"],
+  [X.howTo.title],
   [""],
-  ["Колонка", "Что писать", "Пример"],
-  [
-    "Название",
-    "Обязательно. Как на ценнике: бренд, модель, память, цвет",
-    "Samsung Galaxy A55 8/256, синий",
-  ],
-  ["Цена", "Обязательно. Цена при оплате сразу, в рублях", "45990"],
-  [
-    "Артикул",
-    "Можно пусто — присвоим сами. По артикулу при следующей загрузке обновится тот же товар",
-    "SM-A556-BL",
-  ],
-  ["Наличие", "«в наличии», «под заказ» или «нет». Пусто — в наличии", "в наличии"],
-  ["Рассрочка", "«да» или «нет». Пусто — да", "да"],
-  [
-    "Штрихкод",
-    "8–14 цифр с коробки. Сделайте колонку текстовой, чтобы Excel не испортил цифры",
-    "4601234567890",
-  ],
-  ["Описание", "Что важно покупателю", "6,6 дюйма, 50 Мп"],
-  [
-    "Фото",
-    "Ссылки на фото из интернета через запятую, до 10. Первая — главная",
-    "https://example.ru/a55.jpg",
-  ],
+  [...X.howTo.columns],
+  [X.header.title, X.howTo.title_, X.howTo.titleExample],
+  [X.header.price, X.howTo.price, "45990"],
+  [X.header.sku, X.howTo.sku, "SM-A556-BL"],
+  [X.header.stock, X.howTo.stock, X.stock.in_stock],
+  [X.header.installment, X.howTo.installment, X.yes],
+  [X.header.barcode, X.howTo.barcode, "4601234567890"],
+  [X.header.description, X.howTo.description, X.howTo.descriptionExample],
+  [X.header.photos, X.howTo.photos(), "https://example.ru/a55.jpg"],
   [""],
-  ["Вторую строку листа «Товары» (подсказки) можно не удалять — мы её пропустим."],
-  ["Наценку и сроки писать не нужно: они берутся из ваших условий рассрочки."],
+  [X.howTo.hintRow],
+  [X.howTo.noMarkup],
 ];
 
 function book(sheets: Array<{ name: string; sheet: XLSX.WorkSheet }>): Buffer {
@@ -77,8 +64,8 @@ export function templateWorkbook(): Buffer {
   const how = XLSX.utils.aoa_to_sheet(HOW_TO);
   how["!cols"] = widths([14, 80, 32]);
   return book([
-    { name: "Товары", sheet },
-    { name: "Как заполнить", sheet: how },
+    { name: X.sheetProducts, sheet },
+    { name: X.sheetHowTo, sheet: how },
   ]);
 }
 
@@ -92,23 +79,23 @@ export interface ExportProduct {
   description: string | null;
 }
 
-const STOCK_WORD = { in_stock: "в наличии", on_order: "под заказ", out: "нет" } as const;
+const STOCK_WORD = X.stock;
 
 /** Выгрузка: те же колонки, что в шаблоне (без фото — их не меняем), цена числом. */
 export function exportWorkbook(products: ExportProduct[]): Buffer {
-  const columns = TEMPLATE_COLUMNS.filter((c) => c.header !== "Фото");
+  const columns = TEMPLATE_COLUMNS.filter((c) => c.header !== X.header.photos);
   const rows: XLSX.CellObject[][] = products.map((p) => [
     { t: "s", v: p.title },
     { t: "n", v: p.priceKop / 100, z: p.priceKop % 100 === 0 ? "#,##0" : "#,##0.00" },
     { t: "s", v: p.sku, z: "@" },
     { t: "s", v: STOCK_WORD[p.stockStatus] },
-    { t: "s", v: p.installmentEnabled ? "да" : "нет" },
+    { t: "s", v: p.installmentEnabled ? X.yes : X.no },
     { t: "s", v: p.barcode ?? "", z: "@" },
     { t: "s", v: p.description ?? "" },
   ]);
   const sheet = XLSX.utils.aoa_to_sheet([columns.map((c) => c.header), ...rows]);
   sheet["!cols"] = widths(columns.map((c) => c.width));
-  return book([{ name: "Товары", sheet }]);
+  return book([{ name: X.sheetProducts, sheet }]);
 }
 
 /** Строки с ошибками: «Что исправить», затем ячейки строки как были. */
@@ -117,9 +104,9 @@ export function errorsWorkbook(
   rows: Array<{ fix: string; raw: string[] }>,
 ): Buffer {
   const sheet = XLSX.utils.aoa_to_sheet([
-    ["Что исправить", ...headers],
+    [X.fixColumn, ...headers],
     ...rows.map((row) => [row.fix, ...row.raw]),
   ]);
   sheet["!cols"] = widths([60, ...headers.map(() => 18)]);
-  return book([{ name: "Товары", sheet }]);
+  return book([{ name: X.sheetProducts, sheet }]);
 }

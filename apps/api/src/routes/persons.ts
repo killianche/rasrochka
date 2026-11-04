@@ -4,13 +4,12 @@
 // клиент», id — только своего клиента.
 
 import { personLookupBodySchema, personLookupResponseSchema } from "@rasrochka/contracts";
+import { t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
-import { authOf } from "../auth/authenticate";
 import { normalizePhone } from "../auth/phone";
 import { ApiError, errorResponseSchema } from "../http/errors";
-import { staffWithRole } from "../http/staff";
 import { BEARER } from "./auth";
 
 interface LookupRow {
@@ -31,6 +30,7 @@ export const personRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
   app.post(
     "/org/persons/lookup",
     {
+      config: { action: "persons.lookup" },
       schema: {
         operationId: "lookupPerson",
         tags: ["persons"],
@@ -47,21 +47,11 @@ export const personRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
       },
     },
     async (request) => {
-      const auth = authOf(request);
-      staffWithRole(
-        auth,
-        ["owner", "manager"],
-        "org.client_editor_only",
-        "Искать и добавлять клиентов могут владелец и продавец",
-      );
       const phone = normalizePhone(request.body.phone);
       if (phone === null) {
-        throw new ApiError(
-          400,
-          "person.phone_invalid",
-          "Нужен мобильный номер вида +7 9XX XXX-XX-XX",
-          [{ field: "body.phone", message: "нужен мобильный номер РФ" }],
-        );
+        throw new ApiError(400, "person.phone_invalid", t.api.auth.phoneFormat, [
+          { field: "body.phone", message: t.api.auth.phoneFieldHint },
+        ]);
       }
       let row: LookupRow | undefined;
       try {
@@ -73,7 +63,7 @@ export const personRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
         });
       } catch (error) {
         if (sqlState(error) === "42501") {
-          throw new ApiError(403, "org.read_only", "Магазин сейчас не может заводить клиентов");
+          throw new ApiError(403, "org.read_only", t.api.org.cannotAddClients);
         }
         throw error;
       }
@@ -81,11 +71,7 @@ export const personRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
       // Отказ по лимиту записан в журнал той же транзакцией — поэтому это
       // строка с limited, а не ошибка базы (ошибка откатила бы запись).
       if (row.limited) {
-        throw new ApiError(
-          429,
-          "person.lookup_limit",
-          "Лимит поиска людей на сегодня исчерпан. Он обновится в полночь по Москве",
-        );
+        throw new ApiError(429, "person.lookup_limit", t.api.persons.lookupLimit);
       }
       return {
         found: row.is_found,

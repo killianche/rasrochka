@@ -1,5 +1,6 @@
 // Админка → «Аудит» (12 §5 /admin/audit): журнал только для чтения, новые
 // сверху, фильтр по магазину (из карточки магазина — ?orgId=…).
+import { formatDateTime, formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link, useSearch } from "@tanstack/react-router";
 import { ScrollText, X } from "lucide-react";
@@ -10,7 +11,7 @@ import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button } from "@/components/ui/button";
-import { AUDIT_PATH, actionLabel, formatDateTime, prettyPhone } from "./words";
+import { AUDIT_PATH, actionLabel } from "./words";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -22,22 +23,20 @@ export function AdminAuditPage() {
   const orgName = orgId ? items.find((i) => i.org?.id === orgId)?.org?.name : undefined;
 
   return (
-    <Page title="Аудит">
+    <Page title={t.sections["admin-audit"].title}>
       <div className="flex flex-col gap-lg">
-        <p className="text-small text-mute">
-          Кто, что и когда сделал. Журнал только для чтения: записи не меняются и не удаляются.
-        </p>
+        <p className="text-small text-mute">{t.admin.audit.lead}</p>
         {orgId ? (
           <div className="flex flex-wrap items-center gap-sm">
             <span className="rounded-full bg-brand-soft px-lg py-xs text-small-strong text-brand-soft-ink">
-              Магазин: {orgName ?? "выбранный"}
+              {t.admin.audit.orgFilter(orgName)}
             </span>
             <Link
               to={AUDIT_PATH}
               className="flex min-h-touch items-center gap-xs text-small text-mute hover:text-ink"
             >
               <X className="size-icon-sm" aria-hidden="true" />
-              Все магазины
+              {t.admin.audit.allOrgs}
             </Link>
           </div>
         ) : null}
@@ -52,8 +51,8 @@ export function AdminAuditPage() {
             <PageSkeleton />
           )
         ) : items.length === 0 ? (
-          <StateCard icon={ScrollText} title="Записей нет">
-            <p>Здесь появятся действия сотрудников и администраторов.</p>
+          <StateCard icon={ScrollText} title={t.admin.audit.emptyTitle}>
+            <p>{t.admin.audit.emptyText}</p>
           </StateCard>
         ) : (
           <>
@@ -81,12 +80,12 @@ export function AdminAuditPage() {
                   <span className="text-small text-mute tabular">
                     {formatDateTime(item.at)}
                     {item.actor.phone
-                      ? ` · ${item.actor.displayName ?? prettyPhone(item.actor.phone)}`
+                      ? ` · ${item.actor.displayName ?? formatPhoneE164(item.actor.phone)}`
                       : ""}
-                    {item.actor.platformRole ? " · платформа" : ""}
+                    {item.actor.platformRole ? t.admin.audit.platform : ""}
                   </span>
                   {typeof item.meta.reason === "string" ? (
-                    <span className="text-small">Причина: «{item.meta.reason}»</span>
+                    <span className="text-small">{t.common.reasonQuoted(item.meta.reason)}</span>
                   ) : null}
                 </li>
               ))}
@@ -99,11 +98,11 @@ export function AdminAuditPage() {
                 onClick={() => void audit.fetchNextPage()}
               >
                 {audit.isFetchingNextPage ? <Spinner /> : null}
-                Показать ещё
+                {t.admin.audit.showMore}
               </Button>
             ) : null}
             {audit.isFetchNextPageError ? (
-              <p className="text-small text-danger-ink">Не загрузилось. Повторите</p>
+              <p className="text-small text-danger-ink">{t.common.notLoadedRetry}</p>
             ) : null}
           </>
         )}

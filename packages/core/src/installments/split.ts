@@ -1,4 +1,6 @@
 // Деление остатка на платежи (04 §4.2, D-041).
+
+import { t } from "@rasrochka/texts";
 import { CoreError } from "../errors";
 import { divCeil, RUB } from "../money";
 
@@ -19,10 +21,10 @@ const FALLBACK_UNITS = [50n * RUB, 10n * RUB, RUB, 1n];
  */
 export function split(remaining: bigint, n: number, unit: bigint): Split {
   if (!Number.isSafeInteger(n) || n < 1) {
-    throw new CoreError("invalid_argument", `Число платежей — целое от 1, получено ${n}`);
+    throw new CoreError("invalid_argument", t.core.calc.paymentsInteger(n));
   }
   if (unit < 1n) {
-    throw new CoreError("invalid_argument", "Кратность платежа должна быть больше нуля");
+    throw new CoreError("invalid_argument", t.core.calc.paymentRoundPositive);
   }
   const count = BigInt(n);
   const units = [unit, ...FALLBACK_UNITS.filter((u) => u < unit)];
@@ -31,5 +33,5 @@ export function split(remaining: bigint, n: number, unit: bigint): Split {
     const last = remaining - regular * (count - 1n);
     if (last > 0n) return { regular, last, unitUsed: u };
   }
-  throw new CoreError("split_failed", "Не удалось разделить остаток на платежи");
+  throw new CoreError("split_failed", t.core.calc.splitFailed);
 }

@@ -30,7 +30,7 @@ export function StateCard({
       <span className="grid size-initials place-items-center rounded-full bg-canvas text-mute">
         <Icon className="size-icon" aria-hidden="true" strokeWidth={2} />
       </span>
-      <div className="flex max-w-[46ch] flex-col gap-xs">
+      <div className="flex max-w-state-text flex-col gap-xs">
         <Heading className={titleLevel === 1 ? "text-title" : "text-heading"}>{title}</Heading>
         <div className="text-body text-mute">{children}</div>
       </div>

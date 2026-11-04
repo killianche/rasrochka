@@ -1,6 +1,7 @@
 // StatusPill — статус платежа и договора (09 §2.4). Никогда не только цвет:
 // всегда иконка + текст.
 
+import { t } from "@rasrochka/texts";
 import { type ColorToken, radius, size, space } from "@rasrochka/tokens";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import { speakable } from "../rasrochka/speech";
@@ -46,7 +47,7 @@ export interface StatusAppearance {
 
 const APPEARANCE: Record<PaymentStatus, StatusAppearance> = {
   paid: {
-    label: "Оплачен",
+    label: t.native.status.paid,
     glyph: CircleCheck,
     iconName: "circle-check",
     icon: "mute",
@@ -54,7 +55,7 @@ const APPEARANCE: Record<PaymentStatus, StatusAppearance> = {
     background: "surface",
   },
   next: {
-    label: "Ближайший",
+    label: t.native.status.next,
     glyph: Clock,
     iconName: "clock",
     icon: "badgeInk",
@@ -62,7 +63,7 @@ const APPEARANCE: Record<PaymentStatus, StatusAppearance> = {
     background: "badge",
   },
   future: {
-    label: "Будущий",
+    label: t.native.status.future,
     glyph: Circle,
     iconName: "circle",
     icon: "mute",
@@ -70,7 +71,7 @@ const APPEARANCE: Record<PaymentStatus, StatusAppearance> = {
     background: "surface",
   },
   overdue: {
-    label: "Просрочка",
+    label: t.native.status.overdue,
     glyph: TriangleAlert,
     iconName: "triangle-alert",
     icon: "danger",
@@ -78,7 +79,7 @@ const APPEARANCE: Record<PaymentStatus, StatusAppearance> = {
     background: "dangerSoft",
   },
   partial: {
-    label: "Оплачен частично",
+    label: t.native.status.partial,
     glyph: CircleDashed,
     iconName: "circle-dashed",
     icon: "warningInk",
@@ -86,7 +87,7 @@ const APPEARANCE: Record<PaymentStatus, StatusAppearance> = {
     background: "warningSoft",
   },
   pending: {
-    label: "Проверяется магазином",
+    label: t.native.status.pending,
     glyph: Hourglass,
     iconName: "hourglass",
     icon: "warningInk",
@@ -94,7 +95,7 @@ const APPEARANCE: Record<PaymentStatus, StatusAppearance> = {
     background: "warningSoft",
   },
   closed: {
-    label: "Закрыта",
+    label: t.native.status.closed,
     glyph: BadgeCheck,
     iconName: "badge-check",
     icon: "badgeInk",
@@ -102,7 +103,7 @@ const APPEARANCE: Record<PaymentStatus, StatusAppearance> = {
     background: "badge",
   },
   refunded: {
-    label: "Возврат",
+    label: t.native.status.refund,
     glyph: Undo2,
     iconName: "undo-2",
     icon: "mute",

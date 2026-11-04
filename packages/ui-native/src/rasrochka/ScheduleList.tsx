@@ -4,6 +4,7 @@
 // При крупном шрифте дата и бейдж переносятся, сумма остаётся целой справа.
 
 import { formatRub, rubAccessibilityLabel } from "@rasrochka/core";
+import { t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import { AppText } from "../components/AppText";
@@ -31,15 +32,15 @@ export interface ScheduleItem {
 }
 
 const STATUS_WORDS: Record<ScheduleStatus, string> = {
-  paid: "оплачен",
-  next: "ближайший",
-  future: "будущий",
-  overdue: "просрочен",
-  partial: "оплачен частично",
+  paid: t.native.scheduleStatus.paid,
+  next: t.native.scheduleStatus.next,
+  future: t.native.scheduleStatus.future,
+  overdue: t.native.scheduleStatus.overdue,
+  partial: t.native.scheduleStatus.partial,
 };
 
 function partialLabel(item: ScheduleItem): string {
-  return `Оплачено ${formatRub(item.paidKop ?? 0n)} из ${formatRub(item.amountKop)}`;
+  return t.native.schedule.paidOf(formatRub(item.paidKop ?? 0n), formatRub(item.amountKop));
 }
 
 function Row({ item, large }: { item: ScheduleItem; large: boolean }) {
@@ -122,7 +123,7 @@ export interface ScheduleListProps {
   style?: StyleProp<ViewStyle>;
 }
 
-export function ScheduleList({ items, label = "График платежей", style }: ScheduleListProps) {
+export function ScheduleList({ items, label = t.native.schedule.title, style }: ScheduleListProps) {
   const large = useLargeTextLayout();
   return (
     <Card variant="list" style={[{ paddingVertical: space.xs }, style]}>

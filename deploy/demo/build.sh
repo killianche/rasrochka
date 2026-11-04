@@ -51,9 +51,20 @@ if [[ -f deploy/demo/photos/SOURCES.md ]]; then
   node deploy/demo/credits.mjs deploy/demo/photos/SOURCES.md deploy/demo/landing/credits.html
 fi
 
-log "6. переключение и перезапуск API"
+log "6. переключение, миграции и правила базы, перезапуск API"
 ln -sfn "$REL" "$ROOT/current.next"
 mv -T "$ROOT/current.next" "$ROOT/current"
+# Миграции выпуска и правила packages/rules → app_rules() (D-073): смена
+# правила в модуле доходит до базы с каждой выкладкой, данные не трогаются.
+(
+  set -a
+  # shellcheck disable=SC1091
+  . "$ROOT/env"
+  # shellcheck disable=SC1091
+  . "$ROOT/env.admin"
+  set +a
+  cd "$REL/apps/api" && node_modules/.bin/tsx src/db/migrate-cli.ts
+)
 if systemctl is-enabled --quiet rasrochka-demo-api 2>/dev/null; then
   systemctl restart rasrochka-demo-api
   for _ in $(seq 1 30); do

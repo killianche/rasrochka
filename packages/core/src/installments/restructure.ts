@@ -1,5 +1,7 @@
 // Реструктуризация (отсрочка, 04 §7): остаток переносится на новые даты,
 // общий долг НЕ растёт (P4). Вход не мутируется.
+
+import { t } from "@rasrochka/texts";
 import { CoreError } from "../errors";
 import { RUB } from "../money";
 import { remainingOf } from "./allocate";
@@ -41,7 +43,7 @@ export function restructure(
   const keep = rows.filter((r) => !moves(r)).map((r) => ({ ...r }));
   const open = rows.filter(moves);
   if (open.length === 0) {
-    throw new CoreError("nothing_to_restructure", "Нет неоплаченных платежей для переноса");
+    throw new CoreError("nothing_to_restructure", t.core.calc.nothingToReschedule);
   }
   const rest = remainingOf(open);
   // Частично оплаченный платёж закрываем на оплаченную сумму, остаток уходит в новый график.
@@ -57,7 +59,7 @@ export function restructure(
   );
   const next = [...kept, ...fresh];
   if (totalOf(next) > totalOf(rows)) {
-    throw new CoreError("debt_increase_forbidden", "Реструктуризация не может увеличить долг");
+    throw new CoreError("debt_increase_forbidden", t.core.calc.restructureNoIncrease);
   }
   return { rest, rows: next.sort(byDueThenSeq) };
 }

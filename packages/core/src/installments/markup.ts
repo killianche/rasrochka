@@ -1,5 +1,6 @@
 // Наценка по тарифу (04 §4.1, D-043). Доли — в базисных пунктах, суммы — копейки.
 
+import { t } from "@rasrochka/texts";
 import { CoreError, invalidArgument } from "../errors";
 import { formatRub } from "../format";
 import { BP_SCALE, bpToBigInt, divRound, RUB } from "../money";
@@ -41,14 +42,14 @@ export interface MarkupTerms {
 export type MarkupInput = MarkupRule & MarkupTerms & { financed: bigint; price: bigint };
 
 const noMarkupForTerm = (termMonths: number) =>
-  new CoreError("no_markup_for_term", `В тарифе нет наценки для срока ${termMonths} мес.`);
+  new CoreError("no_markup_for_term", t.core.calc.noMarkupForTerm(termMonths));
 
 const roundTo = (amount: bigint, unit: bigint) => divRound(amount, unit) * unit;
 
 function rangeAmount(ranges: readonly PriceRange[], price: bigint, termMonths: number): bigint {
   const range = ranges.find((r) => price >= r.from && price <= r.to);
   if (!range) {
-    throw new CoreError("price_out_of_ranges", `Цена ${formatRub(price)} вне условий тарифа`);
+    throw new CoreError("price_out_of_ranges", t.core.calc.priceOutsideTariff(formatRub(price)));
   }
   const amount = range.amounts[termMonths];
   if (amount === undefined) throw noMarkupForTerm(termMonths);
@@ -78,7 +79,7 @@ function formulaMarkup(input: MarkupInput, markupRound: bigint): bigint {
       return roundTo(input.fixed, markupRound);
     default: {
       const mode = (input as { mode: unknown }).mode;
-      throw new CoreError("unknown_markup_mode", `Неизвестный режим наценки: ${String(mode)}`);
+      throw new CoreError("unknown_markup_mode", t.core.calc.unknownMarkupMode(String(mode)));
     }
   }
 }
@@ -86,10 +87,10 @@ function formulaMarkup(input: MarkupInput, markupRound: bigint): bigint {
 /** Наценка в копейках: по формуле тарифа, не меньше минимальной. Клиент видит сумму. */
 export function markup(input: MarkupInput): bigint {
   const { price, financed, minMarkup = 0n, markupRound = RUB } = input;
-  if (price <= 0n) throw invalidArgument("Цена должна быть больше нуля");
-  if (financed <= 0n) throw invalidArgument("Сумма в рассрочку должна быть больше нуля");
-  if (minMarkup < 0n) throw invalidArgument("Минимальная наценка не может быть отрицательной");
-  if (markupRound <= 0n) throw invalidArgument("Кратность наценки должна быть больше нуля");
+  if (price <= 0n) throw invalidArgument(t.core.calc.pricePositive);
+  if (financed <= 0n) throw invalidArgument(t.core.calc.financedPositive);
+  if (minMarkup < 0n) throw invalidArgument(t.core.calc.minMarkupNegative);
+  if (markupRound <= 0n) throw invalidArgument(t.core.calc.markupRoundPositive);
   const m = formulaMarkup(input, markupRound);
   // biome-ignore lint/complexity/useMathMinMax: Math.max не принимает bigint
   return m > minMarkup ? m : minMarkup;

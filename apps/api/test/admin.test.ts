@@ -362,7 +362,7 @@ describe("проверка магазинов", () => {
       ).toBe(200);
       const res = await review(viewer.accessToken, owner.orgId, "approve");
       expect(res.statusCode).toBe(403);
-      expect(res.json().error.code).toBe("admin.reviewer_only");
+      expect(res.json().error.code).toBe("admin.role_forbidden");
     }
     expect(
       (await call(mod.accessToken, "GET", `/v1/admin/orgs/${crypto.randomUUID()}`)).statusCode,

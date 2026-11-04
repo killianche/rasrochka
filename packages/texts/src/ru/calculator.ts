@@ -1,0 +1,86 @@
+// Тексты: «Калькулятор» у прилавка и экран «Показать клиенту».
+import { common } from "./common";
+
+/** «7 250 ₽ в месяц» */
+const perMonth = (amount: string) => `${amount} в месяц`;
+
+export const calculator = {
+  perMonth,
+  noTariffs: {
+    title: "Условий рассрочки пока нет",
+    text: "Калькулятор считает по условиям рассрочки магазина: срокам, наценке и первому взносу.",
+  },
+  price: {
+    label: "Цена товара, ₽",
+    invalid: "Цена — целыми рублями, например 45 990",
+    productNotFound: "Товар не нашли — введите цену или найдите его ниже",
+    productLoading: "Загружаем товар…",
+    /** «В каталоге этот товар стоит 45 990 ₽» */
+    catalogPrice: (rub: string) => `В каталоге этот товар стоит ${rub} ₽`,
+    hint: "Цена при оплате сразу — или найдите товар ниже",
+  },
+  down: {
+    label: "Первый взнос, ₽",
+    invalid: "Взнос — целыми рублями, например 10 000",
+    /** «Первый взнос — от 9 198 ₽ до 36 792 ₽» */
+    outOfRange: (min: string, max: string) => `Первый взнос — от ${min} до ${max}`,
+    /** «Наименьший — 9 198 ₽» */
+    smallest: (min: string) => `Наименьший — ${min}`,
+    /** «Пусто — наименьший взнос. Можно от … до …» */
+    hint: (min: string, max: string) => `Пусто — наименьший взнос. Можно от ${min} до ${max}`,
+  },
+  showClient: "Показать клиенту",
+  /** «5 платежей по 7 250 ₽» */
+  paymentsEqual: (n: number, word: string, regular: string) => `${n} ${word} по ${regular}`,
+  /** «4 платежа по 7 250 ₽ и последний 7 165 ₽» */
+  paymentsLast: (n: number, word: string, regular: string, last: string) =>
+    `${n} ${word} по ${regular} и последний ${last}`,
+  result: {
+    enterPrice: "Введите цену — здесь сразу появится платёж в месяц.",
+    payNow: "Этот товар продаётся только с оплатой сразу.",
+    /** «Для цены 45 990 ₽ нет условий рассрочки.» */
+    noTerms: (price: string) => `Для цены ${price} нет условий рассрочки.`,
+    changeTariffs: "Изменить условия",
+    checkDown: "Проверьте первый взнос.",
+    total: "Стоимость в рассрочку",
+    /** «Нужен поручитель», «Нужен поручитель: 2» */
+    guarantor: (n: number) => `Нужен поручитель${n > 1 ? `: ${n}` : ""}`,
+  },
+  /** Для диктора: «7 250 ₽ в месяц, 6 месяцев» */
+  live: (monthly: string, term: number, months: string) =>
+    `${perMonth(monthly)}, ${term} ${months}`,
+  picker: {
+    remove: "Убрать товар",
+    search: common.productSearch.label,
+    placeholder: common.productSearch.placeholder,
+    notFound: "Не нашли. Введите цену вручную — посчитаем так же.",
+    found: common.productSearch.found,
+  },
+  suggest: {
+    title: "Подобрать под платёж",
+    lead: "Клиент говорит, сколько может платить в месяц, — покажем сроки и первый взнос.",
+    label: "Может платить в месяц, ₽",
+    submit: "Подобрать",
+    /** «Даже с наибольшим взносом платёж больше 3 000 ₽. …» */
+    none: (amount: string) =>
+      `Даже с наибольшим взносом платёж больше ${amount}. Попробуйте другие условия или сумму побольше.`,
+    options: "Подходящие варианты",
+    /** «6 месяцев · взнос 9 198 ₽» */
+    option: (term: number, months: string, down: string) => `${term} ${months} · взнос ${down}`,
+    /** «наценка 2 010 ₽» */
+    markup: (markup: string) => `наценка ${markup}`,
+  },
+  client: {
+    dialog: "Расчёт для клиента",
+    /** «условия «Основные»» */
+    tariff: (name: string) => `условия «${name}»`,
+    /** «Платёж в месяц · 6 месяцев» */
+    monthly: (term: number, months: string) => `Платёж в месяц · ${term} ${months}`,
+    /** «Сегодня — первый взнос 9 198 ₽» */
+    downToday: (down: string) => `Сегодня — первый взнос ${down}`,
+    noDown: "Без первого взноса",
+    oneGuarantor: "Нужен поручитель.",
+    guarantors: (n: number) => `Нужно поручителей: ${n}.`,
+    fixedPrice: "Цена фиксируется в договоре и после подписи не растёт.",
+  },
+} as const;

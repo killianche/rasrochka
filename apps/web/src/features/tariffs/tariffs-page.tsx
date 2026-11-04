@@ -3,6 +3,7 @@
 // «Основными». У каждого варианта — честный пример: цена, платёж, срок и
 // наценка рядом (D-054).
 import { formatRub, lowestMonthly, quoteTariff, tariffFromKop } from "@rasrochka/core";
+import { list, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, Plus, Tags } from "lucide-react";
@@ -31,7 +32,7 @@ export function TariffsPage() {
 
   const items = tariffs.data;
   return (
-    <Page title="Условия рассрочки">
+    <Page title={t.sections.tariffs.title}>
       {items === undefined ? (
         tariffs.isError ? (
           <ErrorState
@@ -45,19 +46,16 @@ export function TariffsPage() {
       ) : items.length === 0 ? (
         <StateCard
           icon={Tags}
-          title="Условий пока нет"
+          title={t.sections.tariffs.empty.title}
           action={
             writable ? (
               <Link to="/tariffs/new" className={buttonVariants({ variant: "primary" })}>
-                Создать условия
+                {t.tariffs.list.create}
               </Link>
             ) : null
           }
         >
-          <p>
-            Задайте сроки и наценку один раз — платёж в месяц для любого товара посчитается сам. Мы
-            уже заполнили обычные условия, останется проверить.
-          </p>
+          <p>{t.tariffs.list.emptyText}</p>
         </StateCard>
       ) : (
         <div className="flex flex-col gap-lg">
@@ -74,12 +72,14 @@ export function TariffsPage() {
                       <span className="text-body-strong">{tariff.name}</span>
                       {tariff.isActive ? null : (
                         <span className="rounded-full bg-canvas px-sm py-xxs text-caption text-mute">
-                          Выключены
+                          {t.tariffs.list.off}
                         </span>
                       )}
                       {tariff.appliesTo === "selected" ? (
                         <span className="rounded-full bg-canvas px-sm py-xxs text-caption text-mute">
-                          Для выбранных: {tariff.productCount} {productsWord(tariff.productCount)}
+                          {t.tariffs.list.forSelected(
+                            `${tariff.productCount} ${productsWord(tariff.productCount)}`,
+                          )}
                         </span>
                       ) : null}
                     </span>
@@ -94,7 +94,7 @@ export function TariffsPage() {
           {writable ? (
             <Link to="/tariffs/new" className={`${buttonVariants({ variant: "soft" })} self-start`}>
               <Plus aria-hidden="true" />
-              Добавить условия
+              {t.tariffs.list.add}
             </Link>
           ) : null}
         </div>
@@ -106,14 +106,10 @@ export function TariffsPage() {
 /** «Сроки: 3, 6, 10 и 12 мес · взнос от 20 ₽ с каждых 100 ₽». */
 function summary(tariff: TariffDto): string {
   const terms = tariff.terms;
-  const list =
-    terms.length === 1
-      ? String(terms[0])
-      : `${terms.slice(0, -1).join(", ")} и ${terms[terms.length - 1]}`;
   const down = tariff.allowZeroDown
-    ? "можно без взноса"
-    : `взнос от ${formatPer100(tariff.downMinBp)} ₽ с каждых 100 ₽`;
-  return `Сроки: ${list} мес · ${down}`;
+    ? t.tariffs.list.zeroDown
+    : t.tariffs.list.downFrom(formatPer100(tariff.downMinBp));
+  return t.tariffs.list.summary(list(terms.map(String)), down);
 }
 
 /**
@@ -121,13 +117,20 @@ function summary(tariff: TariffDto): string {
  * наценка 11 038 ₽»: рядом с «от» — срок, взнос и наценка того же варианта (D-054).
  */
 function example(tariff: TariffDto): string {
-  const t = tariffFromKop(tariff);
-  const best = lowestMonthly(t, EXAMPLE_PRICE_KOP);
-  if (best === null) return "Товар за 45 990 ₽ под эти условия не подходит по цене";
-  const q = quoteTariff(t, {
+  const terms = tariffFromKop(tariff);
+  const best = lowestMonthly(terms, EXAMPLE_PRICE_KOP);
+  if (best === null) return t.tariffs.list.exampleNotFit;
+  const q = quoteTariff(terms, {
     price: EXAMPLE_PRICE_KOP,
     termMonths: best.termMonths,
     down: best.down,
   });
-  return `Товар за ${formatRub(q.price)} — от ${formatRub(q.regular)} в месяц на ${q.termMonths} ${monthsWord(q.termMonths)} при взносе ${formatRub(q.down)}, наценка ${formatRub(q.markup)}`;
+  return t.tariffs.list.example({
+    price: formatRub(q.price),
+    monthly: formatRub(q.regular),
+    term: q.termMonths,
+    months: monthsWord(q.termMonths),
+    down: formatRub(q.down),
+    markup: formatRub(q.markup),
+  });
 }

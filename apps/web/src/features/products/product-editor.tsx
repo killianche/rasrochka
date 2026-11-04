@@ -6,11 +6,15 @@
 // теряется: ошибка оставляет форму, черновик нового товара хранится на этом
 // компьютере, уход с несохранённым — после вопроса. Кассир и наблюдатель
 // видят карточку без правки.
+
 import { formatRub, quoteAllTerms, tariffFromKop } from "@rasrochka/core";
+import { PRODUCTS } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ImagePlus, Trash2 } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { useRoleCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
 import {
   fileUrl,
@@ -36,7 +40,6 @@ import { Label } from "@/components/ui/label";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { NoAccess } from "@/features/sections/no-access";
 import { useMe } from "@/features/shell/me-context";
-import { monthsWord } from "@/features/tariffs/words";
 import { applicableTariffs, fromPayment } from "./from-payment";
 import { PhoneQrButton } from "./phone-qr";
 import { PhotoError, type ResizedPhoto, resizePhoto } from "./photos";
@@ -53,7 +56,6 @@ import { STOCK_OPTIONS, useCanEditProducts } from "./products-page";
 
 const PRODUCTS_PATH: string = sectionById("products").path;
 const CALCULATOR_PATH: string = sectionById("calculator").path;
-const MAX_PHOTOS = 10;
 
 /** Товар сохранён, а часть фото — нет: повторное «Сохранить» догрузит их. */
 class PhotosLeft extends Error {
@@ -67,12 +69,7 @@ export function ProductEditorPage({ id }: { id?: string }) {
   const canEdit = useCanEditProducts();
   if (id !== undefined) return <ExistingProduct id={id} readOnly={!canEdit} />;
   if (!canEdit) {
-    return (
-      <NoAccess
-        section={sectionById("products")}
-        reason="Добавлять и менять товары могут владелец магазина и продавец."
-      />
-    );
+    return <NoAccess section={sectionById("products")} reason={t.products.editor.noAccess} />;
   }
   return <NewProduct />;
 }
@@ -145,9 +142,9 @@ function ProductView({ product }: { product: ProductDto }) {
   const tariffs = useQuery(tariffsQueryOptions());
   const stock = STOCK_OPTIONS.find((o) => o.value === product.stockStatus)?.label;
   const facts: Array<[string, string]> = [
-    ["Наличие", stock ?? ""],
-    ["Артикул", product.sku ?? ""],
-    ["Штрихкод", product.barcode ?? ""],
+    [t.products.editor.stock, stock ?? ""],
+    [t.common.fields.sku, product.sku ?? ""],
+    [t.common.fields.barcode, product.barcode ?? ""],
   ];
   return (
     <div className="flex flex-col gap-xl">
@@ -157,26 +154,26 @@ function ProductView({ product }: { product: ProductDto }) {
           className="flex min-h-touch w-fit items-center gap-xs text-small text-mute hover:text-ink"
         >
           <ArrowLeft className="size-icon-sm" aria-hidden="true" />
-          Товары
+          {t.sections.products.title}
         </Link>
         <h1 className="text-title">{product.title}</h1>
         <p className="text-heading tabular">{formatRub(BigInt(product.priceKop))}</p>
         {product.archived ? (
-          <p className="text-small text-mute">В архиве</p>
+          <p className="text-small text-mute">{t.products.editor.archived}</p>
         ) : product.status === "hidden" ? (
-          <p className="text-small text-mute">Скрыт из продажи</p>
+          <p className="text-small text-mute">{t.products.editor.hidden}</p>
         ) : null}
       </div>
-      <div className="grid items-start gap-xl lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
+      <div className="grid items-start gap-xl lg:grid-cols-[minmax(0,1fr)_minmax(var(--spacing-editor-side-min),var(--spacing-editor-side-max))]">
         <div className="flex min-w-0 flex-col gap-lg">
           {product.photos.length > 0 ? (
-            <ul className="flex gap-sm overflow-x-auto" aria-label="Фото">
+            <ul className="flex gap-sm overflow-x-auto" aria-label={t.products.editor.photosLabel}>
               {product.photos.map((photo, index) => (
                 <li key={photo.fileId} className="shrink-0">
                   <img
                     src={fileUrl(index === 0 ? photo.url : photo.thumbUrl)}
                     alt={index === 0 ? product.title : ""}
-                    className={`rounded-lg bg-surface object-contain ${index === 0 ? "size-[280px]" : "size-[120px]"}`}
+                    className={`rounded-lg bg-surface object-contain ${index === 0 ? "size-product-photo-main" : "size-product-photo-thumb"}`}
                   />
                 </li>
               ))}
@@ -192,7 +189,7 @@ function ProductView({ product }: { product: ProductDto }) {
             productId={product.id}
           />
         </div>
-        <Card title="О товаре">
+        <Card title={t.products.editor.about}>
           <dl className="flex flex-col">
             {facts
               .filter(([, value]) => value !== "")
@@ -209,7 +206,7 @@ function ProductView({ product }: { product: ProductDto }) {
           {product.description ? (
             <p className="text-body whitespace-pre-line">{product.description}</p>
           ) : null}
-          <p className="text-small text-mute">Менять товары могут владелец магазина и продавец.</p>
+          <p className="text-small text-mute">{t.products.editor.whoEdits}</p>
         </Card>
       </div>
     </div>
@@ -252,8 +249,8 @@ function ProductEditor({
       unsaved.current &&
       !window.confirm(
         storedDraft && product === undefined
-          ? "Товар не сохранён. Уйти? Введённое останется на этом компьютере"
-          : "Изменения не сохранены. Уйти без сохранения?",
+          ? t.products.editor.leaveDraft
+          : t.products.editor.leaveUnsaved,
       ),
     enableBeforeUnload: () => !leaving.current && unsaved.current,
   });
@@ -342,7 +339,7 @@ function ProductEditor({
   const general =
     server._general ??
     (save.error instanceof PhotosLeft
-      ? `Товар сохранён, но не загрузились фото: ${save.error.left}. Проверьте связь и нажмите «Сохранить» ещё раз`
+      ? t.products.editor.photosLeft(save.error.left)
       : save.isError && Object.keys(server).length === 0
         ? failureText(save.error, 0)
         : null);
@@ -361,17 +358,21 @@ function ProductEditor({
             className="-ml-xs flex min-h-touch w-fit items-center gap-xs text-small text-mute hover:text-ink"
           >
             <ArrowLeft className="size-icon-sm" aria-hidden="true" />
-            Товары
+            {t.sections.products.title}
           </Link>
-          <h1 className="text-title">{product ? draft.title.trim() || "Товар" : "Новый товар"}</h1>
+          <h1 className="text-title">
+            {product
+              ? draft.title.trim() || t.products.editor.untitled
+              : t.products.editor.newTitle}
+          </h1>
         </div>
         {product && !readOnly ? <ArchiveButton product={product} onChange={setProduct} /> : null}
       </div>
       {readOnly ? (
-        <FormAlert tone="info">Менять товары могут владелец магазина и продавец.</FormAlert>
+        <FormAlert tone="info">{t.products.editor.whoEdits}</FormAlert>
       ) : restored ? (
         <div className="flex flex-wrap items-center gap-md">
-          <FormAlert tone="info">Вернули то, что вы начали вводить в прошлый раз.</FormAlert>
+          <FormAlert tone="info">{t.products.editor.restored}</FormAlert>
           <Button
             type="button"
             variant="ghost"
@@ -381,24 +382,24 @@ function ProductEditor({
               forgetDraft();
             }}
           >
-            Начать заново
+            {t.products.editor.startOver}
           </Button>
         </div>
       ) : null}
 
-      <div className="grid items-start gap-xl lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
+      <div className="grid items-start gap-xl lg:grid-cols-[minmax(0,1fr)_minmax(var(--spacing-editor-side-min),var(--spacing-editor-side-max))]">
         <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-lg">
-          <Card title="О товаре">
+          <Card title={t.products.editor.about}>
             <Field
               id="title"
-              label="Название"
+              label={t.common.fields.name}
               error={errors.title}
-              hint="Как на ценнике, например «Samsung Galaxy A55 8/256»"
+              hint={t.products.editor.titleHint}
             >
               <Input
                 id="product-title"
                 value={draft.title}
-                maxLength={200}
+                maxLength={PRODUCTS.titleMax}
                 onChange={(e) => update({ title: e.target.value })}
                 aria-invalid={errors.title ? true : undefined}
                 aria-describedby="product-title-message"
@@ -407,12 +408,15 @@ function ProductEditor({
             </Field>
             <Field
               id="price"
-              label="Цена при оплате сразу, ₽"
+              label={t.products.editor.priceLabel}
               error={errors.price}
               hint={
                 quick
-                  ? `В рассрочку — от ${formatRub(quick.quote.regular)} в месяц, ${quick.quote.termMonths} ${monthsWord(quick.quote.termMonths)}. Все сроки — в расчёте`
-                  : "Её клиент увидит как цену товара"
+                  ? t.products.editor.priceQuick(
+                      formatRub(quick.quote.regular),
+                      t.domain.installment.months(quick.quote.termMonths),
+                    )
+                  : t.products.editor.priceHint
               }
             >
               <Input
@@ -428,11 +432,11 @@ function ProductEditor({
             </Field>
           </Card>
           <Card
-            title="Фото"
+            title={t.products.editor.photosLabel}
             text={
               product
-                ? "Первое — главное. До 10 снимков, мы уменьшим их сами. Фото сохраняются сразу."
-                : "Первое — главное. До 10 снимков, мы уменьшим их сами. Загрузятся после сохранения."
+                ? t.products.editor.photosSaved(PRODUCTS.photosPerProduct)
+                : t.products.editor.photosQueued(PRODUCTS.photosPerProduct)
             }
           >
             <Photos
@@ -455,17 +459,15 @@ function ProductEditor({
                     rememberProduct(queryClient, next);
                   }}
                 />
-                <span className="text-small text-mute">Фото в телефоне? Покажем QR-код</span>
+                <span className="text-small text-mute">{t.products.editor.phoneHint}</span>
               </div>
             ) : (
-              <p className="text-small text-mute">
-                Фото в телефоне? После сохранения можно будет снять телефоном по QR-коду.
-              </p>
+              <p className="text-small text-mute">{t.products.editor.phoneHintNew}</p>
             )}
           </Card>
-          <Card title="Продажа">
+          <Card title={t.products.editor.sale}>
             <fieldset className="flex flex-col gap-sm">
-              <legend className="mb-sm text-small-strong">Наличие</legend>
+              <legend className="mb-sm text-small-strong">{t.products.editor.stock}</legend>
               <div className="flex flex-wrap gap-sm">
                 {STOCK_OPTIONS.map(({ value, label }) => (
                   <label
@@ -492,27 +494,27 @@ function ProductEditor({
               checked={draft.installmentEnabled}
               onChange={(v) => update({ installmentEnabled: v })}
             >
-              Можно купить в рассрочку
+              {t.products.editor.installmentOn}
             </Check>
             <Check
               checked={draft.status === "active"}
               onChange={(v) => update({ status: v ? "active" : "hidden" })}
             >
-              Показывать в продаже (снимите, чтобы скрыть товар, не удаляя)
+              {t.products.editor.showInSale}
             </Check>
           </Card>
-          <Card title="Подробнее" text="Всё здесь — необязательно.">
+          <Card title={t.products.editor.details} text={t.products.editor.detailsText}>
             <div className="grid gap-md sm:grid-cols-2">
               <Field
                 id="sku"
-                label="Артикул · необязательно"
+                label={t.products.editor.optional(t.common.fields.sku)}
                 error={errors.sku}
-                hint="Пусто — присвоим сами, например Т-000124"
+                hint={t.products.editor.skuHint(`${t.products.autoSkuPrefix}000124`)}
               >
                 <Input
                   id="product-sku"
                   value={draft.sku}
-                  maxLength={40}
+                  maxLength={PRODUCTS.skuMax}
                   onChange={(e) => update({ sku: e.target.value })}
                   aria-invalid={errors.sku ? true : undefined}
                   aria-describedby="product-sku-message"
@@ -520,9 +522,9 @@ function ProductEditor({
               </Field>
               <Field
                 id="barcode"
-                label="Штрихкод · необязательно"
+                label={t.products.editor.optional(t.common.fields.barcode)}
                 error={errors.barcode}
-                hint="Цифры под полосками на коробке"
+                hint={t.products.editor.barcodeHint}
               >
                 <Input
                   id="product-barcode"
@@ -535,14 +537,18 @@ function ProductEditor({
                 />
               </Field>
             </div>
-            <Field id="description" label="Описание · необязательно" error={errors.description}>
+            <Field
+              id="description"
+              label={t.products.editor.optional(t.products.editor.description)}
+              error={errors.description}
+            >
               <textarea
                 id="product-description"
                 rows={4}
                 value={draft.description}
                 onChange={(e) => update({ description: e.target.value })}
                 aria-describedby="product-description-message"
-                className="min-h-[112px] rounded-md border border-field-edge bg-canvas p-lg text-body text-ink focus-visible:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand disabled:text-mute"
+                className="min-h-product-description rounded-md border border-field-edge bg-canvas p-lg text-body text-ink focus-visible:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand disabled:text-mute"
               />
             </Field>
           </Card>
@@ -565,16 +571,14 @@ function ProductEditor({
             {general ? (
               <FormAlert>{general}</FormAlert>
             ) : attempted && parsed.body === null ? (
-              <FormAlert>Проверьте поля, отмеченные красным</FormAlert>
+              <FormAlert>{t.products.editor.checkFields}</FormAlert>
             ) : queued.length > 0 ? (
-              <p className="text-small text-mute">
-                Фото загрузятся после сохранения: {queued.length}
-              </p>
+              <p className="text-small text-mute">{t.products.editor.queued(queued.length)}</p>
             ) : null}
           </div>
-          <Button type="submit" disabled={save.isPending} className="min-w-[200px]">
+          <Button type="submit" disabled={save.isPending} className="min-w-product-save">
             {save.isPending ? <Spinner /> : null}
-            {save.isPending ? "Сохраняем" : "Сохранить"}
+            {save.isPending ? t.products.editor.saving : t.common.save}
           </Button>
         </div>
       )}
@@ -668,15 +672,15 @@ function ArchiveButton({
         onClick={() => toggle.mutate()}
         disabled={toggle.isPending}
       >
-        {product.archived ? "Вернуть из архива" : "Убрать в архив"}
+        {product.archived ? t.products.editor.restore : t.products.editor.archive}
       </Button>
       {product.archived ? (
         <p className="text-small text-mute" role="status">
-          Товар в архиве: в продаже его нет, договоры и история остались.
+          {t.products.editor.archivedNote}
         </p>
       ) : null}
       {toggle.isError ? (
-        <FormAlert>{failureText(toggle.error, 0) ?? "Не получилось. Повторите"}</FormAlert>
+        <FormAlert>{failureText(toggle.error, 0) ?? t.common.failedRetry}</FormAlert>
       ) : null}
     </div>
   );
@@ -715,9 +719,9 @@ function Photos({
     setError(null);
     setBusy(true);
     try {
-      const files = list.slice(0, MAX_PHOTOS - count);
+      const files = list.slice(0, PRODUCTS.photosPerProduct - count);
       if (files.length < list.length)
-        setError(`Не больше ${MAX_PHOTOS} фото — лишние не добавлены`);
+        setError(t.products.editorPhotos.tooMany(PRODUCTS.photosPerProduct));
       let current = product;
       const pending: ResizedPhoto[] = [];
       for (const file of files) {
@@ -732,7 +736,7 @@ function Photos({
       setError(
         e instanceof PhotoError
           ? e.message
-          : (failureText(e, 0) ?? "Фото не загрузилось. Проверьте связь и повторите"),
+          : (failureText(e, 0) ?? t.products.editorPhotos.uploadFailed),
       );
     } finally {
       setBusy(false);
@@ -743,7 +747,7 @@ function Photos({
   // Вставка снимка из буфера (Ctrl+V) в любом месте карточки.
   const addRef = useRef(add);
   addRef.current = add;
-  const canAdd = !readOnly && count < MAX_PHOTOS;
+  const canAdd = !readOnly && count < PRODUCTS.photosPerProduct;
   useEffect(() => {
     if (!canAdd) return;
     const onPaste = (event: ClipboardEvent) => {
@@ -768,7 +772,7 @@ function Photos({
     try {
       onProduct(await reorderProductPhotos(product.id, ids));
     } catch (e) {
-      setError(failureText(e, 0) ?? "Порядок не сохранился, повторите");
+      setError(failureText(e, 0) ?? t.products.editorPhotos.orderFailed);
     } finally {
       setBusy(false);
     }
@@ -786,7 +790,7 @@ function Photos({
     try {
       onProduct(await removeProductPhoto(product.id, fileId));
     } catch (e) {
-      setError(failureText(e, 0) ?? "Фото не убралось, повторите");
+      setError(failureText(e, 0) ?? t.products.editorPhotos.removeFailed);
     } finally {
       setBusy(false);
     }
@@ -810,8 +814,8 @@ function Photos({
     <div className="flex flex-col gap-md">
       {tiles.length > 0 ? (
         <ul
-          className="grid grid-cols-[repeat(auto-fill,minmax(148px,1fr))] gap-sm"
-          aria-label="Фото товара"
+          className="grid grid-cols-[repeat(auto-fill,minmax(var(--spacing-photo-tile),1fr))] gap-sm"
+          aria-label={t.products.editorPhotos.label}
         >
           {tiles.map((tile, position) => {
             // Стрелки двигают внутри своей группы: сохранённые и ждущие загрузки.
@@ -821,15 +825,19 @@ function Photos({
             return (
               <li key={tile.key} className="flex flex-col gap-xs">
                 <div className="relative aspect-square overflow-hidden rounded-md bg-canvas">
-                  <img src={tile.src} alt={`Фото ${n}`} className="size-full object-cover" />
+                  <img
+                    src={tile.src}
+                    alt={t.products.editorPhotos.alt(n)}
+                    className="size-full object-cover"
+                  />
                   {position === 0 ? (
                     <span className="absolute top-xs left-xs rounded-full bg-canvas px-sm py-xxs text-caption">
-                      Главное
+                      {t.products.editorPhotos.main}
                     </span>
                   ) : null}
                   {tile.kind === "queued" && product ? (
                     <span className="absolute right-xs bottom-xs left-xs rounded-full bg-canvas px-sm py-xxs text-center text-caption">
-                      Не загрузилось
+                      {t.products.editorPhotos.notUploaded}
                     </span>
                   ) : null}
                 </div>
@@ -839,7 +847,7 @@ function Photos({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      aria-label={`Фото ${n} левее`}
+                      aria-label={t.products.editorPhotos.left(n)}
                       disabled={busy || groupIndex === 0}
                       onClick={() =>
                         tile.kind === "saved"
@@ -853,7 +861,7 @@ function Photos({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      aria-label={`Убрать фото ${n}`}
+                      aria-label={t.products.editorPhotos.remove(n)}
                       disabled={busy}
                       onClick={() =>
                         tile.kind === "saved"
@@ -867,7 +875,7 @@ function Photos({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      aria-label={`Фото ${n} правее`}
+                      aria-label={t.products.editorPhotos.right(n)}
                       disabled={busy || groupIndex === groupSize - 1}
                       onClick={() =>
                         tile.kind === "saved"
@@ -884,11 +892,11 @@ function Photos({
           })}
         </ul>
       ) : readOnly ? (
-        <p className="text-small text-mute">Фото нет.</p>
+        <p className="text-small text-mute">{t.products.editorPhotos.none}</p>
       ) : null}
-      {readOnly ? null : count < MAX_PHOTOS ? (
+      {readOnly ? null : count < PRODUCTS.photosPerProduct ? (
         <label
-          className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center gap-sm rounded-md border border-dashed border-outline bg-canvas p-lg text-center hover:bg-surface-pressed has-focus-visible:ring-2 has-focus-visible:ring-brand"
+          className="flex min-h-product-photo-drop cursor-pointer flex-col items-center justify-center gap-sm rounded-md border border-dashed border-outline bg-canvas p-lg text-center hover:bg-surface-pressed has-focus-visible:ring-2 has-focus-visible:ring-brand"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
@@ -896,10 +904,10 @@ function Photos({
           }}
         >
           {busy ? <Spinner /> : <ImagePlus className="size-icon-md text-mute" aria-hidden="true" />}
-          <span className="text-body-strong">{busy ? "Загружаем фото" : "Добавить фото"}</span>
-          <span className="text-small text-mute">
-            Перетащите снимки сюда, вставьте (Ctrl+V) или выберите на компьютере
+          <span className="text-body-strong">
+            {busy ? t.products.editorPhotos.uploading : t.products.editorPhotos.add}
           </span>
+          <span className="text-small text-mute">{t.products.editorPhotos.drop}</span>
           <input
             ref={input}
             type="file"
@@ -911,7 +919,9 @@ function Photos({
           />
         </label>
       ) : (
-        <p className="text-small text-mute">Уже 10 фото — чтобы добавить новое, уберите одно.</p>
+        <p className="text-small text-mute">
+          {t.products.editorPhotos.full(PRODUCTS.photosPerProduct)}
+        </p>
       )}
       {error ? <FormAlert>{error}</FormAlert> : null}
     </div>
@@ -936,7 +946,7 @@ function MiniCalculator({
   tariffsError: boolean;
   onRetry: () => void;
 }) {
-  const role = useMe().activeOrg?.role;
+  const canSetupTariffs = useRoleCan("tariffs.manage");
   const [pick, setPick] = useState(0);
   const applicable =
     priceKop === null || tariffs === undefined
@@ -944,20 +954,15 @@ function MiniCalculator({
       : applicableTariffs(tariffs, priceKop, productTariffIds);
   const tariff = applicable[Math.min(pick, applicable.length - 1)];
   let body: ReactNode;
-  if (!enabled)
-    body = (
-      <p className="text-small text-mute">
-        Рассрочка для этого товара выключена — только оплата сразу.
-      </p>
-    );
+  if (!enabled) body = <p className="text-small text-mute">{t.products.mini.off}</p>;
   else if (priceKop === null)
-    body = <p className="text-small text-mute">Укажите цену — здесь появится платёж в месяц.</p>;
+    body = <p className="text-small text-mute">{t.products.mini.noPrice}</p>;
   else if (tariffsError && tariffs === undefined)
     body = (
       <div className="flex flex-col items-start gap-sm">
-        <FormAlert>Не удалось загрузить условия рассрочки.</FormAlert>
+        <FormAlert>{t.products.mini.tariffsFailed}</FormAlert>
         <Button type="button" variant="soft" onClick={onRetry}>
-          Повторить
+          {t.common.retry}
         </Button>
       </div>
     );
@@ -965,16 +970,16 @@ function MiniCalculator({
   else if (tariff === undefined) {
     body = (
       <p className="text-small text-mute">
-        Для такой цены нет условий рассрочки.{" "}
-        {role === "owner" ? (
+        {t.products.mini.noTariff}{" "}
+        {canSetupTariffs ? (
           <Link
             to={sectionById("tariffs").path as string}
             className="text-brand underline-offset-4 hover:underline"
           >
-            Настроить условия
+            {t.domain.installment.setupTariffs}
           </Link>
         ) : (
-          "Их настраивает владелец магазина."
+          t.domain.installment.whoSetsTariffs()
         )}
       </p>
     );
@@ -984,12 +989,12 @@ function MiniCalculator({
       <div className="flex flex-col gap-md">
         {applicable.length > 1 ? (
           <fieldset className="flex flex-wrap gap-xs">
-            <legend className="sr-only">Условия рассрочки</legend>
-            {applicable.map((t, i) => (
+            <legend className="sr-only">{t.domain.installment.tariffs}</legend>
+            {applicable.map((item, i) => (
               <label
-                key={t.id}
+                key={item.id}
                 className={`flex h-touch cursor-pointer items-center rounded-full border px-md text-small-strong has-focus-visible:ring-2 has-focus-visible:ring-brand ${
-                  t.id === tariff.id
+                  item.id === tariff.id
                     ? "border-brand bg-brand-soft text-brand-soft-ink"
                     : "border-outline bg-canvas"
                 }`}
@@ -998,33 +1003,31 @@ function MiniCalculator({
                   type="radio"
                   name="calculator-tariff"
                   className="sr-only"
-                  checked={t.id === tariff.id}
+                  checked={item.id === tariff.id}
                   onChange={() => setPick(i)}
                 />
-                {t.name}
+                {item.name}
               </label>
             ))}
           </fieldset>
         ) : (
-          <p className="text-small text-mute">По условиям «{tariff.name}», при наименьшем взносе</p>
+          <p className="text-small text-mute">{t.products.mini.byTariff(tariff.name)}</p>
         )}
         <table className="w-full text-small tabular">
-          <caption className="sr-only">Платёж по каждому сроку</caption>
+          <caption className="sr-only">{t.products.mini.tableCaption}</caption>
           <thead>
             <tr className="text-left text-mute">
-              <th className="py-xs font-normal">Срок</th>
-              <th className="py-xs text-right font-normal">В месяц</th>
-              <th className="py-xs text-right font-normal">Наценка</th>
-              <th className="py-xs text-right font-normal">Всего</th>
+              <th className="py-xs font-normal">{t.domain.installment.term}</th>
+              <th className="py-xs text-right font-normal">{t.products.mini.monthly}</th>
+              <th className="py-xs text-right font-normal">{t.domain.installment.markup}</th>
+              <th className="py-xs text-right font-normal">{t.products.mini.total}</th>
             </tr>
           </thead>
           <tbody>
             {options.map((o) =>
               o.ok ? (
                 <tr key={o.termMonths} className="border-t border-hairline">
-                  <td className="py-sm">
-                    {o.termMonths} {monthsWord(o.termMonths)}
-                  </td>
+                  <td className="py-sm">{t.domain.installment.months(o.termMonths)}</td>
                   <td className="py-sm text-right text-small-strong">
                     {formatRub(o.quote.regular)}
                   </td>
@@ -1037,7 +1040,7 @@ function MiniCalculator({
         </table>
         {options[0]?.ok ? (
           <p className="text-small text-mute tabular">
-            Первый взнос от {formatRub(options[0].quote.minDown)}
+            {t.products.mini.downFrom(formatRub(options[0].quote.minDown))}
           </p>
         ) : null}
         {productId ? (
@@ -1046,7 +1049,7 @@ function MiniCalculator({
             search={{ product: productId }}
             className="flex min-h-touch w-fit items-center text-small text-brand underline-offset-4 hover:underline"
           >
-            Посчитать с другим взносом — в калькуляторе
+            {t.products.mini.otherDown}
           </Link>
         ) : null}
       </div>
@@ -1054,12 +1057,12 @@ function MiniCalculator({
   }
   return (
     <aside
-      aria-label="Платёж в месяц"
+      aria-label={t.domain.installment.monthly}
       className="flex flex-col gap-md rounded-lg bg-surface p-xl lg:sticky lg:top-xl"
     >
-      <h2 className="text-heading">Платёж в месяц</h2>
+      <h2 className="text-heading">{t.domain.installment.monthly}</h2>
       {priceKop !== null ? (
-        <p className="text-small tabular">Цена товара {formatRub(BigInt(priceKop))}</p>
+        <p className="text-small tabular">{t.products.mini.price(formatRub(BigInt(priceKop)))}</p>
       ) : null}
       {body}
     </aside>

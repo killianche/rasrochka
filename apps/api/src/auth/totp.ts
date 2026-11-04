@@ -2,7 +2,9 @@
 // шаг 30 секунд, 6 цифр (так считают Google Authenticator, Яндекс Ключ,
 // 1Password). Принимаем текущий шаг и по одному соседнему (часы телефона
 // расходятся); номер принятого шага запоминается — тот же код дважды не войдёт.
+
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { t } from "@rasrochka/texts";
 
 export const TOTP_STEP_SEC = 30;
 export const TOTP_DIGITS = 6;
@@ -84,7 +86,7 @@ export function matchTotp(secret: Buffer, code: string, nowMs: number): number |
 
 /** Строка для приложения-аутентификатора (QR или ручной ввод). */
 export function otpauthUri(secret: Buffer, account: string): string {
-  const label = encodeURIComponent(`Рассрочка:${account}`);
-  const issuer = encodeURIComponent("Рассрочка");
+  const label = encodeURIComponent(`${t.domain.appName}:${account}`);
+  const issuer = encodeURIComponent(t.domain.appName);
   return `otpauth://totp/${label}?secret=${base32Encode(secret)}&issuer=${issuer}&algorithm=SHA1&digits=${TOTP_DIGITS}&period=${TOTP_STEP_SEC}`;
 }

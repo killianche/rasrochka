@@ -3,6 +3,7 @@
 // code стабилен — по нему ветвятся клиенты; message — для показа человеку.
 // Наружу не уходят ни стек, ни текст исключения, ни ошибки базы.
 import { type ErrorResponse, errorResponseSchema } from "@rasrochka/contracts";
+import { t } from "@rasrochka/texts";
 import type { FastifyError, FastifyReply, FastifyRequest } from "fastify";
 
 export { type ErrorResponse, errorResponseSchema };
@@ -28,10 +29,10 @@ function body(code: string, message: string, details?: unknown): ErrorResponse {
 
 /** Встроенные отказы Fastify (тело, формат, размер) — в наши коды. */
 const CLIENT_ERRORS: Record<number, [code: string, message: string]> = {
-  400: ["request.invalid", "Неверные данные запроса"],
-  413: ["request.too_large", "Слишком большой запрос"],
-  415: ["request.unsupported_media_type", "Неподдерживаемый формат запроса"],
-  429: ["request.rate_limited", "Слишком много запросов, попробуйте позже"],
+  400: ["request.invalid", t.api.request.invalid],
+  413: ["request.too_large", t.api.request.tooLarge],
+  415: ["request.unsupported_media_type", t.api.request.unsupportedMedia],
+  429: ["request.rate_limited", t.api.request.rateLimited],
 };
 
 export function errorHandler(error: FastifyError, request: FastifyRequest, reply: FastifyReply) {
@@ -39,7 +40,7 @@ export function errorHandler(error: FastifyError, request: FastifyRequest, reply
   // а Fastify отдал бы свой формат с внутренним текстом.
   if (!((error as unknown) instanceof Error)) {
     request.log.error({ err: error }, "брошено не Error");
-    return reply.code(500).send(body("internal", "Внутренняя ошибка сервера"));
+    return reply.code(500).send(body("internal", t.api.request.internal));
   }
   if (error instanceof ApiError) {
     if (error.statusCode >= 500) request.log.warn({ err: error }, "ошибка API");
@@ -50,19 +51,19 @@ export function errorHandler(error: FastifyError, request: FastifyRequest, reply
     const context = error.validationContext ?? "request";
     const details = error.validation.map((issue) => ({
       field: [context, ...issue.instancePath.split("/").filter(Boolean)].join("."),
-      message: issue.message ?? "неверное значение",
+      message: issue.message ?? t.api.request.fieldInvalid,
     }));
-    return reply.code(400).send(body("request.invalid", "Неверные данные запроса", details));
+    return reply.code(400).send(body("request.invalid", t.api.request.invalid, details));
   }
   const status = error.statusCode ?? 500;
   if (status >= 400 && status < 500) {
-    const [code, message] = CLIENT_ERRORS[status] ?? ["request.rejected", "Запрос отклонён"];
+    const [code, message] = CLIENT_ERRORS[status] ?? ["request.rejected", t.api.request.rejected];
     return reply.code(status).send(body(code, message));
   }
   request.log.error({ err: error }, "необработанная ошибка");
-  return reply.code(500).send(body("internal", "Внутренняя ошибка сервера"));
+  return reply.code(500).send(body("internal", t.api.request.internal));
 }
 
 export function notFoundHandler(_request: FastifyRequest, reply: FastifyReply) {
-  return reply.code(404).send(body("route.not_found", "Такого адреса в API нет"));
+  return reply.code(404).send(body("route.not_found", t.api.request.notFoundRoute));
 }

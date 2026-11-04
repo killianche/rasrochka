@@ -5,6 +5,8 @@
 // фото, добавленное руками (проверка на сервере, предел 10 фото). Вкладка
 // должна оставаться открытой — об этом сказано, уход спрашивается (и закрытие
 // вкладки, и переход внутри кабинета).
+import { PRODUCTS } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useBlocker } from "@tanstack/react-router";
 import { ArrowLeft, FolderOpen, Images, Lock } from "lucide-react";
@@ -18,13 +20,11 @@ import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { isPhotoName, lookupKeys, matchPhotos, type PhotoMatch } from "./photo-names";
 import { PhotoError, resizePhoto } from "./photos";
 import { useCanEditProducts } from "./products-page";
-import { filesGenitive, filesWord, productsWord } from "./words";
+import { productsWord } from "./words";
 import { readZipEntry, type ZipEntry, zipEntries } from "./zip";
 
 const PRODUCTS_PATH: string = sectionById("products").path;
-const MAX_PHOTOS = 10;
 const PARALLEL = 3;
-const nf = new Intl.NumberFormat("ru-RU");
 
 /** Снимок из папки или архива; байты читаются, только когда до него дошла очередь. */
 interface Source {
@@ -134,7 +134,7 @@ async function makePlan({ sources, notPhotos, heic }: Found): Promise<Plan> {
   let over = 0;
   const groups: Plan["groups"] = [];
   for (const [productId, list] of matched) {
-    const room = Math.max(0, MAX_PHOTOS - (byId.get(productId)?.photos ?? 0));
+    const room = Math.max(0, PRODUCTS.photosPerProduct - (byId.get(productId)?.photos ?? 0));
     over += Math.max(0, list.length - room);
     if (room > 0) {
       groups.push({
@@ -152,15 +152,15 @@ export function PhotosPage() {
     return (
       <StateCard
         icon={Lock}
-        title="Фото добавляют владелец и продавец"
+        title={t.products.noAccess.photosTitle()}
         titleLevel={1}
         action={
           <Link to={PRODUCTS_PATH} className={buttonVariants({ variant: "primary" })}>
-            К товарам
+            {t.products.toList}
           </Link>
         }
       >
-        <p>Если фото нужно добавить вам, попросите владельца магазина сменить вашу роль.</p>
+        <p>{t.products.noAccess.photosText}</p>
       </StateCard>
     );
   }
@@ -179,8 +179,7 @@ function PhotosFlow() {
   const stop = useRef(false);
 
   useBlocker({
-    shouldBlockFn: () =>
-      running && !window.confirm("Фото ещё загружаются. Уйти и остановить загрузку?"),
+    shouldBlockFn: () => running && !window.confirm(t.photos.bulk.leaveConfirm),
     enableBeforeUnload: () => running,
   });
 
@@ -198,11 +197,7 @@ function PhotosFlow() {
         list.length === 1 && /\.zip$/i.test(list[0]?.path ?? "") ? list[0]?.file : undefined;
       const found = zip ? await fromZip(zip) : fromFiles(list);
       if (found.sources.length === 0) {
-        setError(
-          found.heic > 0
-            ? "Это фото HEIC с iPhone — браузер их не читает. Сохраните их как JPEG (или в настройках камеры выберите «Наиболее совместимый») и выберите снова"
-            : "Фото не нашли. Подойдут снимки JPEG, PNG и WebP — в папке или архиве ZIP",
-        );
+        setError(found.heic > 0 ? t.photos.bulk.heicOnly : t.photos.bulk.noneFound);
         return;
       }
       setPlan(await makePlan(found));
@@ -210,7 +205,7 @@ function PhotosFlow() {
       setError(
         e instanceof Error && e.name === "ZipError"
           ? e.message
-          : (failureText(e, 0) ?? "Не получилось прочитать фото. Повторите"),
+          : (failureText(e, 0) ?? t.photos.bulk.readFailed),
       );
     } finally {
       setBusy(false);
@@ -239,7 +234,10 @@ function PhotosFlow() {
           } catch (e) {
             state.failed.push({
               path: photo.path,
-              reason: e instanceof PhotoError ? e.message : (failureText(e, 0) ?? "не загрузилось"),
+              reason:
+                e instanceof PhotoError
+                  ? e.message
+                  : (failureText(e, 0) ?? t.photos.bulk.notUploaded),
               productId: group.productId,
               source: photo,
             });
@@ -271,7 +269,7 @@ function PhotosFlow() {
     <div className="flex flex-col gap-xl">
       <div className="rise flex flex-col gap-xs">
         <BackLink />
-        <h1 className="text-title">Фото к товарам</h1>
+        <h1 className="text-title">{t.photos.bulk.title}</h1>
       </div>
       <div className="flex flex-col gap-lg">
         {progress ? (
@@ -287,16 +285,12 @@ function PhotosFlow() {
         ) : (
           <section className="flex flex-col gap-lg rounded-lg bg-surface p-xl">
             <div className="flex flex-col gap-xs">
-              <h2 className="text-heading">Назовите фото артикулом товара</h2>
-              <p className="text-body text-mute">
-                «SM-A556.jpg» добавится к товару с артикулом SM-A556, «SM-A556_2.jpg» — следом за
-                ним. Если у товара фото ещё не было, первое станет главным. Можно и папками: папка
-                «SM-A556» с любыми снимками внутри.
-              </p>
+              <h2 className="text-heading">{t.photos.bulk.howTo.title}</h2>
+              <p className="text-body text-mute">{t.photos.bulk.howTo.text}</p>
             </div>
             {/* biome-ignore lint/a11y/noStaticElementInteractions: перетаскивание — добавка для мыши; с клавиатуры то же делают кнопки внутри */}
             <div
-              className="flex min-h-[160px] flex-col items-center justify-center gap-md rounded-md border border-dashed border-outline bg-canvas p-xl text-center"
+              className="flex min-h-photos-drop flex-col items-center justify-center gap-md rounded-md border border-dashed border-outline bg-canvas p-xl text-center"
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
                 e.preventDefault();
@@ -308,17 +302,15 @@ function PhotosFlow() {
             >
               {busy ? <Spinner /> : <Images className="size-icon text-mute" aria-hidden="true" />}
               <p className="text-body text-mute">
-                {busy
-                  ? "Ищем товары по именам файлов…"
-                  : "Перетащите сюда архив ZIP или фото — или выберите"}
+                {busy ? t.photos.bulk.searching : t.photos.bulk.drop}
               </p>
               <div className="flex flex-wrap justify-center gap-sm">
                 <Button variant="soft" disabled={busy} onClick={() => folder.current?.click()}>
                   <FolderOpen aria-hidden="true" />
-                  Выбрать папку
+                  {t.photos.bulk.pickFolder}
                 </Button>
                 <Button variant="soft" disabled={busy} onClick={() => files.current?.click()}>
-                  Выбрать архив или фото
+                  {t.photos.bulk.pickFiles}
                 </Button>
               </div>
               <input
@@ -358,40 +350,32 @@ function PlanSummary({ plan, onUpload }: { plan: Plan; onUpload: () => void }) {
     <div className="flex flex-col gap-md" aria-live="polite">
       <p className="text-body-strong tabular">
         {photos > 0
-          ? `Нашли товары для ${nf.format(photos)} фото — это ${nf.format(plan.groups.length)} ${productsWord(plan.groups.length)}`
-          : "Ни одно фото не подошло к товарам"}
+          ? t.photos.bulk.plan.found(photos, plan.groups.length, productsWord(plan.groups.length))
+          : t.photos.bulk.plan.nothing}
       </p>
       {plan.unmatched.length > 0 ? (
         <div className="flex flex-col gap-xxs">
-          <p className="text-small">
-            Не нашли товар для {nf.format(plan.unmatched.length)}{" "}
-            {filesGenitive(plan.unmatched.length)} — имя должно совпадать с артикулом:
-          </p>
+          <p className="text-small">{t.photos.bulk.plan.unmatched(plan.unmatched.length)}</p>
           <p className="text-small text-mute">
             {plan.unmatched.slice(0, 8).join(", ")}
-            {plan.unmatched.length > 8 ? ` и ещё ${nf.format(plan.unmatched.length - 8)}` : ""}
+            {plan.unmatched.length > 8 ? t.photos.bulk.plan.andMore(plan.unmatched.length - 8) : ""}
           </p>
         </div>
       ) : null}
       {plan.over > 0 ? (
         <p className="text-small text-mute">
-          {nf.format(plan.over)} фото пропустим: у товара не больше 10 фото.
+          {t.photos.bulk.plan.over(plan.over, PRODUCTS.photosPerProduct)}
         </p>
       ) : null}
       {plan.heic > 0 ? (
-        <p className="text-small text-mute">
-          {nf.format(plan.heic)} фото в формате HEIC (с iPhone) пропустим: браузер их не читает.
-          Сохраните их как JPEG и добавьте снова.
-        </p>
+        <p className="text-small text-mute">{t.photos.bulk.plan.heic(plan.heic)}</p>
       ) : null}
       {plan.notPhotos > 0 ? (
-        <p className="text-small text-mute">
-          Не фото, пропустим: {nf.format(plan.notPhotos)} {filesWord(plan.notPhotos)}.
-        </p>
+        <p className="text-small text-mute">{t.photos.bulk.plan.notPhotos(plan.notPhotos)}</p>
       ) : null}
       {photos > 0 ? (
         <Button className="w-fit" onClick={onUpload}>
-          Загрузить {nf.format(photos)} фото
+          {t.photos.bulk.plan.upload(photos)}
         </Button>
       ) : null}
     </div>
@@ -413,26 +397,26 @@ function UploadState({
 }) {
   const handled = progress.done + progress.failed.length + progress.stopped;
   const heading = running
-    ? "Загружаем фото…"
+    ? t.photos.bulk.progress.running
     : progress.stopped > 0
-      ? "Загрузка остановлена"
+      ? t.photos.bulk.progress.stopped
       : progress.failed.length > 0
-        ? "Загружено не всё"
-        : "Готово";
+        ? t.photos.bulk.progress.partial
+        : t.common.done;
   return (
     <section className="flex flex-col gap-lg rounded-lg bg-surface p-xl">
       <h2 className="text-heading" role="status">
         {heading}
       </h2>
       <p className="text-body tabular">
-        Загружено {nf.format(progress.done)} из {nf.format(progress.total)}
-        {progress.failed.length > 0 ? ` · не загрузилось ${nf.format(progress.failed.length)}` : ""}
-        {progress.stopped > 0 ? ` · не начинали ${nf.format(progress.stopped)}` : ""}
+        {t.photos.bulk.progress.done(progress.done, progress.total)}
+        {progress.failed.length > 0 ? t.photos.bulk.progress.failed(progress.failed.length) : ""}
+        {progress.stopped > 0 ? t.photos.bulk.progress.notStarted(progress.stopped) : ""}
       </p>
       <div
         className="h-sm overflow-hidden rounded-full bg-canvas"
         role="progressbar"
-        aria-label="Загрузка фото"
+        aria-label={t.photos.bulk.progress.label}
         aria-valuemin={0}
         aria-valuemax={progress.total}
         aria-valuenow={handled}
@@ -446,9 +430,9 @@ function UploadState({
       </div>
       {running ? (
         <div className="flex flex-wrap items-center justify-between gap-md">
-          <p className="text-small text-mute">Не закрывайте вкладку, пока идёт загрузка.</p>
+          <p className="text-small text-mute">{t.photos.bulk.progress.keepTab}</p>
           <Button variant="ghost" onClick={onStop}>
-            Остановить
+            {t.photos.bulk.progress.stop}
           </Button>
         </div>
       ) : (
@@ -456,25 +440,23 @@ function UploadState({
           {progress.failed.length > 0 ? (
             <ul className="flex flex-col gap-xxs text-small text-mute">
               {progress.failed.slice(0, 10).map((f) => (
-                <li key={f.path}>
-                  {f.path} — {f.reason}
-                </li>
+                <li key={f.path}>{t.photos.bulk.progress.failedItem(f.path, f.reason)}</li>
               ))}
               {progress.failed.length > 10 ? (
-                <li>и ещё {nf.format(progress.failed.length - 10)}</li>
+                <li>{t.photos.bulk.progress.andMore(progress.failed.length - 10)}</li>
               ) : null}
             </ul>
           ) : null}
           <div className="flex flex-wrap items-center gap-sm">
             {progress.failed.length > 0 ? (
-              <Button onClick={onRetry}>Повторить неудачные</Button>
+              <Button onClick={onRetry}>{t.photos.bulk.progress.retryFailed}</Button>
             ) : (
               <Link to={PRODUCTS_PATH} className={buttonVariants({ variant: "primary" })}>
-                Перейти к товарам
+                {t.photos.bulk.progress.toProducts}
               </Link>
             )}
             <Button variant="ghost" onClick={onStartOver}>
-              Выбрать другие фото
+              {t.photos.bulk.progress.pickOther}
             </Button>
           </div>
         </>
@@ -490,7 +472,7 @@ function BackLink() {
       className="-ml-xs flex min-h-touch w-fit items-center gap-xs text-small text-mute hover:text-ink"
     >
       <ArrowLeft className="size-icon-sm" aria-hidden="true" />
-      Товары
+      {t.sections.products.title}
     </Link>
   );
 }

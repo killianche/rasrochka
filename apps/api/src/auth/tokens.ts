@@ -15,8 +15,9 @@ const AUDIENCE = "rasrochka-apps";
 
 export const TOKEN_SURFACES = ["client", "business"] as const;
 export type TokenSurface = (typeof TOKEN_SURFACES)[number];
-export const ORG_ROLES = ["owner", "manager", "cashier", "viewer"] as const;
-export type OrgRole = (typeof ORG_ROLES)[number];
+export { ORG_ROLES, type OrgRole } from "@rasrochka/rules";
+
+import { ORG_ROLES, type OrgRole } from "@rasrochka/rules";
 
 export interface AccessClaims {
   userId: string;

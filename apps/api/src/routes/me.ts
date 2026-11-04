@@ -1,6 +1,7 @@
 // Профиль и устройства вошедшего пользователя: GET /v1/me, POST /v1/me/devices.
 
 import { deviceBodySchema, deviceResponseSchema, meResponseSchema } from "@rasrochka/contracts";
+import { canOrg } from "@rasrochka/rules";
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
@@ -60,7 +61,7 @@ export const meRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandle
         // владельцу); остальным сотрудникам — только статус.
         const memberships = rows.map((m) => ({
           ...m,
-          reviewNote: m.role === "owner" ? m.reviewNote : null,
+          reviewNote: canOrg(m.role, "org.reviewNote") ? m.reviewNote : null,
         }));
         const platform =
           auth.secondStep == null || user.platformRole === null

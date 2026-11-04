@@ -3,6 +3,7 @@
 // за 380 мс (после счёта суммы). При уменьшении движения — сразу итог.
 
 import { rubAccessibilityLabel } from "@rasrochka/core";
+import { t } from "@rasrochka/texts";
 import { motion, radius, size } from "@rasrochka/tokens";
 import { useEffect } from "react";
 import { type StyleProp, View, type ViewStyle } from "react-native";
@@ -55,7 +56,10 @@ export function ProgressLine({ paidKop, totalKop, delay = 0, style }: ProgressLi
       // Без accessible на iOS View с ролью не становится элементом доступности.
       accessible
       role="progressbar"
-      aria-label={`Оплачено ${rubAccessibilityLabel(paidKop)} из ${rubAccessibilityLabel(totalKop)}`}
+      aria-label={t.native.schedule.paidOf(
+        rubAccessibilityLabel(paidKop),
+        rubAccessibilityLabel(totalKop),
+      )}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(fraction * 100)}

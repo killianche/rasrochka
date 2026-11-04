@@ -3,6 +3,7 @@
 // Уже lg (телефон, узкое окно) — как в Kaspi Магазин, Ozon Seller и Revolut:
 // сверху одна строка с магазином, разделы — нижней панелью (три готовых +
 // «Ещё»), тема и выход — в «Ещё». Заголовок раздела виден сразу под шапкой.
+import { t } from "@rasrochka/texts";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { LogOut, Menu, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
@@ -44,7 +45,7 @@ function SignOutButton() {
       onClick={() => void signOut()}
     >
       <LogOut className="size-icon-md shrink-0" aria-hidden="true" />
-      Выйти
+      {t.common.logout}
     </button>
   );
 }
@@ -77,12 +78,12 @@ function DesktopSidebar() {
     <aside className={asideClass}>
       <SidebarWordmark />
       <OrgSwitcher />
-      <nav aria-label="Разделы" className="flex flex-col gap-xl">
+      <nav aria-label={t.shell.nav.label} className="flex flex-col gap-xl">
         {cabinet.length > 0 ? (
-          <NavGroup label={both ? "Магазин" : undefined} sections={cabinet} />
+          <NavGroup label={both ? t.shell.nav.groupOrg : undefined} sections={cabinet} />
         ) : null}
         {admin.length > 0 ? (
-          <NavGroup label={both ? "Платформа" : undefined} sections={admin} />
+          <NavGroup label={both ? t.shell.nav.groupPlatform : undefined} sections={admin} />
         ) : null}
       </nav>
       <SidebarFooter phone={me.displayName ?? formatPhone(parsePhoneInput(me.phone))} />
@@ -94,7 +95,7 @@ function DesktopSidebar() {
 function SoonBadge() {
   return (
     <span className="ml-auto shrink-0 rounded-full bg-surface-pressed px-sm py-xxs text-caption text-mute">
-      скоро
+      {t.common.soon}
     </span>
   );
 }
@@ -181,7 +182,7 @@ function MobileBars() {
       </header>
       <nav
         ref={bar}
-        aria-label="Разделы"
+        aria-label={t.shell.nav.label}
         className="fixed inset-x-0 bottom-0 z-20 flex gap-xxs border-t border-hairline bg-canvas px-xs pt-xxs pb-[max(var(--space-xxs),env(safe-area-inset-bottom))]"
       >
         {tabs.map(({ id, path, title, shortTitle, icon: Icon }) => (
@@ -205,21 +206,29 @@ function MobileBars() {
           onClick={() => setOpen(true)}
         >
           <Menu className="size-icon-md shrink-0" aria-hidden="true" />
-          <span>Ещё</span>
+          <span>{t.common.more}</span>
         </button>
       </nav>
       {open ? (
         <MoreSheet onClose={close}>
           {cabinet.length > 0 ? (
-            <NavGroup label={both ? "Магазин" : undefined} sections={cabinet} onNavigate={close} />
+            <NavGroup
+              label={both ? t.shell.nav.groupOrg : undefined}
+              sections={cabinet}
+              onNavigate={close}
+            />
           ) : null}
           {admin.length > 0 ? (
-            <NavGroup label={both ? "Платформа" : undefined} sections={admin} onNavigate={close} />
+            <NavGroup
+              label={both ? t.shell.nav.groupPlatform : undefined}
+              sections={admin}
+              onNavigate={close}
+            />
           ) : null}
           <div className="flex flex-col gap-xs border-t border-hairline pt-lg">
             {/* Для диктора тему называет legend переключателя. */}
             <p className="px-md text-small text-mute" aria-hidden="true">
-              Тема
+              {t.common.theme}
             </p>
             <ThemeSwitch />
           </div>
@@ -283,12 +292,12 @@ function MoreSheet({ onClose, children }: { onClose: () => void; children: React
         // Нажатие на затемнение (мимо листа) закрывает, как у системных листов.
         if (event.target === event.currentTarget) onClose();
       }}
-      className="mx-0 mt-auto mb-0 max-h-[85dvh] w-full max-w-none rounded-t-xl bg-canvas p-0 text-ink backdrop:bg-scrim"
+      className="mx-0 mt-auto mb-0 max-h-sheet w-full max-w-none rounded-t-xl bg-canvas p-0 text-ink backdrop:bg-scrim"
     >
       <div className="flex flex-col gap-lg px-lg pt-md pb-[max(var(--space-xl),env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between">
           <h2 id={titleId} className="px-md text-heading">
-            Все разделы
+            {t.shell.nav.allSections}
           </h2>
           <button
             type="button"
@@ -296,7 +305,7 @@ function MoreSheet({ onClose, children }: { onClose: () => void; children: React
             className="grid size-touch cursor-pointer place-items-center rounded-full text-mute hover:bg-surface"
           >
             <X className="size-icon-md" aria-hidden="true" />
-            <span className="sr-only">Закрыть</span>
+            <span className="sr-only">{t.common.close}</span>
           </button>
         </div>
         {children}

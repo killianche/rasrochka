@@ -2,6 +2,7 @@
 // фото 48 и две строки текста. Мягко «дышит» прозрачностью; при уменьшении
 // движения стоит на месте. Для читалки список заглушек — одно «Загрузка».
 
+import { t } from "@rasrochka/texts";
 import { motion, radius, size, space } from "@rasrochka/tokens";
 import { useEffect } from "react";
 import { type DimensionValue, type StyleProp, View, type ViewStyle } from "react-native";
@@ -81,7 +82,7 @@ export function SkeletonRow() {
 
 export function SkeletonList({ rows = 3 }: { rows?: number }) {
   return (
-    <View accessible role="progressbar" aria-label="Загрузка" aria-busy>
+    <View accessible role="progressbar" aria-label={t.native.loading} aria-busy>
       <View aria-hidden>
         {Array.from({ length: rows }, (_, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: заглушки одинаковые и не переставляются

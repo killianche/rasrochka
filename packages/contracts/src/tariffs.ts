@@ -2,13 +2,15 @@
 // по ним. Деньги — целые копейки (поля …Kop), доли — базисные пункты (…Bp).
 // Правила тарифа целиком (сроки, наценка для каждого срока, диапазоны цены)
 // проверяет ядро — validateTariff; здесь — форма и границы полей.
+import { findForbiddenWords, MONEY } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { z } from "zod";
 
 /**
  * Копейки. Верхняя граница — 1 млрд ₽ (10^11 коп.): вместе с пределом наценки
  * ×11 (D-064) любая сумма ответа меньше 2^53, и JSON-число не теряет копейки.
  */
-export const MONEY_MAX_KOP = 100_000_000_000;
+export const MONEY_MAX_KOP = MONEY.maxKop;
 const kop = z.int().min(0).max(MONEY_MAX_KOP);
 const positiveKop = z.int().min(1).max(MONEY_MAX_KOP);
 /** Суммы ответа расчёта: в пределах 2^53 (их ограничивают входные границы). */
@@ -61,8 +63,8 @@ const paymentRoundSchema = z
   .meta({ description: "Кратность платежа: 1, 10, 50 или 100 ₽" });
 
 /** Слова и знаки, которых не бывает в исламской рассрочке, — клиенту их не показываем. */
-const NOT_FOR_CLIENT = /%|кредит|за[её]м|процент|ставк|переплат|пени|пеня/i;
-const clientSafe = (value: string) => !NOT_FOR_CLIENT.test(value);
+const clientSafe = (value: string) =>
+  !value.includes("%") && findForbiddenWords(value).length === 0;
 
 /** Все поля условий; обязательные — для замены целиком (PUT). */
 const tariffFields = {
@@ -72,17 +74,14 @@ const tariffFields = {
     .trim()
     .min(1)
     .max(60)
-    .refine(visible, { message: "недопустимые символы" })
-    .refine(clientSafe, {
-      message:
-        "Название видят клиенты: без знака % и слов «кредит», «процент», «ставка», «переплата»",
-    }),
+    .refine(visible, { message: t.common.validation.hiddenChars })
+    .refine(clientSafe, { message: t.common.validation.notForClient() }),
   /** Пустое после обрезки — «описания нет». */
   description: z
     .string()
     .trim()
     .max(300)
-    .refine(visible, { message: "недопустимые символы" })
+    .refine(visible, { message: t.common.validation.hiddenChars })
     .transform((value) => (value === "" ? null : value))
     .nullable(),
   terms: z.array(z.int().min(3).max(60)).min(1).max(24),

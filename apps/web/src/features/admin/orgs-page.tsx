@@ -1,5 +1,6 @@
 // Админка → «Магазины» (08 §3, 12 §5): заявки на проверку (старые сверху) или
 // все магазины, поиск по названию и ИНН. Строка открывает карточку магазина.
+import { formatDate, formatPhoneE164, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { ChevronRight, Search, Store } from "lucide-react";
@@ -11,14 +12,14 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Input } from "@/components/ui/input";
 import { OrgStatusBadge } from "@/features/shell/org-status-badge";
-import { formatDate, ORGS_PATH, prettyPhone } from "./words";
+import { ORGS_PATH } from "./words";
 
 const FILTERS: Array<{ value: AdminOrgFilter; label: string }> = [
-  { value: "pending", label: "Заявки" },
-  { value: "all", label: "Все" },
-  { value: "active", label: "Работают" },
-  { value: "blocked", label: "Заблокированы" },
-  { value: "rejected", label: "Отклонены" },
+  { value: "pending", label: t.admin.orgs.filter.pending },
+  { value: "all", label: t.common.all },
+  { value: "active", label: t.admin.orgs.filter.active },
+  { value: "blocked", label: t.admin.orgs.filter.blocked },
+  { value: "rejected", label: t.admin.orgs.filter.rejected },
 ];
 
 const isFilter = (v: unknown): v is AdminOrgFilter => FILTERS.some((f) => f.value === v);
@@ -36,10 +37,10 @@ export function AdminOrgsPage() {
   const orgs = useQuery(adminOrgsOptions(filter, q));
 
   return (
-    <Page title="Магазины">
+    <Page title={t.sections["admin-orgs"].title}>
       <div className="flex flex-col gap-lg">
         <fieldset className="flex flex-wrap gap-sm">
-          <legend className="sr-only">Какие магазины</legend>
+          <legend className="sr-only">{t.admin.orgs.filterLegend}</legend>
           {FILTERS.map(({ value, label }) => (
             <label
               key={value}
@@ -67,8 +68,8 @@ export function AdminOrgsPage() {
           />
           <Input
             type="search"
-            aria-label="Найти магазин"
-            placeholder="Название или ИНН"
+            aria-label={t.admin.orgs.searchLabel}
+            placeholder={t.admin.orgs.searchPlaceholder}
             value={text}
             onChange={(e) => setText(e.target.value)}
             className="pl-xxxl"
@@ -85,13 +86,13 @@ export function AdminOrgsPage() {
             <PageSkeleton />
           )
         ) : orgs.data.length === 0 ? (
-          <StateCard icon={Store} title={q ? "Ничего не нашли" : emptyTitle(filter)}>
+          <StateCard icon={Store} title={q ? t.common.nothingFound : emptyTitle(filter)}>
             <p>
               {q
-                ? "Проверьте название или ИНН."
+                ? t.admin.orgs.notFoundText
                 : filter === "pending"
-                  ? "Новые магазины появятся здесь, как только зарегистрируются."
-                  : "Магазинов с таким статусом нет."}
+                  ? t.admin.orgs.emptyPendingText
+                  : t.admin.orgs.emptyFilterText}
             </p>
           </StateCard>
         ) : (
@@ -111,10 +112,10 @@ export function AdminOrgsPage() {
                     <span className="text-small text-mute tabular">
                       {[
                         org.owner
-                          ? `${org.owner.displayName ?? "Владелец"} · ${prettyPhone(org.owner.phone)}`
+                          ? `${org.owner.displayName ?? t.admin.orgs.owner} · ${formatPhoneE164(org.owner.phone)}`
                           : null,
-                        org.inn ? `ИНН ${org.inn}` : null,
-                        `с ${formatDate(org.createdAt)}`,
+                        org.inn ? t.admin.orgs.inn(org.inn) : null,
+                        t.admin.orgs.since(formatDate(org.createdAt)),
                       ]
                         .filter(Boolean)
                         .join(" · ")}
@@ -132,5 +133,5 @@ export function AdminOrgsPage() {
 }
 
 function emptyTitle(filter: AdminOrgFilter): string {
-  return filter === "pending" ? "Заявок на проверку нет" : "Магазинов нет";
+  return filter === "pending" ? t.admin.orgs.emptyPendingTitle : t.admin.orgs.emptyTitle;
 }

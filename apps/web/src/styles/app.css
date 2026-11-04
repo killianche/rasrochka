@@ -23,6 +23,47 @@
   --spacing-sidebar: 288px;
   --spacing-form: 400px;
   --spacing-content: 880px;
+
+  /* Размеры экранов (D-073: в разметке — только имена). Товары, фото, загрузка: */
+  --spacing-product-row: 80px;
+  --spacing-product-thumb: 48px;
+  --spacing-product-payment: 260px;
+  --spacing-product-price: 120px;
+  --spacing-product-price-edit: 140px;
+  --spacing-product-price-field: 132px;
+  --spacing-photos-drop: 160px;
+  --spacing-product-photo-main: 280px;
+  --spacing-product-photo-thumb: 120px;
+  --spacing-product-photo-drop: 120px;
+  --spacing-product-description: 112px;
+  --spacing-product-save: 200px;
+  --spacing-editor-side-min: 320px;
+  --spacing-editor-side-max: 380px;
+  --spacing-photo-tile: 148px;
+  --spacing-import-drop: 200px;
+  --spacing-import-column: 200px;
+  --spacing-import-submit: 220px;
+  --spacing-phone-page: 480px;
+  --spacing-phone-icon: 48px;
+  --spacing-phone-shoot: 55dvh;
+  --spacing-phone-shoot-icon: 64px;
+  --spacing-phone-action: 64px;
+  --spacing-phone-button: 56px;
+
+  /* Размеры остальных экранов: */
+  --spacing-state-text: 46ch;
+  --spacing-sheet: 85dvh;
+  --spacing-reason: 112px;
+  --spacing-save: 200px;
+  --spacing-digits: 3ch;
+  --spacing-term: 72px;
+  --spacing-markup: 320px;
+  --spacing-price: 56px;
+  --spacing-desired: 180px;
+  --spacing-client: 640px;
+  --grid-template-columns-tariff-editor: minmax(0, 1fr) minmax(320px, 380px);
+  --grid-template-columns-calculator: minmax(0, 1fr) minmax(320px, 400px);
+  --grid-template-columns-term-row: 120px minmax(0, 1fr);
 }
 
 /* Служебная анимация (пульс скелетона, вращение, мигание курсора) — длительности из токенов движения. */

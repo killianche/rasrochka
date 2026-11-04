@@ -2,6 +2,8 @@
 // товара. Пока окно открыто, карточка сама подтягивает новые фото; закрыли
 // окно — ссылка отозвана. QR — чёрным по белому в любой теме: так его
 // уверенно читает камера.
+import { PRODUCTS } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Smartphone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -23,7 +25,7 @@ export function PhoneQrButton({
     <>
       <Button type="button" variant="outline" onClick={() => setOpen(true)}>
         <Smartphone aria-hidden="true" />
-        Снять телефоном
+        {t.phonePhoto.qr.open}
       </Button>
       {open ? (
         <QrDialog product={product} onProduct={onProduct} onClose={() => setOpen(false)} />
@@ -61,7 +63,10 @@ function QrDialog({
   }, []);
   // «now» обновляется раз в 15 с — не больше срока жизни ссылки.
   const minutesLeft = link.data
-    ? Math.min(15, Math.max(0, Math.ceil((link.data.deadline - now) / 60_000)))
+    ? Math.min(
+        PRODUCTS.photoLinkLifetimeMin,
+        Math.max(0, Math.ceil((link.data.deadline - now) / 60_000)),
+      )
     : 0;
   const live = link.data !== undefined && minutesLeft > 0;
   // Пока окно открыто — новые фото с телефона появляются в карточке сами.
@@ -120,20 +125,18 @@ function QrDialog({
     >
       <div className="flex flex-col items-center gap-lg p-xl text-center">
         <h2 id="qr-title" className="text-heading">
-          Снять телефоном
+          {t.phonePhoto.qr.open}
         </h2>
-        <p className="text-body text-mute">
-          Наведите камеру телефона на код и откройте ссылку. Фото сразу появятся в этой карточке.
-        </p>
+        <p className="text-body text-mute">{t.phonePhoto.qr.hint}</p>
         {link.isError ? (
-          <FormAlert>{failureText(link.error, 0) ?? "Не получилось. Повторите"}</FormAlert>
+          <FormAlert>{failureText(link.error, 0) ?? t.common.failedRetry}</FormAlert>
         ) : url === null ? (
           <Spinner />
         ) : minutesLeft === 0 ? (
           <div className="flex flex-col items-center gap-sm">
-            <p className="text-body">Код устарел.</p>
+            <p className="text-body">{t.phonePhoto.qr.expired}</p>
             <Button type="button" onClick={() => void link.refetch()}>
-              Показать новый код
+              {t.phonePhoto.qr.renew}
             </Button>
           </div>
         ) : (
@@ -141,23 +144,23 @@ function QrDialog({
             {/* QR — по стандарту тёмный на светлом в любой теме, иначе камера не прочтёт. */}
             <img
               src={`data:image/svg+xml;utf8,${encodeURIComponent(renderSVG(url, { border: 4 }))}`}
-              alt="QR-код ссылки для телефона"
+              alt={t.phonePhoto.qr.alt}
               width={240}
               height={240}
               className="rounded-md"
             />
             <p className="text-small text-mute">
-              Код работает ещё {minutesLeft} мин и только для «{product.title}»
+              {t.phonePhoto.qr.left(minutesLeft, product.title)}
             </p>
           </>
         )}
         {added > 0 ? (
           <p className="text-body-strong" role="status">
-            С телефона добавлено фото: {added}
+            {t.phonePhoto.qr.added(added)}
           </p>
         ) : null}
         <Button type="button" variant="soft" className="w-full" onClick={onClose}>
-          Готово
+          {t.common.done}
         </Button>
       </div>
     </dialog>

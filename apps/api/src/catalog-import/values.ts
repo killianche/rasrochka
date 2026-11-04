@@ -1,6 +1,8 @@
 // Значения ячеек → поля товара (research/05 §3.6). Каждая функция возвращает
 // либо значение, либо понятный текст «что не так и что сделать» — не догадку.
 import { MONEY_MAX_KOP } from "@rasrochka/contracts";
+import { MONEY, PRODUCTS } from "@rasrochka/rules";
+import { foldYo, t } from "@rasrochka/texts";
 import type { Cell } from "./sheet";
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; text: string };
@@ -32,37 +34,31 @@ export function cleanText(text: string): string {
  * неоднозначно: ошибка, а не догадка.
  */
 export function parsePrice(cell: Cell): Parsed<number> {
-  if (cell.error) return fail("В ячейке ошибка формулы. Впишите цену числом, например 45990");
+  if (cell.error) return fail(t.api.importRows.price.formulaError);
   let kop: number;
   if (cell.num !== null) {
     kop = Math.round(cell.num * 100);
     // 45989.999999 из формулы — до копейки; больше двух знаков по смыслу — ошибка.
     if (Math.abs(cell.num * 100 - kop) > 0.1) {
-      return fail(
-        "В цене больше двух знаков после запятой. Оставьте рубли и копейки, например 45990,50",
-      );
+      return fail(t.api.importRows.price.tooManyDecimals);
     }
   } else {
     const text = cell.text
       .toLowerCase()
       .replace(SPACES, "")
       .replace(/(₽|руб\.?|р\.|р$|rub)/g, "");
-    if (text === "") return fail("Нет цены. Впишите цену при оплате сразу, например 45990");
+    if (text === "") return fail(t.api.importRows.price.missing);
     const money = /^(\d+)(?:[.,](\d{2}))?$/.exec(text);
     if (money === null) {
       if (/^\d{1,3}([.,]\d{3})+$/.test(text)) {
-        return fail(
-          `Не понятно, сколько это: «${cell.text}». Напишите цену без точек и запятых, например 45990`,
-        );
+        return fail(t.api.importRows.price.ambiguous(cell.text));
       }
-      return fail(
-        `Не получилось прочитать цену «${cell.text}». Оставьте только число, например 45990`,
-      );
+      return fail(t.api.importRows.price.unreadable(cell.text));
     }
     kop = Number(money[1]) * 100 + Number(money[2] ?? 0);
   }
-  if (kop < 100) return fail("Цена меньше 1 ₽. Проверьте: впишите цену в рублях");
-  if (kop > MONEY_MAX_KOP) return fail("Цена больше 1 млрд ₽. Проверьте цену");
+  if (kop < MONEY.minKop) return fail(t.api.importRows.price.tooLow);
+  if (kop > MONEY_MAX_KOP) return fail(t.api.importRows.price.tooHigh);
   return ok(kop);
 }
 
@@ -82,10 +78,9 @@ export function parseBarcode(cell: Cell): Parsed<string | null> {
   const text = cell.text.replace(SPACES, "");
   if (text === "") return ok(null);
   if (/e\+?\d+$/i.test(text)) {
-    return fail("Excel испортил штрихкод (4,6E+12). Сделайте колонку текстовой и загрузите снова");
+    return fail(t.api.importRows.barcodeScientific);
   }
-  if (!/^\d{8,14}$/.test(text))
-    return fail("Штрихкод — от 8 до 14 цифр, как под полосками на коробке");
+  if (!/^\d{8,14}$/.test(text)) return fail(t.api.importRows.barcodeDigits);
   return ok(text);
 }
 
@@ -98,14 +93,14 @@ export function parseSku(cell: Cell): Parsed<string | null> {
       : null;
   const text = exact ?? cleanText(cell.text).replace(/\n/g, " ");
   if (text === "") return ok(null);
-  if ([...text].length > 40) return fail("Артикул длиннее 40 символов. Сократите его");
+  if ([...text].length > PRODUCTS.skuMax) return fail(t.api.importRows.group.sku_long());
   return ok(text);
 }
 
 export function parseTitle(cell: Cell): Parsed<string> {
   const text = cleanText(cell.text).replace(/\n/g, " ");
-  if (text === "") return fail("Нет названия. Впишите, как на ценнике: бренд, модель, цвет");
-  if ([...text].length > 200) return fail("Название длиннее 200 символов. Сократите его");
+  if (text === "") return fail(t.api.importRows.group.title_missing);
+  if ([...text].length > PRODUCTS.titleMax) return fail(t.api.importRows.group.title_long());
   return ok(text);
 }
 
@@ -131,7 +126,7 @@ export function parseDescription(cell: Cell): { value: string | null; cut: boole
 
 export type StockStatus = "in_stock" | "on_order" | "out";
 
-const norm = (text: string) => text.toLowerCase().replace(/ё/g, "е").replace(SPACES, " ").trim();
+const norm = (text: string) => foldYo(text.toLowerCase()).replace(SPACES, " ").trim();
 
 /** Наличие: слова или число (больше 0 — в наличии, 0 — нет). Пусто — не меняем. */
 export function parseStock(cell: Cell): Parsed<StockStatus | null> {
@@ -146,7 +141,7 @@ export function parseStock(cell: Cell): Parsed<StockStatus | null> {
     return ok("on_order");
   if (/^(нет|нет в наличии|нету|-|—|0|отсутствует|no|out|false|out of stock)$/.test(text))
     return ok("out");
-  return fail("Наличие — «в наличии», «под заказ» или «нет»");
+  return fail(t.api.importRows.stockValues);
 }
 
 /** Рассрочка: да / нет. Пусто — не меняем (у нового товара — да). */
@@ -155,7 +150,7 @@ export function parseInstallment(cell: Cell): Parsed<boolean | null> {
   if (text === "") return ok(null);
   if (/^(да|\+|1|yes|true|можно|есть)$/.test(text)) return ok(true);
   if (/^(нет|-|—|0|no|false|нельзя)$/.test(text)) return ok(false);
-  return fail("Рассрочка — «да» или «нет»");
+  return fail(t.api.importRows.installmentValues);
 }
 
 /** Ссылки на фото: через запятую, «;», пробел или с новой строки; до 10. */
@@ -168,28 +163,26 @@ export function parsePhotos(cell: Cell): { urls: string[]; problems: string[] } 
   const problems: string[] = [];
   for (const part of parts) {
     if (/^[a-z]:\\|^\\\\|^file:/i.test(part)) {
-      problems.push(
-        "Это путь на вашем компьютере, а нужна ссылка из интернета. Фото с компьютера добавьте архивом или папкой после загрузки",
-      );
+      problems.push(t.api.importRows.photoLocalPath);
       continue;
     }
     let url: URL;
     try {
       url = new URL(part);
     } catch {
-      problems.push(`Не ссылка: «${part.slice(0, 60)}». Нужна ссылка вида https://…`);
+      problems.push(t.api.importRows.photoNotLink(part.slice(0, 60)));
       continue;
     }
     if (url.protocol !== "http:" && url.protocol !== "https:") {
-      problems.push("Нужна ссылка вида https://…");
+      problems.push(t.api.importRows.photoNeedLink);
       continue;
     }
     if (part.length > 2000) {
-      problems.push("Ссылка на фото слишком длинная");
+      problems.push(t.api.importRows.photoLinkLong);
       continue;
     }
     if (!urls.includes(url.href)) urls.push(url.href);
   }
-  if (urls.length > 10) problems.push("Больше 10 фото — загрузим первые 10");
-  return { urls: urls.slice(0, 10), problems };
+  if (urls.length > PRODUCTS.photosPerProduct) problems.push(t.api.importRows.photoTooMany());
+  return { urls: urls.slice(0, PRODUCTS.photosPerProduct), problems };
 }

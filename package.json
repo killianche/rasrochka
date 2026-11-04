@@ -6,13 +6,14 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "check": "biome ci . && pnpm api:check && turbo run typecheck test",
+    "check": "biome ci . && node scripts/check-texts.mjs && pnpm api:check && turbo run typecheck test --concurrency=2",
     "api:generate": "pnpm --filter @rasrochka/api api:generate",
     "api:check": "pnpm --filter @rasrochka/api api:check",
     "lint": "biome ci .",
     "format": "biome check --write .",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "check:texts": "node scripts/check-texts.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

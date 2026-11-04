@@ -1,7 +1,8 @@
 // Нет прав — объясняем, чей это раздел и куда идти, а не пустая страница (08 §5).
+import { t } from "@rasrochka/texts";
 import { Link } from "@tanstack/react-router";
 import { Lock, Store } from "lucide-react";
-import { homePath, rolesText, SECTIONS, type Section } from "@/access/sections";
+import { homePath, rolesText, SECTIONS, type Section, sectionRoles } from "@/access/sections";
 import { StateCard } from "@/components/states/state-card";
 import { buttonVariants } from "@/components/ui/button";
 import { useMe } from "@/features/shell/me-context";
@@ -21,32 +22,32 @@ export function NoAccess({ section, reason }: { section?: Section; reason?: stri
   let text: string;
   if (canRegister) {
     // Приглашать сотрудников по номеру магазин ещё не может (раздел «Сотрудники» — скоро).
-    text = `Зарегистрируйте свой магазин. Если вы сотрудник магазина — приглашение сотрудников по номеру скоро появится.`;
+    text = t.shell.noAccess.registerText;
   } else if (section === undefined) {
-    text = `Ваш номер не привязан ни к одному магазину. Приглашение сотрудников по номеру скоро появится.`;
+    text = t.shell.noAccess.noOrgText;
   } else if (section.area === "admin") {
-    text = `Раздел «${section.title}» — для администраторов платформы.`;
+    text = t.shell.noAccess.adminOnly(section.title);
   } else if (me.activeOrg === null) {
-    text = `Раздел «${section.title}» — для сотрудников магазина, а магазин не выбран.`;
+    text = t.shell.noAccess.orgNotChosen(section.title);
   } else {
-    const who = rolesText(section.roles ?? []);
-    const what = reason ?? `Раздел «${section.title}» доступен только ${who} магазина.`;
+    const who = rolesText(sectionRoles(section));
+    const what = reason ?? t.shell.noAccess.onlyFor(section.title, who);
     text = what;
   }
 
   return (
     <StateCard
       icon={canRegister ? Store : Lock}
-      title={canRegister ? "Магазина пока нет" : "Нет доступа"}
+      title={canRegister ? t.shell.noAccess.noOrgTitle : t.shell.noAccess.title}
       titleLevel={1}
       action={
         canRegister ? (
           <Link to="/register" className={buttonVariants({ variant: "primary" })}>
-            Зарегистрировать магазин
+            {t.shell.noAccess.register}
           </Link>
         ) : homeSection && homeSection.id !== section?.id ? (
           <Link to={homeSection.path} className={buttonVariants({ variant: "primary" })}>
-            Перейти к «{homeSection.title}»
+            {t.shell.noAccess.goTo(homeSection.title)}
           </Link>
         ) : null
       }

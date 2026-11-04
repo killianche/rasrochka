@@ -1,4 +1,5 @@
 // Ошибка загрузки: что случилось простыми словами и «Повторить».
+import { t } from "@rasrochka/texts";
 import { RotateCw, ServerCrash, TriangleAlert, WifiOff } from "lucide-react";
 import { ApiFailure } from "@/api/errors";
 import { Spinner } from "@/components/spinner";
@@ -20,15 +21,15 @@ export function ErrorState({
   return (
     <StateCard
       icon={icon}
-      title={offline ? "Нет связи" : "Не удалось загрузить"}
+      title={offline ? t.states.error.offline : t.states.error.loadFailed}
       action={
         <Button onClick={onRetry} disabled={retrying}>
           {retrying ? <Spinner /> : <RotateCw aria-hidden="true" />}
-          Повторить
+          {t.common.retry}
         </Button>
       }
     >
-      <p>{failure?.message ?? "Что-то пошло не так. Повторите"}</p>
+      <p>{failure?.message ?? t.common.somethingWrongRetry}</p>
     </StateCard>
   );
 }

@@ -3,6 +3,7 @@
 // прямой insert под ролью API так и остаётся запрещён.
 
 import { orgRegisterBodySchema, orgRegisterResponseSchema } from "@rasrochka/contracts";
+import { t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
@@ -13,6 +14,9 @@ import { BEARER } from "./auth";
 
 /** SQLSTATE из register_org: уже 3 заявки на проверке. */
 const TOO_MANY_PENDING = "RS409";
+/** SQLSTATE из register_org: заявка владельца заблокированного магазина или с его ИНН (REGISTRATION). */
+const BLOCKED_OWNER = "RS403";
+const BLOCKED_INN = "RS406";
 /** SQLSTATE из register_org: неверное поле (invalid_parameter_value). */
 const INVALID_FIELD = "22023";
 
@@ -43,19 +47,16 @@ export const orgRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandl
     async (request, reply) => {
       const auth = authOf(request);
       if (auth.surface !== "business") {
-        throw new ApiError(403, "auth.wrong_surface", "Магазин регистрируют в бизнес-кабинете");
+        throw new ApiError(403, "auth.wrong_surface", t.api.org.registerInBusiness);
       }
       const body = request.body;
       let phone: string | null = null;
       if (body.phone !== undefined) {
         phone = normalizePhone(body.phone);
         if (phone === null) {
-          throw new ApiError(
-            400,
-            "org.phone_invalid",
-            "Укажите мобильный номер: +7 9XX XXX-XX-XX",
-            [{ field: "body.phone", message: "нужен мобильный номер РФ" }],
-          );
+          throw new ApiError(400, "org.phone_invalid", t.api.org.phoneInvalid, [
+            { field: "body.phone", message: t.api.auth.phoneFieldHint },
+          ]);
         }
       }
 
@@ -75,14 +76,16 @@ export const orgRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandl
         // Те же правила полей проверяет zod; 22023 из базы значит, что они
         // разошлись, — всё равно отказ в данных, а не ошибка сервера.
         if (state === INVALID_FIELD) {
-          throw new ApiError(400, "request.invalid", "Неверные данные запроса");
+          throw new ApiError(400, "request.invalid", t.api.request.invalid);
         }
         if (state === TOO_MANY_PENDING) {
-          throw new ApiError(
-            409,
-            "org.too_many_pending",
-            "У вас уже 3 заявки на проверке. Дождитесь проверки или напишите в поддержку",
-          );
+          throw new ApiError(409, "org.too_many_pending", t.api.org.tooManyPending());
+        }
+        if (state === BLOCKED_OWNER) {
+          throw new ApiError(403, "org.apply_blocked_owner", t.api.org.blockedOwner);
+        }
+        if (state === BLOCKED_INN) {
+          throw new ApiError(403, "org.apply_blocked_inn", t.api.org.blockedInn);
         }
         throw error;
       }

@@ -298,7 +298,7 @@ describe("права и изоляция", () => {
 
     const create = await post(token, "/v1/org/tariffs", standard);
     expect(create.statusCode).toBe(403);
-    expect(create.json().error.code).toBe("org.owner_only");
+    expect(create.json().error.code).toBe("org.role_forbidden");
     const patch = await app.inject({
       method: "PUT",
       url: `/v1/org/tariffs/${id}`,

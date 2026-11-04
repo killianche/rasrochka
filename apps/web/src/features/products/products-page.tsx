@@ -6,11 +6,13 @@
 // Одно главное действие — «Добавить товар». Кассир и наблюдатель — только
 // смотрят.
 import { formatRub } from "@rasrochka/core";
+import { t } from "@rasrochka/texts";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { ChevronDown, ImageOff, Package, Plus, Search, X } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { useCan, useRoleCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
 import {
   type BulkAction,
@@ -44,42 +46,36 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
-import { useMe } from "@/features/shell/me-context";
-import { useOrgWritable } from "@/features/shell/pending-org-notice";
 import { BulkPriceDialog } from "./bulk-price-dialog";
 import { type FromPayment, fromPayment } from "./from-payment";
 import { parsePrice, rubles } from "./product-form";
-import { productsGenitive, productsWord } from "./words";
 
 const FILTERS: Array<{ value: ProductFilter; label: string }> = [
-  { value: "all", label: "Все" },
-  { value: "active", label: "В продаже" },
-  { value: "hidden", label: "Скрытые" },
-  { value: "no_photo", label: "Без фото" },
-  { value: "archived", label: "Архив" },
+  { value: "all", label: t.products.filter.all },
+  { value: "active", label: t.products.filter.active },
+  { value: "hidden", label: t.products.filter.hidden },
+  { value: "no_photo", label: t.products.filter.noPhoto },
+  { value: "archived", label: t.products.filter.archived },
 ];
 
 /** Пустой фильтр без поиска — своими словами, а не «проверьте написание». */
 const EMPTY_FILTER: Record<Exclude<ProductFilter, "all">, { title: string; text: string }> = {
-  active: { title: "В продаже ничего нет", text: "Все товары скрыты или в архиве." },
-  hidden: { title: "Скрытых товаров нет", text: "Скрытый товар не виден в продаже, но не удалён." },
-  no_photo: { title: "У всех товаров есть фото", text: "Здесь появятся товары без фото." },
-  archived: {
-    title: "Архив пуст",
-    text: "Сюда попадают убранные товары — их можно вернуть одной кнопкой.",
-  },
+  active: t.products.emptyFilter.active,
+  hidden: t.products.emptyFilter.hidden,
+  no_photo: t.products.emptyFilter.noPhoto,
+  archived: t.products.emptyFilter.archived,
 };
 
 export const STOCK_OPTIONS: Array<{ value: ProductDto["stockStatus"]; label: string }> = [
-  { value: "in_stock", label: "В наличии" },
-  { value: "on_order", label: "Под заказ" },
-  { value: "out", label: "Нет в наличии" },
+  { value: "in_stock", label: t.products.stock.inStock },
+  { value: "on_order", label: t.products.stock.onOrder },
+  { value: "out", label: t.products.stock.out },
 ];
 
 const STOCK_BADGE: Record<ProductDto["stockStatus"], string | null> = {
   in_stock: null,
-  on_order: "Под заказ",
-  out: "Нет в наличии",
+  on_order: t.products.stock.onOrder,
+  out: t.products.stock.out,
 };
 
 /** Оценка высоты строки; настоящая меряется (крупный шрифт, узкий экран). */
@@ -90,9 +86,7 @@ const NOTICE_MS = 10_000;
 /** Владелец и продавец меняют товары; остальные — смотрят. */
 /** Менять товары: владелец и продавец, и магазин не «только для чтения» (D-070). */
 export function useCanEditProducts(): boolean {
-  const role = useMe().activeOrg?.role;
-  const writable = useOrgWritable();
-  return writable && (role === "owner" || role === "manager");
+  return useCan("products.edit");
 }
 
 function useDebounced<T>(value: T, ms: number): T {
@@ -124,7 +118,8 @@ function exactMatch(items: ProductDto[], needle: string): ProductDto | undefined
 
 export function ProductsPage() {
   const canEdit = useCanEditProducts();
-  const isOwner = useMe().activeOrg?.role === "owner";
+  const canImport = useRoleCan("products.import");
+  const canSetupTariffs = useRoleCan("tariffs.manage");
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const q = useDebounced(search.trim(), 150);
@@ -140,7 +135,7 @@ export function ProductsPage() {
     : tariffs.isError
       ? { state: "error" }
       : { state: "loading" };
-  const noTariffs = tariffs.data !== undefined && !tariffs.data.some((t) => t.isActive);
+  const noTariffs = tariffs.data !== undefined && !tariffs.data.some((tariff) => tariff.isActive);
 
   // Выбор — только среди видимых: сменили поиск или фильтр — выбор сбрасывается.
   const scope = `${q}|${filter}`;
@@ -163,22 +158,22 @@ export function ProductsPage() {
   const nothingAtAll = !first && items.length === 0 && q === "" && filter === "all";
 
   return (
-    <Page title="Товары">
+    <Page title={t.sections.products.title}>
       <div className="flex flex-col gap-lg">
         {/* Действия — строкой сверху, поиск — во всю ширину: поле не сжимается кнопками. */}
         {canEdit ? (
           <div className="flex flex-wrap gap-sm">
             <Link to="/products/new" className={buttonVariants({ variant: "primary" })}>
               <Plus aria-hidden="true" />
-              Добавить товар
+              {t.products.addProduct}
             </Link>
             {/* На телефоне — в меню «Excel»: три кнопки строкой не помещаются и отодвигают список. */}
-            {isOwner ? (
+            {canImport ? (
               <Link
                 to="/products/import"
                 className={buttonVariants({ variant: "soft", className: "max-sm:hidden" })}
               >
-                Загрузить из Excel
+                {t.products.importExcel}
               </Link>
             ) : null}
             <MoreMenu />
@@ -192,8 +187,8 @@ export function ProductsPage() {
           <Input
             type="search"
             autoFocus
-            aria-label="Найти товар"
-            placeholder="Название, артикул или штрихкод"
+            aria-label={t.products.list.searchLabel}
+            placeholder={t.products.list.searchPlaceholder}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             onKeyDown={(event) => {
@@ -205,20 +200,20 @@ export function ProductsPage() {
             className="pl-xxxl"
           />
         </div>
-        {isOwner ? <LastImport /> : null}
+        {canImport ? <LastImport /> : null}
         <FilterChips value={filter} onChange={setFilter} />
         {noTariffs && items.length > 0 ? (
           <FormAlert tone="info">
-            Платёж в месяц появится, когда будут условия рассрочки.{" "}
-            {isOwner ? (
+            {t.products.list.noTariffs}{" "}
+            {canSetupTariffs ? (
               <Link
                 to={sectionById("tariffs").path as string}
                 className="text-brand underline-offset-4 hover:underline"
               >
-                Настроить условия
+                {t.domain.installment.setupTariffs}
               </Link>
             ) : (
-              "Их настраивает владелец магазина."
+              t.domain.installment.whoSetsTariffs()
             )}
           </FormAlert>
         ) : null}
@@ -236,26 +231,23 @@ export function ProductsPage() {
         ) : nothingAtAll ? (
           <StateCard
             icon={Package}
-            title="Товаров пока нет"
+            title={t.products.list.empty.title}
             action={
               canEdit ? (
                 <div className="flex flex-wrap justify-center gap-sm">
                   <Link to="/products/new" className={buttonVariants({ variant: "primary" })}>
-                    Добавить товар
+                    {t.products.addProduct}
                   </Link>
-                  {isOwner ? (
+                  {canImport ? (
                     <Link to="/products/import" className={buttonVariants({ variant: "soft" })}>
-                      Загрузить из Excel
+                      {t.products.importExcel}
                     </Link>
                   ) : null}
                 </div>
               ) : null
             }
           >
-            <p>
-              Добавьте товары, чтобы быстрее оформлять рассрочки: платёж в месяц по вашим условиям
-              посчитается сам. Рассрочку можно оформить и на товар, которого здесь нет.
-            </p>
+            <p>{t.products.list.empty.text}</p>
           </StateCard>
         ) : items.length === 0 ? (
           q === "" && filter !== "all" ? (
@@ -265,7 +257,7 @@ export function ProductsPage() {
           ) : (
             <StateCard
               icon={Search}
-              title="Ничего не нашли"
+              title={t.common.nothingFound}
               action={
                 <Button
                   variant="soft"
@@ -274,11 +266,11 @@ export function ProductsPage() {
                     setFilter("all");
                   }}
                 >
-                  Показать все товары
+                  {t.products.list.notFound.showAll}
                 </Button>
               }
             >
-              <p>Проверьте написание или поищите по артикулу или штрихкоду.</p>
+              <p>{t.products.list.notFound.text}</p>
             </StateCard>
           )
         ) : (
@@ -317,42 +309,44 @@ export function ProductsPage() {
 /** Реже нужное — в одном меню: выгрузка, фото папкой, образец Excel. */
 function MoreMenu() {
   const navigate = useNavigate();
-  const isOwner = useMe().activeOrg?.role === "owner";
+  const canImport = useRoleCan("products.import");
   const download = useMutation({ mutationFn: (run: () => Promise<void>) => run() });
   return (
     <div className="flex flex-col items-end gap-xxs">
       <Menu
         label={
           <>
-            <span className="sm:hidden">Excel</span>
-            <span className="max-sm:hidden">Excel и фото</span>
+            <span className="sm:hidden">{t.products.more.excel}</span>
+            <span className="max-sm:hidden">{t.products.more.excelAndPhotos}</span>
           </>
         }
         disabled={download.isPending}
       >
-        {isOwner ? (
+        {canImport ? (
           <DropdownMenuItem
             className="sm:hidden"
             onSelect={() => void navigate({ to: "/products/import" })}
           >
-            Загрузить из Excel
+            {t.products.importExcel}
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem onSelect={() => download.mutate(downloadExport)}>
-          Выгрузить товары в Excel
+          {t.products.more.export}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => void navigate({ to: "/products/photos" })}>
-          Фото папкой или архивом
+          {t.products.more.photos}
         </DropdownMenuItem>
-        {isOwner ? (
+        {canImport ? (
           <DropdownMenuItem onSelect={() => download.mutate(downloadTemplate)}>
-            Скачать образец Excel
+            {t.products.more.template}
           </DropdownMenuItem>
         ) : null}
       </Menu>
-      {download.isPending ? <p className="text-small text-mute">Готовим файл…</p> : null}
+      {download.isPending ? (
+        <p className="text-small text-mute">{t.products.more.preparing}</p>
+      ) : null}
       {download.isError ? (
-        <FormAlert>{failureText(download.error, 0) ?? "Файл не скачался. Повторите"}</FormAlert>
+        <FormAlert>{failureText(download.error, 0) ?? t.products.more.downloadFailed}</FormAlert>
       ) : null}
     </div>
   );
@@ -385,18 +379,27 @@ function LastImport() {
     <div className="flex flex-wrap items-center gap-md rounded-md bg-surface px-lg py-sm">
       <p className="text-small">
         {last.status === "importing"
-          ? `Идёт загрузка «${last.fileName}»`
+          ? t.products.lastImport.running(last.fileName)
           : last.status === "failed"
-            ? `Загрузка «${last.fileName}» прервалась`
-            : `Загрузили «${last.fileName}»${r ? `: новых ${n(r.created)}, обновлено ${n(r.updated)}` : ""}`}
-        {photosLeft > 0 ? ` · фото ${n(last.photos.done)} из ${n(last.photos.total)}` : ""}
+            ? t.products.lastImport.failed(last.fileName)
+            : t.products.lastImport.done(
+                last.fileName,
+                r ? { created: n(r.created), updated: n(r.updated) } : null,
+              )}
+        {photosLeft > 0
+          ? t.products.lastImport.photos(n(last.photos.done), n(last.photos.total))
+          : ""}
       </p>
       <Link
         to="/products/import/$importId"
         params={{ importId: last.id }}
         className="flex min-h-touch items-center text-small text-brand underline-offset-4 hover:underline"
       >
-        {last.status === "failed" ? "Продолжить" : canUndo ? "Открыть · можно отменить" : "Открыть"}
+        {last.status === "failed"
+          ? t.products.lastImport.resume
+          : canUndo
+            ? t.products.lastImport.openUndo
+            : t.products.lastImport.open}
       </Link>
     </div>
   );
@@ -411,7 +414,7 @@ function FilterChips({
 }) {
   return (
     <fieldset className="flex flex-wrap gap-sm">
-      <legend className="sr-only">Какие товары показать</legend>
+      <legend className="sr-only">{t.products.filter.legend}</legend>
       {FILTERS.map((f) => (
         <label
           key={f.value}
@@ -495,12 +498,12 @@ function ProductRows({
             onChange={() => onSelected(allSelected ? new Set() : new Set(items.map((p) => p.id)))}
             className="size-icon-md accent-brand"
           />
-          Выбрать все загруженные ({items.length})
+          {t.products.list.selectAll(items.length)}
         </label>
       ) : null}
       <ul
         ref={listRef}
-        aria-label="Товары"
+        aria-label={t.products.list.label}
         className="relative overflow-hidden rounded-lg bg-surface"
         style={{ height: virtualizer.getTotalSize() }}
       >
@@ -528,14 +531,12 @@ function ProductRows({
           );
         })}
       </ul>
-      {loadingMore ? <p className="text-small text-mute">Загружаем ещё…</p> : null}
+      {loadingMore ? <p className="text-small text-mute">{t.products.list.loadingMore}</p> : null}
       {loadMoreError ? (
         <div className="flex flex-wrap items-center gap-md">
-          <FormAlert>
-            Не все товары загрузились. {failureText(loadMoreError, 0) ?? "Проверьте связь"}
-          </FormAlert>
+          <FormAlert>{t.products.list.loadMoreFailed(failureText(loadMoreError, 0))}</FormAlert>
           <Button variant="soft" onClick={loadMore}>
-            Повторить
+            {t.common.retry}
           </Button>
         </div>
       ) : null}
@@ -548,17 +549,19 @@ function paymentLines(
   pricing: Pricing,
   product: ProductDto,
 ): { main: string; detail: string | null; from: FromPayment | null } {
-  if (!product.installmentEnabled) return { main: "Только оплата сразу", detail: null, from: null };
-  if (pricing.state === "loading") return { main: "Считаем платёж…", detail: null, from: null };
+  if (!product.installmentEnabled)
+    return { main: t.products.payment.cashOnly, detail: null, from: null };
+  if (pricing.state === "loading")
+    return { main: t.products.payment.counting, detail: null, from: null };
   if (pricing.state === "error")
-    return { main: "Условия не загрузились", detail: null, from: null };
+    return { main: t.products.payment.tariffsFailed, detail: null, from: null };
   const from = fromPayment(pricing.tariffs, product.priceKop, product.tariffIds);
-  if (from === null) return { main: "Нет условий для этой цены", detail: null, from: null };
+  if (from === null) return { main: t.products.payment.noTariff, detail: null, from: null };
   const { regular, termMonths, down, markup } = from.quote;
   // Две короткие строки: платёж и срок, затем взнос и наценка (в карточке — все сроки).
   return {
-    main: `от ${formatRub(regular)} в месяц · ${termMonths} мес.`,
-    detail: `взнос ${formatRub(down)}, наценка ${formatRub(markup)}`,
+    main: t.products.payment.main(formatRub(regular), termMonths),
+    detail: t.products.payment.detail(formatRub(down), formatRub(markup)),
     from,
   };
 }
@@ -583,11 +586,11 @@ function ProductRow({
   const payment = paymentLines(pricing, product);
   const stock = STOCK_BADGE[product.stockStatus];
   return (
-    <div className="flex min-h-[80px] items-center gap-md px-lg py-sm">
+    <div className="flex min-h-product-row items-center gap-md px-lg py-sm">
       {canEdit ? (
         <input
           type="checkbox"
-          aria-label={`Выбрать «${product.title}»`}
+          aria-label={t.products.list.select(product.title)}
           checked={checked}
           onChange={onCheck}
           className="size-icon-md shrink-0 cursor-pointer accent-brand"
@@ -602,7 +605,7 @@ function ProductRow({
             }
             className="flex min-h-touch min-w-0 flex-1 cursor-pointer items-center gap-md rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            <span className="grid size-[48px] shrink-0 place-items-center overflow-hidden rounded-md bg-canvas">
+            <span className="grid size-product-thumb shrink-0 place-items-center overflow-hidden rounded-md bg-canvas">
               {photo ? (
                 <img
                   src={fileUrl(photo.thumbUrl)}
@@ -621,14 +624,16 @@ function ProductRow({
               {/* Две строки, а не одна: на телефоне «Наушники Ар…» не узнать. */}
               <span className="line-clamp-2 text-body-strong">{product.title}</span>
               <span className="flex min-w-0 items-center gap-x-sm overflow-hidden whitespace-nowrap text-small text-mute">
-                <span className="truncate tabular">Арт. {product.sku}</span>
-                {product.status === "hidden" ? <Badge>Скрыт</Badge> : null}
-                {product.archived ? <Badge>В архиве</Badge> : null}
+                <span className="truncate tabular">
+                  {t.common.fields.skuShort} {product.sku}
+                </span>
+                {product.status === "hidden" ? <Badge>{t.products.list.hiddenBadge}</Badge> : null}
+                {product.archived ? <Badge>{t.products.list.archivedBadge}</Badge> : null}
                 {stock ? <Badge>{stock}</Badge> : null}
               </span>
             </span>
           </button>
-          <span className="hidden w-[260px] shrink-0 text-right text-small tabular lg:block">
+          <span className="hidden w-product-payment shrink-0 text-right text-small tabular lg:block">
             <span className={payment.from ? "text-ink" : "text-mute"}>{payment.main}</span>
             {payment.detail ? <span className="block text-mute">{payment.detail}</span> : null}
           </span>
@@ -637,7 +642,7 @@ function ProductRow({
         {/* Узкий экран: платёж — строкой под товаром, во всю ширину. */}
         <p className="text-small text-mute tabular lg:hidden">
           <span className={payment.from ? "text-ink" : undefined}>{payment.main}</span>
-          {payment.detail ? `, ${payment.detail}` : null}
+          {payment.detail ? t.products.payment.detailInline(payment.detail) : null}
         </p>
       </div>
     </div>
@@ -696,15 +701,15 @@ function PriceCell({
       change(priceKop, before),
     onSuccess: (_result, { priceKop, before }) =>
       onNotice({
-        text: `Цена «${product.title}»: ${rubles(before)} → ${rubles(priceKop)} ₽`,
+        text: t.products.price.changed(product.title, rubles(before), rubles(priceKop)),
         undo: () => change(before, priceKop),
       }),
   });
 
   if (!canEdit) {
     return (
-      <span className="shrink-0 text-right text-body-strong tabular lg:w-[120px]">
-        {rubles(product.priceKop)} ₽
+      <span className="shrink-0 text-right text-body-strong tabular lg:w-product-price">
+        {t.products.price.rub(rubles(product.priceKop))}
       </span>
     );
   }
@@ -728,7 +733,7 @@ function PriceCell({
 
   if (!editing) {
     return (
-      <span className="flex shrink-0 flex-col items-end lg:w-[140px]">
+      <span className="flex shrink-0 flex-col items-end lg:w-product-price-edit">
         <button
           ref={button}
           type="button"
@@ -740,13 +745,13 @@ function PriceCell({
             setEditing(true);
             save.reset();
           }}
-          aria-label={`Цена ${rubles(product.priceKop)} ₽, изменить`}
+          aria-label={t.products.price.editLabel(rubles(product.priceKop))}
           className="min-h-touch cursor-pointer rounded-md px-sm text-right text-body-strong tabular underline-offset-4 hover:bg-surface-pressed hover:underline aria-disabled:cursor-wait aria-disabled:text-mute"
         >
-          {rubles(product.priceKop)} ₽
+          {t.products.price.rub(rubles(product.priceKop))}
         </button>
         {save.isError ? (
-          <FormAlert>{failureText(save.error, 0) ?? "Цену не сохранили. Повторите"}</FormAlert>
+          <FormAlert>{failureText(save.error, 0) ?? t.products.price.saveFailed}</FormAlert>
         ) : null}
       </span>
     );
@@ -759,11 +764,11 @@ function PriceCell({
   return (
     <form
       onSubmit={submit}
-      className="flex w-[132px] shrink-0 flex-col items-end gap-xxs lg:w-[140px]"
+      className="flex w-product-price-field shrink-0 flex-col items-end gap-xxs lg:w-product-price-edit"
     >
       <Input
         autoFocus
-        aria-label={`Новая цена «${product.title}», рублей`}
+        aria-label={t.products.price.inputLabel(product.title)}
         aria-describedby={hintId}
         inputMode="numeric"
         value={text}
@@ -786,9 +791,9 @@ function PriceCell({
       />
       <span id={hintId} className="text-right text-caption text-mute">
         {invalid ? (
-          <span className="text-danger-ink">Целые рубли, например 45 990</span>
+          <span className="text-danger-ink">{t.products.price.invalid}</span>
         ) : (
-          "Enter — сохранить, Esc — отмена"
+          t.products.price.keys
         )}
       </span>
     </form>
@@ -826,7 +831,7 @@ function NoticeBar({
   return (
     <BottomBar barRef={bar}>
       <p className="mr-auto text-small-strong" role="status">
-        {failed ? "Не получилось отменить. Проверьте связь и повторите" : notice.text}
+        {failed ? t.products.notice.undoFailed : notice.text}
       </p>
       {undo ? (
         <Button
@@ -845,10 +850,15 @@ function NoticeBar({
             }
           }}
         >
-          {busy ? "Отменяем" : "Отменить"}
+          {busy ? t.products.notice.undoing : t.products.notice.undo}
         </Button>
       ) : null}
-      <Button variant="ghost" size="icon" aria-label="Закрыть" onClick={() => onNotice(null)}>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={t.common.close}
+        onClick={() => onNotice(null)}
+      >
         <X aria-hidden="true" />
       </Button>
     </BottomBar>
@@ -902,43 +912,43 @@ function BulkBar({
       const target = [...ids];
       if (action.kind === "archive") {
         onDone({
-          text: `В архиве: ${n} ${productsWord(n)}`,
+          text: t.products.bulk.archived(n),
           undo: async () => {
             await runBulk(target, { kind: "restore" });
           },
         });
       } else if (action.kind === "restore") {
         onDone({
-          text: `Вернули из архива: ${n} ${productsWord(n)}`,
+          text: t.products.bulk.restored(n),
           undo: async () => {
             await runBulk(target, { kind: "archive" });
           },
         });
       } else if (result.clamped > 0) {
         onDone({
-          text: `Цены изменены у ${n} ${productsGenitive(n)}. У ${result.clamped} цена упёрлась в границу: не дешевле 1 ₽ и не дороже 1 млрд ₽`,
+          text: t.products.bulk.clamped(n, result.clamped),
         });
       } else {
-        onDone({ text: `Готово: изменено ${n} ${productsWord(n)}` });
+        onDone({ text: t.products.bulk.done(n) });
       }
     },
   });
   const act = (action: BulkAction) => run.mutate(action);
-  const message = run.isError ? (failureText(run.error, 0) ?? "Не получилось. Повторите") : null;
+  const message = run.isError ? (failureText(run.error, 0) ?? t.common.failedRetry) : null;
   const pending = run.isPending;
   return (
     <BottomBar>
-      <span className="mr-auto text-small-strong">Выбрано: {ids.length}</span>
+      <span className="mr-auto text-small-strong">{t.products.bulk.selected(ids.length)}</span>
       {archived ? (
         <Button variant="soft" onClick={() => act({ kind: "restore" })} disabled={pending}>
-          Вернуть из архива
+          {t.products.bulk.restore}
         </Button>
       ) : (
         <>
           <Button variant="soft" onClick={() => setPriceOpen(true)} disabled={pending}>
-            Изменить цену
+            {t.products.bulk.changePrice}
           </Button>
-          <Menu label="Наличие" disabled={pending}>
+          <Menu label={t.products.bulk.stock} disabled={pending}>
             {STOCK_OPTIONS.map((o) => (
               <DropdownMenuItem
                 key={o.value}
@@ -948,28 +958,32 @@ function BulkBar({
               </DropdownMenuItem>
             ))}
           </Menu>
-          <Menu label="Ещё" disabled={pending}>
-            <DropdownMenuLabel>В продаже</DropdownMenuLabel>
-            <DropdownMenuItem onSelect={() => act({ kind: "show" })}>Показывать</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => act({ kind: "hide" })}>Скрыть</DropdownMenuItem>
+          <Menu label={t.common.more} disabled={pending}>
+            <DropdownMenuLabel>{t.products.bulk.inSale}</DropdownMenuLabel>
+            <DropdownMenuItem onSelect={() => act({ kind: "show" })}>
+              {t.products.bulk.show}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => act({ kind: "hide" })}>
+              {t.products.bulk.hide}
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>Рассрочка</DropdownMenuLabel>
+            <DropdownMenuLabel>{t.products.bulk.installment}</DropdownMenuLabel>
             <DropdownMenuItem onSelect={() => act({ kind: "installment", enabled: true })}>
-              Можно в рассрочку
+              {t.products.bulk.installmentOn}
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => act({ kind: "installment", enabled: false })}>
-              Только оплата сразу
+              {t.products.bulk.installmentOff}
             </DropdownMenuItem>
           </Menu>
           <Button variant="soft" onClick={() => act({ kind: "archive" })} disabled={pending}>
-            В архив
+            {t.products.bulk.archive}
           </Button>
         </>
       )}
       <Button
         variant="ghost"
         size="icon"
-        aria-label="Снять выбор"
+        aria-label={t.products.bulk.clear}
         onClick={onClear}
         disabled={pending}
       >

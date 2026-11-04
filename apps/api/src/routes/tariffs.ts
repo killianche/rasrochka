@@ -32,20 +32,21 @@ import {
   tariffFromKop,
   validateTariff,
 } from "@rasrochka/core";
+import { TARIFFS } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { authOf } from "../auth/authenticate";
-import type { RequestAuth } from "../auth/service";
 import type { DbTx } from "../db/client";
 import { orgs, products, tariffProducts, tariffs } from "../db/schema";
 import { ApiError, errorResponseSchema } from "../http/errors";
-import { staffOf, staffWithRole } from "../http/staff";
+import { staffOf } from "../http/staff";
 import { quoteDto, rowValues, toDto } from "../tariffs/mapping";
 import { BEARER } from "./auth";
 
 /** Не больше 50 тарифов у магазина: защита от ошибки скрипта, у рынка 1–5. */
-const TARIFFS_MAX = 50;
+const TARIFFS_MAX = TARIFFS.maxPerOrg;
 
 const errors = {
   400: errorResponseSchema,
@@ -53,15 +54,6 @@ const errors = {
   403: errorResponseSchema,
   404: errorResponseSchema,
 } as const;
-
-function ownerOf(auth: RequestAuth): string {
-  return staffWithRole(
-    auth,
-    ["owner"],
-    "org.owner_only",
-    "Условия рассрочки меняет только владелец магазина",
-  ).orgId;
-}
 
 /** Сколько товаров в особых условиях — по каждому тарифу магазина. */
 async function productCounts(tx: DbTx, orgId: string): Promise<Map<string, number>> {
@@ -92,7 +84,7 @@ function validated(body: TariffBody): Tariff {
     throw new ApiError(
       400,
       "tariff.invalid",
-      "Проверьте условия рассрочки",
+      t.api.tariffs.invalid,
       issues.map((issue) => ({
         field: `body.${BODY_FIELD[issue.field]}`,
         code: issue.code,
@@ -103,7 +95,7 @@ function validated(body: TariffBody): Tariff {
   return tariff;
 }
 
-const notFound = () => new ApiError(404, "tariff.not_found", "Таких условий рассрочки нет");
+const notFound = () => new ApiError(404, "tariff.not_found", t.api.tariffs.notFound);
 
 function dtoOrNotFound(dto: TariffDto | null): TariffDto {
   if (dto === null) {
@@ -122,6 +114,7 @@ export const tariffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
   app.get(
     "/org/tariffs",
     {
+      config: { action: "tariffs.view" },
       schema: {
         operationId: "listTariffs",
         tags: ["tariffs"],
@@ -156,6 +149,7 @@ export const tariffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
   app.post(
     "/org/tariffs",
     {
+      config: { action: "tariffs.manage" },
       schema: {
         operationId: "createTariff",
         tags: ["tariffs"],
@@ -166,7 +160,7 @@ export const tariffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
       },
     },
     async (request, reply) => {
-      const orgId = ownerOf(authOf(request));
+      const orgId = staffOf(authOf(request)).orgId;
       validated(request.body);
       const row = await request.withRls(async (tx) => {
         // Лимит и порядок — под замком на магазин: параллельные запросы по очереди.
@@ -181,7 +175,7 @@ export const tariffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
           .from(tariffs)
           .where(eq(tariffs.orgId, orgId));
         if ((count?.n ?? 0) >= TARIFFS_MAX) {
-          throw new ApiError(409, "tariff.too_many", `Не больше ${TARIFFS_MAX} вариантов условий`);
+          throw new ApiError(409, "tariff.too_many", t.api.tariffs.tooMany());
         }
         const [created] = await tx
           .insert(tariffs)
@@ -197,6 +191,7 @@ export const tariffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
   app.get(
     "/org/tariffs/:id",
     {
+      config: { action: "tariffs.view" },
       schema: {
         operationId: "getTariff",
         tags: ["tariffs"],
@@ -223,6 +218,7 @@ export const tariffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
   app.put(
     "/org/tariffs/:id",
     {
+      config: { action: "tariffs.manage" },
       schema: {
         operationId: "updateTariff",
         tags: ["tariffs"],
@@ -235,7 +231,7 @@ export const tariffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
       },
     },
     async (request) => {
-      const orgId = ownerOf(authOf(request));
+      const orgId = staffOf(authOf(request)).orgId;
       validated(request.body);
       const [row] = await request.withRls(async (tx) => {
         // «Сумма вручную» (fixed) через этот маршрут не правится — как и не читается.
@@ -266,6 +262,7 @@ export const tariffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
   app.get(
     "/org/tariffs/:id/products",
     {
+      config: { action: "tariffs.view" },
       schema: {
         operationId: "listTariffProducts",
         tags: ["tariffs"],
@@ -309,6 +306,7 @@ export const tariffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
   app.put(
     "/org/tariffs/:id/products",
     {
+      config: { action: "tariffs.manage" },
       schema: {
         operationId: "setTariffProducts",
         tags: ["tariffs"],
@@ -320,7 +318,7 @@ export const tariffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
       },
     },
     async (request) => {
-      const orgId = ownerOf(authOf(request));
+      const orgId = staffOf(authOf(request)).orgId;
       const ids = [...new Set(request.body.productIds)];
       const { row, count } = await request.withRls(async (tx) => {
         const [tariff] = await tx
@@ -330,11 +328,7 @@ export const tariffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
           .for("update");
         if (tariff === undefined || tariff.markupMode === "fixed") throw notFound();
         if (tariff.appliesTo === "all" && ids.length > 0) {
-          throw new ApiError(
-            400,
-            "tariff.applies_to_all",
-            "Эти условия — для всех товаров. Выберите «Только для выбранных товаров»",
-          );
+          throw new ApiError(400, "tariff.applies_to_all", t.api.tariffs.appliesToAll);
         }
         // Только товары этого магазина: чужие id просто не найдутся.
         const own =
@@ -345,11 +339,7 @@ export const tariffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
                 .from(products)
                 .where(and(eq(products.orgId, orgId), inArray(products.id, ids)));
         if (own.length !== ids.length) {
-          throw new ApiError(
-            400,
-            "tariff.products_unknown",
-            "Часть товаров не нашли — обновите страницу",
-          );
+          throw new ApiError(400, "tariff.products_unknown", t.api.tariffs.productsUnknown);
         }
         await tx.delete(tariffProducts).where(eq(tariffProducts.tariffId, tariff.id));
         for (let i = 0; i < ids.length; i += 1000) {
@@ -375,6 +365,7 @@ export const tariffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
   app.post(
     "/org/tariffs/:id/quote",
     {
+      config: { action: "tariffs.view" },
       schema: {
         operationId: "quoteTariff",
         tags: ["tariffs"],

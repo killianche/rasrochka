@@ -1,7 +1,6 @@
-// Условия рассрочки настраивает владелец (03 §2); раздел «tariffs» — только ему.
-import { canAccess } from "@/access/sections";
-import { useMe } from "@/features/shell/me-context";
+// Условия рассрочки настраивает владелец (03 §2): действие tariffs.manage.
+import { useRoleCan } from "@/access/can";
 
 export function useCanEditTariffs(): boolean {
-  return canAccess(useMe(), "tariffs");
+  return useRoleCan("tariffs.manage");
 }

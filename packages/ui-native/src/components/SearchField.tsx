@@ -5,6 +5,7 @@
 //  4. Автозамена и заглавные выключены: мешают искать имена.
 //  5. Капсула 48 pt на surface; текст по центру ставит контейнер, без высоты строки.
 
+import { t } from "@rasrochka/texts";
 import { fontFamily, radius, size, space, typography } from "@rasrochka/tokens";
 import type { Ref } from "react";
 import {
@@ -96,7 +97,7 @@ export function SearchField({
       {!IOS_CLEAR && value.length > 0 ? (
         <Pressable
           role="button"
-          aria-label="Очистить поиск"
+          aria-label={t.native.clearSearch}
           hitSlop={space.md}
           onPress={() => onChangeText("")}
         >

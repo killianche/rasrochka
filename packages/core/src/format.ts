@@ -1,4 +1,5 @@
 // Показ денег. Вход — целые копейки (bigint), никаких float.
+import { t } from "@rasrochka/texts";
 
 const NBSP = " ";
 const MINUS = "−";
@@ -24,23 +25,13 @@ export function formatRub(kop: bigint): string {
   return `${negative ? MINUS : ""}${groupDigits(rub)}${kopPart}${NBSP}₽`;
 }
 
-/** Форма слова после числа: 1 рубль, 2 рубля, 5 рублей. */
-function plural(n: bigint, one: string, few: string, many: string): string {
-  const mod100 = n % 100n;
-  const mod10 = n % 10n;
-  if (mod100 >= 11n && mod100 <= 14n) return many;
-  if (mod10 === 1n) return one;
-  if (mod10 >= 2n && mod10 <= 4n) return few;
-  return many;
-}
-
 /**
  * Подпись для VoiceOver/TalkBack: число без разрядных пробелов, чтобы читалка
  * произнесла его целиком, и слово в нужной форме: «52468 рублей», «1 рубль 1 копейка».
  */
 export function rubAccessibilityLabel(kop: bigint): string {
   const { negative, rub, rest } = splitKop(kop);
-  const rubText = `${rub} ${plural(rub, "рубль", "рубля", "рублей")}`;
-  const kopText = rest === 0n ? "" : ` ${rest} ${plural(rest, "копейка", "копейки", "копеек")}`;
-  return `${negative ? "минус " : ""}${rubText}${kopText}`;
+  const rubText = `${rub} ${t.core.money.rubles(rub)}`;
+  const kopText = rest === 0n ? "" : ` ${rest} ${t.core.money.kopecks(rest)}`;
+  return `${negative ? `${t.core.money.minus} ` : ""}${rubText}${kopText}`;
 }

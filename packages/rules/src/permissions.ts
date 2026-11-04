@@ -1,0 +1,112 @@
+// Матрица «действие → роли» — одна на сервер, базу и интерфейс (как политики
+// GitLab или CASL). Сервер: маршрут объявляет действие (config.action), общий
+// хук проверяет роль по этой таблице; маршрут /v1/org или /v1/admin без
+// действия не запустится (apps/api/src/http/permissions.ts). Веб прячет кнопки
+// и разделы через can() отсюда же. База берёт те же списки из app_rule()
+// (её записывает runMigrations из sqlRules()).
+//
+// «Пусть продавец тоже правит условия» — добавить "manager" в tariffs.manage.
+import type { OrgCapability } from "./org-status";
+import type { OrgRole, PlatformRole } from "./roles";
+import { ORG_ROLES, PLATFORM_ROLES } from "./roles";
+
+const EVERY = ORG_ROLES;
+const EDITORS = ["owner", "manager"] as const satisfies readonly OrgRole[];
+const OWNER = ["owner"] as const satisfies readonly OrgRole[];
+
+/** Действия сотрудника в кабинете магазина. */
+export const ORG_ACTIONS = {
+  /** Смотреть товары, их фото и скачать образец файла. */
+  "products.view": EVERY,
+  /** Заводить, менять, прятать товары и их фото; менять цены пачкой. */
+  "products.edit": EDITORS,
+  /** Выгрузить товары в Excel и найти товары по артикулам. */
+  "products.export": EDITORS,
+  /** Загрузить товары файлом Excel и отменить загрузку. */
+  "products.import": OWNER,
+  /** Снять фото телефоном по QR-ссылке. */
+  "products.photoByPhone": EDITORS,
+  /** Смотреть условия рассрочки и считать платёж (калькулятор). */
+  "tariffs.view": EVERY,
+  /** Заводить и менять условия рассрочки. */
+  "tariffs.manage": OWNER,
+  /** Искать человека на платформе по телефону (D-072). */
+  "persons.lookup": EDITORS,
+  /** Смотреть клиентов магазина и их карточки. */
+  "clients.view": EVERY,
+  /** Заводить клиента и добавлять существующего человека (D-074). */
+  "clients.create": EDITORS,
+  /** Менять заметки и данные клиента, которые ввёл магазин. */
+  "clients.edit": EDITORS,
+  /** Открыть паспорт клиента полностью (запись в журнал, D-074). */
+  "clients.passportReveal": EDITORS,
+  /** Разделы, которых ещё нет: видимость в меню. */
+  "today.view": EVERY,
+  "contracts.view": EVERY,
+  "reports.view": EVERY,
+  "staff.manage": OWNER,
+  /** Видеть причину решения админки по магазину (отказ, блокировка). */
+  "org.reviewNote": OWNER,
+} as const satisfies Record<string, readonly OrgRole[]>;
+
+export type OrgAction = keyof typeof ORG_ACTIONS;
+
+/**
+ * Что действие требует от статуса магазина (org-status.ts): смотреть можно
+ * в режиме «только чтение», менять — нет. Сервер держит то же в RLS
+ * (app_org_open / app_org_writable) и в функциях базы.
+ */
+export const ORG_ACTION_NEEDS = {
+  "products.view": "read",
+  "products.edit": "write",
+  "products.export": "read",
+  "products.import": "write",
+  "products.photoByPhone": "photoByPhone",
+  "tariffs.view": "read",
+  "tariffs.manage": "write",
+  "persons.lookup": "lookup",
+  "clients.view": "read",
+  "clients.create": "lookup",
+  "clients.edit": "write",
+  "clients.passportReveal": "read",
+  "today.view": "read",
+  "contracts.view": "read",
+  "reports.view": "read",
+  "staff.manage": "write",
+  "org.reviewNote": "read",
+} as const satisfies Record<OrgAction, OrgCapability>;
+
+/** Действия в админке платформы (после второго шага, D-071). */
+export const PLATFORM_ACTIONS = {
+  /** Смотреть обзор, магазины, карточки и журнал аудита. */
+  "admin.view": PLATFORM_ROLES,
+  /** Подтвердить, отклонить, заблокировать, вернуть магазин. */
+  "orgs.review": ["superadmin", "moderator"],
+} as const satisfies Record<string, readonly PlatformRole[]>;
+
+export type PlatformAction = keyof typeof PLATFORM_ACTIONS;
+export type Action = OrgAction | PlatformAction;
+
+export function isOrgAction(action: Action): action is OrgAction {
+  return action in ORG_ACTIONS;
+}
+
+/** Роли, которым разрешено действие. */
+export function rolesFor(action: OrgAction): readonly OrgRole[];
+export function rolesFor(action: PlatformAction): readonly PlatformRole[];
+export function rolesFor(action: Action): readonly (OrgRole | PlatformRole)[] {
+  return isOrgAction(action) ? ORG_ACTIONS[action] : PLATFORM_ACTIONS[action];
+}
+
+/** Может ли роль сотрудника выполнить действие магазина. */
+export function canOrg(role: OrgRole | null | undefined, action: OrgAction): boolean {
+  return role != null && (ORG_ACTIONS[action] as readonly OrgRole[]).includes(role);
+}
+
+/** Может ли роль платформы выполнить действие админки. */
+export function canPlatform(
+  role: PlatformRole | null | undefined,
+  action: PlatformAction,
+): boolean {
+  return role != null && (PLATFORM_ACTIONS[action] as readonly PlatformRole[]).includes(role);
+}

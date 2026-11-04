@@ -6,6 +6,8 @@
 //
 // Ячейка — то, что человек видит в Excel (text), и число, если это число
 // (num): по числу точнее читаются цена и штрихкод, испорченный в «4,6E+12».
+
+import { t } from "@rasrochka/texts";
 import * as XLSX from "xlsx";
 
 export interface Cell {
@@ -46,10 +48,10 @@ const clean = (text: string) => text.replace(CONTROL, "").trim();
 const EMPTY: Cell = { text: "", num: null, error: false };
 
 export function readSheet(bytes: Buffer): Sheet {
-  if (bytes.length === 0) throw new SheetError("Файл пустой");
+  if (bytes.length === 0) throw new SheetError(t.api.sheet.empty);
   if (isZip(bytes)) {
     if (unzippedSize(bytes) > UNZIPPED_MAX) {
-      throw new SheetError("Файл слишком большой внутри. Сохраните таблицу заново и повторите");
+      throw new SheetError(t.api.sheet.tooLargeInside);
     }
     return readWorkbook(bytes);
   }
@@ -75,13 +77,13 @@ export function unzippedSize(bytes: Buffer): number {
       break;
     }
   }
-  if (eocd < 0) throw new SheetError("Файл повреждён: не получается открыть таблицу");
+  if (eocd < 0) throw new SheetError(t.api.sheet.broken);
   const entries = bytes.readUInt16LE(eocd + 10);
   let offset = bytes.readUInt32LE(eocd + 16);
   let total = 0;
   for (let n = 0; n < entries; n++) {
     if (offset + 46 > bytes.length || bytes.readUInt32LE(offset) !== 0x02014b50) {
-      throw new SheetError("Файл повреждён: не получается открыть таблицу");
+      throw new SheetError(t.api.sheet.broken);
     }
     const size = bytes.readUInt32LE(offset + 24);
     // ZIP64 (0xFFFFFFFF) — таблица таких размеров нам не нужна.
@@ -110,9 +112,7 @@ function readWorkbook(bytes: Buffer): Sheet {
       bookVBA: false,
     });
   } catch {
-    throw new SheetError(
-      "Не получилось открыть файл. Сохраните его в Excel как «Книга Excel (.xlsx)» и повторите",
-    );
+    throw new SheetError(t.api.sheet.cannotOpen);
   }
   for (const name of book.SheetNames) {
     const sheet = book.Sheets[name];
@@ -123,7 +123,7 @@ function readWorkbook(bytes: Buffer): Sheet {
       return { rows, hiddenRows: hidden };
     }
   }
-  throw new SheetError("В файле нет ни одной заполненной строки");
+  throw new SheetError(t.api.sheet.noRows);
 }
 
 function denseRows(sheet: XLSX.WorkSheet): Cell[][] {
@@ -157,7 +157,8 @@ function denseRows(sheet: XLSX.WorkSheet): Cell[][] {
 
 function toCell(cell: XLSX.CellObject | undefined): Cell {
   if (cell === undefined || cell.v === undefined || cell.v === null) return EMPTY;
-  if (cell.t === "e") return { text: clean(String(cell.w ?? "#ОШИБКА")), num: null, error: true };
+  if (cell.t === "e")
+    return { text: clean(String(cell.w ?? t.api.excel.formulaError)), num: null, error: true };
   if (cell.t === "n") {
     const num = typeof cell.v === "number" ? cell.v : Number(cell.v);
     return {
@@ -166,7 +167,8 @@ function toCell(cell: XLSX.CellObject | undefined): Cell {
       error: false,
     };
   }
-  if (cell.t === "b") return { text: cell.v ? "да" : "нет", num: null, error: false };
+  if (cell.t === "b")
+    return { text: cell.v ? t.api.excel.yes : t.api.excel.no, num: null, error: false };
   return { text: clean(String(cell.w ?? cell.v)), num: null, error: false };
 }
 
@@ -270,13 +272,13 @@ function readText(bytes: Buffer): Sheet {
       return c < 9 || (c > 13 && c < 32);
     })
   ) {
-    throw new SheetError("Это не таблица. Подойдут файлы Excel (.xlsx, .xls), .ods или .csv");
+    throw new SheetError(t.api.sheet.notTable);
   }
   const rows = parseDelimited(text, detectDelimiter(text)).map((row) =>
     row.map((value): Cell => ({ text: clean(value), num: null, error: false })),
   );
   if (!rows.some((row) => row.some((cell) => cell.text !== ""))) {
-    throw new SheetError("В файле нет ни одной заполненной строки");
+    throw new SheetError(t.api.sheet.noRows);
   }
   return { rows, hiddenRows: 0 };
 }

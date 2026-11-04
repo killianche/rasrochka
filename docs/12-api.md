@@ -20,6 +20,7 @@
 | Версии | Ломающее изменение = новый `/v2/…` для этого маршрута; `/v1` живёт, пока есть старые сборки |
 | Аутентификация | `Authorization: Bearer <access JWT>`; refresh — отдельным маршрутом |
 | Контекст магазина | Из токена (`org_id`); сменить магазин — `POST /auth/switch-org` |
+| Права | Маршрут объявляет действие из матрицы `packages/rules` (`config.action`), проверка — до чтения тела (роль по матрице, статус магазина по `ORG_ACTION_NEEDS`); отказ по роли — 403 `org.role_forbidden` / `admin.role_forbidden`, `details.action`, текст из матрицы (D-073). Тексты `message` — каталог `packages/texts` (`t.api`) |
 | Лимиты | 429 + `Retry-After`; OTP — отдельные лимиты |
 | Реальное время | `GET /v1/events` (SSE): `payment.reported`, `contract.confirmed`, `application.new`… |
 

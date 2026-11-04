@@ -1,6 +1,7 @@
 // Форма регистрации магазина: значения, проверка до отправки и ошибки сервера
 // у полей. Правила — те же, что у API (orgRegisterBodySchema) и у функции
 // базы register_org: ошибка видна у поля сразу, а не после запроса.
+import { t } from "@rasrochka/texts";
 import type { StoreRegistration } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { isMobileNational, toE164 } from "@/lib/phone";
@@ -33,7 +34,7 @@ export const FIELD_ORDER: RegisterField[] = ["name", "inn", "address", "phone"];
 
 /** Управляющие и невидимые символы — их отклоняют и API, и база. */
 const HIDDEN_CHARS = /[\p{Cc}\p{Cf}]/u;
-const HIDDEN_TEXT = "Есть служебные символы — наберите заново, без копирования";
+const HIDDEN_TEXT = t.org.validation.hiddenChars;
 
 /** Длина в символах, как считают API и база, а не в UTF-16. */
 const charLength = (value: string) => [...value].length;
@@ -42,28 +43,28 @@ const charLength = (value: string) => [...value].length;
 export function validate(values: RegisterValues): FieldErrors {
   const errors: FieldErrors = {};
   const name = values.name.trim();
-  if (name.length === 0) errors.name = "Введите название магазина";
+  if (name.length === 0) errors.name = t.org.validation.nameRequired;
   else if (HIDDEN_CHARS.test(name)) errors.name = HIDDEN_TEXT;
-  else if (charLength(name) < LIMITS.nameMin) errors.name = "Название — хотя бы 2 буквы";
+  else if (charLength(name) < LIMITS.nameMin)
+    errors.name = t.org.validation.nameMin(LIMITS.nameMin);
   else if (charLength(name) > LIMITS.nameMax) {
-    errors.name = `Не длиннее ${LIMITS.nameMax} символов`;
+    errors.name = t.org.validation.maxChars(LIMITS.nameMax);
   }
 
   const inn = values.inn.trim();
   if (inn !== "" && !/^\d{10}(\d{2})?$/.test(inn)) {
-    errors.inn = "ИНН — 10 цифр у организации или 12 у ИП";
+    errors.inn = t.org.validation.inn;
   }
 
   const address = values.address.trim();
   if (HIDDEN_CHARS.test(address)) errors.address = HIDDEN_TEXT;
   else if (charLength(address) > LIMITS.addressMax) {
-    errors.address = `Не длиннее ${LIMITS.addressMax} символов`;
+    errors.address = t.org.validation.maxChars(LIMITS.addressMax);
   }
 
   if (values.phone !== "") {
-    if (values.phone.length < 10) errors.phone = "Введите номер полностью: 10 цифр после +7";
-    else if (!isMobileNational(values.phone))
-      errors.phone = "Нужен мобильный номер — он начинается с 9";
+    if (values.phone.length < 10) errors.phone = t.auth.phone.incomplete;
+    else if (!isMobileNational(values.phone)) errors.phone = t.auth.phone.notMobile;
   }
   return errors;
 }
@@ -101,8 +102,8 @@ export function serverFieldErrors(error: unknown): FieldErrors {
 
 /** Текст сервера для полей — технический («неверное значение»); показываем свой. */
 const FIELD_MESSAGES: Record<RegisterField, string> = {
-  name: "Название — от 2 до 120 символов",
-  inn: "ИНН — 10 цифр у организации или 12 у ИП",
-  address: "Не длиннее 300 символов",
-  phone: "Нужен мобильный номер — он начинается с 9",
+  name: t.org.validation.nameRange(LIMITS.nameMin, LIMITS.nameMax),
+  inn: t.org.validation.inn,
+  address: t.org.validation.maxChars(LIMITS.addressMax),
+  phone: t.auth.phone.notMobile,
 };

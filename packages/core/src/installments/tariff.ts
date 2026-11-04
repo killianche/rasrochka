@@ -2,6 +2,7 @@
 // тарифа, таблица калькулятора по всем срокам, честное «от X ₽/мес» и
 // проверка тарифа перед сохранением. Суммы — копейки, доли — базисные пункты.
 
+import { t } from "@rasrochka/texts";
 import { CoreError, type CoreErrorCode } from "../errors";
 import { formatRub } from "../format";
 import { RUB } from "../money";
@@ -55,11 +56,15 @@ export function quoteTariff(tariff: Tariff, request: TariffQuoteRequest): Quote 
   if (price < tariff.priceMin || price > tariff.priceMax) {
     throw new CoreError(
       "price_out_of_tariff",
-      `Цена ${formatRub(price)} вне условий: от ${formatRub(tariff.priceMin)} до ${formatRub(tariff.priceMax)}`,
+      t.core.tariff.priceOutside(
+        formatRub(price),
+        formatRub(tariff.priceMin),
+        formatRub(tariff.priceMax),
+      ),
     );
   }
   if (!tariff.terms.includes(termMonths)) {
-    throw new CoreError("term_not_in_tariff", `Срока ${termMonths} мес. нет в условиях`);
+    throw new CoreError("term_not_in_tariff", t.core.tariff.termMissing(termMonths));
   }
   const bounds = {
     price,
@@ -145,8 +150,7 @@ export function suggestOptions(
   desired: bigint,
   limit = 3,
 ): SuggestedOption[] {
-  if (desired <= 0n)
-    throw new CoreError("invalid_argument", "Желаемый платёж должен быть больше нуля");
+  if (desired <= 0n) throw new CoreError("invalid_argument", t.core.calc.desiredPositive);
   if (price < tariff.priceMin || price > tariff.priceMax) return [];
   const { minDown, maxDown } = downRange({
     price,
@@ -225,19 +229,19 @@ function termIssues(terms: readonly number[]): TariffIssue[] {
     code,
     message,
   });
-  if (terms.length === 0) return [issue("terms_empty", "Добавьте хотя бы один срок")];
+  if (terms.length === 0) return [issue("terms_empty", t.core.tariff.termsEmpty)];
   const issues: TariffIssue[] = [];
   if (terms.some((t) => !Number.isSafeInteger(t))) {
-    issues.push(issue("term_invalid", "Срок — целое число месяцев"));
+    issues.push(issue("term_invalid", t.core.tariff.termInteger));
   }
   if (terms.some((t) => t < TERM_MIN)) {
-    issues.push(issue("term_too_short", `Срок — не меньше ${TERM_MIN} месяцев`));
+    issues.push(issue("term_too_short", t.core.tariff.termMin(TERM_MIN)));
   }
   if (terms.some((t) => t > TERM_MAX)) {
-    issues.push(issue("term_too_long", `Срок — не больше ${TERM_MAX} месяцев`));
+    issues.push(issue("term_too_long", t.core.tariff.termMax(TERM_MAX)));
   }
   if (new Set(terms).size !== terms.length) {
-    issues.push(issue("term_duplicate", "Каждый срок — один раз"));
+    issues.push(issue("term_duplicate", t.core.tariff.termRepeat));
   }
   return issues;
 }
@@ -253,27 +257,25 @@ const missingTerms = (terms: readonly number[], has: (term: number) => boolean) 
 
 function missingMarkup(missing: number[]): TariffIssue[] {
   if (missing.length === 0) return [];
-  return [
-    markupIssue("no_markup_for_term", `Укажите наценку для срока: ${missing.join(", ")} мес.`),
-  ];
+  return [markupIssue("no_markup_for_term", t.core.tariff.markupMissing(missing.join(", ")))];
 }
 
 /** Наценка слишком большая — скорее всего лишняя цифра (предел ×11 цены, D-064). */
-const TOO_BIG = "Наценка получается слишком большой — проверьте, нет ли лишней цифры";
+const TOO_BIG = t.core.tariff.markupTooBig;
 
 function rangeIssues(tariff: Tariff, ranges: readonly PriceRange[]): TariffIssue[] {
   const { terms } = tariff;
   if (ranges.length === 0) {
-    return [markupIssue("ranges_empty", "Добавьте хотя бы один диапазон цены")];
+    return [markupIssue("ranges_empty", t.core.tariff.bandsEmpty)];
   }
   const issues: TariffIssue[] = [];
   const invalid = ranges.some((r) => r.from <= 0n || r.from > r.to);
   if (invalid) {
-    issues.push(markupIssue("range_invalid", "В диапазоне цена «от» больше нуля и не больше «до»"));
+    issues.push(markupIssue("range_invalid", t.core.tariff.bandRange));
   }
   const sorted = [...ranges].sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0));
   if (sorted.some((r, i) => i > 0 && r.from <= (sorted[i - 1] as PriceRange).to)) {
-    issues.push(markupIssue("ranges_overlap", "Диапазоны цены не должны пересекаться"));
+    issues.push(markupIssue("ranges_overlap", t.core.tariff.bandsOverlap));
   } else if (
     // Пропуски ищем, когда сами диапазоны верны: сначала — исправить их.
     !invalid &&
@@ -282,23 +284,13 @@ function rangeIssues(tariff: Tariff, ranges: readonly PriceRange[]): TariffIssue
       sorted.some((r, i) => i > 0 && r.from > (sorted[i - 1] as PriceRange).to + RUB))
   ) {
     // 04 §4.1: любая цена в границах тарифа попадает ровно в один диапазон.
-    issues.push(
-      markupIssue(
-        "ranges_gap",
-        "Диапазоны должны идти подряд, без пропусков, от наименьшей до наибольшей цены товара",
-      ),
-    );
+    issues.push(markupIssue("ranges_gap", t.core.tariff.bandsGap));
   }
   if (ranges.some((r) => Object.values(r.amounts).some((a) => a > r.to * 10n))) {
     issues.push(markupIssue("markup_out_of_range", TOO_BIG));
   }
   if (ranges.some((r) => Object.values(r.amounts).some((a) => !isWholeRubles(a)))) {
-    issues.push(
-      markupIssue(
-        "amount_not_whole_rubles",
-        "Наценка в диапазоне — в целых рублях, не меньше нуля",
-      ),
-    );
+    issues.push(markupIssue("amount_not_whole_rubles", t.core.tariff.bandMarkup));
   }
   const missing = new Set<number>();
   for (const r of ranges) {
@@ -320,12 +312,7 @@ function unknownTerms(keys: number[], terms: readonly number[]): TariffIssue[] {
   if (terms.length === 0) return [];
   const extra = [...new Set(keys.filter((t) => !terms.includes(t)))].sort((a, b) => a - b);
   if (extra.length === 0) return [];
-  return [
-    markupIssue(
-      "markup_unknown_term",
-      `Уберите наценку для сроков, которых нет в списке: ${extra.join(", ")} мес.`,
-    ),
-  ];
+  return [markupIssue("markup_unknown_term", t.core.tariff.markupExtra(extra.join(", ")))];
 }
 
 function ruleIssues(tariff: Tariff): TariffIssue[] {
@@ -366,13 +353,13 @@ export function validateTariff(tariff: Tariff): TariffIssue[] {
     issues.push({
       field: "priceMin",
       code: "price_bounds_invalid",
-      message: "Цена «от» — больше нуля",
+      message: t.core.tariff.priceMinPositive,
     });
   } else if (tariff.priceMax < tariff.priceMin) {
     issues.push({
       field: "priceMax",
       code: "price_bounds_invalid",
-      message: "Цена «до» — не меньше цены «от»",
+      message: t.core.tariff.priceMaxOrder,
     });
   }
   const { minDownBp, maxDownBp } = tariff;
@@ -380,7 +367,7 @@ export function validateTariff(tariff: Tariff): TariffIssue[] {
     issues.push({
       field: "down",
       code: "down_bounds_invalid",
-      message: "Первый взнос: «от» не больше «до», обе границы — от 0 до всей цены",
+      message: t.core.tariff.downOrder,
     });
   } else if (maxDownBp > DOWN_BP_MAX) {
     // Взнос «до 100 %» оставляет на рассрочку 0 ₽: калькулятор показал бы
@@ -388,21 +375,21 @@ export function validateTariff(tariff: Tariff): TariffIssue[] {
     issues.push({
       field: "down",
       code: "down_bounds_invalid",
-      message: "Первый взнос — не больше 99 % цены, иначе платить частями нечего",
+      message: t.core.tariff.downMax,
     });
   }
   if (!isWholeRubles(tariff.minMarkup)) {
     issues.push({
       field: "minMarkup",
       code: "min_markup_invalid",
-      message: "Минимальная наценка — в целых рублях, не меньше нуля",
+      message: t.core.tariff.minMarkup,
     });
   }
   if (!PAYMENT_ROUNDS.includes(tariff.paymentRound)) {
     issues.push({
       field: "paymentRound",
       code: "payment_round_invalid",
-      message: "Платёж округляем до 1, 10, 50 или 100 ₽",
+      message: t.core.tariff.paymentRound,
     });
   }
   return issues;

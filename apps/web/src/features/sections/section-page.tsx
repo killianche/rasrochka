@@ -1,6 +1,7 @@
 // Раздел без своего экрана. Готовый (данных пока нет) — честное пустое
 // состояние. Будущий этап плана («soon») — «скоро»: что появится и где
 // работать уже сейчас, чтобы раздел не выглядел работающим, но пустым.
+import { t } from "@rasrochka/texts";
 import { Link } from "@tanstack/react-router";
 import { canAccess, type SectionId, sectionById, visibleSections } from "@/access/sections";
 import { Page } from "@/components/page";
@@ -33,10 +34,13 @@ export function SectionPage({ id }: { id: SectionId }) {
       <Page title={section.title} {...subtitle}>
         <StateCard
           icon={section.icon}
-          title="Раздел скоро появится"
+          title={t.shell.soonSection.title}
           action={
             ready.length > 0 ? (
-              <nav aria-label="Что уже работает" className="flex flex-wrap justify-center gap-sm">
+              <nav
+                aria-label={t.shell.soonSection.readyNav}
+                className="flex flex-wrap justify-center gap-sm"
+              >
                 {ready.slice(0, 3).map((s, index) => (
                   <Link
                     key={s.id}

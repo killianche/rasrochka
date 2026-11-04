@@ -1,4 +1,5 @@
 // Сообщение формы входа: знак + текст (не только цвет, 09 §1), спокойный тон.
+import { t } from "@rasrochka/texts";
 import { CircleAlert, Info } from "lucide-react";
 import type { ReactNode } from "react";
 import { ApiFailure } from "@/api/errors";
@@ -50,12 +51,10 @@ function attemptsLeft(details: unknown): number | null {
  * сообщение сервера и сколько попыток осталось; остальное — как сказал сервер.
  */
 export function failureText(error: unknown, secondsLeft: number): string | null {
-  if (!(error instanceof ApiFailure)) return error ? "Что-то пошло не так. Повторите" : null;
+  if (!(error instanceof ApiFailure)) return error ? t.common.somethingWrongRetry : null;
   if (error.kind === "rate_limited") {
-    return secondsLeft > 0
-      ? `Слишком много попыток. Повторить можно через\u00a0${formatWait(secondsLeft)}`
-      : null;
+    return secondsLeft > 0 ? t.auth.failure.tooMany(formatWait(secondsLeft)) : null;
   }
   const left = error.code === "auth.code_invalid" ? attemptsLeft(error.details) : null;
-  return left === null ? error.message : `${error.message}. Осталось попыток: ${left}`;
+  return left === null ? error.message : t.auth.failure.attemptsLeft(error.message, left);
 }

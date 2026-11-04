@@ -7,6 +7,7 @@
 // `formSheet` Expo Router (09 §8) и красим его SheetSurface; Sheet — для
 // случаев, где системной шторки нет.
 
+import { t } from "@rasrochka/texts";
 import { material, motion, radius, size, space } from "@rasrochka/tokens";
 import { type ReactNode, useEffect } from "react";
 import {
@@ -88,7 +89,7 @@ export function SheetSurface({
         <AppText variant="heading" role="heading" style={{ flexShrink: 1 }}>
           {title}
         </AppText>
-        {onClose ? <IconButton icon={X} label="Закрыть" onPress={onClose} /> : null}
+        {onClose ? <IconButton icon={X} label={t.common.close} onPress={onClose} /> : null}
       </View>
       {children}
       {scheme === "dark" ? (
@@ -154,7 +155,7 @@ function SheetContent({ onClose, title, children }: Omit<SheetProps, "visible">)
       >
         <Pressable
           role="button"
-          aria-label="Закрыть"
+          aria-label={t.common.close}
           onPress={onClose}
           style={StyleSheet.absoluteFill}
         />

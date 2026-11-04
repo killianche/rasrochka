@@ -3,6 +3,7 @@
 // «что исправить» → готово с «Отменить загрузку» на 24 часа. Ничего не пишется
 // в каталог до «Загрузить N товаров»; загрузка идёт на сервере — вкладку
 // можно закрыть. Одно главное действие на каждом шаге.
+import { formatDateTime, groupNumber, t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
@@ -17,6 +18,7 @@ import {
   Upload,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useOrgWritable, useRoleCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
 import {
   cancelImport,
@@ -39,64 +41,61 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
-import { useMe } from "@/features/shell/me-context";
-import { useOrgWritable } from "@/features/shell/pending-org-notice";
 import { productsWord } from "./words";
 
 export const IMPORT_ACCEPT = ".xlsx,.xls,.ods,.csv,.txt";
 
 /** Поля в словах магазина — для шага «Колонки». */
 export const FIELD_LABEL: Record<ImportField, string> = {
-  title: "Название",
-  price: "Цена",
-  sku: "Артикул",
-  barcode: "Штрихкод",
-  stock: "Наличие",
-  installment: "Рассрочка",
-  description: "Описание",
-  photos: "Ссылки на фото",
+  title: t.common.fields.name,
+  price: t.common.fields.price,
+  sku: t.common.fields.sku,
+  barcode: t.common.fields.barcode,
+  stock: t.imports.field.stock,
+  installment: t.imports.field.installment,
+  description: t.imports.field.description,
+  photos: t.imports.field.photos,
 };
 
 const FIELDS = Object.keys(FIELD_LABEL) as ImportField[];
 
-const nf = new Intl.NumberFormat("ru-RU");
+/** Номеров строк в замечании — дальше «и ещё N». */
+const ROWS_SHOWN = 8;
+const FILE_MAX_MB = IMPORT_FILE_MAX_BYTES / 1024 / 1024;
 const PRODUCTS_PATH: string = sectionById("products").path;
 
 export function ImportPage({ id }: { id?: string }) {
-  const role = useMe().activeOrg?.role;
+  const canImport = useRoleCan("products.import");
   const writable = useOrgWritable();
-  if (role === "owner" && !writable) {
+  if (canImport && !writable) {
     return (
       <StateCard
         icon={Lock}
-        title="Магазин только для просмотра"
+        title={t.imports.readOnly.title}
         titleLevel={1}
         action={
           <Link to={PRODUCTS_PATH} className={buttonVariants({ variant: "primary" })}>
-            К товарам
+            {t.products.toList}
           </Link>
         }
       >
-        <p>Пока магазин отклонён или приостановлен, товары можно смотреть, но не загружать.</p>
+        <p>{t.imports.readOnly.text}</p>
       </StateCard>
     );
   }
-  if (role !== "owner") {
+  if (!canImport) {
     return (
       <StateCard
         icon={Lock}
-        title="Загрузка файлом — у владельца"
+        title={t.imports.ownerOnly.title}
         titleLevel={1}
         action={
           <Link to={PRODUCTS_PATH} className={buttonVariants({ variant: "primary" })}>
-            К товарам
+            {t.products.toList}
           </Link>
         }
       >
-        <p>
-          Загружать товары из Excel может только владелец магазина: это меняет много цен сразу.
-          Добавить товар по одному можно в разделе «Товары».
-        </p>
+        <p>{t.imports.ownerOnly.text}</p>
       </StateCard>
     );
   }
@@ -182,7 +181,7 @@ function ImportFlow({ initial }: { initial?: ImportDto }) {
     <div className="flex flex-col gap-xl">
       <div className="rise flex flex-col gap-xs">
         <BackLink />
-        <h1 className="text-title">Загрузить товары из Excel</h1>
+        <h1 className="text-title">{t.imports.title}</h1>
       </div>
       <p className="sr-only" aria-live="polite">
         {STEP_NAME[step]}
@@ -194,10 +193,10 @@ function ImportFlow({ initial }: { initial?: ImportDto }) {
 
 const STEP_HEADING = "import-step-heading";
 const STEP_NAME = {
-  file: "Шаг: выбор файла",
-  columns: "Шаг: что в какой колонке",
-  check: "Шаг: проверка файла",
-  done: "Шаг: результат загрузки",
+  file: t.imports.step.file,
+  columns: t.imports.step.columns,
+  check: t.imports.step.check,
+  done: t.imports.step.done,
 } as const;
 
 /**
@@ -236,7 +235,7 @@ function FileStep({ onLoaded }: { onLoaded: (value: ImportDto) => void }) {
     <>
       <Card>
         <label
-          className="flex min-h-[200px] cursor-pointer flex-col items-center justify-center gap-md rounded-md border border-dashed border-outline bg-canvas p-xl text-center hover:bg-surface-pressed has-focus-visible:ring-2 has-focus-visible:ring-brand"
+          className="flex min-h-import-drop cursor-pointer flex-col items-center justify-center gap-md rounded-md border border-dashed border-outline bg-canvas p-xl text-center hover:bg-surface-pressed has-focus-visible:ring-2 has-focus-visible:ring-brand"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
@@ -249,12 +248,10 @@ function FileStep({ onLoaded }: { onLoaded: (value: ImportDto) => void }) {
             <FileSpreadsheet className="size-icon text-mute" aria-hidden="true" />
           )}
           <span id={STEP_HEADING} tabIndex={-1} className="text-heading outline-none">
-            {upload.isPending ? "Проверяем файл…" : "Выберите файл Excel"}
+            {upload.isPending ? t.imports.file.checking : t.imports.file.pick}
           </span>
           <span className="text-body text-mute">
-            {upload.isPending
-              ? "Ничего не записываем — сначала покажем, что загрузится"
-              : "Или перетащите его сюда. Подойдут .xlsx, .xls, .ods и .csv до 20 МБ"}
+            {upload.isPending ? t.imports.file.checkingHint : t.imports.file.pickHint(FILE_MAX_MB)}
           </span>
           <input
             ref={input}
@@ -266,19 +263,18 @@ function FileStep({ onLoaded }: { onLoaded: (value: ImportDto) => void }) {
           />
         </label>
         {tooBig ? (
-          <FormAlert>Файл больше 20 МБ. Разделите его на части и загрузите по очереди</FormAlert>
+          <FormAlert>{t.imports.file.tooBig(FILE_MAX_MB)}</FormAlert>
         ) : upload.isError ? (
-          <FormAlert>{failureText(upload.error, 0) ?? "Файл не загрузился. Повторите"}</FormAlert>
+          <FormAlert>{failureText(upload.error, 0) ?? t.imports.file.uploadFailed}</FormAlert>
         ) : null}
       </Card>
       <Card>
         <div className="flex flex-col gap-xs">
-          <h2 className="text-heading">Как подготовить файл</h2>
+          <h2 className="text-heading">{t.imports.prepare.title}</h2>
           <p className="text-body text-mute">
-            Нужны две колонки: <b className="text-ink">название</b> и{" "}
-            <b className="text-ink">цена</b> при оплате сразу. Остальное — по желанию: артикул,
-            наличие, рассрочка, штрихкод, описание, ссылки на фото. Наценку и сроки писать не нужно
-            — они в ваших условиях рассрочки.
+            {t.imports.prepare.lead} <b className="text-ink">{t.imports.prepare.name}</b>{" "}
+            {t.imports.prepare.and} <b className="text-ink">{t.imports.prepare.price}</b>{" "}
+            {t.imports.prepare.rest}
           </p>
         </div>
         <div className="flex flex-wrap gap-sm">
@@ -287,22 +283,19 @@ function FileStep({ onLoaded }: { onLoaded: (value: ImportDto) => void }) {
             disabled={helper.isPending}
             onClick={() => helper.mutate(downloadTemplate)}
           >
-            Скачать образец
+            {t.imports.prepare.template}
           </Button>
           <Button
             variant="ghost"
             disabled={helper.isPending}
             onClick={() => helper.mutate(downloadExport)}
           >
-            Выгрузить мои товары
+            {t.imports.prepare.export}
           </Button>
         </div>
-        <p className="text-small text-mute">
-          Чтобы поменять цены у многих сразу: выгрузите товары, поправьте в Excel и загрузите
-          обратно — обновятся те же товары по артикулу.
-        </p>
+        <p className="text-small text-mute">{t.imports.prepare.bulkHint}</p>
         {helper.isError ? (
-          <FormAlert>{failureText(helper.error, 0) ?? "Файл не скачался. Повторите"}</FormAlert>
+          <FormAlert>{failureText(helper.error, 0) ?? t.imports.file.downloadFailed}</FormAlert>
         ) : null}
       </Card>
     </>
@@ -333,8 +326,8 @@ function ColumnsStep({
   });
   const has = (f: ImportField) => fields.includes(f);
   const missing = [
-    ...(has("title") || has("sku") ? [] : ["колонку с названием"]),
-    ...(has("price") || has("sku") ? [] : ["колонку с ценой"]),
+    ...(has("title") || has("sku") ? [] : [t.imports.columns.missingTitle]),
+    ...(has("price") || has("sku") ? [] : [t.imports.columns.missingPrice]),
   ];
   const choose = (index: number, field: ImportField | null) =>
     // Одно поле — у одной колонки: выбранное в другой колонке снимается там.
@@ -342,31 +335,31 @@ function ColumnsStep({
   return (
     <Card>
       <div className="flex flex-col gap-xs">
-        <StepHeading>Что в какой колонке</StepHeading>
+        <StepHeading>{t.imports.columns.title}</StepHeading>
         <p className="text-body text-mute">
-          {value.needsMapping
-            ? "Мы узнали не всё сами. Для каждой колонки выберите, что в ней, — или «Не загружать»."
-            : "Поправьте, если мы ошиблись с колонкой."}{" "}
-          Выбор запомним: такой же файл в следующий раз пойдёт сразу на проверку.
+          {value.needsMapping ? t.imports.columns.needsMapping : t.imports.columns.fix}{" "}
+          {t.imports.columns.remember}
         </p>
       </div>
       <ul className="flex flex-col divide-y divide-hairline">
         {value.columns.map((column, i) => (
           <li key={column.index} className="flex flex-wrap items-center gap-md py-md">
-            <div className="flex min-w-[200px] flex-1 flex-col">
+            <div className="flex min-w-import-column flex-1 flex-col">
               <span className="text-body-strong">{column.header}</span>
               <span className="truncate text-small text-mute">
-                {column.samples.length > 0 ? column.samples.join(" · ") : "пусто в первых строках"}
+                {column.samples.length > 0
+                  ? column.samples.join(" · ")
+                  : t.imports.columns.emptySamples}
               </span>
             </div>
             <label className="flex flex-col gap-xxs">
-              <span className="sr-only">Что в колонке «{column.header}»</span>
+              <span className="sr-only">{t.imports.columns.selectLabel(column.header)}</span>
               <select
                 value={fields[i] ?? ""}
                 onChange={(e) => choose(i, (e.target.value || null) as ImportField | null)}
-                className="h-touch min-w-[200px] rounded-md border border-field-edge bg-canvas px-md text-body text-ink focus-visible:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand"
+                className="h-touch min-w-import-column rounded-md border border-field-edge bg-canvas px-md text-body text-ink focus-visible:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand"
               >
-                <option value="">Не загружать</option>
+                <option value="">{t.imports.columns.skip}</option>
                 {FIELDS.map((f) => (
                   <option key={f} value={f}>
                     {FIELD_LABEL[f]}
@@ -378,18 +371,18 @@ function ColumnsStep({
         ))}
       </ul>
       {missing.length > 0 ? (
-        <FormAlert tone="info">Выберите {missing.join(" и ")}.</FormAlert>
+        <FormAlert tone="info">{t.imports.columns.missing(missing)}</FormAlert>
       ) : null}
       {save.isError ? (
-        <FormAlert>{failureText(save.error, 0) ?? "Не получилось. Повторите"}</FormAlert>
+        <FormAlert>{failureText(save.error, 0) ?? t.common.failedRetry}</FormAlert>
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-sm">
         <Button variant="ghost" onClick={onRestart}>
-          Другой файл
+          {t.imports.columns.otherFile}
         </Button>
         <Button disabled={missing.length > 0 || save.isPending} onClick={() => save.mutate()}>
           {save.isPending ? <Spinner /> : null}
-          {save.isPending ? "Проверяем" : "Проверить"}
+          {save.isPending ? t.imports.columns.checking : t.imports.columns.check}
         </Button>
       </div>
     </Card>
@@ -399,21 +392,6 @@ function ColumnsStep({
 // ------------------------------------------------------------------ 3. проверка
 
 const LEVEL_ICON = { error: CircleAlert, warning: TriangleAlert, info: Info } as const;
-
-function linesWord(n: number): string {
-  const mod10 = n % 10;
-  const mod100 = n % 100;
-  if (mod10 === 1 && mod100 !== 11) return "строка";
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "строки";
-  return "строк";
-}
-
-function rowsText(rows: number[], count: number): string {
-  if (rows.length === 0) return "";
-  if (count === 1) return `Строка ${rows[0]}`;
-  const shown = rows.slice(0, 8).join(", ");
-  return count > 8 ? `Строки ${shown} и ещё ${nf.format(count - 8)}` : `Строки ${shown}`;
-}
 
 function CheckStep({
   value,
@@ -452,29 +430,27 @@ function CheckStep({
     <>
       <Card>
         <div className="flex flex-col gap-xxs">
-          <StepHeading>Проверили «{value.fileName}»</StepHeading>
-          <p className="text-body text-mute">
-            Ничего ещё не записано. Посмотрите, что загрузится, и нажмите кнопку внизу.
-          </p>
+          <StepHeading>{t.imports.check.title(value.fileName)}</StepHeading>
+          <p className="text-body text-mute">{t.imports.check.nothingWritten}</p>
           <div className="-ml-md flex flex-wrap">
             <Button variant="ghost" onClick={onColumns} disabled={apply.isPending}>
-              Поменять колонки
+              {t.imports.check.changeColumns}
             </Button>
             <Button variant="ghost" onClick={onRestart} disabled={apply.isPending}>
-              Другой файл
+              {t.imports.columns.otherFile}
             </Button>
           </div>
         </div>
         <dl className="grid grid-cols-2 gap-sm sm:grid-cols-4">
-          <Tile label="Новых" value={s.create} />
-          <Tile label="Обновятся" value={s.update} />
-          <Tile label="Без изменений" value={s.unchanged} />
-          <Tile label="С ошибками" value={s.errors} danger={s.errors > 0} />
+          <Tile label={t.imports.check.created} value={s.create} />
+          <Tile label={t.imports.check.updated} value={s.update} />
+          <Tile label={t.imports.check.unchanged} value={s.unchanged} />
+          <Tile label={t.imports.check.errors} value={s.errors} danger={s.errors > 0} />
         </dl>
       </Card>
       {value.issues.length > 0 ? (
         <Card>
-          <h2 className="text-heading">Что проверить</h2>
+          <h2 className="text-heading">{t.imports.check.issues}</h2>
           <ul className="flex flex-col gap-md">
             {value.issues.map((issue) => {
               const Icon = LEVEL_ICON[issue.level as keyof typeof LEVEL_ICON] ?? Info;
@@ -489,25 +465,22 @@ function CheckStep({
                       {issue.text}
                       {/* Одна строка — её номер ниже; «— 1» без слова читалось как часть текста. */}
                       {issue.count > 1 ? (
-                        <span className="text-mute">
-                          {" "}
-                          — {nf.format(issue.count)} {linesWord(issue.count)}
-                        </span>
+                        <span className="text-mute">{t.imports.check.issueCount(issue.count)}</span>
                       ) : null}
                     </p>
                     {issue.rows.length > 0 ? (
                       <p className="text-small text-mute tabular">
-                        {rowsText(issue.rows, issue.count)}
+                        {t.imports.check.rows(issue.rows, issue.count, ROWS_SHOWN)}
                       </p>
                     ) : null}
                     {issue.code === "price_jump" ? (
                       <Confirm checked={jumps} onChange={setJumps}>
-                        Цены верные — загрузить и эти {nf.format(s.priceJumps)}
+                        {t.imports.check.priceJumps(s.priceJumps)}
                       </Confirm>
                     ) : null}
                     {issue.code === "same_title" ? (
                       <Confirm checked={same} onChange={setSame}>
-                        Всё равно загрузить как новые ({nf.format(s.sameTitle)})
+                        {t.imports.check.sameTitle(s.sameTitle)}
                       </Confirm>
                     ) : null}
                   </div>
@@ -517,21 +490,18 @@ function CheckStep({
           </ul>
           {s.errors > 0 ? (
             <div className="flex flex-col gap-sm rounded-md bg-canvas p-lg">
-              <p className="text-small">
-                Строки с ошибками не загрузятся, остальные — да. Скачайте их, исправьте в Excel и
-                загрузите этот файл: уже загруженное не задвоится.
-              </p>
+              <p className="text-small">{t.imports.check.errorsHint}</p>
               <Button
                 variant="soft"
                 className="w-fit"
                 disabled={errorsFile.isPending}
                 onClick={() => errorsFile.mutate()}
               >
-                Скачать строки с ошибками
+                {t.imports.check.downloadErrors}
               </Button>
               {errorsFile.isError ? (
                 <FormAlert>
-                  {failureText(errorsFile.error, 0) ?? "Файл не скачался. Повторите"}
+                  {failureText(errorsFile.error, 0) ?? t.imports.file.downloadFailed}
                 </FormAlert>
               ) : null}
             </div>
@@ -544,19 +514,19 @@ function CheckStep({
           <Button
             disabled={ready <= 0 || apply.isPending}
             onClick={() => apply.mutate()}
-            className="sm:min-w-[220px]"
+            className="sm:min-w-import-submit"
           >
             {apply.isPending ? <Spinner /> : <Upload aria-hidden="true" />}
             {apply.isPending
-              ? "Загружаем…"
+              ? t.imports.check.uploading
               : ready > 0
-                ? `Загрузить ${nf.format(ready)} ${productsWord(ready)}`
-                : "Загружать нечего"}
+                ? t.imports.check.upload(ready, productsWord(ready))
+                : t.imports.check.nothing}
           </Button>
           {apply.isPending ? (
-            <p className="text-small text-mute">Можно уйти со страницы — загрузка не прервётся</p>
+            <p className="text-small text-mute">{t.imports.check.canLeave}</p>
           ) : apply.isError ? (
-            <FormAlert>{failureText(apply.error, 0) ?? "Не загрузилось. Повторите"}</FormAlert>
+            <FormAlert>{failureText(apply.error, 0) ?? t.imports.check.failed}</FormAlert>
           ) : null}
         </div>
       </div>
@@ -577,7 +547,7 @@ function Tile({
     <div className="flex flex-col gap-xxs rounded-md bg-canvas p-lg">
       <dt className="text-small text-mute">{label}</dt>
       <dd className={`text-title tabular ${danger ? "text-danger-ink" : ""}`}>
-        {nf.format(value)}
+        {groupNumber(value)}
       </dd>
     </div>
   );
@@ -652,9 +622,7 @@ function DoneStep({ value: start }: { value: ImportDto }) {
       <Card>
         <div className="flex items-center gap-md">
           <Spinner />
-          <StepHeading>
-            Загружаем товары… Можно уйти со страницы — загрузка не прервётся.
-          </StepHeading>
+          <StepHeading>{t.imports.done.running}</StepHeading>
         </div>
       </Card>
     );
@@ -670,27 +638,21 @@ function DoneStep({ value: start }: { value: ImportDto }) {
         <div className="flex flex-col gap-xxs">
           <StepHeading>
             {value.undoneAt
-              ? "Загрузка отменена"
+              ? t.imports.done.undone
               : broken
-                ? "Загрузка прервалась"
-                : "Товары загружены"}
+                ? t.imports.done.broken
+                : t.imports.done.loaded}
           </StepHeading>
           {broken && !value.undoneAt ? (
             <p className="text-body text-mute tabular">
-              {r && r.created + r.updated > 0
-                ? `Успели записать: новых — ${nf.format(r.created)}, обновлено — ${nf.format(r.updated)}. `
-                : ""}
-              Нажмите «Продолжить» — допишем остальное с того же места.
+              {r && r.created + r.updated > 0 ? t.imports.done.partial(r.created, r.updated) : ""}
+              {t.imports.done.resumeHint}
             </p>
           ) : value.undoneAt ? (
-            <p className="text-body text-mute">
-              Новые товары убраны в архив, у остальных вернулись прежние значения. Что вы поправили
-              руками после загрузки — осталось как есть.
-            </p>
+            <p className="text-body text-mute">{t.imports.done.undoneText}</p>
           ) : r ? (
             <p className="text-body text-mute tabular">
-              Новых — {nf.format(r.created)}, обновлено — {nf.format(r.updated)}
-              {r.skipped > 0 ? `, не загружено — ${nf.format(r.skipped)}` : ""}.
+              {t.imports.done.result(r.created, r.updated, r.skipped)}
             </p>
           ) : null}
         </div>
@@ -698,13 +660,13 @@ function DoneStep({ value: start }: { value: ImportDto }) {
       {photos.total > 0 && !value.undoneAt ? (
         <div className="flex flex-col gap-xs">
           <p className="text-body tabular">
-            Фото по ссылкам: {nf.format(photos.done)} из {nf.format(photos.total)}
-            {photos.failed > 0 ? ` · не загрузилось ${nf.format(photos.failed)}` : ""}
+            {t.imports.done.photos(photos.done, photos.total)}
+            {photos.failed > 0 ? t.imports.done.photosFailed(photos.failed) : ""}
           </p>
           <div
             className="h-sm overflow-hidden rounded-full bg-canvas"
             role="progressbar"
-            aria-label="Фото по ссылкам"
+            aria-label={t.imports.done.photosLabel}
             aria-valuemin={0}
             aria-valuemax={photos.total}
             aria-valuenow={photos.done + photos.failed}
@@ -717,28 +679,24 @@ function DoneStep({ value: start }: { value: ImportDto }) {
             />
           </div>
           {photosLeft > 0 ? (
-            <p className="text-small text-mute">
-              Фото скачиваются в фоне — товары уже можно смотреть.
-            </p>
+            <p className="text-small text-mute">{t.imports.done.photosBackground}</p>
           ) : null}
         </div>
       ) : null}
       {!value.undoneAt ? (
         <p className="text-small text-mute">
-          Фото лежат на компьютере?{" "}
+          {t.imports.done.photosOnComputer}{" "}
           <Link to="/products/photos" className="text-brand underline-offset-4 hover:underline">
-            Добавьте их папкой или архивом
+            {t.imports.done.photosLink}
           </Link>
-          : имя файла — артикул товара.
+          {t.imports.done.photosTail}
         </p>
       ) : null}
       {undo.isError ? (
-        <FormAlert>{failureText(undo.error, 0) ?? "Не получилось отменить. Повторите"}</FormAlert>
+        <FormAlert>{failureText(undo.error, 0) ?? t.imports.done.undoFailed}</FormAlert>
       ) : null}
       {resume.isError ? (
-        <FormAlert>
-          {failureText(resume.error, 0) ?? "Не получилось продолжить. Повторите"}
-        </FormAlert>
+        <FormAlert>{failureText(resume.error, 0) ?? t.imports.done.resumeFailed}</FormAlert>
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-sm">
         {canUndo ? (
@@ -746,16 +704,12 @@ function DoneStep({ value: start }: { value: ImportDto }) {
             variant="ghost"
             disabled={undo.isPending}
             onClick={() => {
-              if (
-                window.confirm(
-                  "Отменить загрузку? Новые товары уйдут в архив, у остальных вернутся прежние цены и значения.",
-                )
-              ) {
+              if (window.confirm(t.imports.done.undoConfirm)) {
                 undo.mutate();
               }
             }}
           >
-            {undo.isPending ? "Отменяем…" : "Отменить загрузку"}
+            {undo.isPending ? t.imports.done.undoing : t.imports.done.undo}
           </Button>
         ) : (
           <span />
@@ -763,35 +717,28 @@ function DoneStep({ value: start }: { value: ImportDto }) {
         {broken && !value.undoneAt ? (
           <Button disabled={resume.isPending} onClick={() => resume.mutate()}>
             {resume.isPending ? <Spinner /> : null}
-            {resume.isPending ? "Продолжаем…" : "Продолжить загрузку"}
+            {resume.isPending ? t.imports.done.resuming : t.imports.done.resume}
           </Button>
         ) : (
-          <Button onClick={() => void navigate({ to: PRODUCTS_PATH })}>Перейти к товарам</Button>
+          <Button onClick={() => void navigate({ to: PRODUCTS_PATH })}>
+            {t.photos.bulk.progress.toProducts}
+          </Button>
         )}
       </div>
       {canUndo && value.undoUntil ? (
         <p className="text-small text-mute">
-          Отменить можно до{" "}
-          {new Date(value.undoUntil).toLocaleString("ru-RU", {
-            day: "numeric",
-            month: "long",
-            hour: "2-digit",
-            minute: "2-digit",
-          })}
-          .
+          {t.imports.done.undoUntil(formatDateTime(value.undoUntil))}
         </p>
       ) : null}
       {value.stats.errors > 0 && !value.undoneAt ? (
         <div className="flex flex-wrap items-center gap-sm">
-          <p className="text-small text-mute">
-            Строки с ошибками не загрузились — {nf.format(value.stats.errors)}.
-          </p>
+          <p className="text-small text-mute">{t.imports.done.errors(value.stats.errors)}</p>
           <Button
             variant="soft"
             disabled={errorsFile.isPending}
             onClick={() => errorsFile.mutate()}
           >
-            Скачать строки с ошибками
+            {t.imports.check.downloadErrors}
           </Button>
         </div>
       ) : null}
@@ -807,7 +754,7 @@ function BackLink() {
       className="-ml-xs flex min-h-touch w-fit items-center gap-xs text-small text-mute hover:text-ink"
     >
       <ArrowLeft className="size-icon-sm" aria-hidden="true" />
-      Товары
+      {t.sections.products.title}
     </Link>
   );
 }

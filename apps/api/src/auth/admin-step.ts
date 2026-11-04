@@ -7,6 +7,9 @@
 // Выпуск кода — только командой на сервере (scripts/admin-totp.ts), в
 // интерфейсе этого нет. Показ текущего кода на экране — только в демо
 // (TOTP_DEMO_ON_SCREEN=1, в production сервер с ним не стартует).
+
+import { ADMIN_STEP } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { and, eq, gt, sql } from "drizzle-orm";
 import type { Config } from "../config";
 import { SecretBox } from "../crypto/secret-box";
@@ -18,14 +21,14 @@ import { normalizeIp } from "./rate-limit";
 import type { PlatformRole, RequestAuth } from "./service";
 import { matchTotp, TOTP_STEP_SEC, totpCode, totpStep } from "./totp";
 
-export const ADMIN_STEP_MAX_FAILS = 5;
-export const ADMIN_STEP_WINDOW_MIN = 15;
+export const ADMIN_STEP_MAX_FAILS = ADMIN_STEP.maxFails;
+export const ADMIN_STEP_WINDOW_MIN = ADMIN_STEP.windowMin;
 /**
  * Потолок неверных кодов за сутки на человека: медленный перебор (5 кодов раз
  * в 15 минут) упирается в него за 1–2 часа. Снять — выпустить код заново
  * командой на сервере (попытки до выпуска не считаются).
  */
-export const ADMIN_STEP_MAX_FAILS_DAY = 20;
+export const ADMIN_STEP_MAX_FAILS_DAY = ADMIN_STEP.maxFailsDay;
 
 export const totpContext = (userId: string) => `totp:${userId}`;
 
@@ -36,11 +39,7 @@ export function secretBoxOf(config: Pick<Config, "DATA_ENCRYPTION_KEY">): Secret
 }
 
 const unavailable = () =>
-  new ApiError(
-    403,
-    "auth.second_step_unavailable",
-    "Второй шаг для этого номера не выпущен. Его выпускают командой на сервере",
-  );
+  new ApiError(403, "auth.second_step_unavailable", t.api.auth.secondStepUnavailable);
 
 export class AdminStep {
   private readonly box: SecretBox | null;
@@ -194,39 +193,29 @@ export class AdminStep {
         throw new ApiError(
           429,
           "auth.rate_limited",
-          `Слишком много неверных кодов. Попробуйте через ${Math.ceil(outcome.retry / 60)} мин`,
+          t.api.auth.secondStepTooMany(outcome.retry),
           { retryInSec: outcome.retry },
           { "retry-after": String(outcome.retry) },
         );
       case "wrong":
-        throw new ApiError(400, "auth.code_invalid", "Неверный код", {
+        throw new ApiError(400, "auth.code_invalid", t.api.auth.codeInvalid, {
           attemptsLeft: Math.max(0, outcome.left),
         });
       case "revoked":
-        throw new ApiError(
-          401,
-          "auth.session_revoked",
-          "Слишком много неверных кодов — сессия завершена. Войдите заново",
-        );
+        throw new ApiError(401, "auth.session_revoked", t.api.auth.secondStepRevoked);
       case "locked":
-        throw new ApiError(
-          429,
-          "auth.second_step_locked",
-          "Слишком много неверных кодов за сутки. Вход в админку закрыт — код выпускают заново на сервере",
-        );
+        throw new ApiError(429, "auth.second_step_locked", t.api.auth.secondStepLocked);
       case "reused":
-        throw new ApiError(
-          400,
-          "auth.code_reused",
-          "Этот код уже использован. Дождитесь следующего в приложении",
-          { attemptsLeft: Math.max(0, outcome.left) },
-        );
+        throw new ApiError(400, "auth.code_reused", t.api.auth.codeReused, {
+          attemptsLeft: Math.max(0, outcome.left),
+        });
     }
   }
 
   /** Демо: текущий код своего секрета и сколько он ещё действует. */
   async demoCode(auth: RequestAuth): Promise<{ code: string; expiresInSec: number }> {
-    if (!this.demoOnScreen) throw new ApiError(404, "route.not_found", "Такого адреса нет");
+    if (!this.demoOnScreen)
+      throw new ApiError(404, "route.not_found", t.api.request.notFoundAddress);
     const box = this.box;
     if (box === null) throw unavailable();
     const [user] = await this.deps.db

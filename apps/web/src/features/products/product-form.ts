@@ -1,5 +1,7 @@
 // Форма товара: черновик в словах магазина и тело API. Цена — «при оплате
 // сразу» (research/05 §5.4: так её видит клиент как цену товара).
+import { MONEY, PRODUCTS } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import type { ProductBody, ProductDto } from "@/api/adapter";
 
 export interface ProductDraft {
@@ -36,7 +38,7 @@ export function parsePrice(text: string): number | null {
   const digits = text.replace(/[\s  ]/g, "");
   if (!/^\d{1,9}$/.test(digits)) return null;
   const kop = Number(digits) * 100;
-  return kop >= 100 ? kop : null;
+  return kop >= MONEY.minKop ? kop : null;
 }
 
 export const rubles = (kop: number) =>
@@ -62,19 +64,22 @@ export function productBody(draft: ProductDraft): {
 } {
   const errors: ProductErrors = {};
   const title = clean(draft.title);
-  if (title === "") errors.title = "Как называется товар? Например, «Samsung Galaxy A55»";
-  else if ([...title].length > 200) errors.title = "Не длиннее 200 символов";
+  if (title === "") errors.title = t.products.validation.titleEmpty;
+  else if ([...title].length > PRODUCTS.titleMax)
+    errors.title = t.products.validation.tooLong(PRODUCTS.titleMax);
   const price = parsePrice(draft.price);
-  if (draft.price.trim() === "") errors.price = "Укажите цену при оплате сразу";
-  else if (price === null) errors.price = "Цена — целыми рублями, только цифры, например 45 990";
+  if (draft.price.trim() === "") errors.price = t.products.validation.priceEmpty;
+  else if (price === null) errors.price = t.products.validation.priceInvalid;
   const sku = clean(draft.sku);
-  if ([...sku].length > 40) errors.sku = "Не длиннее 40 символов";
+  if ([...sku].length > PRODUCTS.skuMax)
+    errors.sku = t.products.validation.tooLong(PRODUCTS.skuMax);
   const barcode = draft.barcode.replace(/\s/g, "");
   if (barcode !== "" && !/^\d{8,14}$/.test(barcode)) {
-    errors.barcode = "Штрихкод — от 8 до 14 цифр, как под полосками на коробке";
+    errors.barcode = t.products.validation.barcode;
   }
   const description = draft.description.replace(HIDDEN, "").trim();
-  if (description.length > 5000) errors.description = "Не длиннее 5000 символов";
+  if (description.length > PRODUCTS.descriptionMax)
+    errors.description = t.products.validation.tooLong(PRODUCTS.descriptionMax);
   if (Object.keys(errors).length > 0) return { body: null, errors };
   return {
     body: {
@@ -106,9 +111,8 @@ export function productServerErrors(details: unknown, message: string): ProductE
   for (const item of details as Array<{ field?: unknown }>) {
     const key = typeof item.field === "string" ? item.field.replace(/^body\./, "") : "";
     const field = BODY_FIELD[key];
-    if (field === undefined)
-      errors._general ??= "Не удалось сохранить товар. Проверьте поля и повторите";
-    else errors[field] ??= field === "sku" ? message : "Проверьте это поле";
+    if (field === undefined) errors._general ??= t.products.validation.general;
+    else errors[field] ??= field === "sku" ? message : t.products.validation.field;
   }
   return errors;
 }

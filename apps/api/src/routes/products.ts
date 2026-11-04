@@ -24,6 +24,7 @@ import {
   productSchema,
   THUMB_MAX_BYTES,
 } from "@rasrochka/contracts";
+import { t } from "@rasrochka/texts";
 import { and, desc, eq, inArray, isNotNull, isNull, or, type SQL, sql } from "drizzle-orm";
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
 import type { onRequestHookHandler } from "fastify";
@@ -35,13 +36,10 @@ import { storeProductPhoto } from "../files/product-photo";
 import { type SignedFileUrls, sniffImage } from "../files/signed-url";
 import type { FileStorage } from "../files/storage";
 import { ApiError, errorResponseSchema } from "../http/errors";
-import { staffOf, staffWithRole } from "../http/staff";
+import { staffOf } from "../http/staff";
 import { BEARER } from "./auth";
 
 /** Править товары — владелец и продавец (research/05 §6.3). */
-const EDITORS = ["owner", "manager"] as const;
-const editorOf = (auth: Parameters<typeof staffOf>[0]) =>
-  staffWithRole(auth, EDITORS, "org.editor_only", "Товары меняют владелец и продавец");
 
 const errors = {
   400: errorResponseSchema,
@@ -50,10 +48,10 @@ const errors = {
   404: errorResponseSchema,
 } as const;
 
-const notFound = () => new ApiError(404, "product.not_found", "Такого товара нет");
+const notFound = () => new ApiError(404, "product.not_found", t.api.products.notFound);
 const skuTaken = () =>
-  new ApiError(409, "product.sku_taken", "Такой артикул уже есть у другого товара", [
-    { field: "body.sku", message: "артикул занят" },
+  new ApiError(409, "product.sku_taken", t.api.products.skuTaken, [
+    { field: "body.sku", message: t.api.products.skuTakenField },
   ]);
 
 type ProductRow = typeof products.$inferSelect;
@@ -158,7 +156,7 @@ function decodeCursor(cursor: string): { at: string; id: string } {
     year > 9999 ||
     !UUID.test(id)
   ) {
-    throw new ApiError(400, "request.invalid", "Неверная ссылка на страницу списка");
+    throw new ApiError(400, "request.invalid", t.api.request.badCursor);
   }
   return { at, id };
 }
@@ -189,6 +187,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
   app.get(
     "/org/products",
     {
+      config: { action: "products.view" },
       schema: {
         operationId: "listProducts",
         tags: ["products"],
@@ -241,6 +240,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
   app.post(
     "/org/products",
     {
+      config: { action: "products.edit" },
       schema: {
         operationId: "createProduct",
         tags: ["products"],
@@ -251,7 +251,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request, reply) => {
-      const staff = editorOf(authOf(request));
+      const staff = staffOf(authOf(request));
       const body = request.body;
       const insert = () =>
         request.withRls(async (tx) => {
@@ -291,6 +291,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
   app.get(
     "/org/products/:id",
     {
+      config: { action: "products.view" },
       schema: {
         operationId: "getProduct",
         tags: ["products"],
@@ -317,6 +318,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
   app.put(
     "/org/products/:id",
     {
+      config: { action: "products.edit" },
       schema: {
         operationId: "updateProduct",
         tags: ["products"],
@@ -328,7 +330,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request) => {
-      const { orgId } = editorOf(authOf(request));
+      const { orgId } = staffOf(authOf(request));
       const body = request.body;
       return request
         .withRls(async (tx) => {
@@ -356,13 +358,18 @@ export const productRoutes: FastifyPluginAsyncZod<{
     },
   );
 
-  for (const [path, archived, summary] of [
-    ["archive", true, "Убрать товар в архив; договоры и история остаются"],
-    ["restore", false, "Вернуть товар из архива («Отменить»)"],
+  for (const { path, archived, summary } of [
+    {
+      path: "archive",
+      archived: true,
+      summary: "Убрать товар в архив; договоры и история остаются",
+    },
+    { path: "restore", archived: false, summary: "Вернуть товар из архива («Отменить»)" },
   ] as const) {
     app.post(
       `/org/products/:id/${path}`,
       {
+        config: { action: "products.edit" },
         schema: {
           operationId: archived ? "archiveProduct" : "restoreProduct",
           tags: ["products"],
@@ -373,7 +380,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
         },
       },
       async (request) => {
-        const { orgId } = editorOf(authOf(request));
+        const { orgId } = staffOf(authOf(request));
         return request.withRls(async (tx) => {
           const [row] = await tx
             .update(products)
@@ -391,6 +398,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
   app.post(
     "/org/products/bulk",
     {
+      config: { action: "products.edit" },
       schema: {
         operationId: "bulkProducts",
         tags: ["products"],
@@ -401,7 +409,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request) => {
-      const { orgId } = editorOf(authOf(request));
+      const { orgId } = staffOf(authOf(request));
       const { ids, action } = request.body;
       const MIN = 100n;
       const MAX = 100_000_000_000n;
@@ -461,6 +469,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
   app.post(
     "/org/products/:id/photos",
     {
+      config: { action: "products.edit" },
       bodyLimit: 6 * 1024 * 1024,
       schema: {
         operationId: "addProductPhoto",
@@ -473,16 +482,20 @@ export const productRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request, reply) => {
-      const staff = editorOf(authOf(request));
+      const staff = staffOf(authOf(request));
       const image = Buffer.from(request.body.image, "base64");
       const thumb = Buffer.from(request.body.thumb, "base64");
       const imageType = sniffImage(image);
       const thumbType = sniffImage(thumb);
       if (imageType === null || thumbType === null) {
-        throw new ApiError(400, "photo.not_image", "Это не фото. Подойдут JPEG, PNG или WebP");
+        throw new ApiError(400, "photo.not_image", t.api.photos.notImage);
       }
       if (image.length > PHOTO_MAX_BYTES || thumb.length > THUMB_MAX_BYTES) {
-        throw new ApiError(400, "photo.too_large", "Фото слишком большое — не больше 3 МБ");
+        throw new ApiError(
+          400,
+          "photo.too_large",
+          t.api.photos.tooLarge(PHOTO_MAX_BYTES / 1024 / 1024),
+        );
       }
       const dto = await request
         .withRls(async (tx) => {
@@ -506,11 +519,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
         })
         .catch((error: unknown) => {
           if (pgError(error).code === "RS413") {
-            throw new ApiError(
-              409,
-              "photo.limit",
-              "У товара уже 10 фото. Удалите лишнее и добавьте снова",
-            );
+            throw new ApiError(409, "photo.limit", t.api.photos.limitProduct());
           }
           throw error;
         });
@@ -522,6 +531,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
   app.delete(
     "/org/products/:id/photos/:fileId",
     {
+      config: { action: "products.edit" },
       schema: {
         operationId: "deleteProductPhoto",
         tags: ["products"],
@@ -532,7 +542,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request) => {
-      const { orgId } = editorOf(authOf(request));
+      const { orgId } = staffOf(authOf(request));
       const { id, fileId } = request.params;
       return request.withRls(async (tx) => {
         const [product] = await tx
@@ -544,7 +554,8 @@ export const productRoutes: FastifyPluginAsyncZod<{
           .delete(productPhotos)
           .where(and(eq(productPhotos.productId, id), eq(productPhotos.fileId, fileId)))
           .returning();
-        if (removed === undefined) throw new ApiError(404, "photo.not_found", "Такого фото нет");
+        if (removed === undefined)
+          throw new ApiError(404, "photo.not_found", t.api.photos.notFound);
         const ids = [removed.fileId, ...(removed.thumbFileId ? [removed.thumbFileId] : [])];
         await tx.update(files).set({ deletedAt: sql`now()` }).where(inArray(files.id, ids));
         const [updated] = await tx
@@ -561,6 +572,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
   app.put(
     "/org/products/:id/photos/order",
     {
+      config: { action: "products.edit" },
       schema: {
         operationId: "orderProductPhotos",
         tags: ["products"],
@@ -572,7 +584,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request) => {
-      const { orgId } = editorOf(authOf(request));
+      const { orgId } = staffOf(authOf(request));
       const { id } = request.params;
       const order = request.body.fileIds;
       return request.withRls(async (tx) => {
@@ -590,11 +602,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
           new Set(order).size === order.length &&
           current.every((p) => order.includes(p.fileId));
         if (!same) {
-          throw new ApiError(
-            400,
-            "photo.order_mismatch",
-            "Список фото изменился — обновите страницу",
-          );
+          throw new ApiError(400, "photo.order_mismatch", t.api.photos.orderMismatch);
         }
         // Сначала вне занятых номеров, потом по порядку: уникальность (product_id, sort).
         await tx

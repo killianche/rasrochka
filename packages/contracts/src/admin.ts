@@ -1,6 +1,8 @@
 // Админка платформы (docs/12-api.md §5, docs/08 §3): обзор, магазины и их
 // проверка, журнал аудита. Права: смотрят все роли платформы, решения по
 // магазинам — superadmin и moderator (D-071).
+import { REVIEW } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { z } from "zod";
 import { orgKindSchema, orgStatusSchema } from "./orgs";
 
@@ -76,13 +78,13 @@ export const adminOrgReviewBodySchema = z
     reason: z
       .string()
       .trim()
-      .max(500)
-      .refine((value) => !HIDDEN_CHARS.test(value), { message: "недопустимые символы" })
+      .max(REVIEW.reasonMax)
+      .refine((value) => !HIDDEN_CHARS.test(value), { message: t.common.validation.hiddenChars })
       .optional()
       .meta({ description: "Причина — её увидит владелец магазина" }),
   })
   .refine((b) => !(b.action === "reject" || b.action === "block") || (b.reason ?? "") !== "", {
-    message: "нужна причина",
+    message: t.common.validation.reasonRequired,
     path: ["reason"],
   });
 

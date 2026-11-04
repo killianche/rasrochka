@@ -1,5 +1,7 @@
 // Товары магазина (этап 2 плана каталога, D-053, D-057, D-060, D-061). Цена —
 // копейки, граница — 1 млрд ₽ (как у условий рассрочки, MONEY_MAX_KOP).
+import { PRODUCTS } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { z } from "zod";
 import { MONEY_MAX_KOP } from "./tariffs";
 
@@ -15,7 +17,12 @@ export const PRODUCT_STATUSES = ["active", "hidden"] as const;
 
 /** Поля товара, которые меняет магазин; все обязательны при замене (PUT). */
 const productFields = {
-  title: z.string().trim().min(1).max(200).refine(visible, { message: "недопустимые символы" }),
+  title: z
+    .string()
+    .trim()
+    .min(1)
+    .max(PRODUCTS.titleMax)
+    .refine(visible, { message: t.common.validation.hiddenChars }),
   priceKop,
   /**
    * Пусто — при создании артикул присвоит база («Т-000001»), при замене
@@ -24,8 +31,8 @@ const productFields = {
   sku: z
     .string()
     .trim()
-    .max(40)
-    .refine(visible, { message: "недопустимые символы" })
+    .max(PRODUCTS.skuMax)
+    .refine(visible, { message: t.common.validation.hiddenChars })
     .transform((value) => (value === "" ? null : value))
     .nullable(),
   barcode: z
@@ -36,8 +43,8 @@ const productFields = {
   description: z
     .string()
     .trim()
-    .max(5000)
-    .refine(visible, { message: "недопустимые символы" })
+    .max(PRODUCTS.descriptionMax)
+    .refine(visible, { message: t.common.validation.hiddenChars })
     .nullable(),
   stockStatus: z.enum(STOCK_STATUSES),
   status: z.enum(PRODUCT_STATUSES).meta({ description: "hidden — скрыт в магазине" }),
@@ -124,7 +131,12 @@ export const photoLinkInfoSchema = z.object({
 export const PRODUCT_FILTERS = ["active", "hidden", "archived", "no_photo", "all"] as const;
 
 export const productListQuerySchema = z.object({
-  q: z.string().trim().max(100).refine(visible, { message: "недопустимые символы" }).optional(),
+  q: z
+    .string()
+    .trim()
+    .max(100)
+    .refine(visible, { message: t.common.validation.hiddenChars })
+    .optional(),
   filter: z.enum(PRODUCT_FILTERS).default("all"),
   cursor: z.string().max(200).optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
@@ -155,7 +167,7 @@ export const productBulkBodySchema = z.object({
     z.object({
       kind: z.literal("price_percent"),
       /** ± доля цены, bp: +10 % = 1000. Итог округляется до рубля. */
-      deltaBp: z.int().min(-9_000).max(100_000),
+      deltaBp: z.int().min(-PRODUCTS.bulkDownMaxBp).max(PRODUCTS.bulkUpMaxBp),
     }),
   ]),
 });

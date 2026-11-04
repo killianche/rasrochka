@@ -1,5 +1,6 @@
 // Магазин и роль в меню. Несколько магазинов — переключатель (POST
 // /v1/auth/switch-org): новый access с магазином и ролью, профиль перечитывается.
+import { t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronsUpDown } from "lucide-react";
@@ -57,7 +58,8 @@ export function OrgSwitcher({ compact = false }: { compact?: boolean }) {
   const active = me.activeOrg;
   const activeStatus = me.orgs.find((org) => org.orgId === active?.orgId)?.status;
   const platformLabel = me.platformRole ? PLATFORM_ROLE_LABEL[me.platformRole] : null;
-  const title = active?.name ?? (platformLabel ? "Админка платформы" : "Магазин не выбран");
+  const title =
+    active?.name ?? (platformLabel ? t.shell.orgSwitcher.platformAdmin : t.shell.orgSwitcher.noOrg);
   const subtitle = active ? ORG_ROLE_LABEL[active.role] : (platformLabel ?? "");
 
   if (me.orgs.length <= 1 && (active !== null || me.orgs.length === 0)) {
@@ -80,7 +82,7 @@ export function OrgSwitcher({ compact = false }: { compact?: boolean }) {
           <ChevronsUpDown className="size-icon-md shrink-0 text-mute" aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          <DropdownMenuLabel>Магазины</DropdownMenuLabel>
+          <DropdownMenuLabel>{t.shell.orgSwitcher.stores}</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={active?.orgId ?? ""}
             onValueChange={(orgId) => {

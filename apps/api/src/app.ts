@@ -27,6 +27,7 @@ import { createDb } from "./db/client";
 import { SignedFileUrls } from "./files/signed-url";
 import { DiskStorage, type FileStorage } from "./files/storage";
 import { errorHandler, notFoundHandler } from "./http/errors";
+import { registerPermissions } from "./http/permissions";
 import { registerRequestContext } from "./http/request-context";
 import { TRUSTED_PROXIES } from "./http/trust-proxy";
 import { createLogger } from "./logger";
@@ -121,6 +122,10 @@ export function buildApp({
     },
     transform: jsonSchemaTransform,
   });
+
+  // Права по матрице @rasrochka/rules: хук onRoute ставит проверку действия
+  // каждому маршруту и не даст зарегистрировать /v1/org или /v1/admin без него.
+  registerPermissions(app);
 
   app.register(
     async (v1) => {

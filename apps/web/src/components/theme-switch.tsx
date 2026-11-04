@@ -1,14 +1,15 @@
 // Переключатель темы: как в системе / светлая / тёмная (09 §10). Настоящие
 // радиокнопки (стрелки и Tab работают сами), вид — сегменты по токенам:
 // выбранный — фон brand-soft, текст brand-soft-ink, край 2 px brand.
+import { t } from "@rasrochka/texts";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { setThemePreference, type ThemePreference, useThemePreference } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 const OPTIONS: Array<{ value: ThemePreference; label: string; icon: typeof Sun }> = [
-  { value: "system", label: "Как в системе", icon: Monitor },
-  { value: "light", label: "Светлая", icon: Sun },
-  { value: "dark", label: "Тёмная", icon: Moon },
+  { value: "system", label: t.states.theme.system, icon: Monitor },
+  { value: "light", label: t.states.theme.light, icon: Sun },
+  { value: "dark", label: t.states.theme.dark, icon: Moon },
 ];
 
 export function ThemeSwitch({ className }: { className?: string }) {
@@ -17,7 +18,7 @@ export function ThemeSwitch({ className }: { className?: string }) {
     <fieldset
       className={cn("m-0 flex min-w-0 gap-xxs rounded-full border-0 bg-surface p-xxs", className)}
     >
-      <legend className="sr-only">Тема</legend>
+      <legend className="sr-only">{t.common.theme}</legend>
       {OPTIONS.map(({ value, label, icon: Icon }) => (
         <label
           key={value}

@@ -3,6 +3,8 @@
 // «Сфотографировать»; после снимка — «Ещё фото» и «Готово». Секрет ссылки —
 // после «#» в адресе: на сервер сайта он не уходит. Снимок уменьшается здесь
 // же (как в кабинете) — быстро и на мобильном интернете.
+import { PRODUCTS } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Camera, CircleCheck, Images, TriangleAlert } from "lucide-react";
 import { useRef, useState } from "react";
@@ -44,11 +46,9 @@ const tokenFromHash = () => {
 function phoneError(error: unknown): string {
   if (error instanceof PhotoError) return error.message;
   if (error instanceof ApiFailure && error.kind === "rate_limited") {
-    return "Слишком часто. Подождите минуту и отправьте ещё раз";
+    return t.phonePhoto.rateLimited;
   }
-  return (
-    failureText(error, 0) ?? "Не загрузилось. Проверьте интернет и нажмите «Отправить ещё раз»"
-  );
+  return failureText(error, 0) ?? t.phonePhoto.uploadFailed;
 }
 
 export function PhonePhotoPage() {
@@ -63,8 +63,8 @@ export function PhonePhotoPage() {
   if (token === null || (info.error instanceof ApiFailure && info.error.status === 404)) {
     return (
       <Screen>
-        <Message icon={TriangleAlert} title="Ссылка устарела">
-          Отсканируйте QR-код на компьютере ещё раз — в карточке товара нажмите «Снять телефоном».
+        <Message icon={TriangleAlert} title={t.phonePhoto.expired.title}>
+          {t.phonePhoto.expired.body}
         </Message>
       </Screen>
     );
@@ -72,11 +72,11 @@ export function PhonePhotoPage() {
   if (info.isError) {
     return (
       <Screen>
-        <Message icon={TriangleAlert} title="Не открылось">
+        <Message icon={TriangleAlert} title={t.phonePhoto.notOpened}>
           {phoneError(info.error)}
         </Message>
         <Button className="w-full" onClick={() => void info.refetch()}>
-          Повторить
+          {t.common.retry}
         </Button>
       </Screen>
     );
@@ -95,7 +95,7 @@ export function PhonePhotoPage() {
 
 function Screen({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-xl bg-canvas px-lg py-xl text-ink">
+    <main className="mx-auto flex min-h-dvh w-full max-w-phone-page flex-col gap-xl bg-canvas px-lg py-xl text-ink">
       {children}
     </main>
   );
@@ -115,7 +115,7 @@ function Message({
       className="flex flex-1 flex-col items-center justify-center gap-md text-center"
       role="status"
     >
-      <Icon className="size-[48px] text-mute" aria-hidden="true" />
+      <Icon className="size-phone-icon text-mute" aria-hidden="true" />
       <h1 className="text-title">{title}</h1>
       <p className="text-body text-mute">{children}</p>
     </div>
@@ -166,14 +166,14 @@ function Uploader({
     return (
       <Screen>
         {expired ? (
-          <Message icon={TriangleAlert} title="Ссылка устарела">
-            Отсканируйте QR-код на компьютере ещё раз.
+          <Message icon={TriangleAlert} title={t.phonePhoto.expired.title}>
+            {t.phonePhoto.expired.bodyShort}
           </Message>
         ) : (
-          <Message icon={CircleCheck} title="Готово">
+          <Message icon={CircleCheck} title={t.common.done}>
             {sent.length > 0
-              ? `Фото уже в карточке товара на компьютере: ${sent.length}.`
-              : "Можно закрыть эту страницу."}
+              ? t.phonePhoto.finished.sent(sent.length)
+              : t.phonePhoto.finished.nothing}
           </Message>
         )}
       </Screen>
@@ -185,8 +185,8 @@ function Uploader({
   const error = send.isError && !expired && !limit ? phoneError(send.error) : null;
   const retry =
     error && lastFile ? (
-      <Button className="h-[64px] w-full text-heading" onClick={() => send.mutate(lastFile)}>
-        Отправить ещё раз
+      <Button className="h-phone-action w-full text-heading" onClick={() => send.mutate(lastFile)}>
+        {t.phonePhoto.retrySend}
       </Button>
     ) : null;
   const inputs = (
@@ -220,22 +220,22 @@ function Uploader({
       </header>
       {inputs}
       {left === 0 && sent.length === 0 ? (
-        <Message icon={CircleCheck} title="Больше фото не нужно">
-          У товара уже 10 фото. Лишнее можно убрать в карточке на компьютере.
+        <Message icon={CircleCheck} title={t.phonePhoto.limit.title}>
+          {t.phonePhoto.limit.body(PRODUCTS.photosPerProduct)}
         </Message>
       ) : sent.length === 0 ? (
         <button
           type="button"
           disabled={busy}
           onClick={() => camera.current?.click()}
-          className="flex min-h-[55dvh] flex-col items-center justify-center gap-md rounded-xl bg-brand text-on-brand focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink active:bg-brand-pressed disabled:opacity-80"
+          className="flex min-h-phone-shoot flex-col items-center justify-center gap-md rounded-xl bg-brand text-on-brand focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink active:bg-brand-pressed disabled:opacity-80"
         >
-          {busy ? <Spinner /> : <Camera className="size-[64px]" aria-hidden="true" />}
-          <span className="text-title">{busy ? "Загружаем фото…" : "Сфотографировать"}</span>
+          {busy ? <Spinner /> : <Camera className="size-phone-shoot-icon" aria-hidden="true" />}
+          <span className="text-title">{busy ? t.phonePhoto.uploading : t.phonePhoto.shoot}</span>
         </button>
       ) : (
         <>
-          <ul className="grid grid-cols-3 gap-sm" aria-label="Отправленные фото">
+          <ul className="grid grid-cols-3 gap-sm" aria-label={t.phonePhoto.sentList}>
             {sent.map((p, i) => (
               <li
                 key={`${i}-${p.thumb.length}`}
@@ -243,34 +243,34 @@ function Uploader({
               >
                 <img
                   src={`data:image/webp;base64,${p.thumb}`}
-                  alt={`Фото ${i + 1}`}
+                  alt={t.phonePhoto.photoAlt(i + 1)}
                   className="size-full object-cover"
                 />
               </li>
             ))}
           </ul>
           <p className="text-body" role="status">
-            Отправлено: {sent.length}. Фото уже в карточке товара на компьютере.
-            {left === 0 ? " Больше добавить нельзя — у товара 10 фото." : ""}
+            {t.phonePhoto.sentSummary(sent.length)}
+            {left === 0 ? t.phonePhoto.noMore(PRODUCTS.photosPerProduct) : ""}
           </p>
           {retry ??
             (left > 0 ? (
               <Button
-                className="h-[64px] w-full text-heading"
+                className="h-phone-action w-full text-heading"
                 disabled={busy}
                 onClick={() => camera.current?.click()}
               >
                 {busy ? <Spinner /> : <Camera aria-hidden="true" />}
-                {busy ? "Загружаем…" : "Ещё фото"}
+                {busy ? t.common.loading : t.phonePhoto.morePhoto}
               </Button>
             ) : null)}
           <Button
             variant="soft"
-            className="h-[56px] w-full"
+            className="h-phone-button w-full"
             disabled={busy}
             onClick={() => setFinished(true)}
           >
-            Готово
+            {t.common.done}
           </Button>
         </>
       )}
@@ -288,7 +288,7 @@ function Uploader({
           onClick={() => gallery.current?.click()}
         >
           <Images aria-hidden="true" />
-          Выбрать из галереи
+          {t.phonePhoto.fromGallery}
         </Button>
       ) : null}
     </Screen>

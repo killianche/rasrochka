@@ -1,4 +1,6 @@
 // График платежей (04 §5): n платежей раз в месяц, сумма графика = остатку (D-027).
+
+import { t } from "@rasrochka/texts";
 import { CoreError, invalidArgument } from "../errors";
 import { formatRub } from "../format";
 import { addMonths, parseDueDate } from "./due-date";
@@ -11,10 +13,10 @@ export type ScheduleSource = Pick<Quote, "termMonths" | "regular" | "last" | "re
 /** График от даты первого платежа: последний платёж — `last`, остальные — `regular`. */
 export function schedule(q: ScheduleSource, firstDue: string): InstallmentRow[] {
   if (!Number.isSafeInteger(q.termMonths) || q.termMonths < 1) {
-    throw invalidArgument(`Число платежей — целое от 1, получено ${q.termMonths}`);
+    throw invalidArgument(t.core.calc.paymentsInteger(q.termMonths));
   }
   if (q.last <= 0n || q.last > q.regular) {
-    throw invalidArgument("Последний платёж должен быть больше нуля и не больше обычного");
+    throw invalidArgument(t.core.calc.lastPayment);
   }
   const start = parseDueDate(firstDue);
   const rows: InstallmentRow[] = [];
@@ -26,7 +28,7 @@ export function schedule(q: ScheduleSource, firstDue: string): InstallmentRow[] 
   if (sum !== q.remaining) {
     throw new CoreError(
       "schedule_sum_mismatch",
-      `Сумма графика ${formatRub(sum)} не равна остатку ${formatRub(q.remaining)}`,
+      t.core.calc.scheduleSum(formatRub(sum), formatRub(q.remaining)),
     );
   }
   return rows;

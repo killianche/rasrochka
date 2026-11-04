@@ -1,4 +1,6 @@
 // Даты платежей: строка YYYY-MM-DD без времени и зоны (04 §10), день 1–28 (D-021).
+
+import { t } from "@rasrochka/texts";
 import { CoreError } from "../errors";
 
 interface DueDate {
@@ -15,13 +17,10 @@ export function parseDueDate(text: string): DueDate {
   const month = Number(match?.[2]);
   const day = Number(match?.[3]);
   if (!match || month < 1 || month > 12) {
-    throw new CoreError("invalid_date", `Дата платежа должна быть в виде ГГГГ-ММ-ДД: ${text}`);
+    throw new CoreError("invalid_date", t.core.dueDate.format(text));
   }
   if (day < 1 || day > 28) {
-    throw new CoreError(
-      "due_day_out_of_range",
-      "День платежа — с 1 по 28, чтобы дата не прыгала по концу месяца",
-    );
+    throw new CoreError("due_day_out_of_range", t.core.dueDate.day);
   }
   return { year, month, day };
 }

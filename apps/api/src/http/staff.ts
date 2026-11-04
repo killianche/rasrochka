@@ -1,6 +1,9 @@
 // Кто работает в маршрутах магазина: сотрудник выбранного магазина в
 // бизнес-кабинете и его роль (03 §2). RLS отделяет магазины друг от друга,
-// а права ролей проверяются здесь — в коде (CLAUDE.md: «RLS + проверка прав»).
+// а права ролей — матрица @rasrochka/rules через config.action маршрута
+// (http/permissions.ts; CLAUDE.md: «RLS + проверка прав»).
+
+import { t } from "@rasrochka/texts";
 import type { RequestAuth } from "../auth/service";
 import { ApiError } from "./errors";
 
@@ -15,19 +18,7 @@ export interface Staff {
 /** Сотрудник выбранного магазина; иначе 403 «выберите магазин». */
 export function staffOf(auth: RequestAuth): Staff {
   if (auth.surface !== "business" || auth.orgId === null || auth.role === null) {
-    throw new ApiError(403, "org.required", "Сначала выберите магазин");
+    throw new ApiError(403, "org.required", t.api.org.required);
   }
   return { orgId: auth.orgId, userId: auth.userId, role: auth.role };
-}
-
-/** Только перечисленные роли; текст отказа — что это за действие. */
-export function staffWithRole(
-  auth: RequestAuth,
-  roles: readonly OrgRole[],
-  code: string,
-  message: string,
-): Staff {
-  const staff = staffOf(auth);
-  if (!roles.includes(staff.role)) throw new ApiError(403, code, message);
-  return staff;
 }

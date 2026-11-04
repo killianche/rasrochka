@@ -5,6 +5,7 @@
 // 320 px для списка — как у фото, загруженных руками. Фото одного товара —
 // по порядку (первое — главное), разные товары — параллельно.
 import { createHash, randomUUID } from "node:crypto";
+import { t } from "@rasrochka/texts";
 import { and, eq, sql } from "drizzle-orm";
 import type { FastifyBaseLogger } from "fastify";
 import sharp from "sharp";
@@ -42,7 +43,7 @@ export async function resizeForCatalog(bytes: Buffer): Promise<{ main: Buffer; t
     ]);
     return { main, thumb };
   } catch {
-    throw new PhotoFetchError("Фото по ссылке не открылось: файл повреждён или слишком большой");
+    throw new PhotoFetchError(t.api.photoFetch.broken);
   }
 }
 
@@ -146,13 +147,14 @@ export class PhotoImporter {
         if ((have?.count ?? 0) >= 10) return "full" as const;
         return "ok" as const;
       });
-      if (state === "missing") return await this.finish(task, "skipped", "Товара больше нет");
+      if (state === "missing")
+        return await this.finish(task, "skipped", t.api.photoFetch.productGone);
       if (state === "same") return await this.finish(task, "done");
-      if (state === "full") return await this.finish(task, "skipped", "У товара уже 10 фото");
+      if (state === "full") return await this.finish(task, "skipped", t.api.photoFetch.limit());
 
       const bytes = await fetcher.fetch(task.url);
       if (sniffImage(bytes) === null) {
-        throw new PhotoFetchError("По ссылке не фото. Подойдут JPEG, PNG или WebP");
+        throw new PhotoFetchError(t.api.photoFetch.notImage);
       }
       const { main, thumb } = await resizeForCatalog(bytes);
 
@@ -167,7 +169,7 @@ export class PhotoImporter {
           .update(importPhotos)
           .set({
             status: product ? "done" : "skipped",
-            error: product ? null : "Товара больше нет",
+            error: product ? null : t.api.photoFetch.productGone,
             updatedAt: sql`now()`,
             lockedAt: null,
           })
@@ -204,11 +206,11 @@ export class PhotoImporter {
       const known = error instanceof PhotoFetchError;
       const limit =
         (error as { code?: string; cause?: { code?: string } })?.cause?.code === "RS413";
-      if (limit) return await this.finish(task, "skipped", "У товара уже 10 фото");
+      if (limit) return await this.finish(task, "skipped", t.api.photoFetch.limit());
       if (!known) this.deps.logger.warn({ err: error, task: task.id }, "фото по ссылке");
       // Временный сбой (сеть, 5xx) — задача остаётся «в работе» и через 5 минут
       // выдаётся снова (claim_import_photos; после трёх попыток — «не удалось»).
-      const message = known ? error.message : "Не получилось сохранить фото";
+      const message = known ? error.message : t.api.photoFetch.saveFailed;
       if (known && error.retry) {
         await withRlsContext(db, this.ctx(task), (tx) =>
           tx

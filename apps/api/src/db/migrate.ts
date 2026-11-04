@@ -1,6 +1,7 @@
 // Применение миграций db/migrations и включение входа для роли API.
 import { createHash, createHmac, pbkdf2Sync, randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { sqlRules } from "@rasrochka/rules";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
@@ -25,9 +26,16 @@ export async function runMigrations(options: MigrateOptions): Promise<void> {
   const client = new pg.Client({ connectionString: options.migrationUrl });
   await client.connect();
   try {
+    // Правила — и до миграций (если функция уже есть): пока идут миграции,
+    // база работает по свежим правилам, а не по пустым (окна «всё закрыто» нет).
+    const { rows } = await client.query<{ exists: boolean }>(
+      "select to_regprocedure('public.app_rules()') is not null as exists",
+    );
+    if (rows[0]?.exists) await writeRules(client);
     await migrate(drizzle({ client }), {
       migrationsFolder: options.migrationsFolder ?? MIGRATIONS_DIR,
     });
+    await writeRules(client);
     // В базу уходит готовый SCRAM-хэш: открытого пароля нет ни в SQL, ни в логе
     // PostgreSQL. ALTER ROLE не принимает параметры — хэш экранируется литералом.
     const verifier = scramSha256Verifier(options.appRolePassword);
@@ -37,6 +45,21 @@ export async function runMigrations(options: MigrateOptions): Promise<void> {
   } finally {
     await client.end();
   }
+}
+
+/**
+ * Правила из packages/rules — в функцию public.app_rules() (миграция 0013):
+ * роли, статусы магазина и лимиты, которые проверяет база. Каждый запуск
+ * перезаписывает тело, поэтому смена правила в модуле доходит до базы с
+ * ближайшим db:migrate (выкладка демо и прода делает его всегда).
+ */
+export async function writeRules(client: pg.Client): Promise<void> {
+  const json = client.escapeLiteral(JSON.stringify(sqlRules()));
+  await client.query(
+    `create or replace function public.app_rules() returns jsonb
+     language sql stable set search_path = pg_catalog, pg_temp
+     as $rules$ select ${json}::jsonb $rules$`,
+  );
 }
 
 /**

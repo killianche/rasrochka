@@ -1,0 +1,25 @@
+{
+  "name": "@rasrochka/texts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Все тексты интерфейса: один каталог на язык для веба, приложений и API (D-073)",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@rasrochka/rules": "workspace:*"
+  },
+  "devDependencies": {
+    "@rasrochka/config": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,6 +1,7 @@
 // Выбор магазина после входа, если человек работает в нескольких — или если
 // его магазин закрыли. Заблокированный магазин виден, но не выбирается (Б-1):
 // владельцу — причина от админа платформы.
+import { t } from "@rasrochka/texts";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { ChevronRight, LogOut } from "lucide-react";
 import { ORG_ROLE_LABEL } from "@/access/sections";
@@ -24,15 +25,19 @@ export function OrgPicker({
   const open = orgs.filter((org) => org.status !== "blocked");
   const lead =
     open.length === 0
-      ? "Магазин, в котором вы работаете, заблокирован администрацией платформы."
+      ? t.shell.orgPicker.allBlocked
       : lostOrg === "auth.org_blocked"
-        ? "Магазин, в котором вы работали, заблокирован администрацией платформы. Выберите другой."
+        ? t.shell.orgPicker.lostBlocked
         : lostOrg === "auth.org_forbidden"
-          ? "Вас больше нет среди сотрудников прежнего магазина. Выберите другой."
-          : "Вы работаете в нескольких магазинах.";
+          ? t.shell.orgPicker.lostForbidden
+          : t.shell.orgPicker.several;
   return (
     <AuthLayout>
-      <StepHeader title={open.length === 0 ? "Магазин недоступен" : "Выберите магазин"}>
+      <StepHeader
+        title={
+          open.length === 0 ? t.shell.orgPicker.unavailableTitle : t.shell.orgPicker.chooseTitle
+        }
+      >
         {lead}
       </StepHeader>
       <ul className="rise flex flex-col overflow-hidden rounded-lg bg-surface [--rise-step:1]">
@@ -53,7 +58,9 @@ export function OrgPicker({
                   </span>
                   <span className="text-small text-mute">{ORG_ROLE_LABEL[org.role]}</span>
                   {blocked && org.reviewNote ? (
-                    <span className="text-small text-mute">Причина: «{org.reviewNote}»</span>
+                    <span className="text-small text-mute">
+                      {t.common.reasonQuoted(org.reviewNote)}
+                    </span>
                   ) : null}
                 </span>
                 <OrgStatusBadge status={org.status} />
@@ -66,15 +73,12 @@ export function OrgPicker({
         })}
       </ul>
       {open.length === 0 ? (
-        <p className="text-small text-mute">
-          Если это ошибка, напишите в поддержку платформы. Договоры и платежи клиентов магазина
-          сохранены.
-        </p>
+        <p className="text-small text-mute">{t.shell.orgPicker.blockedHelp}</p>
       ) : null}
       {message ? <FormAlert>{message}</FormAlert> : null}
       <Button variant="ghost" className="w-full" onClick={() => void signOut()}>
         <LogOut aria-hidden="true" />
-        Выйти
+        {t.common.logout}
       </Button>
     </AuthLayout>
   );

@@ -4,6 +4,7 @@
 // предупреждения не мешают, кроме двух защит: цена меняется больше чем вдвое
 // и «такое название уже есть» — их загружаем только после подтверждения.
 import type { ImportField, ImportIssue, ImportStats } from "@rasrochka/contracts";
+import { foldYo, t } from "@rasrochka/texts";
 import type { Cell } from "./sheet";
 import {
   type Parsed,
@@ -72,27 +73,12 @@ export interface PlannedRow {
 }
 
 /** Общий текст группы — в отчёте «что исправить» одинаковые ошибки не повторяются 59 раз. */
-const GROUP_TEXT: Record<string, string> = {
-  title_missing: "Нет названия. Впишите, как на ценнике: бренд, модель, цвет",
-  title_long: "Название длиннее 200 символов. Сократите его",
-  price_missing: "Нет цены. Для нового товара нужна цена при оплате сразу",
-  price_invalid: "Цена не прочиталась. Оставьте только число, например 45990",
-  sku_long: "Артикул длиннее 40 символов. Сократите его",
-  sku_repeat: "Артикул повторяется в нескольких строках. Оставьте одну строку с этим артикулом",
-  product_repeat: "Этот товар уже есть в файле выше (тот же штрихкод). Оставьте одну строку",
-  barcode_invalid: "Штрихкод не прочитался: нужно от 8 до 14 цифр",
-  stock_invalid: "Наличие не прочиталось: «в наличии», «под заказ» или «нет»",
-  installment_invalid: "Рассрочка не прочиталась: «да» или «нет»",
-  price_jump:
-    "Цена изменится больше чем вдвое. Проверьте: возможно, указаны копейки или не та колонка. Загрузим, только если подтвердите",
-  same_title:
-    "Товар с таким же названием уже есть, а артикула в строке нет. Чтобы не было двойников, пропустим — или загрузите как новые",
-  photo_link: "Часть ссылок на фото не подойдёт — эти фото не загрузятся",
-  description_cut: "Описание длиннее 5 000 символов — обрежем",
-  restore: "Эти товары были в архиве — вернутся с новыми данными",
-  groups: "Строки без цены и артикула похожи на названия групп — пропустим их",
-  hidden_rows: "В файле есть скрытые строки — они тоже загрузятся",
-};
+const GROUP_TEXT: Record<string, string> = Object.fromEntries(
+  Object.entries(t.api.importRows.group).map(([code, text]) => [
+    code,
+    typeof text === "function" ? text() : text,
+  ]),
+);
 
 export interface Plan {
   rows: PlannedRow[];
@@ -100,8 +86,7 @@ export interface Plan {
   issues: ImportIssue[];
 }
 
-const normTitle = (title: string) =>
-  title.toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
+const normTitle = (title: string) => foldYo(title.toLowerCase()).replace(/\s+/g, " ").trim();
 const normSku = (sku: string) => sku.toLowerCase();
 
 /** Подсказка второй строки нашего шаблона — не товар. */
@@ -211,7 +196,7 @@ export function planRows(input: {
       const parsed = parseDescription(descriptionCell);
       description = parsed.value;
       if (parsed.cut)
-        warn("description_cut", "description", "Описание длиннее 5 000 символов — обрежем");
+        warn("description_cut", "description", t.api.importRows.group.description_cut());
     }
     let photos: string[] | undefined;
     const photoCell = at(row, "photos");
@@ -224,11 +209,7 @@ export function planRows(input: {
     if (sku) {
       const repeated = skuRows.get(normSku(sku)) ?? [];
       if (repeated.length > 1) {
-        err(
-          "sku_repeat",
-          "sku",
-          `Артикул ${sku} повторяется в строках ${repeated.join(", ")}. Оставьте одну строку`,
-        );
+        err("sku_repeat", "sku", t.api.importRows.skuRepeatRows(sku, repeated.join(", ")));
       }
     }
 
@@ -242,7 +223,7 @@ export function planRows(input: {
     if (match) {
       const first = seenProducts.get(match.id);
       if (first !== undefined && !issues.some((i) => i.code === "sku_repeat")) {
-        err("product_repeat", null, `Этот товар уже есть в строке ${first}. Оставьте одну строку`);
+        err("product_repeat", null, t.api.importRows.productRepeatRow(first));
       } else seenProducts.set(match.id, rowNo);
     }
 
@@ -259,20 +240,14 @@ export function planRows(input: {
     }
 
     if (match === undefined) {
-      if (title === undefined)
-        err("title_missing", "title", "Нет названия. Впишите, как на ценнике: бренд, модель, цвет");
-      if (price === undefined)
-        err("price_missing", "price", "Нет цены. Для нового товара нужна цена при оплате сразу");
+      if (title === undefined) err("title_missing", "title", t.api.importRows.group.title_missing);
+      if (price === undefined) err("price_missing", "price", t.api.importRows.group.price_missing);
       if (title === undefined || price === undefined) {
         return { ...base, action: "error", after: null, before: null };
       }
       const sameTitle = !sku && !barcode && byTitle.has(normTitle(title));
       if (sameTitle) {
-        warn(
-          "same_title",
-          "title",
-          "Товар с таким же названием уже есть. Без подтверждения пропустим, чтобы не было двойника",
-        );
+        warn("same_title", "title", t.api.importRows.sameTitleSkip);
       }
       return {
         ...base,
@@ -312,7 +287,7 @@ export function planRows(input: {
     }
     if (match.archived) {
       after.restore = true;
-      warn("restore", null, "Товар был в архиве — вернётся", "info");
+      warn("restore", null, t.api.importRows.archivedRestore, "info");
     }
     if (photos?.length) after.photos = photos;
     const { id: _id, ...before } = match;
@@ -327,7 +302,7 @@ export function planRows(input: {
       warn(
         "price_jump",
         "price",
-        `Цена ${rub(match.priceKop)} → ${rub(after.priceKop as number)}: больше чем вдвое. Проверьте, не указаны ли копейки`,
+        t.api.importRows.priceJump(rub(match.priceKop), rub(after.priceKop as number)),
       );
     }
     return { ...base, action: "update", after, before, priceJump };

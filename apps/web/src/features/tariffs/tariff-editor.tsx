@@ -3,7 +3,8 @@
 // расчёта»; справа — живой пример «Как увидит клиент» (ядро в браузере).
 // Одно главное действие — «Сохранить» внизу. Введённое не теряется: ошибка
 // сохранения оставляет форму как есть, уход со страницы спрашивает.
-import { formatRub, type TermOption } from "@rasrochka/core";
+import { formatRub, TERM_MIN, type TermOption } from "@rasrochka/core";
+import { t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ChevronDown, Plus, X } from "lucide-react";
@@ -86,15 +87,7 @@ function ExistingTariff({ id }: { id: string }) {
   return <PageSkeleton />;
 }
 
-const MODE_LABEL: Record<MarkupMode, { title: string; hint: string }> = {
-  table: { title: "Своя наценка на каждый срок", hint: "Так считают чаще всего" },
-  per_month: { title: "Одинаковая наценка за каждый месяц", hint: "Срок дольше — наценка больше" },
-  linear: { title: "Наценка сразу и ещё за каждый месяц", hint: "Например, 9 ₽ и по 3 ₽ за месяц" },
-  price_ranges: {
-    title: "Сумма в рублях по цене товара",
-    hint: "Например, до 20 000 ₽ — плюс 3 000 ₽ за 4 месяца",
-  },
-};
+const MODE_LABEL: Record<MarkupMode, { title: string; hint: string }> = t.tariffs.editor.mode;
 
 function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
   const queryClient = useQueryClient();
@@ -117,8 +110,7 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
   const chosen = picked ?? stored.data ?? [];
   unsaved.current = draft !== base || picked !== null;
   useBlocker({
-    shouldBlockFn: () =>
-      unsaved.current && !window.confirm("Изменения не сохранены. Уйти без сохранения?"),
+    shouldBlockFn: () => unsaved.current && !window.confirm(t.tariffs.editor.leaveConfirm),
     enableBeforeUnload: () => unsaved.current,
   });
 
@@ -213,18 +205,18 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
           className="-ml-xs flex w-fit items-center gap-xs text-small text-mute hover:text-ink"
         >
           <ArrowLeft className="size-icon-sm" aria-hidden="true" />
-          Условия рассрочки
+          {t.domain.installment.tariffs}
         </Link>
-        <h1 className="text-title">{draft.name.trim() || "Новые условия"}</h1>
+        <h1 className="text-title">{draft.name.trim() || t.tariffs.editor.newTitle}</h1>
       </div>
 
-      <div className="grid items-start gap-xl lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
+      <div className="grid items-start gap-xl lg:grid-cols-tariff-editor">
         <div className="flex min-w-0 flex-col gap-lg">
-          <Card title="Название">
+          <Card title={t.common.fields.name}>
             <TextField
               id="name"
-              label="Как назвать эти условия"
-              hint="Клиент увидит это название, например «Основные» или «Без первого взноса»"
+              label={t.tariffs.editor.name.label}
+              hint={t.tariffs.editor.name.hint}
               value={draft.name}
               error={errors.name}
               maxLength={60}
@@ -232,14 +224,14 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
             />
           </Card>
 
-          <Card title="Для каких товаров">
+          <Card title={t.tariffs.editor.appliesTo.title}>
             <Chips
               id="appliesTo"
-              label="Для каких товаров"
+              label={t.tariffs.editor.appliesTo.title}
               value={draft.appliesTo}
               options={[
-                { value: "all" as const, label: "Для всех товаров" },
-                { value: "selected" as const, label: "Только для выбранных" },
+                { value: "all" as const, label: t.tariffs.editor.appliesTo.all },
+                { value: "selected" as const, label: t.tariffs.editor.appliesTo.selected },
               ]}
               onChange={(appliesTo) => update({ appliesTo })}
             />
@@ -247,14 +239,14 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
               productsLoading ? (
                 stored.isError ? (
                   <div className="flex flex-wrap items-center gap-md">
-                    <FormAlert>Список товаров не загрузился.</FormAlert>
+                    <FormAlert>{t.tariffs.editor.appliesTo.loadFailed}</FormAlert>
                     <Button type="button" variant="soft" onClick={() => void stored.refetch()}>
-                      Повторить
+                      {t.common.retry}
                     </Button>
                   </div>
                 ) : (
                   <div className="flex items-center gap-sm text-small text-mute">
-                    <Spinner /> Загружаем выбранные товары…
+                    <Spinner /> {t.tariffs.editor.appliesTo.loading}
                   </div>
                 )
               ) : (
@@ -263,21 +255,15 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
                   onChange={setPicked}
                   priceMinKop={parseRubles(draft.priceMin)}
                   priceMaxKop={parseRubles(draft.priceMax)}
-                  error={attempted && noProducts ? "Выберите хотя бы один товар" : undefined}
+                  error={attempted && noProducts ? t.tariffs.editor.appliesTo.required : undefined}
                 />
               )
             ) : (
-              <p className="text-small text-mute">
-                Подходят всем товарам, цена которых в границах этих условий, — кроме товаров,
-                выбранных в особых условиях.
-              </p>
+              <p className="text-small text-mute">{t.tariffs.editor.appliesTo.allText}</p>
             )}
           </Card>
 
-          <Card
-            title="Сроки и наценка"
-            text="Сколько рублей вы добавляете к каждым 100 ₽, которые клиент выплачивает частями. Клиент увидит только сумму в рублях."
-          >
+          <Card title={t.tariffs.editor.markup.title} text={t.tariffs.editor.markup.text}>
             <TermPicker
               terms={draft.terms}
               error={errors.terms}
@@ -295,25 +281,23 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
                 <FormAlert live={false}>{errors.markup}</FormAlert>
               </div>
             ) : null}
-            <p className="text-small text-mute">
-              Меньше 3 месяцев нельзя — так требуют правила площадки.
-            </p>
+            <p className="text-small text-mute">{t.tariffs.editor.markup.termMin(TERM_MIN)}</p>
           </Card>
 
-          <Card title="Первый взнос">
+          <Card title={t.domain.installment.downPayment}>
             <div className="grid gap-md sm:grid-cols-2">
               <SuffixField
                 id="downMin"
-                label="Не меньше"
-                suffix="₽ с каждых 100 ₽"
+                label={t.tariffs.editor.down.min}
+                suffix={t.tariffs.per100}
                 value={draft.downMin}
                 error={errors.downMin}
                 onChange={(downMin) => update({ downMin })}
               />
               <SuffixField
                 id="downMax"
-                label="Не больше"
-                suffix="₽ с каждых 100 ₽"
+                label={t.tariffs.editor.down.max}
+                suffix={t.tariffs.per100}
                 value={draft.downMax}
                 error={errors.downMax}
                 onChange={(downMax) => update({ downMax })}
@@ -324,16 +308,19 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
               checked={draft.allowZeroDown}
               onChange={(allowZeroDown) => update({ allowZeroDown })}
             >
-              Можно без первого взноса
+              {t.tariffs.editor.down.zeroAllowed}
             </Check>
           </Card>
 
-          <Card title="Круглый платёж">
+          <Card title={t.tariffs.editor.round.title}>
             <Chips
               id="paymentRound"
-              label="Округлять платёж"
+              label={t.tariffs.editor.round.label}
               value={draft.paymentRound}
-              options={PAYMENT_ROUNDS.map((kop) => ({ value: kop, label: `до ${kop / 100} ₽` }))}
+              options={PAYMENT_ROUNDS.map((kop) => ({
+                value: kop,
+                label: t.tariffs.editor.round.option(kop / 100),
+              }))}
               onChange={(paymentRound) => update({ paymentRound })}
             />
             <RoundHint options={options} term={term} />
@@ -362,24 +349,18 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
           {general ? (
             <FormAlert>{general}</FormAlert>
           ) : attempted && (validation.body === null || noProducts) ? (
-            <FormAlert>Проверьте поля, отмеченные красным</FormAlert>
+            <FormAlert>{t.tariffs.editor.checkFields}</FormAlert>
           ) : (
-            <p className="text-small text-mute">
-              Новые условия — только для новых рассрочек. Подписанные договоры не меняются.
-            </p>
+            <p className="text-small text-mute">{t.tariffs.editor.onlyNew}</p>
           )}
         </div>
         {writable ? (
-          <Button
-            type="submit"
-            disabled={save.isPending || productsLoading}
-            className="min-w-[200px]"
-          >
+          <Button type="submit" disabled={save.isPending || productsLoading} className="min-w-save">
             {save.isPending ? <Spinner /> : null}
-            {save.isPending ? "Сохраняем" : "Сохранить"}
+            {save.isPending ? t.tariffs.editor.saving : t.common.save}
           </Button>
         ) : (
-          <p className="text-small-strong">Магазин только для просмотра — сохранить нельзя</p>
+          <p className="text-small-strong">{t.tariffs.editor.readOnly}</p>
         )}
       </div>
     </form>
@@ -515,7 +496,7 @@ function SuffixField({
           aria-invalid={error ? true : undefined}
           aria-label={label ? undefined : srLabel}
           aria-describedby={[suffixId, error ? `${dom}-message` : null].filter(Boolean).join(" ")}
-          className="tabular h-full w-0 min-w-[3ch] flex-1 bg-transparent text-body text-ink outline-none"
+          className="tabular h-full w-0 min-w-digits flex-1 bg-transparent text-body text-ink outline-none"
         />
         <span id={suffixId} className="shrink-0 text-small text-mute">
           {suffix}
@@ -538,12 +519,12 @@ function TermPicker({
   const toggle = (term: number) =>
     onChange(
       terms.includes(term)
-        ? terms.filter((t) => t !== term)
+        ? terms.filter((x) => x !== term)
         : [...terms, term].sort((a, b) => a - b),
     );
   return (
     <fieldset className="flex flex-col gap-sm" id="terms" tabIndex={-1}>
-      <legend className="mb-sm text-small-strong">На какие сроки</legend>
+      <legend className="mb-sm text-small-strong">{t.tariffs.editor.markup.termsLegend}</legend>
       <div className="flex flex-wrap gap-sm">
         {TERM_CHOICES.map((term) => {
           const on = terms.includes(term);
@@ -553,13 +534,13 @@ function TermPicker({
               type="button"
               aria-pressed={on}
               onClick={() => toggle(term)}
-              className={`h-touch min-w-[72px] cursor-pointer rounded-full border px-lg text-small-strong transition-colors ${
+              className={`h-touch min-w-term cursor-pointer rounded-full border px-lg text-small-strong transition-colors ${
                 on
                   ? "border-brand bg-brand-soft text-brand-soft-ink"
                   : "border-outline bg-canvas text-ink hover:bg-surface-pressed"
               }`}
             >
-              {term} мес
+              {t.tariffs.monthsShort(term)}
             </button>
           );
         })}
@@ -582,7 +563,7 @@ function MarkupInputs({
   priceLabel: string | null;
   update: (patch: Partial<TariffDraft>) => void;
 }) {
-  const per100 = "₽ с каждых 100 ₽";
+  const per100 = t.tariffs.per100;
   switch (draft.mode) {
     case "table": {
       const coef = draft.tableInput === "coef";
@@ -591,28 +572,25 @@ function MarkupInputs({
           {draft.terms.map((term) => {
             const m = markupForTerm(options, term);
             return (
-              <li
-                key={term}
-                className="grid items-start gap-sm py-md sm:grid-cols-[120px_minmax(0,1fr)]"
-              >
+              <li key={term} className="grid items-start gap-sm py-md sm:grid-cols-term-row">
                 <label
                   htmlFor={fieldId(`markup.${term}`)}
                   className="text-body-strong sm:flex sm:h-input sm:items-center"
                 >
                   {term} {monthsWord(term)}
                 </label>
-                <div className="max-w-[320px]">
+                <div className="max-w-markup">
                   <SuffixField
                     id={`markup.${term}`}
                     prefix={coef ? "×" : "+"}
-                    suffix={coef ? "к сумме частями" : per100}
+                    suffix={coef ? t.tariffs.editor.markup.coefSuffix : per100}
                     value={draft.table[term] ?? ""}
                     error={errors[`markup.${term}`]}
                     onChange={(text) => update({ table: { ...draft.table, [term]: text } })}
                     hint={
                       m !== null && priceLabel ? (
                         <p className="text-small text-mute tabular">
-                          +{formatRub(m)} к товару за {priceLabel}
+                          {t.tariffs.editor.markup.forProduct(formatRub(m), priceLabel)}
                         </p>
                       ) : undefined
                     }
@@ -628,7 +606,7 @@ function MarkupInputs({
       return (
         <SuffixField
           id="perMonth"
-          label="За каждый месяц"
+          label={t.tariffs.editor.markup.perMonth}
           prefix="+"
           suffix={per100}
           value={draft.perMonth}
@@ -641,7 +619,7 @@ function MarkupInputs({
         <div className="grid gap-md sm:grid-cols-2">
           <SuffixField
             id="linearBase"
-            label="Сразу"
+            label={t.tariffs.editor.markup.linearBase}
             prefix="+"
             suffix={per100}
             value={draft.linearBase}
@@ -650,7 +628,7 @@ function MarkupInputs({
           />
           <SuffixField
             id="linearPerMonth"
-            label="И за каждый месяц"
+            label={t.tariffs.editor.markup.linearPerMonth}
             prefix="+"
             suffix={per100}
             value={draft.linearPerMonth}
@@ -685,7 +663,7 @@ function RangesEditor({
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-sm">
             <SuffixField
               id={`range.${i}.from`}
-              label="Цена от"
+              label={t.tariffs.editor.markup.rangeFrom}
               suffix="₽"
               value={range.from}
               error={errors[`range.${i}.from`]}
@@ -693,7 +671,7 @@ function RangesEditor({
             />
             <SuffixField
               id={`range.${i}.to`}
-              label="до"
+              label={t.tariffs.editor.markup.to}
               suffix="₽"
               value={range.to}
               error={errors[`range.${i}.to`]}
@@ -704,7 +682,7 @@ function RangesEditor({
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label={`Удалить цены от ${range.from} до ${range.to}`}
+                aria-label={t.tariffs.editor.markup.removeRange(range.from, range.to)}
                 onClick={() => update({ ranges: draft.ranges.filter((_, j) => j !== i) })}
               >
                 <X aria-hidden="true" />
@@ -736,7 +714,7 @@ function RangesEditor({
         onClick={() => update({ ranges: [...draft.ranges, { from: "", to: "", amounts: {} }] })}
       >
         <Plus aria-hidden="true" />
-        Добавить цены
+        {t.tariffs.editor.markup.addRange}
       </Button>
     </div>
   );
@@ -817,8 +795,11 @@ function DownHint({
   if (!first?.ok || !priceLabel) return null;
   return (
     <p className="text-small text-mute tabular">
-      Для товара за {priceLabel} — взнос от {formatRub(first.quote.minDown)} до{" "}
-      {formatRub(first.quote.maxDown)}.
+      {t.tariffs.editor.down.hint(
+        priceLabel,
+        formatRub(first.quote.minDown),
+        formatRub(first.quote.maxDown),
+      )}
     </p>
   );
 }
@@ -830,8 +811,8 @@ function RoundHint({ options, term }: { options: TermOption[] | null; term: numb
   return (
     <p className="text-small text-mute tabular">
       {regular === last
-        ? `Все платежи по ${formatRub(regular)}.`
-        : `Удобно для наличных: платёж ${formatRub(regular)}, а последний — меньше, ${formatRub(last)}. Клиент не платит лишнего.`}
+        ? t.tariffs.editor.round.equal(formatRub(regular))
+        : t.tariffs.editor.round.lastSmaller(formatRub(regular), formatRub(last))}
     </p>
   );
 }
@@ -852,9 +833,9 @@ function Advanced({
     const parse = coef ? parsePer100 : parseCoef;
     const format = coef ? formatCoef : formatPer100;
     const table = Object.fromEntries(
-      Object.entries(draft.table).map(([t, text]) => {
+      Object.entries(draft.table).map(([key, text]) => {
         const bp = parse(text);
-        return [t, bp === null ? text : format(bp)];
+        return [key, bp === null ? text : format(bp)];
       }),
     );
     update({ tableInput: coef ? "coef" : "per100", table });
@@ -866,11 +847,13 @@ function Advanced({
           className="size-icon-md transition-transform group-open:rotate-180"
           aria-hidden="true"
         />
-        Другой способ расчёта и дополнительные условия
+        {t.tariffs.editor.advanced.summary}
       </summary>
       <div className="flex flex-col gap-xl px-xl pb-xl">
         <fieldset className="flex flex-col gap-sm">
-          <legend className="mb-sm text-small-strong">Как считать наценку</legend>
+          <legend className="mb-sm text-small-strong">
+            {t.tariffs.editor.advanced.modeLegend}
+          </legend>
           {(Object.keys(MODE_LABEL) as MarkupMode[]).map((mode) => (
             <label
               key={mode}
@@ -893,16 +876,18 @@ function Advanced({
 
         {draft.mode === "table" ? (
           <Check checked={draft.tableInput === "coef"} onChange={switchInput}>
-            Вводить коэффициентом: ×1,18 вместо «+18 ₽ с каждых 100 ₽»
+            {t.tariffs.editor.advanced.coefInput}
           </Check>
         ) : null}
 
         <fieldset className="flex flex-col gap-sm">
-          <legend className="mb-sm text-small-strong">От чего считать наценку</legend>
+          <legend className="mb-sm text-small-strong">
+            {t.tariffs.editor.advanced.baseLegend}
+          </legend>
           {(
             [
-              ["financed", "От суммы, которую клиент выплачивает частями (обычно)"],
-              ["price", "От всей цены товара"],
+              ["financed", t.tariffs.editor.advanced.baseFinanced],
+              ["price", t.tariffs.editor.advanced.basePrice],
             ] as const
           ).map(([value, label]) => (
             <label
@@ -926,7 +911,7 @@ function Advanced({
         <div className="grid gap-md sm:grid-cols-2">
           <SuffixField
             id="priceMin"
-            label="Цена товара от"
+            label={t.tariffs.editor.advanced.priceFrom}
             suffix="₽"
             value={draft.priceMin}
             error={errors.priceMin}
@@ -934,7 +919,7 @@ function Advanced({
           />
           <SuffixField
             id="priceMax"
-            label="до"
+            label={t.tariffs.editor.markup.to}
             suffix="₽"
             value={draft.priceMax}
             error={errors.priceMax}
@@ -943,39 +928,39 @@ function Advanced({
         </div>
         <SuffixField
           id="minMarkup"
-          label="Наценка не меньше"
+          label={t.tariffs.editor.advanced.minMarkup}
           suffix="₽"
           value={draft.minMarkup}
           error={errors.minMarkup}
           onChange={(minMarkup) => update({ minMarkup })}
-          hint={<p className="text-small text-mute">0 — без нижней границы</p>}
+          hint={<p className="text-small text-mute">{t.tariffs.editor.advanced.minMarkupHint}</p>}
         />
         <Check
           checked={draft.equalPayments}
           onChange={(equalPayments) => update({ equalPayments })}
         >
-          Все платежи одинаковые (последний не меньше)
+          {t.tariffs.editor.advanced.equalPayments}
         </Check>
         <div className="grid gap-md sm:grid-cols-2">
           <NumberSelect
             id="guarantors"
-            label="Сколько нужно поручителей"
+            label={t.tariffs.editor.advanced.guarantors}
             value={draft.guarantors}
             options={[0, 1, 2, 3]}
-            format={(n) => (n === 0 ? "Не нужны" : String(n))}
+            format={(n) => (n === 0 ? t.tariffs.editor.advanced.noGuarantors : String(n))}
             onChange={(guarantors) => update({ guarantors })}
           />
           <NumberSelect
             id="graceDays"
-            label="Через сколько дней платёж считается просроченным"
+            label={t.tariffs.editor.advanced.graceDays}
             value={draft.graceDays}
             options={Array.from({ length: 16 }, (_, i) => i)}
-            format={(n) => (n === 0 ? "Сразу" : `${n}`)}
+            format={(n) => (n === 0 ? t.tariffs.editor.advanced.immediately : `${n}`)}
             onChange={(graceDays) => update({ graceDays })}
           />
         </div>
         <Check checked={draft.isActive} onChange={(isActive) => update({ isActive })}>
-          Условия включены — их можно выбрать при оформлении
+          {t.tariffs.editor.advanced.active}
         </Check>
       </div>
     </details>
@@ -1055,29 +1040,31 @@ function Preview({
   const allFailed = options?.every((o) => !o.ok) === true;
   return (
     <aside
-      aria-label="Как увидит клиент"
+      aria-label={t.tariffs.editor.preview.title}
       className="flex flex-col gap-lg rounded-lg bg-surface p-xl lg:sticky lg:top-xl"
     >
-      <h2 className="text-heading">Как увидит клиент</h2>
+      <h2 className="text-heading">{t.tariffs.editor.preview.title}</h2>
       <div className="grid grid-cols-2 gap-sm">
         <SuffixField
           id="examplePrice"
-          label="Цена товара"
+          label={t.tariffs.editor.preview.price}
           suffix="₽"
           value={priceText}
           onChange={onPrice}
-          error={priceInvalid ? "Введите цену" : undefined}
+          error={priceInvalid ? t.tariffs.editor.preview.priceRequired : undefined}
         />
         <SuffixField
           id="exampleDown"
-          label="Взнос"
+          label={t.tariffs.editor.preview.down}
           suffix="₽"
           value={downText}
           onChange={onDown}
           error={downInvalid ? NUMBER_ONLY : undefined}
           hint={
             minDown ? (
-              <p className="text-small text-mute tabular">Пусто — наименьший: {minDown}</p>
+              <p className="text-small text-mute tabular">
+                {t.tariffs.editor.preview.downEmpty(minDown)}
+              </p>
             ) : undefined
           }
         />
@@ -1090,24 +1077,31 @@ function Preview({
           aria-live="polite"
         >
           <p className="text-small text-(--material-ink-secondary) tabular">
-            Товар за {formatRub(selected.quote.price)} на {selected.termMonths}{" "}
-            {monthsWord(selected.termMonths)}
+            {t.tariffs.editor.preview.product(
+              formatRub(selected.quote.price),
+              selected.termMonths,
+              monthsWord(selected.termMonths),
+            )}
           </p>
           <p className="text-display tabular">{formatRub(selected.quote.regular)}</p>
           <p className="text-small text-(--material-ink-secondary) tabular">
-            в месяц · {paymentsLine(selected)}
+            {t.tariffs.editor.preview.perMonth(paymentsLine(selected))}
           </p>
           <dl className="mt-sm grid grid-cols-3 gap-sm border-t border-(--material-ink)/15 pt-sm text-small tabular">
             <div>
-              <dt className="text-(--material-ink-secondary)">Цена</dt>
+              <dt className="text-(--material-ink-secondary)">
+                {t.tariffs.editor.preview.priceCol}
+              </dt>
               <dd className="text-small-strong">{formatRub(selected.quote.price)}</dd>
             </div>
             <div>
-              <dt className="text-(--material-ink-secondary)">Наценка</dt>
+              <dt className="text-(--material-ink-secondary)">
+                {t.tariffs.editor.preview.markupCol}
+              </dt>
               <dd className="text-small-strong">{formatRub(selected.quote.markup)}</dd>
             </div>
             <div>
-              <dt className="text-(--material-ink-secondary)">Всего</dt>
+              <dt className="text-(--material-ink-secondary)">{t.tariffs.editor.preview.total}</dt>
               <dd className="text-small-strong">{formatRub(selected.quote.total)}</dd>
             </div>
           </dl>
@@ -1115,21 +1109,23 @@ function Preview({
       ) : (
         <p className="rounded-lg bg-canvas p-lg text-small text-mute">
           {options === null
-            ? (problem ?? "Заполните сроки и наценку — здесь появится пример.")
+            ? (problem ?? t.tariffs.editor.preview.fillFirst)
             : ((options.find((o) => !o.ok && "message" in o) as { message?: string } | undefined)
-                ?.message ?? "По этой цене посчитать нельзя.")}
+                ?.message ?? t.tariffs.editor.preview.cannotCount)}
         </p>
       )}
 
       {options !== null && !allFailed ? (
         <table className="w-full text-small tabular">
-          <caption className="sr-only">Платёж по каждому сроку</caption>
+          <caption className="sr-only">{t.tariffs.editor.preview.tableCaption}</caption>
           <thead>
             <tr className="text-left text-mute">
-              <th className="py-xs font-normal">Срок</th>
-              <th className="py-xs text-right font-normal">В месяц</th>
-              <th className="py-xs text-right font-normal">Наценка</th>
-              <th className="py-xs text-right font-normal">Всего</th>
+              <th className="py-xs font-normal">{t.tariffs.editor.preview.termCol}</th>
+              <th className="py-xs text-right font-normal">
+                {t.tariffs.editor.preview.monthlyCol}
+              </th>
+              <th className="py-xs text-right font-normal">{t.tariffs.editor.preview.markupCol}</th>
+              <th className="py-xs text-right font-normal">{t.tariffs.editor.preview.total}</th>
             </tr>
           </thead>
           <tbody>
@@ -1147,7 +1143,7 @@ function Preview({
                       aria-pressed={active}
                       className="min-h-touch cursor-pointer text-left underline-offset-4 hover:underline"
                     >
-                      {option.termMonths} мес
+                      {t.tariffs.monthsShort(option.termMonths)}
                     </button>
                   </td>
                   {option.ok ? (
@@ -1173,23 +1169,22 @@ function Preview({
   );
 }
 
-const NUMBER_ONLY = "Только цифры, например 10 000";
+const NUMBER_ONLY = t.tariffs.editor.preview.numberOnly;
 
 function paymentsLine(option: Extract<TermOption, { ok: true }>): string {
   const { regular, last } = option.quote;
   const n = option.termMonths;
   return regular === last
-    ? `${n} ${paymentsWord(n)} по ${formatRub(regular)}`
-    : `${n - 1} ${paymentsWord(n - 1)} по ${formatRub(regular)}, последний ${formatRub(last)}`;
+    ? t.tariffs.editor.preview.paymentsEqual(n, paymentsWord(n), formatRub(regular))
+    : t.tariffs.editor.preview.paymentsLast(
+        n - 1,
+        paymentsWord(n - 1),
+        formatRub(regular),
+        formatRub(last),
+      );
 }
 
-function paymentsWord(n: number): string {
-  const mod10 = n % 10;
-  const mod100 = n % 100;
-  if (mod10 === 1 && mod100 !== 11) return "платёж";
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "платежа";
-  return "платежей";
-}
+const paymentsWord = t.domain.installment.payments;
 
 /** На узком экране пример — далеко внизу: короткий итог в панели «Сохранить». */
 function CompactExample({ options, term }: { options: TermOption[] | null; term: number | null }) {
@@ -1197,8 +1192,12 @@ function CompactExample({ options, term }: { options: TermOption[] | null; term:
   if (!option?.ok) return null;
   return (
     <p className="text-small-strong tabular lg:hidden" aria-live="polite">
-      Пример: {formatRub(option.quote.regular)} в месяц на {option.termMonths}{" "}
-      {monthsWord(option.termMonths)}, наценка {formatRub(option.quote.markup)}
+      {t.tariffs.editor.preview.compact(
+        formatRub(option.quote.regular),
+        option.termMonths,
+        monthsWord(option.termMonths),
+        formatRub(option.quote.markup),
+      )}
     </p>
   );
 }

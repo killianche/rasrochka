@@ -6,6 +6,9 @@
 // приостановлен или отклонён — только чтение. То же держит RLS (0010).
 // Роль платформы действует, только если в этой сессии пройден второй шаг
 // (TOTP) и с тех пор прошло не больше ADMIN_STEP_TTL.
+
+import { ADMIN_STEP, isOrgAction, orgCan } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { and, eq, sql } from "drizzle-orm";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Db } from "../db/client";
@@ -27,18 +30,17 @@ export function registerAuthDecorator(app: FastifyInstance): void {
 }
 
 /** Второй шаг админа действует 12 часов, потом его просят снова. */
-export const ADMIN_STEP_TTL_HOURS = 12;
+export const ADMIN_STEP_TTL_HOURS = ADMIN_STEP.ttlHours;
 const ADMIN_STEP_TTL = sql.raw(`interval '${ADMIN_STEP_TTL_HOURS} hours'`);
 
 /**
- * Что можно магазину «только для чтения»: запросы, которые ничего не меняют,
- * хоть и идут методом POST (расчёт, поиск по артикулам), и уход в другой магазин.
+ * Что можно магазину «только для чтения» вне матрицы действий: уход в другой
+ * магазин, устройство для push, админка. Маршруты магазина (/v1/org) решает
+ * ORG_ACTION_NEEDS — расчёт и поиск по артикулам там помечены «read».
  */
 const READ_ONLY_ALLOWED = new Set([
   "POST /v1/auth/switch-org",
   "POST /v1/me/devices",
-  "POST /v1/org/products/lookup",
-  "POST /v1/org/tariffs/:id/quote",
   // Админка платформы живёт на своей поверхности: магазин сотрудника-админа ей не помеха.
   "POST /v1/auth/second-step",
   "POST /v1/admin/orgs/:id/review",
@@ -49,12 +51,12 @@ const READS = new Set(["GET", "HEAD", "OPTIONS"]);
 export function authenticate(deps: { db: Db; tokens: AccessTokens }) {
   return async function requireAuth(request: FastifyRequest): Promise<void> {
     const match = /^Bearer\s+(\S+)$/i.exec(request.headers.authorization ?? "");
-    if (match?.[1] === undefined) throw new ApiError(401, "auth.required", "Нужно войти");
+    if (match?.[1] === undefined) throw new ApiError(401, "auth.required", t.api.auth.required);
     const verified = await deps.tokens.verify(match[1]);
     if (!verified.ok) {
       throw verified.reason === "expired"
-        ? new ApiError(401, "auth.token_expired", "Токен устарел — обновите его")
-        : new ApiError(401, "auth.token_invalid", "Неверный токен входа");
+        ? new ApiError(401, "auth.token_expired", t.api.auth.tokenExpired)
+        : new ApiError(401, "auth.token_invalid", t.api.auth.tokenInvalid);
     }
     const { userId, sessionId, surface, orgId } = verified.claims;
     const context = { userId, orgId: orgId ?? null, surface };
@@ -87,29 +89,26 @@ export function authenticate(deps: { db: Db; tokens: AccessTokens }) {
         .where(and(eq(sessions.id, sessionId), eq(sessions.userId, userId))),
     );
     if (row === undefined || !row.active) {
-      throw new ApiError(401, "auth.session_revoked", "Сессия завершена — войдите заново");
+      throw new ApiError(401, "auth.session_revoked", t.api.auth.sessionRevoked);
     }
     if (row.userStatus !== "active") {
-      throw new ApiError(
-        403,
-        "auth.account_blocked",
-        "Вход для этого номера закрыт. Напишите в поддержку",
-      );
+      throw new ApiError(403, "auth.account_blocked", t.api.auth.accountBlocked);
     }
-    if (row.orgStatus === "blocked") throw orgBlocked();
+    if (row.orgStatus != null && !orgCan(row.orgStatus, "read")) throw orgBlocked();
     if (orgId !== undefined && row.memberRole === null) {
-      throw new ApiError(403, "auth.org_forbidden", "Вы больше не работаете в этом магазине");
+      throw new ApiError(403, "auth.org_forbidden", t.api.auth.orgLeft);
     }
-    const readOnly = row.orgStatus === "suspended" || row.orgStatus === "rejected";
-    if (readOnly && !READS.has(request.method)) {
+    const readOnly = row.orgStatus != null && !orgCan(row.orgStatus, "write");
+    // Маршруты с действием магазина решает таблица ORG_ACTION_NEEDS (хук прав,
+    // http/permissions.ts); здесь — остальные, по методу запроса.
+    const action = request.routeOptions.config?.action;
+    if (readOnly && !READS.has(request.method) && !(action && isOrgAction(action))) {
       const route = `${request.method} ${request.routeOptions.url ?? ""}`;
       if (!READ_ONLY_ALLOWED.has(route)) {
         throw new ApiError(
           403,
           "org.read_only",
-          row.orgStatus === "rejected"
-            ? "Заявка магазина отклонена — менять данные нельзя, можно только смотреть"
-            : "Магазин приостановлен — менять данные нельзя, можно только смотреть",
+          row.orgStatus === "rejected" ? t.api.org.readOnlyRejected : t.api.org.readOnlySuspended,
         );
       }
     }

@@ -1,4 +1,6 @@
 // Котировка: всё, что показывает калькулятор (04 §4).
+
+import { t } from "@rasrochka/texts";
 import { CoreError, invalidArgument } from "../errors";
 import { formatRub } from "../format";
 import { BP_SCALE, bpToBigInt, divCeil, divFloor, RUB } from "../money";
@@ -42,15 +44,13 @@ const isShareBp = (bp: number) => Number.isSafeInteger(bp) && bp >= 0 && bp <= 1
 
 /** Вход котировки: суммы и доли в своих границах, срок не короче минимального. */
 function validate({ price, down, minDownBp, maxDownBp, termMonths }: QuoteInput): void {
-  if (price <= 0n) throw invalidArgument("Цена должна быть больше нуля");
-  if (down < 0n) throw invalidArgument("Первый взнос не может быть отрицательным");
+  if (price <= 0n) throw invalidArgument(t.core.calc.pricePositive);
+  if (down < 0n) throw invalidArgument(t.core.calc.downNegative);
   if (!isShareBp(minDownBp) || !isShareBp(maxDownBp) || minDownBp > maxDownBp) {
-    throw invalidArgument(
-      "Границы первого взноса — от 0 до 10 000 bp, минимум не больше максимума",
-    );
+    throw invalidArgument(t.core.calc.downBounds);
   }
   if (termMonths < MIN_TERM_MONTHS) {
-    throw new CoreError("term_too_short", "Рассрочка — не меньше 3 ежемесячных платежей");
+    throw new CoreError("term_too_short", t.core.calc.minPayments(MIN_TERM_MONTHS));
   }
 }
 
@@ -71,7 +71,7 @@ export function quote(input: QuoteInput): Quote {
   if (down < minDown || down > maxDown) {
     throw new CoreError(
       "down_out_of_range",
-      `Первый взнос должен быть от ${formatRub(minDown)} до ${formatRub(maxDown)}`,
+      t.core.calc.downRange(formatRub(minDown), formatRub(maxDown)),
     );
   }
   const financed = price - down;

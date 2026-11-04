@@ -7,6 +7,7 @@
 //  - «не вернул долг» — только при статусе «злостная просрочка» (мумтали) с причиной;
 //  - умерший клиент рейтинг не получает (решается вне этой функции);
 //  - давность: платежи старше 12 месяцев весят вдвое меньше.
+import { t } from "@rasrochka/texts";
 
 /** Версия формулы хранится с результатом (person_scores.formula_version). */
 export const FORMULA_VERSION = 2;
@@ -45,7 +46,7 @@ export type RatingResult =
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
 /** «из 21 платежа», «из 11 платежей», «из 12 платежей». */
-const paymentsWord = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "платежа" : "платежей");
+const paymentsWord = t.core.rating.payments;
 
 /** Зачёт платежа по тяжести опоздания: пара дней — не то же самое, что месяц. */
 const credit = (late: number) => (late === 0 ? 1 : late <= 7 ? 0.75 : late <= 30 ? 0.4 : 0);
@@ -64,15 +65,15 @@ function applyCaps(f: RatingFacts, s: number, reasons: string[]): number {
   if (f.activeOverdueDays > 0) {
     const cap = f.activeOverdueDays > 30 ? 30 : f.activeOverdueDays > 7 ? 45 : 60;
     capped = Math.min(capped, cap);
-    reasons.unshift(`Сейчас просрочка ${f.activeOverdueDays} дн.`);
+    reasons.unshift(t.core.rating.overdueNow(f.activeOverdueDays));
   }
   if (f.procrastinator > 0) {
     capped = Math.min(capped, 30);
-    reasons.unshift("Магазин отметил злостную просрочку");
+    reasons.unshift(t.core.rating.malicious);
     // «Не вернул долг» — только при статусе «злостная просрочка» (D-040).
     if (f.badDebts > 0) {
       capped = Math.min(capped, 10);
-      reasons.unshift(`Не вернул долг: ${f.badDebts}`);
+      reasons.unshift(t.core.rating.badDebts(f.badDebts));
     }
   }
   return capped;
@@ -83,7 +84,7 @@ export function score(f: RatingFacts): RatingResult {
   const w = (m: { old?: boolean }) => (m.old ? 0.5 : 1);
   const wSumItems = items.reduce((a, m) => a + w(m), 0);
   if (items.length === 0 && f.closed === 0) {
-    return { tier: "new", score: null, reasons: ["Пока нет истории на платформе"] };
+    return { tier: "new", score: null, reasons: [t.core.rating.noHistory] };
   }
 
   const reasons: string[] = [];
@@ -96,7 +97,7 @@ export function score(f: RatingFacts): RatingResult {
   s += clamp((discipline - 0.8) * 100 * confidence, -30, 20);
   const onTime = items.filter((m) => m.late === 0).length;
   if (items.length) {
-    reasons.push(`Вовремя ${onTime} из ${items.length} ${paymentsWord(items.length)}`);
+    reasons.push(t.core.rating.onTime(onTime, items.length, paymentsWord(items.length)));
   }
 
   // Среднее опоздание на ОДИН платёж (а не на опоздавший) — разовый случай не топит историю.
@@ -104,18 +105,18 @@ export function score(f: RatingFacts): RatingResult {
   s -= Math.min(10, meanLate);
   if (f.maxLate12m > 30) {
     s -= 10;
-    reasons.push("Опоздание больше 30 дней за последний год");
+    reasons.push(t.core.rating.lateYear);
   }
 
   s += Math.min(12, f.closed * 4);
-  if (f.closed) reasons.push(`Закрыто рассрочек: ${f.closed}`);
+  if (f.closed) reasons.push(t.core.rating.closed(f.closed));
 
   const rw = f.reviews.reduce((a, r) => a + r.weight, 0);
   if (rw > 0) {
     const avg = f.reviews.reduce((a, r) => a + r.stars * r.weight, 0) / rw;
     s += (avg - 3.5) * 6 * Math.min(1, f.reviews.length / 3);
     const stars = avg.toFixed(1).replace(".", ",");
-    reasons.push(`Оценка магазинов ${stars} из 5 (${f.reviews.length})`);
+    reasons.push(t.core.rating.reviews(stars, f.reviews.length));
   }
 
   const final = Math.round(clamp(applyCaps(f, s, reasons), 0, 100));

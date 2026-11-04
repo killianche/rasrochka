@@ -1,4 +1,5 @@
 // Обратный отсчёт до повтора (429 с Retry-After, «Отправить код ещё раз»).
+import { t } from "@rasrochka/texts";
 import { useEffect, useState } from "react";
 
 /** 42 → «0:42»; от часа — «1 ч 05 мин» (минуты вверх: лимит на сутки бывает долгим). */
@@ -8,7 +9,10 @@ export function formatWait(seconds: number): string {
     return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
   }
   const minutes = Math.ceil(sec / 60);
-  return `${Math.floor(minutes / 60)} ч ${String(minutes % 60).padStart(2, "0")} мин`;
+  return t.states.wait.hoursMinutes(
+    Math.floor(minutes / 60),
+    String(minutes % 60).padStart(2, "0"),
+  );
 }
 
 /** Секунд до момента `deadline` (мс), раз в секунду; 0 — можно. null — ждать нечего. */

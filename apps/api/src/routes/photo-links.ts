@@ -20,6 +20,8 @@ import {
   productPhotoUploadSchema,
   THUMB_MAX_BYTES,
 } from "@rasrochka/contracts";
+import { PRODUCTS } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import type { FastifyRequest, onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
@@ -32,11 +34,11 @@ import { storeProductPhoto } from "../files/product-photo";
 import { sniffImage } from "../files/signed-url";
 import type { FileStorage } from "../files/storage";
 import { ApiError, errorResponseSchema } from "../http/errors";
-import { staffWithRole } from "../http/staff";
+import { staffOf } from "../http/staff";
 import { BEARER } from "./auth";
 
-const LIFETIME_MIN = 15;
-const PER_LINK = 10;
+const LIFETIME_MIN = PRODUCTS.photoLinkLifetimeMin;
+const PER_LINK = PRODUCTS.photoLinkUploads;
 /** Запросов с телефона в минуту с одного адреса (снимок раз в 2 с — с запасом). */
 const PER_MINUTE = 60;
 
@@ -55,12 +57,7 @@ const HEADER = "x-photo-link";
 // уже собранным объектом Headers и отверг бы. Проверяет сервер сам —
 // в phoneGuard и при отзыве, до чтения тела.
 
-const expired = () =>
-  new ApiError(
-    404,
-    "photo_link.expired",
-    "Ссылка устарела. Отсканируйте QR-код на компьютере ещё раз",
-  );
+const expired = () => new ApiError(404, "photo_link.expired", t.api.photos.linkExpired);
 
 interface Resolved {
   id: string;
@@ -128,25 +125,13 @@ export const photoLinkRoutes: FastifyPluginAsyncZod<{
   db: Db;
   storage: FileStorage;
 }> = async (app, { authenticate, db, storage }) => {
-  const editorOf = (auth: Parameters<typeof staffWithRole>[0]) =>
-    staffWithRole(
-      auth,
-      ["owner", "manager"],
-      "org.editor_only",
-      "Фото добавляют владелец и продавец",
-    );
-
   const window = new IpWindow();
   /** Телефон: частота, формат секрета и сама ссылка — до разбора тела. */
   const phoneGuard = async (request: FastifyRequest) => {
     if (!window.allow(request.ip)) {
-      throw new ApiError(
-        429,
-        "request.rate_limited",
-        "Слишком часто. Подождите минуту и попробуйте снова",
-        undefined,
-        { "retry-after": "60" },
-      );
+      throw new ApiError(429, "request.rate_limited", t.api.request.tooOften, undefined, {
+        "retry-after": "60",
+      });
     }
     request.photoLink = await resolve(db, tokenOf(request));
   };
@@ -156,6 +141,7 @@ export const photoLinkRoutes: FastifyPluginAsyncZod<{
   app.post(
     "/org/products/:id/photo-link",
     {
+      config: { action: "products.photoByPhone" },
       onRequest: authenticate,
       schema: {
         operationId: "createPhotoLink",
@@ -167,7 +153,7 @@ export const photoLinkRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request, reply) => {
-      const staff = editorOf(authOf(request));
+      const staff = staffOf(authOf(request));
       const token = randomBytes(32).toString("base64url");
       const expiresAt = await request.withRls(async (tx) => {
         const [product] = await tx
@@ -181,7 +167,7 @@ export const photoLinkRoutes: FastifyPluginAsyncZod<{
             ),
           );
         if (product === undefined) {
-          throw new ApiError(404, "product.not_found", "Такого товара нет");
+          throw new ApiError(404, "product.not_found", t.api.products.notFound);
         }
         // Одна действующая ссылка на товар: прежний QR перестаёт работать.
         await tx
@@ -213,6 +199,7 @@ export const photoLinkRoutes: FastifyPluginAsyncZod<{
   app.delete(
     "/org/products/:id/photo-link",
     {
+      config: { action: "products.photoByPhone" },
       onRequest: authenticate,
       schema: {
         operationId: "revokePhotoLink",
@@ -224,7 +211,7 @@ export const photoLinkRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request, reply) => {
-      const staff = editorOf(authOf(request));
+      const staff = staffOf(authOf(request));
       await request.withRls((tx) =>
         tx
           .update(photoLinks)
@@ -295,21 +282,17 @@ export const photoLinkRoutes: FastifyPluginAsyncZod<{
     async (request, reply) => {
       const link = request.photoLink as Resolved;
       if (photosLeft(link) === 0) {
-        throw new ApiError(
-          409,
-          "photo.limit",
-          "Больше фото к этому товару добавить нельзя — уже 10",
-        );
+        throw new ApiError(409, "photo.limit", t.api.photos.limitProductPhone());
       }
       const image = Buffer.from(request.body.image, "base64");
       const thumb = Buffer.from(request.body.thumb, "base64");
       const imageType = sniffImage(image);
       const thumbType = sniffImage(thumb);
       if (imageType === null || thumbType === null) {
-        throw new ApiError(400, "photo.not_image", "Это не фото. Сфотографируйте ещё раз");
+        throw new ApiError(400, "photo.not_image", t.api.photos.notImagePhone);
       }
       if (image.length > PHOTO_MAX_BYTES || thumb.length > THUMB_MAX_BYTES) {
-        throw new ApiError(400, "photo.too_large", "Фото слишком большое");
+        throw new ApiError(400, "photo.too_large", t.api.photos.tooLargePhone);
       }
       // Пишем от имени того, кто показал QR, в его магазине — под RLS и триггерами.
       const left = await withRlsContext(
@@ -335,7 +318,7 @@ export const photoLinkRoutes: FastifyPluginAsyncZod<{
               .from(photoLinks)
               .where(eq(photoLinks.id, link.id));
             if ((now?.uploads ?? 0) >= PER_LINK) {
-              throw new ApiError(409, "photo.limit", "С этой ссылки уже отправлено 10 фото");
+              throw new ApiError(409, "photo.limit", t.api.photos.limitLink());
             }
             throw expired();
           }
@@ -358,7 +341,7 @@ export const photoLinkRoutes: FastifyPluginAsyncZod<{
       ).catch((error: unknown) => {
         const code = (error as { cause?: { code?: string } }).cause?.code;
         if (code === "RS413") {
-          throw new ApiError(409, "photo.limit", "У товара уже 10 фото — больше добавить нельзя");
+          throw new ApiError(409, "photo.limit", t.api.photos.limitProductShort());
         }
         throw error;
       });

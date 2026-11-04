@@ -15,10 +15,12 @@ import {
   suggestOptions,
   tariffFromKop,
 } from "@rasrochka/core";
+import { t } from "@rasrochka/texts";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link, useSearch } from "@tanstack/react-router";
 import { Calculator, Maximize2, Search, X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useRoleCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
 import {
   type ProductDto,
@@ -56,7 +58,7 @@ export function CalculatorPage() {
   const search = useSearch({ strict: false }) as { product?: string };
   if (tariffs.isError && tariffs.data === undefined) {
     return (
-      <Page title="Калькулятор">
+      <Page title={t.sections.calculator.title}>
         <ErrorState
           error={tariffs.error}
           onRetry={() => void tariffs.refetch()}
@@ -66,33 +68,34 @@ export function CalculatorPage() {
     );
   }
   if (tariffs.data === undefined) return <PageSkeleton />;
-  const active = tariffs.data.filter((t) => t.isActive);
+  const active = tariffs.data.filter((x) => x.isActive);
   if (active.length === 0) return <NoTariffs />;
   return (
-    <Page title="Калькулятор">
+    <Page title={t.sections.calculator.title}>
       <CalculatorForm tariffs={active} productId={search.product} />
     </Page>
   );
 }
 
 function NoTariffs() {
-  const isOwner = useMe().activeOrg?.role === "owner";
+  // Ссылку на настройку условий видит тот, кто их настраивает.
+  const isOwner = useRoleCan("tariffs.manage");
   return (
     <StateCard
       icon={Calculator}
-      title="Условий рассрочки пока нет"
+      title={t.calculator.noTariffs.title}
       titleLevel={1}
       action={
         isOwner ? (
           <Link to={TARIFFS_PATH} className={buttonVariants({ variant: "primary" })}>
-            Настроить условия
+            {t.domain.installment.setupTariffs}
           </Link>
         ) : null
       }
     >
       <p>
-        Калькулятор считает по условиям рассрочки магазина: срокам, наценке и первому взносу.
-        {isOwner ? "" : " Их настраивает владелец магазина."}
+        {t.calculator.noTariffs.text}
+        {isOwner ? "" : ` ${t.domain.installment.whoSetsTariffs()}`}
       </p>
     </StateCard>
   );
@@ -101,10 +104,10 @@ function NoTariffs() {
 /** Наименьший платёж — с какими условиями и сроком (как «от X» в каталоге). */
 function bestStart(tariffs: TariffDto[], price: bigint): { tariffId: string; term: number } | null {
   let best: { tariffId: string; term: number; regular: bigint } | null = null;
-  for (const t of tariffs) {
-    const low = lowestMonthly(tariffFromKop(t), price);
+  for (const item of tariffs) {
+    const low = lowestMonthly(tariffFromKop(item), price);
     if (low && (best === null || low.regular < best.regular)) {
-      best = { tariffId: t.id, term: low.termMonths, regular: low.regular };
+      best = { tariffId: item.id, term: low.termMonths, regular: low.regular };
     }
   }
   return best && { tariffId: best.tariffId, term: best.term };
@@ -134,8 +137,8 @@ function CalculatorForm({ tariffs, productId }: { tariffs: TariffDto[]; productI
     price === null ? [] : applicableTariffs(tariffs, price, product?.tariffIds ?? []);
   const start = priceKop === null ? null : bestStart(applicable, priceKop);
   const tariff =
-    applicable.find((t) => t.id === tariffId) ??
-    applicable.find((t) => t.id === start?.tariffId) ??
+    applicable.find((x) => x.id === tariffId) ??
+    applicable.find((x) => x.id === start?.tariffId) ??
     applicable[0];
   const core = tariff ? tariffFromKop(tariff) : null;
   const options =
@@ -151,10 +154,9 @@ function CalculatorForm({ tariffs, productId }: { tariffs: TariffDto[]; productI
   let quote: Quote | null = null;
   let downError: string | null = null;
   if (core && priceKop !== null && termNow !== undefined) {
-    if (downText.trim() !== "" && down === null)
-      downError = "Взнос — целыми рублями, например 10 000";
+    if (downText.trim() !== "" && down === null) downError = t.calculator.down.invalid;
     else if (down !== null && (BigInt(down) < minDown || BigInt(down) > maxDown)) {
-      downError = `Первый взнос — от ${formatRub(minDown)} до ${formatRub(maxDown)}`;
+      downError = t.calculator.down.outOfRange(formatRub(minDown), formatRub(maxDown));
     } else {
       try {
         quote = quoteTariff(core, {
@@ -182,10 +184,10 @@ function CalculatorForm({ tariffs, productId }: { tariffs: TariffDto[]; productI
   return (
     // Узкий экран: цена → платёж → срок и взнос → подбор (платёж виден сразу).
     // Широкий: слева ввод, справа платёж на всю высоту.
-    <div className="grid items-start gap-lg lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] lg:gap-x-xl">
+    <div className="grid items-start gap-lg lg:grid-cols-calculator lg:gap-x-xl">
       <section className="flex min-w-0 flex-col gap-lg rounded-lg bg-surface p-xl lg:col-start-1">
         <div className="flex flex-col gap-sm">
-          <Label htmlFor="calc-price">Цена товара, ₽</Label>
+          <Label htmlFor="calc-price">{t.calculator.price.label}</Label>
           <Input
             id="calc-price"
             autoFocus
@@ -198,21 +200,21 @@ function CalculatorForm({ tariffs, productId }: { tariffs: TariffDto[]; productI
             }}
             aria-invalid={priceText.trim() !== "" && price === null ? true : undefined}
             aria-describedby="calc-price-hint"
-            className="h-[56px] text-heading tabular"
+            className="h-price text-heading tabular"
           />
           <div id="calc-price-hint">
             {priceText.trim() !== "" && price === null ? (
-              <FormAlert live={false}>Цена — целыми рублями, например 45 990</FormAlert>
+              <FormAlert live={false}>{t.calculator.price.invalid}</FormAlert>
             ) : productId && !product && linked.isError ? (
-              <FormAlert live={false}>Товар не нашли — введите цену или найдите его ниже</FormAlert>
+              <FormAlert live={false}>{t.calculator.price.productNotFound}</FormAlert>
             ) : productId && !product && linked.isFetching ? (
-              <p className="text-small text-mute">Загружаем товар…</p>
+              <p className="text-small text-mute">{t.calculator.price.productLoading}</p>
             ) : priceChanged ? (
               <p className="text-small text-mute tabular">
-                В каталоге этот товар стоит {rubles(product.priceKop)} ₽
+                {t.calculator.price.catalogPrice(rubles(product.priceKop))}
               </p>
             ) : (
-              <p className="text-small text-mute">Цена при оплате сразу — или найдите товар ниже</p>
+              <p className="text-small text-mute">{t.calculator.price.hint}</p>
             )}
           </div>
         </div>
@@ -221,7 +223,7 @@ function CalculatorForm({ tariffs, productId }: { tariffs: TariffDto[]; productI
 
       {/* Сразу после цены — и на экране телефона, и для клавиатуры и VoiceOver. */}
       <aside
-        aria-label="Платёж в месяц"
+        aria-label={t.domain.installment.monthly}
         className="row-start-2 flex flex-col gap-lg rounded-lg bg-surface p-xl lg:sticky lg:top-xl lg:col-start-2 lg:row-span-3 lg:row-start-1"
       >
         <LiveSummary quote={quote} />
@@ -235,7 +237,7 @@ function CalculatorForm({ tariffs, productId }: { tariffs: TariffDto[]; productI
         {quote && tariff ? (
           <Button onClick={() => setShowClient(true)} className="w-full">
             <Maximize2 aria-hidden="true" />
-            Показать клиенту
+            {t.calculator.showClient}
           </Button>
         ) : null}
       </aside>
@@ -244,8 +246,8 @@ function CalculatorForm({ tariffs, productId }: { tariffs: TariffDto[]; productI
         <section className="flex min-w-0 flex-col gap-lg rounded-lg bg-surface p-xl lg:col-start-1">
           {applicable.length > 1 ? (
             <Chips
-              legend="Условия"
-              items={applicable.map((t) => ({ key: t.id, label: t.name }))}
+              legend={t.domain.installment.tariffsShort}
+              items={applicable.map((x) => ({ key: x.id, label: x.name }))}
               value={tariff.id}
               onChange={(id) => {
                 setTariffId(id);
@@ -255,11 +257,11 @@ function CalculatorForm({ tariffs, productId }: { tariffs: TariffDto[]; productI
             />
           ) : null}
           <Chips
-            legend="Срок"
+            legend={t.domain.installment.term}
             items={options.map((o) => ({
               key: String(o.termMonths),
               label: `${o.termMonths} ${monthsWord(o.termMonths)}`,
-              sub: o.ok ? `${formatRub(o.quote.regular)} в месяц` : "",
+              sub: o.ok ? t.calculator.perMonth(formatRub(o.quote.regular)) : "",
             }))}
             value={String(termNow)}
             onChange={(value) => setTerm(Number(value))}
@@ -357,7 +359,7 @@ function DownField({
   // Подсказки взноса: наименьший, 30 % и 50 % цены (до рубля вверх), в границах условий.
   const share = (bp: bigint) => (((price * bp) / 10_000n + 99n) / 100n) * 100n;
   const hints = [
-    { label: `Наименьший — ${formatRub(minDown)}`, kop: minDown },
+    { label: t.calculator.down.smallest(formatRub(minDown)), kop: minDown },
     { label: "30 %", kop: share(3000n) },
     { label: "50 %", kop: share(5000n) },
   ].filter(
@@ -366,7 +368,7 @@ function DownField({
   );
   return (
     <div className="flex flex-col gap-sm">
-      <Label htmlFor="calc-down">Первый взнос, ₽</Label>
+      <Label htmlFor="calc-down">{t.calculator.down.label}</Label>
       <Input
         id="calc-down"
         inputMode="numeric"
@@ -399,7 +401,7 @@ function DownField({
           <FormAlert live={false}>{error}</FormAlert>
         ) : (
           <p className="text-small text-mute tabular">
-            Пусто — наименьший взнос. Можно от {formatRub(minDown)} до {formatRub(maxDown)}
+            {t.calculator.down.hint(formatRub(minDown), formatRub(maxDown))}
           </p>
         )}
       </div>
@@ -410,17 +412,17 @@ function DownField({
 /** Платёж крупно: «7 250 ₽ в месяц», «× 5 и последний 7 165 ₽». */
 function paymentsLine(q: Quote): string {
   const n = q.termMonths;
-  if (q.last === q.regular) return `${n} ${paymentsWord(n)} по ${formatRub(q.regular)}`;
-  return `${n - 1} ${paymentsWord(n - 1)} по ${formatRub(q.regular)} и последний ${formatRub(q.last)}`;
+  if (q.last === q.regular)
+    return t.calculator.paymentsEqual(n, paymentsWord(n), formatRub(q.regular));
+  return t.calculator.paymentsLast(
+    n - 1,
+    paymentsWord(n - 1),
+    formatRub(q.regular),
+    formatRub(q.last),
+  );
 }
 
-function paymentsWord(n: number): string {
-  const mod10 = n % 10;
-  const mod100 = n % 100;
-  if (mod10 === 1 && mod100 !== 11) return "платёж";
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "платежа";
-  return "платежей";
-}
+const paymentsWord = t.domain.installment.payments;
 
 function Result({
   price,
@@ -435,49 +437,48 @@ function Result({
   outOfTerms: boolean;
   tariff: TariffDto | undefined;
 }) {
-  const isOwner = useMe().activeOrg?.role === "owner";
+  // Ссылку на настройку условий видит тот, кто их настраивает.
+  const isOwner = useRoleCan("tariffs.manage");
   if (price === null) {
-    return (
-      <p className="text-body text-mute">Введите цену — здесь сразу появится платёж в месяц.</p>
-    );
+    return <p className="text-body text-mute">{t.calculator.result.enterPrice}</p>;
   }
   if (noInstallment) {
-    return <p className="text-body">Этот товар продаётся только с оплатой сразу.</p>;
+    return <p className="text-body">{t.calculator.result.payNow}</p>;
   }
   if (outOfTerms) {
     return (
       <p className="text-body">
-        Для цены {formatRub(BigInt(price))} нет условий рассрочки.{" "}
+        {t.calculator.result.noTerms(formatRub(BigInt(price)))}{" "}
         {isOwner ? (
           <Link to={TARIFFS_PATH} className="text-brand underline-offset-4 hover:underline">
-            Изменить условия
+            {t.calculator.result.changeTariffs}
           </Link>
         ) : (
-          "Их настраивает владелец магазина."
+          t.domain.installment.whoSetsTariffs()
         )}
       </p>
     );
   }
-  if (quote === null) return <p className="text-body text-mute">Проверьте первый взнос.</p>;
+  if (quote === null) return <p className="text-body text-mute">{t.calculator.result.checkDown}</p>;
   return (
     <div className="flex flex-col gap-lg">
       <div className="flex flex-col gap-xxs">
-        <p className="text-small text-mute">Платёж в месяц</p>
+        <p className="text-small text-mute">{t.domain.installment.monthly}</p>
         <p className="text-display tabular">{formatRub(quote.regular)}</p>
         <p className="text-body tabular">{paymentsLine(quote)}</p>
       </div>
       <dl className="flex flex-col divide-y divide-hairline text-body tabular">
-        <Row label="Цена товара" value={formatRub(quote.price)} />
-        <Row label="Первый взнос" value={formatRub(quote.down)} />
-        <Row label="Наценка" value={formatRub(quote.markup)} />
-        <Row label="Стоимость в рассрочку" value={formatRub(quote.total)} strong />
+        <Row label={t.domain.installment.price} value={formatRub(quote.price)} />
+        <Row label={t.domain.installment.downPayment} value={formatRub(quote.down)} />
+        <Row label={t.domain.installment.markup} value={formatRub(quote.markup)} />
+        <Row label={t.calculator.result.total} value={formatRub(quote.total)} strong />
       </dl>
       {tariff && tariff.guarantorsRequired > 0 ? (
         <FormAlert tone="info">
-          Нужен поручитель{tariff.guarantorsRequired > 1 ? `: ${tariff.guarantorsRequired}` : ""}
+          {t.calculator.result.guarantor(tariff.guarantorsRequired)}
         </FormAlert>
       ) : null}
-      <p className="text-small text-mute">По условиям «{tariff?.name}»</p>
+      <p className="text-small text-mute">{t.domain.installment.byTariff(tariff?.name ?? "")}</p>
     </div>
   );
 }
@@ -485,7 +486,7 @@ function Result({
 /** Для экранного диктора — одна короткая строка после паузы ввода, а не вся карточка. */
 function LiveSummary({ quote }: { quote: Quote | null }) {
   const text = quote
-    ? `${formatRub(quote.regular)} в месяц, ${quote.termMonths} ${monthsWord(quote.termMonths)}`
+    ? t.calculator.live(formatRub(quote.regular), quote.termMonths, monthsWord(quote.termMonths))
     : "";
   const [said, setSaid] = useState(text);
   useEffect(() => {
@@ -536,10 +537,15 @@ function ProductPicker({
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-body-strong">{product.title}</span>
           <span className="text-small text-mute tabular">
-            Арт. {product.sku} · {rubles(product.priceKop)} ₽
+            {t.common.fields.skuShort} {product.sku} · {rubles(product.priceKop)} ₽
           </span>
         </div>
-        <Button variant="ghost" size="icon" aria-label="Убрать товар" onClick={onClear}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t.calculator.picker.remove}
+          onClick={onClear}
+        >
           <X aria-hidden="true" />
         </Button>
       </div>
@@ -558,8 +564,8 @@ function ProductPicker({
         />
         <Input
           type="search"
-          aria-label="Найти товар"
-          placeholder="Название, артикул или штрихкод"
+          aria-label={t.calculator.picker.search}
+          placeholder={t.calculator.picker.placeholder}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
@@ -575,9 +581,9 @@ function ProductPicker({
         found.isFetching && items.length === 0 ? (
           <Spinner />
         ) : items.length === 0 ? (
-          <p className="text-small text-mute">Не нашли. Введите цену вручную — посчитаем так же.</p>
+          <p className="text-small text-mute">{t.calculator.picker.notFound}</p>
         ) : (
-          <ul className="flex flex-col" aria-label="Найденные товары">
+          <ul className="flex flex-col" aria-label={t.calculator.picker.found}>
             {items.map((p) => (
               <li key={p.id}>
                 <button
@@ -614,10 +620,8 @@ function Suggest({
   return (
     <section className="flex flex-col gap-md rounded-lg bg-surface p-xl">
       <div className="flex flex-col gap-xxs">
-        <h2 className="text-heading">Подобрать под платёж</h2>
-        <p className="text-small text-mute">
-          Клиент говорит, сколько может платить в месяц, — покажем сроки и первый взнос.
-        </p>
+        <h2 className="text-heading">{t.calculator.suggest.title}</h2>
+        <p className="text-small text-mute">{t.calculator.suggest.lead}</p>
       </div>
       <form
         className="flex flex-wrap items-end gap-sm"
@@ -626,8 +630,8 @@ function Suggest({
           if (desired !== null) setAsked(BigInt(desired));
         }}
       >
-        <div className="flex min-w-[180px] flex-1 flex-col gap-sm">
-          <Label htmlFor="calc-desired">Может платить в месяц, ₽</Label>
+        <div className="flex min-w-desired flex-1 flex-col gap-sm">
+          <Label htmlFor="calc-desired">{t.calculator.suggest.label}</Label>
           <Input
             id="calc-desired"
             inputMode="numeric"
@@ -641,17 +645,16 @@ function Suggest({
           />
         </div>
         <Button type="submit" variant="outline" disabled={desired === null}>
-          Подобрать
+          {t.calculator.suggest.submit}
         </Button>
       </form>
       {asked !== null ? (
         options.length === 0 ? (
           <p className="text-body" role="status">
-            Даже с наибольшим взносом платёж больше {formatRub(asked)}. Попробуйте другие условия
-            или сумму побольше.
+            {t.calculator.suggest.none(formatRub(asked))}
           </p>
         ) : (
-          <ul className="flex flex-col gap-sm" aria-label="Подходящие варианты">
+          <ul className="flex flex-col gap-sm" aria-label={t.calculator.suggest.options}>
             {options.map((o) => (
               <li key={o.termMonths}>
                 <button
@@ -661,13 +664,19 @@ function Suggest({
                 >
                   <span className="flex flex-col">
                     <span className="text-body-strong">
-                      {o.termMonths} {monthsWord(o.termMonths)} · взнос {formatRub(o.quote.down)}
+                      {t.calculator.suggest.option(
+                        o.termMonths,
+                        monthsWord(o.termMonths),
+                        formatRub(o.quote.down),
+                      )}
                     </span>
                     <span className="text-small text-mute tabular">
-                      наценка {formatRub(o.quote.markup)}
+                      {t.calculator.suggest.markup(formatRub(o.quote.markup))}
                     </span>
                   </span>
-                  <span className="text-body tabular">{formatRub(o.quote.regular)} в месяц</span>
+                  <span className="text-body tabular">
+                    {t.calculator.perMonth(formatRub(o.quote.regular))}
+                  </span>
                 </button>
               </li>
             ))}
@@ -714,7 +723,7 @@ function ClientView({
   return (
     <dialog
       ref={dialog}
-      aria-label="Расчёт для клиента"
+      aria-label={t.calculator.client.dialog}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
@@ -722,46 +731,47 @@ function ClientView({
       className="m-0 h-full max-h-none w-full max-w-none bg-canvas p-0 text-ink backdrop:bg-scrim"
     >
       {/* Покупатель смотрит через прилавок: на большом экране всё крупнее. */}
-      <div className="mx-auto flex min-h-full max-w-[640px] flex-col gap-xl px-xl py-xxl md:[zoom:1.3] xl:[zoom:1.5]">
+      <div className="mx-auto flex min-h-full max-w-client flex-col gap-xl px-xl py-xxl md:[zoom:1.3] xl:[zoom:1.5]">
         <div className="flex items-start justify-between gap-md">
           <div className="flex flex-col gap-xxs">
             <p className="text-body text-mute">
               {store}
-              {store ? " · " : ""}условия «{tariffName}»
+              {store ? " · " : ""}
+              {t.calculator.client.tariff(tariffName)}
             </p>
             {title ? <h2 className="text-title">{title}</h2> : null}
           </div>
           <Button variant="soft" onClick={onClose}>
-            Закрыть
+            {t.common.close}
           </Button>
         </div>
         {/* Покупатель первым делом спрашивает «сколько сейчас и сколько потом» (Долями, Сплит). */}
         <div className="flex flex-col gap-xs">
           <p className="text-heading text-mute">
-            Платёж в месяц · {quote.termMonths} {monthsWord(quote.termMonths)}
+            {t.calculator.client.monthly(quote.termMonths, monthsWord(quote.termMonths))}
           </p>
           <p className="text-display tabular">{formatRub(quote.regular)}</p>
           <p className="text-heading tabular">{paymentsLine(quote)}</p>
           <p className="text-heading tabular">
             {quote.down > 0n
-              ? `Сегодня — первый взнос ${formatRub(quote.down)}`
-              : "Без первого взноса"}
+              ? t.calculator.client.downToday(formatRub(quote.down))
+              : t.calculator.client.noDown}
           </p>
         </div>
         <dl className="flex flex-col text-heading">
-          {line("Цена товара", formatRub(quote.price))}
-          {line("Первый взнос", formatRub(quote.down))}
-          {line("Наценка", formatRub(quote.markup))}
-          {line("Стоимость в рассрочку", formatRub(quote.total))}
+          {line(t.domain.installment.price, formatRub(quote.price))}
+          {line(t.domain.installment.downPayment, formatRub(quote.down))}
+          {line(t.domain.installment.markup, formatRub(quote.markup))}
+          {line(t.calculator.result.total, formatRub(quote.total))}
         </dl>
         {guarantors > 0 ? (
           <p className="text-body">
-            {guarantors === 1 ? "Нужен поручитель." : `Нужно поручителей: ${guarantors}.`}
+            {guarantors === 1
+              ? t.calculator.client.oneGuarantor
+              : t.calculator.client.guarantors(guarantors)}
           </p>
         ) : null}
-        <p className="text-body text-mute">
-          Цена фиксируется в договоре и после подписи не растёт.
-        </p>
+        <p className="text-body text-mute">{t.calculator.client.fixedPrice}</p>
       </div>
     </dialog>
   );

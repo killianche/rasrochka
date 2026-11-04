@@ -1,13 +1,7 @@
 // Статус магазина рядом с названием: только если он не «работает».
+import { t } from "@rasrochka/texts";
 import type { OrgMembership } from "@/api/adapter";
 import { cn } from "@/lib/utils";
-
-const LABEL: Record<Exclude<OrgMembership["status"], "active">, string> = {
-  pending: "На проверке",
-  suspended: "Приостановлен",
-  blocked: "Заблокирован",
-  rejected: "Заявка отклонена",
-};
 
 export function OrgStatusBadge({ status }: { status: OrgMembership["status"] }) {
   if (status === "active") return null;
@@ -20,7 +14,7 @@ export function OrgStatusBadge({ status }: { status: OrgMembership["status"] }) 
           : "bg-danger-soft text-danger-ink",
       )}
     >
-      {LABEL[status]}
+      {t.domain.orgStatus[status]}
     </span>
   );
 }

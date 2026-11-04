@@ -3,7 +3,15 @@
 // выплачивает частями» (без слова «процент», D-054) или коэффициентом ×1,18.
 // Правила тарифа целиком проверяет ядро (validateTariff), расчёт примера —
 // тоже ядро (quoteAllTerms): в браузере и на сервере считается одинаково.
-import { quoteAllTerms, type TermOption, tariffFromKop, validateTariff } from "@rasrochka/core";
+import {
+  quoteAllTerms,
+  TERM_MAX,
+  TERM_MIN,
+  type TermOption,
+  tariffFromKop,
+  validateTariff,
+} from "@rasrochka/core";
+import { t } from "@rasrochka/texts";
 import type { TariffBody, TariffDto } from "@/api/adapter";
 
 export type MarkupMode = "table" | "per_month" | "linear" | "price_ranges";
@@ -52,7 +60,7 @@ export interface TariffDraft {
 
 /** Готовые «Основные условия»: магазину остаётся проверить и сохранить. */
 export const PRESET: TariffDraft = {
-  name: "Основные условия",
+  name: t.tariffs.form.presetName,
   terms: [3, 6, 10, 12],
   mode: "table",
   tableInput: "per100",
@@ -177,9 +185,9 @@ export function draftFromDto(dto: TariffDto): TariffDraft {
 /** Поле формы с ошибкой: «markup.6» — наценка срока 6 мес, «range.1.from» — диапазон. */
 export type FieldErrors = Record<string, string>;
 
-const PER100_HINT = "Только цифры, например 18 или 18,5";
-const COEF_HINT = "Только цифры, например 1,18";
-const RUB_HINT = "В рублях, только цифры";
+const PER100_HINT = t.tariffs.form.per100Hint;
+const COEF_HINT = t.tariffs.form.coefHint;
+const RUB_HINT = t.tariffs.form.rubHint;
 
 /** Невидимые символы (мягкий перенос из Word, U+200B…) — человек их не видит, убираем. */
 const HIDDEN_CHARS = /[\p{Cc}\p{Cf}]/gu;
@@ -209,9 +217,9 @@ export function toBody(draft: TariffDraft): { body: TariffBody | null; errors: F
           text.trim() === "" ? null : per100(text),
           `markup.${term}`,
           text.trim() === ""
-            ? "Укажите наценку"
+            ? t.tariffs.form.markupRequired
             : lessThanOne
-              ? "Коэффициент — не меньше 1, например 1,18"
+              ? t.tariffs.form.coefMin
               : coef
                 ? COEF_HINT
                 : PER100_HINT,
@@ -238,15 +246,15 @@ export function toBody(draft: TariffDraft): { body: TariffBody | null; errors: F
       markup = {
         mode: "price_ranges",
         ranges: draft.ranges.map((r, i) => ({
-          fromKop: need(parseRubles(r.from), `range.${i}.from`, `Цена «от» — ${RUB_HINT}`),
-          toKop: need(parseRubles(r.to), `range.${i}.to`, `Цена «до» — ${RUB_HINT}`),
+          fromKop: need(parseRubles(r.from), `range.${i}.from`, t.tariffs.form.rangeFrom),
+          toKop: need(parseRubles(r.to), `range.${i}.to`, t.tariffs.form.rangeTo),
           amountsKop: Object.fromEntries(
             terms.map((term) => [
               String(term),
               need(
                 parseRubles(r.amounts[term] ?? ""),
                 `range.${i}.${term}`,
-                `Наценка за ${term} мес. — ${RUB_HINT}`,
+                t.tariffs.form.rangeAmount(term),
               ),
             ]),
           ),
@@ -256,7 +264,7 @@ export function toBody(draft: TariffDraft): { body: TariffBody | null; errors: F
   }
 
   const name = draft.name.replace(HIDDEN_CHARS, "").trim();
-  if (name === "") errors.name = "Назовите условия — клиент увидит это название";
+  if (name === "") errors.name = t.tariffs.form.nameRequired;
   const body: TariffBody = {
     name,
     description: null,
@@ -266,8 +274,8 @@ export function toBody(draft: TariffDraft): { body: TariffBody | null; errors: F
     minMarkupKop: need(parseRubles(draft.minMarkup), "minMarkup", RUB_HINT),
     priceMinKop: need(parseRubles(draft.priceMin), "priceMin", RUB_HINT),
     priceMaxKop: need(parseRubles(draft.priceMax), "priceMax", RUB_HINT),
-    downMinBp: need(parsePer100(draft.downMin), "downMin", "Только цифры, например 20"),
-    downMaxBp: need(parsePer100(draft.downMax), "downMax", "Только цифры, например 80"),
+    downMinBp: need(parsePer100(draft.downMin), "downMin", t.tariffs.form.downMinHint),
+    downMaxBp: need(parsePer100(draft.downMax), "downMax", t.tariffs.form.downMaxHint),
     allowZeroDown: draft.allowZeroDown,
     paymentRoundKop: draft.paymentRound,
     equalPayments: draft.equalPayments,
@@ -320,15 +328,15 @@ export function validateDraft(draft: TariffDraft): {
 
 /** Если сервер отклонил форму поля (zod, текст по-английски) — что сказать человеку. */
 const FIELD_HELP: Record<string, string> = {
-  name: "Название — до 60 букв и цифр, без служебных символов",
-  terms: "Выберите сроки от 3 до 60 месяцев",
-  markup: "Проверьте наценку",
+  name: t.tariffs.form.nameHelp,
+  terms: t.tariffs.form.termsHelp(TERM_MIN, TERM_MAX),
+  markup: t.tariffs.form.markupHelp,
   priceMin: RUB_HINT,
   priceMax: RUB_HINT,
-  downMin: "Только цифры, например 20",
-  downMax: "Только цифры, например 80",
+  downMin: t.tariffs.form.downMinHint,
+  downMax: t.tariffs.form.downMaxHint,
   minMarkup: RUB_HINT,
-  paymentRound: "Выберите, до скольких рублей округлять платёж",
+  paymentRound: t.tariffs.form.paymentRoundHelp,
 };
 
 /**
@@ -344,13 +352,13 @@ export function serverErrors(details: unknown, code?: string | null): FieldError
     const key = item.field.replace(/^body\./, "").split(".")[0] ?? "";
     const field = BODY_FIELD[key];
     if (field === undefined) {
-      errors[GENERAL] ??= "Не удалось сохранить условия. Проверьте их и повторите";
+      errors[GENERAL] ??= t.tariffs.form.saveFailed;
       continue;
     }
     const ruleText = code === "tariff.invalid" && typeof item.message === "string";
     errors[field] ??= ruleText
       ? (item.message as string)
-      : (FIELD_HELP[field] ?? "Проверьте значение");
+      : (FIELD_HELP[field] ?? t.tariffs.form.checkValue);
   }
   return errors;
 }

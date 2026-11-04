@@ -1,6 +1,7 @@
 // Регистрация магазина (E1.1, 03 US-02, D-051): тип, название и по желанию
 // ИНН, адрес, телефон. После отправки магазин «на проверке», вы — владелец,
 // кабинет сразу открывает его. Ошибки — у поля; сеть, 409 и прочее — под формой.
+import { t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
@@ -27,14 +28,13 @@ import {
   validate,
 } from "./register-form";
 
-const KINDS: Array<{ value: RegisterValues["kind"]; title: string; hint: string }> = [
-  { value: "store", title: "Магазин", hint: "Продаёте свой товар в рассрочку" },
-  {
-    value: "installment_company",
-    title: "Рассрочечная компания",
-    hint: "Покупаете товар под клиента и продаёте ему",
-  },
-];
+const KINDS: Array<{ value: RegisterValues["kind"]; title: string; hint: string }> = (
+  ["store", "installment_company"] as const
+).map((value) => ({
+  value,
+  title: t.domain.orgKind[value],
+  hint: t.org.register.kindHint[value],
+}));
 
 export function RegisterStorePage() {
   const queryClient = useQueryClient();
@@ -87,14 +87,12 @@ export function RegisterStorePage() {
           className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-md self-start")}
         >
           <ArrowLeft aria-hidden="true" />
-          Назад
+          {t.common.back}
         </Link>
-        <StepHeader title="Регистрация магазина">
-          Мы проверим магазин — обычно это звонок владельцу. Настраивать его можно сразу.
-        </StepHeader>
+        <StepHeader title={t.org.register.title}>{t.org.register.lead}</StepHeader>
 
         <fieldset className="rise flex flex-col gap-sm [--rise-step:1]">
-          <legend className="mb-sm text-small text-mute">Кто вы</legend>
+          <legend className="mb-sm text-small text-mute">{t.org.register.kindLegend}</legend>
           <div className="flex flex-col overflow-hidden rounded-lg bg-surface">
             {KINDS.map((kind) => (
               <label
@@ -120,9 +118,9 @@ export function RegisterStorePage() {
 
         <TextField
           id="name"
-          label="Название"
+          label={t.common.fields.name}
           required
-          hint="Так магазин увидят клиенты"
+          hint={t.org.register.nameHint}
           value={values.name}
           error={errors.name}
           maxLength={LIMITS.nameMax}
@@ -131,7 +129,7 @@ export function RegisterStorePage() {
         />
         <TextField
           id="inn"
-          label="ИНН"
+          label={t.common.fields.inn}
           optional
           value={values.inn}
           error={errors.inn}
@@ -143,7 +141,7 @@ export function RegisterStorePage() {
         />
         <TextField
           id="address"
-          label="Адрес"
+          label={t.common.fields.address}
           optional
           value={values.address}
           error={errors.address}
@@ -152,7 +150,7 @@ export function RegisterStorePage() {
           onChange={(value) => set("address", value)}
         />
         <div className="flex flex-col gap-sm">
-          <FieldLabel htmlFor="phone" label="Телефон магазина" optional />
+          <FieldLabel htmlFor="phone" label={t.common.fields.storePhone} optional />
           <PhoneField
             id="phone"
             name="phone"
@@ -167,7 +165,7 @@ export function RegisterStorePage() {
         {message ? <FormAlert>{message}</FormAlert> : null}
         <Button type="submit" disabled={register.isPending} className="w-full">
           {register.isPending ? <Spinner /> : null}
-          {register.isPending ? "Регистрируем" : "Зарегистрировать"}
+          {register.isPending ? t.org.register.submitting : t.org.register.submit}
         </Button>
       </form>
     </AuthLayout>
@@ -186,7 +184,7 @@ function FieldLabel({
   return (
     <Label htmlFor={htmlFor}>
       {label}
-      {optional ? <span className="font-normal text-mute">· необязательно</span> : null}
+      {optional ? <span className="font-normal text-mute">{t.org.register.optional}</span> : null}
     </Label>
   );
 }

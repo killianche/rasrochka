@@ -2,6 +2,7 @@
 // выбранных товаров считаются только эти условия — общие к ним не
 // применяются. Товары ищутся по названию, артикулу или штрихкоду. Товар,
 // чья цена вне границ этих условий, помечается: рассрочки у него не будет.
+import { t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Plus, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -50,14 +51,14 @@ export function TariffProducts({
 
   let results: React.ReactNode = null;
   if (q.trim().length === 1) {
-    results = <p className="text-small text-mute">Введите ещё хотя бы одну букву или цифру.</p>;
+    results = <p className="text-small text-mute">{t.tariffs.products.typeMore}</p>;
   } else if (enabled) {
     if (found.isError) {
       results = (
         <div className="flex flex-wrap items-center gap-md">
-          <FormAlert>{failureText(found.error, 0) ?? "Поиск не сработал"}</FormAlert>
+          <FormAlert>{failureText(found.error, 0) ?? t.tariffs.products.searchFailed}</FormAlert>
           <Button type="button" variant="soft" onClick={() => void found.refetch()}>
-            Повторить
+            {t.common.retry}
           </Button>
         </div>
       );
@@ -66,14 +67,12 @@ export function TariffProducts({
     } else if (items.length === 0) {
       results = (
         <p className="text-small text-mute">
-          {all.length > 0
-            ? "Найденные товары уже в списке."
-            : "Не нашли — проверьте название или артикул."}
+          {all.length > 0 ? t.tariffs.products.allChosen : t.tariffs.products.notFound}
         </p>
       );
     } else {
       results = (
-        <ul className="flex flex-col" aria-label="Найденные товары">
+        <ul className="flex flex-col" aria-label={t.tariffs.products.found}>
           {items.map((p) => (
             <li key={p.id}>
               <button
@@ -86,7 +85,7 @@ export function TariffProducts({
                 <span className="shrink-0 text-small text-mute tabular">
                   {rubles(p.priceKop)} ₽
                 </span>
-                <span className="sr-only">— добавить</span>
+                <span className="sr-only">{t.tariffs.products.addSr}</span>
               </button>
             </li>
           ))}
@@ -97,10 +96,7 @@ export function TariffProducts({
 
   return (
     <div className="flex flex-col gap-md">
-      <p className="text-small text-mute">
-        У выбранных товаров будут только эти условия — общие к ним не применяются. Удобно для группы
-        товаров: например, мебели со своими сроками.
-      </p>
+      <p className="text-small text-mute">{t.tariffs.products.lead}</p>
       <div className="relative">
         <Search
           className="pointer-events-none absolute top-1/2 left-lg size-icon-md -translate-y-1/2 text-mute"
@@ -109,8 +105,8 @@ export function TariffProducts({
         <Input
           id="products"
           type="search"
-          aria-label="Найти товар, чтобы добавить"
-          placeholder="Название, артикул или штрихкод"
+          aria-label={t.tariffs.products.searchLabel}
+          placeholder={t.tariffs.products.searchPlaceholder}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           aria-invalid={error ? true : undefined}
@@ -125,26 +121,28 @@ export function TariffProducts({
             <FormAlert>{error}</FormAlert>
           ) : (
             <p className="text-small-strong" role="status">
-              {value.length === 0 ? "Товары ещё не выбраны" : `Выбрано товаров: ${value.length}`}
+              {value.length === 0
+                ? t.tariffs.products.noneChosen
+                : t.tariffs.products.chosenCount(value.length)}
             </p>
           )}
         </div>
         {value.length > 0 ? (
           <ul
             className="flex flex-col divide-y divide-hairline rounded-md bg-canvas"
-            aria-label="Выбранные товары"
+            aria-label={t.tariffs.products.chosen}
           >
             {value.map((p) => (
               <li key={p.id} className="flex items-center gap-md px-md py-xs">
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-body">{p.title}</span>
                   <span className="text-small text-mute tabular">
-                    {p.sku ? `Арт. ${p.sku} · ` : ""}
+                    {p.sku ? `${t.common.fields.skuShort} ${p.sku} · ` : ""}
                     {rubles(p.priceKop)} ₽
                   </span>
                   {outside(p.priceKop) ? (
                     <span className="text-small text-danger-ink">
-                      Цена вне границ этих условий — рассрочки у товара не будет
+                      {t.tariffs.products.outsidePrice}
                     </span>
                   ) : null}
                 </span>
@@ -152,7 +150,7 @@ export function TariffProducts({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label={`Убрать «${p.title}»`}
+                  aria-label={t.tariffs.products.remove(p.title)}
                   onClick={() => onChange(value.filter((x) => x.id !== p.id))}
                 >
                   <X aria-hidden="true" />

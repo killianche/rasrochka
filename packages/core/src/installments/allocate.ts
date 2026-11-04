@@ -1,4 +1,6 @@
 // Разнесение платежа по графику (04 §6.2, D-020, D-027). Вход не мутируется.
+
+import { t } from "@rasrochka/texts";
 import { CoreError } from "../errors";
 import { formatRub } from "../format";
 import type { Allocation, AllocationOrder, InstallmentRow } from "./types";
@@ -32,15 +34,15 @@ export function allocate(
 ): AllocateResult {
   const left = remainingOf(rows);
   if (amount <= 0n) {
-    throw new CoreError("amount_not_positive", "Сумма платежа должна быть больше нуля");
+    throw new CoreError("amount_not_positive", t.core.allocate.amountPositive);
   }
   if (left <= 0n) {
-    throw new CoreError("nothing_to_pay", "График полностью оплачен — разносить нечего");
+    throw new CoreError("nothing_to_pay", t.core.allocate.fullyPaid);
   }
   if (amount > left) {
     throw new CoreError(
       "amount_exceeds_remaining",
-      `Платёж ${formatRub(amount)} больше остатка ${formatRub(left)}: используйте досрочное погашение`,
+      t.core.allocate.exceeds(formatRub(amount), formatRub(left)),
     );
   }
   const next = rows.map((r) => ({ ...r }));

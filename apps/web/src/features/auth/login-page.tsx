@@ -2,6 +2,8 @@
 // Второй фактор админов — экран TotpScreen за входом, по флагу из /v1/me.
 // Состояния: отправка, неверный код, лимит (429 + Retry-After — отсчёт),
 // нет сети, сервер недоступен — всё через ApiFailure адаптера.
+import { OTP } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
@@ -18,7 +20,7 @@ import { AuthLayout, StepHeader } from "./auth-layout";
 import { FormAlert, failureText } from "./form-alert";
 import { PhoneField } from "./phone-field";
 
-const CODE_LENGTH = 6;
+const CODE_LENGTH = OTP.digits;
 
 /** Отказ по существу (неверный номер или код) — красим поле; сеть и 429 — нет. */
 function isRejection(error: unknown): boolean {
@@ -97,11 +99,11 @@ function PhoneStep({
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (phone.length < 10) {
-      setHint("Введите номер полностью: 10 цифр после +7");
+      setHint(t.auth.phone.incomplete);
       return;
     }
     if (!isMobileNational(phone)) {
-      setHint("Нужен мобильный номер — он начинается с 9");
+      setHint(t.auth.phone.notMobile);
       return;
     }
     setHint(null);
@@ -114,11 +116,9 @@ function PhoneStep({
 
   return (
     <form className="flex flex-col gap-xl" onSubmit={submit} noValidate>
-      <StepHeader title="Вход в кабинет">
-        Для владельцев и сотрудников магазинов. Пришлём код в SMS.
-      </StepHeader>
+      <StepHeader title={t.auth.login.title}>{t.auth.login.lead}</StepHeader>
       <div className="flex flex-col gap-sm">
-        <Label htmlFor="phone">Номер телефона</Label>
+        <Label htmlFor="phone">{t.common.fields.phone}</Label>
         <PhoneField
           id="phone"
           name="phone"
@@ -135,7 +135,7 @@ function PhoneStep({
       </div>
       <Button type="submit" disabled={send.isPending || waiting} className="w-full">
         {send.isPending ? <Spinner /> : null}
-        {send.isPending ? "Отправляем код" : "Получить код"}
+        {send.isPending ? t.auth.login.sending : t.auth.login.getCode}
       </Button>
     </form>
   );
@@ -145,7 +145,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
   return (
     <Button variant="ghost" size="sm" className="-ml-md self-start" onClick={onClick}>
       <ArrowLeft aria-hidden="true" />
-      Изменить номер
+      {t.auth.login.changePhone}
     </Button>
   );
 }
@@ -208,8 +208,8 @@ function CodeStep({
       noValidate
     >
       <BackButton onClick={onBack} />
-      <StepHeader title="Введите код">
-        Отправили SMS на{" "}
+      <StepHeader title={t.auth.code.title}>
+        {t.auth.code.sentTo}{" "}
         <span className="tabular whitespace-nowrap text-ink">{formatPhone(phone)}</span>
       </StepHeader>
       <div className="flex flex-col gap-sm">
@@ -223,7 +223,7 @@ function CodeStep({
           autoComplete="one-time-code"
           pattern="^\d+$"
           pushPasswordManagerStrategy="none"
-          aria-label="Код из SMS"
+          aria-label={t.auth.code.label}
           aria-invalid={invalid || undefined}
         >
           <InputOTPGroup>
@@ -235,7 +235,7 @@ function CodeStep({
         {message ? <FormAlert>{message}</FormAlert> : null}
         {challenge.devCode ? (
           <p className="self-start rounded-md bg-badge px-md py-xs text-small text-badge-ink">
-            Код для разработки:{" "}
+            {t.auth.code.devCode}{" "}
             <span className="tabular text-small-strong">{challenge.devCode}</span>
           </p>
         ) : null}
@@ -247,12 +247,11 @@ function CodeStep({
           className="w-full"
         >
           {confirm.isPending ? <Spinner /> : null}
-          {confirm.isPending ? "Проверяем" : "Войти"}
+          {confirm.isPending ? t.common.checking : t.auth.code.submit}
         </Button>
         {waitLeft > 0 ? (
           <p className="text-center text-small text-mute">
-            Отправить код ещё раз можно через{" "}
-            <span className="tabular">{formatWait(waitLeft)}</span>
+            {t.auth.code.resendIn} <span className="tabular">{formatWait(waitLeft)}</span>
           </p>
         ) : (
           <Button
@@ -262,7 +261,7 @@ function CodeStep({
             onClick={() => resend.mutate()}
           >
             {resend.isPending ? <Spinner /> : null}
-            Отправить код ещё раз
+            {t.auth.code.resend}
           </Button>
         )}
       </div>
@@ -293,8 +292,8 @@ function CallStep({
   return (
     <div className="flex flex-col gap-xl">
       <BackButton onClick={onBack} />
-      <StepHeader title="Позвоните на номер">
-        Звонок бесплатный и сразу сбросится. Звоните с номера{" "}
+      <StepHeader title={t.auth.call.title}>
+        {t.auth.call.lead}{" "}
         <span className="tabular whitespace-nowrap text-ink">{formatPhone(phone)}</span>.
       </StepHeader>
       <a
@@ -304,11 +303,10 @@ function CallStep({
         {challenge.callPhonePretty}
       </a>
       {message ? <FormAlert>{message}</FormAlert> : null}
-      {waitingNote && !message ? (
-        <FormAlert tone="info">Звонка пока не было. Позвоните и нажмите ещё раз</FormAlert>
-      ) : null}
+      {waitingNote && !message ? <FormAlert tone="info">{t.auth.call.notYet}</FormAlert> : null}
       <Button className="w-full" disabled={check.isPending} onClick={() => check.mutate()}>
-        {check.isPending ? <Spinner /> : null}Я позвонил
+        {check.isPending ? <Spinner /> : null}
+        {t.auth.call.done}
       </Button>
     </div>
   );

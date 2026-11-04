@@ -1,6 +1,7 @@
 // Состояния экрана (09 §1.4): пусто, ошибка, нет сети. Спокойный тон: иконка
 // в круге, короткий заголовок, одно действие.
 
+import { t } from "@rasrochka/texts";
 import { radius, size, space } from "@rasrochka/tokens";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import { useTheme } from "../theme/ThemeProvider";
@@ -69,10 +70,10 @@ export interface ErrorStateProps {
 }
 
 export function ErrorState({
-  title = "Не удалось загрузить",
-  message = "Проверьте интернет и попробуйте ещё раз",
+  title = t.native.loadError.title,
+  message = t.native.loadError.text,
   onRetry,
-  retryTitle = "Повторить",
+  retryTitle = t.common.retry,
   style,
 }: ErrorStateProps) {
   return (
@@ -126,9 +127,9 @@ export function OfflineBanner({ updatedAt, style }: OfflineBannerProps) {
     >
       <Icon icon={WifiOff} tone="mute" />
       <View style={{ flex: 1 }}>
-        <AppText variant="bodyStrong">Нет сети</AppText>
+        <AppText variant="bodyStrong">{t.native.offline.title}</AppText>
         <AppText variant="small" tone="mute">
-          {updatedAt ? `Показаны данные, обновлённые ${updatedAt}` : "Показаны сохранённые данные"}
+          {updatedAt ? t.native.offline.updatedAt(updatedAt) : t.native.offline.saved}
         </AppText>
       </View>
     </View>

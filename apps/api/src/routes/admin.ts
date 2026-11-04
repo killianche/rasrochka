@@ -11,6 +11,7 @@ import {
   adminOrgsQuerySchema,
   adminOverviewSchema,
 } from "@rasrochka/contracts";
+import { t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
@@ -18,7 +19,6 @@ import { z } from "zod";
 import { authOf } from "../auth/authenticate";
 import type { Db, DbTx } from "../db/client";
 import { withRlsContext } from "../db/rls";
-import { adminOf, REVIEWERS } from "../http/admin";
 import { ApiError, errorResponseSchema } from "../http/errors";
 import { BEARER } from "./auth";
 
@@ -49,6 +49,7 @@ export const adminRoutes: FastifyPluginAsyncZod<{
   app.get(
     "/admin/overview",
     {
+      config: { action: "admin.view" },
       schema: {
         operationId: "adminOverview",
         tags: ["admin"],
@@ -59,7 +60,6 @@ export const adminRoutes: FastifyPluginAsyncZod<{
     },
     async (request) => {
       const auth = authOf(request);
-      adminOf(auth);
       return asAdmin(auth.userId, async (tx) => {
         const { rows } = await tx.execute<{ status: string; n: number; oldest: Date | null }>(
           sql`select status, count(*)::int as n,
@@ -84,6 +84,7 @@ export const adminRoutes: FastifyPluginAsyncZod<{
   app.get(
     "/admin/orgs",
     {
+      config: { action: "admin.view" },
       schema: {
         operationId: "adminListOrgs",
         tags: ["admin"],
@@ -95,7 +96,6 @@ export const adminRoutes: FastifyPluginAsyncZod<{
     },
     async (request) => {
       const auth = authOf(request);
-      adminOf(auth);
       const { filter, q } = request.query;
       const status = filter === "all" ? null : filter;
       const like = q ? `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
@@ -122,6 +122,7 @@ export const adminRoutes: FastifyPluginAsyncZod<{
   app.get(
     "/admin/orgs/:id",
     {
+      config: { action: "admin.view" },
       schema: {
         operationId: "adminGetOrg",
         tags: ["admin"],
@@ -133,7 +134,6 @@ export const adminRoutes: FastifyPluginAsyncZod<{
     },
     async (request) => {
       const auth = authOf(request);
-      adminOf(auth);
       return asAdmin(auth.userId, (tx) => orgCard(tx, request.params.id));
     },
   );
@@ -141,6 +141,7 @@ export const adminRoutes: FastifyPluginAsyncZod<{
   app.post(
     "/admin/orgs/:id/review",
     {
+      config: { action: "orgs.review" },
       schema: {
         operationId: "adminReviewOrg",
         tags: ["admin"],
@@ -153,7 +154,6 @@ export const adminRoutes: FastifyPluginAsyncZod<{
     },
     async (request) => {
       const auth = authOf(request);
-      adminOf(auth, REVIEWERS);
       const { action, reason } = request.body;
       try {
         return await asAdmin(auth.userId, async (tx) => {
@@ -165,21 +165,13 @@ export const adminRoutes: FastifyPluginAsyncZod<{
         });
       } catch (error) {
         const state = sqlState(error);
-        if (state === "P0002") throw new ApiError(404, "org.not_found", "Такого магазина нет");
+        if (state === "P0002") throw new ApiError(404, "org.not_found", t.api.org.notFound);
         if (state === "RS409") {
-          throw new ApiError(
-            409,
-            "org.review_conflict",
-            "Статус магазина уже другой — обновите карточку",
-          );
+          throw new ApiError(409, "org.review_conflict", t.api.admin.reviewConflict);
         }
-        if (state === "22023") throw new ApiError(400, "request.invalid", "Проверьте причину");
+        if (state === "22023") throw new ApiError(400, "request.invalid", t.api.admin.checkReason);
         if (state === "42501") {
-          throw new ApiError(
-            403,
-            "admin.review_forbidden",
-            "Решение не принято: нужен свежий второй шаг входа, и по своему магазину решает другой администратор",
-          );
+          throw new ApiError(403, "admin.review_forbidden", t.api.admin.reviewForbidden);
         }
         throw error;
       }
@@ -189,6 +181,7 @@ export const adminRoutes: FastifyPluginAsyncZod<{
   app.get(
     "/admin/audit",
     {
+      config: { action: "admin.view" },
       schema: {
         operationId: "adminAudit",
         tags: ["admin"],
@@ -200,7 +193,6 @@ export const adminRoutes: FastifyPluginAsyncZod<{
     },
     async (request) => {
       const auth = authOf(request);
-      adminOf(auth);
       const { orgId, before } = request.query;
       return asAdmin(auth.userId, async (tx) => {
         const { rows } = await tx.execute<{
@@ -303,7 +295,7 @@ async function orgCard(tx: DbTx, id: string) {
          order by m.user_id limit 1) w on true
      where o.id = ${id}`);
   const row = rows[0];
-  if (row === undefined) throw new ApiError(404, "org.not_found", "Такого магазина нет");
+  if (row === undefined) throw new ApiError(404, "org.not_found", t.api.org.notFound);
   const history = await tx.execute<{
     created_at: Date;
     action: string;

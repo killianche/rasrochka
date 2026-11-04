@@ -76,6 +76,7 @@ import {
   verifyOtp,
   verifySecondStep,
 } from "@rasrochka/api-client";
+import { t } from "@rasrochka/texts";
 import {
   type InfiniteData,
   infiniteQueryOptions,
@@ -304,7 +305,7 @@ export function toMe(data: GetMeResponse): Me {
     ? {
         orgId: current.id,
         role: current.role,
-        name: orgs.find((org) => org.orgId === current.id)?.name ?? "Магазин",
+        name: orgs.find((org) => org.orgId === current.id)?.name ?? t.domain.orgKind.store,
       }
     : null;
   return {

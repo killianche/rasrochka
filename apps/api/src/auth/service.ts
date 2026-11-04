@@ -12,6 +12,8 @@ import type {
   SessionTokens,
   SwitchOrgResponse,
 } from "@rasrochka/contracts";
+import { type OrgStatus, OTP, orgCan, type PlatformRole } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import type { Config } from "../config";
 import type { Db, DbTx } from "../db/client";
@@ -42,10 +44,10 @@ import {
 } from "./tokens";
 
 /** Код живёт 5 минут, попыток — 5 (docs/10 §6, §7). */
-export const OTP_TTL_SEC = 300;
-export const OTP_MAX_ATTEMPTS = 5;
+export const OTP_TTL_SEC = OTP.ttlSec;
+export const OTP_MAX_ATTEMPTS = OTP.maxAttempts;
 /** Повторный запрос кода — не раньше чем через минуту (лимит номера). */
-const RESEND_SEC = 60;
+const RESEND_SEC = OTP.resendSec;
 /** Как часто приложению спрашивать «был ли звонок». */
 const CALL_RETRY_SEC = 3;
 /** К провайдеру звонка — не чаще раза в 2 секунды на попытку входа (из xtrud). */
@@ -57,8 +59,7 @@ export interface ClientInfo {
   userAgent?: string;
 }
 
-export type PlatformRole = "superadmin" | "moderator" | "support" | "finance";
-export type OrgStatus = "pending" | "active" | "suspended" | "blocked" | "rejected";
+export type { OrgStatus, PlatformRole } from "@rasrochka/rules";
 
 /** Кто вошёл: кладёт плагин аутентификации в request.auth. */
 export interface RequestAuth {
@@ -97,15 +98,10 @@ type VerifyOutcome =
   | { kind: "exceeded" }
   | { kind: "wrong"; attemptsLeft: number };
 
-const otpInvalid = () => new ApiError(400, "auth.otp_invalid", "Запросите код заново");
-const codeExpired = () =>
-  new ApiError(400, "auth.code_expired", "Время вышло — запросите код заново");
+const otpInvalid = () => new ApiError(400, "auth.otp_invalid", t.api.auth.otpInvalid);
+const codeExpired = () => new ApiError(400, "auth.code_expired", t.api.auth.codeExpired);
 const providerUnavailable = () =>
-  new ApiError(
-    503,
-    "auth.provider_unavailable",
-    "Подтверждение сейчас недоступно. Попробуйте через минуту",
-  );
+  new ApiError(503, "auth.provider_unavailable", t.api.auth.providerUnavailable);
 
 export class AuthService {
   private readonly lastPoll = new Map<string, number>();
@@ -121,15 +117,15 @@ export class AuthService {
     const { db, config, provider, captcha } = this.deps;
     const phone = normalizePhone(input.phone);
     if (phone === null) {
-      throw new ApiError(400, "auth.phone_invalid", "Нужен мобильный номер вида +7 9XX XXX-XX-XX");
+      throw new ApiError(400, "auth.phone_invalid", t.api.auth.phoneFormat);
     }
     const ip = normalizeIp(client.ip);
     if (captcha !== null) {
       if (!input.captchaToken) {
-        throw new ApiError(403, "auth.captcha_required", "Подтвердите, что вы не робот");
+        throw new ApiError(403, "auth.captcha_required", t.api.auth.captchaRequired);
       }
       if (!(await captcha.verify(input.captchaToken, ip))) {
-        throw new ApiError(403, "auth.captcha_failed", "Проверка не пройдена, попробуйте ещё раз");
+        throw new ApiError(403, "auth.captcha_failed", t.api.auth.captchaFailed);
       }
     }
 
@@ -150,7 +146,7 @@ export class AuthService {
         throw new ApiError(
           429,
           "auth.rate_limited",
-          `Слишком часто. Попробуйте через ${retry} с`,
+          t.api.auth.tooOften(retry),
           { retryInSec: retry },
           { "retry-after": String(retry) },
         );
@@ -198,7 +194,7 @@ export class AuthService {
         "обратный звонок не начат",
       );
       if (started.reason === "invalid_number") {
-        throw new ApiError(400, "auth.phone_invalid", "Этот номер не подходит. Проверьте его");
+        throw new ApiError(400, "auth.phone_invalid", t.api.auth.phoneRejected);
       }
       throw providerUnavailable();
     }
@@ -298,7 +294,7 @@ export class AuthService {
     }
 
     if (input.code === undefined) {
-      throw new ApiError(400, "auth.code_required", "Введите код из SMS");
+      throw new ApiError(400, "auth.code_required", t.api.auth.codeRequired);
     }
     return {
       status: 200,
@@ -370,11 +366,7 @@ export class AuthService {
       if (user === undefined) throw new Error("пользователь не записан");
       if (user.status !== "active") {
         // Откат: код не тратится, вход не отмечается.
-        throw new ApiError(
-          403,
-          "auth.account_blocked",
-          "Вход для этого номера закрыт. Напишите в поддержку",
-        );
+        throw new ApiError(403, "auth.account_blocked", t.api.auth.accountBlocked);
       }
       const tokens = await this.createSession(tx, user.id, app, client);
       // persons под RLS (0012): человек видит только себя — в своём контексте.
@@ -402,13 +394,9 @@ export class AuthService {
       case "expired":
         throw codeExpired();
       case "exceeded":
-        throw new ApiError(
-          400,
-          "auth.attempts_exceeded",
-          "Попытки закончились — запросите новый код",
-        );
+        throw new ApiError(400, "auth.attempts_exceeded", t.api.auth.attemptsExceeded);
       case "wrong":
-        throw new ApiError(400, "auth.code_invalid", "Неверный код", {
+        throw new ApiError(400, "auth.code_invalid", t.api.auth.codeInvalid, {
           attemptsLeft: outcome.attemptsLeft,
         });
     }
@@ -454,7 +442,7 @@ export class AuthService {
     client: ClientInfo,
   ): Promise<SessionTokens> {
     const parsed = parseRefreshToken(input.refreshToken);
-    if (parsed === null) throw new ApiError(401, "auth.refresh_invalid", "Войдите заново");
+    if (parsed === null) throw new ApiError(401, "auth.refresh_invalid", t.api.auth.refreshInvalid);
     const { db, tokens } = this.deps;
 
     type Outcome =
@@ -533,27 +521,19 @@ export class AuthService {
       case "ok":
         return outcome.body;
       case "invalid":
-        throw new ApiError(401, "auth.refresh_invalid", "Войдите заново");
+        throw new ApiError(401, "auth.refresh_invalid", t.api.auth.refreshInvalid);
       case "revoked":
-        throw new ApiError(401, "auth.session_revoked", "Сессия завершена — войдите заново");
+        throw new ApiError(401, "auth.session_revoked", t.api.auth.sessionRevoked);
       case "expired":
-        throw new ApiError(401, "auth.session_expired", "Сессия истекла — войдите заново");
+        throw new ApiError(401, "auth.session_expired", t.api.auth.sessionExpired);
       case "blocked":
-        throw new ApiError(
-          403,
-          "auth.account_blocked",
-          "Вход для этого номера закрыт. Напишите в поддержку",
-        );
+        throw new ApiError(403, "auth.account_blocked", t.api.auth.accountBlocked);
       case "reused":
         this.deps.log.warn(
           { userId: outcome.userId, sessionId: parsed.sessionId },
           "повтор старого refresh — сессия отозвана",
         );
-        throw new ApiError(
-          401,
-          "auth.refresh_reused",
-          "Сессия завершена из соображений безопасности — войдите заново",
-        );
+        throw new ApiError(401, "auth.refresh_reused", t.api.auth.refreshReused);
     }
   }
 
@@ -597,10 +577,8 @@ export class AuthService {
   }
 }
 
-const wrongSurface = () =>
-  new ApiError(403, "auth.wrong_surface", "Магазин выбирают в бизнес-приложении");
-const orgForbidden = () =>
-  new ApiError(403, "auth.org_forbidden", "Вы не работаете в этом магазине");
+const wrongSurface = () => new ApiError(403, "auth.wrong_surface", t.api.auth.orgPickInBusiness);
+const orgForbidden = () => new ApiError(403, "auth.org_forbidden", t.api.auth.orgForbidden);
 
 /**
  * Роль действующего сотрудника (в контексте самого пользователя — RLS
@@ -618,13 +596,8 @@ export async function activeRole(tx: DbTx, userId: string, orgId: string): Promi
         eq(orgMembers.status, "active"),
       ),
     );
-  if (row?.status === "blocked") throw orgBlocked();
+  if (row !== undefined && !orgCan(row.status, "read")) throw orgBlocked();
   return row?.role ?? null;
 }
 
-export const orgBlocked = () =>
-  new ApiError(
-    403,
-    "auth.org_blocked",
-    "Магазин заблокирован администрацией платформы. Выберите другой магазин или напишите в поддержку",
-  );
+export const orgBlocked = () => new ApiError(403, "auth.org_blocked", t.api.auth.orgBlocked);

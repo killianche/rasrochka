@@ -3,6 +3,7 @@
 // (File.slice) и распаковкой только его. Архив на 2 ГБ не попадает в память
 // целиком. Имена в архивах из Windows — в кодировке CP866, если архив не
 // отметил UTF-8.
+import { t } from "@rasrochka/texts";
 import { inflateSync } from "fflate";
 
 export interface ZipEntry {
@@ -55,6 +56,8 @@ function unicodePath(dir: DataView, start: number, length: number): string | nul
 
 /** Снимок в архиве не больше — испорченное оглавление не запросит гигабайты памяти. */
 export const ZIP_ENTRY_MAX = 50 * 1024 * 1024;
+/** Больше 4 ГБ архив без ZIP64 не бывает — такой не читаем. */
+const ZIP32_MAX_GB = 4;
 
 /** Оглавление архива. */
 export async function zipEntries(file: Blob): Promise<ZipEntry[]> {
@@ -67,19 +70,19 @@ export async function zipEntries(file: Blob): Promise<ZipEntry[]> {
       break;
     }
   }
-  if (at < 0) throw new ZipError("Это не архив ZIP или он повреждён");
+  if (at < 0) throw new ZipError(t.photos.zip.notZip);
   const count = tail.getUint16(at + 10, true);
   const size = tail.getUint32(at + 12, true);
   const offset = tail.getUint32(at + 16, true);
   if (offset === 0xffffffff || count === 0xffff) {
-    throw new ZipError("Архив больше 4 ГБ. Разделите фото на несколько архивов");
+    throw new ZipError(t.photos.zip.tooBig(ZIP32_MAX_GB));
   }
   const dir = await view(file, offset, offset + size);
   const entries: ZipEntry[] = [];
   let p = 0;
   for (let n = 0; n < count; n++) {
     if (p + 46 > dir.byteLength || dir.getUint32(p, true) !== CENTRAL) {
-      throw new ZipError("Архив повреждён. Создайте его заново");
+      throw new ZipError(t.photos.zip.broken);
     }
     const flags = dir.getUint16(p + 8, true);
     const nameLength = dir.getUint16(p + 28, true);
@@ -103,16 +106,15 @@ export async function zipEntries(file: Blob): Promise<ZipEntry[]> {
 
 /** Содержимое одного файла архива. */
 export async function readZipEntry(file: Blob, entry: ZipEntry): Promise<Uint8Array> {
-  if (entry.encrypted) throw new ZipError("Файл в архиве защищён паролем");
+  if (entry.encrypted) throw new ZipError(t.photos.zip.encrypted);
   if (entry.size > ZIP_ENTRY_MAX || entry.compressedSize > ZIP_ENTRY_MAX) {
-    throw new ZipError("Фото в архиве больше 50 МБ — такое не загрузим");
+    throw new ZipError(t.photos.zip.photoTooBig(ZIP_ENTRY_MAX / 1024 / 1024));
   }
   const header = await view(file, entry.offset, entry.offset + 30);
-  if (header.getUint32(0, true) !== LOCAL)
-    throw new ZipError("Архив повреждён. Создайте его заново");
+  if (header.getUint32(0, true) !== LOCAL) throw new ZipError(t.photos.zip.broken);
   const start = entry.offset + 30 + header.getUint16(26, true) + header.getUint16(28, true);
   const data = new Uint8Array(await file.slice(start, start + entry.compressedSize).arrayBuffer());
   if (entry.method === 0) return data;
   if (entry.method === 8) return inflateSync(data, { out: new Uint8Array(entry.size) });
-  throw new ZipError("Архив сжат способом, который мы не читаем. Сохраните его как обычный ZIP");
+  throw new ZipError(t.photos.zip.method);
 }

@@ -1,0 +1,150 @@
+// Понятия платформы — по одному ключу на кабинет, админку, приложения и API:
+// роли, статусы магазина, разделы, действия журнала, слова рассрочки.
+// «Переименовать „Наблюдатель“ везде» — одна строка в role.viewer.
+import {
+  isOrgAction,
+  ORG_ACTIONS,
+  type OrgAction,
+  type OrgRole,
+  type OrgStatus,
+  PLATFORM_ACTIONS,
+  type PlatformAction,
+  type PlatformRole,
+} from "@rasrochka/rules";
+import { capitalize, count, list, plural } from "../format";
+
+const role = {
+  owner: "Владелец",
+  manager: "Продавец",
+  cashier: "Кассир",
+  viewer: "Наблюдатель",
+} as const satisfies Record<OrgRole, string>;
+
+/** Кому: «владельцу», «продавцу». */
+const roleDative = {
+  owner: "владельцу",
+  manager: "продавцу",
+  cashier: "кассиру",
+  viewer: "наблюдателю",
+} as const satisfies Record<OrgRole, string>;
+
+const platformRole = {
+  superadmin: "Администратор платформы",
+  moderator: "Модератор платформы",
+  support: "Поддержка платформы",
+  finance: "Финансы платформы",
+} as const satisfies Record<PlatformRole, string>;
+
+/** Что делает действие — для отказа «Менять товары могут владелец и продавец». */
+const actionPhrase = {
+  "products.view": "смотреть товары",
+  "products.edit": "менять товары",
+  "products.export": "выгружать товары",
+  "products.import": "загружать товары файлом",
+  "products.photoByPhone": "добавлять фото с телефона",
+  "tariffs.view": "смотреть условия рассрочки",
+  "tariffs.manage": "менять условия рассрочки",
+  "persons.lookup": "искать людей по телефону",
+  "clients.view": "смотреть клиентов",
+  "clients.create": "добавлять клиентов",
+  "clients.edit": "менять данные клиентов",
+  "clients.passportReveal": "открывать паспорт клиента",
+  "today.view": "смотреть «Сегодня»",
+  "contracts.view": "смотреть договоры",
+  "reports.view": "смотреть отчёты",
+  "staff.manage": "управлять сотрудниками",
+  "org.reviewNote": "видеть причину решения по магазину",
+  "admin.view": "смотреть админку",
+  "orgs.review": "принимать решения по магазинам",
+} as const satisfies Record<OrgAction | PlatformAction, string>;
+
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+/** «владелец и продавец», «администратор платформы и модератор платформы». */
+function whoCan(action: OrgAction | PlatformAction): { names: string; many: boolean } {
+  const names = isOrgAction(action)
+    ? ORG_ACTIONS[action].map((r) => lower(role[r]))
+    : PLATFORM_ACTIONS[action].map((r) => lower(platformRole[r]));
+  return { names: list(names), many: names.length > 1 };
+}
+
+export const domain = {
+  appName: "Рассрочка",
+  role,
+  roleDative,
+  platformRole,
+  /** Кому открыт раздел: «владельцу и продавцу». */
+  rolesDative: (roles: readonly OrgRole[]) => list(roles.map((r) => roleDative[r])),
+  /** Отказ по матрице прав: «Менять условия рассрочки может только владелец». */
+  deniedBy: (action: OrgAction | PlatformAction) => {
+    const { names, many } = whoCan(action);
+    return `${capitalize(actionPhrase[action])} ${many ? "могут" : "может только"} ${names}`;
+  },
+  actionPhrase,
+  orgStatus: {
+    pending: "На проверке",
+    active: "Работает",
+    suspended: "Приостановлен",
+    blocked: "Заблокирован",
+    rejected: "Заявка отклонена",
+  } as const satisfies Record<OrgStatus, string>,
+  orgKind: {
+    store: "Магазин",
+    installment_company: "Рассрочечная компания",
+  },
+  /** Слова рассрочки. */
+  installment: {
+    price: "Цена товара",
+    markup: "Наценка",
+    term: "Срок",
+    downPayment: "Первый взнос",
+    monthly: "Платёж в месяц",
+    tariffs: "Условия рассрочки",
+    tariffsShort: "Условия",
+    setupTariffs: "Настроить условия",
+    /** «Их настраивает владелец магазина.» — из матрицы прав. */
+    whoSetsTariffs: () => {
+      const { names, many } = whoCan("tariffs.manage");
+      return `Их ${many ? "настраивают" : "настраивает"} ${names} магазина.`;
+    },
+    payments: (n: number) => plural(n, "платёж", "платежа", "платежей"),
+    months: (n: number) => count(n, "месяц", "месяца", "месяцев"),
+    /** «По условиям «Стандарт»» */
+    byTariff: (name: string) => `По условиям «${name}»`,
+    /** Таблица «срок → платёж» под ценой. */
+    byTermCaption: "Платёж по каждому сроку",
+    monthlyShort: "В месяц",
+    total: "Всего",
+  },
+  /** Состояния товара. */
+  product: {
+    archived: "В архиве",
+    restore: "Вернуть из архива",
+    inSale: "В продаже",
+    cashOnly: "Только оплата сразу",
+  },
+  /** Загрузка товаров файлом. */
+  importJob: {
+    undone: "Загрузка отменена",
+  },
+  /** Статусы магазинов во множественном числе — фильтры и обзор админки. */
+  orgStatusPlural: {
+    active: "Работают",
+    blocked: "Заблокированы",
+  },
+  /** Действия журнала аудита — словами. */
+  auditAction: {
+    "org.register": "Зарегистрировал магазин",
+    "org.approve": "Подтвердил магазин",
+    "org.reject": "Отклонил заявку",
+    "org.block": "Заблокировал магазин",
+    "org.restore": "Вернул магазин",
+    "admin.login": "Вошёл в админку",
+    "person.lookup": "Искал человека по телефону",
+    "person.lookup_denied": "Поиск человека — лимит исчерпан",
+    "client.create": "Добавил клиента",
+    "client.link": "Добавил существующего человека в клиенты",
+    "client.update": "Изменил данные клиента",
+    "client.passport_view": "Открыл паспорт клиента",
+  } as Record<string, string>,
+} as const;

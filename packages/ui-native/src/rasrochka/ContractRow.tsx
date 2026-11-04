@@ -2,6 +2,7 @@
 // следующий платёж или «Просрочка» (знак danger, текст danger-ink).
 
 import { formatRub, rubAccessibilityLabel } from "@rasrochka/core";
+import { t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import type { ImageSource } from "expo-image";
 import { View } from "react-native";
@@ -36,9 +37,9 @@ export function ContractRow({
   onPress,
 }: ContractRowProps) {
   const status = overdue
-    ? "просрочка"
+    ? t.native.contract.overdue
     : next
-      ? `следующий платёж ${next.date}, ${rubAccessibilityLabel(next.amountKop)}`
+      ? t.native.contract.nextPayment(next.date, rubAccessibilityLabel(next.amountKop))
       : null;
 
   return (
@@ -52,7 +53,7 @@ export function ContractRow({
           <View style={{ flexDirection: "row", alignItems: "center", gap: space.xxs }}>
             <Icon icon={TriangleAlert} tone="danger" size={size.iconSmall} />
             <AppText variant="smallStrong" tone="dangerInk">
-              Просрочка
+              {t.native.status.overdue}
             </AppText>
           </View>
         ) : next ? (
@@ -63,7 +64,12 @@ export function ContractRow({
       }
       separator={separator}
       onPress={onPress}
-      accessibilityLabel={[title, `осталось ${rubAccessibilityLabel(remainingKop)}`, store, status]
+      accessibilityLabel={[
+        title,
+        t.native.contract.remaining(rubAccessibilityLabel(remainingKop)),
+        store,
+        status,
+      ]
         .filter(Boolean)
         .join(", ")}
     />

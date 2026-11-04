@@ -1,6 +1,8 @@
 // Фото товара уменьшаются в браузере до отправки (план каталога, этап 2):
 // основное — до 1600 px по длинной стороне, малое для списка — до 320 px.
 // Так загрузка быстрая и на медленном интернете, а сервер не перекодирует.
+import { t } from "@rasrochka/texts";
+
 export interface ResizedPhoto {
   /** Base64 без «data:…,». */
   image: string;
@@ -20,7 +22,7 @@ async function encode(bitmap: ImageBitmap, side: number, quality: number): Promi
   canvas.width = Math.max(1, Math.round(bitmap.width * scale));
   canvas.height = Math.max(1, Math.round(bitmap.height * scale));
   const context = canvas.getContext("2d");
-  if (context === null) throw new PhotoError("Не получилось обработать фото в этом браузере");
+  if (context === null) throw new PhotoError(t.photos.errors.browser);
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   const blob = await new Promise<Blob | null>((resolve) =>
     // WebP меньше; браузер без WebP вернёт PNG — тогда JPEG.
@@ -32,7 +34,7 @@ async function encode(bitmap: ImageBitmap, side: number, quality: number): Promi
       : await new Promise<Blob | null>((resolve) =>
           canvas.toBlob((b) => resolve(b), "image/jpeg", quality),
         );
-  if (usable === null) throw new PhotoError("Не получилось обработать фото в этом браузере");
+  if (usable === null) throw new PhotoError(t.photos.errors.browser);
   const bytes = new Uint8Array(await usable.arrayBuffer());
   let binary = "";
   for (let i = 0; i < bytes.length; i += 0x8000) {
@@ -44,13 +46,13 @@ async function encode(bitmap: ImageBitmap, side: number, quality: number): Promi
 /** Файл с компьютера → уменьшенные основное и малое фото. */
 export async function resizePhoto(file: File): Promise<ResizedPhoto> {
   if (!file.type.startsWith("image/")) {
-    throw new PhotoError("Это не фото. Подойдут снимки JPEG, PNG или WebP");
+    throw new PhotoError(t.photos.errors.notImage);
   }
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file);
   } catch {
-    throw new PhotoError("Не получилось открыть фото. Попробуйте снимок JPEG или PNG");
+    throw new PhotoError(t.photos.errors.cannotOpen);
   }
   try {
     return {

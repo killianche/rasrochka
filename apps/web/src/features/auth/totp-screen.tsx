@@ -4,6 +4,8 @@
 // В демо (только выдуманные данные) сервер отдаёт текущий код — он показан
 // под полем с пометкой «демо», как код SMS на экране входа. В рабочем режиме
 // адреса демо-кода нет и строки нет.
+import { ADMIN_STEP } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
 import { useState } from "react";
@@ -15,7 +17,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { AuthLayout, StepHeader } from "./auth-layout";
 import { FormAlert, failureText } from "./form-alert";
 
-const TOTP_LENGTH = 6;
+const TOTP_LENGTH = ADMIN_STEP.digits;
 
 export function TotpScreen() {
   const [code, setCode] = useState("");
@@ -49,10 +51,7 @@ export function TotpScreen() {
         }}
         noValidate
       >
-        <StepHeader title="Подтвердите вход">
-          Вход в админку платформы защищён вторым шагом. Введите 6 цифр из
-          приложения-аутентификатора.
-        </StepHeader>
+        <StepHeader title={t.auth.totp.title}>{t.auth.totp.lead(TOTP_LENGTH)}</StepHeader>
         <div className="flex flex-col gap-sm">
           <InputOTP
             maxLength={TOTP_LENGTH}
@@ -64,7 +63,7 @@ export function TotpScreen() {
             autoComplete="one-time-code"
             pattern="^\d+$"
             pushPasswordManagerStrategy="none"
-            aria-label="Код из приложения"
+            aria-label={t.auth.totp.label}
             aria-invalid={
               (verify.error instanceof ApiFailure && verify.error.kind === "rejected") || undefined
             }
@@ -78,8 +77,7 @@ export function TotpScreen() {
           {message ? <FormAlert>{message}</FormAlert> : null}
           {demo.data ? (
             <p className="self-start rounded-md bg-badge px-md py-xs text-small text-badge-ink">
-              Демо — код из приложения:{" "}
-              <span className="tabular text-small-strong">{demo.data.code}</span>
+              {t.auth.totp.demo} <span className="tabular text-small-strong">{demo.data.code}</span>
             </p>
           ) : null}
         </div>
@@ -90,11 +88,11 @@ export function TotpScreen() {
             disabled={code.length < TOTP_LENGTH || verify.isPending}
           >
             {verify.isPending ? <Spinner /> : null}
-            Подтвердить
+            {t.common.confirm}
           </Button>
           <Button variant="ghost" className="w-full" onClick={() => void signOut()}>
             <LogOut aria-hidden="true" />
-            Выйти
+            {t.common.logout}
           </Button>
         </div>
       </form>

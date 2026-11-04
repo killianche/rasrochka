@@ -1,16 +1,15 @@
 // Нет сети — спокойная плашка (08 §2.1): «Нет связи — показаны данные на 14:32».
+import { formatTime, t } from "@rasrochka/texts";
 import { WifiOff } from "lucide-react";
 import { useOnline } from "@/lib/online";
-
-const timeFormat = new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit" });
 
 export function OfflineBanner({ dataUpdatedAt }: { dataUpdatedAt?: number }) {
   const online = useOnline();
   if (online) return null;
   const text =
     dataUpdatedAt !== undefined && dataUpdatedAt > 0
-      ? `Нет связи — показаны данные на ${timeFormat.format(dataUpdatedAt)}`
-      : "Нет связи. Проверьте интернет";
+      ? t.states.offline.dataAt(formatTime(new Date(dataUpdatedAt)))
+      : t.states.offline.noData;
   return (
     <div
       role="status"

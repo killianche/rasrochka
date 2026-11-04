@@ -3,6 +3,7 @@
 // заголовок по центру и пометка справа («Шаг 3 из 5»).
 // Отступ от чёлки шапка не ставит — его держит Screen (контракт в тестах).
 
+import { t } from "@rasrochka/texts";
 import { radius, size, space } from "@rasrochka/tokens";
 import { Pressable, type StyleProp, View, type ViewStyle } from "react-native";
 import { PressableScale } from "../motion/PressableScale";
@@ -57,7 +58,7 @@ export interface ScreenHeaderProps {
 export function ScreenHeader({
   title,
   variant = "root",
-  backLabel = "Назад",
+  backLabel = t.native.back,
   onBack,
   meta,
   action,

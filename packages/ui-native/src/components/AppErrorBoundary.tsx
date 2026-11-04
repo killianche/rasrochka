@@ -1,6 +1,7 @@
 // AppErrorBoundary — падение компонента не роняет экран: вместо него
 // ErrorState с «Повторить». Ошибка уходит в onError (GlitchTip — позже, D-035).
 
+import { t } from "@rasrochka/texts";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { ErrorState } from "./States";
 
@@ -35,8 +36,8 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, State> {
     if (this.state.error) {
       return (
         <ErrorState
-          title="Что-то пошло не так"
-          message="Мы уже знаем об ошибке. Попробуйте ещё раз."
+          title={t.native.errorBoundary.title}
+          message={t.native.errorBoundary.text}
           onRetry={this.retry}
         />
       );

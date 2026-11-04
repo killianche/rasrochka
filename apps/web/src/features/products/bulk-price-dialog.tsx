@@ -5,6 +5,8 @@
 // применения — на первом выбранном товаре, округление как на сервере (до
 // рубля, не дешевле 1 ₽). Окно — системный <dialog>: фокус не уходит за
 // него, Esc закрывает без изменений, после закрытия фокус — где был.
+import { MONEY, PRODUCTS } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import type { BulkAction, ProductDto } from "@/api/adapter";
 import { Spinner } from "@/components/spinner";
@@ -13,13 +15,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { parsePrice, rubles } from "./product-form";
-import { productsGenitive } from "./words";
 
 type Direction = "up" | "down" | "set";
 type Unit = "percent" | "rub";
 
-const MIN = 100;
-const MAX = 100_000_000_000;
+const MIN = MONEY.minKop;
+const MAX = MONEY.maxKop;
 const clamp = (kop: number) => Math.min(MAX, Math.max(MIN, kop));
 
 /** «10», «2,5» → bp (без знака); null — не число или 0. */
@@ -52,22 +53,27 @@ export function bulkPriceAction(
   if (direction === "set") {
     const price = parsePrice(text);
     return price === null
-      ? { action: null, error: "Цена — целыми рублями, например 9 990" }
+      ? { action: null, error: t.products.bulkPrice.errors.price }
       : { action: { kind: "price_set", priceKop: price }, error: null };
   }
   const sign = direction === "up" ? 1 : -1;
   if (unit === "percent") {
     const bp = parsePercent(text);
-    if (bp === null) return { action: null, error: "Только число, например 10 или 2,5" };
-    if (direction === "down" && bp > 9_000) {
-      return { action: null, error: "Снизить можно не больше чем на 90 %" };
+    if (bp === null) return { action: null, error: t.products.bulkPrice.errors.percent };
+    if (direction === "down" && bp > PRODUCTS.bulkDownMaxBp) {
+      return {
+        action: null,
+        error: t.products.bulkPrice.errors.downMax(PRODUCTS.bulkDownMaxBp / 100),
+      };
     }
-    if (bp > 100_000) return { action: null, error: "Поднять можно не больше чем на 1000 %" };
+    if (bp > PRODUCTS.bulkUpMaxBp) {
+      return { action: null, error: t.products.bulkPrice.errors.upMax(PRODUCTS.bulkUpMaxBp / 100) };
+    }
     return { action: { kind: "price_percent", deltaBp: sign * bp }, error: null };
   }
   const kop = parseRubles(text);
   return kop === null
-    ? { action: null, error: "Сумма — целыми рублями, например 500" }
+    ? { action: null, error: t.products.bulkPrice.errors.rub }
     : { action: { kind: "price_add", deltaKop: sign * kop }, error: null };
 }
 
@@ -86,9 +92,9 @@ export function previewPrice(action: BulkAction, priceKop: number): number {
 }
 
 const DIRECTIONS: Array<{ value: Direction; label: string }> = [
-  { value: "up", label: "Дороже" },
-  { value: "down", label: "Дешевле" },
-  { value: "set", label: "Одна цена для всех" },
+  { value: "up", label: t.products.bulkPrice.up },
+  { value: "down", label: t.products.bulkPrice.down },
+  { value: "set", label: t.products.bulkPrice.set },
 ];
 
 export function BulkPriceDialog({
@@ -144,14 +150,18 @@ export function BulkPriceDialog({
   };
 
   const fieldLabel =
-    direction === "set" ? "Новая цена, ₽" : unit === "percent" ? "На сколько, %" : "На сколько, ₽";
-  const word = direction === "up" ? "дороже" : "дешевле";
+    direction === "set"
+      ? t.products.bulkPrice.fieldSet
+      : unit === "percent"
+        ? t.products.bulkPrice.fieldPercent
+        : t.products.bulkPrice.fieldRub;
+  const up = direction === "up";
   const hint =
     direction === "set"
-      ? "Например, 9 990"
+      ? t.products.bulkPrice.hintSet
       : unit === "percent"
-        ? `Например, 10 — ${word} на 10 %`
-        : `Например, 500 — ${word} на 500 ₽`;
+        ? t.products.bulkPrice.hintPercent(up)
+        : t.products.bulkPrice.hintRub(up);
 
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: щелчок по затемнению; с клавиатуры то же делает Esc (onCancel)
@@ -170,10 +180,10 @@ export function BulkPriceDialog({
     >
       <form onSubmit={submit} noValidate className="flex flex-col gap-lg p-xl">
         <h2 id={titleId} className="text-heading">
-          Изменить цену у {count} {productsGenitive(count)}
+          {t.products.bulkPrice.title(count)}
         </h2>
         <fieldset className="flex flex-wrap gap-sm">
-          <legend className="sr-only">Как изменить</legend>
+          <legend className="sr-only">{t.products.bulkPrice.how}</legend>
           {DIRECTIONS.map((d) => (
             <Chip
               key={d.value}
@@ -205,12 +215,12 @@ export function BulkPriceDialog({
             />
             {direction !== "set" ? (
               <fieldset className="flex shrink-0 gap-xs">
-                <legend className="sr-only">В чём</legend>
+                <legend className="sr-only">{t.products.bulkPrice.unitLegend}</legend>
                 <Chip
                   name="unit"
                   checked={unit === "percent"}
                   onChange={() => setUnit("percent")}
-                  label="% от цены"
+                  label={t.products.bulkPrice.unitPercent}
                 >
                   %
                 </Chip>
@@ -218,7 +228,7 @@ export function BulkPriceDialog({
                   name="unit"
                   checked={unit === "rub"}
                   onChange={() => setUnit("rub")}
-                  label="в рублях"
+                  label={t.products.bulkPrice.unitRub}
                 >
                   ₽
                 </Chip>
@@ -235,18 +245,21 @@ export function BulkPriceDialog({
         </div>
         {sample && action !== null ? (
           <p className="rounded-md bg-surface p-md text-small tabular" aria-live="polite">
-            Например, «{sample.title}»: {rubles(sample.priceKop)} ₽ →{" "}
-            {rubles(previewPrice(action, sample.priceKop))} ₽
+            {t.products.bulkPrice.sample(
+              sample.title,
+              rubles(sample.priceKop),
+              rubles(previewPrice(action, sample.priceKop)),
+            )}
           </p>
         ) : null}
         {error ? <FormAlert>{error}</FormAlert> : null}
         <div className="flex flex-wrap justify-end gap-sm">
           <Button type="button" variant="ghost" onClick={onCancel}>
-            Отмена
+            {t.common.cancel}
           </Button>
           <Button type="submit" disabled={pending}>
             {pending ? <Spinner /> : null}
-            {pending ? "Меняем" : "Применить"}
+            {pending ? t.products.bulkPrice.applying : t.products.bulkPrice.apply}
           </Button>
         </div>
       </form>

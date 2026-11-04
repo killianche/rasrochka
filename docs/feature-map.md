@@ -1,0 +1,165 @@
+# Карта функций
+
+> Где живёт каждая функция: ядро, API, база с RLS, экраны, тесты, тексты и
+> права. Обновляется **при каждом изменении** функции (CLAUDE.md). Пути — от
+> корня репозитория. Общие источники для всех функций:
+>
+> - тексты — `packages/texts/src/ru/*.ts` (`t.<раздел>`), D-073;
+> - права, статусы магазина, лимиты — `packages/rules/src` (`ORG_ACTIONS`,
+>   `ORG_STATUS_RULES`, `limits.ts`); в базе — `app_rules()` (миграция 0013);
+> - проверка прав в API — `apps/api/src/http/permissions.ts` (`config.action`
+>   маршрута), в вебе — `apps/web/src/access/can.ts` (`useCan`);
+> - разделы и меню — `apps/web/src/access/sections.ts`, тексты — `t.sections`;
+> - проверка «нет текста вне каталога, нет значений мимо токенов» —
+>   `scripts/check-texts.mjs` (в `pnpm check`).
+>
+> «Где ещё используется» — смотрите строку функции: если меняете её
+> маршрут, текст или право, пройдите все перечисленные места.
+
+## Вход по коду и сессии
+
+- **API:** `apps/api/src/routes/auth.ts` (`/v1/auth/otp/start`, `otp/verify`,
+  `refresh`, `logout`, `switch-org`), `apps/api/src/auth/service.ts`,
+  `tokens.ts`, `authenticate.ts` (статус магазина в каждом запросе),
+  `rate-limit.ts`, `smsru-callcheck.ts`, `captcha.ts`.
+- **База:** `otp_codes`, `sessions`, `users` (0000); вход роли API — 0001.
+- **Веб:** `/login` — `apps/web/src/features/auth/login-page.tsx`,
+  `phone-field.tsx`, `form-alert.tsx`; сессия — `apps/web/src/api/session.ts`.
+- **Тесты:** `apps/api/test/auth.test.ts`, `apps/web/src/features/auth/login-flow.test.tsx`,
+  `apps/web/src/api/session.test.ts`.
+- **Тексты:** `t.auth`, ошибки — `t.api.auth`. **Правила:** `OTP` (цифр,
+  срок кода, попытки, повтор).
+
+## Второй шаг входа админа (TOTP)
+
+- **API:** `apps/api/src/auth/admin-step.ts`, `totp.ts`, `/v1/auth/second-step`,
+  `/v1/auth/second-step/demo-code` (только демо); команда `pnpm --filter @rasrochka/api admin:totp`.
+- **База:** `users.totp_*`, `sessions.totp_verified_at`, `admin_totp_attempts` (0010).
+- **Веб:** `apps/web/src/features/auth/totp-screen.tsx`.
+- **Тесты:** `apps/api/test/auth.test.ts`, `admin.test.ts`; `login-flow.test.tsx`.
+- **Тексты:** `t.auth` (экран), `t.api.auth.secondStep*`. **Правила:** `ADMIN_STEP`.
+
+## Магазины: регистрация, выбор, статус
+
+- **API:** `/v1/orgs` — `apps/api/src/routes/orgs.ts`; `/v1/me` — `routes/me.ts`;
+  выбор — `/v1/auth/switch-org`.
+- **База:** `register_org` (0002, правила — 0013: лимит заявок, вопросы
+  владельцу `REGISTRATION`), `orgs`, `org_members`; ограничения по статусу —
+  `app_org_open`, `app_org_writable` (0010 → 0013) на всех таблицах под RLS.
+- **Веб:** `/register` — `features/org/register-page.tsx`, `register-form.ts`;
+  выбор и переключение — `features/shell/org-picker.tsx`, `org-switcher.tsx`;
+  пометка статуса — `features/shell/org-status-badge.tsx`; плашка «на проверке»
+  и причина — `features/shell/pending-org-notice.tsx`.
+- **Тесты:** `apps/api/test/orgs.test.ts`, `rules-sync.test.ts`, `rls.test.ts`;
+  `apps/web/src/features/org/register-flow.test.tsx`, `register-form.test.ts`,
+  `features/shell/shell.test.tsx`.
+- **Тексты:** `t.org`, `t.shell`, `t.domain.orgStatus`, `t.domain.orgKind`,
+  `t.api.org`. **Правила:** `ORG_STATUS_RULES`, `REGISTRATION`.
+
+## Админка: обзор, магазины, решения, аудит
+
+- **API:** `apps/api/src/routes/admin.ts` — `/v1/admin/overview`, `orgs`,
+  `orgs/:id`, `orgs/:id/review`, `audit`.
+- **База:** `review_org` (0010 → 0013), `audit_log` (только добавление).
+- **Веб:** `/admin`, `/admin/orgs`, `/admin/orgs/$orgId`, `/admin/audit` —
+  `apps/web/src/features/admin/*`.
+- **Тесты:** `apps/api/test/admin.test.ts`, `permissions.test.ts`;
+  `apps/web/src/features/admin/admin-flow.test.tsx`.
+- **Тексты:** `t.admin`, `t.domain.auditAction`, `t.domain.orgStatusPlural`,
+  `t.api.admin`. **Права:** `admin.view`, `orgs.review`.
+
+## Товары: список, карточка, цены пачкой, архив
+
+- **API:** `apps/api/src/routes/products.ts` — `/v1/org/products`, `:id`,
+  `:id/archive|restore`, `bulk`.
+- **База:** `products`, `product_photos` (0004), RLS по магазину.
+- **Веб:** `/products`, `/products/new`, `/products/$productId` —
+  `features/products/products-page.tsx`, `product-editor.tsx`,
+  `bulk-price-dialog.tsx`, `product-form.ts`.
+- **Тесты:** `apps/api/test/products.test.ts`, `catalog-db.test.ts`;
+  `apps/web/src/features/products/products-flow.test.tsx`.
+- **Тексты:** `t.products`, `t.domain.product`, `t.api.products`.
+  **Права:** `products.view`, `products.edit`. **Правила:** `PRODUCTS`, `MONEY`.
+
+## Фото товаров: с компьютера, архивом, по ссылкам, с телефона (QR)
+
+- **API:** фото — `routes/products.ts` (`:id/photos`, порядок, удаление);
+  QR — `routes/photo-links.ts` (`/v1/org/products/:id/photo-link`, `/v1/photo-link`,
+  `/v1/photo-link/photos`); по ссылкам из Excel — `catalog-import/photo-fetch.ts`,
+  `photo-worker.ts`; файлы — `routes/files.ts`, `files/*`.
+- **База:** `product_photos_limit` (0004 → 0013), `photo_links`,
+  `photo_link_resolve` (0008 → 0013), `import_photos`.
+- **Веб:** `/products/photos` — `features/products/photos-page.tsx`, `zip.ts`,
+  `photo-names.ts`, `photos.ts`; QR — `phone-qr.tsx`; телефон — `/photo`,
+  `features/phone-photo/phone-photo-page.tsx`.
+- **Тесты:** `apps/api/test/photo-links-and-selected.test.ts`, `products.test.ts`,
+  `imports.test.ts`; `apps/web/src/features/phone-photo/phone-photo.test.tsx`,
+  `features/products/photo-names.test.ts`.
+- **Тексты:** `t.photos`, `t.phonePhoto`, `t.api.photos`, `t.api.photoFetch`.
+  **Права:** `products.edit`, `products.photoByPhone`. **Правила:**
+  `PRODUCTS.photosPerProduct`, `photoLinkLifetimeMin`, `photoLinkUploads`.
+
+## Загрузка товаров из Excel и выгрузка
+
+- **API:** `apps/api/src/routes/imports.ts` (`/v1/org/products/template`,
+  `export`, `lookup`, `/v1/org/imports…`), `catalog-import/*` (разбор, план,
+  запись, файлы Excel — `workbook.ts`; словарь колонок — `columns.ts`).
+- **База:** `imports`, `import_rows`, `import_photos` (0006–0007).
+- **Веб:** `/products/import`, `/products/import/$importId` —
+  `features/products/import-page.tsx`.
+- **Тесты:** `apps/api/test/imports.test.ts`, `src/catalog-import/catalog-import.test.ts`;
+  `apps/web/src/features/products/import-flow.test.tsx`.
+- **Тексты:** `t.imports` (экран), `t.api.excel` (файлы), `t.api.importRows`,
+  `t.api.sheet`, `t.api.imports`. **Права:** `products.import`,
+  `products.export`, `products.view` (образец). **Правила:** `PRODUCTS.importUndoHours`.
+
+## Условия рассрочки и особые условия
+
+- **Ядро:** `packages/core/src/installments/tariff.ts` (проверка условий),
+  `markup.ts`, `quote.ts`, `schedule.ts`, `split.ts`; эталон —
+  `docs/spec/installments.reference.mjs`.
+- **API:** `apps/api/src/routes/tariffs.ts` (`/v1/org/tariffs…`, `:id/products`, `:id/quote`).
+- **База:** `tariffs`, `tariff_products` (0003, 0008).
+- **Веб:** `/tariffs`, `/tariffs/new`, `/tariffs/$tariffId` — `features/tariffs/*`.
+- **Тесты:** `packages/core/test/*`, `apps/api/test/tariffs.test.ts`;
+  `apps/web/src/features/tariffs/tariffs-flow.test.tsx`, `tariff-form.test.ts`.
+- **Тексты:** `t.tariffs`, `t.core.tariff`, `t.domain.installment`,
+  `t.common.validation.notForClient`. **Права:** `tariffs.view` (смотреть и
+  считать), `tariffs.manage` (менять). **Правила:** `TARIFFS.maxPerOrg`,
+  `FORBIDDEN_WORDS`.
+
+## Калькулятор
+
+- **Ядро:** `quote.ts`, `tariff.ts` (`quoteAllTerms`, `lowestMonthly`).
+- **API:** `/v1/org/tariffs`, `/v1/org/tariffs/:id/quote`, поиск товара — `/v1/org/products`.
+- **Веб:** `/calculator` — `features/calculator/calculator-page.tsx`.
+- **Тесты:** `apps/web/src/features/calculator/calculator-flow.test.tsx`.
+- **Тексты:** `t.calculator`, `t.domain.installment`, `t.common.productSearch`.
+  **Права:** `tariffs.view`; кнопка «Настроить условия» — `tariffs.manage`.
+
+## Поиск человека по телефону (Б-3)
+
+- **API:** `apps/api/src/routes/persons.ts` — `/v1/org/persons/lookup`.
+- **База:** `find_person_by_phone` (0012 → 0013), RLS на `persons`,
+  `person_phones`, `org_clients` без INSERT (0012).
+- **Тесты:** `apps/api/test/persons.test.ts`.
+- **Тексты:** `t.api.persons`. **Права:** `persons.lookup`. **Правила:**
+  `PERSON_LOOKUP`, статус — `ORG_STATUS_RULES.*.lookup`.
+
+## Клиенты магазина
+
+- Пока раздел «скоро» (`t.sections.clients.soon`); права уже в матрице:
+  `clients.view`, `clients.create`, `clients.edit`, `clients.passportReveal`.
+  Строка обновится вместе с E1.3.
+
+## Компоненты приложений (телефон)
+
+- **Код:** `packages/ui-native/src` (общие для `apps/client`, `apps/business`).
+- **Тесты:** `packages/ui-native/src/**/*.test.tsx`, `contracts/contracts.test.ts`
+  (цвета мимо токенов, запрещённые слова).
+- **Тексты:** `t.native`.
+
+## Рейтинг клиента
+
+- **Ядро:** `packages/core/src/rating/score.ts`; эталон — `docs/spec/rating.reference.mjs`.
+- **Тесты:** `packages/core/test/*rating*`. **Тексты:** `t.core.rating`.

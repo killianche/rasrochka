@@ -2,6 +2,7 @@
 // главное фото товара с артикулом SM-A556, «SM-A556_2.jpg» и «SM-A556-3.jpg» —
 // следующие; или папка с именем-артикулом. Артикул сравниваем без учёта
 // регистра — как сервер.
+import { t } from "@rasrochka/texts";
 
 export interface NamedPhoto {
   /** Путь внутри папки или архива: «Фото/SM-A556/1.jpg». */
@@ -44,7 +45,7 @@ const SKU_MAX = 40;
  * Наш автоартикул — с русской «Т» («Т-000124»); в имени файла её часто пишут
  * латинской «T». Сравниваем обе.
  */
-const autoSkuVariant = (sku: string) => sku.replace(/^T-(\d+)$/i, "Т-$1");
+const autoSkuVariant = (sku: string) => sku.replace(/^T-(\d+)$/i, `${t.products.autoSkuPrefix}$1`);
 
 /** Все артикулы, которые стоит спросить у сервера. */
 export function lookupKeys(paths: string[]): string[] {

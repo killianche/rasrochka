@@ -1,5 +1,7 @@
 // Магазин (docs/12-api.md §3.1): регистрация. Те же правила полей проверяет
 // функция register_org в базе — здесь они нужны, чтобы ошибка пришла у поля.
+import { ORG_STATUSES } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { z } from "zod";
 
 export const ORG_KINDS = ["store", "installment_company"] as const;
@@ -8,7 +10,7 @@ export const ORG_KINDS = ["store", "installment_company"] as const;
  * чтение; blocked — заблокирован, сотрудники без доступа; rejected — заявка
  * отклонена, только чтение (D-070, D-071).
  */
-export const ORG_STATUSES = ["pending", "active", "suspended", "blocked", "rejected"] as const;
+export { ORG_STATUSES };
 
 export const orgKindSchema = z
   .enum(ORG_KINDS)
@@ -27,7 +29,7 @@ const visibleText = (min: number, max: number) =>
     .trim()
     .min(min)
     .max(max)
-    .refine((value) => !HIDDEN_CHARS.test(value), { message: "недопустимые символы" });
+    .refine((value) => !HIDDEN_CHARS.test(value), { message: t.common.validation.hiddenChars });
 
 export const orgRegisterBodySchema = z.object({
   kind: orgKindSchema,

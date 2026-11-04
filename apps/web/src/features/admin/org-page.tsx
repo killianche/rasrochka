@@ -2,10 +2,13 @@
 // владелец (звонок — главная проверка), решения и их история. Решают
 // superadmin и moderator; поддержка и финансы только смотрят (D-071).
 // Отказ и блокировка — с причиной: её увидит владелец магазина.
+import { REVIEW } from "@rasrochka/rules";
+import { formatDate, formatDateTime, formatPhoneE164, t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { useCanAdmin } from "@/access/can";
 import { type AdminOrg, type AdminReviewAction, adminOrgOptions, reviewOrg } from "@/api/adapter";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
@@ -13,19 +16,11 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
-import { useMe } from "@/features/shell/me-context";
 import { OrgStatusBadge } from "@/features/shell/org-status-badge";
-import {
-  AUDIT_PATH,
-  actionLabel,
-  formatDate,
-  formatDateTime,
-  ORG_STATUS_LABEL,
-  ORGS_PATH,
-  prettyPhone,
-} from "./words";
+import { AUDIT_PATH, actionLabel, ORGS_PATH } from "./words";
 
-const REVIEWERS = new Set(["superadmin", "moderator"]);
+const ORG_STATUS_LABEL = t.domain.orgStatus;
+const prettyPhone = formatPhoneE164;
 
 interface ActionSpec {
   action: AdminReviewAction;
@@ -39,15 +34,12 @@ function actionsFor(org: AdminOrg): ActionSpec[] {
   switch (org.status) {
     case "pending":
       return [
-        { action: "approve", label: "Подтвердить", variant: "primary" },
+        { action: "approve", label: t.admin.org.action.approve, variant: "primary" },
         {
           action: "reject",
-          label: "Отклонить",
+          label: t.admin.org.action.reject,
           variant: "soft",
-          reason: {
-            title: "Отклонить заявку",
-            hint: "Например: «ИНН не совпадает с названием» или «не дозвонились до владельца»",
-          },
+          reason: t.admin.org.reject,
         },
       ];
     case "active":
@@ -55,17 +47,14 @@ function actionsFor(org: AdminOrg): ActionSpec[] {
       return [
         {
           action: "block",
-          label: "Заблокировать",
+          label: t.admin.org.action.block,
           variant: "danger",
-          reason: {
-            title: "Заблокировать магазин",
-            hint: "Сотрудники сразу потеряют доступ к кабинету; клиенты сохранят доступ к своим договорам",
-          },
+          reason: t.admin.org.block,
         },
       ];
     case "blocked":
     case "rejected":
-      return [{ action: "restore", label: "Вернуть", variant: "primary" }];
+      return [{ action: "restore", label: t.admin.org.action.restore, variant: "primary" }];
   }
 }
 
@@ -82,9 +71,8 @@ export function AdminOrgPage({ id }: { id: string }) {
 }
 
 function OrgCard({ org }: { org: AdminOrg }) {
-  const me = useMe();
   const queryClient = useQueryClient();
-  const canDecide = me.platformRole !== null && REVIEWERS.has(me.platformRole);
+  const canDecide = useCanAdmin("orgs.review");
   const [asking, setAsking] = useState<ActionSpec | null>(null);
   const decide = useMutation({
     mutationFn: ({ action, reason }: { action: AdminReviewAction; reason?: string }) =>
@@ -97,15 +85,18 @@ function OrgCard({ org }: { org: AdminOrg }) {
   });
   const error = failureText(decide.error, 0);
   const facts: Array<[string, React.ReactNode]> = [
-    ["Тип", org.kind === "store" ? "Магазин" : "Рассрочечная компания"],
-    ["ИНН", org.inn ?? "не указан"],
-    ["Адрес", org.address ?? "не указан"],
-    ["Телефон магазина", org.phone ? prettyPhone(org.phone) : "не указан"],
     [
-      "Владелец",
+      t.admin.org.facts.kind,
+      t.domain.orgKind[org.kind === "store" ? "store" : "installment_company"],
+    ],
+    [t.common.fields.inn, org.inn ?? t.admin.org.notSpecified],
+    [t.common.fields.address, org.address ?? t.admin.org.notSpecified],
+    [t.common.fields.storePhone, org.phone ? prettyPhone(org.phone) : t.admin.org.notSpecified],
+    [
+      t.admin.org.facts.owner,
       org.owner ? (
         <>
-          {org.owner.displayName ?? "Без имени"} ·{" "}
+          {org.owner.displayName ?? t.admin.org.noName} ·{" "}
           <a
             className="text-brand underline-offset-4 hover:underline"
             href={`tel:${org.owner.phone}`}
@@ -114,12 +105,12 @@ function OrgCard({ org }: { org: AdminOrg }) {
           </a>
         </>
       ) : (
-        "нет"
+        t.admin.org.noOwner
       ),
     ],
-    ["Заявка подана", formatDate(org.createdAt)],
+    [t.admin.org.facts.submitted, formatDate(org.createdAt)],
     [
-      "Сотрудников · товаров · условий",
+      t.admin.org.facts.counts,
       `${org.counts.staff} · ${org.counts.products} · ${org.counts.tariffs}`,
     ],
   ];
@@ -132,7 +123,7 @@ function OrgCard({ org }: { org: AdminOrg }) {
           className="flex min-h-touch w-fit items-center gap-xs text-small text-mute hover:text-ink"
         >
           <ArrowLeft className="size-icon-sm" aria-hidden="true" />
-          Магазины
+          {t.sections["admin-orgs"].title}
         </Link>
         <div className="flex flex-wrap items-center gap-sm">
           <h1 className="text-title">{org.name}</h1>
@@ -140,11 +131,14 @@ function OrgCard({ org }: { org: AdminOrg }) {
         </div>
         <p className="text-body text-mute">
           {ORG_STATUS_LABEL[org.status]}
-          {org.reviewNote ? ` · причина: «${org.reviewNote}»` : ""}
+          {org.reviewNote ? t.admin.org.statusReason(org.reviewNote) : ""}
         </p>
       </div>
 
-      <section className="flex flex-col gap-md rounded-lg bg-surface p-xl" aria-label="Решение">
+      <section
+        className="flex flex-col gap-md rounded-lg bg-surface p-xl"
+        aria-label={t.admin.org.decision}
+      >
         {canDecide ? (
           <div className="flex flex-wrap gap-sm">
             {actionsFor(org).map((spec) => (
@@ -162,21 +156,17 @@ function OrgCard({ org }: { org: AdminOrg }) {
             ))}
           </div>
         ) : (
-          <p className="text-small text-mute">
-            Решения по магазинам принимают администратор и модератор платформы.
-          </p>
+          <p className="text-small text-mute">{t.admin.org.reviewersOnly}</p>
         )}
         {org.status === "pending" && canDecide ? (
-          <p className="text-small text-mute">
-            Перед решением позвоните владельцу и сверьте ИНН и адрес.
-          </p>
+          <p className="text-small text-mute">{t.admin.org.callFirst}</p>
         ) : null}
         {org.innMatches.length > 0 ? (
           <div
             role="status"
             className="rounded-md bg-warning-soft px-lg py-md text-small text-warning-ink"
           >
-            <span className="text-small-strong">Тот же ИНН у другого магазина:</span>{" "}
+            <span className="text-small-strong">{t.admin.org.innMatches}</span>{" "}
             {org.innMatches.map((m, index) => (
               <span key={m.id}>
                 {index > 0 ? ", " : ""}
@@ -190,7 +180,7 @@ function OrgCard({ org }: { org: AdminOrg }) {
                 ({ORG_STATUS_LABEL[m.status].toLowerCase()})
               </span>
             ))}
-            . Возможно, это повторная заявка после блокировки или отказа.
+            {t.admin.org.innMatchesTail}
           </div>
         ) : null}
         {error && asking === null ? <FormAlert>{error}</FormAlert> : null}
@@ -210,13 +200,13 @@ function OrgCard({ org }: { org: AdminOrg }) {
 
       <section className="flex flex-col gap-md">
         <div className="flex flex-wrap items-baseline justify-between gap-md">
-          <h2 className="text-heading">История</h2>
+          <h2 className="text-heading">{t.admin.org.history}</h2>
           <Link
             to={AUDIT_PATH}
             search={{ orgId: org.id }}
             className="flex min-h-touch items-center text-small text-brand underline-offset-4 hover:underline"
           >
-            Весь журнал магазина
+            {t.admin.org.fullJournal}
           </Link>
         </div>
         <ol className="flex flex-col rounded-lg bg-surface px-xl py-md">
@@ -235,7 +225,9 @@ function OrgCard({ org }: { org: AdminOrg }) {
                 {formatDateTime(h.at)}
                 {h.actorPhone ? ` · ${prettyPhone(h.actorPhone)}` : ""}
               </span>
-              {h.reason ? <span className="text-small">Причина: «{h.reason}»</span> : null}
+              {h.reason ? (
+                <span className="text-small">{t.common.reasonQuoted(h.reason)}</span>
+              ) : null}
             </li>
           ))}
         </ol>
@@ -257,7 +249,7 @@ function OrgCard({ org }: { org: AdminOrg }) {
   );
 }
 
-const REASON_MAX = 500;
+const REASON_MAX = REVIEW.reasonMax;
 
 /** Причина отказа или блокировки — системное модальное окно; Esc закрывает. */
 function ReasonDialog({
@@ -313,7 +305,7 @@ function ReasonDialog({
           {spec.reason?.title ?? spec.label}
         </h2>
         <div className="flex flex-col gap-xs">
-          <Label htmlFor={fieldId}>Причина — её увидит владелец магазина</Label>
+          <Label htmlFor={fieldId}>{t.admin.org.reasonLabel}</Label>
           <textarea
             id={fieldId}
             rows={4}
@@ -323,17 +315,17 @@ function ReasonDialog({
             onChange={(e) => setReason(e.target.value)}
             aria-invalid={tried && empty ? true : undefined}
             aria-describedby={`${fieldId}-hint`}
-            className="min-h-[112px] rounded-md border border-field-edge bg-canvas p-lg text-body text-ink focus-visible:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand aria-invalid:border-danger"
+            className="min-h-reason rounded-md border border-field-edge bg-canvas p-lg text-body text-ink focus-visible:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand aria-invalid:border-danger"
           />
           <p id={`${fieldId}-hint`} className="text-small text-mute">
-            {spec.reason?.hint}. {reason.length} из {REASON_MAX}.
+            {spec.reason?.hint}. {t.common.ofTotal(reason.length, REASON_MAX)}.
           </p>
-          {tried && empty ? <FormAlert>Напишите причину</FormAlert> : null}
+          {tried && empty ? <FormAlert>{t.admin.org.reasonRequired}</FormAlert> : null}
           {error ? <FormAlert>{error}</FormAlert> : null}
         </div>
         <div className="flex flex-wrap justify-end gap-sm">
           <Button type="button" variant="ghost" onClick={onCancel}>
-            Отмена
+            {t.common.cancel}
           </Button>
           <Button type="submit" variant={spec.variant} disabled={pending}>
             {pending ? <Spinner /> : null}

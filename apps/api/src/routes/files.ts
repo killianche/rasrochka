@@ -2,6 +2,8 @@
 // право на файл — подпись (SignedFileUrls). <img src> не шлёт заголовок входа,
 // поэтому фото каталога в кабинете показываются так. Контекст RLS — system:
 // таблицы files он не видит, байты находит функция file_for_download.
+
+import { t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
@@ -11,7 +13,7 @@ import type { SignedFileUrls } from "../files/signed-url";
 import type { FileStorage } from "../files/storage";
 import { ApiError } from "../http/errors";
 
-const notFound = () => new ApiError(404, "file.not_found", "Файл не найден или ссылка устарела");
+const notFound = () => new ApiError(404, "file.not_found", t.api.files.notFound);
 
 export const fileRoutes: FastifyPluginAsyncZod<{
   db: Db;

@@ -29,6 +29,8 @@ import {
   productLookupBodySchema,
   productLookupSchema,
 } from "@rasrochka/contracts";
+import { PRODUCTS } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
@@ -54,7 +56,7 @@ import type { DbTx } from "../db/client";
 import { files, importPhotos, importRows, imports, products } from "../db/schema";
 import type { FileStorage } from "../files/storage";
 import { ApiError, errorResponseSchema } from "../http/errors";
-import { staffOf, staffWithRole } from "../http/staff";
+import { staffOf } from "../http/staff";
 import { BEARER } from "./auth";
 
 const errors = {
@@ -64,7 +66,7 @@ const errors = {
   404: errorResponseSchema,
 } as const;
 
-const UNDO_HOURS = 24;
+const UNDO_HOURS = PRODUCTS.importUndoHours;
 
 /** SQLSTATE ошибки PostgreSQL сквозь обёртки Drizzle. */
 function pgCode(error: unknown): string | undefined {
@@ -77,22 +79,7 @@ function pgCode(error: unknown): string | undefined {
   return undefined;
 }
 
-const ownerOf = (auth: Parameters<typeof staffOf>[0]) =>
-  staffWithRole(
-    auth,
-    ["owner"],
-    "org.owner_only",
-    "Загружать товары файлом может только владелец магазина",
-  );
-const editorOf = (auth: Parameters<typeof staffOf>[0]) =>
-  staffWithRole(
-    auth,
-    ["owner", "manager"],
-    "org.editor_only",
-    "Выгружать товары могут владелец и продавец",
-  );
-
-const notFound = () => new ApiError(404, "import.not_found", "Такой загрузки нет");
+const notFound = () => new ApiError(404, "import.not_found", t.api.imports.notFound);
 
 /** Что храним в imports.mapping: колонки файла и выбор полей. */
 interface StoredMapping {
@@ -152,7 +139,7 @@ async function toDto(tx: DbTx, row: ImportRow): Promise<ImportDto> {
       : null;
   return {
     id: row.id,
-    fileName: row.fileName ?? "файл",
+    fileName: row.fileName ?? t.api.excel.fileFallback,
     status: row.status as ImportDto["status"],
     needsMapping: needsMapping(mapping),
     headerRow: mapping.headerIndex + 1,
@@ -219,7 +206,10 @@ function mappingFor(sheet: Sheet, remembered: StoredMapping | null): StoredMappi
     lastFilled(headerRow),
     ...sheet.rows.slice(guess.headerIndex, guess.headerIndex + 50).map(lastFilled),
   );
-  const headers = Array.from({ length: width }, (_, i) => headerRow[i]?.text || `Колонка ${i + 1}`);
+  const headers = Array.from(
+    { length: width },
+    (_, i) => headerRow[i]?.text || t.api.excel.columnFallback(i + 1),
+  );
   const samples = sheet.rows
     .slice(guess.headerIndex + 1)
     .filter((r) => r.some((c) => c.text !== ""))
@@ -294,7 +284,11 @@ async function validate(
 function decodeFile(base64: string): Buffer {
   const bytes = Buffer.from(base64, "base64");
   if (bytes.length > IMPORT_FILE_MAX_BYTES) {
-    throw new ApiError(400, "import.too_large", "Файл больше 20 МБ. Разделите его на части");
+    throw new ApiError(
+      400,
+      "import.too_large",
+      t.api.imports.tooLarge(IMPORT_FILE_MAX_BYTES / 1024 / 1024),
+    );
   }
   return bytes;
 }
@@ -327,12 +321,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
   const loadSheet = async (tx: DbTx, row: ImportRow): Promise<Sheet> => {
     const [file] = await tx.select().from(files).where(eq(files.id, row.fileId));
     const bytes = file ? await storage.get(file.key) : null;
-    if (bytes === null)
-      throw new ApiError(
-        404,
-        "import.file_missing",
-        "Файл загрузки не найден — загрузите его снова",
-      );
+    if (bytes === null) throw new ApiError(404, "import.file_missing", t.api.imports.fileMissing);
     return readOrFail(bytes);
   };
 
@@ -341,6 +330,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
   app.get(
     "/org/products/template",
     {
+      config: { action: "products.view" },
       schema: {
         operationId: "productsTemplate",
         tags: ["imports"],
@@ -352,7 +342,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
     async (request) => {
       staffOf(authOf(request));
       return {
-        fileName: "Товары — образец.xlsx",
+        fileName: t.api.excel.templateFile,
         contentBase64: templateWorkbook().toString("base64"),
       };
     },
@@ -361,6 +351,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
   app.get(
     "/org/products/export",
     {
+      config: { action: "products.export" },
       schema: {
         operationId: "exportProducts",
         tags: ["imports"],
@@ -370,7 +361,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request) => {
-      const { orgId } = editorOf(authOf(request));
+      const { orgId } = staffOf(authOf(request));
       const rows = await request.withRls((tx) =>
         tx
           .select()
@@ -380,7 +371,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
       );
       const day = new Date().toISOString().slice(0, 10);
       return {
-        fileName: `Товары ${day}.xlsx`,
+        fileName: t.api.excel.exportFile(day),
         contentBase64: exportWorkbook(
           rows.map((p) => ({
             title: p.title,
@@ -399,6 +390,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
   app.post(
     "/org/products/lookup",
     {
+      config: { action: "products.export" },
       schema: {
         operationId: "lookupProducts",
         tags: ["imports"],
@@ -409,7 +401,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request) => {
-      const { orgId } = editorOf(authOf(request));
+      const { orgId } = staffOf(authOf(request));
       const wanted = [...new Set(request.body.skus.map((s) => s.toLowerCase()))];
       const items = await request.withRls(async (tx) => {
         const { rows } = await tx.execute<{ sku: string; id: string; photos: number }>(sql`
@@ -428,6 +420,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
   app.get(
     "/org/imports",
     {
+      config: { action: "products.import" },
       schema: {
         operationId: "listImports",
         tags: ["imports"],
@@ -437,7 +430,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request) => {
-      const { orgId } = ownerOf(authOf(request));
+      const { orgId } = staffOf(authOf(request));
       return request.withRls(async (tx) => {
         const rows = await tx
           .select()
@@ -459,6 +452,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
   app.post(
     "/org/imports",
     {
+      config: { action: "products.import" },
       bodyLimit: Math.ceil((IMPORT_FILE_MAX_BYTES * 4) / 3) + 64 * 1024,
       schema: {
         operationId: "uploadImport",
@@ -470,7 +464,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request, reply) => {
-      const staff = ownerOf(authOf(request));
+      const staff = staffOf(authOf(request));
       const bytes = decodeFile(request.body.contentBase64);
       const sheet = readOrFail(bytes);
       const dto = await request.withRls(async (tx) => {
@@ -494,7 +488,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
           throw new ApiError(
             400,
             "import.too_many_rows",
-            `В файле ${dataRows} строк, а за раз можно 10 000. Разделите файл на части`,
+            t.api.imports.tooManyRows(dataRows, IMPORT_ROWS_MAX),
           );
         }
         const fileId = randomUUID();
@@ -534,6 +528,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
   app.get(
     "/org/imports/:id",
     {
+      config: { action: "products.import" },
       schema: {
         operationId: "getImport",
         tags: ["imports"],
@@ -544,7 +539,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request) => {
-      const { orgId } = ownerOf(authOf(request));
+      const { orgId } = staffOf(authOf(request));
       return request.withRls(async (tx) =>
         toDto(tx, await loadImport(tx, request.params.id, orgId)),
       );
@@ -554,6 +549,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
   app.put(
     "/org/imports/:id/mapping",
     {
+      config: { action: "products.import" },
       schema: {
         operationId: "mapImport",
         tags: ["imports"],
@@ -565,15 +561,11 @@ export const importRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request) => {
-      const { orgId } = ownerOf(authOf(request));
+      const { orgId } = staffOf(authOf(request));
       return request.withRls(async (tx) => {
         const row = await loadImport(tx, request.params.id, orgId);
         if (row.status !== "ready") {
-          throw new ApiError(
-            409,
-            "import.not_ready",
-            "Эта загрузка уже записана — загрузите файл снова",
-          );
+          throw new ApiError(409, "import.not_ready", t.api.imports.alreadyWritten);
         }
         const stored = row.mapping as unknown as StoredMapping;
         const fields: Array<ImportField | null> = stored.headers.map(() => null);
@@ -582,11 +574,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
         }
         const chosen = fields.filter((f) => f !== null);
         if (new Set(chosen).size !== chosen.length) {
-          throw new ApiError(
-            400,
-            "import.mapping_repeat",
-            "Одно и то же поле выбрано у двух колонок",
-          );
+          throw new ApiError(400, "import.mapping_repeat", t.api.imports.mappingRepeat);
         }
         const mapping: StoredMapping = {
           ...stored,
@@ -595,11 +583,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
           confirmed: true,
         };
         if (needsMapping(mapping)) {
-          throw new ApiError(
-            400,
-            "import.mapping_incomplete",
-            "Выберите колонку с названием и колонку с ценой",
-          );
+          throw new ApiError(400, "import.mapping_incomplete", t.api.imports.mappingIncomplete);
         }
         const sheet = await loadSheet(tx, row);
         return toDto(tx, await validate(tx, row, sheet, mapping));
@@ -610,6 +594,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
   app.post(
     "/org/imports/:id/apply",
     {
+      config: { action: "products.import" },
       schema: {
         operationId: "applyImport",
         tags: ["imports"],
@@ -621,7 +606,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request) => {
-      const staff = ownerOf(authOf(request));
+      const staff = staffOf(authOf(request));
       const { id } = request.params;
       let options = request.body;
       // Занять загрузку: «готова», «не удалась» или зависла больше 10 минут.
@@ -632,11 +617,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
           const stored = (row.stats as unknown as StoredStats | null)?.options;
           if (row.status !== "ready" && stored) options = stored;
           if (needsMapping(row.mapping as unknown as StoredMapping)) {
-            throw new ApiError(
-              400,
-              "import.mapping_incomplete",
-              "Выберите колонку с названием и колонку с ценой",
-            );
+            throw new ApiError(400, "import.mapping_incomplete", t.api.imports.mappingIncomplete);
           }
           // Зависшие больше 10 минут другие загрузки магазина (сервер перезапустился
           // посреди записи) — «прервалась»: они не держат новые загрузки бессрочно.
@@ -666,22 +647,14 @@ export const importRoutes: FastifyPluginAsyncZod<{
             )
             .returning({ token: sql<string>`${imports.startedAt}::text` });
           if (taken === undefined) {
-            throw new ApiError(
-              409,
-              "import.not_ready",
-              "Эта загрузка уже записана или идёт прямо сейчас",
-            );
+            throw new ApiError(409, "import.not_ready", t.api.imports.writtenOrRunning);
           }
           await skipUnconfirmed(tx, id, options);
           return taken.token;
         })
         .catch((error: unknown) => {
           if (pgCode(error) === "23505") {
-            throw new ApiError(
-              409,
-              "import.busy",
-              "Сейчас идёт другая загрузка. Дождитесь, пока она закончится",
-            );
+            throw new ApiError(409, "import.busy", t.api.imports.busy);
           }
           throw error;
         });
@@ -706,7 +679,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
         }
       } catch (error) {
         if (error instanceof ImportTakenOver) {
-          throw new ApiError(409, "import.not_ready", "Эту загрузку продолжили в другом окне");
+          throw new ApiError(409, "import.not_ready", t.api.imports.continuedElsewhere);
         }
         // Записанное — остаётся и видно; «Продолжить» допишет, «Отменить» — вернёт.
         await request.withRls(async (tx) =>
@@ -741,6 +714,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
   app.post(
     "/org/imports/:id/undo",
     {
+      config: { action: "products.import" },
       schema: {
         operationId: "undoImport",
         tags: ["imports"],
@@ -751,7 +725,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request) => {
-      const staff = ownerOf(authOf(request));
+      const staff = staffOf(authOf(request));
       const { id } = request.params;
       await request.withRls(async (tx) => {
         const row = await loadImport(tx, id, staff.orgId);
@@ -766,15 +740,13 @@ export const importRoutes: FastifyPluginAsyncZod<{
           throw new ApiError(
             409,
             "import.cannot_undo",
-            row.undoneAt
-              ? "Эта загрузка уже отменена"
-              : "Отменить загрузку можно в течение 24 часов после неё",
+            row.undoneAt ? t.api.imports.alreadyUndone : t.api.imports.undoExpired(),
           );
         }
         // Фото, которые ещё не скачались, больше не нужны.
         await tx
           .update(importPhotos)
-          .set({ status: "skipped", error: "Загрузка отменена", updatedAt: sql`now()` })
+          .set({ status: "skipped", error: t.api.importRows.undone, updatedAt: sql`now()` })
           .where(
             and(
               eq(importPhotos.importId, id),
@@ -804,6 +776,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
   app.get(
     "/org/imports/:id/errors",
     {
+      config: { action: "products.import" },
       schema: {
         operationId: "importErrorsFile",
         tags: ["imports"],
@@ -814,7 +787,7 @@ export const importRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request) => {
-      const { orgId } = ownerOf(authOf(request));
+      const { orgId } = staffOf(authOf(request));
       return request.withRls(async (tx) => {
         const row = await loadImport(tx, request.params.id, orgId);
         const mapping = row.mapping as unknown as StoredMapping;
@@ -823,9 +796,9 @@ export const importRoutes: FastifyPluginAsyncZod<{
           .from(importRows)
           .where(and(eq(importRows.importId, row.id), eq(importRows.action, "error")))
           .orderBy(asc(importRows.rowNo));
-        const base = (row.fileName ?? "файл").replace(/\.[^.]+$/, "");
+        const base = (row.fileName ?? t.api.excel.fileFallback).replace(/\.[^.]+$/, "");
         return {
-          fileName: `${base} — что исправить.xlsx`,
+          fileName: t.api.excel.errorsFile(base),
           contentBase64: errorsWorkbook(
             mapping.headers,
             bad.map((r) => ({

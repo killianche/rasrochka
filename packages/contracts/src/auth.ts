@@ -1,9 +1,8 @@
 // Схемы входа и профиля (docs/12-api.md §2): сервер валидирует ими запросы и ответы,
 // клиенты получают их через OpenAPI → Hey API.
+import { ORG_ROLES, PLATFORM_ROLES } from "@rasrochka/rules";
 import { z } from "zod";
 import { orgStatusSchema } from "./orgs";
-
-const ORG_ROLES = ["owner", "manager", "cashier", "viewer"] as const;
 
 export const appSchema = z
   .enum(["client", "business"])
@@ -89,7 +88,7 @@ export const logoutBodySchema = z.object({ refreshToken: z.string().min(1).max(5
 
 export const orgRoleSchema = z.enum(ORG_ROLES);
 
-export const PLATFORM_ROLES = ["superadmin", "moderator", "support", "finance"] as const;
+export { PLATFORM_ROLES };
 export const platformRoleSchema = z.enum(PLATFORM_ROLES);
 
 export const switchOrgBodySchema = z.object({ orgId: z.uuid() });
