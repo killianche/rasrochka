@@ -176,9 +176,11 @@ function Done({ result, onClose }: { result: PaymentResult; onClose: () => void 
             <CircleCheck className="size-icon-md text-brand" aria-hidden="true" />
             {result.receipt === "sent"
               ? A.doneReceipt
-              : result.receipt === "failed"
-                ? A.doneReceiptFailed
-                : A.doneNoPhone}
+              : result.receipt === "sending"
+                ? A.doneReceiptSending
+                : result.receipt === "failed"
+                  ? A.doneReceiptFailed
+                  : A.doneNoPhone}
           </p>
           <p className="text-title tabular">{formatRub(BigInt(result.payment.amountKop))}</p>
           <p className="text-body text-mute tabular">

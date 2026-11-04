@@ -15,10 +15,18 @@ function tab(): Storage | null {
 }
 
 const safe = (href: string) =>
-  href.startsWith("/") && !href.startsWith("//") && !href.startsWith("/login");
+  href.startsWith("/") &&
+  !href.startsWith("//") &&
+  !href.includes("\\") &&
+  !href.startsWith("/login");
 
 export function rememberReturnTo(href: string): void {
   if (safe(href) && href !== "/") tab()?.setItem(KEY, href);
+}
+
+/** Забыть адрес: человек сам нажал «Выйти» — следующий вход начнётся с главной. */
+export function forgetReturnTo(): void {
+  tab()?.removeItem(KEY);
 }
 
 /** Адрес и забыть его: вход возвращает один раз. */

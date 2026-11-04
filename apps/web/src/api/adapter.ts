@@ -144,6 +144,7 @@ import {
   type Viewer,
 } from "@/access/sections";
 import { ApiFailure, failureFromResponse, failureFromThrown } from "./errors";
+import { forgetReturnTo } from "./return-to";
 import { session } from "./session";
 
 /** Веб-кабинет входит как бизнес-поверхность: API знает только client | business. */
@@ -319,7 +320,11 @@ async function revoke(refreshToken: string): Promise<void> {
  * меняет токен, ждём и отзываем уже новый — иначе её ответ впустил бы обратно
  * (ревью угла 1, п. 1).
  */
-export const signOut = (): Promise<void> => controller.signOut();
+/** «Выйти» сам: после входа — на главную, не на прежнюю страницу (ревью цикла 6, п. 9). */
+export const signOut = async (options: { keepReturnTo?: boolean } = {}): Promise<void> => {
+  await controller.signOut();
+  if (!options.keepReturnTo) forgetReturnTo();
+};
 
 /** Выбрать магазин: новый access с магазином и ролью; магазин запоминается для refresh. */
 export async function selectOrg(orgId: string): Promise<void> {

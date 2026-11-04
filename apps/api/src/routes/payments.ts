@@ -284,14 +284,17 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
 
   /** Что стало с чеком этого платежа: по записи уведомления (payment_receipt_sent). */
   const receiptOf = async (request: FastifyRequest, paymentId: string) => {
+    // Первое уведомление платежа — чек приёма; SMS о сторно пишется позже с тем же кодом.
     const { rows } = await request.withRls((tx) =>
       tx.execute<{ status: string }>(sql`select n.status from public.notifications n
          where n.code = 'payment.receipt' and n.payload ->> 'paymentId' = ${paymentId}
-         order by n.created_at desc limit 1`),
+         order by n.created_at, n.id limit 1`),
     );
     const status = rows[0]?.status;
     if (status === undefined) return "noPhone" as const;
-    return status === "sent" || status === "delivered" ? ("sent" as const) : ("failed" as const);
+    if (status === "sent" || status === "delivered") return "sent" as const;
+    // Первый запрос ещё отправляет SMS — не «не ушёл», а «отправляется».
+    return status === "queued" ? ("sending" as const) : ("failed" as const);
   };
 
   /** Результат операции с платежом: сам платёж, остаток, чек. */
@@ -303,7 +306,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
     const auth = authOf(request);
     // Повтор с тем же ключом (обрыв связи): чек уже ушёл с первым запросом —
     // отвечаем, что с ним стало, а не «нет телефона» (разбор цикла 6, В-9).
-    const receipt: "sent" | "failed" | "noPhone" = out.replay
+    const receipt: "sent" | "sending" | "failed" | "noPhone" = out.replay
       ? await receiptOf(request, paymentId)
       : out.notificationId === null
         ? "noPhone"
@@ -481,9 +484,10 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             return res.rows[0]?.r ?? {};
           })
           .catch(rethrow);
+        // Повтор того же сторно (ответ потерялся) — база вернула replay (0024).
         return resultOf(request, paymentId, {
           notificationId: str(out.notificationId),
-          replay: false,
+          replay: Boolean(out.replay),
         });
       },
     );

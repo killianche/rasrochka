@@ -61,7 +61,8 @@ describe("пояс — один источник", () => {
     const rows = await q<{ proname: string }>(
       `select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
         where n.nspname = 'public' and p.proname <> 'app_business_tz'
-          and (p.prosrc ~ 'at time zone ''[A-Za-z_]+/[A-Za-z_]+''' or p.prosrc ~ 'app_msk_')`,
+          and (p.prosrc ~* 'at time zone ''[a-z_]+/[a-z_]+''' or p.prosrc ~ 'app_msk_'
+               or p.prosrc ~* '\\mcurrent_date\\M' or p.prosrc ~* 'now\\(\\)\\s*::\\s*date')`,
     );
     expect(rows.map((r) => r.proname)).toEqual([]);
     const old = await q("select 1 from pg_proc where proname like 'app_msk_%'");

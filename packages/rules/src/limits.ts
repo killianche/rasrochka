@@ -67,6 +67,12 @@ export const REGISTRATION = {
   blockedInnMayApply: true,
 } as const;
 
+/**
+ * Имя человека в кабинете (users.display_name, CHECK ≤ 40 в базе): владелец при
+ * регистрации, сотрудник при приглашении — журнал, касса, «Сотрудники».
+ */
+export const DISPLAY_NAME = { min: 2, max: 40 } as const;
+
 /** Товары и фото. */
 export const PRODUCTS = {
   titleMax: 200,

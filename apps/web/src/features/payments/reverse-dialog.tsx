@@ -108,7 +108,7 @@ export function ReverseDialog({ payment, onClose }: { payment: Payment; onClose:
             />
             {tried && missing ? <FormAlert>{R.reasonTextRequired}</FormAlert> : null}
           </div>
-          {reverse.error ? <FormAlert>{failureText(reverse.error)}</FormAlert> : null}
+          {reverse.error ? <FormAlert>{moneyErrorText(reverse.error, "reverse")}</FormAlert> : null}
           <div className="flex flex-col-reverse gap-sm sm:flex-row sm:justify-end">
             <Button type="button" variant="ghost" onClick={onClose}>
               {R.cancel}

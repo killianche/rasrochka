@@ -81,7 +81,7 @@ export const paymentResultSchema = z.object({
   /** Чек ушёл клиенту (SMS); false — у клиента нет телефона. */
   receiptSent: z.boolean(),
   /** Чек: ушёл, не ушёл (сбой SMS), некуда (у клиента нет телефона). На повтор — как в первый раз. */
-  receipt: z.enum(["sent", "failed", "noPhone"]),
+  receipt: z.enum(["sent", "sending", "failed", "noPhone"]),
   /** Повтор с тем же Idempotency-Key: второго платежа нет. */
   replay: z.boolean(),
 });

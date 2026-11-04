@@ -1,6 +1,7 @@
 // Форма регистрации магазина: значения, проверка до отправки и ошибки сервера
 // у полей. Правила — те же, что у API (orgRegisterBodySchema) и у функции
 // базы register_org: ошибка видна у поля сразу, а не после запроса.
+import { DISPLAY_NAME } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import type { StoreRegistration } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
@@ -34,8 +35,8 @@ export const LIMITS = {
   nameMin: 2,
   nameMax: 120,
   addressMax: 300,
-  ownerNameMin: 2,
-  ownerNameMax: 40,
+  ownerNameMin: DISPLAY_NAME.min,
+  ownerNameMax: DISPLAY_NAME.max,
 } as const;
 
 /** Порядок полей на экране: к первому неверному переводим фокус. */

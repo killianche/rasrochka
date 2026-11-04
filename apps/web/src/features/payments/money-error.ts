@@ -4,9 +4,11 @@
 import { t } from "@rasrochka/texts";
 import { ApiFailure, isUnknownOutcome } from "@/api/errors";
 
-/** Что написать под кнопкой. */
-export function moneyErrorText(error: unknown): string {
-  if (isUnknownOutcome(error)) return t.payments.unknownOutcome;
+/** Что написать под кнопкой; сторно — свой текст повтора (не «второго платежа»). */
+export function moneyErrorText(error: unknown, action: "payment" | "reverse" = "payment"): string {
+  if (isUnknownOutcome(error)) {
+    return action === "reverse" ? t.payments.unknownOutcomeReverse : t.payments.unknownOutcome;
+  }
   return error instanceof ApiFailure ? error.message : t.common.somethingWrongRetry;
 }
 

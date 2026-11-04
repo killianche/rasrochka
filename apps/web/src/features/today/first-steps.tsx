@@ -9,7 +9,7 @@ import { Link } from "@tanstack/react-router";
 import { Circle, CircleCheck } from "lucide-react";
 import { useId } from "react";
 import { can } from "@/access/can";
-import type { Today } from "@/api/adapter";
+import type { Me, Today } from "@/api/adapter";
 import { useMe } from "@/features/shell/me-context";
 
 const S = t.today.setup;
@@ -23,9 +23,9 @@ interface Step {
   optional?: boolean;
 }
 
-export function FirstSteps({ setup }: { setup: Today["setup"] }) {
-  const me = useMe();
-  const id = useId();
+/** Шаги, которые этому сотруднику можно сделать; пока нет договоров. Пусто — не показываем. */
+export function firstStepsFor(me: Me, setup: Today["setup"]): Step[] {
+  if (setup.contracts) return [];
   const all: Step[] = [
     {
       done: setup.tariffs,
@@ -57,7 +57,13 @@ export function FirstSteps({ setup }: { setup: Today["setup"] }) {
       action: "contracts.create",
     },
   ];
-  const steps = all.filter((s) => can(me, s.action));
+  return all.filter((s) => can(me, s.action));
+}
+
+export function FirstSteps({ setup }: { setup: Today["setup"] }) {
+  const me = useMe();
+  const id = useId();
+  const steps = firstStepsFor(me, setup);
   if (steps.length === 0) return null;
   const left = steps.filter((s) => !s.done && !s.optional).length;
   return (

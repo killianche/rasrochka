@@ -6866,7 +6866,7 @@ export type AcceptPaymentResponses = {
         remainingKop: number;
         completed: boolean;
         receiptSent: boolean;
-        receipt: 'sent' | 'failed' | 'noPhone';
+        receipt: 'sent' | 'sending' | 'failed' | 'noPhone';
         replay: boolean;
     };
 };
@@ -7002,7 +7002,7 @@ export type ReversePaymentResponses = {
         remainingKop: number;
         completed: boolean;
         receiptSent: boolean;
-        receipt: 'sent' | 'failed' | 'noPhone';
+        receipt: 'sent' | 'sending' | 'failed' | 'noPhone';
         replay: boolean;
     };
 };
@@ -7138,7 +7138,7 @@ export type DecidePaymentClaimResponses = {
         remainingKop: number;
         completed: boolean;
         receiptSent: boolean;
-        receipt: 'sent' | 'failed' | 'noPhone';
+        receipt: 'sent' | 'sending' | 'failed' | 'noPhone';
         replay: boolean;
     };
 };

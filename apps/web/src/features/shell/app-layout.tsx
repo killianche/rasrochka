@@ -26,7 +26,7 @@ export function AppLayout() {
     me.error instanceof ApiFailure && me.error.kind === "unauthorized" && !session.hasSession();
 
   useEffect(() => {
-    if (unauthorized) void signOut();
+    if (unauthorized) void signOut({ keepReturnTo: true });
   }, [unauthorized]);
 
   if (me.data === undefined) {

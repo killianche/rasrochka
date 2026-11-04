@@ -26639,6 +26639,7 @@
                       "type": "string",
                       "enum": [
                         "sent",
+                        "sending",
                         "failed",
                         "noPhone"
                       ]
@@ -27184,6 +27185,7 @@
                       "type": "string",
                       "enum": [
                         "sent",
+                        "sending",
                         "failed",
                         "noPhone"
                       ]
@@ -27726,6 +27728,7 @@
                       "type": "string",
                       "enum": [
                         "sent",
+                        "sending",
                         "failed",
                         "noPhone"
                       ]

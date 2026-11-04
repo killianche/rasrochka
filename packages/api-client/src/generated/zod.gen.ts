@@ -3072,6 +3072,7 @@ export const zAcceptPaymentResponse = z.object({
     receiptSent: z.boolean(),
     receipt: z.enum([
         'sent',
+        'sending',
         'failed',
         'noPhone'
     ]),
@@ -3142,6 +3143,7 @@ export const zReversePaymentResponse = z.object({
     receiptSent: z.boolean(),
     receipt: z.enum([
         'sent',
+        'sending',
         'failed',
         'noPhone'
     ]),
@@ -3206,6 +3208,7 @@ export const zDecidePaymentClaimResponse = z.object({
     receiptSent: z.boolean(),
     receipt: z.enum([
         'sent',
+        'sending',
         'failed',
         'noPhone'
     ]),

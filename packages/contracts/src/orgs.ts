@@ -1,6 +1,6 @@
 // Магазин (docs/12-api.md §3.1): регистрация. Те же правила полей проверяет
 // функция register_org в базе — здесь они нужны, чтобы ошибка пришла у поля.
-import { ORG_STATUSES } from "@rasrochka/rules";
+import { DISPLAY_NAME, ORG_STATUSES } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { z } from "zod";
 
@@ -44,7 +44,7 @@ export const orgRegisterBodySchema = z.object({
     .meta({ description: "ИНН: 10 цифр у организации, 12 — у ИП" }),
   address: visibleText(1, 300).optional(),
   /** Имя владельца — если у человека его ещё нет (журнал, касса, админка; разбор цикла 6, В-4). */
-  ownerName: visibleText(2, 40)
+  ownerName: visibleText(DISPLAY_NAME.min, DISPLAY_NAME.max)
     .optional()
     .meta({ description: "Как зовут владельца: «Руслан К.». Пишется, если имени ещё нет" }),
   phone: z.string().min(1).max(32).optional().meta({

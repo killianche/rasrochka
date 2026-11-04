@@ -240,7 +240,18 @@ describe("сторно", () => {
     expect(Number(row.overdue_amount)).toBe(first - 300_000);
     expect(row.overdue_days).toBeGreaterThan(0);
     expect(sms.sent.at(-1)?.text).toContain("отменён");
-    // Повторное сторно того же — нельзя.
+    // Повтор того же сторно (ответ потерялся, «Повторить») — тот же результат,
+    // без второго пересчёта и второго SMS (ревью цикла 6, п. 1).
+    const sentBefore = sms.sent.length;
+    const again = await call(owner.orgToken, "POST", `/v1/org/payments/${p1.id}/reverse`, {
+      reason: "wrong_contract",
+    });
+    expect(again.statusCode, again.body).toBe(200);
+    expect(again.json()).toMatchObject({ replay: true, remainingKop: card.remainingKop - 300_000 });
+    expect(sms.sent.length).toBe(sentBefore);
+    const events = (await call(owner.orgToken, "GET", `/v1/org/contracts/${id}`)).json().events;
+    expect(events.filter((e: { type: string }) => e.type === "payment.reversed")).toHaveLength(1);
+    // Сторно того же платежа с другой причиной — нельзя.
     expect(
       (
         await call(owner.orgToken, "POST", `/v1/org/payments/${p1.id}/reverse`, {

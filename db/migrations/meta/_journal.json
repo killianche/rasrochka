@@ -169,6 +169,13 @@
       "when": 1793829296780,
       "tag": "0023_contract_app_confirm",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1793830290670,
+      "tag": "0024_review_cycle6",
+      "breakpoints": true
     }
   ]
 }

@@ -77,6 +77,21 @@ if systemctl is-enabled --quiet rasrochka-demo-api 2>/dev/null; then
   curl -fsS http://127.0.0.1:3210/v1/health && echo
 fi
 
+log "6б. таймеры systemd: время и пояс — из BUSINESS_TIME (packages/rules)"
+# Шаблоны deploy/demo/systemd/*.timer (@BUSINESS_TZ@ …) → готовые таймеры;
+# ставим, только если изменились. Оставшийся «@» — ошибка render-timers.
+RENDERED="$REL/deploy/demo/systemd-rendered"
+(cd "$REL/apps/api" && node_modules/.bin/tsx scripts/render-timers.ts "$REL/deploy/demo/systemd" "$RENDERED")
+changed=0
+for timer in "$RENDERED"/*.timer; do
+  dest="/etc/systemd/system/$(basename "$timer")"
+  if [[ -f "$dest" ]] && ! cmp -s "$timer" "$dest"; then
+    cp "$timer" "$dest"
+    changed=1
+  fi
+done
+if [[ $changed -eq 1 ]]; then systemctl daemon-reload; fi
+
 log "7. старые выпуски: оставляем три последних"
 ls -1dt "$ROOT"/releases/*/ | tail -n +4 | while read -r old; do
   [[ "$(readlink -f "$ROOT/current")/" == "$old" ]] || rm -rf "$old"

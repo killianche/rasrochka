@@ -29,7 +29,7 @@ import {
   productLookupBodySchema,
   productLookupSchema,
 } from "@rasrochka/contracts";
-import { PRODUCTS } from "@rasrochka/rules";
+import { businessToday, PRODUCTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
@@ -369,7 +369,8 @@ export const importRoutes: FastifyPluginAsyncZod<{
           .where(and(eq(products.orgId, orgId), isNull(products.archivedAt)))
           .orderBy(asc(products.title)),
       );
-      const day = new Date().toISOString().slice(0, 10);
+      // Бизнес-день: с 00:00 до 03:00 по Москве UTC-дата была бы вчерашней.
+      const day = businessToday();
       return {
         fileName: t.api.excel.exportFile(day),
         contentBase64: exportWorkbook(

@@ -30,7 +30,8 @@ import { FormAlert } from "@/features/auth/form-alert";
 import type { AcceptTarget } from "@/features/payments/accept-dialog";
 import { invalidateMoney } from "@/features/payments/invalidate";
 import { moneyErrorText, retryLabel } from "@/features/payments/money-error";
-import { FirstSteps } from "./first-steps";
+import { useMe } from "@/features/shell/me-context";
+import { FirstSteps, firstStepsFor } from "./first-steps";
 
 // Окна — отдельными кусками: «Сегодня» — первый экран, он грузится сразу.
 const AcceptDialog = lazyPart(() => import("@/features/payments/accept-dialog"), "AcceptDialog");
@@ -49,6 +50,9 @@ export function TodayPage() {
   const canClaims = useCan("payments.confirmClaim");
   const [accepting, setAccepting] = useState<AcceptTarget | null>(null);
   const data = today.data;
+  // «Первые шаги» — тем, кто может их сделать; кассиру нового магазина — обычное пустое состояние.
+  const me = useMe();
+  const firstSteps = data !== undefined && firstStepsFor(me, data.setup).length > 0;
 
   return (
     <Page title={data ? T.heading(formatDayMonth(data.date)) : T.title}>
@@ -66,8 +70,8 @@ export function TodayPage() {
         // data-wide — на компьютере шире обычной колонки: две колонки блоков (как мастер договора).
         <div data-wide className="flex flex-col gap-xl">
           {today.isError ? <OfflineBanner dataUpdatedAt={today.dataUpdatedAt} /> : null}
-          {data.setup.contracts ? null : <FirstSteps setup={data.setup} />}
-          {data.setup.contracts &&
+          {firstSteps ? <FirstSteps setup={data.setup} /> : null}
+          {!firstSteps &&
           data.claims.length + data.overdue.length + data.dueToday.length + data.disputes.length ===
             0 ? (
             <StateCard
