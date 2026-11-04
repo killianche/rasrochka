@@ -1253,6 +1253,691 @@ export type LookupPersonResponses = {
 
 export type LookupPersonResponse = LookupPersonResponses[keyof LookupPersonResponses];
 
+export type ListClientsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        q?: string;
+        offset?: number;
+    };
+    url: '/v1/org/clients';
+};
+
+export type ListClientsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListClientsError = ListClientsErrors[keyof ListClientsErrors];
+
+export type ListClientsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            /**
+             * «•••• ••3456» или null — паспорта нет
+             */
+            passportMasked: string | null;
+            createdAt: string;
+        }>;
+        total: number;
+        pageSize: number;
+    };
+};
+
+export type ListClientsResponse = ListClientsResponses[keyof ListClientsResponses];
+
+export type CreateClientData = {
+    body: {
+        lastName: string;
+        firstName: string;
+        middleName?: string | null;
+        birthDate?: string | null;
+        /**
+         * Мобильный номер клиента в любой записи: +7 928 …, 8 928 …
+         */
+        phone: string;
+        passport?: {
+            series: string;
+            number: string;
+            issuedBy?: string | null;
+            issuedAt?: string | null;
+            divisionCode?: string | null;
+        } | null;
+        address?: string | null;
+        note?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/org/clients';
+};
+
+export type CreateClientErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type CreateClientError = CreateClientErrors[keyof CreateClientErrors];
+
+export type CreateClientResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        client: {
+            id: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            /**
+             * «•••• ••3456» или null — паспорта нет
+             */
+            passportMasked: string | null;
+            createdAt: string;
+            birthDate: string | null;
+            /**
+             * Только если клиента завёл этот магазин
+             */
+            address: string | null;
+            note: string | null;
+            createdHere: boolean;
+        };
+    };
+};
+
+export type CreateClientResponse = CreateClientResponses[keyof CreateClientResponses];
+
+export type LinkClientData = {
+    body: {
+        /**
+         * Мобильный номер клиента в любой записи: +7 928 …, 8 928 …
+         */
+        phone: string;
+        /**
+         * Фамилия по паспорту — вместе с паспортом доказывает, чей он
+         */
+        lastName: string;
+        passport: {
+            series: string;
+            number: string;
+        };
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/org/clients/link';
+};
+
+export type LinkClientErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type LinkClientError = LinkClientErrors[keyof LinkClientErrors];
+
+export type LinkClientResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        client: {
+            id: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            phone: string | null;
+            /**
+             * «•••• ••3456» или null — паспорта нет
+             */
+            passportMasked: string | null;
+            createdAt: string;
+            birthDate: string | null;
+            /**
+             * Только если клиента завёл этот магазин
+             */
+            address: string | null;
+            note: string | null;
+            createdHere: boolean;
+        };
+    };
+};
+
+export type LinkClientResponse = LinkClientResponses[keyof LinkClientResponses];
+
+export type GetClientData = {
+    body?: never;
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/v1/org/clients/{personId}';
+};
+
+export type GetClientErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetClientError = GetClientErrors[keyof GetClientErrors];
+
+export type GetClientResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        lastName: string;
+        firstName: string;
+        middleName: string | null;
+        phone: string | null;
+        /**
+         * «•••• ••3456» или null — паспорта нет
+         */
+        passportMasked: string | null;
+        createdAt: string;
+        birthDate: string | null;
+        /**
+         * Только если клиента завёл этот магазин
+         */
+        address: string | null;
+        note: string | null;
+        createdHere: boolean;
+    };
+};
+
+export type GetClientResponse = GetClientResponses[keyof GetClientResponses];
+
+export type UpdateClientNoteData = {
+    body: {
+        note: string | null;
+    };
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/v1/org/clients/{personId}';
+};
+
+export type UpdateClientNoteErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type UpdateClientNoteError = UpdateClientNoteErrors[keyof UpdateClientNoteErrors];
+
+export type UpdateClientNoteResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        lastName: string;
+        firstName: string;
+        middleName: string | null;
+        phone: string | null;
+        /**
+         * «•••• ••3456» или null — паспорта нет
+         */
+        passportMasked: string | null;
+        createdAt: string;
+        birthDate: string | null;
+        /**
+         * Только если клиента завёл этот магазин
+         */
+        address: string | null;
+        note: string | null;
+        createdHere: boolean;
+    };
+};
+
+export type UpdateClientNoteResponse = UpdateClientNoteResponses[keyof UpdateClientNoteResponses];
+
+export type RevealClientPassportData = {
+    body?: never;
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/v1/org/clients/{personId}/passport';
+};
+
+export type RevealClientPassportErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type RevealClientPassportError = RevealClientPassportErrors[keyof RevealClientPassportErrors];
+
+export type RevealClientPassportResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        series: string;
+        number: string;
+        issuedBy: string | null;
+        issuedAt: string | null;
+        divisionCode: string | null;
+    };
+};
+
+export type RevealClientPassportResponse = RevealClientPassportResponses[keyof RevealClientPassportResponses];
+
 export type ListTariffsData = {
     body?: never;
     path?: never;

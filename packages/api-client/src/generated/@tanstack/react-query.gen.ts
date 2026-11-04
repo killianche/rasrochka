@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { addProductPhoto, adminAudit, adminGetOrg, adminListOrgs, adminOverview, adminReviewOrg, applyImport, archiveProduct, bulkProducts, createPhotoLink, createProduct, createTariff, deleteProductPhoto, exportProducts, getFile, getHealth, getImport, getMe, getProduct, getTariff, importErrorsFile, listImports, listProducts, listTariffProducts, listTariffs, logout, lookupPerson, lookupProducts, mapImport, type Options, orderProductPhotos, photoLinkInfo, photoLinkUpload, productsTemplate, quoteTariff, refreshSession, registerDevice, registerOrg, restoreProduct, revokePhotoLink, secondStepDemoCode, setTariffProducts, startOtp, switchOrg, undoImport, updateProduct, updateTariff, uploadImport, verifyOtp, verifySecondStep } from '../sdk.gen';
-import type { AddProductPhotoData, AddProductPhotoError, AddProductPhotoResponse, AdminAuditData, AdminAuditError, AdminAuditResponse, AdminGetOrgData, AdminGetOrgError, AdminGetOrgResponse, AdminListOrgsData, AdminListOrgsError, AdminListOrgsResponse, AdminOverviewData, AdminOverviewError, AdminOverviewResponse, AdminReviewOrgData, AdminReviewOrgError, AdminReviewOrgResponse, ApplyImportData, ApplyImportError, ApplyImportResponse, ArchiveProductData, ArchiveProductError, ArchiveProductResponse, BulkProductsData, BulkProductsError, BulkProductsResponse, CreatePhotoLinkData, CreatePhotoLinkError, CreatePhotoLinkResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateTariffData, CreateTariffError, CreateTariffResponse, DeleteProductPhotoData, DeleteProductPhotoError, DeleteProductPhotoResponse, ExportProductsData, ExportProductsError, ExportProductsResponse, GetFileData, GetHealthData, GetHealthError, GetHealthResponse, GetImportData, GetImportError, GetImportResponse, GetMeData, GetMeError, GetMeResponse, GetProductData, GetProductError, GetProductResponse, GetTariffData, GetTariffError, GetTariffResponse, ImportErrorsFileData, ImportErrorsFileError, ImportErrorsFileResponse, ListImportsData, ListImportsError, ListImportsResponse, ListProductsData, ListProductsError, ListProductsResponse, ListTariffProductsData, ListTariffProductsError, ListTariffProductsResponse, ListTariffsData, ListTariffsError, ListTariffsResponse, LogoutData, LogoutError, LogoutResponse, LookupPersonData, LookupPersonError, LookupPersonResponse, LookupProductsData, LookupProductsError, LookupProductsResponse, MapImportData, MapImportError, MapImportResponse, OrderProductPhotosData, OrderProductPhotosError, OrderProductPhotosResponse, PhotoLinkInfoData, PhotoLinkInfoError, PhotoLinkInfoResponse, PhotoLinkUploadData, PhotoLinkUploadError, PhotoLinkUploadResponse, ProductsTemplateData, ProductsTemplateError, ProductsTemplateResponse, QuoteTariffData, QuoteTariffError, QuoteTariffResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RegisterDeviceData, RegisterDeviceError, RegisterDeviceResponse, RegisterOrgData, RegisterOrgError, RegisterOrgResponse, RestoreProductData, RestoreProductError, RestoreProductResponse, RevokePhotoLinkData, RevokePhotoLinkError, RevokePhotoLinkResponse, SecondStepDemoCodeData, SecondStepDemoCodeError, SecondStepDemoCodeResponse, SetTariffProductsData, SetTariffProductsError, SetTariffProductsResponse, StartOtpData, StartOtpError, StartOtpResponse, SwitchOrgData, SwitchOrgError, SwitchOrgResponse, UndoImportData, UndoImportError, UndoImportResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateTariffData, UpdateTariffError, UpdateTariffResponse, UploadImportData, UploadImportError, UploadImportResponse, VerifyOtpData, VerifyOtpError, VerifyOtpResponse, VerifySecondStepData, VerifySecondStepError, VerifySecondStepResponse } from '../types.gen';
+import { addProductPhoto, adminAudit, adminGetOrg, adminListOrgs, adminOverview, adminReviewOrg, applyImport, archiveProduct, bulkProducts, createClient, createPhotoLink, createProduct, createTariff, deleteProductPhoto, exportProducts, getClient, getFile, getHealth, getImport, getMe, getProduct, getTariff, importErrorsFile, linkClient, listClients, listImports, listProducts, listTariffProducts, listTariffs, logout, lookupPerson, lookupProducts, mapImport, type Options, orderProductPhotos, photoLinkInfo, photoLinkUpload, productsTemplate, quoteTariff, refreshSession, registerDevice, registerOrg, restoreProduct, revealClientPassport, revokePhotoLink, secondStepDemoCode, setTariffProducts, startOtp, switchOrg, undoImport, updateClientNote, updateProduct, updateTariff, uploadImport, verifyOtp, verifySecondStep } from '../sdk.gen';
+import type { AddProductPhotoData, AddProductPhotoError, AddProductPhotoResponse, AdminAuditData, AdminAuditError, AdminAuditResponse, AdminGetOrgData, AdminGetOrgError, AdminGetOrgResponse, AdminListOrgsData, AdminListOrgsError, AdminListOrgsResponse, AdminOverviewData, AdminOverviewError, AdminOverviewResponse, AdminReviewOrgData, AdminReviewOrgError, AdminReviewOrgResponse, ApplyImportData, ApplyImportError, ApplyImportResponse, ArchiveProductData, ArchiveProductError, ArchiveProductResponse, BulkProductsData, BulkProductsError, BulkProductsResponse, CreateClientData, CreateClientError, CreateClientResponse, CreatePhotoLinkData, CreatePhotoLinkError, CreatePhotoLinkResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateTariffData, CreateTariffError, CreateTariffResponse, DeleteProductPhotoData, DeleteProductPhotoError, DeleteProductPhotoResponse, ExportProductsData, ExportProductsError, ExportProductsResponse, GetClientData, GetClientError, GetClientResponse, GetFileData, GetHealthData, GetHealthError, GetHealthResponse, GetImportData, GetImportError, GetImportResponse, GetMeData, GetMeError, GetMeResponse, GetProductData, GetProductError, GetProductResponse, GetTariffData, GetTariffError, GetTariffResponse, ImportErrorsFileData, ImportErrorsFileError, ImportErrorsFileResponse, LinkClientData, LinkClientError, LinkClientResponse, ListClientsData, ListClientsError, ListClientsResponse, ListImportsData, ListImportsError, ListImportsResponse, ListProductsData, ListProductsError, ListProductsResponse, ListTariffProductsData, ListTariffProductsError, ListTariffProductsResponse, ListTariffsData, ListTariffsError, ListTariffsResponse, LogoutData, LogoutError, LogoutResponse, LookupPersonData, LookupPersonError, LookupPersonResponse, LookupProductsData, LookupProductsError, LookupProductsResponse, MapImportData, MapImportError, MapImportResponse, OrderProductPhotosData, OrderProductPhotosError, OrderProductPhotosResponse, PhotoLinkInfoData, PhotoLinkInfoError, PhotoLinkInfoResponse, PhotoLinkUploadData, PhotoLinkUploadError, PhotoLinkUploadResponse, ProductsTemplateData, ProductsTemplateError, ProductsTemplateResponse, QuoteTariffData, QuoteTariffError, QuoteTariffResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RegisterDeviceData, RegisterDeviceError, RegisterDeviceResponse, RegisterOrgData, RegisterOrgError, RegisterOrgResponse, RestoreProductData, RestoreProductError, RestoreProductResponse, RevealClientPassportData, RevealClientPassportError, RevealClientPassportResponse, RevokePhotoLinkData, RevokePhotoLinkError, RevokePhotoLinkResponse, SecondStepDemoCodeData, SecondStepDemoCodeError, SecondStepDemoCodeResponse, SetTariffProductsData, SetTariffProductsError, SetTariffProductsResponse, StartOtpData, StartOtpError, StartOtpResponse, SwitchOrgData, SwitchOrgError, SwitchOrgResponse, UndoImportData, UndoImportError, UndoImportResponse, UpdateClientNoteData, UpdateClientNoteError, UpdateClientNoteResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateTariffData, UpdateTariffError, UpdateTariffResponse, UploadImportData, UploadImportError, UploadImportResponse, VerifyOtpData, VerifyOtpError, VerifyOtpResponse, VerifySecondStepData, VerifySecondStepError, VerifySecondStepResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -384,6 +384,140 @@ export const lookupPersonMutation = (options?: Partial<Options<LookupPersonData>
     const mutationOptions: UseMutationOptions<LookupPersonResponse, LookupPersonError, Options<LookupPersonData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await lookupPerson({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listClientsQueryKey = (options?: Options<ListClientsData>) => createQueryKey('listClients', options);
+
+/**
+ * Клиенты магазина: поиск по ФИО (Ӏ = I = 1 = l) и цифрам телефона
+ */
+export const listClientsOptions = (options?: Options<ListClientsData>) => queryOptions<ListClientsResponse, ListClientsError, ListClientsResponse, ReturnType<typeof listClientsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listClients({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listClientsQueryKey(options)
+});
+
+export const listClientsInfiniteQueryKey = (options?: Options<ListClientsData>): QueryKey<Options<ListClientsData>> => createQueryKey('listClients', options, true);
+
+/**
+ * Клиенты магазина: поиск по ФИО (Ӏ = I = 1 = l) и цифрам телефона
+ */
+export const listClientsInfiniteOptions = (options?: Options<ListClientsData>) => {
+    const opts = infiniteQueryOptions<ListClientsResponse, ListClientsError, InfiniteData<ListClientsResponse>, QueryKey<Options<ListClientsData>>, number | Pick<QueryKey<Options<ListClientsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListClientsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    offset: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listClients({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listClientsInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Завести нового клиента: человек, телефон и карточка магазина одной транзакцией
+ */
+export const createClientMutation = (options?: Partial<Options<CreateClientData>>): UseMutationOptions<CreateClientResponse, CreateClientError, Options<CreateClientData>> => {
+    const mutationOptions: UseMutationOptions<CreateClientResponse, CreateClientError, Options<CreateClientData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createClient({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Добавить человека, который уже есть на платформе: доказательство — его паспорт
+ */
+export const linkClientMutation = (options?: Partial<Options<LinkClientData>>): UseMutationOptions<LinkClientResponse, LinkClientError, Options<LinkClientData>> => {
+    const mutationOptions: UseMutationOptions<LinkClientResponse, LinkClientError, Options<LinkClientData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await linkClient({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getClientQueryKey = (options: Options<GetClientData>) => createQueryKey('getClient', options);
+
+/**
+ * Карточка клиента: без паспорта целиком, чужих телефонов и адресов
+ */
+export const getClientOptions = (options: Options<GetClientData>) => queryOptions<GetClientResponse, GetClientError, GetClientResponse, ReturnType<typeof getClientQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getClient({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getClientQueryKey(options)
+});
+
+/**
+ * Заметка магазина о клиенте
+ */
+export const updateClientNoteMutation = (options?: Partial<Options<UpdateClientNoteData>>): UseMutationOptions<UpdateClientNoteResponse, UpdateClientNoteError, Options<UpdateClientNoteData>> => {
+    const mutationOptions: UseMutationOptions<UpdateClientNoteResponse, UpdateClientNoteError, Options<UpdateClientNoteData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateClientNote({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Паспорт клиента целиком — каждый просмотр записывается в журнал аудита
+ */
+export const revealClientPassportMutation = (options?: Partial<Options<RevealClientPassportData>>): UseMutationOptions<RevealClientPassportResponse, RevealClientPassportError, Options<RevealClientPassportData>> => {
+    const mutationOptions: UseMutationOptions<RevealClientPassportResponse, RevealClientPassportError, Options<RevealClientPassportData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await revealClientPassport({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

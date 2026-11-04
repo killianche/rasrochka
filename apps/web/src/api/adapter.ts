@@ -23,16 +23,21 @@ import {
   archiveProduct,
   type BulkProductsData,
   bulkProducts,
+  type CreateClientData,
   configureApiClient,
+  createClient,
   createPhotoLink,
   createProduct,
   createTariff,
   deleteProductPhoto,
   exportProducts,
+  type GetClientResponse,
   type GetImportResponse,
   type GetMeResponse,
   type GetProductResponse,
   type GetTariffResponse,
+  getClient,
+  getClientQueryKey,
   getImport,
   getImportQueryKey,
   getMe,
@@ -42,7 +47,11 @@ import {
   getTariff,
   getTariffQueryKey,
   importErrorsFile,
+  type ListClientsResponse,
   type ListProductsData,
+  type LookupPersonResponse,
+  linkClient,
+  listClients,
   listImports,
   listImportsQueryKey,
   listProducts,
@@ -50,6 +59,7 @@ import {
   listTariffs,
   listTariffsQueryKey,
   logout,
+  lookupPerson,
   lookupProducts,
   type MapImportData,
   mapImport,
@@ -58,9 +68,11 @@ import {
   photoLinkUpload,
   productsTemplate,
   type RegisterOrgData,
+  type RevealClientPassportResponse,
   refreshSession,
   registerOrg,
   restoreProduct,
+  revealClientPassport,
   revokePhotoLink,
   type StartOtpResponse,
   secondStepDemoCode,
@@ -70,6 +82,7 @@ import {
   type UpdateProductData,
   type UpdateTariffData,
   undoImport,
+  updateClientNote,
   updateProduct,
   updateTariff,
   uploadImport,
@@ -733,4 +746,67 @@ export function saveTariffProducts(tariffId: string, productIds: string[]): Prom
   return unwrap(
     setTariffProducts({ path: { id: tariffId }, body: { productIds }, throwOnError: false }),
   );
+}
+
+// ------------------------------------------------------------------ клиенты (E1.3)
+
+export type ClientListItem = ListClientsResponse["items"][number];
+export type ClientCard = GetClientResponse;
+export type ClientCreateBody = CreateClientData["body"];
+export type PersonLookup = LookupPersonResponse;
+export type PassportFull = RevealClientPassportResponse;
+
+export const clientsKey = (q: string) => ["clients", "list", q] as const;
+
+/** Список клиентов магазина страницами по CLIENTS.pageSize; поиск — на сервере. */
+export function clientsQueryOptions(q: string) {
+  return infiniteQueryOptions({
+    queryKey: clientsKey(q),
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }) =>
+      unwrap(
+        listClients({
+          query: { offset: pageParam, ...(q === "" ? {} : { q }) },
+          signal,
+          throwOnError: false,
+        }),
+      ),
+    getNextPageParam: (last, pages) => {
+      const loaded = pages.reduce((n, p) => n + p.items.length, 0);
+      return loaded < last.total ? loaded : undefined;
+    },
+  });
+}
+
+export function clientQueryOptions(id: string) {
+  return queryOptions({
+    queryKey: getClientQueryKey({ path: { personId: id } }),
+    queryFn: ({ signal }) =>
+      unwrap(getClient({ path: { personId: id }, signal, throwOnError: false })),
+  });
+}
+
+export function lookupPersonByPhone(phone: string): Promise<PersonLookup> {
+  return unwrap(lookupPerson({ body: { phone }, throwOnError: false }));
+}
+
+export async function createNewClient(body: ClientCreateBody): Promise<ClientCard> {
+  return (await unwrap(createClient({ body, throwOnError: false }))).client;
+}
+
+export async function linkExistingClient(
+  phone: string,
+  lastName: string,
+  passport: { series: string; number: string },
+): Promise<ClientCard> {
+  return (await unwrap(linkClient({ body: { phone, lastName, passport }, throwOnError: false })))
+    .client;
+}
+
+export function revealPassport(id: string): Promise<PassportFull> {
+  return unwrap(revealClientPassport({ path: { personId: id }, throwOnError: false }));
+}
+
+export function saveClientNote(id: string, note: string | null): Promise<ClientCard> {
+  return unwrap(updateClientNote({ path: { personId: id }, body: { note }, throwOnError: false }));
 }

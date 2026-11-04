@@ -146,11 +146,29 @@
 - **Тексты:** `t.api.persons`. **Права:** `persons.lookup`. **Правила:**
   `PERSON_LOOKUP`, статус — `ORG_STATUS_RULES.*.lookup`.
 
-## Клиенты магазина
+## Клиенты магазина (E1.3, D-074)
 
-- Пока раздел «скоро» (`t.sections.clients.soon`); права уже в матрице:
-  `clients.view`, `clients.create`, `clients.edit`, `clients.passportReveal`.
-  Строка обновится вместе с E1.3.
+- **API:** `apps/api/src/routes/clients.ts` — `/v1/org/clients` (список, создание),
+  `/link`, `/:personId` (карточка, заметка), `/:personId/passport`; паспорт —
+  `apps/api/src/crypto/passport.ts` (`PassportVault`), ключи — `config.ts`
+  (`DATA_ENCRYPTION_KEY`, `PASSPORT_HMAC_KEY`); поиск по телефону —
+  `routes/persons.ts`.
+- **База:** миграция 0014 — `create_client`, `link_client`, `org_client_list`,
+  `org_client_card`, `org_client_passport`, `org_client_set_note`,
+  `app_client_guard`; права на колонки `persons`; `org_clients.phone`;
+  `find_person_by_phone` (0012 → 0013 → 0014).
+- **Веб:** `/clients` — `features/clients/clients-page.tsx`; `/clients/new` —
+  `client-new-page.tsx`; `/clients/$personId` — `client-card-page.tsx`;
+  проверка формы — `client-form.ts`; поля — `components/form-field.tsx`
+  (общие с регистрацией магазина).
+- **Демо:** `apps/api/scripts/demo-seed.ts` (8 клиентов, Котиев — у двух
+  магазинов), сценарий — `deploy/demo/landing/index.html`.
+- **Тесты:** `apps/api/test/clients.test.ts`, `persons.test.ts`,
+  `permissions.test.ts`; `apps/web/src/features/clients/clients-flow.test.tsx`.
+- **Тексты:** `t.clients`, `t.api.clients`, `t.sections.clients`.
+  **Права:** `clients.view`, `clients.create`, `clients.edit`,
+  `clients.passportReveal`. **Правила:** `CLIENTS` (лимиты, длины),
+  `PERSON_LOOKUP`, статус — `ORG_STATUS_RULES.*.lookup`, `.passportReveal`.
 
 ## Компоненты приложений (телефон)
 

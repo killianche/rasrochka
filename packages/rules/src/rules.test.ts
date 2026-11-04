@@ -39,6 +39,8 @@ describe("статусы магазина", () => {
     for (const rule of Object.values(ORG_STATUS_RULES)) {
       if (rule.write) expect(rule.read).toBe(true);
       if (rule.lookup || rule.photoByPhone || rule.paymentsRecord) expect(rule.write).toBe(true);
+
+      if (rule.passportReveal) expect(rule.read).toBe(true);
     }
     expect(orgCan("blocked", "read")).toBe(false);
     expect(orgCan(undefined, "read")).toBe(false);

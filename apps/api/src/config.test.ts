@@ -3,6 +3,7 @@ import { ConfigError, loadConfig, loadMigrationConfig } from "./config";
 
 /** Синтетический ключ шифрования: 32 байта в base64. */
 const SYNTHETIC_DATA_KEY = Buffer.alloc(32, 7).toString("base64");
+const SYNTHETIC_PASSPORT_KEY = Buffer.alloc(32, 9).toString("base64");
 
 const DB = "postgres://app_api:synthetic@127.0.0.1:5440/rasrochka";
 const JWT_SECRET = "synthetic-jwt-secret-0123456789abcdef";
@@ -91,12 +92,34 @@ describe("loadConfig", () => {
       NODE_ENV: "production",
       SMSRU_API_ID: "synthetic-smsru-api-id-0000",
       FILES_DIR: "/srv/rasrochka/files",
+      PASSPORT_HMAC_KEY: SYNTHETIC_PASSPORT_KEY,
     };
     expect(() => loadConfig(prod)).toThrow(/DATA_ENCRYPTION_KEY/);
     expect(() => loadConfig({ ...REQ, DATA_ENCRYPTION_KEY: "c2hvcnQ=" })).toThrow(/32 байт/);
     expect(
       loadConfig({ ...prod, DATA_ENCRYPTION_KEY: SYNTHETIC_DATA_KEY }).DATA_ENCRYPTION_KEY,
     ).toBe(SYNTHETIC_DATA_KEY);
+  });
+
+  it("в production нужен ключ паспорта, и он не совпадает с ключом шифрования", () => {
+    const prod = {
+      ...REQ,
+      NODE_ENV: "production",
+      SMSRU_API_ID: "synthetic-smsru-api-id-0000",
+      FILES_DIR: "/srv/rasrochka/files",
+      DATA_ENCRYPTION_KEY: SYNTHETIC_DATA_KEY,
+    };
+    expect(() => loadConfig(prod)).toThrow(/PASSPORT_HMAC_KEY/);
+    expect(() =>
+      loadConfig({
+        ...REQ,
+        DATA_ENCRYPTION_KEY: SYNTHETIC_DATA_KEY,
+        PASSPORT_HMAC_KEY: SYNTHETIC_DATA_KEY,
+      }),
+    ).toThrow(/отличаться/);
+    expect(
+      loadConfig({ ...prod, PASSPORT_HMAC_KEY: SYNTHETIC_PASSPORT_KEY }).PASSPORT_HMAC_KEY,
+    ).toBe(SYNTHETIC_PASSPORT_KEY);
   });
 
   it("в production провайдер dev запрещён — и явно, и по умолчанию", () => {
@@ -111,6 +134,7 @@ describe("loadConfig", () => {
         SMSRU_API_ID: "synthetic-smsru-api-id-0000",
         FILES_DIR: "/srv/rasrochka/files",
         DATA_ENCRYPTION_KEY: SYNTHETIC_DATA_KEY,
+        PASSPORT_HMAC_KEY: SYNTHETIC_PASSPORT_KEY,
       }).OTP_PROVIDER,
     ).toBe("smsru_callcheck");
   });
@@ -121,6 +145,7 @@ describe("loadConfig", () => {
       NODE_ENV: "production",
       SMSRU_API_ID: "synthetic-smsru-api-id-0000",
       DATA_ENCRYPTION_KEY: SYNTHETIC_DATA_KEY,
+      PASSPORT_HMAC_KEY: SYNTHETIC_PASSPORT_KEY,
     };
     expect(() => loadConfig(prod)).toThrow(/FILES_DIR/);
     expect(loadConfig({ ...prod, FILES_DIR: "/srv/rasrochka/files" }).FILES_DIR).toBe(

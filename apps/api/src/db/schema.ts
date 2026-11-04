@@ -137,6 +137,8 @@ export const persons = pgTable("persons", {
   birthDate: businessDate("birth_date"),
   passportEnc: bytea("passport_enc"),
   passportHash: bytea("passport_hash").unique("persons_passport_hash_key"),
+  /** 4 последние цифры номера паспорта — для маскировки (0014, D-074). */
+  passportTail: text("passport_tail"),
   registrationAddress: text("registration_address"),
   actualAddress: text("actual_address"),
   cityId: smallint("city_id"),

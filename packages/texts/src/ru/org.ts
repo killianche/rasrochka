@@ -1,5 +1,7 @@
 // Тексты: регистрация магазина.
+
 import { plural } from "../format";
+import { common } from "./common";
 
 /** «120 символов», «21 символа» — после «до», «длиннее». */
 const charsGenitive = (n: number) => `${n} ${plural(n, "символа", "символов", "символов")}`;
@@ -14,7 +16,7 @@ export const org = {
       installment_company: "Покупаете товар под клиента и продаёте ему",
     },
     nameHint: "Так магазин увидят клиенты",
-    optional: "· необязательно",
+    optional: common.optional,
     submitting: "Регистрируем",
     submit: "Зарегистрировать",
   },

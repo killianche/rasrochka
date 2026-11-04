@@ -64,3 +64,13 @@ export const adminGetOrgQueryKey = (options: { path: { id: string } }) => [
 ];
 export const adminReviewOrg = vi.fn();
 export const adminAudit = vi.fn();
+export const lookupPerson = vi.fn();
+export const listClients = vi.fn();
+export const getClient = vi.fn();
+export const getClientQueryKey = (options: { path: { personId: string } }) => [
+  { _id: "getClient", baseUrl: "http://localhost", path: options.path },
+];
+export const createClient = vi.fn();
+export const linkClient = vi.fn();
+export const revealClientPassport = vi.fn();
+export const updateClientNote = vi.fn();

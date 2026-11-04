@@ -21,10 +21,6 @@ const NO_ROUTES_YET: readonly OrgAction[] = [
   "contracts.view",
   "reports.view",
   "staff.manage",
-  "clients.view",
-  "clients.create",
-  "clients.edit",
-  "clients.passportReveal",
   "org.reviewNote",
 ];
 

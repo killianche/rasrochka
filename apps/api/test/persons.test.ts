@@ -164,7 +164,7 @@ describe("POST /v1/org/persons/lookup", () => {
   });
 });
 
-describe("RLS людей (0012)", () => {
+describe("RLS людей (0012, 0014)", () => {
   it("магазин видит только своих клиентов, напрямую людей не читает и не пишет", async () => {
     const owner = await activeStore();
     const mine = await person("Ахмед", "Оздоев");
@@ -183,18 +183,16 @@ describe("RLS людей (0012)", () => {
         const phones = await tx.execute<{ phone: string }>(
           sql`select phone from person_phones where phone in (${mine.phone}, ${other.phone})`,
         );
-        const inserted = await tx.execute(
-          sql`insert into persons (last_name, first_name) select 'Х', 'Х' where false`,
-        );
         return {
           people: people.rows.map((r) => r.id),
           phones: phones.rows.map((r) => r.phone),
-          inserted,
         };
       },
     );
     expect(seen.people).toEqual([mine.id]);
-    expect(seen.phones).toEqual([mine.phone]);
+    // С 0014 телефоны своих клиентов магазин берёт из org_clients.phone, а
+    // общие номера человека (в том числе введённые другими) ему не видны.
+    expect(seen.phones).toEqual([]);
     await expect(
       withRlsContext(
         t.appDb,

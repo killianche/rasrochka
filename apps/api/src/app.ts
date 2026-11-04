@@ -23,6 +23,7 @@ import { AccessTokens } from "./auth/tokens";
 import { type PhotoFetcher, SafePhotoFetcher } from "./catalog-import/photo-fetch";
 import { PhotoImporter } from "./catalog-import/photo-worker";
 import type { Config } from "./config";
+import { PassportVault } from "./crypto/passport";
 import { createDb } from "./db/client";
 import { SignedFileUrls } from "./files/signed-url";
 import { DiskStorage, type FileStorage } from "./files/storage";
@@ -33,6 +34,7 @@ import { TRUSTED_PROXIES } from "./http/trust-proxy";
 import { createLogger } from "./logger";
 import { adminRoutes } from "./routes/admin";
 import { authRoutes } from "./routes/auth";
+import { clientRoutes } from "./routes/clients";
 import { fileRoutes } from "./routes/files";
 import { healthRoutes } from "./routes/health";
 import { importRoutes } from "./routes/imports";
@@ -105,6 +107,11 @@ export function buildApp({
   });
   const requireAuth = authenticate({ db, tokens });
   const adminStep = new AdminStep({ db, config, log: app.log });
+  // Паспорта клиентов: нужны оба ключа — шифрования и HMAC (D-023, D-074).
+  const vault =
+    config.DATA_ENCRYPTION_KEY !== undefined && config.PASSPORT_HMAC_KEY !== undefined
+      ? new PassportVault(config.DATA_ENCRYPTION_KEY, config.PASSPORT_HMAC_KEY)
+      : null;
 
   app.register(swagger, {
     openapi: {
@@ -135,6 +142,7 @@ export function buildApp({
       await v1.register(meRoutes, { authenticate: requireAuth });
       await v1.register(orgRoutes, { authenticate: requireAuth });
       await v1.register(personRoutes, { authenticate: requireAuth });
+      await v1.register(clientRoutes, { authenticate: requireAuth, vault });
       await v1.register(tariffRoutes, { authenticate: requireAuth });
       await v1.register(productRoutes, { authenticate: requireAuth, storage: files, urls });
       await v1.register(fileRoutes, { db, storage: files, urls });

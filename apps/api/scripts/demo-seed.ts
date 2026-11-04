@@ -553,7 +553,72 @@ async function seedStore(store: Store, db: pg.Client) {
     store.owner.phone,
     store.owner.name,
   ]);
-  return org.id;
+  return { id: org.id, token };
+}
+
+// ---------------------------------------------------------------- клиенты (E1.3)
+
+interface ClientSeed {
+  lastName: string;
+  firstName: string;
+  middleName?: string;
+  birthDate?: string;
+  phone: string;
+  /** Выдуманный паспорт: серия 0000 не выдаётся, номера 1001xx — подряд. */
+  passport?: { series: string; number: string };
+  address?: string;
+  note?: string;
+}
+
+const CLIENTS_ELECTRO: ClientSeed[] = [
+  {
+    lastName: "Котиев",
+    firstName: "Ислам",
+    middleName: "Магомедович",
+    birthDate: "1990-05-01",
+    phone: "+79380000101",
+    passport: { series: "0000", number: "100101" },
+    address: "Назрань, ул. Выдуманная, 1",
+    note: "Платит наличными по пятницам",
+  },
+  {
+    lastName: "Евлоева",
+    firstName: "Зарема",
+    middleName: "Ахмедовна",
+    phone: "+79380000102",
+    passport: { series: "0000", number: "100102" },
+  },
+  { lastName: "Галаев", firstName: "Руслан", phone: "+79380000103" },
+  {
+    lastName: "ГӀазиков",
+    firstName: "Адам",
+    phone: "+79380000104",
+    passport: { series: "0000", number: "100104" },
+    note: "Фамилия с палочкой — ищется и как «Гiазиков», и как «Г1азиков»",
+  },
+  { lastName: "Мальсагова", firstName: "Лейла", phone: "+79380000105" },
+];
+
+const CLIENTS_FURNITURE: ClientSeed[] = [
+  {
+    lastName: "Барахоев",
+    firstName: "Тимур",
+    birthDate: "1985-11-20",
+    phone: "+79380000201",
+    passport: { series: "0000", number: "100201" },
+    address: "Магас, ул. Придуманная, 7",
+  },
+  { lastName: "Хамхоева", firstName: "Мадина", phone: "+79380000202" },
+];
+
+const CLIENTS_HOME: ClientSeed[] = [
+  { lastName: "Аушев", firstName: "Ибрагим", phone: "+79380000301", note: "Ждёт диван под заказ" },
+];
+
+async function seedClients(token: string, clients: ClientSeed[]) {
+  for (const c of clients) {
+    await call("POST", "/org/clients", c, token);
+  }
 }
 
 // ---------------------------------------------------------------- запуск
@@ -561,7 +626,7 @@ async function seedStore(store: Store, db: pg.Client) {
 const db = new pg.Client({ connectionString: ADMIN_URL });
 await db.connect();
 try {
-  const electro = await seedStore(
+  const electroStore = await seedStore(
     {
       owner: PEOPLE.electroOwner,
       name: "Электроника Назрань",
@@ -574,7 +639,7 @@ try {
     },
     db,
   );
-  const furniture = await seedStore(
+  const furnitureStore = await seedStore(
     {
       owner: PEOPLE.furnitureOwner,
       name: "Мебель Магас",
@@ -587,7 +652,7 @@ try {
     },
     db,
   );
-  const home = await seedStore(
+  const homeStore = await seedStore(
     {
       owner: PEOPLE.homeOwner,
       name: "Дом и уют Карабулак",
@@ -600,6 +665,10 @@ try {
     },
     db,
   );
+
+  const electro = electroStore.id;
+  const furniture = furnitureStore.id;
+  const home = homeStore.id;
 
   // Сотрудники: войти один раз (так появляется пользователь), роль — SQL.
   const staff: [Person, string, string][] = [
@@ -653,6 +722,21 @@ try {
   }
   console.log(
     `== админ ${PEOPLE.admin.phone}; проверены: Электроника Назрань, Мебель Магас; на проверке — ${home ? "Дом и уют Карабулак" : ""}`,
+  );
+
+  // Клиенты: у каждого магазина свои; Котиев — клиент двух магазинов (Мебель
+  // Магас добавила его по паспорту и фамилии, как в кабинете).
+  await seedClients(electroStore.token, CLIENTS_ELECTRO);
+  await seedClients(furnitureStore.token, CLIENTS_FURNITURE);
+  await seedClients(homeStore.token, CLIENTS_HOME);
+  await call(
+    "POST",
+    "/org/clients/link",
+    { phone: "+79380000101", lastName: "Котиев", passport: { series: "0000", number: "100101" } },
+    furnitureStore.token,
+  );
+  console.log(
+    `== клиенты: ${CLIENTS_ELECTRO.length + CLIENTS_FURNITURE.length + CLIENTS_HOME.length}, Котиев — у двух магазинов`,
   );
 } finally {
   await db.end();

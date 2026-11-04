@@ -59,11 +59,24 @@ const dateOnly = new Intl.DateTimeFormat("ru-RU", {
 const dayMonth = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long" });
 const timeOnly = new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit" });
 
+/**
+ * Дата без времени («1990-05-01», бизнес-даты API) — календарный день, без
+ * перевода поясов: иначе new Date("1990-05-01") — полночь UTC, и западнее
+ * Гринвича получалось бы «30 апреля».
+ */
+function toDate(at: string | Date): Date {
+  if (typeof at === "string") {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(at);
+    if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+  return new Date(at);
+}
+
 /** «4 ноября в 01:26». */
 export const formatDateTime = (at: string | Date) => dateTime.format(new Date(at));
 /** «4 ноября 2026 г.». */
-export const formatDate = (at: string | Date) => dateOnly.format(new Date(at));
+export const formatDate = (at: string | Date) => dateOnly.format(toDate(at));
 /** «4 ноября». */
-export const formatDayMonth = (at: string | Date) => dayMonth.format(new Date(at));
+export const formatDayMonth = (at: string | Date) => dayMonth.format(toDate(at));
 /** «01:26». */
 export const formatTime = (at: string | Date) => timeOnly.format(new Date(at));

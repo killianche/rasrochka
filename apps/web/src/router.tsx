@@ -20,6 +20,9 @@ import { AdminOrgsPage } from "@/features/admin/orgs-page";
 import { AdminOverviewPage } from "@/features/admin/overview-page";
 import { LoginPage } from "@/features/auth/login-page";
 import { CalculatorPage } from "@/features/calculator/calculator-page";
+import { ClientCardPage } from "@/features/clients/client-card-page";
+import { ClientNewPage } from "@/features/clients/client-new-page";
+import { ClientsPage } from "@/features/clients/clients-page";
 import { RegisterStorePage } from "@/features/org/register-page";
 import { PhonePhotoPage } from "@/features/phone-photo/phone-photo-page";
 import { ImportPage } from "@/features/products/import-page";
@@ -104,6 +107,7 @@ const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
   tariffs: () => <TariffsPage />,
   calculator: () => <CalculatorPage />,
   products: () => <ProductsPage />,
+  clients: () => <ClientsPage />,
 };
 
 const sectionRoutes = SECTIONS.map((section) =>
@@ -156,6 +160,21 @@ const editProductRoute = createRoute({
   },
 });
 
+const newClientRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/clients/new",
+  component: () => <ClientNewPage />,
+});
+
+const clientRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/clients/$personId",
+  component: function ClientById() {
+    const { personId } = clientRoute.useParams();
+    return <ClientCardPage key={personId} id={personId} />;
+  },
+});
+
 const adminOrgRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/admin/orgs/$orgId",
@@ -192,6 +211,8 @@ const routeTree = rootRoute.addChildren([
     importDoneRoute,
     photosRoute,
     editProductRoute,
+    newClientRoute,
+    clientRoute,
     adminOrgRoute,
   ]),
 ]);

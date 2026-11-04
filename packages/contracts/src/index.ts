@@ -2,6 +2,7 @@
 // клиентов (через сгенерированный @rasrochka/api-client).
 export * from "./admin";
 export * from "./auth";
+export * from "./clients";
 export * from "./errors";
 export * from "./health";
 export * from "./imports";

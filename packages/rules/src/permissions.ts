@@ -68,7 +68,7 @@ export const ORG_ACTION_NEEDS = {
   "clients.view": "read",
   "clients.create": "lookup",
   "clients.edit": "write",
-  "clients.passportReveal": "read",
+  "clients.passportReveal": "passportReveal",
   "today.view": "read",
   "contracts.view": "read",
   "reports.view": "read",

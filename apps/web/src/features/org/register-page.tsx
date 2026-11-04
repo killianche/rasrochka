@@ -8,10 +8,9 @@ import { ArrowLeft } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { meQueryOptions, registerStore } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
+import { FieldLabel, FieldMessage, TextField } from "@/components/form-field";
 import { Spinner } from "@/components/spinner";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { AuthLayout, StepHeader } from "@/features/auth/auth-layout";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { PhoneField } from "@/features/auth/phone-field";
@@ -21,7 +20,6 @@ import {
   FIELD_ORDER,
   type FieldErrors,
   LIMITS,
-  type RegisterField,
   type RegisterValues,
   serverFieldErrors,
   toRequest,
@@ -169,83 +167,5 @@ export function RegisterStorePage() {
         </Button>
       </form>
     </AuthLayout>
-  );
-}
-
-function FieldLabel({
-  htmlFor,
-  label,
-  optional,
-}: {
-  htmlFor: string;
-  label: string;
-  optional?: boolean;
-}) {
-  return (
-    <Label htmlFor={htmlFor}>
-      {label}
-      {optional ? <span className="font-normal text-mute">{t.org.register.optional}</span> : null}
-    </Label>
-  );
-}
-
-function FieldMessage({ id, error, hint }: { id: string; error?: string; hint?: string }) {
-  if (error) {
-    return (
-      <div id={id}>
-        <FormAlert live={false}>{error}</FormAlert>
-      </div>
-    );
-  }
-  return hint ? (
-    <p id={id} className="text-small text-mute">
-      {hint}
-    </p>
-  ) : null;
-}
-
-function TextField({
-  id,
-  label,
-  hint,
-  optional,
-  required,
-  value,
-  error,
-  onChange,
-  className,
-  ...input
-}: {
-  id: RegisterField;
-  label: string;
-  hint?: string;
-  optional?: boolean;
-  required?: boolean;
-  value: string;
-  error?: string;
-  onChange: (value: string) => void;
-  className?: string;
-  maxLength?: number;
-  inputMode?: "numeric" | "text";
-  autoComplete?: string;
-}) {
-  const messageId = `${id}-message`;
-  const described = error !== undefined || hint !== undefined;
-  return (
-    <div className="flex flex-col gap-sm">
-      <FieldLabel htmlFor={id} label={label} {...(optional ? { optional } : {})} />
-      <Input
-        id={id}
-        name={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-invalid={error ? true : undefined}
-        aria-required={required ? true : undefined}
-        aria-describedby={described ? messageId : undefined}
-        {...(className ? { className } : {})}
-        {...input}
-      />
-      <FieldMessage id={messageId} {...(error ? { error } : {})} {...(hint ? { hint } : {})} />
-    </div>
   );
 }

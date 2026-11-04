@@ -214,7 +214,7 @@ export const products = {
     details: "Подробнее",
     detailsText: "Всё здесь — необязательно.",
     /** «Артикул · необязательно» */
-    optional: (label: string) => `${label} · необязательно`,
+    optional: (label: string) => `${label} ${common.optional}`,
     description: common.fields.description,
     /** «Пусто — присвоим сами, например Т-000124» */
     skuHint: (example: string) => `Пусто — присвоим сами, например ${example}`,

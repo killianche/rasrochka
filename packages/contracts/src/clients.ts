@@ -1,0 +1,99 @@
+// Клиенты магазина (E1.3, D-074; docs/12 §3.2). Паспорт наружу — только
+// маской «•••• ••3456»; целиком — отдельным запросом с записью в аудит.
+import { CLIENTS } from "@rasrochka/rules";
+import { z } from "zod";
+
+const phone = z.string().min(1).max(32).meta({
+  description: "Мобильный номер клиента в любой записи: +7 928 …, 8 928 …",
+});
+const name = z.string().trim().min(1).max(CLIENTS.nameMax);
+const isoDate = z.iso.date();
+
+/** Паспорт РФ: серия — 4 цифры, номер — 6. Пробелы допускаются. */
+export const passportSchema = z.object({
+  series: z
+    .string()
+    .transform((v) => v.replace(/\s/g, ""))
+    .pipe(z.string().regex(/^\d{4}$/)),
+  number: z
+    .string()
+    .transform((v) => v.replace(/\s/g, ""))
+    .pipe(z.string().regex(/^\d{6}$/)),
+  issuedBy: z.string().trim().max(200).nullish(),
+  issuedAt: isoDate.nullish(),
+  divisionCode: z
+    .string()
+    .regex(/^\d{3}-?\d{3}$/)
+    .nullish(),
+});
+export type Passport = z.infer<typeof passportSchema>;
+
+export const clientCreateBodySchema = z.object({
+  lastName: name,
+  firstName: name,
+  middleName: z.string().trim().max(CLIENTS.nameMax).nullish(),
+  birthDate: isoDate.nullish(),
+  phone,
+  passport: passportSchema.nullish(),
+  address: z.string().trim().max(CLIENTS.addressMax).nullish(),
+  note: z.string().trim().max(CLIENTS.noteMax).nullish(),
+});
+
+export const clientLinkBodySchema = z.object({
+  phone,
+  lastName: name.meta({
+    description: "Фамилия по паспорту — вместе с паспортом доказывает, чей он",
+  }),
+  passport: passportSchema.pick({ series: true, number: true }),
+});
+
+export const clientListQuerySchema = z.object({
+  q: z.string().max(100).optional(),
+  offset: z.coerce.number().int().min(0).max(10_000).default(0),
+});
+
+const clientBase = {
+  id: z.uuid(),
+  lastName: z.string(),
+  firstName: z.string(),
+  middleName: z.string().nullable(),
+  phone: z.string().nullable(),
+  passportMasked: z
+    .string()
+    .nullable()
+    .meta({ description: "«•••• ••3456» или null — паспорта нет" }),
+  createdAt: z.iso.datetime({ offset: true }),
+};
+
+export const clientListItemSchema = z.object(clientBase);
+
+export const clientListResponseSchema = z.object({
+  items: z.array(clientListItemSchema),
+  total: z.int().min(0),
+  pageSize: z.int().min(1),
+});
+
+export const clientCardSchema = z.object({
+  ...clientBase,
+  birthDate: isoDate.nullable(),
+  address: z.string().nullable().meta({ description: "Только если клиента завёл этот магазин" }),
+  note: z.string().nullable(),
+  createdHere: z.boolean(),
+});
+
+export const clientCreatedResponseSchema = z.object({ client: clientCardSchema });
+
+export const clientNoteBodySchema = z.object({
+  note: z.string().trim().max(CLIENTS.noteMax).nullable(),
+});
+
+export const passportResponseSchema = z.object({
+  series: z.string(),
+  number: z.string(),
+  issuedBy: z.string().nullable(),
+  issuedAt: isoDate.nullable(),
+  divisionCode: z.string().nullable(),
+});
+
+export type ClientListItem = z.infer<typeof clientListItemSchema>;
+export type ClientCard = z.infer<typeof clientCardSchema>;

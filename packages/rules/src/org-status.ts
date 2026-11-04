@@ -18,20 +18,54 @@ export interface OrgStatusRule {
    * «отмечать ли оплаты приостановленному» — строка suspended ниже.
    */
   paymentsRecord: boolean;
+  /**
+   * Открыть паспорт клиента целиком: только проверенному работающему магазину
+   * (ревью E1.3, В-2) — на проверке, отклонённый и приостановленный не открывают.
+   */
+  passportReveal: boolean;
 }
 
 export const ORG_STATUS_RULES = {
-  pending: { read: true, write: true, lookup: true, photoByPhone: true, paymentsRecord: true },
-  active: { read: true, write: true, lookup: true, photoByPhone: true, paymentsRecord: true },
+  pending: {
+    read: true,
+    write: true,
+    lookup: true,
+    photoByPhone: true,
+    paymentsRecord: true,
+    passportReveal: false,
+  },
+  active: {
+    read: true,
+    write: true,
+    lookup: true,
+    photoByPhone: true,
+    paymentsRecord: true,
+    passportReveal: true,
+  },
   suspended: {
     read: true,
     write: false,
     lookup: false,
     photoByPhone: false,
     paymentsRecord: false,
+    passportReveal: false,
   },
-  blocked: { read: false, write: false, lookup: false, photoByPhone: false, paymentsRecord: false },
-  rejected: { read: true, write: false, lookup: false, photoByPhone: false, paymentsRecord: false },
+  blocked: {
+    read: false,
+    write: false,
+    lookup: false,
+    photoByPhone: false,
+    paymentsRecord: false,
+    passportReveal: false,
+  },
+  rejected: {
+    read: true,
+    write: false,
+    lookup: false,
+    photoByPhone: false,
+    paymentsRecord: false,
+    passportReveal: false,
+  },
 } as const satisfies Record<OrgStatus, OrgStatusRule>;
 
 export type OrgCapability = keyof OrgStatusRule;

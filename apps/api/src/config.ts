@@ -70,6 +70,19 @@ const fields = z.object({
     )
     .optional(),
   /**
+   * Ключ HMAC для поиска дублей паспорта (D-023, D-074): 32 байта в base64,
+   * отдельный от ключа шифрования — утечка одного не раскрывает другое. Без
+   * него паспорт клиента не сохранить; в production обязателен.
+   */
+  PASSPORT_HMAC_KEY: z
+    .string()
+    .refine(
+      (v) =>
+        Buffer.from(v, "base64").length === 32 && Buffer.from(v, "base64").toString("base64") === v,
+      { error: "нужен ключ из 32 байт в base64" },
+    )
+    .optional(),
+  /**
    * Только демо (выдуманные данные): показать текущий код TOTP админа на
    * экране входа, как код SMS. В production запуск с этим флагом невозможен.
    */
@@ -102,6 +115,24 @@ const schema = fields.superRefine((env, ctx) => {
       code: "custom",
       path: ["DATA_ENCRYPTION_KEY"],
       message: "в production нужен ключ шифрования секретов (DATA_ENCRYPTION_KEY)",
+    });
+  }
+  if (env.NODE_ENV === "production" && env.PASSPORT_HMAC_KEY === undefined) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["PASSPORT_HMAC_KEY"],
+      message: "в production нужен ключ поиска дублей паспорта (PASSPORT_HMAC_KEY)",
+    });
+  }
+  if (
+    env.PASSPORT_HMAC_KEY !== undefined &&
+    env.DATA_ENCRYPTION_KEY !== undefined &&
+    env.PASSPORT_HMAC_KEY === env.DATA_ENCRYPTION_KEY
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["PASSPORT_HMAC_KEY"],
+      message: "ключ паспорта должен отличаться от DATA_ENCRYPTION_KEY",
     });
   }
   if (env.NODE_ENV === "production" && env.TOTP_DEMO_ON_SCREEN === "1") {

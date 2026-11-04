@@ -32,6 +32,8 @@ export const common = {
   somethingWrongRetry: "Что-то пошло не так. Повторите",
   checking: "Проверяем",
   soon: "скоро",
+  /** После подписи поля: «Адрес · необязательно». */
+  optional: "· необязательно",
   loadingShort: "Загрузка",
   loadFailed: "Не удалось загрузить",
   uploadingPhotos: "Загружаем фото…",
