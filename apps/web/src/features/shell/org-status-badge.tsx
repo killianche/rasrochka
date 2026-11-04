@@ -6,6 +6,7 @@ const LABEL: Record<Exclude<OrgMembership["status"], "active">, string> = {
   pending: "На проверке",
   suspended: "Приостановлен",
   blocked: "Заблокирован",
+  rejected: "Заявка отклонена",
 };
 
 export function OrgStatusBadge({ status }: { status: OrgMembership["status"] }) {

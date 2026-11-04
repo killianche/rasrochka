@@ -105,6 +105,232 @@ export const zSwitchOrgResponse = z.object({
     })
 });
 
+export const zVerifySecondStepBody = z.object({
+    code: z.string().regex(/^\d{6}$/)
+});
+
+/**
+ * Default Response
+ */
+export const zVerifySecondStepResponse = z.object({
+    platformRole: z.enum([
+        'superadmin',
+        'moderator',
+        'support',
+        'finance'
+    ])
+});
+
+/**
+ * Default Response
+ */
+export const zSecondStepDemoCodeResponse = z.object({
+    code: z.string().regex(/^\d{6}$/),
+    expiresInSec: z.int().gte(1).lte(30)
+});
+
+/**
+ * Default Response
+ */
+export const zAdminOverviewResponse = z.object({
+    orgs: z.object({
+        pending: z.int().gte(-9007199254740991).lte(9007199254740991),
+        active: z.int().gte(-9007199254740991).lte(9007199254740991),
+        suspended: z.int().gte(-9007199254740991).lte(9007199254740991),
+        blocked: z.int().gte(-9007199254740991).lte(9007199254740991),
+        rejected: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }),
+    oldestPendingAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable()
+});
+
+export const zAdminListOrgsQuery = z.object({
+    filter: z.enum([
+        'pending',
+        'all',
+        'active',
+        'blocked',
+        'rejected'
+    ]).optional().default('pending'),
+    q: z.string().max(120).optional()
+});
+
+/**
+ * Default Response
+ */
+export const zAdminListOrgsResponse = z.object({
+    items: z.array(z.object({
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        name: z.string(),
+        kind: z.enum(['store', 'installment_company']),
+        status: z.enum([
+            'pending',
+            'active',
+            'suspended',
+            'blocked',
+            'rejected'
+        ]),
+        inn: z.string().nullable(),
+        address: z.string().nullable(),
+        createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+        owner: z.object({
+            userId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+            phone: z.string(),
+            displayName: z.string().nullable()
+        }).nullable()
+    }))
+});
+
+export const zAdminGetOrgPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zAdminGetOrgResponse = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    name: z.string(),
+    kind: z.enum(['store', 'installment_company']),
+    status: z.enum([
+        'pending',
+        'active',
+        'suspended',
+        'blocked',
+        'rejected'
+    ]),
+    inn: z.string().nullable(),
+    address: z.string().nullable(),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    owner: z.object({
+        userId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        phone: z.string(),
+        displayName: z.string().nullable()
+    }).nullable(),
+    phone: z.string().nullable(),
+    reviewNote: z.string().nullable(),
+    reviewedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    verifiedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    counts: z.object({
+        staff: z.int().gte(-9007199254740991).lte(9007199254740991),
+        products: z.int().gte(-9007199254740991).lte(9007199254740991),
+        tariffs: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }),
+    innMatches: z.array(z.object({
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        name: z.string(),
+        status: z.enum([
+            'pending',
+            'active',
+            'suspended',
+            'blocked',
+            'rejected'
+        ])
+    })),
+    history: z.array(z.object({
+        at: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+        action: z.string(),
+        actorPhone: z.string().nullable(),
+        from: z.string().nullable(),
+        to: z.string().nullable(),
+        reason: z.string().nullable()
+    }))
+});
+
+export const zAdminReviewOrgBody = z.object({
+    action: z.enum([
+        'approve',
+        'reject',
+        'block',
+        'restore'
+    ]),
+    reason: z.string().max(500).optional()
+});
+
+export const zAdminReviewOrgPath = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+/**
+ * Default Response
+ */
+export const zAdminReviewOrgResponse = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    name: z.string(),
+    kind: z.enum(['store', 'installment_company']),
+    status: z.enum([
+        'pending',
+        'active',
+        'suspended',
+        'blocked',
+        'rejected'
+    ]),
+    inn: z.string().nullable(),
+    address: z.string().nullable(),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    owner: z.object({
+        userId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        phone: z.string(),
+        displayName: z.string().nullable()
+    }).nullable(),
+    phone: z.string().nullable(),
+    reviewNote: z.string().nullable(),
+    reviewedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    verifiedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    counts: z.object({
+        staff: z.int().gte(-9007199254740991).lte(9007199254740991),
+        products: z.int().gte(-9007199254740991).lte(9007199254740991),
+        tariffs: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }),
+    innMatches: z.array(z.object({
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        name: z.string(),
+        status: z.enum([
+            'pending',
+            'active',
+            'suspended',
+            'blocked',
+            'rejected'
+        ])
+    })),
+    history: z.array(z.object({
+        at: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+        action: z.string(),
+        actorPhone: z.string().nullable(),
+        from: z.string().nullable(),
+        to: z.string().nullable(),
+        reason: z.string().nullable()
+    }))
+});
+
+export const zAdminAuditQuery = z.object({
+    orgId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).optional(),
+    before: z.int().gt(0).lte(9007199254740991).optional()
+});
+
+/**
+ * Default Response
+ */
+export const zAdminAuditResponse = z.object({
+    items: z.array(z.object({
+        id: z.int().gte(-9007199254740991).lte(9007199254740991),
+        at: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+        action: z.string(),
+        entity: z.string(),
+        entityId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+        actor: z.object({
+            phone: z.string().nullable(),
+            displayName: z.string().nullable(),
+            platformRole: z.string().nullable()
+        }),
+        org: z.object({
+            id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+            name: z.string()
+        }).nullable(),
+        meta: z.record(z.string(), z.unknown())
+    })),
+    nextBefore: z.int().gte(-9007199254740991).lte(9007199254740991).nullable()
+});
+
 /**
  * Default Response
  */
@@ -137,10 +363,25 @@ export const zGetMeResponse = z.object({
             'pending',
             'active',
             'suspended',
-            'blocked'
-        ])
+            'blocked',
+            'rejected'
+        ]),
+        reviewNote: z.string().nullable()
     })),
-    needsIdentityLink: z.boolean()
+    needsIdentityLink: z.boolean(),
+    platform: z.object({
+        role: z.enum([
+            'superadmin',
+            'moderator',
+            'support',
+            'finance'
+        ]),
+        secondStep: z.enum([
+            'verified',
+            'required',
+            'not_enrolled'
+        ])
+    }).nullable()
 });
 
 export const zRegisterDeviceBody = z.object({
@@ -183,7 +424,8 @@ export const zRegisterOrgResponse = z.object({
             'pending',
             'active',
             'suspended',
-            'blocked'
+            'blocked',
+            'rejected'
         ])
     })
 });

@@ -45,6 +45,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { useMe } from "@/features/shell/me-context";
+import { useOrgWritable } from "@/features/shell/pending-org-notice";
 import { BulkPriceDialog } from "./bulk-price-dialog";
 import { type FromPayment, fromPayment } from "./from-payment";
 import { parsePrice, rubles } from "./product-form";
@@ -87,9 +88,11 @@ const ROW_ESTIMATE = 80;
 const NOTICE_MS = 10_000;
 
 /** Владелец и продавец меняют товары; остальные — смотрят. */
+/** Менять товары: владелец и продавец, и магазин не «только для чтения» (D-070). */
 export function useCanEditProducts(): boolean {
   const role = useMe().activeOrg?.role;
-  return role === "owner" || role === "manager";
+  const writable = useOrgWritable();
+  return writable && (role === "owner" || role === "manager");
 }
 
 function useDebounced<T>(value: T, ms: number): T {

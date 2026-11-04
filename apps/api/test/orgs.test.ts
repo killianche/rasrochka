@@ -74,7 +74,13 @@ describe("POST /v1/orgs", () => {
       headers: bearer(owner.accessToken),
     });
     expect(me.json().orgs).toEqual([
-      { id: org.id, name: "Электроника Назрань", role: "owner", status: "pending" },
+      {
+        id: org.id,
+        name: "Электроника Назрань",
+        role: "owner",
+        status: "pending",
+        reviewNote: null,
+      },
     ]);
 
     const switched = await app.inject({
@@ -340,10 +346,30 @@ describe("проверку магазина делает только админ
     expect(rows).toEqual([{ name: "Электроника Магас", status: "pending" }]);
   });
 
-  it("админка платформы подтверждает магазин", async () => {
+  it("админка подтверждает магазин только функцией review_org (0010), прямой update не проходит", async () => {
     const { owner, orgId } = await pendingOrgOf();
-    await withRlsContext(t.appDb, { userId: owner.userId, orgId: null, surface: "admin" }, (tx) =>
-      tx.execute(sql`update orgs set status = 'active', verified_at = now() where id = ${orgId}`),
+    const direct = await withRlsContext(
+      t.appDb,
+      { userId: owner.userId, orgId: null, surface: "admin" },
+      (tx) =>
+        tx.execute(sql`update orgs set status = 'active', verified_at = now() where id = ${orgId}`),
+    );
+    expect(direct.rowCount).toBe(0);
+    // Модератор — другой человек (по своему магазину решать нельзя) с пройденным вторым шагом.
+    const moderator = await login();
+    await t.adminPool.query("update users set platform_role = 'moderator' where id = $1", [
+      moderator.userId,
+    ]);
+    await t.adminPool.query("update sessions set totp_verified_at = now() where user_id = $1", [
+      moderator.userId,
+    ]);
+    await withRlsContext(
+      t.appDb,
+      { userId: moderator.userId, orgId: null, surface: "admin" },
+      (tx) =>
+        tx.execute(
+          sql`select public.review_org(${orgId}, 'approve', null, null, (select id from sessions where user_id = ${moderator.userId} limit 1))`,
+        ),
     );
     const { rows } = await t.adminPool.query("select status from orgs where id = $1", [orgId]);
     expect(rows).toEqual([{ status: "active" }]);

@@ -30,12 +30,23 @@ export const meRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandle
       const auth = authOf(request);
       return request.withRls(async (tx) => {
         const [user] = await tx
-          .select({ id: users.id, phone: users.phone, displayName: users.displayName })
+          .select({
+            id: users.id,
+            phone: users.phone,
+            displayName: users.displayName,
+            platformRole: users.platformRole,
+          })
           .from(users)
           .where(eq(users.id, auth.userId));
         if (user === undefined) throw new Error("пользователь сессии не найден");
-        const memberships = await tx
-          .select({ id: orgs.id, name: orgs.name, role: orgMembers.role, status: orgs.status })
+        const rows = await tx
+          .select({
+            id: orgs.id,
+            name: orgs.name,
+            role: orgMembers.role,
+            status: orgs.status,
+            reviewNote: orgs.reviewNote,
+          })
           .from(orgMembers)
           .innerJoin(orgs, eq(orgs.id, orgMembers.orgId))
           .where(and(eq(orgMembers.userId, auth.userId), eq(orgMembers.status, "active")))
@@ -45,9 +56,20 @@ export const meRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandle
           .from(persons)
           .where(eq(persons.userId, auth.userId))
           .limit(1);
+        // Причину отказа или блокировки видит владелец (05: решение админа —
+        // владельцу); остальным сотрудникам — только статус.
+        const memberships = rows.map((m) => ({
+          ...m,
+          reviewNote: m.role === "owner" ? m.reviewNote : null,
+        }));
+        const platform =
+          auth.secondStep == null || user.platformRole === null
+            ? null
+            : { role: user.platformRole, secondStep: auth.secondStep };
         return {
-          user,
+          user: { id: user.id, phone: user.phone, displayName: user.displayName },
           surface: auth.surface,
+          platform,
           org:
             auth.orgId !== null && auth.role !== null ? { id: auth.orgId, role: auth.role } : null,
           orgs: memberships,

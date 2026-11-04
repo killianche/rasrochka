@@ -3,7 +3,12 @@
 import { z } from "zod";
 
 export const ORG_KINDS = ["store", "installment_company"] as const;
-export const ORG_STATUSES = ["pending", "active", "suspended", "blocked"] as const;
+/**
+ * pending — на проверке; active — работает; suspended — приостановлен, только
+ * чтение; blocked — заблокирован, сотрудники без доступа; rejected — заявка
+ * отклонена, только чтение (D-070, D-071).
+ */
+export const ORG_STATUSES = ["pending", "active", "suspended", "blocked", "rejected"] as const;
 
 export const orgKindSchema = z
   .enum(ORG_KINDS)

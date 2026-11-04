@@ -20,14 +20,21 @@ export const CODE_CHALLENGE = {
 };
 
 type Role = "owner" | "manager" | "cashier" | "viewer";
-type OrgStatus = "pending" | "active" | "suspended" | "blocked";
+type OrgStatus = "pending" | "active" | "suspended" | "blocked" | "rejected";
 
 export function meResponse(
   options: {
     role?: Role | null;
-    orgs?: Array<{ id: string; name: string; role: Role; status?: OrgStatus }>;
+    orgs?: Array<{
+      id: string;
+      name: string;
+      role: Role;
+      status?: OrgStatus;
+      reviewNote?: string | null;
+    }>;
     platformRole?: string;
-    totpRequired?: boolean;
+    /** Второй шаг: по умолчанию пройден, если роль платформы задана. */
+    secondStep?: "verified" | "required" | "not_enrolled";
   } = {},
 ) {
   const role = options.role === undefined ? "manager" : options.role;
@@ -37,9 +44,11 @@ export function meResponse(
     user: { id: USER_ID, phone: "+79280000001", displayName: null },
     surface: "business",
     org: role === null || orgs.length === 0 ? null : { id: orgs[0]?.id ?? SHOP_ID, role },
-    orgs: orgs.map((org) => ({ status: "active", ...org })),
+    orgs: orgs.map((org) => ({ status: "active", reviewNote: null, ...org })),
     needsIdentityLink: false,
-    ...(options.platformRole === undefined ? {} : { platformRole: options.platformRole }),
-    ...(options.totpRequired === undefined ? {} : { totpRequired: options.totpRequired }),
+    platform:
+      options.platformRole === undefined
+        ? null
+        : { role: options.platformRole, secondStep: options.secondStep ?? "verified" },
   };
 }

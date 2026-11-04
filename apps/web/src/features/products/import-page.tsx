@@ -40,6 +40,7 @@ import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { useMe } from "@/features/shell/me-context";
+import { useOrgWritable } from "@/features/shell/pending-org-notice";
 import { productsWord } from "./words";
 
 export const IMPORT_ACCEPT = ".xlsx,.xls,.ods,.csv,.txt";
@@ -63,6 +64,23 @@ const PRODUCTS_PATH: string = sectionById("products").path;
 
 export function ImportPage({ id }: { id?: string }) {
   const role = useMe().activeOrg?.role;
+  const writable = useOrgWritable();
+  if (role === "owner" && !writable) {
+    return (
+      <StateCard
+        icon={Lock}
+        title="Магазин только для просмотра"
+        titleLevel={1}
+        action={
+          <Link to={PRODUCTS_PATH} className={buttonVariants({ variant: "primary" })}>
+            К товарам
+          </Link>
+        }
+      >
+        <p>Пока магазин отклонён или приостановлен, товары можно смотреть, но не загружать.</p>
+      </StateCard>
+    );
+  }
   if (role !== "owner") {
     return (
       <StateCard

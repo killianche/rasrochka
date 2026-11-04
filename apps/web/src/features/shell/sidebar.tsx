@@ -116,6 +116,8 @@ function NavGroup({
           <li key={id}>
             <Link
               to={path}
+              // «/admin» — начало адресов остальных разделов админки: подсвечиваем только сам «Обзор».
+              activeOptions={{ exact: path === "/admin" }}
               onClick={onNavigate}
               className={cn(
                 itemClass,
@@ -165,7 +167,9 @@ function MobileBars() {
     moreButton.current?.focus();
   };
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const inTabs = tabs.some((t) => pathname === t.path || pathname.startsWith(`${t.path}/`));
+  const inTabs = tabs.some(
+    (t) => pathname === t.path || (t.path !== "/admin" && pathname.startsWith(`${t.path}/`)),
+  );
 
   return (
     <>
@@ -181,7 +185,13 @@ function MobileBars() {
         className="fixed inset-x-0 bottom-0 z-20 flex gap-xxs border-t border-hairline bg-canvas px-xs pt-xxs pb-[max(var(--space-xxs),env(safe-area-inset-bottom))]"
       >
         {tabs.map(({ id, path, title, shortTitle, icon: Icon }) => (
-          <Link key={id} to={path} className={tabClass} aria-label={title}>
+          <Link
+            key={id}
+            to={path}
+            activeOptions={{ exact: path === "/admin" }}
+            className={tabClass}
+            aria-label={title}
+          >
             <Icon className="size-icon-md shrink-0" aria-hidden="true" />
             <span className="max-w-full truncate">{shortTitle ?? title}</span>
           </Link>

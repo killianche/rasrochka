@@ -13,6 +13,7 @@ import {
   ChartColumn,
   FileText,
   IdCard,
+  LayoutDashboard,
   type LucideIcon,
   Package,
   ScrollText,
@@ -62,6 +63,7 @@ export type SectionId =
   | "tariffs"
   | "staff"
   | "reports"
+  | "admin-overview"
   | "admin-orgs"
   | "admin-people"
   | "admin-notifications"
@@ -194,10 +196,21 @@ export const SECTIONS: readonly Section[] = [
     },
   },
   {
+    id: "admin-overview",
+    area: "admin",
+    path: "/admin",
+    title: "Обзор",
+    icon: LayoutDashboard,
+    empty: {
+      title: "Обзор",
+      text: "Сколько заявок на проверке и сколько магазинов работает.",
+    },
+  },
+  {
     id: "admin-orgs",
     area: "admin",
     path: "/admin/orgs",
-    title: "Магазины на проверке",
+    title: "Магазины",
     icon: Store,
     empty: {
       title: "Заявок на проверку нет",

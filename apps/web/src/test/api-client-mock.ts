@@ -54,3 +54,13 @@ export const photoLinkInfo = vi.fn();
 export const photoLinkUpload = vi.fn();
 export const listTariffProducts = vi.fn();
 export const setTariffProducts = vi.fn();
+export const verifySecondStep = vi.fn();
+export const secondStepDemoCode = vi.fn();
+export const adminOverview = vi.fn();
+export const adminListOrgs = vi.fn();
+export const adminGetOrg = vi.fn();
+export const adminGetOrgQueryKey = (options: { path: { id: string } }) => [
+  { _id: "adminGetOrg", baseUrl: "http://localhost", path: options.path },
+];
+export const adminReviewOrg = vi.fn();
+export const adminAudit = vi.fn();

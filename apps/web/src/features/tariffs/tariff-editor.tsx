@@ -28,6 +28,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { NoAccess } from "@/features/sections/no-access";
+import { useOrgWritable } from "@/features/shell/pending-org-notice";
 import { useCanEditTariffs } from "./access";
 import {
   draftFromDto,
@@ -135,6 +136,7 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
     [draft, examplePrice, exampleDown],
   );
 
+  const writable = useOrgWritable();
   const save = useMutation({
     mutationFn: async (input: Parameters<typeof saveTariff>[0]) => {
       // Условия уже создались, а список товаров не сохранился (связь) — повтор
@@ -367,14 +369,18 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
             </p>
           )}
         </div>
-        <Button
-          type="submit"
-          disabled={save.isPending || productsLoading}
-          className="min-w-[200px]"
-        >
-          {save.isPending ? <Spinner /> : null}
-          {save.isPending ? "Сохраняем" : "Сохранить"}
-        </Button>
+        {writable ? (
+          <Button
+            type="submit"
+            disabled={save.isPending || productsLoading}
+            className="min-w-[200px]"
+          >
+            {save.isPending ? <Spinner /> : null}
+            {save.isPending ? "Сохраняем" : "Сохранить"}
+          </Button>
+        ) : (
+          <p className="text-small-strong">Магазин только для просмотра — сохранить нельзя</p>
+        )}
       </div>
     </form>
   );

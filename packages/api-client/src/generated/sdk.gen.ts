@@ -4,8 +4,8 @@ import * as z from 'zod';
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddProductPhotoData, AddProductPhotoErrors, AddProductPhotoResponses, ApplyImportData, ApplyImportErrors, ApplyImportResponses, ArchiveProductData, ArchiveProductErrors, ArchiveProductResponses, BulkProductsData, BulkProductsErrors, BulkProductsResponses, CreatePhotoLinkData, CreatePhotoLinkErrors, CreatePhotoLinkResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreateTariffData, CreateTariffErrors, CreateTariffResponses, DeleteProductPhotoData, DeleteProductPhotoErrors, DeleteProductPhotoResponses, ExportProductsData, ExportProductsErrors, ExportProductsResponses, GetFileData, GetFileResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetImportData, GetImportErrors, GetImportResponses, GetMeData, GetMeErrors, GetMeResponses, GetProductData, GetProductErrors, GetProductResponses, GetTariffData, GetTariffErrors, GetTariffResponses, ImportErrorsFileData, ImportErrorsFileErrors, ImportErrorsFileResponses, ListImportsData, ListImportsErrors, ListImportsResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListTariffProductsData, ListTariffProductsErrors, ListTariffProductsResponses, ListTariffsData, ListTariffsErrors, ListTariffsResponses, LogoutData, LogoutErrors, LogoutResponses, LookupProductsData, LookupProductsErrors, LookupProductsResponses, MapImportData, MapImportErrors, MapImportResponses, OrderProductPhotosData, OrderProductPhotosErrors, OrderProductPhotosResponses, PhotoLinkInfoData, PhotoLinkInfoErrors, PhotoLinkInfoResponses, PhotoLinkUploadData, PhotoLinkUploadErrors, PhotoLinkUploadResponses, ProductsTemplateData, ProductsTemplateErrors, ProductsTemplateResponses, QuoteTariffData, QuoteTariffErrors, QuoteTariffResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RegisterDeviceData, RegisterDeviceErrors, RegisterDeviceResponses, RegisterOrgData, RegisterOrgErrors, RegisterOrgResponses, RestoreProductData, RestoreProductErrors, RestoreProductResponses, RevokePhotoLinkData, RevokePhotoLinkErrors, RevokePhotoLinkResponses, SetTariffProductsData, SetTariffProductsErrors, SetTariffProductsResponses, StartOtpData, StartOtpErrors, StartOtpResponses, SwitchOrgData, SwitchOrgErrors, SwitchOrgResponses, UndoImportData, UndoImportErrors, UndoImportResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdateTariffData, UpdateTariffErrors, UpdateTariffResponses, UploadImportData, UploadImportErrors, UploadImportResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses } from './types.gen';
-import { zAddProductPhotoBody, zAddProductPhotoPath, zAddProductPhotoResponse, zApplyImportBody, zApplyImportPath, zApplyImportResponse, zArchiveProductPath, zArchiveProductResponse, zBulkProductsBody, zBulkProductsResponse, zCreatePhotoLinkPath, zCreatePhotoLinkResponse, zCreateProductBody, zCreateProductResponse, zCreateTariffBody, zCreateTariffResponse, zDeleteProductPhotoPath, zDeleteProductPhotoResponse, zExportProductsResponse, zGetFilePath, zGetFileQuery, zGetHealthResponse, zGetImportPath, zGetImportResponse, zGetMeResponse, zGetProductPath, zGetProductResponse, zGetTariffPath, zGetTariffResponse, zImportErrorsFilePath, zImportErrorsFileResponse, zListImportsResponse, zListProductsQuery, zListProductsResponse, zListTariffProductsPath, zListTariffProductsResponse, zListTariffsResponse, zLogoutBody, zLogoutResponse, zLookupProductsBody, zLookupProductsResponse, zMapImportBody, zMapImportPath, zMapImportResponse, zOrderProductPhotosBody, zOrderProductPhotosPath, zOrderProductPhotosResponse, zPhotoLinkInfoResponse, zPhotoLinkUploadBody, zPhotoLinkUploadResponse, zProductsTemplateResponse, zQuoteTariffBody, zQuoteTariffPath, zQuoteTariffResponse, zRefreshSessionBody, zRefreshSessionResponse, zRegisterDeviceBody, zRegisterDeviceResponse, zRegisterOrgBody, zRegisterOrgResponse, zRestoreProductPath, zRestoreProductResponse, zRevokePhotoLinkPath, zRevokePhotoLinkResponse, zSetTariffProductsBody, zSetTariffProductsPath, zSetTariffProductsResponse, zStartOtpBody, zStartOtpResponse, zSwitchOrgBody, zSwitchOrgResponse, zUndoImportPath, zUndoImportResponse, zUpdateProductBody, zUpdateProductPath, zUpdateProductResponse, zUpdateTariffBody, zUpdateTariffPath, zUpdateTariffResponse, zUploadImportBody, zUploadImportResponse, zVerifyOtpBody, zVerifyOtpResponse } from './zod.gen';
+import type { AddProductPhotoData, AddProductPhotoErrors, AddProductPhotoResponses, AdminAuditData, AdminAuditErrors, AdminAuditResponses, AdminGetOrgData, AdminGetOrgErrors, AdminGetOrgResponses, AdminListOrgsData, AdminListOrgsErrors, AdminListOrgsResponses, AdminOverviewData, AdminOverviewErrors, AdminOverviewResponses, AdminReviewOrgData, AdminReviewOrgErrors, AdminReviewOrgResponses, ApplyImportData, ApplyImportErrors, ApplyImportResponses, ArchiveProductData, ArchiveProductErrors, ArchiveProductResponses, BulkProductsData, BulkProductsErrors, BulkProductsResponses, CreatePhotoLinkData, CreatePhotoLinkErrors, CreatePhotoLinkResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreateTariffData, CreateTariffErrors, CreateTariffResponses, DeleteProductPhotoData, DeleteProductPhotoErrors, DeleteProductPhotoResponses, ExportProductsData, ExportProductsErrors, ExportProductsResponses, GetFileData, GetFileResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetImportData, GetImportErrors, GetImportResponses, GetMeData, GetMeErrors, GetMeResponses, GetProductData, GetProductErrors, GetProductResponses, GetTariffData, GetTariffErrors, GetTariffResponses, ImportErrorsFileData, ImportErrorsFileErrors, ImportErrorsFileResponses, ListImportsData, ListImportsErrors, ListImportsResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListTariffProductsData, ListTariffProductsErrors, ListTariffProductsResponses, ListTariffsData, ListTariffsErrors, ListTariffsResponses, LogoutData, LogoutErrors, LogoutResponses, LookupProductsData, LookupProductsErrors, LookupProductsResponses, MapImportData, MapImportErrors, MapImportResponses, OrderProductPhotosData, OrderProductPhotosErrors, OrderProductPhotosResponses, PhotoLinkInfoData, PhotoLinkInfoErrors, PhotoLinkInfoResponses, PhotoLinkUploadData, PhotoLinkUploadErrors, PhotoLinkUploadResponses, ProductsTemplateData, ProductsTemplateErrors, ProductsTemplateResponses, QuoteTariffData, QuoteTariffErrors, QuoteTariffResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RegisterDeviceData, RegisterDeviceErrors, RegisterDeviceResponses, RegisterOrgData, RegisterOrgErrors, RegisterOrgResponses, RestoreProductData, RestoreProductErrors, RestoreProductResponses, RevokePhotoLinkData, RevokePhotoLinkErrors, RevokePhotoLinkResponses, SecondStepDemoCodeData, SecondStepDemoCodeErrors, SecondStepDemoCodeResponses, SetTariffProductsData, SetTariffProductsErrors, SetTariffProductsResponses, StartOtpData, StartOtpErrors, StartOtpResponses, SwitchOrgData, SwitchOrgErrors, SwitchOrgResponses, UndoImportData, UndoImportErrors, UndoImportResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdateTariffData, UpdateTariffErrors, UpdateTariffResponses, UploadImportData, UploadImportErrors, UploadImportResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses, VerifySecondStepData, VerifySecondStepErrors, VerifySecondStepResponses } from './types.gen';
+import { zAddProductPhotoBody, zAddProductPhotoPath, zAddProductPhotoResponse, zAdminAuditQuery, zAdminAuditResponse, zAdminGetOrgPath, zAdminGetOrgResponse, zAdminListOrgsQuery, zAdminListOrgsResponse, zAdminOverviewResponse, zAdminReviewOrgBody, zAdminReviewOrgPath, zAdminReviewOrgResponse, zApplyImportBody, zApplyImportPath, zApplyImportResponse, zArchiveProductPath, zArchiveProductResponse, zBulkProductsBody, zBulkProductsResponse, zCreatePhotoLinkPath, zCreatePhotoLinkResponse, zCreateProductBody, zCreateProductResponse, zCreateTariffBody, zCreateTariffResponse, zDeleteProductPhotoPath, zDeleteProductPhotoResponse, zExportProductsResponse, zGetFilePath, zGetFileQuery, zGetHealthResponse, zGetImportPath, zGetImportResponse, zGetMeResponse, zGetProductPath, zGetProductResponse, zGetTariffPath, zGetTariffResponse, zImportErrorsFilePath, zImportErrorsFileResponse, zListImportsResponse, zListProductsQuery, zListProductsResponse, zListTariffProductsPath, zListTariffProductsResponse, zListTariffsResponse, zLogoutBody, zLogoutResponse, zLookupProductsBody, zLookupProductsResponse, zMapImportBody, zMapImportPath, zMapImportResponse, zOrderProductPhotosBody, zOrderProductPhotosPath, zOrderProductPhotosResponse, zPhotoLinkInfoResponse, zPhotoLinkUploadBody, zPhotoLinkUploadResponse, zProductsTemplateResponse, zQuoteTariffBody, zQuoteTariffPath, zQuoteTariffResponse, zRefreshSessionBody, zRefreshSessionResponse, zRegisterDeviceBody, zRegisterDeviceResponse, zRegisterOrgBody, zRegisterOrgResponse, zRestoreProductPath, zRestoreProductResponse, zRevokePhotoLinkPath, zRevokePhotoLinkResponse, zSecondStepDemoCodeResponse, zSetTariffProductsBody, zSetTariffProductsPath, zSetTariffProductsResponse, zStartOtpBody, zStartOtpResponse, zSwitchOrgBody, zSwitchOrgResponse, zUndoImportPath, zUndoImportResponse, zUpdateProductBody, zUpdateProductPath, zUpdateProductResponse, zUpdateTariffBody, zUpdateTariffPath, zUpdateTariffResponse, zUploadImportBody, zUploadImportResponse, zVerifyOtpBody, zVerifyOtpResponse, zVerifySecondStepBody, zVerifySecondStepResponse } from './zod.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -124,6 +124,119 @@ export const switchOrg = <ThrowOnError extends boolean = false>(options: Options
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Админ платформы: код из приложения-аутентификатора (TOTP) — второй шаг входа
+ */
+export const verifySecondStep = <ThrowOnError extends boolean = false>(options: Options<VerifySecondStepData, ThrowOnError>): RequestResult<VerifySecondStepResponses, VerifySecondStepErrors, ThrowOnError> => (options.client ?? client).post<VerifySecondStepResponses, VerifySecondStepErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zVerifySecondStepBody,
+        path: z.never().optional(),
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zVerifySecondStepResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/auth/second-step',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Только демо: текущий код второго шага своего номера
+ */
+export const secondStepDemoCode = <ThrowOnError extends boolean = false>(options?: Options<SecondStepDemoCodeData, ThrowOnError>): RequestResult<SecondStepDemoCodeResponses, SecondStepDemoCodeErrors, ThrowOnError> => (options?.client ?? client).get<SecondStepDemoCodeResponses, SecondStepDemoCodeErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: z.never().optional(),
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zSecondStepDemoCodeResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/auth/second-step/demo-code',
+    ...options
+});
+
+/**
+ * Обзор: сколько магазинов в каждом статусе
+ */
+export const adminOverview = <ThrowOnError extends boolean = false>(options?: Options<AdminOverviewData, ThrowOnError>): RequestResult<AdminOverviewResponses, AdminOverviewErrors, ThrowOnError> => (options?.client ?? client).get<AdminOverviewResponses, AdminOverviewErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: z.never().optional(),
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zAdminOverviewResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/overview',
+    ...options
+});
+
+/**
+ * Магазины: заявки на проверку (старые сверху) или все
+ */
+export const adminListOrgs = <ThrowOnError extends boolean = false>(options?: Options<AdminListOrgsData, ThrowOnError>): RequestResult<AdminListOrgsResponses, AdminListOrgsErrors, ThrowOnError> => (options?.client ?? client).get<AdminListOrgsResponses, AdminListOrgsErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: z.never().optional(),
+        query: zAdminListOrgsQuery.optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zAdminListOrgsResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/orgs',
+    ...options
+});
+
+/**
+ * Карточка магазина: данные, владелец, история решений
+ */
+export const adminGetOrg = <ThrowOnError extends boolean = false>(options: Options<AdminGetOrgData, ThrowOnError>): RequestResult<AdminGetOrgResponses, AdminGetOrgErrors, ThrowOnError> => (options.client ?? client).get<AdminGetOrgResponses, AdminGetOrgErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zAdminGetOrgPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zAdminGetOrgResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/orgs/{id}',
+    ...options
+});
+
+/**
+ * Решение по магазину: подтвердить, отклонить, заблокировать, вернуть
+ */
+export const adminReviewOrg = <ThrowOnError extends boolean = false>(options: Options<AdminReviewOrgData, ThrowOnError>): RequestResult<AdminReviewOrgResponses, AdminReviewOrgErrors, ThrowOnError> => (options.client ?? client).post<AdminReviewOrgResponses, AdminReviewOrgErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zAdminReviewOrgBody,
+        path: zAdminReviewOrgPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zAdminReviewOrgResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/orgs/{id}/review',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Журнал аудита (только чтение), новые сверху; фильтр по магазину
+ */
+export const adminAudit = <ThrowOnError extends boolean = false>(options?: Options<AdminAuditData, ThrowOnError>): RequestResult<AdminAuditResponses, AdminAuditErrors, ThrowOnError> => (options?.client ?? client).get<AdminAuditResponses, AdminAuditErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: z.never().optional(),
+        query: zAdminAuditQuery.optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zAdminAuditResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/audit',
+    ...options
 });
 
 /**

@@ -17,7 +17,8 @@
     "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate-cli.ts",
     "db:generate": "drizzle-kit generate && biome format --write ../../db/migrations/meta",
     "api:generate": "tsx scripts/generate-client.ts generate",
-    "api:check": "tsx scripts/generate-client.ts check"
+    "api:check": "tsx scripts/generate-client.ts check",
+    "admin:totp": "tsx --env-file-if-exists=../../.env scripts/admin-totp.ts"
   },
   "dependencies": {
     "@fastify/swagger": "^9.9.3",

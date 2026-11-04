@@ -54,6 +54,26 @@ const fields = z.object({
    * временная папка; в проде — обязательна, пока не выбрано S3-хранилище (D-028).
    */
   FILES_DIR: z.string().min(1).optional(),
+  /**
+   * Ключ шифрования секретов в базе (TOTP админов, потом паспорта; D-023):
+   * 32 байта в base64. Без него вход в админку платформы закрыт; в production
+   * обязателен.
+   */
+  DATA_ENCRYPTION_KEY: z
+    .string()
+    .refine(
+      (v) =>
+        Buffer.from(v, "base64").length === 32 && Buffer.from(v, "base64").toString("base64") === v,
+      {
+        error: "нужен ключ из 32 байт в base64",
+      },
+    )
+    .optional(),
+  /**
+   * Только демо (выдуманные данные): показать текущий код TOTP админа на
+   * экране входа, как код SMS. В production запуск с этим флагом невозможен.
+   */
+  TOTP_DEMO_ON_SCREEN: z.enum(["0", "1"], { error: "ожидается 0 или 1" }).optional(),
 });
 
 /** Провайдер кода, выбранный явно или по наличию ключа SMS.ru. */
@@ -75,6 +95,29 @@ const schema = fields.superRefine((env, ctx) => {
       code: "custom",
       path: ["FILES_DIR"],
       message: "в production нужна постоянная папка файлов (FILES_DIR)",
+    });
+  }
+  if (env.NODE_ENV === "production" && env.DATA_ENCRYPTION_KEY === undefined) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["DATA_ENCRYPTION_KEY"],
+      message: "в production нужен ключ шифрования секретов (DATA_ENCRYPTION_KEY)",
+    });
+  }
+  if (env.NODE_ENV === "production" && env.TOTP_DEMO_ON_SCREEN === "1") {
+    ctx.addIssue({
+      code: "custom",
+      path: ["TOTP_DEMO_ON_SCREEN"],
+      message: "код второго шага на экране — только в демо, не в production",
+    });
+  }
+  if (env.TOTP_DEMO_ON_SCREEN === "1" && provider !== "dev") {
+    // Код второго шага на экране — только там, где и код SMS не настоящий:
+    // стенд с настоящими SMS и этим флагом превратил бы два шага в один.
+    ctx.addIssue({
+      code: "custom",
+      path: ["TOTP_DEMO_ON_SCREEN"],
+      message: "код второго шага на экране — только с провайдером кода dev (демо)",
     });
   }
   if (provider === "smsru_callcheck" && env.SMSRU_API_ID === undefined) {

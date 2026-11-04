@@ -11,16 +11,21 @@ import {
   sessionTokensSchema,
   switchOrgBodySchema,
   switchOrgResponseSchema,
+  totpDemoResponseSchema,
+  totpVerifyBodySchema,
+  totpVerifyResponseSchema,
 } from "@rasrochka/contracts";
 import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
+import type { AdminStep } from "../auth/admin-step";
 import { authOf } from "../auth/authenticate";
 import type { AuthService } from "../auth/service";
 import { errorResponseSchema } from "../http/errors";
 
 export interface AuthRoutesOptions {
   service: AuthService;
+  adminStep: AdminStep;
   authenticate: onRequestHookHandler;
 }
 
@@ -28,7 +33,7 @@ export const BEARER = [{ bearerAuth: [] }];
 
 export const authRoutes: FastifyPluginAsyncZod<AuthRoutesOptions> = async (
   app,
-  { service, authenticate },
+  { service, adminStep, authenticate },
 ) => {
   const client = (request: { ip: string; headers: { "user-agent"?: string } }) => ({
     ip: request.ip,
@@ -137,4 +142,49 @@ export const authRoutes: FastifyPluginAsyncZod<AuthRoutesOptions> = async (
     },
     async (request) => service.switchOrg(authOf(request), request.body.orgId),
   );
+
+  app.post(
+    "/auth/second-step",
+    {
+      onRequest: authenticate,
+      schema: {
+        operationId: "verifySecondStep",
+        tags: ["auth"],
+        summary: "Админ платформы: код из приложения-аутентификатора (TOTP) — второй шаг входа",
+        security: BEARER,
+        body: totpVerifyBodySchema,
+        response: {
+          200: totpVerifyResponseSchema,
+          400: errorResponseSchema,
+          401: errorResponseSchema,
+          403: errorResponseSchema,
+          429: errorResponseSchema,
+        },
+      },
+    },
+    async (request) => adminStep.verify(authOf(request), request.body.code, request.ip),
+  );
+
+  // Только демо с выдуманными данными (TOTP_DEMO_ON_SCREEN=1, не production):
+  // в рабочем режиме адреса нет вовсе.
+  if (adminStep.demoOnScreen) {
+    app.get(
+      "/auth/second-step/demo-code",
+      {
+        onRequest: authenticate,
+        schema: {
+          operationId: "secondStepDemoCode",
+          tags: ["auth"],
+          summary: "Только демо: текущий код второго шага своего номера",
+          security: BEARER,
+          response: {
+            200: totpDemoResponseSchema,
+            401: errorResponseSchema,
+            403: errorResponseSchema,
+          },
+        },
+      },
+      async (request) => adminStep.demoCode(authOf(request)),
+    );
+  }
 };

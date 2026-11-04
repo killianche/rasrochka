@@ -45,11 +45,18 @@ describe("раскладка по ролям", () => {
     vi.mocked(api.getMe).mockReturnValue(
       sdkOk(meResponse({ role: null, platformRole: "superadmin" })),
     );
+    vi.mocked(api.adminOverview).mockReturnValue(
+      sdkOk({
+        orgs: { pending: 3, active: 2, suspended: 0, blocked: 1, rejected: 0 },
+        oldestPendingAt: null,
+      }),
+    );
     renderApp("/");
-    expect(await pageTitle("Магазины на проверке")).toBeInTheDocument();
+    expect(await pageTitle("Обзор")).toBeInTheDocument();
     const nav = await menu();
     for (const name of [
-      "Магазины на проверке",
+      "Обзор",
+      "Магазины",
       "Аудит",
       "Поиск людей скоро",
       "Журнал уведомлений скоро",

@@ -53,6 +53,10 @@ export const users = pgTable("users", {
   displayName: text("display_name"),
   platformRole: text("platform_role", { enum: ["superadmin", "moderator", "support", "finance"] }),
   totpSecretEnc: bytea("totp_secret_enc"),
+  /** Шаг (30 с) последнего принятого кода TOTP: повтор кода не проходит. */
+  totpLastStep: bigint("totp_last_step", { mode: "bigint" }),
+  /** Когда выпущен текущий секрет TOTP (команда admin-totp). */
+  totpIssuedAt: tstz("totp_issued_at"),
   status: text("status", { enum: ["active", "blocked", "deleted"] })
     .notNull()
     .default("active"),
@@ -73,6 +77,21 @@ export const sessions = pgTable("sessions", {
   lastUsedAt: tstz("last_used_at").notNull().defaultNow(),
   expiresAt: tstz("expires_at").notNull(),
   revokedAt: tstz("revoked_at"),
+  /** Второй шаг (TOTP) админа пройден в этой сессии. */
+  totpVerifiedAt: tstz("totp_verified_at"),
+});
+
+/** Попытки второго шага входа админа: лимит и журнал входа (0010). */
+export const adminTotpAttempts = pgTable("admin_totp_attempts", {
+  // bigserial в базе: тип bigint и умолчание из последовательности.
+  id: bigint("id", { mode: "bigint" })
+    .primaryKey()
+    .default(sql`nextval('admin_totp_attempts_id_seq')`),
+  userId: uuid("user_id").notNull(),
+  sessionId: uuid("session_id").notNull(),
+  ok: boolean("ok").notNull(),
+  ip: inet("ip"),
+  createdAt: createdAt(),
 });
 
 export const devices = pgTable(
@@ -162,7 +181,7 @@ export const orgs = pgTable("orgs", {
   lon: doublePrecision("lon"),
   hours: jsonb("hours").$type<Json>(),
   isListed: boolean("is_listed").notNull().default(false),
-  status: text("status", { enum: ["pending", "active", "suspended", "blocked"] })
+  status: text("status", { enum: ["pending", "active", "suspended", "blocked", "rejected"] })
     .notNull()
     .default("pending"),
   verifiedAt: tstz("verified_at"),
@@ -174,6 +193,10 @@ export const orgs = pgTable("orgs", {
   shariaAdvisor: text("sharia_advisor"),
   shariaCertificate: jsonb("sharia_certificate").$type<Json>(),
   createdAt: createdAt(),
+  /** Причина последнего решения админа (отказ, блокировка) — её видит владелец. */
+  reviewNote: text("review_note"),
+  reviewedAt: tstz("reviewed_at"),
+  reviewedBy: uuid("reviewed_by"),
 });
 
 export const orgMembers = pgTable(

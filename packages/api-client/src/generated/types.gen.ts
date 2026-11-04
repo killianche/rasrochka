@@ -366,6 +366,582 @@ export type SwitchOrgResponses = {
 
 export type SwitchOrgResponse = SwitchOrgResponses[keyof SwitchOrgResponses];
 
+export type VerifySecondStepData = {
+    body: {
+        /**
+         * 6 цифр из приложения-аутентификатора
+         */
+        code: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/second-step';
+};
+
+export type VerifySecondStepErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type VerifySecondStepError = VerifySecondStepErrors[keyof VerifySecondStepErrors];
+
+export type VerifySecondStepResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        platformRole: 'superadmin' | 'moderator' | 'support' | 'finance';
+    };
+};
+
+export type VerifySecondStepResponse = VerifySecondStepResponses[keyof VerifySecondStepResponses];
+
+export type SecondStepDemoCodeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/second-step/demo-code';
+};
+
+export type SecondStepDemoCodeErrors = {
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SecondStepDemoCodeError = SecondStepDemoCodeErrors[keyof SecondStepDemoCodeErrors];
+
+export type SecondStepDemoCodeResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        code: string;
+        expiresInSec: number;
+    };
+};
+
+export type SecondStepDemoCodeResponse = SecondStepDemoCodeResponses[keyof SecondStepDemoCodeResponses];
+
+export type AdminOverviewData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/overview';
+};
+
+export type AdminOverviewErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminOverviewError = AdminOverviewErrors[keyof AdminOverviewErrors];
+
+export type AdminOverviewResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        orgs: {
+            pending: number;
+            active: number;
+            suspended: number;
+            blocked: number;
+            rejected: number;
+        };
+        oldestPendingAt: string | null;
+    };
+};
+
+export type AdminOverviewResponse = AdminOverviewResponses[keyof AdminOverviewResponses];
+
+export type AdminListOrgsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        filter?: 'pending' | 'all' | 'active' | 'blocked' | 'rejected';
+        /**
+         * Название или ИНН
+         */
+        q?: string;
+    };
+    url: '/v1/admin/orgs';
+};
+
+export type AdminListOrgsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminListOrgsError = AdminListOrgsErrors[keyof AdminListOrgsErrors];
+
+export type AdminListOrgsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: string;
+            name: string;
+            /**
+             * store — магазин продаёт свой товар; installment_company — мурабаха
+             */
+            kind: 'store' | 'installment_company';
+            status: 'pending' | 'active' | 'suspended' | 'blocked' | 'rejected';
+            inn: string | null;
+            address: string | null;
+            createdAt: string;
+            owner: {
+                userId: string;
+                phone: string;
+                displayName: string | null;
+            } | null;
+        }>;
+    };
+};
+
+export type AdminListOrgsResponse = AdminListOrgsResponses[keyof AdminListOrgsResponses];
+
+export type AdminGetOrgData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/orgs/{id}';
+};
+
+export type AdminGetOrgErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminGetOrgError = AdminGetOrgErrors[keyof AdminGetOrgErrors];
+
+export type AdminGetOrgResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        name: string;
+        /**
+         * store — магазин продаёт свой товар; installment_company — мурабаха
+         */
+        kind: 'store' | 'installment_company';
+        status: 'pending' | 'active' | 'suspended' | 'blocked' | 'rejected';
+        inn: string | null;
+        address: string | null;
+        createdAt: string;
+        owner: {
+            userId: string;
+            phone: string;
+            displayName: string | null;
+        } | null;
+        phone: string | null;
+        reviewNote: string | null;
+        reviewedAt: string | null;
+        verifiedAt: string | null;
+        counts: {
+            staff: number;
+            products: number;
+            tariffs: number;
+        };
+        innMatches: Array<{
+            id: string;
+            name: string;
+            status: 'pending' | 'active' | 'suspended' | 'blocked' | 'rejected';
+        }>;
+        history: Array<{
+            at: string;
+            action: string;
+            actorPhone: string | null;
+            from: string | null;
+            to: string | null;
+            reason: string | null;
+        }>;
+    };
+};
+
+export type AdminGetOrgResponse = AdminGetOrgResponses[keyof AdminGetOrgResponses];
+
+export type AdminReviewOrgData = {
+    body: {
+        /**
+         * approve — подтвердить; reject — отклонить (с причиной); block — заблокировать (с причиной); restore — вернуть
+         */
+        action: 'approve' | 'reject' | 'block' | 'restore';
+        /**
+         * Причина — её увидит владелец магазина
+         */
+        reason?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/orgs/{id}/review';
+};
+
+export type AdminReviewOrgErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminReviewOrgError = AdminReviewOrgErrors[keyof AdminReviewOrgErrors];
+
+export type AdminReviewOrgResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        name: string;
+        /**
+         * store — магазин продаёт свой товар; installment_company — мурабаха
+         */
+        kind: 'store' | 'installment_company';
+        status: 'pending' | 'active' | 'suspended' | 'blocked' | 'rejected';
+        inn: string | null;
+        address: string | null;
+        createdAt: string;
+        owner: {
+            userId: string;
+            phone: string;
+            displayName: string | null;
+        } | null;
+        phone: string | null;
+        reviewNote: string | null;
+        reviewedAt: string | null;
+        verifiedAt: string | null;
+        counts: {
+            staff: number;
+            products: number;
+            tariffs: number;
+        };
+        innMatches: Array<{
+            id: string;
+            name: string;
+            status: 'pending' | 'active' | 'suspended' | 'blocked' | 'rejected';
+        }>;
+        history: Array<{
+            at: string;
+            action: string;
+            actorPhone: string | null;
+            from: string | null;
+            to: string | null;
+            reason: string | null;
+        }>;
+    };
+};
+
+export type AdminReviewOrgResponse = AdminReviewOrgResponses[keyof AdminReviewOrgResponses];
+
+export type AdminAuditData = {
+    body?: never;
+    path?: never;
+    query?: {
+        orgId?: string;
+        /**
+         * Курсор: id записи, раньше которой показать
+         */
+        before?: number;
+    };
+    url: '/v1/admin/audit';
+};
+
+export type AdminAuditErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminAuditError = AdminAuditErrors[keyof AdminAuditErrors];
+
+export type AdminAuditResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: number;
+            at: string;
+            action: string;
+            entity: string;
+            entityId: string | null;
+            actor: {
+                phone: string | null;
+                displayName: string | null;
+                platformRole: string | null;
+            };
+            org: {
+                id: string;
+                name: string;
+            } | null;
+            meta: {
+                [key: string]: unknown;
+            };
+        }>;
+        nextBefore: number | null;
+    };
+};
+
+export type AdminAuditResponse = AdminAuditResponses[keyof AdminAuditResponses];
+
 export type GetMeData = {
     body?: never;
     path?: never;
@@ -420,9 +996,23 @@ export type GetMeResponses = {
             id: string;
             name: string;
             role: 'owner' | 'manager' | 'cashier' | 'viewer';
-            status: 'pending' | 'active' | 'suspended' | 'blocked';
+            status: 'pending' | 'active' | 'suspended' | 'blocked' | 'rejected';
+            /**
+             * Причина отказа или блокировки — только владельцу; остальным null
+             */
+            reviewNote: string | null;
         }>;
         needsIdentityLink: boolean;
+        /**
+         * Роль платформы; права действуют только при secondStep = verified
+         */
+        platform: {
+            role: 'superadmin' | 'moderator' | 'support' | 'finance';
+            /**
+             * Второй шаг входа (TOTP): verified — пройден; required — нужен код; not_enrolled — код не выпущен
+             */
+            secondStep: 'verified' | 'required' | 'not_enrolled';
+        } | null;
     };
 };
 
@@ -573,7 +1163,7 @@ export type RegisterOrgResponses = {
              * store — магазин продаёт свой товар; installment_company — мурабаха
              */
             kind: 'store' | 'installment_company';
-            status: 'pending' | 'active' | 'suspended' | 'blocked';
+            status: 'pending' | 'active' | 'suspended' | 'blocked' | 'rejected';
         };
     };
 };

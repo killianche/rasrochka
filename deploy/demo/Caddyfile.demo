@@ -7,6 +7,9 @@
 	log
 	header X-Robots-Tag "noindex, nofollow"
 	header -Server
+	respond /robots.txt "User-agent: *
+Disallow: /
+" 200
 }
 
 (rasrochka_demo_spa) {
@@ -26,9 +29,14 @@ rasrochka-demo.217-177-75-68.sslip.io {
 	file_server
 }
 
-# Веб-кабинет магазина + API демо.
+# Веб-кабинет магазина + API демо. CSP: только свои скрипты — украденный
+# скриптом refresh админа открыл бы админку (ревью безопасности E1.1б);
+# style 'unsafe-inline' — для атрибутов style (прокрутка списка, плашка ДЕМО).
 rasrochka-kabinet.217-177-75-68.sslip.io {
 	import rasrochka_demo_common
+	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+	header X-Frame-Options "DENY"
+	header Referrer-Policy "no-referrer"
 	handle /v1/* {
 		reverse_proxy 127.0.0.1:3210 {
 			header_up X-Forwarded-For {remote_host}

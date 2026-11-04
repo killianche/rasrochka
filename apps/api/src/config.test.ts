@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { ConfigError, loadConfig, loadMigrationConfig } from "./config";
 
+/** Синтетический ключ шифрования: 32 байта в base64. */
+const SYNTHETIC_DATA_KEY = Buffer.alloc(32, 7).toString("base64");
+
 const DB = "postgres://app_api:synthetic@127.0.0.1:5440/rasrochka";
 const JWT_SECRET = "synthetic-jwt-secret-0123456789abcdef";
 const OTP_SECRET = "synthetic-otp-secret-0123456789abcdef";
@@ -82,6 +85,20 @@ describe("loadConfig", () => {
     expect(withKey.SMSRU_API_ID).toBe("synthetic-smsru-api-id-0000");
   });
 
+  it("в production нужен ключ шифрования секретов, ключ — ровно 32 байта в base64", () => {
+    const prod = {
+      ...REQ,
+      NODE_ENV: "production",
+      SMSRU_API_ID: "synthetic-smsru-api-id-0000",
+      FILES_DIR: "/srv/rasrochka/files",
+    };
+    expect(() => loadConfig(prod)).toThrow(/DATA_ENCRYPTION_KEY/);
+    expect(() => loadConfig({ ...REQ, DATA_ENCRYPTION_KEY: "c2hvcnQ=" })).toThrow(/32 байт/);
+    expect(
+      loadConfig({ ...prod, DATA_ENCRYPTION_KEY: SYNTHETIC_DATA_KEY }).DATA_ENCRYPTION_KEY,
+    ).toBe(SYNTHETIC_DATA_KEY);
+  });
+
   it("в production провайдер dev запрещён — и явно, и по умолчанию", () => {
     expect(() => loadConfig({ ...REQ, NODE_ENV: "production", OTP_PROVIDER: "dev" })).toThrow(
       /OTP_PROVIDER/,
@@ -93,12 +110,18 @@ describe("loadConfig", () => {
         NODE_ENV: "production",
         SMSRU_API_ID: "synthetic-smsru-api-id-0000",
         FILES_DIR: "/srv/rasrochka/files",
+        DATA_ENCRYPTION_KEY: SYNTHETIC_DATA_KEY,
       }).OTP_PROVIDER,
     ).toBe("smsru_callcheck");
   });
 
   it("в production нужна постоянная папка файлов; в разработке — по умолчанию временная", () => {
-    const prod = { ...REQ, NODE_ENV: "production", SMSRU_API_ID: "synthetic-smsru-api-id-0000" };
+    const prod = {
+      ...REQ,
+      NODE_ENV: "production",
+      SMSRU_API_ID: "synthetic-smsru-api-id-0000",
+      DATA_ENCRYPTION_KEY: SYNTHETIC_DATA_KEY,
+    };
     expect(() => loadConfig(prod)).toThrow(/FILES_DIR/);
     expect(loadConfig({ ...prod, FILES_DIR: "/srv/rasrochka/files" }).FILES_DIR).toBe(
       "/srv/rasrochka/files",

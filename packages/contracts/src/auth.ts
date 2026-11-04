@@ -1,6 +1,7 @@
 // Схемы входа и профиля (docs/12-api.md §2): сервер валидирует ими запросы и ответы,
 // клиенты получают их через OpenAPI → Hey API.
 import { z } from "zod";
+import { orgStatusSchema } from "./orgs";
 
 const ORG_ROLES = ["owner", "manager", "cashier", "viewer"] as const;
 
@@ -88,6 +89,9 @@ export const logoutBodySchema = z.object({ refreshToken: z.string().min(1).max(5
 
 export const orgRoleSchema = z.enum(ORG_ROLES);
 
+export const PLATFORM_ROLES = ["superadmin", "moderator", "support", "finance"] as const;
+export const platformRoleSchema = z.enum(PLATFORM_ROLES);
+
 export const switchOrgBodySchema = z.object({ orgId: z.uuid() });
 
 export const switchOrgResponseSchema = z.object({
@@ -105,10 +109,37 @@ export const meResponseSchema = z.object({
       id: z.uuid(),
       name: z.string(),
       role: orgRoleSchema,
-      status: z.enum(["pending", "active", "suspended", "blocked"]),
+      status: orgStatusSchema,
+      reviewNote: z.string().nullable().meta({
+        description: "Причина отказа или блокировки — только владельцу; остальным null",
+      }),
     }),
   ),
   needsIdentityLink: z.boolean(),
+  platform: z
+    .object({
+      role: platformRoleSchema,
+      secondStep: z.enum(["verified", "required", "not_enrolled"]).meta({
+        description:
+          "Второй шаг входа (TOTP): verified — пройден; required — нужен код; not_enrolled — код не выпущен",
+      }),
+    })
+    .nullable()
+    .meta({ description: "Роль платформы; права действуют только при secondStep = verified" }),
+});
+
+export const totpVerifyBodySchema = z.object({
+  code: z
+    .string()
+    .regex(/^\d{6}$/)
+    .meta({ description: "6 цифр из приложения-аутентификатора" }),
+});
+
+export const totpVerifyResponseSchema = z.object({ platformRole: platformRoleSchema });
+
+export const totpDemoResponseSchema = z.object({
+  code: z.string().regex(/^\d{6}$/),
+  expiresInSec: z.int().min(1).max(30),
 });
 
 export const deviceBodySchema = z.object({
@@ -127,3 +158,4 @@ export type OtpVerifyResponse = z.infer<typeof otpVerifyResponseSchema>;
 export type OtpWaitingResponse = z.infer<typeof otpWaitingResponseSchema>;
 export type SessionTokens = z.infer<typeof sessionTokensSchema>;
 export type SwitchOrgResponse = z.infer<typeof switchOrgResponseSchema>;
+export type TotpVerifyResponse = z.infer<typeof totpVerifyResponseSchema>;

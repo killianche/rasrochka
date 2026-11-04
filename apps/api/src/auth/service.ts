@@ -16,7 +16,7 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import type { Config } from "../config";
 import type { Db, DbTx } from "../db/client";
 import { applyRlsContext } from "../db/rls";
-import { orgMembers, otpCodes, persons, sessions, users } from "../db/schema";
+import { orgMembers, orgs, otpCodes, persons, sessions, users } from "../db/schema";
 import { ApiError } from "../http/errors";
 import type { CaptchaVerifier } from "./captcha";
 import { DevOtpProvider, type OtpProvider } from "./otp-provider";
@@ -57,6 +57,9 @@ export interface ClientInfo {
   userAgent?: string;
 }
 
+export type PlatformRole = "superadmin" | "moderator" | "support" | "finance";
+export type OrgStatus = "pending" | "active" | "suspended" | "blocked" | "rejected";
+
 /** Кто вошёл: кладёт плагин аутентификации в request.auth. */
 export interface RequestAuth {
   userId: string;
@@ -64,6 +67,12 @@ export interface RequestAuth {
   surface: TokenSurface;
   orgId: string | null;
   role: OrgRole | null;
+  /** Статус выбранного магазина (null — магазин не выбран). */
+  orgStatus?: OrgStatus | null;
+  /** Роль платформы — только после второго шага (TOTP) в этой сессии. */
+  platformRole?: PlatformRole | null;
+  /** Второй шаг админа: пройден, нужен или не выпущен; null — не админ. */
+  secondStep?: "verified" | "required" | "not_enrolled" | null;
 }
 
 export interface AuthServiceDeps {
@@ -455,6 +464,7 @@ export class AuthService {
         .select({
           userId: sessions.userId,
           app: sessions.app,
+          ip: sessions.ip,
           hash: sessions.refreshTokenHash,
           revokedAt: sessions.revokedAt,
           expired: sql<boolean>`${sessions.expiresAt} <= now()`,
@@ -494,6 +504,9 @@ export class AuthService {
           lastUsedAt: sql`now()`,
           ip: normalizeIp(client.ip),
           expiresAt: sql`now() + ${REFRESH_TTL}`,
+          // Второй шаг админа привязан к адресу: refresh с другого адреса (украденный
+          // токен) не получает админку без нового кода из приложения.
+          ...(s.ip !== null && s.ip !== normalizeIp(client.ip) ? { totpVerifiedAt: null } : {}),
         })
         .where(eq(sessions.id, parsed.sessionId))
         .returning({ expiresAt: sessions.expiresAt });
@@ -587,11 +600,15 @@ const wrongSurface = () =>
 const orgForbidden = () =>
   new ApiError(403, "auth.org_forbidden", "Вы не работаете в этом магазине");
 
-/** Роль действующего сотрудника (в контексте самого пользователя — RLS org_members). */
+/**
+ * Роль действующего сотрудника (в контексте самого пользователя — RLS
+ * org_members). Заблокированный магазин выбрать нельзя (Б-1): 403 сразу.
+ */
 export async function activeRole(tx: DbTx, userId: string, orgId: string): Promise<OrgRole | null> {
   const [row] = await tx
-    .select({ role: orgMembers.role })
+    .select({ role: orgMembers.role, status: orgs.status })
     .from(orgMembers)
+    .innerJoin(orgs, eq(orgs.id, orgMembers.orgId))
     .where(
       and(
         eq(orgMembers.orgId, orgId),
@@ -599,5 +616,13 @@ export async function activeRole(tx: DbTx, userId: string, orgId: string): Promi
         eq(orgMembers.status, "active"),
       ),
     );
+  if (row?.status === "blocked") throw orgBlocked();
   return row?.role ?? null;
 }
+
+export const orgBlocked = () =>
+  new ApiError(
+    403,
+    "auth.org_blocked",
+    "Магазин заблокирован администрацией платформы. Выберите другой магазин или напишите в поддержку",
+  );

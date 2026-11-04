@@ -592,7 +592,16 @@ describe("access-токен и GET /v1/me", () => {
       user: { id: session.user.id, phone: session.phone, displayName: null },
       surface: "business",
       org: null,
-      orgs: [{ id: orgId, name: "Синтетика Назрань", role: "cashier", status: "active" }],
+      orgs: [
+        {
+          id: orgId,
+          name: "Синтетика Назрань",
+          role: "cashier",
+          status: "active",
+          reviewNote: null,
+        },
+      ],
+      platform: null,
       needsIdentityLink: true,
     });
   });

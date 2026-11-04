@@ -83,7 +83,11 @@ function OrgGate({ me, children }: { me: Me; children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const needsOrg = me.activeOrg === null && me.orgs.length > 0;
-  const only = needsOrg && me.orgs.length === 1 ? me.orgs[0] : undefined;
+  // Заблокированный магазин выбрать нельзя (Б-1). Единственный доступный
+  // выбираем сами — если только человека не выкинуло из закрытого магазина:
+  // тогда показываем выбор, чтобы он увидел, что случилось.
+  const selectable = me.orgs.filter((org) => org.status !== "blocked");
+  const only = needsOrg && selectable.length === 1 && !me.lostOrg ? selectable[0] : undefined;
   const choose = useMutation({
     mutationFn: selectOrg,
     onSuccess: async () => {
@@ -109,5 +113,5 @@ function OrgGate({ me, children }: { me: Me; children: React.ReactNode }) {
       </Frame>
     );
   }
-  return <OrgPicker orgs={me.orgs} choose={choose} />;
+  return <OrgPicker orgs={me.orgs} choose={choose} lostOrg={me.lostOrg ?? null} />;
 }

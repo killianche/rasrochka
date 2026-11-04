@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { addProductPhoto, applyImport, archiveProduct, bulkProducts, createPhotoLink, createProduct, createTariff, deleteProductPhoto, exportProducts, getFile, getHealth, getImport, getMe, getProduct, getTariff, importErrorsFile, listImports, listProducts, listTariffProducts, listTariffs, logout, lookupProducts, mapImport, type Options, orderProductPhotos, photoLinkInfo, photoLinkUpload, productsTemplate, quoteTariff, refreshSession, registerDevice, registerOrg, restoreProduct, revokePhotoLink, setTariffProducts, startOtp, switchOrg, undoImport, updateProduct, updateTariff, uploadImport, verifyOtp } from '../sdk.gen';
-import type { AddProductPhotoData, AddProductPhotoError, AddProductPhotoResponse, ApplyImportData, ApplyImportError, ApplyImportResponse, ArchiveProductData, ArchiveProductError, ArchiveProductResponse, BulkProductsData, BulkProductsError, BulkProductsResponse, CreatePhotoLinkData, CreatePhotoLinkError, CreatePhotoLinkResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateTariffData, CreateTariffError, CreateTariffResponse, DeleteProductPhotoData, DeleteProductPhotoError, DeleteProductPhotoResponse, ExportProductsData, ExportProductsError, ExportProductsResponse, GetFileData, GetHealthData, GetHealthError, GetHealthResponse, GetImportData, GetImportError, GetImportResponse, GetMeData, GetMeError, GetMeResponse, GetProductData, GetProductError, GetProductResponse, GetTariffData, GetTariffError, GetTariffResponse, ImportErrorsFileData, ImportErrorsFileError, ImportErrorsFileResponse, ListImportsData, ListImportsError, ListImportsResponse, ListProductsData, ListProductsError, ListProductsResponse, ListTariffProductsData, ListTariffProductsError, ListTariffProductsResponse, ListTariffsData, ListTariffsError, ListTariffsResponse, LogoutData, LogoutError, LogoutResponse, LookupProductsData, LookupProductsError, LookupProductsResponse, MapImportData, MapImportError, MapImportResponse, OrderProductPhotosData, OrderProductPhotosError, OrderProductPhotosResponse, PhotoLinkInfoData, PhotoLinkInfoError, PhotoLinkInfoResponse, PhotoLinkUploadData, PhotoLinkUploadError, PhotoLinkUploadResponse, ProductsTemplateData, ProductsTemplateError, ProductsTemplateResponse, QuoteTariffData, QuoteTariffError, QuoteTariffResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RegisterDeviceData, RegisterDeviceError, RegisterDeviceResponse, RegisterOrgData, RegisterOrgError, RegisterOrgResponse, RestoreProductData, RestoreProductError, RestoreProductResponse, RevokePhotoLinkData, RevokePhotoLinkError, RevokePhotoLinkResponse, SetTariffProductsData, SetTariffProductsError, SetTariffProductsResponse, StartOtpData, StartOtpError, StartOtpResponse, SwitchOrgData, SwitchOrgError, SwitchOrgResponse, UndoImportData, UndoImportError, UndoImportResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateTariffData, UpdateTariffError, UpdateTariffResponse, UploadImportData, UploadImportError, UploadImportResponse, VerifyOtpData, VerifyOtpError, VerifyOtpResponse } from '../types.gen';
+import { addProductPhoto, adminAudit, adminGetOrg, adminListOrgs, adminOverview, adminReviewOrg, applyImport, archiveProduct, bulkProducts, createPhotoLink, createProduct, createTariff, deleteProductPhoto, exportProducts, getFile, getHealth, getImport, getMe, getProduct, getTariff, importErrorsFile, listImports, listProducts, listTariffProducts, listTariffs, logout, lookupProducts, mapImport, type Options, orderProductPhotos, photoLinkInfo, photoLinkUpload, productsTemplate, quoteTariff, refreshSession, registerDevice, registerOrg, restoreProduct, revokePhotoLink, secondStepDemoCode, setTariffProducts, startOtp, switchOrg, undoImport, updateProduct, updateTariff, uploadImport, verifyOtp, verifySecondStep } from '../sdk.gen';
+import type { AddProductPhotoData, AddProductPhotoError, AddProductPhotoResponse, AdminAuditData, AdminAuditError, AdminAuditResponse, AdminGetOrgData, AdminGetOrgError, AdminGetOrgResponse, AdminListOrgsData, AdminListOrgsError, AdminListOrgsResponse, AdminOverviewData, AdminOverviewError, AdminOverviewResponse, AdminReviewOrgData, AdminReviewOrgError, AdminReviewOrgResponse, ApplyImportData, ApplyImportError, ApplyImportResponse, ArchiveProductData, ArchiveProductError, ArchiveProductResponse, BulkProductsData, BulkProductsError, BulkProductsResponse, CreatePhotoLinkData, CreatePhotoLinkError, CreatePhotoLinkResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateTariffData, CreateTariffError, CreateTariffResponse, DeleteProductPhotoData, DeleteProductPhotoError, DeleteProductPhotoResponse, ExportProductsData, ExportProductsError, ExportProductsResponse, GetFileData, GetHealthData, GetHealthError, GetHealthResponse, GetImportData, GetImportError, GetImportResponse, GetMeData, GetMeError, GetMeResponse, GetProductData, GetProductError, GetProductResponse, GetTariffData, GetTariffError, GetTariffResponse, ImportErrorsFileData, ImportErrorsFileError, ImportErrorsFileResponse, ListImportsData, ListImportsError, ListImportsResponse, ListProductsData, ListProductsError, ListProductsResponse, ListTariffProductsData, ListTariffProductsError, ListTariffProductsResponse, ListTariffsData, ListTariffsError, ListTariffsResponse, LogoutData, LogoutError, LogoutResponse, LookupProductsData, LookupProductsError, LookupProductsResponse, MapImportData, MapImportError, MapImportResponse, OrderProductPhotosData, OrderProductPhotosError, OrderProductPhotosResponse, PhotoLinkInfoData, PhotoLinkInfoError, PhotoLinkInfoResponse, PhotoLinkUploadData, PhotoLinkUploadError, PhotoLinkUploadResponse, ProductsTemplateData, ProductsTemplateError, ProductsTemplateResponse, QuoteTariffData, QuoteTariffError, QuoteTariffResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RegisterDeviceData, RegisterDeviceError, RegisterDeviceResponse, RegisterOrgData, RegisterOrgError, RegisterOrgResponse, RestoreProductData, RestoreProductError, RestoreProductResponse, RevokePhotoLinkData, RevokePhotoLinkError, RevokePhotoLinkResponse, SecondStepDemoCodeData, SecondStepDemoCodeError, SecondStepDemoCodeResponse, SetTariffProductsData, SetTariffProductsError, SetTariffProductsResponse, StartOtpData, StartOtpError, StartOtpResponse, SwitchOrgData, SwitchOrgError, SwitchOrgResponse, UndoImportData, UndoImportError, UndoImportResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateTariffData, UpdateTariffError, UpdateTariffResponse, UploadImportData, UploadImportError, UploadImportResponse, VerifyOtpData, VerifyOtpError, VerifyOtpResponse, VerifySecondStepData, VerifySecondStepError, VerifySecondStepResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -140,6 +140,189 @@ export const switchOrgMutation = (options?: Partial<Options<SwitchOrgData>>): Us
         }
     };
     return mutationOptions;
+};
+
+/**
+ * Админ платформы: код из приложения-аутентификатора (TOTP) — второй шаг входа
+ */
+export const verifySecondStepMutation = (options?: Partial<Options<VerifySecondStepData>>): UseMutationOptions<VerifySecondStepResponse, VerifySecondStepError, Options<VerifySecondStepData>> => {
+    const mutationOptions: UseMutationOptions<VerifySecondStepResponse, VerifySecondStepError, Options<VerifySecondStepData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await verifySecondStep({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const secondStepDemoCodeQueryKey = (options?: Options<SecondStepDemoCodeData>) => createQueryKey('secondStepDemoCode', options);
+
+/**
+ * Только демо: текущий код второго шага своего номера
+ */
+export const secondStepDemoCodeOptions = (options?: Options<SecondStepDemoCodeData>) => queryOptions<SecondStepDemoCodeResponse, SecondStepDemoCodeError, SecondStepDemoCodeResponse, ReturnType<typeof secondStepDemoCodeQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await secondStepDemoCode({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: secondStepDemoCodeQueryKey(options)
+});
+
+export const adminOverviewQueryKey = (options?: Options<AdminOverviewData>) => createQueryKey('adminOverview', options);
+
+/**
+ * Обзор: сколько магазинов в каждом статусе
+ */
+export const adminOverviewOptions = (options?: Options<AdminOverviewData>) => queryOptions<AdminOverviewResponse, AdminOverviewError, AdminOverviewResponse, ReturnType<typeof adminOverviewQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminOverview({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminOverviewQueryKey(options)
+});
+
+export const adminListOrgsQueryKey = (options?: Options<AdminListOrgsData>) => createQueryKey('adminListOrgs', options);
+
+/**
+ * Магазины: заявки на проверку (старые сверху) или все
+ */
+export const adminListOrgsOptions = (options?: Options<AdminListOrgsData>) => queryOptions<AdminListOrgsResponse, AdminListOrgsError, AdminListOrgsResponse, ReturnType<typeof adminListOrgsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminListOrgs({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminListOrgsQueryKey(options)
+});
+
+export const adminGetOrgQueryKey = (options: Options<AdminGetOrgData>) => createQueryKey('adminGetOrg', options);
+
+/**
+ * Карточка магазина: данные, владелец, история решений
+ */
+export const adminGetOrgOptions = (options: Options<AdminGetOrgData>) => queryOptions<AdminGetOrgResponse, AdminGetOrgError, AdminGetOrgResponse, ReturnType<typeof adminGetOrgQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminGetOrg({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminGetOrgQueryKey(options)
+});
+
+/**
+ * Решение по магазину: подтвердить, отклонить, заблокировать, вернуть
+ */
+export const adminReviewOrgMutation = (options?: Partial<Options<AdminReviewOrgData>>): UseMutationOptions<AdminReviewOrgResponse, AdminReviewOrgError, Options<AdminReviewOrgData>> => {
+    const mutationOptions: UseMutationOptions<AdminReviewOrgResponse, AdminReviewOrgError, Options<AdminReviewOrgData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminReviewOrg({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const adminAuditQueryKey = (options?: Options<AdminAuditData>) => createQueryKey('adminAudit', options);
+
+/**
+ * Журнал аудита (только чтение), новые сверху; фильтр по магазину
+ */
+export const adminAuditOptions = (options?: Options<AdminAuditData>) => queryOptions<AdminAuditResponse, AdminAuditError, AdminAuditResponse, ReturnType<typeof adminAuditQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adminAudit({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adminAuditQueryKey(options)
+});
+
+const createInfiniteParams = <K extends Pick<QueryKey<Options>[0], 'body' | 'headers' | 'path' | 'query'>>(queryKey: QueryKey<Options>, page: K) => {
+    const params = { ...queryKey[0] };
+    if (page.body) {
+        params.body = {
+            ...queryKey[0].body as any,
+            ...page.body as any
+        };
+    }
+    if (page.headers) {
+        params.headers = {
+            ...queryKey[0].headers,
+            ...page.headers
+        };
+    }
+    if (page.path) {
+        params.path = {
+            ...queryKey[0].path as any,
+            ...page.path as any
+        };
+    }
+    if (page.query) {
+        params.query = {
+            ...queryKey[0].query as any,
+            ...page.query as any
+        };
+    }
+    return params as unknown as typeof page;
+};
+
+export const adminAuditInfiniteQueryKey = (options?: Options<AdminAuditData>): QueryKey<Options<AdminAuditData>> => createQueryKey('adminAudit', options, true);
+
+/**
+ * Журнал аудита (только чтение), новые сверху; фильтр по магазину
+ */
+export const adminAuditInfiniteOptions = (options?: Options<AdminAuditData>) => {
+    const opts = infiniteQueryOptions<AdminAuditResponse, AdminAuditError, InfiniteData<AdminAuditResponse>, QueryKey<Options<AdminAuditData>>, number | Pick<QueryKey<Options<AdminAuditData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<AdminAuditData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    before: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await adminAudit({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: adminAuditInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
 };
 
 export const getMeQueryKey = (options?: Options<GetMeData>) => createQueryKey('getMe', options);
@@ -333,35 +516,6 @@ export const listProductsOptions = (options?: Options<ListProductsData>) => quer
     },
     queryKey: listProductsQueryKey(options)
 });
-
-const createInfiniteParams = <K extends Pick<QueryKey<Options>[0], 'body' | 'headers' | 'path' | 'query'>>(queryKey: QueryKey<Options>, page: K) => {
-    const params = { ...queryKey[0] };
-    if (page.body) {
-        params.body = {
-            ...queryKey[0].body as any,
-            ...page.body as any
-        };
-    }
-    if (page.headers) {
-        params.headers = {
-            ...queryKey[0].headers,
-            ...page.headers
-        };
-    }
-    if (page.path) {
-        params.path = {
-            ...queryKey[0].path as any,
-            ...page.path as any
-        };
-    }
-    if (page.query) {
-        params.query = {
-            ...queryKey[0].query as any,
-            ...page.query as any
-        };
-    }
-    return params as unknown as typeof page;
-};
 
 export const listProductsInfiniteQueryKey = (options?: Options<ListProductsData>): QueryKey<Options<ListProductsData>> => createQueryKey('listProducts', options, true);
 

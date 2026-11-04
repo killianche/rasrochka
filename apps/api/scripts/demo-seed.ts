@@ -3,8 +3,9 @@
 // +7 900 000-00-0N никуда не звонят (провайдер кода dev), названия, адреса и
 // ИНН — придуманы. Запись — через настоящий API, как человек в кабинете (вход
 // по коду, регистрация магазина, условия, загрузка Excel, товары, фото); чего
-// у API ещё нет (проверка магазина админом — E1.1б, сотрудники), — SQL
-// владельцем схемы.
+// у API ещё нет (сотрудники, выпуск кода второго шага админа — он только
+// командой на сервере), — SQL владельцем схемы. Магазины проверяет админ
+// платформы через API админки, как в кабинете.
 //   DEMO_API=http://127.0.0.1:3210 DEMO_PHOTOS=… MIGRATION_DATABASE_URL=… \
 //     tsx scripts/demo-seed.ts
 import { existsSync, readFileSync } from "node:fs";
@@ -12,6 +13,8 @@ import { join } from "node:path";
 import pg from "pg";
 import sharp from "sharp";
 import * as XLSX from "xlsx";
+import { parseDataKey, SecretBox } from "../src/crypto/secret-box";
+import { enrollAdmin } from "./admin-totp";
 
 const API = process.env.DEMO_API ?? "http://127.0.0.1:3210";
 const PHOTOS = process.env.DEMO_PHOTOS ?? "";
@@ -32,6 +35,7 @@ const PEOPLE = {
   viewer: { phone: "+79000000004", name: "Лейла Доскиева" },
   furnitureOwner: { phone: "+79000000005", name: "Магомед Цороев" },
   homeOwner: { phone: "+79000000006", name: "Зарема Куштова" },
+  admin: { phone: "+79000000007", name: "Ахмед Оздоев" },
 } satisfies Record<string, Person>;
 
 // ---------------------------------------------------------------- HTTP
@@ -621,14 +625,34 @@ try {
   }
   console.log(`== сотрудники: ${staff.length}`);
 
-  // Проверку магазинов делает админка платформы (E1.1б) — её ещё нет.
-  // «Дом и уют Карабулак» остаётся «На проверке».
-  await db.query(
-    "update orgs set status = 'active', verified_at = now() where id = any($1::uuid[])",
-    [[electro, furniture]],
+  // Админ платформы: роль и секрет второго шага — как команда admin-totp на
+  // сервере; дальше — настоящий вход: код SMS, код из приложения (в демо
+  // сервер показывает его на экране), решения через API админки.
+  // «Дом и уют Карабулак» остаётся «На проверке» — его подтверждают в демо.
+  const box = new SecretBox(parseDataKey(process.env.DATA_ENCRYPTION_KEY ?? ""));
+  const pool = new pg.Pool({ connectionString: ADMIN_URL, max: 1 });
+  try {
+    await enrollAdmin(pool, box, PEOPLE.admin.phone, "superadmin");
+  } finally {
+    await pool.end();
+  }
+  await db.query("update users set display_name = $2 where phone = $1", [
+    PEOPLE.admin.phone,
+    PEOPLE.admin.name,
+  ]);
+  const adminToken = await login(PEOPLE.admin);
+  const { code } = await call<{ code: string }>(
+    "GET",
+    "/auth/second-step/demo-code",
+    undefined,
+    adminToken,
   );
+  await call("POST", "/auth/second-step", { code }, adminToken);
+  for (const orgId of [electro, furniture]) {
+    await call("POST", `/admin/orgs/${orgId}/review`, { action: "approve" }, adminToken);
+  }
   console.log(
-    `== проверены: Электроника Назрань, Мебель Магас; на проверке — ${home ? "Дом и уют Карабулак" : ""}`,
+    `== админ ${PEOPLE.admin.phone}; проверены: Электроника Назрань, Мебель Магас; на проверке — ${home ? "Дом и уют Карабулак" : ""}`,
   );
 } finally {
   await db.end();

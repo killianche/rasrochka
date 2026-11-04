@@ -22,6 +22,9 @@ export async function buildOpenApi(): Promise<unknown> {
     DATABASE_URL: "postgres://app_api:unused@127.0.0.1:1/unused",
     JWT_SECRET: "openapi-generation-only-secret-0000000000",
     OTP_SECRET: "openapi-generation-only-secret-1111111111",
+    // Адрес демо-кода второго шага есть только в демо; в описании API он
+    // нужен, чтобы веб умел его показать. Рабочий сервер его не регистрирует.
+    TOTP_DEMO_ON_SCREEN: "1",
   });
   const pool = createPool(config.DATABASE_URL);
   const app = buildApp({ config, pool });

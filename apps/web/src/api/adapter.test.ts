@@ -56,12 +56,19 @@ describe("профиль из /v1/me", () => {
     expect(me.totpRequired).toBe(false);
   });
 
-  it("роль платформы и флаг TOTP — если сервер их пришлёт", () => {
-    const me = toMe(
-      meResponse({ role: null, platformRole: "moderator", totpRequired: true }) as never,
+  it("роль платформы действует только после второго шага", () => {
+    const waiting = toMe(
+      meResponse({ role: null, platformRole: "moderator", secondStep: "required" }) as never,
     );
-    expect(me.platformRole).toBe("moderator");
-    expect(me.totpRequired).toBe(true);
+    expect(waiting.platformRole).toBeNull();
+    expect(waiting.totpRequired).toBe(true);
+    const done = toMe(meResponse({ role: null, platformRole: "moderator" }) as never);
+    expect(done.platformRole).toBe("moderator");
+    expect(done.totpRequired).toBe(false);
+    const none = toMe(
+      meResponse({ role: null, platformRole: "moderator", secondStep: "not_enrolled" }) as never,
+    );
+    expect(none).toMatchObject({ platformRole: null, totpRequired: false, totpNotEnrolled: true });
   });
 
   it("незнакомая роль платформы не даёт доступа к админке", () => {

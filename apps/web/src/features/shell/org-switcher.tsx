@@ -88,7 +88,11 @@ export function OrgSwitcher({ compact = false }: { compact?: boolean }) {
             }}
           >
             {me.orgs.map((org) => (
-              <DropdownMenuRadioItem key={org.orgId} value={org.orgId}>
+              <DropdownMenuRadioItem
+                key={org.orgId}
+                value={org.orgId}
+                disabled={org.status === "blocked"}
+              >
                 <CardText
                   title={org.name}
                   subtitle={ORG_ROLE_LABEL[org.role]}

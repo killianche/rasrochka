@@ -1,0 +1,356 @@
+// Админка платформы (docs/12 §5, docs/08 §3): /v1/admin/overview, /orgs,
+// /orgs/:id, /orgs/:id/review, /audit. Данные читаются с поверхностью admin
+// (политики *_admin_read), статус магазина меняет только функция review_org.
+
+import {
+  adminAuditListSchema,
+  adminAuditQuerySchema,
+  adminOrgListSchema,
+  adminOrgReviewBodySchema,
+  adminOrgSchema,
+  adminOrgsQuerySchema,
+  adminOverviewSchema,
+} from "@rasrochka/contracts";
+import { sql } from "drizzle-orm";
+import type { onRequestHookHandler } from "fastify";
+import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
+import { z } from "zod";
+import { authOf } from "../auth/authenticate";
+import type { Db, DbTx } from "../db/client";
+import { withRlsContext } from "../db/rls";
+import { adminOf, REVIEWERS } from "../http/admin";
+import { ApiError, errorResponseSchema } from "../http/errors";
+import { BEARER } from "./auth";
+
+const AUDIT_PAGE = 50;
+const ORGS_LIMIT = 200;
+
+const errors = {
+  400: errorResponseSchema,
+  401: errorResponseSchema,
+  403: errorResponseSchema,
+  404: errorResponseSchema,
+};
+
+const idParams = z.object({ id: z.uuid() });
+
+const iso = (value: Date | string | null) =>
+  value === null ? null : new Date(value).toISOString();
+
+export const adminRoutes: FastifyPluginAsyncZod<{
+  authenticate: onRequestHookHandler;
+  db: Db;
+}> = async (app, { authenticate, db }) => {
+  app.addHook("onRequest", authenticate);
+
+  const asAdmin = <T>(userId: string, fn: (tx: DbTx) => Promise<T>) =>
+    withRlsContext(db, { userId, orgId: null, surface: "admin" }, fn);
+
+  app.get(
+    "/admin/overview",
+    {
+      schema: {
+        operationId: "adminOverview",
+        tags: ["admin"],
+        summary: "Обзор: сколько магазинов в каждом статусе",
+        security: BEARER,
+        response: { 200: adminOverviewSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const auth = authOf(request);
+      adminOf(auth);
+      return asAdmin(auth.userId, async (tx) => {
+        const { rows } = await tx.execute<{ status: string; n: number; oldest: Date | null }>(
+          sql`select status, count(*)::int as n,
+                     min(created_at) filter (where status = 'pending') as oldest
+                from orgs group by status`,
+        );
+        const count = (status: string) => rows.find((r) => r.status === status)?.n ?? 0;
+        return {
+          orgs: {
+            pending: count("pending"),
+            active: count("active"),
+            suspended: count("suspended"),
+            blocked: count("blocked"),
+            rejected: count("rejected"),
+          },
+          oldestPendingAt: iso(rows.find((r) => r.status === "pending")?.oldest ?? null),
+        };
+      });
+    },
+  );
+
+  app.get(
+    "/admin/orgs",
+    {
+      schema: {
+        operationId: "adminListOrgs",
+        tags: ["admin"],
+        summary: "Магазины: заявки на проверку (старые сверху) или все",
+        security: BEARER,
+        querystring: adminOrgsQuerySchema,
+        response: { 200: adminOrgListSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const auth = authOf(request);
+      adminOf(auth);
+      const { filter, q } = request.query;
+      const status = filter === "all" ? null : filter;
+      const like = q ? `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
+      return asAdmin(auth.userId, async (tx) => {
+        const { rows } = await tx.execute<OrgRow>(sql`
+          select o.id, o.name, o.kind, o.status, o.inn, o.address, o.created_at,
+                 w.user_id as owner_id, w.phone as owner_phone, w.display_name as owner_name
+            from orgs o
+            left join lateral (
+              select m.user_id, u.phone, u.display_name from org_members m
+                join users u on u.id = m.user_id
+               where m.org_id = o.id and m.role = 'owner' and m.status = 'active'
+               order by m.user_id limit 1) w on true
+           where (${status}::text is null or o.status = ${status})
+             and (${like}::text is null or o.name ilike ${like} or o.inn like ${like})
+           order by case when o.status = 'pending' then o.created_at end asc nulls last,
+                    o.created_at desc
+           limit ${ORGS_LIMIT}`);
+        return { items: rows.map(listItem) };
+      });
+    },
+  );
+
+  app.get(
+    "/admin/orgs/:id",
+    {
+      schema: {
+        operationId: "adminGetOrg",
+        tags: ["admin"],
+        summary: "Карточка магазина: данные, владелец, история решений",
+        security: BEARER,
+        params: idParams,
+        response: { 200: adminOrgSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const auth = authOf(request);
+      adminOf(auth);
+      return asAdmin(auth.userId, (tx) => orgCard(tx, request.params.id));
+    },
+  );
+
+  app.post(
+    "/admin/orgs/:id/review",
+    {
+      schema: {
+        operationId: "adminReviewOrg",
+        tags: ["admin"],
+        summary: "Решение по магазину: подтвердить, отклонить, заблокировать, вернуть",
+        security: BEARER,
+        params: idParams,
+        body: adminOrgReviewBodySchema,
+        response: { 200: adminOrgSchema, ...errors, 409: errorResponseSchema },
+      },
+    },
+    async (request) => {
+      const auth = authOf(request);
+      adminOf(auth, REVIEWERS);
+      const { action, reason } = request.body;
+      try {
+        return await asAdmin(auth.userId, async (tx) => {
+          await tx.execute(
+            sql`select public.review_org(${request.params.id}, ${action}, ${reason ?? null},
+                                         ${request.ip}::inet, ${auth.sessionId}::uuid)`,
+          );
+          return orgCard(tx, request.params.id);
+        });
+      } catch (error) {
+        const state = sqlState(error);
+        if (state === "P0002") throw new ApiError(404, "org.not_found", "Такого магазина нет");
+        if (state === "RS409") {
+          throw new ApiError(
+            409,
+            "org.review_conflict",
+            "Статус магазина уже другой — обновите карточку",
+          );
+        }
+        if (state === "22023") throw new ApiError(400, "request.invalid", "Проверьте причину");
+        if (state === "42501") {
+          throw new ApiError(
+            403,
+            "admin.review_forbidden",
+            "Решение не принято: нужен свежий второй шаг входа, и по своему магазину решает другой администратор",
+          );
+        }
+        throw error;
+      }
+    },
+  );
+
+  app.get(
+    "/admin/audit",
+    {
+      schema: {
+        operationId: "adminAudit",
+        tags: ["admin"],
+        summary: "Журнал аудита (только чтение), новые сверху; фильтр по магазину",
+        security: BEARER,
+        querystring: adminAuditQuerySchema,
+        response: { 200: adminAuditListSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const auth = authOf(request);
+      adminOf(auth);
+      const { orgId, before } = request.query;
+      return asAdmin(auth.userId, async (tx) => {
+        const { rows } = await tx.execute<{
+          id: string;
+          created_at: Date;
+          action: string;
+          entity: string;
+          entity_id: string | null;
+          meta: Record<string, unknown>;
+          phone: string | null;
+          display_name: string | null;
+          platform_role: string | null;
+          org_id: string | null;
+          org_name: string | null;
+        }>(sql`
+          select a.id, a.created_at, a.action, a.entity, a.entity_id, a.meta,
+                 u.phone, u.display_name, u.platform_role,
+                 o.id as org_id, o.name as org_name
+            from audit_log a
+            left join users u on u.id = a.actor_user_id
+            left join orgs o on o.id = coalesce(a.actor_org_id,
+                                                case when a.entity = 'org' then a.entity_id end)
+           where (${orgId ?? null}::uuid is null
+                  or a.actor_org_id = ${orgId ?? null}::uuid
+                  or (a.entity = 'org' and a.entity_id = ${orgId ?? null}::uuid))
+             and (${before ?? null}::bigint is null or a.id < ${before ?? null}::bigint)
+           order by a.id desc
+           limit ${AUDIT_PAGE + 1}`);
+        const page = rows.slice(0, AUDIT_PAGE);
+        return {
+          items: page.map((r) => ({
+            id: Number(r.id),
+            at: new Date(r.created_at).toISOString(),
+            action: r.action,
+            entity: r.entity,
+            entityId: r.entity_id,
+            actor: { phone: r.phone, displayName: r.display_name, platformRole: r.platform_role },
+            org: r.org_id && r.org_name ? { id: r.org_id, name: r.org_name } : null,
+            meta: r.meta ?? {},
+          })),
+          nextBefore: rows.length > AUDIT_PAGE ? Number(page.at(-1)?.id) : null,
+        };
+      });
+    },
+  );
+};
+
+type OrgRow = {
+  id: string;
+  name: string;
+  kind: "store" | "installment_company";
+  status: "pending" | "active" | "suspended" | "blocked" | "rejected";
+  inn: string | null;
+  address: string | null;
+  created_at: Date;
+  owner_id: string | null;
+  owner_phone: string | null;
+  owner_name: string | null;
+};
+
+function listItem(r: OrgRow) {
+  return {
+    id: r.id,
+    name: r.name,
+    kind: r.kind,
+    status: r.status,
+    inn: r.inn,
+    address: r.address,
+    createdAt: new Date(r.created_at).toISOString(),
+    owner:
+      r.owner_id && r.owner_phone
+        ? { userId: r.owner_id, phone: r.owner_phone, displayName: r.owner_name }
+        : null,
+  };
+}
+
+async function orgCard(tx: DbTx, id: string) {
+  const { rows } = await tx.execute<
+    OrgRow & {
+      phone: string | null;
+      review_note: string | null;
+      reviewed_at: Date | null;
+      verified_at: Date | null;
+      staff: number;
+      products: number;
+      tariffs: number;
+    }
+  >(sql`
+    select o.id, o.name, o.kind, o.status, o.inn, o.address, o.created_at, o.phone,
+           o.review_note, o.reviewed_at, o.verified_at,
+           w.user_id as owner_id, w.phone as owner_phone, w.display_name as owner_name,
+           (select count(*)::int from org_members m where m.org_id = o.id and m.status = 'active') as staff,
+           (select count(*)::int from products p where p.org_id = o.id and p.archived_at is null) as products,
+           (select count(*)::int from tariffs t where t.org_id = o.id) as tariffs
+      from orgs o
+      left join lateral (
+        select m.user_id, u.phone, u.display_name from org_members m
+          join users u on u.id = m.user_id
+         where m.org_id = o.id and m.role = 'owner' and m.status = 'active'
+         order by m.user_id limit 1) w on true
+     where o.id = ${id}`);
+  const row = rows[0];
+  if (row === undefined) throw new ApiError(404, "org.not_found", "Такого магазина нет");
+  const history = await tx.execute<{
+    created_at: Date;
+    action: string;
+    phone: string | null;
+    meta: Record<string, unknown>;
+  }>(sql`
+    select a.created_at, a.action, u.phone, a.meta from audit_log a
+      left join users u on u.id = a.actor_user_id
+     where a.entity = 'org' and a.entity_id = ${id}
+     order by a.id desc limit 50`);
+  // Тот же ИНН у заблокированного или отклонённого магазина — повод для
+  // проверки: блокировку можно пытаться обойти новой заявкой (ревью E1.1б).
+  const matches = row.inn
+    ? (
+        await tx.execute<{ id: string; name: string; status: OrgRow["status"] }>(sql`
+          select id, name, status from orgs
+           where inn = ${row.inn} and id <> ${id} and status in ('blocked', 'rejected')
+           order by created_at desc limit 10`)
+      ).rows
+    : [];
+  const text = (v: unknown) => (typeof v === "string" ? v : null);
+  return {
+    ...listItem(row),
+    phone: row.phone,
+    reviewNote: row.review_note,
+    reviewedAt: iso(row.reviewed_at),
+    verifiedAt: iso(row.verified_at),
+    counts: { staff: row.staff, products: row.products, tariffs: row.tariffs },
+    innMatches: matches,
+    history: history.rows.map((h) => ({
+      at: new Date(h.created_at).toISOString(),
+      action: h.action,
+      actorPhone: h.phone,
+      from: text(h.meta?.from),
+      to: text(h.meta?.to),
+      reason: text(h.meta?.reason),
+    })),
+  };
+}
+
+/** SQLSTATE ошибки PostgreSQL сквозь обёртки Drizzle (DrizzleQueryError.cause). */
+function sqlState(error: unknown): string | undefined {
+  let current: unknown = error;
+  for (let depth = 0; depth < 5 && current instanceof Error; depth++) {
+    const code = (current as { code?: unknown }).code;
+    if (typeof code === "string" && /^[0-9A-Z]{5}$/.test(code)) return code;
+    current = current.cause;
+  }
+  return undefined;
+}

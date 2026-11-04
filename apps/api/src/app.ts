@@ -13,6 +13,7 @@ import {
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
 import type pg from "pg";
+import { AdminStep } from "./auth/admin-step";
 import { authenticate, registerAuthDecorator } from "./auth/authenticate";
 import type { CaptchaVerifier } from "./auth/captcha";
 import type { OtpProvider } from "./auth/otp-provider";
@@ -29,6 +30,7 @@ import { errorHandler, notFoundHandler } from "./http/errors";
 import { registerRequestContext } from "./http/request-context";
 import { TRUSTED_PROXIES } from "./http/trust-proxy";
 import { createLogger } from "./logger";
+import { adminRoutes } from "./routes/admin";
 import { authRoutes } from "./routes/auth";
 import { fileRoutes } from "./routes/files";
 import { healthRoutes } from "./routes/health";
@@ -100,6 +102,7 @@ export function buildApp({
     callPollIntervalMs: auth?.callPollIntervalMs,
   });
   const requireAuth = authenticate({ db, tokens });
+  const adminStep = new AdminStep({ db, config, log: app.log });
 
   app.register(swagger, {
     openapi: {
@@ -121,7 +124,8 @@ export function buildApp({
   app.register(
     async (v1) => {
       await v1.register(healthRoutes, { pool });
-      await v1.register(authRoutes, { service, authenticate: requireAuth });
+      await v1.register(authRoutes, { service, adminStep, authenticate: requireAuth });
+      await v1.register(adminRoutes, { authenticate: requireAuth, db });
       await v1.register(meRoutes, { authenticate: requireAuth });
       await v1.register(orgRoutes, { authenticate: requireAuth });
       await v1.register(tariffRoutes, { authenticate: requireAuth });

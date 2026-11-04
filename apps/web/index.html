@@ -6,13 +6,8 @@
     <meta name="robots" content="noindex" />
     <link rel="icon" href="data:," />
     <title>Рассрочка — кабинет</title>
-    <script>
-      // Тема до первой отрисовки, чтобы не мигала: выбор человека или система.
-      try {
-        var theme = localStorage.getItem("rasrochka.theme");
-        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
-      } catch (e) {}
-    </script>
+    <!-- Тема до первой отрисовки; файлом, а не встроенным скриптом — из-за CSP. -->
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

@@ -45,18 +45,19 @@ export class MemoryStorage implements FileStorage {
 
 export async function startApp(
   t: TestDatabase,
-  extra: Partial<Pick<AppDeps, "photoFetcher">> = {},
+  extra: Partial<Pick<AppDeps, "photoFetcher">> & { env?: Record<string, string> } = {},
 ): Promise<{ app: App; codes: CapturedCodes; storage: MemoryStorage }> {
   const codes = new CapturedCodes();
   const storage = new MemoryStorage();
+  const { env, ...deps } = extra;
   const app = buildApp({
-    config: testConfig(t.appUrl),
+    config: testConfig(t.appUrl, env),
     pool: t.appPool,
     otpProvider: codes,
     captcha: null,
     auth: { callPollIntervalMs: 0 },
     storage,
-    ...extra,
+    ...deps,
   });
   await app.ready();
   return { app, codes, storage };

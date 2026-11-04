@@ -71,6 +71,20 @@
       "when": 1793732282333,
       "tag": "0009_photo_links_in_drizzle",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793774755906,
+      "tag": "0010_admin_review",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1793776632009,
+      "tag": "0011_admin_review_in_drizzle",
+      "breakpoints": true
     }
   ]
 }

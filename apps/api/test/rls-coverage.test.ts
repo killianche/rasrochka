@@ -14,6 +14,7 @@ const WITHOUT_RLS: Record<string, string> = {
   sessions: "модуль входа: вход и обновление токена — до контекста",
   devices: "модуль входа: регистрация push-токена своей сессии",
   otp_codes: "модуль входа: коды до появления пользователя",
+  admin_totp_attempts: "модуль входа: попытки второго шага админа до контекста (0010)",
   persons: "люди глобальны, доступ только через функции API (docs/11 §5)",
   person_phones: "телефоны людей — как persons (docs/11 §5)",
 };
@@ -64,6 +65,31 @@ describe("страж RLS", () => {
       .map((table) => table.name)
       .sort();
     expect(withoutRls).toEqual(Object.keys(WITHOUT_RLS).sort());
+  });
+
+  it("у каждой таблицы под RLS — ограничения Б-1: заблокированный магазин не читает, приостановленный не пишет", async () => {
+    // Политика считается, только если она ограничивающая и проверяет статус магазина.
+    const { rows } = await t.adminPool.query<{ name: string; restrictive: string[] }>(
+      `select c.relname as name,
+              coalesce(array_agg(p.polname::text order by p.polname)
+                         filter (where not p.polpermissive
+                                   and coalesce(pg_get_expr(p.polqual, p.polrelid), pg_get_expr(p.polwithcheck, p.polrelid))
+                                       ~ 'app_org_(open|writable)'), '{}') as restrictive
+         from pg_class c join pg_namespace n on n.oid = c.relnamespace
+         left join pg_policy p on p.polrelid = c.oid
+        where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relrowsecurity
+        group by c.relname`,
+    );
+    // audit_log — сознательно без ограничения (0010): запись «кто что смотрел» нужна и при «только чтении».
+    const missing = rows
+      .filter((r) => r.name !== "audit_log")
+      .filter((r) =>
+        ["delete", "insert", "open", "update"].some(
+          (k) => !r.restrictive.includes(`${r.name}_org_${k}`),
+        ),
+      )
+      .map((r) => r.name);
+    expect(missing).toEqual([]);
   });
 
   it("у каждой таблицы под RLS есть хотя бы одна политика", async () => {

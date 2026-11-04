@@ -135,17 +135,53 @@ describe("вход по коду", () => {
     expect(await screen.findByText(/424242/)).toBeInTheDocument();
   });
 
-  it("флаг totpRequired из /v1/me включает шаг второго фактора; без флага шага нет", async () => {
+  it("админ: после кода SMS — второй шаг (TOTP); верный код открывает админку", async () => {
     vi.mocked(api.startOtp).mockReturnValue(sdkOk(CODE_CHALLENGE));
     vi.mocked(api.verifyOtp).mockReturnValue(sdkOk(TOKENS));
-    vi.mocked(api.getMe).mockReturnValue(
-      sdkOk(meResponse({ role: null, orgs: [], platformRole: "superadmin", totpRequired: true })),
+    vi.mocked(api.getMe)
+      .mockReturnValueOnce(
+        sdkOk(
+          meResponse({ role: null, orgs: [], platformRole: "superadmin", secondStep: "required" }),
+        ),
+      )
+      .mockReturnValue(sdkOk(meResponse({ role: null, orgs: [], platformRole: "superadmin" })));
+    vi.mocked(api.secondStepDemoCode).mockReturnValue(
+      sdkFail(404, "route.not_found", "Такого адреса в API нет"),
+    );
+    vi.mocked(api.verifySecondStep).mockReturnValue(sdkOk({ platformRole: "superadmin" }));
+    vi.mocked(api.adminOverview).mockReturnValue(
+      sdkOk({
+        orgs: { pending: 1, active: 2, suspended: 0, blocked: 0, rejected: 0 },
+        oldestPendingAt: null,
+      }),
     );
     const { user } = renderApp("/login");
     await requestCode(user);
     await user.type(await codeField(), "123456");
 
-    expect(await screen.findByLabelText("Код из приложения")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { level: 1, name: "Магазины на проверке" })).toBeNull();
+    const field = await screen.findByLabelText("Код из приложения");
+    expect(screen.queryByRole("heading", { level: 1, name: "Обзор" })).toBeNull();
+    // В рабочем режиме демо-кода нет — и строки «Демо» нет.
+    expect(screen.queryByText(/Демо — код/)).toBeNull();
+    await user.type(field, "654321");
+    expect(api.verifySecondStep).toHaveBeenCalledWith(
+      expect.objectContaining({ body: { code: "654321" } }),
+    );
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Обзор" }, { timeout: 3000 }),
+    ).toBeInTheDocument();
+  });
+
+  it("демо: код второго шага на экране с пометкой «Демо»", async () => {
+    session.signIn(TOKENS);
+    vi.mocked(api.getMe).mockReturnValue(
+      sdkOk(
+        meResponse({ role: null, orgs: [], platformRole: "moderator", secondStep: "required" }),
+      ),
+    );
+    vi.mocked(api.secondStepDemoCode).mockReturnValue(sdkOk({ code: "112233", expiresInSec: 20 }));
+    renderApp("/");
+    expect(await screen.findByText("112233")).toBeInTheDocument();
+    expect(screen.getByText(/Демо — код из приложения/)).toBeInTheDocument();
   });
 });

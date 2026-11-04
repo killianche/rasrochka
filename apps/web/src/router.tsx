@@ -13,6 +13,11 @@ import {
 } from "@tanstack/react-router";
 import { SECTIONS, type SectionId } from "@/access/sections";
 import { session } from "@/api/session";
+import { AdminGate } from "@/features/admin/admin-gate";
+import { AdminAuditPage } from "@/features/admin/audit-page";
+import { AdminOrgPage } from "@/features/admin/org-page";
+import { AdminOrgsPage } from "@/features/admin/orgs-page";
+import { AdminOverviewPage } from "@/features/admin/overview-page";
 import { LoginPage } from "@/features/auth/login-page";
 import { CalculatorPage } from "@/features/calculator/calculator-page";
 import { RegisterStorePage } from "@/features/org/register-page";
@@ -81,6 +86,21 @@ const homeRoute = createRoute({
 
 /** Разделы, у которых уже есть свой экран; остальные — честная заглушка. */
 const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
+  "admin-overview": () => (
+    <AdminGate>
+      <AdminOverviewPage />
+    </AdminGate>
+  ),
+  "admin-orgs": () => (
+    <AdminGate>
+      <AdminOrgsPage />
+    </AdminGate>
+  ),
+  "admin-audit": () => (
+    <AdminGate>
+      <AdminAuditPage />
+    </AdminGate>
+  ),
   tariffs: () => <TariffsPage />,
   calculator: () => <CalculatorPage />,
   products: () => <ProductsPage />,
@@ -136,6 +156,19 @@ const editProductRoute = createRoute({
   },
 });
 
+const adminOrgRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/admin/orgs/$orgId",
+  component: function AdminOrg() {
+    const { orgId } = adminOrgRoute.useParams();
+    return (
+      <AdminGate>
+        <AdminOrgPage id={orgId} />
+      </AdminGate>
+    );
+  },
+});
+
 const editTariffRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/tariffs/$tariffId",
@@ -159,6 +192,7 @@ const routeTree = rootRoute.addChildren([
     importDoneRoute,
     photosRoute,
     editProductRoute,
+    adminOrgRoute,
   ]),
 ]);
 

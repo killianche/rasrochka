@@ -15,6 +15,7 @@ import { StateCard } from "@/components/states/state-card";
 import { buttonVariants } from "@/components/ui/button";
 import { productsWord } from "@/features/products/words";
 import { NoAccess } from "@/features/sections/no-access";
+import { useOrgWritable } from "@/features/shell/pending-org-notice";
 import { useCanEditTariffs } from "./access";
 import { formatPer100, parseRubles } from "./tariff-form";
 import { monthsWord } from "./words";
@@ -23,6 +24,8 @@ const EXAMPLE_PRICE_KOP = BigInt(parseRubles("45 990") ?? 0);
 
 export function TariffsPage() {
   const canEdit = useCanEditTariffs();
+  // Магазин «только для чтения» (отклонён, приостановлен): смотреть можно, добавлять — нет.
+  const writable = useOrgWritable();
   const tariffs = useQuery({ ...tariffsQueryOptions(), enabled: canEdit });
   if (!canEdit) return <NoAccess section={sectionById("tariffs")} />;
 
@@ -44,9 +47,11 @@ export function TariffsPage() {
           icon={Tags}
           title="Условий пока нет"
           action={
-            <Link to="/tariffs/new" className={buttonVariants({ variant: "primary" })}>
-              Создать условия
-            </Link>
+            writable ? (
+              <Link to="/tariffs/new" className={buttonVariants({ variant: "primary" })}>
+                Создать условия
+              </Link>
+            ) : null
           }
         >
           <p>
@@ -86,10 +91,12 @@ export function TariffsPage() {
               </li>
             ))}
           </ul>
-          <Link to="/tariffs/new" className={`${buttonVariants({ variant: "soft" })} self-start`}>
-            <Plus aria-hidden="true" />
-            Добавить условия
-          </Link>
+          {writable ? (
+            <Link to="/tariffs/new" className={`${buttonVariants({ variant: "soft" })} self-start`}>
+              <Plus aria-hidden="true" />
+              Добавить условия
+            </Link>
+          ) : null}
         </div>
       )}
     </Page>

@@ -6,8 +6,19 @@
 // ошибку можно разобрать по статусу и Retry-After (generated queryOptions
 // бросают только тело ошибки). Ключи кэша — сгенерированные (getMeQueryKey).
 import {
+  type AdminAuditResponse,
+  type AdminGetOrgResponse,
+  type AdminListOrgsData,
+  type AdminOverviewResponse,
+  type AdminReviewOrgData,
   type ApplyImportData,
   addProductPhoto,
+  adminAudit,
+  adminGetOrg,
+  adminGetOrgQueryKey,
+  adminListOrgs,
+  adminOverview,
+  adminReviewOrg,
   applyImport,
   archiveProduct,
   type BulkProductsData,
@@ -52,6 +63,7 @@ import {
   restoreProduct,
   revokePhotoLink,
   type StartOtpResponse,
+  secondStepDemoCode,
   setTariffProducts,
   startOtp,
   switchOrg,
@@ -62,6 +74,7 @@ import {
   updateTariff,
   uploadImport,
   verifyOtp,
+  verifySecondStep,
 } from "@rasrochka/api-client";
 import {
   type InfiniteData,
@@ -102,19 +115,42 @@ async function unwrap<T>(call: Promise<SdkResult<T>>): Promise<T> {
 
 let refreshing: Promise<string | null> | null = null;
 
+/** Магазин из токена закрыт: заблокирован (Б-1) или человек там больше не работает. */
+const LOST_ORG = new Set(["auth.org_blocked", "auth.org_forbidden"]);
+/** Почему пришлось забыть магазин при обновлении токена — покажет выбор магазина. */
+let lostOrgCode: string | null = null;
+
 /** Обновить access по refresh. null — сессии нет или она отозвана (тогда выходим). */
 export function refreshAccess(): Promise<string | null> {
   refreshing ??= (async () => {
     const refreshToken = session.refreshToken();
     if (refreshToken === null) return null;
-    const orgId = session.orgId();
-    try {
-      const tokens = await unwrap(
+    const refresh = (orgId: string | null) =>
+      unwrap(
         refreshSession({
           body: { refreshToken, ...(orgId === null ? {} : { orgId }) },
           throwOnError: false,
         }),
       );
+    try {
+      let tokens: Awaited<ReturnType<typeof refresh>>;
+      try {
+        tokens = await refresh(session.orgId());
+      } catch (error) {
+        // Магазин из прошлого входа закрыт (заблокирован или человека убрали):
+        // сессия цела — refresh не обменян, берём access без магазина, кабинет
+        // покажет выбор с пометкой, а не выкинет на вход.
+        if (
+          !(error instanceof ApiFailure) ||
+          !LOST_ORG.has(error.code ?? "") ||
+          session.orgId() === null
+        ) {
+          throw error;
+        }
+        session.setOrg(null);
+        lostOrgCode = error.code;
+        tokens = await refresh(null);
+      }
       session.signIn(tokens);
       return tokens.accessToken;
     } catch (error) {
@@ -175,15 +211,22 @@ export async function confirmLogin(otpId: string, code?: string): Promise<Confir
   return { status: "signed_in" };
 }
 
+/** Второй шаг входа админа (TOTP, docs/10 §4.2): код из приложения-аутентификатора. */
+export async function confirmTotp(code: string): Promise<void> {
+  await unwrap(verifySecondStep({ body: { code }, throwOnError: false }));
+}
+
 /**
- * Второй фактор админов (TOTP, docs/10 §4.2). Серверной части в фазе 0 нет:
- * экран есть и включается флагом из /v1/me, а проверка честно отвечает «пока нет».
+ * Только демо: текущий код второго шага своего номера (как код SMS на экране
+ * входа). В рабочем режиме адреса нет — null.
  */
-export async function confirmTotp(_code: string): Promise<never> {
-  throw new ApiFailure({
-    kind: "unsupported",
-    message: "Проверка кода из приложения пока не подключена на сервере",
-  });
+export async function demoTotpCode(): Promise<{ code: string; expiresInSec: number } | null> {
+  try {
+    return await unwrap(secondStepDemoCode({ throwOnError: false }));
+  } catch (error) {
+    if (error instanceof ApiFailure && (error.status === 404 || error.status === 403)) return null;
+    throw error;
+  }
 }
 
 export async function signOut(): Promise<void> {
@@ -219,44 +262,42 @@ export async function registerStore(input: StoreRegistration): Promise<string> {
 
 // ------------------------------------------------------------------ профиль
 
+export type OrgStatus = GetMeResponse["orgs"][number]["status"];
+
 export interface OrgMembership {
   orgId: string;
   name: string;
   role: OrgRole;
-  status: "pending" | "active" | "suspended" | "blocked";
+  status: OrgStatus;
+  /** Причина отказа или блокировки — сервер присылает только владельцу. */
+  reviewNote: string | null;
 }
 
 export interface Me extends Viewer {
+  /** Магазин из прошлого входа закрыт — почему (код ответа API); иначе нет поля. */
+  lostOrg?: string | null;
   userId: string;
   phone: string;
   displayName: string | null;
   orgs: OrgMembership[];
-  /**
-   * Нужен второй фактор (TOTP). В схеме /v1/me фазы 0 поля нет — тогда шаг
-   * пропускается; появится `totpRequired: true` — экран включится сам.
-   */
+  /** Нужен второй шаг (TOTP): без него роль платформы не действует. */
   totpRequired: boolean;
+  /** Роль платформы есть, а код второго шага ещё не выпущен на сервере. */
+  totpNotEnrolled: boolean;
 }
 
 function platformRoleOf(raw: unknown): PlatformRole | null {
   return PLATFORM_ROLES.find((role) => role === raw) ?? null;
 }
 
-/**
- * Ответ /v1/me → профиль. Роль платформы (users.platform_role) и флаг TOTP
- * схема пока не отдаёт: читаем их, если сервер начнёт присылать, иначе — нет.
- */
+/** Ответ /v1/me → профиль. Роль платформы действует только после второго шага. */
 export function toMe(data: GetMeResponse): Me {
-  const extra = data as GetMeResponse & {
-    platformRole?: unknown;
-    totpRequired?: unknown;
-    user: { platformRole?: unknown };
-  };
   const orgs: OrgMembership[] = data.orgs.map((org) => ({
     orgId: org.id,
     name: org.name,
     role: org.role,
     status: org.status,
+    reviewNote: org.reviewNote,
   }));
   const current = data.org;
   const activeOrg: ActiveOrg | null = current
@@ -270,8 +311,10 @@ export function toMe(data: GetMeResponse): Me {
     userId: data.user.id,
     phone: data.user.phone,
     displayName: data.user.displayName,
-    platformRole: platformRoleOf(extra.user.platformRole ?? extra.platformRole),
-    totpRequired: extra.totpRequired === true,
+    platformRole:
+      data.platform?.secondStep === "verified" ? platformRoleOf(data.platform.role) : null,
+    totpRequired: data.platform?.secondStep === "required",
+    totpNotEnrolled: data.platform?.secondStep === "not_enrolled",
     orgs,
     activeOrg,
   };
@@ -280,7 +323,96 @@ export function toMe(data: GetMeResponse): Me {
 export function meQueryOptions() {
   return queryOptions({
     queryKey: getMeQueryKey(),
-    queryFn: async ({ signal }) => toMe(await unwrap(getMe({ signal, throwOnError: false }))),
+    queryFn: async ({ signal }) => {
+      try {
+        const me = toMe(await unwrap(getMe({ signal, throwOnError: false })));
+        if (lostOrgCode === null) return me;
+        const lost = lostOrgCode;
+        lostOrgCode = null;
+        return { ...me, lostOrg: lost };
+      } catch (error) {
+        if (!(error instanceof ApiFailure) || !LOST_ORG.has(error.code ?? "")) throw error;
+        // Забываем магазин и берём access без него: кабинет покажет выбор
+        // магазина, где закрытый помечен, а не тупик «Нет доступа».
+        session.setOrg(null);
+        session.setAccess(null);
+        return {
+          ...toMe(await unwrap(getMe({ signal, throwOnError: false }))),
+          lostOrg: error.code,
+        };
+      }
+    },
+  });
+}
+
+// ------------------------------------------------------------------ админка платформы
+
+export type AdminOverview = AdminOverviewResponse;
+export type AdminOrg = AdminGetOrgResponse;
+export type AdminOrgFilter = NonNullable<NonNullable<AdminListOrgsData["query"]>["filter"]>;
+export type AdminReviewAction = AdminReviewOrgData["body"]["action"];
+export type AdminAuditPage = AdminAuditResponse;
+
+export function adminOverviewOptions() {
+  return queryOptions({
+    queryKey: ["admin", "overview"],
+    queryFn: ({ signal }) => unwrap(adminOverview({ signal, throwOnError: false })),
+  });
+}
+
+export function adminOrgsOptions(filter: AdminOrgFilter, q: string) {
+  return queryOptions({
+    queryKey: ["admin", "orgs", filter, q],
+    queryFn: async ({ signal }) =>
+      (
+        await unwrap(
+          adminListOrgs({
+            query: { filter, ...(q === "" ? {} : { q }) },
+            signal,
+            throwOnError: false,
+          }),
+        )
+      ).items,
+  });
+}
+
+export function adminOrgOptions(id: string) {
+  return queryOptions({
+    queryKey: adminGetOrgQueryKey({ path: { id } }),
+    queryFn: ({ signal }) => unwrap(adminGetOrg({ path: { id }, signal, throwOnError: false })),
+  });
+}
+
+export function reviewOrg(
+  id: string,
+  action: AdminReviewAction,
+  reason?: string,
+): Promise<AdminOrg> {
+  return unwrap(
+    adminReviewOrg({
+      path: { id },
+      body: { action, ...(reason === undefined ? {} : { reason }) },
+      throwOnError: false,
+    }),
+  );
+}
+
+export function adminAuditOptions(orgId: string | null) {
+  return infiniteQueryOptions({
+    queryKey: ["admin", "audit", orgId],
+    initialPageParam: null as number | null,
+    queryFn: ({ pageParam, signal }) =>
+      unwrap(
+        adminAudit({
+          query: {
+            ...(orgId === null ? {} : { orgId }),
+            ...(pageParam === null ? {} : { before: pageParam }),
+          },
+          signal,
+          throwOnError: false,
+        }),
+      ),
+    getNextPageParam: (last: AdminAuditPage) => last.nextBefore,
   });
 }
 

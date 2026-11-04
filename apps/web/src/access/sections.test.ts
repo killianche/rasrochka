@@ -43,7 +43,7 @@ describe("меню по ролям", () => {
   it("админ платформы без магазина видит только админку", () => {
     expect(ids(admin)).toEqual({
       cabinet: [],
-      admin: ["admin-orgs", "admin-people", "admin-notifications", "admin-audit"],
+      admin: ["admin-overview", "admin-orgs", "admin-people", "admin-notifications", "admin-audit"],
     });
   });
 
@@ -68,9 +68,9 @@ describe("доступ к разделу по адресу", () => {
 });
 
 describe("стартовая страница после входа", () => {
-  it("сотрудник — первый готовый раздел «Калькулятор» («Сегодня» ещё «скоро»), админ — магазины", () => {
+  it("сотрудник — первый готовый раздел «Калькулятор» («Сегодня» ещё «скоро»), админ — «Обзор»", () => {
     expect(homePath(seller)).toBe("/calculator");
-    expect(homePath(admin)).toBe("/admin/orgs");
+    expect(homePath(admin)).toBe("/admin");
     expect(homePath(adminWithShop)).toBe("/calculator");
   });
 

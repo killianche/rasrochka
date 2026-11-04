@@ -1,10 +1,13 @@
-// Второй фактор админов платформы (10 §4.2: «админам — плюс TOTP»). Экран
-// включается флагом totpRequired из /v1/me. Серверной проверки в фазе 0 нет —
-// адаптер честно отвечает «пока не подключена», а выйти можно всегда.
-import { useMutation } from "@tanstack/react-query";
+// Второй шаг входа админа платформы (10 §4.2: «админам — плюс TOTP»). Экран
+// включается, когда /v1/me отвечает secondStep = required. Код проверяет
+// сервер; после успеха профиль перечитывается и открывается админка.
+// В демо (только выдуманные данные) сервер отдаёт текущий код — он показан
+// под полем с пометкой «демо», как код SMS на экране входа. В рабочем режиме
+// адреса демо-кода нет и строки нет.
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
 import { useState } from "react";
-import { confirmTotp, signOut } from "@/api/adapter";
+import { confirmTotp, demoTotpCode, meQueryOptions, signOut } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
@@ -16,11 +19,22 @@ const TOTP_LENGTH = 6;
 
 export function TotpScreen() {
   const [code, setCode] = useState("");
+  const queryClient = useQueryClient();
   const verify = useMutation({
     mutationFn: (value: string) => confirmTotp(value),
     onError: () => setCode(""),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: meQueryOptions().queryKey }),
   });
-  const message = failureText(verify.error, 0);
+  // Код меняется раз в 30 секунд — перечитываем, пока экран открыт.
+  const demo = useQuery({
+    queryKey: ["second-step", "demo-code"],
+    queryFn: demoTotpCode,
+    refetchInterval: 5_000,
+    retry: false,
+  });
+  // 429: сколько ждать — из ответа сервера (без обратного отсчёта: окно 15 минут).
+  const wait = verify.error instanceof ApiFailure ? (verify.error.retryAfterSec ?? 60) : 0;
+  const message = failureText(verify.error, wait);
   const submit = (value: string) => {
     if (value.length === TOTP_LENGTH && !verify.isPending) verify.mutate(value);
   };
@@ -62,6 +76,12 @@ export function TotpScreen() {
             </InputOTPGroup>
           </InputOTP>
           {message ? <FormAlert>{message}</FormAlert> : null}
+          {demo.data ? (
+            <p className="self-start rounded-md bg-badge px-md py-xs text-small text-badge-ink">
+              Демо — код из приложения:{" "}
+              <span className="tabular text-small-strong">{demo.data.code}</span>
+            </p>
+          ) : null}
         </div>
         <div className="flex flex-col gap-md">
           <Button
