@@ -197,15 +197,29 @@
   `app_person_overdue`, `app_goods_forbidden`. Из 0000 —
   `contracts_sharia_guard`, `contracts_murabaha_guard`, `contracts_price_guard`,
   цепочка `contract_events`. Роль API в таблицы договора и платежей не пишет.
+- **Веб:** `/contracts` — `features/contracts/contracts-page.tsx`; `/contracts/new`
+  — `contract-new-page.tsx` (мастер; состояние до черновика — адрес страницы,
+  `contract-form.ts`); `/contracts/$contractId` — `contract-card-page.tsx`; общие
+  части (статус, итог, график, открыть PDF) — `parts.tsx`; поля условий — общие с
+  калькулятором `features/calculator/fields.tsx`; «Оформить договор» — в
+  `calculator-page.tsx`; договоры клиента и «Новый договор» — в
+  `features/clients/client-card-page.tsx`; запросы — `api/adapter.ts` (раздел
+  «договоры»); ленивая загрузка — `components/lazy-page.tsx`.
+- **Демо:** `apps/api/scripts/demo-seed.ts` (`seedContracts`: действует, ждёт
+  подтверждения, черновик, отменён; Цечоев — просрочка), сценарий —
+  `deploy/demo/landing/index.html`, проход — `apps/web/scripts/shots-e1-4.mjs`.
 - **Тесты:** `apps/api/test/contracts.test.ts` (сценарии, права, изоляция,
   гонка номеров, повтор взноса, PDF → текст и PNG первой страницы в
   `docs/shots/phase-1/e1-4/`), `apps/api/src/contracts/pricing.test.ts`
   (свойства, 3 000 условий), `schema-invariants.test.ts` (заморозка),
-  `rls.test.ts`, `permissions.test.ts`.
+  `rls.test.ts`, `permissions.test.ts`;
+  `apps/web/src/features/contracts/contracts-flow.test.tsx`;
+  `packages/api-client/src/configure.test.ts` (заголовок `Idempotency-Key`).
 - **Тексты:** `t.contracts` (мастер, список, карточка, журнал, пункты
   договора, шаблон PDF `t.contracts.pdf`), `t.api.contracts`,
   `t.domain.actionPhrase`. **Права:** `contracts.view`, `contracts.create`,
   `contracts.sign`, `contracts.cancel`, `contracts.overrideOverdue`,
+  `contracts.documents` (PDF с паспортом),
   `payments.record`. **Правила:** `CONTRACTS` (`packages/rules/src/contracts.ts`:
   подтверждение, паспорт, поручитель, лимиты, номер, запрещённые товары, срок
   ссылки), `ORG_STATUS_RULES.*.paymentsRecord`.

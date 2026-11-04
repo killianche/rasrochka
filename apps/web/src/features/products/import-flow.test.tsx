@@ -68,7 +68,7 @@ describe("загрузка из Excel", () => {
           status: "done",
           result: { created: 8, updated: 2, skipped: 2 },
           finishedAt: "2026-11-03T10:01:00.000Z",
-          undoUntil: "2026-11-04T10:01:00.000Z",
+          undoUntil: "2099-01-01T00:00:00.000Z",
         }),
       ),
     );

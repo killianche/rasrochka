@@ -6,12 +6,14 @@
 // ошибку можно разобрать по статусу и Retry-After (generated queryOptions
 // бросают только тело ошибки). Ключи кэша — сгенерированные (getMeQueryKey).
 import {
+  type ActivateContractData,
   type AdminAuditResponse,
   type AdminGetOrgResponse,
   type AdminListOrgsData,
   type AdminOverviewResponse,
   type AdminReviewOrgData,
   type ApplyImportData,
+  activateContract,
   addProductPhoto,
   adminAudit,
   adminGetOrg,
@@ -24,20 +26,27 @@ import {
   type BulkProductsData,
   bulkProducts,
   type CreateClientData,
+  type CreateContractDraftData,
+  cancelContract,
   configureApiClient,
   createClient,
+  createContractDraft,
   createPhotoLink,
   createProduct,
   createTariff,
   deleteProductPhoto,
   exportProducts,
   type GetClientResponse,
+  type GetContractResponse,
   type GetImportResponse,
   type GetMeResponse,
   type GetProductResponse,
   type GetTariffResponse,
   getClient,
   getClientQueryKey,
+  getContract,
+  getContractDocumentLink,
+  getContractQueryKey,
   getImport,
   getImportQueryKey,
   getMe,
@@ -48,10 +57,13 @@ import {
   getTariffQueryKey,
   importErrorsFile,
   type ListClientsResponse,
+  type ListContractsData,
+  type ListContractsResponse,
   type ListProductsData,
   type LookupPersonResponse,
   linkClient,
   listClients,
+  listContracts,
   listImports,
   listImportsQueryKey,
   listProducts,
@@ -63,6 +75,7 @@ import {
   lookupProducts,
   type MapImportData,
   mapImport,
+  markContractGoodsInspected,
   orderProductPhotos,
   photoLinkInfo,
   photoLinkUpload,
@@ -71,21 +84,29 @@ import {
   type RevealClientPassportResponse,
   refreshSession,
   registerOrg,
+  removeContractGuarantor,
   restoreProduct,
   revealClientPassport,
   revokePhotoLink,
+  type StartContractConfirmResponse,
   type StartOtpResponse,
   secondStepDemoCode,
+  setContractGuarantor,
   setTariffProducts,
+  signContractOnPaper,
+  startContractConfirm,
+  startContractSigning,
   startOtp,
   switchOrg,
   type UpdateProductData,
   type UpdateTariffData,
   undoImport,
   updateClientNote,
+  updateContractDraft,
   updateProduct,
   updateTariff,
   uploadImport,
+  verifyContractConfirm,
   verifyOtp,
   verifySecondStep,
 } from "@rasrochka/api-client";
@@ -809,4 +830,151 @@ export function revealPassport(id: string): Promise<PassportFull> {
 
 export function saveClientNote(id: string, note: string | null): Promise<ClientCard> {
   return unwrap(updateClientNote({ path: { personId: id }, body: { note }, throwOnError: false }));
+}
+
+// ------------------------------------------------------------------ договоры (E1.4, D-075)
+
+export type ContractCard = GetContractResponse;
+export type ContractListItem = ListContractsResponse["items"][number];
+export type ContractStatus = ContractCard["status"];
+export type ContractDraftBody = CreateContractDraftData["body"];
+export type ContractStatusFilter = NonNullable<NonNullable<ListContractsData["query"]>["status"]>;
+export type ContractConfirmStart = StartContractConfirmResponse;
+export type DownPaymentMethod = NonNullable<ActivateContractData["body"]["downPaymentMethod"]>;
+
+export const contractsKey = (q: string, status: ContractStatusFilter | null, personId?: string) =>
+  ["contracts", "list", q, status, personId ?? null] as const;
+
+/** Договоры магазина страницами; поиск и фильтр — на сервере. */
+export function contractsQueryOptions(
+  q: string,
+  status: ContractStatusFilter | null,
+  personId?: string,
+) {
+  return infiniteQueryOptions({
+    queryKey: contractsKey(q, status, personId),
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }) =>
+      unwrap(
+        listContracts({
+          query: {
+            offset: pageParam,
+            ...(q === "" ? {} : { q }),
+            ...(status === null ? {} : { status }),
+            ...(personId ? { personId } : {}),
+          },
+          signal,
+          throwOnError: false,
+        }),
+      ),
+    getNextPageParam: (last, pages) => {
+      const loaded = pages.reduce((n, p) => n + p.items.length, 0);
+      return loaded < last.total ? loaded : undefined;
+    },
+  });
+}
+
+export const contractKey = (id: string) => getContractQueryKey({ path: { id } });
+
+export function contractQueryOptions(id: string) {
+  return queryOptions({
+    queryKey: contractKey(id),
+    queryFn: ({ signal }) => unwrap(getContract({ path: { id }, signal, throwOnError: false })),
+  });
+}
+
+/** Черновик: новый (без id) или правка. Цену и график считает сервер ядром. */
+export function saveContractDraft(
+  id: string | null,
+  body: ContractDraftBody,
+): Promise<ContractCard> {
+  return id === null
+    ? unwrap(createContractDraft({ body, throwOnError: false }))
+    : unwrap(updateContractDraft({ path: { id }, body, throwOnError: false }));
+}
+
+export function setGuarantor(id: string, personId: string, relation: string | null) {
+  return unwrap(
+    setContractGuarantor({ path: { id, personId }, body: { relation }, throwOnError: false }),
+  );
+}
+
+export function removeGuarantor(id: string, personId: string) {
+  return unwrap(removeContractGuarantor({ path: { id, personId }, throwOnError: false }));
+}
+
+export function markGoodsInspected(id: string) {
+  return unwrap(markContractGoodsInspected({ path: { id }, throwOnError: false }));
+}
+
+/** Зафиксировать условия: сервер делает PDF, после этого черновик не правится. */
+export function startSigning(id: string) {
+  return unwrap(startContractSigning({ path: { id }, throwOnError: false }));
+}
+
+export function startConfirm(id: string): Promise<ContractConfirmStart> {
+  return unwrap(startContractConfirm({ path: { id }, throwOnError: false }));
+}
+
+export type ContractConfirmResult =
+  | { status: "confirmed"; contract: ContractCard }
+  | { status: "waiting"; retryInSec: number };
+
+/** Звонок клиента прошёл? 202 — ещё нет. У провайдера dev — код. */
+export async function verifyConfirm(
+  id: string,
+  otpId: string,
+  code?: string,
+): Promise<ContractConfirmResult> {
+  const body = await unwrap(
+    verifyContractConfirm({
+      path: { id },
+      body: { otpId, ...(code === undefined ? {} : { code }) },
+      throwOnError: false,
+    }),
+  );
+  if ("status" in body && body.status === "waiting") {
+    return { status: "waiting", retryInSec: body.retryInSec };
+  }
+  return { status: "confirmed", contract: body as ContractCard };
+}
+
+/** Фото подписанной бумаги — base64 уже уменьшенного снимка (resizePhoto). */
+export function signOnPaper(id: string, imageBase64: string): Promise<ContractCard> {
+  return unwrap(
+    signContractOnPaper({ path: { id }, body: { image: imageBase64 }, throwOnError: false }),
+  );
+}
+
+/** Ключ повтора взноса — один на договор, переживает перезагрузку вкладки. */
+export function downPaymentKey(id: string): string {
+  const name = `rasrochka:down:${id}`;
+  const saved = sessionStorage.getItem(name);
+  if (saved) return saved;
+  const key = crypto.randomUUID();
+  sessionStorage.setItem(name, key);
+  return key;
+}
+
+export function activate(id: string, method: DownPaymentMethod | null): Promise<ContractCard> {
+  return unwrap(
+    activateContract({
+      path: { id },
+      headers: { "idempotency-key": downPaymentKey(id) },
+      body: { downPaymentMethod: method },
+      throwOnError: false,
+    }),
+  );
+}
+
+export function cancelContractWithReason(id: string, reason: string): Promise<ContractCard> {
+  return unwrap(cancelContract({ path: { id }, body: { reason }, throwOnError: false }));
+}
+
+/** Ссылка на документ на 5 минут; открываем сразу, без сохранения. */
+export async function contractDocumentUrl(id: string, docId: string): Promise<string> {
+  const { url } = await unwrap(
+    getContractDocumentLink({ path: { id, docId }, throwOnError: false }),
+  );
+  return fileUrl(url);
 }

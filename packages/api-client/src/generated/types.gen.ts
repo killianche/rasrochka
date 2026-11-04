@@ -5019,9 +5019,6 @@ export type ActivateContractData = {
     body: {
         downPaymentMethod?: 'cash' | 'card_transfer' | null;
     };
-    headers: {
-        'idempotency-key': string;
-    };
     path: {
         id: string;
     };

@@ -1,6 +1,7 @@
 // Всё за входом. Пока /v1/me грузится — скелетон раскладки; ошибка — карточка
 // с «Повторить»; 401 после неудачного refresh — выход на страницу входа.
 // Дальше — шаг TOTP (если сервер просит), выбор магазина и меню по ролям.
+import { t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
@@ -65,8 +66,20 @@ function Frame({
   return (
     <div className="min-h-dvh bg-canvas text-ink lg:grid lg:grid-cols-[var(--spacing-sidebar)_minmax(0,1fr)]">
       {sidebar}
-      <main className="min-w-0 px-lg pt-xl pb-[calc(var(--space-xl)+var(--bottom-bar))] sm:px-xxl lg:py-xxl">
-        <div className="flex w-full max-w-content flex-col gap-xl">
+      {/* Первой в документе — «к содержимому»: клавиатура не проходит меню каждый раз. */}
+      <a
+        href="#main"
+        className="sr-only z-30 rounded-md bg-brand px-lg py-sm text-body-strong text-on-brand focus:not-sr-only focus:fixed focus:top-xs focus:left-xs"
+      >
+        {t.shell.skipToContent}
+      </a>
+      <main
+        id="main"
+        tabIndex={-1}
+        className="min-w-0 px-lg pt-xl pb-[calc(var(--space-xl)+var(--bottom-bar))] outline-none sm:px-xxl lg:py-xxl"
+      >
+        {/* Широкий экран (мастер договора: шаги, форма, итог) отмечен data-wide. */}
+        <div className="flex w-full max-w-content flex-col gap-xl has-[[data-wide]]:max-w-wide">
           <OfflineBanner {...(dataUpdatedAt === undefined ? {} : { dataUpdatedAt })} />
           {children}
         </div>

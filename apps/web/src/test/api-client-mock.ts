@@ -74,3 +74,21 @@ export const createClient = vi.fn();
 export const linkClient = vi.fn();
 export const revealClientPassport = vi.fn();
 export const updateClientNote = vi.fn();
+// Договоры (E1.4).
+export const listContracts = vi.fn();
+export const getContract = vi.fn();
+export const createContractDraft = vi.fn();
+export const updateContractDraft = vi.fn();
+export const setContractGuarantor = vi.fn();
+export const removeContractGuarantor = vi.fn();
+export const markContractGoodsInspected = vi.fn();
+export const startContractSigning = vi.fn();
+export const startContractConfirm = vi.fn();
+export const verifyContractConfirm = vi.fn();
+export const signContractOnPaper = vi.fn();
+export const activateContract = vi.fn();
+export const cancelContract = vi.fn();
+export const getContractDocumentLink = vi.fn();
+export const getContractQueryKey = (options: { path: { id: string } }) => [
+  { _id: "getContract", baseUrl: "http://localhost", path: options.path },
+];

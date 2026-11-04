@@ -889,6 +889,8 @@ export const signContractOnPaperMutation = (options?: Partial<Options<SignContra
 
 /**
  * Первый взнос и начало договора. Повтор с тем же Idempotency-Key не создаёт второй платёж
+ *
+ * Обязателен заголовок Idempotency-Key: UUID, один на договор (создаёт устройство). Без него — 400 contract.idempotency_required.
  */
 export const activateContractMutation = (options?: Partial<Options<ActivateContractData>>): UseMutationOptions<ActivateContractResponse, ActivateContractError, Options<ActivateContractData>> => {
     const mutationOptions: UseMutationOptions<ActivateContractResponse, ActivateContractError, Options<ActivateContractData>> = {

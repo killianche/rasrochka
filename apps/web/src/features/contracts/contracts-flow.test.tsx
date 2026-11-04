@@ -1,0 +1,276 @@
+// Мастер договора (E1.4): из калькулятора — товар и условия уже выбраны;
+// итог на экране — ядро до копейки, то же уходит на сервер; черновик на
+// сервере переживает перезагрузку; подтверждение кодом (провайдер dev) →
+// взнос с ключом повтора → «Договор оформлен». Клиент с просрочкой — плашка,
+// продавцу дальше нельзя.
+import * as api from "@rasrochka/api-client";
+import { formatRub, quoteTariff, schedule, tariffFromKop } from "@rasrochka/core";
+import { screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { session } from "@/api/session";
+import { PRESET, toBody } from "@/features/tariffs/tariff-form";
+import { meResponse, TOKENS } from "@/test/fixtures";
+import { renderApp } from "@/test/render-app";
+import { sdkOk } from "@/test/sdk";
+import { defaultFirstDue, encodeItems } from "./contract-form";
+
+vi.mock("@rasrochka/api-client", () => import("@/test/api-client-mock"));
+
+const SLOW = { timeout: 4000 };
+const PERSON = "0190a000-0000-7000-8000-0000000000d1";
+const CONTRACT = "0190a000-0000-7000-8000-0000000000f1";
+const tariff = {
+  ...(toBody(PRESET).body as NonNullable<ReturnType<typeof toBody>["body"]>),
+  id: "0190a000-0000-7000-8000-0000000000a9",
+  sort: 1,
+  productCount: 0,
+  updatedAt: "2026-11-03T10:00:00.000Z",
+};
+const CLIENT = {
+  id: PERSON,
+  lastName: "Котиев",
+  firstName: "Ислам",
+  middleName: null,
+  phone: "+79381234567",
+  passportMasked: "•••• ••0042",
+  createdAt: "2026-11-04T10:00:00.000Z",
+  birthDate: "1990-05-01",
+  address: null,
+  note: null,
+  createdHere: true,
+};
+const PRICE = 4_599_000;
+const TERM = tariff.terms[1] as number;
+const due = defaultFirstDue();
+const quote = quoteTariff(tariffFromKop(tariff), { price: BigInt(PRICE), termMonths: TERM });
+const rows = schedule(quote, due);
+
+function card(over: Record<string, unknown> = {}) {
+  return {
+    id: CONTRACT,
+    number: "А-000007",
+    status: "draft",
+    createdAt: "2026-11-04T10:00:00.000Z",
+    updatedAt: "2026-11-04T10:00:00.000Z",
+    activatedAt: null,
+    signedOn: null,
+    closedAt: null,
+    createdByName: null,
+    client: { ...CLIENT },
+    tariffId: tariff.id,
+    tariffName: tariff.name,
+    shariaProfile: "shafii",
+    priceKop: PRICE,
+    downKop: Number(quote.down),
+    financedKop: Number(quote.financed),
+    markupKop: Number(quote.markup),
+    totalKop: Number(quote.total),
+    remainingKop: Number(quote.remaining),
+    termMonths: TERM,
+    paymentDay: Number(due.slice(8)),
+    firstDueDate: due,
+    markupShareBp: null,
+    overdueKop: 0,
+    clauses: [],
+    goodsInspectedAt: null,
+    confirmationMethod: null,
+    confirmedByClient: false,
+    items: [
+      {
+        id: "0190a000-0000-7000-8000-0000000000e9",
+        productId: null,
+        name: "Samsung Galaxy A55",
+        serial: null,
+        qty: 1,
+        unitPriceKop: PRICE,
+        amountKop: PRICE,
+      },
+    ],
+    schedule: rows.map((r) => ({
+      seq: r.seq,
+      dueDate: r.due,
+      amountKop: Number(r.amount),
+      paidKop: 0,
+      status: "upcoming",
+    })),
+    guarantors: [],
+    signatures: [],
+    documents: [],
+    payments: [],
+    events: [],
+    ...over,
+  };
+}
+
+const rub = (kop: bigint) => new RegExp(formatRub(kop).replace(/[\s ]/g, "[\\s\\u00a0\\u202f]"));
+
+beforeEach(() => {
+  session.signIn(TOKENS);
+  vi.mocked(api.listTariffs).mockReturnValue(sdkOk({ items: [tariff] }));
+  vi.mocked(api.listClients).mockReturnValue(sdkOk({ items: [CLIENT], total: 1, pageSize: 50 }));
+  vi.mocked(api.getClient).mockReturnValue(sdkOk(CLIENT));
+  vi.mocked(api.listContracts).mockReturnValue(sdkOk({ items: [], total: 0, pageSize: 50 }));
+  vi.mocked(api.listProducts).mockReturnValue(sdkOk({ items: [], nextCursor: null }));
+});
+
+describe("мастер договора", () => {
+  it("из калькулятора: клиент → условия (итог = ядро) → черновик → проверка → код → взнос → «Договор оформлен»", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.createContractDraft).mockReturnValue(sdkOk(card(), 201));
+    vi.mocked(api.getContract).mockReturnValue(sdkOk(card()));
+    vi.mocked(api.markContractGoodsInspected).mockReturnValue(
+      sdkOk(card({ goodsInspectedAt: "2026-11-04T10:01:00.000Z" })),
+    );
+    const signing = card({
+      status: "awaiting_signature",
+      goodsInspectedAt: "2026-11-04T10:01:00.000Z",
+      documents: [
+        {
+          id: "0190a000-0000-7000-8000-0000000000c9",
+          kind: "contract_pdf",
+          createdAt: "2026-11-04T10:02:00.000Z",
+        },
+      ],
+    });
+    vi.mocked(api.startContractSigning).mockReturnValue(sdkOk(signing));
+    vi.mocked(api.startContractConfirm).mockReturnValue(
+      sdkOk({
+        method: "code",
+        otpId: "0190a000-0000-7000-8000-0000000000b9",
+        expiresInSec: 300,
+        clientPhoneMasked: "+7 ••• ••• ••-67",
+        devCode: "424242",
+      }),
+    );
+    const confirmed = { ...signing, confirmedByClient: true, confirmationMethod: "otp" };
+    vi.mocked(api.verifyContractConfirm).mockReturnValue(sdkOk(confirmed));
+    vi.mocked(api.activateContract).mockReturnValue(
+      sdkOk({ ...confirmed, status: "active", activatedAt: "2026-11-04T10:03:00.000Z" }),
+    );
+
+    const items = encodeItems([
+      { productId: null, name: "Samsung Galaxy A55", serial: null, qty: 1, unitPriceKop: PRICE },
+    ]);
+    const { user } = renderApp(
+      `/contracts/new?items=${encodeURIComponent(items ?? "")}&tariff=${tariff.id}&term=${TERM}&step=client`,
+    );
+    await user.click(await screen.findByRole("button", { name: /Котиев Ислам/ }, SLOW));
+    await user.click(await screen.findByRole("button", { name: "Дальше" }, SLOW));
+
+    // Условия: срок уже выбран, итог справа — ядро до копейки.
+    const summary = await screen.findByRole("complementary", { name: "График платежей" }, SLOW);
+    expect(within(summary).getByText(rub(quote.total))).toBeInTheDocument();
+    expect(within(summary).getByText(rub(quote.markup))).toBeInTheDocument();
+    expect(within(summary).getAllByText(rub(quote.regular)).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole("button", { name: "Дальше" }));
+    expect(api.createContractDraft).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          personId: PERSON,
+          tariffId: tariff.id,
+          termMonths: TERM,
+          downKop: Number(quote.down),
+          firstDueDate: due,
+          items: [
+            expect.objectContaining({ name: "Samsung Galaxy A55", unitPriceKop: PRICE, qty: 1 }),
+          ],
+        }),
+      }),
+    );
+
+    // Поручитель — без поручителя, дальше; проверка.
+    await user.click(await screen.findByRole("button", { name: "Дальше" }, SLOW));
+    const send = await screen.findByRole("button", { name: "Зафиксировать условия" }, SLOW);
+    expect(send).toBeDisabled();
+    await user.click(screen.getByRole("checkbox", { name: /Клиент видел товар/ }));
+    expect(api.markContractGoodsInspected).toHaveBeenCalled();
+    await user.click(await screen.findByRole("button", { name: "Зафиксировать условия" }));
+    expect(api.startContractSigning).toHaveBeenCalled();
+
+    // Подтверждение: у провайдера dev — код (на демо он показан).
+    expect(await screen.findByText("Демо: код 424242", undefined, SLOW)).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Код из сообщения"), "424242");
+    await user.click(screen.getByRole("button", { name: "Подтвердить" }));
+    expect(api.verifyContractConfirm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: { otpId: "0190a000-0000-7000-8000-0000000000b9", code: "424242" },
+      }),
+    );
+
+    // Взнос: ключ повтора в заголовке.
+    await user.click(await screen.findByRole("button", { name: "Наличными" }, SLOW));
+    expect(api.activateContract).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: { downPaymentMethod: "cash" },
+        headers: { "idempotency-key": expect.stringMatching(/^[0-9a-f-]{36}$/) },
+      }),
+    );
+    expect(await screen.findByText("Договор оформлен", undefined, SLOW)).toBeInTheDocument();
+  });
+
+  it("черновик на сервере: перезагрузка с ?draft= открывает проверку с тем же итогом", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
+    vi.mocked(api.getContract).mockReturnValue(sdkOk(card()));
+    renderApp(`/contracts/new?draft=${CONTRACT}`);
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Договор А-000007" }, SLOW),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Проверка" })).toBeInTheDocument();
+    expect(screen.getAllByText(rub(quote.total)).length).toBeGreaterThan(0);
+  });
+
+  it("клиент с просрочкой в этом магазине: плашка, продавцу дальше нельзя", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
+    vi.mocked(api.listContracts).mockReturnValue(
+      sdkOk({
+        items: [
+          {
+            id: CONTRACT,
+            number: "А-000001",
+            status: "active",
+            client: {
+              id: PERSON,
+              lastName: "Котиев",
+              firstName: "Ислам",
+              middleName: null,
+              phone: null,
+            },
+            totalKop: 2_000_000,
+            downKop: 0,
+            remainingKop: 1_500_000,
+            termMonths: 6,
+            nextDueDate: "2026-10-05",
+            overdueKop: 350_000,
+            createdAt: "2026-06-01T10:00:00.000Z",
+          },
+        ],
+        total: 1,
+        pageSize: 50,
+      }),
+    );
+    renderApp(`/contracts/new?client=${PERSON}&step=client`);
+    expect(
+      await screen.findByText("У клиента просрочка в вашем магазине", undefined, SLOW),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Оформить может только владелец магазина.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Дальше" })).toBeDisabled();
+  });
+
+  it("из карточки клиента без срока: срок — первый подходящий, «Дальше» сохраняет черновик", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
+    vi.mocked(api.createContractDraft).mockReturnValue(sdkOk(card(), 201));
+    vi.mocked(api.getContract).mockReturnValue(sdkOk(card()));
+    const items = encodeItems([
+      { productId: null, name: "Samsung Galaxy A55", serial: null, qty: 1, unitPriceKop: PRICE },
+    ]);
+    const { user } = renderApp(
+      `/contracts/new?client=${PERSON}&items=${encodeURIComponent(items ?? "")}&step=terms`,
+    );
+    const next = await screen.findByRole("button", { name: "Дальше" }, SLOW);
+    expect(next).toBeEnabled();
+    await user.click(next);
+    expect(api.createContractDraft).toHaveBeenCalledWith(
+      expect.objectContaining({ body: expect.objectContaining({ termMonths: tariff.terms[0] }) }),
+    );
+  });
+});

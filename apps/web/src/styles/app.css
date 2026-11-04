@@ -23,6 +23,8 @@
   --spacing-sidebar: 288px;
   --spacing-form: 400px;
   --spacing-content: 880px;
+  /* Широкие экраны: мастер договора — шаги, форма, итог и график. */
+  --spacing-wide: 1240px;
 
   /* Размеры экранов (D-073: в разметке — только имена). Товары, фото, загрузка: */
   --spacing-product-row: 80px;
@@ -63,6 +65,8 @@
   --spacing-client: 640px;
   --grid-template-columns-tariff-editor: minmax(0, 1fr) minmax(320px, 380px);
   --grid-template-columns-calculator: minmax(0, 1fr) minmax(320px, 400px);
+  /* Мастер договора: шаги, форма, итог и график (E1.4). */
+  --grid-template-columns-contract: minmax(200px, 220px) minmax(0, 1fr) minmax(320px, 380px);
   --grid-template-columns-term-row: 120px minmax(0, 1fr);
 }
 
@@ -252,4 +256,32 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Каркас index.html до загрузки JS (разбор 2026-11-04, угол 2): только токены. */
+.boot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-xl) var(--space-lg);
+  max-width: var(--spacing-content);
+}
+.boot-bar {
+  height: var(--size-touch);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.boot-line {
+  height: var(--space-xl);
+  width: 60%;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+.boot-line-short {
+  width: 35%;
+}
+.boot-card {
+  height: calc(var(--size-touch) * 4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }

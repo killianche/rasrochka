@@ -112,8 +112,9 @@ export const SECTIONS: readonly Section[] = [
   section("today", "cabinet", "/today", CalendarDays, "today.view"),
   section("calculator", "cabinet", "/calculator", Calculator, "tariffs.view"),
   section("contracts", "cabinet", "/contracts", FileText, "contracts.view"),
-  section("products", "cabinet", "/products", Package, "products.view"),
+  // У прилавка: калькулятор, договоры, клиенты — первые три (нижняя панель телефона).
   section("clients", "cabinet", "/clients", Users, "clients.view"),
+  section("products", "cabinet", "/products", Package, "products.view"),
   section("tariffs", "cabinet", "/tariffs", Tags, "tariffs.manage"),
   section("staff", "cabinet", "/staff", IdCard, "staff.manage"),
   section("reports", "cabinet", "/reports", ChartColumn, "reports.view"),

@@ -10,31 +10,63 @@ import {
   Outlet,
   type RouterHistory,
   redirect,
+  useSearch,
 } from "@tanstack/react-router";
 import { SECTIONS, type SectionId } from "@/access/sections";
 import { session } from "@/api/session";
+import { lazyPage } from "@/components/lazy-page";
 import { AdminGate } from "@/features/admin/admin-gate";
-import { AdminAuditPage } from "@/features/admin/audit-page";
-import { AdminOrgPage } from "@/features/admin/org-page";
-import { AdminOrgsPage } from "@/features/admin/orgs-page";
-import { AdminOverviewPage } from "@/features/admin/overview-page";
 import { LoginPage } from "@/features/auth/login-page";
 import { CalculatorPage } from "@/features/calculator/calculator-page";
 import { ClientCardPage } from "@/features/clients/client-card-page";
-import { ClientNewPage } from "@/features/clients/client-new-page";
 import { ClientsPage } from "@/features/clients/clients-page";
-import { RegisterStorePage } from "@/features/org/register-page";
-import { PhonePhotoPage } from "@/features/phone-photo/phone-photo-page";
-import { ImportPage } from "@/features/products/import-page";
-import { PhotosPage } from "@/features/products/photos-page";
-import { ProductEditorPage } from "@/features/products/product-editor";
-import { ProductsPage } from "@/features/products/products-page";
+import { validateWizardSearch } from "@/features/contracts/contract-form";
+import { ContractsPage } from "@/features/contracts/contracts-page";
 import { HomePage } from "@/features/sections/home-page";
 import { NotFoundPage } from "@/features/sections/not-found-page";
 import { SectionPage } from "@/features/sections/section-page";
 import { AppLayout } from "@/features/shell/app-layout";
-import { TariffEditorPage } from "@/features/tariffs/tariff-editor";
-import { TariffsPage } from "@/features/tariffs/tariffs-page";
+
+// Экраны, которые нужны не на старте (админка, загрузка Excel, фото, редакторы,
+// мастер договора), — отдельными кусками: первая загрузка на слабом телефоне
+// легче (разбор 2026-11-04, угол 2). Вход, калькулятор, клиенты и договоры —
+// сразу.
+const AdminAuditPage = lazyPage(() => import("@/features/admin/audit-page"), "AdminAuditPage");
+const AdminOrgPage = lazyPage(() => import("@/features/admin/org-page"), "AdminOrgPage");
+const AdminOrgsPage = lazyPage(() => import("@/features/admin/orgs-page"), "AdminOrgsPage");
+const AdminOverviewPage = lazyPage(
+  () => import("@/features/admin/overview-page"),
+  "AdminOverviewPage",
+);
+const ClientNewPage = lazyPage(() => import("@/features/clients/client-new-page"), "ClientNewPage");
+const ContractCardPage = lazyPage(
+  () => import("@/features/contracts/contract-card-page"),
+  "ContractCardPage",
+);
+const ContractNewPage = lazyPage(
+  () => import("@/features/contracts/contract-new-page"),
+  "ContractNewPage",
+);
+const RegisterStorePage = lazyPage(
+  () => import("@/features/org/register-page"),
+  "RegisterStorePage",
+);
+const PhonePhotoPage = lazyPage(
+  () => import("@/features/phone-photo/phone-photo-page"),
+  "PhonePhotoPage",
+);
+const ImportPage = lazyPage(() => import("@/features/products/import-page"), "ImportPage");
+const PhotosPage = lazyPage(() => import("@/features/products/photos-page"), "PhotosPage");
+const ProductEditorPage = lazyPage(
+  () => import("@/features/products/product-editor"),
+  "ProductEditorPage",
+);
+const ProductsPage = lazyPage(() => import("@/features/products/products-page"), "ProductsPage");
+const TariffEditorPage = lazyPage(
+  () => import("@/features/tariffs/tariff-editor"),
+  "TariffEditorPage",
+);
+const TariffsPage = lazyPage(() => import("@/features/tariffs/tariffs-page"), "TariffsPage");
 
 export interface RouterContext {
   queryClient: QueryClient;
@@ -108,6 +140,7 @@ const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
   calculator: () => <CalculatorPage />,
   products: () => <ProductsPage />,
   clients: () => <ClientsPage />,
+  contracts: () => <ContractsPage />,
 };
 
 const sectionRoutes = SECTIONS.map((section) =>
@@ -175,6 +208,27 @@ const clientRoute = createRoute({
   },
 });
 
+/** Мастер договора: выбор до черновика — в адресе, черновик — ?draft=… (D-075). */
+const newContractRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/contracts/new",
+  component: function NewContract() {
+    // Адрес разбирается здесь, а не validateSearch: схема поиска одного маршрута
+    // поменяла бы типы ссылок всего приложения.
+    const raw = useSearch({ strict: false }) as Record<string, unknown>;
+    return <ContractNewPage search={validateWizardSearch(raw)} />;
+  },
+});
+
+const contractRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/contracts/$contractId",
+  component: function ContractById() {
+    const { contractId } = contractRoute.useParams();
+    return <ContractCardPage key={contractId} id={contractId} />;
+  },
+});
+
 const adminOrgRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/admin/orgs/$orgId",
@@ -213,6 +267,8 @@ const routeTree = rootRoute.addChildren([
     editProductRoute,
     newClientRoute,
     clientRoute,
+    newContractRoute,
+    contractRoute,
     adminOrgRoute,
   ]),
 ]);

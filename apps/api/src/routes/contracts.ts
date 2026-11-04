@@ -916,15 +916,26 @@ export const contractRoutes: FastifyPluginAsyncZod<{
           tags: ["contracts"],
           summary:
             "Первый взнос и начало договора. Повтор с тем же Idempotency-Key не создаёт второй платёж",
+          description:
+            "Обязателен заголовок Idempotency-Key: UUID, один на договор (создаёт устройство). Без него — 400 contract.idempotency_required.",
           security: BEARER,
           params: contractIdParamsSchema,
-          headers: z.object({ "idempotency-key": z.uuid() }),
           body: contractActivateBodySchema,
           response: { 200: contractCardSchema, ...errors },
         },
       },
       async (request) => {
-        const key = request.headers["idempotency-key"];
+        // Заголовок не в схеме маршрута: сгенерированный клиент проверял бы его
+        // как объект, а получает Headers — и отказывал бы. Проверяем здесь.
+        const raw = request.headers["idempotency-key"];
+        const key = typeof raw === "string" ? raw.trim().toLowerCase() : "";
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(key)) {
+          throw new ApiError(
+            400,
+            "contract.idempotency_required",
+            t.api.contracts.idempotencyRequired,
+          );
+        }
         const id = request.params.id;
         return request
           .withRls(async (tx) => {

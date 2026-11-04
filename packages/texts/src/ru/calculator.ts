@@ -30,6 +30,8 @@ export const calculator = {
     hint: (min: string, max: string) => `Пусто — наименьший взнос. Можно от ${min} до ${max}`,
   },
   showClient: "Показать клиенту",
+  /** В мастер договора с тем же товаром и условиями (E1.4). */
+  issue: "Оформить договор",
   /** «5 платежей по 7 250 ₽» */
   paymentsEqual: (n: number, word: string, regular: string) => `${n} ${word} по ${regular}`,
   /** «4 платежа по 7 250 ₽ и последний 7 165 ₽» */

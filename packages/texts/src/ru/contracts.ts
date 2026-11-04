@@ -162,6 +162,7 @@ export const contracts = {
     offlineStep: "Нет сети: шаг не сохранится. Проверьте связь и нажмите «Повторить».",
   },
   summary: {
+    empty: "Итог и график появятся, когда выбраны товар и условия.",
     regular: (payment: string, n: number) => `${payment} × ${n}`,
     total: (sum: string) => `итого ${sum}`,
     price: "Цена товара",

@@ -1,15 +1,17 @@
 // Карточка клиента (08 §3 «Клиент»): инициалы вместо фото (D-049), ФИО,
 // телефон, паспорт маской — целиком по кнопке и с записью в журнал, заметка
 // магазина, договоры (появятся в E1.4). Чужих телефонов и адресов нет.
+import { formatRub } from "@rasrochka/core";
 import { formatDate, formatPhoneE164, t } from "@rasrochka/texts";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, FileText, UserX } from "lucide-react";
+import { ArrowLeft, ChevronRight, FileText, Plus, UserX } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { useCan, useRoleCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
 import {
   clientQueryOptions,
+  contractsQueryOptions,
   type PassportFull,
   revealPassport,
   saveClientNote,
@@ -23,6 +25,7 @@ import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
+import { StatusBadge } from "@/features/contracts/parts";
 import { fullName, initials } from "./client-form";
 
 /** Адреса разделов — из списка SECTIONS, у них тип string (как в «Товарах»). */
@@ -105,14 +108,7 @@ export function ClientCardPage({ id }: { id: string }) {
 
       <NoteBlock id={c.id} note={c.note} />
 
-      <section className="flex flex-col gap-md" aria-labelledby="contracts-title">
-        <h2 id="contracts-title" className="text-heading">
-          {t.clients.card.contracts}
-        </h2>
-        <StateCard icon={FileText} title={t.sections.contracts.empty.title}>
-          <p>{t.clients.card.contractsEmpty}</p>
-        </StateCard>
-      </section>
+      <ClientContracts personId={c.id} />
     </div>
   );
 }
@@ -240,5 +236,77 @@ function NoteBlock({ id, note }: { id: string; note: string | null }) {
         {t.clients.card.noteSave}
       </Button>
     </form>
+  );
+}
+
+/** Договоры клиента в этом магазине и «Новый договор» (клиент уже выбран). */
+function ClientContracts({ personId }: { personId: string }) {
+  const canCreate = useCan("contracts.create");
+  const contracts = useInfiniteQuery(contractsQueryOptions("", null, personId));
+  const items = contracts.data?.pages.flatMap((p) => p.items);
+  return (
+    <section className="flex flex-col gap-md" aria-labelledby="contracts-title">
+      <div className="flex flex-wrap items-center justify-between gap-md">
+        <h2 id="contracts-title" className="text-heading">
+          {t.clients.card.contracts}
+        </h2>
+        {canCreate ? (
+          <Link
+            to="/contracts/new"
+            search={{ client: personId, step: "goods" }}
+            className={buttonVariants({ variant: "primary" })}
+          >
+            <Plus className="size-icon-md" aria-hidden="true" />
+            {t.contracts.newContract}
+          </Link>
+        ) : null}
+      </div>
+      {items === undefined ? (
+        contracts.isError ? (
+          <ErrorState
+            error={contracts.error}
+            onRetry={() => void contracts.refetch()}
+            retrying={contracts.isFetching}
+          />
+        ) : (
+          <Spinner />
+        )
+      ) : items.length === 0 ? (
+        <StateCard icon={FileText} title={t.sections.contracts.empty.title}>
+          <p>{t.clients.card.contractsEmpty}</p>
+        </StateCard>
+      ) : (
+        <ul className="flex flex-col overflow-hidden rounded-lg bg-surface">
+          {items.map((k) => (
+            <li key={k.id} className="border-b border-hairline last:border-b-0">
+              <Link
+                to="/contracts/$contractId"
+                params={{ contractId: k.id }}
+                className="flex min-h-row items-center gap-md px-lg py-md hover:bg-surface-pressed"
+              >
+                <span className="flex min-w-0 flex-1 flex-col gap-xxs">
+                  <span className="flex flex-wrap items-center gap-sm">
+                    <span className="text-body-strong tabular">{k.number}</span>
+                    <StatusBadge status={k.status} />
+                  </span>
+                  <span
+                    className={
+                      k.overdueKop > 0
+                        ? "text-small text-danger-ink tabular"
+                        : "text-small text-mute tabular"
+                    }
+                  >
+                    {k.overdueKop > 0
+                      ? t.contracts.list.overdue(formatRub(BigInt(k.overdueKop)))
+                      : t.contracts.list.total_(formatRub(BigInt(k.totalKop)))}
+                  </span>
+                </span>
+                <ChevronRight className="size-icon-md shrink-0 text-mute" aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

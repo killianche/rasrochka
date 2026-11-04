@@ -21,11 +21,11 @@ describe("раскладка по ролям", () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
     renderApp("/today");
     const nav = await menu();
-    for (const name of ["Калькулятор", "Товары", "Клиенты"]) {
+    for (const name of ["Калькулятор", "Договоры", "Товары", "Клиенты"]) {
       expect(within(nav).getByRole("link", { name })).toBeInTheDocument();
     }
     // Разделы будущих этапов — в меню, но с меткой «скоро».
-    for (const name of ["Сегодня", "Договоры", "Отчёты"]) {
+    for (const name of ["Сегодня", "Отчёты"]) {
       expect(within(nav).getByRole("link", { name: `${name} скоро` })).toBeInTheDocument();
     }
     for (const name of ["Условия рассрочки", "Сотрудники", "Магазины на проверке", "Аудит"]) {
@@ -105,10 +105,9 @@ describe("состояния экрана", () => {
 
   it("раздела ещё нет — честное «скоро» и ссылки на то, что работает, а не «пока нет»", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
-    renderApp("/contracts");
-    expect(await pageTitle("Договоры")).toBeInTheDocument();
+    renderApp("/reports");
+    expect(await pageTitle("Отчёты")).toBeInTheDocument();
     expect(screen.getByText("Раздел скоро появится")).toBeInTheDocument();
-    expect(screen.queryByText("Договоров пока нет")).toBeNull();
     const working = screen.getByRole("navigation", { name: "Что уже работает" });
     expect(within(working).getByRole("link", { name: "Калькулятор" })).toHaveAttribute(
       "href",
@@ -116,7 +115,7 @@ describe("состояния экрана", () => {
     );
     // В меню будущий раздел помечен «скоро».
     const nav = await menu();
-    expect(within(nav).getByRole("link", { name: "Договоры скоро" })).toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: "Отчёты скоро" })).toBeInTheDocument();
   });
 
   it("загрузка — скелетон", async () => {
@@ -129,7 +128,7 @@ describe("состояния экрана", () => {
     vi.mocked(api.getMe)
       .mockReturnValueOnce(sdkFail(503, "internal", "Внутренняя ошибка сервера"))
       .mockReturnValue(sdkOk(meResponse({ role: "owner" })));
-    const { user } = renderApp("/contracts");
+    const { user } = renderApp("/reports");
     expect(await screen.findByText("Не удалось загрузить")).toBeInTheDocument();
     expect(screen.getByText("Сервер недоступен. Попробуйте через минуту")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Повторить" }));
@@ -213,19 +212,19 @@ describe("телефон: шапка в одну строку и нижняя п
       within(nav)
         .getAllByRole("link")
         .map((l) => l.textContent),
-    ).toEqual(["Калькулятор", "Товары", "Клиенты"]);
+    ).toEqual(["Калькулятор", "Договоры", "Клиенты"]);
     // В шапке — только магазин: ни темы, ни выхода.
     expect(screen.queryByRole("radio", { name: "Тёмная" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Выйти" })).toBeNull();
 
     await user.click(within(nav).getByRole("button", { name: "Ещё" }));
     const sheet = await screen.findByRole("dialog", { name: "Все разделы" });
-    expect(within(sheet).getByRole("link", { name: "Договоры скоро" })).toBeInTheDocument();
+    expect(within(sheet).getByRole("link", { name: "Отчёты скоро" })).toBeInTheDocument();
     expect(within(sheet).getByRole("radio", { name: "Тёмная" })).toBeInTheDocument();
     expect(within(sheet).getByRole("button", { name: "Выйти" })).toBeInTheDocument();
 
-    await user.click(within(sheet).getByRole("link", { name: "Договоры скоро" }));
-    expect(await pageTitle("Договоры")).toBeInTheDocument();
+    await user.click(within(sheet).getByRole("link", { name: "Отчёты скоро" }));
+    expect(await pageTitle("Отчёты")).toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "Все разделы" })).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
 // Настройка сгенерированного клиента: сеть подменена, проверяем, что уходит в
 // запросах и как клиент ведёт себя на 401.
 import { describe, expect, it } from "vitest";
-import { configureApiClient, getMe, refreshSession } from "./index";
+import { activateContract, configureApiClient, getMe, refreshSession } from "./index";
 
 const ME = {
   user: { id: "4cd6834e-9034-4c65-9f01-133bf987bc73", phone: "+79280000001", displayName: null },
@@ -138,5 +138,33 @@ describe("configureApiClient", () => {
     expect(response?.status).toBe(401);
     expect(refreshes).toBe(0);
     expect(server.seen).toHaveLength(1);
+  });
+});
+
+describe("заголовки запроса (E1.4)", () => {
+  it("Idempotency-Key доходит до сервера: проверка запроса в SDK его не отвергает", async () => {
+    const seen: (string | null)[] = [];
+    configureApiClient({
+      baseUrl: "http://api.test",
+      getAccessToken: () => "good",
+      refreshAccessToken: async () => null,
+      fetch: (async (input: Request) => {
+        seen.push(input.headers.get("idempotency-key"));
+        return Response.json(
+          { error: { code: "contract.not_found", message: "нет" } },
+          { status: 404 },
+        );
+      }) as typeof fetch,
+    });
+    const key = "0190a000-0000-4000-8000-0000000000aa";
+    const { error, response } = await activateContract({
+      path: { id: "0190a000-0000-4000-8000-0000000000bb" },
+      headers: { "idempotency-key": key },
+      body: { downPaymentMethod: "cash" },
+    });
+    // Ответ пришёл от «сервера» (404), а не отказ проверки до отправки.
+    expect(response?.status).toBe(404);
+    expect(error).toEqual({ error: { code: "contract.not_found", message: "нет" } });
+    expect(seen).toEqual([key]);
   });
 });
