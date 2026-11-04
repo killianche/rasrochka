@@ -8,6 +8,7 @@ import {
   DOWN_PAYMENT_METHODS,
 } from "@rasrochka/rules";
 import { z } from "zod";
+import { contractOperationSchema } from "./operations";
 import { MONEY_MAX_KOP } from "./tariffs";
 
 const isoDate = z.iso.date();
@@ -125,6 +126,8 @@ export const contractCardSchema = z.object({
   createdAt: isoDateTime,
   updatedAt: isoDateTime,
   activatedAt: isoDateTime.nullable(),
+  /** До какого момента договор можно отменить (сервер, CONTRACTS.cancelHours); иначе null. */
+  cancelUntil: isoDateTime.nullable(),
   signedOn: isoDate.nullable(),
   closedAt: isoDateTime.nullable(),
   createdByName: z.string().nullable(),
@@ -193,6 +196,7 @@ export const contractCardSchema = z.object({
       kind: z.enum([
         "contract_pdf",
         "schedule_pdf",
+        "return_act",
         "signed_scan",
         "pledge_agreement",
         "passport",
@@ -220,6 +224,8 @@ export const contractCardSchema = z.object({
       actorName: z.string().nullable(),
     }),
   ),
+  /** Операции после подписи (E1.9): отсрочка, досрочка, прощение, возврат. */
+  operations: z.array(contractOperationSchema),
 });
 export type ContractCard = z.infer<typeof contractCardSchema>;
 export type ContractListItem = z.infer<typeof contractListItemSchema>;

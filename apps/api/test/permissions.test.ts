@@ -22,6 +22,8 @@ import { createTestDatabase, type TestDatabase } from "./support/database";
  */
 const NO_ROUTES_YET: readonly OrgAction[] = [
   "contracts.overrideOverdue",
+  // Скидка при досрочке — проверка внутри «Досрочно» (E1.9, D-083), своего маршрута нет.
+  "contracts.discount",
   "reports.view",
   "org.reviewNote",
 ];

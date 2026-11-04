@@ -54,6 +54,10 @@ export async function seedEveryTable(admin: pg.Pool): Promise<void> {
        values ('${payment}', '${orgA}', '${contractA}', 710000, '2026-12-05', 'cash', 'merchant', 'confirmed', gen_random_uuid(), now());
      insert into payment_allocations (payment_id, installment_id, amount)
        select '${payment}', id, 710000 from installments where contract_id = '${contractA}' and seq = 1;
+     -- Оплачено по строке и договору = разнесения (страж сверки 0027 на коммите).
+     update installments set paid_amount = 710000 where contract_id = '${contractA}' and seq = 1;
+     update contracts set paid_total = 710000, remaining_total = installments_total - 710000
+      where id = '${contractA}';
      insert into hardship_requests (contract_id, person_id) values ('${contractA}', '${clientPerson}');
      insert into charity_ledger (org_id, kind, amount) values ('${orgA}', 'received', 50000);
      insert into delinquency_disputes (contract_id, opened_by_user_id, reason) values ('${contractA}', '${clientUser}', 'Синтетика');

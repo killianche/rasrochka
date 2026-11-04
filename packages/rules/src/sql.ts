@@ -6,6 +6,7 @@ import { BUSINESS_TIME } from "./business-time";
 import { CLIENT, CLIENT_ACTIONS } from "./client";
 import { CONTRACTS } from "./contracts";
 import { ADMIN_STEP, CLIENTS, PERSON_LOOKUP, PRODUCTS, REGISTRATION, REVIEW } from "./limits";
+import { CONTRACT_OPS, OPERATION_ACTION, OPERATION_REASONS } from "./operations";
 import { ORG_STATUS_RULES } from "./org-status";
 import { CASH, PAYMENTS } from "./payments";
 import { ORG_ACTION_NEEDS, ORG_ACTIONS, PLATFORM_ACTIONS } from "./permissions";
@@ -30,5 +31,6 @@ export function sqlRules() {
     clientActions: CLIENT_ACTIONS,
     businessTime: BUSINESS_TIME,
     staff: STAFF,
+    operations: { ...CONTRACT_OPS, reasons: OPERATION_REASONS, action: OPERATION_ACTION },
   };
 }

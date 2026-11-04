@@ -15,6 +15,7 @@ import { domain } from "./ru/domain";
 import { errors } from "./ru/errors";
 import { imports } from "./ru/imports";
 import { native } from "./ru/native";
+import { operations } from "./ru/operations";
 import { org } from "./ru/org";
 import { paymentDetails } from "./ru/paymentDetails";
 import { cash, payments, today } from "./ru/payments";
@@ -47,6 +48,7 @@ export const ru = {
   clients,
   contracts,
   payments,
+  operations,
   paymentDetails,
   staff,
   today,

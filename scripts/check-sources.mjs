@@ -6,6 +6,14 @@
 //
 // Миграции 0000–0021 — применённая история, их не правят: пояс из них убран
 // миграцией 0022 (функции переписаны), это проверяет тест API rules-sync.
+//
+// Второе правило (цикл 7, D-083): график (`installments`) и операции над
+// договором (`contract_adjustments`) пишут только функции базы из миграций —
+// там стражи «долг не растёт». `insert into` / `update` этих таблиц (SQL и
+// drizzle `.insert(installments)` / `.update(installments)`) в коде вне
+// db/migrations — ошибка. Тесты — можно: они доказывают, что база откажет.
+// Демо-сид моделирует «прошло время» мимо заморозки — только в
+// apps/api/scripts/demo-seed.ts и только строкой с пометкой `direct-write: демо`.
 //   node scripts/check-sources.mjs [путь]   — весь проект или только путь
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -50,6 +58,13 @@ const OWN_TODAY = [
   },
 ];
 const TODAY_FROZEN = /^db\/migrations\/00(0\d|1\d|2[0-4])_[a-z0-9_]+\.sql$/;
+/** Прямая запись в график и операции договора (D-083). */
+const DIRECT_WRITE = [
+  /\b(insert\s+into|update)\s+(public\.)?(installments|contract_adjustments)\b/gi,
+  /\.(insert|update)\(\s*(installments|contractAdjustments)\s*\)/g,
+];
+const DIRECT_WRITE_DEMO = "apps/api/scripts/demo-seed.ts";
+const DIRECT_WRITE_MARK = "direct-write: демо";
 const isTest = (rel) => /(^|\/)(test|tests|__tests__)\/|\.test\.[a-z]+$/.test(rel);
 
 /** Файлы репозитория (в Git и новые, кроме игнорируемых) — не node_modules и не окружения. */
@@ -72,7 +87,23 @@ for (const file of files(path.relative(ROOT, only) || ".")) {
   if (rel === SOURCE || FROZEN.test(rel) || rel === "pnpm-lock.yaml") continue;
   const lines = fs.readFileSync(file, "utf8").split("\n");
   const checkToday = !TODAY_FROZEN.test(rel) && !isTest(rel) && rel !== "scripts/check-sources.mjs";
+  const checkWrites =
+    !rel.startsWith("db/migrations/") && !isTest(rel) && rel !== "scripts/check-sources.mjs";
   lines.forEach((line, i) => {
+    if (checkWrites) {
+      const marked =
+        rel === DIRECT_WRITE_DEMO &&
+        [line, lines[i - 1] ?? "", lines[i - 2] ?? ""].some((l) => l.includes(DIRECT_WRITE_MARK));
+      for (const re of DIRECT_WRITE) {
+        for (const m of line.matchAll(re)) {
+          if (!marked) {
+            problems.push(
+              `${rel}:${i + 1}  «${m[0]}»: график и операции договора пишут только функции базы (миграции, D-083)`,
+            );
+          }
+        }
+      }
+    }
     for (const m of line.matchAll(ZONE)) {
       problems.push(`${rel}:${i + 1}  часовой пояс «${m[0]}» вне ${SOURCE}`);
     }
@@ -86,8 +117,10 @@ for (const file of files(path.relative(ROOT, only) || ".")) {
 if (problems.length > 0) {
   console.error(problems.join("\n"));
   console.error(
-    `\ncheck-sources: ${problems.length} нарушений. Пояс и «сегодня» — BUSINESS_TIME, businessToday(), businessDay() из @rasrochka/rules; в SQL — app_business_today(), app_business_day().`,
+    `\ncheck-sources: ${problems.length} нарушений. Пояс и «сегодня» — BUSINESS_TIME, businessToday(), businessDay() из @rasrochka/rules; в SQL — app_business_today(), app_business_day(). График и операции договора — функциями базы (contract_restructure, contract_waive…).`,
   );
   process.exit(1);
 }
-console.log("check-sources: часовой пояс — только в packages/rules");
+console.log(
+  "check-sources: часовой пояс — только в packages/rules; график и операции договора пишет только база",
+);

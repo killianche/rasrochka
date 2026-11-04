@@ -54,6 +54,16 @@ export const ORG_ACTIONS = {
   "contracts.sign": EDITORS,
   /** Отменить договор: черновик или 24 ч без платежей; продавец — только свой (03 §2). */
   "contracts.cancel": EDITORS,
+  /** Принять весь остаток досрочно (E1.9, D-083): это платёж — тем, кто принимает деньги. */
+  "contracts.earlyPayoff": TILL,
+  /** Скидка магазина при досрочке (ибра, HAL-51): решение в моменте — владелец. */
+  "contracts.discount": OWNER,
+  /** Отсрочка: новый график без роста долга (04 §7, HAL-60). */
+  "contracts.restructure": EDITORS,
+  /** Возврат товара: весь (расторжение) или уменьшение цены (арш, HAL-80/81). */
+  "contracts.return": OWNER,
+  /** Простить часть долга или весь остаток (садака; в рейтинг — «прощено магазином»). */
+  "contracts.forgive": OWNER,
   /** Оформить клиенту с просрочкой в этом магазине новый договор (HAL-61) — с причиной. */
   "contracts.overrideOverdue": OWNER,
   /** Принять деньги: первый взнос и платежи по графику (03 §2, D-076). */
@@ -106,6 +116,12 @@ export const ORG_ACTION_NEEDS = {
   "contracts.sign": "write",
   "contracts.cancel": "write",
   "contracts.overrideOverdue": "write",
+  // Досрочка — приём денег: приостановленный магазин принимает, как платёж.
+  "contracts.earlyPayoff": "paymentsRecord",
+  "contracts.discount": "write",
+  "contracts.restructure": "write",
+  "contracts.return": "write",
+  "contracts.forgive": "write",
   "payments.accept": "paymentsRecord",
   // Сторно увеличивает долг клиента — только магазину, который может менять
   // данные: приостановленный принимает платежи, но не сторнирует (ревью E1.5а, п. 9).

@@ -154,11 +154,10 @@ export function restructure(rows, { fromSeq, newCount, firstDue, paymentRound = 
   // Частично оплаченный (или прощённый) платёж закрываем на оплаченное и списанное, открытое — в новый график.
   const settled = (r) => r.paid + (r.waived ?? 0);
   const closedPartials = open.filter((r) => settled(r) > 0).map((r) => ({ ...r, amount: settled(r) }));
-  // Оставшиеся строки уже есть в базе — их номера не переписываем; новые идут после наибольшего,
-  // чтобы номера активных строк не повторялись (installments_active_seq), в т. ч. после
-  // разнесения «с конца» и сторно, когда оплачен поздний платёж при открытом раннем.
+  // Оставшиеся строки уже есть в базе — их номера не переписываем; новые идут после наибольшего
+  // номера всего графика: новый платёж не совпадает номером ни с одной прежней строкой (0027).
   const kept = [...keep, ...closedPartials];
-  const nextSeq = kept.reduce((m, r) => Math.max(m, r.seq), 0) + 1;
+  const nextSeq = rows.reduce((m, r) => Math.max(m, r.seq), 0) + 1; // после всех строк, включая перенесённые
   const fake = { termMonths: newCount, remaining: rest, ...split(rest, newCount, paymentRound) };
   const fresh = schedule(fake, firstDue).map((r, i) => ({ ...r, seq: nextSeq + i }));
   const before = rows.reduce((s, r) => s + r.amount, 0);

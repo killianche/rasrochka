@@ -288,6 +288,57 @@
   магазин, «я оплатил», «Сегодня», касса, инварианты базы, ночной пересчёт, блок
   «ревью E1.5а»); веб — `apps/web/src/features/today/payments-flow.test.tsx`.
 
+## Операции над договором (E1.9, D-083)
+
+Досрочное погашение со скидкой, отсрочка, прощение, уменьшение цены, возврат
+товара; отмена — из «Договоры» (E1.4), срок — с сервера. Главное правило:
+подписанная сумма графика не меняется, долг только уменьшается списанием.
+
+- **Правила:** `packages/rules/src/operations.ts` — `CONTRACT_OPERATIONS`,
+  `OPERATION_REASONS` (причины по виду), `OPERATION_ACTION` (вид → действие),
+  `CONTRACT_OPS` (пределы отсрочки, скидка — `contracts.discount`, лист для
+  печати, безнадёжный долг), `restructureFirstDueValid`, `restructureLastDueMax`,
+  `cancelDeadline`; действия `contracts.earlyPayoff`, `contracts.discount`,
+  `contracts.restructure`, `contracts.return`, `contracts.forgive`
+  (`permissions.ts`); в базе — `app_rule('operations.…')` (`sql.ts`).
+- **Ядро:** `packages/core/src/installments/operations.ts` — `earlyPayoff`,
+  `waiveFromEnd`, `returnFull`, `openSummary`; отсрочка —
+  `installments/restructure.ts` (учитывает списанное; новые номера — после всех
+  прежних); `openOf`/`remainingOf` (`allocate.ts`). Эталон — примеры 11–14
+  `docs/spec/installments.reference.mjs`, docs/04 §7.1.
+- **База:** `db/migrations/0027_contract_operations.sql` — стражи
+  `contract_children_frozen_guard` (новая версия графика, списание не
+  уменьшается), `contracts_waived_guard`, отложенная сверка
+  `app_contract_balance_check` (триггеры `installments_balance_guard`,
+  `contracts_balance_guard`, `contract_adjustments_balance_guard`),
+  `contract_adjustments_append_only`; функции `contract_early_payoff`,
+  `contract_restructure`, `contract_waive` (прощение, уменьшение цены),
+  `contract_return_full`, чтение `org_contract_operations`,
+  `client_contract_operations`; общие `app_operation_*`. Политика записи
+  `contract_adjustments_business` снята.
+- **Проверка в `pnpm check`:** `scripts/check-sources.mjs` — `insert`/`update`
+  в `installments` и `contract_adjustments` вне миграций — ошибка (тесты можно;
+  демо-сид — только строкой с пометкой `direct-write: демо`).
+- **API:** `apps/api/src/routes/operations.ts` —
+  `POST /v1/org/contracts/:id/operations/preview`, `…/early-payoff`,
+  `…/restructure`, `…/forgive`, `…/return` (`Idempotency-Key`,
+  `expectedRemainingKop`); лист PDF — `renderOperationSheet`
+  (`apps/api/src/contracts/pdf.ts`, общий шаблон с договором); карточка —
+  `cancelUntil`, `operations` (`routes/contracts.ts`); покупатель —
+  `operations` в `GET /v1/me/contracts/:id` (`routes/buyer.ts`); схемы —
+  `packages/contracts/src/operations.ts`.
+- **Тексты:** `t.operations` (`packages/texts/src/ru/operations.ts`: названия,
+  меню «Ещё», причины, «было / станет», итог, история, SMS, лист PDF, ошибки);
+  журнал — `t.contracts.events["contract.restructure"…]`; статусы
+  «Товар возвращён», «Прощён» — `t.contracts.status`.
+- **Тесты:** `packages/core/test/operations.test.ts` (примеры и свойства «долг
+  не растёт»), `installments.differential.test.ts` (ядро = эталон);
+  `apps/api/test/operations.test.ts` (отсрочка с частичной оплатой, повтор,
+  «договор изменился», пределы, досрочка со скидкой и сторно после, роли,
+  возврат после двух платежей, отмена в 23:59 и 24:01, покупатель видит;
+  база: прощённое не вернуть, сумма новой версии, прямая запись);
+  матрица изоляции — 5 строк; `packages/rules/src/rules.test.ts`.
+
 ## Бизнес-дата и часовой пояс (цикл 6)
 
 - **Один источник:** `packages/rules/src/business-time.ts` — `BUSINESS_TIME`

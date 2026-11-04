@@ -4,19 +4,27 @@ import {
   BUSINESS_TIME,
   businessDay,
   businessToday,
+  CONTRACT_OPERATIONS,
+  CONTRACTS,
   canClient,
+  cancelDeadline,
   canOrg,
   canPlatform,
   daysBetween,
   defaultFirstDue,
   findForbiddenWords,
   firstDueValid,
+  OPERATION_ACTION,
+  OPERATION_REASONS,
   ORG_ACTIONS,
   ORG_ROLES,
   ORG_STATUS_RULES,
   orgCan,
   PLATFORM_ACTIONS,
   PLATFORM_ROLES,
+  reasonNeedsText,
+  restructureFirstDueValid,
+  restructureLastDueMax,
   sqlRules,
 } from "./index";
 
@@ -121,5 +129,35 @@ describe("бизнес-время (04 §10)", () => {
 
   it("пояс уходит в базу вместе с правилами", () => {
     expect((sqlRules().businessTime as { timeZone: string }).timeZone).toBe(BUSINESS_TIME.timeZone);
+  });
+});
+
+describe("операции над договором (D-083)", () => {
+  it("первая дата отсрочки: от завтра до 90 дней, число 1–28", () => {
+    expect(restructureFirstDueValid("2026-11-06", "2026-11-05")).toBe(true);
+    expect(restructureFirstDueValid("2026-11-05", "2026-11-05")).toBe(false);
+    expect(restructureFirstDueValid("2027-02-03", "2026-11-05")).toBe(true);
+    expect(restructureFirstDueValid("2027-02-04", "2026-11-05")).toBe(false);
+    expect(restructureFirstDueValid("2026-11-29", "2026-11-05")).toBe(false);
+    expect(restructureFirstDueValid("5 декабря", "2026-11-05")).toBe(false);
+  });
+
+  it("последняя дата отсрочки — не позже прежней + 12 месяцев, через год", () => {
+    expect(restructureLastDueMax("2027-05-05")).toBe("2028-05-05");
+    expect(restructureLastDueMax("2026-12-28")).toBe("2027-12-28");
+  });
+
+  it("срок отмены — начало + cancelHours, без пояса", () => {
+    expect(cancelDeadline("2026-11-04T21:05:00.000Z", CONTRACTS.cancelHours)).toBe(
+      "2026-11-05T21:05:00.000Z",
+    );
+  });
+
+  it("каждой операции — действие из ORG_ACTIONS и причины с «другое»", () => {
+    for (const op of CONTRACT_OPERATIONS) {
+      expect(ORG_ACTIONS[OPERATION_ACTION[op]]).toBeDefined();
+      expect(OPERATION_REASONS[op]).toContain("other");
+      expect(reasonNeedsText("other")).toBe(true);
+    }
   });
 });

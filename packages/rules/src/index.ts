@@ -2,6 +2,7 @@ export * from "./business-time";
 export * from "./client";
 export * from "./contracts";
 export * from "./limits";
+export * from "./operations";
 export * from "./org-status";
 export * from "./payments";
 export * from "./permissions";

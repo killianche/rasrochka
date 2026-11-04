@@ -51,11 +51,13 @@ export function restructure(
   const closedPartials = open
     .filter((r) => r.paid + (r.waived ?? 0n) > 0n)
     .map((r) => ({ ...r, amount: r.paid + (r.waived ?? 0n) }));
-  // Оставшиеся строки уже есть в базе — номера не переписываем; новые идут после наибольшего,
-  // чтобы номера активных строк не повторялись (installments_active_seq), в т. ч. после
-  // разнесения «с конца» и сторно, когда оплачен поздний платёж при открытом раннем.
+  // Оставшиеся строки уже есть в базе — номера не переписываем; новые идут после
+  // наибольшего номера всего графика, включая перенесённые строки: номер новой
+  // версии не совпадает ни с одной строкой прежней — база отличает «осталась как
+  // была» от «новый платёж» (0027), номера активных строк не повторяются
+  // (installments_active_seq), в т. ч. после разнесения «с конца» и сторно.
   const kept = [...keep, ...closedPartials];
-  const nextSeq = kept.reduce((m, r) => Math.max(m, r.seq), 0) + 1;
+  const nextSeq = rows.reduce((m, r) => Math.max(m, r.seq), 0) + 1;
   const parts = split(rest, newCount, paymentRound);
   const fresh = schedule({ termMonths: newCount, remaining: rest, ...parts }, firstDue).map(
     (r, i) => ({ ...r, seq: nextSeq + i }),

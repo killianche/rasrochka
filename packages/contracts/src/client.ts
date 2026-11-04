@@ -4,6 +4,7 @@
 import { CLIENT, PAYMENT_DETAILS, REVERSE_REASONS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { z } from "zod";
+import { contractOperationSchema } from "./operations";
 import { paymentMethodSchema, paymentStatusSchema } from "./payments";
 
 const isoDate = z.iso.date();
@@ -162,6 +163,8 @@ export const clientContractCardSchema = clientContractRowSchema.extend({
   ),
   payments: z.array(clientPaymentSchema),
   documents: z.array(z.object({ id: z.uuid(), kind: z.string(), createdAt: isoDateTime })),
+  /** Что магазин сделал с договором после подписи (E1.9): история покупателя. */
+  operations: z.array(contractOperationSchema),
   /** Раскрытие условий (08 §1.2, E1.6г): то, что показывает экран подтверждения. */
   terms: z.object({
     shariaProfile: z.string(),

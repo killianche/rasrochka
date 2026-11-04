@@ -73,16 +73,19 @@ export function contractPdfLines(input: ContractPdfInput): string[] {
   ];
 }
 
-/** PDF договора: товар, цена, график, условия, поручители, подписи. */
-export async function renderContractPdf(input: ContractPdfInput): Promise<Buffer> {
-  if (input.items.some((i) => isForbiddenGoods(i.name))) {
-    throw new Error("в договоре товар, который нельзя продать в рассрочку");
-  }
+type Party = { name: string };
+
+/**
+ * Шаблон документа договора: A4, Inter, заголовок, абзацы, таблицы, подписи и
+ * подвал «договор № · страница». Один на PDF договора и листы операций (E1.9):
+ * тот же вид бумаги у договора, нового графика и акта возврата.
+ */
+function template(title: string, footerNumber: string) {
   const doc = new PDFDocument({
     size: "A4",
     margins: { top: MARGIN, bottom: MARGIN + 16, left: MARGIN, right: MARGIN },
     bufferPages: true,
-    info: { Title: P.title(input.number), Producer: "Rassrochka", Creator: "Rassrochka" },
+    info: { Title: title, Producer: "Rassrochka", Creator: "Rassrochka" },
   });
   doc.registerFont("regular", FONT_REGULAR);
   doc.registerFont("bold", FONT_BOLD);
@@ -139,30 +142,93 @@ export async function renderContractPdf(input: ContractPdfInput): Promise<Buffer
     doc.moveDown(0.4);
   };
 
-  doc.font("bold").fontSize(14).text(P.title(input.number), left, MARGIN, { width });
+  /** «Продавец: …», «Покупатель: …» — жирная подпись и текст в строку. */
+  const party = (label: string, text: string) => {
+    doc.font("bold").fontSize(10).text(`${label}: `, left, undefined, { width, continued: true });
+    doc.font("regular").text(text);
+    doc.moveDown(0.2);
+  };
+
+  /** Подписи — блоком, не разрывая страницу. */
+  const signatures = (signers: readonly (readonly [string, string])[]) => {
+    const blockH = 28 + signers.length * 40;
+    if (doc.y + blockH > doc.page.height - doc.page.margins.bottom) doc.addPage();
+    h(P.signatures);
+    for (const [role, name] of signers) {
+      const y = doc.y + 18;
+      doc
+        .font("regular")
+        .fontSize(9.5)
+        .text(`${role}: ${name}`, left, doc.y, { width: width * 0.5 });
+      doc
+        .moveTo(left + width * 0.55, y)
+        .lineTo(left + width, y)
+        .lineWidth(0.5)
+        .strokeColor("#333333")
+        .stroke();
+      doc
+        .fontSize(8)
+        .fillColor("#666666")
+        .text(P.signLine, left + width * 0.55, y + 3, { width: width * 0.45 });
+      doc.fillColor("#000000");
+      doc.x = left;
+      doc.y = y + 18;
+    }
+  };
+
+  const finish = () => {
+    const range = doc.bufferedPageRange();
+    for (let i = range.start; i < range.start + range.count; i++) {
+      doc.switchToPage(i);
+      const y = doc.page.height - MARGIN;
+      doc.page.margins.bottom = 0;
+      doc
+        .font("regular")
+        .fontSize(8)
+        .fillColor("#666666")
+        .text(P.footer(footerNumber), left, y, { width: width / 2, lineBreak: false })
+        .text(P.page(i - range.start + 1, range.count), left + width / 2, y, {
+          width: width / 2,
+          align: "right",
+          lineBreak: false,
+        });
+    }
+    doc.end();
+    return done;
+  };
+
+  doc.font("bold").fontSize(14).text(title, left, MARGIN, { width });
   doc.moveDown(0.2);
+  return { doc, h, para, table, party, signatures, finish };
+}
+
+/** PDF договора: товар, цена, график, условия, поручители, подписи. */
+export async function renderContractPdf(input: ContractPdfInput): Promise<Buffer> {
+  if (input.items.some((i) => isForbiddenGoods(i.name))) {
+    throw new Error("в договоре товар, который нельзя продать в рассрочку");
+  }
+  const { doc, h, para, table, party, signatures, finish } = template(
+    P.title(input.number),
+    input.number,
+  );
+  const left = MARGIN;
+  const width = doc.page.width - MARGIN * 2;
   para(P.date(formatDate(input.date)));
 
   doc.moveDown(0.6);
-  doc.font("bold").fontSize(10).text(`${P.seller}: `, { continued: true });
-  doc
-    .font("regular")
-    .text(
-      P.sellerLine(input.seller.name, input.seller.inn, input.seller.address, input.seller.phone),
-    );
-  doc.moveDown(0.2);
-  doc.font("bold").text(`${P.buyer}: `, { continued: true });
-  doc
-    .font("regular")
-    .text(
-      P.buyerLine(
-        input.buyer.name,
-        input.buyer.birthDate ? formatDate(input.buyer.birthDate) : null,
-        input.buyer.passport,
-        input.buyer.phone,
-      ),
-    );
-
+  party(
+    P.seller,
+    P.sellerLine(input.seller.name, input.seller.inn, input.seller.address, input.seller.phone),
+  );
+  party(
+    P.buyer,
+    P.buyerLine(
+      input.buyer.name,
+      input.buyer.birthDate ? formatDate(input.buyer.birthDate) : null,
+      input.buyer.passport,
+      input.buyer.phone,
+    ),
+  );
   h(P.goodsTitle);
   table(
     P.goodsHead,
@@ -232,52 +298,98 @@ export async function renderContractPdf(input: ContractPdfInput): Promise<Buffer
   h(P.confirmTitle);
   para(P.confirmText(input.buyer.phone));
 
-  // Подписи — блоком, не разрывая страницу.
-  const signers = [
+  signatures([
     [P.signSeller, input.seller.name],
     [P.signBuyer, input.buyer.name],
-    ...input.guarantors.map((g) => [P.signGuarantor, g.name]),
-  ] as const;
-  const blockH = 28 + signers.length * 40;
-  if (doc.y + blockH > doc.page.height - doc.page.margins.bottom) doc.addPage();
-  h(P.signatures);
-  for (const [role, name] of signers) {
-    const y = doc.y + 18;
-    doc
-      .font("regular")
-      .fontSize(9.5)
-      .text(`${role}: ${name}`, left, doc.y, { width: width * 0.5 });
-    doc
-      .moveTo(left + width * 0.55, y)
-      .lineTo(left + width, y)
-      .lineWidth(0.5)
-      .strokeColor("#333333")
-      .stroke();
-    doc
-      .fontSize(8)
-      .fillColor("#666666")
-      .text(P.signLine, left + width * 0.55, y + 3, { width: width * 0.45 });
-    doc.fillColor("#000000");
-    doc.x = left;
-    doc.y = y + 18;
-  }
+    ...input.guarantors.map((g) => [P.signGuarantor, g.name] as const),
+  ]);
+  return finish();
+}
 
-  const range = doc.bufferedPageRange();
-  for (let i = range.start; i < range.start + range.count; i++) {
-    doc.switchToPage(i);
-    const y = doc.page.height - MARGIN;
-    doc.page.margins.bottom = 0;
-    doc
-      .font("regular")
-      .fontSize(8)
-      .fillColor("#666666")
-      .text(P.footer(input.number), left, y, { width: width / 2, lineBreak: false })
-      .text(P.page(i - range.start + 1, range.count), left + width / 2, y, {
-        width: width / 2,
-        align: "right",
-        lineBreak: false,
-      });
+/** Лист операции (E1.9): новый график или акт возврата — тем же шаблоном. */
+export interface OperationSheetInput {
+  kind: "schedule_pdf" | "return_act";
+  number: string;
+  date: string;
+  seller: { name: string; inn: string | null; address: string | null; phone: string | null };
+  buyer: { name: string; phone: string | null };
+  /** «Отсрочка», «Простить часть долга»… — t.operations.title. */
+  operation: string;
+  reason: string;
+  /** Итог одной фразой: «Сумма долга не изменилась: …» / «Долг уменьшился на …». */
+  verdict: string;
+  before: string;
+  after: string;
+  /** Действующий график после операции. */
+  schedule: { seq: number; dueDate: string; amountKop: bigint; paidKop: bigint }[];
+  refundKop: bigint | null;
+  annulledKop: bigint | null;
+  guarantors: Party[];
+}
+
+/** Строки листа — для проверки слов (как contractPdfLines). */
+export function operationSheetLines(input: OperationSheetInput): string[] {
+  const O = t.operations.pdf;
+  return [
+    input.kind === "return_act" ? O.returnTitle(input.number) : O.scheduleTitle(input.number),
+    P.date(formatDate(input.date)),
+    input.operation,
+    O.reason(input.reason),
+    input.verdict,
+    O.before(input.before),
+    O.after(input.after),
+    ...(input.kind === "schedule_pdf" ? [O.priceSame] : []),
+    ...(input.refundKop === null ? [] : [O.refund(formatRub(input.refundKop))]),
+    ...(input.annulledKop === null ? [] : [O.annulled(formatRub(input.annulledKop))]),
+    ...(input.guarantors.length > 0 ? [O.guarantor] : []),
+  ];
+}
+
+export async function renderOperationSheet(input: OperationSheetInput): Promise<Buffer> {
+  const O = t.operations.pdf;
+  const title =
+    input.kind === "return_act" ? O.returnTitle(input.number) : O.scheduleTitle(input.number);
+  const { h, para, table, party, signatures, finish } = template(title, input.number);
+  para(P.date(formatDate(input.date)));
+  party(
+    P.seller,
+    P.sellerLine(input.seller.name, input.seller.inn, input.seller.address, input.seller.phone),
+  );
+  party(P.buyer, [input.buyer.name, input.buyer.phone].filter(Boolean).join(", "));
+
+  h(O.what);
+  para(input.operation);
+  para(O.reason(input.reason));
+  para(O.before(input.before));
+  para(O.after(input.after));
+  h(input.verdict);
+  if (input.kind === "schedule_pdf") para(O.priceSame);
+  if (input.annulledKop !== null) para(O.annulled(formatRub(input.annulledKop)));
+  if (input.refundKop !== null) para(O.refund(formatRub(input.refundKop)));
+
+  if (input.schedule.length > 0) {
+    h(O.newSchedule);
+    table(
+      O.head,
+      [
+        ...input.schedule.map((r) => [
+          String(r.seq),
+          formatDate(r.dueDate),
+          formatRub(r.amountKop),
+          r.paidKop > 0n ? formatRub(r.paidKop) : "",
+        ]),
+        ["", O.total, formatRub(input.schedule.reduce((s, r) => s + r.amountKop, 0n)), ""],
+      ],
+      [0.1, 0.4, 0.25, 0.25],
+      ["left", "left", "right", "right"],
+      true,
+    );
   }
-  doc.end();
-  return done;
+  if (input.guarantors.length > 0) para(O.guarantor);
+  signatures([
+    [P.signSeller, input.seller.name],
+    [P.signBuyer, input.buyer.name],
+    ...input.guarantors.map((g) => [P.signGuarantor, g.name] as const),
+  ]);
+  return finish();
 }

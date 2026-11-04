@@ -769,6 +769,7 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
        values ($1, 'Т-000017', $2, $3, 'import', 'active', '{}', 2000000, 400000, 1600000, 200000,
          2200000, 1800000, 3, 5, $4::date - 40, 1800000, now() - interval '70 days', $4::date - 70)
        returning id)
+     -- direct-write: демо — договор «из тетради» (как будущий импорт), в той же транзакции
      insert into installments (contract_id, seq, due_date, amount)
      select c.id, s.seq, $4::date - 40 + (s.seq - 1) * 30, 600000 from c, generate_series(1, 3) as s(seq)`,
     // Сегодня — бизнес-день (BUSINESS_TIME), а не день сервера в США.
@@ -906,6 +907,7 @@ async function seedPaymentDetails(electroToken: string, furnitureToken: string) 
 async function shiftSchedule(db: pg.Client, contractId: string, days: number) {
   await db.query("begin");
   await db.query("set local session_replication_role = replica");
+  // direct-write: демо — «прошло время», мимо заморозки графика; только база демо.
   await db.query("update installments set due_date = due_date + $2::int where contract_id = $1", [
     contractId,
     days,

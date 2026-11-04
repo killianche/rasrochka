@@ -98,7 +98,8 @@ export function contractFlow(app: App, codes: CapturedCodes, t: TestDatabase) {
     });
     expect(draft.statusCode, draft.body).toBe(201);
     const id = draft.json().id as string;
-    await call(owner.orgToken, "POST", `/v1/org/contracts/${id}/goods-inspected`);
+    const seen = await call(owner.orgToken, "POST", `/v1/org/contracts/${id}/goods-inspected`);
+    expect(seen.statusCode, seen.body).toBe(200);
     const signed = await call(owner.orgToken, "POST", `/v1/org/contracts/${id}/sign/start`);
     expect(signed.statusCode, signed.body).toBe(200);
     return { owner, id, personId, phone, card: signed.json() };
@@ -134,10 +135,10 @@ export function contractFlow(app: App, codes: CapturedCodes, t: TestDatabase) {
     });
     expect(draft.statusCode, draft.body).toBe(201);
     const id = draft.json().id as string;
-    await call(owner.orgToken, "POST", `/v1/org/contracts/${id}/goods-inspected`);
-    expect(
-      (await call(owner.orgToken, "POST", `/v1/org/contracts/${id}/sign/start`)).statusCode,
-    ).toBe(200);
+    const seen = await call(owner.orgToken, "POST", `/v1/org/contracts/${id}/goods-inspected`);
+    expect(seen.statusCode, seen.body).toBe(200);
+    const signed = await call(owner.orgToken, "POST", `/v1/org/contracts/${id}/sign/start`);
+    expect(signed.statusCode, signed.body).toBe(200);
     const start = await call(owner.orgToken, "POST", `/v1/org/contracts/${id}/confirm/start`);
     const verify = await call(owner.orgToken, "POST", `/v1/org/contracts/${id}/confirm/verify`, {
       otpId: start.json().otpId,

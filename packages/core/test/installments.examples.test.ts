@@ -205,12 +205,13 @@ describe("пример 5 — реструктуризация после 2 пл�
       { seq: 1, due: "2026-12-05", amount: 710000n, paid: 710000n },
       { seq: 2, due: "2027-01-05", amount: 710000n, paid: 710000n },
       { seq: 3, due: "2027-02-05", amount: 300000n, paid: 300000n },
-      { seq: 4, due: "2027-03-05", amount: 425000n, paid: 0n },
-      { seq: 5, due: "2027-04-05", amount: 425000n, paid: 0n },
-      { seq: 6, due: "2027-05-05", amount: 425000n, paid: 0n },
-      { seq: 7, due: "2027-06-05", amount: 425000n, paid: 0n },
-      { seq: 8, due: "2027-07-05", amount: 425000n, paid: 0n },
-      { seq: 9, due: "2027-08-05", amount: 401800n, paid: 0n },
+      // Номера новых — после всех прежних (№1–6), не после оставшихся (0027).
+      { seq: 7, due: "2027-03-05", amount: 425000n, paid: 0n },
+      { seq: 8, due: "2027-04-05", amount: 425000n, paid: 0n },
+      { seq: 9, due: "2027-05-05", amount: 425000n, paid: 0n },
+      { seq: 10, due: "2027-06-05", amount: 425000n, paid: 0n },
+      { seq: 11, due: "2027-07-05", amount: 425000n, paid: 0n },
+      { seq: 12, due: "2027-08-05", amount: 401800n, paid: 0n },
     ]);
     const sum = (xs: readonly InstallmentRow[]) => xs.reduce((s, x) => s + x.amount, 0n);
     expect(sum(partial)).toBe(4246800n);

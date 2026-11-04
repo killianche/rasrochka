@@ -39,6 +39,7 @@ import { DocumentUrls } from "../files/document-url";
 import { clientContractNotFound, requireClient, requireIdentity } from "../http/client";
 import { ApiError, errorResponseSchema } from "../http/errors";
 import { BEARER } from "./auth";
+import { toOperations } from "./contracts";
 
 const errors = {
   400: errorResponseSchema,
@@ -196,9 +197,10 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
         async (request) =>
           request
             .withRls(async (tx) => {
-              const { rows } = await tx.execute<{ r: Json; terms: Json }>(
+              const { rows } = await tx.execute<{ r: Json; terms: Json; ops: Json[] }>(
                 sql`select public.client_contract(${request.params.id}::uuid) as r,
-                           public.client_contract_terms(${request.params.id}::uuid) as terms`,
+                           public.client_contract_terms(${request.params.id}::uuid) as terms,
+                           public.client_contract_operations(${request.params.id}::uuid) as ops`,
               );
               const card = rows[0]?.r ?? {};
               const terms = rows[0]?.terms ?? {};
@@ -212,7 +214,11 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
                       Number(prices.termMonths),
                     )
                   : null;
-              return utc({ ...card, terms: { ...terms, markupShareBp: share } }) as never;
+              return utc({
+                ...card,
+                terms: { ...terms, markupShareBp: share },
+                operations: toOperations(rows[0]?.ops),
+              }) as never;
             })
             .catch(rethrow),
       );

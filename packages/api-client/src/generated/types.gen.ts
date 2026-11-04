@@ -1548,6 +1548,15 @@ export type GetMyContractResponses = {
             kind: string;
             createdAt: string;
         }>;
+        operations: Array<{
+            id: string;
+            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            amountKop: number;
+            refundKop: number | null;
+            createdAt: string;
+            reasonCode: string | null;
+            documentId: string | null;
+        }>;
         terms: {
             shariaProfile: string;
             markupShareBp: number | null;
@@ -4793,6 +4802,7 @@ export type CreateContractDraftResponses = {
         createdAt: string;
         updatedAt: string;
         activatedAt: string | null;
+        cancelUntil: string | null;
         signedOn: string | null;
         closedAt: string | null;
         createdByName: string | null;
@@ -4859,7 +4869,7 @@ export type CreateContractDraftResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
             createdAt: string;
         }>;
         payments: Array<{
@@ -4875,6 +4885,15 @@ export type CreateContractDraftResponses = {
             type: string;
             createdAt: string;
             actorName: string | null;
+        }>;
+        operations: Array<{
+            id: string;
+            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            amountKop: number;
+            refundKop: number | null;
+            createdAt: string;
+            reasonCode: string | null;
+            documentId: string | null;
         }>;
     };
 };
@@ -5006,6 +5025,7 @@ export type GetContractResponses = {
         createdAt: string;
         updatedAt: string;
         activatedAt: string | null;
+        cancelUntil: string | null;
         signedOn: string | null;
         closedAt: string | null;
         createdByName: string | null;
@@ -5072,7 +5092,7 @@ export type GetContractResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
             createdAt: string;
         }>;
         payments: Array<{
@@ -5088,6 +5108,15 @@ export type GetContractResponses = {
             type: string;
             createdAt: string;
             actorName: string | null;
+        }>;
+        operations: Array<{
+            id: string;
+            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            amountKop: number;
+            refundKop: number | null;
+            createdAt: string;
+            reasonCode: string | null;
+            documentId: string | null;
         }>;
     };
 };
@@ -5240,6 +5269,7 @@ export type UpdateContractDraftResponses = {
         createdAt: string;
         updatedAt: string;
         activatedAt: string | null;
+        cancelUntil: string | null;
         signedOn: string | null;
         closedAt: string | null;
         createdByName: string | null;
@@ -5306,7 +5336,7 @@ export type UpdateContractDraftResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
             createdAt: string;
         }>;
         payments: Array<{
@@ -5322,6 +5352,15 @@ export type UpdateContractDraftResponses = {
             type: string;
             createdAt: string;
             actorName: string | null;
+        }>;
+        operations: Array<{
+            id: string;
+            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            amountKop: number;
+            refundKop: number | null;
+            createdAt: string;
+            reasonCode: string | null;
+            documentId: string | null;
         }>;
     };
 };
@@ -5454,6 +5493,7 @@ export type RemoveContractGuarantorResponses = {
         createdAt: string;
         updatedAt: string;
         activatedAt: string | null;
+        cancelUntil: string | null;
         signedOn: string | null;
         closedAt: string | null;
         createdByName: string | null;
@@ -5520,7 +5560,7 @@ export type RemoveContractGuarantorResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
             createdAt: string;
         }>;
         payments: Array<{
@@ -5536,6 +5576,15 @@ export type RemoveContractGuarantorResponses = {
             type: string;
             createdAt: string;
             actorName: string | null;
+        }>;
+        operations: Array<{
+            id: string;
+            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            amountKop: number;
+            refundKop: number | null;
+            createdAt: string;
+            reasonCode: string | null;
+            documentId: string | null;
         }>;
     };
 };
@@ -5670,6 +5719,7 @@ export type SetContractGuarantorResponses = {
         createdAt: string;
         updatedAt: string;
         activatedAt: string | null;
+        cancelUntil: string | null;
         signedOn: string | null;
         closedAt: string | null;
         createdByName: string | null;
@@ -5736,7 +5786,7 @@ export type SetContractGuarantorResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
             createdAt: string;
         }>;
         payments: Array<{
@@ -5752,6 +5802,15 @@ export type SetContractGuarantorResponses = {
             type: string;
             createdAt: string;
             actorName: string | null;
+        }>;
+        operations: Array<{
+            id: string;
+            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            amountKop: number;
+            refundKop: number | null;
+            createdAt: string;
+            reasonCode: string | null;
+            documentId: string | null;
         }>;
     };
 };
@@ -5883,6 +5942,7 @@ export type MarkContractGoodsInspectedResponses = {
         createdAt: string;
         updatedAt: string;
         activatedAt: string | null;
+        cancelUntil: string | null;
         signedOn: string | null;
         closedAt: string | null;
         createdByName: string | null;
@@ -5949,7 +6009,7 @@ export type MarkContractGoodsInspectedResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
             createdAt: string;
         }>;
         payments: Array<{
@@ -5965,6 +6025,15 @@ export type MarkContractGoodsInspectedResponses = {
             type: string;
             createdAt: string;
             actorName: string | null;
+        }>;
+        operations: Array<{
+            id: string;
+            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            amountKop: number;
+            refundKop: number | null;
+            createdAt: string;
+            reasonCode: string | null;
+            documentId: string | null;
         }>;
     };
 };
@@ -6096,6 +6165,7 @@ export type StartContractSigningResponses = {
         createdAt: string;
         updatedAt: string;
         activatedAt: string | null;
+        cancelUntil: string | null;
         signedOn: string | null;
         closedAt: string | null;
         createdByName: string | null;
@@ -6162,7 +6232,7 @@ export type StartContractSigningResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
             createdAt: string;
         }>;
         payments: Array<{
@@ -6178,6 +6248,15 @@ export type StartContractSigningResponses = {
             type: string;
             createdAt: string;
             actorName: string | null;
+        }>;
+        operations: Array<{
+            id: string;
+            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            amountKop: number;
+            refundKop: number | null;
+            createdAt: string;
+            reasonCode: string | null;
+            documentId: string | null;
         }>;
     };
 };
@@ -6451,6 +6530,7 @@ export type VerifyContractConfirmResponses = {
         createdAt: string;
         updatedAt: string;
         activatedAt: string | null;
+        cancelUntil: string | null;
         signedOn: string | null;
         closedAt: string | null;
         createdByName: string | null;
@@ -6517,7 +6597,7 @@ export type VerifyContractConfirmResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
             createdAt: string;
         }>;
         payments: Array<{
@@ -6533,6 +6613,15 @@ export type VerifyContractConfirmResponses = {
             type: string;
             createdAt: string;
             actorName: string | null;
+        }>;
+        operations: Array<{
+            id: string;
+            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            amountKop: number;
+            refundKop: number | null;
+            createdAt: string;
+            reasonCode: string | null;
+            documentId: string | null;
         }>;
     };
     /**
@@ -6673,6 +6762,7 @@ export type SignContractOnPaperResponses = {
         createdAt: string;
         updatedAt: string;
         activatedAt: string | null;
+        cancelUntil: string | null;
         signedOn: string | null;
         closedAt: string | null;
         createdByName: string | null;
@@ -6739,7 +6829,7 @@ export type SignContractOnPaperResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
             createdAt: string;
         }>;
         payments: Array<{
@@ -6755,6 +6845,15 @@ export type SignContractOnPaperResponses = {
             type: string;
             createdAt: string;
             actorName: string | null;
+        }>;
+        operations: Array<{
+            id: string;
+            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            amountKop: number;
+            refundKop: number | null;
+            createdAt: string;
+            reasonCode: string | null;
+            documentId: string | null;
         }>;
     };
 };
@@ -6888,6 +6987,7 @@ export type ActivateContractResponses = {
         createdAt: string;
         updatedAt: string;
         activatedAt: string | null;
+        cancelUntil: string | null;
         signedOn: string | null;
         closedAt: string | null;
         createdByName: string | null;
@@ -6954,7 +7054,7 @@ export type ActivateContractResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
             createdAt: string;
         }>;
         payments: Array<{
@@ -6970,6 +7070,15 @@ export type ActivateContractResponses = {
             type: string;
             createdAt: string;
             actorName: string | null;
+        }>;
+        operations: Array<{
+            id: string;
+            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            amountKop: number;
+            refundKop: number | null;
+            createdAt: string;
+            reasonCode: string | null;
+            documentId: string | null;
         }>;
     };
 };
@@ -7103,6 +7212,7 @@ export type CancelContractResponses = {
         createdAt: string;
         updatedAt: string;
         activatedAt: string | null;
+        cancelUntil: string | null;
         signedOn: string | null;
         closedAt: string | null;
         createdByName: string | null;
@@ -7169,7 +7279,7 @@ export type CancelContractResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
             createdAt: string;
         }>;
         payments: Array<{
@@ -7185,6 +7295,15 @@ export type CancelContractResponses = {
             type: string;
             createdAt: string;
             actorName: string | null;
+        }>;
+        operations: Array<{
+            id: string;
+            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            amountKop: number;
+            refundKop: number | null;
+            createdAt: string;
+            reasonCode: string | null;
+            documentId: string | null;
         }>;
     };
 };
@@ -8469,6 +8588,1027 @@ export type ClaimPaymentResponses = {
 };
 
 export type ClaimPaymentResponse = ClaimPaymentResponses[keyof ClaimPaymentResponses];
+
+export type PreviewContractOperationData = {
+    body: {
+        kind: 'early_payoff';
+        discountKop?: number;
+        method: 'cash' | 'card_transfer' | 'bank_transfer' | 'terminal';
+        reason?: 'goodwill' | 'regular_client' | 'other' | null;
+        reasonText?: string | null;
+    } | {
+        kind: 'restructure';
+        fromSeq: number;
+        payments: number;
+        firstDueDate: string;
+        reason: 'hardship' | 'force_majeure' | 'client_request' | 'other';
+        reasonText?: string | null;
+    } | {
+        kind: 'forgive';
+        amountKop: number;
+        reason: 'hardship' | 'death' | 'goodwill' | 'other';
+        reasonText?: string | null;
+    } | {
+        kind: 'return_partial';
+        amountKop: number;
+        reason: 'defect' | 'partial_goods' | 'other';
+        reasonText?: string | null;
+    } | {
+        kind: 'return_full';
+        reason: 'defect' | 'agreed_return' | 'other';
+        reasonText?: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/operations/preview';
+};
+
+export type PreviewContractOperationErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type PreviewContractOperationError = PreviewContractOperationErrors[keyof PreviewContractOperationErrors];
+
+export type PreviewContractOperationResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+        before: {
+            count: number;
+            remainingKop: number;
+            regularKop: number | null;
+            lastKop: number | null;
+            nextDue: string | null;
+            lastDue: string | null;
+        };
+        after: {
+            count: number;
+            remainingKop: number;
+            regularKop: number | null;
+            lastKop: number | null;
+            nextDue: string | null;
+            lastDue: string | null;
+        };
+        beforeRows: Array<{
+            seq: number;
+            dueDate: string;
+            amountKop: number;
+            paidKop: number;
+            waivedKop: number;
+            fresh: boolean;
+            changed: boolean;
+        }>;
+        afterRows: Array<{
+            seq: number;
+            dueDate: string;
+            amountKop: number;
+            paidKop: number;
+            waivedKop: number;
+            fresh: boolean;
+            changed: boolean;
+        }>;
+        debtDecreaseKop: number;
+        payKop: number | null;
+        refundKop: number | null;
+        closes: boolean;
+        lastDueMax: string | null;
+    };
+};
+
+export type PreviewContractOperationResponse = PreviewContractOperationResponses[keyof PreviewContractOperationResponses];
+
+export type EarlyPayoffContractData = {
+    body: {
+        kind: 'early_payoff';
+        discountKop?: number;
+        method: 'cash' | 'card_transfer' | 'bank_transfer' | 'terminal';
+        reason?: 'goodwill' | 'regular_client' | 'other' | null;
+        reasonText?: string | null;
+        expectedRemainingKop: number;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/early-payoff';
+};
+
+export type EarlyPayoffContractErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type EarlyPayoffContractError = EarlyPayoffContractErrors[keyof EarlyPayoffContractErrors];
+
+export type EarlyPayoffContractResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        result: {
+            adjustmentId: string;
+            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            amountKop: number;
+            remainingKop: number;
+            status: string;
+            payKop: number | null;
+            refundKop: number | null;
+            documentId: string | null;
+            noticeSent: boolean;
+            replay: boolean;
+        };
+        card: {
+            id: string;
+            number: string;
+            status: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
+            createdAt: string;
+            updatedAt: string;
+            activatedAt: string | null;
+            cancelUntil: string | null;
+            signedOn: string | null;
+            closedAt: string | null;
+            createdByName: string | null;
+            client: {
+                id: string;
+                lastName: string;
+                firstName: string;
+                middleName: string | null;
+                phone: string | null;
+                passportMasked: string | null;
+            };
+            tariffId: string | null;
+            tariffName: string | null;
+            shariaProfile: 'shafii' | 'aaoifi' | 'dum_chr_2026';
+            priceKop: number;
+            downKop: number;
+            financedKop: number;
+            markupKop: number;
+            totalKop: number;
+            remainingKop: number;
+            termMonths: number;
+            paymentDay: number;
+            firstDueDate: string;
+            markupShareBp: number | null;
+            overdueKop: number;
+            clauses: Array<'acceleration' | 'collection_costs'>;
+            goodsInspectedAt: string | null;
+            confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
+            confirmedByClient: boolean;
+            clientDispute: {
+                at: string;
+                reason: string;
+                comment: string | null;
+            } | null;
+            items: Array<{
+                id: string;
+                productId: string | null;
+                name: string;
+                serial: string | null;
+                qty: number;
+                unitPriceKop: number;
+                amountKop: number;
+            }>;
+            schedule: Array<{
+                seq: number;
+                dueDate: string;
+                amountKop: number;
+                paidKop: number;
+                status: string;
+            }>;
+            guarantors: Array<{
+                personId: string;
+                lastName: string;
+                firstName: string;
+                middleName: string | null;
+                phone: string | null;
+                relation: string | null;
+                status: string;
+            }>;
+            signatures: Array<{
+                role: string;
+                method: string;
+                signedAt: string;
+            }>;
+            documents: Array<{
+                id: string;
+                kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+                createdAt: string;
+            }>;
+            payments: Array<{
+                id: string;
+                amountKop: number;
+                paidOn: string;
+                method: string;
+                status: string;
+                kind: 'regular' | 'down_payment';
+            }>;
+            events: Array<{
+                id: number;
+                type: string;
+                createdAt: string;
+                actorName: string | null;
+            }>;
+            operations: Array<{
+                id: string;
+                kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+                amountKop: number;
+                refundKop: number | null;
+                createdAt: string;
+                reasonCode: string | null;
+                documentId: string | null;
+            }>;
+        };
+    };
+};
+
+export type EarlyPayoffContractResponse = EarlyPayoffContractResponses[keyof EarlyPayoffContractResponses];
+
+export type RestructureContractData = {
+    body: {
+        kind: 'restructure';
+        fromSeq: number;
+        payments: number;
+        firstDueDate: string;
+        reason: 'hardship' | 'force_majeure' | 'client_request' | 'other';
+        reasonText?: string | null;
+        expectedRemainingKop: number;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/restructure';
+};
+
+export type RestructureContractErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type RestructureContractError = RestructureContractErrors[keyof RestructureContractErrors];
+
+export type RestructureContractResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        result: {
+            adjustmentId: string;
+            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            amountKop: number;
+            remainingKop: number;
+            status: string;
+            payKop: number | null;
+            refundKop: number | null;
+            documentId: string | null;
+            noticeSent: boolean;
+            replay: boolean;
+        };
+        card: {
+            id: string;
+            number: string;
+            status: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
+            createdAt: string;
+            updatedAt: string;
+            activatedAt: string | null;
+            cancelUntil: string | null;
+            signedOn: string | null;
+            closedAt: string | null;
+            createdByName: string | null;
+            client: {
+                id: string;
+                lastName: string;
+                firstName: string;
+                middleName: string | null;
+                phone: string | null;
+                passportMasked: string | null;
+            };
+            tariffId: string | null;
+            tariffName: string | null;
+            shariaProfile: 'shafii' | 'aaoifi' | 'dum_chr_2026';
+            priceKop: number;
+            downKop: number;
+            financedKop: number;
+            markupKop: number;
+            totalKop: number;
+            remainingKop: number;
+            termMonths: number;
+            paymentDay: number;
+            firstDueDate: string;
+            markupShareBp: number | null;
+            overdueKop: number;
+            clauses: Array<'acceleration' | 'collection_costs'>;
+            goodsInspectedAt: string | null;
+            confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
+            confirmedByClient: boolean;
+            clientDispute: {
+                at: string;
+                reason: string;
+                comment: string | null;
+            } | null;
+            items: Array<{
+                id: string;
+                productId: string | null;
+                name: string;
+                serial: string | null;
+                qty: number;
+                unitPriceKop: number;
+                amountKop: number;
+            }>;
+            schedule: Array<{
+                seq: number;
+                dueDate: string;
+                amountKop: number;
+                paidKop: number;
+                status: string;
+            }>;
+            guarantors: Array<{
+                personId: string;
+                lastName: string;
+                firstName: string;
+                middleName: string | null;
+                phone: string | null;
+                relation: string | null;
+                status: string;
+            }>;
+            signatures: Array<{
+                role: string;
+                method: string;
+                signedAt: string;
+            }>;
+            documents: Array<{
+                id: string;
+                kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+                createdAt: string;
+            }>;
+            payments: Array<{
+                id: string;
+                amountKop: number;
+                paidOn: string;
+                method: string;
+                status: string;
+                kind: 'regular' | 'down_payment';
+            }>;
+            events: Array<{
+                id: number;
+                type: string;
+                createdAt: string;
+                actorName: string | null;
+            }>;
+            operations: Array<{
+                id: string;
+                kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+                amountKop: number;
+                refundKop: number | null;
+                createdAt: string;
+                reasonCode: string | null;
+                documentId: string | null;
+            }>;
+        };
+    };
+};
+
+export type RestructureContractResponse = RestructureContractResponses[keyof RestructureContractResponses];
+
+export type ForgiveContractDebtData = {
+    body: {
+        kind: 'forgive';
+        amountKop: number;
+        reason: 'hardship' | 'death' | 'goodwill' | 'other';
+        reasonText?: string | null;
+        expectedRemainingKop: number;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/forgive';
+};
+
+export type ForgiveContractDebtErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ForgiveContractDebtError = ForgiveContractDebtErrors[keyof ForgiveContractDebtErrors];
+
+export type ForgiveContractDebtResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        result: {
+            adjustmentId: string;
+            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            amountKop: number;
+            remainingKop: number;
+            status: string;
+            payKop: number | null;
+            refundKop: number | null;
+            documentId: string | null;
+            noticeSent: boolean;
+            replay: boolean;
+        };
+        card: {
+            id: string;
+            number: string;
+            status: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
+            createdAt: string;
+            updatedAt: string;
+            activatedAt: string | null;
+            cancelUntil: string | null;
+            signedOn: string | null;
+            closedAt: string | null;
+            createdByName: string | null;
+            client: {
+                id: string;
+                lastName: string;
+                firstName: string;
+                middleName: string | null;
+                phone: string | null;
+                passportMasked: string | null;
+            };
+            tariffId: string | null;
+            tariffName: string | null;
+            shariaProfile: 'shafii' | 'aaoifi' | 'dum_chr_2026';
+            priceKop: number;
+            downKop: number;
+            financedKop: number;
+            markupKop: number;
+            totalKop: number;
+            remainingKop: number;
+            termMonths: number;
+            paymentDay: number;
+            firstDueDate: string;
+            markupShareBp: number | null;
+            overdueKop: number;
+            clauses: Array<'acceleration' | 'collection_costs'>;
+            goodsInspectedAt: string | null;
+            confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
+            confirmedByClient: boolean;
+            clientDispute: {
+                at: string;
+                reason: string;
+                comment: string | null;
+            } | null;
+            items: Array<{
+                id: string;
+                productId: string | null;
+                name: string;
+                serial: string | null;
+                qty: number;
+                unitPriceKop: number;
+                amountKop: number;
+            }>;
+            schedule: Array<{
+                seq: number;
+                dueDate: string;
+                amountKop: number;
+                paidKop: number;
+                status: string;
+            }>;
+            guarantors: Array<{
+                personId: string;
+                lastName: string;
+                firstName: string;
+                middleName: string | null;
+                phone: string | null;
+                relation: string | null;
+                status: string;
+            }>;
+            signatures: Array<{
+                role: string;
+                method: string;
+                signedAt: string;
+            }>;
+            documents: Array<{
+                id: string;
+                kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+                createdAt: string;
+            }>;
+            payments: Array<{
+                id: string;
+                amountKop: number;
+                paidOn: string;
+                method: string;
+                status: string;
+                kind: 'regular' | 'down_payment';
+            }>;
+            events: Array<{
+                id: number;
+                type: string;
+                createdAt: string;
+                actorName: string | null;
+            }>;
+            operations: Array<{
+                id: string;
+                kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+                amountKop: number;
+                refundKop: number | null;
+                createdAt: string;
+                reasonCode: string | null;
+                documentId: string | null;
+            }>;
+        };
+    };
+};
+
+export type ForgiveContractDebtResponse = ForgiveContractDebtResponses[keyof ForgiveContractDebtResponses];
+
+export type ReturnContractGoodsData = {
+    body: {
+        kind: 'return_partial';
+        amountKop: number;
+        reason: 'defect' | 'partial_goods' | 'other';
+        reasonText?: string | null;
+        expectedRemainingKop: number;
+    } | {
+        kind: 'return_full';
+        reason: 'defect' | 'agreed_return' | 'other';
+        reasonText?: string | null;
+        expectedRemainingKop: number;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/return';
+};
+
+export type ReturnContractGoodsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ReturnContractGoodsError = ReturnContractGoodsErrors[keyof ReturnContractGoodsErrors];
+
+export type ReturnContractGoodsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        result: {
+            adjustmentId: string;
+            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            amountKop: number;
+            remainingKop: number;
+            status: string;
+            payKop: number | null;
+            refundKop: number | null;
+            documentId: string | null;
+            noticeSent: boolean;
+            replay: boolean;
+        };
+        card: {
+            id: string;
+            number: string;
+            status: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
+            createdAt: string;
+            updatedAt: string;
+            activatedAt: string | null;
+            cancelUntil: string | null;
+            signedOn: string | null;
+            closedAt: string | null;
+            createdByName: string | null;
+            client: {
+                id: string;
+                lastName: string;
+                firstName: string;
+                middleName: string | null;
+                phone: string | null;
+                passportMasked: string | null;
+            };
+            tariffId: string | null;
+            tariffName: string | null;
+            shariaProfile: 'shafii' | 'aaoifi' | 'dum_chr_2026';
+            priceKop: number;
+            downKop: number;
+            financedKop: number;
+            markupKop: number;
+            totalKop: number;
+            remainingKop: number;
+            termMonths: number;
+            paymentDay: number;
+            firstDueDate: string;
+            markupShareBp: number | null;
+            overdueKop: number;
+            clauses: Array<'acceleration' | 'collection_costs'>;
+            goodsInspectedAt: string | null;
+            confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
+            confirmedByClient: boolean;
+            clientDispute: {
+                at: string;
+                reason: string;
+                comment: string | null;
+            } | null;
+            items: Array<{
+                id: string;
+                productId: string | null;
+                name: string;
+                serial: string | null;
+                qty: number;
+                unitPriceKop: number;
+                amountKop: number;
+            }>;
+            schedule: Array<{
+                seq: number;
+                dueDate: string;
+                amountKop: number;
+                paidKop: number;
+                status: string;
+            }>;
+            guarantors: Array<{
+                personId: string;
+                lastName: string;
+                firstName: string;
+                middleName: string | null;
+                phone: string | null;
+                relation: string | null;
+                status: string;
+            }>;
+            signatures: Array<{
+                role: string;
+                method: string;
+                signedAt: string;
+            }>;
+            documents: Array<{
+                id: string;
+                kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+                createdAt: string;
+            }>;
+            payments: Array<{
+                id: string;
+                amountKop: number;
+                paidOn: string;
+                method: string;
+                status: string;
+                kind: 'regular' | 'down_payment';
+            }>;
+            events: Array<{
+                id: number;
+                type: string;
+                createdAt: string;
+                actorName: string | null;
+            }>;
+            operations: Array<{
+                id: string;
+                kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+                amountKop: number;
+                refundKop: number | null;
+                createdAt: string;
+                reasonCode: string | null;
+                documentId: string | null;
+            }>;
+        };
+    };
+};
+
+export type ReturnContractGoodsResponse = ReturnContractGoodsResponses[keyof ReturnContractGoodsResponses];
 
 export type ListProductsData = {
     body?: never;

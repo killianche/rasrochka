@@ -24,8 +24,9 @@ export const contracts = {
     active: "Действует",
     completed: "Погашен",
     cancelled: "Отменён",
-    returned: "Возврат",
-    written_off: "Безнадёжный",
+    returned: "Товар возвращён",
+    // Пока только прощение всего остатка (D-083); «безнадёжный» — с 1.25, свой вид операции.
+    written_off: "Прощён",
   },
   list: {
     searchLabel: "Найти договор",
@@ -244,7 +245,8 @@ export const contracts = {
     createdBy: (name: string) => `Оформил ${name}`,
     document: {
       contract_pdf: "Договор и график",
-      schedule_pdf: "График",
+      schedule_pdf: "Новый график",
+      return_act: "Акт возврата",
       signed_scan: "Фото подписи",
       pledge_agreement: "Соглашение о залоге",
       passport: "Паспорт",
@@ -276,6 +278,11 @@ export const contracts = {
     "contract.signed_paper": "Подписан на бумаге, фото сохранено",
     "contract.activated": "Договор начат",
     "contract.cancelled": "Договор отменён",
+    "contract.early_payoff": "Досрочное погашение",
+    "contract.restructure": "Отсрочка: перенесены платежи, сумма долга та же",
+    "contract.forgive": "Магазин простил часть долга",
+    "contract.return_partial": "Цена уменьшена (возврат части)",
+    "contract.return_full": "Товар возвращён, остаток аннулирован",
     "document.issued": "Выдан PDF договора",
     "payment.accepted": "Принят платёж",
     "payment.reversed": "Сторно платежа",

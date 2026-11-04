@@ -40,7 +40,14 @@ import {
   type TariffDto,
 } from "@rasrochka/contracts";
 import { formatShareBp } from "@rasrochka/core";
-import { businessToday, CLIENTS, CONTRACTS, type ContractClause, OTP } from "@rasrochka/rules";
+import {
+  businessToday,
+  CLIENTS,
+  CONTRACTS,
+  type ContractClause,
+  cancelDeadline,
+  OTP,
+} from "@rasrochka/rules";
 import { formatPhoneE164, t } from "@rasrochka/texts";
 import { and, eq, sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
@@ -135,6 +142,37 @@ interface CardRaw {
   personId: string;
 }
 
+/**
+ * До какого момента действующий договор можно отменить (12 §3.3): первые
+ * cancelHours без платежей по графику. Срок — от сервера, а не от часов
+ * компьютера (разбор цикла 7, В-4); окончательно решает база (RSC04).
+ */
+function cancelUntilOf(c: Json, payments: Json[]): string | null {
+  if (c.status !== "active" || !c.activated_at) return null;
+  if (big(c.paid_total) > 0n || big(c.waived_total) > 0n) return null;
+  if (
+    payments.some(
+      (p) => p.kind !== "down_payment" && (p.status === "pending" || p.status === "confirmed"),
+    )
+  )
+    return null;
+  const until = cancelDeadline(iso(c.activated_at), CONTRACTS.cancelHours);
+  return Date.parse(until) > Date.now() ? until : null;
+}
+
+/** Операции договора (E1.9) — org_contract_operations / client_contract_operations. */
+export function toOperations(list: unknown): ContractCard["operations"] {
+  return ((list as Json[] | null) ?? []).map((a) => ({
+    id: String(a.id),
+    kind: a.kind as ContractCard["operations"][number]["kind"],
+    amountKop: num(a.amountKop),
+    refundKop: a.refundKop === null || a.refundKop === undefined ? null : num(a.refundKop),
+    createdAt: iso(a.createdAt),
+    reasonCode: str(a.reasonCode),
+    documentId: str(a.documentId),
+  }));
+}
+
 function toCard(j: Json): ContractCard {
   const c = j.contract as Json;
   const client = j.client as Json;
@@ -148,6 +186,7 @@ function toCard(j: Json): ContractCard {
     createdAt: iso(c.created_at),
     updatedAt: iso(c.updated_at),
     activatedAt: isoOrNull(c.activated_at),
+    cancelUntil: cancelUntilOf(c, j.payments as Json[]),
     signedOn: str(c.signed_on),
     closedAt: isoOrNull(c.closed_at),
     createdByName: str(j.createdByName),
@@ -239,19 +278,23 @@ function toCard(j: Json): ContractCard {
       createdAt: iso(e.createdAt),
       actorName: str(e.actorName),
     })),
+    operations: toOperations(j.operations),
   };
 }
 
 async function cardRaw(tx: DbTx, id: string): Promise<CardRaw> {
-  const { rows } = await tx.execute<{ card: Json | null }>(
-    sql`select public.org_contract_card(${id}::uuid) as card`,
+  const { rows } = await tx.execute<{ card: Json | null; operations: Json[] | null }>(
+    sql`select c.card, case when c.card is null then null
+                            else public.org_contract_operations(${id}::uuid) end as operations
+          from (select public.org_contract_card(${id}::uuid) as card) c`,
   );
   const j = rows[0]?.card ?? null;
   if (j === null) throw notFound();
+  j.operations = rows[0]?.operations ?? [];
   return { card: toCard(j), personId: String((j.client as Json).id) };
 }
 
-const card = async (tx: DbTx, id: string) => (await cardRaw(tx, id)).card;
+export const card = async (tx: DbTx, id: string) => (await cardRaw(tx, id)).card;
 
 /** Условия рассрочки своего магазина, включённые, в виде тела API (снимок договора). */
 async function loadTariff(tx: DbTx, orgId: string, tariffId: string): Promise<TariffDto> {

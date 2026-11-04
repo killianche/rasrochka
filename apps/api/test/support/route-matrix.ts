@@ -295,6 +295,40 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     params: { id: "contractA", docId: "documentA" },
   },
 
+  // ------------------------------------------------------------ магазин: операции (E1.9)
+  "POST /v1/org/contracts/{id}/operations/preview": {
+    guard: "org",
+    params: { id: "contractA" },
+    body: { kind: "forgive", amountKop: 100_000, reason: "goodwill" },
+  },
+  "POST /v1/org/contracts/{id}/early-payoff": {
+    guard: "org",
+    params: { id: "contractA" },
+    body: { kind: "early_payoff", method: "cash", expectedRemainingKop: 0 },
+  },
+  "POST /v1/org/contracts/{id}/restructure": {
+    guard: "org",
+    params: { id: "contractA" },
+    body: {
+      kind: "restructure",
+      fromSeq: 1,
+      payments: 3,
+      firstDueDate: nextFifth(),
+      reason: "hardship",
+      expectedRemainingKop: 0,
+    },
+  },
+  "POST /v1/org/contracts/{id}/forgive": {
+    guard: "org",
+    params: { id: "contractA" },
+    body: { kind: "forgive", amountKop: 100_000, reason: "goodwill", expectedRemainingKop: 0 },
+  },
+  "POST /v1/org/contracts/{id}/return": {
+    guard: "org",
+    params: { id: "contractA" },
+    body: { kind: "return_full", reason: "defect", expectedRemainingKop: 0 },
+  },
+
   // ------------------------------------------------------------ магазин: деньги
   "GET /v1/org/contracts/{id}/payments": { guard: "org", params: { id: "contractA" } },
   "POST /v1/org/contracts/{id}/payments": {

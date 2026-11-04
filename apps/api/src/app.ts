@@ -42,6 +42,7 @@ import { fileRoutes } from "./routes/files";
 import { healthRoutes } from "./routes/health";
 import { importRoutes } from "./routes/imports";
 import { meRoutes } from "./routes/me";
+import { operationRoutes } from "./routes/operations";
 import { orgRoutes } from "./routes/orgs";
 import { paymentDetailsRoutes } from "./routes/payment-details";
 import { paymentRoutes } from "./routes/payments";
@@ -166,10 +167,16 @@ export function buildApp({
         storage: files,
         vault,
       });
+      const smsSender = sms === undefined ? createSmsSender(config, app.log) : sms;
       await v1.register(paymentRoutes, {
         authenticate: requireAuth,
         storage: files,
-        sms: sms === undefined ? createSmsSender(config, app.log) : sms,
+        sms: smsSender,
+      });
+      await v1.register(operationRoutes, {
+        authenticate: requireAuth,
+        storage: files,
+        sms: smsSender,
       });
       await v1.register(productRoutes, { authenticate: requireAuth, storage: files, urls });
       await v1.register(fileRoutes, { db, storage: files, urls });
