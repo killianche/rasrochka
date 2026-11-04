@@ -50,6 +50,7 @@ const DB_ERRORS: Record<string, () => ApiError> = {
   RSS03: () => new ApiError(400, "staff.role_not_allowed", S.roleNotAllowed),
   RSS04: () => new ApiError(409, "staff.last_owner", S.lastOwner),
   RSS05: () => new ApiError(409, "staff.invite_closed", S.inviteClosed),
+  RSS06: () => new ApiError(403, "staff.owner_by_support", S.ownerBySupport),
   "22023": () => new ApiError(400, "request.invalid", t.api.request.invalid),
   "42501": () => new ApiError(403, "auth.wrong_surface", S.businessOnly),
 };
@@ -63,6 +64,9 @@ function rethrow(error: unknown): never {
 type Json = Record<string, unknown>;
 const iso = (v: unknown) => new Date(String(v)).toISOString();
 const str = (v: unknown) => (v === null || v === undefined ? null : String(v));
+/** Кто пригласил: имя, иначе номер со скрытыми цифрами — целиком номер не отдаём (ревью, В1). */
+const whoInvited = (i: Json) =>
+  str(i.invitedByName) ?? (i.invitedByPhone ? t.staff.phoneMask(String(i.invitedByPhone)) : null);
 
 export const staffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandler }> = async (
   app,
@@ -104,7 +108,7 @@ export const staffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHan
               name: str(i.name),
               createdAt: iso(i.createdAt),
               expiresAt: iso(i.expiresAt),
-              invitedByName: str(i.invitedByName),
+              invitedByName: whoInvited(i),
             })),
           };
         })
@@ -236,7 +240,7 @@ export const staffRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHan
               orgId: String(i.orgId),
               orgName: String(i.orgName),
               role: i.role as never,
-              invitedByName: str(i.invitedByName),
+              invitedByName: whoInvited(i),
               expiresAt: iso(i.expiresAt),
             })),
           };

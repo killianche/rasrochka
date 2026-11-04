@@ -712,3 +712,40 @@ describe("подтверждение договора в приложении (E
     ).toBe(403);
   });
 });
+
+describe("ревью безопасности E1.6г", () => {
+  it("М4: подписан на бумаге — «Подтверждаю» не ставит вторую подпись и не меняет способ", async () => {
+    const { id, personId, phone } = await flow.awaitingContract();
+    const { rows } = await t.adminPool.query<{ sha: string }>(
+      "select public.app_contract_doc_sha($1) as sha",
+      [id],
+    );
+    const sha = rows[0]?.sha ?? "";
+    await t.adminPool.query(
+      `insert into contract_signatures (contract_id, signer_person_id, role, method, document_sha256)
+       values ($1, $2, 'client', 'paper', $3)`,
+      [id, personId, sha],
+    );
+    const token = await flow.buyerLogin(personId, phone);
+    const res = await flow.call(token, "POST", `/v1/me/contracts/${id}/confirm`, {
+      documentSha256: sha,
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    expect(res.json()).toEqual({ already: true, method: "paper" });
+    const count = await t.adminPool.query(
+      "select count(*)::int as n from contract_signatures where contract_id = $1 and role = 'client'",
+      [id],
+    );
+    expect(count.rows[0].n).toBe(1);
+  });
+
+  it("М6: вход без подтверждения личности — «подтвердите, что это вы», а не «только приложение»", async () => {
+    const { id, phone } = await flow.awaitingContract();
+    const s = await login(app, codes, "client", phone);
+    const res = await flow.call(s.accessToken, "POST", `/v1/me/contracts/${id}/confirm`, {
+      documentSha256: "a".repeat(64),
+    });
+    expect(res.statusCode).toBe(403);
+    expect(res.json().error.code).toBe("client.identity_required");
+  });
+});

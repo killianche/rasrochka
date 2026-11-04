@@ -258,3 +258,20 @@ describe("401 от /v1/me", () => {
     expect(session.hasSession()).toBe(false);
   });
 });
+
+describe("отключили в магазине (E1.8)", () => {
+  it("отказ «вы больше не работаете» в разделе — кабинет перечитывает «кто я», а не «Повторить»", async () => {
+    session.signIn(TOKENS);
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "cashier" })));
+    vi.mocked(api.getToday).mockReturnValue(
+      sdkFail(403, "auth.org_forbidden", "Вы больше не работаете в этом магазине"),
+    );
+    renderApp("/today");
+    await vi.waitFor(
+      () => expect(vi.mocked(api.getMe).mock.calls.length).toBeGreaterThanOrEqual(2),
+      {
+        timeout: 3000,
+      },
+    );
+  });
+});

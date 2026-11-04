@@ -258,3 +258,84 @@ describe("роль и доступ", () => {
     expect(rows.map((r) => r.privilege_type)).toEqual(["SELECT"]);
   });
 });
+
+describe("ревью безопасности E1.8", () => {
+  it("В1: номер того, кто пригласил, — не целиком (у владельца нет имени)", async () => {
+    const owner = await shop();
+    const phone = randomPhone();
+    const id = (
+      await call(owner.orgToken, "POST", "/v1/org/staff/invites", { phone, role: "cashier" })
+    ).json().id;
+    const person = await login(app, codes, "business", phone);
+    const mine = await call(person.accessToken, "GET", "/v1/me/invites");
+    expect(mine.body).not.toContain(owner.phone);
+    expect(mine.json().items[0]).toMatchObject({
+      id,
+      invitedByName: expect.stringMatching(/•••-••-\d{2}$/),
+    });
+    const list = await call(owner.orgToken, "GET", "/v1/org/staff");
+    expect(list.body).not.toContain(owner.phone);
+    expect(list.body).not.toContain(phone);
+  });
+
+  it("В2: другого владельца в кабинете не понизить и не отключить; себя — можно, если владелец не последний", async () => {
+    const owner = await shop();
+    const second = await login(app, codes, "business");
+    await t.adminPool.query(
+      "insert into org_members (org_id, user_id, role, status) values ($1, $2, 'owner', 'active')",
+      [owner.orgId, second.userId],
+    );
+    const demote = await call(owner.orgToken, "PUT", `/v1/org/staff/${second.userId}/role`, {
+      role: "viewer",
+    });
+    expect(demote.statusCode).toBe(403);
+    expect(demote.json().error.code).toBe("staff.owner_by_support");
+    expect(
+      (await call(owner.orgToken, "POST", `/v1/org/staff/${second.userId}/disable`)).statusCode,
+    ).toBe(403);
+    const self = await call(owner.orgToken, "PUT", `/v1/org/staff/${owner.userId}/role`, {
+      role: "manager",
+    });
+    expect(self.statusCode, self.body).toBe(200);
+  });
+
+  it("М1: ждущее приглашение не возвращает доступ отключённому и не меняет роль работающему", async () => {
+    const owner = await shop();
+    const phone = randomPhone();
+    const first = (
+      await call(owner.orgToken, "POST", "/v1/org/staff/invites", { phone, role: "cashier" })
+    ).json().id;
+    const person = await login(app, codes, "business", phone);
+    await call(person.accessToken, "POST", `/v1/me/invites/${first}/accept`);
+    // Как после гонки: ещё одно приглашение на номер работающего кассира.
+    const { rows } = await t.adminPool.query(
+      `insert into org_invites (org_id, phone, role, invited_by, expires_at)
+       values ($1, $2, 'manager', $3, now() + interval '1 day') returning id`,
+      [owner.orgId, phone, owner.userId],
+    );
+    const stray = rows[0].id as string;
+    const busy = await call(person.accessToken, "POST", `/v1/me/invites/${stray}/accept`);
+    expect(busy.statusCode).toBe(409);
+    expect(busy.json().error.code).toBe("staff.already_member");
+    // Отключили — ждущее приглашение закрыто, доступ им не вернуть.
+    await call(owner.orgToken, "POST", `/v1/org/staff/${person.userId}/disable`);
+    const back = await call(person.accessToken, "POST", `/v1/me/invites/${stray}/accept`);
+    expect(back.statusCode).toBe(409);
+    expect(back.json().error.code).toBe("staff.invite_closed");
+    const role = await t.adminPool.query(
+      "select role, status from org_members where org_id = $1 and user_id = $2",
+      [owner.orgId, person.userId],
+    );
+    expect(role.rows[0]).toEqual({ role: "cashier", status: "disabled" });
+  });
+
+  it("М3: имя с невидимыми символами (направление письма) — отказ", async () => {
+    const owner = await shop();
+    const res = await call(owner.orgToken, "POST", "/v1/org/staff/invites", {
+      phone: randomPhone(),
+      role: "cashier",
+      name: "‮абв",
+    });
+    expect(res.statusCode).toBe(400);
+  });
+});

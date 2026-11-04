@@ -39,7 +39,16 @@ export const staffInviteBodySchema = z.object({
     .max(32)
     .meta({ description: "Мобильный номер в любой записи: +7 928 …, 8 928 …" }),
   role: z.enum(STAFF_INVITABLE_ROLES),
-  name: z.string().trim().min(DISPLAY_NAME.min).max(DISPLAY_NAME.max).nullable().optional(),
+  // Без управляющих и невидимых символов (направление письма и т. п.): имя видят
+  // касса и журнал других магазинов (ревью безопасности E1.8, М3).
+  name: z
+    .string()
+    .trim()
+    .min(DISPLAY_NAME.min)
+    .max(DISPLAY_NAME.max)
+    .refine((v) => !/[\p{Cc}\p{Cf}]/u.test(v))
+    .nullable()
+    .optional(),
 });
 export const staffInviteResponseSchema = z.object({
   id: z.uuid(),

@@ -1498,8 +1498,12 @@ function AppConfirm({
       {now.clientDispute ? <p className="text-small text-mute">{W.appDisputedNext}</p> : null}
       <div className="flex flex-wrap gap-sm">
         {onPaper ? (
-          <Button variant="outline" onClick={onPaper}>
-            {W.confirmSwitchToPaper}
+          <Button
+            variant="outline"
+            onClick={onPaper}
+            className="h-auto min-h-touch max-w-full shrink whitespace-normal"
+          >
+            {W.appToPaper}
           </Button>
         ) : null}
         <Link

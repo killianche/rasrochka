@@ -54,6 +54,7 @@ const DB_ERRORS: Record<string, () => ApiError> = {
   RS404: clientContractNotFound,
   RSI01: () => new ApiError(429, "client.identity_too_many", C.identityTooMany),
   RSI02: () => new ApiError(429, "client.identity_locked", C.identityLocked),
+  RSI03: () => new ApiError(403, "client.identity_required", C.identityRequired),
   "42501": () => new ApiError(403, "auth.client_only", C.only),
   // Подтверждение в приложении (D-081): договор уже не ждёт / условия изменились / неверная причина.
   RS412: () => new ApiError(409, "client.confirm_not_awaiting", C.confirmNotAwaiting),

@@ -52,12 +52,8 @@ export default function ConfirmScreen() {
   const query = useQuery(contractQuery(id));
   return (
     <Screen testID="confirm">
-      <ScreenHeader
-        variant="detail"
-        title={F.title}
-        backLabel={t.buyer.home.title}
-        onBack={() => router.back()}
-      />
+      {/* Заголовок — крупно в начале экрана, как у договора: в шапке он налезал на «Назад». */}
+      <ScreenHeader variant="detail" backLabel={t.buyer.home.title} onBack={() => router.back()} />
       <QueryView query={query}>{(c) => <Confirm c={c} />}</QueryView>
     </Screen>
   );
@@ -104,7 +100,12 @@ function Confirm({ c }: { c: MyContract }) {
 
   return (
     <View style={{ gap: space.xl, marginTop: space.sm }}>
-      <AppText tone="mute">{F.lead}</AppText>
+      <View style={{ gap: space.xs }}>
+        <AppText variant="title" role="heading">
+          {F.title}
+        </AppText>
+        <AppText tone="mute">{F.lead}</AppText>
+      </View>
 
       <Section title={F.what}>
         {c.items.map((item, i) => (
