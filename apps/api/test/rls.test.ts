@@ -400,6 +400,81 @@ describe("RLS: клиент и админка не пишут в договор 
   });
 });
 
+describe("Б-4, Б-5 (0018, разбор 2026-11-04-client-app-and-isolation)", () => {
+  it("покупатель не читает магазины и тарифы напрямую — ни свои, ни чужие", async () => {
+    const seen = await withRlsContext(t.appDb, client, async (tx) => ({
+      orgs: (await tx.execute(sql`select inn, phone, settings from orgs`)).rowCount,
+      tariffs: (await tx.execute(sql`select 1 from tariffs`)).rowCount,
+    }));
+    expect(seen).toEqual({ orgs: 0, tariffs: 0 });
+  });
+
+  it("сотрудник видит строку своего магазина, но не чужого", async () => {
+    const seen = await withRlsContext(t.appDb, businessA, (tx) =>
+      tx.execute<{ id: string }>(sql`select id from orgs`),
+    );
+    expect(seen.rows).toEqual([{ id: ids.orgA }]);
+  });
+
+  it("сотрудник не меняет состав и роли даже своего магазина (Б-5)", async () => {
+    const changed = await withRlsContext(t.appDb, businessA, (tx) =>
+      tx.execute(sql`update org_members set role = 'owner' where org_id = ${ids.orgA}`),
+    );
+    expect(changed.rowCount).toBe(0);
+    await expectPgError(
+      withRlsContext(t.appDb, businessA, (tx) =>
+        tx.execute(
+          sql`insert into org_members (org_id, user_id, role, status) values (${ids.orgA}, ${ids.stranger}, 'owner', 'active')`,
+        ),
+      ),
+      "42501",
+    );
+  });
+
+  it("поручитель без своего согласия (вписан магазином) договор покупателя не видит", async () => {
+    // Отдельный человек-поручитель: у постороннего из seedBase своей записи нет.
+    const user = randomUUID();
+    const person = randomUUID();
+    await t.adminPool.query(`insert into users (id, phone) values ($1, '+79280000077')`, [user]);
+    await t.adminPool.query(
+      `insert into persons (id, user_id, last_name, first_name) values ($1, $2, 'Оздоев', 'Ислам')`,
+      [person, user],
+    );
+    const asGuarantor: RlsContext = { userId: user, orgId: null, surface: "client" };
+    // В подписанный договор поручителя не вписать (0015) — триггеры на время подготовки выключены.
+    const replica = async (q: string) => {
+      const c = await t.adminPool.connect();
+      try {
+        await c.query("begin");
+        await c.query("set local session_replication_role = replica");
+        await c.query(q, [ids.contractA, person]);
+        await c.query("commit");
+      } finally {
+        c.release();
+      }
+    };
+    await replica(
+      `insert into contract_guarantors (contract_id, person_id, status) values ($1, $2, 'paper')`,
+    );
+    expect((await visible(asGuarantor)).contracts).toBe(0);
+    await replica(
+      `update contract_guarantors set status = 'confirmed' where contract_id = $1 and person_id = $2`,
+    );
+    expect((await visible(asGuarantor)).contracts).toBe(1);
+    await replica(`delete from contract_guarantors where contract_id = $1 and person_id = $2`);
+  });
+
+  it("покупатель не пишет файлы напрямую — только payment_claim", async () => {
+    await expectPgError(
+      withRlsContext(t.appDb, client, (tx) =>
+        tx.execute(sql`insert into files (bucket, key, mime, size_bytes, sha256, visibility, owner_user_id, org_id)
+                       values ('payments', 'x', 'image/png', 1, 'x', 'private', ${ids.clientUser}, ${ids.orgA})`),
+      ),
+      "42501",
+    );
+  });
+});
+
 describe("app_person(): подмена через временную схему (ревью E0.4)", () => {
   it("роли API временные таблицы запрещены", async () => {
     await expectPgError(

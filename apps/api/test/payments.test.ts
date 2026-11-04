@@ -409,8 +409,9 @@ describe("магазины и статусы (D-070, D-076)", () => {
         })
       ).statusCode,
     ).toBe(404);
+    // Чужой договор — 404, как карточка (матрица изоляции), а не пустой список.
     const list = await call(stranger.orgToken, "GET", `/v1/org/contracts/${id}/payments`);
-    expect(list.json().items).toEqual([]);
+    expect(list.statusCode).toBe(404);
     const today = (await call(stranger.orgToken, "GET", "/v1/org/today")).json();
     expect([...today.overdue, ...today.dueToday, ...today.claims]).toEqual([]);
   });
@@ -457,7 +458,8 @@ describe("«я оплатил», «Сегодня», касса", () => {
       { amountKop: 100, method: "card_transfer", paidOn: today },
       key(),
     );
-    expect(foreign.statusCode).toBe(403);
+    // Чужой договор — как несуществующий (матрица изоляции).
+    expect(foreign.statusCode).toBe(404);
 
     const board = (await call(owner.orgToken, "GET", "/v1/org/today")).json();
     expect(board.claims).toHaveLength(1);
@@ -678,7 +680,7 @@ describe("ревью E1.5а", () => {
       { amountKop: 100, method: "card_transfer", paidOn: mskToday(), screenshot: png },
       key(),
     );
-    expect(res.statusCode).toBe(403);
+    expect(res.statusCode).toBe(404);
     expect(storage.files.size).toBe(files);
   });
 

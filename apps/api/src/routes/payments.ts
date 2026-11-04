@@ -50,6 +50,7 @@ import type { DbTx } from "../db/client";
 import { sqlState } from "../db/sql-state";
 import { sniffImage } from "../files/signed-url";
 import type { FileStorage } from "../files/storage";
+import { clientContractNotFound, requireClient } from "../http/client";
 import { ApiError, errorResponseSchema } from "../http/errors";
 import { staffOf } from "../http/staff";
 import type { SmsSender } from "../notify/sms";
@@ -67,6 +68,7 @@ const errors = {
 
 const P = t.api.payments;
 const notFound = () => new ApiError(404, "payment.not_found", P.notFound);
+const contractNotFound = () => new ApiError(404, "contract.not_found", t.api.contracts.notFound);
 
 /** Отказы функций 0017 — в ответы API. */
 const DB_ERRORS: Record<string, () => ApiError> = {
@@ -81,7 +83,8 @@ const DB_ERRORS: Record<string, () => ApiError> = {
   RSP04: () => new ApiError(403, "payment.reverse_not_own", P.reverseNotOwn),
   RSP05: () => new ApiError(403, "payment.reverse_too_late", P.reverseTooLate),
   RSP06: () => new ApiError(400, "payment.reason_required", P.reasonRequired),
-  RSP07: () => new ApiError(403, "payment.not_client", P.claimNotClient),
+  // Чужой договор — как несуществующий: 404, без подтверждения, что он есть.
+  RSP07: clientContractNotFound,
 };
 
 function rethrow(error: unknown): never {
@@ -319,10 +322,16 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
       },
       async (request) => {
         const auth = authOf(request);
-        const { rows } = await request.withRls((tx) =>
-          tx.execute<Json>(sql`${PAYMENT_SELECT} where p.contract_id = ${request.params.id}::uuid
-                                order by p.created_at desc, p.id`),
-        );
+        const rows = await request.withRls(async (tx) => {
+          // Договор не свой (RLS) — 404, а не пустой список: так же, как карточка договора.
+          const { rows: own } = await tx.execute(
+            sql`select 1 from public.contracts where id = ${request.params.id}::uuid`,
+          );
+          if (own.length === 0) throw contractNotFound();
+          const { rows } = await tx.execute<Json>(sql`${PAYMENT_SELECT}
+            where p.contract_id = ${request.params.id}::uuid order by p.created_at desc, p.id`);
+          return rows;
+        });
         return { items: rows.map((r) => toPayment(auth, r)) };
       },
     );
@@ -560,7 +569,8 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
         const { rows } = await request.withRls((tx) =>
           tx.execute<Json>(sql`select m.user_id, u.display_name, m.role from public.org_members m
                                  left join public.users u on u.id = m.user_id
-                                where m.status = 'active' order by m.role, u.display_name`),
+                                where m.status = 'active' and m.org_id = public.app_org()
+                                order by m.role, u.display_name`),
         );
         return {
           items: rows.map((r) => ({
@@ -699,6 +709,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
   await app.register(async (scope) => {
     const me = scope.withTypeProvider<ZodTypeProvider>();
     me.addHook("onRequest", authenticate);
+    me.addHook("onRequest", requireClient);
 
     me.post(
       "/me/contracts/:id/payment-claims",
@@ -717,9 +728,6 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
         },
       },
       async (request) => {
-        const auth = authOf(request);
-        if (auth.surface !== "client")
-          throw new ApiError(403, "payment.not_client", P.claimNotClient);
         const key = idempotencyKey(request);
         const { amountKop, method, paidOn, comment, screenshot } = request.body;
         let file: {

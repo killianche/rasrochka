@@ -1,6 +1,6 @@
 // Тексты ошибок сервера (поле message ответа API, docs/12 §1): маршруты API
 // берут их отсюда. Код ошибки стабилен для программы, текст — для человека.
-import { PRODUCTS, REGISTRATION, TARIFFS } from "@rasrochka/rules";
+import { PAYMENTS, PRODUCTS, REGISTRATION, TARIFFS } from "@rasrochka/rules";
 import { count, groupNumber } from "../format";
 import { common } from "./common";
 import { domain } from "./domain";
@@ -104,8 +104,14 @@ export const api = {
     reverseNotOwn: "Продавец и кассир отменяют только свои платежи",
     reverseTooLate: "Свой платёж можно отменить только в день приёма. Попросите владельца",
     reasonRequired: "Укажите причину",
-    claimFile: "Скриншот — картинка JPEG, PNG или WebP до 5 МБ",
-    claimNotClient: "Сообщить об оплате может только покупатель по своему договору",
+    claimFile: `Скриншот — картинка JPEG, PNG или WebP до ${Math.round(PAYMENTS.claimFileMaxBytes / 1024 / 1024)} МБ`,
+  },
+  /** Приложение покупателя: /v1/me/… (E1.6). */
+  client: {
+    /** Сотрудник или админ на маршруте покупателя. */
+    only: "Это действие — в приложении покупателя",
+    /** Чужой или несуществующий договор — одинаково: не подтверждаем, что он есть. */
+    contractNotFound: "Такой рассрочки у вас нет",
   },
   contracts: {
     notFound: "Такого договора у магазина нет",

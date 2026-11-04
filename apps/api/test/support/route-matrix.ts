@@ -1,0 +1,318 @@
+// Матрица изоляции: каждый маршрут OpenAPI — одна строка (разбор
+// 2026-11-04-client-app-and-isolation, угол 1). Строка говорит, КТО зовёт
+// маршрут (guard) и какие чужие объекты подставить в путь и тело. Что должно
+// получиться у каждой роли магазина и каждого статуса — не здесь: это выводит
+// тест из @rasrochka/rules (canOrg + ORG_ACTION_NEEDS + orgCan) и действия
+// маршрута (config.action). Новый маршрут без строки валит тест
+// isolation-matrix.test.ts — как таблица без политики валит rls-coverage.
+
+/** Кто вправе звать маршрут. */
+export type Guard =
+  /** Без входа: вход по коду, здоровье. */
+  | "public"
+  /** Без входа, право — подпись или одноразовый токен в ссылке. */
+  | "signed"
+  /** Любой вошедший — только о себе (профиль, выбор своего магазина). */
+  | "session"
+  /** Сотрудник магазина: действие — config.action маршрута, ожидание — из rules. */
+  | "org"
+  /** Админ платформы после второго шага: действие — config.action. */
+  | "platform"
+  /** Покупатель (приложение покупателя): только своё. */
+  | "client";
+
+/** Чужие объекты: магазина A (seedBase + seedEveryTable) или чужого покупателя. */
+export type Foreign =
+  | "orgA"
+  | "contractA"
+  | "draftA"
+  | "personA"
+  | "productA"
+  | "tariffA"
+  | "paymentA"
+  | "claimA"
+  | "fileA"
+  | "importA"
+  | "documentA";
+
+/** Свои объекты магазина B — для проверки «свой в пути, чужой в теле». */
+export type Own = "draftB" | "productB" | "tariffB" | "photoB";
+
+export interface RouteRow {
+  guard: Guard;
+  /** Параметры пути → чужой объект (проверка «чужое не видно и не пишется»). */
+  params?: Record<string, Foreign>;
+  /**
+   * Тело, с которым обработчик дойдёт до проверки, чей объект. Строка вида
+   * "@contractA" — подставить id чужого объекта.
+   */
+  body?: unknown;
+  /**
+   * Свой объект в пути и чужой — во втором параметре или в теле (ревью
+   * безопасности угла 1, п. 2): обработчик обязан проверить каждый id.
+   */
+  own?: { params: Record<string, Own | Foreign>; body?: unknown };
+  /** Запрос с чужими id в фильтрах (списки): ответ без чужих данных. */
+  query?: Record<string, string>;
+  /**
+   * Что маршрут показывает чужому магазину сознательно (по решению): эти
+   * строки из MARKERS в его ответе — не утечка. С причиной в note.
+   */
+  shows?: string[];
+  /** Почему маршрут без входа безопасен; заметка к ревью. */
+  note?: string;
+}
+
+/** Почти пустая PNG 1×1 — проходит проверку «это картинка». */
+export const PNG_1PX =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+
+const draftBody = {
+  personId: "@personA",
+  tariffId: "@tariffA",
+  items: [{ productId: null, name: "Товар Б", qty: 1, unitPriceKop: 4_599_000 }],
+  termMonths: 6,
+  downKop: 1_000_000,
+  firstDueDate: "2027-01-05",
+};
+
+const tariffBody = {
+  name: "Тариф Б",
+  description: null,
+  terms: [6],
+  markup: { mode: "per_month", perMonthBp: 300 },
+  markupBase: "financed",
+  minMarkupKop: 0,
+  priceMinKop: 100_000,
+  priceMaxKop: 100_000_000,
+  downMinBp: 2_000,
+  downMaxBp: 8_000,
+  allowZeroDown: false,
+  paymentRoundKop: 100,
+  equalPayments: false,
+  graceDays: 0,
+  allocationOrder: "fifo",
+  guarantorsRequired: 0,
+  isActive: true,
+  appliesTo: "all",
+};
+
+const productBody = {
+  title: "Товар Б",
+  priceKop: 100_000,
+  sku: null,
+  barcode: null,
+  description: null,
+  stockStatus: "in_stock",
+  status: "active",
+  installmentEnabled: true,
+};
+
+export const ROUTE_MATRIX: Record<string, RouteRow> = {
+  // ------------------------------------------------------------ без входа
+  "GET /v1/health": { guard: "public" },
+  "POST /v1/auth/otp/start": { guard: "public", note: "лимиты частоты по номеру и адресу" },
+  "POST /v1/auth/otp/verify": { guard: "public" },
+  "POST /v1/auth/refresh": { guard: "public", note: "право — refresh-токен" },
+  "POST /v1/auth/logout": { guard: "public", note: "чужой refresh — молча ничего" },
+  "GET /v1/files/{id}": {
+    guard: "signed",
+    params: { id: "fileA" },
+    note: "подпись HMAC на id и срок; без подписи — 404",
+  },
+  "GET /v1/contract-documents/{docId}": {
+    guard: "signed",
+    params: { docId: "documentA" },
+    note: "подпись на id документа, 5 минут",
+  },
+  "GET /v1/photo-link": { guard: "signed", note: "одноразовый токен QR в заголовке" },
+  "POST /v1/photo-link/photos": { guard: "signed", note: "одноразовый токен QR в заголовке" },
+  "POST /v1/auth/demo-login": {
+    guard: "public",
+    note: "только демо: DEMO_LOGIN=1, в production сервер не стартует",
+  },
+
+  // ------------------------------------------------------------ любой вошедший — о себе
+  "GET /v1/me": { guard: "session" },
+  "POST /v1/me/devices": { guard: "session" },
+  "POST /v1/orgs": { guard: "session", note: "регистрация своего магазина" },
+  "POST /v1/auth/switch-org": { guard: "session", body: { orgId: "@orgA" } },
+  "POST /v1/auth/second-step": { guard: "session", note: "только у кого выпущен TOTP" },
+  "GET /v1/auth/second-step/demo-code": {
+    guard: "session",
+    note: "только демо: TOTP_DEMO_ON_SCREEN=1",
+  },
+
+  // ------------------------------------------------------------ покупатель
+  "POST /v1/me/contracts/{id}/payment-claims": {
+    guard: "client",
+    params: { id: "contractA" },
+    body: { amountKop: 100_000, method: "card_transfer", paidOn: "@today" },
+  },
+
+  // ------------------------------------------------------------ админка
+  "GET /v1/admin/overview": { guard: "platform" },
+  "GET /v1/admin/orgs": { guard: "platform" },
+  "GET /v1/admin/orgs/{id}": { guard: "platform" },
+  "POST /v1/admin/orgs/{id}/review": { guard: "platform" },
+  "GET /v1/admin/audit": { guard: "platform" },
+
+  // ------------------------------------------------------------ магазин: люди и клиенты
+  "POST /v1/org/persons/lookup": {
+    guard: "org",
+    body: { phone: "+79280000003" },
+    shows: ["Murad"],
+    note: "D-072: «есть ли человек» — имя и первая буква фамилии, лимит в сутки, аудит",
+  },
+  "GET /v1/org/clients": { guard: "org", query: { q: "Albakov" } },
+  "POST /v1/org/clients": { guard: "org" },
+  "POST /v1/org/clients/link": {
+    guard: "org",
+    body: {
+      phone: "+79280000003",
+      lastName: "Albakov",
+      passport: { series: "2600", number: "000001" },
+    },
+  },
+  "GET /v1/org/clients/{personId}": { guard: "org", params: { personId: "personA" } },
+  "PATCH /v1/org/clients/{personId}": {
+    guard: "org",
+    params: { personId: "personA" },
+    body: { note: "чужая заметка" },
+  },
+  "POST /v1/org/clients/{personId}/passport": { guard: "org", params: { personId: "personA" } },
+
+  // ------------------------------------------------------------ магазин: условия рассрочки
+  "GET /v1/org/tariffs": { guard: "org" },
+  "POST /v1/org/tariffs": { guard: "org" },
+  "GET /v1/org/tariffs/{id}": { guard: "org", params: { id: "tariffA" } },
+  "PUT /v1/org/tariffs/{id}": { guard: "org", params: { id: "tariffA" }, body: tariffBody },
+  "GET /v1/org/tariffs/{id}/products": { guard: "org", params: { id: "tariffA" } },
+  "PUT /v1/org/tariffs/{id}/products": {
+    guard: "org",
+    params: { id: "tariffA" },
+    body: { productIds: ["@productA"] },
+    own: { params: { id: "tariffB" }, body: { productIds: ["@productA"] } },
+  },
+  "POST /v1/org/tariffs/{id}/quote": {
+    guard: "org",
+    params: { id: "tariffA" },
+    body: { priceKop: 4_599_000 },
+  },
+
+  // ------------------------------------------------------------ магазин: договоры
+  "GET /v1/org/contracts": { guard: "org", query: { personId: "@personA", q: "А-000001" } },
+  "POST /v1/org/contracts": { guard: "org", body: draftBody },
+  "GET /v1/org/contracts/{id}": { guard: "org", params: { id: "contractA" } },
+  "PUT /v1/org/contracts/{id}": {
+    guard: "org",
+    params: { id: "draftA" },
+    body: draftBody,
+    own: { params: { id: "draftB" }, body: draftBody },
+  },
+  "PUT /v1/org/contracts/{id}/guarantors/{personId}": {
+    guard: "org",
+    params: { id: "draftA", personId: "personA" },
+    body: { relation: null },
+    own: { params: { id: "draftB", personId: "personA" }, body: { relation: null } },
+  },
+  "DELETE /v1/org/contracts/{id}/guarantors/{personId}": {
+    guard: "org",
+    params: { id: "draftA", personId: "personA" },
+  },
+  "POST /v1/org/contracts/{id}/goods-inspected": { guard: "org", params: { id: "draftA" } },
+  "POST /v1/org/contracts/{id}/sign/start": { guard: "org", params: { id: "draftA" } },
+  "POST /v1/org/contracts/{id}/confirm/start": { guard: "org", params: { id: "draftA" } },
+  "POST /v1/org/contracts/{id}/confirm/verify": {
+    guard: "org",
+    params: { id: "draftA" },
+    body: { otpId: "@random", code: "1234" },
+  },
+  "POST /v1/org/contracts/{id}/sign/paper": {
+    guard: "org",
+    params: { id: "draftA" },
+    body: { image: PNG_1PX },
+  },
+  "POST /v1/org/contracts/{id}/activate": {
+    guard: "org",
+    params: { id: "draftA" },
+    body: { downPaymentMethod: "cash" },
+  },
+  "POST /v1/org/contracts/{id}/cancel": {
+    guard: "org",
+    params: { id: "contractA" },
+    body: { reason: "чужой" },
+  },
+  "GET /v1/org/contracts/{id}/documents/{docId}": {
+    guard: "org",
+    params: { id: "contractA", docId: "documentA" },
+  },
+
+  // ------------------------------------------------------------ магазин: деньги
+  "GET /v1/org/contracts/{id}/payments": { guard: "org", params: { id: "contractA" } },
+  "POST /v1/org/contracts/{id}/payments": {
+    guard: "org",
+    params: { id: "contractA" },
+    body: { amountKop: 100_000, method: "cash" },
+  },
+  "POST /v1/org/payments/{paymentId}/reverse": {
+    guard: "org",
+    params: { paymentId: "paymentA" },
+    body: { reason: "duplicate" },
+  },
+  "POST /v1/org/payments/{paymentId}/claim": {
+    guard: "org",
+    params: { paymentId: "claimA" },
+    body: { decision: "confirm" },
+  },
+  "GET /v1/org/payments/{paymentId}/evidence": { guard: "org", params: { paymentId: "claimA" } },
+  "GET /v1/org/members": { guard: "org" },
+  "GET /v1/org/today": { guard: "org" },
+  "GET /v1/org/cash": { guard: "org" },
+
+  // ------------------------------------------------------------ магазин: товары и фото
+  "GET /v1/org/products": { guard: "org", query: { q: "Смартфон" } },
+  "POST /v1/org/products": { guard: "org" },
+  "GET /v1/org/products/{id}": { guard: "org", params: { id: "productA" } },
+  "PUT /v1/org/products/{id}": { guard: "org", params: { id: "productA" }, body: productBody },
+  "POST /v1/org/products/{id}/archive": { guard: "org", params: { id: "productA" } },
+  "POST /v1/org/products/{id}/restore": { guard: "org", params: { id: "productA" } },
+  "POST /v1/org/products/bulk": {
+    guard: "org",
+    body: { ids: ["@productA"], action: { kind: "archive" } },
+  },
+  "POST /v1/org/products/{id}/photos": {
+    guard: "org",
+    params: { id: "productA" },
+    body: { image: PNG_1PX, thumb: PNG_1PX },
+  },
+  "DELETE /v1/org/products/{id}/photos/{fileId}": {
+    guard: "org",
+    params: { id: "productA", fileId: "fileA" },
+    own: { params: { id: "productB", fileId: "fileA" } },
+  },
+  "PUT /v1/org/products/{id}/photos/order": {
+    guard: "org",
+    params: { id: "productA" },
+    body: { fileIds: ["@fileA"] },
+    own: { params: { id: "productB" }, body: { fileIds: ["@fileA", "@photoB"] } },
+  },
+  "POST /v1/org/products/{id}/photo-link": { guard: "org", params: { id: "productA" } },
+  "DELETE /v1/org/products/{id}/photo-link": { guard: "org", params: { id: "productA" } },
+  "GET /v1/org/products/template": { guard: "org" },
+  "GET /v1/org/products/export": { guard: "org" },
+  "POST /v1/org/products/lookup": { guard: "org", body: { skus: ["SKU-A"] } },
+
+  // ------------------------------------------------------------ магазин: загрузка Excel
+  "GET /v1/org/imports": { guard: "org" },
+  "POST /v1/org/imports": { guard: "org" },
+  "GET /v1/org/imports/{id}": { guard: "org", params: { id: "importA" } },
+  "PUT /v1/org/imports/{id}/mapping": {
+    guard: "org",
+    params: { id: "importA" },
+    body: { columns: [{ index: 0, field: "title" }] },
+  },
+  "POST /v1/org/imports/{id}/apply": { guard: "org", params: { id: "importA" }, body: {} },
+  "POST /v1/org/imports/{id}/undo": { guard: "org", params: { id: "importA" } },
+  "GET /v1/org/imports/{id}/errors": { guard: "org", params: { id: "importA" } },
+};
