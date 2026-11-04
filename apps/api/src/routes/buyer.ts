@@ -50,6 +50,7 @@ const C = t.api.client;
 const DB_ERRORS: Record<string, () => ApiError> = {
   RS404: clientContractNotFound,
   RSI01: () => new ApiError(429, "client.identity_too_many", C.identityTooMany),
+  RSI02: () => new ApiError(429, "client.identity_locked", C.identityLocked),
   "42501": () => new ApiError(403, "auth.client_only", C.only),
 };
 
@@ -118,7 +119,6 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
         },
       },
       async (request) => {
-        const auth = authOf(request);
         const { passportTail, birthDate } = request.body;
         const out = await request
           .withRls(async (tx) => {
@@ -129,14 +129,8 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
             return rows[0]?.r as Json;
           })
           .catch(rethrow);
+        // Отметку сессии ставит сама функция базы (0020): проверка и отметка — одной транзакцией.
         const ok = Boolean(out.ok);
-        // Сессии — без RLS (модуль входа): отметка именно этого входа.
-        if (ok) {
-          await db
-            .update(sessions)
-            .set({ identityVerifiedAt: sql`now()` })
-            .where(eq(sessions.id, auth.sessionId));
-        }
         return { ok, attemptsLeft: out.attemptsLeft == null ? null : Number(out.attemptsLeft) };
       },
     );

@@ -351,3 +351,220 @@ describe("рассрочки покупателя", () => {
     expect((await flow.call(buyer, "GET", `/v1/me/contracts/${b.id}`)).statusCode).toBe(404);
   });
 });
+
+// Ревью безопасности E1.6а (отдельный агент, differential-review) — 0020.
+describe("ревью E1.6а", () => {
+  const failRows = (personId: string, n: number, ago: string) =>
+    t.adminPool.query(
+      `insert into audit_log (actor_user_id, action, entity, entity_id, created_at)
+       select null, 'client.identity_failed', 'person', $1, now() - $3::interval from generate_series(1, $2)`,
+      [personId, n, ago],
+    );
+
+  it("п. 2: предел неверных попыток на человека за всё время — дальше только магазин", async () => {
+    const { personId, phone } = await flow.activeContract();
+    await failRows(personId, CLIENT.identity.maxFailsPerPerson - 1, "30 days");
+    const s = await login(app, codes, "client", phone);
+    expect((await flow.call(s.accessToken, "GET", "/v1/me/identity")).json().attemptsLeft).toBe(1);
+    const last = await flow.call(s.accessToken, "POST", "/v1/me/identity", {
+      passportTail: "0001",
+    });
+    expect(last.json()).toEqual({ ok: false, attemptsLeft: 0 });
+    const locked = await flow.call(s.accessToken, "POST", "/v1/me/identity", {
+      passportTail: await tailOf(personId),
+    });
+    expect(locked.statusCode).toBe(429);
+    expect(locked.json().error.code).toBe("client.identity_locked");
+    expect((await flow.call(s.accessToken, "GET", "/v1/me/identity")).json().check).toBe("store");
+  });
+
+  it("п. 2: окно пользователя — скользящие 24 часа, а не московские сутки", async () => {
+    const window = async (ago: string) => {
+      const { personId, phone } = await flow.activeContract();
+      const s = await login(app, codes, "client", phone);
+      await t.adminPool.query(
+        `insert into audit_log (actor_user_id, action, entity, created_at)
+         select $1, 'client.identity_failed', 'person', now() - $3::interval from generate_series(1, $2)`,
+        [s.userId, CLIENT.identity.maxFailsDay, ago],
+      );
+      return flow.call(s.accessToken, "POST", "/v1/me/identity", {
+        passportTail: await tailOf(personId),
+      });
+    };
+    expect((await window("23 hours")).statusCode).toBe(429);
+    expect((await window("25 hours")).json().ok).toBe(true);
+  });
+
+  it("п. 1: правило «поручитель видит» включено — без согласия поручитель всё равно не видит", async () => {
+    const { id } = await flow.activeContract();
+    const user = randomUUID();
+    const person = randomUUID();
+    const session = randomUUID();
+    const c = await t.adminPool.connect();
+    const seen = async () => {
+      await c.query("set local role app_api");
+      await c.query(
+        `select set_config('app.user_id', $1, true), set_config('app.surface', 'client', true),
+                set_config('app.session_id', $2, true)`,
+        [user, session],
+      );
+      const { rows } = await c.query<{ n: number }>(
+        `select count(*)::int as n from jsonb_array_elements(public.client_contracts() -> 'contracts') x
+          where x ->> 'id' = $1`,
+        [id],
+      );
+      await c.query("reset role");
+      return rows[0]?.n;
+    };
+    try {
+      await c.query("begin");
+      await c.query(`insert into users (id, phone) values ($1, '+79380000077')`, [user]);
+      await c.query(
+        `insert into persons (id, user_id, last_name, first_name) values ($1, $2, 'Оздоев', 'Ислам')`,
+        [person, user],
+      );
+      await c.query(
+        `insert into sessions (id, user_id, app, refresh_token_hash, expires_at, identity_verified_at)
+         values ($1, $2, 'client', 'g', now() + interval '1 day', now())`,
+        [session, user],
+      );
+      await c.query("set local session_replication_role = replica");
+      await c.query(
+        `insert into contract_guarantors (contract_id, person_id, status) values ($1, $2, 'paper')`,
+        [id, person],
+      );
+      await c.query("set local session_replication_role = origin");
+      // Правило из packages/rules переключено, как предлагает комментарий в client.ts.
+      const { rows } = await c.query<{ r: Record<string, unknown> }>(
+        "select public.app_rules() as r",
+      );
+      const rules = rows[0]?.r as { clientActions: Record<string, string[]> };
+      rules.clientActions["client.contracts.view"] = ["buyer", "guarantor"];
+      await c.query(
+        `create or replace function public.app_rules() returns jsonb language sql stable
+           set search_path = pg_catalog, pg_temp as $f$ select '${JSON.stringify(rules)}'::jsonb $f$`,
+      );
+      expect(await seen()).toBe(0);
+      await c.query(`update contract_guarantors set status = 'confirmed' where person_id = $1`, [
+        person,
+      ]);
+      expect(await seen()).toBe(1);
+    } finally {
+      await c.query("rollback");
+      c.release();
+    }
+  });
+
+  it("параллельные неверные попытки не обходят предел", async () => {
+    const { phone } = await flow.activeContract();
+    const s = await login(app, codes, "client", phone);
+    await Promise.all(
+      Array.from({ length: 8 }, () =>
+        flow.call(s.accessToken, "POST", "/v1/me/identity", { passportTail: "0002" }),
+      ),
+    );
+    const { rows } = await t.adminPool.query<{ n: number }>(
+      "select count(*)::int as n from audit_log where actor_user_id = $1 and action = 'client.identity_failed'",
+      [s.userId],
+    );
+    expect(rows[0]?.n).toBe(CLIENT.identity.maxFailsDay);
+  });
+
+  it("refresh сохраняет подтверждение этого входа", async () => {
+    const { personId, phone } = await flow.activeContract();
+    await t.adminPool.query("delete from otp_codes where phone = $1 and purpose = 'login'", [
+      phone,
+    ]);
+    const start = await app.inject({
+      method: "POST",
+      url: "/v1/auth/otp/start",
+      payload: { phone },
+      remoteAddress: "10.77.0.1",
+    });
+    const verify = await app.inject({
+      method: "POST",
+      url: "/v1/auth/otp/verify",
+      payload: { otpId: start.json().otpId, code: codes.codeFor(phone), app: "client" },
+      remoteAddress: "10.77.0.1",
+    });
+    const { accessToken, refreshToken } = verify.json();
+    await flow.call(accessToken, "POST", "/v1/me/identity", {
+      passportTail: await tailOf(personId),
+    });
+    const refreshed = await app.inject({
+      method: "POST",
+      url: "/v1/auth/refresh",
+      payload: { refreshToken },
+      remoteAddress: "10.77.0.1",
+    });
+    expect(refreshed.statusCode, refreshed.body).toBe(200);
+    const list = await flow.call(refreshed.json().accessToken, "GET", "/v1/me/contracts");
+    expect(list.statusCode).toBe(200);
+  });
+
+  it("п. 4: реквизиты меняет только владелец — и прямым вызовом функции; в журнале «было / стало»", async () => {
+    const { owner } = await flow.activeContract();
+    const manager = await flow.member(owner.orgId, "manager");
+    const set = (ctx: { userId: string; orgId: string }) =>
+      withRlsContext(t.appDb, { ...ctx, surface: "business" }, (tx) =>
+        tx.execute(sql`select public.org_payment_details_set('+79280000005', 'Т-Банк', 'Подмена', null,
+                         null, null, null, '10.0.0.1'::inet)`),
+      );
+    await expectPgError(set({ userId: manager.userId, orgId: owner.orgId }), "42501");
+    await set({ userId: owner.userId, orgId: owner.orgId });
+    await set({ userId: owner.userId, orgId: owner.orgId }).catch(() => undefined);
+    await withRlsContext(
+      t.appDb,
+      { userId: owner.userId, orgId: owner.orgId, surface: "business" },
+      (tx) =>
+        tx.execute(sql`select public.org_payment_details_set('+79280000006', 'Сбербанк', 'Владелец', null,
+                       null, null, null, '10.0.0.1'::inet)`),
+    );
+    const { rows } = await t.adminPool.query<{
+      meta: { before: { recipient: string }; after: { recipient: string } };
+    }>(
+      "select meta from audit_log where actor_org_id = $1 and action = 'org.payment_details' order by id desc limit 1",
+      [owner.orgId],
+    );
+    expect(rows[0]?.meta.before.recipient).toBe("Подмена");
+    expect(rows[0]?.meta.after.recipient).toBe("Владелец");
+    // Только чтение: приостановленный магазин реквизиты не меняет.
+    await t.adminPool.query("update orgs set status = 'suspended' where id = $1", [owner.orgId]);
+    await expectPgError(set({ userId: owner.userId, orgId: owner.orgId }), "42501");
+  });
+
+  it("п. 4: заблокированный магазин реквизиты покупателю не показывает", async () => {
+    const { owner, id, personId, phone } = await flow.activeContract();
+    await flow.call(owner.orgToken, "PUT", "/v1/org/payment-details", {
+      sbpPhone: "+79280000001",
+      sbpBank: "Т-Банк",
+      recipient: "Ибрагим М.",
+      cardNumber: null,
+      cashAddress: null,
+      cashHours: null,
+      note: null,
+    });
+    const buyer = await flow.buyerLogin(personId, phone);
+    expect(
+      (await flow.call(buyer, "GET", `/v1/me/contracts/${id}`)).json().store.payment,
+    ).not.toBeNull();
+    await t.adminPool.query("update orgs set status = 'blocked' where id = $1", [owner.orgId]);
+    expect(
+      (await flow.call(buyer, "GET", `/v1/me/contracts/${id}`)).json().store.payment,
+    ).toBeNull();
+  });
+
+  it("«я оплатил» — не больше claimsPerContractDay в сутки, даже если магазин всё рассмотрел", async () => {
+    const { owner, id, personId, phone } = await flow.activeContract();
+    const buyer = await flow.buyerLogin(personId, phone);
+    for (let i = 0; i < PAYMENTS.claimsPerContractDay; i++) {
+      const res = await claim(buyer, id, 10_000 + i);
+      expect(res.statusCode, res.body).toBe(200);
+      await flow.call(owner.orgToken, "POST", `/v1/org/payments/${res.json().paymentId}/claim`, {
+        decision: "reject",
+        reason: "Не нашли",
+      });
+    }
+    expect((await claim(buyer, id, 50_000)).statusCode).toBe(429);
+  });
+});

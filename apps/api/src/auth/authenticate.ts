@@ -59,7 +59,7 @@ export function authenticate(deps: { db: Db; tokens: AccessTokens }) {
         : new ApiError(401, "auth.token_invalid", t.api.auth.tokenInvalid);
     }
     const { userId, sessionId, surface, orgId } = verified.claims;
-    const context = { userId, orgId: orgId ?? null, surface };
+    const context = { userId, orgId: orgId ?? null, surface, sessionId };
     // org_members под RLS: читаем в контексте самого пользователя.
     const [row] = await withRlsContext(deps.db, context, (tx) =>
       tx

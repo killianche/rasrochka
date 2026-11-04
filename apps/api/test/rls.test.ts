@@ -31,6 +31,13 @@ beforeAll(async () => {
     receivedBy: ids.ownerA,
     idempotencyKey: randomUUID(),
   });
+  // Вход покупателя, подтвердивший личность (D-079): без него договоры не видны (0020).
+  await t.adminPool.query(
+    `insert into sessions (id, user_id, app, refresh_token_hash, expires_at, identity_verified_at)
+     values ($1, $2, 'client', 'synthetic', now() + interval '1 day', now()),
+            ($3, $2, 'client', 'synthetic-2', now() + interval '1 day', null)`,
+    [CLIENT_SESSION, ids.clientUser, UNVERIFIED_SESSION],
+  );
 });
 
 afterAll(async () => {
@@ -39,7 +46,14 @@ afterAll(async () => {
 
 const businessA: RlsContext = { userId: ids.ownerA, orgId: ids.orgA, surface: "business" };
 const businessB: RlsContext = { userId: ids.ownerB, orgId: ids.orgB, surface: "business" };
-const client: RlsContext = { userId: ids.clientUser, orgId: null, surface: "client" };
+const CLIENT_SESSION = randomUUID();
+const UNVERIFIED_SESSION = randomUUID();
+const client: RlsContext = {
+  userId: ids.clientUser,
+  orgId: null,
+  surface: "client",
+  sessionId: CLIENT_SESSION,
+};
 const stranger: RlsContext = { userId: ids.stranger, orgId: null, surface: "client" };
 const adminSurface: RlsContext = { userId: ids.stranger, orgId: null, surface: "admin" };
 
@@ -104,8 +118,10 @@ describe("RLS: изоляция магазинов", () => {
 });
 
 describe("RLS: клиент", () => {
-  it("клиент видит свои договоры", async () => {
+  it("клиент видит свои договоры — только во входе, где подтвердил личность (D-079)", async () => {
     expect((await visible(client)).contracts).toBe(2);
+    expect((await visible({ ...client, sessionId: UNVERIFIED_SESSION })).contracts).toBe(0);
+    expect((await visible({ ...client, sessionId: null })).contracts).toBe(0);
   });
 
   it("платёж напрямую не пишет никто: ни клиент, ни магазин — только функции базы (0015, Ш-5)", async () => {
@@ -440,7 +456,18 @@ describe("Б-4, Б-5 (0018, разбор 2026-11-04-client-app-and-isolation)", 
       `insert into persons (id, user_id, last_name, first_name) values ($1, $2, 'Оздоев', 'Ислам')`,
       [person, user],
     );
-    const asGuarantor: RlsContext = { userId: user, orgId: null, surface: "client" };
+    const session = randomUUID();
+    await t.adminPool.query(
+      `insert into sessions (id, user_id, app, refresh_token_hash, expires_at, identity_verified_at)
+       values ($1, $2, 'client', 'synthetic-g', now() + interval '1 day', now())`,
+      [session, user],
+    );
+    const asGuarantor: RlsContext = {
+      userId: user,
+      orgId: null,
+      surface: "client",
+      sessionId: session,
+    };
     // В подписанный договор поручителя не вписать (0015) — триггеры на время подготовки выключены.
     const replica = async (q: string) => {
       const c = await t.adminPool.connect();

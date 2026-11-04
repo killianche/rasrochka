@@ -17,6 +17,11 @@ export interface RlsContext {
   /** Магазин сотрудника; для клиента — null. */
   orgId: string | null;
   surface: Surface;
+  /**
+   * Сессия входа: по ней база знает, подтвердил ли покупатель личность на
+   * этом входе (D-079, 0020). Нет — пусто.
+   */
+  sessionId?: string | null;
 }
 
 // z.guid, а не z.uuid: база принимает любой uuid, а z.uuid отверг бы
@@ -25,6 +30,7 @@ const contextSchema = z.object({
   userId: z.guid().nullable(),
   orgId: z.guid().nullable(),
   surface: z.enum(SURFACES),
+  sessionId: z.guid().nullish(),
 });
 
 export class RlsContextError extends Error {
@@ -65,11 +71,15 @@ function validContext(context: RlsContext): RlsContext {
   return parsed.data;
 }
 
-async function setContext(tx: DbTx, { userId, orgId, surface }: RlsContext): Promise<void> {
+async function setContext(
+  tx: DbTx,
+  { userId, orgId, surface, sessionId }: RlsContext,
+): Promise<void> {
   await tx.execute(sql`select
     set_config('app.user_id', ${userId ?? ""}, true),
     set_config('app.org_id', ${orgId ?? ""}, true),
-    set_config('app.surface', ${surface}, true)`);
+    set_config('app.surface', ${surface}, true),
+    set_config('app.session_id', ${sessionId ?? ""}, true)`);
 }
 
 /**
