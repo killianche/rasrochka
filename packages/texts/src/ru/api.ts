@@ -121,6 +121,7 @@ export const api = {
     idempotencyRequired: "Нужен заголовок Idempotency-Key",
     scanNotImage: "Нужна фотография подписанного договора: JPEG, PNG или WebP",
     documentNotFound: "Документ не найден или ссылка устарела",
+    firstDuePast: "Дата первого платежа уже наступила. Выберите дату позже сегодняшней",
     guarantorInvalid: "Поручитель должен быть клиентом магазина и не самим покупателем",
     guarantorsMax: (max: number) => `Поручителей не больше ${max}`,
   },

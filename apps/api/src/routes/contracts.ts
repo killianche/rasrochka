@@ -120,6 +120,7 @@ const DB_ERRORS: Record<string, () => ApiError> = {
       t.api.contracts.guarantorsMax(CONTRACTS.guarantorsMax),
     ),
   RSC11: () => new ApiError(403, "contract.cancel_not_own", t.api.contracts.cancelNotOwn),
+  RSC12: () => new ApiError(422, "contract.first_due_past", t.api.contracts.firstDuePast),
 };
 
 function rethrow(error: unknown): never {
@@ -612,13 +613,15 @@ export const contractRoutes: FastifyPluginAsyncZod<{
         const id = request.params.id;
         return request
           .withRls(async (tx) => {
-            const { card: c, personId } = await cardRaw(tx, id);
-            if (c.status !== "draft") throw wrongState();
+            // Сначала данные PDF — они берут договор под замок; карточка читается
+            // уже под ним: PDF строится ровно по тем условиям, что фиксируются.
             const { rows } = await tx.execute<{ data: Json | null }>(
               sql`select public.org_contract_pdf_data(${id}::uuid, ${request.ip}::inet) as data`,
             );
             const data = rows[0]?.data;
             if (!data) throw notFound();
+            const { card: c, personId } = await cardRaw(tx, id);
+            if (c.status !== "draft") throw wrongState();
             const org = data.org as Json;
             const enc = data.passportEnc ? String(data.passportEnc) : null;
             const passport = enc === null ? null : vault.open(personId, Buffer.from(enc, "base64"));
@@ -826,19 +829,32 @@ export const contractRoutes: FastifyPluginAsyncZod<{
           }
           lastPoll.delete(otpId);
         } else {
-          if (code === undefined)
+          if (code === undefined) {
             throw new ApiError(400, "contract.code_wrong", t.api.contracts.codeWrong);
+          }
+          // Попытка засчитывается до сравнения и одним UPDATE: параллельные
+          // запросы не обойдут лимит (ревью E1.4а, п. 7; как во входе).
+          const counted = await db
+            .update(otpCodes)
+            .set({ attempts: sql`${otpCodes.attempts} + 1` })
+            .where(
+              and(
+                eq(otpCodes.id, otpId),
+                sql`${otpCodes.attempts} < ${OTP.maxAttempts}`,
+                sql`${otpCodes.consumedAt} is null`,
+              ),
+            )
+            .returning({ attempts: otpCodes.attempts });
+          if (counted.length === 0) throw invalid();
           const expected = Buffer.from(row.codeHash);
           const given = Buffer.from(otpCodeHash(config.OTP_SECRET, otpId, code));
           if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
-            const attempts = row.attempts + 1;
-            await db
-              .update(otpCodes)
-              .set({
-                attempts: Math.min(attempts, OTP.maxAttempts),
-                ...(attempts >= OTP.maxAttempts ? { consumedAt: sql`now()` } : {}),
-              })
-              .where(eq(otpCodes.id, otpId));
+            if ((counted[0]?.attempts ?? 0) >= OTP.maxAttempts) {
+              await db
+                .update(otpCodes)
+                .set({ consumedAt: sql`now()` })
+                .where(eq(otpCodes.id, otpId));
+            }
             throw new ApiError(400, "contract.code_wrong", t.api.contracts.codeWrong);
           }
         }
@@ -951,7 +967,7 @@ export const contractRoutes: FastifyPluginAsyncZod<{
     org.get(
       "/org/contracts/:id/documents/:docId",
       {
-        config: { action: "contracts.view" },
+        config: { action: "contracts.documents" },
         schema: {
           operationId: "getContractDocumentLink",
           tags: ["contracts"],

@@ -650,3 +650,236 @@ describe("права и изоляция", () => {
     expect(act.statusCode).toBe(403);
   });
 });
+
+// Находки независимого ревью E1.4а (разбор 2026-11-04, раздел «Ревью»): каждая
+// закрыта, тест держит исправление.
+describe("ревью E1.4а: регрессии", () => {
+  it("п. 1: фиксация условий берёт договор под замок — правка черновика ждёт и получает 412", async () => {
+    const { owner, tariffId, client } = await shop();
+    const c = await draft(owner.orgToken, client.id, tariffId);
+    await call(owner.orgToken, "POST", `/v1/org/contracts/${c.id}/goods-inspected`);
+    const a = await t.appPool.connect();
+    try {
+      await a.query("begin");
+      await a.query(
+        `select set_config('app.user_id', $1, true), set_config('app.org_id', $2, true),
+                set_config('app.surface', 'business', true)`,
+        [owner.userId, owner.orgId],
+      );
+      const { rows } = await a.query(
+        "select public.org_contract_pdf_data($1::uuid, '127.0.0.1') as data",
+        [c.id],
+      );
+      const edit = call(
+        owner.orgToken,
+        "PUT",
+        `/v1/org/contracts/${c.id}`,
+        draftBody(client.id, tariffId, { termMonths: 12 }),
+      );
+      const early = await Promise.race([
+        edit.then(() => "done"),
+        new Promise((r) => setTimeout(() => r("waiting"), 700)),
+      ]);
+      expect(early).toBe("waiting");
+      await a.query(
+        `select public.contract_sign_start($1::uuid, $2::timestamptz, $3::uuid, 'contracts/x.pdf', 100, $4, '127.0.0.1')`,
+        [c.id, rows[0].data.updatedAt, randomUUID(), "a".repeat(64)],
+      );
+      await a.query("commit");
+      expect((await edit).statusCode).toBe(412);
+      const { rows: after } = await t.adminPool.query(
+        "select term_months from contracts where id = $1",
+        [c.id],
+      );
+      expect(after[0].term_months).toBe(6);
+    } finally {
+      await a.query("rollback").catch(() => undefined);
+      a.release();
+    }
+  });
+
+  it("п. 2: товар каталога из категории «золото» и украшения по названию — отказ", async () => {
+    const { owner, tariffId, client } = await shop();
+    const product = randomUUID();
+    await t.adminPool.query(
+      `insert into products (id, org_id, title, price, status, category_id)
+       select $1, $2, 'Серьги 585', 4599000, 'active', id from categories where slug = 'jewelry-gold'`,
+      [product, owner.orgId],
+    );
+    const byCategory = await call(
+      owner.orgToken,
+      "POST",
+      "/v1/org/contracts",
+      draftBody(client.id, tariffId, {
+        items: [{ productId: product, name: "Подарок жене", qty: 1, unitPriceKop: 4_599_000 }],
+      }),
+    );
+    expect(byCategory.statusCode).toBe(422);
+    for (const name of ["Золотые серьги 585", "Монета Au 999", "Евро 100", "Кольцо золотое"]) {
+      const res = await call(
+        owner.orgToken,
+        "POST",
+        "/v1/org/contracts",
+        draftBody(client.id, tariffId, {
+          items: [{ name, qty: 1, unitPriceKop: 4_599_000 }],
+        }),
+      );
+      expect(res.statusCode, name).toBe(422);
+    }
+  });
+
+  it("п. 3: PDF с паспортом открывают только те, кому можно видеть паспорт; выдача — в аудит", async () => {
+    const { owner, tariffId, client } = await shop();
+    const c = await frozen(owner.orgToken, client.id, tariffId);
+    const doc = c.documents[0].id;
+    for (const role of ["viewer", "cashier"] as const) {
+      const token = await member(owner.orgId, role);
+      expect(
+        (await call(token, "GET", `/v1/org/contracts/${c.id}/documents/${doc}`)).statusCode,
+        role,
+      ).toBe(403);
+    }
+    const manager = await member(owner.orgId, "manager");
+    expect(
+      (await call(manager, "GET", `/v1/org/contracts/${c.id}/documents/${doc}`)).statusCode,
+    ).toBe(200);
+    const { rows } = await t.adminPool.query(
+      "select count(*)::int as n from audit_log where action = 'contract.document_issued' and entity_id = $1",
+      [c.id],
+    );
+    expect(rows[0].n).toBe(1);
+  });
+
+  it("п. 4: файл подписанного PDF не переписать и не спрятать — ни роли API, ни владельцу схемы", async () => {
+    const { owner, tariffId, client } = await shop();
+    await frozen(owner.orgToken, client.id, tariffId);
+    const { rows } = await t.adminPool.query(
+      "select id from files where bucket = 'contracts' and org_id = $1",
+      [owner.orgId],
+    );
+    const file = rows[0].id as string;
+    const a = await t.appPool.connect();
+    try {
+      await a.query("begin");
+      await a.query(
+        `select set_config('app.user_id', $1, true), set_config('app.org_id', $2, true),
+                set_config('app.surface', 'business', true)`,
+        [owner.userId, owner.orgId],
+      );
+      await expectPgError(
+        a.query("update files set key = 'contracts/other.pdf' where id = $1", [file]),
+        "RS412",
+      );
+    } finally {
+      await a.query("rollback").catch(() => undefined);
+      a.release();
+    }
+    await expectPgError(
+      t.adminPool.query("update files set deleted_at = now() where id = $1", [file]),
+      "RS412",
+    );
+    await expectPgError(
+      t.adminPool.query("update files set sha256 = repeat('b', 64) where id = $1", [file]),
+      "RS412",
+    );
+  });
+
+  it("п. 5: замена товара при той же цене снимает «клиент видел товар»", async () => {
+    const { owner, tariffId, client } = await shop();
+    const c = await draft(owner.orgToken, client.id, tariffId);
+    await call(owner.orgToken, "POST", `/v1/org/contracts/${c.id}/goods-inspected`);
+    const same = await call(
+      owner.orgToken,
+      "PUT",
+      `/v1/org/contracts/${c.id}`,
+      draftBody(client.id, tariffId),
+    );
+    expect(same.json().goodsInspectedAt).not.toBeNull();
+    const other = await call(
+      owner.orgToken,
+      "PUT",
+      `/v1/org/contracts/${c.id}`,
+      draftBody(client.id, tariffId, {
+        items: [{ name: "iPhone 13 б/у", qty: 1, unitPriceKop: 4_599_000 }],
+      }),
+    );
+    expect(other.statusCode, other.body).toBe(200);
+    expect(other.json().goodsInspectedAt).toBeNull();
+  });
+
+  it("п. 6: первый платёж уже наступил — условия не зафиксировать", async () => {
+    const { owner, tariffId, client } = await shop();
+    const c = await draft(owner.orgToken, client.id, tariffId);
+    await call(owner.orgToken, "POST", `/v1/org/contracts/${c.id}/goods-inspected`);
+    // Черновик пролежал: даты сдвигаем в прошлое (черновик базе можно менять).
+    await t.adminPool.query(
+      `begin;
+       update contracts set first_due_date = first_due_date - interval '60 days' where id = '${c.id}';
+       update installments set due_date = due_date - interval '60 days' where contract_id = '${c.id}';
+       commit;`,
+    );
+    const res = await call(owner.orgToken, "POST", `/v1/org/contracts/${c.id}/sign/start`);
+    expect(res.statusCode).toBe(422);
+    expect(res.json().error.code).toBe("contract.first_due_past");
+  });
+
+  it("п. 7: параллельные неверные коды упираются в лимит попыток; верный потом не проходит", async () => {
+    const { owner, tariffId, client } = await shop();
+    const c = await frozen(owner.orgToken, client.id, tariffId);
+    const start = await call(owner.orgToken, "POST", `/v1/org/contracts/${c.id}/confirm/start`);
+    const { otpId } = start.json();
+    const right = codes.codeFor(client.phone);
+    const wrong = right === "000000" ? "111111" : "000000";
+    await Promise.all(
+      Array.from({ length: 20 }, () =>
+        call(owner.orgToken, "POST", `/v1/org/contracts/${c.id}/confirm/verify`, {
+          otpId,
+          code: wrong,
+        }),
+      ),
+    );
+    const { rows } = await t.adminPool.query(
+      "select attempts, consumed_at from otp_codes where id = $1",
+      [otpId],
+    );
+    expect(rows[0].attempts).toBe(5);
+    expect(rows[0].consumed_at).not.toBeNull();
+    const late = await call(owner.orgToken, "POST", `/v1/org/contracts/${c.id}/confirm/verify`, {
+      otpId,
+      code: right,
+    });
+    expect(late.statusCode).toBe(400);
+  });
+
+  it("п. 8: после подтверждения клиентом бумажной подписи уже нет", async () => {
+    const { owner, tariffId, client } = await shop();
+    const c = await frozen(owner.orgToken, client.id, tariffId);
+    await confirmByCode(owner.orgToken, c.id, client.phone);
+    const paper = await call(owner.orgToken, "POST", `/v1/org/contracts/${c.id}/sign/paper`, {
+      image: PNG.toString("base64"),
+    });
+    expect(paper.statusCode).toBe(412);
+  });
+
+  it("п. 10: «ДУМ ЧР 2026» — в PDF строка «наценка = X% от цены товара», других «%» нет", async () => {
+    const { owner, tariffId, client } = await shop();
+    await t.adminPool.query(`update orgs set sharia_profile = 'dum_chr_2026' where id = $1`, [
+      owner.orgId,
+    ]);
+    const c = await frozen(owner.orgToken, client.id, tariffId);
+    expect(c.markupShareBp).toBeGreaterThan(0);
+    const link = await call(
+      owner.orgToken,
+      "GET",
+      `/v1/org/contracts/${c.id}/documents/${c.documents[0].id}`,
+    );
+    const file = await app.inject({ method: "GET", url: link.json().url });
+    const dir = mkdtempSync(join(tmpdir(), "contract-dum-"));
+    writeFileSync(join(dir, "c.pdf"), file.rawPayload);
+    const text = execFileSync("pdftotext", [join(dir, "c.pdf"), "-"]).toString("utf8");
+    expect(findForbiddenWords(text)).toEqual([]);
+    const percents = text.split("\n").filter((l) => l.includes("%"));
+    expect(percents).toHaveLength(1);
+    expect(percents[0]).toMatch(/^Наценка = [\d,]+% от цены товара\.$/);
+  });
+});

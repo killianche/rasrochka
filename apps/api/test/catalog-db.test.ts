@@ -14,9 +14,9 @@ beforeAll(async () => {
   t = await createTestDatabase();
   await seedBase(t.adminDb);
   await t.adminPool.query(
-    "insert into categories (id, slug, name) values (1, 'phones', 'Телефоны'), (2, 'old', 'Старое')",
+    "insert into categories (id, slug, name) values (101, 'phones', 'Телефоны'), (102, 'old', 'Старое')",
   );
-  await t.adminPool.query("update categories set is_active = false where id = 2");
+  await t.adminPool.query("update categories set is_active = false where id = 102");
 });
 
 afterAll(async () => {
@@ -60,15 +60,19 @@ describe("кто видит товары (Б-6)", () => {
 
   it("клиенту — только витрина проверенного и показанного магазина с активной категорией", async () => {
     await t.adminPool.query("update orgs set is_listed = true where id = $1", [ids.orgA]);
-    const listed = await product(ids.orgA, { listing: "listed", category_id: 1 });
-    const off = await product(ids.orgA, { listing: "off", category_id: 1 });
-    const pendingListing = await product(ids.orgA, { listing: "pending", category_id: 1 });
-    const hidden = await product(ids.orgA, { listing: "listed", category_id: 1, status: "hidden" });
-    const archived = await product(ids.orgA, { listing: "listed", category_id: 1 });
+    const listed = await product(ids.orgA, { listing: "listed", category_id: 101 });
+    const off = await product(ids.orgA, { listing: "off", category_id: 101 });
+    const pendingListing = await product(ids.orgA, { listing: "pending", category_id: 101 });
+    const hidden = await product(ids.orgA, {
+      listing: "listed",
+      category_id: 101,
+      status: "hidden",
+    });
+    const archived = await product(ids.orgA, { listing: "listed", category_id: 101 });
     await t.adminPool.query("update products set archived_at = now() where id = $1", [archived]);
-    const oldCategory = await product(ids.orgA, { listing: "listed", category_id: 2 });
+    const oldCategory = await product(ids.orgA, { listing: "listed", category_id: 102 });
     const noCategory = await product(ids.orgA, { listing: "listed" });
-    const notShownOrg = await product(ids.orgB, { listing: "listed", category_id: 1 });
+    const notShownOrg = await product(ids.orgB, { listing: "listed", category_id: 101 });
 
     const seen = await visibleIds(asClient);
     expect(seen).toContain(listed);

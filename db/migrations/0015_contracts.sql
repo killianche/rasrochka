@@ -228,6 +228,12 @@ begin
     join (select x.id, row_number() over (order by x.seq) as rn,
                  lag(x.due_date) over (order by x.seq) as prev
             from public.installments x where x.contract_id = p_contract and x.is_active) r on r.id = i.id;
+  -- Первый платёж — позже сегодняшнего дня: иначе клиент просрочен с первой
+  -- минуты (ревью E1.4а, п. 6). Проверяется и при фиксации, и при начале.
+  if c.first_due_date <= public.app_msk_today() then
+    raise exception 'Договор %: первый платёж % уже наступил — поменяйте дату', c.number, c.first_due_date
+      using errcode = 'RSC12';
+  end if;
   if v_n <> c.term_months or v_n < 3 or v_sum <> c.installments_total or not v_seq_ok or not v_dates_ok
      or (select min(i.due_date) from public.installments i where i.contract_id = p_contract and i.is_active)
         is distinct from c.first_due_date then
@@ -340,6 +346,19 @@ revoke all on function public.app_contract_event(public.contracts, text, jsonb) 
 --> statement-breakpoint
 
 -- ---------------------------------------------------------------- черновик
+-- Состав товаров договора для сравнения «то же или другое».
+create or replace function public.app_contract_goods(p_contract uuid) returns jsonb
+language sql stable
+set search_path = pg_catalog, pg_temp
+as $$
+  select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_array(it.product_id, it.name, it.serial, it.qty, it.unit_price)
+                                       order by it.name, it.serial, it.qty, it.unit_price, it.product_id), '[]'::jsonb)
+    from public.contract_items it where it.contract_id = p_contract
+$$;
+--> statement-breakpoint
+revoke all on function public.app_contract_goods(uuid) from public;
+--> statement-breakpoint
+
 -- Записать условия, товары и график черновика (общая часть создания и правки).
 -- p_terms: {tariffId, tariffSnapshot, cashPrice, downPayment, markupAmount,
 --   termMonths, paymentDay, firstDueDate, clauses}; p_items: [{name, serial,
@@ -355,6 +374,8 @@ declare
   v_org uuid := public.app_org();
   v_user uuid := public.app_user();
   v_role text;
+  v_old_goods jsonb;
+  v_old_person uuid;
   v_tariff uuid := nullif(p_terms ->> 'tariffId', '')::uuid;
   v_cash bigint := (p_terms ->> 'cashPrice')::bigint;
   v_down bigint := (p_terms ->> 'downPayment')::bigint;
@@ -389,7 +410,7 @@ begin
   if v_items < 1 or v_items > public.app_rule_int('contracts.itemsMax') then
     raise exception 'contracts: товаров от 1 до %', public.app_rule_int('contracts.itemsMax') using errcode = '22023';
   end if;
-  if v_first is null or v_first < public.app_msk_today() or extract(day from v_first) <> v_day then
+  if v_first is null or v_first <= public.app_msk_today() or extract(day from v_first) <> v_day then
     raise exception 'contracts: дата первого платежа' using errcode = '22023';
   end if;
   if pg_catalog.jsonb_typeof(v_clauses) <> 'object' or exists (
@@ -412,14 +433,13 @@ begin
     if c.status <> 'draft' then
       raise exception 'contracts: договор уже не черновик' using errcode = 'RS412';
     end if;
+    v_old_person := c.person_id;
+    v_old_goods := public.app_contract_goods(p_id);
     update public.contracts x set person_id = p_person, tariff_id = v_tariff,
         tariff_snapshot = p_terms -> 'tariffSnapshot', cash_price = v_cash, down_payment = v_down,
         financed_amount = v_cash - v_down, markup_amount = v_markup, total_price = v_cash + v_markup,
         installments_total = v_cash + v_markup - v_down, term_months = v_term, payment_day = v_day,
         first_due_date = v_first, remaining_total = v_cash + v_markup - v_down, clauses = v_clauses,
-        -- новая цена или товар — клиент должен увидеть товар заново
-        goods_inspected_at = case when x.person_id = p_person and x.cash_price = v_cash
-                                  then x.goods_inspected_at end,
         updated_at = now()
      where x.id = p_id
     returning * into c;
@@ -428,10 +448,19 @@ begin
     delete from public.contract_guarantors g where g.contract_id = p_id and g.person_id = p_person;
   end if;
 
-  insert into public.contract_items (contract_id, product_id, name, serial, qty, unit_price, amount)
-  select c.id, nullif(e ->> 'productId', '')::uuid, btrim(e ->> 'name'), nullif(btrim(coalesce(e ->> 'serial', '')), ''),
+  -- Категория — из товара каталога этого магазина (запрет золота по категории, Ш-3).
+  insert into public.contract_items (contract_id, product_id, category_id, name, serial, qty, unit_price, amount)
+  select c.id, nullif(e ->> 'productId', '')::uuid,
+         (select pr.category_id from public.products pr
+           where pr.id = nullif(e ->> 'productId', '')::uuid and pr.org_id = v_org),
+         btrim(e ->> 'name'), nullif(btrim(coalesce(e ->> 'serial', '')), ''),
          (e ->> 'qty')::int, (e ->> 'unitPrice')::bigint, (e ->> 'qty')::int * (e ->> 'unitPrice')::bigint
     from pg_catalog.jsonb_array_elements(p_items) e;
+  -- Другой клиент или другой состав товаров — клиент должен увидеть товар заново (ревью, п. 5).
+  if p_number is null and (v_old_person is distinct from p_person
+                           or v_old_goods is distinct from public.app_contract_goods(c.id)) then
+    update public.contracts set goods_inspected_at = null where id = c.id;
+  end if;
   if exists (select 1 from public.contract_items it where it.contract_id = c.id
               and (char_length(it.name) not between 1 and public.app_rule_int('contracts.itemNameMax')
                    or char_length(coalesce(it.serial, '')) > public.app_rule_int('contracts.serialMax')
@@ -729,6 +758,12 @@ begin
   if p_mime not in ('image/jpeg', 'image/png', 'image/webp') or p_size <= 0 or p_sha !~ '^[0-9a-f]{64}$' then
     raise exception 'contracts: фото подписи' using errcode = '22023';
   end if;
+  -- Клиент уже подтвердил этот документ (звонком или бумагой) — второй подписи нет (ревью, п. 8).
+  if exists (select 1 from public.contract_signatures s
+              where s.contract_id = p_id and s.role = 'client'
+                and s.document_sha256 = public.app_contract_doc_sha(p_id)) then
+    raise exception 'contracts: договор уже подтверждён клиентом' using errcode = 'RS412';
+  end if;
   insert into public.files (id, bucket, key, mime, size_bytes, sha256, visibility, owner_user_id, org_id)
   values (p_file, 'contracts', p_key, p_mime, p_size, p_sha, 'private', public.app_user(), c.org_id);
   insert into public.contract_documents (contract_id, kind, file_id, sha256, created_by)
@@ -981,8 +1016,10 @@ declare
   c public.contracts;
   v jsonb;
 begin
-  perform public.app_contract_guard('contracts.view', 'read');
-  select * into c from public.contracts x where x.id = p_id and x.org_id = public.app_org();
+  -- Под замком строки: PDF строится по тем же условиям, что фиксирует
+  -- contract_sign_start в этой же транзакции (ревью E1.4а, п. 1).
+  perform public.app_contract_guard('contracts.create', 'write');
+  select * into c from public.contracts x where x.id = p_id and x.org_id = public.app_org() for update;
   if c.id is null then
     return null;
   end if;
@@ -1014,7 +1051,7 @@ set search_path = pg_catalog, pg_temp
 as $$
 declare c public.contracts;
 begin
-  perform public.app_contract_guard('contracts.view', 'read');
+  perform public.app_contract_guard('contracts.documents', 'read');
   select * into c from public.contracts x where x.id = p_id and x.org_id = public.app_org();
   if c.id is null then
     return;
@@ -1024,6 +1061,10 @@ begin
    where d.id = p_doc and d.contract_id = p_id and f.deleted_at is null;
   if found then
     perform public.app_contract_event(c, 'document.issued', pg_catalog.jsonb_build_object('documentId', p_doc));
+    -- В PDF договора и на фото подписи — паспорт клиента: выдача видна в аудите (D-074).
+    insert into public.audit_log (actor_user_id, actor_org_id, action, entity, entity_id, ip, meta)
+    values (public.app_user(), c.org_id, 'contract.document_issued', 'contract', c.id, p_ip,
+            pg_catalog.jsonb_build_object('documentId', p_doc, 'personId', c.person_id));
   end if;
 end
 $$;
@@ -1050,3 +1091,40 @@ $$;
 revoke all on function public.contract_file_for_download(uuid) from public;
 --> statement-breakpoint
 grant execute on function public.contract_file_for_download(uuid) to app_api;
+
+--> statement-breakpoint
+
+-- Файлы договоров (PDF, фото подписи) не меняются и не прячутся: подпись —
+-- под SHA-256 этих байтов (ревью E1.4а, п. 4). Для любой роли.
+create or replace function public.files_contract_guard() returns trigger
+language plpgsql
+set search_path = pg_catalog, pg_temp
+as $$
+begin
+  if tg_op = 'DELETE' then
+    if old.bucket = 'contracts' then
+      raise exception 'Файл договора % не удаляется', old.id using errcode = 'RS412';
+    end if;
+    return old;
+  end if;
+  if (old.bucket = 'contracts' or new.bucket = 'contracts')
+     and (new.bucket, new.key, new.mime, new.size_bytes, new.sha256, new.org_id, new.deleted_at)
+         is distinct from (old.bucket, old.key, old.mime, old.size_bytes, old.sha256, old.org_id, old.deleted_at) then
+    raise exception 'Файл договора % не меняется', old.id using errcode = 'RS412';
+  end if;
+  return new;
+end
+$$;
+--> statement-breakpoint
+create trigger files_contract_guard before update or delete on public.files
+  for each row execute function public.files_contract_guard();
+--> statement-breakpoint
+
+-- Категории, которые нельзя продавать в рассрочку (HAL-06): у товаров
+-- каталога с такой категорией база отказывает в договоре.
+insert into public.categories (slug, name, installments_allowed, sort) values
+  ('jewelry-gold', 'Ювелирные изделия из золота', false, 900),
+  ('jewelry-silver', 'Ювелирные изделия из серебра', false, 901),
+  ('precious-metals', 'Драгоценные металлы и монеты', false, 902),
+  ('money-equivalents', 'Сертификаты, пополнения, валюта', false, 903)
+on conflict (slug) do update set installments_allowed = false;

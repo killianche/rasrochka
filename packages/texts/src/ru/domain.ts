@@ -52,6 +52,7 @@ const actionPhrase = {
   "today.view": "смотреть «Сегодня»",
   "contracts.view": "смотреть договоры",
   "reports.view": "смотреть отчёты",
+  "contracts.documents": "открывать PDF договора с паспортом",
   "contracts.create": "оформлять договоры",
   "contracts.sign": "принимать подтверждение клиента",
   "contracts.cancel": "отменять договоры",

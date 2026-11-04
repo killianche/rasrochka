@@ -43,6 +43,11 @@ export const ORG_ACTIONS = {
   "clients.passportReveal": EDITORS,
   /** Смотреть договоры, их график, журнал и PDF. */
   "contracts.view": EVERY,
+  /**
+   * Открыть PDF договора и фото подписи: в них паспорт клиента, поэтому — тем,
+   * кто может видеть паспорт (как clients.passportReveal); выдача — в аудит (ревью E1.4а, п. 3).
+   */
+  "contracts.documents": EDITORS,
   /** Оформить договор: черновик, товары, условия, поручители, отправить на подтверждение (03 §2). */
   "contracts.create": EDITORS,
   /** Принять подтверждение клиента: звонок или подписанная бумага (E1.4, D-075). */
@@ -82,6 +87,7 @@ export const ORG_ACTION_NEEDS = {
   "clients.edit": "write",
   "clients.passportReveal": "passportReveal",
   "contracts.view": "read",
+  "contracts.documents": "read",
   "contracts.create": "write",
   "contracts.sign": "write",
   "contracts.cancel": "write",

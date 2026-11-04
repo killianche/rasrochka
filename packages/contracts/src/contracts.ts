@@ -38,14 +38,9 @@ export const contractDraftBodySchema = z.object({
   downKop: z.int().min(0).max(MONEY_MAX_KOP),
   firstDueDate: isoDate.meta({ description: "День первого платежа, число месяца 1–28" }),
   clauses: z.array(contractClauseSchema).max(CONTRACT_CLAUSES.length).default([]),
-  overrideReason: z
-    .string()
-    .trim()
-    .max(CONTRACTS.reasonMax)
-    .nullish()
-    .meta({
-      description: "Причина, если у клиента просрочка в этом магазине (только владелец, HAL-61)",
-    }),
+  overrideReason: z.string().trim().max(CONTRACTS.reasonMax).nullish().meta({
+    description: "Причина, если у клиента просрочка в этом магазине (только владелец, HAL-61)",
+  }),
 });
 export type ContractDraftBody = z.infer<typeof contractDraftBodySchema>;
 
