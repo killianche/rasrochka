@@ -18,7 +18,7 @@ import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
-import { invalidateMoney } from "./accept-dialog";
+import { invalidateMoney } from "./invalidate";
 
 const R = t.payments.reverse;
 const textareaClass =
@@ -110,7 +110,7 @@ export function ReverseDialog({ payment, onClose }: { payment: Payment; onClose:
             {tried && missing ? <FormAlert>{R.reasonTextRequired}</FormAlert> : null}
           </div>
           {reverse.error ? <FormAlert>{failureText(reverse.error)}</FormAlert> : null}
-          <div className="flex flex-wrap justify-end gap-sm">
+          <div className="flex flex-col-reverse gap-sm sm:flex-row sm:justify-end">
             <Button type="button" variant="ghost" onClick={onClose}>
               {R.cancel}
             </Button>
@@ -181,7 +181,7 @@ export function RejectClaimDialog({
             {tried && missing ? <FormAlert>{C.rejectReasonRequired}</FormAlert> : null}
           </div>
           {reject.error ? <FormAlert>{failureText(reject.error)}</FormAlert> : null}
-          <div className="flex flex-wrap justify-end gap-sm">
+          <div className="flex flex-col-reverse gap-sm sm:flex-row sm:justify-end">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t.common.cancel}
             </Button>

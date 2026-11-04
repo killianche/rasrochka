@@ -262,6 +262,18 @@
   фильтры списка — `GET /v1/org/contracts?overdue=1&seller=&from=&to=`
   (`routes/contracts.ts`); SMS-чек — `apps/api/src/notify/sms.ts`; коды ошибок базы —
   `apps/api/src/db/sql-state.ts`.
+- **Веб:** «Сегодня» — `apps/web/src/features/today/today-page.tsx` (главная,
+  данные заранее — `main.tsx`); «Касса» — `features/today/cash-page.tsx`
+  (`?date=`); окна — `features/payments/accept-dialog.tsx` (приём, ключ повтора на
+  окно), `reverse-dialog.tsx` (сторно, «не нашёл»), обновление данных —
+  `invalidate.ts`, сумма — `money.ts`; платежи в карточке —
+  `features/contracts/contract-card-page.tsx` (`PaymentsSection`); фильтры
+  списка — `features/contracts/contract-filters.ts` + `contracts-page.tsx`;
+  разделы — `access/sections.ts` (`today`, `cash`); окно — `components/modal-dialog.tsx`;
+  запросы — `api/adapter.ts` (раздел «платежи и касса»).
+- **Демо:** `apps/api/scripts/demo-seed.ts` (платёж сегодня, частичная просрочка,
+  «я оплатил» со скриншотом, касса двух сотрудников); снимки —
+  `apps/web/scripts/shots-e1-5.mjs` → `docs/shots/phase-1/e1-5/`.
 - **Ночной пересчёт:** функция `app_overdue_nightly()`; команда —
   `pnpm --filter @rasrochka/api overdue:nightly`; таймер демо —
   `deploy/demo/systemd/rasrochka-demo-overdue.*`.
@@ -273,7 +285,8 @@
   (`packages/texts/src/ru/payments.ts`), ошибки — `t.api.payments`.
 - **Тесты:** `apps/api/test/payments.test.ts` (приём, двойное нажатие, ключ с другой
   суммой, остаток, «с конца», сторно и пересчёт, роли, статусы магазина, чужой
-  магазин, «я оплатил», «Сегодня», касса, инварианты базы, ночной пересчёт).
+  магазин, «я оплатил», «Сегодня», касса, инварианты базы, ночной пересчёт, блок
+  «ревью E1.5а»); веб — `apps/web/src/features/today/payments-flow.test.tsx`.
 
 ## Компоненты приложений (телефон)
 

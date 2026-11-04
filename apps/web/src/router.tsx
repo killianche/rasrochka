@@ -28,11 +28,12 @@ import { NotFoundPage } from "@/features/sections/not-found-page";
 import { SectionPage } from "@/features/sections/section-page";
 import { AppLayout } from "@/features/shell/app-layout";
 import { validateCashSearch } from "@/features/today/cash-page";
+import { TodayPage } from "@/features/today/today-page";
 
 // Экраны, которые нужны не на старте (админка, загрузка Excel, фото, редакторы,
 // мастер договора), — отдельными кусками: первая загрузка на слабом телефоне
-// легче (разбор 2026-11-04, угол 2). Вход, калькулятор, клиенты и договоры —
-// сразу.
+// легче (разбор 2026-11-04, угол 2). Вход, «Сегодня» (главная, E1.5),
+// калькулятор, клиенты и договоры — сразу; окна приёма и сторно, касса — кусками.
 const AdminAuditPage = lazyPage(() => import("@/features/admin/audit-page"), "AdminAuditPage");
 const AdminOrgPage = lazyPage(() => import("@/features/admin/org-page"), "AdminOrgPage");
 const AdminOrgsPage = lazyPage(() => import("@/features/admin/orgs-page"), "AdminOrgsPage");
@@ -68,7 +69,6 @@ const TariffEditorPage = lazyPage(
   () => import("@/features/tariffs/tariff-editor"),
   "TariffEditorPage",
 );
-const TodayPage = lazyPage(() => import("@/features/today/today-page"), "TodayPage");
 const CashPage = lazyPage(() => import("@/features/today/cash-page"), "CashPage");
 const TariffsPage = lazyPage(() => import("@/features/tariffs/tariffs-page"), "TariffsPage");
 

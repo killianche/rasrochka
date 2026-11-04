@@ -103,8 +103,9 @@ async function newPage({ withSession }) {
   });
   if (withSession && refresh) {
     await page.evaluateOnNewDocument((token) => {
-      if (location.origin.includes("kabinet") && !sessionStorage.getItem("rasrochka.refresh"))
-        sessionStorage.setItem("rasrochka.refresh", token);
+      // Вход кабинета — в localStorage, один на вкладки (D-078).
+      if (location.origin.includes("kabinet") && !localStorage.getItem("rasrochka.refresh"))
+        localStorage.setItem("rasrochka.refresh", token);
     }, refresh);
   }
   return page;
@@ -113,7 +114,7 @@ async function newPage({ withSession }) {
 /** Сохранить ротированный refresh из вкладки. */
 async function keepSession(page) {
   const now = await page
-    .evaluate(() => sessionStorage.getItem("rasrochka.refresh"))
+    .evaluate(() => localStorage.getItem("rasrochka.refresh"))
     .catch(() => null);
   if (now) {
     refresh = now;
@@ -162,7 +163,8 @@ async function sessionPage() {
 /** Готовность: заголовок экрана есть, скелетонов нет, плюс свой элемент. */
 const READY = {
   login: "#phone",
-  today: "main h1",
+  // «Сегодня» с данными: заголовок блока или пустое состояние (E1.5).
+  today: "main h2",
   calculator: "#calc-price",
   products: "ul[aria-label] li a, ul[aria-label] li button",
   clients: "main ul li a[href^='/clients/']",

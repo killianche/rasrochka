@@ -243,6 +243,11 @@ export const contracts = {
     "contract.activated": "Договор начат",
     "contract.cancelled": "Договор отменён",
     "document.issued": "Выдан PDF договора",
+    "payment.accepted": "Принят платёж",
+    "payment.reversed": "Сторно платежа",
+    "payment.claimed": "Клиент сообщил об оплате",
+    "payment.claim_confirmed": "Оплата клиента подтверждена",
+    "payment.claim_rejected": "Оплату клиента не нашли",
     other: "Событие",
   } as Record<string, string>,
   payMethod: {

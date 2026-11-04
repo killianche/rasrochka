@@ -3,7 +3,7 @@
 // Из строки — «Принять» (2 нажатия до «Принято», 08 §4.2) и «Позвонить» (tel:).
 // 1440 — две колонки: слева сообщения и просрочка, справа ждём и итог дня.
 import { formatRub } from "@rasrochka/core";
-import { formatDate, formatPhoneE164, t } from "@rasrochka/texts";
+import { formatDayMonth, formatPhoneE164, t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { CalendarCheck, ImageIcon, Phone } from "lucide-react";
@@ -18,6 +18,7 @@ import {
   todayQueryOptions,
 } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
+import { lazyPart } from "@/components/lazy-page";
 import { Page } from "@/components/page";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
@@ -26,12 +27,15 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FormAlert } from "@/features/auth/form-alert";
-import {
-  AcceptDialog,
-  type AcceptTarget,
-  invalidateMoney,
-} from "@/features/payments/accept-dialog";
-import { RejectClaimDialog } from "@/features/payments/reverse-dialog";
+import type { AcceptTarget } from "@/features/payments/accept-dialog";
+import { invalidateMoney } from "@/features/payments/invalidate";
+
+// Окна — отдельными кусками: «Сегодня» — первый экран, он грузится сразу.
+const AcceptDialog = lazyPart(() => import("@/features/payments/accept-dialog"), "AcceptDialog");
+const RejectClaimDialog = lazyPart(
+  () => import("@/features/payments/reverse-dialog"),
+  "RejectClaimDialog",
+);
 
 const T = t.today;
 const shortName = (c: { lastName: string; firstName: string }) =>
@@ -45,7 +49,7 @@ export function TodayPage() {
   const data = today.data;
 
   return (
-    <Page title={data ? T.heading(formatDate(data.date)) : T.title}>
+    <Page title={data ? T.heading(formatDayMonth(data.date)) : T.title}>
       {data === undefined ? (
         today.isError ? (
           <ErrorState
@@ -57,7 +61,8 @@ export function TodayPage() {
           <PageSkeleton />
         )
       ) : (
-        <div className="flex flex-col gap-xl">
+        // data-wide — на компьютере шире обычной колонки: две колонки блоков (как мастер договора).
+        <div data-wide className="flex flex-col gap-xl">
           {today.isError ? <OfflineBanner dataUpdatedAt={today.dataUpdatedAt} /> : null}
           {data.claims.length + data.overdue.length + data.dueToday.length === 0 ? (
             <StateCard
@@ -165,7 +170,7 @@ function DueRow({
   const who = shortName(row.client);
   const amount = formatRub(BigInt(row.dueKop));
   return (
-    <li className="flex flex-wrap items-center gap-md border-b border-hairline px-lg py-md last:border-b-0">
+    <li className="flex flex-col gap-md border-b border-hairline px-lg py-md last:border-b-0 sm:flex-row sm:items-center">
       <Link
         to="/contracts/$contractId"
         params={{ contractId: row.contractId }}
@@ -182,7 +187,7 @@ function DueRow({
             .join(" · ")}
         </span>
       </Link>
-      <div className="flex flex-wrap gap-sm">
+      <div className="flex flex-wrap gap-sm sm:justify-end">
         {overdue && row.client.phone ? (
           <a
             href={`tel:${row.client.phone}`}
@@ -229,7 +234,7 @@ function ClaimRow({ claim, canDecide }: { claim: TodayClaim; canDecide: boolean 
           <span className="text-small text-mute tabular">
             {[
               t.payments.method[claim.method as keyof typeof t.payments.method] ?? claim.method,
-              formatDate(claim.paidOn),
+              formatDayMonth(claim.paidOn),
               claim.number,
             ].join(" · ")}
           </span>
@@ -247,7 +252,11 @@ function ClaimRow({ claim, canDecide }: { claim: TodayClaim; canDecide: boolean 
           ) : null}
           {canDecide ? (
             <>
-              <Button onClick={() => confirm.mutate()} disabled={confirm.isPending}>
+              <Button
+                onClick={() => confirm.mutate()}
+                disabled={confirm.isPending}
+                className="h-auto min-h-touch max-w-full shrink whitespace-normal"
+              >
                 {confirm.isPending ? <Spinner /> : null}
                 {C.confirmFull(amount)}
               </Button>

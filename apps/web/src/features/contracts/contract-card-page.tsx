@@ -80,7 +80,8 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
       r.seq,
       [
         C.installmentStatus[r.status as keyof typeof C.installmentStatus] ?? "",
-        r.paidKop > 0 ? C.paid(formatRub(BigInt(r.paidKop))) : "",
+        // «оплачено …» — только когда оплачен не весь платёж («оплачен» и так видно).
+        r.paidKop > 0 && r.paidKop < r.amountKop ? C.paid(formatRub(BigInt(r.paidKop))) : "",
       ]
         .filter(Boolean)
         .join(" · "),

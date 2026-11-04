@@ -20,3 +20,23 @@ export function lazyPage<M, K extends keyof M>(
     );
   };
 }
+
+/**
+ * Часть экрана отдельным куском (окно приёма, сторно): грузится при первом
+ * показе, без скелетона страницы — до загрузки не видно ничего.
+ */
+export function lazyPart<M, K extends keyof M>(
+  load: () => Promise<M>,
+  name: K,
+): (props: PropsOf<M[K]>) => JSX.Element {
+  const Part = lazy(async () => ({
+    default: (await load())[name] as ComponentType<PropsOf<M[K]>>,
+  }));
+  return function LazyPart(props: PropsOf<M[K]>) {
+    return (
+      <Suspense fallback={null}>
+        <Part {...(props as PropsOf<M[K]> & JSX.IntrinsicAttributes)} />
+      </Suspense>
+    );
+  };
+}

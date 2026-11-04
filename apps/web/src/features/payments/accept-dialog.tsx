@@ -9,7 +9,7 @@ import { t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CircleCheck } from "lucide-react";
 import { useId, useRef, useState } from "react";
-import { acceptContractPayment, contractKey, type PaymentResult } from "@/api/adapter";
+import { acceptContractPayment, type PaymentResult } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { ModalDialog } from "@/components/modal-dialog";
 import { Spinner } from "@/components/spinner";
@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
+import { invalidateMoney } from "./invalidate";
 import { moneyText, parseMoneyKop } from "./money";
 
 const A = t.payments.accept;
@@ -28,17 +29,6 @@ export interface AcceptTarget {
   /** Очередной платёж (или просрочка) — сумма по умолчанию. */
   dueKop: number;
   remainingKop: number;
-}
-
-/** После приёма: «Сегодня», договор, список и касса — заново с сервера. */
-export function invalidateMoney(
-  queryClient: ReturnType<typeof useQueryClient>,
-  contractId: string,
-) {
-  for (const key of [["today"], ["cash"], ["contracts"], ["payments", contractId]]) {
-    void queryClient.invalidateQueries({ queryKey: key });
-  }
-  void queryClient.invalidateQueries({ queryKey: contractKey(contractId) });
 }
 
 export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClose: () => void }) {
@@ -139,11 +129,15 @@ export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClos
                 : t.common.somethingWrongRetry}
             </FormAlert>
           ) : null}
-          <div className="flex flex-wrap justify-end gap-sm">
+          <div className="flex flex-col-reverse gap-sm sm:flex-row sm:justify-end">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t.common.cancel}
             </Button>
-            <Button type="submit" disabled={accept.isPending}>
+            <Button
+              type="submit"
+              disabled={accept.isPending}
+              className="h-auto min-h-touch max-w-full shrink whitespace-normal"
+            >
               {accept.isPending ? <Spinner /> : null}
               {accept.isPending ? A.sending : A.submit(formatRub(BigInt(amount ?? 0)))}
             </Button>

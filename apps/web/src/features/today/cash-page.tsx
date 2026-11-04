@@ -2,7 +2,7 @@
 // сторно отдельно. День — в адресе (?date=), «‹ ›» листают дни. Владелец и
 // наблюдатель видят всех (CASH.allStaffRoles), остальные — свою строку.
 import { formatRub } from "@rasrochka/core";
-import { formatDate, t } from "@rasrochka/texts";
+import { formatDayMonth, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Wallet } from "lucide-react";
@@ -35,7 +35,7 @@ export function CashPage() {
     void navigate({ to: sectionById("cash").path as string, search: { date } as never });
 
   return (
-    <Page title={data ? K.heading(formatDate(data.date)) : K.title}>
+    <Page title={data ? K.heading(formatDayMonth(data.date)) : K.title}>
       {data === undefined ? (
         cash.isError ? (
           <ErrorState
@@ -47,7 +47,7 @@ export function CashPage() {
           <PageSkeleton />
         )
       ) : (
-        <div className="flex flex-col gap-xl">
+        <div data-wide className="flex flex-col gap-xl">
           {cash.isError ? <OfflineBanner dataUpdatedAt={cash.dataUpdatedAt} /> : null}
           <div className="flex flex-wrap gap-sm">
             <Button variant="soft" onClick={() => go(shiftDay(data.date, -1))}>

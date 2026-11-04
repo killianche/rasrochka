@@ -692,26 +692,31 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
     await call("POST", `/org/contracts/${id}/sign/start`, undefined, token);
   };
 
-  // Действует: клиент подтвердил кодом (провайдер dev), взнос наличными.
+  /** Клиент подтвердил кодом (провайдер dev), взнос наличными — договор действует. */
+  const activate = async (id: string) => {
+    await freeze(id);
+    const start = await call<{ otpId: string; devCode?: string }>(
+      "POST",
+      `/org/contracts/${id}/confirm/start`,
+      undefined,
+      token,
+    );
+    if (!start.devCode)
+      throw new Error("нет devCode подтверждения: API должен работать с NODE_ENV=development");
+    await call(
+      "POST",
+      `/org/contracts/${id}/confirm/verify`,
+      { otpId: start.otpId, code: start.devCode },
+      token,
+    );
+    await call("POST", `/org/contracts/${id}/activate`, { downPaymentMethod: "cash" }, token, {
+      "idempotency-key": crypto.randomUUID(),
+    });
+  };
+
+  // Действует: клиент подтвердил кодом, взнос наличными.
   const active = await draft(byName("ГӀазиков"), goods("Samsung"));
-  await freeze(active.id);
-  const start = await call<{ otpId: string; devCode?: string }>(
-    "POST",
-    `/org/contracts/${active.id}/confirm/start`,
-    undefined,
-    token,
-  );
-  if (!start.devCode)
-    throw new Error("нет devCode подтверждения: API должен работать с NODE_ENV=development");
-  await call(
-    "POST",
-    `/org/contracts/${active.id}/confirm/verify`,
-    { otpId: start.otpId, code: start.devCode },
-    token,
-  );
-  await call("POST", `/org/contracts/${active.id}/activate`, { downPaymentMethod: "cash" }, token, {
-    "idempotency-key": crypto.randomUUID(),
-  });
+  await activate(active.id);
   // Ждёт подтверждения: условия зафиксированы, PDF готов.
   const waiting = await draft(byName("Евлоева"), goods("Xiaomi"), tariff.terms[0]);
   await freeze(waiting.id);
@@ -751,6 +756,115 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
   );
   await db.query("commit");
   console.log("== договоры: действует, ждёт подтверждения, черновик, отменён; Цечоев — просрочка");
+
+  // Платежи (E1.5): договор с платежом сегодня, частичная оплата и просрочка,
+  // «я оплатил» со скриншотом, касса двух сотрудников.
+  const dueToday = await draft(byName("Котиев"), goods("Холодильник"));
+  await activate(dueToday.id);
+  const partial = await draft(byName("Евлоева"), goods("Apple"));
+  await activate(partial.id);
+  // График «сегодня»: первый платёж — сегодня по Москве.
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date());
+  const days = Math.round((Date.parse(firstDue()) - Date.parse(today)) / 86_400_000);
+  await shiftSchedule(db, dueToday.id, -days);
+  // Кассир принял часть первого платежа, потом прошло 40 дней — частичная просрочка.
+  // Кассир уже входил в этом сиде: лимит «код раз в минуту» сиду не нужен.
+  await db.query("delete from otp_codes where phone = $1", [PEOPLE.cashier.phone]);
+  const cashier = await asOrg(await login(PEOPLE.cashier), orgId);
+  await call(
+    "POST",
+    `/org/contracts/${partial.id}/payments`,
+    { amountKop: 300_000, method: "cash" },
+    cashier,
+    {
+      "idempotency-key": crypto.randomUUID(),
+    },
+  );
+  await shiftSchedule(db, partial.id, -days - 40);
+  // Владелец принял платёж по договору из тетради (Цечоев): просрочка меньше, но есть.
+  const imported = await db.query<{ id: string }>(
+    "select id from contracts where org_id = $1 and number = 'Т-000017'",
+    [orgId],
+  );
+  await call(
+    "POST",
+    `/org/contracts/${imported.rows[0]?.id}/payments`,
+    { amountKop: 600_000, method: "card_transfer" },
+    token,
+    { "idempotency-key": crypto.randomUUID() },
+  );
+  // «Я оплатил»: ГӀазиков вошёл в приложение клиента и прислал скриншот перевода.
+  const buyer = CLIENTS_ELECTRO.find((c) => c.lastName === "ГӀазиков");
+  if (!buyer) throw new Error("нет ГӀазикова");
+  const buyerToken = await loginClient(buyer.phone);
+  await db.query(
+    `update persons set user_id = u.id from users u, org_clients oc
+      where u.phone = $1 and oc.org_id = $2 and oc.phone = $1 and persons.id = oc.person_id`,
+    [buyer.phone, orgId],
+  );
+  const card = await call<{ schedule: { amountKop: number }[] }>(
+    "GET",
+    `/org/contracts/${active.id}`,
+    undefined,
+    token,
+  );
+  await call(
+    "POST",
+    `/me/contracts/${active.id}/payment-claims`,
+    {
+      amountKop: card.schedule[0]?.amountKop ?? 100_000,
+      method: "card_transfer",
+      paidOn: today,
+      comment: "Перевёл с карты жены",
+      screenshot: (await transferScreenshot()).toString("base64"),
+    },
+    buyerToken,
+    { "idempotency-key": crypto.randomUUID() },
+  );
+  await db.query("select public.app_overdue_nightly()");
+  console.log(
+    "== платежи: Котиев — платёж сегодня, Евлоева — частично и просрочка, ГӀазиков — «я оплатил», касса владельца и кассира",
+  );
+}
+
+/** Сдвинуть график договора на days дней (демо: «прошло время»), мимо заморозки. */
+async function shiftSchedule(db: pg.Client, contractId: string, days: number) {
+  await db.query("begin");
+  await db.query("set local session_replication_role = replica");
+  await db.query("update installments set due_date = due_date + $2::int where contract_id = $1", [
+    contractId,
+    days,
+  ]);
+  await db.query("update contracts set first_due_date = first_due_date + $2::int where id = $1", [
+    contractId,
+    days,
+  ]);
+  await db.query("commit");
+}
+
+/** Вход в приложение клиента (код dev) — токен покупателя. */
+async function loginClient(phone: string): Promise<string> {
+  const start = await call<{ otpId: string; devCode?: string }>("POST", "/auth/otp/start", {
+    phone,
+  });
+  if (!start.devCode) throw new Error("нет devCode: API должен работать с NODE_ENV=development");
+  const verified = await call<{ accessToken: string }>("POST", "/auth/otp/verify", {
+    otpId: start.otpId,
+    code: start.devCode,
+    app: "client",
+  });
+  return verified.accessToken;
+}
+
+/** «Скриншот перевода» — выдуманная картинка: зелёная плашка с суммой. */
+async function transferScreenshot(): Promise<Buffer> {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640">
+    <rect width="360" height="640" fill="#f4f4f4"/>
+    <rect x="24" y="200" width="312" height="200" rx="24" fill="#007a5c"/>
+    <text x="180" y="290" font-size="28" fill="#fff" text-anchor="middle" font-family="sans-serif">Перевод выполнен</text>
+    <text x="180" y="340" font-size="20" fill="#fff" text-anchor="middle" font-family="sans-serif">Демо: выдуманный скриншот</text>
+  </svg>`;
+  return sharp(Buffer.from(svg)).jpeg({ quality: 70 }).toBuffer();
 }
 
 // ---------------------------------------------------------------- запуск
