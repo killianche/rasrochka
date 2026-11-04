@@ -103,7 +103,9 @@ function Frame({
  */
 function OrgGate({ me, children }: { me: Me; children: React.ReactNode }) {
   const queryClient = useQueryClient();
-  const needsOrg = me.activeOrg === null && me.orgs.length > 0;
+  // Магазинов нет, но человека только что отключили — показать причину (E1.8).
+  const needsOrg =
+    me.activeOrg === null && (me.orgs.length > 0 || me.lostOrg === "auth.org_forbidden");
   // Заблокированный магазин выбрать нельзя (Б-1). Единственный доступный
   // выбираем сами — если только человека не выкинуло из закрытого магазина:
   // тогда показываем выбор, чтобы он увидел, что случилось.

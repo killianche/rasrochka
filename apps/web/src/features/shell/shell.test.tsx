@@ -260,18 +260,22 @@ describe("401 от /v1/me", () => {
 });
 
 describe("отключили в магазине (E1.8)", () => {
-  it("отказ «вы больше не работаете» в разделе — кабинет перечитывает «кто я», а не «Повторить»", async () => {
+  it("отказ «вы больше не работаете» в разделе — причина и «Выйти», а не «Повторить»", async () => {
     session.signIn(TOKENS);
-    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "cashier" })));
     vi.mocked(api.getToday).mockReturnValue(
       sdkFail(403, "auth.org_forbidden", "Вы больше не работаете в этом магазине"),
     );
+    vi.mocked(api.getMe)
+      .mockReturnValueOnce(sdkOk(meResponse({ role: "cashier" })))
+      .mockReturnValueOnce(
+        sdkFail(403, "auth.org_forbidden", "Вы больше не работаете в этом магазине"),
+      )
+      .mockReturnValue(sdkOk(meResponse({ role: null })));
     renderApp("/today");
-    await vi.waitFor(
-      () => expect(vi.mocked(api.getMe).mock.calls.length).toBeGreaterThanOrEqual(2),
-      {
-        timeout: 3000,
-      },
-    );
+    expect(
+      await screen.findByRole("heading", { name: "Доступ к магазину отключён" }, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Повторить" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Выйти" })).toBeInTheDocument();
   });
 });

@@ -23,24 +23,35 @@ export function OrgPicker({
 }) {
   const message = failureText(choose.error, 0);
   const open = orgs.filter((org) => org.status !== "blocked");
+  // Других магазинов нет, а этот закрыли или отключили (E1.8) — причина и «Выйти».
+  const none = orgs.length === 0;
   const lead =
-    open.length === 0
-      ? t.shell.orgPicker.allBlocked
-      : lostOrg === "auth.org_blocked"
-        ? t.shell.orgPicker.lostBlocked
-        : lostOrg === "auth.org_forbidden"
-          ? t.shell.orgPicker.lostForbidden
-          : t.shell.orgPicker.several;
+    none && lostOrg === "auth.org_forbidden"
+      ? t.shell.orgPicker.lostForbiddenNone
+      : open.length === 0
+        ? t.shell.orgPicker.allBlocked
+        : lostOrg === "auth.org_blocked"
+          ? t.shell.orgPicker.lostBlocked
+          : lostOrg === "auth.org_forbidden"
+            ? t.shell.orgPicker.lostForbidden
+            : t.shell.orgPicker.several;
   return (
     <AuthLayout>
       <StepHeader
         title={
-          open.length === 0 ? t.shell.orgPicker.unavailableTitle : t.shell.orgPicker.chooseTitle
+          none && lostOrg === "auth.org_forbidden"
+            ? t.shell.orgPicker.lostTitle
+            : open.length === 0
+              ? t.shell.orgPicker.unavailableTitle
+              : t.shell.orgPicker.chooseTitle
         }
       >
         {lead}
       </StepHeader>
-      <ul className="rise flex flex-col overflow-hidden rounded-lg bg-surface [--rise-step:1]">
+      <ul
+        hidden={none}
+        className="rise flex flex-col overflow-hidden rounded-lg bg-surface [--rise-step:1]"
+      >
         {orgs.map((org) => {
           const blocked = org.status === "blocked";
           return (
@@ -72,7 +83,7 @@ export function OrgPicker({
           );
         })}
       </ul>
-      {open.length === 0 ? (
+      {open.length === 0 && !none ? (
         <p className="text-small text-mute">{t.shell.orgPicker.blockedHelp}</p>
       ) : null}
       {message ? <FormAlert>{message}</FormAlert> : null}
