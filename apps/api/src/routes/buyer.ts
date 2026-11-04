@@ -1,0 +1,244 @@
+// Приложение покупателя (E1.6, D-079; docs/12 §4). Только вход из приложения
+// покупателя (requireClient); рассрочки — после подтверждения личности на
+// этом входе (requireIdentity). Данные — функциями базы 0019 с явными полями:
+// чужой и несуществующий договор отвечают одинаково 404.
+//
+//   GET  /v1/me/identity                          что подтвердить на первом входе
+//   POST /v1/me/identity                          4 цифры паспорта / дата рождения
+//   GET  /v1/me/contracts                         «Рассрочки»: сводка и договоры
+//   GET  /v1/me/contracts/:id                     договор: магазин, реквизиты, график, платежи
+//   GET  /v1/me/contracts/:id/documents/:docId    ссылка на PDF договора (5 минут)
+//   GET  /v1/me/payments                          «Платежи»: к оплате и история
+//   POST /v1/me/contracts/:id/payment-claims      «я оплатил» — routes/payments.ts
+
+import {
+  clientContractCardSchema,
+  clientContractsResponseSchema,
+  clientDocumentParamsSchema,
+  clientPaymentsResponseSchema,
+  contractDocumentLinkSchema,
+  contractIdParamsSchema,
+  identityStateSchema,
+  identityVerifyBodySchema,
+  identityVerifyResponseSchema,
+} from "@rasrochka/contracts";
+import { CONTRACTS } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
+import { eq, sql } from "drizzle-orm";
+import type { onRequestHookHandler } from "fastify";
+import type { FastifyPluginAsyncZod, ZodTypeProvider } from "fastify-type-provider-zod";
+import { authOf } from "../auth/authenticate";
+import type { Config } from "../config";
+import type { Db } from "../db/client";
+import { sessions } from "../db/schema";
+import { sqlState } from "../db/sql-state";
+import { DocumentUrls } from "../files/document-url";
+import { clientContractNotFound, requireClient, requireIdentity } from "../http/client";
+import { ApiError, errorResponseSchema } from "../http/errors";
+import { BEARER } from "./auth";
+
+const errors = {
+  400: errorResponseSchema,
+  401: errorResponseSchema,
+  403: errorResponseSchema,
+  404: errorResponseSchema,
+  429: errorResponseSchema,
+} as const;
+
+const C = t.api.client;
+
+const DB_ERRORS: Record<string, () => ApiError> = {
+  RS404: clientContractNotFound,
+  RSI01: () => new ApiError(429, "client.identity_too_many", C.identityTooMany),
+  "42501": () => new ApiError(403, "auth.client_only", C.only),
+};
+
+function rethrow(error: unknown): never {
+  if (error instanceof ApiError) throw error;
+  const known = DB_ERRORS[sqlState(error) ?? ""];
+  throw known ? known() : error;
+}
+
+type Json = Record<string, unknown>;
+
+export const buyerRoutes: FastifyPluginAsyncZod<{
+  authenticate: onRequestHookHandler;
+  db: Db;
+  config: Config;
+}> = async (app, { authenticate, db, config }) => {
+  const urls = new DocumentUrls(config.JWT_SECRET);
+
+  await app.register(async (scope) => {
+    const me = scope.withTypeProvider<ZodTypeProvider>();
+    me.addHook("onRequest", authenticate);
+    me.addHook("onRequest", requireClient);
+
+    me.get(
+      "/me/identity",
+      {
+        schema: {
+          operationId: "getIdentity",
+          tags: ["client"],
+          summary: "Покупатель: найден ли человек по номеру и чем подтвердить, что это он (D-079)",
+          security: BEARER,
+          response: { 200: identityStateSchema, ...errors },
+        },
+      },
+      async (request) => {
+        const auth = authOf(request);
+        const state = await request
+          .withRls(async (tx) => {
+            const { rows } = await tx.execute<{ s: Json }>(
+              sql`select public.client_identity_state() as s`,
+            );
+            return rows[0]?.s as Json;
+          })
+          .catch(rethrow);
+        return {
+          verified: Boolean(auth.identityVerified) && Boolean(state.linked),
+          linked: Boolean(state.linked),
+          found: Boolean(state.found),
+          maskedName: (state.maskedName as string | null) ?? null,
+          check: (state.check as "passport" | "birth_date" | "store" | null) ?? null,
+          attemptsLeft: Number(state.attemptsLeft ?? 0),
+        };
+      },
+    );
+
+    me.post(
+      "/me/identity",
+      {
+        schema: {
+          operationId: "verifyIdentity",
+          tags: ["client"],
+          summary: "Покупатель: подтвердить, что это он — 4 цифры паспорта или дата рождения",
+          security: BEARER,
+          body: identityVerifyBodySchema,
+          response: { 200: identityVerifyResponseSchema, ...errors },
+        },
+      },
+      async (request) => {
+        const auth = authOf(request);
+        const { passportTail, birthDate } = request.body;
+        const out = await request
+          .withRls(async (tx) => {
+            const { rows } = await tx.execute<{ r: Json }>(
+              sql`select public.client_identity_verify(${passportTail ?? null}, ${birthDate ?? null}::date,
+                    ${request.ip}::inet) as r`,
+            );
+            return rows[0]?.r as Json;
+          })
+          .catch(rethrow);
+        const ok = Boolean(out.ok);
+        // Сессии — без RLS (модуль входа): отметка именно этого входа.
+        if (ok) {
+          await db
+            .update(sessions)
+            .set({ identityVerifiedAt: sql`now()` })
+            .where(eq(sessions.id, auth.sessionId));
+        }
+        return { ok, attemptsLeft: out.attemptsLeft == null ? null : Number(out.attemptsLeft) };
+      },
+    );
+
+    await me.register(async (verified) => {
+      const v = verified.withTypeProvider<ZodTypeProvider>();
+      v.addHook("onRequest", requireIdentity);
+
+      v.get(
+        "/me/contracts",
+        {
+          schema: {
+            operationId: "listMyContracts",
+            tags: ["client"],
+            summary: "«Рассрочки»: осталось всего, ближайший платёж, просрочка и договоры",
+            security: BEARER,
+            response: { 200: clientContractsResponseSchema, ...errors },
+          },
+        },
+        async (request) =>
+          request
+            .withRls(async (tx) => {
+              const { rows } = await tx.execute<{ r: Json }>(
+                sql`select public.client_contracts() as r`,
+              );
+              return rows[0]?.r as never;
+            })
+            .catch(rethrow),
+      );
+
+      v.get(
+        "/me/contracts/:id",
+        {
+          schema: {
+            operationId: "getMyContract",
+            tags: ["client"],
+            summary: "Договор покупателя: товары, магазин и реквизиты, график, платежи, PDF",
+            security: BEARER,
+            params: contractIdParamsSchema,
+            response: { 200: clientContractCardSchema, ...errors },
+          },
+        },
+        async (request) =>
+          request
+            .withRls(async (tx) => {
+              const { rows } = await tx.execute<{ r: Json }>(
+                sql`select public.client_contract(${request.params.id}::uuid) as r`,
+              );
+              return rows[0]?.r as never;
+            })
+            .catch(rethrow),
+      );
+
+      v.get(
+        "/me/contracts/:id/documents/:docId",
+        {
+          schema: {
+            operationId: "getMyContractDocumentLink",
+            tags: ["client"],
+            summary: "Ссылка на PDF своего договора на 5 минут; выдача — в аудит",
+            security: BEARER,
+            params: clientDocumentParamsSchema,
+            response: { 200: contractDocumentLinkSchema, ...errors },
+          },
+        },
+        async (request, reply) => {
+          const { id, docId } = request.params;
+          const found = await request
+            .withRls(async (tx) => {
+              const { rows } = await tx.execute<{ id: string | null }>(
+                sql`select public.client_document(${id}::uuid, ${docId}::uuid, ${request.ip}::inet) as id`,
+              );
+              return rows[0]?.id != null;
+            })
+            .catch(rethrow);
+          if (!found) throw new ApiError(404, "contract.document_not_found", C.documentNotFound);
+          reply.header("cache-control", "no-store");
+          return { url: urls.url(docId), expiresInSec: CONTRACTS.documentLinkTtlSec };
+        },
+      );
+
+      v.get(
+        "/me/payments",
+        {
+          schema: {
+            operationId: "listMyPayments",
+            tags: ["client"],
+            summary: "«Платежи»: просроченные, сегодня, ближайшие дни и история по всем магазинам",
+            security: BEARER,
+            response: { 200: clientPaymentsResponseSchema, ...errors },
+          },
+        },
+        async (request) =>
+          request
+            .withRls(async (tx) => {
+              const { rows } = await tx.execute<{ r: Json }>(
+                sql`select public.client_payments() as r`,
+              );
+              return rows[0]?.r as never;
+            })
+            .catch(rethrow),
+      );
+    });
+  });
+};

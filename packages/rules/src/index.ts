@@ -1,3 +1,4 @@
+export * from "./client";
 export * from "./contracts";
 export * from "./limits";
 export * from "./org-status";

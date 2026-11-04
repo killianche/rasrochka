@@ -56,6 +56,8 @@ interface Caller {
   role?: OrgRole;
   status?: OrgStatus;
   platformRole?: PlatformRole;
+  /** Покупатель подтвердил личность на этом входе (D-079). */
+  verified?: boolean;
 }
 
 const callers: Caller[] = [];
@@ -154,6 +156,19 @@ async function fingerprintA(): Promise<Record<string, string>> {
 
 let before: Record<string, string>;
 
+/** Подтвердить личность на этом входе датой рождения (D-079). */
+async function verifyIdentity(token: string): Promise<void> {
+  const res = await app.inject({
+    method: "POST",
+    url: "/v1/me/identity",
+    headers: bearer(token),
+    payload: { birthDate: BIRTH },
+  });
+  expect(res.json(), res.body).toMatchObject({ ok: true });
+}
+
+const BIRTH = "1990-01-01";
+
 async function staffIn(orgId: string, role: OrgRole): Promise<string> {
   const s = await login(app, codes, "business");
   await t.adminPool.query(
@@ -251,8 +266,13 @@ beforeAll(async () => {
   // Покупатель A — владелец договора A (seedBase: +79280000003).
   // Код из seedEveryTable мешал бы запросить новый (раз в минуту).
   await t.adminPool.query(`delete from otp_codes where phone = '+79280000003'`);
+  await t.adminPool.query(`update persons set birth_date = $2 where id = $1`, [
+    ids.clientPerson,
+    BIRTH,
+  ]);
   const buyerA = await login(app, codes, "client", "+79280000003");
-  callers.push({ name: "buyerA", token: buyerA.accessToken, kind: "client" });
+  await verifyIdentity(buyerA.accessToken);
+  callers.push({ name: "buyerA", token: buyerA.accessToken, kind: "client", verified: true });
   // Его «я оплатил» со скриншотом — чужой платёж для проверок магазина B.
   const claim = await app.inject({
     method: "POST",
@@ -280,9 +300,10 @@ beforeAll(async () => {
   const personB = randomUUID();
   const contractB = randomUUID();
   await t.adminPool.query(
-    `insert into persons (id, user_id, last_name, first_name) values ($1, $2, 'Евлоев', 'Ахмед')`,
-    [personB, buyerB.userId],
+    `insert into persons (id, user_id, last_name, first_name, birth_date) values ($1, $2, 'Евлоев', 'Ахмед', $3)`,
+    [personB, buyerB.userId, BIRTH],
   );
+  await verifyIdentity(buyerB.accessToken);
   await t.adminPool.query(
     `begin;
      insert into contracts (id, org_id, number, person_id, created_by, tariff_snapshot, cash_price,
@@ -300,7 +321,7 @@ beforeAll(async () => {
        values ('${contractB}', 'Диван', 1, ${exampleContract.cashPrice}, ${exampleContract.cashPrice});
      commit;`,
   );
-  callers.push({ name: "buyerB", token: buyerB.accessToken, kind: "client" });
+  callers.push({ name: "buyerB", token: buyerB.accessToken, kind: "client", verified: true });
   // Он же — клиент магазина B с черновиком: свой объект для проверки «чужое в теле».
   await t.adminPool.query(`insert into org_clients (org_id, person_id) values ($1, $2)`, [
     orgB,
@@ -320,9 +341,10 @@ beforeAll(async () => {
   const guarantor = await login(app, codes, "client");
   const guarantorPerson = randomUUID();
   await t.adminPool.query(
-    `insert into persons (id, user_id, last_name, first_name) values ($1, $2, 'Оздоев', 'Ислам')`,
-    [guarantorPerson, guarantor.userId],
+    `insert into persons (id, user_id, last_name, first_name, birth_date) values ($1, $2, 'Оздоев', 'Ислам', $3)`,
+    [guarantorPerson, guarantor.userId, BIRTH],
   );
+  await verifyIdentity(guarantor.accessToken);
   const g = await t.adminPool.connect();
   try {
     await g.query("set session_replication_role = replica");
@@ -334,7 +356,12 @@ beforeAll(async () => {
     await g.query("set session_replication_role = origin");
     g.release();
   }
-  callers.push({ name: "guarantorA", token: guarantor.accessToken, kind: "client" });
+  callers.push({
+    name: "guarantorA",
+    token: guarantor.accessToken,
+    kind: "client",
+    verified: true,
+  });
   // Человек без договоров.
   const nobody = await login(app, codes, "client");
   callers.push({ name: "nobody", token: nobody.accessToken, kind: "client" });
@@ -469,7 +496,12 @@ describe("матрица изоляции", () => {
             want = caller.kind === "anon" ? "401" : "any";
             break;
           case "client":
-            want = caller.kind === "anon" ? "401" : caller.kind === "client" ? "pass" : "403";
+            want =
+              caller.kind === "anon"
+                ? "401"
+                : caller.kind === "client" && (row.beforeIdentity || caller.verified)
+                  ? "pass"
+                  : "403";
             break;
           case "platform":
             want =
@@ -595,7 +627,11 @@ describe("матрица изоляции", () => {
       for (const name of ["buyerB", "guarantorA", "nobody"]) {
         const res = await call(byName(name), key, { params, body: resolve(row.body ?? {}) });
         const leaked = leaks(res.body);
-        if (res.statusCode !== 404 || leaked.length > 0) {
+        // По чужому id: без подтверждённой личности — 403 до любого чтения,
+        // с ней — 404. Списки (без id) — только своё: без чужих данных.
+        const want = row.params === undefined ? null : byName(name).verified ? [404] : [403, 404];
+        const statusOk = want === null ? res.statusCode < 500 : want.includes(res.statusCode);
+        if (!statusOk || leaked.length > 0) {
           wrong.push(
             `${key} ← ${name}: ${res.statusCode} ${leaked.join(", ")} ${res.body.slice(0, 160)}`,
           );

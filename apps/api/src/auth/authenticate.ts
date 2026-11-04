@@ -73,6 +73,7 @@ export function authenticate(deps: { db: Db; tokens: AccessTokens }) {
           platformRole: users.platformRole,
           totpEnrolled: sql<boolean>`${users.totpSecretEnc} is not null`,
           stepFresh: sql<boolean>`coalesce(${sessions.totpVerifiedAt} > now() - ${ADMIN_STEP_TTL}, false)`,
+          identityVerified: sql<boolean>`${sessions.identityVerifiedAt} is not null`,
         })
         .from(sessions)
         .innerJoin(users, eq(users.id, sessions.userId))
@@ -121,6 +122,7 @@ export function authenticate(deps: { db: Db; tokens: AccessTokens }) {
       role: row.memberRole,
       orgStatus: row.orgStatus,
       platformRole: role !== null && row.totpEnrolled && row.stepFresh ? role : null,
+      identityVerified: row.identityVerified,
       secondStep:
         role === null
           ? null

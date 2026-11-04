@@ -79,6 +79,8 @@ export const sessions = pgTable("sessions", {
   revokedAt: tstz("revoked_at"),
   /** Второй шаг (TOTP) админа пройден в этой сессии. */
   totpVerifiedAt: tstz("totp_verified_at"),
+  /** Личность подтверждена в этой сессии приложения покупателя (D-079, 0019). */
+  identityVerifiedAt: tstz("identity_verified_at"),
   /**
    * Refresh, заменённый последней ротацией (SHA-256 секрета), и когда это было:
    * ответ с новым мог не дойти — старый принимается недолго (SESSION, D-078).

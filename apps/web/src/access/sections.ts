@@ -21,6 +21,7 @@ import {
   ChartColumn,
   FileText,
   IdCard,
+  Landmark,
   LayoutDashboard,
   type LucideIcon,
   Package,
@@ -58,6 +59,7 @@ export type SectionId =
   | "products"
   | "clients"
   | "tariffs"
+  | "payment-details"
   | "staff"
   | "reports"
   | "admin-overview"
@@ -119,6 +121,7 @@ export const SECTIONS: readonly Section[] = [
   section("cash", "cabinet", "/cash", Wallet, "cash.view"),
   section("products", "cabinet", "/products", Package, "products.view"),
   section("tariffs", "cabinet", "/tariffs", Tags, "tariffs.manage"),
+  section("payment-details", "cabinet", "/payment-details", Landmark, "org.paymentDetails.view"),
   section("staff", "cabinet", "/staff", IdCard, "staff.manage"),
   section("reports", "cabinet", "/reports", ChartColumn, "reports.view"),
   section("admin-overview", "admin", "/admin", LayoutDashboard),

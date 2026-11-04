@@ -134,6 +134,13 @@
       "when": 1793807065501,
       "tag": "0018_isolation",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1793807937578,
+      "tag": "0019_client_app",
+      "breakpoints": true
     }
   ]
 }

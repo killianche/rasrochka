@@ -2,6 +2,7 @@
 // в функцию public.app_rules() (apps/api/src/db/migrate.ts), функции и
 // политики SQL читают app_rule('путь'). Поменяли правило здесь — после
 // следующего db:migrate (выкладка делает его всегда) база следует за ним.
+import { CLIENT, CLIENT_ACTIONS } from "./client";
 import { CONTRACTS } from "./contracts";
 import { ADMIN_STEP, CLIENTS, PERSON_LOOKUP, PRODUCTS, REGISTRATION, REVIEW } from "./limits";
 import { ORG_STATUS_RULES } from "./org-status";
@@ -23,5 +24,7 @@ export function sqlRules() {
     contracts: CONTRACTS,
     payments: PAYMENTS,
     cash: CASH,
+    client: CLIENT,
+    clientActions: CLIENT_ACTIONS,
   };
 }

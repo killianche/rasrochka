@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  canClient,
   canOrg,
   canPlatform,
   findForbiddenWords,
@@ -46,6 +47,15 @@ describe("статусы магазина", () => {
     }
     expect(orgCan("blocked", "read")).toBe(false);
     expect(orgCan(undefined, "read")).toBe(false);
+  });
+});
+
+describe("покупатель (E1.6)", () => {
+  it("рассрочки смотрит и об оплате сообщает покупатель; поручитель — пока нет", () => {
+    expect(canClient("buyer", "client.contracts.view")).toBe(true);
+    expect(canClient("buyer", "client.paymentClaim.create")).toBe(true);
+    expect(canClient("guarantor", "client.paymentClaim.create")).toBe(false);
+    expect(canClient(null, "client.contracts.view")).toBe(false);
   });
 });
 

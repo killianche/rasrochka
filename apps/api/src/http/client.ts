@@ -16,6 +16,16 @@ export async function requireClient(request: FastifyRequest): Promise<void> {
   }
 }
 
+/**
+ * Рассрочки и «я оплатил» — только после подтверждения личности на этом
+ * входе (D-079): номер мог сменить владельца. Хук — после requireClient.
+ */
+export async function requireIdentity(request: FastifyRequest): Promise<void> {
+  if (!authOf(request).identityVerified) {
+    throw new ApiError(403, "client.identity_required", t.api.client.identityRequired);
+  }
+}
+
 /** Чужой или несуществующий договор покупателя. */
 export const clientContractNotFound = () =>
   new ApiError(404, "contract.not_found", t.api.client.contractNotFound);

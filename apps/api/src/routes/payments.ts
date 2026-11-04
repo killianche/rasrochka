@@ -50,7 +50,7 @@ import type { DbTx } from "../db/client";
 import { sqlState } from "../db/sql-state";
 import { sniffImage } from "../files/signed-url";
 import type { FileStorage } from "../files/storage";
-import { clientContractNotFound, requireClient } from "../http/client";
+import { clientContractNotFound, requireClient, requireIdentity } from "../http/client";
 import { ApiError, errorResponseSchema } from "../http/errors";
 import { staffOf } from "../http/staff";
 import type { SmsSender } from "../notify/sms";
@@ -64,6 +64,7 @@ const errors = {
   409: errorResponseSchema,
   412: errorResponseSchema,
   422: errorResponseSchema,
+  429: errorResponseSchema,
 } as const;
 
 const P = t.api.payments;
@@ -85,6 +86,7 @@ const DB_ERRORS: Record<string, () => ApiError> = {
   RSP06: () => new ApiError(400, "payment.reason_required", P.reasonRequired),
   // Чужой договор — как несуществующий: 404, без подтверждения, что он есть.
   RSP07: clientContractNotFound,
+  RSP08: () => new ApiError(429, "payment.claim_too_often", P.claimTooOften),
 };
 
 function rethrow(error: unknown): never {
@@ -710,6 +712,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
     const me = scope.withTypeProvider<ZodTypeProvider>();
     me.addHook("onRequest", authenticate);
     me.addHook("onRequest", requireClient);
+    me.addHook("onRequest", requireIdentity);
 
     me.post(
       "/me/contracts/:id/payment-claims",
@@ -741,7 +744,11 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
         if (screenshot) {
           const bytes = Buffer.from(screenshot, "base64");
           const mime = sniffImage(bytes);
-          if (mime === null || bytes.length > PAYMENTS.claimFileMaxBytes) {
+          if (
+            mime === null ||
+            !PAYMENTS.claimFileTypes.includes(mime) ||
+            bytes.length > PAYMENTS.claimFileMaxBytes
+          ) {
             throw new ApiError(400, "payment.claim_file", P.claimFile);
           }
           const id = randomUUID();

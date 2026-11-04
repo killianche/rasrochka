@@ -59,6 +59,8 @@ export interface RouteRow {
    * строки из MARKERS в его ответе — не утечка. С причиной в note.
    */
   shows?: string[];
+  /** Маршрут покупателя без подтверждения личности (D-079): сам вход в проверку. */
+  beforeIdentity?: true;
   /** Почему маршрут без входа безопасен; заметка к ревью. */
   note?: string;
 }
@@ -143,7 +145,16 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     note: "только демо: TOTP_DEMO_ON_SCREEN=1",
   },
 
-  // ------------------------------------------------------------ покупатель
+  // ------------------------------------------------------------ покупатель (E1.6)
+  "GET /v1/me/identity": { guard: "client", beforeIdentity: true },
+  "POST /v1/me/identity": { guard: "client", beforeIdentity: true },
+  "GET /v1/me/contracts": { guard: "client" },
+  "GET /v1/me/contracts/{id}": { guard: "client", params: { id: "contractA" } },
+  "GET /v1/me/contracts/{id}/documents/{docId}": {
+    guard: "client",
+    params: { id: "contractA", docId: "documentA" },
+  },
+  "GET /v1/me/payments": { guard: "client" },
   "POST /v1/me/contracts/{id}/payment-claims": {
     guard: "client",
     params: { id: "contractA" },
@@ -267,6 +278,8 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   },
   "GET /v1/org/payments/{paymentId}/evidence": { guard: "org", params: { paymentId: "claimA" } },
   "GET /v1/org/members": { guard: "org" },
+  "GET /v1/org/payment-details": { guard: "org" },
+  "PUT /v1/org/payment-details": { guard: "org" },
   "GET /v1/org/today": { guard: "org" },
   "GET /v1/org/cash": { guard: "org" },
 

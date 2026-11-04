@@ -19,7 +19,7 @@
 //   GET    /v1/org/contracts/:id/documents/:docId  ссылка на документ на 5 минут
 //   GET    /v1/contract-documents/:docId           байты по подписанной ссылке
 
-import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import {
   type ContractCard,
   contractActivateBodySchema,
@@ -58,6 +58,7 @@ import type { Db, DbTx } from "../db/client";
 import { withRlsContext } from "../db/rls";
 import { otpCodes, tariffs } from "../db/schema";
 import { sqlState } from "../db/sql-state";
+import { DocumentUrls } from "../files/document-url";
 import { sniffImage } from "../files/signed-url";
 import type { FileStorage } from "../files/storage";
 import { ApiError, errorResponseSchema } from "../http/errors";
@@ -266,28 +267,6 @@ const fullName = (p: { lastName: string; firstName: string; middleName: string |
 
 /** «+7 ••• ••• ••-01»: номер клиента на экране продавца. */
 const maskPhone = (phone: string) => `+7 ••• ••• ••-${phone.slice(-2)}`;
-
-/** Подписанные ссылки на документы договора: 5 минут (12 §3.3), ключ — свой. */
-class DocumentUrls {
-  private readonly key: Buffer;
-  constructor(secret: string) {
-    this.key = createHmac("sha256", secret).update("rasrochka:contract-doc:v1").digest();
-  }
-  private sig(docId: string, exp: number) {
-    return createHmac("sha256", this.key).update(`${docId}|${exp}`).digest("base64url");
-  }
-  url(docId: string): string {
-    const exp = Math.floor(Date.now() / 1000) + CONTRACTS.documentLinkTtlSec;
-    return `/v1/contract-documents/${docId}?exp=${exp}&sig=${this.sig(docId, exp)}`;
-  }
-  verify(docId: string, exp: number, sig: string): boolean {
-    if (!Number.isSafeInteger(exp) || exp * 1000 < Date.now()) return false;
-    if (exp - Math.floor(Date.now() / 1000) > CONTRACTS.documentLinkTtlSec + 5) return false;
-    const a = Buffer.from(this.sig(docId, exp));
-    const b = Buffer.from(sig);
-    return a.length === b.length && timingSafeEqual(a, b);
-  }
-}
 
 export const contractRoutes: FastifyPluginAsyncZod<{
   authenticate: onRequestHookHandler;

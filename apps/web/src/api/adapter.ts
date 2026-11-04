@@ -46,6 +46,7 @@ import {
   type GetContractResponse,
   type GetImportResponse,
   type GetMeResponse,
+  type GetPaymentDetailsResponse,
   type GetProductResponse,
   type GetTariffResponse,
   type GetTodayResponse,
@@ -59,6 +60,7 @@ import {
   getImportQueryKey,
   getMe,
   getMeQueryKey,
+  getPaymentDetails,
   getProduct,
   getProductQueryKey,
   getTariff,
@@ -102,10 +104,12 @@ import {
   revealClientPassport,
   reversePayment,
   revokePhotoLink,
+  type SetPaymentDetailsData,
   type StartContractConfirmResponse,
   type StartOtpResponse,
   secondStepDemoCode,
   setContractGuarantor,
+  setPaymentDetails,
   setTariffProducts,
   signContractOnPaper,
   startContractConfirm,
@@ -1193,4 +1197,22 @@ export function orgMembersQueryOptions() {
     queryFn: ({ signal }) => unwrap(listOrgMembers({ signal, throwOnError: false })),
     staleTime: 5 * 60_000,
   });
+}
+
+// ------------------------------------------------------------------ реквизиты для оплаты (E1.6)
+
+export type PaymentDetailsState = GetPaymentDetailsResponse;
+export type PaymentDetailsBody = SetPaymentDetailsData["body"];
+
+export const paymentDetailsKey = ["org", "payment-details"] as const;
+
+export function paymentDetailsQueryOptions() {
+  return queryOptions({
+    queryKey: paymentDetailsKey,
+    queryFn: ({ signal }) => unwrap(getPaymentDetails({ signal, throwOnError: false })),
+  });
+}
+
+export function savePaymentDetails(body: PaymentDetailsBody): Promise<PaymentDetailsState> {
+  return unwrap(setPaymentDetails({ body, throwOnError: false }));
 }

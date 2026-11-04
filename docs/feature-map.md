@@ -288,6 +288,47 @@
   магазин, «я оплатил», «Сегодня», касса, инварианты базы, ночной пересчёт, блок
   «ревью E1.5а»); веб — `apps/web/src/features/today/payments-flow.test.tsx`.
 
+## Изоляция: кто какой маршрут зовёт (цикл 5)
+
+- **Матрица:** `apps/api/test/support/route-matrix.ts` — строка на каждый маршрут
+  OpenAPI (guard и чужие объекты); ожидание — из `config.action` и
+  `packages/rules`. **Новый маршрут → новая строка**, иначе падает
+  `apps/api/test/isolation-matrix.test.ts`.
+- **База:** `db/migrations/0018_isolation.sql` (Б-4, Б-5, поручитель, журнал,
+  файлы покупателя); страж RLS — `apps/api/test/rls-coverage.test.ts`, политики —
+  `rls.test.ts`.
+- **Разбор:** `docs/reviews/2026-11-04-client-app-and-isolation.md`.
+
+## Приложение покупателя (E1.6, D-079)
+
+- **Правила:** `packages/rules/src/client.ts` — `CLIENT_ACTIONS`
+  (`client.contracts.view`, `client.paymentClaim.create`), `CLIENT.identity`
+  (на каждом входе, 5 попыток), `CLIENT.contractStatuses`, `upcomingDays`;
+  `PAYMENTS.claimsPerContractDay`, `claimsPendingPerContract`, `claimFileTypes`,
+  `CLAIM_METHODS` (`payments.ts`); `org.paymentDetails.view/edit`
+  (`permissions.ts`); длины реквизитов — `PAYMENT_DETAILS` (`limits.ts`).
+- **База:** `db/migrations/0019_client_app.sql` — `org_payment_details` +
+  `org_payment_details_set`; привязка — `client_identity_state`,
+  `client_identity_verify`, `sessions.identity_verified_at`; чтение —
+  `client_contracts`, `client_contract`, `client_payments`, `client_document`;
+  `payment_claim` с лимитом частоты.
+- **API:** `apps/api/src/routes/buyer.ts` (`/v1/me/identity`, `/v1/me/contracts`,
+  `/v1/me/contracts/:id`, `…/documents/:docId`, `/v1/me/payments`); «я оплатил» —
+  `routes/payments.ts`; хуки `requireClient`, `requireIdentity` —
+  `apps/api/src/http/client.ts`; реквизиты кабинета — `routes/payment-details.ts`;
+  ссылки на PDF — `src/files/document-url.ts`.
+- **Схемы:** `packages/contracts/src/client.ts`.
+- **Кабинет:** «Как вам платят» — `apps/web/src/features/payment-details/payment-details-page.tsx`,
+  раздел `payment-details` (`access/sections.ts`), запросы — `api/adapter.ts`
+  (раздел «реквизиты для оплаты»).
+- **Тексты:** `t.buyer` (`packages/texts/src/ru/buyer.ts`) — экраны приложения;
+  общие понятия — `t.payments.method`, `t.contracts.status`,
+  `t.payments.reverse.reasons`, `t.native`; кабинет — `t.paymentDetails`,
+  `t.sections["payment-details"]`; ошибки — `t.api.client`, `t.api.paymentDetails`.
+- **Тесты:** `apps/api/test/buyer.test.ts` (D-079, реквизиты, только своё,
+  «я оплатил» → решение магазина, сторно, лимит, PDF), матрица изоляции;
+  оформление договора и вход покупателя для тестов — `test/support/contract-flow.ts`.
+
 ## Компоненты приложений (телефон)
 
 - **Код:** `packages/ui-native/src` (общие для `apps/client`, `apps/business`).

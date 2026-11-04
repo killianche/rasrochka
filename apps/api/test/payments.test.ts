@@ -1,24 +1,16 @@
-// E1.5 «Платежи и касса» (D-076; 04 §6, §9; разбор 2026-11-04, угол 2):
-// приём с разнесением ядром, ключ повтора, остаток, сторно с причиной и
-// пересчёт, «я оплатил», «Сегодня», касса, права ролей и статусов магазина,
-// изоляция магазинов, инварианты в базе, ночной пересчёт.
-import { randomUUID } from "node:crypto";
-import { allocate, quoteTariff, schedule, tariffFromKop } from "@rasrochka/core";
+import { allocate } from "@rasrochka/core";
 import { findForbiddenWords, PAYMENTS } from "@rasrochka/rules";
 import { t as texts } from "@rasrochka/texts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { App } from "../src/app";
 import type { SmsResult, SmsSender } from "../src/notify/sms";
 import {
-  bearer,
   type CapturedCodes,
-  login,
   type MemoryStorage,
   ownerWithStore,
-  randomPhone,
   startApp,
-  switchOrg,
 } from "./support/business";
+import { contractFlow, key } from "./support/contract-flow";
 import { createTestDatabase, type TestDatabase } from "./support/database";
 import { expectPgError } from "./support/pg-error";
 
@@ -46,6 +38,7 @@ const sms = new CapturedSms();
 beforeAll(async () => {
   t = await createTestDatabase();
   ({ app, codes, storage } = await startApp(t, { env: KEYS, sms }));
+  flow = contractFlow(app, codes, t);
 });
 
 afterAll(async () => {
@@ -53,110 +46,14 @@ afterAll(async () => {
   await t.drop();
 });
 
-type Method = "GET" | "POST" | "PUT";
-const call = (token: string, method: Method, url: string, payload?: object, headers = {}) =>
-  app.inject({
-    method,
-    url,
-    headers: { ...bearer(token), ...headers },
-    ...(payload ? { payload } : {}),
-  });
-const key = () => ({ "idempotency-key": randomUUID() });
-
-const TARIFF = {
-  name: "Стандарт",
-  description: null,
-  isActive: true,
-  priceMinKop: 100_000,
-  priceMaxKop: 100_000_000,
-  terms: [3, 6, 12],
-  markup: { mode: "table" as const, table: { "3": 1000, "6": 1800, "12": 3000 } },
-  markupBase: "financed" as const,
-  minMarkupKop: 0,
-  downMinBp: 2000,
-  downMaxBp: 8000,
-  allowZeroDown: false,
-  paymentRoundKop: 5000 as const,
-  equalPayments: false,
-  graceDays: 3,
-  allocationOrder: "fifo" as "fifo" | "from_end",
-  guarantorsRequired: 0,
-  appliesTo: "all" as const,
-};
-
-let passportSeq = 500_000;
-
-function nextFifth(): string {
-  const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 5))
-    .toISOString()
-    .slice(0, 10);
-}
-
-async function member(orgId: string, role: "manager" | "cashier" | "viewer") {
-  const s = await login(app, codes);
-  await t.adminPool.query(
-    `insert into org_members (org_id, user_id, role, status) values ($1, $2, $3, 'active')`,
-    [orgId, s.userId, role],
-  );
-  return { ...s, orgToken: await switchOrg(app, s, orgId) };
-}
-
-/** Работающий магазин, условия и действующий договор (подпись звонком, взнос наличными). */
-async function activeContract(order: "fifo" | "from_end" = "fifo") {
-  const owner = await ownerWithStore(app, codes);
-  await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [owner.orgId]);
-  const tariff = await call(owner.orgToken, "POST", "/v1/org/tariffs", {
-    ...TARIFF,
-    allocationOrder: order,
-  });
-  expect(tariff.statusCode, tariff.body).toBe(201);
-  const phone = randomPhone().replace("+7928", "+7938");
-  const client = await call(owner.orgToken, "POST", "/v1/org/clients", {
-    lastName: "Аушев",
-    firstName: "Мурад",
-    birthDate: "1990-05-12",
-    phone,
-    passport: { series: "0000", number: String(passportSeq++) },
-  });
-  expect(client.statusCode, client.body).toBe(201);
-  const personId = client.json().client.id as string;
-  const draft = await call(owner.orgToken, "POST", "/v1/org/contracts", {
-    personId,
-    tariffId: tariff.json().id,
-    items: [{ name: "Samsung Galaxy A55 8/256", qty: 1, unitPriceKop: 4_599_000 }],
-    termMonths: 6,
-    downKop: 1_000_000,
-    firstDueDate: nextFifth(),
-    clauses: [],
-  });
-  expect(draft.statusCode, draft.body).toBe(201);
-  const id = draft.json().id as string;
-  await call(owner.orgToken, "POST", `/v1/org/contracts/${id}/goods-inspected`);
-  expect(
-    (await call(owner.orgToken, "POST", `/v1/org/contracts/${id}/sign/start`)).statusCode,
-  ).toBe(200);
-  const start = await call(owner.orgToken, "POST", `/v1/org/contracts/${id}/confirm/start`);
-  const verify = await call(owner.orgToken, "POST", `/v1/org/contracts/${id}/confirm/verify`, {
-    otpId: start.json().otpId,
-    code: codes.codeFor(phone),
-  });
-  expect(verify.statusCode, verify.body).toBe(200);
-  const active = await call(
-    owner.orgToken,
-    "POST",
-    `/v1/org/contracts/${id}/activate`,
-    { downPaymentMethod: "cash" },
-    key(),
-  );
-  expect(active.statusCode, active.body).toBe(200);
-  const q = quoteTariff(tariffFromKop({ ...TARIFF }), {
-    price: 4_599_000n,
-    termMonths: 6,
-    down: 1_000_000n,
-  });
-  return { owner, id, personId, phone, card: active.json(), rows: schedule(q, nextFifth()) };
-}
+// Оформление договора и вход покупателя — общие с buyer.test (support/contract-flow).
+let flow: ReturnType<typeof contractFlow>;
+const call: ReturnType<typeof contractFlow>["call"] = (...args) => flow.call(...args);
+const member: ReturnType<typeof contractFlow>["member"] = (...args) => flow.member(...args);
+const activeContract: ReturnType<typeof contractFlow>["activeContract"] = (...args) =>
+  flow.activeContract(...args);
+const buyerLogin: ReturnType<typeof contractFlow>["buyerLogin"] = (...args) =>
+  flow.buyerLogin(...args);
 
 const accept = (token: string, id: string, amountKop: number, headers = key(), method = "cash") =>
   call(token, "POST", `/v1/org/contracts/${id}/payments`, { amountKop, method }, headers);
@@ -427,9 +324,7 @@ describe("магазины и статусы (D-070, D-076)", () => {
 
 describe("«я оплатил», «Сегодня», касса", () => {
   async function buyerToken(personId: string, phone: string) {
-    const s = await login(app, codes, "client", phone);
-    await t.adminPool.query("update persons set user_id = $2 where id = $1", [personId, s.userId]);
-    return s.accessToken;
+    return buyerLogin(personId, phone);
   }
 
   it("покупатель сообщает со скриншотом; магазин видит в «Сегодня» и подтверждает", async () => {
@@ -572,9 +467,7 @@ describe("инварианты в базе", () => {
 // Ревью денег и безопасности E1.5а (отдельный агент, differential-review).
 describe("ревью E1.5а", () => {
   async function buyerToken(personId: string, phone: string) {
-    const s = await login(app, codes, "client", phone);
-    await t.adminPool.query("update persons set user_id = $2 where id = $1", [personId, s.userId]);
-    return s.accessToken;
+    return buyerLogin(personId, phone);
   }
   const mskToday = () =>
     new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date());

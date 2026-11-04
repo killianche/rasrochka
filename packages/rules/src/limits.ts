@@ -119,3 +119,12 @@ export const MONEY = {
   minKop: 100,
   maxKop: 100_000_000_000,
 } as const;
+
+/** Реквизиты для оплаты (E1.6): длины полей; база держит те же check. */
+export const PAYMENT_DETAILS = {
+  bankMax: 60,
+  recipientMax: 80,
+  addressMax: 300,
+  hoursMax: 100,
+  noteMax: 200,
+} as const;

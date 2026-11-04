@@ -15,6 +15,9 @@ import type { OrgRole } from "./roles";
 export const PAYMENT_METHODS = ["cash", "card_transfer", "bank_transfer", "terminal"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
+/** Как покупатель платит сам и сообщает «я оплатил»: наличные он отдаёт в магазине. */
+export const CLAIM_METHODS = ["card_transfer", "bank_transfer"] as const;
+
 /** Причина сторно — код; название — t.payments.reverseReasons. «other» — с текстом. */
 export const REVERSE_REASONS = [
   "wrong_amount",
@@ -54,6 +57,16 @@ export const PAYMENTS = {
   claimMaxAgeDays: 30,
   /** Скриншот перевода от клиента: байт. */
   claimFileMaxBytes: 5 * 1024 * 1024,
+  /** …и тип — по первым байтам файла, не по имени. */
+  claimFileTypes: ["image/jpeg", "image/png", "image/webp"] as readonly string[],
+  /** Способы, которыми покупатель сообщает об оплате (наличные он отдаёт в магазине). */
+  claimMethods: CLAIM_METHODS,
+  /**
+   * Лимит «я оплатил» (было с E1.5 без лимита): сообщений по одному договору
+   * за московские сутки и одновременно «на проверке».
+   */
+  claimsPerContractDay: 5,
+  claimsPendingPerContract: 3,
 } as const;
 
 export const CASH = {

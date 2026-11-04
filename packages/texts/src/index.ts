@@ -5,6 +5,7 @@
 import { admin } from "./ru/admin";
 import { api } from "./ru/api";
 import { auth } from "./ru/auth";
+import { buyer } from "./ru/buyer";
 import { calculator } from "./ru/calculator";
 import { clients } from "./ru/clients";
 import { common } from "./ru/common";
@@ -15,6 +16,7 @@ import { errors } from "./ru/errors";
 import { imports } from "./ru/imports";
 import { native } from "./ru/native";
 import { org } from "./ru/org";
+import { paymentDetails } from "./ru/paymentDetails";
 import { cash, payments, today } from "./ru/payments";
 import { phonePhoto } from "./ru/phonePhoto";
 import { photos } from "./ru/photos";
@@ -44,9 +46,11 @@ export const ru = {
   clients,
   contracts,
   payments,
+  paymentDetails,
   today,
   cash,
   native,
+  buyer,
   core,
 } as const;
 

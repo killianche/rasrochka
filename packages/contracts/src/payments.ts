@@ -1,7 +1,7 @@
 // Платежи и касса (E1.5, D-076; docs/12 §3.4). Разнесение считает сервер ядром
 // по порядку из условий договора; клиент присылает только сумму и способ.
 // Деньги — копейки (…Kop), даты платежа — по Москве.
-import { PAYMENT_METHODS, PAYMENTS, REVERSE_REASONS } from "@rasrochka/rules";
+import { CLAIM_METHODS, PAYMENT_METHODS, PAYMENTS, REVERSE_REASONS } from "@rasrochka/rules";
 import { z } from "zod";
 import { MONEY_MAX_KOP } from "./tariffs";
 
@@ -38,7 +38,7 @@ export const paymentIdParamsSchema = z.object({ paymentId: z.uuid() });
 /** Покупатель: «я оплатил» переводом, скриншот — по желанию (base64). */
 export const paymentClaimBodySchema = z.object({
   amountKop: z.int().min(1).max(MONEY_MAX_KOP),
-  method: z.enum(["card_transfer", "bank_transfer"]),
+  method: z.enum(CLAIM_METHODS),
   paidOn: isoDate,
   comment: z.string().trim().max(PAYMENTS.commentMax).refine(visible).nullish(),
   screenshot: z

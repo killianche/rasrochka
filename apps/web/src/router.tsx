@@ -70,6 +70,10 @@ const TariffEditorPage = lazyPage(
   "TariffEditorPage",
 );
 const CashPage = lazyPage(() => import("@/features/today/cash-page"), "CashPage");
+const PaymentDetailsPage = lazyPage(
+  () => import("@/features/payment-details/payment-details-page"),
+  "PaymentDetailsPage",
+);
 const TariffsPage = lazyPage(() => import("@/features/tariffs/tariffs-page"), "TariffsPage");
 
 export interface RouterContext {
@@ -165,6 +169,7 @@ const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
   contracts: () => <ContractsPage />,
   today: () => <TodayPage />,
   cash: () => <CashPage />,
+  "payment-details": () => <PaymentDetailsPage />,
 };
 
 /** Разделы, у которых состояние экрана — в адресе (фильтры, день). */

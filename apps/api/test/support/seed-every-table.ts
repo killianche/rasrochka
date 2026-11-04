@@ -75,6 +75,7 @@ export async function seedEveryTable(admin: pg.Pool): Promise<void> {
        values ('${orgA}', '${product}', repeat('a', 64), '${ownerA}', now() + interval '10 minutes');
      insert into tariff_products (tariff_id, product_id, org_id)
        select id, '${product}', '${orgA}' from tariffs where org_id = '${orgA}' limit 1;
+     insert into org_payment_details (org_id, sbp_phone, sbp_bank, recipient) values ('${orgA}', '+79280000001', 'Т-Банк', 'Ибрагим М.');
      insert into audit_log (actor_user_id, actor_org_id, action, entity) values ('${ownerA}', '${orgA}', 'person.view_history', 'person');`,
   );
 }

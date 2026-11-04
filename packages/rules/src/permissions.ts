@@ -74,6 +74,10 @@ export const ORG_ACTIONS = {
   "staff.manage": OWNER,
   /** Видеть причину решения админки по магазину (отказ, блокировка). */
   "org.reviewNote": OWNER,
+  /** Смотреть реквизиты для оплаты, которые видит покупатель (E1.6). */
+  "org.paymentDetails.view": EVERY,
+  /** Менять реквизиты для оплаты: куда покупатели переводят деньги — только владелец. */
+  "org.paymentDetails.edit": OWNER,
 } as const satisfies Record<string, readonly OrgRole[]>;
 
 export type OrgAction = keyof typeof ORG_ACTIONS;
@@ -112,6 +116,8 @@ export const ORG_ACTION_NEEDS = {
   "reports.view": "read",
   "staff.manage": "write",
   "org.reviewNote": "read",
+  "org.paymentDetails.view": "read",
+  "org.paymentDetails.edit": "write",
 } as const satisfies Record<OrgAction, OrgCapability>;
 
 /** Действия в админке платформы (после второго шага, D-071). */

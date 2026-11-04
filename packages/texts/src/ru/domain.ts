@@ -63,6 +63,8 @@ const actionPhrase = {
   "cash.view": "смотреть кассу за день",
   "staff.manage": "управлять сотрудниками",
   "org.reviewNote": "видеть причину решения по магазину",
+  "org.paymentDetails.view": "смотреть реквизиты для оплаты",
+  "org.paymentDetails.edit": "менять реквизиты для оплаты",
   "admin.view": "смотреть админку",
   "orgs.review": "принимать решения по магазинам",
 } as const satisfies Record<OrgAction | PlatformAction, string>;

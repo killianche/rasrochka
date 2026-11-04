@@ -77,6 +77,8 @@ export interface RequestAuth {
   platformRole?: PlatformRole | null;
   /** Второй шаг админа: пройден, нужен или не выпущен; null — не админ. */
   secondStep?: "verified" | "required" | "not_enrolled" | null;
+  /** Приложение покупателя: личность подтверждена в этой сессии (D-079). */
+  identityVerified?: boolean;
 }
 
 export interface AuthServiceDeps {
