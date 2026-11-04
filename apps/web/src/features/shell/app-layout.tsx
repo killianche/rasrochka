@@ -12,6 +12,7 @@ import { ErrorState } from "@/components/states/error-state";
 import { OfflineBanner } from "@/components/states/offline-banner";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { TotpScreen } from "@/features/auth/totp-screen";
+import { InviteGate } from "@/features/staff/invites-gate";
 import { MeContext } from "./me-context";
 import { OrgPicker } from "./org-picker";
 import { PendingOrgNotice } from "./pending-org-notice";
@@ -49,12 +50,15 @@ export function AppLayout() {
 
   return (
     <MeContext.Provider value={data}>
-      <OrgGate me={data}>
-        <Frame sidebar={<Sidebar />} dataUpdatedAt={me.dataUpdatedAt}>
-          <PendingOrgNotice />
-          <Outlet />
-        </Frame>
-      </OrgGate>
+      {/* Приглашение в магазин (E1.8) — раньше выбора магазина и регистрации. */}
+      <InviteGate me={data}>
+        <OrgGate me={data}>
+          <Frame sidebar={<Sidebar />} dataUpdatedAt={me.dataUpdatedAt}>
+            <PendingOrgNotice />
+            <Outlet />
+          </Frame>
+        </OrgGate>
+      </InviteGate>
     </MeContext.Provider>
   );
 }

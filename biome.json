@@ -22,6 +22,7 @@
       "!**/expo-env.d.ts",
       "!docs",
       "!.claude",
+      "!.agents",
       "!.impeccable",
       "!.tmp-task",
       "!skills-lock.json"

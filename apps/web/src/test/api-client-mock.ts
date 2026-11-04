@@ -106,3 +106,18 @@ export const acceptPayment = vi.fn();
 export const reversePayment = vi.fn();
 export const decidePaymentClaim = vi.fn();
 export const listOrgMembers = vi.fn();
+// «Сотрудники» (E1.8). Приглашений по умолчанию нет — экраны открываются как раньше.
+export const listMyInvites = vi.fn(() =>
+  Promise.resolve({
+    data: { items: [] },
+    error: undefined,
+    response: new Response("{}", { status: 200 }),
+  }),
+);
+export const acceptInvite = vi.fn();
+export const declineInvite = vi.fn();
+export const listStaff = vi.fn();
+export const inviteStaff = vi.fn();
+export const revokeStaffInvite = vi.fn();
+export const setStaffRole = vi.fn();
+export const disableStaff = vi.fn();

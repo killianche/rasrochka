@@ -1080,6 +1080,14 @@ try {
   await seedContracts(electroStore.token, electro, db);
   await seedFurnitureContracts(furnitureStore.token, db);
   await seedPaymentDetails(electroStore.token, furnitureStore.token);
+  // Приглашение, которое ждёт ответа (E1.8): /demo/invited → «Вас пригласили» → «Принять».
+  await call(
+    "POST",
+    "/org/staff/invites",
+    { phone: PEOPLE.invited.phone, role: "cashier", name: PEOPLE.invited.name },
+    electroStore.token,
+  );
+  console.log("== приглашение: Амина Гагиева — кассиром в «Электронику»");
 } finally {
   await db.end();
 }

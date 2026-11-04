@@ -23,7 +23,6 @@ import { createTestDatabase, type TestDatabase } from "./support/database";
 const NO_ROUTES_YET: readonly OrgAction[] = [
   "contracts.overrideOverdue",
   "reports.view",
-  "staff.manage",
   "org.reviewNote",
 ];
 

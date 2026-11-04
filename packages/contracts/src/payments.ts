@@ -152,6 +152,8 @@ export const todayResponseSchema = z.object({
     products: z.boolean(),
     clients: z.boolean(),
     contracts: z.boolean(),
+    /** Есть ещё сотрудник или приглашение (E1.8). */
+    staff: z.boolean(),
   }),
 });
 

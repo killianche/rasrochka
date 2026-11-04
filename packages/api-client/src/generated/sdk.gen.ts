@@ -4,8 +4,8 @@ import * as z from 'zod/mini';
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptPaymentData, AcceptPaymentErrors, AcceptPaymentResponses, ActivateContractData, ActivateContractErrors, ActivateContractResponses, AddProductPhotoData, AddProductPhotoErrors, AddProductPhotoResponses, AdminAuditData, AdminAuditErrors, AdminAuditResponses, AdminGetOrgData, AdminGetOrgErrors, AdminGetOrgResponses, AdminListOrgsData, AdminListOrgsErrors, AdminListOrgsResponses, AdminOverviewData, AdminOverviewErrors, AdminOverviewResponses, AdminReviewOrgData, AdminReviewOrgErrors, AdminReviewOrgResponses, ApplyImportData, ApplyImportErrors, ApplyImportResponses, ArchiveProductData, ArchiveProductErrors, ArchiveProductResponses, BulkProductsData, BulkProductsErrors, BulkProductsResponses, CancelContractData, CancelContractErrors, CancelContractResponses, ClaimPaymentData, ClaimPaymentErrors, ClaimPaymentResponses, ConfirmMyContractData, ConfirmMyContractErrors, ConfirmMyContractResponses, CreateClientData, CreateClientErrors, CreateClientResponses, CreateContractDraftData, CreateContractDraftErrors, CreateContractDraftResponses, CreatePhotoLinkData, CreatePhotoLinkErrors, CreatePhotoLinkResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreateTariffData, CreateTariffErrors, CreateTariffResponses, DecidePaymentClaimData, DecidePaymentClaimErrors, DecidePaymentClaimResponses, DeleteProductPhotoData, DeleteProductPhotoErrors, DeleteProductPhotoResponses, DemoLoginData, DemoLoginErrors, DemoLoginResponses, DisputeMyContractData, DisputeMyContractErrors, DisputeMyContractResponses, ExportProductsData, ExportProductsErrors, ExportProductsResponses, GetCashDayData, GetCashDayErrors, GetCashDayResponses, GetClientData, GetClientErrors, GetClientResponses, GetContractData, GetContractDocumentFileData, GetContractDocumentFileResponses, GetContractDocumentLinkData, GetContractDocumentLinkErrors, GetContractDocumentLinkResponses, GetContractErrors, GetContractResponses, GetFileData, GetFileResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetIdentityData, GetIdentityErrors, GetIdentityResponses, GetImportData, GetImportErrors, GetImportResponses, GetMeData, GetMeErrors, GetMeResponses, GetMyContractData, GetMyContractDocumentLinkData, GetMyContractDocumentLinkErrors, GetMyContractDocumentLinkResponses, GetMyContractErrors, GetMyContractResponses, GetPaymentDetailsData, GetPaymentDetailsErrors, GetPaymentDetailsResponses, GetPaymentEvidenceData, GetPaymentEvidenceErrors, GetPaymentEvidenceResponses, GetProductData, GetProductErrors, GetProductResponses, GetTariffData, GetTariffErrors, GetTariffResponses, GetTodayData, GetTodayErrors, GetTodayResponses, ImportErrorsFileData, ImportErrorsFileErrors, ImportErrorsFileResponses, LinkClientData, LinkClientErrors, LinkClientResponses, ListClientsData, ListClientsErrors, ListClientsResponses, ListContractPaymentsData, ListContractPaymentsErrors, ListContractPaymentsResponses, ListContractsData, ListContractsErrors, ListContractsResponses, ListImportsData, ListImportsErrors, ListImportsResponses, ListMyContractsData, ListMyContractsErrors, ListMyContractsResponses, ListMyPaymentsData, ListMyPaymentsErrors, ListMyPaymentsResponses, ListOrgMembersData, ListOrgMembersErrors, ListOrgMembersResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListTariffProductsData, ListTariffProductsErrors, ListTariffProductsResponses, ListTariffsData, ListTariffsErrors, ListTariffsResponses, LogoutData, LogoutErrors, LogoutResponses, LookupPersonData, LookupPersonErrors, LookupPersonResponses, LookupProductsData, LookupProductsErrors, LookupProductsResponses, MapImportData, MapImportErrors, MapImportResponses, MarkContractGoodsInspectedData, MarkContractGoodsInspectedErrors, MarkContractGoodsInspectedResponses, OrderProductPhotosData, OrderProductPhotosErrors, OrderProductPhotosResponses, PhotoLinkInfoData, PhotoLinkInfoErrors, PhotoLinkInfoResponses, PhotoLinkUploadData, PhotoLinkUploadErrors, PhotoLinkUploadResponses, ProductsTemplateData, ProductsTemplateErrors, ProductsTemplateResponses, QuoteTariffData, QuoteTariffErrors, QuoteTariffResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RegisterDeviceData, RegisterDeviceErrors, RegisterDeviceResponses, RegisterOrgData, RegisterOrgErrors, RegisterOrgResponses, RemoveContractGuarantorData, RemoveContractGuarantorErrors, RemoveContractGuarantorResponses, RestoreProductData, RestoreProductErrors, RestoreProductResponses, RevealClientPassportData, RevealClientPassportErrors, RevealClientPassportResponses, ReversePaymentData, ReversePaymentErrors, ReversePaymentResponses, RevokePhotoLinkData, RevokePhotoLinkErrors, RevokePhotoLinkResponses, SecondStepDemoCodeData, SecondStepDemoCodeErrors, SecondStepDemoCodeResponses, SetContractGuarantorData, SetContractGuarantorErrors, SetContractGuarantorResponses, SetPaymentDetailsData, SetPaymentDetailsErrors, SetPaymentDetailsResponses, SetTariffProductsData, SetTariffProductsErrors, SetTariffProductsResponses, SignContractOnPaperData, SignContractOnPaperErrors, SignContractOnPaperResponses, StartContractConfirmData, StartContractConfirmErrors, StartContractConfirmResponses, StartContractSigningData, StartContractSigningErrors, StartContractSigningResponses, StartOtpData, StartOtpErrors, StartOtpResponses, SwitchOrgData, SwitchOrgErrors, SwitchOrgResponses, UndoImportData, UndoImportErrors, UndoImportResponses, UpdateClientNoteData, UpdateClientNoteErrors, UpdateClientNoteResponses, UpdateContractDraftData, UpdateContractDraftErrors, UpdateContractDraftResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdateTariffData, UpdateTariffErrors, UpdateTariffResponses, UploadImportData, UploadImportErrors, UploadImportResponses, VerifyContractConfirmData, VerifyContractConfirmErrors, VerifyContractConfirmResponses, VerifyIdentityData, VerifyIdentityErrors, VerifyIdentityResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses, VerifySecondStepData, VerifySecondStepErrors, VerifySecondStepResponses } from './types.gen';
-import { zAcceptPaymentBody, zAcceptPaymentPath, zAcceptPaymentResponse, zActivateContractBody, zActivateContractPath, zActivateContractResponse, zAddProductPhotoBody, zAddProductPhotoPath, zAddProductPhotoResponse, zAdminAuditQuery, zAdminAuditResponse, zAdminGetOrgPath, zAdminGetOrgResponse, zAdminListOrgsQuery, zAdminListOrgsResponse, zAdminOverviewResponse, zAdminReviewOrgBody, zAdminReviewOrgPath, zAdminReviewOrgResponse, zApplyImportBody, zApplyImportPath, zApplyImportResponse, zArchiveProductPath, zArchiveProductResponse, zBulkProductsBody, zBulkProductsResponse, zCancelContractBody, zCancelContractPath, zCancelContractResponse, zClaimPaymentBody, zClaimPaymentPath, zClaimPaymentResponse, zConfirmMyContractBody, zConfirmMyContractPath, zConfirmMyContractResponse, zCreateClientBody, zCreateClientResponse, zCreateContractDraftBody, zCreateContractDraftResponse, zCreatePhotoLinkPath, zCreatePhotoLinkResponse, zCreateProductBody, zCreateProductResponse, zCreateTariffBody, zCreateTariffResponse, zDecidePaymentClaimBody, zDecidePaymentClaimPath, zDecidePaymentClaimResponse, zDeleteProductPhotoPath, zDeleteProductPhotoResponse, zDemoLoginBody, zDemoLoginResponse, zDisputeMyContractBody, zDisputeMyContractPath, zDisputeMyContractResponse, zExportProductsResponse, zGetCashDayQuery, zGetCashDayResponse, zGetClientPath, zGetClientResponse, zGetContractDocumentFilePath, zGetContractDocumentFileQuery, zGetContractDocumentLinkPath, zGetContractDocumentLinkResponse, zGetContractPath, zGetContractResponse, zGetFilePath, zGetFileQuery, zGetHealthResponse, zGetIdentityResponse, zGetImportPath, zGetImportResponse, zGetMeResponse, zGetMyContractDocumentLinkPath, zGetMyContractDocumentLinkResponse, zGetMyContractPath, zGetMyContractResponse, zGetPaymentDetailsResponse, zGetPaymentEvidencePath, zGetProductPath, zGetProductResponse, zGetTariffPath, zGetTariffResponse, zGetTodayResponse, zImportErrorsFilePath, zImportErrorsFileResponse, zLinkClientBody, zLinkClientResponse, zListClientsQuery, zListClientsResponse, zListContractPaymentsPath, zListContractPaymentsResponse, zListContractsQuery, zListContractsResponse, zListImportsResponse, zListMyContractsResponse, zListMyPaymentsResponse, zListOrgMembersResponse, zListProductsQuery, zListProductsResponse, zListTariffProductsPath, zListTariffProductsResponse, zListTariffsResponse, zLogoutBody, zLogoutResponse, zLookupPersonBody, zLookupPersonResponse, zLookupProductsBody, zLookupProductsResponse, zMapImportBody, zMapImportPath, zMapImportResponse, zMarkContractGoodsInspectedPath, zMarkContractGoodsInspectedResponse, zOrderProductPhotosBody, zOrderProductPhotosPath, zOrderProductPhotosResponse, zPhotoLinkInfoResponse, zPhotoLinkUploadBody, zPhotoLinkUploadResponse, zProductsTemplateResponse, zQuoteTariffBody, zQuoteTariffPath, zQuoteTariffResponse, zRefreshSessionBody, zRefreshSessionResponse, zRegisterDeviceBody, zRegisterDeviceResponse, zRegisterOrgBody, zRegisterOrgResponse, zRemoveContractGuarantorPath, zRemoveContractGuarantorResponse, zRestoreProductPath, zRestoreProductResponse, zRevealClientPassportPath, zRevealClientPassportResponse, zReversePaymentBody, zReversePaymentPath, zReversePaymentResponse, zRevokePhotoLinkPath, zRevokePhotoLinkResponse, zSecondStepDemoCodeResponse, zSetContractGuarantorBody, zSetContractGuarantorPath, zSetContractGuarantorResponse, zSetPaymentDetailsBody, zSetPaymentDetailsResponse, zSetTariffProductsBody, zSetTariffProductsPath, zSetTariffProductsResponse, zSignContractOnPaperBody, zSignContractOnPaperPath, zSignContractOnPaperResponse, zStartContractConfirmPath, zStartContractConfirmResponse, zStartContractSigningPath, zStartContractSigningResponse, zStartOtpBody, zStartOtpResponse, zSwitchOrgBody, zSwitchOrgResponse, zUndoImportPath, zUndoImportResponse, zUpdateClientNoteBody, zUpdateClientNotePath, zUpdateClientNoteResponse, zUpdateContractDraftBody, zUpdateContractDraftPath, zUpdateContractDraftResponse, zUpdateProductBody, zUpdateProductPath, zUpdateProductResponse, zUpdateTariffBody, zUpdateTariffPath, zUpdateTariffResponse, zUploadImportBody, zUploadImportResponse, zVerifyContractConfirmBody, zVerifyContractConfirmPath, zVerifyContractConfirmResponse, zVerifyIdentityBody, zVerifyIdentityResponse, zVerifyOtpBody, zVerifyOtpResponse, zVerifySecondStepBody, zVerifySecondStepResponse } from './zod.gen';
+import type { AcceptInviteData, AcceptInviteErrors, AcceptInviteResponses, AcceptPaymentData, AcceptPaymentErrors, AcceptPaymentResponses, ActivateContractData, ActivateContractErrors, ActivateContractResponses, AddProductPhotoData, AddProductPhotoErrors, AddProductPhotoResponses, AdminAuditData, AdminAuditErrors, AdminAuditResponses, AdminGetOrgData, AdminGetOrgErrors, AdminGetOrgResponses, AdminListOrgsData, AdminListOrgsErrors, AdminListOrgsResponses, AdminOverviewData, AdminOverviewErrors, AdminOverviewResponses, AdminReviewOrgData, AdminReviewOrgErrors, AdminReviewOrgResponses, ApplyImportData, ApplyImportErrors, ApplyImportResponses, ArchiveProductData, ArchiveProductErrors, ArchiveProductResponses, BulkProductsData, BulkProductsErrors, BulkProductsResponses, CancelContractData, CancelContractErrors, CancelContractResponses, ClaimPaymentData, ClaimPaymentErrors, ClaimPaymentResponses, ConfirmMyContractData, ConfirmMyContractErrors, ConfirmMyContractResponses, CreateClientData, CreateClientErrors, CreateClientResponses, CreateContractDraftData, CreateContractDraftErrors, CreateContractDraftResponses, CreatePhotoLinkData, CreatePhotoLinkErrors, CreatePhotoLinkResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreateTariffData, CreateTariffErrors, CreateTariffResponses, DecidePaymentClaimData, DecidePaymentClaimErrors, DecidePaymentClaimResponses, DeclineInviteData, DeclineInviteErrors, DeclineInviteResponses, DeleteProductPhotoData, DeleteProductPhotoErrors, DeleteProductPhotoResponses, DemoLoginData, DemoLoginErrors, DemoLoginResponses, DisableStaffData, DisableStaffErrors, DisableStaffResponses, DisputeMyContractData, DisputeMyContractErrors, DisputeMyContractResponses, ExportProductsData, ExportProductsErrors, ExportProductsResponses, GetCashDayData, GetCashDayErrors, GetCashDayResponses, GetClientData, GetClientErrors, GetClientResponses, GetContractData, GetContractDocumentFileData, GetContractDocumentFileResponses, GetContractDocumentLinkData, GetContractDocumentLinkErrors, GetContractDocumentLinkResponses, GetContractErrors, GetContractResponses, GetFileData, GetFileResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetIdentityData, GetIdentityErrors, GetIdentityResponses, GetImportData, GetImportErrors, GetImportResponses, GetMeData, GetMeErrors, GetMeResponses, GetMyContractData, GetMyContractDocumentLinkData, GetMyContractDocumentLinkErrors, GetMyContractDocumentLinkResponses, GetMyContractErrors, GetMyContractResponses, GetPaymentDetailsData, GetPaymentDetailsErrors, GetPaymentDetailsResponses, GetPaymentEvidenceData, GetPaymentEvidenceErrors, GetPaymentEvidenceResponses, GetProductData, GetProductErrors, GetProductResponses, GetTariffData, GetTariffErrors, GetTariffResponses, GetTodayData, GetTodayErrors, GetTodayResponses, ImportErrorsFileData, ImportErrorsFileErrors, ImportErrorsFileResponses, InviteStaffData, InviteStaffErrors, InviteStaffResponses, LinkClientData, LinkClientErrors, LinkClientResponses, ListClientsData, ListClientsErrors, ListClientsResponses, ListContractPaymentsData, ListContractPaymentsErrors, ListContractPaymentsResponses, ListContractsData, ListContractsErrors, ListContractsResponses, ListImportsData, ListImportsErrors, ListImportsResponses, ListMyContractsData, ListMyContractsErrors, ListMyContractsResponses, ListMyInvitesData, ListMyInvitesErrors, ListMyInvitesResponses, ListMyPaymentsData, ListMyPaymentsErrors, ListMyPaymentsResponses, ListOrgMembersData, ListOrgMembersErrors, ListOrgMembersResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListStaffData, ListStaffErrors, ListStaffResponses, ListTariffProductsData, ListTariffProductsErrors, ListTariffProductsResponses, ListTariffsData, ListTariffsErrors, ListTariffsResponses, LogoutData, LogoutErrors, LogoutResponses, LookupPersonData, LookupPersonErrors, LookupPersonResponses, LookupProductsData, LookupProductsErrors, LookupProductsResponses, MapImportData, MapImportErrors, MapImportResponses, MarkContractGoodsInspectedData, MarkContractGoodsInspectedErrors, MarkContractGoodsInspectedResponses, OrderProductPhotosData, OrderProductPhotosErrors, OrderProductPhotosResponses, PhotoLinkInfoData, PhotoLinkInfoErrors, PhotoLinkInfoResponses, PhotoLinkUploadData, PhotoLinkUploadErrors, PhotoLinkUploadResponses, ProductsTemplateData, ProductsTemplateErrors, ProductsTemplateResponses, QuoteTariffData, QuoteTariffErrors, QuoteTariffResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RegisterDeviceData, RegisterDeviceErrors, RegisterDeviceResponses, RegisterOrgData, RegisterOrgErrors, RegisterOrgResponses, RemoveContractGuarantorData, RemoveContractGuarantorErrors, RemoveContractGuarantorResponses, RestoreProductData, RestoreProductErrors, RestoreProductResponses, RevealClientPassportData, RevealClientPassportErrors, RevealClientPassportResponses, ReversePaymentData, ReversePaymentErrors, ReversePaymentResponses, RevokePhotoLinkData, RevokePhotoLinkErrors, RevokePhotoLinkResponses, RevokeStaffInviteData, RevokeStaffInviteErrors, RevokeStaffInviteResponses, SecondStepDemoCodeData, SecondStepDemoCodeErrors, SecondStepDemoCodeResponses, SetContractGuarantorData, SetContractGuarantorErrors, SetContractGuarantorResponses, SetPaymentDetailsData, SetPaymentDetailsErrors, SetPaymentDetailsResponses, SetStaffRoleData, SetStaffRoleErrors, SetStaffRoleResponses, SetTariffProductsData, SetTariffProductsErrors, SetTariffProductsResponses, SignContractOnPaperData, SignContractOnPaperErrors, SignContractOnPaperResponses, StartContractConfirmData, StartContractConfirmErrors, StartContractConfirmResponses, StartContractSigningData, StartContractSigningErrors, StartContractSigningResponses, StartOtpData, StartOtpErrors, StartOtpResponses, SwitchOrgData, SwitchOrgErrors, SwitchOrgResponses, UndoImportData, UndoImportErrors, UndoImportResponses, UpdateClientNoteData, UpdateClientNoteErrors, UpdateClientNoteResponses, UpdateContractDraftData, UpdateContractDraftErrors, UpdateContractDraftResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdateTariffData, UpdateTariffErrors, UpdateTariffResponses, UploadImportData, UploadImportErrors, UploadImportResponses, VerifyContractConfirmData, VerifyContractConfirmErrors, VerifyContractConfirmResponses, VerifyIdentityData, VerifyIdentityErrors, VerifyIdentityResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses, VerifySecondStepData, VerifySecondStepErrors, VerifySecondStepResponses } from './types.gen';
+import { zAcceptInvitePath, zAcceptInviteResponse, zAcceptPaymentBody, zAcceptPaymentPath, zAcceptPaymentResponse, zActivateContractBody, zActivateContractPath, zActivateContractResponse, zAddProductPhotoBody, zAddProductPhotoPath, zAddProductPhotoResponse, zAdminAuditQuery, zAdminAuditResponse, zAdminGetOrgPath, zAdminGetOrgResponse, zAdminListOrgsQuery, zAdminListOrgsResponse, zAdminOverviewResponse, zAdminReviewOrgBody, zAdminReviewOrgPath, zAdminReviewOrgResponse, zApplyImportBody, zApplyImportPath, zApplyImportResponse, zArchiveProductPath, zArchiveProductResponse, zBulkProductsBody, zBulkProductsResponse, zCancelContractBody, zCancelContractPath, zCancelContractResponse, zClaimPaymentBody, zClaimPaymentPath, zClaimPaymentResponse, zConfirmMyContractBody, zConfirmMyContractPath, zConfirmMyContractResponse, zCreateClientBody, zCreateClientResponse, zCreateContractDraftBody, zCreateContractDraftResponse, zCreatePhotoLinkPath, zCreatePhotoLinkResponse, zCreateProductBody, zCreateProductResponse, zCreateTariffBody, zCreateTariffResponse, zDecidePaymentClaimBody, zDecidePaymentClaimPath, zDecidePaymentClaimResponse, zDeclineInvitePath, zDeclineInviteResponse, zDeleteProductPhotoPath, zDeleteProductPhotoResponse, zDemoLoginBody, zDemoLoginResponse, zDisableStaffPath, zDisableStaffResponse, zDisputeMyContractBody, zDisputeMyContractPath, zDisputeMyContractResponse, zExportProductsResponse, zGetCashDayQuery, zGetCashDayResponse, zGetClientPath, zGetClientResponse, zGetContractDocumentFilePath, zGetContractDocumentFileQuery, zGetContractDocumentLinkPath, zGetContractDocumentLinkResponse, zGetContractPath, zGetContractResponse, zGetFilePath, zGetFileQuery, zGetHealthResponse, zGetIdentityResponse, zGetImportPath, zGetImportResponse, zGetMeResponse, zGetMyContractDocumentLinkPath, zGetMyContractDocumentLinkResponse, zGetMyContractPath, zGetMyContractResponse, zGetPaymentDetailsResponse, zGetPaymentEvidencePath, zGetProductPath, zGetProductResponse, zGetTariffPath, zGetTariffResponse, zGetTodayResponse, zImportErrorsFilePath, zImportErrorsFileResponse, zInviteStaffBody, zInviteStaffResponse, zLinkClientBody, zLinkClientResponse, zListClientsQuery, zListClientsResponse, zListContractPaymentsPath, zListContractPaymentsResponse, zListContractsQuery, zListContractsResponse, zListImportsResponse, zListMyContractsResponse, zListMyInvitesResponse, zListMyPaymentsResponse, zListOrgMembersResponse, zListProductsQuery, zListProductsResponse, zListStaffResponse, zListTariffProductsPath, zListTariffProductsResponse, zListTariffsResponse, zLogoutBody, zLogoutResponse, zLookupPersonBody, zLookupPersonResponse, zLookupProductsBody, zLookupProductsResponse, zMapImportBody, zMapImportPath, zMapImportResponse, zMarkContractGoodsInspectedPath, zMarkContractGoodsInspectedResponse, zOrderProductPhotosBody, zOrderProductPhotosPath, zOrderProductPhotosResponse, zPhotoLinkInfoResponse, zPhotoLinkUploadBody, zPhotoLinkUploadResponse, zProductsTemplateResponse, zQuoteTariffBody, zQuoteTariffPath, zQuoteTariffResponse, zRefreshSessionBody, zRefreshSessionResponse, zRegisterDeviceBody, zRegisterDeviceResponse, zRegisterOrgBody, zRegisterOrgResponse, zRemoveContractGuarantorPath, zRemoveContractGuarantorResponse, zRestoreProductPath, zRestoreProductResponse, zRevealClientPassportPath, zRevealClientPassportResponse, zReversePaymentBody, zReversePaymentPath, zReversePaymentResponse, zRevokePhotoLinkPath, zRevokePhotoLinkResponse, zRevokeStaffInvitePath, zRevokeStaffInviteResponse, zSecondStepDemoCodeResponse, zSetContractGuarantorBody, zSetContractGuarantorPath, zSetContractGuarantorResponse, zSetPaymentDetailsBody, zSetPaymentDetailsResponse, zSetStaffRoleBody, zSetStaffRolePath, zSetStaffRoleResponse, zSetTariffProductsBody, zSetTariffProductsPath, zSetTariffProductsResponse, zSignContractOnPaperBody, zSignContractOnPaperPath, zSignContractOnPaperResponse, zStartContractConfirmPath, zStartContractConfirmResponse, zStartContractSigningPath, zStartContractSigningResponse, zStartOtpBody, zStartOtpResponse, zSwitchOrgBody, zSwitchOrgResponse, zUndoImportPath, zUndoImportResponse, zUpdateClientNoteBody, zUpdateClientNotePath, zUpdateClientNoteResponse, zUpdateContractDraftBody, zUpdateContractDraftPath, zUpdateContractDraftResponse, zUpdateProductBody, zUpdateProductPath, zUpdateProductResponse, zUpdateTariffBody, zUpdateTariffPath, zUpdateTariffResponse, zUploadImportBody, zUploadImportResponse, zVerifyContractConfirmBody, zVerifyContractConfirmPath, zVerifyContractConfirmResponse, zVerifyIdentityBody, zVerifyIdentityResponse, zVerifyOtpBody, zVerifyOtpResponse, zVerifySecondStepBody, zVerifySecondStepResponse } from './zod.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -455,6 +455,134 @@ export const setPaymentDetails = <ThrowOnError extends boolean = false>(options:
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Сотрудники магазина и ждущие ответа приглашения (владелец)
+ */
+export const listStaff = <ThrowOnError extends boolean = false>(options?: Options<ListStaffData, ThrowOnError>): RequestResult<ListStaffResponses, ListStaffErrors, ThrowOnError> => (options?.client ?? client).get<ListStaffResponses, ListStaffErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.optional(z.never()),
+        path: z.optional(z.never()),
+        query: z.optional(z.never())
+    }).parseAsync(data),
+    responseValidator: async (data) => await zListStaffResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/staff',
+    ...options
+});
+
+/**
+ * Пригласить по номеру с ролью; тот же номер в ожидании — то же приглашение; лимит в сутки
+ */
+export const inviteStaff = <ThrowOnError extends boolean = false>(options: Options<InviteStaffData, ThrowOnError>): RequestResult<InviteStaffResponses, InviteStaffErrors, ThrowOnError> => (options.client ?? client).post<InviteStaffResponses, InviteStaffErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zInviteStaffBody,
+        path: z.optional(z.never()),
+        query: z.optional(z.never())
+    }).parseAsync(data),
+    responseValidator: async (data) => await zInviteStaffResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/staff/invites',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Отозвать приглашение; уже отвеченное — без изменений
+ */
+export const revokeStaffInvite = <ThrowOnError extends boolean = false>(options: Options<RevokeStaffInviteData, ThrowOnError>): RequestResult<RevokeStaffInviteResponses, RevokeStaffInviteErrors, ThrowOnError> => (options.client ?? client).delete<RevokeStaffInviteResponses, RevokeStaffInviteErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.optional(z.never()),
+        path: zRevokeStaffInvitePath,
+        query: z.optional(z.never())
+    }).parseAsync(data),
+    responseValidator: async (data) => await zRevokeStaffInviteResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/staff/invites/{id}',
+    ...options
+});
+
+/**
+ * Сменить роль сотрудника; владельцем — нет (D-082); последнего владельца не понизить
+ */
+export const setStaffRole = <ThrowOnError extends boolean = false>(options: Options<SetStaffRoleData, ThrowOnError>): RequestResult<SetStaffRoleResponses, SetStaffRoleErrors, ThrowOnError> => (options.client ?? client).put<SetStaffRoleResponses, SetStaffRoleErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zSetStaffRoleBody,
+        path: zSetStaffRolePath,
+        query: z.optional(z.never())
+    }).parseAsync(data),
+    responseValidator: async (data) => await zSetStaffRoleResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/staff/{userId}/role',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Отключить доступ — сразу, на следующем запросе сотрудника; последнего владельца — нет
+ */
+export const disableStaff = <ThrowOnError extends boolean = false>(options: Options<DisableStaffData, ThrowOnError>): RequestResult<DisableStaffResponses, DisableStaffErrors, ThrowOnError> => (options.client ?? client).post<DisableStaffResponses, DisableStaffErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.optional(z.never()),
+        path: zDisableStaffPath,
+        query: z.optional(z.never())
+    }).parseAsync(data),
+    responseValidator: async (data) => await zDisableStaffResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/org/staff/{userId}/disable',
+    ...options
+});
+
+/**
+ * Приглашения в магазины на номер этого входа (кабинет, магазин не нужен)
+ */
+export const listMyInvites = <ThrowOnError extends boolean = false>(options?: Options<ListMyInvitesData, ThrowOnError>): RequestResult<ListMyInvitesResponses, ListMyInvitesErrors, ThrowOnError> => (options?.client ?? client).get<ListMyInvitesResponses, ListMyInvitesErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.optional(z.never()),
+        path: z.optional(z.never()),
+        query: z.optional(z.never())
+    }).parseAsync(data),
+    responseValidator: async (data) => await zListMyInvitesResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/me/invites',
+    ...options
+});
+
+/**
+ * Принять приглашение: человек — сотрудник магазина с ролью из приглашения
+ */
+export const acceptInvite = <ThrowOnError extends boolean = false>(options: Options<AcceptInviteData, ThrowOnError>): RequestResult<AcceptInviteResponses, AcceptInviteErrors, ThrowOnError> => (options.client ?? client).post<AcceptInviteResponses, AcceptInviteErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.optional(z.never()),
+        path: zAcceptInvitePath,
+        query: z.optional(z.never())
+    }).parseAsync(data),
+    responseValidator: async (data) => await zAcceptInviteResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/me/invites/{id}/accept',
+    ...options
+});
+
+/**
+ * Отказаться от приглашения
+ */
+export const declineInvite = <ThrowOnError extends boolean = false>(options: Options<DeclineInviteData, ThrowOnError>): RequestResult<DeclineInviteResponses, DeclineInviteErrors, ThrowOnError> => (options.client ?? client).post<DeclineInviteResponses, DeclineInviteErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.optional(z.never()),
+        path: zDeclineInvitePath,
+        query: z.optional(z.never())
+    }).parseAsync(data),
+    responseValidator: async (data) => await zDeclineInviteResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/me/invites/{id}/decline',
+    ...options
 });
 
 /**

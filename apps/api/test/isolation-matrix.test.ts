@@ -81,6 +81,8 @@ const foreign: Record<Foreign, string> = {
   fileA: extraIds.file,
   importA: extraIds.importId,
   documentA: "",
+  staffUserA: ids.ownerA,
+  inviteA: extraIds.invite,
 };
 
 /** Свои объекты магазина B: путь — свой, чужое — в теле или во втором параметре. */

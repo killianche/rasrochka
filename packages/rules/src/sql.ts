@@ -9,6 +9,7 @@ import { ADMIN_STEP, CLIENTS, PERSON_LOOKUP, PRODUCTS, REGISTRATION, REVIEW } fr
 import { ORG_STATUS_RULES } from "./org-status";
 import { CASH, PAYMENTS } from "./payments";
 import { ORG_ACTION_NEEDS, ORG_ACTIONS, PLATFORM_ACTIONS } from "./permissions";
+import { STAFF } from "./staff";
 
 export function sqlRules() {
   return {
@@ -28,5 +29,6 @@ export function sqlRules() {
     client: CLIENT,
     clientActions: CLIENT_ACTIONS,
     businessTime: BUSINESS_TIME,
+    staff: STAFF,
   };
 }

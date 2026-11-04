@@ -38,7 +38,7 @@ describe("раскладка по ролям", () => {
     renderApp("/today");
     const nav = await menu();
     expect(within(nav).getByRole("link", { name: "Условия рассрочки" })).toBeInTheDocument();
-    expect(within(nav).getByRole("link", { name: "Сотрудники скоро" })).toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: "Сотрудники" })).toBeInTheDocument();
   });
 
   it("админ платформы видит админку", async () => {
@@ -88,7 +88,7 @@ describe("раскладка по ролям", () => {
       "href",
       "/register",
     );
-    expect(screen.getByText(/приглашение сотрудников по номеру скоро/)).toBeInTheDocument();
+    expect(screen.getByText(/попросите владельца прислать приглашение/)).toBeInTheDocument();
   });
 
   it("без входа — на страницу входа", async () => {

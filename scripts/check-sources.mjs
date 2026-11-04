@@ -17,11 +17,12 @@ const SOURCE = "packages/rules/src/business-time.ts";
 const FROZEN = /^db\/migrations\/00(0\d|1\d|2[01])_[a-z0-9_]+\.sql$/;
 const CODE =
   /(\.(ts|tsx|js|jsx|mjs|cjs|mts|cts|sql|sh|json|ya?ml|timer|service|html|css|env)|\/Caddyfile[^/]*|\.env[^/]*)$/;
-// .claude — скилы агентов, не код продукта.
+// .claude, .agents — скилы агентов, не код продукта.
 const SKIP_DIRS = new Set([
   "node_modules",
   ".git",
   ".claude",
+  ".agents",
   "dist",
   ".turbo",
   ".expo",

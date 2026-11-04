@@ -33,7 +33,9 @@ export type Foreign =
   | "claimA"
   | "fileA"
   | "importA"
-  | "documentA";
+  | "documentA"
+  | "staffUserA"
+  | "inviteA";
 
 /** Свои объекты магазина B — для проверки «свой в пути, чужой в теле». */
 export type Own = "draftB" | "productB" | "tariffB" | "photoB";
@@ -179,6 +181,21 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     params: { id: "contractA" },
     body: { reason: "not_me", comment: null },
   },
+
+  // ------------------------------------------------------------ сотрудники (E1.8)
+  "GET /v1/org/staff": { guard: "org" },
+  "POST /v1/org/staff/invites": { guard: "org", body: { phone: "+79280007777", role: "cashier" } },
+  "DELETE /v1/org/staff/invites/{id}": { guard: "org", params: { id: "inviteA" } },
+  "PUT /v1/org/staff/{userId}/role": {
+    guard: "org",
+    params: { userId: "staffUserA" },
+    body: { role: "viewer" },
+  },
+  "POST /v1/org/staff/{userId}/disable": { guard: "org", params: { userId: "staffUserA" } },
+  // Приглашения себе: кабинет без магазина; чужое приглашение (другой номер) — 404.
+  "GET /v1/me/invites": { guard: "session" },
+  "POST /v1/me/invites/{id}/accept": { guard: "session", params: { id: "inviteA" } },
+  "POST /v1/me/invites/{id}/decline": { guard: "session", params: { id: "inviteA" } },
 
   // ------------------------------------------------------------ админка
   "GET /v1/admin/overview": { guard: "platform" },

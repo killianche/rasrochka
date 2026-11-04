@@ -432,11 +432,13 @@ describe("Б-4, Б-5 (0018, разбор 2026-11-04-client-app-and-isolation)", 
     expect(seen.rows).toEqual([{ id: ids.orgA }]);
   });
 
-  it("сотрудник не меняет состав и роли даже своего магазина (Б-5)", async () => {
-    const changed = await withRlsContext(t.appDb, businessA, (tx) =>
-      tx.execute(sql`update org_members set role = 'owner' where org_id = ${ids.orgA}`),
+  it("сотрудник не меняет состав и роли даже своего магазина (Б-5; с E1.8 — нет и права на запись)", async () => {
+    await expectPgError(
+      withRlsContext(t.appDb, businessA, (tx) =>
+        tx.execute(sql`update org_members set role = 'owner' where org_id = ${ids.orgA}`),
+      ),
+      "42501",
     );
-    expect(changed.rowCount).toBe(0);
     await expectPgError(
       withRlsContext(t.appDb, businessA, (tx) =>
         tx.execute(

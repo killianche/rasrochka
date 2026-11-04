@@ -437,6 +437,39 @@
   «Это не я»), `apps/web/src/features/today/payments-flow.test.tsx`,
   `packages/ui-native/src/rasrochka/buyer-components.test.tsx` (`NoticePlate`).
 
+## Сотрудники (E1.8, D-082)
+
+- **Правила:** `packages/rules/src/staff.ts` — `STAFF` (роли для приглашения,
+  срок, лимит в сутки, «владелец — только через поддержку», `minOwners`,
+  `roleSummaryActions`), `STAFF_INVITABLE_ROLES`, `STAFF_INVITE_STATUSES`; право —
+  `staff.manage` (`permissions.ts`); имя — `DISPLAY_NAME` (`limits.ts`). В базе —
+  `app_rule('staff.…')` (`sql.ts`).
+- **База:** `db/migrations/0025_staff.sql` — `org_invites` (RLS: владелец своего
+  магазина, админка; Б-1), `org_staff`, `org_staff_invite`, `org_staff_invite_revoke`,
+  `org_staff_set_role`, `org_staff_disable`, `my_invites`, `invite_answer`,
+  `app_org_owners`, `app_staff_audit`; запись в `org_members` у `app_api` отозвана.
+  Отказ отключённому — `apps/api/src/auth/authenticate.ts` (членство на каждом запросе).
+- **API:** `apps/api/src/routes/staff.ts` — `GET /v1/org/staff`,
+  `POST /v1/org/staff/invites`, `DELETE /v1/org/staff/invites/:id`,
+  `PUT /v1/org/staff/:userId/role`, `POST /v1/org/staff/:userId/disable`,
+  `GET /v1/me/invites`, `POST /v1/me/invites/:id/accept|decline`; схемы —
+  `packages/contracts/src/staff.ts`.
+- **Кабинет:** `/staff` — `apps/web/src/features/staff/staff-page.tsx` (список,
+  приглашение, роль, «Отключить доступ»); «Вас пригласили» —
+  `features/staff/invites-gate.tsx` (в `features/shell/app-layout.tsx` перед
+  выбором магазина); запросы — `api/adapter.ts` (раздел «сотрудники»); раздел —
+  `access/sections.ts` (`staff`); «Первые шаги» — шаг «Пригласите продавца».
+- **Имена:** «Сотрудники», касса (`/v1/org/cash` → `byStaff.name`) и журнал
+  договора — одно поле `users.display_name` (регистрация владельца, приглашение).
+- **Тексты:** `t.staff` (`packages/texts/src/ru/staff.ts`), роли — `t.domain.role`,
+  что роль может — `t.domain.actionPhrase` по `ORG_ACTIONS`; ошибки — `t.api.staff`.
+- **Демо:** `DEMO_PEOPLE.invited`, вход `/demo/invited`, приглашение — сид
+  (`apps/api/scripts/demo-seed.ts`), кнопка — `deploy/demo/landing/index.html`.
+- **Тесты:** `apps/api/test/staff.test.ts` (приглашение без дубликатов, лимит,
+  принять / отказаться, отключение — отказ на следующем запросе, роль сразу,
+  последний владелец, аудит), матрица изоляции (8 строк), `rls.test.ts`,
+  `rls-coverage.test.ts`; `apps/web/src/features/staff/staff-flow.test.tsx`.
+
 ## Компоненты приложений (телефон)
 
 - **Код:** `packages/ui-native/src` (общие для `apps/client`, `apps/business`).

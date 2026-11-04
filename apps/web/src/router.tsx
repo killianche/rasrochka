@@ -71,6 +71,7 @@ const TariffEditorPage = lazyPage(
   "TariffEditorPage",
 );
 const CashPage = lazyPage(() => import("@/features/today/cash-page"), "CashPage");
+const StaffPage = lazyPage(() => import("@/features/staff/staff-page"), "StaffPage");
 const PaymentDetailsPage = lazyPage(
   () => import("@/features/payment-details/payment-details-page"),
   "PaymentDetailsPage",
@@ -175,6 +176,7 @@ const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
   today: () => <TodayPage />,
   cash: () => <CashPage />,
   "payment-details": () => <PaymentDetailsPage />,
+  staff: () => <StaffPage />,
 };
 
 /** Разделы, у которых состояние экрана — в адресе (фильтры, день). */

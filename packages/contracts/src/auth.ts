@@ -154,6 +154,7 @@ export const DEMO_LOGINS = [
   "owner-review",
   "new",
   "admin",
+  "invited",
 ] as const;
 export type DemoLogin = (typeof DEMO_LOGINS)[number];
 

@@ -130,6 +130,7 @@ describe("приём платежа", () => {
       products: false,
       clients: false,
       contracts: false,
+      staff: false,
     });
     const { owner } = await activeContract();
     const ready = (await call(owner.orgToken, "GET", "/v1/org/today")).json();

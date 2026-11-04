@@ -48,6 +48,7 @@ import { paymentRoutes } from "./routes/payments";
 import { personRoutes } from "./routes/persons";
 import { photoLinkRoutes } from "./routes/photo-links";
 import { productRoutes } from "./routes/products";
+import { staffRoutes } from "./routes/staff";
 import { tariffRoutes } from "./routes/tariffs";
 
 export interface AppDeps {
@@ -152,6 +153,7 @@ export function buildApp({
       await v1.register(meRoutes, { authenticate: requireAuth });
       await v1.register(buyerRoutes, { authenticate: requireAuth, config });
       await v1.register(paymentDetailsRoutes, { authenticate: requireAuth });
+      await v1.register(staffRoutes, { authenticate: requireAuth });
       await v1.register(orgRoutes, { authenticate: requireAuth });
       await v1.register(personRoutes, { authenticate: requireAuth });
       await v1.register(clientRoutes, { authenticate: requireAuth, vault });

@@ -12,4 +12,5 @@ export * from "./orgs";
 export * from "./payments";
 export * from "./persons";
 export * from "./products";
+export * from "./staff";
 export * from "./tariffs";

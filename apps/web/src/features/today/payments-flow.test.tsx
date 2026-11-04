@@ -57,7 +57,14 @@ const today = (over: object = {}) => ({
   overdue: [],
   dueToday: [row()],
   total: { amountKop: 0, count: 0 },
-  setup: { tariffs: true, paymentDetails: true, products: true, clients: true, contracts: true },
+  setup: {
+    tariffs: true,
+    paymentDetails: true,
+    products: true,
+    clients: true,
+    contracts: true,
+    staff: true,
+  },
   disputes: [],
   ...over,
 });

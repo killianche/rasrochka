@@ -14,6 +14,7 @@ import {
   type AdminOverviewResponse,
   type AdminReviewOrgData,
   type ApplyImportData,
+  acceptInvite,
   acceptPayment,
   activateContract,
   addProductPhoto,
@@ -39,8 +40,10 @@ import {
   createTariff,
   type DemoLoginData,
   decidePaymentClaim,
+  declineInvite,
   deleteProductPhoto,
   demoLogin,
+  disableStaff,
   exportProducts,
   type GetCashDayResponse,
   type GetClientResponse,
@@ -67,12 +70,16 @@ import {
   getTariff,
   getTariffQueryKey,
   getToday,
+  type InviteStaffData,
   importErrorsFile,
+  inviteStaff,
   type ListClientsResponse,
   type ListContractPaymentsResponse,
   type ListContractsData,
   type ListContractsResponse,
+  type ListMyInvitesResponse,
   type ListProductsData,
+  type ListStaffResponse,
   type LookupPersonResponse,
   linkClient,
   listClients,
@@ -80,8 +87,10 @@ import {
   listContracts,
   listImports,
   listImportsQueryKey,
+  listMyInvites,
   listOrgMembers,
   listProducts,
+  listStaff,
   listTariffProducts,
   listTariffs,
   listTariffsQueryKey,
@@ -105,12 +114,15 @@ import {
   revealClientPassport,
   reversePayment,
   revokePhotoLink,
+  revokeStaffInvite,
   type SetPaymentDetailsData,
+  type SetStaffRoleData,
   type StartContractConfirmResponse,
   type StartOtpResponse,
   secondStepDemoCode,
   setContractGuarantor,
   setPaymentDetails,
+  setStaffRole,
   setTariffProducts,
   signContractOnPaper,
   startContractConfirm,
@@ -1170,4 +1182,53 @@ export function paymentDetailsQueryOptions() {
 
 export function savePaymentDetails(body: PaymentDetailsBody): Promise<PaymentDetailsState> {
   return unwrap(setPaymentDetails({ body, throwOnError: false }));
+}
+
+// ------------------------------------------------------------------ сотрудники (E1.8)
+
+export type Staff = ListStaffResponse;
+export type StaffMember = Staff["members"][number];
+export type StaffInvite = Staff["invites"][number];
+export type StaffRole = SetStaffRoleData["body"]["role"];
+export type MyInvite = ListMyInvitesResponse["items"][number];
+
+export const staffKey = ["org", "staff"] as const;
+export const myInvitesKey = ["me", "invites"] as const;
+
+export function staffQueryOptions() {
+  return queryOptions({
+    queryKey: staffKey,
+    queryFn: ({ signal }) => unwrap(listStaff({ signal, throwOnError: false })),
+  });
+}
+
+export function sendStaffInvite(body: InviteStaffData["body"]) {
+  return unwrap(inviteStaff({ body, throwOnError: false }));
+}
+
+export function revokeInvite(id: string) {
+  return unwrap(revokeStaffInvite({ path: { id }, throwOnError: false }));
+}
+
+export function changeStaffRole(userId: string, role: StaffRole) {
+  return unwrap(setStaffRole({ path: { userId }, body: { role }, throwOnError: false }));
+}
+
+export function disableStaffMember(userId: string) {
+  return unwrap(disableStaff({ path: { userId }, throwOnError: false }));
+}
+
+export function myInvitesQueryOptions() {
+  return queryOptions({
+    queryKey: myInvitesKey,
+    queryFn: ({ signal }) => unwrap(listMyInvites({ signal, throwOnError: false })),
+  });
+}
+
+export function answerInvite(id: string, accept: boolean) {
+  return unwrap(
+    accept
+      ? acceptInvite({ path: { id }, throwOnError: false })
+      : declineInvite({ path: { id }, throwOnError: false }),
+  );
 }

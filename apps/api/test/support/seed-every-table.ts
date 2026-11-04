@@ -11,11 +11,12 @@ export const extraIds = {
   product: "80000000-0000-4000-8000-00000000000a",
   importId: "90000000-0000-4000-8000-00000000000a",
   draft: "40000000-0000-4000-8000-0000000000cc",
+  invite: "a0000000-0000-4000-8000-00000000000a",
 } as const;
 
 export async function seedEveryTable(admin: pg.Pool): Promise<void> {
   const { orgA, ownerA, clientUser, clientPerson, contractA, murabaha } = ids;
-  const { file, payment, review, product, importId, draft } = extraIds;
+  const { file, payment, review, product, importId, draft, invite } = extraIds;
   await admin.query(
     `insert into categories (slug, name) values ('phones', 'Телефоны');
      insert into holidays (day, name) values ('2026-12-31', 'Новый год');
@@ -76,6 +77,7 @@ export async function seedEveryTable(admin: pg.Pool): Promise<void> {
      insert into tariff_products (tariff_id, product_id, org_id)
        select id, '${product}', '${orgA}' from tariffs where org_id = '${orgA}' limit 1;
      insert into org_payment_details (org_id, sbp_phone, sbp_bank, recipient) values ('${orgA}', '+79280000001', 'Т-Банк', 'Ибрагим М.');
+     insert into org_invites (id, org_id, phone, role, invited_by, expires_at) values ('${invite}', '${orgA}', '+79280009999', 'cashier', '${ownerA}', now() + interval '3 days');
      insert into audit_log (actor_user_id, actor_org_id, action, entity) values ('${ownerA}', '${orgA}', 'person.view_history', 'person');`,
   );
 }

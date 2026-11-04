@@ -17,6 +17,8 @@ export const DEMO_PEOPLE = {
   furnitureOwner: { phone: "+79000000005", name: "Магомед Цороев" },
   homeOwner: { phone: "+79000000006", name: "Зарема Куштова" },
   admin: { phone: "+79000000007", name: "Ахмед Оздоев" },
+  /** Приглашена кассиром в «Электронику» и ещё не ответила (E1.8). */
+  invited: { phone: "+79000000008", name: "Амина Гагиева" },
 } satisfies Record<string, DemoPerson>;
 
 export const DEMO_STORES = {
@@ -43,6 +45,7 @@ export const DEMO_LOGIN_TARGETS: Record<DemoLogin, DemoLoginTarget> = {
   "owner-review": { person: DEMO_PEOPLE.homeOwner, store: DEMO_STORES.home },
   new: { person: null, store: null },
   admin: { person: DEMO_PEOPLE.admin, store: null, admin: true },
+  invited: { person: DEMO_PEOPLE.invited, store: null },
 };
 
 /**

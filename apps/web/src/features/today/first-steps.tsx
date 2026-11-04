@@ -50,6 +50,14 @@ export function firstStepsFor(me: Me, setup: Today["setup"]): Step[] {
       optional: true,
     },
     {
+      done: setup.staff,
+      title: S.staff,
+      hint: S.staffHint,
+      to: "/staff",
+      action: "staff.manage",
+      optional: true,
+    },
+    {
       done: setup.contracts,
       title: S.contract,
       hint: S.contractHint,

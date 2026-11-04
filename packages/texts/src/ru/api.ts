@@ -1,6 +1,6 @@
 // Тексты ошибок сервера (поле message ответа API, docs/12 §1): маршруты API
 // берут их отсюда. Код ошибки стабилен для программы, текст — для человека.
-import { PAYMENTS, PRODUCTS, REGISTRATION, TARIFFS } from "@rasrochka/rules";
+import { PAYMENTS, PRODUCTS, REGISTRATION, STAFF, TARIFFS } from "@rasrochka/rules";
 import { count, groupNumber } from "../format";
 import { common } from "./common";
 import { domain } from "./domain";
@@ -126,6 +126,16 @@ export const api = {
     identityOneOf: "Нужны цифры паспорта или дата рождения — что-то одно",
   },
   /** Реквизиты для оплаты (кабинет, «Как вам платят»). */
+  staff: {
+    notFound: "Такого сотрудника или приглашения нет",
+    alreadyMember: "Этот человек уже работает в магазине",
+    tooManyInvites: () =>
+      `Приглашений за сегодня больше нельзя — не больше ${STAFF.invitesPerDay} в день`,
+    roleNotAllowed: "Эту роль в кабинете не дать. Владельца назначает поддержка платформы",
+    lastOwner: "В магазине должен остаться хотя бы один владелец",
+    inviteClosed: "Приглашение больше не действует — попросите пригласить заново",
+    businessOnly: "Приглашения — в кабинете магазина",
+  },
   paymentDetails: {
     sbpIncomplete: "Для перевода по номеру нужны номер, банк и получатель",
     phone: "Нужен мобильный номер для перевода вида +7 9XX XXX-XX-XX",

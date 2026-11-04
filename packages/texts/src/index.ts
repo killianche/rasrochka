@@ -23,6 +23,7 @@ import { photos } from "./ru/photos";
 import { products } from "./ru/products";
 import { sections } from "./ru/sections";
 import { shell } from "./ru/shell";
+import { staff } from "./ru/staff";
 import { states } from "./ru/states";
 import { tariffs } from "./ru/tariffs";
 
@@ -47,6 +48,7 @@ export const ru = {
   contracts,
   payments,
   paymentDetails,
+  staff,
   today,
   cash,
   native,
