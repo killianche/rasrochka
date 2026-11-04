@@ -500,6 +500,10 @@ export const contracts = pgTable(
     confirmedByClient: boolean("confirmed_by_client").notNull().default(false),
     clientConfirmedAt: tstz("client_confirmed_at"),
     confirmationMethod: text("confirmation_method", { enum: ["otp", "in_app", "paper"] }),
+    // «Это не я» в приложении покупателя (0023, D-081).
+    clientDisputedAt: tstz("client_disputed_at"),
+    clientDisputeReason: text("client_dispute_reason"),
+    clientDisputeComment: text("client_dispute_comment"),
     inCollection: boolean("in_collection").notNull().default(false),
     // Денормализация: remaining_total = installments_total − paid_total − waived_total.
     paidTotal: money("paid_total").notNull().default(zeroKop),

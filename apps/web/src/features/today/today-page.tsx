@@ -13,6 +13,7 @@ import { sectionById } from "@/access/sections";
 import {
   claimEvidenceUrl,
   decideClaim,
+  type Today,
   type TodayClaim,
   type TodayRow,
   todayQueryOptions,
@@ -67,7 +68,8 @@ export function TodayPage() {
           {today.isError ? <OfflineBanner dataUpdatedAt={today.dataUpdatedAt} /> : null}
           {data.setup.contracts ? null : <FirstSteps setup={data.setup} />}
           {data.setup.contracts &&
-          data.claims.length + data.overdue.length + data.dueToday.length === 0 ? (
+          data.claims.length + data.overdue.length + data.dueToday.length + data.disputes.length ===
+            0 ? (
             <StateCard
               icon={CalendarCheck}
               title={T.emptyTitle}
@@ -85,6 +87,13 @@ export function TodayPage() {
           ) : null}
           <div className="grid gap-xl lg:grid-cols-2 lg:items-start">
             <div className="flex flex-col gap-xl">
+              {data.disputes.length > 0 ? (
+                <Block title={T.disputes} count={data.disputes.length}>
+                  {data.disputes.map((d) => (
+                    <DisputeRow key={d.contractId} dispute={d} />
+                  ))}
+                </Block>
+              ) : null}
               {data.claims.length > 0 ? (
                 <Block title={T.claims} count={data.claims.length}>
                   {data.claims.map((c) => (
@@ -137,6 +146,39 @@ export function TodayPage() {
       )}
       {accepting ? <AcceptDialog target={accepting} onClose={() => setAccepting(null)} /> : null}
     </Page>
+  );
+}
+
+/** «Клиент не подтвердил» (D-081): кто, почему, договор; позвонить — первым делом. */
+function DisputeRow({ dispute }: { dispute: Today["disputes"][number] }) {
+  const who = shortName(dispute.client);
+  const reason =
+    t.contracts.disputeReason[dispute.reason as keyof typeof t.contracts.disputeReason] ??
+    dispute.reason;
+  return (
+    <li className="flex flex-col gap-md border-b border-hairline px-lg py-md last:border-b-0 sm:flex-row sm:items-center">
+      <Link
+        to="/contracts/$contractId"
+        params={{ contractId: dispute.contractId }}
+        className="flex min-w-0 flex-1 flex-col gap-xxs"
+      >
+        <span className="text-body-strong">{who}</span>
+        <span className="text-small text-danger-ink">
+          {[T.disputeReason(reason), dispute.number].join(" · ")}
+        </span>
+        {dispute.comment ? <span className="text-small text-mute">«{dispute.comment}»</span> : null}
+      </Link>
+      {dispute.client.phone ? (
+        <a
+          href={`tel:${dispute.client.phone}`}
+          aria-label={T.callLabel(`${who} ${formatPhoneE164(dispute.client.phone)}`)}
+          className={buttonVariants({ variant: "soft" })}
+        >
+          <Phone className="size-icon-md" aria-hidden="true" />
+          {T.call}
+        </a>
+      ) : null}
+    </li>
   );
 }
 

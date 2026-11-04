@@ -183,6 +183,13 @@ function toCard(j: Json): ContractCard {
     goodsInspectedAt: isoOrNull(c.goods_inspected_at),
     confirmationMethod: (c.confirmation_method as ContractCard["confirmationMethod"]) ?? null,
     confirmedByClient: Boolean(c.confirmed_by_client),
+    clientDispute: c.client_disputed_at
+      ? {
+          at: iso(c.client_disputed_at),
+          reason: String(c.client_dispute_reason),
+          comment: str(c.client_dispute_comment),
+        }
+      : null,
     items: (j.items as Json[]).map((i) => ({
       id: String(i.id),
       productId: str(i.product_id),

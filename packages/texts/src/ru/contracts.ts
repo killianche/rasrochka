@@ -4,13 +4,19 @@
 // ловят scripts/check-texts.mjs и тест PDF; знак «%» в договоре бывает только
 // в строке «наценка = X % от цены товара» профиля «ДУМ ЧР 2026» (04 §12.5) —
 // это тоже проверяет тест PDF.
-import { CONTRACTS } from "@rasrochka/rules";
+import { type CLIENT, CONTRACTS, type ContractConfirmMethod } from "@rasrochka/rules";
 import { count, plural } from "../format";
 import { domain } from "./domain";
 
 const I = domain.installment;
 
 export const contracts = {
+  /** «Это не я» в приложении покупателя (D-081) — для магазина. */
+  disputeReason: {
+    not_me: "не оформлял эту рассрочку",
+    wrong_terms: "условия не те, о которых договаривались",
+    other: "другое",
+  } satisfies Record<(typeof CLIENT.disputeReasons)[number], string>,
   newContract: "Новый договор",
   status: {
     draft: "Черновик",
@@ -130,6 +136,24 @@ export const contracts = {
       "Звонок бесплатный и сразу сбрасывается. Так мы знаем, что телефон — в руках клиента.",
     reviewByPaper: "Подпись на бумаге",
     reviewByPaperHint: "Распечатайте договор, клиент подпишет, вы сфотографируете подпись.",
+    /** Способы подтверждения по ключам CONTRACT_CONFIRM_METHODS. */
+    reviewBy: {
+      call: "Клиент звонит со своего телефона",
+      paper: "Подпись на бумаге",
+      app: "Клиент подтвердит в приложении",
+    } satisfies Record<ContractConfirmMethod, string>,
+    reviewByHint: {
+      call: "Звонок бесплатный и сразу сбрасывается. Так мы знаем, что телефон — в руках клиента.",
+      paper: "Распечатайте договор, клиент подпишет, вы сфотографируете подпись.",
+      app: "Клиент входит в приложение «Рассрочка» по своему номеру, проверяет условия и нажимает «Подтверждаю».",
+    } satisfies Record<ContractConfirmMethod, string>,
+    appWaiting: "Ждём подтверждения в приложении",
+    appWaitingHint: (phone: string) =>
+      `Клиент входит в приложение по номеру ${phone} — договор у него первым на главной. Экран обновится сам.`,
+    appDisputed: (reason: string) => `Клиент ответил «Это не я»: ${reason}.`,
+    appDisputedNext:
+      "Позвоните клиенту. Если номер в карточке чужой или условия не те — отмените договор и оформите заново. Если клиент рядом — можно подписать на бумаге.",
+    appToCard: "Открыть договор",
     reviewSend: "Зафиксировать условия",
     reviewSending: "Фиксируем",
     confirmCallTitle: "Попросите клиента позвонить",
@@ -204,6 +228,10 @@ export const contracts = {
     payments: "Платежи",
     guarantors: "Поручители",
     noGuarantors: "Без поручителя",
+    /** «Это не я» в приложении (D-081): плашка в карточке. */
+    disputed: (reason: string) => `Клиент ответил в приложении «Это не я»: ${reason}`,
+    disputedNext:
+      "Позвоните клиенту. Номер чужой или условия не те — отмените договор и оформите заново; клиент рядом — подпишите на бумаге.",
     signedBy: {
       otp: "Подтверждён звонком клиента",
       in_app: "Подтверждён в приложении",
@@ -241,7 +269,9 @@ export const contracts = {
     "guarantor.removed": "Поручитель убран",
     "contract.sign_started": "Условия зафиксированы, договор на подтверждении",
     "contract.confirm_started": "Клиенту выдан номер для звонка",
-    "contract.client_confirmed": "Клиент подтвердил звонком",
+    // Способ — в шапке договора (signedBy): звонок, приложение или бумага.
+    "contract.client_confirmed": "Клиент подтвердил договор",
+    "contract.client_disputed": "Клиент ответил в приложении «Это не я»",
     "contract.signed_paper": "Подписан на бумаге, фото сохранено",
     "contract.activated": "Договор начат",
     "contract.cancelled": "Договор отменён",

@@ -68,6 +68,42 @@ export function contractFlow(app: App, codes: CapturedCodes, t: TestDatabase) {
     return { ...s, orgToken: await switchOrg(app, s, orgId) };
   }
 
+  /**
+   * Договор зафиксирован и ждёт подтверждения клиента (sign/start): PDF есть,
+   * подписи нет. Для подтверждения в приложении (E1.6г).
+   */
+  async function awaitingContract() {
+    const owner = await ownerWithStore(app, codes);
+    await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [owner.orgId]);
+    const tariff = await call(owner.orgToken, "POST", "/v1/org/tariffs", TARIFF);
+    expect(tariff.statusCode, tariff.body).toBe(201);
+    const phone = randomPhone().replace("+7928", "+7938");
+    const client = await call(owner.orgToken, "POST", "/v1/org/clients", {
+      lastName: "Ахильгова",
+      firstName: "Мадина",
+      birthDate: "1991-03-02",
+      phone,
+      passport: { series: "0000", number: String(passportSeq++) },
+    });
+    expect(client.statusCode, client.body).toBe(201);
+    const personId = client.json().client.id as string;
+    const draft = await call(owner.orgToken, "POST", "/v1/org/contracts", {
+      personId,
+      tariffId: tariff.json().id,
+      items: [{ name: "Пылесос Dyson V15", qty: 1, unitPriceKop: 5_499_000 }],
+      termMonths: 6,
+      downKop: 1_100_000,
+      firstDueDate: nextFifth(),
+      clauses: ["acceleration"],
+    });
+    expect(draft.statusCode, draft.body).toBe(201);
+    const id = draft.json().id as string;
+    await call(owner.orgToken, "POST", `/v1/org/contracts/${id}/goods-inspected`);
+    const signed = await call(owner.orgToken, "POST", `/v1/org/contracts/${id}/sign/start`);
+    expect(signed.statusCode, signed.body).toBe(200);
+    return { owner, id, personId, phone, card: signed.json() };
+  }
+
   /** Работающий магазин, условия и действующий договор (подпись звонком, взнос наличными). */
   async function activeContract(order: "fifo" | "from_end" = "fifo") {
     const owner = await ownerWithStore(app, codes);
@@ -141,5 +177,5 @@ export function contractFlow(app: App, codes: CapturedCodes, t: TestDatabase) {
     return s.accessToken;
   }
 
-  return { call, member, activeContract, buyerLogin };
+  return { call, member, activeContract, awaitingContract, buyerLogin };
 }

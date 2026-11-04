@@ -589,6 +589,15 @@ const CLIENTS_ELECTRO: ClientSeed[] = [
     note: "Фамилия с палочкой — ищется и как «Гiазиков», и как «Г1азиков»",
   },
   { lastName: "Мальсагова", firstName: "Лейла", phone: "+79380000105" },
+  {
+    lastName: DEMO_BUYERS.akhilgova.lastName,
+    firstName: DEMO_BUYERS.akhilgova.firstName,
+    middleName: "Ахмедовна",
+    birthDate: "1993-07-14",
+    phone: DEMO_BUYERS.akhilgova.phone,
+    passport: DEMO_BUYERS.akhilgova.passport,
+    note: "Договор ждёт её подтверждения в приложении",
+  },
 ];
 
 const CLIENTS_FURNITURE: ClientSeed[] = [
@@ -727,6 +736,9 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
   // Ждёт подтверждения: условия зафиксированы, PDF готов.
   const waiting = await draft(byName("Евлоева"), goods("Xiaomi"), tariff.terms[0]);
   await freeze(waiting.id);
+  // Ждёт подтверждения в приложении (E1.6г): вход /demo/buyer-confirm → «Подтверждаю».
+  const forApp = await draft(byName("Ахильгова"), goods("Samsung"));
+  await freeze(forApp.id);
   // Черновик.
   await draft(byName("Котиев"), goods("Apple"), tariff.terms.at(-1));
   // Отменён: клиент передумал.
@@ -755,11 +767,12 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
          cash_price, down_payment, financed_amount, markup_amount, total_price, installments_total,
          term_months, payment_day, first_due_date, remaining_total, activated_at, signed_on)
        values ($1, 'Т-000017', $2, $3, 'import', 'active', '{}', 2000000, 400000, 1600000, 200000,
-         2200000, 1800000, 3, 5, current_date - 40, 1800000, now() - interval '70 days', current_date - 70)
+         2200000, 1800000, 3, 5, $4::date - 40, 1800000, now() - interval '70 days', $4::date - 70)
        returning id)
      insert into installments (contract_id, seq, due_date, amount)
-     select c.id, s.seq, current_date - 40 + (s.seq - 1) * 30, 600000 from c, generate_series(1, 3) as s(seq)`,
-    [orgId, overdueClient.rows[0]?.id, owner.rows[0]?.user_id],
+     select c.id, s.seq, $4::date - 40 + (s.seq - 1) * 30, 600000 from c, generate_series(1, 3) as s(seq)`,
+    // Сегодня — бизнес-день (BUSINESS_TIME), а не день сервера в США.
+    [orgId, overdueClient.rows[0]?.id, owner.rows[0]?.user_id, businessToday()],
   );
   await db.query("commit");
   console.log("== договоры: действует, ждёт подтверждения, черновик, отменён; Цечоев — просрочка");

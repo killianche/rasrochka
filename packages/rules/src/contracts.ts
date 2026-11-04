@@ -3,13 +3,15 @@
 // app_rule('contracts.…'), API и веб — отсюда.
 //
 //   «Только бумага, без звонка»          → confirm.call: false
+//   «Не подтверждать в приложении»       → confirm.app: false
 //   «Паспорт для договора не обязателен» → passportRequired: false
 //   «Поручитель подтверждает сам»        → guarantorConfirm: "call" (когда будет вход поручителя)
 
 import { daysBetween } from "./business-time";
 
 /** Как клиент подтверждает договор. */
-export const CONTRACT_CONFIRM_METHODS = ["call", "paper"] as const;
+/** Звонок или код (E1.4), бумага, кнопка «Подтверждаю» в приложении покупателя (E1.6г, D-081). */
+export const CONTRACT_CONFIRM_METHODS = ["call", "paper", "app"] as const;
 export type ContractConfirmMethod = (typeof CONTRACT_CONFIRM_METHODS)[number];
 
 /** Статусы договора — contracts.status (0000_init.sql, check). */
@@ -38,7 +40,9 @@ export const CONTRACTS = {
   /** Чем принят первый взнос. */
   downMethods: DOWN_PAYMENT_METHODS,
   /** Чем клиент может подтвердить договор: звонок со своего телефона (D-031) и бумага. */
-  confirm: { call: true, paper: true } satisfies Record<ContractConfirmMethod, boolean>,
+  confirm: { call: true, paper: true, app: true } satisfies Record<ContractConfirmMethod, boolean>,
+  /** Как часто кабинет спрашивает, подтвердил ли покупатель в приложении (с). */
+  appConfirmPollSec: 5,
   /** Паспорт клиента обязателен для договора. */
   passportRequired: true,
   /** Поручитель в фазе 1 — запись в договоре и подпись на бумаге (03 §1.6). */

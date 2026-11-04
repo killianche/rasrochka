@@ -162,6 +162,13 @@
       "when": 1793827440285,
       "tag": "0022_business_time",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1793829296780,
+      "tag": "0023_contract_app_confirm",
+      "breakpoints": true
     }
   ]
 }

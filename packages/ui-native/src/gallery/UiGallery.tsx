@@ -47,6 +47,7 @@ import { ContractRow } from "../rasrochka/ContractRow";
 import { CopyField } from "../rasrochka/CopyField";
 import { CountUpMoney } from "../rasrochka/CountUpMoney";
 import { Money } from "../rasrochka/Money";
+import { NoticePlate } from "../rasrochka/NoticePlate";
 import { OverduePlate } from "../rasrochka/OverduePlate";
 import { ProgressLine } from "../rasrochka/ProgressLine";
 import { ScheduleList } from "../rasrochka/ScheduleList";
@@ -212,6 +213,22 @@ function ClientTop() {
             <LinkButton title="Позвонить" />
           </Wrap>
         </OverduePlate>
+      </Appear>
+
+      <Appear index={2} style={{ marginTop: space.lg }}>
+        <NoticePlate
+          title="Ждёт вашего подтверждения"
+          text="Электроника Назрань оформила на вас рассрочку. Проверьте условия и подтвердите."
+        >
+          <Button title="Посмотреть и подтвердить" />
+        </NoticePlate>
+      </Appear>
+      <Appear index={3} style={{ marginTop: space.lg }}>
+        <NoticePlate
+          tone="danger"
+          title="Вы сообщили: это не я"
+          text="Магазин увидит это и свяжется с вами. Договор не подтверждён."
+        />
       </Appear>
 
       <Section title="Как оплатить" gap={space.lg}>

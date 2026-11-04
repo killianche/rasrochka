@@ -153,6 +153,10 @@ export const contractCardSchema = z.object({
   goodsInspectedAt: isoDateTime.nullable(),
   confirmationMethod: z.enum(["otp", "in_app", "paper"]).nullable(),
   confirmedByClient: z.boolean(),
+  /** Покупатель в приложении сказал «Это не я» (D-081): когда, почему, его слова. */
+  clientDispute: z
+    .object({ at: z.iso.datetime(), reason: z.string(), comment: z.string().nullable() })
+    .nullable(),
   items: z.array(
     z.object({
       id: z.uuid(),

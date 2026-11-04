@@ -12,6 +12,7 @@ import {
   EmptyState,
   icons,
   LinkButton,
+  NoticePlate,
   OverduePlate,
   Screen,
   ScreenHeader,
@@ -71,6 +72,8 @@ function Installments({ data }: { data: MyContracts }) {
   const open = contracts.filter((c) => !CLOSED.includes(c.status));
   const closed = contracts.filter((c) => CLOSED.includes(c.status));
   const overdue = open.find((c) => c.overdueKop > 0);
+  // Договор ждёт подтверждения этого человека (D-081) — первым, плашкой над итогом.
+  const awaiting = contracts.find((c) => c.awaitsMe);
   const pay = (id: string) => router.push(`/contract/${id}/pay`);
 
   return (
@@ -99,6 +102,18 @@ function Installments({ data }: { data: MyContracts }) {
         {...(summary.pendingKop > 0 ? { pending: H.pending(rub(summary.pendingKop)) } : {})}
       />
 
+      {awaiting ? (
+        <NoticePlate
+          title={t.buyer.confirm.awaitingTitle}
+          text={t.buyer.confirm.awaitingText(awaiting.store.name)}
+        >
+          <Button
+            title={t.buyer.confirm.open}
+            onPress={() => router.push(`/contract/${awaiting.id}/confirm`)}
+          />
+        </NoticePlate>
+      ) : null}
+
       {overdue ? (
         <OverduePlate
           title={t.buyer.overdue.title(
@@ -122,7 +137,9 @@ function Installments({ data }: { data: MyContracts }) {
               key={c.id}
               c={c}
               first={i === 0}
-              onPress={() => router.push(`/contract/${c.id}`)}
+              onPress={() =>
+                router.push(c.awaitsMe ? `/contract/${c.id}/confirm` : `/contract/${c.id}`)
+              }
             />
           ))}
         </View>

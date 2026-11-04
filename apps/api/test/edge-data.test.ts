@@ -100,7 +100,12 @@ describe("необычные договоры", () => {
   it("одна единица без взноса, остаток с копейками, кратность 1 ₽: график = остаток до копейки", async () => {
     const { owner, id, card } = await signed(
       "Чайная лавка",
-      { allowZeroDown: true, downMinBp: 0, paymentRoundKop: 100, markup: { mode: "table", table: { "3": 777, "6": 1800, "12": 3000 } } },
+      {
+        allowZeroDown: true,
+        downMinBp: 0,
+        paymentRoundKop: 100,
+        markup: { mode: "table", table: { "3": 777, "6": 1800, "12": 3000 } },
+      },
       { lastName: "ГӀалаев", firstName: "Ӏса", middleName: "Мусаевич" },
       { name: "Чайник", unitPriceKop: 1_000_001, termMonths: 3, downKop: 0 },
     );

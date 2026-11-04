@@ -12,8 +12,12 @@
 //   POST /v1/me/contracts/:id/payment-claims      «я оплатил» — routes/payments.ts
 
 import {
+  clientConfirmBodySchema,
+  clientConfirmResponseSchema,
   clientContractCardSchema,
   clientContractsResponseSchema,
+  clientDisputeBodySchema,
+  clientDisputeResponseSchema,
   clientDocumentParamsSchema,
   clientPaymentsResponseSchema,
   contractDocumentLinkSchema,
@@ -29,6 +33,7 @@ import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod, ZodTypeProvider } from "fastify-type-provider-zod";
 import { authOf } from "../auth/authenticate";
 import type { Config } from "../config";
+import { markupShareBp } from "../contracts/pricing";
 import { sqlState } from "../db/sql-state";
 import { DocumentUrls } from "../files/document-url";
 import { clientContractNotFound, requireClient, requireIdentity } from "../http/client";
@@ -50,6 +55,10 @@ const DB_ERRORS: Record<string, () => ApiError> = {
   RSI01: () => new ApiError(429, "client.identity_too_many", C.identityTooMany),
   RSI02: () => new ApiError(429, "client.identity_locked", C.identityLocked),
   "42501": () => new ApiError(403, "auth.client_only", C.only),
+  // Подтверждение в приложении (D-081): договор уже не ждёт / условия изменились / неверная причина.
+  RS412: () => new ApiError(409, "client.confirm_not_awaiting", C.confirmNotAwaiting),
+  RS409: () => new ApiError(409, "client.confirm_terms_changed", C.confirmTermsChanged),
+  "22023": () => new ApiError(400, "request.invalid", t.api.request.invalid),
 };
 
 function rethrow(error: unknown): never {
@@ -186,10 +195,76 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
         async (request) =>
           request
             .withRls(async (tx) => {
-              const { rows } = await tx.execute<{ r: Json }>(
-                sql`select public.client_contract(${request.params.id}::uuid) as r`,
+              const { rows } = await tx.execute<{ r: Json; terms: Json }>(
+                sql`select public.client_contract(${request.params.id}::uuid) as r,
+                           public.client_contract_terms(${request.params.id}::uuid) as terms`,
               );
-              return utc(rows[0]?.r) as never;
+              const card = rows[0]?.r ?? {};
+              const terms = rows[0]?.terms ?? {};
+              const prices = card.prices as Json;
+              // «= X % от цены» — то же ядро, что в кабинете и PDF (ДУМ ЧР 2026), своей формулы нет.
+              const share =
+                terms.shariaProfile === "dum_chr_2026"
+                  ? markupShareBp(
+                      BigInt(String(prices.cashPriceKop)),
+                      BigInt(String(prices.markupKop)),
+                      Number(prices.termMonths),
+                    )
+                  : null;
+              return utc({ ...card, terms: { ...terms, markupShareBp: share } }) as never;
+            })
+            .catch(rethrow),
+      );
+
+      // «Подтверждаю» (E1.6г, D-081): та же подпись, что код звонка — хэш PDF условий.
+      v.post(
+        "/me/contracts/:id/confirm",
+        {
+          schema: {
+            operationId: "confirmMyContract",
+            tags: ["client"],
+            summary:
+              "Покупатель подтверждает договор в приложении: подпись с хэшем PDF условий; повтор — тот же ответ",
+            security: BEARER,
+            params: contractIdParamsSchema,
+            body: clientConfirmBodySchema,
+            response: { 200: clientConfirmResponseSchema, 409: errorResponseSchema, ...errors },
+          },
+        },
+        async (request) =>
+          request
+            .withRls(async (tx) => {
+              const { rows } = await tx.execute<{ r: Json }>(
+                sql`select public.client_contract_confirm(${request.params.id}::uuid,
+                      ${request.body.documentSha256}, ${request.ip}::inet) as r`,
+              );
+              return rows[0]?.r as never;
+            })
+            .catch(rethrow),
+      );
+
+      // «Это не я» (D-081): договор не подтверждается, причина — в журнал магазину.
+      v.post(
+        "/me/contracts/:id/dispute",
+        {
+          schema: {
+            operationId: "disputeMyContract",
+            tags: ["client"],
+            summary: "Покупатель: «Это не я» — договор не подтверждается, магазин видит причину",
+            security: BEARER,
+            params: contractIdParamsSchema,
+            body: clientDisputeBodySchema,
+            response: { 200: clientDisputeResponseSchema, 409: errorResponseSchema, ...errors },
+          },
+        },
+        async (request) =>
+          request
+            .withRls(async (tx) => {
+              const { rows } = await tx.execute<{ r: Json }>(
+                sql`select public.client_contract_dispute(${request.params.id}::uuid,
+                      ${request.body.reason}, ${request.body.comment ?? null}) as r`,
+              );
+              return rows[0]?.r as never;
             })
             .catch(rethrow),
       );

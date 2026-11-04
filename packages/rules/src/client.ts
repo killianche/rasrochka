@@ -14,6 +14,8 @@ export const CLIENT_ACTIONS = {
   "client.contracts.view": ["buyer"],
   /** «Я оплатил» со скриншотом (08 §4.3). */
   "client.paymentClaim.create": ["buyer"],
+  /** «Подтверждаю» и «Это не я» на договоре, который ждёт подтверждения (E1.6г, D-081). */
+  "client.contracts.confirm": ["buyer"],
 } as const satisfies Record<string, readonly ClientParty[]>;
 
 export type ClientAction = keyof typeof CLIENT_ACTIONS;
@@ -49,4 +51,7 @@ export const CLIENT = {
   contractStatuses: ["awaiting_signature", "active", "completed", "returned", "written_off"],
   /** «Закрытые» — свёрнутым разделом на главной. */
   closedStatuses: ["completed", "returned", "written_off"],
+  /** «Это не я» (D-081): почему; «другое» — с текстом. */
+  disputeReasons: ["not_me", "wrong_terms", "other"],
+  disputeCommentMax: 500,
 } as const;

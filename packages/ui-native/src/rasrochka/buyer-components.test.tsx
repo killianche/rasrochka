@@ -2,8 +2,10 @@
 // реквизит с «Скопировать» — роли и подписи для диктора, нажатия.
 import { act, fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { Button } from "../components/Button";
 import { renderWithTheme } from "../testing/renderWithTheme";
 import { CopyField } from "./CopyField";
+import { NoticePlate } from "./NoticePlate";
 import { OverduePlate } from "./OverduePlate";
 import { SummaryCard } from "./SummaryCard";
 
@@ -81,5 +83,25 @@ describe("CopyField", () => {
     });
     expect(r.getByRole("button", { name: "Скопировать" })).toBeTruthy();
     vi.useRealTimers();
+  });
+});
+
+describe("NoticePlate", () => {
+  it("заголовок — заголовок для диктора, текст и кнопка внутри", () => {
+    const onPress = vi.fn();
+    const r = renderWithTheme(
+      <NoticePlate title="Ждёт вашего подтверждения" text="Проверьте условия.">
+        <Button title="Посмотреть" onPress={onPress} />
+      </NoticePlate>,
+    );
+    expect(r.getByRole("heading", { name: "Ждёт вашего подтверждения" })).toBeTruthy();
+    expect(r.getByText("Проверьте условия.")).toBeTruthy();
+    fireEvent.click(r.getByRole("button", { name: "Посмотреть" }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it("danger — без текста тоже", () => {
+    const r = renderWithTheme(<NoticePlate tone="danger" title="Вы сообщили: это не я" />);
+    expect(r.getByRole("heading", { name: "Вы сообщили: это не я" })).toBeTruthy();
   });
 });

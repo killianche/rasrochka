@@ -402,6 +402,41 @@
   нажатия, скорость), стенд — `apps/client/scripts/stand-serve.mjs`;
   снимки — `docs/shots/phase-1/e1-6/`.
 
+## Подтверждение договора покупателем (E1.6г, D-081)
+
+- **Правила:** `CONTRACTS.confirm.app`, `CONTRACTS.appConfirmPollSec`,
+  `CONTRACT_CONFIRM_METHODS` (`packages/rules/src/contracts.ts`);
+  `CLIENT_ACTIONS["client.contracts.confirm"]`, `CLIENT.disputeReasons`,
+  `disputeCommentMax` (`client.ts`).
+- **База:** `db/migrations/0023_contract_app_confirm.sql` — `client_contract_confirm`
+  (подпись `in_app` с хэшем PDF, повтор — тот же ответ), `client_contract_dispute`
+  («Это не я»), `client_contract_terms` (профиль, пункты, поручители, состояние),
+  `app_client_own_contract` (только свой договор, проверенный вход),
+  `app_client_contract_row.awaitsMe`, порядок в `client_contracts`,
+  `org_today_disputes`; столбцы `contracts.client_disputed_at/_reason/_comment`.
+- **API:** `apps/api/src/routes/buyer.ts` — `POST /v1/me/contracts/:id/confirm`,
+  `POST /v1/me/contracts/:id/dispute`, `GET /v1/me/contracts/:id` (+ `terms`,
+  «= X %» — `markupShareBp` ядра); кабинет — `clientDispute` в карточке
+  (`routes/contracts.ts`), `disputes` в `/v1/org/today` (`routes/payments.ts`).
+- **Схемы:** `packages/contracts/src/client.ts` (`terms`, `clientConfirm*`,
+  `clientDispute*`), `contracts.ts` (`clientDispute`), `payments.ts` (`disputes`).
+- **Приложение:** `apps/client/app/contract/[id]/confirm.tsx` (раскрытие условий,
+  «Подтверждаю», «Это не я»), плашка — `(tabs)/index.tsx`, `contract/[id]/index.tsx`;
+  запросы — `src/api/queries.ts` (`confirmContract`, `disputeContract`); компонент —
+  `NoticePlate` (`packages/ui-native/src/rasrochka/NoticePlate.tsx`, галерея).
+- **Кабинет:** мастер — способ «Клиент подтвердит в приложении», ожидание —
+  `AppConfirm` в `features/contracts/contract-new-page.tsx`; плашка «Это не я» —
+  `contract-card-page.tsx`; «Сегодня» → «Клиент не подтвердил» — `today-page.tsx` (`DisputeRow`).
+- **Тексты:** `t.buyer.confirm`, `t.contracts.wizard.reviewBy/reviewByHint/app*`,
+  `t.contracts.card.disputed*`, `t.contracts.disputeReason`, `t.today.disputes`,
+  `t.api.client.confirm*`; суммы — общие `t.domain.installment` (с PDF и кабинетом).
+- **Демо:** `DEMO_BUYERS.akhilgova`, вход `/demo/buyer-confirm`
+  (`apps/api/src/demo/people.ts`, `DEMO_BUYER_LOGINS`), договор — `seedContracts`.
+- **Тесты:** `apps/api/test/buyer.test.ts` (блок «E1.6г»), матрица изоляции
+  (две строки), `apps/client/test/screens.test.tsx` (плашка, условия, «Подтверждаю»,
+  «Это не я»), `apps/web/src/features/today/payments-flow.test.tsx`,
+  `packages/ui-native/src/rasrochka/buyer-components.test.tsx` (`NoticePlate`).
+
 ## Компоненты приложений (телефон)
 
 - **Код:** `packages/ui-native/src` (общие для `apps/client`, `apps/business`).

@@ -127,6 +127,21 @@ export const todayResponseSchema = z.object({
   dueToday: z.array(todayRowSchema),
   /** Итог дня — что видит этот сотрудник (CASH.allStaffRoles — всех). */
   total: z.object({ amountKop: kop, count: z.int().min(0) }),
+  /** Покупатель сказал «Это не я» на договоре, который ждёт подтверждения (D-081). */
+  disputes: z.array(
+    z.object({
+      contractId: z.uuid(),
+      number: z.string(),
+      client: z.object({
+        lastName: z.string(),
+        firstName: z.string(),
+        phone: z.string().nullable(),
+      }),
+      reason: z.string(),
+      comment: z.string().nullable(),
+      at: z.iso.datetime(),
+    }),
+  ),
   /**
    * Первые шаги нового магазина (разбор цикла 6, В-1): что уже есть. Кабинет
    * показывает список, пока нет ни одного оформленного договора.

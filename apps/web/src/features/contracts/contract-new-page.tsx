@@ -9,8 +9,10 @@ import {
   addDays,
   businessToday,
   CONTRACT_CLAUSES,
+  CONTRACT_CONFIRM_METHODS,
   CONTRACTS,
   type ContractClause,
+  type ContractConfirmMethod,
 } from "@rasrochka/rules";
 import { formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -1134,10 +1136,10 @@ function ReviewStep({
   card: ContractCard;
   onCard: (c: ContractCard) => void;
   onBack: () => void;
-  onSigned: (c: ContractCard, method: "call" | "paper") => void;
+  onSigned: (c: ContractCard, method: ContractConfirmMethod) => void;
 }) {
-  const methods = (["call", "paper"] as const).filter((m) => CONTRACTS.confirm[m]);
-  const [method, setMethod] = useState<"call" | "paper">(methods[0] ?? "paper");
+  const methods = CONTRACT_CONFIRM_METHODS.filter((m) => CONTRACTS.confirm[m]);
+  const [method, setMethod] = useState<ContractConfirmMethod>(methods[0] ?? "paper");
   const inspectedRequired = card.shariaProfile !== "aaoifi";
   const inspect = useMutation({ mutationFn: () => markGoodsInspected(card.id), onSuccess: onCard });
   const sign = useMutation({
@@ -1230,12 +1232,8 @@ function ReviewStep({
               onChange={() => setMethod(m)}
             />
             <span className="flex flex-col gap-xxs">
-              <span className="text-body-strong">
-                {m === "call" ? W.reviewByCall : W.reviewByPaper}
-              </span>
-              <span className="text-small text-mute">
-                {m === "call" ? W.reviewByCallHint : W.reviewByPaperHint}
-              </span>
+              <span className="text-body-strong">{W.reviewBy[m]}</span>
+              <span className="text-small text-mute">{W.reviewByHint[m]}</span>
             </span>
           </label>
         ))}
@@ -1292,10 +1290,19 @@ function ConfirmStep({
   onConfirmed,
 }: {
   card: ContractCard;
-  method: "call" | "paper";
-  onMethod: (m: "call" | "paper") => void;
+  method: ContractConfirmMethod;
+  onMethod: (m: ContractConfirmMethod) => void;
   onConfirmed: (c: ContractCard) => void;
 }) {
+  if (method === "app" && CONTRACTS.confirm.app) {
+    return (
+      <AppConfirm
+        card={card}
+        onConfirmed={onConfirmed}
+        onPaper={CONTRACTS.confirm.paper ? () => onMethod("paper") : null}
+      />
+    );
+  }
   return method === "call" && CONTRACTS.confirm.call ? (
     <CallConfirm
       card={card}
@@ -1432,6 +1439,77 @@ function CallConfirm({
           {W.confirmSwitchToPaper}
         </Button>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * Покупатель подтверждает в приложении (E1.6г, D-081): кабинет спрашивает
+ * договор раз в CONTRACTS.appConfirmPollSec — подтвердил — к взносу; «Это не я» —
+ * причина и что делать (D-081): позвонить, подписать на бумаге или отменить.
+ */
+function AppConfirm({
+  card,
+  onConfirmed,
+  onPaper,
+}: {
+  card: ContractCard;
+  onConfirmed: (c: ContractCard) => void;
+  onPaper: (() => void) | null;
+}) {
+  const live = useQuery({
+    ...contractQueryOptions(card.id),
+    refetchInterval: (q) => {
+      const c = q.state.data;
+      return c && (c.confirmedByClient || c.clientDispute)
+        ? false
+        : CONTRACTS.appConfirmPollSec * 1000;
+    },
+  });
+  const now = live.data ?? card;
+  const done = useRef(false);
+  useEffect(() => {
+    if (now.confirmedByClient && !done.current) {
+      done.current = true;
+      onConfirmed(now);
+    }
+  }, [now, onConfirmed]);
+  const phone = now.client.phone ? formatPhoneE164(now.client.phone) : "";
+  return (
+    <div className="flex flex-col gap-lg">
+      {now.clientDispute ? (
+        <FormAlert>
+          {W.appDisputed(
+            t.contracts.disputeReason[
+              now.clientDispute.reason as keyof typeof t.contracts.disputeReason
+            ] ?? now.clientDispute.reason,
+          )}
+          {now.clientDispute.comment ? ` «${now.clientDispute.comment}»` : ""}
+        </FormAlert>
+      ) : (
+        <div className="flex items-start gap-md" role="status">
+          <Spinner />
+          <div className="flex flex-col gap-xxs">
+            <p className="text-body-strong">{W.appWaiting}</p>
+            <p className="text-small text-mute">{W.appWaitingHint(phone)}</p>
+          </div>
+        </div>
+      )}
+      {now.clientDispute ? <p className="text-small text-mute">{W.appDisputedNext}</p> : null}
+      <div className="flex flex-wrap gap-sm">
+        {onPaper ? (
+          <Button variant="outline" onClick={onPaper}>
+            {W.confirmSwitchToPaper}
+          </Button>
+        ) : null}
+        <Link
+          to="/contracts/$contractId"
+          params={{ contractId: card.id }}
+          className={buttonVariants({ variant: "ghost" })}
+        >
+          {W.appToCard}
+        </Link>
+      </div>
     </div>
   );
 }

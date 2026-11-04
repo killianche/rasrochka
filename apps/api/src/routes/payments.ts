@@ -656,7 +656,20 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
                    exists (select 1 from public.org_clients) as clients,
                    exists (select 1 from public.contracts where status <> 'draft') as contracts`);
           const setup = setupRows[0] ?? {};
+          // «Клиент не подтвердил» (D-081): «Это не я» на договоре, который ждёт подтверждения.
+          const { rows: disputeRows } = await tx.execute<{ j: Json[] }>(
+            sql`select public.org_today_disputes() as j`,
+          );
+          const disputes = disputeRows[0]?.j ?? [];
           return {
+            disputes: disputes.map((d) => ({
+              contractId: String(d.contractId),
+              number: String(d.number),
+              client: d.client as { lastName: string; firstName: string; phone: string | null },
+              reason: String(d.reason),
+              comment: str(d.comment),
+              at: iso(d.at),
+            })),
             setup: {
               tariffs: Boolean(setup.tariffs),
               paymentDetails: Boolean(setup.payment_details),

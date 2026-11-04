@@ -24,6 +24,8 @@ const sdk = vi.hoisted(() => ({
   getMyContract: vi.fn(),
   listMyPayments: vi.fn(),
   claimPayment: vi.fn(),
+  confirmMyContract: vi.fn(),
+  disputeMyContract: vi.fn(),
 }));
 vi.mock("@rasrochka/api-client", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -69,6 +71,7 @@ const row = {
   pendingKop: 0,
   activatedAt: "2026-11-04T10:00:00+00:00",
   closedAt: null,
+  awaitsMe: false,
 };
 
 const card = {
@@ -134,6 +137,36 @@ const card = {
     },
   ],
   documents: [],
+  terms: {
+    shariaProfile: "shafii",
+    markupShareBp: null,
+    clauses: [],
+    guarantors: [],
+    confirmation: {
+      isBuyer: true,
+      confirmed: true,
+      method: "otp",
+      confirmedAt: "2026-11-04T10:00:00Z",
+      disputedAt: null,
+      disputeReason: null,
+      documentSha256: "c".repeat(64),
+    },
+  },
+};
+
+/** Договор ждёт подтверждения в приложении (E1.6г). */
+const awaiting = {
+  ...card,
+  status: "awaiting_signature",
+  awaitsMe: true,
+  payments: [],
+  terms: {
+    ...card.terms,
+    shariaProfile: "dum_chr_2026",
+    markupShareBp: 1409,
+    clauses: ["acceleration"],
+    confirmation: { ...card.terms.confirmation, confirmed: false, method: null, confirmedAt: null },
+  },
 };
 
 beforeEach(() => {
@@ -251,5 +284,85 @@ describe("«Сообщить об оплате»", () => {
       expect(document.body.textContent).toContain(t.buyer.claim.amountTooBig("35 368 ₽")),
     );
     expect(sdk.claimPayment).not.toHaveBeenCalled();
+  });
+});
+
+describe("подтверждение договора (E1.6г, D-081)", () => {
+  it("ждёт меня — плашка на «Рассрочках» ведёт на подтверждение", async () => {
+    const { default: Home } = await import("../app/(tabs)/index");
+    sdk.listMyContracts.mockReturnValue(
+      ok({
+        summary: { remainingKop: 0, overdueKop: 0, overdueDays: 0, pendingKop: 0, next: null },
+        contracts: [{ ...row, status: "awaiting_signature", awaitsMe: true }],
+      }),
+    );
+    renderScreen(<Home />);
+    expect(
+      await screen.findByRole("heading", { name: t.buyer.confirm.awaitingTitle }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t.buyer.confirm.open }));
+    expect(router.push).toHaveBeenCalledWith("/contract/c1/confirm");
+  });
+
+  it("условия словами договора, «= X % от цены» для ДУМ ЧР; «Подтверждаю» — с хэшем PDF", async () => {
+    params = { id: "c1" };
+    const { default: Confirm } = await import("../app/contract/[id]/confirm");
+    sdk.getMyContract.mockReturnValue(ok(awaiting));
+    sdk.confirmMyContract.mockReturnValue(ok({ already: false, method: "in_app" }));
+    const r = renderScreen(<Confirm />);
+    expect(await screen.findByText(t.domain.installment.markupTotal)).toBeTruthy();
+    const text = r.container.textContent ?? "";
+    for (const label of [
+      t.domain.installment.price,
+      t.domain.installment.downPayment,
+      t.domain.installment.totalPrice,
+    ]) {
+      expect(text).toContain(label);
+    }
+    expect(text).toContain(t.contracts.summary.markupShare("14,09%"));
+    expect(text).toContain(t.contracts.clauses.acceleration.title);
+    expect(text).toContain(t.buyer.confirm.noGuarantors);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: t.buyer.confirm.submit }));
+    });
+    await waitFor(() => expect(screen.getByText(t.buyer.confirm.confirmedTitle)).toBeTruthy());
+    expect(sdk.confirmMyContract.mock.calls[0]?.[0]).toMatchObject({
+      path: { id: "c1" },
+      body: { documentSha256: "c".repeat(64) },
+    });
+  });
+
+  it("«Это не я»: причина, «другое» — только с текстом; после — плашка, кнопок нет", async () => {
+    params = { id: "c1" };
+    const { default: Confirm } = await import("../app/contract/[id]/confirm");
+    sdk.getMyContract.mockReturnValueOnce(ok(awaiting)).mockReturnValue(
+      ok({
+        ...awaiting,
+        terms: {
+          ...awaiting.terms,
+          confirmation: {
+            ...awaiting.terms.confirmation,
+            disputedAt: "2026-11-05T10:00:00Z",
+            disputeReason: "not_me",
+          },
+        },
+      }),
+    );
+    sdk.disputeMyContract.mockReturnValue(ok({ already: false }));
+    renderScreen(<Confirm />);
+    fireEvent.click(await screen.findByRole("button", { name: t.buyer.confirm.notMe }));
+    fireEvent.click(screen.getByRole("button", { name: t.buyer.confirm.reasons.other }));
+    fireEvent.click(screen.getByRole("button", { name: t.buyer.confirm.send }));
+    expect(await screen.findByText(t.buyer.confirm.commentRequired)).toBeTruthy();
+    expect(sdk.disputeMyContract).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: t.buyer.confirm.reasons.not_me }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: t.buyer.confirm.send }));
+    });
+    await waitFor(() => expect(screen.getByText(t.buyer.confirm.disputedTitle)).toBeTruthy());
+    expect(sdk.disputeMyContract.mock.calls[0]?.[0]).toMatchObject({
+      body: { reason: "not_me", comment: null },
+    });
+    expect(screen.queryByRole("button", { name: t.buyer.confirm.submit })).toBeNull();
   });
 });

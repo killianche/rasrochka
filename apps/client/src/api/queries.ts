@@ -3,6 +3,8 @@
 // их не пересчитываем.
 import {
   claimPayment,
+  confirmMyContract,
+  disputeMyContract,
   type GetIdentityResponse,
   type GetMyContractResponse,
   getIdentity,
@@ -57,6 +59,20 @@ export const paymentsQuery = () =>
 
 export function confirmIdentity(body: { passportTail: string } | { birthDate: string }) {
   return unwrap(verifyIdentity({ body, throwOnError: false }));
+}
+
+/** «Подтверждаю» (D-081): хэш PDF условий, которые человек видел на экране. */
+export function confirmContract(id: string, documentSha256: string) {
+  return unwrap(confirmMyContract({ path: { id }, body: { documentSha256 }, throwOnError: false }));
+}
+
+export type DisputeReason = NonNullable<MyContract["terms"]["confirmation"]["disputeReason"]>;
+
+/** «Это не я» (D-081): договор не подтверждается, причина — магазину. */
+export function disputeContract(id: string, reason: DisputeReason, comment: string | null) {
+  return unwrap(
+    disputeMyContract({ path: { id }, body: { reason, comment }, throwOnError: false }),
+  );
 }
 
 export function documentLink(id: string, docId: string) {

@@ -480,7 +480,7 @@ export type SecondStepDemoCodeResponse = SecondStepDemoCodeResponses[keyof Secon
 
 export type DemoLoginData = {
     body: {
-        who: 'owner-electronics' | 'seller' | 'cashier' | 'viewer' | 'owner-furniture' | 'owner-review' | 'new' | 'admin' | 'buyer' | 'buyer-overdue' | 'buyer-two-stores' | 'buyer-closed' | 'buyer-new';
+        who: 'owner-electronics' | 'seller' | 'cashier' | 'viewer' | 'owner-furniture' | 'owner-review' | 'new' | 'admin' | 'buyer' | 'buyer-overdue' | 'buyer-two-stores' | 'buyer-closed' | 'buyer-confirm' | 'buyer-new';
     };
     path?: never;
     query?: never;
@@ -1397,6 +1397,7 @@ export type ListMyContractsResponses = {
             pendingKop: number;
             activatedAt: string | null;
             closedAt: string | null;
+            awaitsMe: boolean;
         }>;
     };
 };
@@ -1504,6 +1505,7 @@ export type GetMyContractResponses = {
         pendingKop: number;
         activatedAt: string | null;
         closedAt: string | null;
+        awaitsMe: boolean;
         dealType: string;
         buyerLastName: string;
         prices: {
@@ -1546,10 +1548,205 @@ export type GetMyContractResponses = {
             kind: string;
             createdAt: string;
         }>;
+        terms: {
+            shariaProfile: string;
+            markupShareBp: number | null;
+            clauses: Array<string>;
+            guarantors: Array<{
+                name: string;
+                relation: string | null;
+                status: string;
+            }>;
+            confirmation: {
+                isBuyer: boolean;
+                confirmed: boolean;
+                method: 'otp' | 'in_app' | 'paper' | null;
+                confirmedAt: string | null;
+                disputedAt: string | null;
+                disputeReason: 'not_me' | 'wrong_terms' | 'other' | null;
+                documentSha256: string | null;
+            };
+        };
     };
 };
 
 export type GetMyContractResponse = GetMyContractResponses[keyof GetMyContractResponses];
+
+export type ConfirmMyContractData = {
+    body: {
+        documentSha256: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/contracts/{id}/confirm';
+};
+
+export type ConfirmMyContractErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ConfirmMyContractError = ConfirmMyContractErrors[keyof ConfirmMyContractErrors];
+
+export type ConfirmMyContractResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        already: boolean;
+        method: 'otp' | 'in_app' | 'paper' | null;
+    };
+};
+
+export type ConfirmMyContractResponse = ConfirmMyContractResponses[keyof ConfirmMyContractResponses];
+
+export type DisputeMyContractData = {
+    body: {
+        reason: 'not_me' | 'wrong_terms' | 'other';
+        comment?: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/contracts/{id}/dispute';
+};
+
+export type DisputeMyContractErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type DisputeMyContractError = DisputeMyContractErrors[keyof DisputeMyContractErrors];
+
+export type DisputeMyContractResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        already: boolean;
+    };
+};
+
+export type DisputeMyContractResponse = DisputeMyContractResponses[keyof DisputeMyContractResponses];
 
 export type GetMyContractDocumentLinkData = {
     body?: never;
@@ -3915,6 +4112,11 @@ export type CreateContractDraftResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        clientDispute: {
+            at: string;
+            reason: string;
+            comment: string | null;
+        } | null;
         items: Array<{
             id: string;
             productId: string | null;
@@ -4123,6 +4325,11 @@ export type GetContractResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        clientDispute: {
+            at: string;
+            reason: string;
+            comment: string | null;
+        } | null;
         items: Array<{
             id: string;
             productId: string | null;
@@ -4352,6 +4559,11 @@ export type UpdateContractDraftResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        clientDispute: {
+            at: string;
+            reason: string;
+            comment: string | null;
+        } | null;
         items: Array<{
             id: string;
             productId: string | null;
@@ -4561,6 +4773,11 @@ export type RemoveContractGuarantorResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        clientDispute: {
+            at: string;
+            reason: string;
+            comment: string | null;
+        } | null;
         items: Array<{
             id: string;
             productId: string | null;
@@ -4772,6 +4989,11 @@ export type SetContractGuarantorResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        clientDispute: {
+            at: string;
+            reason: string;
+            comment: string | null;
+        } | null;
         items: Array<{
             id: string;
             productId: string | null;
@@ -4980,6 +5202,11 @@ export type MarkContractGoodsInspectedResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        clientDispute: {
+            at: string;
+            reason: string;
+            comment: string | null;
+        } | null;
         items: Array<{
             id: string;
             productId: string | null;
@@ -5188,6 +5415,11 @@ export type StartContractSigningResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        clientDispute: {
+            at: string;
+            reason: string;
+            comment: string | null;
+        } | null;
         items: Array<{
             id: string;
             productId: string | null;
@@ -5538,6 +5770,11 @@ export type VerifyContractConfirmResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        clientDispute: {
+            at: string;
+            reason: string;
+            comment: string | null;
+        } | null;
         items: Array<{
             id: string;
             productId: string | null;
@@ -5755,6 +5992,11 @@ export type SignContractOnPaperResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        clientDispute: {
+            at: string;
+            reason: string;
+            comment: string | null;
+        } | null;
         items: Array<{
             id: string;
             productId: string | null;
@@ -5965,6 +6207,11 @@ export type ActivateContractResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        clientDispute: {
+            at: string;
+            reason: string;
+            comment: string | null;
+        } | null;
         items: Array<{
             id: string;
             productId: string | null;
@@ -6175,6 +6422,11 @@ export type CancelContractResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        clientDispute: {
+            at: string;
+            reason: string;
+            comment: string | null;
+        } | null;
         items: Array<{
             id: string;
             productId: string | null;
@@ -7250,6 +7502,18 @@ export type GetTodayResponses = {
             amountKop: number;
             count: number;
         };
+        disputes: Array<{
+            contractId: string;
+            number: string;
+            client: {
+                lastName: string;
+                firstName: string;
+                phone: string | null;
+            };
+            reason: string;
+            comment: string | null;
+            at: string;
+        }>;
         setup: {
             tariffs: boolean;
             paymentDetails: boolean;

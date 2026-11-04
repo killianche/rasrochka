@@ -109,6 +109,17 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
         {card.confirmationMethod ? (
           <p className="text-small text-mute">{C.signedBy[card.confirmationMethod]}</p>
         ) : null}
+        {card.clientDispute && !card.confirmedByClient ? (
+          <FormAlert live={false}>
+            {C.disputed(
+              t.contracts.disputeReason[
+                card.clientDispute.reason as keyof typeof t.contracts.disputeReason
+              ] ?? card.clientDispute.reason,
+            )}
+            {card.clientDispute.comment ? ` «${card.clientDispute.comment}». ` : ". "}
+            {C.disputedNext}
+          </FormAlert>
+        ) : null}
         {card.overdueKop > 0 ? (
           <FormAlert live={false}>
             {t.contracts.list.overdue(formatRub(BigInt(card.overdueKop)))}

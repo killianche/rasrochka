@@ -567,3 +567,148 @@ describe("ревью E1.6а", () => {
     expect((await claim(buyer, id, 50_000)).statusCode).toBe(429);
   });
 });
+
+describe("подтверждение договора в приложении (E1.6г, D-081)", () => {
+  it("ждёт меня — первым; «Подтверждаю» = подпись с хэшем PDF; повтор — тот же ответ; кабинет видит", async () => {
+    const { owner, id, personId, phone } = await flow.awaitingContract();
+    const token = await flow.buyerLogin(personId, phone);
+    const home = (await flow.call(token, "GET", "/v1/me/contracts")).json();
+    expect(home.contracts[0]).toMatchObject({ id, status: "awaiting_signature", awaitsMe: true });
+
+    const card = await flow.call(token, "GET", `/v1/me/contracts/${id}`);
+    expect(card.statusCode, card.body).toBe(200);
+    const terms = card.json().terms;
+    expect(terms).toMatchObject({
+      shariaProfile: "shafii",
+      markupShareBp: null,
+      clauses: ["acceleration"],
+      guarantors: [],
+      confirmation: { isBuyer: true, confirmed: false, disputedAt: null },
+    });
+    expect(terms.confirmation.documentSha256).toMatch(/^[0-9a-f]{64}$/);
+    // Суммы — поля договора, те же, что в кабинете.
+    const staff = (await flow.call(owner.orgToken, "GET", `/v1/org/contracts/${id}`)).json();
+    expect(card.json().prices).toMatchObject({
+      cashPriceKop: staff.priceKop,
+      downPaymentKop: staff.downKop,
+      markupKop: staff.markupKop,
+      totalPriceKop: staff.totalKop,
+    });
+
+    // Чужой хэш — условия «не те», подписи нет.
+    const wrong = await flow.call(token, "POST", `/v1/me/contracts/${id}/confirm`, {
+      documentSha256: "a".repeat(64),
+    });
+    expect(wrong.statusCode, wrong.body).toBe(409);
+    expect(wrong.json().error.code).toBe("client.confirm_terms_changed");
+
+    const sha = terms.confirmation.documentSha256 as string;
+    const ok = await flow.call(token, "POST", `/v1/me/contracts/${id}/confirm`, {
+      documentSha256: sha,
+    });
+    expect(ok.statusCode, ok.body).toBe(200);
+    expect(ok.json()).toEqual({ already: false, method: "in_app" });
+    const again = await flow.call(token, "POST", `/v1/me/contracts/${id}/confirm`, {
+      documentSha256: sha,
+    });
+    expect(again.json()).toEqual({ already: true, method: "in_app" });
+
+    const { rows } = await t.adminPool.query(
+      "select method, document_sha256 from contract_signatures where contract_id = $1 and role = 'client'",
+      [id],
+    );
+    expect(rows).toEqual([{ method: "in_app", document_sha256: sha }]);
+    const after = (await flow.call(owner.orgToken, "GET", `/v1/org/contracts/${id}`)).json();
+    expect(after).toMatchObject({
+      confirmedByClient: true,
+      confirmationMethod: "in_app",
+      clientDispute: null,
+    });
+    expect(after.events.map((e: { type: string }) => e.type)).toContain(
+      "contract.client_confirmed",
+    );
+    // Магазин принимает взнос — договор начат, как после кода звонка.
+    const act = await flow.call(
+      owner.orgToken,
+      "POST",
+      `/v1/org/contracts/${id}/activate`,
+      { downPaymentMethod: "cash" },
+      key(),
+    );
+    expect(act.statusCode, act.body).toBe(200);
+    expect(act.json().status).toBe("active");
+    const later = (await flow.call(token, "GET", "/v1/me/contracts")).json();
+    expect(later.contracts.find((c: { id: string }) => c.id === id).awaitsMe).toBe(false);
+  });
+
+  it("«Это не я»: не подтверждает, магазин видит в «Сегодня» и карточке; подтвердить потом нельзя", async () => {
+    const { owner, id, personId, phone } = await flow.awaitingContract();
+    const token = await flow.buyerLogin(personId, phone);
+    const noText = await flow.call(token, "POST", `/v1/me/contracts/${id}/dispute`, {
+      reason: "other",
+    });
+    expect(noText.statusCode).toBe(400);
+    const res = await flow.call(token, "POST", `/v1/me/contracts/${id}/dispute`, {
+      reason: "not_me",
+      comment: "Я ничего не покупала",
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    expect(res.json()).toEqual({ already: false });
+    expect(
+      (
+        await flow.call(token, "POST", `/v1/me/contracts/${id}/dispute`, { reason: "not_me" })
+      ).json(),
+    ).toEqual({ already: true });
+
+    const card = (await flow.call(owner.orgToken, "GET", `/v1/org/contracts/${id}`)).json();
+    expect(card.confirmedByClient).toBe(false);
+    expect(card.clientDispute).toMatchObject({ reason: "not_me", comment: "Я ничего не покупала" });
+    expect(card.events.map((e: { type: string }) => e.type)).toContain("contract.client_disputed");
+    const todayRes = await flow.call(owner.orgToken, "GET", "/v1/org/today");
+    expect(todayRes.statusCode, todayRes.body).toBe(200);
+    expect(todayRes.json().disputes).toEqual([
+      expect.objectContaining({ contractId: id, reason: "not_me" }),
+    ]);
+
+    const sha = (await flow.call(token, "GET", `/v1/me/contracts/${id}`)).json().terms.confirmation
+      .documentSha256;
+    const confirm = await flow.call(token, "POST", `/v1/me/contracts/${id}/confirm`, {
+      documentSha256: sha,
+    });
+    expect(confirm.statusCode).toBe(409);
+    // Договор не начать без подтверждения: взнос не принимается.
+    const act = await flow.call(
+      owner.orgToken,
+      "POST",
+      `/v1/org/contracts/${id}/activate`,
+      { downPaymentMethod: "cash" },
+      key(),
+    );
+    expect(act.statusCode).not.toBe(200);
+  });
+
+  it("чужой договор и договор, где я поручитель, — 404; сотрудник — 403", async () => {
+    const mine = await flow.awaitingContract();
+    const other = await flow.awaitingContract();
+    const token = await flow.buyerLogin(mine.personId, mine.phone);
+    const sha = "b".repeat(64);
+    expect(
+      (
+        await flow.call(token, "POST", `/v1/me/contracts/${other.id}/confirm`, {
+          documentSha256: sha,
+        })
+      ).statusCode,
+    ).toBe(404);
+    expect(
+      (await flow.call(token, "POST", `/v1/me/contracts/${other.id}/dispute`, { reason: "not_me" }))
+        .statusCode,
+    ).toBe(404);
+    expect(
+      (
+        await flow.call(mine.owner.orgToken, "POST", `/v1/me/contracts/${mine.id}/confirm`, {
+          documentSha256: sha,
+        })
+      ).statusCode,
+    ).toBe(403);
+  });
+});

@@ -89,6 +89,14 @@ export const DEMO_BUYERS = {
     firstName: "Тимур",
     passport: { series: "0000", number: "100201" },
   },
+  /** Договор ждёт её подтверждения в приложении (E1.6г, D-081). */
+  akhilgova: {
+    phone: "+79380000107",
+    name: "Мадина Ахильгова",
+    lastName: "Ахильгова",
+    firstName: "Мадина",
+    passport: { series: "0000", number: "100107" },
+  },
 } satisfies Record<string, DemoBuyer>;
 
 export interface DemoBuyerTarget {
@@ -101,6 +109,7 @@ export const DEMO_BUYER_TARGETS: Record<DemoBuyerLogin, DemoBuyerTarget> = {
   "buyer-overdue": { buyer: DEMO_BUYERS.evloeva },
   "buyer-two-stores": { buyer: DEMO_BUYERS.kotiev },
   "buyer-closed": { buyer: DEMO_BUYERS.barakhoev },
+  "buyer-confirm": { buyer: DEMO_BUYERS.akhilgova },
   "buyer-new": { buyer: null },
 };
 

@@ -168,6 +168,17 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     params: { id: "contractA" },
     body: { amountKop: 100_000, method: "card_transfer", paidOn: "@today" },
   },
+  // E1.6г, D-081: подтвердить договор и «Это не я» — только свой (покупатель).
+  "POST /v1/me/contracts/{id}/confirm": {
+    guard: "client",
+    params: { id: "contractA" },
+    body: { documentSha256: "0".repeat(64) },
+  },
+  "POST /v1/me/contracts/{id}/dispute": {
+    guard: "client",
+    params: { id: "contractA" },
+    body: { reason: "not_me", comment: null },
+  },
 
   // ------------------------------------------------------------ админка
   "GET /v1/admin/overview": { guard: "platform" },

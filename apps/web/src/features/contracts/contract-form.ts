@@ -13,8 +13,10 @@ import {
 import {
   businessToday,
   CONTRACT_CLAUSES,
+  CONTRACT_CONFIRM_METHODS,
   CONTRACTS,
   type ContractClause,
+  type ContractConfirmMethod,
   defaultFirstDue,
   firstDueValid,
   isForbiddenGoods,
@@ -63,7 +65,7 @@ export interface WizardSearch {
   clauses?: string;
   draft?: string;
   step?: Step;
-  method?: "call" | "paper";
+  method?: ContractConfirmMethod;
 }
 
 const str = (v: unknown) =>
@@ -76,7 +78,9 @@ const int = (v: unknown) => {
 /** Адрес — ввод человека: всё лишнее отбрасывается, а не роняет экран. */
 export function validateWizardSearch(raw: Record<string, unknown>): WizardSearch {
   const step = STEPS.find((s) => s === raw.step);
-  const method = raw.method === "call" || raw.method === "paper" ? raw.method : undefined;
+  const method = (CONTRACT_CONFIRM_METHODS as readonly unknown[]).includes(raw.method)
+    ? (raw.method as ContractConfirmMethod)
+    : undefined;
   const out: WizardSearch = {};
   const set = <K extends keyof WizardSearch>(key: K, value: WizardSearch[K] | undefined) => {
     if (value !== undefined) out[key] = value;

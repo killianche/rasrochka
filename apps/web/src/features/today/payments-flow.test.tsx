@@ -58,6 +58,7 @@ const today = (over: object = {}) => ({
   dueToday: [row()],
   total: { amountKop: 0, count: 0 },
   setup: { tariffs: true, paymentDetails: true, products: true, clients: true, contracts: true },
+  disputes: [],
   ...over,
 });
 
@@ -67,6 +68,37 @@ beforeEach(() => {
 });
 
 describe("«Сегодня» и приём", () => {
+  it("«Это не я» в приложении — блок «Клиент не подтвердил» с причиной и звонком (D-081)", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.getToday).mockReturnValue(
+      sdkOk(
+        today({
+          dueToday: [],
+          disputes: [
+            {
+              contractId: "c-disputed",
+              number: "А-000009",
+              client: { lastName: "Ахильгова", firstName: "Мадина", phone: "+79380000107" },
+              reason: "not_me",
+              comment: "Я ничего не покупала",
+              at: "2026-11-05T09:00:00.000Z",
+            },
+          ],
+        }),
+      ),
+    );
+    renderApp("/today");
+    const block = await screen.findByRole("region", { name: /Клиент не подтвердил/ });
+    expect(
+      within(block).getByText(/«Это не я»: не оформлял эту рассрочку · А-000009/),
+    ).toBeInTheDocument();
+    expect(within(block).getByText("«Я ничего не покупала»")).toBeInTheDocument();
+    expect(within(block).getByRole("link", { name: /Позвонить: Мадина А\./ })).toHaveAttribute(
+      "href",
+      "tel:+79380000107",
+    );
+  });
+
   it("новый магазин: «Первые шаги» вместо «никто не должен платить» (цикл 6, В-1)", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.getToday).mockReturnValue(

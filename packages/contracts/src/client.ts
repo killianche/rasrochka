@@ -79,6 +79,8 @@ export const clientContractRowSchema = z.object({
   pendingKop: kop,
   activatedAt: isoDateTime.nullable(),
   closedAt: isoDateTime.nullable(),
+  /** Договор ждёт подтверждения этого человека в приложении (D-081) — первым на «Рассрочках». */
+  awaitsMe: z.boolean(),
 });
 
 export const clientContractsResponseSchema = z.object({
@@ -160,7 +162,45 @@ export const clientContractCardSchema = clientContractRowSchema.extend({
   ),
   payments: z.array(clientPaymentSchema),
   documents: z.array(z.object({ id: z.uuid(), kind: z.string(), createdAt: isoDateTime })),
+  /** Раскрытие условий (08 §1.2, E1.6г): то, что показывает экран подтверждения. */
+  terms: z.object({
+    shariaProfile: z.string(),
+    /** «= X % от цены товара» — только профиль «ДУМ ЧР 2026»; считает ядро на сервере. */
+    markupShareBp: z.int().nullable(),
+    clauses: z.array(z.string()),
+    guarantors: z.array(
+      z.object({ name: z.string(), relation: z.string().nullable(), status: z.string() }),
+    ),
+    confirmation: z.object({
+      /** Договор этого человека (не поручителя) — можно подтверждать. */
+      isBuyer: z.boolean(),
+      confirmed: z.boolean(),
+      method: z.enum(["otp", "in_app", "paper"]).nullable(),
+      confirmedAt: isoDateTime.nullable(),
+      disputedAt: isoDateTime.nullable(),
+      disputeReason: z.enum(CLIENT.disputeReasons).nullable(),
+      /** Хэш PDF условий — вернуть в «Подтверждаю»: подтверждаются именно эти условия. */
+      documentSha256: z.string().nullable(),
+    }),
+  }),
 });
+
+/** «Подтверждаю» (D-081): хэш PDF условий, которые человек видел. */
+export const clientConfirmBodySchema = z.object({
+  documentSha256: z.string().regex(/^[0-9a-f]{64}$/),
+});
+export const clientConfirmResponseSchema = z.object({
+  /** Подтверждено раньше (повтор нажатия) — тот же результат. */
+  already: z.boolean(),
+  method: z.enum(["otp", "in_app", "paper"]).nullable(),
+});
+
+/** «Это не я» (D-081): причина из CLIENT.disputeReasons; «другое» — с текстом. */
+export const clientDisputeBodySchema = z.object({
+  reason: z.enum(CLIENT.disputeReasons),
+  comment: z.string().max(CLIENT.disputeCommentMax).nullable().optional(),
+});
+export const clientDisputeResponseSchema = z.object({ already: z.boolean() });
 
 export const clientPaymentsResponseSchema = z.object({
   /** Неоплаченные строки графика до CLIENT.upcomingDays вперёд, включая просроченные. */

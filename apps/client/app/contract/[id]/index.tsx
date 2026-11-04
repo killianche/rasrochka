@@ -11,6 +11,7 @@ import {
   icons,
   LinkButton,
   ListRow,
+  NoticePlate,
   OverduePlate,
   ProgressLine,
   Screen,
@@ -77,6 +78,28 @@ function Contract({ c }: { c: MyContract }) {
           {t.buyer.home.progress(c.installmentsPaid, c.installmentsCount)}
         </AppText>
       </Card>
+
+      {c.terms.confirmation.isBuyer &&
+      c.status === "awaiting_signature" &&
+      !c.terms.confirmation.confirmed ? (
+        c.terms.confirmation.disputedAt !== null ? (
+          <NoticePlate
+            tone="danger"
+            title={t.buyer.confirm.disputedTitle}
+            text={t.buyer.confirm.disputedText}
+          />
+        ) : (
+          <NoticePlate
+            title={t.buyer.confirm.awaitingTitle}
+            text={t.buyer.confirm.awaitingText(c.store.name)}
+          >
+            <Button
+              title={t.buyer.confirm.open}
+              onPress={() => router.push(`/contract/${c.id}/confirm`)}
+            />
+          </NoticePlate>
+        )
+      ) : null}
 
       {c.overdueKop > 0 ? (
         <OverduePlate
