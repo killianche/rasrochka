@@ -32,10 +32,11 @@ describe("buildTokensCss", () => {
   it("общие шкалы: отступы, радиусы, шрифт, движение, материал", () => {
     expect(css).toContain("--space-md: 14px;");
     expect(css).toContain("--radius-full: 9999px;");
-    expect(css).toContain("--font-size-display: 48px;");
-    expect(css).toContain("--line-height-display: 48px;");
+    // Шрифт — в rem: растёт с размером шрифта в настройках браузера.
+    expect(css).toContain("--font-size-display: 3rem;");
+    expect(css).toContain("--line-height-display: 3rem;");
     expect(css).toContain("--font-weight-body-strong: 600;");
-    expect(css).toContain("--letter-spacing-display: -0.48px;");
+    expect(css).toContain("--letter-spacing-display: -0.03rem;");
     expect(css).toContain('--font-sans: "Inter"');
     expect(css).toContain("--ease: cubic-bezier(0.16, 1, 0.3, 1);");
     expect(css).toContain("--duration-rise: 420ms;");

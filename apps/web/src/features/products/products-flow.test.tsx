@@ -402,7 +402,12 @@ describe("товары", () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "cashier" })));
     vi.mocked(api.getProduct).mockReturnValue(sdkOk(product()));
     renderApp(`/products/${product().id}`);
-    expect(await screen.findByLabelText("Название", {}, SLOW)).toBeDisabled();
+    // Карточка, а не серая форма: полей ввода нет, платёж по срокам — на виду.
+    expect(
+      await screen.findByRole("heading", { level: 1, name: product().title }, SLOW),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Платёж в месяц" })).toBeInTheDocument();
     expect(
       screen.getByText("Менять товары могут владелец магазина и продавец."),
     ).toBeInTheDocument();

@@ -65,7 +65,7 @@ function Frame({
   return (
     <div className="min-h-dvh bg-canvas text-ink lg:grid lg:grid-cols-[var(--spacing-sidebar)_minmax(0,1fr)]">
       {sidebar}
-      <main className="min-w-0 px-lg py-xl sm:px-xxl lg:py-xxl">
+      <main className="min-w-0 px-lg pt-xl pb-[calc(var(--space-xl)+var(--bottom-bar))] sm:px-xxl lg:py-xxl">
         <div className="flex w-full max-w-content flex-col gap-xl">
           <OfflineBanner {...(dataUpdatedAt === undefined ? {} : { dataUpdatedAt })} />
           {children}

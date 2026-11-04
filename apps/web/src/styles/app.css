@@ -153,7 +153,13 @@
     text-rendering: optimizeLegibility;
     /* Нижняя панель действий (sticky) не закрывает поле или кнопку, к которой
        прокрутили фокусом или ссылкой: WCAG 2.4.11 «фокус не скрыт». */
-    scroll-padding-bottom: calc(var(--size-touch) + 2 * var(--space-xl));
+    scroll-padding-top: var(--top-bar);
+    scroll-padding-bottom: calc(var(--size-touch) + 2 * var(--space-xl) + var(--bottom-bar));
+    /* Шапка и нижняя панель разделов телефона (sidebar.tsx) меряют себя сами и
+       пишут высоту сюда: над нижней встают панели действий экранов, под
+       верхнюю не уходит фокус. Нет панелей (широкий экран, загрузка) — 0. */
+    --top-bar: 0px;
+    --bottom-bar: 0px;
   }
 
   body {

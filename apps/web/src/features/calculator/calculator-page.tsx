@@ -735,10 +735,18 @@ function ClientView({
             Закрыть
           </Button>
         </div>
+        {/* Покупатель первым делом спрашивает «сколько сейчас и сколько потом» (Долями, Сплит). */}
         <div className="flex flex-col gap-xs">
-          <p className="text-heading text-mute">Платёж в месяц</p>
+          <p className="text-heading text-mute">
+            Платёж в месяц · {quote.termMonths} {monthsWord(quote.termMonths)}
+          </p>
           <p className="text-display tabular">{formatRub(quote.regular)}</p>
           <p className="text-heading tabular">{paymentsLine(quote)}</p>
+          <p className="text-heading tabular">
+            {quote.down > 0n
+              ? `Сегодня — первый взнос ${formatRub(quote.down)}`
+              : "Без первого взноса"}
+          </p>
         </div>
         <dl className="flex flex-col text-heading">
           {line("Цена товара", formatRub(quote.price))}

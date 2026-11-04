@@ -382,6 +382,14 @@ function ColumnsStep({
 
 const LEVEL_ICON = { error: CircleAlert, warning: TriangleAlert, info: Info } as const;
 
+function linesWord(n: number): string {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return "строка";
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "строки";
+  return "строк";
+}
+
 function rowsText(rows: number[], count: number): string {
   if (rows.length === 0) return "";
   if (count === 1) return `Строка ${rows[0]}`;
@@ -461,8 +469,12 @@ function CheckStep({
                   <div className="flex min-w-0 flex-col gap-xxs">
                     <p className="text-body">
                       {issue.text}
-                      {issue.count > 0 ? (
-                        <span className="text-mute"> — {nf.format(issue.count)}</span>
+                      {/* Одна строка — её номер ниже; «— 1» без слова читалось как часть текста. */}
+                      {issue.count > 1 ? (
+                        <span className="text-mute">
+                          {" "}
+                          — {nf.format(issue.count)} {linesWord(issue.count)}
+                        </span>
                       ) : null}
                     </p>
                     {issue.rows.length > 0 ? (
@@ -509,7 +521,7 @@ function CheckStep({
         </Card>
       ) : null}
       {/* Внизу — только главное действие: на телефоне панель не закрывает экран. */}
-      <div className="sticky bottom-0 z-10 -mx-lg flex flex-wrap items-center justify-end gap-md border-t border-hairline bg-canvas px-lg py-md sm:-mx-xxl sm:px-xxl">
+      <div className="sticky bottom-(--bottom-bar) z-10 -mx-lg flex flex-wrap items-center justify-end gap-md border-t border-hairline bg-canvas px-lg py-md sm:-mx-xxl sm:px-xxl">
         <div className="flex w-full flex-col items-stretch gap-xxs sm:w-auto sm:items-end">
           <Button
             disabled={ready <= 0 || apply.isPending}

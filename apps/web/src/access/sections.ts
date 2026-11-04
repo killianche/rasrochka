@@ -72,9 +72,17 @@ export interface Section {
   area: "cabinet" | "admin";
   path: string;
   title: string;
+  /** Подпись в нижней панели телефона, если title не помещается. */
+  shortTitle?: string;
   icon: LucideIcon;
   /** Честное пустое состояние: что здесь появится. */
   empty: { title: string; text: string };
+  /**
+   * Раздела ещё нет (будущий этап плана): в меню — метка «скоро», на странице —
+   * что появится и где работать сейчас, а не «пока нет», будто раздел готов.
+   * Адрес раздела уже настоящий — закладки и ссылки не сломаются.
+   */
+  soon?: string;
   /** Роли магазина с доступом; для админки не используется. */
   roles?: readonly OrgRole[];
 }
@@ -90,6 +98,7 @@ export const SECTIONS: readonly Section[] = [
     title: "Сегодня",
     icon: CalendarDays,
     roles: EVERY_ROLE,
+    soon: "Платежи на сегодня, просрочка и сообщения клиентов об оплате появятся вместе с договорами.",
     empty: {
       title: "На сегодня ничего нет",
       text: "Здесь появятся платежи, которые ждём сегодня, просрочка и сообщения клиентов об оплате.",
@@ -114,6 +123,7 @@ export const SECTIONS: readonly Section[] = [
     title: "Договоры",
     icon: FileText,
     roles: EVERY_ROLE,
+    soon: "Оформление договора, график платежей и приём оплат — следующие этапы. Пока посчитайте платёж в калькуляторе.",
     empty: {
       title: "Договоров пока нет",
       text: "Здесь появятся договоры рассрочки, оформленные в магазине: остаток, следующий платёж и статус.",
@@ -138,6 +148,7 @@ export const SECTIONS: readonly Section[] = [
     title: "Клиенты",
     icon: Users,
     roles: EVERY_ROLE,
+    soon: "Карточки покупателей с поиском по ФИО и телефону появятся следующим этапом, вместе с оформлением договора.",
     empty: {
       title: "Клиентов пока нет",
       text: "Здесь появятся покупатели, с которыми магазин оформил рассрочку. Искать можно будет по ФИО, телефону и номеру договора.",
@@ -148,6 +159,7 @@ export const SECTIONS: readonly Section[] = [
     area: "cabinet",
     path: "/tariffs",
     title: "Условия рассрочки",
+    shortTitle: "Условия",
     icon: Tags,
     roles: OWNER_ONLY,
     empty: {
@@ -162,6 +174,7 @@ export const SECTIONS: readonly Section[] = [
     title: "Сотрудники",
     icon: IdCard,
     roles: OWNER_ONLY,
+    soon: "Приглашать продавцов и кассиров по номеру можно будет после договоров и платежей.",
     empty: {
       title: "Сотрудников пока нет",
       text: "Здесь появятся продавцы и кассиры, которых вы пригласите по номеру телефона.",
@@ -174,6 +187,7 @@ export const SECTIONS: readonly Section[] = [
     title: "Отчёты",
     icon: ChartColumn,
     roles: EVERY_ROLE,
+    soon: "Портфель, поступления и просрочка появятся, когда в магазине будут договоры.",
     empty: {
       title: "Отчётов пока нет",
       text: "Здесь появятся портфель, поступления и просрочка по срокам — когда в магазине будут договоры.",
@@ -196,6 +210,7 @@ export const SECTIONS: readonly Section[] = [
     path: "/admin/people",
     title: "Поиск людей",
     icon: UserSearch,
+    soon: "Поиск человека по телефону, ФИО или номеру договора с записью в аудит появится вместе с разделом «Клиенты».",
     empty: {
       title: "Здесь будет поиск людей",
       text: "Найти человека можно будет по телефону, ФИО или номеру договора. Каждый поиск записывается в аудит.",
@@ -207,6 +222,7 @@ export const SECTIONS: readonly Section[] = [
     path: "/admin/notifications",
     title: "Журнал уведомлений",
     icon: Bell,
+    soon: "Журнал push и SMS появится вместе с напоминаниями клиентам.",
     empty: {
       title: "Отправок пока нет",
       text: "Здесь появятся отправленные push и SMS: кому, когда, доставлено ли и сколько стоило.",
@@ -246,8 +262,26 @@ export function visibleSections(viewer: Viewer): { cabinet: Section[]; admin: Se
   };
 }
 
-/** Куда вести после входа: первый доступный раздел; кабинет магазина — раньше админки. */
+/**
+ * Куда вести после входа: первый доступный готовый раздел (не «скоро»);
+ * кабинет магазина — раньше админки.
+ */
 export function homePath(viewer: Viewer): string | null {
   const { cabinet, admin } = visibleSections(viewer);
-  return (cabinet[0] ?? admin[0])?.path ?? null;
+  const ready = (list: Section[]) => list.find((s) => s.soon === undefined);
+  return (ready(cabinet) ?? ready(admin) ?? cabinet[0] ?? admin[0])?.path ?? null;
+}
+
+const ROLE_DATIVE: Record<OrgRole, string> = {
+  owner: "владельцу",
+  manager: "продавцу",
+  cashier: "кассиру",
+  viewer: "наблюдателю",
+};
+
+/** Кому из сотрудников магазина открыт раздел — «владельцу и продавцу». */
+export function rolesText(roles: readonly OrgRole[]): string {
+  const names = roles.map((r) => ROLE_DATIVE[r]);
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} и ${names.at(-1)}`;
 }

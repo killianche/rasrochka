@@ -1,12 +1,16 @@
 // Нет прав — объясняем, чей это раздел и куда идти, а не пустая страница (08 §5).
 import { Link } from "@tanstack/react-router";
 import { Lock, Store } from "lucide-react";
-import { homePath, SECTIONS, type Section } from "@/access/sections";
+import { homePath, rolesText, SECTIONS, type Section } from "@/access/sections";
 import { StateCard } from "@/components/states/state-card";
 import { buttonVariants } from "@/components/ui/button";
 import { useMe } from "@/features/shell/me-context";
 
-export function NoAccess({ section }: { section?: Section }) {
+/**
+ * reason — когда раздел открыт, а нельзя одно действие в нём (например,
+ * добавить товар наблюдателю): говорим про действие, а не про весь раздел.
+ */
+export function NoAccess({ section, reason }: { section?: Section; reason?: string }) {
   const me = useMe();
   const home = homePath(me);
   const homeSection = SECTIONS.find((s) => s.path === home);
@@ -16,15 +20,18 @@ export function NoAccess({ section }: { section?: Section }) {
 
   let text: string;
   if (canRegister) {
-    text = `Зарегистрируйте свой магазин. Если вы сотрудник — попросите владельца пригласить вас по номеру, затем войдите снова.`;
+    // Приглашать сотрудников по номеру магазин ещё не может (раздел «Сотрудники» — скоро).
+    text = `Зарегистрируйте свой магазин. Если вы сотрудник магазина — приглашение сотрудников по номеру скоро появится.`;
   } else if (section === undefined) {
-    text = `Ваш номер не привязан ни к одному магазину. Попросите владельца пригласить вас по номеру, затем войдите снова.`;
+    text = `Ваш номер не привязан ни к одному магазину. Приглашение сотрудников по номеру скоро появится.`;
   } else if (section.area === "admin") {
     text = `Раздел «${section.title}» — для администраторов платформы.`;
   } else if (me.activeOrg === null) {
     text = `Раздел «${section.title}» — для сотрудников магазина, а магазин не выбран.`;
   } else {
-    text = `Раздел «${section.title}» доступен только владельцу магазина. Если он нужен вам для работы, попросите владельца сменить вашу роль.`;
+    const who = rolesText(section.roles ?? []);
+    const what = reason ?? `Раздел «${section.title}» доступен только ${who} магазина.`;
+    text = what;
   }
 
   return (

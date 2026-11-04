@@ -27,16 +27,21 @@ export function toCssVariables(theme: ThemeName): string {
   return lines.join("\n");
 }
 
+/** Пиксели макета → rem от 16 px по умолчанию браузера (48 → 3rem). */
+const rem = (px: number): string => (px === 0 ? "0" : `${px / 16}rem`);
+
 /** Шкалы, одинаковые в обеих темах. */
 function sharedVariables(): string[] {
   const lines = [`--font-sans: ${webFontStack};`];
   for (const [name, style] of Object.entries(typography)) {
     const key = kebab(name);
     lines.push(
-      `--font-size-${key}: ${style.fontSize}px;`,
-      `--line-height-${key}: ${style.lineHeight}px;`,
+      // Кегль и интерлиньяж — в rem (px / 16): текст растёт вместе с размером
+      // шрифта в настройках браузера и системы, а не только с масштабом страницы.
+      `--font-size-${key}: ${rem(style.fontSize)};`,
+      `--line-height-${key}: ${rem(style.lineHeight)};`,
       `--font-weight-${key}: ${style.fontWeight};`,
-      `--letter-spacing-${key}: ${style.letterSpacing}px;`,
+      `--letter-spacing-${key}: ${rem(style.letterSpacing)};`,
     );
   }
   for (const [name, value] of Object.entries(space)) lines.push(`--space-${name}: ${value}px;`);

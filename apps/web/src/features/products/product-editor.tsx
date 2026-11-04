@@ -66,7 +66,14 @@ class PhotosLeft extends Error {
 export function ProductEditorPage({ id }: { id?: string }) {
   const canEdit = useCanEditProducts();
   if (id !== undefined) return <ExistingProduct id={id} readOnly={!canEdit} />;
-  if (!canEdit) return <NoAccess section={sectionById("products")} />;
+  if (!canEdit) {
+    return (
+      <NoAccess
+        section={sectionById("products")}
+        reason="Добавлять и менять товары могут владелец магазина и продавец."
+      />
+    );
+  }
   return <NewProduct />;
 }
 
@@ -105,6 +112,8 @@ function ExistingProduct({ id, readOnly }: { id: string; readOnly: boolean }) {
     [product.data],
   );
   if ((fresh || shown) && product.data !== undefined && initial !== null) {
+    // Кассир и наблюдатель товар не меняют: им нужна карточка, а не серая форма.
+    if (readOnly) return <ProductView product={product.data} />;
     return (
       <ProductEditor
         key={product.data.id}
@@ -124,6 +133,87 @@ function ExistingProduct({ id, readOnly }: { id: string; readOnly: boolean }) {
     );
   }
   return <PageSkeleton />;
+}
+
+// ------------------------------------------------------------------ просмотр
+
+/**
+ * Карточка для тех, кто товар не меняет (кассир, наблюдатель): фото, цена и
+ * платёж по срокам — сверху, без полей ввода и подсказок «как заполнить».
+ */
+function ProductView({ product }: { product: ProductDto }) {
+  const tariffs = useQuery(tariffsQueryOptions());
+  const stock = STOCK_OPTIONS.find((o) => o.value === product.stockStatus)?.label;
+  const facts: Array<[string, string]> = [
+    ["Наличие", stock ?? ""],
+    ["Артикул", product.sku ?? ""],
+    ["Штрихкод", product.barcode ?? ""],
+  ];
+  return (
+    <div className="flex flex-col gap-xl">
+      <div className="flex flex-col gap-xxs">
+        <Link
+          to={sectionById("products").path}
+          className="flex min-h-touch w-fit items-center gap-xs text-small text-mute hover:text-ink"
+        >
+          <ArrowLeft className="size-icon-sm" aria-hidden="true" />
+          Товары
+        </Link>
+        <h1 className="text-title">{product.title}</h1>
+        <p className="text-heading tabular">{formatRub(BigInt(product.priceKop))}</p>
+        {product.archived ? (
+          <p className="text-small text-mute">В архиве</p>
+        ) : product.status === "hidden" ? (
+          <p className="text-small text-mute">Скрыт из продажи</p>
+        ) : null}
+      </div>
+      <div className="grid items-start gap-xl lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
+        <div className="flex min-w-0 flex-col gap-lg">
+          {product.photos.length > 0 ? (
+            <ul className="flex gap-sm overflow-x-auto" aria-label="Фото">
+              {product.photos.map((photo, index) => (
+                <li key={photo.fileId} className="shrink-0">
+                  <img
+                    src={fileUrl(index === 0 ? photo.url : photo.thumbUrl)}
+                    alt={index === 0 ? product.title : ""}
+                    className={`rounded-lg bg-surface object-contain ${index === 0 ? "size-[280px]" : "size-[120px]"}`}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <MiniCalculator
+            priceKop={product.priceKop}
+            enabled={product.installmentEnabled}
+            tariffs={tariffs.data}
+            tariffsError={tariffs.isError}
+            onRetry={() => void tariffs.refetch()}
+            productTariffIds={product.tariffIds}
+            productId={product.id}
+          />
+        </div>
+        <Card title="О товаре">
+          <dl className="flex flex-col">
+            {facts
+              .filter(([, value]) => value !== "")
+              .map(([label, value]) => (
+                <div
+                  key={label}
+                  className="flex items-baseline justify-between gap-lg border-t border-hairline py-sm first:border-t-0"
+                >
+                  <dt className="text-small text-mute">{label}</dt>
+                  <dd className="text-body tabular">{value}</dd>
+                </div>
+              ))}
+          </dl>
+          {product.description ? (
+            <p className="text-body whitespace-pre-line">{product.description}</p>
+          ) : null}
+          <p className="text-small text-mute">Менять товары могут владелец магазина и продавец.</p>
+        </Card>
+      </div>
+    </div>
+  );
 }
 
 // ------------------------------------------------------------------ форма
@@ -470,7 +560,7 @@ function ProductEditor({
       </div>
 
       {readOnly ? null : (
-        <div className="sticky bottom-0 z-10 -mx-lg flex flex-wrap items-center justify-between gap-md border-t border-hairline bg-canvas px-lg py-md sm:-mx-xxl sm:px-xxl">
+        <div className="sticky bottom-(--bottom-bar) z-10 -mx-lg flex flex-wrap items-center justify-between gap-md border-t border-hairline bg-canvas px-lg py-md sm:-mx-xxl sm:px-xxl">
           <div className="min-w-0 flex-1">
             {general ? (
               <FormAlert>{general}</FormAlert>

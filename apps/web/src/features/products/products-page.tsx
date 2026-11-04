@@ -169,8 +169,12 @@ export function ProductsPage() {
               <Plus aria-hidden="true" />
               Добавить товар
             </Link>
+            {/* На телефоне — в меню «Excel»: три кнопки строкой не помещаются и отодвигают список. */}
             {isOwner ? (
-              <Link to="/products/import" className={buttonVariants({ variant: "soft" })}>
+              <Link
+                to="/products/import"
+                className={buttonVariants({ variant: "soft", className: "max-sm:hidden" })}
+              >
                 Загрузить из Excel
               </Link>
             ) : null}
@@ -314,7 +318,23 @@ function MoreMenu() {
   const download = useMutation({ mutationFn: (run: () => Promise<void>) => run() });
   return (
     <div className="flex flex-col items-end gap-xxs">
-      <Menu label="Excel и фото" disabled={download.isPending}>
+      <Menu
+        label={
+          <>
+            <span className="sm:hidden">Excel</span>
+            <span className="max-sm:hidden">Excel и фото</span>
+          </>
+        }
+        disabled={download.isPending}
+      >
+        {isOwner ? (
+          <DropdownMenuItem
+            className="sm:hidden"
+            onSelect={() => void navigate({ to: "/products/import" })}
+          >
+            Загрузить из Excel
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuItem onSelect={() => download.mutate(downloadExport)}>
           Выгрузить товары в Excel
         </DropdownMenuItem>
@@ -595,7 +615,8 @@ function ProductRow({
               )}
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-body-strong">{product.title}</span>
+              {/* Две строки, а не одна: на телефоне «Наушники Ар…» не узнать. */}
+              <span className="line-clamp-2 text-body-strong">{product.title}</span>
               <span className="flex min-w-0 items-center gap-x-sm overflow-hidden whitespace-nowrap text-small text-mute">
                 <span className="truncate tabular">Арт. {product.sku}</span>
                 {product.status === "hidden" ? <Badge>Скрыт</Badge> : null}
@@ -842,7 +863,7 @@ function BottomBar({
     <div
       ref={barRef}
       tabIndex={barRef ? -1 : undefined}
-      className="sticky bottom-0 z-10 -mx-lg mt-lg flex flex-wrap items-center gap-sm border-t border-hairline bg-canvas px-lg py-md sm:-mx-xxl sm:px-xxl"
+      className="sticky bottom-(--bottom-bar) z-10 -mx-lg mt-lg flex flex-wrap items-center gap-sm border-t border-hairline bg-canvas px-lg py-md sm:-mx-xxl sm:px-xxl"
     >
       {children}
     </div>
@@ -974,7 +995,7 @@ function Menu({
   disabled,
   children,
 }: {
-  label: string;
+  label: ReactNode;
   disabled: boolean;
   children: ReactNode;
 }) {

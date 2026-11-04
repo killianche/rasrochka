@@ -21,7 +21,9 @@ log() { printf '\n== %s\n' "$*"; }
 
 log "1. снимок рабочей копии → $REL"
 mkdir -p "$REL"
+# Удалённые, но ещё не закоммиченные файлы git тоже перечисляет — их пропускаем.
 git -C "$REPO" ls-files -z -co --exclude-standard \
+  | (cd "$REPO" && while IFS= read -r -d '' f; do [[ -e $f ]] && printf '%s\0' "$f"; done) \
   | (cd "$REPO" && tar --null -T - -cf -) | tar -xf - -C "$REL"
 printf '%s\n' "$ID" > "$REL/RELEASE"
 

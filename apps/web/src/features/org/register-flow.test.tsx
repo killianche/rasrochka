@@ -46,7 +46,7 @@ describe("регистрация магазина", () => {
     await user.click(screen.getByRole("button", { name: "Зарегистрировать" }));
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Сегодня" }, { timeout: 3000 }),
+      await screen.findByRole("heading", { level: 1, name: "Калькулятор" }, { timeout: 3000 }),
     ).toBeInTheDocument();
     expect(api.registerOrg).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -91,7 +91,7 @@ describe("регистрация магазина", () => {
     await user.click(screen.getByRole("button", { name: "Зарегистрировать" }));
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Сегодня" }, { timeout: 3000 }),
+      await screen.findByRole("heading", { level: 1, name: "Калькулятор" }, { timeout: 3000 }),
     ).toBeInTheDocument();
     expect(api.registerOrg).toHaveBeenCalledTimes(1);
     expect(api.switchOrg).toHaveBeenCalledTimes(2);

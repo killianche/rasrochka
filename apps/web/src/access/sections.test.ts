@@ -68,10 +68,10 @@ describe("доступ к разделу по адресу", () => {
 });
 
 describe("стартовая страница после входа", () => {
-  it("сотрудник — «Сегодня», админ без магазина — магазины на проверке", () => {
-    expect(homePath(seller)).toBe("/today");
+  it("сотрудник — первый готовый раздел «Калькулятор» («Сегодня» ещё «скоро»), админ — магазины", () => {
+    expect(homePath(seller)).toBe("/calculator");
     expect(homePath(admin)).toBe("/admin/orgs");
-    expect(homePath(adminWithShop)).toBe("/today");
+    expect(homePath(adminWithShop)).toBe("/calculator");
   });
 
   it("если доступных разделов нет — null (экран «Нет доступа»)", () => {

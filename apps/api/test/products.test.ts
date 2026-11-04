@@ -333,9 +333,14 @@ describe("фото", () => {
     const thumb = await app.inject({ method: "GET", url: photo.thumbUrl });
     expect(thumb.headers["content-type"]).toBe("image/webp");
     // Подделанная подпись и чужой id с той же подписью — «нет файла».
-    expect(
-      (await app.inject({ method: "GET", url: photo.url.replace(/sig=./, "sig=Z") })).statusCode,
-    ).toBe(404);
+    // Первый знак подписи меняется на другой: замена на постоянный «Z» не
+    // портила подпись, которая сама начиналась с «Z» (1 из 64 — тест мигал).
+    const forged = photo.url.replace(
+      /sig=(.)/,
+      (_: string, c: string) => `sig=${c === "Z" ? "Y" : "Z"}`,
+    );
+    expect(forged).not.toBe(photo.url);
+    expect((await app.inject({ method: "GET", url: forged })).statusCode).toBe(404);
     const otherId = photo.thumbUrl.split("?")[0];
     expect(
       (await app.inject({ method: "GET", url: `${otherId}?${photo.url.split("?")[1]}` }))

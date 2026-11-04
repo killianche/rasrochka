@@ -47,7 +47,7 @@ describe("вход по коду", () => {
     await user.type(await codeField(), "123456");
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Сегодня" }, { timeout: 3000 }),
+      await screen.findByRole("heading", { level: 1, name: "Калькулятор" }, { timeout: 3000 }),
     ).toBeInTheDocument();
     expect(api.verifyOtp).toHaveBeenCalledWith(
       expect.objectContaining({ body: { otpId: OTP_ID, code: "123456", app: "business" } }),

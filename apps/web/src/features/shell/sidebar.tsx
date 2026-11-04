@@ -1,9 +1,11 @@
 // Боковое меню (08 §3): магазин и роль сверху, разделы по ролям, внизу тема и
 // выход. Активный раздел — brand-soft (09 §4: цвет бренда у выбранного).
-// Уже lg (телефон, узкое окно) меню становится шапкой: разделы — строкой с
-// прокруткой, тема и выход — одной строкой, чтобы раздел был виден сразу.
-import { Link } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
+// Уже lg (телефон, узкое окно) — как в Kaspi Магазин, Ozon Seller и Revolut:
+// сверху одна строка с магазином, разделы — нижней панелью (три готовых +
+// «Ещё»), тема и выход — в «Ещё». Заголовок раздела виден сразу под шапкой.
+import { Link, useRouterState } from "@tanstack/react-router";
+import { LogOut, Menu, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import { type Section, visibleSections } from "@/access/sections";
 import { signOut } from "@/api/adapter";
 import { ThemeSwitch } from "@/components/theme-switch";
@@ -11,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Wordmark } from "@/components/wordmark";
 import { formatPhone, parsePhoneInput } from "@/lib/phone";
 import { cn } from "@/lib/utils";
+import { useWideScreen } from "@/lib/wide-screen";
 import { useMe } from "./me-context";
 import { OrgSwitcher } from "./org-switcher";
 
@@ -62,6 +65,10 @@ function SidebarFooter({ phone }: { phone?: string }) {
 }
 
 export function Sidebar() {
+  return useWideScreen() ? <DesktopSidebar /> : <MobileBars />;
+}
+
+function DesktopSidebar() {
   const me = useMe();
   const { cabinet, admin } = visibleSections(me);
   const both = cabinet.length > 0 && admin.length > 0;
@@ -70,10 +77,7 @@ export function Sidebar() {
     <aside className={asideClass}>
       <SidebarWordmark />
       <OrgSwitcher />
-      <nav
-        aria-label="Разделы"
-        className="flex gap-xl max-lg:gap-xxs max-lg:overflow-x-auto lg:flex-col"
-      >
+      <nav aria-label="Разделы" className="flex flex-col gap-xl">
         {cabinet.length > 0 ? (
           <NavGroup label={both ? "Магазин" : undefined} sections={cabinet} />
         ) : null}
@@ -86,27 +90,208 @@ export function Sidebar() {
   );
 }
 
-function NavGroup({ label, sections }: { label: string | undefined; sections: Section[] }) {
+/** Метка будущего раздела: честно «скоро», а не «пока нет», будто он работает. */
+function SoonBadge() {
+  return (
+    <span className="ml-auto shrink-0 rounded-full bg-surface-pressed px-sm py-xxs text-caption text-mute">
+      скоро
+    </span>
+  );
+}
+
+function NavGroup({
+  label,
+  sections,
+  onNavigate,
+}: {
+  label: string | undefined;
+  sections: Section[];
+  onNavigate?: () => void;
+}) {
   return (
     <div className="flex flex-col gap-xxs">
-      {label ? <p className="px-md pb-xxs text-small text-mute max-lg:hidden">{label}</p> : null}
-      <ul className="flex gap-xxs lg:flex-col">
-        {sections.map(({ id, path, title, icon: Icon }) => (
-          <li key={id} className="max-lg:shrink-0">
+      {label ? <p className="px-md pb-xxs text-small text-mute">{label}</p> : null}
+      <ul className="flex flex-col gap-xxs">
+        {sections.map(({ id, path, title, icon: Icon, soon }) => (
+          <li key={id}>
             <Link
               to={path}
+              onClick={onNavigate}
               className={cn(
                 itemClass,
                 "aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand-soft-ink",
               )}
             >
               <Icon className="size-icon-md shrink-0" aria-hidden="true" />
-              <span className="whitespace-nowrap lg:truncate">{title}</span>
+              <span className="truncate">{title}</span>
+              {/* Пробел — чтобы диктор читал «Договоры скоро», а не «Договорыскоро». */}
+              {soon !== undefined ? (
+                <>
+                  {" "}
+                  <SoonBadge />
+                </>
+              ) : null}
             </Link>
           </li>
         ))}
       </ul>
     </div>
+  );
+}
+
+/** Сколько разделов в нижней панели телефона; остальное — в «Ещё». */
+const TAB_COUNT = 3;
+
+const tabClass = [
+  "flex min-h-touch min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-xxs rounded-md px-xxs py-xs text-caption text-mute",
+  "transition-colors duration-(--duration-press) ease-premium",
+  "aria-[current=page]:text-brand data-[active=true]:text-brand",
+].join(" ");
+
+/** Телефон: магазин сверху, нижняя панель с готовыми разделами и «Ещё». */
+function MobileBars() {
+  const me = useMe();
+  const { cabinet, admin } = visibleSections(me);
+  const both = cabinet.length > 0 && admin.length > 0;
+  const all = [...cabinet, ...admin];
+  const tabs = all.filter((section) => section.soon === undefined).slice(0, TAB_COUNT);
+  const [open, setOpen] = useState(false);
+  const moreButton = useRef<HTMLButtonElement>(null);
+  const header = useBarHeight<HTMLElement>("--top-bar");
+  const bar = useBarHeight<HTMLElement>("--bottom-bar");
+  const close = () => {
+    setOpen(false);
+    // Фокус — обратно на «Ещё» (Safari не ставит фокус на кнопку по нажатию).
+    moreButton.current?.focus();
+  };
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const inTabs = tabs.some((t) => pathname === t.path || pathname.startsWith(`${t.path}/`));
+
+  return (
+    <>
+      <header
+        ref={header}
+        className="sticky top-0 z-20 border-b border-hairline bg-canvas px-lg py-xs"
+      >
+        <OrgSwitcher compact />
+      </header>
+      <nav
+        ref={bar}
+        aria-label="Разделы"
+        className="fixed inset-x-0 bottom-0 z-20 flex gap-xxs border-t border-hairline bg-canvas px-xs pt-xxs pb-[max(var(--space-xxs),env(safe-area-inset-bottom))]"
+      >
+        {tabs.map(({ id, path, title, shortTitle, icon: Icon }) => (
+          <Link key={id} to={path} className={tabClass} aria-label={title}>
+            <Icon className="size-icon-md shrink-0" aria-hidden="true" />
+            <span className="max-w-full truncate">{shortTitle ?? title}</span>
+          </Link>
+        ))}
+        <button
+          ref={moreButton}
+          type="button"
+          className={tabClass}
+          data-active={!inTabs}
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+        >
+          <Menu className="size-icon-md shrink-0" aria-hidden="true" />
+          <span>Ещё</span>
+        </button>
+      </nav>
+      {open ? (
+        <MoreSheet onClose={close}>
+          {cabinet.length > 0 ? (
+            <NavGroup label={both ? "Магазин" : undefined} sections={cabinet} onNavigate={close} />
+          ) : null}
+          {admin.length > 0 ? (
+            <NavGroup label={both ? "Платформа" : undefined} sections={admin} onNavigate={close} />
+          ) : null}
+          <div className="flex flex-col gap-xs border-t border-hairline pt-lg">
+            {/* Для диктора тему называет legend переключателя. */}
+            <p className="px-md text-small text-mute" aria-hidden="true">
+              Тема
+            </p>
+            <ThemeSwitch />
+          </div>
+          <div className="flex flex-col gap-xxs">
+            <p className="truncate px-md text-small text-mute tabular">
+              {me.displayName ?? formatPhone(parsePhoneInput(me.phone))}
+            </p>
+            <SignOutButton />
+          </div>
+        </MoreSheet>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * Высота панели → CSS-переменная на корне (растёт с крупным шрифтом, safe-area);
+ * панель убрали — переменная снова 0.
+ */
+function useBarHeight<T extends HTMLElement>(variable: string) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const element = ref.current;
+    if (element === null) return;
+    const root = document.documentElement.style;
+    const write = () => root.setProperty(variable, `${element.getBoundingClientRect().height}px`);
+    write();
+    const observer = new ResizeObserver(write);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      root.removeProperty(variable);
+    };
+  }, [variable]);
+  return ref;
+}
+
+/** «Ещё» — системное модальное окно снизу: Esc и «Закрыть» закрывают, фокус возвращает родитель. */
+function MoreSheet({ onClose, children }: { onClose: () => void; children: React.ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  useEffect(() => {
+    const element = dialog.current;
+    if (element === null) return;
+    if (typeof element.showModal === "function") element.showModal();
+    else element.setAttribute("open", "");
+    return () => {
+      if (typeof element.close === "function" && element.open) element.close();
+    };
+  }, []);
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: с клавиатуры закрывает Esc (onCancel) и кнопка «Закрыть»; щелчок — только по затемнению
+    <dialog
+      ref={dialog}
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        // Нажатие на затемнение (мимо листа) закрывает, как у системных листов.
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="mx-0 mt-auto mb-0 max-h-[85dvh] w-full max-w-none rounded-t-xl bg-canvas p-0 text-ink backdrop:bg-scrim"
+    >
+      <div className="flex flex-col gap-lg px-lg pt-md pb-[max(var(--space-xl),env(safe-area-inset-bottom))]">
+        <div className="flex items-center justify-between">
+          <h2 id={titleId} className="px-md text-heading">
+            Все разделы
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="grid size-touch cursor-pointer place-items-center rounded-full text-mute hover:bg-surface"
+          >
+            <X className="size-icon-md" aria-hidden="true" />
+            <span className="sr-only">Закрыть</span>
+          </button>
+        </div>
+        {children}
+      </div>
+    </dialog>
   );
 }
 

@@ -18,6 +18,8 @@ import { useMe } from "./me-context";
 import { OrgStatusBadge } from "./org-status-badge";
 
 const cardClass = "flex w-full items-center gap-sm rounded-lg bg-surface px-md py-sm text-left";
+/** В шапке телефона — без плашки: строка с магазином, чтобы шапка была одной строкой. */
+const compactClass = "flex w-full min-h-touch items-center gap-sm rounded-md px-xs text-left";
 
 /** Название и роль; статус магазина — во второй строке, чтобы не съедать название. */
 function CardText({
@@ -40,7 +42,7 @@ function CardText({
   );
 }
 
-export function OrgSwitcher() {
+export function OrgSwitcher({ compact = false }: { compact?: boolean }) {
   const me = useMe();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -60,7 +62,7 @@ export function OrgSwitcher() {
 
   if (me.orgs.length <= 1 && (active !== null || me.orgs.length === 0)) {
     return (
-      <div className={cardClass}>
+      <div className={compact ? compactClass : cardClass}>
         <CardText title={title} subtitle={subtitle} status={activeStatus} />
       </div>
     );
@@ -71,7 +73,7 @@ export function OrgSwitcher() {
     <div className="flex flex-col gap-xs">
       <DropdownMenu>
         <DropdownMenuTrigger
-          className={`${cardClass} cursor-pointer hover:bg-surface-pressed disabled:cursor-wait`}
+          className={`${compact ? compactClass : cardClass} cursor-pointer hover:bg-surface-pressed disabled:cursor-wait`}
           disabled={switchOrg.isPending}
         >
           <CardText title={title} subtitle={subtitle} status={activeStatus} />

@@ -354,7 +354,7 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
         />
       </div>
 
-      <div className="sticky bottom-0 z-10 -mx-lg flex flex-wrap items-center justify-between gap-md border-t border-hairline bg-canvas px-lg py-md sm:-mx-xxl sm:px-xxl">
+      <div className="sticky bottom-(--bottom-bar) z-10 -mx-lg flex flex-wrap items-center justify-between gap-md border-t border-hairline bg-canvas px-lg py-md sm:-mx-xxl sm:px-xxl">
         <div className="flex min-w-0 flex-col gap-xxs">
           <CompactExample options={options} term={term} />
           {general ? (

@@ -210,7 +210,7 @@ export function BulkPriceDialog({
                   name="unit"
                   checked={unit === "percent"}
                   onChange={() => setUnit("percent")}
-                  label="в процентах"
+                  label="% от цены"
                 >
                   %
                 </Chip>
