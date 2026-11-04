@@ -97,6 +97,17 @@ Android 3 ГБ RAM, Huawei/Honor без Google-сервисов, планшет 
 | `expo-data-fetching` | Запросы, кэш, офлайн, состояния загрузки/ошибки |
 | `react-native-best-practices` | Производительность: списки, старт, рендеры |
 | `frontend-design` | Веб-кабинет, админка, сайт |
+| `supabase-postgres-best-practices` (supabase/agent-skills, ★3 тыс.) | Любая миграция, функция или политика RLS, индекс, медленный запрос; правила общие для PostgreSQL, не только Supabase. У нас RLS + функции `security definer` — сверяться с `references/security-*.md` |
+| `differential-review` (trailofbits/skills, ★8 тыс.) | Ревью безопасности диффа отдельным агентом: вход, права, RLS, паспорт и шифрование, деньги. Агент плагина `adversarial-modeler` не поставлен — шаг 5 по `adversarial.md` вручную |
+| `property-based-testing` (trailofbits/skills) | Свойства и инварианты на fast-check: расчёт рассрочки, разнесение платежа, рейтинг, разбор цены из Excel, нормализация ФИО и телефона |
+
+Поставлены 04.11.2026 только текстом (без скриптов; проверено по файлам).
+Не взяты: `dimensional-analysis` Trail of Bits (единицы копейки/рубли/bp —
+полезно, но скил работает только как плагин с пятью агентами и сценарием,
+который правит исходники), `insecure-defaults` (плагин с JS-сценарием, не
+скил), `web-design-guidelines` Vercel (подкачивает правила из сети при каждом
+запуске), скилы i18n — зрелого с большим числом звёзд не нашлось, каталог свой
+(D-073).
 
 Позже (когда появится повод): `eas-app-stores` (первые сборки в сторы),
 `webapp-testing` (E2E веба), `expo-animation` (полировка движения),
