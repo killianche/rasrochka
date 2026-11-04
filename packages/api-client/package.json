@@ -14,6 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@rasrochka/texts": "workspace:*",
     "zod": "catalog:"
   },
   "peerDependencies": {

@@ -5,6 +5,11 @@
 import { vi } from "vitest";
 
 export const configureApiClient = vi.fn();
+export * from "../../../../packages/api-client/src/errors";
+// Логика сессии — настоящая (не мок): её и проверяют экраны входа и выхода.
+export { createSessionController, signsOut } from "../../../../packages/api-client/src/session";
+export const getPaymentDetails = vi.fn();
+export const setPaymentDetails = vi.fn();
 export const startOtp = vi.fn();
 export const verifyOtp = vi.fn();
 export const refreshSession = vi.fn();

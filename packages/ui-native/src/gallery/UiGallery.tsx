@@ -44,10 +44,13 @@ import { EmptyState, ErrorState, OfflineBanner } from "../components/States";
 import { PAYMENT_STATUSES, StatusPill } from "../components/StatusPill";
 import { Appear } from "../motion/Appear";
 import { ContractRow } from "../rasrochka/ContractRow";
+import { CopyField } from "../rasrochka/CopyField";
 import { CountUpMoney } from "../rasrochka/CountUpMoney";
 import { Money } from "../rasrochka/Money";
+import { OverduePlate } from "../rasrochka/OverduePlate";
 import { ProgressLine } from "../rasrochka/ProgressLine";
 import { ScheduleList } from "../rasrochka/ScheduleList";
+import { SummaryCard } from "../rasrochka/SummaryCard";
 import { type ThemeMode, useTheme } from "../theme/ThemeProvider";
 import { CONTRACTS, PHOTO_CREDITS, PHOTOS, PRICE, SCHEDULE, SCHEDULE_LATE } from "./demo";
 
@@ -184,41 +187,46 @@ function ClientTop() {
   return (
     <>
       <Appear index={0} style={{ marginTop: space.xl }}>
-        <MaterialCard>
-          <CountUpMoney kop={8496800n} variant="display" tone="onMaterial" />
-          <AppText tone="onMaterialSecondary" style={{ marginTop: space.xs }}>
-            осталось по 3 рассрочкам
-          </AppText>
-          <AppText tone="onMaterial" style={{ marginTop: space.xxs }}>
-            {"Ближайший платёж "}
-            <AppText variant="bodyStrong" tone="onMaterial" numeric>
-              {`5${NB}декабря, ${formatRub(710000n)}`}
-            </AppText>
-          </AppText>
-        </MaterialCard>
+        <SummaryCard
+          label="Осталось"
+          remainingKop={8496800n}
+          next={{
+            label: "Ближайший платёж",
+            text: `5${NB}декабря · ${formatRub(710000n)}`,
+            store: "Электроника Назрань",
+            accessibilityLabel: "Ближайший платёж 5 декабря. Как оплатить",
+            onPress: () => {},
+          }}
+          pending={`На проверке у магазина: ${formatRub(710000n)}`}
+        />
       </Appear>
 
       <Appear index={1} style={{ marginTop: space.xxl }}>
-        <Card>
-          <View style={{ flexDirection: "row", alignItems: "flex-start", gap: space.md }}>
-            <Icon icon={TriangleAlert} tone="danger" />
-            <View style={{ flex: 1 }}>
-              <AppText variant="bodyStrong" tone="dangerInk" role="heading">
-                {`Просрочен платёж ${formatRub(590000n)}`}
-              </AppText>
-              <AppText variant="small" tone="mute">
-                {`Бытовая техника Сунжа, 3${NB}дня`}
-              </AppText>
-            </View>
-          </View>
-          <View style={{ marginTop: space.lg }}>
-            <Wrap gap={space.md}>
-              <Button title="Как оплатить" />
-              <LinkButton title="Мне трудно платить" />
-            </Wrap>
-          </View>
-        </Card>
+        <OverduePlate
+          title={`Просрочка ${formatRub(590000n)} · 3${NB}дня`}
+          calm="Сумма долга не изменится"
+          text="Оплатите, как сможете, или позвоните в магазин."
+        >
+          <Wrap gap={space.md}>
+            <Button title="Как оплатить" />
+            <LinkButton title="Позвонить" />
+          </Wrap>
+        </OverduePlate>
       </Appear>
+
+      <Section title="Как оплатить" gap={space.lg}>
+        <Card>
+          <CopyField
+            label="По номеру телефона (СБП)"
+            value="+7 928 000-00-01"
+            hint="Т-Банк · Ибрагим М."
+            copyTitle="Скопировать"
+            copiedTitle="Скопировано"
+            copyAccessibilityLabel="Скопировать: номер для перевода"
+            onCopy={() => {}}
+          />
+        </Card>
+      </Section>
 
       <Appear index={2}>
         <Section title="Мои рассрочки" gap={0}>

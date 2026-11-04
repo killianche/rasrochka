@@ -1,0 +1,18 @@
+/* Inter для веб-версии приложения покупателя: те же имена семейств, что у
+   UI-кита на телефоне (packages/tokens fontFamily). font-display: swap —
+   текст виден сразу системным шрифтом. */
+@font-face {
+  font-family: "Inter_400Regular";
+  font-display: swap;
+  src: url("/fonts/Inter_400Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter_500Medium";
+  font-display: swap;
+  src: url("/fonts/Inter_500Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter_600SemiBold";
+  font-display: swap;
+  src: url("/fonts/Inter_600SemiBold.woff2") format("woff2");
+}

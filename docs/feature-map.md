@@ -326,8 +326,52 @@
   `t.payments.reverse.reasons`, `t.native`; кабинет — `t.paymentDetails`,
   `t.sections["payment-details"]`; ошибки — `t.api.client`, `t.api.paymentDetails`.
 - **Тесты:** `apps/api/test/buyer.test.ts` (D-079, реквизиты, только своё,
-  «я оплатил» → решение магазина, сторно, лимит, PDF), матрица изоляции;
-  оформление договора и вход покупателя для тестов — `test/support/contract-flow.ts`.
+  «я оплатил» → решение магазина, сторно, лимит, PDF, блок «ревью E1.6а»),
+  матрица изоляции; оформление договора и вход покупателя для тестов —
+  `test/support/contract-flow.ts`; база — `0020_client_app_review.sql`
+  (подтверждение знает база: `app.session_id`, `app_client_verified`),
+  `0021_client_next.sql` (ближайший платёж — только будущий).
+- **Приложение** (`apps/client`, Expo Router): экраны — `app/`:
+  вход `login.tsx`, D-079 `identity.tsx`, вкладки `(tabs)/_layout.tsx`
+  (NativeTabs; веб-демо — `_layout.web.tsx`), «Рассрочки» `(tabs)/index.tsx`,
+  «Платежи» `(tabs)/payments.tsx`, «Профиль» `(tabs)/profile.tsx`, договор
+  `contract/[id]/index.tsx`, график `…/schedule.tsx`, «Как оплатить» `…/pay.tsx`,
+  «Сообщить об оплате» `…/claim.tsx`. Код — `src/`: сессия и вход
+  `api/session.ts` (хранилище — `api/persist.ts` SecureStore / `persist.web.ts`
+  localStorage, `api/memory-store.ts`), запросы — `api/queries.ts`,
+  пропуск в вкладки — `gate.tsx`, «никого по номеру» — `use-mine.ts`,
+  состояния экрана — `ui/query-view.tsx`, строка платежа — `ui/payment-row.tsx`,
+  график — `ui/schedule.ts`, суммы и даты — `format.ts`.
+- **Общая логика сессии** (D-078, веб и приложение): `packages/api-client/src/session.ts`
+  (`createSessionController`: замок, выход только по отказу сервера, «нет сети» —
+  не выход), ошибки API — `packages/api-client/src/errors.ts` (`ApiFailure`,
+  `unwrap`); веб — `apps/web/src/api/adapter.ts`, приложение — `apps/client/src/api/session.ts`.
+- **Компоненты** (`packages/ui-native`, галерея `/dev/ui`): `SummaryCard`
+  (карточка-итог), `OverduePlate` (плашка просрочки), `CopyField` (реквизит с
+  «Скопировать»); `ListRow` (строка справа — текстом кита), `ScreenHeader`
+  (крупный шрифт — заголовок отдельной строкой), `LinkButton.expanded`.
+- **Сумма в поле:** `packages/core/src/format.ts` — `parseRubInput`, `rubInputText`
+  (кабинет `features/payments/money.ts` и «Сообщить об оплате»).
+- **Веб-версия демо — облегчение:** `apps/client/metro.config.js` (переводы zod —
+  `metro/zod-locales.js`; Reanimated на вебе — `metro/reanimated-web.js`),
+  шрифты — `public/fonts` (`scripts/build-web-fonts.py`), шаблон — `public/index.html`;
+  сборка — `pnpm --filter @rasrochka/client export:web` (tree shaking).
+- **Демо-вход покупателя:** сервер — `AuthService.demoBuyerLogin`
+  (`apps/api/src/auth/service.ts`), кто есть кто — `DEMO_BUYERS`,
+  `DEMO_BUYER_TARGETS` (`apps/api/src/demo/people.ts`), список —
+  `DEMO_BUYER_LOGINS` (`packages/contracts/src/auth.ts`); страница —
+  `deploy/demo/client-demo/` (вне приложения); проверка «в рабочей сборке нет» —
+  `apps/client/scripts/check-prod-build.mjs` (в `pnpm check`).
+- **Проверки:** `scripts/check-texts.mjs` — `apps/client/app` и `src`: текст
+  вне каталога, цвет мимо токенов, запрещённые слова.
+- **Тесты приложения:** `apps/client/test/screens.test.tsx` (главная, пусто,
+  нет сети, договор со сторно, «Как оплатить», «Сообщить об оплате»),
+  `units.test.tsx` (хранилище, график, D-079), `screen-top-inset.test.ts`;
+  пакет — `packages/api-client/src/session.test.ts`, компоненты —
+  `packages/ui-native/src/rasrochka/buyer-components.test.tsx`.
+- **Снимки и замеры:** `apps/client/scripts/shots-e1-6.mjs` (сквозной сценарий,
+  нажатия, скорость), стенд — `apps/client/scripts/stand-serve.mjs`;
+  снимки — `docs/shots/phase-1/e1-6/`.
 
 ## Компоненты приложений (телефон)
 

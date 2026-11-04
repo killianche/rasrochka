@@ -7,7 +7,9 @@ import { z } from "zod";
 import { paymentMethodSchema, paymentStatusSchema } from "./payments";
 
 const isoDate = z.iso.date();
-const isoDateTime = z.iso.datetime({ offset: true });
+// Время — UTC с «Z»: сгенерированный клиент (Hey API) проверяет ответы этой
+// же схемой, а смещение «+00:00» из OpenAPI в нём не сохраняется.
+const isoDateTime = z.iso.datetime();
 const kop = z.int().min(0);
 const HIDDEN_CHARS = /[\p{Cc}\p{Cf}]/u;
 const visible = (value: string) => !HIDDEN_CHARS.test(value);

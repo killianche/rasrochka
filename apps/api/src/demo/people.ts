@@ -2,7 +2,7 @@
 // ссылке (/v1/auth/demo-login, только DEMO_LOGIN=1). Всё выдумано: номера
 // +7 900 000-00-0N никуда не звонят. Сид каждую ночь создаёт тех же людей с
 // теми же номерами — поэтому ссылки входа постоянные.
-import type { DemoLogin } from "@rasrochka/contracts";
+import type { DemoBuyerLogin, DemoLogin } from "@rasrochka/contracts";
 
 export interface DemoPerson {
   phone: string;
@@ -43,6 +43,65 @@ export const DEMO_LOGIN_TARGETS: Record<DemoLogin, DemoLoginTarget> = {
   "owner-review": { person: DEMO_PEOPLE.homeOwner, store: DEMO_STORES.home },
   new: { person: null, store: null },
   admin: { person: DEMO_PEOPLE.admin, store: null, admin: true },
+};
+
+/**
+ * Покупатели (E1.6): те же люди, что сид заводит клиентами магазинов, с теми
+ * же номерами и паспортами — поэтому ссылки переживают ночной сброс.
+ * Паспорт выдуман: серия 0000 не выдаётся.
+ */
+export interface DemoBuyer extends DemoPerson {
+  lastName: string;
+  firstName: string;
+  passport: { series: string; number: string };
+}
+
+export const DEMO_BUYERS = {
+  /** Одна рассрочка без долгов (и «я оплатил» на проверке). */
+  gazikov: {
+    phone: "+79380000104",
+    name: "Адам ГӀазиков",
+    lastName: "ГӀазиков",
+    firstName: "Адам",
+    passport: { series: "0000", number: "100104" },
+  },
+  /** Частичная оплата и просрочка. */
+  evloeva: {
+    phone: "+79380000102",
+    name: "Зарема Евлоева",
+    lastName: "Евлоева",
+    firstName: "Зарема",
+    passport: { series: "0000", number: "100102" },
+  },
+  /** Рассрочки в двух магазинах: «Электроника Назрань» и «Мебель Магас». */
+  kotiev: {
+    phone: "+79380000101",
+    name: "Ислам Котиев",
+    lastName: "Котиев",
+    firstName: "Ислам",
+    passport: { series: "0000", number: "100101" },
+  },
+  /** Закрытая рассрочка: оплачена полностью. */
+  barakhoev: {
+    phone: "+79380000201",
+    name: "Тимур Барахоев",
+    lastName: "Барахоев",
+    firstName: "Тимур",
+    passport: { series: "0000", number: "100201" },
+  },
+} satisfies Record<string, DemoBuyer>;
+
+export interface DemoBuyerTarget {
+  /** null — новый человек без договоров: каждый раз свой номер. */
+  buyer: DemoBuyer | null;
+}
+
+export const DEMO_BUYER_TARGETS: Record<DemoBuyerLogin, DemoBuyerTarget> = {
+  buyer: { buyer: DEMO_BUYERS.gazikov },
+  "buyer-overdue": { buyer: DEMO_BUYERS.evloeva },
+  "buyer-two-stores": { buyer: DEMO_BUYERS.kotiev },
+  "buyer-closed": { buyer: DEMO_BUYERS.barakhoev },
+  "buyer-new": { buyer: null },
 };
 
 /** Новый человек: +7 999 и семь случайных цифр (выдуманный, никуда не звонит). */

@@ -150,7 +150,7 @@ export function buildApp({
       await v1.register(authRoutes, { service, adminStep, authenticate: requireAuth });
       await v1.register(adminRoutes, { authenticate: requireAuth, db });
       await v1.register(meRoutes, { authenticate: requireAuth });
-      await v1.register(buyerRoutes, { authenticate: requireAuth, db, config });
+      await v1.register(buyerRoutes, { authenticate: requireAuth, config });
       await v1.register(paymentDetailsRoutes, { authenticate: requireAuth });
       await v1.register(orgRoutes, { authenticate: requireAuth });
       await v1.register(personRoutes, { authenticate: requireAuth });

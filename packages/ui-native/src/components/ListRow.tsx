@@ -133,7 +133,12 @@ export function ListRow({
       <View style={{ flex: 1, minWidth: 0 }}>
         <Line wrap={large}>
           <AppText style={{ flexShrink: 1, flexGrow: 1 }}>{title}</AppText>
-          {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
+          {trailing ? (
+            <View style={styles.trailing}>
+              {/* Строка — текстом кита (шрифт, тема, крупный шрифт), а не голым Text. */}
+              {typeof trailing === "string" ? <AppText numeric>{trailing}</AppText> : trailing}
+            </View>
+          ) : null}
         </Line>
         {subtitle !== undefined || trailingSub !== undefined ? (
           <Line wrap={large}>

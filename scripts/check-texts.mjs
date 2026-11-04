@@ -19,6 +19,7 @@ const SCOPES = [
   "apps/web/src",
   "apps/api/src",
   "apps/client/app",
+  "apps/client/src",
   "apps/business/app",
   "packages/ui-native/src",
   "packages/core/src",
@@ -208,8 +209,28 @@ for (const css of fs.readdirSync(path.join(ROOT, "apps/web/src/styles"))) {
     });
 }
 
-// 3. Каталог: запрещённые слова.
-for (const file of walk(path.join(ROOT, CATALOG)).filter(inScope)) {
+// 2б. Приложения (Expo): цвет только из токенов (@rasrochka/tokens, тема
+// UI-кита) — как в вебе и в packages/ui-native (контракт цветов, цикл 5).
+const APP_DIRS = ["apps/client/app", "apps/client/src", "apps/business/app"];
+for (const dir of APP_DIRS) {
+  const root = path.join(ROOT, dir);
+  if (!fs.existsSync(root)) continue;
+  for (const file of walk(root).filter(inScope)) {
+    literals(file, (node, src) => {
+      if (isDevText(node)) return;
+      if (COLOR.test(node.text))
+        problems.push(`${at(file, src, node)}  цвет мимо токенов: ${show(node.text)}`);
+    });
+  }
+}
+
+// 3. Каталог и приложения: запрещённые слова (в приложениях текста быть не
+// должно вовсе — но слово, пролезшее мимо каталога, ловится и здесь).
+for (const file of [CATALOG, ...APP_DIRS]
+  .map((d) => path.join(ROOT, d))
+  .filter((d) => fs.existsSync(d))
+  .flatMap((d) => walk(d))
+  .filter(inScope)) {
   literals(file, (node, src) => {
     for (const m of node.text.matchAll(FORBIDDEN)) {
       problems.push(`${at(file, src, node)}  запрещённое слово «${m[0]}»: ${show(node.text)}`);

@@ -4,13 +4,20 @@
 // у админа — второй шаг пройден и строка admin.login в аудите.
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { DEMO_LOGINS } from "@rasrochka/contracts";
+import { DEMO_BUYER_LOGINS, DEMO_LOGINS } from "@rasrochka/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { enrollAdmin } from "../scripts/admin-totp";
 import type { App } from "../src/app";
 import { loadConfig } from "../src/config";
 import { SecretBox } from "../src/crypto/secret-box";
-import { DEMO_LOGIN_TARGETS, DEMO_PEOPLE, DEMO_STORES, freshDemoPhone } from "../src/demo/people";
+import {
+  DEMO_BUYER_TARGETS,
+  DEMO_BUYERS,
+  DEMO_LOGIN_TARGETS,
+  DEMO_PEOPLE,
+  DEMO_STORES,
+  freshDemoPhone,
+} from "../src/demo/people";
 import { bearer, type CapturedCodes, login, startApp, switchOrg } from "./support/business";
 import { TEST_JWT_SECRET, TEST_OTP_SECRET } from "./support/config";
 import { createTestDatabase, type TestDatabase } from "./support/database";
@@ -23,7 +30,13 @@ let plain: App;
 
 beforeAll(async () => {
   t = await createTestDatabase();
-  demo = await startApp(t, { env: { DATA_ENCRYPTION_KEY: KEY, DEMO_LOGIN: "1" } });
+  demo = await startApp(t, {
+    env: {
+      DATA_ENCRYPTION_KEY: KEY,
+      PASSPORT_HMAC_KEY: randomBytes(32).toString("base64"),
+      DEMO_LOGIN: "1",
+    },
+  });
   ({ app: plain } = await startApp(t, { env: { DATA_ENCRYPTION_KEY: KEY } }));
   // Как сид демо: владелец регистрирует «Электронику», кассир в ней работает.
   const owner = await login(demo.app, demo.codes, "business", DEMO_PEOPLE.electroOwner.phone);
@@ -137,15 +150,56 @@ describe("вход по демо-ссылке", () => {
       new URL("../../../deploy/demo/landing/index.html", import.meta.url),
       "utf8",
     );
-    const linked = new Set([...html.matchAll(/\/demo\/([a-z-]+)"/g)].map((m) => m[1]));
-    expect([...linked].sort()).toEqual([...DEMO_LOGINS].sort());
+    const links = (host: string) =>
+      new Set([...html.matchAll(new RegExp(`${host}[^"]*/demo/([a-z-]+)"`, "g"))].map((m) => m[1]));
+    expect([...links("rasrochka-kabinet")].sort()).toEqual([...DEMO_LOGINS].sort());
+    // Покупатели — в приложении покупателя (E1.6).
+    expect([...links("rasrochka-klient")].sort()).toEqual([...DEMO_BUYER_LOGINS].sort());
   });
 
   it("неизвестная роль — 400", async () => {
     expect((await demoLogin(demo.app, "root")).statusCode).toBe(400);
   });
 
+  it("покупатель: сессия приложения покупателя, личность на этом входе подтверждена (D-079)", async () => {
+    // Магазин заводит покупателя, как сид: номер и паспорт — из DEMO_BUYERS.
+    const ownerToken = (await demoLogin(demo.app, "owner-electronics")).json<{
+      accessToken: string;
+    }>().accessToken;
+    const b = DEMO_BUYERS.gazikov;
+    const created = await demo.app.inject({
+      method: "POST",
+      url: "/v1/org/clients",
+      headers: bearer(ownerToken),
+      payload: {
+        lastName: b.lastName,
+        firstName: b.firstName,
+        phone: b.phone,
+        passport: b.passport,
+      },
+    });
+    expect(created.statusCode, created.body).toBe(201);
+    const res = await demoLogin(demo.app, "buyer");
+    expect(res.statusCode, res.body).toBe(200);
+    expect(res.json().next).toBe("client");
+    const identity = await demo.app.inject({
+      method: "GET",
+      url: "/v1/me/identity",
+      headers: bearer(res.json().accessToken),
+    });
+    expect(identity.json()).toMatchObject({ verified: true, linked: true });
+    // Новый человек: рассрочек нет, подтверждать нечего.
+    const fresh = await demoLogin(demo.app, "buyer-new");
+    const none = await demo.app.inject({
+      method: "GET",
+      url: "/v1/me/identity",
+      headers: bearer(fresh.json().accessToken),
+    });
+    expect(none.json()).toMatchObject({ verified: false, found: false });
+  });
+
   it("каждая ссылка описана: кто, номер, магазин", () => {
+    expect(Object.keys(DEMO_BUYER_TARGETS).sort()).toEqual([...DEMO_BUYER_LOGINS].sort());
     expect(Object.keys(DEMO_LOGIN_TARGETS).sort()).toEqual([...DEMO_LOGINS].sort());
     expect(freshDemoPhone(() => 0)).toBe("+79990000000");
   });

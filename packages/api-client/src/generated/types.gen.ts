@@ -480,7 +480,7 @@ export type SecondStepDemoCodeResponse = SecondStepDemoCodeResponses[keyof Secon
 
 export type DemoLoginData = {
     body: {
-        who: 'owner-electronics' | 'seller' | 'cashier' | 'viewer' | 'owner-furniture' | 'owner-review' | 'new' | 'admin';
+        who: 'owner-electronics' | 'seller' | 'cashier' | 'viewer' | 'owner-furniture' | 'owner-review' | 'new' | 'admin' | 'buyer' | 'buyer-overdue' | 'buyer-two-stores' | 'buyer-closed' | 'buyer-new';
     };
     path?: never;
     query?: never;
@@ -526,9 +526,9 @@ export type DemoLoginResponses = {
          */
         orgId: string | null;
         /**
-         * Куда кабинету открыть после входа
+         * Куда открыть после входа; client — покупатель, приложение покупателя
          */
-        next: 'home' | 'register';
+        next: 'home' | 'register' | 'client';
     };
 };
 

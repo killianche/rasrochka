@@ -35,6 +35,7 @@ import {
   createContractDraft,
   createPhotoLink,
   createProduct,
+  createSessionController,
   createTariff,
   type DemoLoginData,
   decidePaymentClaim,
@@ -166,17 +167,6 @@ async function unwrap<T>(call: Promise<SdkResult<T>>): Promise<T> {
 
 // ------------------------------------------------------------------ настройка
 
-let refreshing: Promise<string | null> | null = null;
-/** Растёт при каждом «Выйти»: ответ обновления, пришедший после, не впускает обратно. */
-let signOutEpoch = 0;
-
-/** Почему не удалось обновить сессию, если она цела (нет сети, сервер недоступен). */
-let lastRefreshFailure: ApiFailure | null = null;
-
-/** Отказ сервера во входе: сессия отозвана, истекла, refresh не тот, человек заблокирован. */
-const signsOut = (failure: ApiFailure) =>
-  failure.status === 401 || (failure.status === 403 && failure.code === "auth.account_blocked");
-
 /** Магазин из токена закрыт: заблокирован (Б-1) или человек там больше не работает. */
 const LOST_ORG = new Set(["auth.org_blocked", "auth.org_forbidden"]);
 /** Почему пришлось забыть магазин при обновлении токена — покажет выбор магазина. */
@@ -223,71 +213,31 @@ async function exchange(refreshToken: string) {
   }
 }
 
+/**
+ * Обновление сессии и выход — общая логика пакета (@rasrochka/api-client,
+ * session.ts; та же в приложении покупателя): одно обновление на все вкладки
+ * под замком, выход только по отказу сервера, «нет сети» — не выход.
+ */
+const controller = createSessionController({
+  store: session,
+  exchange,
+  revoke,
+  failureOf: failureFromThrown,
+  lock: withRefreshLock,
+  // В хранилище вход другого человека, а эта вкладка не узнала (была
+  // заморожена): его токен не трогаем — открываем вкладку заново.
+  onSwitchedElsewhere: () => globalThis.location?.reload(),
+});
+
 /** Обновить access по refresh. null — сессии нет или она отозвана (тогда выходим). */
-export function refreshAccess(): Promise<string | null> {
-  refreshing ??= withRefreshLock(async () => {
-    // В хранилище вход другого человека, а эта вкладка не узнала (была
-    // заморожена): его токен не трогаем — открываем вкладку заново.
-    if (session.switchedElsewhere()) {
-      globalThis.location?.reload();
-      return null;
-    }
-    let refreshToken = session.refreshToken();
-    if (refreshToken === null) return null;
-    const epoch = signOutEpoch;
-    for (let attempt = 0; ; attempt += 1) {
-      try {
-        const tokens = await exchange(refreshToken);
-        lastRefreshFailure = null;
-        // Пока шёл запрос, человек нажал «Выйти» — отзываем и новый токен.
-        if (epoch !== signOutEpoch) {
-          await revoke(tokens.refreshToken);
-          return null;
-        }
-        session.signIn(tokens);
-        return tokens.accessToken;
-      } catch (error) {
-        const failure = failureFromThrown(error);
-        // Пока шёл запрос, другая вкладка сменила токен (браузер без Web
-        // Locks) — один раз пробуем свежий, а не выходим из-за неё.
-        const latest = session.refreshToken();
-        if (attempt === 0 && latest !== null && latest !== refreshToken) {
-          refreshToken = latest;
-          continue;
-        }
-        // Выходим, только когда сервер прямо отказал во входе. Нет сети,
-        // сервер недоступен, запрос оборван (страницу обновляют) — сессию не
-        // трогаем: вернётся связь, обновим снова (разбор 2026-11-04, угол 1).
-        if (!signsOut(failure)) {
-          lastRefreshFailure = failure;
-          return null;
-        }
-        session.signOut();
-        return null;
-      }
-    }
-  }).finally(() => {
-    refreshing = null;
-  });
-  return refreshing;
-}
+export const refreshAccess = (): Promise<string | null> => controller.refreshAccess();
 
 /**
  * Access для запроса с Bearer. После перезагрузки вкладки access в памяти нет —
  * сначала обновляем его по refresh, а не ждём 401 на первом запросе.
  */
-export async function accessTokenForRequest(): Promise<string | null> {
-  session.touch();
-  const access = session.accessToken();
-  if (access !== null || !session.hasSession()) return access;
-  const fresh = await refreshAccess();
-  // Сессия цела, но обновить её не вышло (нет сети) — запрос без входа
-  // вернул бы 401 и выкинул бы на страницу входа; показываем «нет связи».
-  if (fresh === null && session.hasSession()) {
-    throw lastRefreshFailure ?? failureFromThrown(new TypeError("refresh"));
-  }
-  return fresh;
-}
+export const accessTokenForRequest = (): Promise<string | null> =>
+  controller.accessTokenForRequest();
 
 /** Адрес API: VITE_API_URL или тот же источник (в разработке /v1 проксирует Vite). */
 export function setupApiClient(baseUrl: string = import.meta.env.VITE_API_URL ?? location.origin) {
@@ -349,6 +299,11 @@ export async function demoTotpCode(): Promise<{ code: string; expiresInSec: numb
 export async function demoSignIn(who: DemoLoginData["body"]["who"]): Promise<"home" | "register"> {
   await signOut();
   const result = await unwrap(demoLogin({ body: { who }, throwOnError: false }));
+  // Ссылка покупателя: его вход — в приложении покупателя, не в кабинете.
+  if (result.next === "client") {
+    await revoke(result.refreshToken);
+    throw new ApiFailure({ kind: "rejected", status: 400, message: t.auth.demoLink.failedTitle });
+  }
   session.signIn(result);
   session.setOrg(result.orgId);
   return result.next;
@@ -364,16 +319,7 @@ async function revoke(refreshToken: string): Promise<void> {
  * меняет токен, ждём и отзываем уже новый — иначе её ответ впустил бы обратно
  * (ревью угла 1, п. 1).
  */
-export async function signOut(): Promise<void> {
-  signOutEpoch += 1;
-  const refreshToken = await withRefreshLock(async () => {
-    const token = session.refreshToken();
-    session.signOut();
-    return token;
-  });
-  // Отзыв — уже без замка: медленная сеть не держит другие вкладки.
-  if (refreshToken !== null) await revoke(refreshToken);
-}
+export const signOut = (): Promise<void> => controller.signOut();
 
 /** Выбрать магазин: новый access с магазином и ролью; магазин запоминается для refresh. */
 export async function selectOrg(orgId: string): Promise<void> {

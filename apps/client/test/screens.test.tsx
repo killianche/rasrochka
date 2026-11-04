@@ -1,0 +1,255 @@
+// Экраны приложения покупателя (E1.6б): данные — через сгенерированный клиент
+// (здесь подменён), состояния — загрузка, пусто, ошибка, нет сети; главное
+// действие ведёт куда надо; тексты — из каталога.
+import { t } from "@rasrochka/texts";
+import { ThemeProvider } from "@rasrochka/ui-native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const router = { push: vi.fn(), back: vi.fn(), replace: vi.fn(), dismissTo: vi.fn() };
+let params: Record<string, string> = {};
+vi.mock("expo-router", () => ({
+  useRouter: () => router,
+  useLocalSearchParams: () => params,
+  Redirect: ({ href }: { href: string }) => <span data-testid="redirect">{href}</span>,
+}));
+vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn(async () => true) }));
+vi.mock("expo-image-picker", () => ({ launchImageLibraryAsync: vi.fn() }));
+
+const sdk = vi.hoisted(() => ({
+  listMyContracts: vi.fn(),
+  getMyContract: vi.fn(),
+  listMyPayments: vi.fn(),
+  claimPayment: vi.fn(),
+}));
+vi.mock("@rasrochka/api-client", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...sdk,
+}));
+
+const ok = <T,>(data: T) =>
+  Promise.resolve({ data, response: new Response("{}", { status: 200 }) });
+const offline = () => Promise.reject(new TypeError("fetch failed"));
+
+function renderScreen(ui: ReactElement) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <SafeAreaProvider
+      initialMetrics={{
+        frame: { x: 0, y: 0, width: 390, height: 844 },
+        insets: { top: 47, left: 0, right: 0, bottom: 34 },
+      }}
+    >
+      <ThemeProvider initialReduceMotion>
+        <QueryClientProvider client={client}>{ui}</QueryClientProvider>
+      </ThemeProvider>
+    </SafeAreaProvider>,
+  );
+}
+
+const row = {
+  id: "c1",
+  number: "А-000001",
+  status: "active",
+  store: { id: "s1", name: "Электроника Назрань" },
+  title: "Samsung Galaxy A55",
+  itemsCount: 1,
+  installmentsTotalKop: 4_246_800,
+  paidKop: 710_000,
+  remainingKop: 3_536_800,
+  installmentsCount: 6,
+  installmentsPaid: 1,
+  nextDueDate: "2026-12-05",
+  nextDueKop: 710_000,
+  overdueKop: 0,
+  overdueDays: 0,
+  pendingKop: 0,
+  activatedAt: "2026-11-04T10:00:00+00:00",
+  closedAt: null,
+};
+
+const card = {
+  ...row,
+  dealType: "store_installment",
+  buyerLastName: "Аушев",
+  prices: {
+    cashPriceKop: 4_599_000,
+    downPaymentKop: 1_000_000,
+    markupKop: 647_800,
+    totalPriceKop: 5_246_800,
+    termMonths: 6,
+  },
+  store: {
+    id: "s1",
+    name: "Электроника Назрань",
+    address: "Назрань, пр. Базоркина, 12",
+    phone: "+79000001001",
+    payment: {
+      sbpPhone: "+79000000001",
+      sbpBank: "Т-Банк",
+      recipient: "Ибрагим М.",
+      cardNumber: null,
+      cashAddress: "Назрань, пр. Базоркина, 12",
+      cashHours: "9:00–19:00",
+      note: null,
+    },
+  },
+  items: [{ name: "Samsung Galaxy A55", qty: 1, amountKop: 4_599_000 }],
+  schedule: [
+    {
+      seq: 1,
+      dueDate: "2026-11-05",
+      amountKop: 710_000,
+      paidKop: 710_000,
+      waivedKop: 0,
+      status: "paid",
+    },
+    {
+      seq: 2,
+      dueDate: "2026-12-05",
+      amountKop: 710_000,
+      paidKop: 0,
+      waivedKop: 0,
+      status: "upcoming",
+    },
+  ],
+  payments: [
+    {
+      id: "p1",
+      amountKop: 100_000,
+      paidOn: "2026-11-04",
+      method: "cash",
+      source: "merchant",
+      status: "reversed",
+      kind: "regular",
+      reversalCode: "wrong_amount",
+      rejectReason: null,
+      hasScreenshot: false,
+      createdAt: "2026-11-04T10:00:00+00:00",
+      confirmedAt: "2026-11-04T10:00:00+00:00",
+      reversedAt: "2026-11-04T11:00:00+00:00",
+    },
+  ],
+  documents: [],
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  params = {};
+});
+
+describe("«Рассрочки»", () => {
+  it("осталось, ближайший платёж ведёт в «Как оплатить», просрочка — спокойно", async () => {
+    const { default: Home } = await import("../app/(tabs)/index");
+    sdk.listMyContracts.mockReturnValue(
+      ok({
+        summary: {
+          remainingKop: 3_536_800,
+          overdueKop: 710_000,
+          overdueDays: 3,
+          pendingKop: 710_000,
+          next: {
+            contractId: "c1",
+            number: "А-000001",
+            date: "2026-12-05",
+            amountKop: 710_000,
+            store: "Электроника Назрань",
+          },
+        },
+        contracts: [{ ...row, overdueKop: 710_000, overdueDays: 3 }],
+      }),
+    );
+    renderScreen(<Home />);
+    expect(await screen.findByText(t.buyer.home.remaining)).toBeTruthy();
+    expect(screen.getByText(t.buyer.overdue.calm)).toBeTruthy();
+    expect(document.body.textContent).toContain(t.buyer.home.pending("7 100 ₽"));
+    fireEvent.click(screen.getByRole("button", { name: /Ближайший платёж 5 декабря/ }));
+    expect(router.push).toHaveBeenCalledWith("/contract/c1/pay");
+  });
+
+  it("договоров нет — пустое состояние с объяснением", async () => {
+    const { default: Home } = await import("../app/(tabs)/index");
+    sdk.listMyContracts.mockReturnValue(
+      ok({
+        summary: { remainingKop: 0, overdueKop: 0, overdueDays: 0, pendingKop: 0, next: null },
+        contracts: [],
+      }),
+    );
+    renderScreen(<Home />);
+    expect(await screen.findByText(t.buyer.home.emptyTitle)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t.buyer.home.howItWorks }));
+    expect(screen.getByText(t.buyer.home.howItWorksText)).toBeTruthy();
+  });
+
+  it("нет сети — «Нет сети» и «Повторить», а не пустой экран", async () => {
+    const { default: Home } = await import("../app/(tabs)/index");
+    sdk.listMyContracts.mockImplementation(offline);
+    renderScreen(<Home />);
+    expect(await screen.findByText(t.native.offline.title)).toBeTruthy();
+    expect(screen.getByRole("button", { name: t.common.retry })).toBeTruthy();
+  });
+});
+
+describe("договор и «Как оплатить»", () => {
+  it("отменённый платёж — «Отменён», с причиной из каталога, без слова «Сторно»", async () => {
+    params = { id: "c1" };
+    const { default: Contract } = await import("../app/contract/[id]/index");
+    sdk.getMyContract.mockReturnValue(ok(card));
+    const r = renderScreen(<Contract />);
+    expect(await screen.findByText(t.buyer.paymentStatus.reversed)).toBeTruthy();
+    expect(r.container.textContent).toContain(
+      t.buyer.reversedBecause(t.payments.reverse.reasons.wrong_amount),
+    );
+    expect(r.container.textContent).not.toContain(t.payments.status.reversed);
+  });
+
+  it("реквизиты с «Скопировать», комментарий «номер, фамилия», «Я оплатил» → форма", async () => {
+    params = { id: "c1" };
+    const { default: Pay } = await import("../app/contract/[id]/pay");
+    sdk.getMyContract.mockReturnValue(ok(card));
+    const r = renderScreen(<Pay />);
+    expect(await screen.findByText("+7 (900) 000-00-01")).toBeTruthy();
+    expect(r.container.textContent).toContain(t.buyer.pay.commentValue("А-000001", "Аушев"));
+    fireEvent.click(screen.getByRole("button", { name: t.buyer.pay.claim }));
+    expect(router.push).toHaveBeenCalledWith("/contract/c1/claim");
+  });
+});
+
+describe("«Сообщить об оплате»", () => {
+  it("сумма по умолчанию — к оплате; отправка — один ключ повтора; затем «Отправлено»", async () => {
+    params = { id: "c1" };
+    const { default: Claim } = await import("../app/contract/[id]/claim");
+    sdk.getMyContract.mockReturnValue(ok(card));
+    sdk.claimPayment.mockReturnValue(ok({ paymentId: "p2" }));
+    renderScreen(<Claim />);
+    expect(await screen.findByDisplayValue(/^7\s100$/)).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: t.buyer.claim.submit }));
+    });
+    await waitFor(() => expect(screen.getByText(t.buyer.claim.doneTitle)).toBeTruthy());
+    const call = sdk.claimPayment.mock.calls[0]?.[0];
+    expect(call.body).toMatchObject({
+      amountKop: 710_000,
+      method: "card_transfer",
+      screenshot: null,
+    });
+    expect(call.headers["idempotency-key"]).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it("больше остатка — ошибка у поля, ничего не отправлено", async () => {
+    params = { id: "c1" };
+    const { default: Claim } = await import("../app/contract/[id]/claim");
+    sdk.getMyContract.mockReturnValue(ok(card));
+    renderScreen(<Claim />);
+    const amount = await screen.findByDisplayValue(/^7\s100$/);
+    fireEvent.change(amount, { target: { value: "999 999" } });
+    fireEvent.click(screen.getByRole("button", { name: t.buyer.claim.submit }));
+    await waitFor(() =>
+      expect(document.body.textContent).toContain(t.buyer.claim.amountTooBig("35 368 ₽")),
+    );
+    expect(sdk.claimPayment).not.toHaveBeenCalled();
+  });
+});

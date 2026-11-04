@@ -1,23 +1,61 @@
-// Корень приложения: шрифт Inter (три начертания из 09 §3), тема и безопасная
-// область. Пока шрифт грузится — пустой экран, без вспышки системного шрифта.
+// Корень приложения покупателя: шрифт Inter (09 §3), тема (как в системе или
+// выбранная в «Профиле»), безопасная область, react-query и вход. Пока шрифт
+// и сохранённый вход грузятся — пустой экран, без вспышки системного шрифта.
 
-// Начертания по одному: корень @expo-google-fonts/inter тянет в сборку все 18 файлов.
 import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
 import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
 import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
-import { ThemeProvider, useTheme } from "@rasrochka/ui-native";
+import { type ThemeMode, ThemeProvider, useTheme } from "@rasrochka/ui-native";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useEffect, useState } from "react";
+import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { prefs } from "@/api/persist";
+import { contractsQuery, createQueryClient, identityQuery } from "@/api/queries";
+import { setupApi, store } from "@/api/session";
+
+setupApi();
+const queryClient = createQueryClient();
+const THEME_MODES: readonly ThemeMode[] = ["system", "light", "dark"];
+
+/**
+ * Телефон: Inter из сборки (TTF), экран ждёт шрифт — без вспышки системного.
+ * Веб-версия демо: woff2 из public/fonts с font-display: swap — экран сразу.
+ */
+const FONTS: Record<string, number> =
+  Platform.OS === "web" ? {} : { Inter_400Regular, Inter_500Medium, Inter_600SemiBold };
 
 export default function RootLayout() {
-  const [loaded, error] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold });
-  if (!loaded && !error) return null;
+  const [loaded, error] = useFonts(FONTS);
+  const [ready, setReady] = useState(store.isHydrated());
+  const [mode, setMode] = useState<ThemeMode | null>(null);
+  // Крупный шрифт: на телефоне — системный Dynamic Type (fontScale). В веб-
+  // версии демо его нет (fontScale = 1) — режим кита включается сохранённой
+  // настройкой largeText (снимки на 200 %, shots-e1-6.mjs).
+  const [largeText, setLargeText] = useState(false);
+  useEffect(() => {
+    void Promise.all([
+      // «Кто я» и «Рассрочки» — сразу и параллельно, а не по очереди после
+      // проверки входа (замер на слабом телефоне, как «Сегодня» кабинета).
+      store.hydrate().then(() => {
+        if (!store.hasSession()) return;
+        void queryClient.prefetchQuery(identityQuery());
+        void queryClient.prefetchQuery(contractsQuery());
+      }),
+      prefs.get("theme").then((v) => setMode(THEME_MODES.find((m) => m === v) ?? "system")),
+      prefs.get("largeText").then((v) => setLargeText(v === "1")),
+    ]).finally(() => setReady(true));
+  }, []);
+  if ((!loaded && !error) || !ready || mode === null) return null;
   return (
     <SafeAreaProvider>
-      <ThemeProvider>
-        <ThemedStack />
+      <ThemeProvider initialMode={mode} initialLargeText={largeText}>
+        <QueryClientProvider client={queryClient}>
+          <ThemedStack />
+        </QueryClientProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

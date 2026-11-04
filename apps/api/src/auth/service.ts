@@ -6,6 +6,7 @@
 // контексте самого пользователя (политика «свои места работы»).
 import { randomBytes, randomUUID } from "node:crypto";
 import type {
+  DemoBuyerLogin,
   DemoLogin,
   DemoLoginResponse,
   OtpStartResponse,
@@ -21,7 +22,7 @@ import type { Config } from "../config";
 import type { Db, DbTx } from "../db/client";
 import { applyRlsContext } from "../db/rls";
 import { orgMembers, orgs, otpCodes, persons, sessions, users } from "../db/schema";
-import { DEMO_LOGIN_TARGETS, freshDemoPhone } from "../demo/people";
+import { DEMO_BUYER_TARGETS, DEMO_LOGIN_TARGETS, freshDemoPhone } from "../demo/people";
 import { ApiError } from "../http/errors";
 import type { CaptchaVerifier } from "./captcha";
 import { DevOtpProvider, type OtpProvider } from "./otp-provider";
@@ -450,10 +451,11 @@ export class AuthService {
    * второй шаг отмечен пройденным и, как при коде, — строка admin.login в
    * аудите. Магазин сразу выбран в access, как после «Выбрать магазин».
    */
-  async demoLogin(who: DemoLogin, client: ClientInfo): Promise<DemoLoginResponse> {
+  async demoLogin(who: DemoLogin | DemoBuyerLogin, client: ClientInfo): Promise<DemoLoginResponse> {
     if (!this.demoLoginEnabled)
       throw new ApiError(404, "route.not_found", t.api.request.notFoundAddress);
-    const target = DEMO_LOGIN_TARGETS[who];
+    if (who in DEMO_BUYER_TARGETS) return this.demoBuyerLogin(who as DemoBuyerLogin, client);
+    const target = DEMO_LOGIN_TARGETS[who as DemoLogin];
     const phone = target.person?.phone ?? freshDemoPhone();
     const result = await this.deps.db.transaction(async (tx) => {
       const [user] = await tx
@@ -516,6 +518,42 @@ export class AuthService {
       orgId: result.orgId,
       next: target.person === null ? "register" : "home",
     };
+  }
+
+  /**
+   * Только демо: покупатель в приложении покупателя (дополнение к D-077).
+   * Сессия приложения покупателя; личность на этом входе подтверждается той
+   * же функцией базы, что и 4 цифры паспорта в приложении (D-079): человек
+   * привязывается, в аудите — client.identity_linked / verified.
+   */
+  private async demoBuyerLogin(
+    who: DemoBuyerLogin,
+    client: ClientInfo,
+  ): Promise<DemoLoginResponse> {
+    const { buyer } = DEMO_BUYER_TARGETS[who];
+    const phone = buyer?.phone ?? freshDemoPhone();
+    const tokens = await this.deps.db.transaction(async (tx) => {
+      const [user] = await tx
+        .insert(users)
+        .values({ phone, phoneVerifiedAt: sql`now()`, lastLoginAt: sql`now()` })
+        .onConflictDoUpdate({ target: users.phone, set: { lastLoginAt: sql`now()` } })
+        .returning({ id: users.id, status: users.status });
+      if (user === undefined) throw new Error("пользователь не записан");
+      if (user.status !== "active") {
+        throw new ApiError(403, "auth.account_blocked", t.api.auth.accountBlocked);
+      }
+      const issued = await this.createSession(tx, user.id, "client", client);
+      const sessionId = parseRefreshToken(issued.refreshToken)?.sessionId;
+      if (sessionId === undefined) throw new Error("сессия не записана");
+      if (buyer !== null) {
+        await applyRlsContext(tx, { userId: user.id, orgId: null, surface: "client", sessionId });
+        await tx.execute(sql`select public.client_identity_verify(${buyer.passport.number.slice(-4)}, null,
+          ${normalizeIp(client.ip)}::inet)`);
+      }
+      return issued;
+    });
+    this.deps.log.info({ who }, "вход покупателя по демо-ссылке");
+    return { ...tokens, orgId: null, next: "client" };
   }
 
   // ------------------------------------------------------------ обновление и выход

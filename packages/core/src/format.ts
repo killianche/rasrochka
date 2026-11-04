@@ -35,3 +35,22 @@ export function rubAccessibilityLabel(kop: bigint): string {
   const kopText = rest === 0n ? "" : ` ${rest} ${t.core.money.kopecks(rest)}`;
   return `${negative ? `${t.core.money.minus} ` : ""}${rubText}${kopText}`;
 }
+
+/**
+ * Сумма, которую человек ввёл в поле: «7 100», «7100,50», «7 100 ₽» → копейки.
+ * Пусто, ноль, больше 9 цифр рублей или мусор — null. Одна функция на кабинет
+ * и приложение покупателя (раньше — apps/web/src/features/payments/money.ts).
+ */
+export function parseRubInput(text: string): bigint | null {
+  const value = text.replace(/[\s  ₽]/g, "").replace(".", ",");
+  const m = /^(\d{1,9})(?:,(\d{1,2}))?$/.exec(value);
+  if (m === null) return null;
+  const kop = BigInt(m[1] as string) * 100n + BigInt((m[2] ?? "").padEnd(2, "0"));
+  return kop > 0n ? kop : null;
+}
+
+/** 710000n → «7 100», 710050n → «7 100,50» — значение поля суммы, без знака ₽. */
+export function rubInputText(kop: bigint): string {
+  const { rub, rest } = splitKop(kop);
+  return rest === 0n ? groupDigits(rub) : `${groupDigits(rub)},${rest.toString().padStart(2, "0")}`;
+}

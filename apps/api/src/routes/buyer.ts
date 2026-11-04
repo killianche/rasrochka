@@ -24,13 +24,11 @@ import {
 } from "@rasrochka/contracts";
 import { CONTRACTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
-import { eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod, ZodTypeProvider } from "fastify-type-provider-zod";
 import { authOf } from "../auth/authenticate";
 import type { Config } from "../config";
-import type { Db } from "../db/client";
-import { sessions } from "../db/schema";
 import { sqlState } from "../db/sql-state";
 import { DocumentUrls } from "../files/document-url";
 import { clientContractNotFound, requireClient, requireIdentity } from "../http/client";
@@ -62,11 +60,23 @@ function rethrow(error: unknown): never {
 
 type Json = Record<string, unknown>;
 
+const OFFSET_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?[+-]\d{2}:\d{2}$/;
+
+/** Время из jsonb базы («…+00:00») → UTC с «Z», как ждёт схема ответа и клиент. */
+function utc<T>(value: T): T {
+  if (typeof value === "string")
+    return (OFFSET_TIME.test(value) ? new Date(value).toISOString() : value) as T;
+  if (Array.isArray(value)) return value.map(utc) as T;
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, utc(v)])) as T;
+  }
+  return value;
+}
+
 export const buyerRoutes: FastifyPluginAsyncZod<{
   authenticate: onRequestHookHandler;
-  db: Db;
   config: Config;
-}> = async (app, { authenticate, db, config }) => {
+}> = async (app, { authenticate, config }) => {
   const urls = new DocumentUrls(config.JWT_SECRET);
 
   await app.register(async (scope) => {
@@ -156,7 +166,7 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
               const { rows } = await tx.execute<{ r: Json }>(
                 sql`select public.client_contracts() as r`,
               );
-              return rows[0]?.r as never;
+              return utc(rows[0]?.r) as never;
             })
             .catch(rethrow),
       );
@@ -179,7 +189,7 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
               const { rows } = await tx.execute<{ r: Json }>(
                 sql`select public.client_contract(${request.params.id}::uuid) as r`,
               );
-              return rows[0]?.r as never;
+              return utc(rows[0]?.r) as never;
             })
             .catch(rethrow),
       );
@@ -229,7 +239,7 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
               const { rows } = await tx.execute<{ r: Json }>(
                 sql`select public.client_payments() as r`,
               );
-              return rows[0]?.r as never;
+              return utc(rows[0]?.r) as never;
             })
             .catch(rethrow),
       );

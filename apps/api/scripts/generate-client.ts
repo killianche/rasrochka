@@ -52,7 +52,9 @@ export async function generateClient(targetDir: string): Promise<void> {
     plugins: [
       "@hey-api/client-fetch",
       "@hey-api/typescript",
-      "zod",
+      // zod/mini — та же проверка, но в разы легче в сборке приложений (Metro не
+      // вырезает неиспользуемое из полного zod: 0,5 МБ в приложении покупателя, цикл 5).
+      { name: "zod", compatibilityVersion: "mini" },
       // Ответы сверяются со схемами zod: сервер разошёлся с клиентом — ошибка, а не тихий мусор.
       { name: "@hey-api/sdk", validator: true },
       "@tanstack/react-query",

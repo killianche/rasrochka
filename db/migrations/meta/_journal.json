@@ -148,6 +148,13 @@
       "when": 1793809656374,
       "tag": "0020_client_app_review",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1793813363403,
+      "tag": "0021_client_next",
+      "breakpoints": true
     }
   ]
 }

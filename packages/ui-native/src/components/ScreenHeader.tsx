@@ -7,7 +7,7 @@ import { t } from "@rasrochka/texts";
 import { radius, size, space } from "@rasrochka/tokens";
 import { Pressable, type StyleProp, View, type ViewStyle } from "react-native";
 import { PressableScale } from "../motion/PressableScale";
-import { useTheme } from "../theme/ThemeProvider";
+import { useLargeTextLayout, useTheme } from "../theme/ThemeProvider";
 import { AppText } from "./AppText";
 import { Icon } from "./Icon";
 import { ChevronLeft, type LucideIcon } from "./icons";
@@ -64,6 +64,7 @@ export function ScreenHeader({
   action,
   style,
 }: ScreenHeaderProps) {
+  const large = useLargeTextLayout();
   if (variant === "root") {
     return (
       <View
@@ -90,6 +91,26 @@ export function ScreenHeader({
     );
   }
 
+  // Крупный шрифт: «Назад» и заголовок в одну строку не помещаются и
+  // налезают друг на друга — заголовок уходит отдельной строкой под «Назад».
+  if (large) {
+    return (
+      <View style={[{ gap: space.xs }, style]}>
+        <BackButton label={backLabel} onBack={onBack} />
+        {title ? (
+          <AppText variant="bodyStrong" role="heading">
+            {title}
+          </AppText>
+        ) : null}
+        {meta ? (
+          <AppText variant="small" tone="mute">
+            {meta}
+          </AppText>
+        ) : null}
+      </View>
+    );
+  }
+
   return (
     <View
       style={[
@@ -98,23 +119,7 @@ export function ScreenHeader({
       ]}
     >
       <View style={{ flex: 1, alignItems: "flex-start" }}>
-        <Pressable
-          role="button"
-          aria-label={backLabel}
-          onPress={onBack}
-          style={({ pressed }) => ({
-            minHeight: size.touch,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: space.xxs,
-            marginLeft: -space.sm,
-            paddingRight: space.sm,
-            opacity: pressed ? 0.6 : 1,
-          })}
-        >
-          <Icon icon={ChevronLeft} />
-          <AppText>{backLabel}</AppText>
-        </Pressable>
+        <BackButton label={backLabel} onBack={onBack} />
       </View>
       {title ? (
         <AppText variant="bodyStrong" role="heading" align="center" style={{ flexShrink: 1 }}>
@@ -129,5 +134,28 @@ export function ScreenHeader({
         ) : null}
       </View>
     </View>
+  );
+}
+
+function BackButton({ label, onBack }: { label: string; onBack?: () => void }) {
+  return (
+    <Pressable
+      role="button"
+      aria-label={label}
+      onPress={onBack}
+      style={({ pressed }) => ({
+        minHeight: size.touch,
+        flexDirection: "row",
+        alignItems: "center",
+        alignSelf: "flex-start",
+        gap: space.xxs,
+        marginLeft: -space.sm,
+        paddingRight: space.sm,
+        opacity: pressed ? 0.6 : 1,
+      })}
+    >
+      <Icon icon={ChevronLeft} />
+      <AppText>{label}</AppText>
+    </Pressable>
   );
 }

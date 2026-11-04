@@ -157,13 +157,31 @@ export const DEMO_LOGINS = [
 ] as const;
 export type DemoLogin = (typeof DEMO_LOGINS)[number];
 
-export const demoLoginBodySchema = z.object({ who: z.enum(DEMO_LOGINS) });
+/**
+ * Покупатели в приложении покупателя (E1.6, дополнение к D-077): одна
+ * рассрочка без долгов, просрочка, два магазина, закрытая рассрочка, новый
+ * человек без договоров.
+ */
+export const DEMO_BUYER_LOGINS = [
+  "buyer",
+  "buyer-overdue",
+  "buyer-two-stores",
+  "buyer-closed",
+  "buyer-new",
+] as const;
+export type DemoBuyerLogin = (typeof DEMO_BUYER_LOGINS)[number];
+
+export const demoLoginBodySchema = z.object({
+  who: z.enum([...DEMO_LOGINS, ...DEMO_BUYER_LOGINS]),
+});
 
 export const demoLoginResponseSchema = sessionTokensSchema.extend({
   orgId: z.uuid().nullable().meta({
     description: "Магазин, уже выбранный в access; null — выбор магазина или регистрация",
   }),
-  next: z.enum(["home", "register"]).meta({ description: "Куда кабинету открыть после входа" }),
+  next: z.enum(["home", "register", "client"]).meta({
+    description: "Куда открыть после входа; client — покупатель, приложение покупателя",
+  }),
 });
 
 export const deviceBodySchema = z.object({

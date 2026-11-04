@@ -60,8 +60,10 @@ export { Appear, type AppearProps } from "./motion/Appear";
 export { EASE } from "./motion/easing";
 export { PressableScale, type PressableScaleProps } from "./motion/PressableScale";
 export { ContractRow, type ContractRowProps } from "./rasrochka/ContractRow";
+export { CopyField, type CopyFieldProps } from "./rasrochka/CopyField";
 export { CountUpMoney, type CountUpMoneyProps } from "./rasrochka/CountUpMoney";
 export { Money, type MoneyProps, type MoneyVariant } from "./rasrochka/Money";
+export { OverduePlate, type OverduePlateProps } from "./rasrochka/OverduePlate";
 export { ProgressLine, type ProgressLineProps, paidFraction } from "./rasrochka/ProgressLine";
 export {
   type ScheduleItem,
@@ -69,6 +71,7 @@ export {
   type ScheduleListProps,
   type ScheduleStatus,
 } from "./rasrochka/ScheduleList";
+export { SummaryCard, type SummaryCardProps } from "./rasrochka/SummaryCard";
 export {
   LARGE_TEXT_LAYOUT_SCALE,
   LARGE_TEXT_SCALE,
