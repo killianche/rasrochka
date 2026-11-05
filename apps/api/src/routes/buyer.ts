@@ -40,6 +40,7 @@ import { clientContractNotFound, requireClient, requireIdentity } from "../http/
 import { ApiError, errorResponseSchema } from "../http/errors";
 import { BEARER } from "./auth";
 import { toOperations } from "./contracts";
+import { toClientHardship } from "./hardship";
 
 const errors = {
   400: errorResponseSchema,
@@ -197,10 +198,16 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
         async (request) =>
           request
             .withRls(async (tx) => {
-              const { rows } = await tx.execute<{ r: Json; terms: Json; ops: Json[] }>(
+              const { rows } = await tx.execute<{
+                r: Json;
+                terms: Json;
+                ops: Json[];
+                hardship: Json | null;
+              }>(
                 sql`select public.client_contract(${request.params.id}::uuid) as r,
                            public.client_contract_terms(${request.params.id}::uuid) as terms,
-                           public.client_contract_operations(${request.params.id}::uuid) as ops`,
+                           public.client_contract_operations(${request.params.id}::uuid) as ops,
+                           public.client_contract_hardship(${request.params.id}::uuid) as hardship`,
               );
               const card = rows[0]?.r ?? {};
               const terms = rows[0]?.terms ?? {};
@@ -218,6 +225,7 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
                 ...card,
                 terms: { ...terms, markupShareBp: share },
                 operations: toOperations(rows[0]?.ops),
+                hardship: toClientHardship(rows[0]?.hardship),
               }) as never;
             })
             .catch(rethrow),

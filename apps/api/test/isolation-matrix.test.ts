@@ -83,6 +83,7 @@ const foreign: Record<Foreign, string> = {
   documentA: "",
   staffUserA: ids.ownerA,
   inviteA: extraIds.invite,
+  hardshipA: "",
 };
 
 /** Свои объекты магазина B: путь — свой, чужое — в теле или во втором параметре. */
@@ -296,6 +297,11 @@ beforeAll(async () => {
     [ids.contractA],
   );
   foreign.documentA = String(docs[0]?.id);
+  const { rows: asks } = await t.adminPool.query<{ id: string }>(
+    `select id from hardship_requests where contract_id = $1 limit 1`,
+    [ids.contractA],
+  );
+  foreign.hardshipA = String(asks[0]?.id);
 
   // Другой покупатель — со своим договором в магазине B.
   const buyerB = await login(app, codes, "client");

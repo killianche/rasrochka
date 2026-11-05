@@ -649,6 +649,51 @@ export const zGetMyContractResponse = z.object({
         reasonCode: z.nullable(z.string()),
         documentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)))
     })),
+    hardship: z.object({
+        requests: z.array(z.object({
+            id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            status: z.enum([
+                'open',
+                'granted',
+                'declined'
+            ]),
+            reasonCode: z.enum([
+                'income',
+                'health',
+                'family',
+                'other'
+            ]),
+            message: z.nullable(z.string()),
+            messageErased: z.boolean(),
+            createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+            decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            decisionCode: z.nullable(z.enum([
+                'restructured',
+                'contract_closed',
+                'paid_soon',
+                'call_store',
+                'other'
+            ])),
+            decisionNote: z.nullable(z.string()),
+            adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+            waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991))
+        })),
+        block: z.nullable(z.enum([
+            'not_active',
+            'open',
+            'too_many'
+        ])),
+        delinquency: z.object({
+            status: z.enum([
+                'none',
+                'hardship',
+                'force_majeure',
+                'procrastinator'
+            ]),
+            setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)))
+        })
+    }),
     terms: z.object({
         shariaProfile: z.string(),
         markupShareBp: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
@@ -1822,7 +1867,51 @@ export const zCreateContractDraftResponse = z.object({
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
         reasonCode: z.nullable(z.string()),
         documentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)))
-    }))
+    })),
+    hardship: z.object({
+        requests: z.array(z.object({
+            id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            status: z.enum([
+                'open',
+                'granted',
+                'declined'
+            ]),
+            reasonCode: z.enum([
+                'income',
+                'health',
+                'family',
+                'other'
+            ]),
+            message: z.nullable(z.string()),
+            messageErased: z.boolean(),
+            createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+            decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            decisionCode: z.nullable(z.enum([
+                'restructured',
+                'contract_closed',
+                'paid_soon',
+                'call_store',
+                'other'
+            ])),
+            decisionNote: z.nullable(z.string()),
+            adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+            waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991))
+        })),
+        delinquency: z.object({
+            status: z.enum([
+                'none',
+                'hardship',
+                'force_majeure',
+                'procrastinator'
+            ]),
+            reason: z.nullable(z.string()),
+            setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            setByName: z.nullable(z.string())
+        }),
+        overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+    })
 });
 
 export const zGetContractPath = z.object({
@@ -1964,7 +2053,51 @@ export const zGetContractResponse = z.object({
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
         reasonCode: z.nullable(z.string()),
         documentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)))
-    }))
+    })),
+    hardship: z.object({
+        requests: z.array(z.object({
+            id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            status: z.enum([
+                'open',
+                'granted',
+                'declined'
+            ]),
+            reasonCode: z.enum([
+                'income',
+                'health',
+                'family',
+                'other'
+            ]),
+            message: z.nullable(z.string()),
+            messageErased: z.boolean(),
+            createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+            decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            decisionCode: z.nullable(z.enum([
+                'restructured',
+                'contract_closed',
+                'paid_soon',
+                'call_store',
+                'other'
+            ])),
+            decisionNote: z.nullable(z.string()),
+            adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+            waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991))
+        })),
+        delinquency: z.object({
+            status: z.enum([
+                'none',
+                'hardship',
+                'force_majeure',
+                'procrastinator'
+            ]),
+            reason: z.nullable(z.string()),
+            setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            setByName: z.nullable(z.string())
+        }),
+        overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+    })
 });
 
 export const zUpdateContractDraftBody = z.object({
@@ -2123,7 +2256,51 @@ export const zUpdateContractDraftResponse = z.object({
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
         reasonCode: z.nullable(z.string()),
         documentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)))
-    }))
+    })),
+    hardship: z.object({
+        requests: z.array(z.object({
+            id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            status: z.enum([
+                'open',
+                'granted',
+                'declined'
+            ]),
+            reasonCode: z.enum([
+                'income',
+                'health',
+                'family',
+                'other'
+            ]),
+            message: z.nullable(z.string()),
+            messageErased: z.boolean(),
+            createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+            decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            decisionCode: z.nullable(z.enum([
+                'restructured',
+                'contract_closed',
+                'paid_soon',
+                'call_store',
+                'other'
+            ])),
+            decisionNote: z.nullable(z.string()),
+            adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+            waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991))
+        })),
+        delinquency: z.object({
+            status: z.enum([
+                'none',
+                'hardship',
+                'force_majeure',
+                'procrastinator'
+            ]),
+            reason: z.nullable(z.string()),
+            setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            setByName: z.nullable(z.string())
+        }),
+        overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+    })
 });
 
 export const zRemoveContractGuarantorPath = z.object({
@@ -2266,7 +2443,51 @@ export const zRemoveContractGuarantorResponse = z.object({
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
         reasonCode: z.nullable(z.string()),
         documentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)))
-    }))
+    })),
+    hardship: z.object({
+        requests: z.array(z.object({
+            id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            status: z.enum([
+                'open',
+                'granted',
+                'declined'
+            ]),
+            reasonCode: z.enum([
+                'income',
+                'health',
+                'family',
+                'other'
+            ]),
+            message: z.nullable(z.string()),
+            messageErased: z.boolean(),
+            createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+            decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            decisionCode: z.nullable(z.enum([
+                'restructured',
+                'contract_closed',
+                'paid_soon',
+                'call_store',
+                'other'
+            ])),
+            decisionNote: z.nullable(z.string()),
+            adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+            waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991))
+        })),
+        delinquency: z.object({
+            status: z.enum([
+                'none',
+                'hardship',
+                'force_majeure',
+                'procrastinator'
+            ]),
+            reason: z.nullable(z.string()),
+            setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            setByName: z.nullable(z.string())
+        }),
+        overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+    })
 });
 
 export const zSetContractGuarantorBody = z.object({
@@ -2413,7 +2634,51 @@ export const zSetContractGuarantorResponse = z.object({
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
         reasonCode: z.nullable(z.string()),
         documentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)))
-    }))
+    })),
+    hardship: z.object({
+        requests: z.array(z.object({
+            id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            status: z.enum([
+                'open',
+                'granted',
+                'declined'
+            ]),
+            reasonCode: z.enum([
+                'income',
+                'health',
+                'family',
+                'other'
+            ]),
+            message: z.nullable(z.string()),
+            messageErased: z.boolean(),
+            createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+            decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            decisionCode: z.nullable(z.enum([
+                'restructured',
+                'contract_closed',
+                'paid_soon',
+                'call_store',
+                'other'
+            ])),
+            decisionNote: z.nullable(z.string()),
+            adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+            waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991))
+        })),
+        delinquency: z.object({
+            status: z.enum([
+                'none',
+                'hardship',
+                'force_majeure',
+                'procrastinator'
+            ]),
+            reason: z.nullable(z.string()),
+            setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            setByName: z.nullable(z.string())
+        }),
+        overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+    })
 });
 
 export const zMarkContractGoodsInspectedPath = z.object({
@@ -2555,7 +2820,51 @@ export const zMarkContractGoodsInspectedResponse = z.object({
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
         reasonCode: z.nullable(z.string()),
         documentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)))
-    }))
+    })),
+    hardship: z.object({
+        requests: z.array(z.object({
+            id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            status: z.enum([
+                'open',
+                'granted',
+                'declined'
+            ]),
+            reasonCode: z.enum([
+                'income',
+                'health',
+                'family',
+                'other'
+            ]),
+            message: z.nullable(z.string()),
+            messageErased: z.boolean(),
+            createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+            decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            decisionCode: z.nullable(z.enum([
+                'restructured',
+                'contract_closed',
+                'paid_soon',
+                'call_store',
+                'other'
+            ])),
+            decisionNote: z.nullable(z.string()),
+            adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+            waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991))
+        })),
+        delinquency: z.object({
+            status: z.enum([
+                'none',
+                'hardship',
+                'force_majeure',
+                'procrastinator'
+            ]),
+            reason: z.nullable(z.string()),
+            setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            setByName: z.nullable(z.string())
+        }),
+        overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+    })
 });
 
 export const zStartContractSigningPath = z.object({
@@ -2697,7 +3006,51 @@ export const zStartContractSigningResponse = z.object({
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
         reasonCode: z.nullable(z.string()),
         documentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)))
-    }))
+    })),
+    hardship: z.object({
+        requests: z.array(z.object({
+            id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            status: z.enum([
+                'open',
+                'granted',
+                'declined'
+            ]),
+            reasonCode: z.enum([
+                'income',
+                'health',
+                'family',
+                'other'
+            ]),
+            message: z.nullable(z.string()),
+            messageErased: z.boolean(),
+            createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+            decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            decisionCode: z.nullable(z.enum([
+                'restructured',
+                'contract_closed',
+                'paid_soon',
+                'call_store',
+                'other'
+            ])),
+            decisionNote: z.nullable(z.string()),
+            adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+            waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991))
+        })),
+        delinquency: z.object({
+            status: z.enum([
+                'none',
+                'hardship',
+                'force_majeure',
+                'procrastinator'
+            ]),
+            reason: z.nullable(z.string()),
+            setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            setByName: z.nullable(z.string())
+        }),
+        overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+    })
 });
 
 export const zStartContractConfirmPath = z.object({
@@ -2867,7 +3220,51 @@ export const zVerifyContractConfirmResponse = z.union([
             createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
             reasonCode: z.nullable(z.string()),
             documentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)))
-        }))
+        })),
+        hardship: z.object({
+            requests: z.array(z.object({
+                id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+                contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+                status: z.enum([
+                    'open',
+                    'granted',
+                    'declined'
+                ]),
+                reasonCode: z.enum([
+                    'income',
+                    'health',
+                    'family',
+                    'other'
+                ]),
+                message: z.nullable(z.string()),
+                messageErased: z.boolean(),
+                createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+                decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+                decisionCode: z.nullable(z.enum([
+                    'restructured',
+                    'contract_closed',
+                    'paid_soon',
+                    'call_store',
+                    'other'
+                ])),
+                decisionNote: z.nullable(z.string()),
+                adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+                waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991))
+            })),
+            delinquency: z.object({
+                status: z.enum([
+                    'none',
+                    'hardship',
+                    'force_majeure',
+                    'procrastinator'
+                ]),
+                reason: z.nullable(z.string()),
+                setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+                setByName: z.nullable(z.string())
+            }),
+            overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+        })
     }),
     z.object({
         status: z.enum(['waiting']),
@@ -3018,7 +3415,51 @@ export const zSignContractOnPaperResponse = z.object({
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
         reasonCode: z.nullable(z.string()),
         documentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)))
-    }))
+    })),
+    hardship: z.object({
+        requests: z.array(z.object({
+            id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            status: z.enum([
+                'open',
+                'granted',
+                'declined'
+            ]),
+            reasonCode: z.enum([
+                'income',
+                'health',
+                'family',
+                'other'
+            ]),
+            message: z.nullable(z.string()),
+            messageErased: z.boolean(),
+            createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+            decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            decisionCode: z.nullable(z.enum([
+                'restructured',
+                'contract_closed',
+                'paid_soon',
+                'call_store',
+                'other'
+            ])),
+            decisionNote: z.nullable(z.string()),
+            adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+            waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991))
+        })),
+        delinquency: z.object({
+            status: z.enum([
+                'none',
+                'hardship',
+                'force_majeure',
+                'procrastinator'
+            ]),
+            reason: z.nullable(z.string()),
+            setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            setByName: z.nullable(z.string())
+        }),
+        overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+    })
 });
 
 export const zActivateContractBody = z.object({
@@ -3164,7 +3605,51 @@ export const zActivateContractResponse = z.object({
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
         reasonCode: z.nullable(z.string()),
         documentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)))
-    }))
+    })),
+    hardship: z.object({
+        requests: z.array(z.object({
+            id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            status: z.enum([
+                'open',
+                'granted',
+                'declined'
+            ]),
+            reasonCode: z.enum([
+                'income',
+                'health',
+                'family',
+                'other'
+            ]),
+            message: z.nullable(z.string()),
+            messageErased: z.boolean(),
+            createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+            decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            decisionCode: z.nullable(z.enum([
+                'restructured',
+                'contract_closed',
+                'paid_soon',
+                'call_store',
+                'other'
+            ])),
+            decisionNote: z.nullable(z.string()),
+            adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+            waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991))
+        })),
+        delinquency: z.object({
+            status: z.enum([
+                'none',
+                'hardship',
+                'force_majeure',
+                'procrastinator'
+            ]),
+            reason: z.nullable(z.string()),
+            setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            setByName: z.nullable(z.string())
+        }),
+        overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+    })
 });
 
 export const zCancelContractBody = z.object({
@@ -3310,7 +3795,51 @@ export const zCancelContractResponse = z.object({
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
         reasonCode: z.nullable(z.string()),
         documentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)))
-    }))
+    })),
+    hardship: z.object({
+        requests: z.array(z.object({
+            id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            status: z.enum([
+                'open',
+                'granted',
+                'declined'
+            ]),
+            reasonCode: z.enum([
+                'income',
+                'health',
+                'family',
+                'other'
+            ]),
+            message: z.nullable(z.string()),
+            messageErased: z.boolean(),
+            createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+            decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            decisionCode: z.nullable(z.enum([
+                'restructured',
+                'contract_closed',
+                'paid_soon',
+                'call_store',
+                'other'
+            ])),
+            decisionNote: z.nullable(z.string()),
+            adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+            waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991))
+        })),
+        delinquency: z.object({
+            status: z.enum([
+                'none',
+                'hardship',
+                'force_majeure',
+                'procrastinator'
+            ]),
+            reason: z.nullable(z.string()),
+            setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+            setByName: z.nullable(z.string())
+        }),
+        overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+    })
 });
 
 export const zGetContractDocumentLinkPath = z.object({
@@ -3638,7 +4167,8 @@ export const zGetTodayResponse = z.object({
         dueDate: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
         overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
-        remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+        remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        hardshipOpen: z.boolean()
     })),
     dueToday: z.array(z.object({
         contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -3653,7 +4183,8 @@ export const zGetTodayResponse = z.object({
         dueDate: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
         overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
-        remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+        remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        hardshipOpen: z.boolean()
     })),
     total: z.object({
         amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
@@ -4052,7 +4583,51 @@ export const zEarlyPayoffContractResponse = z.object({
             createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
             reasonCode: z.nullable(z.string()),
             documentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)))
-        }))
+        })),
+        hardship: z.object({
+            requests: z.array(z.object({
+                id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+                contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+                status: z.enum([
+                    'open',
+                    'granted',
+                    'declined'
+                ]),
+                reasonCode: z.enum([
+                    'income',
+                    'health',
+                    'family',
+                    'other'
+                ]),
+                message: z.nullable(z.string()),
+                messageErased: z.boolean(),
+                createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+                decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+                decisionCode: z.nullable(z.enum([
+                    'restructured',
+                    'contract_closed',
+                    'paid_soon',
+                    'call_store',
+                    'other'
+                ])),
+                decisionNote: z.nullable(z.string()),
+                adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+                waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991))
+            })),
+            delinquency: z.object({
+                status: z.enum([
+                    'none',
+                    'hardship',
+                    'force_majeure',
+                    'procrastinator'
+                ]),
+                reason: z.nullable(z.string()),
+                setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+                setByName: z.nullable(z.string())
+            }),
+            overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+        })
     })
 });
 
@@ -4229,7 +4804,51 @@ export const zRestructureContractResponse = z.object({
             createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
             reasonCode: z.nullable(z.string()),
             documentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)))
-        }))
+        })),
+        hardship: z.object({
+            requests: z.array(z.object({
+                id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+                contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+                status: z.enum([
+                    'open',
+                    'granted',
+                    'declined'
+                ]),
+                reasonCode: z.enum([
+                    'income',
+                    'health',
+                    'family',
+                    'other'
+                ]),
+                message: z.nullable(z.string()),
+                messageErased: z.boolean(),
+                createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+                decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+                decisionCode: z.nullable(z.enum([
+                    'restructured',
+                    'contract_closed',
+                    'paid_soon',
+                    'call_store',
+                    'other'
+                ])),
+                decisionNote: z.nullable(z.string()),
+                adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+                waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991))
+            })),
+            delinquency: z.object({
+                status: z.enum([
+                    'none',
+                    'hardship',
+                    'force_majeure',
+                    'procrastinator'
+                ]),
+                reason: z.nullable(z.string()),
+                setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+                setByName: z.nullable(z.string())
+            }),
+            overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+        })
     })
 });
 
@@ -4404,7 +5023,51 @@ export const zForgiveContractDebtResponse = z.object({
             createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
             reasonCode: z.nullable(z.string()),
             documentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)))
-        }))
+        })),
+        hardship: z.object({
+            requests: z.array(z.object({
+                id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+                contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+                status: z.enum([
+                    'open',
+                    'granted',
+                    'declined'
+                ]),
+                reasonCode: z.enum([
+                    'income',
+                    'health',
+                    'family',
+                    'other'
+                ]),
+                message: z.nullable(z.string()),
+                messageErased: z.boolean(),
+                createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+                decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+                decisionCode: z.nullable(z.enum([
+                    'restructured',
+                    'contract_closed',
+                    'paid_soon',
+                    'call_store',
+                    'other'
+                ])),
+                decisionNote: z.nullable(z.string()),
+                adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+                waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991))
+            })),
+            delinquency: z.object({
+                status: z.enum([
+                    'none',
+                    'hardship',
+                    'force_majeure',
+                    'procrastinator'
+                ]),
+                reason: z.nullable(z.string()),
+                setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+                setByName: z.nullable(z.string())
+            }),
+            overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+        })
     })
 });
 
@@ -4590,8 +5253,220 @@ export const zReturnContractGoodsResponse = z.object({
             createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
             reasonCode: z.nullable(z.string()),
             documentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)))
-        }))
+        })),
+        hardship: z.object({
+            requests: z.array(z.object({
+                id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+                contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+                status: z.enum([
+                    'open',
+                    'granted',
+                    'declined'
+                ]),
+                reasonCode: z.enum([
+                    'income',
+                    'health',
+                    'family',
+                    'other'
+                ]),
+                message: z.nullable(z.string()),
+                messageErased: z.boolean(),
+                createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+                decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+                decisionCode: z.nullable(z.enum([
+                    'restructured',
+                    'contract_closed',
+                    'paid_soon',
+                    'call_store',
+                    'other'
+                ])),
+                decisionNote: z.nullable(z.string()),
+                adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+                waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991))
+            })),
+            delinquency: z.object({
+                status: z.enum([
+                    'none',
+                    'hardship',
+                    'force_majeure',
+                    'procrastinator'
+                ]),
+                reason: z.nullable(z.string()),
+                setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+                setByName: z.nullable(z.string())
+            }),
+            overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+        })
     })
+});
+
+export const zRequestMyHardshipBody = z.object({
+    reasonCode: z.enum([
+        'income',
+        'health',
+        'family',
+        'other'
+    ]),
+    message: z.nullish(z.string().check(z.maxLength(500)))
+});
+
+export const zRequestMyHardshipPath = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zRequestMyHardshipResponse = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    status: z.enum([
+        'open',
+        'granted',
+        'declined'
+    ]),
+    reasonCode: z.enum([
+        'income',
+        'health',
+        'family',
+        'other'
+    ]),
+    message: z.nullable(z.string()),
+    messageErased: z.boolean(),
+    createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+    decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+    decisionCode: z.nullable(z.enum([
+        'restructured',
+        'contract_closed',
+        'paid_soon',
+        'call_store',
+        'other'
+    ])),
+    decisionNote: z.nullable(z.string()),
+    adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+    waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+    replay: z.boolean()
+});
+
+/**
+ * Default Response
+ */
+export const zListOrgHardshipResponse = z.object({
+    count: z.int().check(z.gte(0), z.lte(9007199254740991)),
+    lateCount: z.int().check(z.gte(0), z.lte(9007199254740991)),
+    overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+    items: z.array(z.object({
+        id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        status: z.enum([
+            'open',
+            'granted',
+            'declined'
+        ]),
+        reasonCode: z.enum([
+            'income',
+            'health',
+            'family',
+            'other'
+        ]),
+        message: z.nullable(z.string()),
+        messageErased: z.boolean(),
+        createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+        decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+        decisionCode: z.nullable(z.enum([
+            'restructured',
+            'contract_closed',
+            'paid_soon',
+            'call_store',
+            'other'
+        ])),
+        decisionNote: z.nullable(z.string()),
+        adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+        waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        number: z.string(),
+        clientName: z.string(),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        restructures: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        late: z.boolean()
+    }))
+});
+
+export const zDeclineOrgHardshipBody = z.object({
+    decisionCode: z.enum([
+        'paid_soon',
+        'call_store',
+        'other'
+    ]),
+    note: z.nullish(z.string().check(z.maxLength(500)))
+});
+
+export const zDeclineOrgHardshipPath = z.object({
+    requestId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zDeclineOrgHardshipResponse = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    status: z.enum([
+        'open',
+        'granted',
+        'declined'
+    ]),
+    reasonCode: z.enum([
+        'income',
+        'health',
+        'family',
+        'other'
+    ]),
+    message: z.nullable(z.string()),
+    messageErased: z.boolean(),
+    createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+    decidedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+    decisionCode: z.nullable(z.enum([
+        'restructured',
+        'contract_closed',
+        'paid_soon',
+        'call_store',
+        'other'
+    ])),
+    decisionNote: z.nullable(z.string()),
+    adjustmentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+    waitingDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+    replay: z.boolean()
+});
+
+export const zSetContractDelinquencyBody = z.object({
+    status: z.enum([
+        'none',
+        'hardship',
+        'force_majeure',
+        'procrastinator'
+    ]),
+    reason: z.string().check(z.minLength(5), z.maxLength(500))
+});
+
+export const zSetContractDelinquencyPath = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zSetContractDelinquencyResponse = z.object({
+    status: z.enum([
+        'none',
+        'hardship',
+        'force_majeure',
+        'procrastinator'
+    ]),
+    setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+    replay: z.boolean()
 });
 
 export const zListProductsQuery = z.object({

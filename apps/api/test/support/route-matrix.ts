@@ -35,7 +35,8 @@ export type Foreign =
   | "importA"
   | "documentA"
   | "staffUserA"
-  | "inviteA";
+  | "inviteA"
+  | "hardshipA";
 
 /** Свои объекты магазина B — для проверки «свой в пути, чужой в теле». */
 export type Own = "draftB" | "productB" | "tariffB" | "photoB";
@@ -180,6 +181,24 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     guard: "client",
     params: { id: "contractA" },
     body: { reason: "not_me", comment: null },
+  },
+  // «Мне сейчас трудно платить» (E1.10): только свой договор.
+  "POST /v1/me/contracts/{id}/hardship": {
+    guard: "client",
+    params: { id: "contractA" },
+    body: { reasonCode: "income", message: null },
+  },
+  // «Просят отсрочку» и отметка (E1.10): объяснение — только своему магазину.
+  "GET /v1/org/hardship": { guard: "org" },
+  "POST /v1/org/hardship/{requestId}/decline": {
+    guard: "org",
+    params: { requestId: "hardshipA" },
+    body: { decisionCode: "call_store", note: null },
+  },
+  "POST /v1/org/contracts/{id}/delinquency": {
+    guard: "org",
+    params: { id: "contractA" },
+    body: { status: "hardship", reason: "Проверка изоляции" },
   },
 
   // ------------------------------------------------------------ сотрудники (E1.8)

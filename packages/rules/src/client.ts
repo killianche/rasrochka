@@ -16,6 +16,8 @@ export const CLIENT_ACTIONS = {
   "client.paymentClaim.create": ["buyer"],
   /** «Подтверждаю» и «Это не я» на договоре, который ждёт подтверждения (E1.6г, D-081). */
   "client.contracts.confirm": ["buyer"],
+  /** «Мне сейчас трудно платить» (E1.10, D-085): заявление магазину об отсрочке. */
+  "client.hardship.create": ["buyer"],
 } as const satisfies Record<string, readonly ClientParty[]>;
 
 export type ClientAction = keyof typeof CLIENT_ACTIONS;

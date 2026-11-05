@@ -285,6 +285,15 @@ export const contracts = {
     "contract.forgive": "Магазин простил часть долга",
     "contract.return_partial": "Цена уменьшена (возврат части)",
     "contract.return_full": "Товар возвращён, остаток аннулирован",
+    // E1.10 (D-085): объяснение покупателя в журнал не пишется — только факт и код.
+    "contract.hardship_requested": "Покупатель попросил отсрочку",
+    "contract.hardship_granted": "Отсрочка дана по заявлению покупателя",
+    "contract.hardship_declined": "Магазин не смог дать отсрочку",
+    "contract.hardship_closed": "Заявление закрыто: договор закрыт",
+    "contract.delinquency_set": "Отметка просрочки поставлена",
+    "contract.delinquency_cleared": "Отметка просрочки снята",
+    // E1.11 (D-048).
+    "contract.reminded": "Напомнили со своего телефона",
     "document.issued": "Выдан PDF договора",
     "payment.accepted": "Принят платёж",
     "payment.reversed": "Сторно платежа",

@@ -145,6 +145,8 @@ interface OpState {
   rows: InstallmentRow[];
   /** «Я оплатил» ждёт проверки: сумма; операция до решения закрыла бы договор мимо неё. */
   pendingClaimKop: bigint;
+  /** Последняя дата подписанного графика (первая версия) — от неё предел отсрочки (Р-13). */
+  signedLastDue: string;
 }
 
 async function opState(tx: DbTx, id: string): Promise<OpState> {
@@ -159,7 +161,11 @@ async function opState(tx: DbTx, id: string): Promise<OpState> {
                                        'paid', i.paid_amount, 'waived', i.waived_amount)
                                      order by i.due_date, i.seq)
                        from public.installments i where i.contract_id = c.id and i.is_active), '[]'::jsonb)
-             as installments
+             as installments,
+           (select max(i.due_date)::text from public.installments i
+             where i.contract_id = c.id
+               and i.version = (select min(x.version) from public.installments x where x.contract_id = c.id))
+             as signed_last_due
       from public.contracts c join public.orgs o on o.id = c.org_id
      where c.id = ${id}::uuid`);
   const c = rows[0];
@@ -172,6 +178,7 @@ async function opState(tx: DbTx, id: string): Promise<OpState> {
     remaining: big(c.remaining_total),
     down: big(c.down),
     pendingClaimKop: big(c.pending_claims),
+    signedLastDue: String(c.signed_last_due ?? "").slice(0, 10),
     orgName: String(c.org_name),
     seller: {
       name: String(c.legal_name ?? c.org_name),
@@ -235,8 +242,9 @@ function compute(state: OpState, req: OperationRequest): Computed {
           throw invalid(E.firstDue(firstMax), "body.firstDueDate");
         }
         const lastDueMax = restructureLastDueMax(
-          // Как в базе (0027): от последней даты действующего графика.
-          state.rows.reduce((m, r) => (r.due > m ? r.due : m), ""),
+          // Как в базе (0031, Р-13): от последней даты подписанного графика —
+          // повторная отсрочка не добавляет ещё extendMonthsMax.
+          state.signedLastDue || state.rows.reduce((m, r) => (r.due > m ? r.due : m), ""),
         );
         const r = restructure(state.rows, {
           fromSeq: req.fromSeq,

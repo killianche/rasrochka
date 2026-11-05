@@ -72,6 +72,7 @@ import { ApiError, errorResponseSchema } from "../http/errors";
 import { staffOf } from "../http/staff";
 import { toDto } from "../tariffs/mapping";
 import { BEARER } from "./auth";
+import { toOrgHardship } from "./hardship";
 
 const errors = {
   400: errorResponseSchema,
@@ -281,18 +282,26 @@ function toCard(j: Json): ContractCard {
       actorName: str(e.actorName),
     })),
     operations: toOperations(j.operations),
+    hardship: toOrgHardship(j.hardship as Json | null),
   };
 }
 
 async function cardRaw(tx: DbTx, id: string): Promise<CardRaw> {
-  const { rows } = await tx.execute<{ card: Json | null; operations: Json[] | null }>(
+  const { rows } = await tx.execute<{
+    card: Json | null;
+    operations: Json[] | null;
+    hardship: Json | null;
+  }>(
     sql`select c.card, case when c.card is null then null
-                            else public.org_contract_operations(${id}::uuid) end as operations
+                            else public.org_contract_operations(${id}::uuid) end as operations,
+               case when c.card is null then null
+                    else public.org_contract_hardship(${id}::uuid) end as hardship
           from (select public.org_contract_card(${id}::uuid) as card) c`,
   );
   const j = rows[0]?.card ?? null;
   if (j === null) throw notFound();
   j.operations = rows[0]?.operations ?? [];
+  j.hardship = rows[0]?.hardship ?? null;
   return { card: toCard(j), personId: String((j.client as Json).id) };
 }
 

@@ -664,8 +664,14 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             overdueKop: num(c.overdueKop),
             overdueDays: num(c.overdueDays),
             remainingKop: num(c.remainingKop),
+            hardshipOpen: false,
           });
           const contracts = (j.contracts as Json[]) ?? [];
+          // «Просит отсрочку» (E1.10) — только факт открытого заявления, без объяснения.
+          const { rows: hardshipRows } = await tx.execute<{ ids: string[] | null }>(
+            sql`select public.org_hardship_open_contracts() as ids`,
+          );
+          const asking = new Set((hardshipRows[0]?.ids ?? []).map(String));
           // Первые шаги (В-1): по одной строке на вопрос, под RLS магазина.
           const { rows: setupRows } = await tx.execute<Json>(sql`
             select exists (select 1 from public.tariffs where is_active) as tariffs,
@@ -712,8 +718,14 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
               createdAt: iso(c.createdAt),
             })),
             // «С кого начинать» (E1.9б): порядок — правило COLLECTIONS.priority (сумма × дни).
-            overdue: collectionOrder(contracts.filter((c) => num(c.overdueKop) > 0).map(row)),
-            dueToday: contracts.filter((c) => num(c.overdueKop) === 0).map(row),
+            overdue: collectionOrder(
+              contracts
+                .filter((c) => num(c.overdueKop) > 0)
+                .map((c) => ({ ...row(c), hardshipOpen: asking.has(String(c.contractId)) })),
+            ),
+            dueToday: contracts
+              .filter((c) => num(c.overdueKop) === 0)
+              .map((c) => ({ ...row(c), hardshipOpen: asking.has(String(c.contractId)) })),
             total: {
               amountKop: num(totals[0]?.amount),
               count: num(totals[0]?.n),

@@ -14,6 +14,12 @@
 // db/migrations — ошибка. Тесты — можно: они доказывают, что база откажет.
 // Демо-сид моделирует «прошло время» мимо заморозки — только в
 // apps/api/scripts/demo-seed.ts и только строкой с пометкой `direct-write: демо`.
+//
+// Третье правило (цикл 8, D-085): заявление «трудно платить»
+// (`hardship_requests`) и отметку просрочки (`contracts.delinquency_status`,
+// `_reason`, `_set_at`) пишут только функции базы 0031 (client_hardship_request,
+// org_hardship_decline, contract_delinquency_set). Вставка, правка и удаление
+// заявления и присваивание полей отметки в коде вне миграций — ошибка.
 //   node scripts/check-sources.mjs [путь]   — весь проект или только путь
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -64,6 +70,13 @@ const DIRECT_WRITE = [
   /\.(insert|update)\(\s*([\w$]+\.)?(installments|contractAdjustments)\s*\)/g,
   /\b(insert\s+into|update)\s+("?public"?\.)?"(installments|contract_adjustments)"/gi,
 ];
+/** Прямая запись заявления «трудно платить» и отметки просрочки (D-085). */
+const HARDSHIP_WRITE = [
+  /\b(insert\s+into|update|delete\s+from)\s+("?public"?\.)?"?hardship_requests"?/gi,
+  /\.(insert|update|delete)\(\s*([\w$]+\.)?hardshipRequests\s*\)/g,
+  /\b(set|,)\s*"?delinquency_(status|reason|set_at)"?\s*=(?!=)/gi,
+  /\.set\(\s*\{[^}]*\bdelinquency(Status|Reason|SetAt)\b/g,
+];
 const DIRECT_WRITE_DEMO = "apps/api/scripts/demo-seed.ts";
 const DIRECT_WRITE_MARK = "direct-write: демо";
 const isTest = (rel) => /(^|\/)(test|tests|__tests__)\/|\.test\.[a-z]+$/.test(rel);
@@ -104,6 +117,13 @@ for (const file of files(path.relative(ROOT, only) || ".")) {
           }
         }
       }
+      for (const re of HARDSHIP_WRITE) {
+        for (const m of line.matchAll(re)) {
+          problems.push(
+            `${rel}:${i + 1}  «${m[0]}»: заявление «трудно платить» и отметку просрочки пишут только функции базы (0031, D-085)`,
+          );
+        }
+      }
     }
     for (const m of line.matchAll(ZONE)) {
       problems.push(`${rel}:${i + 1}  часовой пояс «${m[0]}» вне ${SOURCE}`);
@@ -118,10 +138,10 @@ for (const file of files(path.relative(ROOT, only) || ".")) {
 if (problems.length > 0) {
   console.error(problems.join("\n"));
   console.error(
-    `\ncheck-sources: ${problems.length} нарушений. Пояс и «сегодня» — BUSINESS_TIME, businessToday(), businessDay() из @rasrochka/rules; в SQL — app_business_today(), app_business_day(). График и операции договора — функциями базы (contract_restructure, contract_waive…).`,
+    `\ncheck-sources: ${problems.length} нарушений. Пояс и «сегодня» — BUSINESS_TIME, businessToday(), businessDay() из @rasrochka/rules; в SQL — app_business_today(), app_business_day(). График и операции договора — функциями базы (contract_restructure, contract_waive…); заявление и отметка просрочки — client_hardship_request, org_hardship_decline, contract_delinquency_set.`,
   );
   process.exit(1);
 }
 console.log(
-  "check-sources: часовой пояс — только в packages/rules; график и операции договора пишет только база",
+  "check-sources: часовой пояс — только в packages/rules; график, операции, заявления и отметку просрочки пишет только база",
 );

@@ -218,6 +218,13 @@
       "when": 1793845071901,
       "tag": "0030_review_cycle7",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1793848419508,
+      "tag": "0031_hardship",
+      "breakpoints": true
     }
   ]
 }

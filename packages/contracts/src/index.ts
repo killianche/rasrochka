@@ -6,6 +6,7 @@ export * from "./client";
 export * from "./clients";
 export * from "./contracts";
 export * from "./errors";
+export * from "./hardship";
 export * from "./health";
 export * from "./imports";
 export * from "./operations";

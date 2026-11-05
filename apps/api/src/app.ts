@@ -39,6 +39,7 @@ import { buyerRoutes } from "./routes/buyer";
 import { clientRoutes } from "./routes/clients";
 import { contractRoutes } from "./routes/contracts";
 import { fileRoutes } from "./routes/files";
+import { hardshipRoutes } from "./routes/hardship";
 import { healthRoutes } from "./routes/health";
 import { importRoutes } from "./routes/imports";
 import { meRoutes } from "./routes/me";
@@ -178,6 +179,7 @@ export function buildApp({
         storage: files,
         sms: smsSender,
       });
+      await v1.register(hardshipRoutes, { authenticate: requireAuth });
       await v1.register(productRoutes, { authenticate: requireAuth, storage: files, urls });
       await v1.register(fileRoutes, { db, storage: files, urls });
       await v1.register(photoLinkRoutes, { authenticate: requireAuth, db, storage: files });

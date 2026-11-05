@@ -8,6 +8,7 @@ import {
   DOWN_PAYMENT_METHODS,
 } from "@rasrochka/rules";
 import { z } from "zod";
+import { orgContractHardshipSchema } from "./hardship";
 import { contractOperationSchema } from "./operations";
 import { MONEY_MAX_KOP } from "./tariffs";
 
@@ -230,6 +231,8 @@ export const contractCardSchema = z.object({
   ),
   /** Операции после подписи (E1.9): отсрочка, досрочка, прощение, возврат. */
   operations: z.array(contractOperationSchema),
+  /** Заявления «трудно платить» и отметка просрочки (E1.10). */
+  hardship: orgContractHardshipSchema,
 });
 export type ContractCard = z.infer<typeof contractCardSchema>;
 export type ContractListItem = z.infer<typeof contractListItemSchema>;

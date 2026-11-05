@@ -13,6 +13,7 @@ import { contracts } from "./ru/contracts";
 import { core } from "./ru/core";
 import { domain } from "./ru/domain";
 import { errors } from "./ru/errors";
+import { hardship } from "./ru/hardship";
 import { imports } from "./ru/imports";
 import { native } from "./ru/native";
 import { operations } from "./ru/operations";
@@ -49,6 +50,7 @@ export const ru = {
   contracts,
   payments,
   operations,
+  hardship,
   paymentDetails,
   staff,
   today,

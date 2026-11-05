@@ -64,6 +64,15 @@ export const ORG_ACTIONS = {
   "contracts.return": OWNER,
   /** Простить часть долга или весь остаток (садака; в рейтинг — «прощено магазином»). */
   "contracts.forgive": OWNER,
+  /**
+   * «Просят отсрочку» (E1.10, D-085): видеть заявления покупателей и отказать с
+   * причиной. Дать отсрочку — contracts.restructure (экран E1.9 закрывает заявление).
+   */
+  "hardship.decide": EDITORS,
+  /** Отметить просрочку «трудности» или «форс-мажор» и снять её — с причиной (04 §12.3). */
+  "contracts.markHardship": EDITORS,
+  /** Отметить «злостную просрочку» и снять её (D-047): негатив — решение владельца. */
+  "contracts.markProcrastinator": OWNER,
   /** Оформить клиенту с просрочкой в этом магазине новый договор (HAL-61) — с причиной. */
   "contracts.overrideOverdue": OWNER,
   /** Принять деньги: первый взнос и платежи по графику (03 §2, D-076). */
@@ -118,6 +127,9 @@ export const ORG_ACTION_NEEDS = {
   "contracts.sign": "write",
   "contracts.cancel": "write",
   "contracts.overrideOverdue": "write",
+  "hardship.decide": "write",
+  "contracts.markHardship": "write",
+  "contracts.markProcrastinator": "write",
   // Досрочка — приём денег: приостановленный магазин принимает, как платёж.
   "contracts.earlyPayoff": "paymentsRecord",
   "contracts.discount": "write",

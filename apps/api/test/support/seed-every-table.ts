@@ -58,7 +58,10 @@ export async function seedEveryTable(admin: pg.Pool): Promise<void> {
      update installments set paid_amount = 710000 where contract_id = '${contractA}' and seq = 1;
      update contracts set paid_total = 710000, remaining_total = installments_total - 710000
       where id = '${contractA}';
+     -- Заявление пишут только функции базы (0031): здесь — флагом их транзакции.
+     select set_config('app.hardship_fn', 'on', false);
      insert into hardship_requests (contract_id, person_id) values ('${contractA}', '${clientPerson}');
+     select set_config('app.hardship_fn', '', false);
      insert into charity_ledger (org_id, kind, amount) values ('${orgA}', 'received', 50000);
      insert into delinquency_disputes (contract_id, opened_by_user_id, reason) values ('${contractA}', '${clientUser}', 'Синтетика');
      insert into person_scores (person_id, tier, formula_version) values ('${clientPerson}', 'new', 2);

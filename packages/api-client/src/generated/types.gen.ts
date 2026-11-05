@@ -1557,6 +1557,27 @@ export type GetMyContractResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
+        hardship: {
+            requests: Array<{
+                id: string;
+                contractId: string;
+                status: 'open' | 'granted' | 'declined';
+                reasonCode: 'income' | 'health' | 'family' | 'other';
+                message: string | null;
+                messageErased: boolean;
+                createdAt: string;
+                decidedAt: string | null;
+                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+                decisionNote: string | null;
+                adjustmentId: string | null;
+                waitingDays: number;
+            }>;
+            block: 'not_active' | 'open' | 'too_many' | null;
+            delinquency: {
+                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                setAt: string | null;
+            };
+        };
         terms: {
             shariaProfile: string;
             markupShareBp: number | null;
@@ -4897,6 +4918,30 @@ export type CreateContractDraftResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
+        hardship: {
+            requests: Array<{
+                id: string;
+                contractId: string;
+                status: 'open' | 'granted' | 'declined';
+                reasonCode: 'income' | 'health' | 'family' | 'other';
+                message: string | null;
+                messageErased: boolean;
+                createdAt: string;
+                decidedAt: string | null;
+                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+                decisionNote: string | null;
+                adjustmentId: string | null;
+                waitingDays: number;
+            }>;
+            delinquency: {
+                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                reason: string | null;
+                setAt: string | null;
+                setByName: string | null;
+            };
+            overdueDays: number;
+            overdueKop: number;
+        };
     };
 };
 
@@ -5122,6 +5167,30 @@ export type GetContractResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
+        hardship: {
+            requests: Array<{
+                id: string;
+                contractId: string;
+                status: 'open' | 'granted' | 'declined';
+                reasonCode: 'income' | 'health' | 'family' | 'other';
+                message: string | null;
+                messageErased: boolean;
+                createdAt: string;
+                decidedAt: string | null;
+                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+                decisionNote: string | null;
+                adjustmentId: string | null;
+                waitingDays: number;
+            }>;
+            delinquency: {
+                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                reason: string | null;
+                setAt: string | null;
+                setByName: string | null;
+            };
+            overdueDays: number;
+            overdueKop: number;
+        };
     };
 };
 
@@ -5368,6 +5437,30 @@ export type UpdateContractDraftResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
+        hardship: {
+            requests: Array<{
+                id: string;
+                contractId: string;
+                status: 'open' | 'granted' | 'declined';
+                reasonCode: 'income' | 'health' | 'family' | 'other';
+                message: string | null;
+                messageErased: boolean;
+                createdAt: string;
+                decidedAt: string | null;
+                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+                decisionNote: string | null;
+                adjustmentId: string | null;
+                waitingDays: number;
+            }>;
+            delinquency: {
+                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                reason: string | null;
+                setAt: string | null;
+                setByName: string | null;
+            };
+            overdueDays: number;
+            overdueKop: number;
+        };
     };
 };
 
@@ -5594,6 +5687,30 @@ export type RemoveContractGuarantorResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
+        hardship: {
+            requests: Array<{
+                id: string;
+                contractId: string;
+                status: 'open' | 'granted' | 'declined';
+                reasonCode: 'income' | 'health' | 'family' | 'other';
+                message: string | null;
+                messageErased: boolean;
+                createdAt: string;
+                decidedAt: string | null;
+                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+                decisionNote: string | null;
+                adjustmentId: string | null;
+                waitingDays: number;
+            }>;
+            delinquency: {
+                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                reason: string | null;
+                setAt: string | null;
+                setByName: string | null;
+            };
+            overdueDays: number;
+            overdueKop: number;
+        };
     };
 };
 
@@ -5822,6 +5939,30 @@ export type SetContractGuarantorResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
+        hardship: {
+            requests: Array<{
+                id: string;
+                contractId: string;
+                status: 'open' | 'granted' | 'declined';
+                reasonCode: 'income' | 'health' | 'family' | 'other';
+                message: string | null;
+                messageErased: boolean;
+                createdAt: string;
+                decidedAt: string | null;
+                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+                decisionNote: string | null;
+                adjustmentId: string | null;
+                waitingDays: number;
+            }>;
+            delinquency: {
+                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                reason: string | null;
+                setAt: string | null;
+                setByName: string | null;
+            };
+            overdueDays: number;
+            overdueKop: number;
+        };
     };
 };
 
@@ -6047,6 +6188,30 @@ export type MarkContractGoodsInspectedResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
+        hardship: {
+            requests: Array<{
+                id: string;
+                contractId: string;
+                status: 'open' | 'granted' | 'declined';
+                reasonCode: 'income' | 'health' | 'family' | 'other';
+                message: string | null;
+                messageErased: boolean;
+                createdAt: string;
+                decidedAt: string | null;
+                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+                decisionNote: string | null;
+                adjustmentId: string | null;
+                waitingDays: number;
+            }>;
+            delinquency: {
+                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                reason: string | null;
+                setAt: string | null;
+                setByName: string | null;
+            };
+            overdueDays: number;
+            overdueKop: number;
+        };
     };
 };
 
@@ -6272,6 +6437,30 @@ export type StartContractSigningResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
+        hardship: {
+            requests: Array<{
+                id: string;
+                contractId: string;
+                status: 'open' | 'granted' | 'declined';
+                reasonCode: 'income' | 'health' | 'family' | 'other';
+                message: string | null;
+                messageErased: boolean;
+                createdAt: string;
+                decidedAt: string | null;
+                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+                decisionNote: string | null;
+                adjustmentId: string | null;
+                waitingDays: number;
+            }>;
+            delinquency: {
+                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                reason: string | null;
+                setAt: string | null;
+                setByName: string | null;
+            };
+            overdueDays: number;
+            overdueKop: number;
+        };
     };
 };
 
@@ -6639,6 +6828,30 @@ export type VerifyContractConfirmResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
+        hardship: {
+            requests: Array<{
+                id: string;
+                contractId: string;
+                status: 'open' | 'granted' | 'declined';
+                reasonCode: 'income' | 'health' | 'family' | 'other';
+                message: string | null;
+                messageErased: boolean;
+                createdAt: string;
+                decidedAt: string | null;
+                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+                decisionNote: string | null;
+                adjustmentId: string | null;
+                waitingDays: number;
+            }>;
+            delinquency: {
+                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                reason: string | null;
+                setAt: string | null;
+                setByName: string | null;
+            };
+            overdueDays: number;
+            overdueKop: number;
+        };
     };
     /**
      * Default Response
@@ -6873,6 +7086,30 @@ export type SignContractOnPaperResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
+        hardship: {
+            requests: Array<{
+                id: string;
+                contractId: string;
+                status: 'open' | 'granted' | 'declined';
+                reasonCode: 'income' | 'health' | 'family' | 'other';
+                message: string | null;
+                messageErased: boolean;
+                createdAt: string;
+                decidedAt: string | null;
+                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+                decisionNote: string | null;
+                adjustmentId: string | null;
+                waitingDays: number;
+            }>;
+            delinquency: {
+                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                reason: string | null;
+                setAt: string | null;
+                setByName: string | null;
+            };
+            overdueDays: number;
+            overdueKop: number;
+        };
     };
 };
 
@@ -7100,6 +7337,30 @@ export type ActivateContractResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
+        hardship: {
+            requests: Array<{
+                id: string;
+                contractId: string;
+                status: 'open' | 'granted' | 'declined';
+                reasonCode: 'income' | 'health' | 'family' | 'other';
+                message: string | null;
+                messageErased: boolean;
+                createdAt: string;
+                decidedAt: string | null;
+                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+                decisionNote: string | null;
+                adjustmentId: string | null;
+                waitingDays: number;
+            }>;
+            delinquency: {
+                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                reason: string | null;
+                setAt: string | null;
+                setByName: string | null;
+            };
+            overdueDays: number;
+            overdueKop: number;
+        };
     };
 };
 
@@ -7327,6 +7588,30 @@ export type CancelContractResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
+        hardship: {
+            requests: Array<{
+                id: string;
+                contractId: string;
+                status: 'open' | 'granted' | 'declined';
+                reasonCode: 'income' | 'health' | 'family' | 'other';
+                message: string | null;
+                messageErased: boolean;
+                createdAt: string;
+                decidedAt: string | null;
+                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+                decisionNote: string | null;
+                adjustmentId: string | null;
+                waitingDays: number;
+            }>;
+            delinquency: {
+                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                reason: string | null;
+                setAt: string | null;
+                setByName: string | null;
+            };
+            overdueDays: number;
+            overdueKop: number;
+        };
     };
 };
 
@@ -8333,6 +8618,7 @@ export type GetTodayResponses = {
             overdueKop: number;
             overdueDays: number;
             remainingKop: number;
+            hardshipOpen: boolean;
         }>;
         dueToday: Array<{
             contractId: string;
@@ -8348,6 +8634,7 @@ export type GetTodayResponses = {
             overdueKop: number;
             overdueDays: number;
             remainingKop: number;
+            hardshipOpen: boolean;
         }>;
         total: {
             amountKop: number;
@@ -9108,6 +9395,30 @@ export type EarlyPayoffContractResponses = {
                 reasonCode: string | null;
                 documentId: string | null;
             }>;
+            hardship: {
+                requests: Array<{
+                    id: string;
+                    contractId: string;
+                    status: 'open' | 'granted' | 'declined';
+                    reasonCode: 'income' | 'health' | 'family' | 'other';
+                    message: string | null;
+                    messageErased: boolean;
+                    createdAt: string;
+                    decidedAt: string | null;
+                    decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+                    decisionNote: string | null;
+                    adjustmentId: string | null;
+                    waitingDays: number;
+                }>;
+                delinquency: {
+                    status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                    reason: string | null;
+                    setAt: string | null;
+                    setByName: string | null;
+                };
+                overdueDays: number;
+                overdueKop: number;
+            };
         };
     };
 };
@@ -9325,6 +9636,30 @@ export type RestructureContractResponses = {
                 reasonCode: string | null;
                 documentId: string | null;
             }>;
+            hardship: {
+                requests: Array<{
+                    id: string;
+                    contractId: string;
+                    status: 'open' | 'granted' | 'declined';
+                    reasonCode: 'income' | 'health' | 'family' | 'other';
+                    message: string | null;
+                    messageErased: boolean;
+                    createdAt: string;
+                    decidedAt: string | null;
+                    decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+                    decisionNote: string | null;
+                    adjustmentId: string | null;
+                    waitingDays: number;
+                }>;
+                delinquency: {
+                    status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                    reason: string | null;
+                    setAt: string | null;
+                    setByName: string | null;
+                };
+                overdueDays: number;
+                overdueKop: number;
+            };
         };
     };
 };
@@ -9540,6 +9875,30 @@ export type ForgiveContractDebtResponses = {
                 reasonCode: string | null;
                 documentId: string | null;
             }>;
+            hardship: {
+                requests: Array<{
+                    id: string;
+                    contractId: string;
+                    status: 'open' | 'granted' | 'declined';
+                    reasonCode: 'income' | 'health' | 'family' | 'other';
+                    message: string | null;
+                    messageErased: boolean;
+                    createdAt: string;
+                    decidedAt: string | null;
+                    decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+                    decisionNote: string | null;
+                    adjustmentId: string | null;
+                    waitingDays: number;
+                }>;
+                delinquency: {
+                    status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                    reason: string | null;
+                    setAt: string | null;
+                    setByName: string | null;
+                };
+                overdueDays: number;
+                overdueKop: number;
+            };
         };
     };
 };
@@ -9760,11 +10119,511 @@ export type ReturnContractGoodsResponses = {
                 reasonCode: string | null;
                 documentId: string | null;
             }>;
+            hardship: {
+                requests: Array<{
+                    id: string;
+                    contractId: string;
+                    status: 'open' | 'granted' | 'declined';
+                    reasonCode: 'income' | 'health' | 'family' | 'other';
+                    message: string | null;
+                    messageErased: boolean;
+                    createdAt: string;
+                    decidedAt: string | null;
+                    decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+                    decisionNote: string | null;
+                    adjustmentId: string | null;
+                    waitingDays: number;
+                }>;
+                delinquency: {
+                    status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                    reason: string | null;
+                    setAt: string | null;
+                    setByName: string | null;
+                };
+                overdueDays: number;
+                overdueKop: number;
+            };
         };
     };
 };
 
 export type ReturnContractGoodsResponse = ReturnContractGoodsResponses[keyof ReturnContractGoodsResponses];
+
+export type RequestMyHardshipData = {
+    body: {
+        reasonCode: 'income' | 'health' | 'family' | 'other';
+        message?: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/contracts/{id}/hardship';
+};
+
+export type RequestMyHardshipErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type RequestMyHardshipError = RequestMyHardshipErrors[keyof RequestMyHardshipErrors];
+
+export type RequestMyHardshipResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        contractId: string;
+        status: 'open' | 'granted' | 'declined';
+        reasonCode: 'income' | 'health' | 'family' | 'other';
+        message: string | null;
+        messageErased: boolean;
+        createdAt: string;
+        decidedAt: string | null;
+        decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+        decisionNote: string | null;
+        adjustmentId: string | null;
+        waitingDays: number;
+        replay: boolean;
+    };
+};
+
+export type RequestMyHardshipResponse = RequestMyHardshipResponses[keyof RequestMyHardshipResponses];
+
+export type ListOrgHardshipData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/hardship';
+};
+
+export type ListOrgHardshipErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListOrgHardshipError = ListOrgHardshipErrors[keyof ListOrgHardshipErrors];
+
+export type ListOrgHardshipResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        count: number;
+        lateCount: number;
+        overdueKop: number;
+        items: Array<{
+            id: string;
+            contractId: string;
+            status: 'open' | 'granted' | 'declined';
+            reasonCode: 'income' | 'health' | 'family' | 'other';
+            message: string | null;
+            messageErased: boolean;
+            createdAt: string;
+            decidedAt: string | null;
+            decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+            decisionNote: string | null;
+            adjustmentId: string | null;
+            waitingDays: number;
+            number: string;
+            clientName: string;
+            overdueKop: number;
+            overdueDays: number;
+            remainingKop: number;
+            restructures: number;
+            late: boolean;
+        }>;
+    };
+};
+
+export type ListOrgHardshipResponse = ListOrgHardshipResponses[keyof ListOrgHardshipResponses];
+
+export type DeclineOrgHardshipData = {
+    body: {
+        decisionCode: 'paid_soon' | 'call_store' | 'other';
+        note?: string | null;
+    };
+    path: {
+        requestId: string;
+    };
+    query?: never;
+    url: '/v1/org/hardship/{requestId}/decline';
+};
+
+export type DeclineOrgHardshipErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type DeclineOrgHardshipError = DeclineOrgHardshipErrors[keyof DeclineOrgHardshipErrors];
+
+export type DeclineOrgHardshipResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        contractId: string;
+        status: 'open' | 'granted' | 'declined';
+        reasonCode: 'income' | 'health' | 'family' | 'other';
+        message: string | null;
+        messageErased: boolean;
+        createdAt: string;
+        decidedAt: string | null;
+        decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
+        decisionNote: string | null;
+        adjustmentId: string | null;
+        waitingDays: number;
+        replay: boolean;
+    };
+};
+
+export type DeclineOrgHardshipResponse = DeclineOrgHardshipResponses[keyof DeclineOrgHardshipResponses];
+
+export type SetContractDelinquencyData = {
+    body: {
+        status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+        reason: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/delinquency';
+};
+
+export type SetContractDelinquencyErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SetContractDelinquencyError = SetContractDelinquencyErrors[keyof SetContractDelinquencyErrors];
+
+export type SetContractDelinquencyResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+        setAt: string | null;
+        replay: boolean;
+    };
+};
+
+export type SetContractDelinquencyResponse = SetContractDelinquencyResponses[keyof SetContractDelinquencyResponses];
 
 export type ListProductsData = {
     body?: never;

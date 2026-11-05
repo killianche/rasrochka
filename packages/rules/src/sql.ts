@@ -6,6 +6,14 @@ import { BUSINESS_TIME } from "./business-time";
 import { CLIENT, CLIENT_ACTIONS } from "./client";
 import { COLLECTIONS } from "./collections";
 import { CONTRACTS } from "./contracts";
+import {
+  DELINQUENCY,
+  DELINQUENCY_MARKS,
+  HARDSHIP,
+  HARDSHIP_DECISIONS,
+  HARDSHIP_DECLINE_REASONS,
+  HARDSHIP_REASONS,
+} from "./hardship";
 import { ADMIN_STEP, CLIENTS, PERSON_LOOKUP, PRODUCTS, REGISTRATION, REVIEW } from "./limits";
 import { CONTRACT_OPS, OPERATION_ACTION, OPERATION_REASONS } from "./operations";
 import { ORG_STATUS_RULES } from "./org-status";
@@ -34,5 +42,12 @@ export function sqlRules() {
     staff: STAFF,
     collections: COLLECTIONS,
     operations: { ...CONTRACT_OPS, reasons: OPERATION_REASONS, action: OPERATION_ACTION },
+    hardship: {
+      ...HARDSHIP,
+      reasons: HARDSHIP_REASONS,
+      declineReasons: HARDSHIP_DECLINE_REASONS,
+      decisions: HARDSHIP_DECISIONS,
+    },
+    delinquency: { ...DELINQUENCY, marks: DELINQUENCY_MARKS },
   };
 }

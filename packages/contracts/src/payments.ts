@@ -105,6 +105,8 @@ export const todayRowSchema = z.object({
   overdueKop: kop,
   overdueDays: z.int().min(0),
   remainingKop: kop,
+  /** Покупатель просит отсрочку (E1.10): открытое заявление «трудно платить». */
+  hardshipOpen: z.boolean(),
 });
 
 export const todayClaimSchema = z.object({

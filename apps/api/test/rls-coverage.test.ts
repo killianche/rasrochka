@@ -19,6 +19,15 @@ const WITHOUT_RLS: Record<string, string> = {
     "служебная: какой бизнес-день пересчитан (0022); прав у app_api нет, пишут функции базы",
 };
 
+/**
+ * Таблицы под RLS, которые роль API не читает вовсе — только функции базы.
+ * Проверка ниже: чтение под app_api — отказ в правах, а не пустой ответ.
+ */
+const API_CANNOT_READ: Record<string, string> = {
+  hardship_requests:
+    "объяснение покупателя личное: читают только функции 0031 (свой магазин, сам покупатель)",
+};
+
 let t: TestDatabase;
 
 beforeAll(async () => {
@@ -99,8 +108,18 @@ describe("страж RLS", () => {
     expect(empty).toEqual([]);
   });
 
+  it("таблицы без права чтения у роли API — отказ в правах, а не пустой ответ", async () => {
+    for (const name of Object.keys(API_CANNOT_READ)) {
+      await expect(t.appPool.query(`select count(*) from ${name}`)).rejects.toMatchObject({
+        code: "42501",
+      });
+    }
+  });
+
   it("без контекста — пусто в каждой таблице под RLS (и данные там есть)", async () => {
-    const tables = (await publicTables()).filter((table) => table.rls).map((table) => table.name);
+    const tables = (await publicTables())
+      .filter((table) => table.rls && !(table.name in API_CANNOT_READ))
+      .map((table) => table.name);
     expect(tables.length).toBeGreaterThan(30);
     const leaks: string[] = [];
     const unseeded: string[] = [];
@@ -117,7 +136,9 @@ describe("страж RLS", () => {
   });
 
   it("поверхность system под app_api не видит ничего: фоновые задачи — только ролью app_system", async () => {
-    const tables = (await publicTables()).filter((table) => table.rls).map((table) => table.name);
+    const tables = (await publicTables())
+      .filter((table) => table.rls && !(table.name in API_CANNOT_READ))
+      .map((table) => table.name);
     const leaks = await withRlsContext(
       t.appDb,
       { userId: ids.ownerA, orgId: ids.orgA, surface: "system" },

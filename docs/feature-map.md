@@ -405,6 +405,59 @@
   `apps/web/src/features/today/payments-flow.test.tsx` (порядок, «Отсрочка», прогноз,
   кассир без прогноза).
 
+## Трудно платить и отметка просрочки (E1.10, D-085)
+
+«Мне сейчас трудно платить» у покупателя → «Просят отсрочку» у магазина →
+отсрочка E1.9 (закрывает заявление) или отказ с причиной. Отметка просрочки
+«трудности / форс-мажор / злостная» — вручную, с причиной. Сумму долга ничто
+из этого не меняет.
+
+- **Правила:** `packages/rules/src/hardship.ts` — `HARDSHIP_STATUSES`,
+  `HARDSHIP_REASONS`, `HARDSHIP_DECLINE_REASONS`, `HARDSHIP_DECISIONS`,
+  `HARDSHIP` (одно открытое, окно 3 за 30 дней, текст, хранение, «молчит»),
+  `DELINQUENCY_STATUSES`, `DELINQUENCY_MARKS`, `DELINQUENCY` (действие по виду,
+  пороги дней, «злостная» не при открытом заявлении, причина 5–500);
+  действия `hardship.decide`, `contracts.markHardship`,
+  `contracts.markProcrastinator` (`permissions.ts`), `client.hardship.create`
+  (`client.ts`); в базе — `app_rule('hardship.…')`, `app_rule('delinquency.…')`.
+- **Тексты:** `packages/texts/src/ru/hardship.ts` — `t.hardship.status`
+  (одно название статуса везде), `buyerReasons`, `decision`, `buyer.*`
+  (кнопка, экран, статусы, история, сообщение «злостная»), `org.*` («Просят
+  отсрочку», отказ), `delinquency.*` (отметка); журнал — `t.contracts.events`
+  `contract.hardship_*`, `contract.delinquency_*`; названия действий —
+  `t.domain.action`.
+- **База:** `db/migrations/0031_hardship.sql` — права роли API на
+  `hardship_requests` сняты (и чтение), политики прямой записи удалены (и у
+  `delinquency_disputes`); страж-триггеры `hardship_requests_guard`,
+  `contracts_delinquency_guard` (RSD05); функции `client_hardship_request`,
+  `client_contract_hardship`, `org_hardship_requests`,
+  `org_hardship_open_contracts`, `org_contract_hardship`,
+  `org_hardship_decline`, `contract_delinquency_set`; `app_hardship_close`
+  (из `contract_restructure` и триггера `contracts_hardship_close`),
+  `app_hardship_erase` (из `app_overdue_nightly`). Там же Р-13: предел
+  отсрочки — от подписанного графика.
+- **Проверка в `pnpm check`:** `scripts/check-sources.mjs` — `insert`/`update`/
+  `delete` в `hardship_requests` и присваивание `delinquency_status`,
+  `delinquency_reason`, `delinquency_set_at` вне миграций — ошибка.
+- **API:** `apps/api/src/routes/hardship.ts` — `POST /v1/me/contracts/:id/hardship`,
+  `GET /v1/org/hardship`, `POST /v1/org/hardship/:requestId/decline`,
+  `POST /v1/org/contracts/:id/delinquency`; поле `hardship` в карточках
+  (`routes/contracts.ts` → `toOrgHardship`, `routes/buyer.ts` →
+  `toClientHardship`); `hardshipOpen` в строках «Сегодня» (`routes/payments.ts`).
+  Схемы — `packages/contracts/src/hardship.ts`.
+- **Приложение покупателя:** кнопка в плашке просрочки и договоре, экран
+  `apps/client/app/contract/[id]/hardship.tsx`, статус и история в договоре,
+  сообщение при «злостной».
+- **Кабинет:** блок «Просят отсрочку» (`apps/web/src/features/today/hardship.tsx`),
+  метка в очереди (`collections.tsx`), в карточке — заявление и «Отметка
+  просрочки» (`apps/web/src/features/contracts/hardship-card.tsx`); «Дать
+  отсрочку» → `/contracts/:id/operations/restructure?hardship=…`.
+- **Тесты:** `apps/api/test/hardship.test.ts` (путь, права, изоляция, «только
+  функцией», стирание, Р-13, property «долг не растёт»), строки матрицы
+  `test/support/route-matrix.ts`, `rls-coverage.test.ts` (`API_CANNOT_READ`).
+- **Демо:** открытое заявление у «Электроники» и «Большого магазина» —
+  `apps/api/scripts/demo-seed.ts`, `demo-big-store.ts`.
+
 ## Бизнес-дата и часовой пояс (цикл 6)
 
 - **Один источник:** `packages/rules/src/business-time.ts` — `BUSINESS_TIME`
