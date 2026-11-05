@@ -54,6 +54,12 @@ update public.contracts set remaining_total = 0, overdue_amount = 0, overdue_day
  where status = 'cancelled'
    and (remaining_total <> 0 or overdue_amount <> 0 or next_due_date is not null);
 --> statement-breakpoint
+-- Отложенные сверки (contracts_balance_guard) — сейчас, иначе ALTER TABLE ниже
+-- откажет («pending trigger events») на базе с данными (демо, прод).
+set constraints all immediate;
+--> statement-breakpoint
+set constraints all deferred;
+--> statement-breakpoint
 alter table public.contracts add constraint contracts_remaining_check
   check ((status = 'cancelled' and remaining_total = 0)
       or (status <> 'cancelled' and remaining_total = installments_total - paid_total - waived_total));
