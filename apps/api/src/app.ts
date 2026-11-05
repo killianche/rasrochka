@@ -43,6 +43,7 @@ import { fileRoutes } from "./routes/files";
 import { hardshipRoutes } from "./routes/hardship";
 import { healthRoutes } from "./routes/health";
 import { importRoutes } from "./routes/imports";
+import { legalRoutes } from "./routes/legal";
 import { meRoutes } from "./routes/me";
 import { operationRoutes } from "./routes/operations";
 import { orgRoutes } from "./routes/orgs";
@@ -156,6 +157,7 @@ export function buildApp({
       await v1.register(adminRoutes, { authenticate: requireAuth, db });
       await v1.register(meRoutes, { authenticate: requireAuth });
       await v1.register(accountRoutes, { authenticate: requireAuth, db, config, provider });
+      await v1.register(legalRoutes, { authenticate: requireAuth });
       await v1.register(buyerRoutes, { authenticate: requireAuth, config });
       await v1.register(paymentDetailsRoutes, { authenticate: requireAuth });
       await v1.register(staffRoutes, { authenticate: requireAuth });

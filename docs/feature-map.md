@@ -364,7 +364,17 @@
   `packages/texts/src/ru/legal.lock.json`; поменяли текст без новой версии —
   падает `packages/texts/src/legal.test.ts` (в `pnpm check`).
 - **Где показаны:** сайт (`/terms/`, `/privacy/`, `/consent/`), профиль
-  приложения (ссылки на сайт).
+  приложения (ссылки на сайт), PDF договора — отдельная страница согласия
+  (`apps/api/src/contracts/pdf.ts`, `consent`).
+- **Принятие:** база 0037 — `legal_acceptances`, `me_legal_state`,
+  `me_legal_accept`, `contracts.pd_consent_version` (`contract_consent_set` при
+  фиксации условий, `routes/contracts.ts` sign/start); API —
+  `apps/api/src/routes/legal.ts` (`GET/POST /v1/me/legal`, только текущие версии);
+  приложение — `apps/client/app/legal.tsx` и ворота `src/gate.tsx`; демо-покупатели
+  приняли заранее (`AuthService.demoBuyerLogin`), новый — видит экран.
+- **Тесты:** `apps/api/test/legal.test.ts`, `apps/client/test/screens.test.tsx`
+  («Правила и обработка данных»).
+- **1.26 и другие магазины:** D-088 — сведения о долге в чужой магазин не уходят.
 
 ## Операции над договором (E1.9, D-083)
 

@@ -481,6 +481,8 @@ export const contracts = pgTable(
       .default("none"),
     delinquencyReason: text("delinquency_reason"),
     delinquencySetAt: tstz("delinquency_set_at"),
+    /** Версия согласия на обработку данных на странице PDF договора (0037). */
+    pdConsentVersion: text("pd_consent_version"),
     clauses: jsonb("clauses").$type<Json>().notNull().default({}),
     goodsInspectedAt: tstz("goods_inspected_at"),
     riskTransferredAt: tstz("risk_transferred_at"),

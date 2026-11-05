@@ -2,6 +2,7 @@
 // react-query. Суммы и даты считает сервер (выводимые поля договора) — здесь
 // их не пересчитываем.
 import {
+  acceptMyLegal,
   claimPayment,
   confirmMyContract,
   deleteMyAccount,
@@ -12,6 +13,7 @@ import {
   getIdentity,
   getMyContract,
   getMyContractDocumentLink,
+  getMyLegal,
   type ListMyContractsResponse,
   type ListMyPaymentsResponse,
   listMyContracts,
@@ -173,4 +175,17 @@ export async function deleteAccount(input: { key: string; otpId: string; code?: 
     }),
   );
   return "status" in body ? ({ waiting: true } as const) : ({ waiting: false } as const);
+}
+
+// ---------------------------------------------------------------- правила и политика (цикл 9)
+
+export const legalQuery = () =>
+  queryOptions({
+    queryKey: ["me", "legal"] as const,
+    queryFn: ({ signal }) => unwrap(getMyLegal({ signal, throwOnError: false })),
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+
+export function acceptLegal(body: { terms: string; privacy: string }) {
+  return unwrap(acceptMyLegal({ body, throwOnError: false }));
 }

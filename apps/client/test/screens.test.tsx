@@ -30,6 +30,8 @@ const sdk = vi.hoisted(() => ({
   getAccountDeletion: vi.fn(),
   startAccountDeletion: vi.fn(),
   deleteMyAccount: vi.fn(),
+  getMyLegal: vi.fn(),
+  acceptMyLegal: vi.fn(),
 }));
 vi.mock("@/api/session", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -664,5 +666,22 @@ describe("«Удалить аккаунт» (1.22, D-089)", () => {
     renderScreen(<Delete />);
     expect(await screen.findByText(t.native.offline.title)).toBeTruthy();
     expect(screen.getByRole("button", { name: t.common.retry })).toBeTruthy();
+  });
+});
+
+describe("«Правила и обработка данных» (цикл 9)", () => {
+  it("суть тремя строками, версия; «Принимаю» — текущие версии, затем «Рассрочки»", async () => {
+    const { default: Legal } = await import("../app/legal");
+    const current = { terms: t.legal.terms.version, privacy: t.legal.privacy.version };
+    sdk.getMyLegal.mockReturnValue(
+      ok({ current, accepted: { terms: null, privacy: null }, needed: true }),
+    );
+    sdk.acceptMyLegal.mockReturnValue(ok({ current, accepted: current, needed: false }));
+    renderScreen(<Legal />);
+    expect(await screen.findByText(`• ${t.legal.accept.points[0]}`)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t.legal.accept.button }));
+    await waitFor(() => expect(sdk.acceptMyLegal).toHaveBeenCalledTimes(1));
+    expect(sdk.acceptMyLegal.mock.calls[0]?.[0].body).toEqual(current);
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
   });
 });

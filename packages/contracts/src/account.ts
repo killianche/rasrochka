@@ -59,3 +59,17 @@ export const accountDeleteWaitingSchema = z.object({
   status: z.literal("waiting"),
   retryInSec: z.int(),
 });
+
+// ---------------------------------------------------------------- правила и политика (цикл 9)
+
+const version = z.string().regex(/^\d+\.\d+$/);
+
+/** Текущие версии (packages/texts/ru/legal.ts) и что человек уже принял. */
+export const legalStateSchema = z.object({
+  current: z.object({ terms: version, privacy: version }),
+  accepted: z.object({ terms: version.nullable(), privacy: version.nullable() }),
+  /** Нужно принять: текущая версия хотя бы одного документа ещё не принята. */
+  needed: z.boolean(),
+});
+
+export const legalAcceptBodySchema = z.object({ terms: version, privacy: version });

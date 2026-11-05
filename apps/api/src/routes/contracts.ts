@@ -699,6 +699,7 @@ export const contractRoutes: FastifyPluginAsyncZod<{
               clauses: c.clauses,
               guarantors: c.guarantors.map((g) => ({ name: fullName(g), relation: g.relation })),
               inspected: c.shariaProfile !== "aaoifi",
+              consent: t.legal.consent,
             };
             const pdf = await renderContractPdf(input);
             const fileId = randomUUID();
@@ -707,6 +708,10 @@ export const contractRoutes: FastifyPluginAsyncZod<{
             await tx.execute(
               sql`select public.contract_sign_start(${id}::uuid, ${data.updatedAt as string}::timestamptz,
                     ${fileId}::uuid, ${key}, ${pdf.length}, ${sha}, ${request.ip}::inet)`,
+            );
+            // Версия согласия, страница которого вошла в PDF (0037, цикл 9).
+            await tx.execute(
+              sql`select public.contract_consent_set(${id}::uuid, ${t.legal.consent.version})`,
             );
             // Байты — последними: сбой записи откатывает и учёт.
             await storage.put(key, pdf);

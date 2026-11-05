@@ -1650,6 +1650,131 @@ export type StartAccountDeletionResponses = {
 
 export type StartAccountDeletionResponse = StartAccountDeletionResponses[keyof StartAccountDeletionResponses];
 
+export type GetMyLegalData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/legal';
+};
+
+export type GetMyLegalErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetMyLegalError = GetMyLegalErrors[keyof GetMyLegalErrors];
+
+export type GetMyLegalResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        current: {
+            terms: string;
+            privacy: string;
+        };
+        accepted: {
+            terms: string | null;
+            privacy: string | null;
+        };
+        needed: boolean;
+    };
+};
+
+export type GetMyLegalResponse = GetMyLegalResponses[keyof GetMyLegalResponses];
+
+export type AcceptMyLegalData = {
+    body: {
+        terms: string;
+        privacy: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/legal';
+};
+
+export type AcceptMyLegalErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AcceptMyLegalError = AcceptMyLegalErrors[keyof AcceptMyLegalErrors];
+
+export type AcceptMyLegalResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        current: {
+            terms: string;
+            privacy: string;
+        };
+        accepted: {
+            terms: string | null;
+            privacy: string | null;
+        };
+        needed: boolean;
+    };
+};
+
+export type AcceptMyLegalResponse = AcceptMyLegalResponses[keyof AcceptMyLegalResponses];
+
 export type GetIdentityData = {
     body?: never;
     path?: never;

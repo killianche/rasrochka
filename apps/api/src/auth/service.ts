@@ -549,6 +549,12 @@ export class AuthService {
         await applyRlsContext(tx, { userId: user.id, orgId: null, surface: "client", sessionId });
         await tx.execute(sql`select public.client_identity_verify(${buyer.passport.number.slice(-4)}, null,
           ${normalizeIp(client.ip)}::inet)`);
+        // Покупатели демо правила уже приняли (цикл 9) — экран «Правила» видит
+        // только новый человек (buyer-new).
+        await tx.execute(sql`select public.me_legal_accept(${t.legal.terms.version},
+          ${t.legal.privacy.version}, ${normalizeIp(client.ip)}::inet)
+          where (public.me_legal_state() ->> 'terms') is distinct from ${t.legal.terms.version}
+             or (public.me_legal_state() ->> 'privacy') is distinct from ${t.legal.privacy.version}`);
       }
       return issued;
     });

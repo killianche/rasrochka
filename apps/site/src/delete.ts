@@ -7,7 +7,7 @@
 import { formatRub } from "@rasrochka/core";
 import type { deletionTexts } from "./render";
 
-type Json = Record<string, any>;
+type Json = Record<string, unknown>;
 const T = JSON.parse(document.getElementById("texts")?.textContent ?? "{}") as ReturnType<
   typeof deletionTexts
 >;
@@ -44,7 +44,8 @@ async function api(
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const json = (await res.json().catch(() => ({}))) as Json;
-  if (!res.ok) throw new Error(json?.error?.message || T.failed);
+  const message = (json.error as { message?: string } | undefined)?.message;
+  if (!res.ok) throw new Error(message || T.failed);
   return { status: res.status, json };
 }
 
@@ -80,13 +81,16 @@ $("step-login").addEventListener("submit", async (e) => {
     if (info.blocked === "staff") {
       line(T.blockedStaff);
       $("get-code").hidden = true;
-    } else if (info.debts.length === 0) {
+    } else if ((info.debts as Json[]).length === 0) {
       line(T.noDebt);
     } else {
       line(T.debtTitle, "h2");
       for (const d of info.debts as Json[]) {
         line(
-          fill(T.debtLine, { amount: formatRub(BigInt(d.remainingKop)), store: String(d.store) }),
+          fill(T.debtLine, {
+            amount: formatRub(BigInt(Number(d.remainingKop))),
+            store: String(d.store),
+          }),
         );
       }
       line(T.debtText);

@@ -147,6 +147,9 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
 
   // ------------------------------------------------------------ любой вошедший — о себе
   "GET /v1/me": { guard: "session" },
+  // Правила и политика (цикл 9): любой вошедший — о себе.
+  "GET /v1/me/legal": { guard: "session" },
+  "POST /v1/me/legal": { guard: "session" },
   "POST /v1/me/devices": { guard: "session" },
   "POST /v1/orgs": { guard: "session", note: "регистрация своего магазина" },
   "POST /v1/auth/switch-org": { guard: "session", body: { orgId: "@orgA" } },

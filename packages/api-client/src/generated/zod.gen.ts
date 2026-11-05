@@ -598,6 +598,41 @@ export const zStartAccountDeletionResponse = z.union([
 /**
  * Default Response
  */
+export const zGetMyLegalResponse = z.object({
+    current: z.object({
+        terms: z.string().check(z.regex(/^\d+\.\d+$/)),
+        privacy: z.string().check(z.regex(/^\d+\.\d+$/))
+    }),
+    accepted: z.object({
+        terms: z.nullable(z.string().check(z.regex(/^\d+\.\d+$/))),
+        privacy: z.nullable(z.string().check(z.regex(/^\d+\.\d+$/)))
+    }),
+    needed: z.boolean()
+});
+
+export const zAcceptMyLegalBody = z.object({
+    terms: z.string().check(z.regex(/^\d+\.\d+$/)),
+    privacy: z.string().check(z.regex(/^\d+\.\d+$/))
+});
+
+/**
+ * Default Response
+ */
+export const zAcceptMyLegalResponse = z.object({
+    current: z.object({
+        terms: z.string().check(z.regex(/^\d+\.\d+$/)),
+        privacy: z.string().check(z.regex(/^\d+\.\d+$/))
+    }),
+    accepted: z.object({
+        terms: z.nullable(z.string().check(z.regex(/^\d+\.\d+$/))),
+        privacy: z.nullable(z.string().check(z.regex(/^\d+\.\d+$/)))
+    }),
+    needed: z.boolean()
+});
+
+/**
+ * Default Response
+ */
 export const zGetIdentityResponse = z.object({
     verified: z.boolean(),
     linked: z.boolean(),

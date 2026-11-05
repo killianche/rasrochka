@@ -6,7 +6,7 @@
 import { createRequire } from "node:module";
 import { formatRub } from "@rasrochka/core";
 import { type ContractClause, isForbiddenGoods } from "@rasrochka/rules";
-import { formatDate, t } from "@rasrochka/texts";
+import { formatDate, type LegalDoc, t } from "@rasrochka/texts";
 import PDFDocument from "pdfkit";
 
 const require = createRequire(import.meta.url);
@@ -38,6 +38,22 @@ export interface ContractPdfInput {
   guarantors: { name: string; relation: string | null }[];
   /** Шафиитский профиль: строка «покупатель видел товар». */
   inspected: boolean;
+  /**
+   * Согласие на обработку данных (цикл 9, Л-1) — отдельной страницей (152-ФЗ
+   * ст. 9 ч. 1 «отдельно от иных документов»), версия — в договоре.
+   */
+  consent: LegalDoc;
+}
+
+/** Строки страницы согласия: заголовок, версия, суть, разделы, подпись. */
+function consentLines(doc: LegalDoc): string[] {
+  return [
+    doc.title,
+    t.legal.versionLine(doc.version, formatDate(doc.date), doc.draft),
+    doc.lead,
+    ...doc.sections.flatMap((s) => [s.heading, ...s.paragraphs]),
+    t.legal.pdf.signature,
+  ];
 }
 
 const MARGIN = 48;
@@ -70,6 +86,7 @@ export function contractPdfLines(input: ContractPdfInput): string[] {
       ? [P.guarantorsNone]
       : input.guarantors.map((g) => P.guarantorLine(g.name, g.relation))),
     P.confirmText(input.buyer.phone),
+    ...consentLines(input.consent),
   ];
 }
 
@@ -303,6 +320,19 @@ export async function renderContractPdf(input: ContractPdfInput): Promise<Buffer
     [P.signBuyer, input.buyer.name],
     ...input.guarantors.map((g) => [P.signGuarantor, g.name] as const),
   ]);
+
+  // Согласие на обработку данных — отдельной страницей, той же подписью.
+  doc.addPage();
+  const c = input.consent;
+  h(c.title);
+  para(t.legal.versionLine(c.version, formatDate(c.date), c.draft));
+  doc.moveDown(0.4);
+  para(c.lead);
+  for (const section of c.sections) {
+    h(section.heading);
+    for (const line of section.paragraphs) para(line).moveDown(0.15);
+  }
+  signatures([[t.legal.pdf.signature, input.buyer.name]]);
   return finish();
 }
 
