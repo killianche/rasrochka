@@ -480,7 +480,7 @@ export type SecondStepDemoCodeResponse = SecondStepDemoCodeResponses[keyof Secon
 
 export type DemoLoginData = {
     body: {
-        who: 'owner-electronics' | 'seller' | 'cashier' | 'viewer' | 'owner-furniture' | 'owner-review' | 'new' | 'admin' | 'invited' | 'owner-big' | 'buyer' | 'buyer-overdue' | 'buyer-two-stores' | 'buyer-closed' | 'buyer-confirm' | 'buyer-new';
+        who: 'owner-electronics' | 'seller' | 'cashier' | 'viewer' | 'owner-furniture' | 'owner-review' | 'new' | 'admin' | 'invited' | 'owner-big' | 'buyer' | 'buyer-overdue' | 'buyer-two-stores' | 'buyer-closed' | 'buyer-confirm' | 'buyer-new' | 'buyer-delete';
     };
     path?: never;
     query?: never;

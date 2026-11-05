@@ -146,7 +146,8 @@ export const zDemoLoginBody = z.object({
         'buyer-two-stores',
         'buyer-closed',
         'buyer-confirm',
-        'buyer-new'
+        'buyer-new',
+        'buyer-delete'
     ])
 });
 
