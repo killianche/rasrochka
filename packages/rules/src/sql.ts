@@ -2,6 +2,7 @@
 // в функцию public.app_rules() (apps/api/src/db/migrate.ts), функции и
 // политики SQL читают app_rule('путь'). Поменяли правило здесь — после
 // следующего db:migrate (выкладка делает его всегда) база следует за ним.
+import { ACCOUNT_DELETION } from "./account";
 import { BUSINESS_TIME } from "./business-time";
 import { CLIENT, CLIENT_ACTIONS } from "./client";
 import { COLLECTIONS } from "./collections";
@@ -51,5 +52,6 @@ export function sqlRules() {
     },
     delinquency: { ...DELINQUENCY, marks: DELINQUENCY_MARKS },
     reminders: { ...REMINDERS, channels: REMINDER_CHANNELS },
+    accountDeletion: ACCOUNT_DELETION,
   };
 }

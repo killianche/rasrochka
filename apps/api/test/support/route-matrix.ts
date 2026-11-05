@@ -157,6 +157,10 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   },
 
   // ------------------------------------------------------------ покупатель (E1.6)
+  // Удаление аккаунта (1.22, D-089): без подтверждённой личности тоже — аккаунт свой.
+  "GET /v1/me/deletion": { guard: "client", beforeIdentity: true },
+  "POST /v1/me/deletion/code": { guard: "client", beforeIdentity: true },
+  "DELETE /v1/me": { guard: "client", beforeIdentity: true },
   "GET /v1/me/identity": { guard: "client", beforeIdentity: true },
   "POST /v1/me/identity": { guard: "client", beforeIdentity: true },
   "GET /v1/me/contracts": { guard: "client" },

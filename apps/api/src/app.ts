@@ -33,6 +33,7 @@ import { registerRequestContext } from "./http/request-context";
 import { TRUSTED_PROXIES } from "./http/trust-proxy";
 import { createLogger } from "./logger";
 import { createSmsSender, type SmsSender } from "./notify/sms";
+import { accountRoutes } from "./routes/account";
 import { adminRoutes } from "./routes/admin";
 import { authRoutes } from "./routes/auth";
 import { buyerRoutes } from "./routes/buyer";
@@ -154,6 +155,7 @@ export function buildApp({
       await v1.register(authRoutes, { service, adminStep, authenticate: requireAuth });
       await v1.register(adminRoutes, { authenticate: requireAuth, db });
       await v1.register(meRoutes, { authenticate: requireAuth });
+      await v1.register(accountRoutes, { authenticate: requireAuth, db, config, provider });
       await v1.register(buyerRoutes, { authenticate: requireAuth, config });
       await v1.register(paymentDetailsRoutes, { authenticate: requireAuth });
       await v1.register(staffRoutes, { authenticate: requireAuth });

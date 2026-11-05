@@ -471,6 +471,22 @@ export const zAdminAuditResponse = z.object({
     nextBefore: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)))
 });
 
+export const zDeleteMyAccountBody = z.object({
+    otpId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    code: z.optional(z.string().check(z.regex(/^\d{4,6}$/)))
+});
+
+export const zDeleteMyAccountResponse = z.union([
+    z.object({
+        deleted: z.literal(true),
+        replay: z.boolean()
+    }),
+    z.object({
+        status: z.enum(['waiting']),
+        retryInSec: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    })
+]);
+
 /**
  * Default Response
  */
@@ -543,6 +559,40 @@ export const zRegisterDeviceBody = z.object({
 export const zRegisterDeviceResponse = z.object({
     deviceId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
 });
+
+/**
+ * Default Response
+ */
+export const zGetAccountDeletionResponse = z.object({
+    blocked: z.nullable(z.enum(['staff'])),
+    debts: z.array(z.object({
+        store: z.string(),
+        contracts: z.int().check(z.gte(1), z.lte(9007199254740991)),
+        remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+    }))
+});
+
+/**
+ * Default Response
+ */
+export const zStartAccountDeletionResponse = z.union([
+    z.object({
+        method: z.enum(['code']),
+        otpId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        expiresInSec: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        phoneMasked: z.string(),
+        devCode: z.optional(z.string())
+    }),
+    z.object({
+        method: z.enum(['call']),
+        otpId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        expiresInSec: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        phoneMasked: z.string(),
+        callPhone: z.string(),
+        callPhonePretty: z.string()
+    })
+]);
 
 /**
  * Default Response

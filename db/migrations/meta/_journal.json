@@ -253,6 +253,13 @@
       "when": 1793852268237,
       "tag": "0035_money_reconcile",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1793852868237,
+      "tag": "0036_account_deletion",
+      "breakpoints": true
     }
   ]
 }

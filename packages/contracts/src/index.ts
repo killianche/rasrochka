@@ -1,5 +1,6 @@
 // zod-схемы запросов и ответов API — общие для сервера (валидация, OpenAPI) и
 // клиентов (через сгенерированный @rasrochka/api-client).
+export * from "./account";
 export * from "./admin";
 export * from "./auth";
 export * from "./client";

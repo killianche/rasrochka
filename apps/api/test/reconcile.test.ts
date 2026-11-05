@@ -14,7 +14,7 @@ import type { App } from "../src/app";
 import { totpCode, totpStep } from "../src/auth/totp";
 import { SecretBox } from "../src/crypto/secret-box";
 import { type CapturedCodes, login, randomPhone, startApp } from "./support/business";
-import { contractFlow, key } from "./support/contract-flow";
+import { contractFlow, key, nextFifth } from "./support/contract-flow";
 import { createTestDatabase, type TestDatabase } from "./support/database";
 
 const KEY = randomBytes(32).toString("base64");
@@ -204,6 +204,17 @@ describe("деньги сходятся везде", () => {
     expect(v.buyerCard.overdueKop).toBe(0);
     expect(v.card.overdueKop, "в кабинете — тоже не просрочка").toBe(0);
     expectSame(v);
+    // Д-7: и предупреждение 1.26 при новом договоре — тоже не «просрочка».
+    const draft = await flow.call(d.owner.orgToken, "POST", "/v1/org/contracts", {
+      personId: d.personId,
+      tariffId: v.card.tariffId,
+      items: [{ name: "Чехол", qty: 1, unitPriceKop: 1_000_000 }],
+      termMonths: 6,
+      downKop: 300_000,
+      firstDueDate: nextFifth(),
+      clauses: [],
+    });
+    expect(draft.statusCode, draft.body).toBe(201);
   });
 
   it("просрочка после льготных дней: одна сумма и одни дни везде, «Напомнить» — та же сумма", async () => {

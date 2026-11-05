@@ -2,6 +2,7 @@
 // маршрут API и приложение берут текст отсюда: t.common.retry,
 // t.domain.role.viewer, t.api.products.notFound. Русский текст в коде вне
 // каталога не пропустит проверка scripts/check-texts.mjs (pnpm check).
+import { account } from "./ru/account";
 import { admin } from "./ru/admin";
 import { api } from "./ru/api";
 import { auth } from "./ru/auth";
@@ -32,6 +33,7 @@ import { tariffs } from "./ru/tariffs";
 
 export const ru = {
   common,
+  account,
   domain,
   sections,
   errors,

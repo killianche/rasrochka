@@ -386,7 +386,7 @@ export class AuthService {
         kind: "ok",
         body: {
           ...tokens,
-          user: { id: user.id, phone: user.phone },
+          user: { id: user.id, phone: user.phone ?? row.phone },
           needsIdentityLink: person === undefined,
         },
       };

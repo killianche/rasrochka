@@ -39,7 +39,9 @@ export const meRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandle
           })
           .from(users)
           .where(eq(users.id, auth.userId));
-        if (user === undefined) throw new Error("пользователь сессии не найден");
+        // У удалённого аккаунта сессий нет (0036): номер есть у каждого живого.
+        if (user === undefined || user.phone === null)
+          throw new Error("пользователь сессии не найден");
         const rows = await tx
           .select({
             id: orgs.id,

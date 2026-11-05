@@ -47,7 +47,8 @@ type Json = Record<string, unknown>;
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
-  phone: text("phone").notNull().unique("users_phone_key"),
+  // У удалённого аккаунта номера нет (0036, D-089): тем же номером можно войти снова.
+  phone: text("phone").unique("users_phone_key"),
   phoneVerifiedAt: tstz("phone_verified_at"),
   passwordHash: text("password_hash"),
   displayName: text("display_name"),
@@ -123,7 +124,7 @@ export const otpCodes = pgTable("otp_codes", {
   id: uuid("id").primaryKey().defaultRandom(),
   phone: text("phone").notNull(),
   purpose: text("purpose", {
-    enum: ["login", "contract_confirm", "lookup", "guarantor_confirm"],
+    enum: ["login", "contract_confirm", "lookup", "guarantor_confirm", "account_delete"],
   }).notNull(),
   codeHash: text("code_hash").notNull(),
   attempts: smallint("attempts").notNull().default(0),

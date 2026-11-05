@@ -317,6 +317,21 @@
   и снимки `review9-recon-*`; разбор —
   `docs/reviews/2026-11-05-money-reconciliation-and-personal-data.md`.
 
+## Удаление аккаунта (1.22, D-089)
+
+- **Правила:** `packages/rules/src/account.ts` — `ACCOUNT_DELETION`
+  (`erased`, `keptByStore`, `allowedWithDebt`, `blockIfStaff`, `codesPerDay`,
+  `storeKeepYears`, `sameNumberAgain`); в базе — `app_rule('accountDeletion.…')`.
+- **База:** `db/migrations/0036_account_deletion.sql` — `client_account_deletion_info`,
+  `client_account_delete_start` (код `account_delete`), `client_account_delete`
+  (стирание, отвязка человека, аудит `account.deleted`), `account_deletion_replay`,
+  журнал `account_deletions`; `users.phone` может быть пустым у удалённого.
+- **API:** `apps/api/src/routes/account.ts` — `GET /v1/me/deletion`,
+  `POST /v1/me/deletion/code`, `DELETE /v1/me` (повтор по `Idempotency-Key` без сессии);
+  схемы — `packages/contracts/src/account.ts`; docs/12.
+- **Тексты:** `t.account` (экран, сайт), ошибки — `t.api.account`.
+- **Тесты:** `apps/api/test/account.test.ts`; матрица — `test/support/route-matrix.ts`.
+
 ## Операции над договором (E1.9, D-083)
 
 Досрочное погашение со скидкой, отсрочка, прощение, уменьшение цены, возврат
