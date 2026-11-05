@@ -294,6 +294,16 @@ function Wizard({
           <h2 ref={heading} tabIndex={-1} className="text-heading outline-none">
             {t.contracts.steps[step]}
           </h2>
+          {step !== "client" && !frozen && state.personId ? (
+            <ClientStep
+              compact
+              personId={state.personId}
+              override={override}
+              onOverride={setOverride}
+              onPick={() => go("client")}
+              onNext={() => undefined}
+            />
+          ) : null}
           {step === "client" ? (
             <ClientStep
               personId={state.personId}
@@ -503,12 +513,19 @@ function ClientStep({
   onOverride,
   onPick,
   onNext,
+  compact = false,
 }: {
   personId: string | null;
   override: string;
   onOverride: (text: string) => void;
   onPick: (id: string | null) => void;
   onNext: () => void;
+  /**
+   * Только предупреждения (■ «Не оформлять», просрочка) над другими шагами:
+   * клиент пришёл в адресе (из калькулятора, по ссылке) — шаг «Клиент» пропущен,
+   * а предупреждение и причина владельца должны быть видны (снимки цикла 10).
+   */
+  compact?: boolean;
 }) {
   const client = useQuery({ ...clientQueryOptions(personId ?? ""), enabled: personId !== null });
   const contracts = useInfiniteQuery({
@@ -522,6 +539,7 @@ function ClientStep({
     .reduce((s, c) => s + c.overdueKop, 0);
   const id = useId();
 
+  if (compact && (personId === null || client.data === undefined)) return null;
   if (personId === null) {
     return (
       <div className="flex flex-col gap-md">
@@ -554,25 +572,28 @@ function ClientStep({
   const blocked =
     (overdue > 0 && (!canOverride || override.trim() === "")) ||
     (stop !== null && (!canOverrideStop || override.trim() === ""));
+  if (compact && !stop && overdue === 0) return null;
   return (
     <div className="flex flex-col gap-lg">
-      <div className="flex items-center gap-md rounded-md bg-canvas px-lg py-md">
-        <div className="flex min-w-0 flex-1 flex-col gap-xxs">
-          <span className="flex items-center gap-sm text-body-strong">
-            {fullName(c)}
-            <ClientMark mark={c.mark} size="sm" />
-          </span>
-          <span className="text-small text-mute tabular">
-            {[c.phone ? formatPhoneE164(c.phone) : null, c.passportMasked]
-              .filter(Boolean)
-              .join(" · ")}
-          </span>
+      {compact ? null : (
+        <div className="flex items-center gap-md rounded-md bg-canvas px-lg py-md">
+          <div className="flex min-w-0 flex-1 flex-col gap-xxs">
+            <span className="flex items-center gap-sm text-body-strong">
+              {fullName(c)}
+              <ClientMark mark={c.mark} size="sm" />
+            </span>
+            <span className="text-small text-mute tabular">
+              {[c.phone ? formatPhoneE164(c.phone) : null, c.passportMasked]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          </div>
+          <Button variant="ghost" size="sm" onClick={() => onPick(null)}>
+            {W.clientChange}
+          </Button>
         </div>
-        <Button variant="ghost" size="sm" onClick={() => onPick(null)}>
-          {W.clientChange}
-        </Button>
-      </div>
-      {noPassport ? (
+      )}
+      {noPassport && !compact ? (
         <div
           className="flex flex-col gap-sm rounded-md bg-warning-soft px-lg py-md text-warning-ink"
           role="alert"
@@ -599,7 +620,7 @@ function ClientStep({
           <p className="flex items-center gap-sm text-body-strong">
             <span
               aria-hidden="true"
-              className="inline-block size-mark-stop rounded-sm bg-tone-stop-ink"
+              className="inline-block size-mark-stop rounded-none bg-tone-stop-ink"
             />
             {t.clientMark.contract.title}
           </p>
@@ -612,7 +633,11 @@ function ClientStep({
           </p>
           {canOverrideStop ? (
             overdue > 0 ? null : (
-              <Field id={`${id}-stop-reason`} label={t.clientMark.contract.overrideReason}>
+              <Field
+                id={`${id}-stop-reason`}
+                label={t.clientMark.contract.overrideReason}
+                labelClassName="text-tone-stop-ink"
+              >
                 <Input
                   value={override}
                   maxLength={CONTRACTS.reasonMax}
@@ -650,13 +675,15 @@ function ClientStep({
           )}
         </div>
       ) : null}
-      <Actions
-        next={
-          <Button onClick={onNext} disabled={noPassport || blocked}>
-            {W.next}
-          </Button>
-        }
-      />
+      {compact ? null : (
+        <Actions
+          next={
+            <Button onClick={onNext} disabled={noPassport || blocked}>
+              {W.next}
+            </Button>
+          }
+        />
+      )}
     </div>
   );
 }

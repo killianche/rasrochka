@@ -117,7 +117,7 @@ export function ClientMark({
               <p className="flex items-center gap-xs text-small-strong">
                 <span
                   aria-hidden="true"
-                  className="inline-block size-mark-stop-sm rounded-sm bg-tone-stop"
+                  className="inline-block size-mark-stop-sm rounded-none bg-tone-stop"
                 />
                 {M.stop.mark}: {M.stop.reasons[mark.stop.reason]}
               </p>
@@ -151,7 +151,7 @@ function MarkGlyph({ mark, size }: { mark: Mark; size: "sm" | "md" }) {
         <span
           aria-hidden="true"
           className={cn(
-            "inline-block rounded-sm bg-tone-stop",
+            "inline-block rounded-none bg-tone-stop",
             size === "sm" ? "size-mark-stop-sm" : "size-mark-stop",
           )}
         />

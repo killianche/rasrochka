@@ -126,6 +126,7 @@ export function Field({
   optional,
   required,
   className,
+  labelClassName,
   children,
 }: {
   id?: string;
@@ -135,6 +136,8 @@ export function Field({
   optional?: boolean;
   required?: boolean;
   className?: string;
+  /** Цвет подписи на тёмной плашке («Не оформлять»). */
+  labelClassName?: string;
   children: ReactNode;
 }) {
   const auto = useId();
@@ -151,7 +154,12 @@ export function Field({
       }}
     >
       <div className={cn("flex min-w-0 flex-col gap-field-label", className)}>
-        <FieldLabel htmlFor={id} label={label} {...(optional ? { optional } : {})} />
+        <FieldLabel
+          htmlFor={id}
+          label={label}
+          {...(optional ? { optional } : {})}
+          {...(labelClassName ? { className: labelClassName } : {})}
+        />
         {children}
         <FieldMessage
           id={messageId}

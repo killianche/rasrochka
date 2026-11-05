@@ -79,12 +79,11 @@ export async function resolveDemoTarget(
       );
       id = rows[0]?.id;
     } else if (scope.surface === "business") {
-      const { rows } = await tx.execute<{ id: string }>(
-        sql`select p.id from public.org_clients oc join public.persons p on p.id = oc.person_id
-             where oc.org_id = ${scope.orgId}::uuid and p.last_name = ${value}
-             order by oc.created_at limit 1`,
+      // Персоны роль API читает только функциями базы (0014): поиск клиента магазина.
+      const { rows } = await tx.execute<{ person_id: string; last_name: string }>(
+        sql`select person_id, last_name from public.org_client_list(${value}, 20, 0)`,
       );
-      id = rows[0]?.id;
+      id = rows.find((r) => r.last_name === value)?.person_id;
     }
     if (id === undefined) return null;
     out = out.replace(whole, id);

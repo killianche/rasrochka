@@ -83,6 +83,11 @@ describe("вход по демо-ссылке", () => {
     expect((await go("/clients?letter=V")).json().to).toBe("/clients?letter=V");
     expect((await go("https://evil.example/")).json().to).toBeNull();
     expect((await go("//evil.example/")).json().to).toBeNull();
+    // Клиента с такой фамилией нет — подстановки нет; сам запрос не падает (роль API
+    // читает людей только функциями базы).
+    const noClient = await go("/contracts/new?client={client:Нетакого}");
+    expect(noClient.statusCode, noClient.body).toBe(200);
+    expect(noClient.json().to).toBeNull();
     // Договора с таким номером в магазине нет — подстановки нет, на главную.
     expect((await go("/contracts/{contract:Т-999999}")).json().to).toBeNull();
     // Без to — как раньше: to = null.

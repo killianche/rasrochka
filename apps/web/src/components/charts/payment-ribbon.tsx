@@ -56,7 +56,8 @@ export function PaymentRibbon({
               "dot-in inline-flex shrink-0 items-center justify-center rounded-full",
               size === "sm" ? "size-dot-sm" : "size-dot",
               DOT_CLASS[d.kind],
-              d.moved && "outline-2 outline-offset-2 outline-dashed outline-tone-pending",
+              // Перенесён — пунктирный край внутри точки (не наезжает на соседние).
+              d.moved && "border-2 border-dashed border-tone-pending",
             )}
           >
             {size === "md" ? <Glyph kind={d.kind} /> : null}
@@ -92,7 +93,7 @@ function RibbonLegend({ dots }: { dots: readonly PaymentDot[] }) {
         ))}
       {moved ? (
         <li className="inline-flex items-center gap-xxs">
-          <span className="inline-block size-dot-legend rounded-full outline-2 outline-dashed outline-tone-pending" />
+          <span className="inline-block size-dot-legend rounded-full border-2 border-dashed border-tone-pending" />
           {V.legend.moved}
         </li>
       ) : null}

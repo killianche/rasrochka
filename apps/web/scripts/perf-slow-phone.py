@@ -1,7 +1,8 @@
 # «Слабый телефон» (цикл 10): Chromium с замедлением процессора в 4 раза
 # (CDP Emulation.setCPUThrottlingRate), 390 px, сеть как есть. Меряем время от
 # перехода до картинок на договоре (полоса и лента) и на «Сегодня» (кольцо и
-# мини-график) и самую длинную задачу главного потока (Long Tasks API).
+# мини-график) — и сравниваем с заголовком страницы (картинка не должна ждать
+# дольше текста); самую длинную задачу главного потока (Long Tasks API).
 #   /root/projects/rasrochka/.venv-e2e/bin/python -I apps/web/scripts/perf-slow-phone.py [кабинет]
 import json
 import subprocess
@@ -38,12 +39,18 @@ with sync_playwright() as p:
             page.add_init_script(LONG)
             t0 = page.evaluate("() => performance.now()")
             page.goto(K + path)
+            page.wait_for_selector("main h1", timeout=30_000)
+            h1 = page.evaluate("() => performance.now()")
             page.wait_for_selector(sel, timeout=30_000)
             ms = page.evaluate("() => performance.now()")
             nav = page.evaluate("() => performance.getEntriesByType('navigation')[0]?.startTime ?? 0")
             page.wait_for_timeout(600)
             longest = page.evaluate("() => window.__long ?? 0")
-            out.setdefault(name, []).append({"toVisualMs": round(ms - nav), "longestTaskMs": round(longest)})
+            out.setdefault(name, []).append({
+                "toHeadingMs": round(h1 - nav),
+                "toVisualMs": round(ms - nav),
+                "longestTaskMs": round(longest),
+            })
             del t0
     b.close()
 print(json.dumps(out, ensure_ascii=False, indent=2))

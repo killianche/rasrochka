@@ -49,6 +49,16 @@ SITE = {
     "/support/": "Поддержка",
     "/delete/": "Удаление аккаунта",
 }
+# Вход сразу на страницу (цикл 10): ?to= — договор номером, клиент фамилией; чужой сайт — нет.
+DEEP = [
+    (f"{K}/demo/owner-electronics?to=/contracts/{{contract:Т-000017}}/change/restructure", "Сколько платежей", K),
+    (f"{K}/demo/owner-electronics?to=/contracts/new?client={{client:Галаев}}", "Не оформлять", K),
+    (f"{K}/demo/owner-electronics?to=/clients", "Сначала трудные", K),
+    (f"{K}/demo/owner-electronics?to=/.//evil.example", "", K),
+    (f"{K}/demo/owner-electronics?to=//evil.example", "", K),
+    (f"{C}/demo/buyer-overdue?to=/contract/{{contract:А-000008}}", "Как оплатить", C),
+    (f"{C}/demo/buyer-new?to=/.//evil.example", "", C),
+]
 # Ответы, которые экран ждёт и показывает сам (не сбой): ссылка → текст ошибки консоли.
 EXPECTED_ERRORS = {"buyer-new": "status of 403"}
 
@@ -57,7 +67,7 @@ report = []
 
 def check(page, url, expect, visits=()):
     errors = []
-    allowed = EXPECTED_ERRORS.get(url.rsplit("/", 1)[-1])
+    allowed = EXPECTED_ERRORS.get(url.split("?", 1)[0].rsplit("/", 1)[-1])
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("pageerror", lambda e: errors.append(str(e)))
     status = "ok"
@@ -67,6 +77,10 @@ def check(page, url, expect, visits=()):
         body = page.inner_text("body")
         if expect and expect.lower() not in body.lower():
             status = f"нет «{expect}» на первом экране: {body[:160]!r}"
+        # 390 px: прокрутки вбок нет (цикл 10, постоянное правило «дизайн идеален»).
+        sw = page.evaluate("() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+        if sw[0] > sw[1]:
+            status = f"прокрутка вбок {sw[0]} > {sw[1]}"
         for path in visits:
             base = url.split("/demo/")[0]
             page.goto(base + path, wait_until="networkidle", timeout=45_000)
@@ -96,6 +110,13 @@ with sync_playwright() as p:
             )
             check(ctx.new_page(), f"{S}{path}", expect)
             ctx.close()
+    for url, expect, origin in DEEP:
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ru-RU")
+        page = ctx.new_page()
+        check(page, url, expect)
+        if not page.url.startswith(origin):
+            report[-1]["status"] = f"ушли на чужой адрес: {page.url}"
+        ctx.close()
     browser.close()
 
 print(json.dumps(report, ensure_ascii=False, indent=2))

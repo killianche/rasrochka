@@ -62,7 +62,8 @@ export function ClientMark({ letter, stop = false, size: s = "md" }: ClientMarkP
           style={{
             width: s === "sm" ? size.markStopSmall : size.markStop,
             height: s === "sm" ? size.markStopSmall : size.markStop,
-            borderRadius: radius.sm / 2,
+            // Квадрат, а не кружок: ■ отличается от буквы формой (WCAG 1.4.1).
+            borderRadius: size.hairline,
             backgroundColor: colors[toneColors.stop.mark],
           }}
         />

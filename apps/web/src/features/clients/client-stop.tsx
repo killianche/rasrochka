@@ -64,7 +64,7 @@ export function StopBlock({ client }: { client: ClientCard }) {
           <p className="flex items-center gap-sm text-body-strong">
             <span
               aria-hidden="true"
-              className="inline-block size-mark-stop rounded-sm bg-tone-stop-ink"
+              className="inline-block size-mark-stop rounded-none bg-tone-stop-ink"
             />
             {M.stop.mark}: {M.stop.reasons[stop.reason]}
           </p>
@@ -82,7 +82,7 @@ export function StopBlock({ client }: { client: ClientCard }) {
         >
           <span
             aria-hidden="true"
-            className="inline-block size-mark-stop-sm rounded-sm bg-tone-stop"
+            className="inline-block size-mark-stop-sm rounded-none bg-tone-stop"
           />
           {stop ? M.stop.clear : M.stop.set}
         </Button>
