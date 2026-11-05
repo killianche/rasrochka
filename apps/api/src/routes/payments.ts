@@ -43,6 +43,7 @@ import {
   addDays,
   businessToday,
   CASH,
+  COLLECTIONS,
   type ContractStatus,
   collectionOrder,
   findForbiddenWords,
@@ -740,7 +741,21 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             sql`select public.org_today_disputes() as j`,
           );
           const disputes = disputeRows[0]?.j ?? [];
+          // Мини-график (цикл 10): пришло по дням — подтверждённые, без сторно; своя касса — свои.
+          const own = allStaff ? null : staff.userId;
+          const { rows: dayRows } = await tx.execute<{ d: string; amount: string | number }>(sql`
+            select g.d::text as d,
+                   coalesce((select sum(p.amount) from public.payments p
+                              where p.status = 'confirmed'
+                                and public.app_business_day(p.confirmed_at) = g.d
+                                and (${own}::uuid is null or p.received_by = ${own}::uuid)), 0) as amount
+              from generate_series(${today}::date - (${COLLECTIONS.sparkDays} - 1), ${today}::date, interval '1 day') g(d)
+             order by g.d`);
           return {
+            days: dayRows.map((r) => ({
+              date: String(r.d).slice(0, 10),
+              amountKop: num(r.amount),
+            })),
             disputes: disputes.map((d) => ({
               contractId: String(d.contractId),
               number: String(d.number),

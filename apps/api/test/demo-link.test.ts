@@ -39,6 +39,12 @@ describe("safeInternalPath", () => {
       `/${"a".repeat(DEMO_TARGET_MAX)}`,
       "/%E0%A4%A",
       "http:/evil.example",
+      // Разбор адреса схлопывает «.» и «..» в «//evil.com» (ревью цикла 10).
+      "/.//evil.com",
+      "/%2e//evil.com",
+      "/..//evil.com",
+      "/a/..//evil.com",
+      "/%2e%2e//evil.com",
     ]) {
       expect(safeInternalPath(p), JSON.stringify(p)).toBeNull();
     }

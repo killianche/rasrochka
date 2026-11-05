@@ -2,7 +2,7 @@
 // график, товары, поручители, документы (PDF на 5 минут, «Распечатать»),
 // платежи и журнал. Черновик и «на подтверждении» — «Продолжить оформление»;
 // отмена — по правилам базы (черновик, на подписи или сутки без платежей).
-import { formatRub } from "@rasrochka/core";
+import { type ContractVisualState, formatRub, paymentDots, paymentProgress } from "@rasrochka/core";
 import { CONTRACTS } from "@rasrochka/rules";
 import {
   formatDate,
@@ -27,6 +27,8 @@ import {
   paymentsQueryOptions,
 } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
+import { PaymentProgress } from "@/components/charts/payment-progress";
+import { PaymentRibbon } from "@/components/charts/payment-ribbon";
 import { ClientMark } from "@/components/client-mark";
 import { ModalDialog } from "@/components/modal-dialog";
 import { ErrorState } from "@/components/states/error-state";
@@ -181,6 +183,8 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
           </FormAlert>
         ) : null}
       </header>
+
+      <PaymentsGlance card={card} />
 
       <div className="grid items-start gap-lg lg:grid-cols-calculator">
         <div className="flex min-w-0 flex-col gap-lg">
@@ -525,5 +529,30 @@ function CancelDialog({ card, onClose }: { card: ContractCard; onClose: () => vo
         </form>
       )}
     </ModalDialog>
+  );
+}
+
+/**
+ * «На каком этапе оплата» (цикл 10, угол Б): полоса «оплачено 1 из 3 · 10 000 из
+ * 22 000 ₽» и лента точек — сверху, до графика текстом. Логика — ядро.
+ */
+function PaymentsGlance({ card }: { card: ContractCard }) {
+  if (
+    card.schedule.length === 0 ||
+    card.status === "draft" ||
+    card.status === "awaiting_signature"
+  ) {
+    return null;
+  }
+  const state = card.status as ContractVisualState;
+  return (
+    <section
+      aria-label={C.schedule}
+      className="rise flex flex-col gap-md rounded-lg bg-surface p-lg"
+      style={{ ["--rise-step" as string]: 1 }}
+    >
+      <PaymentProgress progress={paymentProgress(card.schedule, state)} />
+      <PaymentRibbon dots={paymentDots(card.schedule, state)} legend />
+    </section>
   );
 }

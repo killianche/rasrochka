@@ -13,6 +13,8 @@ export const COLLECTION_PRIORITIES = ["amount_x_days", "days", "amount"] as cons
 export type CollectionPriority = (typeof COLLECTION_PRIORITIES)[number];
 
 export const COLLECTIONS = {
+  /** Мини-график «Пришло за N дней» на «Сегодня» (цикл 10). */
+  sparkDays: 14,
   /** Порядок «С кого начинать»: сумма просрочки × дни (как у Khyro), дни или сумма. */
   priority: "amount_x_days" as CollectionPriority,
   /** Сколько строк очереди на «Сегодня»; остальные — «Все просрочки» в «Договорах». */

@@ -76,6 +76,7 @@ const today = {
   ],
   dueToday: [],
   total: { amountKop: 0, acceptedKop: 0, count: 0, reversedKop: 0, reversedCount: 0, byStaff: [] },
+  days: [],
   setup: {
     tariffs: true,
     paymentDetails: true,

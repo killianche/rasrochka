@@ -22,7 +22,7 @@ import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { normalizePhone } from "../auth/phone";
-import { loadMarks, markOf, NO_MARK } from "../clients/marks";
+import { historyOf, loadMarks, markOf, NO_MARK } from "../clients/marks";
 import { normalizePassport, type PassportVault } from "../crypto/passport";
 import type { DbTx } from "../db/client";
 import { sqlState } from "../db/sql-state";
@@ -80,7 +80,11 @@ async function card(tx: DbTx, personId: string) {
   );
   const row = rows[0];
   if (row === undefined) throw new ApiError(404, "client.not_found", t.api.clients.notFound);
-  return { ...toCard(row), mark: await markOf(tx, personId) };
+  return {
+    ...toCard(row),
+    mark: await markOf(tx, personId),
+    history: await historyOf(tx, personId),
+  };
 }
 
 /** Строка списка клиентов (org_client_list). */

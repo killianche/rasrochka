@@ -36,6 +36,7 @@ import { authOf } from "../auth/authenticate";
 import { loadMarks } from "../clients/marks";
 import type { Config } from "../config";
 import { markupShareBp } from "../contracts/pricing";
+import { NO_FACTS, scheduleFacts } from "../contracts/visual-rows";
 import { sqlState } from "../db/sql-state";
 import { DocumentUrls } from "../files/document-url";
 import { clientContractNotFound, requireClient, requireIdentity } from "../http/client";
@@ -265,8 +266,15 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
                       Number(prices.termMonths),
                     )
                   : null;
+              // Картинки графика (цикл 10): день оплаты, опоздание, «перенесён».
+              const facts = await scheduleFacts(tx, request.params.id);
+              const schedule = ((card.schedule as Json[] | undefined) ?? []).map((r) => ({
+                ...r,
+                ...(facts.get(Number(r.seq)) ?? NO_FACTS),
+              }));
               return utc({
                 ...card,
+                schedule,
                 terms: { ...terms, markupShareBp: share },
                 operations: toOperations(rows[0]?.ops),
                 hardship: toClientHardship(rows[0]?.hardship),

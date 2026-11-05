@@ -49,8 +49,18 @@ function sharedVariables(): string[] {
   for (const [name, value] of Object.entries(space)) lines.push(`--space-${name}: ${value}px;`);
   for (const [name, value] of Object.entries(radius)) lines.push(`--radius-${name}: ${value}px;`);
   lines.push(`--ease: cubic-bezier(${motion.ease.join(", ")});`);
-  for (const name of ["rise", "step", "count", "fill", "sheet", "scrim", "press"] as const) {
-    lines.push(`--duration-${name}: ${motion[name]}ms;`);
+  for (const name of [
+    "rise",
+    "step",
+    "count",
+    "fill",
+    "sheet",
+    "scrim",
+    "press",
+    "chartFill",
+    "dotIn",
+  ] as const) {
+    lines.push(`--duration-${kebab(name)}: ${motion[name]}ms;`);
   }
   lines.push(
     `--rise-offset: ${motion.riseOffset}px;`,

@@ -128,6 +128,20 @@ export const size = {
   markStopSmall: 12,
   /** Пояснение к метке — не шире. */
   markPopover: 280,
+  /** Картинки (цикл 10): точка ленты платежей, мини-точка «было / станет», значок в точке. */
+  dot: 20,
+  dotSmall: 14,
+  dotIcon: 12,
+  dotLegend: 10,
+  /** Полоса оплаты договора (заметнее ProgressLine 4 pt на главной покупателя). */
+  progressBar: 8,
+  /** Мини-график «Пришло за 14 дней» и кольцо «Сегодня». */
+  spark: 40,
+  ring: 56,
+  /** Столбик истории платежей клиента: вовремя — ниже, опоздание и просрочка — выше. */
+  historyWidth: 6,
+  historyHeight: 14,
+  historyTall: 22,
 } as const;
 
 export type CubicBezier = readonly [number, number, number, number];
@@ -153,4 +167,7 @@ export const motion = {
   pressScale: 0.97,
   /** Экран успокаивается не позже. */
   settle: 1200,
+  /** Картинки (цикл 10): заполнение полосы и кольца, появление точки — 150–300 мс. */
+  chartFill: 300,
+  dotIn: 180,
 } as const;

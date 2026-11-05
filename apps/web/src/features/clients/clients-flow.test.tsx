@@ -27,6 +27,7 @@ const CARD = {
   address: "Магас, ул. Выдуманная, 1",
   note: null,
   createdHere: true,
+  history: [],
 };
 
 beforeEach(() => {

@@ -165,3 +165,29 @@ export function paymentProgress(
     moneyText: V.progressMoney(formatRub(BigInt(paidKop)), formatRub(BigInt(dueKop))),
   };
 }
+
+/** Платёж в истории клиента (карточка клиента): как его отдаёт API. */
+export interface HistoryItemInput {
+  dueDate: string;
+  lateDays: number;
+  settled: boolean;
+}
+
+export type HistoryKind = "onTime" | "late" | "overdue";
+export const HISTORY_TONE = { onTime: "good", late: "warning", overdue: "danger" } as const;
+
+/** Точки истории платежей рядом с буквой: вовремя / с опозданием / просрочен. */
+export function historyDots(items: readonly HistoryItemInput[]) {
+  const dots = items.map((i) => {
+    const kind: HistoryKind = !i.settled ? "overdue" : i.lateDays > 0 ? "late" : "onTime";
+    return { dueDate: i.dueDate, kind, tone: HISTORY_TONE[kind] };
+  });
+  const n = (k: HistoryKind) => dots.filter((d) => d.kind === k).length;
+  return {
+    dots,
+    label:
+      dots.length === 0
+        ? t.visual.history.empty
+        : t.visual.history.label(n("onTime"), n("late"), n("overdue")),
+  };
+}

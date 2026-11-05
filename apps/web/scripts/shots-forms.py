@@ -41,6 +41,7 @@ def person(last):
 T17 = contract("Т-000017")  # перенос со снимка владельца: просрочка и заявление
 A8 = contract("А-000008")  # у покупательницы с просрочкой (Евлоева)
 CL = person("Цечоев")
+STOP = person("Галаев")  # «Не оформлять» в «Электронике» (сид, цикл 10)
 ORG = sql("select id from orgs where name = 'Мебель Магас'")
 ADMIN_PERSON = sql("select id from persons where last_name = 'Котиев' limit 1")
 
@@ -125,6 +126,19 @@ def open_decline(page):
     click(page, "button", "Отказать")
 
 
+def pick_store(page):
+    # Продавец без выбранного магазина: выбор магазина → «Электроника Назрань».
+    link = page.get_by_text("Электроника Назрань").first
+    if link.count():
+        link.click()
+        page.wait_for_timeout(1200)
+
+
+def filter_v(page):
+    page.locator("label").filter(has=page.locator("[class*=size-mark-sm]")).nth(2).click()
+    page.wait_for_timeout(900)
+
+
 def open_invite(page):
     btn = page.get_by_role("button", name="Пригласить")
     if btn.count():
@@ -162,10 +176,16 @@ TARGETS = [
     ("client-card", CAB, f"/clients/{CL}", None, ("light",)),
     ("clients", CAB, "/clients", None, ("light",)),
     ("cash", CAB, "/cash", None, ("light",)),
+    # Этап 2: буквы и «Не оформлять».
+    ("clients-filter-v", CAB, "/clients", filter_v, ("light",)),
+    ("client-stop", CAB, f"/clients/{STOP}", None, ("light", "dark")),
+    ("contract-new-stop-owner", CAB, f"/contracts/new?client={STOP}", None, ("light",)),
+    ("contract-new-stop-seller", "seller", f"/contracts/new?client={STOP}", None, ("light",)),
     ("admin-overview", "admin", "/admin", None, ("light",)),
 ]
 BUYER = [
     ("buyer-home", "buyer-overdue", "/", ("light", "dark")),
+    ("buyer-profile", "buyer-two-stores", "/profile", ("light",)),
     ("buyer-contract", "buyer-overdue", "contract", ("light", "dark")),
 ]
 
@@ -183,6 +203,8 @@ with sync_playwright() as p:
             page.on("pageerror", lambda e: facts["errors"].append(str(e)))
             page.goto(f"{base}/demo/{who}", wait_until="networkidle", timeout=45_000)
             page.wait_for_timeout(1200)
+            if who == "seller":
+                pick_store(page)
             sessions[key] = page
         return sessions[key]
 

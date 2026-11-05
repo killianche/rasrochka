@@ -91,6 +91,13 @@ export const contractListQuerySchema = z.object({
   offset: z.coerce.number().int().min(0).max(10_000).default(0),
 });
 
+/** Картинки графика (цикл 10): день оплаты, дни опоздания после льготных, «перенесён». */
+export const scheduleVisualFields = {
+  paidOn: isoDate.nullable(),
+  lateDays: z.int().min(0).nullable(),
+  moved: z.boolean(),
+};
+
 const personName = {
   lastName: z.string(),
   firstName: z.string(),
@@ -190,6 +197,7 @@ export const contractCardSchema = z.object({
       /** Осталось оплатить по строке: сумма − оплачено − списано (считает сервер). */
       openKop: kop,
       status: z.string(),
+      ...scheduleVisualFields,
     }),
   ),
   guarantors: z.array(

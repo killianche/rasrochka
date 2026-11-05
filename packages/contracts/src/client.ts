@@ -4,6 +4,7 @@
 import { CLIENT, PAYMENT_DETAILS, REVERSE_REASONS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { z } from "zod";
+import { scheduleVisualFields } from "./contracts";
 import { clientHardshipSchema, hardshipBlockSchema } from "./hardship";
 import { contractOperationSchema } from "./operations";
 import { paymentMethodSchema, paymentStatusSchema } from "./payments";
@@ -165,6 +166,7 @@ export const clientContractCardSchema = clientContractRowSchema.extend({
       paidKop: kop,
       waivedKop: kop,
       status: z.string(),
+      ...scheduleVisualFields,
     }),
   ),
   payments: z.array(clientPaymentSchema),

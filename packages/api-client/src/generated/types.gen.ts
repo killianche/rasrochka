@@ -2257,6 +2257,9 @@ export type GetMyContractResponses = {
             paidKop: number;
             waivedKop: number;
             status: string;
+            paidOn: string | null;
+            lateDays: number | null;
+            moved: boolean;
         }>;
         payments: Array<{
             id: string;
@@ -3972,6 +3975,11 @@ export type CreateClientResponses = {
             address: string | null;
             note: string | null;
             createdHere: boolean;
+            history: Array<{
+                dueDate: string;
+                lateDays: number;
+                settled: boolean;
+            }>;
         };
     };
 };
@@ -4112,6 +4120,11 @@ export type LinkClientResponses = {
             address: string | null;
             note: string | null;
             createdHere: boolean;
+            history: Array<{
+                dueDate: string;
+                lateDays: number;
+                settled: boolean;
+            }>;
         };
     };
 };
@@ -4240,6 +4253,11 @@ export type GetClientResponses = {
         address: string | null;
         note: string | null;
         createdHere: boolean;
+        history: Array<{
+            dueDate: string;
+            lateDays: number;
+            settled: boolean;
+        }>;
     };
 };
 
@@ -4369,6 +4387,11 @@ export type UpdateClientNoteResponses = {
         address: string | null;
         note: string | null;
         createdHere: boolean;
+        history: Array<{
+            dueDate: string;
+            lateDays: number;
+            settled: boolean;
+        }>;
     };
 };
 
@@ -4496,6 +4519,11 @@ export type ClearClientStopResponses = {
         address: string | null;
         note: string | null;
         createdHere: boolean;
+        history: Array<{
+            dueDate: string;
+            lateDays: number;
+            settled: boolean;
+        }>;
     };
 };
 
@@ -4626,6 +4654,11 @@ export type SetClientStopResponses = {
         address: string | null;
         note: string | null;
         createdHere: boolean;
+        history: Array<{
+            dueDate: string;
+            lateDays: number;
+            settled: boolean;
+        }>;
     };
 };
 
@@ -5983,6 +6016,9 @@ export type CreateContractDraftResponses = {
             waivedKop: number;
             openKop: number;
             status: string;
+            paidOn: string | null;
+            lateDays: number | null;
+            moved: boolean;
         }>;
         guarantors: Array<{
             personId: string;
@@ -6248,6 +6284,9 @@ export type GetContractResponses = {
             waivedKop: number;
             openKop: number;
             status: string;
+            paidOn: string | null;
+            lateDays: number | null;
+            moved: boolean;
         }>;
         guarantors: Array<{
             personId: string;
@@ -6534,6 +6573,9 @@ export type UpdateContractDraftResponses = {
             waivedKop: number;
             openKop: number;
             status: string;
+            paidOn: string | null;
+            lateDays: number | null;
+            moved: boolean;
         }>;
         guarantors: Array<{
             personId: string;
@@ -6800,6 +6842,9 @@ export type RemoveContractGuarantorResponses = {
             waivedKop: number;
             openKop: number;
             status: string;
+            paidOn: string | null;
+            lateDays: number | null;
+            moved: boolean;
         }>;
         guarantors: Array<{
             personId: string;
@@ -7068,6 +7113,9 @@ export type SetContractGuarantorResponses = {
             waivedKop: number;
             openKop: number;
             status: string;
+            paidOn: string | null;
+            lateDays: number | null;
+            moved: boolean;
         }>;
         guarantors: Array<{
             personId: string;
@@ -7333,6 +7381,9 @@ export type MarkContractGoodsInspectedResponses = {
             waivedKop: number;
             openKop: number;
             status: string;
+            paidOn: string | null;
+            lateDays: number | null;
+            moved: boolean;
         }>;
         guarantors: Array<{
             personId: string;
@@ -7598,6 +7649,9 @@ export type StartContractSigningResponses = {
             waivedKop: number;
             openKop: number;
             status: string;
+            paidOn: string | null;
+            lateDays: number | null;
+            moved: boolean;
         }>;
         guarantors: Array<{
             personId: string;
@@ -8005,6 +8059,9 @@ export type VerifyContractConfirmResponses = {
             waivedKop: number;
             openKop: number;
             status: string;
+            paidOn: string | null;
+            lateDays: number | null;
+            moved: boolean;
         }>;
         guarantors: Array<{
             personId: string;
@@ -8279,6 +8336,9 @@ export type SignContractOnPaperResponses = {
             waivedKop: number;
             openKop: number;
             status: string;
+            paidOn: string | null;
+            lateDays: number | null;
+            moved: boolean;
         }>;
         guarantors: Array<{
             personId: string;
@@ -8546,6 +8606,9 @@ export type ActivateContractResponses = {
             waivedKop: number;
             openKop: number;
             status: string;
+            paidOn: string | null;
+            lateDays: number | null;
+            moved: boolean;
         }>;
         guarantors: Array<{
             personId: string;
@@ -8813,6 +8876,9 @@ export type CancelContractResponses = {
             waivedKop: number;
             openKop: number;
             status: string;
+            paidOn: string | null;
+            lateDays: number | null;
+            moved: boolean;
         }>;
         guarantors: Array<{
             personId: string;
@@ -9966,6 +10032,10 @@ export type GetTodayResponses = {
                 count: number;
             }>;
         };
+        days: Array<{
+            date: string;
+            amountKop: number;
+        }>;
         disputes: Array<{
             contractId: string;
             number: string;
@@ -10690,6 +10760,9 @@ export type EarlyPayoffContractResponses = {
                 waivedKop: number;
                 openKop: number;
                 status: string;
+                paidOn: string | null;
+                lateDays: number | null;
+                moved: boolean;
             }>;
             guarantors: Array<{
                 personId: string;
@@ -10947,6 +11020,9 @@ export type RestructureContractResponses = {
                 waivedKop: number;
                 openKop: number;
                 status: string;
+                paidOn: string | null;
+                lateDays: number | null;
+                moved: boolean;
             }>;
             guarantors: Array<{
                 personId: string;
@@ -11202,6 +11278,9 @@ export type ForgiveContractDebtResponses = {
                 waivedKop: number;
                 openKop: number;
                 status: string;
+                paidOn: string | null;
+                lateDays: number | null;
+                moved: boolean;
             }>;
             guarantors: Array<{
                 personId: string;
@@ -11462,6 +11541,9 @@ export type ReturnContractGoodsResponses = {
                 waivedKop: number;
                 openKop: number;
                 status: string;
+                paidOn: string | null;
+                lateDays: number | null;
+                moved: boolean;
             }>;
             guarantors: Array<{
                 personId: string;

@@ -892,3 +892,39 @@
   покупатель не видит отметку, договор только владельцу с причиной),
   `apps/web/src/components/client-mark.test.tsx`,
   `packages/tokens/src/tones.test.ts` (контраст тонов).
+
+## Графики (цикл 10, угол Б)
+
+Разбор — `docs/reviews/2026-11-05-vizualizacii.md`; вид и движение — 09 §6.1.
+
+- **Логика (чистые функции, тесты):** `packages/core/src/visual/payments.ts` —
+  `paymentDots` (точка на строку графика: оплачен, с опозданием, частично,
+  просрочен, сейчас, впереди, прощён, отменён; перенесён — флаг), `dotsSummary`
+  (подпись ленты для диктора), `paymentProgress` (полоса «оплачено N из M ·
+  X из Y ₽» — деньги как в сверке Р-14…Р-16), `historyDots` (история клиента);
+  `charts.ts` — `dayProgress` (кольцо «пришло / ждём ещё»), `sparkline` (мини-
+  график; все нули — «пусто», текст). Тона — `DOT_TONE`, `HISTORY_TONE` = тона
+  букв (packages/tokens `tones.ts`). Тесты — `packages/core/test/visual.test.ts`.
+- **Тексты:** `t.visual` (`packages/texts/src/ru/visual.ts`).
+- **Токены:** `size.dot*`, `progressBar`, `spark`, `ring`, `history*`;
+  движение `motion.chartFill` 300, `motion.dotIn` 180 (150–300 мс; при
+  уменьшении движения — `animation: none`, конечный вид).
+- **API (факты для точек):** `apps/api/src/contracts/visual-rows.ts`
+  (`scheduleFacts`: день оплаты, дни опоздания после льготных, «перенесён» =
+  версия строки > 1) — в `GET /v1/org/contracts/:id` и `GET /v1/me/contracts/:id`
+  (`schedule[].paidOn`, `lateDays`, `moved`); история клиента —
+  `historyOf` (`apps/api/src/clients/marks.ts`) → `GET /v1/org/clients/:id`
+  (`history`); «Сегодня» — `days` (пришло по дням за `COLLECTIONS.sparkDays`).
+- **Веб (рисуют):** `apps/web/src/components/charts/` — `payment-progress.tsx`,
+  `payment-ribbon.tsx` (и мини-лента `size="sm"`), `sparkline.tsx`,
+  `day-ring.tsx`, `history-dots.tsx`; анимации — `fill-grow`, `dot-in`,
+  `ring-draw`, `spark-draw` в `apps/web/src/styles/app.css`.
+- **Где:** карточка договора (`PaymentsGlance` в `contract-card-page.tsx`),
+  «Сегодня» (`TodayGlance` в `today-page.tsx`), карточка клиента (точки истории
+  в «Как платит»), операции E1.9 («было / станет» мини-лентами в
+  `operation-page.tsx`, `BeforeAfter` — по ширине блока).
+- **Приложения:** `packages/ui-native/src/rasrochka/PaymentRibbon.tsx` (и
+  прежние `ProgressLine`, `ScheduleList`, `CountUpMoney`); договор покупателя —
+  `apps/client/app/contract/[id]/index.tsx`.
+- **Во вторую очередь (план):** прогноз поступлений столбиками, плитки админки
+  с мини-графиками, сравнение с прошлым периодом пунктиром.

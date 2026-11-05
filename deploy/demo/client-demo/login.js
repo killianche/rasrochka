@@ -18,7 +18,13 @@
       throw new Error(body?.error?.message ?? String(res.status));
     localStorage.setItem("rasrochka.client.refresh", body.refreshToken);
     // Сервер вернул только внутренний путь (apps/api/src/demo/link.ts) или null.
-    location.replace(typeof body.to === "string" && body.to.startsWith("/") ? body.to : "/");
+    // И здесь — только свой сайт: другой origin после разбора — на главную.
+    let dest = "/";
+    if (typeof body.to === "string") {
+      const url = new URL(body.to, location.origin);
+      if (url.origin === location.origin) dest = url.pathname + url.search + url.hash;
+    }
+    location.replace(dest);
   } catch {
     status.textContent = "Не получилось войти по ссылке. ";
     const a = document.createElement("a");

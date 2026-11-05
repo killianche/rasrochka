@@ -919,8 +919,12 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
 
 // ---------------------------------------------------------------- буквы и «Не оформлять» (цикл 10)
 
-/** Клиенты под буквы, которых в магазине не хватило: Б — просрочка 12 дн., В — 45 дн. */
+/**
+ * Клиенты под буквы, которых в магазине не хватило: А — первый платёж сегодня и
+ * оплачен в срок, Б — просрочка 12 дн., В — 45 дн., Н — договоров ещё нет.
+ */
 const MARK_CLIENTS = {
+  A: { lastName: "Хамхоева", firstName: "Залина", phone: "+79380000304", number: "100304" },
   B: { lastName: "Мутальева", firstName: "Хадижат", phone: "+79380000301", number: "100301" },
   V: { lastName: "Озиев", firstName: "Магомед", phone: "+79380000302", number: "100302" },
   N: { lastName: "Тумгоев", firstName: "Ислам", phone: "+79380000303", number: "100303" },
@@ -963,7 +967,7 @@ async function seedMarks(store: string, token: string, db: pg.Client, offset: nu
     );
   const { letters } = await list();
   const { draft, activate, goods } = await contractTools(token);
-  for (const letter of ["B", "V", "N"] as const) {
+  for (const letter of ["A", "B", "V", "N"] as const) {
     if (letters[letter] > 0) continue;
     const c = MARK_CLIENTS[letter];
     const created = await call<{ client: { id: string } }>(
@@ -988,6 +992,28 @@ async function seedMarks(store: string, token: string, db: pg.Client, offset: nu
       token,
     );
     const first = card.schedule[0]?.dueDate ?? businessToday();
+    if (letter === "A") {
+      // Первый платёж — сегодня, и он оплачен сегодня: наступивший, вовремя.
+      await shiftSchedule(
+        db,
+        contract.id,
+        Math.round((Date.parse(businessToday()) - Date.parse(first)) / 86_400_000),
+      );
+      const fresh = await call<{ schedule: { amountKop: number }[] }>(
+        "GET",
+        `/org/contracts/${contract.id}`,
+        undefined,
+        token,
+      );
+      await call(
+        "POST",
+        `/org/contracts/${contract.id}/payments`,
+        { amountKop: fresh.schedule[0]?.amountKop ?? 0, method: "cash" },
+        token,
+        { "idempotency-key": crypto.randomUUID() },
+      );
+      continue;
+    }
     const overdueDays = letter === "B" ? 12 : 45;
     // Первый платёж наступил overdueDays дней назад (и прошли льготные дни).
     const days =
@@ -995,12 +1021,18 @@ async function seedMarks(store: string, token: string, db: pg.Client, offset: nu
     await shiftSchedule(db, contract.id, days);
   }
   await db.query("select public.app_overdue_nightly()");
-  const all = (await list()).items;
   const stop = STOPS[store];
+  // Без фамилии — первый клиент с «В» (фильтр сервера: по всем страницам, а не первой).
+  const pool = (
+    await call<{ items: { id: string; lastName: string }[] }>(
+      "GET",
+      stop?.lastName === null ? "/org/clients?letter=V" : "/org/clients",
+      undefined,
+      token,
+    )
+  ).items;
   const target = stop
-    ? all.find((c) =>
-        stop.lastName === null ? c.mark.letter === "V" : c.lastName === stop.lastName,
-      )
+    ? pool.find((c) => stop.lastName === null || c.lastName === stop.lastName)
     : undefined;
   if (stop && target) {
     await call(

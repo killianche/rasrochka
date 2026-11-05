@@ -32,8 +32,10 @@ export function DemoLoginPage({ who, to }: { who: string; to?: string }) {
         localStorage.setItem(DEMO_WHO_KEY, who);
         queryClient.clear();
         // Путь проверил сервер: только внутренний (apps/api/src/demo/link.ts).
-        if (dest && next !== "register") {
-          await navigate({ href: dest, replace: true });
+        // И здесь — только свой сайт (ревью цикла 10): чужой origin — на главную.
+        const own = dest ? new URL(dest, location.origin) : null;
+        if (own && own.origin === location.origin && next !== "register") {
+          await navigate({ href: own.pathname + own.search + own.hash, replace: true });
           return;
         }
         await navigate({ to: next === "register" ? "/register" : "/", replace: true });

@@ -44,7 +44,11 @@ export function safeInternalPath(raw: unknown): string | null {
   if (url.origin !== BASE || url.username || url.password) return null;
   // Петля «демо-вход → демо-вход» не нужна.
   if (url.pathname === "/demo" || url.pathname.startsWith("/demo/")) return null;
-  return `${url.pathname}${url.search}${url.hash}`;
+  // Разбор схлопывает «.» и «..»: «/.//evil.com» → «//evil.com» — проверяем и
+  // нормализованный результат (ревью цикла 10, п. 1).
+  const out = `${url.pathname}${url.search}${url.hash}`;
+  if (!out.startsWith("/") || out.startsWith("//") || BAD.test(out)) return null;
+  return out;
 }
 
 const PLACEHOLDER = /\{(contract|client):([^{}/?#]{1,60})\}/g;

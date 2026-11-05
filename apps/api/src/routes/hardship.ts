@@ -31,7 +31,7 @@ import { sql } from "drizzle-orm";
 import type { FastifyRequest, onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod, ZodTypeProvider } from "fastify-type-provider-zod";
 import { authOf } from "../auth/authenticate";
-import { loadMarks, NO_MARK } from "../clients/marks";
+import { loadMarks, NO_MARK, uuidArray } from "../clients/marks";
 import { sqlState } from "../db/sql-state";
 import { clientContractNotFound, requireClient, requireIdentity } from "../http/client";
 import { ApiError, errorResponseSchema } from "../http/errors";
@@ -247,7 +247,7 @@ export const hardshipRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHook
             // Буква клиента (цикл 10): люди заявлений — одним запросом фактов.
             const { rows: owners } = await tx.execute<{ id: string; person_id: string }>(
               sql`select c.id, c.person_id from public.contracts c
-                   where c.id = any(${`{${raw.map((r) => String(r.contractId)).join(",")}}`}::uuid[])`,
+                   where c.id = any(${uuidArray(raw.map((r) => String(r.contractId)))}::uuid[])`,
             );
             const personOf = new Map(owners.map((o) => [String(o.id), String(o.person_id)]));
             const marks = await loadMarks(tx, null, [...personOf.values()]);

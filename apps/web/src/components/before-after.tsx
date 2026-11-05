@@ -1,5 +1,6 @@
-// «Было / станет» (операции над договором, E1.9): две колонки на ПК, одна под
-// другой на телефоне; итог одной фразой крупно под ними (Verdict). Цвет
+// «Было / станет» (операции над договором, E1.9): две колонки, когда самому блоку
+// хватает ширины (контейнерный запрос — в узкой колонке ПК тоже одна под другой),
+// иначе одна под другой; итог одной фразой крупно под ними (Verdict). Цвет
 // «успех» — только когда долг уменьшился или не изменился: это и есть итог.
 import { CheckCircle2 } from "lucide-react";
 import type * as React from "react";
@@ -16,15 +17,17 @@ export function BeforeAfter({
   after: React.ReactNode;
 }) {
   return (
-    <div className="grid gap-md md:grid-cols-2">
-      <section className="flex min-w-0 flex-col gap-sm rounded-lg bg-surface p-lg">
-        <h3 className="text-body-strong text-mute">{beforeTitle}</h3>
-        {before}
-      </section>
-      <section className="flex min-w-0 flex-col gap-sm rounded-lg bg-surface p-lg ring-1 ring-brand">
-        <h3 className="text-body-strong">{afterTitle}</h3>
-        {after}
-      </section>
+    <div className="@container">
+      <div className="grid gap-md @xl:grid-cols-2">
+        <section className="flex min-w-0 flex-col gap-sm rounded-lg bg-surface p-lg">
+          <h3 className="text-body-strong text-mute">{beforeTitle}</h3>
+          {before}
+        </section>
+        <section className="flex min-w-0 flex-col gap-sm rounded-lg bg-surface p-lg ring-1 ring-brand">
+          <h3 className="text-body-strong">{afterTitle}</h3>
+          {after}
+        </section>
+      </div>
     </div>
   );
 }

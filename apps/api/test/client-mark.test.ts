@@ -106,6 +106,30 @@ describe("буква клиента", () => {
     expect(today.json().overdue[0].client.mark.letter).toBe("V");
   });
 
+  it("платёж в срок — А; опоздание считается по дню платежа, а не по дню записи", async () => {
+    const c = await flow.activeContract();
+    await overdueBy(c.id, 0);
+    const card = await flow.call(c.owner.orgToken, "GET", `/v1/org/contracts/${c.id}`);
+    const first = card.json().schedule[0];
+    const paid = await flow.call(
+      c.owner.orgToken,
+      "POST",
+      `/v1/org/contracts/${c.id}/payments`,
+      { amountKop: first.amountKop, method: "cash" },
+      { "idempotency-key": crypto.randomUUID() },
+    );
+    expect(paid.statusCode, paid.body).toBe(200);
+    const res = await flow.call(c.owner.orgToken, "GET", `/v1/org/clients/${c.personId}`);
+    expect(res.json().mark.letter).toBe("A");
+    expect(res.json().history).toEqual([{ dueDate: first.dueDate, lateDays: 0, settled: true }]);
+    const after = await flow.call(c.owner.orgToken, "GET", `/v1/org/contracts/${c.id}`);
+    expect(after.json().schedule[0]).toMatchObject({
+      lateDays: 0,
+      moved: false,
+      paidOn: expect.any(String),
+    });
+  });
+
   it("фильтр и сортировка списка по букве", async () => {
     const c = await flow.activeContract();
     await overdueBy(c.id, 40 + 3);
@@ -274,5 +298,48 @@ describe("«Не оформлять»", () => {
     expect(events.find((e) => e.type === "contract.stop_override")?.payload.reason).toBe(
       "Погасил старый долг, договорились",
     );
+  });
+
+  it("черновик создан до отметки — подписать без права нельзя (страж на смену статуса)", async () => {
+    const c = await flow.activeContract();
+    const tariffs = await flow.call(c.owner.orgToken, "GET", "/v1/org/tariffs");
+    const draft = await flow.call(c.owner.orgToken, "POST", "/v1/org/contracts", {
+      personId: c.personId,
+      tariffId: tariffs.json().items[0].id,
+      items: [{ name: "Чайник", qty: 1, unitPriceKop: 300_000 }],
+      termMonths: 3,
+      downKop: 100_000,
+      firstDueDate: nextFifth(),
+      clauses: [],
+    });
+    expect(draft.statusCode, draft.body).toBe(201);
+    await flow.call(c.owner.orgToken, "PUT", `/v1/org/clients/${c.personId}/stop`, {
+      reason: "unpaid",
+    });
+    const manager = await flow.member(c.owner.orgId, "manager");
+    const id = draft.json().id as string;
+    await flow.call(manager.orgToken, "POST", `/v1/org/contracts/${id}/goods-inspected`);
+    const sign = await flow.call(manager.orgToken, "POST", `/v1/org/contracts/${id}/sign/start`);
+    expect(sign.statusCode, sign.body).toBe(409);
+    expect(sign.json().error.code).toBe("contract.client_stop");
+  });
+
+  it("админка платформы отметку не видит и в журнале аудита", async () => {
+    const c = await flow.activeContract();
+    await flow.call(c.owner.orgToken, "PUT", `/v1/org/clients/${c.personId}/stop`, {
+      reason: "fraud",
+    });
+    const client: pg.PoolClient = await t.appPool.connect();
+    try {
+      await client.query("begin");
+      await client.query("select set_config('app.surface', 'admin', true)");
+      const { rows } = await client.query(
+        "select action from audit_log where action like 'client.stop%'",
+      );
+      expect(rows).toEqual([]);
+      await client.query("rollback");
+    } finally {
+      client.release();
+    }
   });
 });

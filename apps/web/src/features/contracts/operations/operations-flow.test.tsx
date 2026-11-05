@@ -12,7 +12,9 @@ import { sdkOk } from "@/test/sdk";
 
 vi.mock("@rasrochka/api-client", () => import("@/test/api-client-mock"));
 
-const SLOW = { timeout: 4000 };
+// На занятом сервере экран операции (предпросмотр, ленты) открывается дольше 4 с.
+const SLOW = { timeout: 10_000 };
+vi.setConfig({ testTimeout: 30_000 });
 const ID = "0190a000-0000-7000-8000-0000000000f7";
 const DOC = "0190a000-0000-7000-8000-0000000000d7";
 

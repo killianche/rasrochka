@@ -93,6 +93,8 @@ export const clientCardSchema = z.object({
   address: z.string().nullable().meta({ description: "Только если клиента завёл этот магазин" }),
   note: z.string().nullable(),
   createdHere: z.boolean(),
+  /** Наступившие платежи в этом магазине, от старых к новым (точки в карточке, цикл 10). */
+  history: z.array(z.object({ dueDate: isoDate, lateDays: z.int().min(0), settled: z.boolean() })),
 });
 
 export const clientCreatedResponseSchema = z.object({ client: clientCardSchema });

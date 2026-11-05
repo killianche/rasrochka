@@ -7339,6 +7339,33 @@
                           },
                           "status": {
                             "type": "string"
+                          },
+                          "paidOn": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "lateDays": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "moved": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -7347,7 +7374,10 @@
                           "amountKop",
                           "paidKop",
                           "waivedKop",
-                          "status"
+                          "status",
+                          "paidOn",
+                          "lateDays",
+                          "moved"
                         ],
                         "additionalProperties": false
                       }
@@ -13191,6 +13221,33 @@
                         },
                         "createdHere": {
                           "type": "boolean"
+                        },
+                        "history": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "dueDate": {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              "lateDays": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "settled": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "dueDate",
+                              "lateDays",
+                              "settled"
+                            ],
+                            "additionalProperties": false
+                          }
                         }
                       },
                       "required": [
@@ -13205,7 +13262,8 @@
                         "birthDate",
                         "address",
                         "note",
-                        "createdHere"
+                        "createdHere",
+                        "history"
                       ],
                       "additionalProperties": false
                     }
@@ -13655,6 +13713,33 @@
                         },
                         "createdHere": {
                           "type": "boolean"
+                        },
+                        "history": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "dueDate": {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              "lateDays": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "settled": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "dueDate",
+                              "lateDays",
+                              "settled"
+                            ],
+                            "additionalProperties": false
+                          }
                         }
                       },
                       "required": [
@@ -13669,7 +13754,8 @@
                         "birthDate",
                         "address",
                         "note",
-                        "createdHere"
+                        "createdHere",
+                        "history"
                       ],
                       "additionalProperties": false
                     }
@@ -14084,6 +14170,33 @@
                     },
                     "createdHere": {
                       "type": "boolean"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dueDate": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "lateDays": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "settled": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "dueDate",
+                          "lateDays",
+                          "settled"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -14098,7 +14211,8 @@
                     "birthDate",
                     "address",
                     "note",
-                    "createdHere"
+                    "createdHere",
+                    "history"
                   ],
                   "additionalProperties": false
                 }
@@ -14531,6 +14645,33 @@
                     },
                     "createdHere": {
                       "type": "boolean"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dueDate": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "lateDays": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "settled": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "dueDate",
+                          "lateDays",
+                          "settled"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -14545,7 +14686,8 @@
                     "birthDate",
                     "address",
                     "note",
-                    "createdHere"
+                    "createdHere",
+                    "history"
                   ],
                   "additionalProperties": false
                 }
@@ -14990,6 +15132,33 @@
                     },
                     "createdHere": {
                       "type": "boolean"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dueDate": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "lateDays": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "settled": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "dueDate",
+                          "lateDays",
+                          "settled"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -15004,7 +15173,8 @@
                     "birthDate",
                     "address",
                     "note",
-                    "createdHere"
+                    "createdHere",
+                    "history"
                   ],
                   "additionalProperties": false
                 }
@@ -15411,6 +15581,33 @@
                     },
                     "createdHere": {
                       "type": "boolean"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dueDate": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "lateDays": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "settled": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "dueDate",
+                          "lateDays",
+                          "settled"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -15425,7 +15622,8 @@
                     "birthDate",
                     "address",
                     "note",
-                    "createdHere"
+                    "createdHere",
+                    "history"
                   ],
                   "additionalProperties": false
                 }
@@ -20847,6 +21045,33 @@
                           },
                           "status": {
                             "type": "string"
+                          },
+                          "paidOn": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "lateDays": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "moved": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -20856,7 +21081,10 @@
                           "paidKop",
                           "waivedKop",
                           "openKop",
-                          "status"
+                          "status",
+                          "paidOn",
+                          "lateDays",
+                          "moved"
                         ],
                         "additionalProperties": false
                       }
@@ -22179,6 +22407,33 @@
                           },
                           "status": {
                             "type": "string"
+                          },
+                          "paidOn": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "lateDays": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "moved": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -22188,7 +22443,10 @@
                           "paidKop",
                           "waivedKop",
                           "openKop",
-                          "status"
+                          "status",
+                          "paidOn",
+                          "lateDays",
+                          "moved"
                         ],
                         "additionalProperties": false
                       }
@@ -23632,6 +23890,33 @@
                           },
                           "status": {
                             "type": "string"
+                          },
+                          "paidOn": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "lateDays": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "moved": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -23641,7 +23926,10 @@
                           "paidKop",
                           "waivedKop",
                           "openKop",
-                          "status"
+                          "status",
+                          "paidOn",
+                          "lateDays",
+                          "moved"
                         ],
                         "additionalProperties": false
                       }
@@ -24997,6 +25285,33 @@
                           },
                           "status": {
                             "type": "string"
+                          },
+                          "paidOn": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "lateDays": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "moved": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -25006,7 +25321,10 @@
                           "paidKop",
                           "waivedKop",
                           "openKop",
-                          "status"
+                          "status",
+                          "paidOn",
+                          "lateDays",
+                          "moved"
                         ],
                         "additionalProperties": false
                       }
@@ -26337,6 +26655,33 @@
                           },
                           "status": {
                             "type": "string"
+                          },
+                          "paidOn": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "lateDays": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "moved": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -26346,7 +26691,10 @@
                           "paidKop",
                           "waivedKop",
                           "openKop",
-                          "status"
+                          "status",
+                          "paidOn",
+                          "lateDays",
+                          "moved"
                         ],
                         "additionalProperties": false
                       }
@@ -27669,6 +28017,33 @@
                           },
                           "status": {
                             "type": "string"
+                          },
+                          "paidOn": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "lateDays": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "moved": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -27678,7 +28053,10 @@
                           "paidKop",
                           "waivedKop",
                           "openKop",
-                          "status"
+                          "status",
+                          "paidOn",
+                          "lateDays",
+                          "moved"
                         ],
                         "additionalProperties": false
                       }
@@ -29001,6 +29379,33 @@
                           },
                           "status": {
                             "type": "string"
+                          },
+                          "paidOn": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "lateDays": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "moved": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -29010,7 +29415,10 @@
                           "paidKop",
                           "waivedKop",
                           "openKop",
-                          "status"
+                          "status",
+                          "paidOn",
+                          "lateDays",
+                          "moved"
                         ],
                         "additionalProperties": false
                       }
@@ -30800,6 +31208,33 @@
                           },
                           "status": {
                             "type": "string"
+                          },
+                          "paidOn": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "lateDays": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "moved": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -30809,7 +31244,10 @@
                           "paidKop",
                           "waivedKop",
                           "openKop",
-                          "status"
+                          "status",
+                          "paidOn",
+                          "lateDays",
+                          "moved"
                         ],
                         "additionalProperties": false
                       }
@@ -32181,6 +32619,33 @@
                           },
                           "status": {
                             "type": "string"
+                          },
+                          "paidOn": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "lateDays": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "moved": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -32190,7 +32655,10 @@
                           "paidKop",
                           "waivedKop",
                           "openKop",
-                          "status"
+                          "status",
+                          "paidOn",
+                          "lateDays",
+                          "moved"
                         ],
                         "additionalProperties": false
                       }
@@ -33540,6 +34008,33 @@
                           },
                           "status": {
                             "type": "string"
+                          },
+                          "paidOn": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "lateDays": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "moved": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -33549,7 +34044,10 @@
                           "paidKop",
                           "waivedKop",
                           "openKop",
-                          "status"
+                          "status",
+                          "paidOn",
+                          "lateDays",
+                          "moved"
                         ],
                         "additionalProperties": false
                       }
@@ -34892,6 +35390,33 @@
                           },
                           "status": {
                             "type": "string"
+                          },
+                          "paidOn": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "lateDays": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "moved": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -34901,7 +35426,10 @@
                           "paidKop",
                           "waivedKop",
                           "openKop",
-                          "status"
+                          "status",
+                          "paidOn",
+                          "lateDays",
+                          "moved"
                         ],
                         "additionalProperties": false
                       }
@@ -39488,6 +40016,29 @@
                       ],
                       "additionalProperties": false
                     },
+                    "days": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "amountKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "amountKop"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "disputes": {
                       "type": "array",
                       "items": {
@@ -39589,6 +40140,7 @@
                     "overdue",
                     "dueToday",
                     "total",
+                    "days",
                     "disputes",
                     "setup"
                   ],
@@ -42537,6 +43089,33 @@
                               },
                               "status": {
                                 "type": "string"
+                              },
+                              "paidOn": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "lateDays": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "moved": {
+                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -42546,7 +43125,10 @@
                               "paidKop",
                               "waivedKop",
                               "openKop",
-                              "status"
+                              "status",
+                              "paidOn",
+                              "lateDays",
+                              "moved"
                             ],
                             "additionalProperties": false
                           }
@@ -43935,6 +44517,33 @@
                               },
                               "status": {
                                 "type": "string"
+                              },
+                              "paidOn": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "lateDays": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "moved": {
+                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -43944,7 +44553,10 @@
                               "paidKop",
                               "waivedKop",
                               "openKop",
-                              "status"
+                              "status",
+                              "paidOn",
+                              "lateDays",
+                              "moved"
                             ],
                             "additionalProperties": false
                           }
@@ -45321,6 +45933,33 @@
                               },
                               "status": {
                                 "type": "string"
+                              },
+                              "paidOn": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "lateDays": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "moved": {
+                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -45330,7 +45969,10 @@
                               "paidKop",
                               "waivedKop",
                               "openKop",
-                              "status"
+                              "status",
+                              "paidOn",
+                              "lateDays",
+                              "moved"
                             ],
                             "additionalProperties": false
                           }
@@ -46750,6 +47392,33 @@
                               },
                               "status": {
                                 "type": "string"
+                              },
+                              "paidOn": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "lateDays": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "moved": {
+                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -46759,7 +47428,10 @@
                               "paidKop",
                               "waivedKop",
                               "openKop",
-                              "status"
+                              "status",
+                              "paidOn",
+                              "lateDays",
+                              "moved"
                             ],
                             "additionalProperties": false
                           }

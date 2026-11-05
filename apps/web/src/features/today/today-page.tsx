@@ -22,6 +22,8 @@ import {
   type TodayRow,
   todayQueryOptions,
 } from "@/api/adapter";
+import { DayRing } from "@/components/charts/day-ring";
+import { Sparkline } from "@/components/charts/sparkline";
 import { ClientMark } from "@/components/client-mark";
 import { lazyPart } from "@/components/lazy-page";
 import { Page } from "@/components/page";
@@ -85,7 +87,9 @@ export function TodayPage() {
         <div data-wide className="flex flex-col gap-xl">
           {today.isError ? <OfflineBanner dataUpdatedAt={today.dataUpdatedAt} /> : null}
           {firstSteps ? <FirstSteps setup={data.setup} /> : null}
+          {!firstSteps && hasGlance(data) ? <TodayGlance data={data} /> : null}
           {!firstSteps &&
+          !hasGlance(data) &&
           data.claims.length + data.overdue.length + data.dueToday.length + data.disputes.length ===
             0 ? (
             <StateCard
@@ -442,5 +446,49 @@ function ClaimRow({ claim, canDecide }: { claim: TodayClaim; canDecide: boolean 
         />
       ) : null}
     </li>
+  );
+}
+
+type TodayData = Today;
+
+/** Есть что показать картинкой: деньги сегодня, ожидание, просрочка или платежи за 14 дней. */
+function hasGlance(d: TodayData): boolean {
+  return (
+    d.total.acceptedKop > 0 ||
+    d.dueToday.length > 0 ||
+    d.overdue.length > 0 ||
+    d.days.some((x) => x.amountKop > 0)
+  );
+}
+
+/**
+ * «Сегодня» с первого взгляда (цикл 10, угол Б): кольцо «пришло / ждём ещё»,
+ * просрочка крупной цифрой, мини-график «Пришло за 14 дней». Пустой день — текст.
+ */
+function TodayGlance({ data }: { data: TodayData }) {
+  const V = t.visual.today;
+  const waiting = data.dueToday.reduce((s, r) => s + r.dueKop, 0);
+  const overdue = data.overdue.reduce((s, r) => s + r.overdueKop, 0);
+  return (
+    <section aria-label={V.title} className="rise grid gap-md sm:grid-cols-3">
+      <div className="flex flex-col gap-sm rounded-lg bg-surface p-lg">
+        <h2 className="text-small-strong text-mute">{V.title}</h2>
+        <DayRing receivedKop={data.total.acceptedKop} waitingKop={waiting} />
+      </div>
+      <div className="flex flex-col gap-sm rounded-lg bg-surface p-lg">
+        <h2 className="text-small-strong text-mute">{V.overdueTitle}</h2>
+        {overdue > 0 ? (
+          <>
+            <p className="text-title text-tone-danger-ink tabular">{formatRub(BigInt(overdue))}</p>
+            <p className="text-small text-mute">{V.overdueCount(data.overdue.length)}</p>
+          </>
+        ) : (
+          <p className="text-body-strong text-tone-good-ink">{V.overdueNone}</p>
+        )}
+      </div>
+      <div className="flex flex-col gap-sm rounded-lg bg-surface p-lg">
+        <Sparkline values={data.days.map((x) => x.amountKop)} days={data.days.length} />
+      </div>
+    </section>
   );
 }

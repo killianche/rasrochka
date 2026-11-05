@@ -2,6 +2,7 @@
 // главное действие, магазин (позвонить, адрес), ближайшие платежи и весь
 // график, платежи (сторно — «Отменён» с причиной), PDF договора.
 
+import { type ContractVisualState, paymentDots } from "@rasrochka/core";
 import { HARDSHIP } from "@rasrochka/rules";
 import { formatDateTime, t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
@@ -14,6 +15,7 @@ import {
   ListRow,
   NoticePlate,
   OverduePlate,
+  PaymentRibbon,
   ProgressLine,
   Screen,
   ScreenHeader,
@@ -86,6 +88,10 @@ function Contract({ c }: { c: MyContract }) {
           <AppText variant="small" tone="mute" style={{ marginTop: space.sm }}>
             {t.buyer.home.progress(c.installmentsPaid, c.installmentsCount)}
           </AppText>
+          {/* Платежи точками (цикл 10): оплачен, просрочен, сейчас, впереди — по касанию график. */}
+          <View style={{ marginTop: space.md }}>
+            <PaymentRibbon dots={paymentDots(c.schedule, c.status as ContractVisualState)} />
+          </View>
         </Card>
       )}
 

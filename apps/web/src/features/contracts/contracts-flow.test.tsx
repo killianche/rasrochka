@@ -39,6 +39,7 @@ const CLIENT = {
   address: null,
   note: null,
   createdHere: true,
+  history: [],
 };
 const PRICE = 4_599_000;
 const TERM = tariff.terms[1] as number;

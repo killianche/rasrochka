@@ -61,6 +61,7 @@ import { type ClientMark, loadMarks, markOf, NO_MARK } from "../clients/marks";
 import type { Config } from "../config";
 import { type ContractPdfInput, renderContractPdf } from "../contracts/pdf";
 import { CoreError, draftPayload, markupShareBp, priceContract } from "../contracts/pricing";
+import { NO_FACTS, scheduleFacts } from "../contracts/visual-rows";
 import type { PassportVault } from "../crypto/passport";
 import type { Db, DbTx } from "../db/client";
 import { withRlsContext } from "../db/rls";
@@ -252,6 +253,7 @@ function toCard(j: Json): ContractCard {
       openKop:
         i.status === "cancelled" ? 0 : num(i.amount) - num(i.paid_amount) - num(i.waived_amount),
       status: String(i.status),
+      ...NO_FACTS,
     })),
     guarantors: (j.guarantors as Json[]).map((g) => ({
       personId: String(g.personId),
@@ -310,6 +312,9 @@ async function cardRaw(tx: DbTx, id: string): Promise<CardRaw> {
   const personId = String((j.client as Json).id);
   const card = toCard(j);
   card.client.mark = await markOf(tx, personId);
+  // Картинки графика (цикл 10): день оплаты, опоздание, «перенесён».
+  const facts = await scheduleFacts(tx, card.id);
+  card.schedule = card.schedule.map((r) => ({ ...r, ...(facts.get(r.seq) ?? NO_FACTS) }));
   return { card, personId };
 }
 

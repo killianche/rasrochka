@@ -82,6 +82,7 @@ export { CountUpMoney, type CountUpMoneyProps } from "./rasrochka/CountUpMoney";
 export { Money, type MoneyProps, type MoneyVariant } from "./rasrochka/Money";
 export { NoticePlate, type NoticePlateProps } from "./rasrochka/NoticePlate";
 export { OverduePlate, type OverduePlateProps } from "./rasrochka/OverduePlate";
+export { PaymentRibbon, type PaymentRibbonProps } from "./rasrochka/PaymentRibbon";
 export { ProgressLine, type ProgressLineProps, paidFraction } from "./rasrochka/ProgressLine";
 export {
   type ScheduleItem,

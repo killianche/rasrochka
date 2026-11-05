@@ -17,6 +17,7 @@ import {
   saveClientNote,
 } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
+import { HistoryDots } from "@/components/charts/history-dots";
 import { ClientMark } from "@/components/client-mark";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
@@ -108,7 +109,7 @@ export function ClientCardPage({ id }: { id: string }) {
         <PassportFact id={c.id} masked={c.passportMasked} own={c.createdHere} />
       </dl>
 
-      <MarkBlock mark={c.mark} />
+      <MarkBlock mark={c.mark} history={<HistoryDots items={c.history} />} />
       <StopBlock client={c} />
 
       <NoteBlock id={c.id} note={c.note} />

@@ -61,6 +61,7 @@ const today = (over: object = {}) => ({
   overdue: [],
   dueToday: [row()],
   total: { amountKop: 0, acceptedKop: 0, count: 0, reversedKop: 0, reversedCount: 0, byStaff: [] },
+  days: [],
   setup: {
     tariffs: true,
     paymentDetails: true,
@@ -139,6 +140,7 @@ describe("«Сегодня» и приём", () => {
       sdkOk(
         today({
           dueToday: [],
+          days: [],
           setup: {
             tariffs: true,
             paymentDetails: false,

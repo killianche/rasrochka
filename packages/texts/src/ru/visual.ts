@@ -58,11 +58,12 @@ export const visual = {
   today: {
     title: "Сегодня по графику",
     received: (amount: string) => `пришло ${amount}`,
-    expected: (amount: string) => `ждём ${amount}`,
-    ring: (received: string, expected: string) => `Пришло ${received} из ${expected}`,
+    expected: (amount: string) => `ждём ещё ${amount}`,
+    ring: (received: string, waiting: string) => `Сегодня пришло ${received}, ждём ещё ${waiting}`,
     nothingDue: "Сегодня никто не должен платить по графику",
     allIn: "Всё, что ждали сегодня, пришло",
     overdueTitle: "Просрочено сейчас",
+    overdueCount: (n: number) => `${n} ${plural(n, "договор", "договора", "договоров")}`,
     overdueNone: "Просрочки нет",
     spark: (days: number) => `Пришло за ${days} дней`,
     sparkLabel: (days: number, total: string, best: string) =>

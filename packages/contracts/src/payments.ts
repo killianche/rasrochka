@@ -145,6 +145,11 @@ export const todayResponseSchema = z.object({
       z.object({ name: z.string().nullable(), amountKop: kop, count: z.int().min(0) }),
     ),
   }),
+  /**
+   * Пришло по дням за последние COLLECTIONS.sparkDays (цикл 10, мини-график «Сегодня»):
+   * подтверждённые платежи без сторнированных; кассе своей — только свои.
+   */
+  days: z.array(z.object({ date: isoDate, amountKop: kop })),
   /** Покупатель сказал «Это не я» на договоре, который ждёт подтверждения (D-081). */
   disputes: z.array(
     z.object({

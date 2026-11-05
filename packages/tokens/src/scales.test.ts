@@ -89,6 +89,13 @@ describe("движение 09 §6", () => {
       press: 120,
       pressScale: 0.97,
       settle: 1200,
+      chartFill: 300,
+      dotIn: 180,
     });
+    // Картинки (цикл 10): 150–300 мс.
+    for (const ms of [motion.chartFill, motion.dotIn]) {
+      expect(ms).toBeGreaterThanOrEqual(150);
+      expect(ms).toBeLessThanOrEqual(300);
+    }
   });
 });

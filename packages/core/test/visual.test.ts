@@ -197,3 +197,17 @@ describe("подпись ленты для диктора", () => {
     );
   });
 });
+
+describe("история платежей клиента", () => {
+  it("вовремя, с опозданием, просрочен — и подпись для диктора", async () => {
+    const { historyDots } = await import("../src/index");
+    const h = historyDots([
+      { dueDate: "2026-08-05", lateDays: 0, settled: true },
+      { dueDate: "2026-09-05", lateDays: 4, settled: true },
+      { dueDate: "2026-10-05", lateDays: 20, settled: false },
+    ]);
+    expect(h.dots.map((d) => d.tone)).toEqual(["good", "warning", "danger"]);
+    expect(h.label).toBe("Вовремя 1, с опозданием 1, просрочено 1");
+    expect(historyDots([]).label).toBe("Наступивших платежей ещё не было");
+  });
+});

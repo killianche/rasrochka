@@ -2,7 +2,7 @@
 // поля решения → «было / станет» от сервера (ядро) → итог крупно → причина →
 // одна главная кнопка → «Готово» и лист для печати. Ключ повтора — один на
 // экран: второе нажатие и повтор после обрыва не сделают операцию дважды.
-import { formatRub } from "@rasrochka/core";
+import { formatRub, paymentDots } from "@rasrochka/core";
 import {
   businessToday,
   CONTRACT_OPS,
@@ -30,6 +30,7 @@ import {
 } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { BeforeAfter, Verdict } from "@/components/before-after";
+import { PaymentRibbon } from "@/components/charts/payment-ribbon";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
@@ -479,6 +480,23 @@ function Side({
   return (
     <div className="flex flex-col gap-sm">
       <p className="text-body tabular">{line}</p>
+      {/* Было / станет мини-лентой (цикл 10): перенесённые — пунктиром. */}
+      <PaymentRibbon
+        size="sm"
+        dots={paymentDots(
+          rows.map((r) => ({
+            seq: r.seq,
+            dueDate: r.dueDate,
+            amountKop: r.amountKop,
+            paidKop: r.paidKop,
+            waivedKop: r.waivedKop,
+            status: r.paidKop + r.waivedKop >= r.amountKop ? "paid" : "upcoming",
+            lateDays: null,
+            moved: highlight && r.fresh,
+          })),
+          "active",
+        )}
+      />
       <ol className="flex flex-col text-small tabular">
         {rows.map((r) => {
           const parts = [

@@ -14,6 +14,12 @@
 --     роль с contracts.overrideStop и только с причиной (как contracts.overrideOverdue,
 --     HAL-61); причина — в журнал договора (contract.stop_override).
 --
+--  4. Договор, черновик которого создали до отметки, нельзя отправить на подпись и
+--     активировать без contracts.overrideStop: страж на смену статуса договора
+--     пропускает только если после отметки в журнале есть contract.stop_override
+--     (ревью цикла 10, п. 3). Админке отметка не видна и через аудит и журнал
+--     договора (п. 2).
+--
 -- Коды отказов: RSS01 — клиенту отмечено «Не оформлять»; RSS02 — причина или
 -- комментарий не по правилам; RSS03 — это не клиент магазина; RSS04 — запись
 -- мимо функции.
@@ -31,8 +37,6 @@ create table public.org_client_stops (
 );
 --> statement-breakpoint
 alter table public.org_client_stops enable row level security;
---> statement-breakpoint
-alter table public.org_client_stops force row level security;
 --> statement-breakpoint
 -- Только свой магазин и только кабинет: ни приложение покупателя, ни админка.
 create policy org_client_stops_business_read on public.org_client_stops for select
@@ -56,6 +60,23 @@ $$;
 revoke all on public.org_client_stops from public;
 --> statement-breakpoint
 grant select on public.org_client_stops to app_api;
+--> statement-breakpoint
+-- Права по умолчанию дали служебной роли запись — пишут только функции (ревью цикла 10, п. 7).
+revoke insert, update, delete on public.org_client_stops from app_system;
+--> statement-breakpoint
+-- Админка платформы отметку не видит и через журналы (ревью цикла 10, п. 2): иначе
+-- из аудита всех магазинов собрался бы общий список «кого не оформлять» (D-047).
+drop policy audit_log_admin_read on public.audit_log;
+--> statement-breakpoint
+create policy audit_log_admin_read on public.audit_log for select
+  using (public.app_surface() = 'admin' and action not like 'client.stop%');
+--> statement-breakpoint
+drop policy contract_events_read on public.contract_events;
+--> statement-breakpoint
+create policy contract_events_read on public.contract_events for select
+  using (public.app_surface() in ('business', 'admin')
+         and (public.app_surface() = 'business' or type <> 'contract.stop_override')
+         and exists (select 1 from public.contracts c where c.id = contract_events.contract_id));
 --> statement-breakpoint
 
 -- ---------------------------------------------------------------- страж
@@ -221,3 +242,27 @@ begin
   end if;
 end
 $$;
+--> statement-breakpoint
+
+-- ---------------------------------------------------------------- подпись и активация
+create or replace function public.contracts_stop_guard() returns trigger
+language plpgsql
+set search_path = pg_catalog, pg_temp
+as $$
+declare v_set timestamptz;
+begin
+  if old.status = 'draft' and new.status not in ('draft', 'cancelled') then
+    select s.set_at into v_set from public.org_client_stops s
+     where s.org_id = new.org_id and s.person_id = new.person_id;
+    if v_set is not null and not exists (
+         select 1 from public.contract_events e
+          where e.contract_id = new.id and e.type = 'contract.stop_override' and e.created_at >= v_set) then
+      raise exception 'contracts: клиенту отмечено «Не оформлять»' using errcode = 'RSS01';
+    end if;
+  end if;
+  return new;
+end
+$$;
+--> statement-breakpoint
+create trigger contracts_stop_guard before update of status on public.contracts
+  for each row execute function public.contracts_stop_guard();

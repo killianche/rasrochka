@@ -158,6 +158,16 @@
   --spacing-mark-stop: var(--size-mark-stop);
   --spacing-mark-stop-sm: var(--size-mark-stop-small);
   --spacing-mark-popover: var(--size-mark-popover);
+  --spacing-dot: var(--size-dot);
+  --spacing-dot-sm: var(--size-dot-small);
+  --spacing-dot-icon: var(--size-dot-icon);
+  --spacing-dot-legend: var(--size-dot-legend);
+  --spacing-progress-bar: var(--size-progress-bar);
+  --spacing-spark: var(--size-spark);
+  --spacing-ring: var(--size-ring);
+  --spacing-history: var(--size-history-width);
+  --spacing-history-h: var(--size-history-height);
+  --spacing-history-tall: var(--size-history-tall);
 
   --text-display: var(--font-size-display);
   --text-display--line-height: var(--line-height-display);
@@ -312,6 +322,44 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Картинки (цикл 10, components/charts): полоса и кольцо заполняются, точки
+   появляются, линия мини-графика рисуется — 150–300 мс, один раз при открытии. */
+@utility fill-grow {
+  animation: fill-grow var(--duration-chart-fill) var(--ease) both;
+}
+@keyframes fill-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@utility dot-in {
+  animation: dot-in var(--duration-dot-in) var(--ease) both;
+  animation-delay: calc(var(--rise-step, 0) * var(--duration-step));
+}
+@keyframes dot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@utility ring-draw {
+  animation: ring-draw var(--duration-chart-fill) var(--ease) both;
+}
+@keyframes ring-draw {
+  from {
+    stroke-dasharray: 0 200;
+  }
+}
+@utility spark-draw {
+  stroke-dasharray: 400;
+  animation: spark-draw var(--duration-chart-fill) var(--ease) both;
+}
+@keyframes spark-draw {
+  from {
+    stroke-dashoffset: 400;
   }
 }
 
