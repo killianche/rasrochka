@@ -1,6 +1,7 @@
 # Короткая сквозная проверка демо перед отчётом (скил webapp-testing, Playwright):
 # вход по каждой ссылке, главные разделы роли, нет ошибок в консоли. 390 px.
-#   /root/projects/rasrochka/.venv-e2e/bin/python -I apps/web/scripts/e2e-smoke.py [кабинет] [приложение]
+#   /root/projects/rasrochka/.venv-e2e/bin/python -I apps/web/scripts/e2e-smoke.py [кабинет] [приложение] [сайт]
+# Сам сценарий удаления аккаунта меняет данные — он в shots-cycle-9.mjs.
 # Данные не меняет: только открывает экраны. Код выхода 1 — есть сбой.
 import json
 import sys
@@ -9,6 +10,7 @@ from playwright.sync_api import sync_playwright
 
 K = sys.argv[1] if len(sys.argv) > 1 else "https://rasrochka-kabinet.217-177-75-68.sslip.io"
 C = sys.argv[2] if len(sys.argv) > 2 else "https://rasrochka-klient.217-177-75-68.sslip.io"
+S = sys.argv[3] if len(sys.argv) > 3 else "https://rasrochka-sait.217-177-75-68.sslip.io"
 
 # Ссылка входа → что должно быть на первом экране и какие разделы пройти.
 CABINET = {
@@ -34,8 +36,18 @@ CLIENT = {
     # Новый человек: сначала «Правила и обработка данных» (цикл 9), рассрочек нет.
     "buyer-new": "Правила и обработка данных",
     "buyer-confirm": "",
-    # Удалит аккаунт (1.22): сам сценарий удаления — ниже, отдельным шагом.
+    # Удалит аккаунт (1.22): сам сценарий удаления — shots-cycle-9.mjs.
     "buyer-delete": "Рассрочки",
+}
+# Сайт (1.21): адрес → что должно быть на странице.
+SITE = {
+    "/": "Покупателям",
+    "/how/": "Как это работает",
+    "/terms/": "черновик",
+    "/privacy/": "черновик",
+    "/consent/": "черновик",
+    "/support/": "Поддержка",
+    "/delete/": "Удаление аккаунта",
 }
 # Ответы, которые экран ждёт и показывает сам (не сбой): ссылка → текст ошибки консоли.
 EXPECTED_ERRORS = {"buyer-new": "status of 403"}
@@ -77,6 +89,13 @@ with sync_playwright() as p:
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ru-RU")
         check(ctx.new_page(), f"{C}/demo/{who}", expect)
         ctx.close()
+    for scheme in ("light", "dark"):
+        for path, expect in SITE.items():
+            ctx = browser.new_context(
+                viewport={"width": 390, "height": 844}, locale="ru-RU", color_scheme=scheme
+            )
+            check(ctx.new_page(), f"{S}{path}", expect)
+            ctx.close()
     browser.close()
 
 print(json.dumps(report, ensure_ascii=False, indent=2))
