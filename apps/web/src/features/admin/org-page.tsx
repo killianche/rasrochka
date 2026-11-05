@@ -198,6 +198,48 @@ function OrgCard({ org }: { org: AdminOrg }) {
         ))}
       </dl>
 
+      <section
+        className="flex flex-col gap-sm rounded-lg bg-surface p-xl"
+        aria-label={t.admin.org.staffTitle}
+      >
+        <h2 className="text-heading">{t.admin.org.staffTitle}</h2>
+        <p className="text-small text-mute">{t.admin.org.staffLead}</p>
+        <ul className="flex flex-col">
+          {org.staff.map((m) => (
+            <li
+              key={m.phone}
+              className="flex flex-col gap-xxs border-b border-hairline py-sm last:border-b-0"
+            >
+              <span className="text-body-strong">
+                {`${m.name ?? t.staff.noName} · ${t.domain.role[m.role as keyof typeof t.domain.role] ?? m.role}`}
+              </span>
+              <span className="text-small text-mute tabular">
+                {[
+                  prettyPhone(m.phone),
+                  t.staff.status[m.status as keyof typeof t.staff.status] ?? m.status,
+                  m.lastLoginAt
+                    ? t.admin.org.lastLogin(formatDateTime(m.lastLoginAt))
+                    : t.admin.org.neverLoggedIn,
+                ].join(" · ")}
+              </span>
+            </li>
+          ))}
+          {org.invites.map((i) => (
+            <li
+              key={`invite-${i.phone}`}
+              className="flex flex-col gap-xxs border-b border-hairline py-sm last:border-b-0"
+            >
+              <span className="text-body-strong">
+                {`${prettyPhone(i.phone)} · ${t.domain.role[i.role as keyof typeof t.domain.role] ?? i.role}`}
+              </span>
+              <span className="text-small text-warning-ink">
+                {t.admin.org.invited(formatDateTime(i.at))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="flex flex-col gap-md">
         <div className="flex flex-wrap items-baseline justify-between gap-md">
           <h2 className="text-heading">{t.admin.org.history}</h2>

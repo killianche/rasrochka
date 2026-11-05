@@ -39,6 +39,8 @@ import { TodayPage } from "@/features/today/today-page";
 const AdminAuditPage = lazyPage(() => import("@/features/admin/audit-page"), "AdminAuditPage");
 const AdminOrgPage = lazyPage(() => import("@/features/admin/org-page"), "AdminOrgPage");
 const AdminOrgsPage = lazyPage(() => import("@/features/admin/orgs-page"), "AdminOrgsPage");
+const AdminPeoplePage = lazyPage(() => import("@/features/admin/people-page"), "AdminPeoplePage");
+const AdminPersonPage = lazyPage(() => import("@/features/admin/people-page"), "AdminPersonPage");
 const AdminOverviewPage = lazyPage(
   () => import("@/features/admin/overview-page"),
   "AdminOverviewPage",
@@ -171,6 +173,11 @@ const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
   "admin-audit": () => (
     <AdminGate>
       <AdminAuditPage />
+    </AdminGate>
+  ),
+  "admin-people": () => (
+    <AdminGate>
+      <AdminPeoplePage />
     </AdminGate>
   ),
   tariffs: () => <TariffsPage />,
@@ -309,6 +316,19 @@ const adminOrgRoute = createRoute({
   },
 });
 
+const adminPersonRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/admin/people/$personId",
+  component: function AdminPerson() {
+    const { personId } = adminPersonRoute.useParams();
+    return (
+      <AdminGate>
+        <AdminPersonPage id={personId} />
+      </AdminGate>
+    );
+  },
+});
+
 const editTariffRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/tariffs/$tariffId",
@@ -339,6 +359,7 @@ const routeTree = rootRoute.addChildren([
     contractRoute,
     operationRoute,
     adminOrgRoute,
+    adminPersonRoute,
   ]),
 ]);
 

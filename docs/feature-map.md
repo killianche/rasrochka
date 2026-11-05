@@ -485,6 +485,29 @@
 - **Тесты:** `apps/api/test/reminders.test.ts`,
   `apps/web/src/features/today/hardship-flow.test.tsx` (ПК и телефон).
 
+## Админка: люди и поиск (03 1.20, цикл 8)
+
+Звонки поддержки: «сотрудник не видит договоры», «мне пришёл договор, это не я»,
+«не пришло SMS». Каждый поиск и просмотр — в аудит; админка деньги не меняет.
+
+- **База:** `db/migrations/0034_admin_people.sql` — `app_admin_guard` (роль из
+  `PLATFORM_ACTIONS["admin.view"]`, второй шаг не старше `ADMIN_STEP.ttlHours`),
+  `admin_people_search` (номер или ФИО через `norm_name`: Ӏ = I = 1 = l; в аудит —
+  вид поиска и сколько нашёл, без самого запроса), `admin_person_card`
+  (магазины, договоры с фактом «просит отсрочку» без объяснения, входы, коды
+  подтверждения без кодов; просмотр — в аудит).
+- **API:** `apps/api/src/routes/admin.ts` — `GET /v1/admin/people?q=`,
+  `GET /v1/admin/people/:id`; карточка магазина — сотрудники (роль, статус,
+  последний вход) и непринятые приглашения; просмотр карточки — `admin.org_view`
+  в аудит; аудит — фильтр `action` (начало кода). Схемы — `packages/contracts/src/admin.ts`.
+- **Тексты:** `t.admin.people`, `t.admin.audit.kinds`, `t.admin.org.staff*`;
+  названия кодов аудита — `t.domain.auditAction`.
+- **Веб:** `apps/web/src/features/admin/people-page.tsx` (`AdminPeoplePage`,
+  `AdminPersonPage`), маршрут `/admin/people/$personId` (`router.tsx`), фильтр
+  в `audit-page.tsx`, сотрудники в `org-page.tsx`.
+- **Тесты:** `apps/api/test/admin.test.ts` («Люди», аудит просмотров),
+  `apps/web/src/features/admin/admin-flow.test.tsx`, строки матрицы изоляции.
+
 ## Бизнес-дата и часовой пояс (цикл 6)
 
 - **Один источник:** `packages/rules/src/business-time.ts` — `BUSINESS_TIME`

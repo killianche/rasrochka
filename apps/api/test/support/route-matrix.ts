@@ -229,6 +229,9 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "GET /v1/admin/orgs/{id}": { guard: "platform" },
   "POST /v1/admin/orgs/{id}/review": { guard: "platform" },
   "GET /v1/admin/audit": { guard: "platform" },
+  // «Люди» (03 1.20, цикл 8): только админка платформы со вторым шагом.
+  "GET /v1/admin/people": { guard: "platform", query: { q: "Евлоева" } },
+  "GET /v1/admin/people/{id}": { guard: "platform" },
 
   // ------------------------------------------------------------ магазин: люди и клиенты
   "POST /v1/org/persons/lookup": {

@@ -64,6 +64,18 @@ export const adminOrgSchema = adminOrgListItemSchema.extend({
   reviewedAt: isoDateTime.nullable(),
   verifiedAt: isoDateTime.nullable(),
   counts: z.object({ staff: z.int(), products: z.int(), tariffs: z.int() }),
+  /** Сотрудники: роль, активен ли, последний вход (разбор цикла 8, П-1). */
+  staff: z.array(
+    z.object({
+      phone: z.string(),
+      name: z.string().nullable(),
+      role: z.string(),
+      status: z.string(),
+      lastLoginAt: isoDateTime.nullable(),
+    }),
+  ),
+  /** Приглашения, которые ещё не приняты. */
+  invites: z.array(z.object({ phone: z.string(), role: z.string(), at: isoDateTime })),
   /** Другие магазины с тем же ИНН, заблокированные или отклонённые: повторная заявка? */
   innMatches: z.array(z.object({ id: z.uuid(), name: z.string(), status: orgStatusSchema })),
   history: z.array(adminOrgHistoryItemSchema),
@@ -92,6 +104,11 @@ export const adminOrgReviewBodySchema = z
 
 export const adminAuditQuerySchema = z.object({
   orgId: z.uuid().optional(),
+  /** Начало кода действия: «admin.», «org.», «client.», «hardship.» (разбор цикла 8, П-6). */
+  action: z
+    .string()
+    .regex(/^[a-z_]{2,20}\.?[a-z_]{0,30}$/)
+    .optional(),
   before: z.coerce.number().int().positive().optional().meta({
     description: "Курсор: id записи, раньше которой показать",
   }),
@@ -120,3 +137,67 @@ export const adminAuditListSchema = z.object({
 export type AdminOrg = z.infer<typeof adminOrgSchema>;
 export type AdminOrgListItem = z.infer<typeof adminOrgListItemSchema>;
 export type AdminAuditItem = z.infer<typeof adminAuditItemSchema>;
+
+// ---------------------------------------------------------------- «Люди» (03 1.20, цикл 8)
+
+export const adminPeopleQuerySchema = z.object({
+  /** Номер (+7 …, 8 …, 10 цифр) или часть ФИО; Ӏ = I = 1 = l. */
+  q: z.string().trim().min(2).max(80),
+});
+export const adminPersonRowSchema = z.object({
+  id: z.uuid(),
+  lastName: z.string(),
+  firstName: z.string(),
+  middleName: z.string().nullable(),
+  birthYear: z.int().nullable(),
+  phones: z.array(z.string()),
+  stores: z.int(),
+  contracts: z.int(),
+});
+export const adminPeopleResponseSchema = z.object({
+  kind: z.enum(["phone", "name"]),
+  items: z.array(adminPersonRowSchema),
+});
+export const adminPersonSchema = adminPersonRowSchema
+  .omit({ stores: true, contracts: true })
+  .extend({
+    hasApp: z.boolean(),
+    stores: z.array(z.object({ orgId: z.uuid(), name: z.string(), since: z.iso.datetime() })),
+    contracts: z.array(
+      z.object({
+        id: z.uuid(),
+        number: z.string(),
+        store: z.string(),
+        status: z.string(),
+        remainingKop: z.int(),
+        overdueKop: z.int(),
+        overdueDays: z.int(),
+        createdAt: z.iso.datetime(),
+        clientConfirmed: z.boolean(),
+        clientDisputed: z.boolean(),
+        /** Факт заявления «трудно платить» — без объяснения. */
+        hardshipOpen: z.boolean(),
+        delinquency: z.string(),
+      }),
+    ),
+    logins: z.array(
+      z.object({
+        app: z.string(),
+        at: z.iso.datetime(),
+        lastUsedAt: z.iso.datetime(),
+        revoked: z.boolean(),
+        identityVerified: z.boolean(),
+      }),
+    ),
+    /** Коды подтверждения из журнала — без самих кодов. */
+    codes: z.array(
+      z.object({
+        phone: z.string(),
+        purpose: z.string(),
+        at: z.iso.datetime(),
+        attempts: z.int(),
+        state: z.enum(["used", "locked", "expired", "waiting"]),
+      }),
+    ),
+  });
+export type AdminPerson = z.infer<typeof adminPersonSchema>;

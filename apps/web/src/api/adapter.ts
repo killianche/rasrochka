@@ -10,6 +10,7 @@ import {
   type ActivateContractData,
   type AdminAuditResponse,
   type AdminGetOrgResponse,
+  type AdminGetPersonResponse,
   type AdminListOrgsData,
   type AdminOverviewResponse,
   type AdminReviewOrgData,
@@ -21,8 +22,10 @@ import {
   adminAudit,
   adminGetOrg,
   adminGetOrgQueryKey,
+  adminGetPerson,
   adminListOrgs,
   adminOverview,
+  adminPeopleSearch,
   adminReviewOrg,
   applyImport,
   archiveProduct,
@@ -522,15 +525,16 @@ export function reviewOrg(
   );
 }
 
-export function adminAuditOptions(orgId: string | null) {
+export function adminAuditOptions(orgId: string | null, action: string | null = null) {
   return infiniteQueryOptions({
-    queryKey: ["admin", "audit", orgId],
+    queryKey: ["admin", "audit", orgId, action],
     initialPageParam: null as number | null,
     queryFn: ({ pageParam, signal }) =>
       unwrap(
         adminAudit({
           query: {
             ...(orgId === null ? {} : { orgId }),
+            ...(action === null ? {} : { action }),
             ...(pageParam === null ? {} : { before: pageParam }),
           },
           signal,
@@ -538,6 +542,28 @@ export function adminAuditOptions(orgId: string | null) {
         }),
       ),
     getNextPageParam: (last: AdminAuditPage) => last.nextBefore,
+  });
+}
+
+// ------------------------------------------------------------------ «Люди» (03 1.20, цикл 8)
+
+export type AdminPerson = AdminGetPersonResponse;
+
+/** Поиск по номеру или ФИО; каждый запрос пишется в аудит на сервере. */
+export function adminPeopleOptions(q: string) {
+  return queryOptions({
+    queryKey: ["admin", "people", q],
+    queryFn: ({ signal }) =>
+      unwrap(adminPeopleSearch({ query: { q }, signal, throwOnError: false })),
+    enabled: q.length >= 2,
+    staleTime: 30_000,
+  });
+}
+
+export function adminPersonOptions(id: string) {
+  return queryOptions({
+    queryKey: ["admin", "person", id],
+    queryFn: ({ signal }) => unwrap(adminGetPerson({ path: { id }, signal, throwOnError: false })),
   });
 }
 

@@ -30,6 +30,10 @@ const card = (over: Partial<typeof ORG> & Record<string, unknown> = {}) => ({
   reviewedAt: null,
   verifiedAt: null,
   counts: { staff: 1, products: 8, tariffs: 1 },
+  staff: [
+    { phone: "+79280000001", name: "Ибрагим", role: "owner", status: "active", lastLoginAt: null },
+  ],
+  invites: [],
   innMatches: [] as Array<{ id: string; name: string; status: "blocked" | "rejected" }>,
   history: [
     {
@@ -214,6 +218,95 @@ describe("результат проверки у магазина", () => {
     await user.click(screen.getByRole("button", { name: /Мебель Магас/ }));
     expect(api.switchOrg).toHaveBeenCalledWith(
       expect.objectContaining({ body: { orgId: SHOP2_ID } }),
+    );
+  });
+});
+
+describe("«Люди» (03 1.20, цикл 8)", () => {
+  const PERSON = "0190a000-0000-7000-8000-0000000000c1";
+  it("поддержка: номер → человек → договоры (чтение), коды без самих кодов, «просит отсрочку» без текста", async () => {
+    vi.mocked(api.getMe).mockReturnValue(
+      sdkOk(meResponse({ role: null, platformRole: "support" })),
+    );
+    vi.mocked(api.adminPeopleSearch).mockReturnValue(
+      sdkOk({
+        kind: "phone",
+        items: [
+          {
+            id: PERSON,
+            lastName: "Евлоева",
+            firstName: "Зарема",
+            middleName: null,
+            birthYear: 1990,
+            phones: ["+79380000102"],
+            stores: 1,
+            contracts: 2,
+          },
+        ],
+      }),
+    );
+    vi.mocked(api.adminGetPerson).mockReturnValue(
+      sdkOk({
+        id: PERSON,
+        lastName: "Евлоева",
+        firstName: "Зарема",
+        middleName: null,
+        birthYear: 1990,
+        phones: ["+79380000102"],
+        hasApp: true,
+        stores: [
+          { orgId: SHOP_ID, name: "Электроника Назрань", since: "2026-11-05T03:00:00.000Z" },
+        ],
+        contracts: [
+          {
+            id: "0190a000-0000-7000-8000-0000000000d1",
+            number: "А-000007",
+            store: "Электроника Назрань",
+            status: "active",
+            remainingKop: 5_041_400,
+            overdueKop: 1_500_000,
+            overdueDays: 40,
+            createdAt: "2026-09-01T10:00:00.000Z",
+            clientConfirmed: true,
+            clientDisputed: false,
+            hardshipOpen: true,
+            delinquency: "none",
+          },
+        ],
+        logins: [
+          {
+            app: "client",
+            at: "2026-11-05T03:00:00.000Z",
+            lastUsedAt: "2026-11-05T03:00:00.000Z",
+            revoked: false,
+            identityVerified: true,
+          },
+        ],
+        codes: [
+          {
+            phone: "+79380000102",
+            purpose: "login",
+            at: "2026-11-05T02:59:00.000Z",
+            attempts: 1,
+            state: "expired",
+          },
+        ],
+      }),
+    );
+    const { user } = renderApp("/admin/people");
+    const field = await screen.findByRole("searchbox", { name: "Номер или ФИО" }, SLOW);
+    await user.type(field, "+79380000102");
+    await user.click(await screen.findByRole("link", { name: /Евлоева Зарема/ }, SLOW));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Евлоева Зарема" }, SLOW),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Только чтение: админка не меняет договоры и деньги."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("просит отсрочку")).toBeInTheDocument();
+    expect(screen.getByText(/истёк, не введён/)).toBeInTheDocument();
+    expect(api.adminGetPerson).toHaveBeenCalledWith(
+      expect.objectContaining({ path: { id: PERSON } }),
     );
   });
 });

@@ -2,9 +2,10 @@
 // сверху, фильтр по магазину (из карточки магазина — ?orgId=…).
 import { formatDateTime, formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Link, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { ScrollText, X } from "lucide-react";
 import { adminAuditOptions } from "@/api/adapter";
+import { ChoiceChips } from "@/components/choice-chips";
 import { Page } from "@/components/page";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
@@ -16,9 +17,12 @@ import { AUDIT_PATH, actionLabel } from "./words";
 const UUID = /^[0-9a-f-]{36}$/i;
 
 export function AdminAuditPage() {
-  const search = useSearch({ strict: false }) as { orgId?: string };
+  const search = useSearch({ strict: false }) as { orgId?: string; action?: string };
   const orgId = search.orgId && UUID.test(search.orgId) ? search.orgId : null;
-  const audit = useInfiniteQuery(adminAuditOptions(orgId));
+  // Вид действия (разбор цикла 8, П-6): начало кода — «admin.», «hardship.»…
+  const action = search.action && search.action in t.admin.audit.kinds ? search.action : null;
+  const navigate = useNavigate();
+  const audit = useInfiniteQuery(adminAuditOptions(orgId, action));
   const items = audit.data?.pages.flatMap((p) => p.items) ?? [];
   const orgName = orgId ? items.find((i) => i.org?.id === orgId)?.org?.name : undefined;
 
@@ -26,6 +30,17 @@ export function AdminAuditPage() {
     <Page title={t.sections["admin-audit"].title}>
       <div className="flex flex-col gap-lg">
         <p className="text-small text-mute">{t.admin.audit.lead}</p>
+        <ChoiceChips
+          legend={t.admin.audit.kindLabel}
+          value={action ?? "all"}
+          onChange={(v) =>
+            void navigate({
+              to: AUDIT_PATH,
+              search: { ...(orgId ? { orgId } : {}), ...(v === "all" ? {} : { action: v }) },
+            })
+          }
+          options={Object.entries(t.admin.audit.kinds).map(([value, label]) => ({ value, label }))}
+        />
         {orgId ? (
           <div className="flex flex-wrap items-center gap-sm">
             <span className="rounded-full bg-brand-soft px-lg py-xs text-small-strong text-brand-soft-ink">

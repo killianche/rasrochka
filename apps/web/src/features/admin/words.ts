@@ -12,3 +12,4 @@ export function actionLabel(action: string): string {
 /** Разделы строятся из списка SECTIONS — у их адресов тип string (как в «Товарах»). */
 export const ORGS_PATH: string = sectionById("admin-orgs").path;
 export const AUDIT_PATH: string = sectionById("admin-audit").path;
+export const PEOPLE_PATH: string = sectionById("admin-people").path;

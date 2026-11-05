@@ -279,6 +279,10 @@ describe("проверка магазинов", () => {
     const owner = await ownerWithStore(app, codes, "Аудит просмотров");
     const card = await call(mod.accessToken, "GET", `/v1/admin/orgs/${owner.orgId}`);
     expect(card.statusCode, card.body).toBe(200);
+    // Сотрудники с ролью и входом (П-1): владелец — в списке.
+    expect(card.json().staff).toEqual([
+      expect.objectContaining({ phone: owner.phone, role: "owner", status: "active" }),
+    ]);
     const again = await call(mod.accessToken, "GET", `/v1/admin/orgs/${owner.orgId}`);
     expect(again.json().history.map((h: { action: string }) => h.action)).not.toContain(
       "admin.org_view",
@@ -665,5 +669,94 @@ describe("блокировка магазина (Б-1)", () => {
           .rows[0],
     );
     expect(client).toEqual({ n: 1 });
+  });
+});
+
+describe("«Люди» (03 1.20, цикл 8)", () => {
+  async function person(last: string, first: string, phone: string) {
+    const { rows } = await t.adminPool.query<{ id: string }>(
+      "insert into persons (last_name, first_name, birth_date) values ($1, $2, '1990-03-02') returning id",
+      [last, first],
+    );
+    const id = String(rows[0]?.id);
+    await t.adminPool.query(
+      "insert into person_phones (person_id, phone, is_primary) values ($1, $2, true)",
+      [id, phone],
+    );
+    return id;
+  }
+
+  it("номер или ФИО (Ӏ = I); карточка с кодами без самих кодов; поиск и просмотр — в аудит", async () => {
+    const support = await admin("support");
+    const id = await person("ГӀазикова", "Лейла", "+79381112233");
+    await t.adminPool.query(
+      "insert into otp_codes (phone, purpose, code_hash, expires_at, attempts) values ($1, 'login', 'секрет-хэш', now() - interval '1 minute', 1)",
+      ["+79381112233"],
+    );
+    const byPhone = await call(
+      support.accessToken,
+      "GET",
+      `/v1/admin/people?q=${encodeURIComponent("8 938 111-22-33")}`,
+    );
+    expect(byPhone.statusCode, byPhone.body).toBe(200);
+    expect(byPhone.json()).toMatchObject({ kind: "phone" });
+    expect(byPhone.json().items.map((p: { id: string }) => p.id)).toContain(id);
+    const byName = await call(
+      support.accessToken,
+      "GET",
+      `/v1/admin/people?q=${encodeURIComponent("гIазикова")}`,
+    );
+    expect(byName.json().items.map((p: { id: string }) => p.id)).toContain(id);
+
+    const card = await call(support.accessToken, "GET", `/v1/admin/people/${id}`);
+    expect(card.statusCode, card.body).toBe(200);
+    expect(card.json()).toMatchObject({
+      lastName: "ГӀазикова",
+      phones: ["+79381112233"],
+      hasApp: false,
+    });
+    expect(card.json().codes[0]).toMatchObject({ purpose: "login", state: "expired", attempts: 1 });
+    expect(card.body).not.toContain("секрет-хэш");
+
+    const audit = await call(support.accessToken, "GET", "/v1/admin/audit?action=admin.");
+    const actions = audit.json().items.map((i: { action: string }) => i.action);
+    expect(actions).toContain("admin.person_view");
+    expect(actions).toContain("admin.person_search");
+    expect(actions.every((a: string) => a.startsWith("admin."))).toBe(true);
+    // В аудите — не сам запрос (номер), а только вид поиска.
+    expect(JSON.stringify(audit.json())).not.toContain("111-22-33");
+  });
+
+  it("сотрудник магазина — 403; функция базы мимо админки — отказ; неизвестный — 404", async () => {
+    const owner = await ownerWithStore(app, codes, "Не админ");
+    expect((await call(owner.orgToken, "GET", "/v1/admin/people?q=Евлоева")).statusCode).toBe(403);
+    await expectPgError(
+      (async () => {
+        const c = await t.adminPool.connect();
+        try {
+          await c.query("begin");
+          await c.query("set local role app_api");
+          await c.query(
+            "select set_config('app.user_id', $1, true), set_config('app.surface', 'business', true)",
+            [owner.userId],
+          );
+          await c.query("select public.admin_people_search('Евлоева', null)");
+        } finally {
+          await c.query("rollback").catch(() => undefined);
+          c.release();
+        }
+      })(),
+      "42501",
+    );
+    const support = await admin("support");
+    expect(
+      (
+        await call(
+          support.accessToken,
+          "GET",
+          "/v1/admin/people/0190a000-0000-7000-8000-000000000000",
+        )
+      ).statusCode,
+    ).toBe(404);
   });
 });

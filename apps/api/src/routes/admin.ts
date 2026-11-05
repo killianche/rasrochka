@@ -10,10 +10,13 @@ import {
   adminOrgSchema,
   adminOrgsQuerySchema,
   adminOverviewSchema,
+  adminPeopleQuerySchema,
+  adminPeopleResponseSchema,
+  adminPersonSchema,
 } from "@rasrochka/contracts";
 import { t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
-import type { onRequestHookHandler } from "fastify";
+import type { FastifyRequest, onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { authOf } from "../auth/authenticate";
@@ -186,6 +189,78 @@ export const adminRoutes: FastifyPluginAsyncZod<{
     },
   );
 
+  // «Люди» (03 1.20, разбор цикла 8, П-2 и П-3): поиск и карточка — функциями
+  // базы 0034 (роль платформы и второй шаг входа проверяет база), каждый поиск и
+  // просмотр — в аудит. Объяснение «трудно платить» сюда не попадает.
+  const asAdminSession = <T>(request: FastifyRequest, fn: (tx: DbTx) => Promise<T>) => {
+    const auth = authOf(request);
+    return withRlsContext(
+      db,
+      { userId: auth.userId, orgId: null, surface: "admin", sessionId: auth.sessionId },
+      fn,
+    ).catch((error: unknown) => {
+      if (error instanceof ApiError) throw error;
+      const code = sqlState(error);
+      if (code === "42501") throw new ApiError(403, "admin.forbidden", t.api.admin.forbidden);
+      if (code === "RS404")
+        throw new ApiError(404, "admin.person_not_found", t.admin.people.notFound);
+      if (code === "22023") throw new ApiError(400, "request.invalid", t.api.request.invalid);
+      throw error;
+    });
+  };
+  const isoDeep = (v: unknown): unknown => {
+    if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v)) return new Date(v).toISOString();
+    if (Array.isArray(v)) return v.map(isoDeep);
+    if (v !== null && typeof v === "object")
+      return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, isoDeep(x)]));
+    return v;
+  };
+
+  app.get(
+    "/admin/people",
+    {
+      config: { action: "admin.view" },
+      schema: {
+        operationId: "adminPeopleSearch",
+        tags: ["admin"],
+        summary: "Найти человека по номеру или ФИО (Ӏ = I = 1 = l); поиск — в аудит",
+        security: BEARER,
+        querystring: adminPeopleQuerySchema,
+        response: { 200: adminPeopleResponseSchema, ...errors },
+      },
+    },
+    async (request) =>
+      asAdminSession(request, async (tx) => {
+        const { rows } = await tx.execute<{ r: unknown }>(
+          sql`select public.admin_people_search(${request.query.q}, ${request.ip}::inet) as r`,
+        );
+        return rows[0]?.r as never;
+      }),
+  );
+
+  app.get(
+    "/admin/people/:id",
+    {
+      config: { action: "admin.view" },
+      schema: {
+        operationId: "adminGetPerson",
+        tags: ["admin"],
+        summary:
+          "Карточка человека: магазины, договоры (чтение), входы, коды подтверждения; просмотр — в аудит",
+        security: BEARER,
+        params: idParams,
+        response: { 200: adminPersonSchema, ...errors },
+      },
+    },
+    async (request) =>
+      asAdminSession(request, async (tx) => {
+        const { rows } = await tx.execute<{ r: unknown }>(
+          sql`select public.admin_person_card(${request.params.id}::uuid, ${request.ip}::inet) as r`,
+        );
+        return isoDeep(rows[0]?.r) as never;
+      }),
+  );
+
   app.get(
     "/admin/audit",
     {
@@ -201,7 +276,7 @@ export const adminRoutes: FastifyPluginAsyncZod<{
     },
     async (request) => {
       const auth = authOf(request);
-      const { orgId, before } = request.query;
+      const { orgId, before, action } = request.query;
       return asAdmin(auth.userId, async (tx) => {
         const { rows } = await tx.execute<{
           id: string;
@@ -227,6 +302,7 @@ export const adminRoutes: FastifyPluginAsyncZod<{
                   or a.actor_org_id = ${orgId ?? null}::uuid
                   or (a.entity = 'org' and a.entity_id = ${orgId ?? null}::uuid))
              and (${before ?? null}::bigint is null or a.id < ${before ?? null}::bigint)
+             and (${action ?? null}::text is null or pg_catalog.starts_with(a.action, ${action ?? null}::text))
            order by a.id desc
            limit ${AUDIT_PAGE + 1}`);
         const page = rows.slice(0, AUDIT_PAGE);
@@ -327,9 +403,37 @@ async function orgCard(tx: DbTx, id: string) {
            order by created_at desc limit 10`)
       ).rows
     : [];
+  // Сотрудники и приглашения (разбор цикла 8, П-1): звонок «сотрудник не видит
+  // договоры» — какая у него роль, активен ли, когда входил, ждёт ли приглашение.
+  const members = await tx.execute<{
+    phone: string;
+    name: string | null;
+    role: string;
+    status: string;
+    last_login_at: Date | null;
+  }>(sql`
+    select u.phone, u.display_name as name, m.role, m.status, u.last_login_at
+      from org_members m join users u on u.id = m.user_id
+     where m.org_id = ${id}
+     order by m.status, m.role, u.display_name`);
+  const invites = await tx.execute<{ phone: string; role: string; created_at: Date }>(sql`
+    select i.phone, i.role, i.created_at from org_invites i
+     where i.org_id = ${id} and i.status = 'pending' order by i.created_at desc`);
   const text = (v: unknown) => (typeof v === "string" ? v : null);
   return {
     ...listItem(row),
+    staff: members.rows.map((m) => ({
+      phone: m.phone,
+      name: m.name,
+      role: m.role,
+      status: m.status,
+      lastLoginAt: iso(m.last_login_at),
+    })),
+    invites: invites.rows.map((i) => ({
+      phone: i.phone,
+      role: i.role,
+      at: iso(i.created_at) as string,
+    })),
     phone: row.phone,
     reviewNote: row.review_note,
     reviewedAt: iso(row.reviewed_at),

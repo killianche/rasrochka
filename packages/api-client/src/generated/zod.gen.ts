@@ -252,6 +252,18 @@ export const zAdminGetOrgResponse = z.object({
         products: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         tariffs: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     }),
+    staff: z.array(z.object({
+        phone: z.string(),
+        name: z.nullable(z.string()),
+        role: z.string(),
+        status: z.string(),
+        lastLoginAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)))
+    })),
+    invites: z.array(z.object({
+        phone: z.string(),
+        role: z.string(),
+        at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))
+    })),
     innMatches: z.array(z.object({
         id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
         name: z.string(),
@@ -319,6 +331,18 @@ export const zAdminReviewOrgResponse = z.object({
         products: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         tariffs: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     }),
+    staff: z.array(z.object({
+        phone: z.string(),
+        name: z.nullable(z.string()),
+        role: z.string(),
+        status: z.string(),
+        lastLoginAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)))
+    })),
+    invites: z.array(z.object({
+        phone: z.string(),
+        role: z.string(),
+        at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))
+    })),
     innMatches: z.array(z.object({
         id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
         name: z.string(),
@@ -341,8 +365,85 @@ export const zAdminReviewOrgResponse = z.object({
     }))
 });
 
+export const zAdminPeopleSearchQuery = z.object({
+    q: z.string().check(z.minLength(2), z.maxLength(80))
+});
+
+/**
+ * Default Response
+ */
+export const zAdminPeopleSearchResponse = z.object({
+    kind: z.enum(['phone', 'name']),
+    items: z.array(z.object({
+        id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        lastName: z.string(),
+        firstName: z.string(),
+        middleName: z.nullable(z.string()),
+        birthYear: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+        phones: z.array(z.string()),
+        stores: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        contracts: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    }))
+});
+
+export const zAdminGetPersonPath = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zAdminGetPersonResponse = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    lastName: z.string(),
+    firstName: z.string(),
+    middleName: z.nullable(z.string()),
+    birthYear: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+    phones: z.array(z.string()),
+    hasApp: z.boolean(),
+    stores: z.array(z.object({
+        orgId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        name: z.string(),
+        since: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))
+    })),
+    contracts: z.array(z.object({
+        id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        number: z.string(),
+        store: z.string(),
+        status: z.string(),
+        remainingKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        overdueDays: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+        clientConfirmed: z.boolean(),
+        clientDisputed: z.boolean(),
+        hardshipOpen: z.boolean(),
+        delinquency: z.string()
+    })),
+    logins: z.array(z.object({
+        app: z.string(),
+        at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+        lastUsedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+        revoked: z.boolean(),
+        identityVerified: z.boolean()
+    })),
+    codes: z.array(z.object({
+        phone: z.string(),
+        purpose: z.string(),
+        at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+        attempts: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        state: z.enum([
+            'used',
+            'locked',
+            'expired',
+            'waiting'
+        ])
+    }))
+});
+
 export const zAdminAuditQuery = z.object({
     orgId: z.optional(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+    action: z.optional(z.string().check(z.regex(/^[a-z_]{2,20}\.?[a-z_]{0,30}$/))),
     before: z.optional(z.int().check(z.gt(0), z.lte(9007199254740991)))
 });
 

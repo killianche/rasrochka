@@ -772,6 +772,18 @@ export type AdminGetOrgResponses = {
             products: number;
             tariffs: number;
         };
+        staff: Array<{
+            phone: string;
+            name: string | null;
+            role: string;
+            status: string;
+            lastLoginAt: string | null;
+        }>;
+        invites: Array<{
+            phone: string;
+            role: string;
+            at: string;
+        }>;
         innMatches: Array<{
             id: string;
             name: string;
@@ -893,6 +905,18 @@ export type AdminReviewOrgResponses = {
             products: number;
             tariffs: number;
         };
+        staff: Array<{
+            phone: string;
+            name: string | null;
+            role: string;
+            status: string;
+            lastLoginAt: string | null;
+        }>;
+        invites: Array<{
+            phone: string;
+            role: string;
+            at: string;
+        }>;
         innMatches: Array<{
             id: string;
             name: string;
@@ -912,11 +936,191 @@ export type AdminReviewOrgResponses = {
 
 export type AdminReviewOrgResponse = AdminReviewOrgResponses[keyof AdminReviewOrgResponses];
 
+export type AdminPeopleSearchData = {
+    body?: never;
+    path?: never;
+    query: {
+        q: string;
+    };
+    url: '/v1/admin/people';
+};
+
+export type AdminPeopleSearchErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminPeopleSearchError = AdminPeopleSearchErrors[keyof AdminPeopleSearchErrors];
+
+export type AdminPeopleSearchResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        kind: 'phone' | 'name';
+        items: Array<{
+            id: string;
+            lastName: string;
+            firstName: string;
+            middleName: string | null;
+            birthYear: number | null;
+            phones: Array<string>;
+            stores: number;
+            contracts: number;
+        }>;
+    };
+};
+
+export type AdminPeopleSearchResponse = AdminPeopleSearchResponses[keyof AdminPeopleSearchResponses];
+
+export type AdminGetPersonData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/people/{id}';
+};
+
+export type AdminGetPersonErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminGetPersonError = AdminGetPersonErrors[keyof AdminGetPersonErrors];
+
+export type AdminGetPersonResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        lastName: string;
+        firstName: string;
+        middleName: string | null;
+        birthYear: number | null;
+        phones: Array<string>;
+        hasApp: boolean;
+        stores: Array<{
+            orgId: string;
+            name: string;
+            since: string;
+        }>;
+        contracts: Array<{
+            id: string;
+            number: string;
+            store: string;
+            status: string;
+            remainingKop: number;
+            overdueKop: number;
+            overdueDays: number;
+            createdAt: string;
+            clientConfirmed: boolean;
+            clientDisputed: boolean;
+            hardshipOpen: boolean;
+            delinquency: string;
+        }>;
+        logins: Array<{
+            app: string;
+            at: string;
+            lastUsedAt: string;
+            revoked: boolean;
+            identityVerified: boolean;
+        }>;
+        codes: Array<{
+            phone: string;
+            purpose: string;
+            at: string;
+            attempts: number;
+            state: 'used' | 'locked' | 'expired' | 'waiting';
+        }>;
+    };
+};
+
+export type AdminGetPersonResponse = AdminGetPersonResponses[keyof AdminGetPersonResponses];
+
 export type AdminAuditData = {
     body?: never;
     path?: never;
     query?: {
         orgId?: string;
+        action?: string;
         /**
          * Курсор: id записи, раньше которой показать
          */
