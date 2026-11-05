@@ -1,0 +1,80 @@
+# Короткая сквозная проверка демо перед отчётом (скил webapp-testing, Playwright):
+# вход по каждой ссылке, главные разделы роли, нет ошибок в консоли. 390 px.
+#   /root/projects/rasrochka/.venv-e2e/bin/python -I apps/web/scripts/e2e-smoke.py [кабинет] [приложение]
+# Данные не меняет: только открывает экраны. Код выхода 1 — есть сбой.
+import json
+import sys
+
+from playwright.sync_api import sync_playwright
+
+K = sys.argv[1] if len(sys.argv) > 1 else "https://rasrochka-kabinet.217-177-75-68.sslip.io"
+C = sys.argv[2] if len(sys.argv) > 2 else "https://rasrochka-klient.217-177-75-68.sslip.io"
+
+# Ссылка входа → что должно быть на первом экране и какие разделы пройти.
+CABINET = {
+    "owner-electronics": ("Сегодня", ["/contracts", "/clients", "/cash", "/staff"]),
+    "seller": ("магазин", []),
+    "cashier": ("Сегодня", ["/contracts", "/cash"]),
+    "viewer": ("Сегодня", ["/contracts", "/clients"]),
+    "owner-furniture": ("Сегодня", ["/contracts"]),
+    "owner-review": ("проверке", []),
+    "owner-big": ("С кого начинать", ["/contracts", "/cash"]),
+    "new": ("магазин", []),
+    "invited": ("пригласили", []),
+    "admin": ("Магазины", []),
+}
+CLIENT = {
+    "buyer": "Рассрочки",
+    "buyer-overdue": "Рассрочки",
+    "buyer-two-stores": "Рассрочки",
+    "buyer-closed": "Все рассрочки оплачены",
+    # Новый человек без рассрочек: пустой экран; один запрос API штатно отвечает 403.
+    "buyer-new": "Здесь появятся рассрочки",
+    "buyer-confirm": "",
+}
+# Ответы, которые экран ждёт и показывает сам (не сбой): ссылка → текст ошибки консоли.
+EXPECTED_ERRORS = {"buyer-new": "status of 403"}
+
+report = []
+
+
+def check(page, url, expect, visits=()):
+    errors = []
+    allowed = EXPECTED_ERRORS.get(url.rsplit("/", 1)[-1])
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    status = "ok"
+    try:
+        page.goto(url, wait_until="networkidle", timeout=45_000)
+        page.wait_for_timeout(800)
+        body = page.inner_text("body")
+        if expect and expect.lower() not in body.lower():
+            status = f"нет «{expect}» на первом экране: {body[:160]!r}"
+        for path in visits:
+            base = url.split("/demo/")[0]
+            page.goto(base + path, wait_until="networkidle", timeout=45_000)
+            page.wait_for_timeout(500)
+            if page.locator("main h1").count() == 0:
+                status = f"{path}: нет заголовка"
+    except Exception as e:  # noqa: BLE001 — отчёт, а не остановка на первом сбое
+        status = f"сбой: {e}"
+    errors = [e for e in errors if not (allowed and allowed in e)]
+    report.append({"url": url, "status": status, "consoleErrors": errors})
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True)
+    for who, (expect, visits) in CABINET.items():
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ru-RU")
+        check(ctx.new_page(), f"{K}/demo/{who}", expect, visits)
+        ctx.close()
+    for who, expect in CLIENT.items():
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ru-RU")
+        check(ctx.new_page(), f"{C}/demo/{who}", expect)
+        ctx.close()
+    browser.close()
+
+print(json.dumps(report, ensure_ascii=False, indent=2))
+bad = [r for r in report if r["status"] != "ok" or r["consoleErrors"]]
+print(f"\nпроверено {len(report)} ссылок, с замечаниями: {len(bad)}")
+sys.exit(1 if bad else 0)
