@@ -204,6 +204,13 @@
       "when": 1793836117408,
       "tag": "0028_buyer_cancelled",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1793836624898,
+      "tag": "0029_collections",
+      "breakpoints": true
     }
   ]
 }

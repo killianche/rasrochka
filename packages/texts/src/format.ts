@@ -122,6 +122,13 @@ export const formatDayMonth = (at: string | Date) => {
   const day = calendarDay(at);
   return day ? dayMonth.day.format(day) : dayMonth.at.format(new Date(at));
 };
+const monthName = new Intl.DateTimeFormat("ru-RU", { month: "long", timeZone: "UTC" });
+/** «ноябрь» — для месяца «YYYY-MM»; другой год — «январь 2027». */
+export const formatMonth = (month: string, currentYear?: number) => {
+  const [y, m] = month.split("-").map(Number);
+  const name = monthName.format(new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, 1)));
+  return currentYear === undefined || currentYear === y ? name : `${name} ${y}`;
+};
 /** «понедельник, 2 ноября» — для дня «YYYY-MM-DD». */
 export const formatWeekdayDay = (day: string) =>
   weekdayDay.format(calendarDay(day) ?? new Date(day));

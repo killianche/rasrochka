@@ -126,7 +126,14 @@ export const todayResponseSchema = z.object({
   overdue: z.array(todayRowSchema),
   dueToday: z.array(todayRowSchema),
   /** Итог дня — что видит этот сотрудник (CASH.allStaffRoles — всех). */
-  total: z.object({ amountKop: kop, count: z.int().min(0) }),
+  total: z.object({
+    amountKop: kop,
+    count: z.int().min(0),
+    /** Кто сколько принял сегодня (E1.9б) — тем, кто видит кассу всех; остальным пусто. */
+    byStaff: z.array(
+      z.object({ name: z.string().nullable(), amountKop: kop, count: z.int().min(0) }),
+    ),
+  }),
   /** Покупатель сказал «Это не я» на договоре, который ждёт подтверждения (D-081). */
   disputes: z.array(
     z.object({
@@ -177,4 +184,29 @@ export const cashResponseSchema = z.object({
       count: z.int().min(0),
     }),
   ),
+});
+
+/** Прогноз поступлений по графикам и возраст долга (E1.9б, D-084; COLLECTIONS). */
+export const collectionsResponseSchema = z.object({
+  date: isoDate,
+  weeks: z.array(
+    z.object({ from: isoDate, to: isoDate, amountKop: kop, payments: z.int().min(0) }),
+  ),
+  months: z.array(
+    z.object({
+      month: z.string().regex(/^\d{4}-\d{2}$/),
+      amountKop: kop,
+      payments: z.int().min(0),
+    }),
+  ),
+  aging: z.array(
+    z.object({
+      fromDays: z.int().min(1),
+      /** null — «больше N дней». */
+      toDays: z.int().nullable(),
+      contracts: z.int().min(0),
+      amountKop: kop,
+    }),
+  ),
+  overdueKop: kop,
 });

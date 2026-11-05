@@ -8330,6 +8330,11 @@ export type GetTodayResponses = {
         total: {
             amountKop: number;
             count: number;
+            byStaff: Array<{
+                name: string | null;
+                amountKop: number;
+                count: number;
+            }>;
         };
         disputes: Array<{
             contractId: string;
@@ -8355,6 +8360,127 @@ export type GetTodayResponses = {
 };
 
 export type GetTodayResponse = GetTodayResponses[keyof GetTodayResponses];
+
+export type GetCollectionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/collections';
+};
+
+export type GetCollectionsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetCollectionsError = GetCollectionsErrors[keyof GetCollectionsErrors];
+
+export type GetCollectionsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        date: string;
+        weeks: Array<{
+            from: string;
+            to: string;
+            amountKop: number;
+            payments: number;
+        }>;
+        months: Array<{
+            month: string;
+            amountKop: number;
+            payments: number;
+        }>;
+        aging: Array<{
+            fromDays: number;
+            toDays: number | null;
+            contracts: number;
+            amountKop: number;
+        }>;
+        overdueKop: number;
+    };
+};
+
+export type GetCollectionsResponse = GetCollectionsResponses[keyof GetCollectionsResponses];
 
 export type GetCashDayData = {
     body?: never;

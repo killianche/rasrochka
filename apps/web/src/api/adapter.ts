@@ -51,6 +51,7 @@ import {
   forgiveContractDebt,
   type GetCashDayResponse,
   type GetClientResponse,
+  type GetCollectionsResponse,
   type GetContractResponse,
   type GetImportResponse,
   type GetMeResponse,
@@ -61,6 +62,7 @@ import {
   getCashDay,
   getClient,
   getClientQueryKey,
+  getCollections,
   getContract,
   getContractDocumentLink,
   getContractQueryKey,
@@ -1153,6 +1155,16 @@ export function todayQueryOptions() {
   return queryOptions({
     queryKey: ["today"] as const,
     queryFn: ({ signal }) => unwrap(getToday({ signal, throwOnError: false })),
+  });
+}
+
+export type Collections = GetCollectionsResponse;
+
+/** Прогноз по графикам и возраст долга (E1.9б) — тем, у кого «today.forecast». */
+export function collectionsQueryOptions() {
+  return queryOptions({
+    queryKey: ["today", "collections"] as const,
+    queryFn: ({ signal }) => unwrap(getCollections({ signal, throwOnError: false })),
   });
 }
 

@@ -61,6 +61,7 @@ const actionPhrase = {
   "contracts.restructure": "переносить платежи",
   "contracts.return": "оформлять возврат товара",
   "contracts.forgive": "прощать долг",
+  "today.forecast": "видеть прогноз поступлений и возраст долга",
   "contracts.overrideOverdue": "оформлять договор клиенту с просрочкой",
   "payments.accept": "принимать платежи",
   "payments.reverse": "сторнировать платежи",

@@ -106,6 +106,7 @@ export const getContractQueryKey = (options: { path: { id: string } }) => [
 ];
 // Платежи и касса (E1.5).
 export const getToday = vi.fn();
+export const getCollections = vi.fn();
 export const getCashDay = vi.fn();
 export const listContractPayments = vi.fn();
 export const acceptPayment = vi.fn();

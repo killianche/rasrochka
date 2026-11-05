@@ -354,6 +354,42 @@
   база: прощённое не вернуть, сумма новой версии, прямая запись);
   матрица изоляции — 5 строк; `packages/rules/src/rules.test.ts`.
 
+## Кому звонить и прогноз поступлений (E1.9б, D-084)
+
+«Сегодня» у магазина со 150 договорами: с кого начинать звонки, сколько денег
+придёт по графикам, как давно просрочено, кто сколько принял сегодня.
+
+- **Правила:** `packages/rules/src/collections.ts` — `COLLECTIONS` (`priority`:
+  сумма × дни / дни / сумма; `queueSize` — строк на «Сегодня»; `agingBuckets` —
+  границы групп 7 / 30 / 90; `forecastWeeks`, `forecastMonths`), `collectionOrder`,
+  `collectionScore`; в базе — `app_rule('collections.…')` (`sql.ts`). Право —
+  `today.forecast` (`permissions.ts`: владелец, продавец, наблюдатель; кассиру нет).
+- **База:** `db/migrations/0029_collections.sql` — `org_collections()`: недели от
+  сегодня, календарные месяцы (текущий — с сегодня), открытое по будущим
+  платежам действующих договоров; возраст долга по `overdue_days`.
+- **API:** `apps/api/src/routes/payments.ts` — `GET /v1/org/collections`;
+  `GET /v1/org/today`: `overdue` упорядочен `collectionOrder`, `total.byStaff` — кто
+  сколько принял (тем, кто в `CASH.allStaffRoles`). Схемы —
+  `packages/contracts/src/payments.ts` (`collectionsResponseSchema`, `todayResponseSchema`).
+- **Веб:** `apps/web/src/features/today/today-page.tsx` (очередь «С кого начинать»,
+  кнопки «Позвонить», «Отсрочка» → `/contracts/:id/change/restructure`, «Принять»;
+  «Все просрочки» → «Договоры» `?overdue=1`; «Кто сколько принял» в «Итоге дня»),
+  `features/today/collections.tsx` («Придёт по графику», «Возраст долга»),
+  `features/today/block.tsx` (блок «Сегодня»); запрос — `api/adapter.ts`
+  (`collectionsQueryOptions`, ключ под `["today"]` — обновляется после платежей
+  и операций).
+- **Тексты:** `t.today.queue`, `t.today.forecast`, `t.today.aging`, `t.today.byStaff`
+  (`packages/texts/src/ru/payments.ts`); месяц — `formatMonth` (`format.ts`).
+- **Демо:** «Большой магазин» — `apps/api/scripts/demo-big-store.ts` (150 договоров,
+  20 просрочек разной давности, 3 сотрудника, 2 «я оплатил»), вход
+  `/demo/owner-big`.
+- **Тесты:** правила — `packages/rules/src/rules.test.ts` («С кого начинать»); API —
+  `apps/api/test/payments.test.ts` («Кому звонить»: прогноз = график, группа
+  возраста, кассиру 403, «кто сколько принял»), матрица —
+  `apps/api/test/support/route-matrix.ts`; веб —
+  `apps/web/src/features/today/payments-flow.test.tsx` (порядок, «Отсрочка», прогноз,
+  кассир без прогноза).
+
 ## Бизнес-дата и часовой пояс (цикл 6)
 
 - **Один источник:** `packages/rules/src/business-time.ts` — `BUSINESS_TIME`

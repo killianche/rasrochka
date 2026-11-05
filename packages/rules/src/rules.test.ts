@@ -4,12 +4,15 @@ import {
   BUSINESS_TIME,
   businessDay,
   businessToday,
+  COLLECTION_PRIORITIES,
+  COLLECTIONS,
   CONTRACT_OPERATIONS,
   CONTRACTS,
   canClient,
   cancelDeadline,
   canOrg,
   canPlatform,
+  collectionOrder,
   daysBetween,
   defaultFirstDue,
   findForbiddenWords,
@@ -159,5 +162,29 @@ describe("операции над договором (D-083)", () => {
       expect(OPERATION_REASONS[op]).toContain("other");
       expect(reasonNeedsText("other")).toBe(true);
     }
+  });
+});
+
+describe("«С кого начинать» (E1.9б)", () => {
+  const rows = [
+    { number: "А-1", overdueKop: 1_000_000, overdueDays: 3 },
+    { number: "А-2", overdueKop: 200_000, overdueDays: 90 },
+    { number: "А-3", overdueKop: 500_000, overdueDays: 10 },
+  ];
+  it("сумма × дни: 180 000 > 50 000 > 30 000", () => {
+    expect(collectionOrder(rows).map((r) => r.number)).toEqual(["А-2", "А-3", "А-1"]);
+  });
+  it("переключатели: только дни, только сумма", () => {
+    expect(collectionOrder(rows, "days").map((r) => r.number)).toEqual(["А-2", "А-3", "А-1"]);
+    expect(collectionOrder(rows, "amount").map((r) => r.number)).toEqual(["А-1", "А-3", "А-2"]);
+  });
+  it("равные — дольше просрочка, затем номер", () => {
+    const same = [
+      { number: "Б", overdueKop: 100, overdueDays: 10 },
+      { number: "А", overdueKop: 100, overdueDays: 10 },
+      { number: "В", overdueKop: 200, overdueDays: 5 },
+    ];
+    expect(collectionOrder(same).map((r) => r.number)).toEqual(["А", "Б", "В"]);
+    expect(COLLECTION_PRIORITIES).toContain(COLLECTIONS.priority);
   });
 });

@@ -1,13 +1,17 @@
 // «Сегодня» (03 п. 1.10, 08 §3, D-076) — главная кабинета: сверху вниз по
-// срочности «Сообщили об оплате» → «Просрочка» → «Ждём сегодня» и «Итог дня».
-// Из строки — «Принять» (2 нажатия до «Принято», 08 §4.2) и «Позвонить» (tel:).
-// 1440 — две колонки: слева сообщения и просрочка, справа ждём и итог дня.
+// срочности «Сообщили об оплате» → «С кого начинать» → «Ждём сегодня» и «Итог дня».
+// Из строки — «Принять» (2 нажатия до «Принято», 08 §4.2), «Позвонить» (tel:)
+// и «Отсрочка» (E1.9). Очередь — порядок API по правилу COLLECTIONS.priority,
+// первые COLLECTIONS.queueSize строк; остальное — «Все просрочки» в «Договорах».
+// Справа у кого есть «today.forecast» — «Придёт по графику» и «Возраст долга» (E1.9б).
+// 1440 — две колонки: слева сообщения и очередь, справа ждём, итог дня и прогноз.
 import { formatRub } from "@rasrochka/core";
+import { COLLECTIONS } from "@rasrochka/rules";
 import { formatDayMonth, formatPhoneE164, t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CalendarCheck, ImageIcon, Phone } from "lucide-react";
-import { type ReactNode, useId, useRef, useState } from "react";
+import { CalendarCheck, CalendarClock, ImageIcon, Phone } from "lucide-react";
+import { useRef, useState } from "react";
 import { useCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
 import {
@@ -31,6 +35,8 @@ import type { AcceptTarget } from "@/features/payments/accept-dialog";
 import { invalidateMoney } from "@/features/payments/invalidate";
 import { moneyErrorText, retryLabel } from "@/features/payments/money-error";
 import { useMe } from "@/features/shell/me-context";
+import { Block } from "./block";
+import { MoneyAhead } from "./collections";
 import { FirstSteps, firstStepsFor } from "./first-steps";
 
 // Окна — отдельными кусками: «Сегодня» — первый экран, он грузится сразу.
@@ -48,6 +54,8 @@ export function TodayPage() {
   const today = useQuery({ ...todayQueryOptions(), refetchInterval: 60_000 });
   const canAccept = useCan("payments.accept");
   const canClaims = useCan("payments.confirmClaim");
+  const canRestructure = useCan("contracts.restructure");
+  const canForecast = useCan("today.forecast");
   const [accepting, setAccepting] = useState<AcceptTarget | null>(null);
   const data = today.data;
   // «Первые шаги» — тем, кто может их сделать; кассиру нового магазина — обычное пустое состояние.
@@ -106,12 +114,28 @@ export function TodayPage() {
                 </Block>
               ) : null}
               {data.overdue.length > 0 ? (
-                <Block title={T.overdue} count={data.overdue.length}>
-                  {data.overdue.map((r) => (
+                <Block
+                  title={T.queue.title}
+                  count={data.overdue.length}
+                  hint={T.queue.why[COLLECTIONS.priority]}
+                  footer={
+                    data.overdue.length > COLLECTIONS.queueSize ? (
+                      <Link
+                        to={sectionById("contracts").path as string}
+                        search={{ overdue: "1" }}
+                        className="self-start text-body text-brand underline-offset-4 hover:underline"
+                      >
+                        {T.queue.all(data.overdue.length)}
+                      </Link>
+                    ) : null
+                  }
+                >
+                  {data.overdue.slice(0, COLLECTIONS.queueSize).map((r) => (
                     <DueRow
                       key={r.contractId}
                       row={r}
                       overdue
+                      canRestructure={canRestructure}
                       onAccept={canAccept ? () => setAccepting(targetOf(r)) : null}
                     />
                   ))}
@@ -137,6 +161,22 @@ export function TodayPage() {
                 <p className="text-body tabular">
                   {T.dayTotalText(formatRub(BigInt(data.total.amountKop)), data.total.count)}
                 </p>
+                {data.total.byStaff.length > 0 ? (
+                  <dl aria-label={T.byStaff} className="flex flex-col">
+                    {data.total.byStaff.map((s, i) => (
+                      <div
+                        // Имя может повториться или отсутствовать — ключ по месту в списке.
+                        key={`${i}-${s.name}`}
+                        className="flex items-baseline justify-between gap-md py-xxs"
+                      >
+                        <dt className="text-small text-mute">{s.name ?? T.staffNoName}</dt>
+                        <dd className="text-small tabular">
+                          {T.dayTotalText(formatRub(BigInt(s.amountKop)), s.count)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : null}
                 <Link
                   to={sectionById("cash").path as string}
                   className="self-start text-body text-brand underline-offset-4 hover:underline"
@@ -144,6 +184,7 @@ export function TodayPage() {
                   {T.toCash}
                 </Link>
               </section>
+              {canForecast ? <MoneyAhead /> : null}
             </div>
           </div>
         </div>
@@ -196,26 +237,17 @@ function targetOf(r: TodayRow): AcceptTarget {
   };
 }
 
-function Block({ title, count, children }: { title: string; count: number; children: ReactNode }) {
-  const id = useId();
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-md">
-      <h2 id={id} className="text-heading">
-        {title} <span className="text-mute tabular">· {count}</span>
-      </h2>
-      <ul className="flex flex-col overflow-hidden rounded-lg bg-surface">{children}</ul>
-    </section>
-  );
-}
-
 function DueRow({
   row,
   overdue,
   today,
+  canRestructure = false,
   onAccept,
 }: {
   row: TodayRow;
   overdue: boolean;
+  /** «Отсрочка» (E1.9) прямо из очереди — тем, кому можно переносить платежи. */
+  canRestructure?: boolean;
   /** Бизнес-день «Сегодня»: дата раньше него — «срок был …» (льготные дни, К-1). */
   today?: string;
   onAccept: (() => void) | null;
@@ -256,6 +288,17 @@ function DueRow({
             <Phone className="size-icon-md" aria-hidden="true" />
             {T.call}
           </a>
+        ) : null}
+        {overdue && canRestructure ? (
+          <Link
+            to="/contracts/$contractId/change/$screen"
+            params={{ contractId: row.contractId, screen: "restructure" }}
+            aria-label={T.queue.restructureLabel(who)}
+            className={buttonVariants({ variant: "ghost" })}
+          >
+            <CalendarClock className="size-icon-md" aria-hidden="true" />
+            {t.operations.menu.restructure}
+          </Link>
         ) : null}
         {onAccept ? (
           <Button onClick={onAccept} aria-label={T.acceptLabel(who, amount)}>

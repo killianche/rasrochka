@@ -1,5 +1,5 @@
 import { allocate } from "@rasrochka/core";
-import { businessToday, findForbiddenWords, PAYMENTS } from "@rasrochka/rules";
+import { businessToday, COLLECTIONS, findForbiddenWords, PAYMENTS } from "@rasrochka/rules";
 import { t as texts } from "@rasrochka/texts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { App } from "../src/app";
@@ -442,6 +442,55 @@ describe("«я оплатил», «Сегодня», касса", () => {
     const cashierCash = (await call(cashier.orgToken, "GET", "/v1/org/cash")).json();
     expect(cashierCash).toMatchObject({ onlyOwn: true, totalKop: 200_000, count: 1 });
     expect(cashierCash.byStaff.map((s: { userId: string }) => s.userId)).toEqual([cashier.userId]);
+  });
+
+  it("«Кому звонить» (E1.9б): прогноз по графику, возраст долга, кто сколько принял сегодня", async () => {
+    const { owner, id } = await activeContract();
+    await shiftScheduleBack(id, 40);
+    const cashier = await member(owner.orgId, "cashier");
+    await accept(cashier.orgToken, id, 100_000);
+    const row = await contractRow(id);
+    expect(Number(row.overdue_amount)).toBeGreaterThan(0);
+
+    const res = await call(owner.orgToken, "GET", "/v1/org/collections");
+    expect(res.statusCode, res.body).toBe(200);
+    const c = res.json();
+    expect(c.weeks).toHaveLength(COLLECTIONS.forecastWeeks);
+    expect(c.months).toHaveLength(COLLECTIONS.forecastMonths);
+    expect(c.aging.map((a: { fromDays: number }) => a.fromDays)).toEqual([1, 8, 31, 91]);
+    expect(c.aging.at(-1).toDays).toBeNull();
+    // Возраст долга: договор в своей группе, сумма = просрочка договора.
+    const bucket = c.aging.find(
+      (a: { fromDays: number; toDays: number | null }) =>
+        row.overdue_days >= a.fromDays && (a.toDays === null || row.overdue_days <= a.toDays),
+    );
+    expect(bucket).toMatchObject({ contracts: 1, amountKop: Number(row.overdue_amount) });
+    expect(c.overdueKop).toBe(Number(row.overdue_amount));
+    // Прогноз: открытое по будущим платежам — та же сумма, что в графике (просроченное не входит).
+    const { rows } = await t.adminPool.query(
+      `select coalesce(sum(amount - paid_amount - waived_amount), 0)::bigint as left
+         from installments where contract_id = $1 and is_active and due_date >= public.app_business_today()
+          and due_date < (date_trunc('month', public.app_business_today()) + make_interval(months => $2))::date`,
+      [id, COLLECTIONS.forecastMonths],
+    );
+    const months = c.months.reduce((s: number, m: { amountKop: number }) => s + m.amountKop, 0);
+    expect(months).toBe(Number(rows[0].left));
+    expect(c.weeks[0].from).toBe(c.date);
+
+    // Кассиру прогноз магазина не нужен (today.forecast), «Сегодня» без чужой кассы.
+    expect((await call(cashier.orgToken, "GET", "/v1/org/collections")).statusCode).toBe(403);
+    const ownerBoard = (await call(owner.orgToken, "GET", "/v1/org/today")).json();
+    // Взнос принял владелец, платёж — кассир; больше — выше.
+    expect(ownerBoard.total.byStaff).toEqual([
+      expect.objectContaining({ amountKop: 1_000_000, count: 1 }),
+      expect.objectContaining({ amountKop: 100_000, count: 1 }),
+    ]);
+    const cashierBoard = (await call(cashier.orgToken, "GET", "/v1/org/today")).json();
+    expect(cashierBoard.total.byStaff).toEqual([]);
+    // Чужой магазин видит только своё: пустой прогноз.
+    const stranger = await activeContract();
+    const foreign = (await call(stranger.owner.orgToken, "GET", "/v1/org/collections")).json();
+    expect(foreign.overdueKop).toBe(0);
   });
 });
 

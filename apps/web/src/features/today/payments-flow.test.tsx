@@ -1,6 +1,8 @@
 // E1.5 в кабинете: «Сегодня» → «Принять» → «Принято» (2 нажатия), сторно с
 // причиной из карточки договора, фильтры списка договоров в адресе, касса.
 import * as api from "@rasrochka/api-client";
+import { COLLECTIONS } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { session } from "@/api/session";
@@ -56,7 +58,7 @@ const today = (over: object = {}) => ({
   claims: [],
   overdue: [],
   dueToday: [row()],
-  total: { amountKop: 0, count: 0 },
+  total: { amountKop: 0, count: 0, byStaff: [] },
   setup: {
     tariffs: true,
     paymentDetails: true,
@@ -69,9 +71,32 @@ const today = (over: object = {}) => ({
   ...over,
 });
 
+const collections = {
+  date: "2026-11-04",
+  weeks: [
+    { from: "2026-11-04", to: "2026-11-10", amountKop: 4_260_000, payments: 6 },
+    { from: "2026-11-11", to: "2026-11-17", amountKop: 710_000, payments: 1 },
+    { from: "2026-11-18", to: "2026-11-24", amountKop: 0, payments: 0 },
+    { from: "2026-11-25", to: "2026-12-01", amountKop: 0, payments: 0 },
+  ],
+  months: [
+    { month: "2026-11", amountKop: 4_970_000, payments: 7 },
+    { month: "2026-12", amountKop: 2_130_000, payments: 3 },
+    { month: "2027-01", amountKop: 0, payments: 0 },
+  ],
+  aging: [
+    { fromDays: 1, toDays: 7, contracts: 1, amountKop: 710_000 },
+    { fromDays: 8, toDays: 30, contracts: 0, amountKop: 0 },
+    { fromDays: 31, toDays: 90, contracts: 0, amountKop: 0 },
+    { fromDays: 91, toDays: null, contracts: 2, amountKop: 1_420_000 },
+  ],
+  overdueKop: 2_130_000,
+};
+
 beforeEach(() => {
   session.signIn(TOKENS);
   vi.mocked(api.listOrgMembers).mockReturnValue(sdkOk({ items: [] }));
+  vi.mocked(api.getCollections).mockReturnValue(sdkOk(collections));
 });
 
 describe("«Сегодня» и приём", () => {
@@ -196,6 +221,76 @@ describe("«Сегодня» и приём", () => {
     expect(call).toHaveAttribute("href", "tel:+79380000101");
     expect(screen.getByText(/12 дней/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Принять/ })).toBeNull();
+  });
+
+  it("«С кого начинать» (E1.9б): порядок API, первые COLLECTIONS.queueSize, «Отсрочка», прогноз и возраст долга", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    const overdue = Array.from({ length: COLLECTIONS.queueSize + 2 }, (_, i) =>
+      row({
+        contractId: `c-${i}`,
+        number: `А-0000${10 + i}`,
+        overdueKop: 100_000 * (i + 1),
+        overdueDays: 5,
+        client: { ...client, firstName: `Имя${i}` },
+      }),
+    );
+    vi.mocked(api.getToday).mockReturnValue(
+      sdkOk(
+        today({
+          dueToday: [],
+          overdue,
+          total: {
+            amountKop: 1_710_000,
+            count: 2,
+            byStaff: [
+              { name: "Тимур Арчаков", amountKop: 1_000_000, count: 1 },
+              { name: null, amountKop: 710_000, count: 1 },
+            ],
+          },
+        }),
+      ),
+    );
+    const { user, router } = renderApp("/today");
+    const queue = await screen.findByRole("region", { name: /С кого начинать/ });
+    // Порядок — как пришёл из API (правило в rules), на экране не пересортирован.
+    const names = within(queue)
+      .getAllByText(/^Имя\d+ А\.$/)
+      .map((n) => n.textContent);
+    expect(names).toEqual(
+      overdue.slice(0, COLLECTIONS.queueSize).map((r) => `${r.client.firstName} А.`),
+    );
+    expect(within(queue).getByText(t.today.queue.why[COLLECTIONS.priority])).toBeInTheDocument();
+    const all = within(queue).getByRole("link", { name: t.today.queue.all(overdue.length) });
+    expect(within(queue).getByRole("link", { name: "Отсрочка: Имя0 А." })).toHaveAttribute(
+      "href",
+      "/contracts/c-0/change/restructure",
+    );
+    const forecast = await screen.findByRole("region", { name: "Придёт по графику" });
+    expect(within(forecast).getByText("До конца месяца (ноябрь)")).toBeInTheDocument();
+    expect(within(forecast).getByText("январь 2027")).toBeInTheDocument();
+    const aging = screen.getByRole("region", { name: "Возраст долга" });
+    expect(within(aging).getByText("Больше 90 дней")).toBeInTheDocument();
+    expect(within(aging).getByText(/Просрочено всего: 21\s300\s₽/)).toBeInTheDocument();
+    expect(screen.getByText("Тимур Арчаков")).toBeInTheDocument();
+    expect(screen.getByText(t.today.staffNoName)).toBeInTheDocument();
+    // «Все просрочки» — «Договоры» с фильтром «С просрочкой».
+    vi.mocked(api.listContracts).mockReturnValue(sdkOk({ items: [], total: 0, pageSize: 50 }));
+    await user.click(all);
+    expect(await screen.findByRole("checkbox", { name: "С просрочкой" })).toBeChecked();
+    expect(router.state.location.pathname).toBe("/contracts");
+  });
+
+  it("кассир: без прогноза и без «Отсрочки» — только звонок и приём", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "cashier" })));
+    vi.mocked(api.getToday).mockReturnValue(
+      sdkOk(today({ dueToday: [], overdue: [row({ overdueKop: 710_000, overdueDays: 12 })] })),
+    );
+    vi.mocked(api.getCollections).mockClear();
+    renderApp("/today");
+    await screen.findByRole("region", { name: /С кого начинать/ });
+    expect(screen.queryByRole("link", { name: /Отсрочка/ })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Придёт по графику" })).toBeNull();
+    expect(api.getCollections).not.toHaveBeenCalled();
   });
 
   it("никого — пустое состояние со ссылкой на договоры", async () => {

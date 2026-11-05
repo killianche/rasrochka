@@ -17,6 +17,7 @@ import { createHash, randomUUID } from "node:crypto";
 import {
   cashQuerySchema,
   cashResponseSchema,
+  collectionsResponseSchema,
   contractIdParamsSchema,
   orgMembersResponseSchema,
   type PaymentDto,
@@ -42,6 +43,7 @@ import {
   addDays,
   businessToday,
   CASH,
+  collectionOrder,
   findForbiddenWords,
   PAYMENTS,
   type ReverseReason,
@@ -634,6 +636,14 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             select coalesce(sum(p.amount), 0) as amount, count(*) as n from public.payments p
              where p.status = 'confirmed' and public.app_business_day(p.confirmed_at) = ${today}::date
                and (${allStaff} or p.received_by = ${staff.userId}::uuid)`);
+          // Кто сколько принял сегодня (E1.9б) — тем, кто видит кассу всех (CASH.allStaffRoles).
+          const { rows: byStaff } = allStaff
+            ? await tx.execute<Json>(sql`
+                select u.display_name as name, sum(p.amount) as amount, count(*) as n
+                  from public.payments p left join public.users u on u.id = p.received_by
+                 where p.status = 'confirmed' and public.app_business_day(p.confirmed_at) = ${today}::date
+                 group by u.id, u.display_name order by sum(p.amount) desc`)
+            : { rows: [] as Json[] };
           type Client = {
             personId: string;
             lastName: string;
@@ -696,9 +706,61 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
               hasEvidence: Boolean(c.hasEvidence),
               createdAt: iso(c.createdAt),
             })),
-            overdue: contracts.filter((c) => num(c.overdueKop) > 0).map(row),
+            // «С кого начинать» (E1.9б): порядок — правило COLLECTIONS.priority (сумма × дни).
+            overdue: collectionOrder(contracts.filter((c) => num(c.overdueKop) > 0).map(row)),
             dueToday: contracts.filter((c) => num(c.overdueKop) === 0).map(row),
-            total: { amountKop: num(totals[0]?.amount), count: num(totals[0]?.n) },
+            total: {
+              amountKop: num(totals[0]?.amount),
+              count: num(totals[0]?.n),
+              byStaff: byStaff.map((b) => ({
+                name: str(b.name),
+                amountKop: num(b.amount),
+                count: num(b.n),
+              })),
+            },
+          };
+        });
+      },
+    );
+
+    org.get(
+      "/org/collections",
+      {
+        config: { action: "today.forecast" },
+        schema: {
+          operationId: "getCollections",
+          tags: ["payments"],
+          summary:
+            "Прогноз поступлений по графикам (недели, месяцы) и возраст долга — по правилам COLLECTIONS",
+          security: BEARER,
+          response: { 200: collectionsResponseSchema, ...errors },
+        },
+      },
+      async (request) => {
+        staffOf(authOf(request));
+        return request.withRls(async (tx) => {
+          const { rows } = await tx.execute<{ j: Json }>(sql`select public.org_collections() as j`);
+          const j = rows[0]?.j ?? {};
+          return {
+            date: day(j.date),
+            weeks: ((j.weeks as Json[]) ?? []).map((w) => ({
+              from: day(w.from),
+              to: day(w.to),
+              amountKop: num(w.amountKop),
+              payments: num(w.payments),
+            })),
+            months: ((j.months as Json[]) ?? []).map((m) => ({
+              month: String(m.month),
+              amountKop: num(m.amountKop),
+              payments: num(m.payments),
+            })),
+            aging: ((j.aging as Json[]) ?? []).map((a) => ({
+              fromDays: num(a.fromDays),
+              toDays: a.toDays === null || a.toDays === undefined ? null : num(a.toDays),
+              contracts: num(a.contracts),
+              amountKop: num(a.amountKop),
+            })),
+            overdueKop: num(j.overdueKop),
           };
         });
       },

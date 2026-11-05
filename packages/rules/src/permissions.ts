@@ -79,6 +79,8 @@ export const ORG_ACTIONS = {
   "cash.view": EVERY,
   /** «Сегодня»: ждём, просрочка, сообщения об оплате, итог дня. */
   "today.view": EVERY,
+  /** Прогноз поступлений и возраст долга (E1.9б): кассиру деньги магазина целиком не нужны. */
+  "today.forecast": ["owner", "manager", "viewer"],
   /** Разделы, которых ещё нет: видимость в меню. */
   "reports.view": EVERY,
   "staff.manage": OWNER,
@@ -129,6 +131,7 @@ export const ORG_ACTION_NEEDS = {
   "payments.confirmClaim": "paymentsRecord",
   "cash.view": "read",
   "today.view": "read",
+  "today.forecast": "read",
   "reports.view": "read",
   "staff.manage": "write",
   "org.reviewNote": "read",
