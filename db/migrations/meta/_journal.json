@@ -274,6 +274,13 @@
       "when": 1793854068237,
       "tag": "0038_client_home_hardship",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1793854668237,
+      "tag": "0039_account_deletion_review",
+      "breakpoints": true
     }
   ]
 }

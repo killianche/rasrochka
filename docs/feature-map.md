@@ -326,8 +326,12 @@
   `client_account_delete_start` (код `account_delete`), `client_account_delete`
   (стирание, отвязка человека, аудит `account.deleted`), `account_deletion_replay`,
   журнал `account_deletions`; `users.phone` может быть пустым у удалённого.
+  `0039_account_deletion_review.sql` (ревью цикла 9): долги — только при
+  подтверждённом паспорте (`debtsKnown`, D-079), коды удаления стираются вместе
+  с кодами входа, одновременные удаления с одним ключом — под замком.
 - **API:** `apps/api/src/routes/account.ts` — `GET /v1/me/deletion`,
-  `POST /v1/me/deletion/code`, `DELETE /v1/me` (повтор по `Idempotency-Key` без сессии);
+  `POST /v1/me/deletion/code`, `DELETE /v1/me` (повтор по `Idempotency-Key` без сессии
+  и после гонки двух запросов — `replayed()`);
   схемы — `packages/contracts/src/account.ts`; docs/12.
 - **Приложение покупателя:** Профиль (`app/(tabs)/profile.tsx`, строка «Удалить
   аккаунт», ссылки на сайт — `siteUrl()` из `EXPO_PUBLIC_SITE_URL`) →
@@ -337,8 +341,11 @@
   `apps/api/src/demo/people.ts`), договор с долгом в «Электронике» (`demo-seed.ts`);
   ночной сброс возвращает; кнопка — главная демо.
 - **Тексты:** `t.account` (экран, сайт), ошибки — `t.api.account`.
+- **Сайт:** `apps/site/src/delete.ts` — вход кодом или звонком (`t.auth.call.notYet`
+  при 202), «что будет», код удаления.
 - **Тесты:** `apps/api/test/account.test.ts`; матрица — `test/support/route-matrix.ts`;
-  экран — `apps/client/test/screens.test.tsx` («Удалить аккаунт»).
+  экран — `apps/client/test/screens.test.tsx` («Удалить аккаунт»); сайт —
+  `apps/site/test/delete.test.ts` (вход по звонку, «долги не известны»).
 
 ## Сайт (1.21)
 

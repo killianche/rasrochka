@@ -71,6 +71,7 @@ describe("удаление аккаунта покупателя", () => {
     expect(info.statusCode, info.body).toBe(200);
     expect(info.json()).toEqual({
       blocked: null,
+      debtsKnown: true,
       debts: [
         expect.objectContaining({ contracts: 1, remainingKop: card.remainingKop, overdueKop: 0 }),
       ],
@@ -121,7 +122,9 @@ describe("удаление аккаунта покупателя", () => {
               (select count(*)::int from devices d where d.user_id = u.id) as devices,
               (select p.user_id from persons p where p.id = $1) as linked,
               (select h.message from hardship_requests h where h.contract_id = $2) as message,
-              (select a.meta from audit_log a where a.action = 'account.deleted' and a.entity_id = u.id) as audit
+              (select a.meta from audit_log a where a.action = 'account.deleted' and a.entity_id = u.id) as audit,
+              (select count(*)::int from otp_codes o
+                where o.purpose = 'account_delete' and o.context ->> 'userId' = u.id::text) as deletion_codes
          from users u where u.id = (select actor_user_id from audit_log
                                       where action = 'account.deleted' order by id desc limit 1)`,
       [personId, id],
@@ -135,6 +138,8 @@ describe("удаление аккаунта покупателя", () => {
       linked: null,
       message: null,
       audit: { contracts: 1, openDebt: true },
+      // Коды удаления хранят номер и userId — стёрты (ревью цикла 9).
+      deletion_codes: 0,
     });
     expect(JSON.stringify(rows[0]?.audit)).not.toContain(phone.slice(-7));
 
@@ -153,6 +158,40 @@ describe("удаление аккаунта покупателя", () => {
     expect(linked.json(), linked.body).toMatchObject({ ok: true });
     const mine = await flow.call(fresh.accessToken, "GET", "/v1/me/contracts");
     expect(mine.json().contracts.map((c: { id: string }) => c.id)).toContain(id);
+  });
+
+  it("паспорт в сессии не подтверждён (номер мог сменить владельца): долгов прежнего не видно, удалить — можно", async () => {
+    const { owner, id, personId, phone, card } = await flow.activeContract();
+    // Прежний владелец номера привязал человека ко входу и ушёл.
+    await flow.buyerLogin(personId, phone);
+    await t.adminPool.query("delete from otp_codes where phone = $1 and purpose = 'login'", [
+      phone,
+    ]);
+    // Новый владелец номера: вход по коду, паспорт не подтверждал.
+    const fresh = (await login(app, codes, "client", phone)).accessToken;
+    const info = await flow.call(fresh, "GET", "/v1/me/deletion");
+    expect(info.statusCode, info.body).toBe(200);
+    expect(info.json()).toEqual({ blocked: null, debtsKnown: false, debts: [] });
+    const { otpId, code } = await codeFor(fresh, phone);
+    const done = await del(fresh, { otpId, code });
+    expect(done.statusCode, done.body).toBe(200);
+    // У магазина договор цел.
+    const after = await flow.call(owner.orgToken, "GET", `/v1/org/contracts/${id}`);
+    expect(after.json()).toMatchObject({ status: "active", remainingKop: card.remainingKop });
+  });
+
+  it("два удаления одновременно с одним ключом — оба «удалено», второе — повтор", async () => {
+    const { personId, phone } = await flow.activeContract();
+    const buyer = await flow.buyerLogin(personId, phone);
+    const { otpId, code } = await codeFor(buyer, phone);
+    const key = randomUUID();
+    const [a, b] = await Promise.all([
+      del(buyer, { otpId, code }, key),
+      del(buyer, { otpId, code }, key),
+    ]);
+    const answers = [a, b].map((r) => [r.statusCode, r.json()]);
+    expect(answers).toContainEqual([200, { deleted: true, replay: false }]);
+    expect(answers).toContainEqual([200, { deleted: true, replay: true }]);
   });
 
   it("сотрудник магазина: «что будет» — нельзя, код не выдаётся", async () => {

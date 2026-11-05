@@ -566,6 +566,7 @@ export const zRegisterDeviceResponse = z.object({
  */
 export const zGetAccountDeletionResponse = z.object({
     blocked: z.nullable(z.enum(['staff'])),
+    debtsKnown: z.boolean(),
     debts: z.array(z.object({
         store: z.string(),
         contracts: z.int().check(z.gte(1), z.lte(9007199254740991)),

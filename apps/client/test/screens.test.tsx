@@ -661,6 +661,7 @@ describe("«Удалить аккаунт» (1.22, D-089)", () => {
     sdk.getAccountDeletion.mockReturnValue(
       ok({
         blocked: null,
+        debtsKnown: true,
         debts: [{ store: "Мебель Магас", contracts: 1, remainingKop: 5_923_676, overdueKop: 0 }],
       }),
     );
@@ -692,13 +693,18 @@ describe("«Удалить аккаунт» (1.22, D-089)", () => {
     expect(await screen.findByText(A.doneTitle)).toBeTruthy();
   });
 
-  it("долгов нет — так и сказано; сотрудник магазина — объяснение без кнопки", async () => {
+  it("долгов нет — так и сказано; паспорт не подтверждён — правило, а не «долгов нет»; сотрудник — без кнопки", async () => {
     const { default: Delete } = await import("../app/account/delete");
-    sdk.getAccountDeletion.mockReturnValue(ok({ blocked: null, debts: [] }));
+    sdk.getAccountDeletion.mockReturnValue(ok({ blocked: null, debtsKnown: true, debts: [] }));
     const first = renderScreen(<Delete />);
     expect(await screen.findByText(A.noDebt)).toBeTruthy();
     first.unmount();
-    sdk.getAccountDeletion.mockReturnValue(ok({ blocked: "staff", debts: [] }));
+    sdk.getAccountDeletion.mockReturnValue(ok({ blocked: null, debtsKnown: false, debts: [] }));
+    const second = renderScreen(<Delete />);
+    expect(await screen.findByText(A.debtUnknown)).toBeTruthy();
+    expect(screen.queryByText(A.noDebt)).toBeNull();
+    second.unmount();
+    sdk.getAccountDeletion.mockReturnValue(ok({ blocked: "staff", debtsKnown: false, debts: [] }));
     renderScreen(<Delete />);
     expect(await screen.findByText(A.blockedStaff)).toBeTruthy();
     expect(screen.queryByRole("button", { name: A.getCode })).toBeNull();

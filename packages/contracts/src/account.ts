@@ -9,6 +9,9 @@ const kop = z.int().min(0);
 export const accountDeletionInfoSchema = z.object({
   /** Почему нельзя: сотрудник магазина или платформы (ACCOUNT_DELETION.blockIfStaff). */
   blocked: z.enum(["staff"]).nullable(),
+  /** Долги известны: паспорт в этой сессии подтверждён (D-079). Нет — номер мог
+   *  сменить владельца, debts пуст, экран говорит правило, а не «долгов нет». */
+  debtsKnown: z.boolean(),
   /** Договоры с остатком — у каких магазинов останется долг (он не меняется). */
   debts: z.array(
     z.object({

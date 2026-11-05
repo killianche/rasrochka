@@ -147,6 +147,8 @@ export function deletionTexts() {
     debtLine: A.debtLine("{amount}", "{store}"),
     debtText: A.debtText,
     noDebt: A.noDebt,
+    callNotYet: t.auth.call.notYet,
+    debtUnknown: A.debtUnknown,
     blockedStaff: A.blockedStaff,
     failed: S.deletion.failed,
     devCode: t.auth.code.devCode,

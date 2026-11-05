@@ -14,7 +14,7 @@ import {
 import { OTP } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { and, eq, sql } from "drizzle-orm";
-import type { FastifyRequest, onRequestHookHandler } from "fastify";
+import type { FastifyReply, FastifyRequest, onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod, ZodTypeProvider } from "fastify-type-provider-zod";
 import { authOf } from "../auth/authenticate";
 import type { OtpProvider } from "../auth/otp-provider";
@@ -73,19 +73,27 @@ export const accountRoutes: FastifyPluginAsyncZod<{
 }> = async (app, { authenticate, db, config, provider }) => {
   const lastPoll = new Map<string, number>();
 
+  const replayed = async (key: string) => {
+    const { rows } = await db.execute<{ done: boolean }>(
+      sql`select public.account_deletion_replay(${key}::uuid) as done`,
+    );
+    return rows[0]?.done === true;
+  };
+
   // Повтор удаления после обрыва связи: сессии уже нет — ответ по ключу
   // (его знает только приложение, сделавшее запрос), иначе обычный вход.
+  // Два запроса одновременно (ревью цикла 9): первый погасил сессию, пока
+  // второй шёл ко входу, — второй тоже отвечает повтором, а не 401.
   const authenticateOrReplay: onRequestHookHandler = async function (request, reply) {
     const key = request.method === "DELETE" ? keyOf(request) : null;
-    if (key !== null) {
-      const { rows } = await db.execute<{ done: boolean }>(
-        sql`select public.account_deletion_replay(${key}::uuid) as done`,
-      );
-      if (rows[0]?.done === true) {
-        return reply.code(200).send({ deleted: true, replay: true });
-      }
+    const replay = () => reply.code(200).send({ deleted: true, replay: true });
+    if (key !== null && (await replayed(key))) return replay();
+    try {
+      return await authenticate.call(this, request, reply, () => {});
+    } catch (error) {
+      if (key !== null && (await replayed(key))) return replay();
+      throw error;
     }
-    return authenticate.call(this, request, reply, () => {});
   };
 
   await app.register(async (scope) => {
@@ -110,12 +118,13 @@ export const accountRoutes: FastifyPluginAsyncZod<{
       async (request) =>
         request
           .withRls(async (tx) => {
-            const { rows } = await tx.execute<{ r: { blocked: string | null; debts: unknown[] } }>(
-              sql`select public.client_account_deletion_info() as r`,
-            );
-            const r = rows[0]?.r ?? { blocked: null, debts: [] };
+            const { rows } = await tx.execute<{
+              r: { blocked: string | null; debtsKnown: boolean; debts: unknown[] };
+            }>(sql`select public.client_account_deletion_info() as r`);
+            const r = rows[0]?.r ?? { blocked: null, debtsKnown: false, debts: [] };
             return {
               blocked: r.blocked === "staff" ? ("staff" as const) : null,
+              debtsKnown: r.debtsKnown === true,
               debts: (r.debts as Record<string, unknown>[]).map((d) => ({
                 store: String(d.store),
                 contracts: Number(d.contracts),
@@ -222,88 +231,100 @@ export const accountRoutes: FastifyPluginAsyncZod<{
         if (key === null) {
           throw new ApiError(400, "account.idempotency_required", A.idempotencyRequired);
         }
-        const { otpId, code } = request.body;
-        const userId = authOf(request).userId;
-        const invalid = () => new ApiError(400, "account.code_invalid", A.codeInvalid);
-        const [row] = await db
-          .select({
-            purpose: otpCodes.purpose,
-            context: otpCodes.context,
-            codeHash: otpCodes.codeHash,
-            consumedAt: otpCodes.consumedAt,
-            expired: sql<boolean>`${otpCodes.expiresAt} <= now()`,
-          })
-          .from(otpCodes)
-          .where(eq(otpCodes.id, otpId));
-        const context = (row?.context ?? {}) as { userId?: string; checkId?: string };
-        if (
-          row === undefined ||
-          row.purpose !== "account_delete" ||
-          context.userId !== userId ||
-          row.consumedAt !== null
-        ) {
-          throw invalid();
+        try {
+          return await deleteAccount(request, reply, key);
+        } catch (error) {
+          // Первый запрос с этим ключом успел удалить (гонка двух запросов) —
+          // повтор, а не «код не подходит».
+          if (await replayed(key)) return { deleted: true as const, replay: true };
+          throw error;
         }
-        if (row.expired) throw new ApiError(400, "account.code_expired", A.codeExpired);
-        if (context.checkId) {
-          if (provider.method !== "call") throw invalid();
-          const now = Date.now();
-          const last = lastPoll.get(otpId);
-          if (last !== undefined && now - last < CALL_POLL_INTERVAL_MS) {
-            reply.code(202);
-            return { status: "waiting" as const, retryInSec: CALL_RETRY_SEC };
-          }
-          lastPoll.set(otpId, now);
-          if (lastPoll.size > 10_000) lastPoll.clear();
-          const status = await provider.status(context.checkId);
-          if (status === "waiting") {
-            reply.code(202);
-            return { status: "waiting" as const, retryInSec: CALL_RETRY_SEC };
-          }
-          if (status === "expired") {
-            await db.update(otpCodes).set({ consumedAt: sql`now()` }).where(eq(otpCodes.id, otpId));
-            throw new ApiError(400, "account.code_expired", A.codeExpired);
-          }
-          if (status === "provider_error") {
-            throw new ApiError(503, "account.provider_unavailable", A.providerUnavailable);
-          }
-          lastPoll.delete(otpId);
-        } else {
-          if (code === undefined) throw new ApiError(400, "account.code_wrong", A.codeWrong);
-          // Попытка засчитывается до сравнения одним UPDATE (как подпись договора).
-          const counted = await db
-            .update(otpCodes)
-            .set({ attempts: sql`${otpCodes.attempts} + 1` })
-            .where(
-              and(
-                eq(otpCodes.id, otpId),
-                sql`${otpCodes.attempts} < ${OTP.maxAttempts}`,
-                sql`${otpCodes.consumedAt} is null`,
-              ),
-            )
-            .returning({ attempts: otpCodes.attempts });
-          if (counted.length === 0) throw invalid();
-          const expected = Buffer.from(row.codeHash);
-          const given = Buffer.from(otpCodeHash(config.OTP_SECRET, otpId, code));
-          if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
-            if ((counted[0]?.attempts ?? 0) >= OTP.maxAttempts) {
-              await db
-                .update(otpCodes)
-                .set({ consumedAt: sql`now()` })
-                .where(eq(otpCodes.id, otpId));
-            }
-            throw new ApiError(400, "account.code_wrong", A.codeWrong);
-          }
-        }
-        return request
-          .withRls(async (tx) => {
-            const { rows } = await tx.execute<{ r: { replay: boolean } }>(
-              sql`select public.client_account_delete(${otpId}::uuid, ${key}::uuid, ${request.ip}::inet) as r`,
-            );
-            return { deleted: true as const, replay: rows[0]?.r.replay === true };
-          })
-          .catch(rethrow);
       },
     );
   });
+
+  async function deleteAccount(
+    request: FastifyRequest<{ Body: { otpId: string; code?: string | undefined } }>,
+    reply: FastifyReply,
+    key: string,
+  ) {
+    const { otpId, code } = request.body;
+    const userId = authOf(request).userId;
+    const invalid = () => new ApiError(400, "account.code_invalid", A.codeInvalid);
+    const [row] = await db
+      .select({
+        purpose: otpCodes.purpose,
+        context: otpCodes.context,
+        codeHash: otpCodes.codeHash,
+        consumedAt: otpCodes.consumedAt,
+        expired: sql<boolean>`${otpCodes.expiresAt} <= now()`,
+      })
+      .from(otpCodes)
+      .where(eq(otpCodes.id, otpId));
+    const context = (row?.context ?? {}) as { userId?: string; checkId?: string };
+    if (
+      row === undefined ||
+      row.purpose !== "account_delete" ||
+      context.userId !== userId ||
+      row.consumedAt !== null
+    ) {
+      throw invalid();
+    }
+    if (row.expired) throw new ApiError(400, "account.code_expired", A.codeExpired);
+    if (context.checkId) {
+      if (provider.method !== "call") throw invalid();
+      const now = Date.now();
+      const last = lastPoll.get(otpId);
+      if (last !== undefined && now - last < CALL_POLL_INTERVAL_MS) {
+        reply.code(202);
+        return { status: "waiting" as const, retryInSec: CALL_RETRY_SEC };
+      }
+      lastPoll.set(otpId, now);
+      if (lastPoll.size > 10_000) lastPoll.clear();
+      const status = await provider.status(context.checkId);
+      if (status === "waiting") {
+        reply.code(202);
+        return { status: "waiting" as const, retryInSec: CALL_RETRY_SEC };
+      }
+      if (status === "expired") {
+        await db.update(otpCodes).set({ consumedAt: sql`now()` }).where(eq(otpCodes.id, otpId));
+        throw new ApiError(400, "account.code_expired", A.codeExpired);
+      }
+      if (status === "provider_error") {
+        throw new ApiError(503, "account.provider_unavailable", A.providerUnavailable);
+      }
+      lastPoll.delete(otpId);
+    } else {
+      if (code === undefined) throw new ApiError(400, "account.code_wrong", A.codeWrong);
+      // Попытка засчитывается до сравнения одним UPDATE (как подпись договора).
+      const counted = await db
+        .update(otpCodes)
+        .set({ attempts: sql`${otpCodes.attempts} + 1` })
+        .where(
+          and(
+            eq(otpCodes.id, otpId),
+            sql`${otpCodes.attempts} < ${OTP.maxAttempts}`,
+            sql`${otpCodes.consumedAt} is null`,
+          ),
+        )
+        .returning({ attempts: otpCodes.attempts });
+      if (counted.length === 0) throw invalid();
+      const expected = Buffer.from(row.codeHash);
+      const given = Buffer.from(otpCodeHash(config.OTP_SECRET, otpId, code));
+      if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
+        if ((counted[0]?.attempts ?? 0) >= OTP.maxAttempts) {
+          await db.update(otpCodes).set({ consumedAt: sql`now()` }).where(eq(otpCodes.id, otpId));
+        }
+        throw new ApiError(400, "account.code_wrong", A.codeWrong);
+      }
+    }
+    return request
+      .withRls(async (tx) => {
+        const { rows } = await tx.execute<{ r: { replay: boolean } }>(
+          sql`select public.client_account_delete(${otpId}::uuid, ${key}::uuid, ${request.ip}::inet) as r`,
+        );
+        return { deleted: true as const, replay: rows[0]?.r.replay === true };
+      })
+      .catch(rethrow);
+  }
 };

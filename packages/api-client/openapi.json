@@ -4775,6 +4775,9 @@
                         }
                       ]
                     },
+                    "debtsKnown": {
+                      "type": "boolean"
+                    },
                     "debts": {
                       "type": "array",
                       "items": {
@@ -4811,6 +4814,7 @@
                   },
                   "required": [
                     "blocked",
+                    "debtsKnown",
                     "debts"
                   ],
                   "additionalProperties": false

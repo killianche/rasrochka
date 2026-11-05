@@ -119,7 +119,7 @@ function DeleteFlow({ info }: { info: DeletionInfo }) {
           </AppText>
         </Card>
       ) : (
-        <AppText tone="mute">{A.noDebt}</AppText>
+        <AppText tone="mute">{info.debtsKnown ? A.noDebt : A.debtUnknown}</AppText>
       )}
       <AppText tone="mute">{A.again}</AppText>
       {c === undefined ? (

@@ -1535,6 +1535,7 @@ export type GetAccountDeletionResponses = {
      */
     200: {
         blocked: 'staff' | null;
+        debtsKnown: boolean;
         debts: Array<{
             store: string;
             contracts: number;

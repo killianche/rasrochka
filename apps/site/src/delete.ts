@@ -54,7 +54,17 @@ $("step-phone").addEventListener("submit", async (e) => {
   e.preventDefault();
   try {
     login = (await api("POST", "/auth/otp/start", { phone: $("phone").value })).json;
-    $("login-sent").textContent = login.devCode ? `${T.devCode} ${login.devCode}` : "";
+    // Вход по звонку (провайдер «звонок», ревью цикла 9): номер для звонка, кода нет.
+    const call = login.method === "call";
+    $("login-sent").textContent = call
+      ? fill(T.callTo, { phone: String(login.callPhonePretty) })
+      : login.devCode
+        ? `${T.devCode} ${login.devCode}`
+        : "";
+    $("login-code").required = !call;
+    $("login-code").hidden = call;
+    const label = document.querySelector<HTMLElement>('label[for="login-code"]');
+    if (label) label.hidden = call;
     show("step-login");
   } catch (err) {
     fail((err as Error).message);
@@ -64,11 +74,16 @@ $("step-phone").addEventListener("submit", async (e) => {
 $("step-login").addEventListener("submit", async (e) => {
   e.preventDefault();
   try {
-    const { json } = await api("POST", "/auth/otp/verify", {
+    const { status, json } = await api("POST", "/auth/otp/verify", {
       otpId: login.otpId,
-      code: $("login-code").value.trim(),
+      ...(login.method === "call" ? {} : { code: $("login-code").value.trim() }),
       app: "client",
     });
+    // 202 — звонка ещё нет: не вход, а «позвоните и нажмите ещё раз».
+    if (status === 202) {
+      fail(T.callNotYet);
+      return;
+    }
     token = String(json.accessToken);
     const info = (await api("GET", "/me/deletion")).json;
     const box = $("debts");
@@ -82,7 +97,7 @@ $("step-login").addEventListener("submit", async (e) => {
       line(T.blockedStaff);
       $("get-code").hidden = true;
     } else if ((info.debts as Json[]).length === 0) {
-      line(T.noDebt);
+      line(info.debtsKnown === true ? T.noDebt : T.debtUnknown);
     } else {
       line(T.debtTitle, "h2");
       for (const d of info.debts as Json[]) {
@@ -111,6 +126,8 @@ $("get-code").addEventListener("click", async () => {
         : `${fill(T.codeSent, { phone: String(d.phoneMasked) })}${d.devCode ? ` · ${T.devCode} ${d.devCode}` : ""}`;
     $("delete-code").required = d.method === "code";
     $("delete-code").hidden = d.method !== "code";
+    const label = document.querySelector<HTMLElement>('label[for="delete-code"]');
+    if (label) label.hidden = d.method !== "code";
     show("step-code");
   } catch (err) {
     fail((err as Error).message);
@@ -128,7 +145,10 @@ $("step-code").addEventListener("submit", async (e) => {
       { otpId: deletion.otpId, ...(deletion.method === "code" ? { code } : {}) },
       { "idempotency-key": key },
     );
-    if (status === 202) return;
+    if (status === 202) {
+      fail(T.callNotYet);
+      return;
+    }
     token = null;
     show("step-done");
   } catch (err) {
