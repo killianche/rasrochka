@@ -12,20 +12,23 @@ C = sys.argv[2] if len(sys.argv) > 2 else "https://rasrochka-klient.217-177-75-6
 
 # Ссылка входа → что должно быть на первом экране и какие разделы пройти.
 CABINET = {
-    "owner-electronics": ("Сегодня", ["/contracts", "/clients", "/cash", "/staff"]),
+    # Цикл 8: «Просят отсрочку» (E1.10) — после ночного сброса заявление Цечоева открыто.
+    "owner-electronics": ("Просят отсрочку", ["/contracts", "/clients", "/cash", "/staff"]),
     "seller": ("магазин", []),
     "cashier": ("Сегодня", ["/contracts", "/cash"]),
     "viewer": ("Сегодня", ["/contracts", "/clients"]),
     "owner-furniture": ("Сегодня", ["/contracts"]),
     "owner-review": ("проверке", []),
-    "owner-big": ("С кого начинать", ["/contracts", "/cash"]),
+    "owner-big": ("Просят отсрочку", ["/contracts", "/cash"]),
     "new": ("магазин", []),
     "invited": ("пригласили", []),
-    "admin": ("Магазины", []),
+    # «Люди» и аудит (1.20, цикл 8).
+    "admin": ("Магазины", ["/admin/people", "/admin/audit"]),
 }
 CLIENT = {
     "buyer": "Рассрочки",
-    "buyer-overdue": "Рассрочки",
+    # «Мне сейчас трудно платить» в плашке просрочки (E1.10).
+    "buyer-overdue": "Мне сейчас трудно платить",
     "buyer-two-stores": "Рассрочки",
     "buyer-closed": "Все рассрочки оплачены",
     # Новый человек без рассрочек: пустой экран; один запрос API штатно отвечает 403.

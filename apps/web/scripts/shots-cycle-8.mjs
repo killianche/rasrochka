@@ -66,6 +66,7 @@ async function tap(p, sel) {
 const button = (n) => `::-p-aria([name="${n}"][role="button"])`;
 
 try {
+  if (process.env.PART === "big") throw new Error("SKIP");
   // 1. Покупатель: просрочка → «трудно» → заявление.
   const buyer = await tab(390);
   await buyer.goto(`${C}/demo/buyer-overdue`, { waitUntil: "networkidle0" });
@@ -166,15 +167,15 @@ try {
   await waitText(owner, "Отказать в отсрочке");
   await tap(owner, '::-p-aria([name="Магазин просит позвонить и договориться"][role="radio"])');
   await shot(owner, "review8-32-decline-dialog-390");
-  await tap(owner, "xpath/.//*[@role='dialog']//button[@type='submit']");
+  await tap(owner, "xpath/.//dialog//button[@type='submit']");
   await waitText(owner, "Покупатель увидит ответ в приложении");
   await tap(owner, button("Готово"));
   await sleep(800);
   await tap(owner, button("Отметить просрочку"));
   await waitText(owner, "Причина — обязательно");
-  const reason = await owner.waitForSelector("xpath/.//*[@role='dialog']//textarea");
+  const reason = await owner.waitForSelector("xpath/.//dialog//textarea");
   await reason.type("Задержали зарплату, обещал оплатить 20-го");
-  await tap(owner, "xpath/.//*[@role='dialog']//button[@type='submit']");
+  await tap(owner, "xpath/.//dialog//button[@type='submit']");
   await waitText(owner, "Трудности");
   await shot(owner, "review8-33-card-marked-390");
 
@@ -182,14 +183,34 @@ try {
   const big = await tab(1440);
   await big.goto(`${K}/demo/owner-big`, { waitUntil: "networkidle0" });
   await big.goto(`${K}/today`, { waitUntil: "networkidle0" });
+  // Блок «Просят отсрочку»; метка в очереди — если должник в первых строках очереди.
   await waitText(big, "Просят отсрочку");
-  await waitText(big, "просит отсрочку");
   await shot(big, "review8-40-big-today-1440-light");
+  facts.bigBlock = await big.evaluate(
+    () =>
+      [...document.querySelectorAll("section")]
+        .find((s) => s.innerText.startsWith("Просят отсрочку"))
+        ?.innerText.slice(0, 400) ?? "",
+  );
   await big.browserContext().close();
 } catch (e) {
-  facts.errors.push(`СБОЙ: ${e.message}`);
-  console.error(e);
-} finally {
-  writeFileSync(`${OUT}/facts.json`, JSON.stringify(facts, null, 1));
+  if (e.message !== "SKIP") {
+    facts.errors.push(`СБОЙ: ${e.message}`);
+    console.error(e);
+  }
+}
+if (process.env.PART === "big") {
+  const big = await tab(1440);
+  await big.goto(`${K}/demo/owner-big`, { waitUntil: "networkidle0" });
+  await big.goto(`${K}/today`, { waitUntil: "networkidle0" });
+  await waitText(big, "Просят отсрочку");
+  await shot(big, "review8-40-big-today-1440-light");
+  await big.browserContext().close();
+}
+{
+  writeFileSync(
+    `${OUT}/facts${process.env.PART ? `-${process.env.PART}` : ""}.json`,
+    JSON.stringify(facts, null, 1),
+  );
   await browser.close();
 }
