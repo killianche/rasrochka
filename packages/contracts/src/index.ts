@@ -4,6 +4,7 @@ export * from "./account";
 export * from "./admin";
 export * from "./auth";
 export * from "./client";
+export * from "./client-mark";
 export * from "./clients";
 export * from "./contracts";
 export * from "./errors";

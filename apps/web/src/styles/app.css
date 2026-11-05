@@ -153,6 +153,11 @@
   --spacing-icon: var(--size-icon);
   --spacing-icon-sm: var(--size-icon-small);
   --spacing-icon-md: var(--size-icon-medium);
+  --spacing-mark: var(--size-mark);
+  --spacing-mark-sm: var(--size-mark-small);
+  --spacing-mark-stop: var(--size-mark-stop);
+  --spacing-mark-stop-sm: var(--size-mark-stop-small);
+  --spacing-mark-popover: var(--size-mark-popover);
 
   --text-display: var(--font-size-display);
   --text-display--line-height: var(--line-height-display);

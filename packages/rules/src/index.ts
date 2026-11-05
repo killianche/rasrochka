@@ -1,6 +1,7 @@
 export * from "./account";
 export * from "./business-time";
 export * from "./client";
+export * from "./client-mark";
 export * from "./collections";
 export * from "./contracts";
 export * from "./hardship";

@@ -5,6 +5,7 @@
 import { ACCOUNT_DELETION } from "./account";
 import { BUSINESS_TIME } from "./business-time";
 import { CLIENT, CLIENT_ACTIONS } from "./client";
+import { CLIENT_LETTER, CLIENT_STOP } from "./client-mark";
 import { COLLECTIONS } from "./collections";
 import { CONTRACTS } from "./contracts";
 import {
@@ -53,5 +54,6 @@ export function sqlRules() {
     delinquency: { ...DELINQUENCY, marks: DELINQUENCY_MARKS },
     reminders: { ...REMINDERS, channels: REMINDER_CHANNELS },
     accountDeletion: ACCOUNT_DELETION,
+    clientMark: { letter: CLIENT_LETTER, stop: CLIENT_STOP },
   };
 }

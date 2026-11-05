@@ -846,3 +846,49 @@
   1440: нет прокрутки вбок, все поля одной высоты, поле не за краем, шрифт
   ≥ 16; код выхода 1 — нарушение).
 - **Тексты:** `t.common.optional`, `t.common.pickDate`, `t.native.fields`.
+
+## Метка клиента и «Не оформлять» (цикл 10, D-090, D-091)
+
+- **Правило буквы:** `packages/core/src/rating/letter.ts` (`clientLetter`,
+  `LETTER_RANK`, `LETTER_TONE`) — из рейтинга v2 (`score.ts`) и его фактов;
+  пороги — `packages/rules/src/client-mark.ts` (`CLIENT_LETTER`,
+  `CLIENT_LETTER_ORDER`, `CLIENT_STOP`, `stopNeedsComment`); в базе —
+  `app_rule('clientMark')`.
+- **Тексты:** `t.clientMark` (`packages/texts/src/ru/clientMark.ts`): буквы,
+  легенда, причины, «Не оформлять», предупреждение в мастере договора, блок
+  покупателя; ошибки — `t.api.clients.stopInvalid`, `t.api.contracts.clientStop`;
+  права — `t.domain.action["clients.stop"]`, `["contracts.overrideStop"]`.
+- **Цвета:** тона `packages/tokens/src/tones.ts` (`good` — А, `warning` — Б,
+  `danger` — В, `neutral` — Н, `stop` — ■), размеры знака — `size.mark*`.
+- **Права:** `clients.stop`, `contracts.overrideStop` (владелец) —
+  `packages/rules/src/permissions.ts`.
+- **База:** миграция `db/migrations/0041_client_stop.sql` — таблица
+  `org_client_stops` (RLS: только кабинет своего магазина), `org_client_stop_set`,
+  `org_client_stop_clear` (аудит `client.stop_set` / `client.stop_clear`, только
+  код причины), страж-триггер, `app_client_stop_guard` в `create_contract_draft`
+  и `update_contract_draft` (событие договора `contract.stop_override`).
+- **API:** факты одним запросом на список — `apps/api/src/clients/marks.ts`
+  (`loadMarks`, `markOf`); поле `mark` в `GET /v1/org/clients` (фильтр
+  `letter`, сортировка `sort=letter`, счётчики `letters`), `GET /v1/org/clients/:id`,
+  `GET /v1/org/contracts` и `/:id` (`client.mark`), `GET /v1/org/today`
+  (очереди и «я оплатил»), `GET /v1/org/hardship` (`clientMark`);
+  `PUT` / `DELETE /v1/org/clients/:id/stop`; покупателю — `GET /v1/me/marks`
+  (без отметки). Схемы — `packages/contracts/src/client-mark.ts`.
+- **Веб:** компонент `apps/web/src/components/client-mark.tsx` (`ClientMark` —
+  по касанию и наведению пояснение; `interactive={false}` внутри другой ссылки
+  или кнопки; `LetterDot`, `MarkLegend`); где стоит — список клиентов (фильтр,
+  «Сначала трудные», легенда), карточка клиента (`features/clients/client-stop.tsx`:
+  «Как платит», «Не оформлять» с окном причины), карточка и список договоров,
+  «Сегодня» (очередь, ждём сегодня, «я оплатил»), «Просят отсрочку», мастер
+  договора (поиск клиента, выбранный клиент, предупреждение ■).
+- **Приложения:** `packages/ui-native/src/rasrochka/ClientMark.tsx`; покупатель —
+  «Как вы платите» в профиле (`apps/client/app/(tabs)/profile.tsx`,
+  `marksQuery`). Бизнес-приложения с клиентами пока нет — компонент готов.
+- **Демо:** `apps/api/scripts/demo-seed.ts` (`seedMarks`) — в «Электронике»,
+  «Мебели» и «Большом магазине» клиенты А, Б, В, Н и ■; «Дом и уют» на проверке —
+  договоров в нём нет.
+- **Тесты:** `packages/core/test/letter.test.ts` (9 типовых клиентов 05 §4.2 и
+  свойства), `apps/api/test/client-mark.test.ts` (права, RLS, запись мимо функций,
+  покупатель не видит отметку, договор только владельцу с причиной),
+  `apps/web/src/components/client-mark.test.tsx`,
+  `packages/tokens/src/tones.test.ts` (контраст тонов).

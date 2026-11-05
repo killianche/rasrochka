@@ -288,6 +288,13 @@
       "when": 1793855268237,
       "tag": "0040_balance_guard_scale",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1793868856373,
+      "tag": "0041_client_stop",
+      "breakpoints": true
     }
   ]
 }

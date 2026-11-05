@@ -17,6 +17,7 @@ import {
   type ListMyContractsResponse,
   type ListMyPaymentsResponse,
   listMyContracts,
+  listMyMarks,
   listMyPayments,
   requestMyHardship,
   startAccountDeletion,
@@ -37,6 +38,7 @@ export const keys = {
   contracts: ["me", "contracts"] as const,
   contract: (id: string) => ["me", "contracts", id] as const,
   payments: ["me", "payments"] as const,
+  marks: ["me", "marks"] as const,
 };
 
 export const identityQuery = () =>
@@ -55,6 +57,13 @@ export const contractQuery = (id: string) =>
   queryOptions({
     queryKey: keys.contract(id),
     queryFn: ({ signal }) => unwrap(getMyContract({ path: { id }, signal, throwOnError: false })),
+  });
+
+/** «Как вы платите» (цикл 10, 05 §4.1): своя буква по каждому магазину. */
+export const marksQuery = () =>
+  queryOptions({
+    queryKey: keys.marks,
+    queryFn: ({ signal }) => unwrap(listMyMarks({ signal, throwOnError: false })),
   });
 
 export const paymentsQuery = () =>

@@ -121,6 +121,13 @@ export const size = {
   selectedEdge: 2,
   /** Тонкие края: поле, контурная кнопка, разделитель, край фото. */
   hairline: 1,
+  /** «Метка клиента» (цикл 10): кружок буквы и квадрат «Не оформлять». */
+  mark: 24,
+  markSmall: 20,
+  markStop: 14,
+  markStopSmall: 12,
+  /** Пояснение к метке — не шире. */
+  markPopover: 280,
 } as const;
 
 export type CubicBezier = readonly [number, number, number, number];

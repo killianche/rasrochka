@@ -17,6 +17,7 @@ import {
   saveClientNote,
 } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
+import { ClientMark } from "@/components/client-mark";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
@@ -27,6 +28,7 @@ import { Label } from "@/components/ui/label";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { StatusBadge } from "@/features/contracts/parts";
 import { fullName, initials } from "./client-form";
+import { MarkBlock, StopBlock } from "./client-stop";
 
 /** Адреса разделов — из списка SECTIONS, у них тип string (как в «Товарах»). */
 const CLIENTS_PATH: string = sectionById("clients").path;
@@ -75,7 +77,10 @@ export function ClientCardPage({ id }: { id: string }) {
           {initials(c)}
         </span>
         <div className="flex min-w-0 flex-col gap-xxs">
-          <h1 className="text-title">{fullName(c)}</h1>
+          <h1 className="flex flex-wrap items-center gap-sm text-title">
+            {fullName(c)}
+            <ClientMark mark={c.mark} />
+          </h1>
           <p className="text-body text-mute">{t.clients.card.since(formatDate(c.createdAt))}</p>
         </div>
       </header>
@@ -102,6 +107,9 @@ export function ClientCardPage({ id }: { id: string }) {
         </Fact>
         <PassportFact id={c.id} masked={c.passportMasked} own={c.createdHere} />
       </dl>
+
+      <MarkBlock mark={c.mark} />
+      <StopBlock client={c} />
 
       <NoteBlock id={c.id} note={c.note} />
 

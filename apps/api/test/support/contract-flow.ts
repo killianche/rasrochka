@@ -15,7 +15,7 @@ import {
 } from "./business";
 import type { TestDatabase } from "./database";
 
-type Method = "GET" | "POST" | "PUT";
+type Method = "GET" | "POST" | "PUT" | "DELETE";
 
 export const key = () => ({ "idempotency-key": randomUUID() });
 

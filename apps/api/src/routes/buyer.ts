@@ -12,6 +12,7 @@
 //   POST /v1/me/contracts/:id/payment-claims      «я оплатил» — routes/payments.ts
 
 import {
+  buyerMarksResponseSchema,
   clientConfirmBodySchema,
   clientConfirmResponseSchema,
   clientContractCardSchema,
@@ -32,6 +33,7 @@ import { sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod, ZodTypeProvider } from "fastify-type-provider-zod";
 import { authOf } from "../auth/authenticate";
+import { loadMarks } from "../clients/marks";
 import type { Config } from "../config";
 import { markupShareBp } from "../contracts/pricing";
 import { sqlState } from "../db/sql-state";
@@ -179,6 +181,48 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
                 sql`select public.client_contracts() as r`,
               );
               return utc(rows[0]?.r) as never;
+            })
+            .catch(rethrow),
+      );
+
+      // «Как вы платите» (цикл 10, 05 §4.1): своя буква и причины по каждому
+      // магазину. Отметки магазина «Не оформлять» здесь нет и быть не может:
+      // её таблица кабинету только своего магазина (RLS 0041), здесь — withStop: false.
+      v.get(
+        "/me/marks",
+        {
+          schema: {
+            operationId: "listMyMarks",
+            tags: ["client"],
+            summary: "Своя буква по каждому магазину, где есть рассрочка",
+            security: BEARER,
+            response: { 200: buyerMarksResponseSchema, ...errors },
+          },
+        },
+        async (request) =>
+          request
+            .withRls(async (tx) => {
+              const { rows } = await tx.execute<{ r: Json; person: string | null }>(
+                sql`select public.client_contracts() as r, public.app_person() as person`,
+              );
+              const person = rows[0]?.person ?? null;
+              const list = ((rows[0]?.r?.contracts as Json[] | undefined) ?? []) as Json[];
+              const stores = new Map<string, string>();
+              for (const c of list) {
+                const store = c.store as { id: string; name: string } | undefined;
+                if (store) stores.set(store.id, store.name);
+              }
+              const items = [];
+              if (person !== null) {
+                for (const [orgId, orgName] of stores) {
+                  const mark = (await loadMarks(tx, orgId, [person], { withStop: false })).get(
+                    person,
+                  );
+                  if (mark)
+                    items.push({ orgId, orgName, letter: mark.letter, reasons: mark.reasons });
+                }
+              }
+              return { items };
             })
             .catch(rethrow),
       );

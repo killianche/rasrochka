@@ -8,6 +8,7 @@ import { api } from "./ru/api";
 import { auth } from "./ru/auth";
 import { buyer } from "./ru/buyer";
 import { calculator } from "./ru/calculator";
+import { clientMark } from "./ru/clientMark";
 import { clients } from "./ru/clients";
 import { common } from "./ru/common";
 import { contracts } from "./ru/contracts";
@@ -32,8 +33,11 @@ import { site } from "./ru/site";
 import { staff } from "./ru/staff";
 import { states } from "./ru/states";
 import { tariffs } from "./ru/tariffs";
+import { visual } from "./ru/visual";
 
 export const ru = {
+  clientMark,
+  visual,
   common,
   account,
   legal,

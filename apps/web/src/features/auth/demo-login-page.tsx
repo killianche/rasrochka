@@ -14,7 +14,7 @@ import { DEMO_WHO_KEY } from "./demo-who";
 
 type Who = Parameters<typeof demoSignIn>[0];
 
-export function DemoLoginPage({ who }: { who: string }) {
+export function DemoLoginPage({ who, to }: { who: string; to?: string }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [error, setError] = useState<unknown>(null);
@@ -27,14 +27,19 @@ export function DemoLoginPage({ who }: { who: string }) {
     started.current = attempt;
     setError(null);
     // Роль проверяет сервер: неизвестная — 400 и экран ошибки.
-    demoSignIn(who as Who)
-      .then(async (next) => {
+    demoSignIn(who as Who, to)
+      .then(async ({ next, to: dest }) => {
         localStorage.setItem(DEMO_WHO_KEY, who);
         queryClient.clear();
+        // Путь проверил сервер: только внутренний (apps/api/src/demo/link.ts).
+        if (dest && next !== "register") {
+          await navigate({ href: dest, replace: true });
+          return;
+        }
         await navigate({ to: next === "register" ? "/register" : "/", replace: true });
       })
       .catch(setError);
-  }, [attempt, who, queryClient, navigate]);
+  }, [attempt, who, to, queryClient, navigate]);
 
   return (
     <AuthLayout>

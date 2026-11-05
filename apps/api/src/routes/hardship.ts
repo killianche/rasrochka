@@ -31,6 +31,7 @@ import { sql } from "drizzle-orm";
 import type { FastifyRequest, onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod, ZodTypeProvider } from "fastify-type-provider-zod";
 import { authOf } from "../auth/authenticate";
+import { loadMarks, NO_MARK } from "../clients/marks";
 import { sqlState } from "../db/sql-state";
 import { clientContractNotFound, requireClient, requireIdentity } from "../http/client";
 import { ApiError, errorResponseSchema } from "../http/errors";
@@ -242,12 +243,21 @@ export const hardshipRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHook
               sql`select public.org_hardship_requests() as j`,
             );
             const j = rows[0]?.j ?? {};
-            const items = ((j.items as Json[] | undefined) ?? []).map((r) => {
+            const raw = (j.items as Json[] | undefined) ?? [];
+            // Буква клиента (цикл 10): люди заявлений — одним запросом фактов.
+            const { rows: owners } = await tx.execute<{ id: string; person_id: string }>(
+              sql`select c.id, c.person_id from public.contracts c
+                   where c.id = any(${`{${raw.map((r) => String(r.contractId)).join(",")}}`}::uuid[])`,
+            );
+            const personOf = new Map(owners.map((o) => [String(o.id), String(o.person_id)]));
+            const marks = await loadMarks(tx, null, [...personOf.values()]);
+            const items = raw.map((r) => {
               const h = toHardship(r);
               return {
                 ...h,
                 number: String(r.number),
                 clientName: clientName(r),
+                clientMark: marks.get(personOf.get(String(r.contractId)) ?? "") ?? NO_MARK,
                 overdueKop: num(r.overdueKop),
                 overdueDays: num(r.overdueDays),
                 remainingKop: num(r.remainingKop),

@@ -2,6 +2,7 @@
 // маской «•••• ••3456»; целиком — отдельным запросом с записью в аудит.
 import { CLIENTS } from "@rasrochka/rules";
 import { z } from "zod";
+import { clientMarkSchema } from "./client-mark";
 
 const phone = z.string().min(1).max(32).meta({
   description: "Мобильный номер клиента в любой записи: +7 928 …, 8 928 …",
@@ -49,6 +50,10 @@ export const clientLinkBodySchema = z.object({
 
 export const clientListQuerySchema = z.object({
   q: z.string().max(100).optional(),
+  /** Только эта буква или «stop» — «Не оформлять». */
+  letter: z.enum(["A", "B", "V", "N", "stop"]).optional(),
+  /** «letter» — сначала трудные (В, Б, Н, А), «Не оформлять» — первыми. */
+  sort: z.enum(["name", "letter"]).optional(),
   offset: z.coerce.number().int().min(0).max(10_000).default(0),
 });
 
@@ -63,12 +68,21 @@ const clientBase = {
     .nullable()
     .meta({ description: "«•••• ••3456» или null — паспорта нет" }),
   createdAt: z.iso.datetime({ offset: true }),
+  mark: clientMarkSchema,
 };
 
 export const clientListItemSchema = z.object(clientBase);
 
 export const clientListResponseSchema = z.object({
   items: z.array(clientListItemSchema),
+  /** Сколько клиентов с каждой буквой и с «Не оформлять» (с учётом поиска). */
+  letters: z.object({
+    A: z.int().min(0),
+    B: z.int().min(0),
+    V: z.int().min(0),
+    N: z.int().min(0),
+    stop: z.int().min(0),
+  }),
   total: z.int().min(0),
   pageSize: z.int().min(1),
 });

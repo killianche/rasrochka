@@ -177,6 +177,10 @@ export type DemoBuyerLogin = (typeof DEMO_BUYER_LOGINS)[number];
 
 export const demoLoginBodySchema = z.object({
   who: z.enum([...DEMO_LOGINS, ...DEMO_BUYER_LOGINS]),
+  to: z.string().max(500).optional().meta({
+    description:
+      "Куда открыть после входа: внутренний путь; {contract:Т-000017} и {client:Фамилия} — подставит сервер",
+  }),
 });
 
 export const demoLoginResponseSchema = sessionTokensSchema.extend({
@@ -185,6 +189,9 @@ export const demoLoginResponseSchema = sessionTokensSchema.extend({
   }),
   next: z.enum(["home", "register", "client"]).meta({
     description: "Куда открыть после входа; client — покупатель, приложение покупателя",
+  }),
+  to: z.string().nullable().meta({
+    description: "Проверенный внутренний путь из to; null — не задан или не прошёл проверку",
   }),
 });
 

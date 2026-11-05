@@ -34,6 +34,7 @@ import {
   type CreateClientData,
   type CreateContractDraftData,
   cancelContract,
+  clearClientStop,
   configureApiClient,
   createClient,
   createContractDraft,
@@ -84,6 +85,7 @@ import {
   type InviteStaffData,
   importErrorsFile,
   inviteStaff,
+  type ListClientsData,
   type ListClientsResponse,
   type ListContractPaymentsResponse,
   type ListContractsData,
@@ -137,11 +139,13 @@ import {
   reversePayment,
   revokePhotoLink,
   revokeStaffInvite,
+  type SetClientStopData,
   type SetPaymentDetailsData,
   type SetStaffRoleData,
   type StartContractConfirmResponse,
   type StartOtpResponse,
   secondStepDemoCode,
+  setClientStop,
   setContractDelinquency,
   setContractGuarantor,
   setPaymentDetails,
@@ -332,9 +336,15 @@ export async function demoTotpCode(): Promise<{ code: string; expiresInSec: numb
  * Только демо: войти за выдуманного человека по ссылке /demo/<кто>. Прежний
  * вход этой вкладки закрывается. Возвращает, куда открыть кабинет.
  */
-export async function demoSignIn(who: DemoLoginData["body"]["who"]): Promise<"home" | "register"> {
+/** Вход по демо-ссылке; `to` — путь после входа, проверяет и дополняет сервер (цикл 10). */
+export async function demoSignIn(
+  who: DemoLoginData["body"]["who"],
+  to?: string,
+): Promise<{ next: "home" | "register"; to: string | null }> {
   await signOut();
-  const result = await unwrap(demoLogin({ body: { who }, throwOnError: false }));
+  const result = await unwrap(
+    demoLogin({ body: { who, ...(to ? { to } : {}) }, throwOnError: false }),
+  );
   // Ссылка покупателя: его вход — в приложении покупателя, не в кабинете.
   if (result.next === "client") {
     await revoke(result.refreshToken);
@@ -342,7 +352,7 @@ export async function demoSignIn(who: DemoLoginData["body"]["who"]): Promise<"ho
   }
   session.signIn(result);
   session.setOrg(result.orgId);
-  return result.next;
+  return { next: result.next, to: result.to };
 }
 
 /** Отозвать refresh на сервере; без сети — молча (сессия истечёт сама). */
@@ -893,17 +903,33 @@ export type ClientCreateBody = CreateClientData["body"];
 export type PersonLookup = LookupPersonResponse;
 export type PassportFull = RevealClientPassportResponse;
 
-export const clientsKey = (q: string) => ["clients", "list", q] as const;
+export type ClientMark = ClientListItem["mark"];
+export type ClientLetterFilter = NonNullable<NonNullable<ListClientsData["query"]>["letter"]>;
+export type ClientStopBody = SetClientStopData["body"];
+
+/** Фильтр и порядок списка клиентов по букве (цикл 10). */
+export interface ClientListView {
+  letter?: ClientLetterFilter | undefined;
+  sort?: "letter" | undefined;
+}
+
+export const clientsKey = (q: string, v: ClientListView = {}) =>
+  ["clients", "list", q, v.letter ?? null, v.sort ?? null] as const;
 
 /** Список клиентов магазина страницами по CLIENTS.pageSize; поиск — на сервере. */
-export function clientsQueryOptions(q: string) {
+export function clientsQueryOptions(q: string, v: ClientListView = {}) {
   return infiniteQueryOptions({
-    queryKey: clientsKey(q),
+    queryKey: clientsKey(q, v),
     initialPageParam: 0,
     queryFn: ({ pageParam, signal }) =>
       unwrap(
         listClients({
-          query: { offset: pageParam, ...(q === "" ? {} : { q }) },
+          query: {
+            offset: pageParam,
+            ...(q === "" ? {} : { q }),
+            ...(v.letter ? { letter: v.letter } : {}),
+            ...(v.sort ? { sort: v.sort } : {}),
+          },
           signal,
           throwOnError: false,
         }),
@@ -942,6 +968,15 @@ export async function linkExistingClient(
 
 export function revealPassport(id: string): Promise<PassportFull> {
   return unwrap(revealClientPassport({ path: { personId: id }, throwOnError: false }));
+}
+
+/** «Не оформлять» (D-091): поставить с причиной и снять — только владелец. */
+export function setStop(id: string, body: ClientStopBody): Promise<ClientCard> {
+  return unwrap(setClientStop({ path: { personId: id }, body, throwOnError: false }));
+}
+
+export function clearStop(id: string): Promise<ClientCard> {
+  return unwrap(clearClientStop({ path: { personId: id }, throwOnError: false }));
 }
 
 export function saveClientNote(id: string, note: string | null): Promise<ClientCard> {

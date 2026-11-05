@@ -208,7 +208,7 @@ export const authRoutes: FastifyPluginAsyncZod<AuthRoutesOptions> = async (
           },
         },
       },
-      async (request) => service.demoLogin(request.body.who, client(request)),
+      async (request) => service.demoLogin(request.body.who, client(request), request.body.to),
     );
   }
 };

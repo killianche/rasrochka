@@ -41,6 +41,8 @@ export const ORG_ACTIONS = {
   "clients.edit": EDITORS,
   /** Открыть паспорт клиента полностью (запись в журнал, D-074). */
   "clients.passportReveal": EDITORS,
+  /** Поставить и снять «Не оформлять» — с причиной, в журнал (D-091): решение владельца. */
+  "clients.stop": OWNER,
   /** Смотреть договоры, их график, журнал и PDF. */
   "contracts.view": EVERY,
   /**
@@ -75,6 +77,8 @@ export const ORG_ACTIONS = {
   "contracts.markProcrastinator": OWNER,
   /** Оформить клиенту с просрочкой в этом магазине новый договор (HAL-61) — с причиной. */
   "contracts.overrideOverdue": OWNER,
+  /** Оформить договор клиенту с отметкой «Не оформлять» — с причиной (D-091). */
+  "contracts.overrideStop": OWNER,
   /** «Напомнить со своего телефона» (E1.11, D-048): кто работает с деньгами и клиентами. */
   "contracts.remind": TILL,
   /** Принять деньги: первый взнос и платежи по графику (03 §2, D-076). */
@@ -123,12 +127,14 @@ export const ORG_ACTION_NEEDS = {
   "clients.create": "lookup",
   "clients.edit": "write",
   "clients.passportReveal": "passportReveal",
+  "clients.stop": "write",
   "contracts.view": "read",
   "contracts.documents": "read",
   "contracts.create": "write",
   "contracts.sign": "write",
   "contracts.cancel": "write",
   "contracts.overrideOverdue": "write",
+  "contracts.overrideStop": "write",
   "hardship.decide": "write",
   "contracts.markHardship": "write",
   "contracts.markProcrastinator": "write",

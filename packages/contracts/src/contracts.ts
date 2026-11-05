@@ -8,6 +8,7 @@ import {
   DOWN_PAYMENT_METHODS,
 } from "@rasrochka/rules";
 import { z } from "zod";
+import { clientMarkSchema } from "./client-mark";
 import { orgContractHardshipSchema } from "./hardship";
 import { contractOperationSchema } from "./operations";
 import { MONEY_MAX_KOP } from "./tariffs";
@@ -100,7 +101,12 @@ export const contractListItemSchema = z.object({
   id: z.uuid(),
   number: z.string(),
   status: contractStatusSchema,
-  client: z.object({ id: z.uuid(), ...personName, phone: z.string().nullable() }),
+  client: z.object({
+    id: z.uuid(),
+    ...personName,
+    phone: z.string().nullable(),
+    mark: clientMarkSchema,
+  }),
   totalKop: kop,
   downKop: kop,
   remainingKop: kop,
@@ -137,6 +143,7 @@ export const contractCardSchema = z.object({
     ...personName,
     phone: z.string().nullable(),
     passportMasked: z.string().nullable(),
+    mark: clientMarkSchema,
   }),
   tariffId: z.uuid().nullable(),
   tariffName: z.string().nullable(),

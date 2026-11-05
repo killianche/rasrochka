@@ -1339,6 +1339,11 @@
                       "buyer-new",
                       "buyer-delete"
                     ]
+                  },
+                  "to": {
+                    "description": "Куда открыть после входа: внутренний путь; {contract:Т-000017} и {client:Фамилия} — подставит сервер",
+                    "type": "string",
+                    "maxLength": 500
                   }
                 },
                 "required": [
@@ -1393,6 +1398,13 @@
                         "client"
                       ],
                       "description": "Куда открыть после входа; client — покупатель, приложение покупателя"
+                    },
+                    "to": {
+                      "description": "Проверенный внутренний путь из to; null — не задан или не прошёл проверку",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -1401,7 +1413,8 @@
                     "refreshToken",
                     "refreshExpiresAt",
                     "orgId",
-                    "next"
+                    "next",
+                    "to"
                   ],
                   "additionalProperties": false
                 }
@@ -6543,6 +6556,242 @@
                   "required": [
                     "summary",
                     "contracts"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/marks": {
+      "get": {
+        "operationId": "listMyMarks",
+        "summary": "Своя буква по каждому магазину, где есть рассрочка",
+        "tags": [
+          "client"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "orgId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "orgName": {
+                            "type": "string"
+                          },
+                          "letter": {
+                            "type": "string",
+                            "enum": [
+                              "A",
+                              "B",
+                              "V",
+                              "N"
+                            ],
+                            "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                          },
+                          "reasons": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "orgId",
+                          "orgName",
+                          "letter",
+                          "reasons"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
                   ],
                   "additionalProperties": false
                 }
@@ -12179,6 +12428,33 @@
           },
           {
             "schema": {
+              "type": "string",
+              "enum": [
+                "A",
+                "B",
+                "V",
+                "N",
+                "stop"
+              ]
+            },
+            "in": "query",
+            "name": "letter",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "letter"
+              ]
+            },
+            "in": "query",
+            "name": "sort",
+            "required": false
+          },
+          {
+            "schema": {
               "default": 0,
               "type": "integer",
               "minimum": 0,
@@ -12241,6 +12517,80 @@
                             "type": "string",
                             "format": "date-time",
                             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "mark": {
+                            "type": "object",
+                            "properties": {
+                              "letter": {
+                                "type": "string",
+                                "enum": [
+                                  "A",
+                                  "B",
+                                  "V",
+                                  "N"
+                                ],
+                                "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                              },
+                              "reasons": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "stop": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "reason": {
+                                        "type": "string",
+                                        "enum": [
+                                          "unpaid",
+                                          "fraud",
+                                          "documents",
+                                          "conduct",
+                                          "other"
+                                        ]
+                                      },
+                                      "comment": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      },
+                                      "setAt": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                      },
+                                      "setByName": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "reason",
+                                      "comment",
+                                      "setAt",
+                                      "setByName"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "letter",
+                              "reasons",
+                              "stop"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                           }
                         },
                         "required": [
@@ -12250,10 +12600,49 @@
                           "middleName",
                           "phone",
                           "passportMasked",
-                          "createdAt"
+                          "createdAt",
+                          "mark"
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "letters": {
+                      "type": "object",
+                      "properties": {
+                        "A": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "B": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "V": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "N": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "stop": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "A",
+                        "B",
+                        "V",
+                        "N",
+                        "stop"
+                      ],
+                      "additionalProperties": false
                     },
                     "total": {
                       "type": "integer",
@@ -12268,6 +12657,7 @@
                   },
                   "required": [
                     "items",
+                    "letters",
                     "total",
                     "pageSize"
                   ],
@@ -12700,6 +13090,80 @@
                           "format": "date-time",
                           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                         },
+                        "mark": {
+                          "type": "object",
+                          "properties": {
+                            "letter": {
+                              "type": "string",
+                              "enum": [
+                                "A",
+                                "B",
+                                "V",
+                                "N"
+                              ],
+                              "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                            },
+                            "reasons": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "stop": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "unpaid",
+                                        "fraud",
+                                        "documents",
+                                        "conduct",
+                                        "other"
+                                      ]
+                                    },
+                                    "comment": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "setAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    },
+                                    "setByName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "comment",
+                                    "setAt",
+                                    "setByName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "letter",
+                            "reasons",
+                            "stop"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
+                        },
                         "birthDate": {
                           "anyOf": [
                             {
@@ -12737,6 +13201,7 @@
                         "phone",
                         "passportMasked",
                         "createdAt",
+                        "mark",
                         "birthDate",
                         "address",
                         "note",
@@ -13089,6 +13554,80 @@
                           "format": "date-time",
                           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                         },
+                        "mark": {
+                          "type": "object",
+                          "properties": {
+                            "letter": {
+                              "type": "string",
+                              "enum": [
+                                "A",
+                                "B",
+                                "V",
+                                "N"
+                              ],
+                              "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                            },
+                            "reasons": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "stop": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "unpaid",
+                                        "fraud",
+                                        "documents",
+                                        "conduct",
+                                        "other"
+                                      ]
+                                    },
+                                    "comment": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "setAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    },
+                                    "setByName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "comment",
+                                    "setAt",
+                                    "setByName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "letter",
+                            "reasons",
+                            "stop"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
+                        },
                         "birthDate": {
                           "anyOf": [
                             {
@@ -13126,6 +13665,7 @@
                         "phone",
                         "passportMasked",
                         "createdAt",
+                        "mark",
                         "birthDate",
                         "address",
                         "note",
@@ -13443,6 +13983,80 @@
                       "format": "date-time",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                     },
+                    "mark": {
+                      "type": "object",
+                      "properties": {
+                        "letter": {
+                          "type": "string",
+                          "enum": [
+                            "A",
+                            "B",
+                            "V",
+                            "N"
+                          ],
+                          "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                        },
+                        "reasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "stop": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "unpaid",
+                                    "fraud",
+                                    "documents",
+                                    "conduct",
+                                    "other"
+                                  ]
+                                },
+                                "comment": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "setAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                },
+                                "setByName": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "reason",
+                                "comment",
+                                "setAt",
+                                "setByName"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "letter",
+                        "reasons",
+                        "stop"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
+                    },
                     "birthDate": {
                       "anyOf": [
                         {
@@ -13480,6 +14094,7 @@
                     "phone",
                     "passportMasked",
                     "createdAt",
+                    "mark",
                     "birthDate",
                     "address",
                     "note",
@@ -13815,6 +14430,80 @@
                       "format": "date-time",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                     },
+                    "mark": {
+                      "type": "object",
+                      "properties": {
+                        "letter": {
+                          "type": "string",
+                          "enum": [
+                            "A",
+                            "B",
+                            "V",
+                            "N"
+                          ],
+                          "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                        },
+                        "reasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "stop": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "unpaid",
+                                    "fraud",
+                                    "documents",
+                                    "conduct",
+                                    "other"
+                                  ]
+                                },
+                                "comment": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "setAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                },
+                                "setByName": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "reason",
+                                "comment",
+                                "setAt",
+                                "setByName"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "letter",
+                        "reasons",
+                        "stop"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
+                    },
                     "birthDate": {
                       "anyOf": [
                         {
@@ -13852,6 +14541,887 @@
                     "phone",
                     "passportMasked",
                     "createdAt",
+                    "mark",
+                    "birthDate",
+                    "address",
+                    "note",
+                    "createdHere"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/org/clients/{personId}/stop": {
+      "put": {
+        "operationId": "setClientStop",
+        "summary": "Отметка магазина «Не оформлять» — с причиной; видна только сотрудникам магазина",
+        "tags": [
+          "clients"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "unpaid",
+                      "fraud",
+                      "documents",
+                      "conduct",
+                      "other"
+                    ]
+                  },
+                  "comment": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "personId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "lastName": {
+                      "type": "string"
+                    },
+                    "firstName": {
+                      "type": "string"
+                    },
+                    "middleName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "phone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "passportMasked": {
+                      "description": "«•••• ••3456» или null — паспорта нет",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "mark": {
+                      "type": "object",
+                      "properties": {
+                        "letter": {
+                          "type": "string",
+                          "enum": [
+                            "A",
+                            "B",
+                            "V",
+                            "N"
+                          ],
+                          "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                        },
+                        "reasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "stop": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "unpaid",
+                                    "fraud",
+                                    "documents",
+                                    "conduct",
+                                    "other"
+                                  ]
+                                },
+                                "comment": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "setAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                },
+                                "setByName": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "reason",
+                                "comment",
+                                "setAt",
+                                "setByName"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "letter",
+                        "reasons",
+                        "stop"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
+                    },
+                    "birthDate": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "address": {
+                      "description": "Только если клиента завёл этот магазин",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "note": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "createdHere": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "lastName",
+                    "firstName",
+                    "middleName",
+                    "phone",
+                    "passportMasked",
+                    "createdAt",
+                    "mark",
+                    "birthDate",
+                    "address",
+                    "note",
+                    "createdHere"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "clearClientStop",
+        "summary": "Снять «Не оформлять»",
+        "tags": [
+          "clients"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "personId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "lastName": {
+                      "type": "string"
+                    },
+                    "firstName": {
+                      "type": "string"
+                    },
+                    "middleName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "phone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "passportMasked": {
+                      "description": "«•••• ••3456» или null — паспорта нет",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "mark": {
+                      "type": "object",
+                      "properties": {
+                        "letter": {
+                          "type": "string",
+                          "enum": [
+                            "A",
+                            "B",
+                            "V",
+                            "N"
+                          ],
+                          "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                        },
+                        "reasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "stop": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "unpaid",
+                                    "fraud",
+                                    "documents",
+                                    "conduct",
+                                    "other"
+                                  ]
+                                },
+                                "comment": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "setAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                },
+                                "setByName": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "reason",
+                                "comment",
+                                "setAt",
+                                "setByName"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "letter",
+                        "reasons",
+                        "stop"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
+                    },
+                    "birthDate": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "address": {
+                      "description": "Только если клиента завёл этот магазин",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "note": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "createdHere": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "lastName",
+                    "firstName",
+                    "middleName",
+                    "phone",
+                    "passportMasked",
+                    "createdAt",
+                    "mark",
                     "birthDate",
                     "address",
                     "note",
@@ -18140,6 +19710,80 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "mark": {
+                                "type": "object",
+                                "properties": {
+                                  "letter": {
+                                    "type": "string",
+                                    "enum": [
+                                      "A",
+                                      "B",
+                                      "V",
+                                      "N"
+                                    ],
+                                    "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                                  },
+                                  "reasons": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "stop": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "reason": {
+                                            "type": "string",
+                                            "enum": [
+                                              "unpaid",
+                                              "fraud",
+                                              "documents",
+                                              "conduct",
+                                              "other"
+                                            ]
+                                          },
+                                          "comment": {
+                                            "type": [
+                                              "string",
+                                              "null"
+                                            ]
+                                          },
+                                          "setAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                          },
+                                          "setByName": {
+                                            "type": [
+                                              "string",
+                                              "null"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "reason",
+                                          "comment",
+                                          "setAt",
+                                          "setByName"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "letter",
+                                  "reasons",
+                                  "stop"
+                                ],
+                                "additionalProperties": false,
+                                "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                               }
                             },
                             "required": [
@@ -18147,7 +19791,8 @@
                               "lastName",
                               "firstName",
                               "middleName",
-                              "phone"
+                              "phone",
+                              "mark"
                             ],
                             "additionalProperties": false
                           },
@@ -18859,6 +20504,80 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "mark": {
+                          "type": "object",
+                          "properties": {
+                            "letter": {
+                              "type": "string",
+                              "enum": [
+                                "A",
+                                "B",
+                                "V",
+                                "N"
+                              ],
+                              "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                            },
+                            "reasons": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "stop": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "unpaid",
+                                        "fraud",
+                                        "documents",
+                                        "conduct",
+                                        "other"
+                                      ]
+                                    },
+                                    "comment": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "setAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    },
+                                    "setByName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "comment",
+                                    "setAt",
+                                    "setByName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "letter",
+                            "reasons",
+                            "stop"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                         }
                       },
                       "required": [
@@ -18867,7 +20586,8 @@
                         "firstName",
                         "middleName",
                         "phone",
-                        "passportMasked"
+                        "passportMasked",
+                        "mark"
                       ],
                       "additionalProperties": false
                     },
@@ -20116,6 +21836,80 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "mark": {
+                          "type": "object",
+                          "properties": {
+                            "letter": {
+                              "type": "string",
+                              "enum": [
+                                "A",
+                                "B",
+                                "V",
+                                "N"
+                              ],
+                              "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                            },
+                            "reasons": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "stop": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "unpaid",
+                                        "fraud",
+                                        "documents",
+                                        "conduct",
+                                        "other"
+                                      ]
+                                    },
+                                    "comment": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "setAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    },
+                                    "setByName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "comment",
+                                    "setAt",
+                                    "setByName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "letter",
+                            "reasons",
+                            "stop"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                         }
                       },
                       "required": [
@@ -20124,7 +21918,8 @@
                         "firstName",
                         "middleName",
                         "phone",
-                        "passportMasked"
+                        "passportMasked",
+                        "mark"
                       ],
                       "additionalProperties": false
                     },
@@ -21494,6 +23289,80 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "mark": {
+                          "type": "object",
+                          "properties": {
+                            "letter": {
+                              "type": "string",
+                              "enum": [
+                                "A",
+                                "B",
+                                "V",
+                                "N"
+                              ],
+                              "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                            },
+                            "reasons": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "stop": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "unpaid",
+                                        "fraud",
+                                        "documents",
+                                        "conduct",
+                                        "other"
+                                      ]
+                                    },
+                                    "comment": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "setAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    },
+                                    "setByName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "comment",
+                                    "setAt",
+                                    "setByName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "letter",
+                            "reasons",
+                            "stop"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                         }
                       },
                       "required": [
@@ -21502,7 +23371,8 @@
                         "firstName",
                         "middleName",
                         "phone",
-                        "passportMasked"
+                        "passportMasked",
+                        "mark"
                       ],
                       "additionalProperties": false
                     },
@@ -22784,6 +24654,80 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "mark": {
+                          "type": "object",
+                          "properties": {
+                            "letter": {
+                              "type": "string",
+                              "enum": [
+                                "A",
+                                "B",
+                                "V",
+                                "N"
+                              ],
+                              "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                            },
+                            "reasons": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "stop": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "unpaid",
+                                        "fraud",
+                                        "documents",
+                                        "conduct",
+                                        "other"
+                                      ]
+                                    },
+                                    "comment": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "setAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    },
+                                    "setByName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "comment",
+                                    "setAt",
+                                    "setByName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "letter",
+                            "reasons",
+                            "stop"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                         }
                       },
                       "required": [
@@ -22792,7 +24736,8 @@
                         "firstName",
                         "middleName",
                         "phone",
-                        "passportMasked"
+                        "passportMasked",
+                        "mark"
                       ],
                       "additionalProperties": false
                     },
@@ -24049,6 +25994,80 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "mark": {
+                          "type": "object",
+                          "properties": {
+                            "letter": {
+                              "type": "string",
+                              "enum": [
+                                "A",
+                                "B",
+                                "V",
+                                "N"
+                              ],
+                              "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                            },
+                            "reasons": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "stop": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "unpaid",
+                                        "fraud",
+                                        "documents",
+                                        "conduct",
+                                        "other"
+                                      ]
+                                    },
+                                    "comment": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "setAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    },
+                                    "setByName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "comment",
+                                    "setAt",
+                                    "setByName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "letter",
+                            "reasons",
+                            "stop"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                         }
                       },
                       "required": [
@@ -24057,7 +26076,8 @@
                         "firstName",
                         "middleName",
                         "phone",
-                        "passportMasked"
+                        "passportMasked",
+                        "mark"
                       ],
                       "additionalProperties": false
                     },
@@ -25306,6 +27326,80 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "mark": {
+                          "type": "object",
+                          "properties": {
+                            "letter": {
+                              "type": "string",
+                              "enum": [
+                                "A",
+                                "B",
+                                "V",
+                                "N"
+                              ],
+                              "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                            },
+                            "reasons": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "stop": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "unpaid",
+                                        "fraud",
+                                        "documents",
+                                        "conduct",
+                                        "other"
+                                      ]
+                                    },
+                                    "comment": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "setAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    },
+                                    "setByName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "comment",
+                                    "setAt",
+                                    "setByName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "letter",
+                            "reasons",
+                            "stop"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                         }
                       },
                       "required": [
@@ -25314,7 +27408,8 @@
                         "firstName",
                         "middleName",
                         "phone",
-                        "passportMasked"
+                        "passportMasked",
+                        "mark"
                       ],
                       "additionalProperties": false
                     },
@@ -26563,6 +28658,80 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "mark": {
+                          "type": "object",
+                          "properties": {
+                            "letter": {
+                              "type": "string",
+                              "enum": [
+                                "A",
+                                "B",
+                                "V",
+                                "N"
+                              ],
+                              "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                            },
+                            "reasons": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "stop": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "unpaid",
+                                        "fraud",
+                                        "documents",
+                                        "conduct",
+                                        "other"
+                                      ]
+                                    },
+                                    "comment": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "setAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    },
+                                    "setByName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "comment",
+                                    "setAt",
+                                    "setByName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "letter",
+                            "reasons",
+                            "stop"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                         }
                       },
                       "required": [
@@ -26571,7 +28740,8 @@
                         "firstName",
                         "middleName",
                         "phone",
-                        "passportMasked"
+                        "passportMasked",
+                        "mark"
                       ],
                       "additionalProperties": false
                     },
@@ -28287,6 +30457,80 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "mark": {
+                          "type": "object",
+                          "properties": {
+                            "letter": {
+                              "type": "string",
+                              "enum": [
+                                "A",
+                                "B",
+                                "V",
+                                "N"
+                              ],
+                              "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                            },
+                            "reasons": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "stop": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "unpaid",
+                                        "fraud",
+                                        "documents",
+                                        "conduct",
+                                        "other"
+                                      ]
+                                    },
+                                    "comment": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "setAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    },
+                                    "setByName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "comment",
+                                    "setAt",
+                                    "setByName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "letter",
+                            "reasons",
+                            "stop"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                         }
                       },
                       "required": [
@@ -28295,7 +30539,8 @@
                         "firstName",
                         "middleName",
                         "phone",
-                        "passportMasked"
+                        "passportMasked",
+                        "mark"
                       ],
                       "additionalProperties": false
                     },
@@ -29593,6 +31838,80 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "mark": {
+                          "type": "object",
+                          "properties": {
+                            "letter": {
+                              "type": "string",
+                              "enum": [
+                                "A",
+                                "B",
+                                "V",
+                                "N"
+                              ],
+                              "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                            },
+                            "reasons": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "stop": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "unpaid",
+                                        "fraud",
+                                        "documents",
+                                        "conduct",
+                                        "other"
+                                      ]
+                                    },
+                                    "comment": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "setAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    },
+                                    "setByName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "comment",
+                                    "setAt",
+                                    "setByName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "letter",
+                            "reasons",
+                            "stop"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                         }
                       },
                       "required": [
@@ -29601,7 +31920,8 @@
                         "firstName",
                         "middleName",
                         "phone",
-                        "passportMasked"
+                        "passportMasked",
+                        "mark"
                       ],
                       "additionalProperties": false
                     },
@@ -30877,6 +33197,80 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "mark": {
+                          "type": "object",
+                          "properties": {
+                            "letter": {
+                              "type": "string",
+                              "enum": [
+                                "A",
+                                "B",
+                                "V",
+                                "N"
+                              ],
+                              "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                            },
+                            "reasons": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "stop": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "unpaid",
+                                        "fraud",
+                                        "documents",
+                                        "conduct",
+                                        "other"
+                                      ]
+                                    },
+                                    "comment": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "setAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    },
+                                    "setByName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "comment",
+                                    "setAt",
+                                    "setByName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "letter",
+                            "reasons",
+                            "stop"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                         }
                       },
                       "required": [
@@ -30885,7 +33279,8 @@
                         "firstName",
                         "middleName",
                         "phone",
-                        "passportMasked"
+                        "passportMasked",
+                        "mark"
                       ],
                       "additionalProperties": false
                     },
@@ -32154,6 +34549,80 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "mark": {
+                          "type": "object",
+                          "properties": {
+                            "letter": {
+                              "type": "string",
+                              "enum": [
+                                "A",
+                                "B",
+                                "V",
+                                "N"
+                              ],
+                              "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                            },
+                            "reasons": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "stop": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "unpaid",
+                                        "fraud",
+                                        "documents",
+                                        "conduct",
+                                        "other"
+                                      ]
+                                    },
+                                    "comment": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "setAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    },
+                                    "setByName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "comment",
+                                    "setAt",
+                                    "setByName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "letter",
+                            "reasons",
+                            "stop"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                         }
                       },
                       "required": [
@@ -32162,7 +34631,8 @@
                         "firstName",
                         "middleName",
                         "phone",
-                        "passportMasked"
+                        "passportMasked",
+                        "mark"
                       ],
                       "additionalProperties": false
                     },
@@ -36475,13 +38945,88 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "mark": {
+                                "type": "object",
+                                "properties": {
+                                  "letter": {
+                                    "type": "string",
+                                    "enum": [
+                                      "A",
+                                      "B",
+                                      "V",
+                                      "N"
+                                    ],
+                                    "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                                  },
+                                  "reasons": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "stop": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "reason": {
+                                            "type": "string",
+                                            "enum": [
+                                              "unpaid",
+                                              "fraud",
+                                              "documents",
+                                              "conduct",
+                                              "other"
+                                            ]
+                                          },
+                                          "comment": {
+                                            "type": [
+                                              "string",
+                                              "null"
+                                            ]
+                                          },
+                                          "setAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                          },
+                                          "setByName": {
+                                            "type": [
+                                              "string",
+                                              "null"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "reason",
+                                          "comment",
+                                          "setAt",
+                                          "setByName"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "letter",
+                                  "reasons",
+                                  "stop"
+                                ],
+                                "additionalProperties": false,
+                                "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                               }
                             },
                             "required": [
                               "personId",
                               "lastName",
                               "firstName",
-                              "phone"
+                              "phone",
+                              "mark"
                             ],
                             "additionalProperties": false
                           },
@@ -36560,13 +39105,88 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "mark": {
+                                "type": "object",
+                                "properties": {
+                                  "letter": {
+                                    "type": "string",
+                                    "enum": [
+                                      "A",
+                                      "B",
+                                      "V",
+                                      "N"
+                                    ],
+                                    "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                                  },
+                                  "reasons": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "stop": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "reason": {
+                                            "type": "string",
+                                            "enum": [
+                                              "unpaid",
+                                              "fraud",
+                                              "documents",
+                                              "conduct",
+                                              "other"
+                                            ]
+                                          },
+                                          "comment": {
+                                            "type": [
+                                              "string",
+                                              "null"
+                                            ]
+                                          },
+                                          "setAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                          },
+                                          "setByName": {
+                                            "type": [
+                                              "string",
+                                              "null"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "reason",
+                                          "comment",
+                                          "setAt",
+                                          "setByName"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "letter",
+                                  "reasons",
+                                  "stop"
+                                ],
+                                "additionalProperties": false,
+                                "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                               }
                             },
                             "required": [
                               "personId",
                               "lastName",
                               "firstName",
-                              "phone"
+                              "phone",
+                              "mark"
                             ],
                             "additionalProperties": false
                           },
@@ -36658,13 +39278,88 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "mark": {
+                                "type": "object",
+                                "properties": {
+                                  "letter": {
+                                    "type": "string",
+                                    "enum": [
+                                      "A",
+                                      "B",
+                                      "V",
+                                      "N"
+                                    ],
+                                    "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                                  },
+                                  "reasons": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "stop": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "reason": {
+                                            "type": "string",
+                                            "enum": [
+                                              "unpaid",
+                                              "fraud",
+                                              "documents",
+                                              "conduct",
+                                              "other"
+                                            ]
+                                          },
+                                          "comment": {
+                                            "type": [
+                                              "string",
+                                              "null"
+                                            ]
+                                          },
+                                          "setAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                          },
+                                          "setByName": {
+                                            "type": [
+                                              "string",
+                                              "null"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "reason",
+                                          "comment",
+                                          "setAt",
+                                          "setByName"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "letter",
+                                  "reasons",
+                                  "stop"
+                                ],
+                                "additionalProperties": false,
+                                "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                               }
                             },
                             "required": [
                               "personId",
                               "lastName",
                               "firstName",
-                              "phone"
+                              "phone",
+                              "mark"
                             ],
                             "additionalProperties": false
                           },
@@ -39499,6 +42194,80 @@
                                 "string",
                                 "null"
                               ]
+                            },
+                            "mark": {
+                              "type": "object",
+                              "properties": {
+                                "letter": {
+                                  "type": "string",
+                                  "enum": [
+                                    "A",
+                                    "B",
+                                    "V",
+                                    "N"
+                                  ],
+                                  "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                                },
+                                "reasons": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "stop": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "reason": {
+                                          "type": "string",
+                                          "enum": [
+                                            "unpaid",
+                                            "fraud",
+                                            "documents",
+                                            "conduct",
+                                            "other"
+                                          ]
+                                        },
+                                        "comment": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
+                                        },
+                                        "setAt": {
+                                          "type": "string",
+                                          "format": "date-time",
+                                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                        },
+                                        "setByName": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "reason",
+                                        "comment",
+                                        "setAt",
+                                        "setByName"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "letter",
+                                "reasons",
+                                "stop"
+                              ],
+                              "additionalProperties": false,
+                              "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                             }
                           },
                           "required": [
@@ -39507,7 +42276,8 @@
                             "firstName",
                             "middleName",
                             "phone",
-                            "passportMasked"
+                            "passportMasked",
+                            "mark"
                           ],
                           "additionalProperties": false
                         },
@@ -40822,6 +43592,80 @@
                                 "string",
                                 "null"
                               ]
+                            },
+                            "mark": {
+                              "type": "object",
+                              "properties": {
+                                "letter": {
+                                  "type": "string",
+                                  "enum": [
+                                    "A",
+                                    "B",
+                                    "V",
+                                    "N"
+                                  ],
+                                  "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                                },
+                                "reasons": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "stop": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "reason": {
+                                          "type": "string",
+                                          "enum": [
+                                            "unpaid",
+                                            "fraud",
+                                            "documents",
+                                            "conduct",
+                                            "other"
+                                          ]
+                                        },
+                                        "comment": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
+                                        },
+                                        "setAt": {
+                                          "type": "string",
+                                          "format": "date-time",
+                                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                        },
+                                        "setByName": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "reason",
+                                        "comment",
+                                        "setAt",
+                                        "setByName"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "letter",
+                                "reasons",
+                                "stop"
+                              ],
+                              "additionalProperties": false,
+                              "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                             }
                           },
                           "required": [
@@ -40830,7 +43674,8 @@
                             "firstName",
                             "middleName",
                             "phone",
-                            "passportMasked"
+                            "passportMasked",
+                            "mark"
                           ],
                           "additionalProperties": false
                         },
@@ -42133,6 +44978,80 @@
                                 "string",
                                 "null"
                               ]
+                            },
+                            "mark": {
+                              "type": "object",
+                              "properties": {
+                                "letter": {
+                                  "type": "string",
+                                  "enum": [
+                                    "A",
+                                    "B",
+                                    "V",
+                                    "N"
+                                  ],
+                                  "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                                },
+                                "reasons": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "stop": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "reason": {
+                                          "type": "string",
+                                          "enum": [
+                                            "unpaid",
+                                            "fraud",
+                                            "documents",
+                                            "conduct",
+                                            "other"
+                                          ]
+                                        },
+                                        "comment": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
+                                        },
+                                        "setAt": {
+                                          "type": "string",
+                                          "format": "date-time",
+                                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                        },
+                                        "setByName": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "reason",
+                                        "comment",
+                                        "setAt",
+                                        "setByName"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "letter",
+                                "reasons",
+                                "stop"
+                              ],
+                              "additionalProperties": false,
+                              "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                             }
                           },
                           "required": [
@@ -42141,7 +45060,8 @@
                             "firstName",
                             "middleName",
                             "phone",
-                            "passportMasked"
+                            "passportMasked",
+                            "mark"
                           ],
                           "additionalProperties": false
                         },
@@ -43487,6 +46407,80 @@
                                 "string",
                                 "null"
                               ]
+                            },
+                            "mark": {
+                              "type": "object",
+                              "properties": {
+                                "letter": {
+                                  "type": "string",
+                                  "enum": [
+                                    "A",
+                                    "B",
+                                    "V",
+                                    "N"
+                                  ],
+                                  "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                                },
+                                "reasons": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "stop": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "reason": {
+                                          "type": "string",
+                                          "enum": [
+                                            "unpaid",
+                                            "fraud",
+                                            "documents",
+                                            "conduct",
+                                            "other"
+                                          ]
+                                        },
+                                        "comment": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
+                                        },
+                                        "setAt": {
+                                          "type": "string",
+                                          "format": "date-time",
+                                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                        },
+                                        "setByName": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "reason",
+                                        "comment",
+                                        "setAt",
+                                        "setByName"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "letter",
+                                "reasons",
+                                "stop"
+                              ],
+                              "additionalProperties": false,
+                              "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                             }
                           },
                           "required": [
@@ -43495,7 +46489,8 @@
                             "firstName",
                             "middleName",
                             "phone",
-                            "passportMasked"
+                            "passportMasked",
+                            "mark"
                           ],
                           "additionalProperties": false
                         },
@@ -45099,6 +48094,80 @@
                           "clientName": {
                             "type": "string"
                           },
+                          "clientMark": {
+                            "type": "object",
+                            "properties": {
+                              "letter": {
+                                "type": "string",
+                                "enum": [
+                                  "A",
+                                  "B",
+                                  "V",
+                                  "N"
+                                ],
+                                "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                              },
+                              "reasons": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "stop": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "reason": {
+                                        "type": "string",
+                                        "enum": [
+                                          "unpaid",
+                                          "fraud",
+                                          "documents",
+                                          "conduct",
+                                          "other"
+                                        ]
+                                      },
+                                      "comment": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      },
+                                      "setAt": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                      },
+                                      "setByName": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "reason",
+                                      "comment",
+                                      "setAt",
+                                      "setByName"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "letter",
+                              "reasons",
+                              "stop"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
+                          },
                           "overdueKop": {
                             "type": "integer",
                             "minimum": 0,
@@ -45138,6 +48207,7 @@
                           "waitingDays",
                           "number",
                           "clientName",
+                          "clientMark",
                           "overdueKop",
                           "overdueDays",
                           "remainingKop",

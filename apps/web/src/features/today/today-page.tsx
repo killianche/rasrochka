@@ -22,6 +22,7 @@ import {
   type TodayRow,
   todayQueryOptions,
 } from "@/api/adapter";
+import { ClientMark } from "@/components/client-mark";
 import { lazyPart } from "@/components/lazy-page";
 import { Page } from "@/components/page";
 import { Spinner } from "@/components/spinner";
@@ -303,6 +304,7 @@ function DueRow({
       >
         <span className="flex flex-wrap items-center gap-sm">
           <span className="text-body-strong">{who}</span>
+          <ClientMark mark={row.client.mark} size="sm" interactive={false} />
           {row.hardshipOpen ? <Tag>{t.hardship.org.queueLabel}</Tag> : null}
         </span>
         <span
@@ -388,7 +390,10 @@ function ClaimRow({ claim, canDecide }: { claim: TodayClaim; canDecide: boolean 
           params={{ contractId: claim.contractId }}
           className="flex min-w-0 flex-1 flex-col gap-xxs"
         >
-          <span className="text-body-strong">{C.reported(who, amount)}</span>
+          <span className="flex items-center gap-sm">
+            <span className="text-body-strong">{C.reported(who, amount)}</span>
+            <ClientMark mark={claim.client.mark} size="sm" interactive={false} />
+          </span>
           <span className="text-small text-mute tabular">
             {[
               t.payments.method[claim.method as keyof typeof t.payments.method] ?? claim.method,

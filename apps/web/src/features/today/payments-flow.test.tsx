@@ -7,7 +7,7 @@ import { t } from "@rasrochka/texts";
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { session } from "@/api/session";
-import { meResponse, TOKENS, USER_ID } from "@/test/fixtures";
+import { MARK_A, meResponse, TOKENS, USER_ID } from "@/test/fixtures";
 import { renderApp } from "@/test/render-app";
 import { sdkOk } from "@/test/sdk";
 
@@ -20,6 +20,7 @@ const client = {
   lastName: "Аушев",
   firstName: "Мурад",
   phone: "+79380000101",
+  mark: MARK_A,
 };
 const row = (over: object = {}) => ({
   contractId: CONTRACT,
@@ -425,6 +426,7 @@ function cardOf() {
       middleName: null,
       phone: client.phone,
       passportMasked: null,
+      mark: MARK_A,
     },
     tariffId: null,
     tariffName: null,

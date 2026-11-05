@@ -6,7 +6,7 @@ import { t } from "@rasrochka/texts";
 import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { session } from "@/api/session";
-import { meResponse, SHOP_ID, TOKENS } from "@/test/fixtures";
+import { MARK_A, meResponse, SHOP_ID, TOKENS } from "@/test/fixtures";
 import { renderApp } from "@/test/render-app";
 import { sdkFail, sdkOk } from "@/test/sdk";
 
@@ -22,6 +22,7 @@ const CARD = {
   phone: "+79381234567",
   passportMasked: "•••• ••0042",
   createdAt: "2026-11-04T10:00:00.000Z",
+  mark: MARK_A,
   birthDate: "1990-05-01",
   address: "Магас, ул. Выдуманная, 1",
   note: null,

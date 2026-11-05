@@ -22,6 +22,7 @@ import type { Config } from "../config";
 import type { Db, DbTx } from "../db/client";
 import { applyRlsContext } from "../db/rls";
 import { orgMembers, orgs, otpCodes, persons, sessions, users } from "../db/schema";
+import { resolveDemoTarget, safeInternalPath } from "../demo/link";
 import { DEMO_BUYER_TARGETS, DEMO_LOGIN_TARGETS, freshDemoPhone } from "../demo/people";
 import { ApiError } from "../http/errors";
 import type { CaptchaVerifier } from "./captcha";
@@ -451,10 +452,14 @@ export class AuthService {
    * второй шаг отмечен пройденным и, как при коде, — строка admin.login в
    * аудите. Магазин сразу выбран в access, как после «Выбрать магазин».
    */
-  async demoLogin(who: DemoLogin | DemoBuyerLogin, client: ClientInfo): Promise<DemoLoginResponse> {
+  async demoLogin(
+    who: DemoLogin | DemoBuyerLogin,
+    client: ClientInfo,
+    to?: string,
+  ): Promise<DemoLoginResponse> {
     if (!this.demoLoginEnabled)
       throw new ApiError(404, "route.not_found", t.api.request.notFoundAddress);
-    if (who in DEMO_BUYER_TARGETS) return this.demoBuyerLogin(who as DemoBuyerLogin, client);
+    if (who in DEMO_BUYER_TARGETS) return this.demoBuyerLogin(who as DemoBuyerLogin, client, to);
     const target = DEMO_LOGIN_TARGETS[who as DemoLogin];
     const phone = target.person?.phone ?? freshDemoPhone();
     const result = await this.deps.db.transaction(async (tx) => {
@@ -480,7 +485,9 @@ export class AuthService {
           values (${user.id}, 'admin.login', 'session', ${sessionId}, ${normalizeIp(client.ip)}::inet,
                   ${JSON.stringify({ via: "demo_link" })}::jsonb)`);
       }
-      if (target.store === null) return { userId: user.id, sessionId, tokens, orgId: null };
+      if (target.store === null) {
+        return { userId: user.id, sessionId, tokens, orgId: null, to: safeInternalPath(to) };
+      }
       await applyRlsContext(tx, { userId: user.id, orgId: null, surface: "business" });
       const [org] = await tx
         .select({ id: orgs.id })
@@ -488,9 +495,15 @@ export class AuthService {
         .innerJoin(orgs, eq(orgs.id, orgMembers.orgId))
         .where(and(eq(orgMembers.userId, user.id), eq(orgs.name, target.store)))
         .limit(1);
-      if (org === undefined) return { userId: user.id, sessionId, tokens, orgId: null };
+      if (org === undefined) return { userId: user.id, sessionId, tokens, orgId: null, to: null };
       const role = await activeRole(tx, user.id, org.id);
-      if (role === null) return { userId: user.id, sessionId, tokens, orgId: null };
+      if (role === null) return { userId: user.id, sessionId, tokens, orgId: null, to: null };
+      // Путь после входа (цикл 10): подстановки ищутся только в этом магазине.
+      await applyRlsContext(tx, { userId: user.id, orgId: org.id, surface: "business", sessionId });
+      const dest =
+        to === undefined
+          ? null
+          : await resolveDemoTarget(tx, to, { surface: "business", orgId: org.id });
       const access = await this.deps.tokens.sign({
         userId: user.id,
         sessionId,
@@ -507,6 +520,7 @@ export class AuthService {
           accessExpiresAt: access.expiresAt.toISOString(),
         },
         orgId: org.id,
+        to: dest,
       };
     });
     this.deps.log.info(
@@ -517,6 +531,7 @@ export class AuthService {
       ...result.tokens,
       orgId: result.orgId,
       next: target.person === null ? "register" : "home",
+      to: result.to,
     };
   }
 
@@ -529,10 +544,11 @@ export class AuthService {
   private async demoBuyerLogin(
     who: DemoBuyerLogin,
     client: ClientInfo,
+    to?: string,
   ): Promise<DemoLoginResponse> {
     const { buyer } = DEMO_BUYER_TARGETS[who];
     const phone = buyer?.phone ?? freshDemoPhone();
-    const tokens = await this.deps.db.transaction(async (tx) => {
+    const { tokens, dest } = await this.deps.db.transaction(async (tx) => {
       const [user] = await tx
         .insert(users)
         .values({ phone, phoneVerifiedAt: sql`now()`, lastLoginAt: sql`now()` })
@@ -556,10 +572,15 @@ export class AuthService {
           where (public.me_legal_state() ->> 'terms') is distinct from ${t.legal.terms.version}
              or (public.me_legal_state() ->> 'privacy') is distinct from ${t.legal.privacy.version}`);
       }
-      return issued;
+      // Путь после входа (цикл 10): договор — только среди своих.
+      const target =
+        to === undefined || buyer === null
+          ? safeInternalPath(to)
+          : await resolveDemoTarget(tx, to, { surface: "client" });
+      return { tokens: issued, dest: target };
     });
     this.deps.log.info({ who }, "вход покупателя по демо-ссылке");
-    return { ...tokens, orgId: null, next: "client" };
+    return { ...tokens, orgId: null, next: "client", to: dest };
   }
 
   // ------------------------------------------------------------ обновление и выход

@@ -554,6 +554,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@rasrochka/rules':
+        specifier: workspace:*
+        version: link:../rules
       '@rasrochka/texts':
         specifier: workspace:*
         version: link:../texts

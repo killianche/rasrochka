@@ -56,6 +56,7 @@ import type { FastifyPluginAsyncZod, ZodTypeProvider } from "fastify-type-provid
 import { z } from "zod";
 import { authOf } from "../auth/authenticate";
 import type { RequestAuth } from "../auth/service";
+import { loadMarks, NO_MARK } from "../clients/marks";
 import type { DbTx } from "../db/client";
 import { sqlState } from "../db/sql-state";
 import { sniffImage } from "../files/signed-url";
@@ -690,10 +691,18 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             firstName: string;
             phone: string | null;
           };
+          const contracts = (j.contracts as Json[]) ?? [];
+          const claimRows = (j.claims as Json[]) ?? [];
+          // Буква клиента (цикл 10) — один запрос фактов на всех людей экрана.
+          const people = await loadMarks(tx, null, [
+            ...contracts.map((c) => String((c.client as Client).personId)),
+            ...claimRows.map((c) => String((c.client as Client).personId)),
+          ]);
+          const withMark = (c: Client) => ({ ...c, mark: people.get(c.personId) ?? NO_MARK });
           const row = (c: Json) => ({
             contractId: String(c.contractId),
             number: String(c.number),
-            client: c.client as Client,
+            client: withMark(c.client as Client),
             dueKop: num(c.overdueKop) > 0 ? num(c.overdueKop) : num(c.nextDueKop),
             dueDate: c.nextDueDate ? day(c.nextDueDate) : null,
             overdueKop: num(c.overdueKop),
@@ -702,7 +711,6 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             hardshipOpen: false,
             remindedToday: 0,
           });
-          const contracts = (j.contracts as Json[]) ?? [];
           // «Просит отсрочку» (E1.10) — только факт открытого заявления, без объяснения.
           const { rows: hardshipRows } = await tx.execute<{ ids: string[] | null }>(
             sql`select public.org_hardship_open_contracts() as ids`,
@@ -750,11 +758,11 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
               staff: Boolean(setup.staff),
             },
             date: today,
-            claims: ((j.claims as Json[]) ?? []).map((c) => ({
+            claims: claimRows.map((c) => ({
               paymentId: String(c.paymentId),
               contractId: String(c.contractId),
               number: String(c.number),
-              client: c.client as Client,
+              client: withMark(c.client as Client),
               amountKop: num(c.amountKop),
               method: String(c.method),
               paidOn: day(c.paidOn),

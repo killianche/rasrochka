@@ -481,6 +481,10 @@ export type SecondStepDemoCodeResponse = SecondStepDemoCodeResponses[keyof Secon
 export type DemoLoginData = {
     body: {
         who: 'owner-electronics' | 'seller' | 'cashier' | 'viewer' | 'owner-furniture' | 'owner-review' | 'new' | 'admin' | 'invited' | 'owner-big' | 'buyer' | 'buyer-overdue' | 'buyer-two-stores' | 'buyer-closed' | 'buyer-confirm' | 'buyer-new' | 'buyer-delete';
+        /**
+         * Куда открыть после входа: внутренний путь; {contract:Т-000017} и {client:Фамилия} — подставит сервер
+         */
+        to?: string;
     };
     path?: never;
     query?: never;
@@ -529,6 +533,10 @@ export type DemoLoginResponses = {
          * Куда открыть после входа; client — покупатель, приложение покупателя
          */
         next: 'home' | 'register' | 'client';
+        /**
+         * Проверенный внутренний путь из to; null — не задан или не прошёл проверку
+         */
+        to: string | null;
     };
 };
 
@@ -2042,6 +2050,87 @@ export type ListMyContractsResponses = {
 };
 
 export type ListMyContractsResponse = ListMyContractsResponses[keyof ListMyContractsResponses];
+
+export type ListMyMarksData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/marks';
+};
+
+export type ListMyMarksErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListMyMarksError = ListMyMarksErrors[keyof ListMyMarksErrors];
+
+export type ListMyMarksResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            orgId: string;
+            orgName: string;
+            /**
+             * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+             */
+            letter: 'A' | 'B' | 'V' | 'N';
+            reasons: Array<string>;
+        }>;
+    };
+};
+
+export type ListMyMarksResponse = ListMyMarksResponses[keyof ListMyMarksResponses];
 
 export type GetMyContractData = {
     body?: never;
@@ -3615,6 +3704,8 @@ export type ListClientsData = {
     path?: never;
     query?: {
         q?: string;
+        letter?: 'A' | 'B' | 'V' | 'N' | 'stop';
+        sort?: 'name' | 'letter';
         offset?: number;
     };
     url: '/v1/org/clients';
@@ -3711,7 +3802,30 @@ export type ListClientsResponses = {
              */
             passportMasked: string | null;
             createdAt: string;
+            /**
+             * Буква по договорам этого магазина и отметка «Не оформлять»
+             */
+            mark: {
+                /**
+                 * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                 */
+                letter: 'A' | 'B' | 'V' | 'N';
+                reasons: Array<string>;
+                stop: {
+                    reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                    comment: string | null;
+                    setAt: string;
+                    setByName: string | null;
+                } | null;
+            };
         }>;
+        letters: {
+            A: number;
+            B: number;
+            V: number;
+            N: number;
+            stop: number;
+        };
         total: number;
         pageSize: number;
     };
@@ -3835,6 +3949,22 @@ export type CreateClientResponses = {
              */
             passportMasked: string | null;
             createdAt: string;
+            /**
+             * Буква по договорам этого магазина и отметка «Не оформлять»
+             */
+            mark: {
+                /**
+                 * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                 */
+                letter: 'A' | 'B' | 'V' | 'N';
+                reasons: Array<string>;
+                stop: {
+                    reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                    comment: string | null;
+                    setAt: string;
+                    setByName: string | null;
+                } | null;
+            };
             birthDate: string | null;
             /**
              * Только если клиента завёл этот магазин
@@ -3959,6 +4089,22 @@ export type LinkClientResponses = {
              */
             passportMasked: string | null;
             createdAt: string;
+            /**
+             * Буква по договорам этого магазина и отметка «Не оформлять»
+             */
+            mark: {
+                /**
+                 * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                 */
+                letter: 'A' | 'B' | 'V' | 'N';
+                reasons: Array<string>;
+                stop: {
+                    reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                    comment: string | null;
+                    setAt: string;
+                    setByName: string | null;
+                } | null;
+            };
             birthDate: string | null;
             /**
              * Только если клиента завёл этот магазин
@@ -4071,6 +4217,22 @@ export type GetClientResponses = {
          */
         passportMasked: string | null;
         createdAt: string;
+        /**
+         * Буква по договорам этого магазина и отметка «Не оформлять»
+         */
+        mark: {
+            /**
+             * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+             */
+            letter: 'A' | 'B' | 'V' | 'N';
+            reasons: Array<string>;
+            stop: {
+                reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                comment: string | null;
+                setAt: string;
+                setByName: string | null;
+            } | null;
+        };
         birthDate: string | null;
         /**
          * Только если клиента завёл этот магазин
@@ -4184,6 +4346,22 @@ export type UpdateClientNoteResponses = {
          */
         passportMasked: string | null;
         createdAt: string;
+        /**
+         * Буква по договорам этого магазина и отметка «Не оформлять»
+         */
+        mark: {
+            /**
+             * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+             */
+            letter: 'A' | 'B' | 'V' | 'N';
+            reasons: Array<string>;
+            stop: {
+                reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                comment: string | null;
+                setAt: string;
+                setByName: string | null;
+            } | null;
+        };
         birthDate: string | null;
         /**
          * Только если клиента завёл этот магазин
@@ -4195,6 +4373,263 @@ export type UpdateClientNoteResponses = {
 };
 
 export type UpdateClientNoteResponse = UpdateClientNoteResponses[keyof UpdateClientNoteResponses];
+
+export type ClearClientStopData = {
+    body?: never;
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/v1/org/clients/{personId}/stop';
+};
+
+export type ClearClientStopErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ClearClientStopError = ClearClientStopErrors[keyof ClearClientStopErrors];
+
+export type ClearClientStopResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        lastName: string;
+        firstName: string;
+        middleName: string | null;
+        phone: string | null;
+        /**
+         * «•••• ••3456» или null — паспорта нет
+         */
+        passportMasked: string | null;
+        createdAt: string;
+        /**
+         * Буква по договорам этого магазина и отметка «Не оформлять»
+         */
+        mark: {
+            /**
+             * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+             */
+            letter: 'A' | 'B' | 'V' | 'N';
+            reasons: Array<string>;
+            stop: {
+                reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                comment: string | null;
+                setAt: string;
+                setByName: string | null;
+            } | null;
+        };
+        birthDate: string | null;
+        /**
+         * Только если клиента завёл этот магазин
+         */
+        address: string | null;
+        note: string | null;
+        createdHere: boolean;
+    };
+};
+
+export type ClearClientStopResponse = ClearClientStopResponses[keyof ClearClientStopResponses];
+
+export type SetClientStopData = {
+    body: {
+        reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+        comment?: string | null;
+    };
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/v1/org/clients/{personId}/stop';
+};
+
+export type SetClientStopErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SetClientStopError = SetClientStopErrors[keyof SetClientStopErrors];
+
+export type SetClientStopResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        lastName: string;
+        firstName: string;
+        middleName: string | null;
+        phone: string | null;
+        /**
+         * «•••• ••3456» или null — паспорта нет
+         */
+        passportMasked: string | null;
+        createdAt: string;
+        /**
+         * Буква по договорам этого магазина и отметка «Не оформлять»
+         */
+        mark: {
+            /**
+             * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+             */
+            letter: 'A' | 'B' | 'V' | 'N';
+            reasons: Array<string>;
+            stop: {
+                reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                comment: string | null;
+                setAt: string;
+                setByName: string | null;
+            } | null;
+        };
+        birthDate: string | null;
+        /**
+         * Только если клиента завёл этот магазин
+         */
+        address: string | null;
+        note: string | null;
+        createdHere: boolean;
+    };
+};
+
+export type SetClientStopResponse = SetClientStopResponses[keyof SetClientStopResponses];
 
 export type RevealClientPassportData = {
     body?: never;
@@ -5300,6 +5735,22 @@ export type ListContractsResponses = {
                 firstName: string;
                 middleName: string | null;
                 phone: string | null;
+                /**
+                 * Буква по договорам этого магазина и отметка «Не оформлять»
+                 */
+                mark: {
+                    /**
+                     * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                     */
+                    letter: 'A' | 'B' | 'V' | 'N';
+                    reasons: Array<string>;
+                    stop: {
+                        reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                        comment: string | null;
+                        setAt: string;
+                        setByName: string | null;
+                    } | null;
+                };
             };
             totalKop: number;
             downKop: number;
@@ -5475,6 +5926,22 @@ export type CreateContractDraftResponses = {
             middleName: string | null;
             phone: string | null;
             passportMasked: string | null;
+            /**
+             * Буква по договорам этого магазина и отметка «Не оформлять»
+             */
+            mark: {
+                /**
+                 * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                 */
+                letter: 'A' | 'B' | 'V' | 'N';
+                reasons: Array<string>;
+                stop: {
+                    reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                    comment: string | null;
+                    setAt: string;
+                    setByName: string | null;
+                } | null;
+            };
         };
         tariffId: string | null;
         tariffName: string | null;
@@ -5724,6 +6191,22 @@ export type GetContractResponses = {
             middleName: string | null;
             phone: string | null;
             passportMasked: string | null;
+            /**
+             * Буква по договорам этого магазина и отметка «Не оформлять»
+             */
+            mark: {
+                /**
+                 * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                 */
+                letter: 'A' | 'B' | 'V' | 'N';
+                reasons: Array<string>;
+                stop: {
+                    reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                    comment: string | null;
+                    setAt: string;
+                    setByName: string | null;
+                } | null;
+            };
         };
         tariffId: string | null;
         tariffName: string | null;
@@ -5994,6 +6477,22 @@ export type UpdateContractDraftResponses = {
             middleName: string | null;
             phone: string | null;
             passportMasked: string | null;
+            /**
+             * Буква по договорам этого магазина и отметка «Не оформлять»
+             */
+            mark: {
+                /**
+                 * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                 */
+                letter: 'A' | 'B' | 'V' | 'N';
+                reasons: Array<string>;
+                stop: {
+                    reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                    comment: string | null;
+                    setAt: string;
+                    setByName: string | null;
+                } | null;
+            };
         };
         tariffId: string | null;
         tariffName: string | null;
@@ -6244,6 +6743,22 @@ export type RemoveContractGuarantorResponses = {
             middleName: string | null;
             phone: string | null;
             passportMasked: string | null;
+            /**
+             * Буква по договорам этого магазина и отметка «Не оформлять»
+             */
+            mark: {
+                /**
+                 * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                 */
+                letter: 'A' | 'B' | 'V' | 'N';
+                reasons: Array<string>;
+                stop: {
+                    reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                    comment: string | null;
+                    setAt: string;
+                    setByName: string | null;
+                } | null;
+            };
         };
         tariffId: string | null;
         tariffName: string | null;
@@ -6496,6 +7011,22 @@ export type SetContractGuarantorResponses = {
             middleName: string | null;
             phone: string | null;
             passportMasked: string | null;
+            /**
+             * Буква по договорам этого магазина и отметка «Не оформлять»
+             */
+            mark: {
+                /**
+                 * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                 */
+                letter: 'A' | 'B' | 'V' | 'N';
+                reasons: Array<string>;
+                stop: {
+                    reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                    comment: string | null;
+                    setAt: string;
+                    setByName: string | null;
+                } | null;
+            };
         };
         tariffId: string | null;
         tariffName: string | null;
@@ -6745,6 +7276,22 @@ export type MarkContractGoodsInspectedResponses = {
             middleName: string | null;
             phone: string | null;
             passportMasked: string | null;
+            /**
+             * Буква по договорам этого магазина и отметка «Не оформлять»
+             */
+            mark: {
+                /**
+                 * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                 */
+                letter: 'A' | 'B' | 'V' | 'N';
+                reasons: Array<string>;
+                stop: {
+                    reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                    comment: string | null;
+                    setAt: string;
+                    setByName: string | null;
+                } | null;
+            };
         };
         tariffId: string | null;
         tariffName: string | null;
@@ -6994,6 +7541,22 @@ export type StartContractSigningResponses = {
             middleName: string | null;
             phone: string | null;
             passportMasked: string | null;
+            /**
+             * Буква по договорам этого магазина и отметка «Не оформлять»
+             */
+            mark: {
+                /**
+                 * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                 */
+                letter: 'A' | 'B' | 'V' | 'N';
+                reasons: Array<string>;
+                stop: {
+                    reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                    comment: string | null;
+                    setAt: string;
+                    setByName: string | null;
+                } | null;
+            };
         };
         tariffId: string | null;
         tariffName: string | null;
@@ -7385,6 +7948,22 @@ export type VerifyContractConfirmResponses = {
             middleName: string | null;
             phone: string | null;
             passportMasked: string | null;
+            /**
+             * Буква по договорам этого магазина и отметка «Не оформлять»
+             */
+            mark: {
+                /**
+                 * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                 */
+                letter: 'A' | 'B' | 'V' | 'N';
+                reasons: Array<string>;
+                stop: {
+                    reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                    comment: string | null;
+                    setAt: string;
+                    setByName: string | null;
+                } | null;
+            };
         };
         tariffId: string | null;
         tariffName: string | null;
@@ -7643,6 +8222,22 @@ export type SignContractOnPaperResponses = {
             middleName: string | null;
             phone: string | null;
             passportMasked: string | null;
+            /**
+             * Буква по договорам этого магазина и отметка «Не оформлять»
+             */
+            mark: {
+                /**
+                 * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                 */
+                letter: 'A' | 'B' | 'V' | 'N';
+                reasons: Array<string>;
+                stop: {
+                    reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                    comment: string | null;
+                    setAt: string;
+                    setByName: string | null;
+                } | null;
+            };
         };
         tariffId: string | null;
         tariffName: string | null;
@@ -7894,6 +8489,22 @@ export type ActivateContractResponses = {
             middleName: string | null;
             phone: string | null;
             passportMasked: string | null;
+            /**
+             * Буква по договорам этого магазина и отметка «Не оформлять»
+             */
+            mark: {
+                /**
+                 * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                 */
+                letter: 'A' | 'B' | 'V' | 'N';
+                reasons: Array<string>;
+                stop: {
+                    reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                    comment: string | null;
+                    setAt: string;
+                    setByName: string | null;
+                } | null;
+            };
         };
         tariffId: string | null;
         tariffName: string | null;
@@ -8145,6 +8756,22 @@ export type CancelContractResponses = {
             middleName: string | null;
             phone: string | null;
             passportMasked: string | null;
+            /**
+             * Буква по договорам этого магазина и отметка «Не оформлять»
+             */
+            mark: {
+                /**
+                 * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                 */
+                letter: 'A' | 'B' | 'V' | 'N';
+                reasons: Array<string>;
+                stop: {
+                    reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                    comment: string | null;
+                    setAt: string;
+                    setByName: string | null;
+                } | null;
+            };
         };
         tariffId: string | null;
         tariffName: string | null;
@@ -9237,6 +9864,22 @@ export type GetTodayResponses = {
                 lastName: string;
                 firstName: string;
                 phone: string | null;
+                /**
+                 * Буква по договорам этого магазина и отметка «Не оформлять»
+                 */
+                mark: {
+                    /**
+                     * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                     */
+                    letter: 'A' | 'B' | 'V' | 'N';
+                    reasons: Array<string>;
+                    stop: {
+                        reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                        comment: string | null;
+                        setAt: string;
+                        setByName: string | null;
+                    } | null;
+                };
             };
             amountKop: number;
             method: string;
@@ -9253,6 +9896,22 @@ export type GetTodayResponses = {
                 lastName: string;
                 firstName: string;
                 phone: string | null;
+                /**
+                 * Буква по договорам этого магазина и отметка «Не оформлять»
+                 */
+                mark: {
+                    /**
+                     * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                     */
+                    letter: 'A' | 'B' | 'V' | 'N';
+                    reasons: Array<string>;
+                    stop: {
+                        reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                        comment: string | null;
+                        setAt: string;
+                        setByName: string | null;
+                    } | null;
+                };
             };
             dueKop: number;
             dueDate: string | null;
@@ -9270,6 +9929,22 @@ export type GetTodayResponses = {
                 lastName: string;
                 firstName: string;
                 phone: string | null;
+                /**
+                 * Буква по договорам этого магазина и отметка «Не оформлять»
+                 */
+                mark: {
+                    /**
+                     * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                     */
+                    letter: 'A' | 'B' | 'V' | 'N';
+                    reasons: Array<string>;
+                    stop: {
+                        reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                        comment: string | null;
+                        setAt: string;
+                        setByName: string | null;
+                    } | null;
+                };
             };
             dueKop: number;
             dueDate: string | null;
@@ -9958,6 +10633,22 @@ export type EarlyPayoffContractResponses = {
                 middleName: string | null;
                 phone: string | null;
                 passportMasked: string | null;
+                /**
+                 * Буква по договорам этого магазина и отметка «Не оформлять»
+                 */
+                mark: {
+                    /**
+                     * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                     */
+                    letter: 'A' | 'B' | 'V' | 'N';
+                    reasons: Array<string>;
+                    stop: {
+                        reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                        comment: string | null;
+                        setAt: string;
+                        setByName: string | null;
+                    } | null;
+                };
             };
             tariffId: string | null;
             tariffName: string | null;
@@ -10199,6 +10890,22 @@ export type RestructureContractResponses = {
                 middleName: string | null;
                 phone: string | null;
                 passportMasked: string | null;
+                /**
+                 * Буква по договорам этого магазина и отметка «Не оформлять»
+                 */
+                mark: {
+                    /**
+                     * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                     */
+                    letter: 'A' | 'B' | 'V' | 'N';
+                    reasons: Array<string>;
+                    stop: {
+                        reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                        comment: string | null;
+                        setAt: string;
+                        setByName: string | null;
+                    } | null;
+                };
             };
             tariffId: string | null;
             tariffName: string | null;
@@ -10438,6 +11145,22 @@ export type ForgiveContractDebtResponses = {
                 middleName: string | null;
                 phone: string | null;
                 passportMasked: string | null;
+                /**
+                 * Буква по договорам этого магазина и отметка «Не оформлять»
+                 */
+                mark: {
+                    /**
+                     * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                     */
+                    letter: 'A' | 'B' | 'V' | 'N';
+                    reasons: Array<string>;
+                    stop: {
+                        reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                        comment: string | null;
+                        setAt: string;
+                        setByName: string | null;
+                    } | null;
+                };
             };
             tariffId: string | null;
             tariffName: string | null;
@@ -10682,6 +11405,22 @@ export type ReturnContractGoodsResponses = {
                 middleName: string | null;
                 phone: string | null;
                 passportMasked: string | null;
+                /**
+                 * Буква по договорам этого магазина и отметка «Не оформлять»
+                 */
+                mark: {
+                    /**
+                     * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                     */
+                    letter: 'A' | 'B' | 'V' | 'N';
+                    reasons: Array<string>;
+                    stop: {
+                        reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                        comment: string | null;
+                        setAt: string;
+                        setByName: string | null;
+                    } | null;
+                };
             };
             tariffId: string | null;
             tariffName: string | null;
@@ -11031,6 +11770,22 @@ export type ListOrgHardshipResponses = {
             waitingDays: number;
             number: string;
             clientName: string;
+            /**
+             * Буква по договорам этого магазина и отметка «Не оформлять»
+             */
+            clientMark: {
+                /**
+                 * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                 */
+                letter: 'A' | 'B' | 'V' | 'N';
+                reasons: Array<string>;
+                stop: {
+                    reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                    comment: string | null;
+                    setAt: string;
+                    setByName: string | null;
+                } | null;
+            };
             overdueKop: number;
             overdueDays: number;
             remainingKop: number;

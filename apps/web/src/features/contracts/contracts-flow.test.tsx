@@ -9,7 +9,7 @@ import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { session } from "@/api/session";
 import { PRESET, toBody } from "@/features/tariffs/tariff-form";
-import { meResponse, TOKENS } from "@/test/fixtures";
+import { MARK_A, meResponse, TOKENS } from "@/test/fixtures";
 import { renderApp } from "@/test/render-app";
 import { sdkOk } from "@/test/sdk";
 import { encodeItems, firstDueByDefault } from "./contract-form";
@@ -34,6 +34,7 @@ const CLIENT = {
   phone: "+79381234567",
   passportMasked: "•••• ••0042",
   createdAt: "2026-11-04T10:00:00.000Z",
+  mark: MARK_A,
   birthDate: "1990-05-01",
   address: null,
   note: null,
@@ -242,6 +243,7 @@ describe("мастер договора", () => {
               firstName: "Ислам",
               middleName: null,
               phone: null,
+              mark: MARK_A,
             },
             totalKop: 2_000_000,
             downKop: 0,

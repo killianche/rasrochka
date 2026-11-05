@@ -3,6 +3,7 @@
 // Деньги — копейки (…Kop), даты платежа — по Москве.
 import { CLAIM_METHODS, PAYMENT_METHODS, PAYMENTS, REVERSE_REASONS } from "@rasrochka/rules";
 import { z } from "zod";
+import { clientMarkSchema } from "./client-mark";
 import { MONEY_MAX_KOP } from "./tariffs";
 
 const isoDate = z.iso.date();
@@ -93,6 +94,7 @@ const personShort = z.object({
   lastName: z.string(),
   firstName: z.string(),
   phone: z.string().nullable(),
+  mark: clientMarkSchema,
 });
 
 /** Строка «Сегодня»: договор, клиент, сколько ждём. */

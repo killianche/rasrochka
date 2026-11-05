@@ -173,6 +173,8 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     params: { id: "contractA", docId: "documentA" },
   },
   "GET /v1/me/payments": { guard: "client" },
+  // «Как вы платите» (цикл 10): только своя буква.
+  "GET /v1/me/marks": { guard: "client" },
   "POST /v1/me/contracts/{id}/payment-claims": {
     guard: "client",
     params: { id: "contractA" },
@@ -264,6 +266,13 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     body: { note: "чужая заметка" },
   },
   "POST /v1/org/clients/{personId}/passport": { guard: "org", params: { personId: "personA" } },
+  // «Не оформлять» (цикл 10, D-091): только свой клиент.
+  "PUT /v1/org/clients/{personId}/stop": {
+    guard: "org",
+    params: { personId: "personA" },
+    body: { reason: "other", comment: "чужая отметка" },
+  },
+  "DELETE /v1/org/clients/{personId}/stop": { guard: "org", params: { personId: "personA" } },
 
   // ------------------------------------------------------------ магазин: условия рассрочки
   "GET /v1/org/tariffs": { guard: "org" },

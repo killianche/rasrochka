@@ -52,3 +52,10 @@ export function meResponse(
         : { role: options.platformRole, secondStep: options.secondStep ?? "verified" },
   };
 }
+
+/** Буква клиента в ответах кабинета (цикл 10): по умолчанию «А», без «Не оформлять». */
+export const MARK_A = {
+  letter: "A" as const,
+  reasons: ["Вовремя 3 из 3 платежей"],
+  stop: null,
+};

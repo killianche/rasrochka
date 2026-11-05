@@ -75,6 +75,7 @@ export { type GalleryApp, UiGallery, type UiGalleryProps } from "./gallery/UiGal
 export { Appear, type AppearProps } from "./motion/Appear";
 export { EASE } from "./motion/easing";
 export { PressableScale, type PressableScaleProps } from "./motion/PressableScale";
+export { ClientMark, type ClientMarkProps } from "./rasrochka/ClientMark";
 export { ContractRow, type ContractRowProps } from "./rasrochka/ContractRow";
 export { CopyField, type CopyFieldProps } from "./rasrochka/CopyField";
 export { CountUpMoney, type CountUpMoneyProps } from "./rasrochka/CountUpMoney";

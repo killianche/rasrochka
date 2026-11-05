@@ -11,6 +11,7 @@ import { Link } from "@tanstack/react-router";
 import { CalendarClock } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { declineHardship, hardshipQueryOptions, type OrgHardshipItem } from "@/api/adapter";
+import { ClientMark } from "@/components/client-mark";
 import { ModalDialog } from "@/components/modal-dialog";
 import { Spinner } from "@/components/spinner";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -75,7 +76,10 @@ export function HardshipRow({
         params={{ contractId: item.contractId }}
         className="flex min-w-0 flex-col gap-xxs"
       >
-        <span className="text-body-strong">{item.clientName}</span>
+        <span className="flex items-center gap-sm">
+          <span className="text-body-strong">{item.clientName}</span>
+          <ClientMark mark={item.clientMark} size="sm" interactive={false} />
+        </span>
         <span className="text-small tabular">
           <span className={item.late ? "text-danger-ink" : "text-mute"}>
             {H.waiting(item.waitingDays)}

@@ -1,0 +1,167 @@
+// Картинки графика (цикл 10): из чего состоит лента точек и полоса оплаты,
+// какие точки, подпись для экранного диктора. Чистые функции — веб и
+// приложения только рисуют (apps/web/src/components/charts,
+// packages/ui-native/src/rasrochka). Цвет точки — тон packages/tokens, тот же,
+// что у буквы клиента: вовремя = А, с опозданием = Б, просрочен = В.
+//
+// Деньги — как в сверке цикла 9 (Р-14…Р-16): «оплачено» — только деньгами (без
+// прощённого), отменённый и возвращённый договор не «должен».
+import { formatDate, t } from "@rasrochka/texts";
+import { formatRub } from "../format";
+
+/** Строка графика — как её отдаёт API (кабинет и приложение покупателя). */
+export interface ScheduleRowInput {
+  seq: number;
+  dueDate: string;
+  amountKop: number;
+  paidKop: number;
+  waivedKop: number;
+  /** paid | due | overdue | upcoming — считает база. */
+  status: string;
+  /** Дней опоздания после льготных: у оплаченной — на день оплаты, у неоплаченной — сейчас. */
+  lateDays: number | null;
+  /** Строка нового графика после отсрочки (версия > 1). */
+  moved: boolean;
+}
+
+export type ContractVisualState =
+  | "active"
+  | "completed"
+  | "cancelled"
+  | "returned"
+  | "written_off"
+  | "draft"
+  | "awaiting_signature";
+
+export const DOT_KINDS = [
+  "paid",
+  "paidLate",
+  "partial",
+  "overdue",
+  "today",
+  "upcoming",
+  "forgiven",
+  "cancelled",
+] as const;
+export type DotKind = (typeof DOT_KINDS)[number];
+
+/** Тон точки (packages/tokens TONES). */
+export const DOT_TONE = {
+  paid: "good",
+  paidLate: "warning",
+  partial: "warning",
+  overdue: "danger",
+  today: "pending",
+  upcoming: "neutral",
+  forgiven: "neutral",
+  cancelled: "neutral",
+} as const satisfies Record<DotKind, "good" | "warning" | "danger" | "pending" | "neutral">;
+
+export interface PaymentDot {
+  seq: number;
+  kind: DotKind;
+  tone: (typeof DOT_TONE)[DotKind];
+  moved: boolean;
+  dueDate: string;
+  amountKop: number;
+  /** «5 октября 2026 г. — 6 000 ₽, просрочен». */
+  label: string;
+}
+
+const settled = (r: ScheduleRowInput) => r.paidKop + r.waivedKop >= r.amountKop;
+const closedState = (s: ContractVisualState) => s === "cancelled" || s === "returned";
+
+function kindOf(r: ScheduleRowInput, state: ContractVisualState): DotKind {
+  if (settled(r)) {
+    if (r.paidKop === 0 && r.waivedKop > 0) return "forgiven";
+    return (r.lateDays ?? 0) > 0 ? "paidLate" : "paid";
+  }
+  if (closedState(state)) return "cancelled";
+  if (r.status === "overdue") return "overdue";
+  if (r.status === "due") return "today";
+  return r.paidKop > 0 ? "partial" : "upcoming";
+}
+
+/** Лента платежей: по точке на строку графика, по порядку. */
+export function paymentDots(
+  rows: readonly ScheduleRowInput[],
+  state: ContractVisualState,
+): PaymentDot[] {
+  const V = t.visual;
+  return [...rows]
+    .sort((a, b) => a.seq - b.seq)
+    .map((r) => {
+      const kind = kindOf(r, state);
+      return {
+        seq: r.seq,
+        kind,
+        tone: DOT_TONE[kind],
+        moved: r.moved,
+        dueDate: r.dueDate,
+        amountKop: r.amountKop,
+        label: V.dotLabel(
+          formatDate(r.dueDate),
+          formatRub(BigInt(r.amountKop)),
+          V.dot[kind],
+          r.moved,
+        ),
+      };
+    });
+}
+
+/** Подпись ленты для диктора: «Платежей 6: оплачено 4, просрочено 1, впереди 1». */
+export function dotsSummary(dots: readonly PaymentDot[]): string {
+  const V = t.visual;
+  const parts = DOT_KINDS.map((k) => [k, dots.filter((d) => d.kind === k).length] as const)
+    .filter(([, n]) => n > 0)
+    .map(([k, n]) => V.ribbonPart[k](n));
+  return V.ribbonLabel(dots.length, parts);
+}
+
+export interface PaymentProgress {
+  /** Строк закрыто (оплачено или списано целиком). */
+  settledCount: number;
+  count: number;
+  /** Оплачено деньгами (без прощённого, Р-14). */
+  paidKop: number;
+  /** Сколько вообще платить по графику: сумма − списано. */
+  dueKop: number;
+  /** Доля полосы 0…1 — деньгами. */
+  fraction: number;
+  /** «Оплачено 1 из 3 платежей», «Оплачено полностью», «Договор отменён…». */
+  countText: string;
+  /** «10 000 ₽ из 22 000 ₽». */
+  moneyText: string;
+}
+
+/** Полоса «оплачено 4 из 6 платежей · 32 000 из 48 000 ₽». */
+export function paymentProgress(
+  rows: readonly ScheduleRowInput[],
+  state: ContractVisualState,
+): PaymentProgress {
+  const V = t.visual;
+  const paidKop = rows.reduce((s, r) => s + r.paidKop, 0);
+  const waived = rows.reduce((s, r) => s + r.waivedKop, 0);
+  const total = rows.reduce((s, r) => s + r.amountKop, 0);
+  const settledCount = rows.filter(settled).length;
+  // Отменён или возврат — платить больше нечего: «нужно» = уже оплачено (Р-15).
+  const dueKop = closedState(state) ? paidKop : total - waived;
+  const fraction = dueKop <= 0 ? 1 : Math.min(1, paidKop / dueKop);
+  const countText =
+    state === "cancelled"
+      ? V.progressCancelled
+      : state === "returned"
+        ? V.progressReturned
+        : settledCount === rows.length && rows.length > 0
+          ? V.progressClosed
+          : V.progressCount(settledCount, rows.length);
+  return {
+    settledCount,
+    count: rows.length,
+    paidKop,
+    dueKop,
+    fraction,
+    countText,
+    moneyText: V.progressMoney(formatRub(BigInt(paidKop)), formatRub(BigInt(dueKop))),
+  };
+}

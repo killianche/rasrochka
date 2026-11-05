@@ -14,6 +14,7 @@ import {
   REMINDER_CHANNELS,
 } from "@rasrochka/rules";
 import { z } from "zod";
+import { clientMarkSchema } from "./client-mark";
 
 const isoDateTime = z.iso.datetime({ offset: true });
 const kop = z.int().min(0);
@@ -71,6 +72,7 @@ export const hardshipIdParamsSchema = z.object({ requestId: z.uuid() });
 export const orgHardshipItemSchema = hardshipRequestSchema.extend({
   number: z.string(),
   clientName: z.string(),
+  clientMark: clientMarkSchema,
   overdueKop: kop,
   overdueDays: z.int().min(0),
   remainingKop: kop,

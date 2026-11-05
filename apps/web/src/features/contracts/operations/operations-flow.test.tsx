@@ -6,7 +6,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { session } from "@/api/session";
-import { meResponse, TOKENS } from "@/test/fixtures";
+import { MARK_A, meResponse, TOKENS } from "@/test/fixtures";
 import { renderApp } from "@/test/render-app";
 import { sdkOk } from "@/test/sdk";
 
@@ -35,6 +35,7 @@ function card(over: Record<string, unknown> = {}) {
       middleName: null,
       phone: "+79381234567",
       passportMasked: null,
+      mark: MARK_A,
     },
     tariffId: null,
     tariffName: null,

@@ -30,7 +30,7 @@ describe("вход по демо-ссылке", () => {
     vi.stubEnv("VITE_DEMO_LOGIN", "1");
     const sdk = await import("@rasrochka/api-client");
     vi.mocked(sdk.demoLogin).mockReturnValue(
-      sdkOk({ ...TOKENS, orgId: SHOP_ID, next: "home" as const }),
+      sdkOk({ ...TOKENS, orgId: SHOP_ID, next: "home" as const, to: null }),
     );
     vi.mocked(sdk.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     const renderApp = await freshApp();

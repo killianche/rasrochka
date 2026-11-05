@@ -122,7 +122,10 @@ function demoLoginRoute() {
     getParentRoute: () => rootRoute,
     path: "/demo/$who",
     component: function DemoLogin() {
-      return <Page who={route.useParams().who} />;
+      // ?to=… — страница после входа (цикл 10); проверяет сервер.
+      const raw = useSearch({ strict: false }) as Record<string, unknown>;
+      const to = typeof raw.to === "string" ? raw.to : undefined;
+      return <Page who={route.useParams().who} {...(to ? { to } : {})} />;
     },
   });
   return route;

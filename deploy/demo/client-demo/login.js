@@ -5,17 +5,20 @@
 (async () => {
   const who = decodeURIComponent(location.pathname.replace(/^\/demo\/?/, "").replace(/\/$/, ""));
   const status = document.getElementById("status");
+  const to = new URLSearchParams(location.search).get("to");
   try {
     const res = await fetch("/v1/auth/demo-login", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ who }),
+      // ?to=… — страница после входа (цикл 10); проверяет и дополняет сервер.
+      body: JSON.stringify({ who, ...(to ? { to } : {}) }),
     });
     const body = await res.json();
     if (!res.ok || body.next !== "client")
       throw new Error(body?.error?.message ?? String(res.status));
     localStorage.setItem("rasrochka.client.refresh", body.refreshToken);
-    location.replace("/");
+    // Сервер вернул только внутренний путь (apps/api/src/demo/link.ts) или null.
+    location.replace(typeof body.to === "string" && body.to.startsWith("/") ? body.to : "/");
   } catch {
     status.textContent = "Не получилось войти по ссылке. ";
     const a = document.createElement("a");

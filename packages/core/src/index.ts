@@ -77,6 +77,7 @@ export {
 } from "./installments/tariff";
 export type { Allocation, AllocationOrder, InstallmentRow } from "./installments/types";
 export { divCeil, divFloor, divRound, RUB } from "./money";
+export { clientLetter, LETTER_RANK, LETTER_TONE, type LetterResult } from "./rating/letter";
 export {
   FORMULA_VERSION,
   type MaturedPayment,
@@ -86,3 +87,16 @@ export {
   type Review,
   score,
 } from "./rating/score";
+export { type DayProgress, dayProgress, type Sparkline, sparkline } from "./visual/charts";
+export {
+  type ContractVisualState,
+  DOT_KINDS,
+  DOT_TONE,
+  type DotKind,
+  dotsSummary,
+  type PaymentDot,
+  type PaymentProgress,
+  paymentDots,
+  paymentProgress,
+  type ScheduleRowInput,
+} from "./visual/payments";

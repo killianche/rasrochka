@@ -73,6 +73,22 @@ const demoLogin = (app: App, who: string) =>
   app.inject({ method: "POST", url: "/v1/auth/demo-login", payload: { who } });
 
 describe("вход по демо-ссылке", () => {
+  it("с to — сразу на страницу: договор по номеру, клиент по фамилии; чужой сайт — нет", async () => {
+    const go = (to: string) =>
+      demo.app.inject({
+        method: "POST",
+        url: "/v1/auth/demo-login",
+        payload: { who: "owner-electronics", to },
+      });
+    expect((await go("/clients?letter=V")).json().to).toBe("/clients?letter=V");
+    expect((await go("https://evil.example/")).json().to).toBeNull();
+    expect((await go("//evil.example/")).json().to).toBeNull();
+    // Договора с таким номером в магазине нет — подстановки нет, на главную.
+    expect((await go("/contracts/{contract:Т-999999}")).json().to).toBeNull();
+    // Без to — как раньше: to = null.
+    expect((await demoLogin(demo.app, "owner-electronics")).json().to).toBeNull();
+  });
+
   it("владелец входит сразу в свой магазин; вход записан как обычный", async () => {
     const res = await demoLogin(demo.app, "owner-electronics");
     expect(res.statusCode, res.body).toBe(200);

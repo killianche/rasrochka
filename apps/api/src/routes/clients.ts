@@ -12,15 +12,17 @@ import {
   clientListQuerySchema,
   clientListResponseSchema,
   clientNoteBodySchema,
+  clientStopBodySchema,
   passportResponseSchema,
 } from "@rasrochka/contracts";
-import { CLIENTS } from "@rasrochka/rules";
+import { CLIENT_LETTER_ORDER, CLIENTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { normalizePhone } from "../auth/phone";
+import { loadMarks, markOf, NO_MARK } from "../clients/marks";
 import { normalizePassport, type PassportVault } from "../crypto/passport";
 import type { DbTx } from "../db/client";
 import { sqlState } from "../db/sql-state";
@@ -78,8 +80,22 @@ async function card(tx: DbTx, personId: string) {
   );
   const row = rows[0];
   if (row === undefined) throw new ApiError(404, "client.not_found", t.api.clients.notFound);
-  return toCard(row);
+  return { ...toCard(row), mark: await markOf(tx, personId) };
 }
+
+/** Строка списка клиентов (org_client_list). */
+interface ListRow extends Record<string, unknown> {
+  person_id: string;
+  last_name: string;
+  first_name: string;
+  middle_name: string | null;
+  phone: string | null;
+  passport_tail: string | null;
+  created_at: Date | string;
+  total: string | number;
+}
+/** Больше функция базы за раз не отдаёт (0014). */
+const LIST_CHUNK = 200;
 
 /** Отказы функций базы — в ответы API. */
 function rethrow(error: unknown): never {
@@ -94,6 +110,10 @@ function rethrow(error: unknown): never {
       throw new ApiError(409, "client.passport_taken", t.api.clients.passportTaken);
     case "RS429":
       throw new ApiError(429, "client.limit", t.api.clients.createLimit);
+    case "RSS02":
+      throw new ApiError(400, "client.stop_invalid", t.api.clients.stopInvalid);
+    case "RSS03":
+      throw new ApiError(404, "client.not_found", t.api.clients.notFound);
     default:
       throw error;
   }
@@ -136,24 +156,47 @@ export const clientRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request) => {
-      const { q, offset } = request.query;
+      const { q, offset, letter, sort } = request.query;
       const rows = await request.withRls(async (tx) => {
-        const res = await tx.execute<
-          {
-            person_id: string;
-            last_name: string;
-            first_name: string;
-            middle_name: string | null;
-            phone: string | null;
-            passport_tail: string | null;
-            created_at: Date | string;
-            total: string | number;
-          } & Record<string, unknown>
-        >(sql`select * from public.org_client_list(${q ?? null}, ${CLIENTS.pageSize}, ${offset})`);
-        return res.rows;
+        // Все клиенты поиска (страницами функции базы) — буква считается одним
+        // запросом фактов на весь список: фильтр, сортировка и счётчики честные.
+        const all: ListRow[] = [];
+        for (let from = 0; from < CLIENTS.markScanMax; from += LIST_CHUNK) {
+          const res = await tx.execute<ListRow>(
+            sql`select * from public.org_client_list(${q ?? null}, ${LIST_CHUNK}, ${from})`,
+          );
+          all.push(...res.rows);
+          if (res.rows.length < LIST_CHUNK) break;
+        }
+        const marks = await loadMarks(
+          tx,
+          null,
+          all.map((r) => r.person_id),
+        );
+        return all.map((r) => ({ row: r, mark: marks.get(r.person_id) ?? NO_MARK }));
       });
+      const letters = { A: 0, B: 0, V: 0, N: 0, stop: 0 };
+      for (const { mark } of rows) {
+        letters[mark.letter] += 1;
+        if (mark.stop) letters.stop += 1;
+      }
+      const picked = rows.filter(({ mark }) =>
+        letter === undefined
+          ? true
+          : letter === "stop"
+            ? mark.stop !== null
+            : mark.letter === letter,
+      );
+      if (sort === "letter") {
+        // «Не оформлять» — первыми, затем В, Б, Н, А; внутри — как пришли (новые выше).
+        picked.sort(
+          (x, y) =>
+            Number(y.mark.stop !== null) - Number(x.mark.stop !== null) ||
+            CLIENT_LETTER_ORDER[x.mark.letter] - CLIENT_LETTER_ORDER[y.mark.letter],
+        );
+      }
       return {
-        items: rows.map((r) => ({
+        items: picked.slice(offset, offset + CLIENTS.pageSize).map(({ row: r, mark }) => ({
           id: r.person_id,
           lastName: r.last_name,
           firstName: r.first_name,
@@ -161,9 +204,11 @@ export const clientRoutes: FastifyPluginAsyncZod<{
           phone: r.phone,
           passportMasked: masked(r.passport_tail),
           createdAt: iso(r.created_at),
+          mark,
         })),
-        total: Number(rows[0]?.total ?? 0),
+        total: picked.length,
         pageSize: CLIENTS.pageSize,
+        letters,
       };
     },
   );
@@ -278,6 +323,57 @@ export const clientRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request) => request.withRls((tx) => card(tx, request.params.personId)).catch(rethrow),
+  );
+
+  // «Не оформлять» (цикл 10, D-091): только функциями базы, только владелец.
+  app.put(
+    "/org/clients/:personId/stop",
+    {
+      config: { action: "clients.stop" },
+      schema: {
+        operationId: "setClientStop",
+        tags: ["clients"],
+        summary: "Отметка магазина «Не оформлять» — с причиной; видна только сотрудникам магазина",
+        security: BEARER,
+        params: idParams,
+        body: clientStopBodySchema,
+        response: { 200: clientCardSchema, ...errors },
+      },
+    },
+    async (request) =>
+      request
+        .withRls(async (tx) => {
+          await tx.execute(
+            sql`select public.org_client_stop_set(${request.params.personId}::uuid,
+                  ${request.body.reason}, ${request.body.comment ?? null})`,
+          );
+          return card(tx, request.params.personId);
+        })
+        .catch(rethrow),
+  );
+
+  app.delete(
+    "/org/clients/:personId/stop",
+    {
+      config: { action: "clients.stop" },
+      schema: {
+        operationId: "clearClientStop",
+        tags: ["clients"],
+        summary: "Снять «Не оформлять»",
+        security: BEARER,
+        params: idParams,
+        response: { 200: clientCardSchema, ...errors },
+      },
+    },
+    async (request) =>
+      request
+        .withRls(async (tx) => {
+          await tx.execute(
+            sql`select public.org_client_stop_clear(${request.params.personId}::uuid)`,
+          );
+          return card(tx, request.params.personId);
+        })
+        .catch(rethrow),
   );
 
   app.patch(

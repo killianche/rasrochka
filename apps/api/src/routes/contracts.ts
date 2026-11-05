@@ -57,6 +57,7 @@ import { authOf } from "../auth/authenticate";
 import type { OtpProvider } from "../auth/otp-provider";
 import { DevOtpProvider } from "../auth/otp-provider";
 import { generateOtpCode, otpCodeHash } from "../auth/tokens";
+import { type ClientMark, loadMarks, markOf, NO_MARK } from "../clients/marks";
 import type { Config } from "../config";
 import { type ContractPdfInput, renderContractPdf } from "../contracts/pdf";
 import { CoreError, draftPayload, markupShareBp, priceContract } from "../contracts/pricing";
@@ -100,6 +101,7 @@ const DB_ERRORS: Record<string, () => ApiError> = {
   "22023": () => new ApiError(400, "contract.invalid", t.api.contracts.invalid),
   RS404: notFound,
   RS409: () => new ApiError(409, "contract.client_overdue", t.api.contracts.overdue),
+  RSS01: () => new ApiError(409, "contract.client_stop", t.api.contracts.clientStop),
   RS412: wrongState,
   RS422: () => new ApiError(422, "contract.sums_mismatch", t.api.contracts.sumsMismatch),
   RS429: () => new ApiError(429, "contract.confirm_limit", t.api.contracts.confirmLimit),
@@ -197,6 +199,7 @@ function toCard(j: Json): ContractCard {
       firstName: String(client.firstName),
       middleName: str(client.middleName),
       phone: str(client.phone),
+      mark: NO_MARK,
       passportMasked: client.passportTail
         ? t.clients.passportMask(String(client.passportTail))
         : null,
@@ -304,7 +307,10 @@ async function cardRaw(tx: DbTx, id: string): Promise<CardRaw> {
   if (j === null) throw notFound();
   j.operations = rows[0]?.operations ?? [];
   j.hardship = rows[0]?.hardship ?? null;
-  return { card: toCard(j), personId: String((j.client as Json).id) };
+  const personId = String((j.client as Json).id);
+  const card = toCard(j);
+  card.client.mark = await markOf(tx, personId);
+  return { card, personId };
 }
 
 export const card = async (tx: DbTx, id: string) => (await cardRaw(tx, id)).card;
@@ -414,6 +420,12 @@ export const contractRoutes: FastifyPluginAsyncZod<{
                     ${personId ?? null}::uuid, ${overdue === "1"}, ${seller ?? null}::uuid,
                     ${from ?? null}::date, ${to ?? null}::date, ${CLIENTS.pageSize}, ${offset})`,
             );
+            const marks = await loadMarks(
+              tx,
+              null,
+              res.rows.map((r) => String(r.person_id)),
+            );
+            for (const r of res.rows) r.mark = marks.get(String(r.person_id)) ?? NO_MARK;
             return res.rows;
           })
           .catch(rethrow);
@@ -428,6 +440,7 @@ export const contractRoutes: FastifyPluginAsyncZod<{
               firstName: String(r.first_name),
               middleName: str(r.middle_name),
               phone: str(r.phone),
+              mark: r.mark as ClientMark,
             },
             totalKop: num(r.total_price),
             downKop: num(r.down_payment),

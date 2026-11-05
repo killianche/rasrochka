@@ -917,6 +917,106 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
   );
 }
 
+// ---------------------------------------------------------------- буквы и «Не оформлять» (цикл 10)
+
+/** Клиенты под буквы, которых в магазине не хватило: Б — просрочка 12 дн., В — 45 дн. */
+const MARK_CLIENTS = {
+  B: { lastName: "Мутальева", firstName: "Хадижат", phone: "+79380000301", number: "100301" },
+  V: { lastName: "Озиев", firstName: "Магомед", phone: "+79380000302", number: "100302" },
+  N: { lastName: "Тумгоев", firstName: "Ислам", phone: "+79380000303", number: "100303" },
+} as const;
+
+/** Кому «Не оформлять» в каждом магазине (D-091): видно только сотрудникам магазина. */
+const STOPS: Record<string, { lastName: string | null; reason: string; comment: string }> = {
+  [DEMO_STORES.electronics]: {
+    lastName: "Галаев",
+    reason: "documents",
+    comment: "Принёс паспорт брата, 2 ноября. Договоры — только с владельцем",
+  },
+  [DEMO_STORES.furniture]: {
+    lastName: MARK_CLIENTS.V.lastName,
+    reason: "unpaid",
+    comment: "Не платит с сентября, на звонки не отвечает",
+  },
+  // В «Большом магазине» — первому клиенту с «В».
+  [DEMO_STORES.big]: {
+    lastName: null,
+    reason: "unpaid",
+    comment: "Долг 3 месяца, обещания не выполняет",
+  },
+};
+
+type Letters = { A: number; B: number; V: number; N: number; stop: number };
+
+/**
+ * В каждом работающем демо-магазине — клиенты всех вариантов: А, Б, В, Н и ■
+ * (цикл 10). Чего не хватило после сида магазина — доводим здесь: клиент,
+ * договор через API и «прошло время» (сдвиг графика, как у Цечоева).
+ */
+async function seedMarks(store: string, token: string, db: pg.Client, offset: number) {
+  const list = () =>
+    call<{ items: { id: string; lastName: string; mark: { letter: string } }[]; letters: Letters }>(
+      "GET",
+      "/org/clients",
+      undefined,
+      token,
+    );
+  const { letters } = await list();
+  const { draft, activate, goods } = await contractTools(token);
+  for (const letter of ["B", "V", "N"] as const) {
+    if (letters[letter] > 0) continue;
+    const c = MARK_CLIENTS[letter];
+    const created = await call<{ client: { id: string } }>(
+      "POST",
+      "/org/clients",
+      {
+        lastName: c.lastName,
+        firstName: c.firstName,
+        // Свой номер и паспорт в каждом магазине: паспорт на платформе один (D-074).
+        phone: `${c.phone.slice(0, -2)}${String(Number(c.phone.slice(-2)) + offset).padStart(2, "0")}`,
+        passport: { series: "0000", number: String(Number(c.number) + offset) },
+      },
+      token,
+    );
+    if (letter === "N") continue;
+    const contract = await draft(created.client.id, goods("Диван"));
+    await activate(contract.id);
+    const card = await call<{ schedule: { dueDate: string }[] }>(
+      "GET",
+      `/org/contracts/${contract.id}`,
+      undefined,
+      token,
+    );
+    const first = card.schedule[0]?.dueDate ?? businessToday();
+    const overdueDays = letter === "B" ? 12 : 45;
+    // Первый платёж наступил overdueDays дней назад (и прошли льготные дни).
+    const days =
+      Math.round((Date.parse(businessToday()) - Date.parse(first)) / 86_400_000) - overdueDays - 3;
+    await shiftSchedule(db, contract.id, days);
+  }
+  await db.query("select public.app_overdue_nightly()");
+  const all = (await list()).items;
+  const stop = STOPS[store];
+  const target = stop
+    ? all.find((c) =>
+        stop.lastName === null ? c.mark.letter === "V" : c.lastName === stop.lastName,
+      )
+    : undefined;
+  if (stop && target) {
+    await call(
+      "PUT",
+      `/org/clients/${target.id}/stop`,
+      { reason: stop.reason, comment: stop.comment },
+      token,
+    );
+  }
+  const after = (await list()).letters;
+  console.log(
+    `== буквы «${store}»: А ${after.A} · Б ${after.B} · В ${after.V} · Н ${after.N} · ■ ${after.stop}${target ? ` (${target.lastName})` : ""}`,
+  );
+  if (after.A === 0) console.warn(`  нет клиента с «А» в «${store}»`);
+}
+
 /**
  * «Мебель Магас» (E1.6): у Котиева рассрочка и здесь — в приложении покупателя
  * две рассрочки в двух магазинах; Барахоев оплатил свою полностью — закрытая.
@@ -1366,6 +1466,9 @@ try {
   await seedContracts(electroStore.token, electro, db);
   await seedFurnitureContracts(furnitureStore.token, db);
   await seedBigStore(bigStore.token, big, db);
+  await seedMarks(DEMO_STORES.electronics, electroStore.token, db, 0);
+  await seedMarks(DEMO_STORES.furniture, furnitureStore.token, db, 10);
+  await seedMarks(DEMO_STORES.big, bigStore.token, db, 20);
   await seedPaymentDetails(electroStore.token, furnitureStore.token);
   // Приглашение, которое ждёт ответа (E1.8): /demo/invited → «Вас пригласили» → «Принять».
   await call(

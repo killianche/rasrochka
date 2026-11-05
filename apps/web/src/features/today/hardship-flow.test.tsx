@@ -7,7 +7,7 @@ import { t } from "@rasrochka/texts";
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { session } from "@/api/session";
-import { meResponse, TOKENS } from "@/test/fixtures";
+import { MARK_A, meResponse, TOKENS } from "@/test/fixtures";
 import { renderApp } from "@/test/render-app";
 import { sdkOk } from "@/test/sdk";
 
@@ -41,6 +41,7 @@ const list = {
       ...request,
       number: "А-000007",
       clientName: "Зарема Е.",
+      clientMark: MARK_A,
       overdueKop: 1_500_000,
       overdueDays: 40,
       remainingKop: 5_041_400,
@@ -57,7 +58,13 @@ const today = {
     {
       contractId: CONTRACT,
       number: "А-000007",
-      client: { personId: "p7", lastName: "Евлоева", firstName: "Зарема", phone: "+79380000102" },
+      client: {
+        personId: "p7",
+        lastName: "Евлоева",
+        firstName: "Зарема",
+        phone: "+79380000102",
+        mark: MARK_A,
+      },
       dueKop: 1_500_000,
       dueDate: "2026-11-27",
       overdueKop: 1_500_000,
@@ -99,6 +106,7 @@ function card(over: { overdueDays?: number; requests?: unknown[]; status?: strin
       middleName: null,
       phone: "+79380000102",
       passportMasked: null,
+      mark: MARK_A,
     },
     tariffId: null,
     tariffName: null,

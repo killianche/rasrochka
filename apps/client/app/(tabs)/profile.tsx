@@ -9,6 +9,7 @@ import {
   AppText,
   Button,
   Card,
+  ClientMark,
   icons,
   LinkButton,
   Screen,
@@ -22,6 +23,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, View } from "react-native";
 import { prefs } from "@/api/persist";
+import { marksQuery } from "@/api/queries";
 import { signOut, siteUrl } from "@/api/session";
 
 const P = t.buyer.profile;
@@ -37,6 +39,9 @@ export default function ProfileScreen() {
     queryKey: ["me", "profile"],
     queryFn: ({ signal }) => unwrap(getMe({ signal, throwOnError: false })),
   });
+  // Своя буква по магазинам — только подтверждённой сессии; нет — блока нет.
+  const marks = useQuery({ ...marksQuery(), retry: false });
+  const M = t.clientMark;
   return (
     <Screen testID="profile">
       <ScreenHeader title={P.title} />
@@ -49,6 +54,35 @@ export default function ProfileScreen() {
             {me.data ? formatPhoneE164(me.data.user.phone) : "…"}
           </AppText>
         </Card>
+        {marks.data && marks.data.items.length > 0 ? (
+          <Card>
+            <AppText variant="bodyStrong" role="heading">
+              {M.buyer.title}
+            </AppText>
+            <AppText variant="small" tone="mute" style={{ marginTop: space.xs }}>
+              {M.buyer.lead}
+            </AppText>
+            {marks.data.items.map((m) => (
+              <View
+                key={m.orgId}
+                style={{
+                  flexDirection: "row",
+                  gap: space.md,
+                  marginTop: space.lg,
+                  alignItems: "flex-start",
+                }}
+              >
+                <ClientMark letter={m.letter} />
+                <View style={{ flex: 1, gap: space.xxs }}>
+                  <AppText variant="bodyStrong">{M.buyer.store(m.orgName)}</AppText>
+                  <AppText variant="small" tone="mute">
+                    {[M.spoken(M.letter[m.letter], M.name[m.letter]), ...m.reasons].join(" · ")}
+                  </AppText>
+                </View>
+              </View>
+            ))}
+          </Card>
+        ) : null}
         <SegmentedControl
           label={P.theme}
           sizing="content"

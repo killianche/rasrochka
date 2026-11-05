@@ -14,7 +14,7 @@ import {
   type ContractClause,
   type ContractConfirmMethod,
 } from "@rasrochka/rules";
-import { formatPhoneE164, t } from "@rasrochka/texts";
+import { formatDate, formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Check, CircleAlert, FileText, Phone, Plus, Printer, Trash2 } from "lucide-react";
@@ -41,6 +41,7 @@ import {
   verifyConfirm,
 } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
+import { ClientMark } from "@/components/client-mark";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
@@ -515,6 +516,7 @@ function ClientStep({
     enabled: personId !== null,
   });
   const canOverride = useCan("contracts.overrideOverdue");
+  const canOverrideStop = useCan("contracts.overrideStop");
   const overdue = (contracts.data?.pages ?? [])
     .flatMap((p) => p.items)
     .reduce((s, c) => s + c.overdueKop, 0);
@@ -548,12 +550,18 @@ function ClientStep({
   }
   const c = client.data;
   const noPassport = CONTRACTS.passportRequired && c.passportMasked === null;
-  const blocked = overdue > 0 && (!canOverride || override.trim() === "");
+  const stop = c.mark.stop;
+  const blocked =
+    (overdue > 0 && (!canOverride || override.trim() === "")) ||
+    (stop !== null && (!canOverrideStop || override.trim() === ""));
   return (
     <div className="flex flex-col gap-lg">
       <div className="flex items-center gap-md rounded-md bg-canvas px-lg py-md">
         <div className="flex min-w-0 flex-1 flex-col gap-xxs">
-          <span className="text-body-strong">{fullName(c)}</span>
+          <span className="flex items-center gap-sm text-body-strong">
+            {fullName(c)}
+            <ClientMark mark={c.mark} size="sm" />
+          </span>
           <span className="text-small text-mute tabular">
             {[c.phone ? formatPhoneE164(c.phone) : null, c.passportMasked]
               .filter(Boolean)
@@ -580,6 +588,41 @@ function ClientStep({
           >
             {W.clientOpenCard}
           </Link>
+        </div>
+      ) : null}
+      {stop ? (
+        // «Не оформлять» (D-091): заметно, с причиной; продолжить — только владелец с причиной.
+        <div
+          className="flex flex-col gap-sm rounded-md bg-tone-stop px-lg py-md text-tone-stop-ink"
+          role="alert"
+        >
+          <p className="flex items-center gap-sm text-body-strong">
+            <span
+              aria-hidden="true"
+              className="inline-block size-mark-stop rounded-sm bg-tone-stop-ink"
+            />
+            {t.clientMark.contract.title}
+          </p>
+          <p className="text-small">
+            {t.clientMark.stop.reasons[stop.reason]}
+            {stop.comment ? ` — ${stop.comment}` : ""}
+          </p>
+          <p className="text-caption opacity-80">
+            {t.clientMark.stop.since(stop.setByName ?? "—", formatDate(stop.setAt))}
+          </p>
+          {canOverrideStop ? (
+            overdue > 0 ? null : (
+              <Field id={`${id}-stop-reason`} label={t.clientMark.contract.overrideReason}>
+                <Input
+                  value={override}
+                  maxLength={CONTRACTS.reasonMax}
+                  onChange={(e) => onOverride(e.target.value)}
+                />
+              </Field>
+            )
+          ) : (
+            <p className="text-small-strong">{t.clientMark.contract.ownerOnly}</p>
+          )}
         </div>
       ) : null}
       {overdue > 0 ? (
@@ -665,7 +708,10 @@ function PersonSearch({
                 onClick={() => onPick(c.id)}
                 className="flex min-h-touch w-full cursor-pointer flex-col justify-center gap-xxs rounded-md px-md py-xs text-left hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
-                <span className="text-body">{fullName(c)}</span>
+                <span className="flex items-center gap-sm text-body">
+                  {fullName(c)}
+                  <ClientMark mark={c.mark} size="sm" interactive={false} />
+                </span>
                 <span className="text-small text-mute tabular">
                   {[
                     c.phone ? formatPhoneE164(c.phone) : null,

@@ -16,6 +16,7 @@ import {
   contractsQueryOptions,
   orgMembersQueryOptions,
 } from "@/api/adapter";
+import { ClientMark } from "@/components/client-mark";
 import { Page } from "@/components/page";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
@@ -199,7 +200,10 @@ export function ContractsPage() {
                         <span className="text-body-strong tabular">{c.number}</span>
                         <StatusBadge status={c.status} />
                       </span>
-                      <span className="text-body">{fullName(c.client)}</span>
+                      <span className="flex items-center gap-sm text-body">
+                        {fullName(c.client)}
+                        <ClientMark mark={c.client.mark} size="sm" interactive={false} />
+                      </span>
                       <span
                         className={
                           c.overdueKop > 0

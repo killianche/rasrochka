@@ -27,6 +27,7 @@ import {
   paymentsQueryOptions,
 } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
+import { ClientMark } from "@/components/client-mark";
 import { ModalDialog } from "@/components/modal-dialog";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
@@ -123,7 +124,8 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
             className="text-brand hover:underline"
           >
             {fullName(card.client)}
-          </Link>
+          </Link>{" "}
+          <ClientMark mark={card.client.mark} size="sm" />
           {card.client.phone ? ` · ${formatPhoneE164(card.client.phone)}` : ""}
         </p>
         {card.confirmationMethod ? (
