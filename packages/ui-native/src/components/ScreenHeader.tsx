@@ -91,9 +91,10 @@ export function ScreenHeader({
     );
   }
 
-  // Крупный шрифт: «Назад» и заголовок в одну строку не помещаются и
-  // налезают друг на друга — заголовок уходит отдельной строкой под «Назад».
-  if (large) {
+  // Крупный шрифт или длинный заголовок («Мне сейчас трудно платить», разбор
+  // цикла 8): «Назад» и заголовок в одну строку не помещаются и налезают друг
+  // на друга — заголовок уходит отдельной строкой под «Назад».
+  if (large || (title?.length ?? 0) > DETAIL_INLINE_TITLE_MAX) {
     return (
       <View style={[{ gap: space.xs }, style]}>
         <BackButton label={backLabel} onBack={onBack} />
@@ -136,6 +137,9 @@ export function ScreenHeader({
     </View>
   );
 }
+
+/** Сколько символов заголовка помещается по центру между «Назад» и правым краем на 390 pt. */
+const DETAIL_INLINE_TITLE_MAX = 18;
 
 function BackButton({ label, onBack }: { label: string; onBack?: () => void }) {
   return (
