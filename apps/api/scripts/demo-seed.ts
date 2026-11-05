@@ -58,6 +58,15 @@ async function call<T>(
   return (text === "" ? null : JSON.parse(text)) as T;
 }
 
+/**
+ * Вход сида — не попытка человека: убираем код из счёта лимитов сразу (как шаг 6
+ * reset.sh в конце). Иначе сид упирается в лимит 10 входов в час с одного адреса
+ * (IP_LIMITS): с сотрудниками «Большого магазина» входов стало больше десяти.
+ */
+async function forgetOtp(otpId: string) {
+  await db.query("delete from otp_codes where id = $1 and purpose = 'login'", [otpId]);
+}
+
 async function login(person: Person): Promise<string> {
   const start = await call<{ otpId: string; devCode?: string }>("POST", "/auth/otp/start", {
     phone: person.phone,
@@ -68,6 +77,7 @@ async function login(person: Person): Promise<string> {
     code: start.devCode,
     app: "business",
   });
+  await forgetOtp(start.otpId);
   return verified.accessToken;
 }
 
@@ -587,7 +597,13 @@ const CLIENTS_ELECTRO: ClientSeed[] = [
     phone: DEMO_BUYERS.evloeva.phone,
     passport: DEMO_BUYERS.evloeva.passport,
   },
-  { lastName: "Галаев", firstName: "Руслан", phone: "+79380000103" },
+  // Договоры под возврат и отмену (E1.9): без паспорта договор не оформить (D-075).
+  {
+    lastName: "Галаев",
+    firstName: "Руслан",
+    phone: "+79380000103",
+    passport: { series: "0000", number: "100103" },
+  },
   {
     lastName: DEMO_BUYERS.gazikov.lastName,
     firstName: DEMO_BUYERS.gazikov.firstName,
@@ -595,7 +611,12 @@ const CLIENTS_ELECTRO: ClientSeed[] = [
     passport: DEMO_BUYERS.gazikov.passport,
     note: "Фамилия с палочкой — ищется и как «Гiазиков», и как «Г1азиков»",
   },
-  { lastName: "Мальсагова", firstName: "Лейла", phone: "+79380000105" },
+  {
+    lastName: "Мальсагова",
+    firstName: "Лейла",
+    phone: "+79380000105",
+    passport: { series: "0000", number: "100105" },
+  },
   {
     lastName: DEMO_BUYERS.akhilgova.lastName,
     firstName: DEMO_BUYERS.akhilgova.firstName,
@@ -973,6 +994,7 @@ async function loginClient(buyer: {
     code: start.devCode,
     app: "client",
   });
+  await forgetOtp(start.otpId);
   await call(
     "POST",
     "/me/identity",

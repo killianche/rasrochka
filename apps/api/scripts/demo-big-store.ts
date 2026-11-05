@@ -12,7 +12,7 @@ import {
   type TariffKop,
   tariffFromKop,
 } from "@rasrochka/core";
-import { addDays, defaultFirstDue } from "@rasrochka/rules";
+import { addDays, CLIENTS, defaultFirstDue } from "@rasrochka/rules";
 
 export const BIG_CONTRACTS = 150;
 
@@ -106,7 +106,12 @@ export interface BigClient {
   phone: string;
 }
 
-export function bigClients(n = 120): BigClient[] {
+/**
+ * Клиенты заводятся через API, как в кабинете, — значит, в пределах дневного
+ * лимита магазина (CLIENTS.createPerOrgDay): 150 договоров на 100 человек,
+ * у части — по два, как у постоянных покупателей.
+ */
+export function bigClients(n = CLIENTS.createPerOrgDay.active): BigClient[] {
   const r = rng(7);
   return Array.from({ length: n }, (_, i) => {
     const female = i % 3 === 0;
