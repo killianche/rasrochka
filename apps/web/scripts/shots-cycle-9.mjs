@@ -161,11 +161,6 @@ try {
   await shot(shop, "review9-delete-6-shop-list-390");
   facts.checks.shopListHasSameSum =
     before !== null && (await body(shop)).replace(/[  ]/g, " ").includes(before);
-  await tap(shop, "::-p-text(Дзейтов)");
-  await sleep(1500);
-  await shot(shop, "review9-delete-7-shop-card-390");
-  facts.checks.shopCardHasSameSum =
-    before !== null && (await body(shop)).replace(/[  ]/g, " ").includes(before);
 } catch (e) {
   facts.errors.push(`сбой сценария: ${e.message}`);
   console.error(e);

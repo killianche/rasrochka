@@ -67,6 +67,10 @@ describe("сайт", () => {
     }
   });
 
+  it("иконка встроена: браузер не просит /favicon.ico (404 в консоли)", () => {
+    for (const p of PAGES) expect(page(p), p).toContain('<link rel="icon" href="data:,">');
+  });
+
   it("лёгкие: без внешних шрифтов, стилей и скриптов; скрипт — только на удалении, маленький", () => {
     for (const p of PAGES) {
       const html = page(p);
