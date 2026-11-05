@@ -26,6 +26,7 @@ const sdk = vi.hoisted(() => ({
   claimPayment: vi.fn(),
   confirmMyContract: vi.fn(),
   disputeMyContract: vi.fn(),
+  requestMyHardship: vi.fn(),
 }));
 vi.mock("@rasrochka/api-client", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -138,6 +139,7 @@ const card = {
   ],
   documents: [],
   operations: [],
+  hardship: { requests: [], block: null, delinquency: { status: "none", setAt: null } },
   terms: {
     shariaProfile: "shafii",
     markupShareBp: null,
@@ -398,5 +400,156 @@ describe("подтверждение договора (E1.6г, D-081)", () => {
       body: { reason: "not_me", comment: null },
     });
     expect(screen.queryByRole("button", { name: t.buyer.confirm.submit })).toBeNull();
+  });
+});
+
+describe("«Мне сейчас трудно платить» (E1.10, D-085)", () => {
+  const request = {
+    id: "h1",
+    contractId: "c1",
+    status: "open",
+    reasonCode: "health",
+    message: "Лежу в больнице",
+    messageErased: false,
+    createdAt: "2026-11-05T10:00:00.000Z",
+    decidedAt: null,
+    decisionCode: null,
+    decisionNote: null,
+    adjustmentId: null,
+    waitingDays: 0,
+  };
+
+  it("два магазина с просрочкой — две плашки, у каждой свой магазин, «Как оплатить» и «трудно»", async () => {
+    const { default: Home } = await import("../app/(tabs)/index");
+    const other = { ...row, id: "c2", store: { id: "s2", name: "Мебель Магас" } };
+    sdk.listMyContracts.mockReturnValue(
+      ok({
+        summary: {
+          remainingKop: 7_000_000,
+          overdueKop: 1_000_000,
+          overdueDays: 9,
+          pendingKop: 0,
+          next: null,
+        },
+        contracts: [
+          { ...row, overdueKop: 600_000, overdueDays: 9 },
+          { ...other, overdueKop: 400_000, overdueDays: 3 },
+        ],
+      }),
+    );
+    const r = renderScreen(<Home />);
+    expect(await screen.findAllByText(t.buyer.overdue.calm)).toHaveLength(2);
+    expect(r.container.textContent).toContain(t.buyer.overdue.inStore("Электроника Назрань"));
+    expect(r.container.textContent).toContain(t.buyer.overdue.inStore("Мебель Магас"));
+    const pays = screen.getAllByRole("button", { name: t.buyer.pay.title });
+    fireEvent.click(pays[1] as HTMLElement);
+    expect(router.push).toHaveBeenCalledWith("/contract/c2/pay");
+    fireEvent.click(
+      screen.getAllByRole("button", { name: t.hardship.buyer.button })[0] as HTMLElement,
+    );
+    expect(router.push).toHaveBeenCalledWith("/contract/c1/hardship");
+  });
+
+  it("экран: можно ничего не выбирать; крупно «Сумма долга не изменится»; отправка с ключом", async () => {
+    params = { id: "c1" };
+    const { default: Hardship } = await import("../app/contract/[id]/hardship");
+    sdk.getMyContract.mockReturnValue(ok({ ...card, overdueKop: 600_000, overdueDays: 9 }));
+    sdk.requestMyHardship.mockReturnValue(
+      ok({ ...request, reasonCode: "unspecified", message: null, replay: false }),
+    );
+    renderScreen(<Hardship />);
+    expect(await screen.findByText(t.hardship.buyer.promise)).toBeTruthy();
+    expect(screen.getByText(t.hardship.buyer.privacy)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t.hardship.buyer.send }));
+    await waitFor(() => expect(sdk.requestMyHardship).toHaveBeenCalledTimes(1));
+    const call = sdk.requestMyHardship.mock.calls[0]?.[0];
+    expect(call.body).toEqual({ reasonCode: "unspecified", message: null });
+    expect(call.headers["idempotency-key"]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(await screen.findByText(t.hardship.buyer.stateTitle.open)).toBeTruthy();
+  });
+
+  it("«Другое» без текста — подсказка у поля, ничего не отправлено", async () => {
+    params = { id: "c1" };
+    const { default: Hardship } = await import("../app/contract/[id]/hardship");
+    sdk.getMyContract.mockReturnValue(ok(card));
+    renderScreen(<Hardship />);
+    fireEvent.click(await screen.findByRole("radio", { name: t.hardship.buyerReasons.other }));
+    fireEvent.click(screen.getByRole("button", { name: t.hardship.buyer.send }));
+    expect(await screen.findByText(t.hardship.buyer.messageNeeded)).toBeTruthy();
+    expect(sdk.requestMyHardship).not.toHaveBeenCalled();
+  });
+
+  it("заявление уже у магазина — экран говорит почему, формы нет", async () => {
+    params = { id: "c1" };
+    const { default: Hardship } = await import("../app/contract/[id]/hardship");
+    sdk.getMyContract.mockReturnValue(
+      ok({ ...card, hardship: { ...card.hardship, block: "open", requests: [request] } }),
+    );
+    renderScreen(<Hardship />);
+    expect(await screen.findByText(t.hardship.buyer.errors.alreadyOpen)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t.hardship.buyer.send })).toBeNull();
+  });
+
+  it("договор: «рассматривает», магазин молчит 7 дней — «позвоните»; отказ — причина и «Позвонить»", async () => {
+    params = { id: "c1" };
+    const { default: Contract } = await import("../app/contract/[id]/index");
+    sdk.getMyContract.mockReturnValue(
+      ok({
+        ...card,
+        store: { ...card.store, phone: "+79280000000" },
+        hardship: { ...card.hardship, block: "open", requests: [{ ...request, waitingDays: 7 }] },
+      }),
+    );
+    const r = renderScreen(<Contract />);
+    expect(await screen.findByText(t.hardship.buyer.stateTitle.open)).toBeTruthy();
+    expect(r.container.textContent).toContain(t.hardship.buyer.silent(7));
+    expect(screen.getByRole("button", { name: t.hardship.buyer.call })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t.hardship.buyer.button })).toBeNull();
+    expect(r.container.textContent).toContain(t.hardship.buyer.history.requested);
+    r.unmount();
+
+    sdk.getMyContract.mockReturnValue(
+      ok({
+        ...card,
+        store: { ...card.store, phone: "+79280000000" },
+        hardship: {
+          ...card.hardship,
+          requests: [
+            {
+              ...request,
+              status: "declined",
+              decisionCode: "call_store",
+              decisionNote: "Позвоните Ибрагиму",
+              decidedAt: "2026-11-06T10:00:00.000Z",
+            },
+          ],
+        },
+      }),
+    );
+    const d = renderScreen(<Contract />);
+    expect(await screen.findByText(t.hardship.buyer.stateTitle.declined)).toBeTruthy();
+    expect(d.container.textContent).toContain("Позвоните Ибрагиму");
+    expect(d.container.textContent).toContain(t.hardship.buyer.history.declined);
+  });
+
+  it("«злостная» — сообщение сразу, «Связаться с магазином»; слов угроз нет", async () => {
+    params = { id: "c1" };
+    const { default: Contract } = await import("../app/contract/[id]/index");
+    sdk.getMyContract.mockReturnValue(
+      ok({
+        ...card,
+        store: { ...card.store, phone: "+79280000000" },
+        hardship: {
+          ...card.hardship,
+          delinquency: { status: "procrastinator", setAt: "2026-11-05T10:00:00.000Z" },
+        },
+      }),
+    );
+    const r = renderScreen(<Contract />);
+    expect(
+      await screen.findByText(t.hardship.buyer.notice.title("Электроника Назрань")),
+    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: t.hardship.buyer.notice.contact })).toBeTruthy();
+    expect(r.container.textContent ?? "").not.toMatch(/должник|суд|коллектор|штраф/i);
   });
 });

@@ -71,7 +71,9 @@ function Installments({ data }: { data: MyContracts }) {
 
   const open = contracts.filter((c) => !CLOSED.includes(c.status));
   const closed = contracts.filter((c) => CLOSED.includes(c.status));
-  const overdue = open.find((c) => c.overdueKop > 0);
+  // Плашка — на каждый договор с просрочкой, со своим магазином (разбор цикла 8,
+  // Х-4): общая сумма и реквизиты одного магазина путали при двух магазинах.
+  const overdue = open.filter((c) => c.overdueKop > 0);
   // Договор ждёт подтверждения этого человека (D-081) — первым, плашкой над итогом.
   const awaiting = contracts.find((c) => c.awaitsMe);
   const pay = (id: string) => router.push(`/contract/${id}/pay`);
@@ -114,18 +116,22 @@ function Installments({ data }: { data: MyContracts }) {
         </NoticePlate>
       ) : null}
 
-      {overdue ? (
+      {overdue.map((c) => (
         <OverduePlate
-          title={t.buyer.overdue.title(
-            rub(summary.overdueKop),
-            t.buyer.overdue.days(summary.overdueDays),
-          )}
+          key={c.id}
+          title={t.buyer.overdue.title(rub(c.overdueKop), t.buyer.overdue.days(c.overdueDays))}
           calm={t.buyer.overdue.calm}
-          text={t.buyer.overdue.text}
+          text={overdue.length > 1 ? t.buyer.overdue.inStore(c.store.name) : t.buyer.overdue.text}
         >
-          <Button title={t.buyer.pay.title} onPress={() => pay(overdue.id)} />
+          <Button title={t.buyer.pay.title} onPress={() => pay(c.id)} />
+          {/* «Мне сейчас трудно платить» (E1.10): тише главного действия. */}
+          <Button
+            title={t.hardship.buyer.button}
+            variant="soft"
+            onPress={() => router.push(`/contract/${c.id}/hardship`)}
+          />
         </OverduePlate>
-      ) : null}
+      ))}
 
       {open.length > 0 ? (
         <View>

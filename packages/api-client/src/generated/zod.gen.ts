@@ -662,7 +662,8 @@ export const zGetMyContractResponse = z.object({
                 'income',
                 'health',
                 'family',
-                'other'
+                'other',
+                'unspecified'
             ]),
             message: z.nullable(z.string()),
             messageErased: z.boolean(),
@@ -1881,7 +1882,8 @@ export const zCreateContractDraftResponse = z.object({
                 'income',
                 'health',
                 'family',
-                'other'
+                'other',
+                'unspecified'
             ]),
             message: z.nullable(z.string()),
             messageErased: z.boolean(),
@@ -2067,7 +2069,8 @@ export const zGetContractResponse = z.object({
                 'income',
                 'health',
                 'family',
-                'other'
+                'other',
+                'unspecified'
             ]),
             message: z.nullable(z.string()),
             messageErased: z.boolean(),
@@ -2270,7 +2273,8 @@ export const zUpdateContractDraftResponse = z.object({
                 'income',
                 'health',
                 'family',
-                'other'
+                'other',
+                'unspecified'
             ]),
             message: z.nullable(z.string()),
             messageErased: z.boolean(),
@@ -2457,7 +2461,8 @@ export const zRemoveContractGuarantorResponse = z.object({
                 'income',
                 'health',
                 'family',
-                'other'
+                'other',
+                'unspecified'
             ]),
             message: z.nullable(z.string()),
             messageErased: z.boolean(),
@@ -2648,7 +2653,8 @@ export const zSetContractGuarantorResponse = z.object({
                 'income',
                 'health',
                 'family',
-                'other'
+                'other',
+                'unspecified'
             ]),
             message: z.nullable(z.string()),
             messageErased: z.boolean(),
@@ -2834,7 +2840,8 @@ export const zMarkContractGoodsInspectedResponse = z.object({
                 'income',
                 'health',
                 'family',
-                'other'
+                'other',
+                'unspecified'
             ]),
             message: z.nullable(z.string()),
             messageErased: z.boolean(),
@@ -3020,7 +3027,8 @@ export const zStartContractSigningResponse = z.object({
                 'income',
                 'health',
                 'family',
-                'other'
+                'other',
+                'unspecified'
             ]),
             message: z.nullable(z.string()),
             messageErased: z.boolean(),
@@ -3234,7 +3242,8 @@ export const zVerifyContractConfirmResponse = z.union([
                     'income',
                     'health',
                     'family',
-                    'other'
+                    'other',
+                    'unspecified'
                 ]),
                 message: z.nullable(z.string()),
                 messageErased: z.boolean(),
@@ -3429,7 +3438,8 @@ export const zSignContractOnPaperResponse = z.object({
                 'income',
                 'health',
                 'family',
-                'other'
+                'other',
+                'unspecified'
             ]),
             message: z.nullable(z.string()),
             messageErased: z.boolean(),
@@ -3619,7 +3629,8 @@ export const zActivateContractResponse = z.object({
                 'income',
                 'health',
                 'family',
-                'other'
+                'other',
+                'unspecified'
             ]),
             message: z.nullable(z.string()),
             messageErased: z.boolean(),
@@ -3809,7 +3820,8 @@ export const zCancelContractResponse = z.object({
                 'income',
                 'health',
                 'family',
-                'other'
+                'other',
+                'unspecified'
             ]),
             message: z.nullable(z.string()),
             messageErased: z.boolean(),
@@ -4597,7 +4609,8 @@ export const zEarlyPayoffContractResponse = z.object({
                     'income',
                     'health',
                     'family',
-                    'other'
+                    'other',
+                    'unspecified'
                 ]),
                 message: z.nullable(z.string()),
                 messageErased: z.boolean(),
@@ -4818,7 +4831,8 @@ export const zRestructureContractResponse = z.object({
                     'income',
                     'health',
                     'family',
-                    'other'
+                    'other',
+                    'unspecified'
                 ]),
                 message: z.nullable(z.string()),
                 messageErased: z.boolean(),
@@ -5037,7 +5051,8 @@ export const zForgiveContractDebtResponse = z.object({
                     'income',
                     'health',
                     'family',
-                    'other'
+                    'other',
+                    'unspecified'
                 ]),
                 message: z.nullable(z.string()),
                 messageErased: z.boolean(),
@@ -5267,7 +5282,8 @@ export const zReturnContractGoodsResponse = z.object({
                     'income',
                     'health',
                     'family',
-                    'other'
+                    'other',
+                    'unspecified'
                 ]),
                 message: z.nullable(z.string()),
                 messageErased: z.boolean(),
@@ -5306,7 +5322,8 @@ export const zRequestMyHardshipBody = z.object({
         'income',
         'health',
         'family',
-        'other'
+        'other',
+        'unspecified'
     ]),
     message: z.nullish(z.string().check(z.maxLength(500)))
 });
@@ -5330,7 +5347,8 @@ export const zRequestMyHardshipResponse = z.object({
         'income',
         'health',
         'family',
-        'other'
+        'other',
+        'unspecified'
     ]),
     message: z.nullable(z.string()),
     messageErased: z.boolean(),
@@ -5368,7 +5386,8 @@ export const zListOrgHardshipResponse = z.object({
             'income',
             'health',
             'family',
-            'other'
+            'other',
+            'unspecified'
         ]),
         message: z.nullable(z.string()),
         messageErased: z.boolean(),
@@ -5422,7 +5441,8 @@ export const zDeclineOrgHardshipResponse = z.object({
         'income',
         'health',
         'family',
-        'other'
+        'other',
+        'unspecified'
     ]),
     message: z.nullable(z.string()),
     messageErased: z.boolean(),

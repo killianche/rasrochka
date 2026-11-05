@@ -15,9 +15,19 @@
 export const HARDSHIP_STATUSES = ["open", "granted", "declined"] as const;
 export type HardshipStatus = (typeof HARDSHIP_STATUSES)[number];
 
-/** Готовые объяснения покупателя (2–4 и «своё»); название — t.hardship.buyerReasons. */
-export const HARDSHIP_REASONS = ["income", "health", "family", "other"] as const;
+/**
+ * Код объяснения покупателя; название — t.hardship.buyerReasons. На экране —
+ * готовые варианты HARDSHIP_REASON_CHOICES (2–4 и «своё»); ничего не выбрал и
+ * не написал — «unspecified»: объяснение необязательно (08 §1.2).
+ */
+export const HARDSHIP_REASONS = ["income", "health", "family", "other", "unspecified"] as const;
 export type HardshipReason = (typeof HARDSHIP_REASONS)[number];
+export const HARDSHIP_REASON_CHOICES = [
+  "income",
+  "health",
+  "family",
+  "other",
+] as const satisfies readonly HardshipReason[];
 
 /**
  * Почему заявление закрыто без отсрочки. restructured — дали отсрочку (granted),

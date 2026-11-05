@@ -19,7 +19,13 @@ import {
   hardshipRequestSchema,
   orgHardshipListSchema,
 } from "@rasrochka/contracts";
-import { canOrg, DELINQUENCY, type DelinquencyMark, HARDSHIP } from "@rasrochka/rules";
+import {
+  canOrg,
+  DELINQUENCY,
+  type DelinquencyMark,
+  HARDSHIP,
+  type HardshipReason,
+} from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
 import type { FastifyRequest, onRequestHookHandler } from "fastify";
@@ -107,7 +113,7 @@ export function toHardship(r: Json) {
     id: String(r.id),
     contractId: String(r.contractId),
     status: r.status as "open" | "granted" | "declined",
-    reasonCode: r.reasonCode as "income" | "health" | "family" | "other",
+    reasonCode: r.reasonCode as HardshipReason,
     message: str(r.message),
     messageErased: Boolean(r.messageErased),
     createdAt: iso(r.createdAt),

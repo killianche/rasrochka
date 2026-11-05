@@ -79,6 +79,8 @@ export const buyer = {
     title: (amount: string, days: string) => `${native.status.overdue} ${amount} · ${days}`,
     calm: "Сумма долга не изменится",
     text: "Оплатите, как сможете, или позвоните в магазин.",
+    /** Плашка — на каждый магазин (разбор цикла 8, Х-4): чей долг и куда платить. */
+    inStore: (store: string) => `«${store}». Оплатите, как сможете, или позвоните в магазин.`,
     days: (n: number) => count(n, "день", "дня", "дней"),
   },
 

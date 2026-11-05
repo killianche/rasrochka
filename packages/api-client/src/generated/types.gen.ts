@@ -1562,7 +1562,7 @@ export type GetMyContractResponses = {
                 id: string;
                 contractId: string;
                 status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other';
+                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
                 message: string | null;
                 messageErased: boolean;
                 createdAt: string;
@@ -4923,7 +4923,7 @@ export type CreateContractDraftResponses = {
                 id: string;
                 contractId: string;
                 status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other';
+                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
                 message: string | null;
                 messageErased: boolean;
                 createdAt: string;
@@ -5172,7 +5172,7 @@ export type GetContractResponses = {
                 id: string;
                 contractId: string;
                 status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other';
+                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
                 message: string | null;
                 messageErased: boolean;
                 createdAt: string;
@@ -5442,7 +5442,7 @@ export type UpdateContractDraftResponses = {
                 id: string;
                 contractId: string;
                 status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other';
+                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
                 message: string | null;
                 messageErased: boolean;
                 createdAt: string;
@@ -5692,7 +5692,7 @@ export type RemoveContractGuarantorResponses = {
                 id: string;
                 contractId: string;
                 status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other';
+                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
                 message: string | null;
                 messageErased: boolean;
                 createdAt: string;
@@ -5944,7 +5944,7 @@ export type SetContractGuarantorResponses = {
                 id: string;
                 contractId: string;
                 status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other';
+                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
                 message: string | null;
                 messageErased: boolean;
                 createdAt: string;
@@ -6193,7 +6193,7 @@ export type MarkContractGoodsInspectedResponses = {
                 id: string;
                 contractId: string;
                 status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other';
+                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
                 message: string | null;
                 messageErased: boolean;
                 createdAt: string;
@@ -6442,7 +6442,7 @@ export type StartContractSigningResponses = {
                 id: string;
                 contractId: string;
                 status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other';
+                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
                 message: string | null;
                 messageErased: boolean;
                 createdAt: string;
@@ -6833,7 +6833,7 @@ export type VerifyContractConfirmResponses = {
                 id: string;
                 contractId: string;
                 status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other';
+                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
                 message: string | null;
                 messageErased: boolean;
                 createdAt: string;
@@ -7091,7 +7091,7 @@ export type SignContractOnPaperResponses = {
                 id: string;
                 contractId: string;
                 status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other';
+                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
                 message: string | null;
                 messageErased: boolean;
                 createdAt: string;
@@ -7342,7 +7342,7 @@ export type ActivateContractResponses = {
                 id: string;
                 contractId: string;
                 status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other';
+                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
                 message: string | null;
                 messageErased: boolean;
                 createdAt: string;
@@ -7593,7 +7593,7 @@ export type CancelContractResponses = {
                 id: string;
                 contractId: string;
                 status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other';
+                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
                 message: string | null;
                 messageErased: boolean;
                 createdAt: string;
@@ -9400,7 +9400,7 @@ export type EarlyPayoffContractResponses = {
                     id: string;
                     contractId: string;
                     status: 'open' | 'granted' | 'declined';
-                    reasonCode: 'income' | 'health' | 'family' | 'other';
+                    reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
                     message: string | null;
                     messageErased: boolean;
                     createdAt: string;
@@ -9641,7 +9641,7 @@ export type RestructureContractResponses = {
                     id: string;
                     contractId: string;
                     status: 'open' | 'granted' | 'declined';
-                    reasonCode: 'income' | 'health' | 'family' | 'other';
+                    reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
                     message: string | null;
                     messageErased: boolean;
                     createdAt: string;
@@ -9880,7 +9880,7 @@ export type ForgiveContractDebtResponses = {
                     id: string;
                     contractId: string;
                     status: 'open' | 'granted' | 'declined';
-                    reasonCode: 'income' | 'health' | 'family' | 'other';
+                    reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
                     message: string | null;
                     messageErased: boolean;
                     createdAt: string;
@@ -10124,7 +10124,7 @@ export type ReturnContractGoodsResponses = {
                     id: string;
                     contractId: string;
                     status: 'open' | 'granted' | 'declined';
-                    reasonCode: 'income' | 'health' | 'family' | 'other';
+                    reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
                     message: string | null;
                     messageErased: boolean;
                     createdAt: string;
@@ -10151,7 +10151,7 @@ export type ReturnContractGoodsResponse = ReturnContractGoodsResponses[keyof Ret
 
 export type RequestMyHardshipData = {
     body: {
-        reasonCode: 'income' | 'health' | 'family' | 'other';
+        reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
         message?: string | null;
     };
     path: {
@@ -10254,7 +10254,7 @@ export type RequestMyHardshipResponses = {
         id: string;
         contractId: string;
         status: 'open' | 'granted' | 'declined';
-        reasonCode: 'income' | 'health' | 'family' | 'other';
+        reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
         message: string | null;
         messageErased: boolean;
         createdAt: string;
@@ -10373,7 +10373,7 @@ export type ListOrgHardshipResponses = {
             id: string;
             contractId: string;
             status: 'open' | 'granted' | 'declined';
-            reasonCode: 'income' | 'health' | 'family' | 'other';
+            reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
             message: string | null;
             messageErased: boolean;
             createdAt: string;
@@ -10500,7 +10500,7 @@ export type DeclineOrgHardshipResponses = {
         id: string;
         contractId: string;
         status: 'open' | 'granted' | 'declined';
-        reasonCode: 'income' | 'health' | 'family' | 'other';
+        reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
         message: string | null;
         messageErased: boolean;
         createdAt: string;

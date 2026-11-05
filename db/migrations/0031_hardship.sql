@@ -45,7 +45,7 @@ drop policy if exists delinquency_disputes_business_update on public.delinquency
 
 -- ---------------------------------------------------------------- столбцы заявления
 alter table public.hardship_requests
-  add column reason_code text not null default 'other',
+  add column reason_code text not null default 'unspecified',
   add column idempotency_key uuid unique,
   add column decision_code text,
   add column decided_key uuid unique,

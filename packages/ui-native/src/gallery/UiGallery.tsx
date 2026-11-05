@@ -14,6 +14,7 @@ import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Chip } from "../components/Chip";
+import { ChoiceList } from "../components/ChoiceList";
 import { Icon } from "../components/Icon";
 import { Initials } from "../components/Initials";
 import { Input } from "../components/Input";
@@ -490,8 +491,20 @@ function ChipsAndSegments() {
   const [plan, setPlan] = useState<"express" | "standard" | "economy">("standard");
   const [term, setTerm] = useState<"3" | "6" | "9" | "12">("6");
   const [share, setShare] = useState<20 | 30 | null>(null);
+  const [why, setWhy] = useState<"income" | "health" | "family" | null>("health");
   return (
     <Section title="Чипы, сегменты, быстрые действия">
+      <ChoiceList
+        label="Что случилось? Можно не отвечать"
+        allowNone
+        value={why}
+        onChange={setWhy}
+        items={[
+          { value: "income", label: "Задержали зарплату или нет работы" },
+          { value: "health", label: "Болезнь — моя или близких" },
+          { value: "family", label: "Семейные обстоятельства" },
+        ]}
+      />
       <AppText variant="small" tone="mute">
         Тариф
       </AppText>

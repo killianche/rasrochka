@@ -18,6 +18,7 @@ export const hardship = {
     health: "Болезнь — моя или близких",
     family: "Семейные обстоятельства",
     other: "Другое — своими словами",
+    unspecified: "Без объяснения",
   },
   /** Почему без отсрочки (HARDSHIP_DECLINE_REASONS) и как закрылось (HARDSHIP_DECISIONS). */
   decision: {

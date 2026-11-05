@@ -13,6 +13,11 @@ export { Badge, type BadgeProps } from "./components/Badge";
 export { Button, type ButtonProps, type ButtonVariant } from "./components/Button";
 export { Card, type CardProps } from "./components/Card";
 export { Chip, type ChipProps } from "./components/Chip";
+export {
+  type ChoiceItem,
+  ChoiceList,
+  type ChoiceListProps,
+} from "./components/ChoiceList";
 export { Icon, type IconProps } from "./components/Icon";
 export { Initials, type InitialsProps, initialsOf } from "./components/Initials";
 export { Input, type InputProps } from "./components/Input";

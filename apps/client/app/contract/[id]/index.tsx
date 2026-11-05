@@ -2,6 +2,7 @@
 // главное действие, магазин (позвонить, адрес), ближайшие платежи и весь
 // график, платежи (сторно — «Отменён» с причиной), PDF договора.
 
+import { HARDSHIP } from "@rasrochka/rules";
 import { formatDateTime, t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import {
@@ -22,9 +23,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, View } from "react-native";
-import { contractQuery, documentLink, type MyContract } from "@/api/queries";
+import { contractQuery, documentLink, type MyContract, type MyHardship } from "@/api/queries";
 import { apiBaseUrl } from "@/api/session";
-import { rub } from "@/format";
+import { day, rub } from "@/format";
 import { PaymentRow } from "@/ui/payment-row";
 import { QueryView } from "@/ui/query-view";
 
@@ -106,6 +107,8 @@ function Contract({ c }: { c: MyContract }) {
         )
       ) : null}
 
+      <DelinquencyNotice c={c} />
+
       {c.overdueKop > 0 ? (
         <OverduePlate
           title={t.buyer.overdue.title(rub(c.overdueKop), t.buyer.overdue.days(c.overdueDays))}
@@ -114,8 +117,23 @@ function Contract({ c }: { c: MyContract }) {
         />
       ) : null}
 
+      <HardshipState c={c} />
+
       {c.status === "active" ? (
-        <Button title={t.buyer.pay.title} onPress={() => router.push(`/contract/${c.id}/pay`)} />
+        <View style={{ gap: space.sm }}>
+          <Button title={t.buyer.pay.title} onPress={() => router.push(`/contract/${c.id}/pay`)} />
+          {c.hardship.block === null ? (
+            <Button
+              title={t.hardship.buyer.button}
+              variant="soft"
+              onPress={() => router.push(`/contract/${c.id}/hardship`)}
+            />
+          ) : c.hardship.block === "too_many" ? (
+            <AppText variant="small" tone="mute">
+              {t.hardship.buyer.errors.tooMany(HARDSHIP.perContractWindow.days)}
+            </AppText>
+          ) : null}
+        </View>
       ) : null}
 
       <View style={{ gap: space.sm }}>
@@ -220,6 +238,24 @@ function History({ c }: { c: MyContract }) {
   }));
   if (c.status === "cancelled")
     lines.push({ id: "cancelled", at: c.closedAt ?? "", text: H.cancelled });
+  // Заявления «трудно платить» (E1.10): подача и ответ магазина.
+  const HH = t.hardship.buyer.history;
+  for (const r of c.hardship.requests) {
+    lines.push({ id: `h-${r.id}`, at: r.createdAt, text: HH.requested });
+    if (r.decidedAt !== null) {
+      lines.push({
+        id: `h-${r.id}-d`,
+        at: r.decidedAt,
+        text:
+          r.status === "granted"
+            ? HH.granted
+            : r.decisionCode === "contract_closed"
+              ? HH.closed
+              : HH.declined,
+      });
+    }
+  }
+  lines.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
   if (lines.length === 0) return null;
   return (
     <View>
@@ -235,6 +271,92 @@ function History({ c }: { c: MyContract }) {
         />
       ))}
     </View>
+  );
+}
+
+/**
+ * Последнее заявление «Мне сейчас трудно платить» (E1.10): «Магазин
+ * рассматривает» → «перенёс платежи» / «не смог — позвоните». Магазин молчит
+ * HARDSHIP.silence.buyerCallDays — «позвоните, так быстрее».
+ */
+function HardshipState({ c }: { c: MyContract }) {
+  const B = t.hardship.buyer;
+  const last: MyHardship | undefined = c.hardship.requests[0];
+  if (last === undefined) return null;
+  const call = c.store.phone ? (
+    <Button
+      title={B.call}
+      variant="soft"
+      icon={icons.Phone}
+      accessibilityHint={t.buyer.contract.callLabel(c.store.name)}
+      onPress={() => void Linking.openURL(`tel:${c.store.phone}`)}
+    />
+  ) : null;
+  if (last.status === "open") {
+    const silent = last.waitingDays >= HARDSHIP.silence.buyerCallDays;
+    return (
+      <NoticePlate
+        icon={icons.Clock}
+        title={B.stateTitle.open}
+        text={silent ? B.silent(last.waitingDays) : B.sentOn(day(last.createdAt))}
+      >
+        {silent ? call : null}
+      </NoticePlate>
+    );
+  }
+  if (last.status === "granted") {
+    return (
+      <NoticePlate
+        icon={icons.CircleCheck}
+        title={B.stateTitle.granted}
+        text={`${B.newSchedule} ${B.decidedOn(day(last.decidedAt ?? last.createdAt))}`}
+      />
+    );
+  }
+  if (last.decisionCode === "contract_closed") {
+    return (
+      <NoticePlate
+        icon={icons.CircleCheck}
+        title={B.stateTitle.closed}
+        text={t.hardship.decision.contract_closed}
+      />
+    );
+  }
+  const why = last.decisionCode ? t.hardship.decision[last.decisionCode] : "";
+  return (
+    <NoticePlate
+      tone="danger"
+      title={B.stateTitle.declined}
+      text={[why, last.decisionNote].filter(Boolean).join(". ")}
+    >
+      {call}
+    </NoticePlate>
+  );
+}
+
+/**
+ * «Злостная просрочка» (D-047): сообщение сразу, пока нет push и SMS, — что
+ * отмечено, что пока это видит только магазин, «Связаться с магазином».
+ * «Оспорить» — фаза 2 (вместе с видимостью другим магазинам).
+ */
+function DelinquencyNotice({ c }: { c: MyContract }) {
+  const N = t.hardship.buyer.notice;
+  if (c.hardship.delinquency.status !== "procrastinator") return null;
+  return (
+    <NoticePlate
+      tone="danger"
+      title={N.title(c.store.name)}
+      text={`${N.body} ${c.hardship.delinquency.setAt ? N.since(day(c.hardship.delinquency.setAt)) : ""}`.trim()}
+    >
+      {c.store.phone ? (
+        <Button
+          title={N.contact}
+          icon={icons.Phone}
+          accessibilityHint={t.buyer.contract.callLabel(c.store.name)}
+          onPress={() => void Linking.openURL(`tel:${c.store.phone}`)}
+        />
+      ) : null}
+    </NoticePlate>
   );
 }
 

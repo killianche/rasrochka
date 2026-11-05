@@ -14,6 +14,7 @@ import {
   type ListMyPaymentsResponse,
   listMyContracts,
   listMyPayments,
+  requestMyHardship,
   unwrap,
   verifyIdentity,
 } from "@rasrochka/api-client";
@@ -102,6 +103,26 @@ export function sendClaim(input: ClaimInput) {
         comment: input.comment,
         screenshot: input.screenshot,
       },
+      throwOnError: false,
+    }),
+  );
+}
+
+export type HardshipReason = MyContract["hardship"]["requests"][number]["reasonCode"];
+export type MyHardship = MyContract["hardship"]["requests"][number];
+
+/** «Мне сейчас трудно платить» (E1.10): ключ — один на открытый экран. */
+export function sendHardship(input: {
+  contractId: string;
+  key: string;
+  reasonCode: HardshipReason;
+  message: string | null;
+}) {
+  return unwrap(
+    requestMyHardship({
+      path: { id: input.contractId },
+      headers: { "idempotency-key": input.key },
+      body: { reasonCode: input.reasonCode, message: input.message },
       throwOnError: false,
     }),
   );
