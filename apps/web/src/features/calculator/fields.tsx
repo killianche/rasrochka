@@ -156,7 +156,7 @@ export function ProductPicker({
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-body-strong">{product.title}</span>
           <span className="text-small text-mute tabular">
-            {t.common.fields.skuShort} {product.sku} · {rubles(product.priceKop)} ₽
+            {t.common.fields.skuShort} {product.sku} · {formatRub(BigInt(product.priceKop))}
           </span>
         </div>
         <Button
@@ -212,7 +212,7 @@ export function ProductPicker({
                 >
                   <span className="min-w-0 truncate text-body">{p.title}</span>
                   <span className="shrink-0 text-small text-mute tabular">
-                    {rubles(p.priceKop)} ₽
+                    {formatRub(BigInt(p.priceKop))}
                   </span>
                 </button>
               </li>

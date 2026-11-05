@@ -610,6 +610,7 @@ export const zListMyContractsResponse = z.object({
         itemsCount: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         installmentsTotalKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        waivedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         installmentsCount: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         installmentsPaid: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
@@ -661,6 +662,7 @@ export const zGetMyContractResponse = z.object({
     itemsCount: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     installmentsTotalKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+    waivedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     installmentsCount: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     installmentsPaid: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
@@ -4371,6 +4373,7 @@ export const zGetCashDayResponse = z.object({
     count: z.int().check(z.gte(0), z.lte(9007199254740991)),
     reversedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     reversedCount: z.int().check(z.gte(0), z.lte(9007199254740991)),
+    netKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     byMethod: z.array(z.object({
         method: z.string(),
         amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),

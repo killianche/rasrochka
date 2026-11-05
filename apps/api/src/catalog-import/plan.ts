@@ -4,6 +4,7 @@
 // предупреждения не мешают, кроме двух защит: цена меняется больше чем вдвое
 // и «такое название уже есть» — их загружаем только после подтверждения.
 import type { ImportField, ImportIssue, ImportStats } from "@rasrochka/contracts";
+import { formatRub } from "@rasrochka/core";
 import { foldYo, t } from "@rasrochka/texts";
 import type { Cell } from "./sheet";
 import {
@@ -321,8 +322,7 @@ export function planRows(input: {
   return { rows: planned, stats, issues: groupIssues(planned, groups, input.hiddenRows) };
 }
 
-const rub = (kop: number) =>
-  `${new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(kop / 100)} ₽`;
+const rub = (kop: number) => formatRub(BigInt(kop));
 
 const LEVEL_ORDER = { error: 0, warning: 1, info: 2 } as const;
 

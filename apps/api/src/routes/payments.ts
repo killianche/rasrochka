@@ -120,6 +120,51 @@ type Json = Record<string, unknown>;
 const num = (v: unknown) => Number(v ?? 0);
 const big = (v: unknown) => BigInt(String(v ?? 0));
 const str = (v: unknown) => (v === null || v === undefined ? null : String(v));
+
+/**
+ * Касса за бизнес-день — одна на «Кассу» и итог «Сегодня» (разбор цикла 9,
+ * угол 1): принято — все платежи, принятые в этот день, даже если их потом
+ * сторнировали (вчерашняя касса задним числом не меняется); сторно — в день
+ * сторно; итог дня = принято − сторно. `own` — только платежи этого сотрудника.
+ */
+async function cashDay(tx: DbTx, date: string, own: string | null) {
+  const mine = sql`(${own}::uuid is null or p.received_by = ${own}::uuid)`;
+  const accepted = sql`p.status in ('confirmed', 'reversed') and public.app_business_day(p.confirmed_at) = ${date}::date and ${mine}`;
+  const { rows: staffRows } = await tx.execute<Json>(sql`
+    select p.received_by, u.display_name, m.role, sum(p.amount) as amount, count(*) as n
+      from public.payments p
+      left join public.users u on u.id = p.received_by
+      left join public.org_members m on m.org_id = p.org_id and m.user_id = p.received_by
+     where ${accepted} and p.received_by is not null
+     group by p.received_by, u.display_name, m.role order by sum(p.amount) desc`);
+  const { rows: methods } = await tx.execute<Json>(sql`
+    select p.method, sum(p.amount) as amount, count(*) as n from public.payments p
+     where ${accepted} group by p.method order by sum(p.amount) desc`);
+  const { rows: reversed } = await tx.execute<Json>(sql`
+    select coalesce(sum(p.amount), 0) as amount, count(*) as n from public.payments p
+     where p.status = 'reversed' and public.app_business_day(p.reversed_at) = ${date}::date and ${mine}`);
+  const totalKop = methods.reduce((sum, m) => sum + num(m.amount), 0);
+  const reversedKop = num(reversed[0]?.amount);
+  return {
+    totalKop,
+    count: methods.reduce((sum, m) => sum + num(m.n), 0),
+    reversedKop,
+    reversedCount: num(reversed[0]?.n),
+    netKop: totalKop - reversedKop,
+    byMethod: methods.map((m) => ({
+      method: String(m.method),
+      amountKop: num(m.amount),
+      count: num(m.n),
+    })),
+    byStaff: staffRows.map((r) => ({
+      userId: String(r.received_by),
+      name: str(r.display_name),
+      role: str(r.role),
+      amountKop: num(r.amount),
+      count: num(r.n),
+    })),
+  };
+}
 const iso = (v: unknown) => new Date(String(v)).toISOString();
 const day = (v: unknown) => String(v).slice(0, 10);
 
@@ -637,18 +682,8 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
         return request.withRls(async (tx) => {
           const { rows } = await tx.execute<{ j: Json }>(sql`select public.org_today() as j`);
           const j = rows[0]?.j ?? {};
-          const { rows: totals } = await tx.execute<Json>(sql`
-            select coalesce(sum(p.amount), 0) as amount, count(*) as n from public.payments p
-             where p.status = 'confirmed' and public.app_business_day(p.confirmed_at) = ${today}::date
-               and (${allStaff} or p.received_by = ${staff.userId}::uuid)`);
-          // Кто сколько принял сегодня (E1.9б) — тем, кто видит кассу всех (CASH.allStaffRoles).
-          const { rows: byStaff } = allStaff
-            ? await tx.execute<Json>(sql`
-                select u.display_name as name, sum(p.amount) as amount, count(*) as n
-                  from public.payments p left join public.users u on u.id = p.received_by
-                 where p.status = 'confirmed' and public.app_business_day(p.confirmed_at) = ${today}::date
-                 group by u.id, u.display_name order by sum(p.amount) desc`)
-            : { rows: [] as Json[] };
+          // Итог дня — та же касса, что на странице «Касса» (принято − сторно).
+          const dayCash = await cashDay(tx, today, allStaff ? null : staff.userId);
           type Client = {
             personId: string;
             lastName: string;
@@ -737,13 +772,16 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
               .filter((c) => num(c.overdueKop) === 0)
               .map((c) => ({ ...row(c), ...marks(c) })),
             total: {
-              amountKop: num(totals[0]?.amount),
-              count: num(totals[0]?.n),
-              byStaff: byStaff.map((b) => ({
-                name: str(b.name),
-                amountKop: num(b.amount),
-                count: num(b.n),
-              })),
+              amountKop: dayCash.netKop,
+              count: dayCash.count,
+              // Кто сколько принял сегодня (E1.9б) — тем, кто видит кассу всех (CASH.allStaffRoles).
+              byStaff: allStaff
+                ? dayCash.byStaff.map((b) => ({
+                    name: b.name,
+                    amountKop: b.amountKop,
+                    count: b.count,
+                  }))
+                : [],
             },
           };
         });
@@ -811,45 +849,11 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
         const staff = staffOf(authOf(request));
         const date = request.query.date ?? businessToday();
         const onlyOwn = !CASH.allStaffRoles.includes(staff.role);
-        const own = sql`(${!onlyOwn} or p.received_by = ${staff.userId}::uuid)`;
-        return request.withRls(async (tx) => {
-          const { rows: staffRows } = await tx.execute<Json>(sql`
-            select p.received_by, u.display_name, m.role, sum(p.amount) as amount, count(*) as n
-              from public.payments p
-              left join public.users u on u.id = p.received_by
-              left join public.org_members m on m.org_id = p.org_id and m.user_id = p.received_by
-             where p.status = 'confirmed' and public.app_business_day(p.confirmed_at) = ${date}::date and p.received_by is not null and ${own}
-             group by p.received_by, u.display_name, m.role order by sum(p.amount) desc`);
-          const { rows: methods } = await tx.execute<Json>(sql`
-            select p.method, sum(p.amount) as amount, count(*) as n from public.payments p
-             where p.status = 'confirmed' and public.app_business_day(p.confirmed_at) = ${date}::date and ${own}
-             group by p.method order by sum(p.amount) desc`);
-          const { rows: reversed } = await tx.execute<Json>(sql`
-            select coalesce(sum(p.amount), 0) as amount, count(*) as n from public.payments p
-             where p.status = 'reversed' and public.app_business_day(p.reversed_at) = ${date}::date and ${own}`);
-          const totalKop = methods.reduce((s, m) => s + num(m.amount), 0);
-          const count = methods.reduce((s, m) => s + num(m.n), 0);
-          return {
-            date,
-            onlyOwn,
-            totalKop,
-            count,
-            reversedKop: num(reversed[0]?.amount),
-            reversedCount: num(reversed[0]?.n),
-            byMethod: methods.map((m) => ({
-              method: String(m.method),
-              amountKop: num(m.amount),
-              count: num(m.n),
-            })),
-            byStaff: staffRows.map((s) => ({
-              userId: String(s.received_by),
-              name: str(s.display_name),
-              role: str(s.role),
-              amountKop: num(s.amount),
-              count: num(s.n),
-            })),
-          };
-        });
+        return request.withRls(async (tx) => ({
+          date,
+          onlyOwn,
+          ...(await cashDay(tx, date, onlyOwn ? staff.userId : null)),
+        }));
       },
     );
   });

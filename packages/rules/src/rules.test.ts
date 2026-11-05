@@ -148,6 +148,9 @@ describe("операции над договором (D-083)", () => {
   it("последняя дата отсрочки — не позже прежней + 12 месяцев, через год", () => {
     expect(restructureLastDueMax("2027-05-05")).toBe("2028-05-05");
     expect(restructureLastDueMax("2026-12-28")).toBe("2027-12-28");
+    // Р-16: 29 февраля и 31-е — как в базе (date + interval), а не несуществующая дата.
+    expect(restructureLastDueMax("2028-02-29")).toBe("2029-02-28");
+    expect(restructureLastDueMax("2027-02-28")).toBe("2028-02-28");
   });
 
   it("срок отмены — начало + cancelHours, без пояса", () => {

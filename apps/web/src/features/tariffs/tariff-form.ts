@@ -5,6 +5,7 @@
 // тоже ядро (quoteAllTerms): в браузере и на сервере считается одинаково.
 import {
   quoteAllTerms,
+  rubInputText,
   TERM_MAX,
   TERM_MIN,
   type TermOption,
@@ -131,8 +132,7 @@ export function parseRubles(text: string): number | null {
   return Number(value) * 100;
 }
 
-const rubText = (kop: number) =>
-  new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(kop / 100);
+const rubText = (kop: number) => rubInputText(BigInt(kop));
 
 // ------------------------------------------------------------------ черновик ↔ API
 

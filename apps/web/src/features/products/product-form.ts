@@ -1,5 +1,6 @@
 // Форма товара: черновик в словах магазина и тело API. Цена — «при оплате
 // сразу» (research/05 §5.4: так её видит клиент как цену товара).
+import { rubInputText } from "@rasrochka/core";
 import { MONEY, PRODUCTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import type { ProductBody, ProductDto } from "@/api/adapter";
@@ -41,8 +42,11 @@ export function parsePrice(text: string): number | null {
   return kop >= MONEY.minKop ? kop : null;
 }
 
-export const rubles = (kop: number) =>
-  new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(kop / 100);
+/**
+ * Значение поля суммы: 4599000 → «45 990», с копейками — «45 990,50». Та же
+ * функция ядра, что везде (rubInputText): копейки не округляются.
+ */
+export const rubles = (kop: number) => rubInputText(BigInt(kop));
 
 export function draftFromDto(dto: ProductDto): ProductDraft {
   return {

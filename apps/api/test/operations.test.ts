@@ -19,7 +19,10 @@ const KEYS = {
 class MemorySms implements SmsSender {
   readonly name = "test";
   sent: { phone: string; text: string }[] = [];
+  /** Провайдер отказал (Р-14): SMS не ушло. */
+  fail = false;
   async send(phone: string, text: string): Promise<SmsResult> {
+    if (this.fail) return { ok: false, error: "provider_down" };
     this.sent.push({ phone, text });
     return { ok: true, providerId: `sms-${this.sent.length}` };
   }
@@ -770,5 +773,29 @@ describe("база: долг после подписи не растёт ни д
       }),
       "42501",
     );
+  });
+});
+
+describe("SMS покупателю об операции (Р-14)", () => {
+  it("провайдер отказал — ни ответ, ни повтор с тем же ключом не говорят «SMS отправлено»", async () => {
+    const { owner, id } = await flow.activeContract();
+    const before = await cardOf(owner.orgToken, id);
+    const body = {
+      kind: "forgive",
+      amountKop: 100_000,
+      reason: "goodwill",
+      expectedRemainingKop: before.remainingKop,
+    };
+    const headers = key();
+    sms.fail = true;
+    try {
+      const first = await applyOp(owner.orgToken, id, "forgive", body, headers);
+      expect(first.statusCode, first.body).toBe(200);
+      expect(first.json().result.noticeSent).toBe(false);
+      const again = await applyOp(owner.orgToken, id, "forgive", body, headers);
+      expect(again.json().result).toMatchObject({ replay: true, noticeSent: false });
+    } finally {
+      sms.fail = false;
+    }
   });
 });

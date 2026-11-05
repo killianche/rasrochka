@@ -196,9 +196,11 @@ export const cash = {
   heading: (date: string) => `Касса · ${date}`,
   prevDay: "Предыдущий день",
   nextDay: "Следующий день",
-  total: "Всего принято",
+  total: "Итог дня",
   /** «3 платежа» */
   payments: (n: number) => count(n, "платёж", "платежа", "платежей"),
+  /** «принято: 3 платежа на 21 300 ₽» — итог дня = принято − сторно. */
+  accepted: (payments: string, amount: string) => `принято: ${payments} на ${amount}`,
   /** «сторно: 1 на 7 100 ₽» */
   reversed: (n: number, amount: string) => `сторно: ${n} на ${amount}`,
   byMethod: "По способам",

@@ -86,13 +86,19 @@ export function restructureFirstDueValid(due: string, today: string): boolean {
   return day >= 1 && day <= 28 && ahead >= 1 && ahead <= CONTRACT_OPS.restructure.firstDueMaxDays;
 }
 
-/** Самая поздняя последняя дата после отсрочки: прежняя последняя + extendMonthsMax. */
+/**
+ * Самая поздняя последняя дата после отсрочки: прежняя последняя + extendMonthsMax.
+ * Число месяца не больше его последнего дня — как `date + interval` в базе
+ * (0027): 29 февраля + 12 месяцев = 28 февраля, 31 января + 1 месяц = 28/29 февраля.
+ */
 export function restructureLastDueMax(lastDue: string): string {
   const [y, m, d] = lastDue.split("-").map(Number) as [number, number, number];
   const index = m - 1 + CONTRACT_OPS.restructure.extendMonthsMax;
   const year = y + Math.floor(index / 12);
   const month = (index % 12) + 1;
-  return `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const day = Math.min(d, lastDay);
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
 /** До какого момента договор можно отменить (ISO): начало + cancelHours. */

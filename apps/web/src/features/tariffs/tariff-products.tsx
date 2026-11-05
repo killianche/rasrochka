@@ -2,6 +2,7 @@
 // выбранных товаров считаются только эти условия — общие к ним не
 // применяются. Товары ищутся по названию, артикулу или штрихкоду. Товар,
 // чья цена вне границ этих условий, помечается: рассрочки у него не будет.
+import { formatRub } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Plus, Search, X } from "lucide-react";
@@ -11,7 +12,6 @@ import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
-import { rubles } from "@/features/products/product-form";
 
 export function TariffProducts({
   value,
@@ -83,7 +83,7 @@ export function TariffProducts({
                 <Plus className="size-icon-md shrink-0 text-brand" aria-hidden="true" />
                 <span className="min-w-0 flex-1 truncate text-body">{p.title}</span>
                 <span className="shrink-0 text-small text-mute tabular">
-                  {rubles(p.priceKop)} ₽
+                  {formatRub(BigInt(p.priceKop))}
                 </span>
                 <span className="sr-only">{t.tariffs.products.addSr}</span>
               </button>
@@ -138,7 +138,7 @@ export function TariffProducts({
                   <span className="truncate text-body">{p.title}</span>
                   <span className="text-small text-mute tabular">
                     {p.sku ? `${t.common.fields.skuShort} ${p.sku} · ` : ""}
-                    {rubles(p.priceKop)} ₽
+                    {formatRub(BigInt(p.priceKop))}
                   </span>
                   {outside(p.priceKop) ? (
                     <span className="text-small text-danger-ink">

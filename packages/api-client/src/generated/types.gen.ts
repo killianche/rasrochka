@@ -1591,6 +1591,7 @@ export type ListMyContractsResponses = {
             itemsCount: number;
             installmentsTotalKop: number;
             paidKop: number;
+            waivedKop: number;
             remainingKop: number;
             installmentsCount: number;
             installmentsPaid: number;
@@ -1699,6 +1700,7 @@ export type GetMyContractResponses = {
         itemsCount: number;
         installmentsTotalKop: number;
         paidKop: number;
+        waivedKop: number;
         remainingKop: number;
         installmentsCount: number;
         installmentsPaid: number;
@@ -9102,6 +9104,7 @@ export type GetCashDayResponses = {
         count: number;
         reversedKop: number;
         reversedCount: number;
+        netKop: number;
         byMethod: Array<{
             method: string;
             amountKop: number;

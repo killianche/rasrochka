@@ -17,7 +17,7 @@ export const calculator = {
     productNotFound: "Товар не нашли — введите цену или найдите его ниже",
     productLoading: "Загружаем товар…",
     /** «В каталоге этот товар стоит 45 990 ₽» */
-    catalogPrice: (rub: string) => `В каталоге этот товар стоит ${rub} ₽`,
+    catalogPrice: (price: string) => `В каталоге этот товар стоит ${price}`,
     hint: "Цена при оплате сразу — или найдите товар ниже",
   },
   down: {

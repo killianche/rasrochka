@@ -207,7 +207,7 @@ function CalculatorForm({ tariffs, productId }: { tariffs: TariffDto[]; productI
               <p className="text-small text-mute">{t.calculator.price.productLoading}</p>
             ) : priceChanged ? (
               <p className="text-small text-mute tabular">
-                {t.calculator.price.catalogPrice(rubles(product.priceKop))}
+                {t.calculator.price.catalogPrice(formatRub(BigInt(product.priceKop)))}
               </p>
             ) : (
               <p className="text-small text-mute">{t.calculator.price.hint}</p>

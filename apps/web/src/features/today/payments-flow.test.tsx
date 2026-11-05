@@ -359,6 +359,7 @@ describe("фильтры договоров и касса", () => {
         totalKop: 710_000,
         count: 1,
         reversedKop: 0,
+        netKop: 710_000,
         reversedCount: 0,
         byMethod: [{ method: "cash", amountKop: 710_000, count: 1 }],
         byStaff: [

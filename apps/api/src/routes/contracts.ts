@@ -245,7 +245,9 @@ function toCard(j: Json): ContractCard {
       amountKop: num(i.amount),
       paidKop: num(i.paid_amount),
       waivedKop: num(i.waived_amount),
-      openKop: num(i.amount) - num(i.paid_amount) - num(i.waived_amount),
+      // Строки отменённого договора ничего не ждут (разбор цикла 9, Д-2).
+      openKop:
+        i.status === "cancelled" ? 0 : num(i.amount) - num(i.paid_amount) - num(i.waived_amount),
       status: String(i.status),
     })),
     guarantors: (j.guarantors as Json[]).map((g) => ({

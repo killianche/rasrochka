@@ -5,7 +5,8 @@
 // правка цены прямо в строке с «Отменить», выбор нескольких → одно действие.
 // Одно главное действие — «Добавить товар». Кассир и наблюдатель — только
 // смотрят.
-import { formatRub } from "@rasrochka/core";
+import { formatRub, groupDigits } from "@rasrochka/core";
+import { MONEY } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -374,7 +375,7 @@ function LastImport() {
     return null;
   }
   const r = last.result;
-  const n = (v: number) => new Intl.NumberFormat("ru-RU").format(v);
+  const n = (v: number) => groupDigits(BigInt(v));
   return (
     <div className="flex flex-wrap items-center gap-md rounded-md bg-surface px-lg py-sm">
       <p className="text-small">
@@ -701,7 +702,11 @@ function PriceCell({
       change(priceKop, before),
     onSuccess: (_result, { priceKop, before }) =>
       onNotice({
-        text: t.products.price.changed(product.title, rubles(before), rubles(priceKop)),
+        text: t.products.price.changed(
+          product.title,
+          formatRub(BigInt(before)),
+          formatRub(BigInt(priceKop)),
+        ),
         undo: () => change(before, priceKop),
       }),
   });
@@ -709,7 +714,7 @@ function PriceCell({
   if (!canEdit) {
     return (
       <span className="shrink-0 text-right text-body-strong tabular lg:w-product-price">
-        {t.products.price.rub(rubles(product.priceKop))}
+        {formatRub(BigInt(product.priceKop))}
       </span>
     );
   }
@@ -745,10 +750,10 @@ function PriceCell({
             setEditing(true);
             save.reset();
           }}
-          aria-label={t.products.price.editLabel(rubles(product.priceKop))}
+          aria-label={t.products.price.editLabel(formatRub(BigInt(product.priceKop)))}
           className="min-h-touch cursor-pointer rounded-md px-sm text-right text-body-strong tabular underline-offset-4 hover:bg-surface-pressed hover:underline aria-disabled:cursor-wait aria-disabled:text-mute"
         >
-          {t.products.price.rub(rubles(product.priceKop))}
+          {formatRub(BigInt(product.priceKop))}
         </button>
         {save.isError ? (
           <FormAlert>{failureText(save.error, 0) ?? t.products.price.saveFailed}</FormAlert>
@@ -926,7 +931,12 @@ function BulkBar({
         });
       } else if (result.clamped > 0) {
         onDone({
-          text: t.products.bulk.clamped(n, result.clamped),
+          text: t.products.bulk.clamped(
+            n,
+            result.clamped,
+            formatRub(BigInt(MONEY.minKop)),
+            formatRub(BigInt(MONEY.maxKop)),
+          ),
         });
       } else {
         onDone({ text: t.products.bulk.done(n) });

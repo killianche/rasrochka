@@ -200,7 +200,7 @@ describe("товары", () => {
     await vi.waitFor(() => expect(priceButton).toHaveFocus());
     expect(api.listProducts).toHaveBeenCalledTimes(1); // список не перезапрашивали
     expect(
-      await screen.findByText(rub("Цена «Samsung Galaxy A55»: 45 990 → 42 990 ₽")),
+      await screen.findByText(rub("Цена «Samsung Galaxy A55»: 45 990 ₽ → 42 990 ₽")),
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Отменить" }));
     await vi.waitFor(() =>

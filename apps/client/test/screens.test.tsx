@@ -62,6 +62,7 @@ const row = {
   itemsCount: 1,
   installmentsTotalKop: 4_246_800,
   paidKop: 710_000,
+  waivedKop: 0,
   remainingKop: 3_536_800,
   installmentsCount: 6,
   installmentsPaid: 1,
@@ -273,6 +274,17 @@ describe("договор и «Как оплатить»", () => {
     renderScreen(<Contract />);
     expect(await screen.findByText(t.operations.history.restructure)).toBeTruthy();
     expect(screen.getByText(/Магазин уменьшил долг на 2\s000\s₽/)).toBeTruthy();
+  });
+
+  it("простил магазин (разбор цикла 9): «Оплачено» — только деньги, списанное — отдельной строкой", async () => {
+    params = { id: "c1" };
+    const { default: Contract } = await import("../app/contract/[id]/index");
+    sdk.getMyContract.mockReturnValue(
+      ok({ ...card, paidKop: 710_000, waivedKop: 111_111, remainingKop: 3_425_689 }),
+    );
+    const r = renderScreen(<Contract />);
+    expect(await screen.findByText(/Магазин списал 1\s111,11\s₽/)).toBeTruthy();
+    expect(r.container.textContent?.replace(/\s/g, " ")).toContain("Оплачено 7 100 ₽ из 42 468 ₽");
   });
 
   it("реквизиты с «Скопировать», комментарий «номер, фамилия», «Я оплатил» → форма", async () => {

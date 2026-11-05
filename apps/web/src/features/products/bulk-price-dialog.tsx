@@ -5,6 +5,7 @@
 // применения — на первом выбранном товаре, округление как на сервере (до
 // рубля, не дешевле 1 ₽). Окно — системный <dialog>: фокус не уходит за
 // него, Esc закрывает без изменений, после закрытия фокус — где был.
+import { formatRub } from "@rasrochka/core";
 import { MONEY, PRODUCTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
@@ -14,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
-import { parsePrice, rubles } from "./product-form";
+import { parsePrice } from "./product-form";
 
 type Direction = "up" | "down" | "set";
 type Unit = "percent" | "rub";
@@ -247,8 +248,8 @@ export function BulkPriceDialog({
           <p className="rounded-md bg-surface p-md text-small tabular" aria-live="polite">
             {t.products.bulkPrice.sample(
               sample.title,
-              rubles(sample.priceKop),
-              rubles(previewPrice(action, sample.priceKop)),
+              formatRub(BigInt(sample.priceKop)),
+              formatRub(BigInt(previewPrice(action, sample.priceKop))),
             )}
           </p>
         ) : null}

@@ -259,6 +259,9 @@
 - **API:** `apps/api/src/routes/payments.ts` — `GET/POST /v1/org/contracts/:id/payments`,
   `POST /v1/org/payments/:paymentId/reverse`, `…/claim`, `GET …/evidence`,
   `GET /v1/org/today`, `GET /v1/org/cash?date=`, `POST /v1/me/contracts/:id/payment-claims`;
+  касса за день и итог «Сегодня» — одна функция `cashDay` в `payments.ts` (принято
+  за день, даже если потом сторно; сторно — в день сторно; `netKop` = принято −
+  сторно; вчерашний день задним числом не меняется — разбор цикла 9);
   фильтры списка — `GET /v1/org/contracts?overdue=1&seller=&from=&to=`
   (`routes/contracts.ts`); SMS-чек — `apps/api/src/notify/sms.ts`; коды ошибок базы —
   `apps/api/src/db/sql-state.ts`.
@@ -287,6 +290,32 @@
   суммой, остаток, «с конца», сторно и пересчёт, роли, статусы магазина, чужой
   магазин, «я оплатил», «Сегодня», касса, инварианты базы, ночной пересчёт, блок
   «ревью E1.5а»); веб — `apps/web/src/features/today/payments-flow.test.tsx`.
+
+## Деньги сходятся везде (разбор цикла 9, угол 1)
+
+- **Одна функция показа денег:** `packages/core/src/format.ts` — `formatRub`
+  (экран, PDF, текст «Напомнить», сообщения импорта), `rubInputText` (значение
+  поля суммы), `groupDigits` (числа с разрядами). Тексты (`packages/texts`)
+  принимают уже отформатированные суммы и сами «₽» не дописывают.
+  `scripts/check-sources.mjs` (правило 4) ловит `Intl.NumberFormat`,
+  `toLocaleString`, `toFixed(2)` в коде продукта.
+- **Что видит каждый:** остаток, просрочка, ближайший платёж — выводимые поля
+  договора (`app_contract_recalc`, 0017); «Оплачено» у покупателя — только
+  деньги (`paidKop`), списанное магазином — `waivedKop` (0035,
+  `app_client_contract_row`; экран договора — строка «Магазин списал …»).
+  Отменённый договор: остаток, просрочка и ближайший платёж — нули
+  (`cancel_contract`, 0035; проверка `contracts_remaining_check`); «Напомнить»
+  по закрытому и отменённому — 412.
+- **Тесты:** `apps/api/test/reconcile.test.ts` — через API: карточка, список,
+  «Сегодня», приложение покупателя (список, договор, «Платежи»), админка «Люди»,
+  база и ядро (`remainingOf`, `openOf`); льготные дни, отмена, закрытый договор,
+  касса задним числом, платёж в 00:30 по Москве, Р-15 (сверка графика раз на
+  договор); property — случайные цепочки платежей, сторно, прощения, возврата,
+  отсрочки и досрочки.
+- **Сценарий на демо:** `apps/api/scripts/reconcile-demo.ts` (99 999,99 ₽ на 7
+  месяцев, все места, PDF, браузер) → `docs/shots/phase-1/review-9/reconcile.json`
+  и снимки `review9-recon-*`; разбор —
+  `docs/reviews/2026-11-05-money-reconciliation-and-personal-data.md`.
 
 ## Операции над договором (E1.9, D-083)
 

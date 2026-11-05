@@ -72,11 +72,17 @@ function Contract({ c }: { c: MyContract }) {
           <AppText variant="bodyStrong" numeric>
             {C.remainingOf(rub(c.remainingKop), rub(c.installmentsTotalKop))}
           </AppText>
+          {/* Полоса — закрытая часть графика: оплачено и списано магазином. */}
           <ProgressLine
-            paidKop={BigInt(c.paidKop)}
+            paidKop={BigInt(c.paidKop) + BigInt(c.waivedKop)}
             totalKop={BigInt(c.installmentsTotalKop)}
             style={{ marginTop: space.md }}
           />
+          {c.waivedKop > 0 ? (
+            <AppText variant="small" tone="mute" numeric style={{ marginTop: space.sm }}>
+              {C.waived(rub(c.waivedKop))}
+            </AppText>
+          ) : null}
           <AppText variant="small" tone="mute" style={{ marginTop: space.sm }}>
             {t.buyer.home.progress(c.installmentsPaid, c.installmentsCount)}
           </AppText>

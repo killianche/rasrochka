@@ -68,10 +68,10 @@ export function CashPage() {
             <div className="grid gap-xl lg:grid-cols-2 lg:items-start">
               <section className="flex flex-col gap-sm rounded-lg bg-surface p-xl">
                 <h2 className="text-heading">{K.total}</h2>
-                <p className="text-display tabular">{formatRub(BigInt(data.totalKop))}</p>
+                <p className="text-display tabular">{formatRub(BigInt(data.netKop))}</p>
                 <p className="text-body text-mute tabular">
                   {[
-                    K.payments(data.count),
+                    K.accepted(K.payments(data.count), formatRub(BigInt(data.totalKop))),
                     data.reversedCount > 0
                       ? K.reversed(data.reversedCount, formatRub(BigInt(data.reversedKop)))
                       : null,

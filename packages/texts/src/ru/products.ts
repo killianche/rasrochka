@@ -1,6 +1,6 @@
 // Тексты: products — список товаров, карточка, цена пачкой, проверка полей.
 // Кто может менять товары — из матрицы прав (@rasrochka/rules), а не словами.
-import { MONEY, ORG_ACTIONS } from "@rasrochka/rules";
+import { ORG_ACTIONS } from "@rasrochka/rules";
 import { list, plural } from "../format";
 import { common } from "./common";
 import { domain } from "./domain";
@@ -112,13 +112,11 @@ export const products = {
     detailInline: (detail: string) => `, ${detail}`,
   },
   price: {
-    /** «45 990 ₽» */
-    rub: (rubles: string) => `${rubles}\u00a0₽`,
-    /** «Цена «…»: 45 990 → 44 990 ₽» */
+    /** «Цена «…»: 45 990 ₽ → 44 990 ₽» — суммы уже с ₽ (formatRub из packages/core). */
     changed: (title: string, before: string, after: string) =>
-      `Цена «${title}»: ${before} → ${after} ₽`,
+      `Цена «${title}»: ${before} → ${after}`,
     /** Кнопка цены: «Цена 45 990 ₽, изменить» */
-    editLabel: (rubles: string) => `Цена ${rubles} ₽, изменить`,
+    editLabel: (price: string) => `Цена ${price}, изменить`,
     saveFailed: "Цену не сохранили. Повторите",
     inputLabel: (title: string) => `Новая цена «${title}», рублей`,
     invalid: "Целые рубли, например 45 990",
@@ -132,8 +130,9 @@ export const products = {
   bulk: {
     archived: (n: number) => `В архиве: ${n} ${nominative(n)}`,
     restored: (n: number) => `Вернули из архива: ${n} ${nominative(n)}`,
-    clamped: (n: number, clamped: number) =>
-      `Цены изменены у ${n} ${genitive(n)}. У ${clamped} цена упёрлась в границу: не дешевле ${MONEY.minKop / 100} ₽ и не дороже ${MONEY.maxKop / 100 / 1e9} млрд ₽`,
+    /** Границы — уже с ₽ (formatRub). */
+    clamped: (n: number, clamped: number, min: string, max: string) =>
+      `Цены изменены у ${n} ${genitive(n)}. У ${clamped} цена упёрлась в границу: не дешевле ${min} и не дороже ${max}`,
     done: (n: number) => `Готово: изменено ${n} ${nominative(n)}`,
     selected: (n: number) => `Выбрано: ${n}`,
     restore: domain.product.restore,
@@ -164,9 +163,9 @@ export const products = {
     hintSet: "Например, 9 990",
     hintPercent: (up: boolean) => `Например, 10 — ${up ? "дороже" : "дешевле"} на 10 %`,
     hintRub: (up: boolean) => `Например, 500 — ${up ? "дороже" : "дешевле"} на 500 ₽`,
-    /** «Например, «…»: 45 990 ₽ → 49 990 ₽» */
+    /** «Например, «…»: 45 990 ₽ → 49 990 ₽» — суммы уже с ₽ (formatRub). */
     sample: (title: string, before: string, after: string) =>
-      `Например, «${title}»: ${before} ₽ → ${after} ₽`,
+      `Например, «${title}»: ${before} → ${after}`,
     applying: "Меняем",
     apply: "Применить",
     errors: {

@@ -84,6 +84,8 @@ export const reminderRoutes: FastifyPluginAsyncZod<{
         request
           .withRls(async (tx) => {
             const c = await card(tx, request.params.id);
+            // Закрытый или отменённый договор не напоминают: иначе текст «0 ₽ до …» (разбор цикла 9).
+            if (c.status !== "active") throw (DB_ERRORS.RS412 as () => ApiError)();
             const { rows } = await tx.execute<{ store: string; n: number }>(sql`
               select o.name as store,
                      (select count(*)::int from public.contract_events e

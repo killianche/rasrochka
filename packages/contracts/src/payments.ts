@@ -174,10 +174,14 @@ export const cashResponseSchema = z.object({
   date: isoDate,
   /** Видны только свои платежи (роль не из CASH.allStaffRoles). */
   onlyOwn: z.boolean(),
+  /** Принято за день — и то, что потом сторнировали: вчерашний день задним числом не меняется. */
   totalKop: kop,
   count: z.int().min(0),
+  /** Сторно, сделанные в этот день (и по платежам прошлых дней). */
   reversedKop: kop,
   reversedCount: z.int().min(0),
+  /** Итог дня = принято − сторно (может быть меньше нуля, если сторно больше). */
+  netKop: z.int(),
   byMethod: z.array(z.object({ method: z.string(), amountKop: kop, count: z.int().min(0) })),
   byStaff: z.array(
     z.object({

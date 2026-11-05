@@ -319,7 +319,7 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
               value={draft.paymentRound}
               options={PAYMENT_ROUNDS.map((kop) => ({
                 value: kop,
-                label: t.tariffs.editor.round.option(kop / 100),
+                label: t.tariffs.editor.round.option(formatRub(BigInt(kop))),
               }))}
               onChange={(paymentRound) => update({ paymentRound })}
             />

@@ -20,6 +20,12 @@
 // `_reason`, `_set_at`) пишут только функции базы 0031 (client_hardship_request,
 // org_hardship_decline, contract_delinquency_set). Вставка, правка и удаление
 // заявления и присваивание полей отметки в коде вне миграций — ошибка.
+//
+// Четвёртое правило (цикл 9, разбор «Деньги сходятся везде»): деньги в любом
+// виде (экран, PDF, выгрузка, текст напоминания) показывает одна функция ядра —
+// formatRub / rubInputText / groupDigits из packages/core/src/format.ts.
+// Intl.NumberFormat, toLocaleString и toFixed(2) в коде продукта (apps, packages,
+// кроме тестов и разовых скриптов) — ошибка: значит, завели второе форматирование.
 //   node scripts/check-sources.mjs [путь]   — весь проект или только путь
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -77,7 +83,11 @@ const HARDSHIP_WRITE = [
   /\b(set|,)\s*"?delinquency_(status|reason|set_at)"?\s*=(?!=)/gi,
   /\.set\(\s*\{[^}]*\bdelinquency(Status|Reason|SetAt)\b/g,
 ];
-const DIRECT_WRITE_DEMO = "apps/api/scripts/demo-seed.ts";
+const DIRECT_WRITE_DEMO = new Set([
+  "apps/api/scripts/demo-seed.ts",
+  // Разбор цикла 9: сверка денег на демо — «прошло время» так же, как в сиде.
+  "apps/api/scripts/reconcile-demo.ts",
+]);
 const DIRECT_WRITE_MARK = "direct-write: демо";
 const isTest = (rel) => /(^|\/)(test|tests|__tests__)\/|\.test\.[a-z]+$/.test(rel);
 
@@ -94,6 +104,11 @@ function files(under) {
     .filter((f) => fs.existsSync(f));
 }
 
+const MONEY_SOURCE = "packages/core/src/format.ts";
+const PRODUCT_CODE =
+  /^(apps\/[^/]+\/(src|app)|packages\/[^/]+\/src)\/.+\.(ts|tsx|js|jsx|mjs|astro)$/;
+const OWN_MONEY = /\bIntl\.NumberFormat\b|\.toLocaleString\(|\.toFixed\(2\)/g;
+
 const only = process.argv[2] ? path.resolve(process.argv[2]) : ROOT;
 const problems = [];
 for (const file of files(path.relative(ROOT, only) || ".")) {
@@ -106,7 +121,7 @@ for (const file of files(path.relative(ROOT, only) || ".")) {
   lines.forEach((line, i) => {
     if (checkWrites) {
       const marked =
-        rel === DIRECT_WRITE_DEMO &&
+        DIRECT_WRITE_DEMO.has(rel) &&
         [line, lines[i - 1] ?? "", lines[i - 2] ?? ""].some((l) => l.includes(DIRECT_WRITE_MARK));
       for (const re of DIRECT_WRITE) {
         for (const m of line.matchAll(re)) {
@@ -123,6 +138,13 @@ for (const file of files(path.relative(ROOT, only) || ".")) {
             `${rel}:${i + 1}  «${m[0]}»: заявление «трудно платить» и отметку просрочки пишут только функции базы (0031, D-085)`,
           );
         }
+      }
+    }
+    if (PRODUCT_CODE.test(rel) && rel !== MONEY_SOURCE && !isTest(rel)) {
+      for (const m of line.matchAll(OWN_MONEY)) {
+        problems.push(
+          `${rel}:${i + 1}  «${m[0]}»: деньги и числа показывает одна функция — formatRub / rubInputText / groupDigits (packages/core)`,
+        );
       }
     }
     for (const m of line.matchAll(ZONE)) {
@@ -143,5 +165,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log(
-  "check-sources: часовой пояс — только в packages/rules; график, операции, заявления и отметку просрочки пишет только база",
+  "check-sources: часовой пояс — только в packages/rules; график, операции, заявления и отметку просрочки пишет только база; деньги форматирует только packages/core",
 );

@@ -1,6 +1,12 @@
 // Публичный API ядра: чистая доменная логика без IO. Деньги — bigint копеек.
 export { CoreError, type CoreErrorCode } from "./errors";
-export { formatRub, parseRubInput, rubAccessibilityLabel, rubInputText } from "./format";
+export {
+  formatRub,
+  groupDigits,
+  parseRubInput,
+  rubAccessibilityLabel,
+  rubInputText,
+} from "./format";
 export {
   type AllocateResult,
   allocate,

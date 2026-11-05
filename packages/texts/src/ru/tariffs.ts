@@ -124,8 +124,8 @@ export const tariffs = {
     round: {
       title: "Круглый платёж",
       label: "Округлять платёж",
-      /** «до 50 ₽» */
-      option: (rub: number) => `до ${rub} ₽`,
+      /** «до 50 ₽» — сумма уже с ₽ (formatRub). */
+      option: (price: string) => `до ${price}`,
       /** «Все платежи по 4 000 ₽.» */
       equal: (regular: string) => `Все платежи по ${regular}.`,
       lastSmaller: (regular: string, last: string) =>

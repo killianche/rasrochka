@@ -427,7 +427,22 @@ export const operationRoutes: FastifyPluginAsyncZod<OperationRoutesOptions> = as
                         ${result.providerId ?? null}, ${result.error ?? null})`),
       )
       .catch((e: unknown) => request.log.warn({ err: e }, "операция: SMS не отмечено"));
-    return true;
+    return result.ok;
+  };
+
+  /**
+   * Повтор с тем же ключом (Р-14): SMS ушло с первым запросом — отвечаем, что с
+   * ним стало по записи уведомления; в очереди или сбой — не «отправлено».
+   */
+  const noticeStatus = async (request: FastifyRequest, notificationId: string | null) => {
+    if (notificationId === null) return false;
+    const { rows } = await request.withRls((tx) =>
+      tx.execute<{ status: string }>(
+        sql`select n.status from public.notifications n where n.id = ${notificationId}::uuid`,
+      ),
+    );
+    const status = rows[0]?.status;
+    return status === "sent" || status === "delivered";
   };
 
   /** Право на вид операции (и на скидку) — по правилам, до расчёта. */
@@ -611,7 +626,7 @@ export const operationRoutes: FastifyPluginAsyncZod<OperationRoutesOptions> = as
     const r = out.r;
     const noticeSent =
       r.replay === true
-        ? r.notificationId != null
+        ? await noticeStatus(request, str(r.notificationId))
         : await sendNotice(request, str(r.notificationId));
     const result: OperationResult = {
       adjustmentId: String(r.adjustmentId),

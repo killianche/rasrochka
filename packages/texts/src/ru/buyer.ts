@@ -87,6 +87,8 @@ export const buyer = {
   contract: {
     /** «Осталось 35 368 ₽ из 42 468 ₽» */
     remainingOf: (left: string, total: string) => `Осталось ${left} из ${total}`,
+    /** Списал магазин (скидка, прощение, возврат) — отдельно от оплаченного (разбор цикла 9). */
+    waived: (amount: string) => `Магазин списал ${amount} — эту сумму платить не нужно`,
     store: "Магазин",
     call: "Позвонить",
     callLabel: (store: string) => `Позвонить в магазин ${store}`,
