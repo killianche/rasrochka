@@ -4,7 +4,7 @@
 import { CLIENT, PAYMENT_DETAILS, REVERSE_REASONS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { z } from "zod";
-import { clientHardshipSchema } from "./hardship";
+import { clientHardshipSchema, hardshipBlockSchema } from "./hardship";
 import { contractOperationSchema } from "./operations";
 import { paymentMethodSchema, paymentStatusSchema } from "./payments";
 
@@ -82,6 +82,8 @@ export const clientContractRowSchema = z.object({
   overdueDays: z.int().min(0),
   /** «Я оплатил» на проверке у магазина. */
   pendingKop: kop,
+  /** Почему «Мне сейчас трудно платить» подать нельзя (null — можно); Х-12, 0038. */
+  hardshipBlock: hardshipBlockSchema,
   activatedAt: isoDateTime.nullable(),
   closedAt: isoDateTime.nullable(),
   /** Договор ждёт подтверждения этого человека в приложении (D-081) — первым на «Рассрочках». */

@@ -2032,6 +2032,7 @@ export type ListMyContractsResponses = {
             overdueKop: number;
             overdueDays: number;
             pendingKop: number;
+            hardshipBlock: 'not_active' | 'open' | 'too_many' | null;
             activatedAt: string | null;
             closedAt: string | null;
             awaitsMe: boolean;
@@ -2141,6 +2142,7 @@ export type GetMyContractResponses = {
         overdueKop: number;
         overdueDays: number;
         pendingKop: number;
+        hardshipBlock: 'not_active' | 'open' | 'too_many' | null;
         activatedAt: string | null;
         closedAt: string | null;
         awaitsMe: boolean;

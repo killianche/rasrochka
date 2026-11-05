@@ -267,6 +267,13 @@
       "when": 1793853468237,
       "tag": "0037_legal_acceptance",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1793854068237,
+      "tag": "0038_client_home_hardship",
+      "breakpoints": true
     }
   ]
 }

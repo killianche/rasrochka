@@ -83,24 +83,46 @@ function Installments({ data }: { data: MyContracts }) {
       <SummaryCard
         label={H.remaining}
         remainingKop={BigInt(summary.remainingKop)}
-        {...(summary.next
+        {...(overdue.length > 0
           ? {
+              // Х-8: при просрочке сверху — она, а не следующий срок через месяц.
               next: {
-                label: H.next,
-                text: (summary.next.late ? H.lateAt : H.nextAt)(
-                  day(summary.next.date),
-                  rub(summary.next.amountKop),
+                label: H.dueNow,
+                text: rub(summary.overdueKop),
+                store:
+                  overdue.length > 1
+                    ? H.dueNowStores(overdue.length)
+                    : (overdue[0] as MyContractRow).store.name,
+                accessibilityLabel: H.dueNowLabel(
+                  rubSpoken(summary.overdueKop),
+                  overdue.length > 1
+                    ? H.dueNowStores(overdue.length)
+                    : (overdue[0] as MyContractRow).store.name,
                 ),
-                store: summary.next.store,
-                accessibilityLabel: (summary.next.late ? H.lateLabel : H.nextLabel)(
-                  day(summary.next.date),
-                  rubSpoken(summary.next.amountKop),
-                  summary.next.store,
-                ),
-                onPress: () => pay(summary.next?.contractId as string),
+                // Несколько магазинов — у каждого своя плашка «Как оплатить» ниже.
+                ...(overdue.length === 1
+                  ? { onPress: () => pay((overdue[0] as MyContractRow).id) }
+                  : {}),
               },
             }
-          : { note: H.allPaid })}
+          : summary.next
+            ? {
+                next: {
+                  label: H.next,
+                  text: (summary.next.late ? H.lateAt : H.nextAt)(
+                    day(summary.next.date),
+                    rub(summary.next.amountKop),
+                  ),
+                  store: summary.next.store,
+                  accessibilityLabel: (summary.next.late ? H.lateLabel : H.nextLabel)(
+                    day(summary.next.date),
+                    rubSpoken(summary.next.amountKop),
+                    summary.next.store,
+                  ),
+                  onPress: () => pay(summary.next?.contractId as string),
+                },
+              }
+            : { note: H.allPaid })}
         {...(summary.pendingKop > 0 ? { pending: H.pending(rub(summary.pendingKop)) } : {})}
       />
 
@@ -124,12 +146,20 @@ function Installments({ data }: { data: MyContracts }) {
           text={overdue.length > 1 ? t.buyer.overdue.inStore(c.store.name) : t.buyer.overdue.text}
         >
           <Button title={t.buyer.pay.title} onPress={() => pay(c.id)} />
-          {/* «Мне сейчас трудно платить» (E1.10): тише главного действия. */}
-          <Button
-            title={t.hardship.buyer.button}
-            variant="soft"
-            onPress={() => router.push(`/contract/${c.id}/hardship`)}
-          />
+          {/* «Мне сейчас трудно платить» (E1.10): тише главного действия. Заявление
+              уже у магазина (Х-12) — вместо кнопки так и сказано; подать нельзя по
+              другой причине — кнопки нет (экран заявления объяснит в договоре). */}
+          {c.hardshipBlock === null ? (
+            <Button
+              title={t.hardship.buyer.button}
+              variant="soft"
+              onPress={() => router.push(`/contract/${c.id}/hardship`)}
+            />
+          ) : c.hardshipBlock === "open" ? (
+            <AppText variant="small" tone="mute">
+              {t.hardship.buyer.homeOpen}
+            </AppText>
+          ) : null}
         </OverduePlate>
       ))}
 

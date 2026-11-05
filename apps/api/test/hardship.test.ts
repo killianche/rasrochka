@@ -127,6 +127,9 @@ describe("заявление покупателя", () => {
 
     const card = await buyerCard(buyer, id);
     expect(card.hardship.block).toBe("open");
+    // Х-12: главная знает то же — кнопку «трудно» не показывает.
+    const list = (await flow.call(buyer, "GET", "/v1/me/contracts")).json();
+    expect(list.contracts.find((c: { id: string }) => c.id === id)?.hardshipBlock).toBe("open");
     expect(card.hardship.requests[0]).toMatchObject({ status: "open", message: body.message });
     // Долг не изменился, журнал — без объяснения.
     const after = await orgCard(owner.orgToken, id);

@@ -80,6 +80,7 @@ const row = {
   overdueKop: 0,
   overdueDays: 0,
   pendingKop: 0,
+  hardshipBlock: null,
   activatedAt: "2026-11-04T10:00:00+00:00",
   closedAt: null,
   awaitsMe: false,
@@ -188,7 +189,36 @@ beforeEach(() => {
 });
 
 describe("«Рассрочки»", () => {
-  it("осталось, ближайший платёж ведёт в «Как оплатить», просрочка — спокойно", async () => {
+  const next = {
+    contractId: "c1",
+    number: row.number,
+    date: "2026-12-05",
+    amountKop: 710_000,
+    store: row.store.name,
+  };
+
+  it("осталось, ближайший платёж ведёт в «Как оплатить»", async () => {
+    const { default: Home } = await import("../app/(tabs)/index");
+    sdk.listMyContracts.mockReturnValue(
+      ok({
+        summary: {
+          remainingKop: 3_536_800,
+          overdueKop: 0,
+          overdueDays: 0,
+          pendingKop: 710_000,
+          next,
+        },
+        contracts: [row],
+      }),
+    );
+    renderScreen(<Home />);
+    expect(await screen.findByText(t.buyer.home.remaining)).toBeTruthy();
+    expect(document.body.textContent).toContain(t.buyer.home.pending("7 100 ₽"));
+    fireEvent.click(screen.getByRole("button", { name: /Ближайший платёж 5 декабря/ }));
+    expect(router.push).toHaveBeenCalledWith("/contract/c1/pay");
+  });
+
+  it("просрочка (Х-8): в карточке «К оплате сейчас» с суммой просрочки, а не срок через месяц", async () => {
     const { default: Home } = await import("../app/(tabs)/index");
     sdk.listMyContracts.mockReturnValue(
       ok({
@@ -196,23 +226,17 @@ describe("«Рассрочки»", () => {
           remainingKop: 3_536_800,
           overdueKop: 710_000,
           overdueDays: 3,
-          pendingKop: 710_000,
-          next: {
-            contractId: "c1",
-            number: "А-000001",
-            date: "2026-12-05",
-            amountKop: 710_000,
-            store: "Электроника Назрань",
-          },
+          pendingKop: 0,
+          next,
         },
         contracts: [{ ...row, overdueKop: 710_000, overdueDays: 3 }],
       }),
     );
     renderScreen(<Home />);
-    expect(await screen.findByText(t.buyer.home.remaining)).toBeTruthy();
+    expect(await screen.findByText(t.buyer.home.dueNow)).toBeTruthy();
     expect(screen.getByText(t.buyer.overdue.calm)).toBeTruthy();
-    expect(document.body.textContent).toContain(t.buyer.home.pending("7 100 ₽"));
-    fireEvent.click(screen.getByRole("button", { name: /Ближайший платёж 5 декабря/ }));
+    expect(screen.queryByText(t.buyer.home.next)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^К оплате сейчас/ }));
     expect(router.push).toHaveBeenCalledWith("/contract/c1/pay");
   });
 
@@ -488,6 +512,26 @@ describe("«Мне сейчас трудно платить» (E1.10, D-085)", (
       screen.getAllByRole("button", { name: t.hardship.buyer.button })[0] as HTMLElement,
     );
     expect(router.push).toHaveBeenCalledWith("/contract/c1/hardship");
+  });
+
+  it("заявление уже у магазина (Х-12): на главной вместо кнопки «трудно» — «рассматривает»", async () => {
+    const { default: Home } = await import("../app/(tabs)/index");
+    sdk.listMyContracts.mockReturnValue(
+      ok({
+        summary: {
+          remainingKop: 3_536_800,
+          overdueKop: 600_000,
+          overdueDays: 9,
+          pendingKop: 0,
+          next: null,
+        },
+        contracts: [{ ...row, overdueKop: 600_000, overdueDays: 9, hardshipBlock: "open" }],
+      }),
+    );
+    renderScreen(<Home />);
+    expect(await screen.findByText(t.hardship.buyer.homeOpen)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t.hardship.buyer.button })).toBeNull();
+    expect(screen.getByRole("button", { name: t.buyer.pay.title })).toBeTruthy();
   });
 
   it("экран: можно ничего не выбирать; крупно «Сумма долга не изменится»; отправка с ключом", async () => {

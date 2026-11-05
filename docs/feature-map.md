@@ -535,7 +535,10 @@
   Схемы — `packages/contracts/src/hardship.ts`.
 - **Приложение покупателя:** кнопка в плашке просрочки и договоре, экран
   `apps/client/app/contract/[id]/hardship.tsx`, статус и история в договоре,
-  сообщение при «злостной».
+  сообщение при «злостной». На главной (`(tabs)/index.tsx`) кнопка — только
+  если подать можно: `hardshipBlock` строки договора (`app_hardship_block` в
+  `app_client_contract_row`, 0038); заявление у магазина — строка
+  `t.hardship.buyer.homeOpen` вместо кнопки (Х-12).
 - **Кабинет:** блок «Просят отсрочку» (`apps/web/src/features/today/hardship.tsx`),
   метка в очереди (`collections.tsx`), в карточке — заявление и «Отметка
   просрочки» (`apps/web/src/features/contracts/hardship-card.tsx`); «Дать
@@ -684,7 +687,8 @@
   не выход), ошибки API — `packages/api-client/src/errors.ts` (`ApiFailure`,
   `unwrap`); веб — `apps/web/src/api/adapter.ts`, приложение — `apps/client/src/api/session.ts`.
 - **Компоненты** (`packages/ui-native`, галерея `/dev/ui`): `SummaryCard`
-  (карточка-итог), `OverduePlate` (плашка просрочки), `CopyField` (реквизит с
+  (карточка-итог; при просрочке — «К оплате сейчас» `t.buyer.home.dueNow`, а не
+  следующий срок, Х-8), `OverduePlate` (плашка просрочки), `CopyField` (реквизит с
   «Скопировать»); `ListRow` (строка справа — текстом кита), `ScreenHeader`
   (крупный шрифт — заголовок отдельной строкой), `LinkButton.expanded`.
 - **Сумма в поле:** `packages/core/src/format.ts` — `parseRubInput`, `rubInputText`

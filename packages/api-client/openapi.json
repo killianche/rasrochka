@@ -6466,6 +6466,21 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "hardshipBlock": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "not_active",
+                                  "open",
+                                  "too_many"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "activatedAt": {
                             "anyOf": [
                               {
@@ -6512,6 +6527,7 @@
                           "overdueKop",
                           "overdueDays",
                           "pendingKop",
+                          "hardshipBlock",
                           "activatedAt",
                           "closedAt",
                           "awaitsMe"
@@ -6924,6 +6940,21 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 9007199254740991
+                    },
+                    "hardshipBlock": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "not_active",
+                            "open",
+                            "too_many"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "activatedAt": {
                       "anyOf": [
@@ -7626,6 +7657,7 @@
                     "overdueKop",
                     "overdueDays",
                     "pendingKop",
+                    "hardshipBlock",
                     "activatedAt",
                     "closedAt",
                     "awaitsMe",

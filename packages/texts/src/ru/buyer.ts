@@ -57,6 +57,13 @@ export const buyer = {
     lateAt: (date: string, amount: string) => `Срок был ${date} · ${amount}`,
     lateLabel: (date: string, amount: string, store: string) =>
       `Платёж ${amount} в ${store}, срок был ${date}. Как оплатить`,
+    /** Просрочка есть (Х-8): в карточке — она, а не следующий срок. */
+    dueNow: "К оплате сейчас",
+    /** Просрочка в нескольких магазинах: «В 2 магазинах» — у каждого своя плашка ниже. */
+    dueNowStores: (n: number) =>
+      `В ${n} ${n % 10 === 1 && n % 100 !== 11 ? "магазине" : "магазинах"}`,
+    dueNowLabel: (amount: string, store: string) =>
+      `К оплате сейчас ${amount}, ${store}. Как оплатить`,
     /** «На проверке у магазина: 7 100 ₽» */
     pending: (amount: string) => `На проверке у магазина: ${amount}`,
     allPaid: "Все рассрочки оплачены",
