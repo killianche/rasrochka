@@ -4180,7 +4180,8 @@ export const zGetTodayResponse = z.object({
         overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
         remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
-        hardshipOpen: z.boolean()
+        hardshipOpen: z.boolean(),
+        remindedToday: z.int().check(z.gte(0), z.lte(9007199254740991))
     })),
     dueToday: z.array(z.object({
         contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -4196,7 +4197,8 @@ export const zGetTodayResponse = z.object({
         overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
         remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
-        hardshipOpen: z.boolean()
+        hardshipOpen: z.boolean(),
+        remindedToday: z.int().check(z.gte(0), z.lte(9007199254740991))
     })),
     total: z.object({
         amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
@@ -5486,6 +5488,41 @@ export const zSetContractDelinquencyResponse = z.object({
         'procrastinator'
     ]),
     setAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+    replay: z.boolean()
+});
+
+export const zGetContractReminderPath = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zGetContractReminderResponse = z.object({
+    text: z.string(),
+    phone: z.nullable(z.string()),
+    remindedToday: z.int().check(z.gte(0), z.lte(9007199254740991)),
+    limit: z.int().check(z.gte(1), z.lte(9007199254740991))
+});
+
+export const zLogContractReminderBody = z.object({
+    channel: z.enum([
+        'share',
+        'copy',
+        'whatsapp',
+        'sms'
+    ])
+});
+
+export const zLogContractReminderPath = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zLogContractReminderResponse = z.object({
+    remindedToday: z.int().check(z.gte(0), z.lte(9007199254740991)),
     replay: z.boolean()
 });
 

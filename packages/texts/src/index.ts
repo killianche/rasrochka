@@ -23,6 +23,7 @@ import { cash, payments, today } from "./ru/payments";
 import { phonePhoto } from "./ru/phonePhoto";
 import { photos } from "./ru/photos";
 import { products } from "./ru/products";
+import { reminders } from "./ru/reminders";
 import { sections } from "./ru/sections";
 import { shell } from "./ru/shell";
 import { staff } from "./ru/staff";
@@ -51,6 +52,7 @@ export const ru = {
   payments,
   operations,
   hardship,
+  reminders,
   paymentDetails,
   staff,
   today,

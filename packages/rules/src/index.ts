@@ -8,6 +8,7 @@ export * from "./operations";
 export * from "./org-status";
 export * from "./payments";
 export * from "./permissions";
+export * from "./reminders";
 export * from "./roles";
 export * from "./sql";
 export * from "./staff";

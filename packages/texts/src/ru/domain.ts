@@ -66,6 +66,7 @@ const actionPhrase = {
   "hardship.decide": "отвечать на просьбы об отсрочке",
   "contracts.markHardship": "отмечать просрочку «трудности» и «форс-мажор»",
   "contracts.markProcrastinator": "отмечать «злостную просрочку»",
+  "contracts.remind": "напоминать клиенту со своего телефона",
   "payments.accept": "принимать платежи",
   "payments.reverse": "сторнировать платежи",
   "payments.confirmClaim": "подтверждать «я оплатил»",

@@ -64,6 +64,7 @@ const today = {
       overdueDays: 40,
       remainingKop: 5_041_400,
       hardshipOpen: true,
+      remindedToday: 0,
     },
   ],
   dueToday: [],
@@ -289,5 +290,94 @@ describe("карточка договора: заявление и отметк�
     };
     expect(call.body).toEqual({ status: "hardship", reason: "Потерял работу, ищет" });
     expect(call.headers["idempotency-key"]).toMatch(/^[0-9a-f-]{36}$/);
+  });
+});
+
+describe("«Напомнить со своего телефона» (E1.11)", () => {
+  const reminder = {
+    text: "Здравствуйте, Зарема! Это Ибрагим, «Электроника Назрань». По рассрочке ждём платёж 15 000 ₽ — срок был 26 сентября.",
+    phone: "+79380000102",
+    remindedToday: 0,
+    limit: 3,
+  };
+
+  it("ПК: окно с текстом; «Скопировать» пишет «напомнили»; WhatsApp — ссылка wa.me с текстом", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "cashier" })));
+    vi.mocked(api.getContractReminder).mockReturnValue(sdkOk(reminder));
+    vi.mocked(api.logContractReminder).mockReturnValue(sdkOk({ remindedToday: 1, replay: false }));
+    const { user } = renderApp("/today");
+    const queue = await screen.findByRole("region", { name: /С кого начинать/ });
+    await user.click(
+      within(queue).getByRole("button", { name: t.reminders.buttonLabel("Зарема Е.") }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(reminder.text)).toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: t.reminders.whatsapp })).toHaveAttribute(
+      "href",
+      `https://wa.me/79380000102?text=${encodeURIComponent(reminder.text)}`,
+    );
+    await user.click(within(dialog).getByRole("button", { name: t.reminders.copy }));
+    await vi.waitFor(() => expect(api.logContractReminder).toHaveBeenCalledTimes(1));
+    const call = vi.mocked(api.logContractReminder).mock.calls[0]?.[0] as {
+      body: unknown;
+      headers: Record<string, string>;
+    };
+    expect(call.body).toEqual({ channel: "copy" });
+    expect(call.headers["idempotency-key"]).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it("телефон: меню «Поделиться» с готовым текстом, затем «напомнили» (share)", async () => {
+    const share = vi.fn(async () => undefined);
+    Object.defineProperty(navigator, "share", { value: share, configurable: true });
+    const mm = window.matchMedia;
+    // jsdom без matchMedia: только то, что спрашивают кабинет и тема.
+    window.matchMedia = ((q: string) => ({
+      matches: q === "(pointer: coarse)",
+      media: q,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    })) as never;
+    try {
+      vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+      vi.mocked(api.getContractReminder).mockReturnValue(sdkOk(reminder));
+      vi.mocked(api.logContractReminder).mockReturnValue(
+        sdkOk({ remindedToday: 1, replay: false }),
+      );
+      const { user } = renderApp("/today");
+      const queue = await screen.findByRole("region", { name: /С кого начинать/ });
+      await user.click(
+        within(queue).getByRole("button", { name: t.reminders.buttonLabel("Зарема Е.") }),
+      );
+      await vi.waitFor(() => expect(share).toHaveBeenCalledWith({ text: reminder.text }));
+      await vi.waitFor(() =>
+        expect(vi.mocked(api.logContractReminder).mock.calls.at(-1)?.[0]).toMatchObject({
+          body: { channel: "share" },
+        }),
+      );
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    } finally {
+      window.matchMedia = mm;
+      Reflect.deleteProperty(navigator, "share");
+    }
+  });
+
+  it("наблюдателю кнопки нет; предел за день — «хватит, чтобы не давить»", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "viewer" })));
+    const viewer = renderApp("/today");
+    expect(await screen.findByRole("region", { name: /С кого начинать/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: t.reminders.buttonLabel("Зарема Е.") })).toBeNull();
+    viewer.unmount();
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.getContractReminder).mockReturnValue(sdkOk({ ...reminder, remindedToday: 3 }));
+    const { user } = renderApp("/today");
+    const queue = await screen.findByRole("region", { name: /С кого начинать/ });
+    await user.click(
+      within(queue).getByRole("button", { name: t.reminders.buttonLabel("Зарема Е.") }),
+    );
+    expect(await screen.findByText(t.reminders.tooMany(3))).toBeInTheDocument();
   });
 });

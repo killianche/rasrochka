@@ -75,6 +75,8 @@ export const ORG_ACTIONS = {
   "contracts.markProcrastinator": OWNER,
   /** Оформить клиенту с просрочкой в этом магазине новый договор (HAL-61) — с причиной. */
   "contracts.overrideOverdue": OWNER,
+  /** «Напомнить со своего телефона» (E1.11, D-048): кто работает с деньгами и клиентами. */
+  "contracts.remind": TILL,
   /** Принять деньги: первый взнос и платежи по графику (03 §2, D-076). */
   "payments.accept": TILL,
   /**
@@ -136,6 +138,7 @@ export const ORG_ACTION_NEEDS = {
   "contracts.restructure": "write",
   "contracts.return": "write",
   "contracts.forgive": "write",
+  "contracts.remind": "paymentsRecord",
   "payments.accept": "paymentsRecord",
   // Сторно увеличивает долг клиента — только магазину, который может менять
   // данные: приостановленный принимает платежи, но не сторнирует (ревью E1.5а, п. 9).

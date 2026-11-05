@@ -665,6 +665,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             overdueDays: num(c.overdueDays),
             remainingKop: num(c.remainingKop),
             hardshipOpen: false,
+            remindedToday: 0,
           });
           const contracts = (j.contracts as Json[]) ?? [];
           // «Просит отсрочку» (E1.10) — только факт открытого заявления, без объяснения.
@@ -672,6 +673,15 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             sql`select public.org_hardship_open_contracts() as ids`,
           );
           const asking = new Set((hardshipRows[0]?.ids ?? []).map(String));
+          // «Напоминали сегодня» (E1.11) — по журналу договора.
+          const { rows: remindRows } = await tx.execute<{ j: Record<string, number> | null }>(
+            sql`select public.org_reminded_today() as j`,
+          );
+          const reminded = remindRows[0]?.j ?? {};
+          const marks = (c: Json) => ({
+            hardshipOpen: asking.has(String(c.contractId)),
+            remindedToday: Number(reminded[String(c.contractId)] ?? 0),
+          });
           // Первые шаги (В-1): по одной строке на вопрос, под RLS магазина.
           const { rows: setupRows } = await tx.execute<Json>(sql`
             select exists (select 1 from public.tariffs where is_active) as tariffs,
@@ -721,11 +731,11 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             overdue: collectionOrder(
               contracts
                 .filter((c) => num(c.overdueKop) > 0)
-                .map((c) => ({ ...row(c), hardshipOpen: asking.has(String(c.contractId)) })),
+                .map((c) => ({ ...row(c), ...marks(c) })),
             ),
             dueToday: contracts
               .filter((c) => num(c.overdueKop) === 0)
-              .map((c) => ({ ...row(c), hardshipOpen: asking.has(String(c.contractId)) })),
+              .map((c) => ({ ...row(c), ...marks(c) })),
             total: {
               amountKop: num(totals[0]?.amount),
               count: num(totals[0]?.n),

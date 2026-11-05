@@ -864,6 +864,13 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
     buyerToken,
     { "idempotency-key": crypto.randomUUID() },
   );
+  // «Мне сейчас трудно платить» (E1.10): Цечоев (договор из тетради, просрочка)
+  // уже попросил отсрочку — в «Сегодня» блок «Просят отсрочку». Евлоева может
+  // подать своё сама (/demo/buyer-overdue → iPhone 13).
+  await askHardship(OVERDUE_CLIENT, String(imported.rows[0]?.id), {
+    reasonCode: "income",
+    message: "Задержали зарплату до 20-го. Остаток оплачу сразу, как дадут.",
+  });
   // Операции над договором (E1.9): под каждую — свой договор. Евлоева (просрочка,
   // частичная оплата) — отсрочка и досрочка; Галаев — возврат после двух платежей
   // и свежий договор для отмены (первые сутки, без платежей); Мальсагова — простить часть.
@@ -892,7 +899,7 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
   await activate(forCancel.id);
   await db.query("select public.app_overdue_nightly()");
   console.log(
-    "== платежи: Котиев — платёж сегодня, Евлоева — частично и просрочка, ГӀазиков — «я оплатил», касса владельца и кассира",
+    "== платежи: Котиев — платёж сегодня, Евлоева — частично и просрочка, ГӀазиков — «я оплатил», Цечоев — просит отсрочку, касса владельца и кассира",
   );
   console.log(
     "== операции: Евлоева — отсрочка и досрочка, Галаев — возврат (2 платежа) и отмена (свежий), Мальсагова — простить часть",
@@ -1002,6 +1009,23 @@ async function loginClient(buyer: {
     verified.accessToken,
   );
   return verified.accessToken;
+}
+
+/**
+ * Заявление «трудно платить» от имени покупателя — тем же путём, что в
+ * приложении (вход, 4 цифры паспорта, POST /me/contracts/:id/hardship): пишет
+ * функция базы, ночной сброс возвращает заявление открытым.
+ */
+async function askHardship(
+  buyer: { phone: string; passport?: { number: string } },
+  contractId: string,
+  body: { reasonCode: string; message: string | null },
+) {
+  if (!buyer.passport) throw new Error("заявление: у покупателя нет паспорта для входа");
+  const token = await loginClient({ phone: buyer.phone, passport: buyer.passport });
+  await call("POST", `/me/contracts/${contractId}/hardship`, body, token, {
+    "idempotency-key": crypto.randomUUID(),
+  });
 }
 
 /** «Скриншот перевода» — выдуманная картинка: зелёная плашка с суммой. */
@@ -1167,9 +1191,25 @@ async function seedBigStore(token: string, orgId: string, db: pg.Client) {
     [orgId, BIG_CONTRACTS],
   );
   await db.query("commit");
+  // Покупатель с просрочкой 8–30 дней уже попросил отсрочку (E1.10): в «Сегодня»
+  // — «Просят отсрочку», в очереди — метка.
+  const { rows: asking } = await db.query<{ id: string; phone: string }>(
+    `select c.id, oc.phone from contracts c
+       join org_clients oc on oc.org_id = c.org_id and oc.person_id = c.person_id
+      where c.org_id = $1 and c.status = 'active' and c.overdue_days between 8 and 30
+      order by c.overdue_days desc, c.number limit 1`,
+    [orgId],
+  );
+  const asker = clients.find((c) => c.phone === asking[0]?.phone);
+  if (!asker || !asking[0])
+    throw new Error("«Большой магазин»: нет просрочки 8–30 дней для заявления");
+  await askHardship(asker, asking[0].id, {
+    reasonCode: "health",
+    message: "Мама в больнице, все деньги сейчас туда. Через месяц смогу платить.",
+  });
   const overdue = plan.filter((c) => c.kind === "overdue").length;
   console.log(
-    `== Большой магазин: ${clients.length} клиентов, ${plan.length} договоров, просрочек ${overdue}, «я оплатил» 2 — за ${Math.round((Date.now() - started) / 100) / 10} с`,
+    `== Большой магазин: ${clients.length} клиентов, ${plan.length} договоров, просрочек ${overdue}, «я оплатил» 2, просят отсрочку 1 — за ${Math.round((Date.now() - started) / 100) / 10} с`,
   );
 }
 

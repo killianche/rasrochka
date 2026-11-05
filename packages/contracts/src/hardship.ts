@@ -11,6 +11,7 @@ import {
   HARDSHIP_DECLINE_REASONS,
   HARDSHIP_REASONS,
   HARDSHIP_STATUSES,
+  REMINDER_CHANNELS,
 } from "@rasrochka/rules";
 import { z } from "zod";
 
@@ -110,3 +111,20 @@ export const delinquencyResponseSchema = z.object({
   replay: z.boolean(),
 });
 export const delinquencyMarkSchema = z.enum(DELINQUENCY_MARKS);
+
+// ---------------------------------------------------------------- «Напомнить со своего телефона» (E1.11)
+
+/** Готовый текст напоминания и номер клиента; сколько раз сегодня уже напоминали. */
+export const reminderSchema = z.object({
+  text: z.string(),
+  phone: z.string().nullable(),
+  remindedToday: z.int().min(0),
+  /** Предел за день (REMINDERS.perContractDay). */
+  limit: z.int().min(1),
+});
+export type Reminder = z.infer<typeof reminderSchema>;
+export const reminderLogBodySchema = z.object({ channel: z.enum(REMINDER_CHANNELS) });
+export const reminderLogResponseSchema = z.object({
+  remindedToday: z.int().min(0),
+  replay: z.boolean(),
+});

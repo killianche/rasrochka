@@ -48,6 +48,7 @@ import { useMe } from "@/features/shell/me-context";
 import { DelinquencySection, HardshipSection } from "./hardship-card";
 import { OPERATION_SCREENS, SCREEN_ACTION } from "./operations/screens";
 import { openDocument, ScheduleTable, StatusBadge, TotalsBlock } from "./parts";
+import { RemindButton } from "./remind";
 
 const CONTRACTS_PATH: string = sectionById("contracts").path;
 const C = t.contracts.card;
@@ -90,6 +91,7 @@ export function ContractCardPage({ id }: { id: string }) {
 function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const canCreate = useCan("contracts.create");
   const canDocs = useCan("contracts.documents");
+  const canRemind = useCan("contracts.remind");
   const [docError, setDocError] = useState<unknown>(null);
   const [cancelling, setCancelling] = useState(false);
   const pdf = card.documents.findLast((d) => d.kind === "contract_pdf");
@@ -167,6 +169,9 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
               <Printer aria-hidden="true" />
               {t.contracts.wizard.print}
             </Button>
+          ) : null}
+          {card.status === "active" && canRemind && card.client.phone ? (
+            <RemindButton contractId={card.id} name={fullName(card.client)} variant="soft" />
           ) : null}
           <MoreMenu card={card} onCancel={() => setCancelling(true)} />
         </div>

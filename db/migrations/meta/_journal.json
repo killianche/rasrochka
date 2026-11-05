@@ -225,6 +225,13 @@
       "when": 1793848419508,
       "tag": "0031_hardship",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1793850498050,
+      "tag": "0032_reminders",
+      "breakpoints": true
     }
   ]
 }

@@ -195,6 +195,13 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     params: { requestId: "hardshipA" },
     body: { decisionCode: "call_store", note: null },
   },
+  // «Напомнить со своего телефона» (E1.11): только свой договор.
+  "GET /v1/org/contracts/{id}/reminder": { guard: "org", params: { id: "contractA" } },
+  "POST /v1/org/contracts/{id}/reminder": {
+    guard: "org",
+    params: { id: "contractA" },
+    body: { channel: "sms" },
+  },
   "POST /v1/org/contracts/{id}/delinquency": {
     guard: "org",
     params: { id: "contractA" },

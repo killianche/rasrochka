@@ -2,7 +2,10 @@
 //   1. русский текст в .ts/.tsx вне каталога packages/texts;
 //   2. в вебе — цвет или размер мимо токенов (#fff, rgb(), произвольное
 //      значение Tailwind вида text-[13px]);
-//   3. запрещённые слова (кредит, процент, …) в каталоге текстов.
+//   3. запрещённые слова (кредит, процент, …) в каталоге текстов;
+//   4. угрозы и давление (суд, коллектор, штраф, «должник»…) в текстах,
+//      которые читает покупатель: ru/buyer.ts, ru/hardship.ts, ru/reminders.ts.
+//      Список — THREAT_WORDS_RE в packages/rules/src/words.ts (читается оттуда).
 // Не считаются: комментарии, тесты, тексты для разработчика — аргументы
 // new Error(…) и журнала, summary/description/example в описании OpenAPI,
 // SQL в sql`…`. Исключения по файлу — ALLOW ниже, с причиной.
@@ -236,6 +239,24 @@ for (const file of [CATALOG, ...APP_DIRS]
       problems.push(`${at(file, src, node)}  запрещённое слово «${m[0]}»: ${show(node.text)}`);
     }
   });
+}
+
+// 4. Угрозы в текстах покупателю — тот же список, что у сервера (words.ts).
+const WORDS_SRC = fs.readFileSync(path.join(ROOT, "packages/rules/src/words.ts"), "utf8");
+const THREAT_SRC = /export const THREAT_WORDS_RE =\s*\/(.+)\/([a-z]*);/.exec(WORDS_SRC);
+if (THREAT_SRC === null) {
+  problems.push("packages/rules/src/words.ts  нет THREAT_WORDS_RE — проверка угроз не работает");
+} else {
+  const THREATS = new RegExp(THREAT_SRC[1], THREAT_SRC[2]);
+  for (const rel of ["ru/buyer.ts", "ru/hardship.ts", "ru/reminders.ts"]) {
+    const file = path.join(ROOT, CATALOG, rel);
+    if (!fs.existsSync(file) || (only && !file.startsWith(only))) continue;
+    literals(file, (node, src) => {
+      for (const m of node.text.matchAll(THREATS)) {
+        problems.push(`${at(file, src, node)}  угроза или давление «${m[0]}»: ${show(node.text)}`);
+      }
+    });
+  }
 }
 
 if (problems.length > 0) {

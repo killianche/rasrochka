@@ -50,6 +50,7 @@ import { paymentRoutes } from "./routes/payments";
 import { personRoutes } from "./routes/persons";
 import { photoLinkRoutes } from "./routes/photo-links";
 import { productRoutes } from "./routes/products";
+import { reminderRoutes } from "./routes/reminders";
 import { staffRoutes } from "./routes/staff";
 import { tariffRoutes } from "./routes/tariffs";
 
@@ -180,6 +181,10 @@ export function buildApp({
         sms: smsSender,
       });
       await v1.register(hardshipRoutes, { authenticate: requireAuth });
+      await v1.register(reminderRoutes, {
+        authenticate: requireAuth,
+        clientAppUrl: config.CLIENT_APP_URL ?? null,
+      });
       await v1.register(productRoutes, { authenticate: requireAuth, storage: files, urls });
       await v1.register(fileRoutes, { db, storage: files, urls });
       await v1.register(photoLinkRoutes, { authenticate: requireAuth, db, storage: files });

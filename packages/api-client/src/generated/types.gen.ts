@@ -8619,6 +8619,7 @@ export type GetTodayResponses = {
             overdueDays: number;
             remainingKop: number;
             hardshipOpen: boolean;
+            remindedToday: number;
         }>;
         dueToday: Array<{
             contractId: string;
@@ -8635,6 +8636,7 @@ export type GetTodayResponses = {
             overdueDays: number;
             remainingKop: number;
             hardshipOpen: boolean;
+            remindedToday: number;
         }>;
         total: {
             amountKop: number;
@@ -10624,6 +10626,182 @@ export type SetContractDelinquencyResponses = {
 };
 
 export type SetContractDelinquencyResponse = SetContractDelinquencyResponses[keyof SetContractDelinquencyResponses];
+
+export type GetContractReminderData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/reminder';
+};
+
+export type GetContractReminderErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetContractReminderError = GetContractReminderErrors[keyof GetContractReminderErrors];
+
+export type GetContractReminderResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        text: string;
+        phone: string | null;
+        remindedToday: number;
+        limit: number;
+    };
+};
+
+export type GetContractReminderResponse = GetContractReminderResponses[keyof GetContractReminderResponses];
+
+export type LogContractReminderData = {
+    body: {
+        channel: 'share' | 'copy' | 'whatsapp' | 'sms';
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/reminder';
+};
+
+export type LogContractReminderErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type LogContractReminderError = LogContractReminderErrors[keyof LogContractReminderErrors];
+
+export type LogContractReminderResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        remindedToday: number;
+        replay: boolean;
+    };
+};
+
+export type LogContractReminderResponse = LogContractReminderResponses[keyof LogContractReminderResponses];
 
 export type ListProductsData = {
     body?: never;

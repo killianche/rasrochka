@@ -20,6 +20,8 @@ export const getMe = vi.fn();
 export const listOrgHardship = vi.fn();
 export const declineOrgHardship = vi.fn();
 export const setContractDelinquency = vi.fn();
+export const getContractReminder = vi.fn();
+export const logContractReminder = vi.fn();
 export const getMeQueryKey = () => [{ _id: "getMe", baseUrl: "http://localhost" }];
 export const listTariffs = vi.fn();
 export const getTariff = vi.fn();

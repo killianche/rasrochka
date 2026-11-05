@@ -107,6 +107,8 @@ export const todayRowSchema = z.object({
   remainingKop: kop,
   /** Покупатель просит отсрочку (E1.10): открытое заявление «трудно платить». */
   hardshipOpen: z.boolean(),
+  /** Сколько раз сегодня напоминали со своего телефона (E1.11). */
+  remindedToday: z.int().min(0),
 });
 
 export const todayClaimSchema = z.object({

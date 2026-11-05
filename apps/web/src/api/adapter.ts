@@ -67,6 +67,7 @@ import {
   getContract,
   getContractDocumentLink,
   getContractQueryKey,
+  getContractReminder,
   getImport,
   getImportQueryKey,
   getMe,
@@ -103,6 +104,7 @@ import {
   listTariffProducts,
   listTariffs,
   listTariffsQueryKey,
+  logContractReminder,
   logout,
   lookupPerson,
   lookupProducts,
@@ -1202,6 +1204,28 @@ export function setDelinquency(
       path: { id: contractId },
       headers: { "idempotency-key": key },
       body,
+      throwOnError: false,
+    }),
+  );
+}
+
+// ------------------------------------------------------------------ «Напомнить со своего телефона» (E1.11)
+
+export function contractReminder(contractId: string) {
+  return unwrap(getContractReminder({ path: { id: contractId }, throwOnError: false }));
+}
+
+/** «Напомнили»: способ отправки; key — один на открытое окно. */
+export function logReminder(
+  contractId: string,
+  key: string,
+  channel: "share" | "copy" | "whatsapp" | "sms",
+) {
+  return unwrap(
+    logContractReminder({
+      path: { id: contractId },
+      headers: { "idempotency-key": key },
+      body: { channel },
       throwOnError: false,
     }),
   );

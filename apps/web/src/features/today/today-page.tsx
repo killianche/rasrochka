@@ -32,6 +32,7 @@ import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
 import { FormAlert } from "@/features/auth/form-alert";
+import { RemindButton } from "@/features/contracts/remind";
 import type { AcceptTarget } from "@/features/payments/accept-dialog";
 import { invalidateMoney } from "@/features/payments/invalidate";
 import { moneyErrorText, retryLabel } from "@/features/payments/money-error";
@@ -59,6 +60,7 @@ export function TodayPage() {
   const canRestructure = useCan("contracts.restructure");
   const canForecast = useCan("today.forecast");
   const canHardship = useCan("hardship.decide");
+  const canRemind = useCan("contracts.remind");
   const [accepting, setAccepting] = useState<AcceptTarget | null>(null);
   const data = today.data;
   // «Первые шаги» — тем, кто может их сделать; кассиру нового магазина — обычное пустое состояние.
@@ -140,6 +142,7 @@ export function TodayPage() {
                       row={r}
                       overdue
                       canRestructure={canRestructure}
+                      canRemind={canRemind}
                       onAccept={canAccept ? () => setAccepting(targetOf(r)) : null}
                     />
                   ))}
@@ -246,12 +249,15 @@ function DueRow({
   overdue,
   today,
   canRestructure = false,
+  canRemind = false,
   onAccept,
 }: {
   row: TodayRow;
   overdue: boolean;
   /** «Отсрочка» (E1.9) прямо из очереди — тем, кому можно переносить платежи. */
   canRestructure?: boolean;
+  /** «Напомнить со своего телефона» (E1.11) — в очереди, тем, у кого contracts.remind. */
+  canRemind?: boolean;
   /** Бизнес-день «Сегодня»: дата раньше него — «срок был …» (льготные дни, К-1). */
   today?: string;
   onAccept: (() => void) | null;
@@ -303,6 +309,9 @@ function DueRow({
             <Phone className="size-icon-md" aria-hidden="true" />
             {T.call}
           </a>
+        ) : null}
+        {overdue && canRemind && row.client.phone ? (
+          <RemindButton contractId={row.contractId} name={who} />
         ) : null}
         {overdue && canRestructure ? (
           <Link

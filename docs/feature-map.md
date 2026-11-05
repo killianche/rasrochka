@@ -458,6 +458,33 @@
 - **Демо:** открытое заявление у «Электроники» и «Большого магазина» —
   `apps/api/scripts/demo-seed.ts`, `demo-big-store.ts`.
 
+## Напомнить со своего телефона (E1.11, D-048)
+
+Продавец отправляет готовый текст сам: на телефоне — меню «Поделиться», на
+компьютере — «Скопировать», WhatsApp, SMS. Платформа ничего не шлёт; в журнал
+договора — только факт «напомнили».
+
+- **Правила:** `packages/rules/src/reminders.ts` — `REMINDER_CHANNELS`,
+  `REMINDERS.perContractDay` (без давления), `waPhone`; действие
+  `contracts.remind` (`permissions.ts`); в базе — `app_rule('reminders.…')`.
+- **Тексты:** `packages/texts/src/ru/reminders.ts` — шаблон
+  `t.reminders.text.due` / `.overdue` с подстановками `ReminderParts` (имя
+  покупателя, магазин, продавец, сумма, дата, ссылка), кнопки и метка
+  «напоминали сегодня»; журнал — `t.contracts.events["contract.reminded"]`.
+- **Проверка угроз:** `THREAT_WORDS_RE`, `findThreats` (`packages/rules/src/words.ts`);
+  `scripts/check-texts.mjs` п. 4 — `ru/buyer.ts`, `ru/hardship.ts`,
+  `ru/reminders.ts`; тест API на собранном тексте.
+- **База:** `db/migrations/0032_reminders.sql` — `contract_reminder_log`
+  (журнал с хэшем, предел в день, ключ повтора), `org_reminded_today`.
+- **API:** `apps/api/src/routes/reminders.ts` — `GET` и `POST
+  /v1/org/contracts/:id/reminder`; ссылка — `CLIENT_APP_URL` (`config.ts`):
+  вход в приложение покупателя, без личных данных в адресе; `remindedToday` в
+  строках «Сегодня» (`routes/payments.ts`).
+- **Кабинет:** `apps/web/src/features/contracts/remind.tsx` — `RemindButton`
+  в очереди «С кого начинать» (`today-page.tsx`) и в карточке договора.
+- **Тесты:** `apps/api/test/reminders.test.ts`,
+  `apps/web/src/features/today/hardship-flow.test.tsx` (ПК и телефон).
+
 ## Бизнес-дата и часовой пояс (цикл 6)
 
 - **Один источник:** `packages/rules/src/business-time.ts` — `BUSINESS_TIME`

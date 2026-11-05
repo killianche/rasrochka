@@ -19,3 +19,17 @@ export const FORBIDDEN_WORDS_RE =
 export function findForbiddenWords(text: string): string[] {
   return [...text.matchAll(FORBIDDEN_WORDS_RE)].map((m) => m[0]);
 }
+
+/**
+ * Угрозы и давление в текстах покупателю (D-047, D-048; Коран 2:280): суд,
+ * коллекторы, полиция, штраф, «должник», «чёрный список», «последнее
+ * предупреждение». Проверка scripts/check-texts.mjs — для каталогов, которые
+ * читает покупатель (buyer, hardship, reminders), и тест шаблона напоминания.
+ */
+export const THREAT_WORDS_RE =
+  /(?<![а-яё])(?:суд(?:а|у|ом|е|ы|ебн[а-яё]*)?|коллектор[а-яё]*|полици[а-яё]*|штраф[а-яё]*|должник[а-яё]*|ч[её]рн[а-яё]*\s+спис[а-яё]*|последн[а-яё]*\s+предупрежден[а-яё]*|арест[а-яё]*|опозор[а-яё]*)(?![а-яё])/gi;
+
+/** Найденные слова угроз и давления (пусто — чисто). */
+export function findThreats(text: string): string[] {
+  return [...text.matchAll(THREAT_WORDS_RE)].map((m) => m[0]);
+}

@@ -19,6 +19,7 @@ import { CONTRACT_OPS, OPERATION_ACTION, OPERATION_REASONS } from "./operations"
 import { ORG_STATUS_RULES } from "./org-status";
 import { CASH, PAYMENTS } from "./payments";
 import { ORG_ACTION_NEEDS, ORG_ACTIONS, PLATFORM_ACTIONS } from "./permissions";
+import { REMINDER_CHANNELS, REMINDERS } from "./reminders";
 import { STAFF } from "./staff";
 
 export function sqlRules() {
@@ -49,5 +50,6 @@ export function sqlRules() {
       decisions: HARDSHIP_DECISIONS,
     },
     delinquency: { ...DELINQUENCY, marks: DELINQUENCY_MARKS },
+    reminders: { ...REMINDERS, channels: REMINDER_CHANNELS },
   };
 }

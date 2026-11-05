@@ -104,6 +104,13 @@ export interface BigClient {
   lastName: string;
   firstName: string;
   phone: string;
+  /**
+   * Выдуманный паспорт (серия 0000, номер 3XXXXX — не пересекается с 1XXXXX
+   * остальных демо-клиентов): без паспорта договор не оформить (D-075) и
+   * покупатель не войдёт в приложение (D-079) — а должник «Большого магазина»
+   * подаёт заявление «трудно платить» (E1.10).
+   */
+  passport: { series: string; number: string };
 }
 
 /**
@@ -121,6 +128,7 @@ export function bigClients(n = CLIENTS.createPerOrgDay.active): BigClient[] {
       firstName: (female ? FIRST_F : FIRST_M)[Math.floor(r() * 10)] as string,
       // +7 938 3XX-XX-XX: выдуманные, никуда не звонят.
       phone: `+79383${String(i).padStart(6, "0")}`,
+      passport: { series: "0000", number: `3${String(i).padStart(5, "0")}` },
     };
   });
 }
