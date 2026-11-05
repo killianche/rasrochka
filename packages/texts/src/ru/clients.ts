@@ -23,8 +23,11 @@ export const clients = {
     submit: "Найти",
     searching: "Ищем",
     leftToday: (n: number) => `Поисков на сегодня осталось: ${n}`,
-    limitHint: () =>
-      `Поиск ограничен: ${PERSON_LOOKUP.perOrgDay.active} в день у работающего магазина, ${PERSON_LOOKUP.perOrgDay.pending} — у магазина на проверке.`,
+    /** Предел своего магазина (М-5): работающий или на проверке — свой, не оба. */
+    limitHint: (pending: boolean) =>
+      pending
+        ? `Пока магазин на проверке, поисков — не больше ${PERSON_LOOKUP.perOrgDay.pending} в день.`
+        : `Поисков — не больше ${PERSON_LOOKUP.perOrgDay.active} в день.`,
     changePhone: "Другой номер",
   },
   own: {

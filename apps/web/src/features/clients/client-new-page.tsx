@@ -23,6 +23,7 @@ import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { PhoneField } from "@/features/auth/phone-field";
+import { useMe } from "@/features/shell/me-context";
 import { isMobileNational, toE164 } from "@/lib/phone";
 import {
   buildClient,
@@ -41,6 +42,9 @@ const textareaClass =
 
 export function ClientNewPage() {
   const canCreate = useCan("clients.create");
+  const me = useMe();
+  // Свой предел поиска (М-5): у магазина на проверке он меньше.
+  const pendingOrg = me.orgs.find((o) => o.orgId === me.activeOrg?.orgId)?.status === "pending";
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [national, setNational] = useState("");
@@ -104,7 +108,9 @@ export function ClientNewPage() {
               />
               <FieldMessage
                 id="client-phone-message"
-                {...(phoneError ? { error: phoneError } : { hint: t.clients.find.limitHint() })}
+                {...(phoneError
+                  ? { error: phoneError }
+                  : { hint: t.clients.find.limitHint(pendingOrg) })}
               />
             </div>
             {lookup.isError ? <FormAlert>{failureText(lookup.error, 0)}</FormAlert> : null}

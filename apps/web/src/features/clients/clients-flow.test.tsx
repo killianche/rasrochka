@@ -2,10 +2,11 @@
 // добавляется только по паспорту и фамилии; паспорт маской, целиком — по
 // кнопке; кассир смотрит, но не добавляет и не открывает паспорт.
 import * as api from "@rasrochka/api-client";
+import { t } from "@rasrochka/texts";
 import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { session } from "@/api/session";
-import { meResponse, TOKENS } from "@/test/fixtures";
+import { meResponse, SHOP_ID, TOKENS } from "@/test/fixtures";
 import { renderApp } from "@/test/render-app";
 import { sdkFail, sdkOk } from "@/test/sdk";
 
@@ -132,6 +133,23 @@ describe("клиенты", () => {
     expect(
       screen.getByText("Паспорт вписал другой магазин — целиком его видит только он"),
     ).toBeInTheDocument();
+  });
+
+  it("предел поиска — свой (М-5): работающий магазин — один, на проверке — другой, не оба", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    const first = renderApp("/clients/new");
+    expect(await screen.findByText(t.clients.find.limitHint(false))).toBeInTheDocument();
+    expect(screen.queryByText(t.clients.find.limitHint(true))).toBeNull();
+    first.unmount();
+    vi.mocked(api.getMe).mockReturnValue(
+      sdkOk(
+        meResponse({
+          orgs: [{ id: SHOP_ID, name: "Электроника Назрань", role: "owner", status: "pending" }],
+        }),
+      ),
+    );
+    renderApp("/clients/new");
+    expect(await screen.findByText(t.clients.find.limitHint(true))).toBeInTheDocument();
   });
 
   it("кассир: список и карточка есть, «Добавить», паспорт и заметка — нет", async () => {

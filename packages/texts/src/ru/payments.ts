@@ -6,7 +6,8 @@ import { count } from "../format";
 export const payments = {
   method: {
     cash: "Наличные",
-    card_transfer: "Перевод на карту",
+    /** СБП по номеру телефона — тоже сюда: «Как оплатить» предлагает его первым (М-4). */
+    card_transfer: "Перевод по номеру или на карту",
     bank_transfer: "Перевод на счёт",
     terminal: "Терминал",
   },
