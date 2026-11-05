@@ -30,6 +30,7 @@ import { OfflineBanner } from "@/components/states/offline-banner";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Tag } from "@/components/ui/tag";
 import { FormAlert } from "@/features/auth/form-alert";
 import type { AcceptTarget } from "@/features/payments/accept-dialog";
 import { invalidateMoney } from "@/features/payments/invalidate";
@@ -38,6 +39,7 @@ import { useMe } from "@/features/shell/me-context";
 import { Block } from "./block";
 import { MoneyAhead } from "./collections";
 import { FirstSteps, firstStepsFor } from "./first-steps";
+import { HardshipBlock } from "./hardship";
 
 // Окна — отдельными кусками: «Сегодня» — первый экран, он грузится сразу.
 const AcceptDialog = lazyPart(() => import("@/features/payments/accept-dialog"), "AcceptDialog");
@@ -56,6 +58,7 @@ export function TodayPage() {
   const canClaims = useCan("payments.confirmClaim");
   const canRestructure = useCan("contracts.restructure");
   const canForecast = useCan("today.forecast");
+  const canHardship = useCan("hardship.decide");
   const [accepting, setAccepting] = useState<AcceptTarget | null>(null);
   const data = today.data;
   // «Первые шаги» — тем, кто может их сделать; кассиру нового магазина — обычное пустое состояние.
@@ -106,6 +109,7 @@ export function TodayPage() {
                   ))}
                 </Block>
               ) : null}
+              {canHardship ? <HardshipBlock canRestructure={canRestructure} /> : null}
               {data.claims.length > 0 ? (
                 <Block title={T.claims} count={data.claims.length}>
                   {data.claims.map((c) => (
@@ -270,7 +274,10 @@ function DueRow({
         params={{ contractId: row.contractId }}
         className="flex min-w-0 flex-1 flex-col gap-xxs"
       >
-        <span className="text-body-strong">{who}</span>
+        <span className="flex flex-wrap items-center gap-sm">
+          <span className="text-body-strong">{who}</span>
+          {row.hardshipOpen ? <Tag>{t.hardship.org.queueLabel}</Tag> : null}
+        </span>
         <span
           className={
             overdue ? "text-small text-danger-ink tabular" : "text-small text-mute tabular"

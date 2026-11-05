@@ -45,6 +45,7 @@ import { fullName } from "@/features/clients/client-form";
 import { AcceptDialog } from "@/features/payments/accept-dialog";
 import { ReverseDialog } from "@/features/payments/reverse-dialog";
 import { useMe } from "@/features/shell/me-context";
+import { DelinquencySection, HardshipSection } from "./hardship-card";
 import { OPERATION_SCREENS, SCREEN_ACTION } from "./operations/screens";
 import { openDocument, ScheduleTable, StatusBadge, TotalsBlock } from "./parts";
 
@@ -144,6 +145,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
             {t.contracts.list.overdue(formatRub(BigInt(card.overdueKop)))}
           </FormAlert>
         ) : null}
+        <DelinquencySection card={card} />
         <div className="flex flex-wrap gap-sm pt-sm">
           {inProgress && canCreate ? (
             <Link
@@ -177,6 +179,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
 
       <div className="grid items-start gap-lg lg:grid-cols-calculator">
         <div className="flex min-w-0 flex-col gap-lg">
+          <HardshipSection card={card} />
           <Section title={C.schedule}>
             <ScheduleTable
               rows={card.schedule.map((r) => ({

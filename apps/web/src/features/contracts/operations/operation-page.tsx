@@ -106,7 +106,14 @@ function Operation({
     defaultFirstDue(businessToday()).replace(/\d{2}$/, String(card.paymentDay).padStart(2, "0")),
   );
   const reasons = OPERATION_REASONS[kind];
-  const [reason, setReason] = useState<string>(reasons[0]);
+  // Покупатель просит отсрочку (E1.10): причина — «трудности», заявление закроется
+  // вместе с отсрочкой (база, 0031).
+  const asking = card.hardship.requests.find((r) => r.status === "open");
+  const [reason, setReason] = useState<string>(
+    kind === "restructure" && asking && (reasons as readonly string[]).includes("hardship")
+      ? "hardship"
+      : reasons[0],
+  );
   const [reasonText, setReasonText] = useState("");
   const amount = parseMoneyKop(amountText);
   const discount = discountText.trim() === "" ? 0 : parseMoneyKop(discountText);
@@ -155,6 +162,7 @@ function Operation({
       setDone(out);
       queryClient.setQueryData(contractQueryOptions(card.id).queryKey, out.card);
       invalidateMoney(queryClient, card.id);
+      void queryClient.invalidateQueries({ queryKey: ["hardship"] });
     },
     onError: (error) => {
       // Другой сотрудник успел принять платёж — показать свежее «было / станет».
@@ -194,6 +202,17 @@ function Operation({
           {head}
           {card.overdueKop > 0 ? ` · ${O.page.overdue(formatRub(BigInt(card.overdueKop)))}` : ""}
         </p>
+        {kind === "restructure" && asking ? (
+          <p className="text-small text-brand-soft-ink">
+            {[
+              t.hardship.org.fromHardship,
+              t.hardship.buyerReasons[asking.reasonCode],
+              asking.message ? `«${asking.message}»` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        ) : null}
       </header>
 
       <form

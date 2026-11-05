@@ -71,6 +71,12 @@ function card(over: Record<string, unknown> = {}) {
     payments: [],
     events: [],
     operations: [],
+    hardship: {
+      requests: [],
+      delinquency: { status: "none", reason: null, setAt: null, setByName: null },
+      overdueDays: 0,
+      overdueKop: 0,
+    },
     ...over,
   };
 }

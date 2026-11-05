@@ -41,6 +41,7 @@ import {
   type DemoLoginData,
   decidePaymentClaim,
   declineInvite,
+  declineOrgHardship,
   deleteProductPhoto,
   demoLogin,
   disableStaff,
@@ -84,6 +85,7 @@ import {
   type ListContractsData,
   type ListContractsResponse,
   type ListMyInvitesResponse,
+  type ListOrgHardshipResponse,
   type ListProductsData,
   type ListStaffResponse,
   type LookupPersonResponse,
@@ -94,6 +96,7 @@ import {
   listImports,
   listImportsQueryKey,
   listMyInvites,
+  listOrgHardship,
   listOrgMembers,
   listProducts,
   listStaff,
@@ -134,6 +137,7 @@ import {
   type StartContractConfirmResponse,
   type StartOtpResponse,
   secondStepDemoCode,
+  setContractDelinquency,
   setContractGuarantor,
   setPaymentDetails,
   setStaffRole,
@@ -1156,6 +1160,51 @@ export function todayQueryOptions() {
     queryKey: ["today"] as const,
     queryFn: ({ signal }) => unwrap(getToday({ signal, throwOnError: false })),
   });
+}
+
+// ------------------------------------------------------------------ «Просят отсрочку» (E1.10)
+
+export type OrgHardship = ListOrgHardshipResponse;
+export type OrgHardshipItem = OrgHardship["items"][number];
+
+/** Открытые заявления «трудно платить» — тем, у кого «hardship.decide». */
+export function hardshipQueryOptions() {
+  return queryOptions({
+    queryKey: ["hardship"] as const,
+    queryFn: ({ signal }) => unwrap(listOrgHardship({ signal, throwOnError: false })),
+  });
+}
+
+/** Отказать с причиной; key — один на открытое окно. */
+export function declineHardship(
+  requestId: string,
+  key: string,
+  body: { decisionCode: "paid_soon" | "call_store" | "other"; note: string | null },
+) {
+  return unwrap(
+    declineOrgHardship({
+      path: { requestId },
+      headers: { "idempotency-key": key },
+      body,
+      throwOnError: false,
+    }),
+  );
+}
+
+/** Поставить или снять (none) отметку просрочки — с причиной; key — один на окно. */
+export function setDelinquency(
+  contractId: string,
+  key: string,
+  body: { status: "none" | "hardship" | "force_majeure" | "procrastinator"; reason: string },
+) {
+  return unwrap(
+    setContractDelinquency({
+      path: { id: contractId },
+      headers: { "idempotency-key": key },
+      body,
+      throwOnError: false,
+    }),
+  );
 }
 
 export type Collections = GetCollectionsResponse;

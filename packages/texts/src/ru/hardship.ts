@@ -85,6 +85,7 @@ export const hardship = {
   org: {
     blockTitle: "Просят отсрочку",
     blockHint: "Покупатель сам написал, что ему трудно. Сумма долга при отсрочке не меняется.",
+    blockSum: (sum: string) => `Просрочено по ним ${sum}.`,
     waiting: (days: number) =>
       days === 0 ? "сегодня" : `ждёт ${count(days, "день", "дня", "дней")}`,
     overdue: (sum: string, days: number) =>
