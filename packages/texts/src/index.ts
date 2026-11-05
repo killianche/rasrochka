@@ -16,6 +16,7 @@ import { domain } from "./ru/domain";
 import { errors } from "./ru/errors";
 import { hardship } from "./ru/hardship";
 import { imports } from "./ru/imports";
+import { legal } from "./ru/legal";
 import { native } from "./ru/native";
 import { operations } from "./ru/operations";
 import { org } from "./ru/org";
@@ -27,6 +28,7 @@ import { products } from "./ru/products";
 import { reminders } from "./ru/reminders";
 import { sections } from "./ru/sections";
 import { shell } from "./ru/shell";
+import { site } from "./ru/site";
 import { staff } from "./ru/staff";
 import { states } from "./ru/states";
 import { tariffs } from "./ru/tariffs";
@@ -34,6 +36,8 @@ import { tariffs } from "./ru/tariffs";
 export const ru = {
   common,
   account,
+  legal,
+  site,
   domain,
   sections,
   errors,
@@ -71,3 +75,4 @@ export type Catalog = typeof ru;
 export const t: Catalog = ru;
 
 export * from "./format";
+export type { LegalDoc, LegalDocName, LegalSection } from "./ru/legal";

@@ -85,3 +85,24 @@ rasrochka-magazin.217-177-75-68.sslip.io {
 	root * /opt/rasrochka-demo/current/apps/business/dist/web
 	import rasrochka_demo_spa
 }
+
+# Сайт (1.21, apps/site): главная, как это работает, правила, поддержка,
+# удаление аккаунта без приложения — тот же API демо. Страницы — HTML со
+# встроенными стилями; скрипт — только delete.js (свой). CSP — как у кабинета.
+rasrochka-sait.217-177-75-68.sslip.io {
+	import rasrochka_demo_common
+	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+	header X-Frame-Options "DENY"
+	header Referrer-Policy "no-referrer"
+	handle /v1/* {
+		reverse_proxy 127.0.0.1:3210 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+	handle {
+		root * /opt/rasrochka-demo/current/apps/site/dist
+		header Cache-Control "no-cache"
+		try_files {path} {path}/index.html
+		file_server
+	}
+}

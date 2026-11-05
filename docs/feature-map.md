@@ -340,6 +340,32 @@
 - **Тесты:** `apps/api/test/account.test.ts`; матрица — `test/support/route-matrix.ts`;
   экран — `apps/client/test/screens.test.tsx` («Удалить аккаунт»).
 
+## Сайт (1.21)
+
+- **Код:** `apps/site` — `src/render.ts` (страницы: главная с двумя входами,
+  «Как это работает», «Поддержка», «Правила», «Обработка данных», «Согласие»,
+  «Удаление аккаунта»), `src/site.css` (только `var(--…)` токенов),
+  `src/delete.ts` (удаление без приложения: вход по номеру и те же маршруты, что
+  приложение; суммы — `formatRub` ядра; сборка — esbuild), `src/build.ts` →
+  `dist/` (HTML со встроенными стилями, `robots.txt`; на демо — noindex).
+- **Тексты:** `t.site` (`packages/texts/src/ru/site.ts`), правовые — `t.legal`,
+  удаление — `t.account`. **Токены:** `buildTokensCss()` (`packages/tokens`).
+- **Проверки:** `scripts/check-texts.mjs` (раздел 2а: текст, цвет и размер на
+  сайте; угрозы — и в `ru/site.ts`, `ru/account.ts`, `ru/legal.ts`),
+  `scripts/check-sources.mjs` (деньги — только ядро); тест — `apps/site/test/site.test.ts`.
+- **Демо:** `deploy/demo/build.sh` (шаг 4б), `deploy/demo/Caddyfile.demo`
+  (`rasrochka-sait…`, `/v1` → API демо); ссылки — главная демо и профиль
+  приложения (`EXPO_PUBLIC_SITE_URL`).
+
+## Согласие и правовые тексты (цикл 9)
+
+- **Тексты и версии:** `packages/texts/src/ru/legal.ts` (`terms`, `privacy`,
+  `consent`: версия, дата, `draft`), отпечатки версий —
+  `packages/texts/src/ru/legal.lock.json`; поменяли текст без новой версии —
+  падает `packages/texts/src/legal.test.ts` (в `pnpm check`).
+- **Где показаны:** сайт (`/terms/`, `/privacy/`, `/consent/`), профиль
+  приложения (ссылки на сайт).
+
 ## Операции над договором (E1.9, D-083)
 
 Досрочное погашение со скидкой, отсрочка, прощение, уменьшение цены, возврат

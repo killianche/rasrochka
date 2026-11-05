@@ -4,7 +4,9 @@
 //      значение Tailwind вида text-[13px]);
 //   3. запрещённые слова (кредит, процент, …) в каталоге текстов;
 //   4. угрозы и давление (суд, коллектор, штраф, «должник»…) в текстах,
-//      которые читает покупатель: ru/buyer.ts, ru/hardship.ts, ru/reminders.ts.
+//      которые читает покупатель: ru/buyer.ts, ru/hardship.ts, ru/reminders.ts,
+//      сайт и удаление аккаунта: ru/site.ts, ru/account.ts, ru/legal.ts;
+//   5. сайт (apps/site): текст, цвет и размер — только каталог и токены.
 //      Список — THREAT_WORDS_RE в packages/rules/src/words.ts (читается оттуда).
 // Не считаются: комментарии, тесты, тексты для разработчика — аргументы
 // new Error(…) и журнала, summary/description/example в описании OpenAPI,
@@ -28,6 +30,8 @@ const SCOPES = [
   "packages/core/src",
   "packages/contracts/src",
   "packages/rules/src",
+  // Сайт (1.21): страницы собираются из каталога — своих слов в коде нет.
+  "apps/site/src",
 ];
 const CATALOG = "packages/texts/src";
 
@@ -212,6 +216,32 @@ for (const css of fs.readdirSync(path.join(ROOT, "apps/web/src/styles"))) {
     });
 }
 
+// 2а. Сайт (1.21): цвет только из токенов — в коде и в site.css; размеры в
+// CSS — только переменные токенов (кроме линии 1px).
+const SITE_RAW = /\d(?:px|rem|em|pt)\b/;
+for (const file of walk(path.join(ROOT, "apps/site/src")).filter(inScope)) {
+  literals(file, (node, src) => {
+    if (isDevText(node)) return;
+    if (COLOR.test(node.text))
+      problems.push(`${at(file, src, node)}  цвет мимо токенов: ${show(node.text)}`);
+  });
+}
+if (fs.existsSync(path.join(ROOT, "apps/site/src"))) {
+  for (const css of fs.readdirSync(path.join(ROOT, "apps/site/src"))) {
+    const file = path.join(ROOT, "apps/site/src", css);
+    if (!css.endsWith(".css") || !inScope(file)) continue;
+    fs.readFileSync(file, "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "))
+      .split("\n")
+      .forEach((line, i) => {
+        const at = `${path.relative(ROOT, file)}:${i + 1}`;
+        if (COLOR.test(line)) problems.push(`${at}  цвет мимо токенов: ${show(line)}`);
+        else if (SITE_RAW.test(line.replace(/\b1px\b/g, "")) && !/@media/.test(line))
+          problems.push(`${at}  размер мимо токенов: ${show(line)}`);
+      });
+  }
+}
+
 // 2б. Приложения (Expo): цвет только из токенов (@rasrochka/tokens, тема
 // UI-кита) — как в вебе и в packages/ui-native (контракт цветов, цикл 5).
 const APP_DIRS = ["apps/client/app", "apps/client/src", "apps/business/app"];
@@ -248,7 +278,15 @@ if (THREAT_SRC === null) {
   problems.push("packages/rules/src/words.ts  нет THREAT_WORDS_RE — проверка угроз не работает");
 } else {
   const THREATS = new RegExp(THREAT_SRC[1], THREAT_SRC[2]);
-  for (const rel of ["ru/buyer.ts", "ru/hardship.ts", "ru/reminders.ts"]) {
+  // Покупатель читает и сайт, и экран удаления, и правовые тексты (цикл 9).
+  for (const rel of [
+    "ru/buyer.ts",
+    "ru/hardship.ts",
+    "ru/reminders.ts",
+    "ru/site.ts",
+    "ru/account.ts",
+    "ru/legal.ts",
+  ]) {
     const file = path.join(ROOT, CATALOG, rel);
     if (!fs.existsSync(file) || (only && !file.startsWith(only))) continue;
     literals(file, (node, src) => {

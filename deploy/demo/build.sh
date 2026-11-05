@@ -39,6 +39,7 @@ cd "$REL"
 NODE_ENV=development CI=1 pnpm install --frozen-lockfile --reporter=append-only \
   --filter '@rasrochka/api...' --filter '@rasrochka/web...' \
   --filter '@rasrochka/client...' --filter '@rasrochka/business...' \
+  --filter '@rasrochka/site...' \
   | tail -3
 
 log "3. кабинет (Vite)"
@@ -49,8 +50,13 @@ log "3. кабинет (Vite)"
 log "4. приложения покупателя и магазина (Expo web)"
 # Покупатель — export:web (tree shaking Metro, E1.6: «Рассрочки» на слабом
 # телефоне); вход по ссылке /demo/<кто> — страница deploy/demo/client-demo.
-(cd apps/client && pnpm export:web | tail -2)
+# Ссылки «Правила» и «Вопросы и ответы» в профиле — на сайт демо (1.21).
+(cd apps/client && EXPO_PUBLIC_SITE_URL=https://rasrochka-sait.217-177-75-68.sslip.io pnpm export:web | tail -2)
 (cd apps/business && npx expo export --platform web --output-dir dist/web | tail -2)
+
+log "4б. сайт (1.21): страницы из packages/texts и packages/tokens, noindex"
+(cd apps/site && SITE_DEMO=1 SITE_CLIENT_URL=https://rasrochka-klient.217-177-75-68.sslip.io \
+  SITE_CABINET_URL=https://rasrochka-kabinet.217-177-75-68.sslip.io pnpm build | tail -1)
 
 log "5. плашка «ДЕМО» и запрет индексации"
 node "$REL/deploy/demo/inject-banner.mjs" \

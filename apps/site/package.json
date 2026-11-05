@@ -1,0 +1,26 @@
+{
+  "name": "@rasrochka/site",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Сайт (1.21): главная, как это работает, правила, политика, поддержка, удаление аккаунта — статический вывод из packages/texts и packages/tokens",
+  "type": "module",
+  "scripts": {
+    "build": "tsx src/build.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@rasrochka/core": "workspace:*",
+    "@rasrochka/rules": "workspace:*",
+    "@rasrochka/texts": "workspace:*",
+    "@rasrochka/tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "@rasrochka/config": "workspace:*",
+    "@types/node": "catalog:",
+    "esbuild": "0.25.12",
+    "tsx": "^4.23.15",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
