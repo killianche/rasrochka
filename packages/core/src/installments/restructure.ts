@@ -1,5 +1,7 @@
 // Реструктуризация (отсрочка, 04 §7): остаток переносится на новые даты,
-// общий долг НЕ растёт (P4). Вход не мутируется.
+// общий долг НЕ растёт (P4), и срок открытых денег только отодвигается: к любой
+// дате по новому графику открыто не больше, чем по прежнему (ревью цикла 7 —
+// иначе «отсрочка» становилась ускорением: весь долг на завтра). Вход не мутируется.
 
 import { t } from "@rasrochka/texts";
 import { CoreError } from "../errors";
@@ -35,6 +37,16 @@ const totalOf = (rows: readonly InstallmentRow[]) => rows.reduce((s, r) => s + r
 const byDueThenSeq = (a: InstallmentRow, b: InstallmentRow) =>
   a.due === b.due ? a.seq - b.seq : a.due < b.due ? -1 : 1;
 
+/** Открыто к дате d (включительно). */
+const openBy = (rows: readonly InstallmentRow[], d: string) =>
+  rows.reduce((s, r) => (r.due <= d ? s + openOf(r) : s), 0n);
+
+/** На любую дату графика открытое к сроку по новому графику не больше, чем по прежнему. */
+export function onlyLater(before: readonly InstallmentRow[], after: readonly InstallmentRow[]) {
+  const dates = new Set([...before, ...after].map((r) => r.due));
+  return [...dates].every((d) => openBy(after, d) <= openBy(before, d));
+}
+
 export function restructure(
   rows: readonly InstallmentRow[],
   { fromSeq, newCount, firstDue, paymentRound = 50n * RUB }: RestructureOptions,
@@ -65,6 +77,9 @@ export function restructure(
   const next = [...kept, ...fresh];
   if (totalOf(next) > totalOf(rows)) {
     throw new CoreError("debt_increase_forbidden", t.core.calc.restructureNoIncrease);
+  }
+  if (!onlyLater(rows, next)) {
+    throw new CoreError("restructure_earlier_forbidden", t.core.calc.restructureNoEarlier);
   }
   return { rest, rows: next.sort(byDueThenSeq) };
 }

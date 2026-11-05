@@ -417,7 +417,15 @@ function cardOf() {
     confirmedByClient: true,
     items: [],
     schedule: [
-      { seq: 1, dueDate: "2026-12-05", amountKop: 710_000, paidKop: 0, status: "upcoming" },
+      {
+        seq: 1,
+        dueDate: "2026-12-05",
+        amountKop: 710_000,
+        paidKop: 0,
+        waivedKop: 0,
+        openKop: 710_000,
+        status: "upcoming",
+      },
     ],
     guarantors: [],
     signatures: [],

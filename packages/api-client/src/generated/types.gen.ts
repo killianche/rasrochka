@@ -4851,6 +4851,8 @@ export type CreateContractDraftResponses = {
             dueDate: string;
             amountKop: number;
             paidKop: number;
+            waivedKop: number;
+            openKop: number;
             status: string;
         }>;
         guarantors: Array<{
@@ -5074,6 +5076,8 @@ export type GetContractResponses = {
             dueDate: string;
             amountKop: number;
             paidKop: number;
+            waivedKop: number;
+            openKop: number;
             status: string;
         }>;
         guarantors: Array<{
@@ -5318,6 +5322,8 @@ export type UpdateContractDraftResponses = {
             dueDate: string;
             amountKop: number;
             paidKop: number;
+            waivedKop: number;
+            openKop: number;
             status: string;
         }>;
         guarantors: Array<{
@@ -5542,6 +5548,8 @@ export type RemoveContractGuarantorResponses = {
             dueDate: string;
             amountKop: number;
             paidKop: number;
+            waivedKop: number;
+            openKop: number;
             status: string;
         }>;
         guarantors: Array<{
@@ -5768,6 +5776,8 @@ export type SetContractGuarantorResponses = {
             dueDate: string;
             amountKop: number;
             paidKop: number;
+            waivedKop: number;
+            openKop: number;
             status: string;
         }>;
         guarantors: Array<{
@@ -5991,6 +6001,8 @@ export type MarkContractGoodsInspectedResponses = {
             dueDate: string;
             amountKop: number;
             paidKop: number;
+            waivedKop: number;
+            openKop: number;
             status: string;
         }>;
         guarantors: Array<{
@@ -6214,6 +6226,8 @@ export type StartContractSigningResponses = {
             dueDate: string;
             amountKop: number;
             paidKop: number;
+            waivedKop: number;
+            openKop: number;
             status: string;
         }>;
         guarantors: Array<{
@@ -6579,6 +6593,8 @@ export type VerifyContractConfirmResponses = {
             dueDate: string;
             amountKop: number;
             paidKop: number;
+            waivedKop: number;
+            openKop: number;
             status: string;
         }>;
         guarantors: Array<{
@@ -6811,6 +6827,8 @@ export type SignContractOnPaperResponses = {
             dueDate: string;
             amountKop: number;
             paidKop: number;
+            waivedKop: number;
+            openKop: number;
             status: string;
         }>;
         guarantors: Array<{
@@ -7036,6 +7054,8 @@ export type ActivateContractResponses = {
             dueDate: string;
             amountKop: number;
             paidKop: number;
+            waivedKop: number;
+            openKop: number;
             status: string;
         }>;
         guarantors: Array<{
@@ -7261,6 +7281,8 @@ export type CancelContractResponses = {
             dueDate: string;
             amountKop: number;
             paidKop: number;
+            waivedKop: number;
+            openKop: number;
             status: string;
         }>;
         guarantors: Array<{
@@ -9040,6 +9062,8 @@ export type EarlyPayoffContractResponses = {
                 dueDate: string;
                 amountKop: number;
                 paidKop: number;
+                waivedKop: number;
+                openKop: number;
                 status: string;
             }>;
             guarantors: Array<{
@@ -9255,6 +9279,8 @@ export type RestructureContractResponses = {
                 dueDate: string;
                 amountKop: number;
                 paidKop: number;
+                waivedKop: number;
+                openKop: number;
                 status: string;
             }>;
             guarantors: Array<{
@@ -9468,6 +9494,8 @@ export type ForgiveContractDebtResponses = {
                 dueDate: string;
                 amountKop: number;
                 paidKop: number;
+                waivedKop: number;
+                openKop: number;
                 status: string;
             }>;
             guarantors: Array<{
@@ -9686,6 +9714,8 @@ export type ReturnContractGoodsResponses = {
                 dueDate: string;
                 amountKop: number;
                 paidKop: number;
+                waivedKop: number;
+                openKop: number;
                 status: string;
             }>;
             guarantors: Array<{

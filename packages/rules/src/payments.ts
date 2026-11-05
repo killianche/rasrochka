@@ -9,6 +9,7 @@
 //   «Не больше очередного платежа»         → PAYMENTS.overNextAllowed: false
 //   «Кассу всех видит и продавец»          → CASH.allStaffRoles: добавить "manager"
 
+import type { ContractStatus } from "./contracts";
 import type { OrgRole } from "./roles";
 
 /** Чем клиент заплатил — payments.method (0000_init.sql, check). */
@@ -48,6 +49,12 @@ export const PAYMENTS = {
     reasons: REVERSE_REASONS,
     /** Причина «другое» — только с текстом. */
     textRequiredFor: ["other"] as readonly ReverseReason[],
+    /**
+     * У каких договоров платёж можно сторнировать (ревью цикла 7): после возврата,
+     * прощения или отмены сторно вернуло бы долг закрытому договору — там уже
+     * посчитано «к возврату» и списано.
+     */
+    contractStatuses: ["active", "completed"] as readonly ContractStatus[],
   },
   /** Текст причины (сторно, «не нашёл оплату»), символов. */
   reasonMax: 500,

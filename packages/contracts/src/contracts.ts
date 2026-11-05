@@ -177,6 +177,10 @@ export const contractCardSchema = z.object({
       dueDate: isoDate,
       amountKop: kop,
       paidKop: kop,
+      /** Списано магазином: скидка, прощение, уменьшение цены (E1.9). */
+      waivedKop: kop,
+      /** Осталось оплатить по строке: сумма − оплачено − списано (считает сервер). */
+      openKop: kop,
       status: z.string(),
     }),
   ),

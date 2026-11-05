@@ -39,6 +39,7 @@ export {
 } from "./installments/operations";
 export { downRange, type Quote, type QuoteInput, quote } from "./installments/quote";
 export {
+  onlyLater,
   type RestructureOptions,
   type RestructureResult,
   restructure,

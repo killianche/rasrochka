@@ -163,6 +163,13 @@ export function restructure(rows, { fromSeq, newCount, firstDue, paymentRound = 
   const before = rows.reduce((s, r) => s + r.amount, 0);
   const after = [...kept, ...fresh].reduce((s, r) => s + r.amount, 0);
   if (after > before) throw new Error("реструктуризация увеличила долг — запрещено");
+  // Срок открытых денег только отодвигается: к любой дате открыто не больше, чем было
+  // (иначе «отсрочка» — это ускорение: весь долг на завтра; ревью цикла 7).
+  const openBy = (list, d) => list.reduce((s, r) => (r.due <= d ? s + openOf(r) : s), 0);
+  const next = [...kept, ...fresh];
+  for (const d of new Set([...rows, ...next].map((r) => r.due))) {
+    if (openBy(next, d) > openBy(rows, d)) throw new Error("отсрочка приблизила платежи — запрещено");
+  }
   const byDueThenSeq = (a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : a.seq - b.seq);
   return { rest, rows: [...kept, ...fresh].sort(byDueThenSeq) };
 }

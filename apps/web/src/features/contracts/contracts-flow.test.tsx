@@ -91,6 +91,8 @@ function card(over: Record<string, unknown> = {}) {
       dueDate: r.due,
       amountKop: Number(r.amount),
       paidKop: 0,
+      waivedKop: 0,
+      openKop: Number(r.amount),
       status: "upcoming",
     })),
     guarantors: [],

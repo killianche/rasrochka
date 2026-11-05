@@ -2,7 +2,7 @@
 // отсрочка, прощение, возврат, отмена по сроку; права ролей; повтор; «договор
 // изменился»; покупатель видит новый график и историю; база не даёт увеличить
 // долг ни роли API, ни владельцу схемы.
-import { findForbiddenWords } from "@rasrochka/rules";
+import { businessToday, findForbiddenWords } from "@rasrochka/rules";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { App } from "../src/app";
 import type { SmsResult, SmsSender } from "../src/notify/sms";
@@ -138,8 +138,8 @@ describe("отсрочка", () => {
     const body = {
       kind: "restructure",
       fromSeq: 1,
-      payments: 3,
-      firstDueDate: firstDueIn(1),
+      payments: 8,
+      firstDueDate: firstDueIn(2),
       reason: "client_request",
       expectedRemainingKop: card.remainingKop,
     };
@@ -207,6 +207,205 @@ describe("отсрочка", () => {
     expect(other.json().error.code).toBe("operation.reason");
     expect(card.remainingKop).toBeGreaterThan(0);
   });
+});
+
+describe("ревью цикла 7: отсрочка не ускоряет, закрытый договор не сторнируется", () => {
+  /** Ближайший день после сегодня с числом ≤ 28 — раньше первого платежа графика. */
+  function soonDay(): string {
+    const d = new Date(`${businessToday()}T00:00:00Z`);
+    do d.setUTCDate(d.getUTCDate() + 1);
+    while (d.getUTCDate() > 28);
+    return d.toISOString().slice(0, 10);
+  }
+
+  it("весь долг одним платежом раньше прежнего срока — отказ в API и в базе", async () => {
+    const { owner, id, card } = await flow.activeContract();
+    const first = soonDay();
+    expect(first < card.schedule[0].dueDate).toBe(true);
+    const body = {
+      kind: "restructure",
+      fromSeq: 1,
+      payments: 1,
+      firstDueDate: first,
+      reason: "hardship",
+    };
+    const p = await preview(owner.orgToken, id, body);
+    expect(p.statusCode, p.body).toBe(422);
+    expect(p.json().error.details[0].code).toBe("restructure_earlier_forbidden");
+    const res = await applyOp(owner.orgToken, id, "restructure", {
+      ...body,
+      expectedRemainingKop: card.remainingKop,
+    });
+    expect(res.statusCode).toBe(422);
+    // В обход API — функцией базы под ролью API: тот же отказ.
+    const total = scheduleSum(card.schedule);
+    const nextSeq = Math.max(...card.schedule.map((r: { seq: number }) => r.seq)) + 1;
+    await expectPgError(
+      (async () => {
+        const c = await t.adminPool.connect();
+        try {
+          await c.query("begin");
+          await c.query("set local role app_api");
+          await c.query(
+            `select set_config('app.user_id', $1, true), set_config('app.org_id', $2, true),
+                    set_config('app.surface', 'business', true)`,
+            [owner.userId, owner.orgId],
+          );
+          await c.query(
+            "select public.contract_restructure($1, gen_random_uuid(), $2, $3::jsonb, 'hardship', null, null, null)",
+            [id, card.remainingKop, JSON.stringify([{ seq: nextSeq, due: first, amount: total }])],
+          );
+        } finally {
+          await c.query("rollback").catch(() => undefined);
+          c.release();
+        }
+      })(),
+      "RSO03",
+    );
+  });
+
+  it("позже прежнего графика и на больше платежей — можно", async () => {
+    const { owner, id, card } = await flow.activeContract();
+    const p = await preview(owner.orgToken, id, {
+      kind: "restructure",
+      fromSeq: 1,
+      payments: card.schedule.length + 2,
+      firstDueDate: card.schedule[0].dueDate.replace(/-\d{2}$/, "-28"),
+      reason: "hardship",
+    });
+    expect(p.statusCode, p.body).toBe(200);
+  });
+
+  it("«я оплатил» ждёт проверки — операция отказывает и в предпросмотре, и при применении", async () => {
+    const { owner, id, card, personId, phone } = await flow.activeContract();
+    const buyer = await flow.buyerLogin(personId, phone);
+    const claim = await flow.call(
+      buyer,
+      "POST",
+      `/v1/me/contracts/${id}/payment-claims`,
+      { amountKop: 710_000, method: "card_transfer", paidOn: businessToday() },
+      key(),
+    );
+    expect(claim.statusCode, claim.body).toBe(200);
+    const body = { kind: "early_payoff", discountKop: 0, method: "cash" };
+    const p = await preview(owner.orgToken, id, body);
+    expect(p.statusCode).toBe(409);
+    expect(p.json().error.code).toBe("operation.pending_claim");
+    const res = await applyOp(owner.orgToken, id, "early-payoff", {
+      ...body,
+      expectedRemainingKop: card.remainingKop,
+    });
+    expect(res.statusCode).toBe(409);
+    expect((await cardOf(owner.orgToken, id)).status).toBe("active");
+  });
+
+  it("тот же ключ повтора с другой суммой — отказ, а не старый ответ; ключ платежа — отказ, не 500", async () => {
+    const { owner, id, card } = await flow.activeContract();
+    const k = key();
+    const once = await applyOp(
+      owner.orgToken,
+      id,
+      "forgive",
+      {
+        kind: "forgive",
+        amountKop: 100_000,
+        reason: "goodwill",
+        expectedRemainingKop: card.remainingKop,
+      },
+      k,
+    );
+    expect(once.statusCode, once.body).toBe(200);
+    const same = await applyOp(
+      owner.orgToken,
+      id,
+      "forgive",
+      {
+        kind: "forgive",
+        amountKop: 100_000,
+        reason: "goodwill",
+        expectedRemainingKop: card.remainingKop,
+      },
+      k,
+    );
+    expect(same.json().result.replay).toBe(true);
+    const other = await applyOp(
+      owner.orgToken,
+      id,
+      "forgive",
+      {
+        kind: "forgive",
+        amountKop: 500_000,
+        reason: "goodwill",
+        expectedRemainingKop: card.remainingKop,
+      },
+      k,
+    );
+    expect(other.statusCode).toBe(409);
+    expect(other.json().error.code).toBe("operation.key_reused");
+    // Ключ, уже занятый платежом.
+    const pk = key();
+    const pay = await flow.call(
+      owner.orgToken,
+      "POST",
+      `/v1/org/contracts/${id}/payments`,
+      { amountKop: 100_000, method: "cash" },
+      pk,
+    );
+    expect(pay.statusCode, pay.body).toBe(200);
+    const left = (await cardOf(owner.orgToken, id)).remainingKop;
+    const payoff = await applyOp(
+      owner.orgToken,
+      id,
+      "early-payoff",
+      { kind: "early_payoff", discountKop: 0, method: "cash", expectedRemainingKop: left },
+      pk,
+    );
+    expect(payoff.statusCode, payoff.body).toBe(409);
+  });
+
+  for (const [title, path, body] of [
+    ["возврат товара", "return", { kind: "return_full", reason: "defect" }],
+    ["прощение всего остатка", "forgive", { kind: "forgive", reason: "goodwill" }],
+  ] as const) {
+    it(`после «${title}» сторно платежа — отказ, кнопки сторно нет`, async () => {
+      const { owner, id, card } = await flow.activeContract();
+      const paid = card.schedule[0].amountKop;
+      const pay = await flow.call(
+        owner.orgToken,
+        "POST",
+        `/v1/org/contracts/${id}/payments`,
+        { amountKop: paid, method: "cash" },
+        key(),
+      );
+      expect(pay.statusCode, pay.body).toBe(200);
+      const left = card.remainingKop - paid;
+      const done = await applyOp(owner.orgToken, id, path, {
+        ...body,
+        ...(path === "forgive" ? { amountKop: left } : {}),
+        expectedRemainingKop: left,
+      });
+      expect(done.statusCode, done.body).toBe(200);
+      const list = await flow.call(owner.orgToken, "GET", `/v1/org/contracts/${id}/payments`);
+      const payment = list
+        .json()
+        .items.find(
+          (x: { kind: string; amountKop: number }) => x.kind === "regular" && x.amountKop === paid,
+        );
+      expect(payment.canReverse).toBe(false);
+      const reversed = await flow.call(
+        owner.orgToken,
+        "POST",
+        `/v1/org/payments/${payment.id}/reverse`,
+        {
+          reason: "not_received",
+        },
+      );
+      expect(reversed.statusCode, reversed.body).toBe(409);
+      expect(reversed.json().error.code).toBe("payment.contract_closed");
+      const after = await cardOf(owner.orgToken, id);
+      expect(after.remainingKop).toBe(0);
+    });
+  }
 });
 
 describe("досрочное погашение", () => {
@@ -371,8 +570,8 @@ describe("прощение и возврат", () => {
     const body = {
       kind: "restructure",
       fromSeq: 1,
-      payments: 4,
-      firstDueDate: firstDueIn(1),
+      payments: 8,
+      firstDueDate: firstDueIn(2),
       reason: "hardship",
       expectedRemainingKop: card.remainingKop,
     };
@@ -393,8 +592,8 @@ describe("покупатель видит изменения", () => {
     await applyOp(owner.orgToken, id, "restructure", {
       kind: "restructure",
       fromSeq: 1,
-      payments: 5,
-      firstDueDate: firstDueIn(1),
+      payments: 8,
+      firstDueDate: firstDueIn(2),
       reason: "hardship",
       expectedRemainingKop: card.remainingKop,
     });
@@ -404,7 +603,7 @@ describe("покупатель видит изменения", () => {
     expect(mine.json().operations).toEqual([
       expect.objectContaining({ kind: "restructure", amountKop: 0, reasonCode: null }),
     ]);
-    expect(mine.json().schedule.filter((r: { seq: number }) => r.seq > 6)).toHaveLength(5);
+    expect(mine.json().schedule.filter((r: { seq: number }) => r.seq > 6)).toHaveLength(8);
     const now = await cardOf(owner.orgToken, id);
     await applyOp(owner.orgToken, id, "early-payoff", {
       kind: "early_payoff",

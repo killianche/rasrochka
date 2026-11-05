@@ -16,6 +16,7 @@ import {
 } from "../src/index";
 import {
   dateArb,
+  laterDateArb,
   leftOfRef,
   paymentArb,
   quoteInputArb,
@@ -213,16 +214,20 @@ describe("ядро = эталон", () => {
   it("restructure: любой этап оплаты, любой fromSeq, ядро не мутирует вход", () => {
     const o = outcomes();
     // fromSeq — в пределах графика и на один дальше (тогда переносить нечего).
+    // Дата — случайная (часто раньше прежнего срока: оба отказывают) или позже графика.
     const rowsAndFrom = rowsWithWaivedArb.chain((rows) =>
-      fc.tuple(fc.constant(rows), fc.integer({ min: 0, max: rows.length + 1 })),
+      fc.tuple(
+        fc.constant(rows),
+        fc.integer({ min: 0, max: rows.length + 1 }),
+        fc.oneof(dateArb, laterDateArb(rows)),
+      ),
     );
     fc.assert(
       fc.property(
         rowsAndFrom,
         termArb,
-        dateArb,
         roundArb,
-        ([rows, fromSeq], newCount, firstDue, paymentRound) => {
+        ([rows, fromSeq, firstDue], newCount, paymentRound) => {
           const coreRows = toCoreRows(rows);
           const snapshot = structuredClone(coreRows);
           o.add(

@@ -243,6 +243,8 @@ function toCard(j: Json): ContractCard {
       dueDate: String(i.due_date),
       amountKop: num(i.amount),
       paidKop: num(i.paid_amount),
+      waivedKop: num(i.waived_amount),
+      openKop: num(i.amount) - num(i.paid_amount) - num(i.waived_amount),
       status: String(i.status),
     })),
     guarantors: (j.guarantors as Json[]).map((g) => ({

@@ -61,6 +61,8 @@ function card(over: Record<string, unknown> = {}) {
       dueDate: `202${seq < 2 ? 6 : 7}-${["12", "01", "02", "03"][seq - 1]}-05`,
       amountKop: 692_000,
       paidKop: 0,
+      waivedKop: 0,
+      openKop: 692_000,
       status: "upcoming",
     })),
     guarantors: [],
@@ -169,6 +171,69 @@ describe("«Ещё» в карточке договора", () => {
     expect(call?.headers).toMatchObject({
       "idempotency-key": expect.stringMatching(/^[0-9a-f-]{36}$/),
     });
+  });
+
+  it("досрочка закрывает договор — всё равно «Готово», а не «только у действующего» (ревью цикла 7)", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.previewContractOperation).mockReturnValue(
+      sdkOk({
+        kind: "early_payoff",
+        before: summary(4, 692_000, "2027-03-05"),
+        after: { ...summary(0, 0, "2027-03-05"), remainingKop: 0, count: 0 },
+        beforeRows: [row(1, "2026-12-05", 692_000)],
+        afterRows: [],
+        debtDecreaseKop: 0,
+        payKop: 2_768_000,
+        refundKop: null,
+        closes: true,
+        lastDueMax: null,
+      }),
+    );
+    vi.mocked(api.earlyPayoffContract).mockReturnValue(
+      sdkOk({
+        result: {
+          adjustmentId: "0190a000-0000-7000-8000-0000000000a2",
+          kind: "early_payoff",
+          amountKop: 0,
+          remainingKop: 0,
+          status: "completed",
+          payKop: 2_768_000,
+          refundKop: null,
+          documentId: null,
+          noticeSent: true,
+          replay: false,
+        },
+        card: card({ status: "completed", remainingKop: 0, closedAt: "2026-11-05T10:00:00.000Z" }),
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp(`/contracts/${ID}/change/early_payoff`);
+    const submit = await screen.findByRole("button", { name: /и закрыть договор/ }, SLOW);
+    await user.click(submit);
+    expect(await screen.findByRole("heading", { name: "Готово" }, SLOW)).toBeInTheDocument();
+    expect(screen.getByText("Оплачен досрочно")).toBeInTheDocument();
+    expect(screen.queryByText("Операции — только у действующего договора")).toBeNull();
+  });
+
+  it("списанное — с сервера: «списано» в графике, в отсрочке — открытая часть, списанный целиком — нет (ревью цикла 7)", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    const schedule = card().schedule.map((r) =>
+      r.seq === 4
+        ? { ...r, waivedKop: 692_000, openKop: 0, status: "waived" }
+        : r.seq === 3
+          ? { ...r, waivedKop: 200_000, openKop: 492_000 }
+          : r,
+    );
+    vi.mocked(api.getContract).mockReturnValue(sdkOk(card({ schedule, remainingKop: 1_876_000 })));
+    renderApp(`/contracts/${ID}`);
+    expect(await screen.findByText(/списано 2\s000\s₽/, {}, SLOW)).toBeInTheDocument();
+    renderApp(`/contracts/${ID}/change/restructure`);
+    const from = await screen.findByRole("combobox", { name: "С какого платежа перенести" }, SLOW);
+    const options = within(from)
+      .getAllByRole("option")
+      .map((o) => o.textContent);
+    expect(options).toHaveLength(3);
+    expect(options.at(-1)).toMatch(/4\s920\s₽/);
   });
 
   it("кассир видит только «Досрочное погашение»; наблюдатель — меню нет", async () => {

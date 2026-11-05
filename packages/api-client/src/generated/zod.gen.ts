@@ -1762,6 +1762,8 @@ export const zCreateContractDraftResponse = z.object({
         dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
         amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        waivedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        openKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         status: z.string()
     })),
     guarantors: z.array(z.object({
@@ -1902,6 +1904,8 @@ export const zGetContractResponse = z.object({
         dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
         amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        waivedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        openKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         status: z.string()
     })),
     guarantors: z.array(z.object({
@@ -2059,6 +2063,8 @@ export const zUpdateContractDraftResponse = z.object({
         dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
         amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        waivedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        openKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         status: z.string()
     })),
     guarantors: z.array(z.object({
@@ -2200,6 +2206,8 @@ export const zRemoveContractGuarantorResponse = z.object({
         dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
         amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        waivedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        openKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         status: z.string()
     })),
     guarantors: z.array(z.object({
@@ -2345,6 +2353,8 @@ export const zSetContractGuarantorResponse = z.object({
         dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
         amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        waivedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        openKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         status: z.string()
     })),
     guarantors: z.array(z.object({
@@ -2485,6 +2495,8 @@ export const zMarkContractGoodsInspectedResponse = z.object({
         dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
         amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        waivedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        openKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         status: z.string()
     })),
     guarantors: z.array(z.object({
@@ -2625,6 +2637,8 @@ export const zStartContractSigningResponse = z.object({
         dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
         amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        waivedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        openKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         status: z.string()
     })),
     guarantors: z.array(z.object({
@@ -2793,6 +2807,8 @@ export const zVerifyContractConfirmResponse = z.union([
             dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
             amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
             paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            waivedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            openKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
             status: z.string()
         })),
         guarantors: z.array(z.object({
@@ -2942,6 +2958,8 @@ export const zSignContractOnPaperResponse = z.object({
         dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
         amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        waivedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        openKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         status: z.string()
     })),
     guarantors: z.array(z.object({
@@ -3086,6 +3104,8 @@ export const zActivateContractResponse = z.object({
         dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
         amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        waivedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        openKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         status: z.string()
     })),
     guarantors: z.array(z.object({
@@ -3230,6 +3250,8 @@ export const zCancelContractResponse = z.object({
         dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
         amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        waivedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        openKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         status: z.string()
     })),
     guarantors: z.array(z.object({
@@ -3970,6 +3992,8 @@ export const zEarlyPayoffContractResponse = z.object({
             dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
             amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
             paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            waivedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            openKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
             status: z.string()
         })),
         guarantors: z.array(z.object({
@@ -4145,6 +4169,8 @@ export const zRestructureContractResponse = z.object({
             dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
             amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
             paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            waivedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            openKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
             status: z.string()
         })),
         guarantors: z.array(z.object({
@@ -4318,6 +4344,8 @@ export const zForgiveContractDebtResponse = z.object({
             dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
             amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
             paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            waivedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            openKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
             status: z.string()
         })),
         guarantors: z.array(z.object({
@@ -4502,6 +4530,8 @@ export const zReturnContractGoodsResponse = z.object({
             dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
             amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
             paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            waivedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            openKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
             status: z.string()
         })),
         guarantors: z.array(z.object({

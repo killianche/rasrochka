@@ -5,6 +5,7 @@ import {
   allocate,
   CoreError,
   type InstallmentRow,
+  onlyLater,
   type Quote,
   quote,
   replayPayments,
@@ -13,6 +14,7 @@ import {
 } from "../src/index";
 import {
   dateArb,
+  laterDateArb,
   quoteInputArb,
   roundArb,
   rowsArb,
@@ -45,7 +47,9 @@ function tryRestructure(
     return restructure(rows, opts);
   } catch (e) {
     expect(e).toBeInstanceOf(CoreError);
-    expect(["nothing_to_restructure", "split_failed"]).toContain((e as CoreError).code);
+    expect(["nothing_to_restructure", "split_failed", "restructure_earlier_forbidden"]).toContain(
+      (e as CoreError).code,
+    );
     return undefined;
   }
 }
@@ -269,6 +273,8 @@ describe("инварианты реструктуризации", () => {
           expect(total(result.rows) <= total(rows)).toBe(true);
           expect(paidTotal(result.rows)).toBe(paidTotal(rows));
           expect(leftOf(result.rows)).toBe(leftOf(rows));
+          // Отсрочка — не ускорение: к любой дате открыто не больше, чем было (ревью цикла 7).
+          expect(onlyLater(rows, result.rows)).toBe(true);
           expect(result.rows.every((r) => r.amount > 0n && r.paid <= r.amount)).toBe(true);
           expectUniqueSortedSeq(result.rows);
         },
@@ -280,11 +286,15 @@ describe("инварианты реструктуризации", () => {
   it("номера строк уникальны при любом состоянии оплаты (в т. ч. «с конца» и после сторно)", () => {
     // rowsArb оплачивает строки в любом порядке: поздние оплачены, ранние открыты.
     const input = rowsArb.chain((rows) =>
-      fc.tuple(fc.constant(rows), fc.integer({ min: 1, max: rows.length })),
+      fc.tuple(
+        fc.constant(rows),
+        fc.integer({ min: 1, max: rows.length }),
+        fc.oneof(validDateArb, laterDateArb(rows)),
+      ),
     );
     let checked = 0;
     fc.assert(
-      fc.property(input, termArb, validDateArb, ([rows, fromSeq], newCount, firstDue) => {
+      fc.property(input, termArb, ([rows, fromSeq, firstDue], newCount) => {
         const result = tryRestructure(toCoreRows(rows), { fromSeq, newCount, firstDue });
         if (!result) return;
         checked += 1;

@@ -48,6 +48,8 @@ export const core = {
     downRange: (min: string, max: string) => `Первый взнос должен быть от ${min} до ${max}`,
     nothingToReschedule: "Нет неоплаченных платежей для переноса",
     restructureNoIncrease: "Реструктуризация не может увеличить долг",
+    restructureNoEarlier:
+      "Отсрочка только отодвигает платежи: к любой дате клиент должен не больше, чем по прежнему графику",
     paymentsInteger: (n: unknown) => `Число платежей — целое от 1, получено ${n}`,
     lastPayment: "Последний платёж должен быть больше нуля и не больше обычного",
     scheduleSum: (sum: string, remaining: string) =>

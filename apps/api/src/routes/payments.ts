@@ -43,6 +43,7 @@ import {
   addDays,
   businessToday,
   CASH,
+  type ContractStatus,
   collectionOrder,
   findForbiddenWords,
   PAYMENTS,
@@ -96,6 +97,7 @@ const DB_ERRORS: Record<string, () => ApiError> = {
   // Чужой договор — как несуществующий: 404, без подтверждения, что он есть.
   RSP07: clientContractNotFound,
   RSP08: () => new ApiError(429, "payment.claim_too_often", P.claimTooOften),
+  RSP13: () => new ApiError(409, "payment.contract_closed", P.contractClosed),
 };
 
 function rethrow(error: unknown): never {
@@ -124,6 +126,8 @@ const day = (v: unknown) => String(v).slice(0, 10);
 /** Может ли этот сотрудник сделать сторно платежа (PAYMENTS.reverse). */
 function canReverse(auth: RequestAuth, p: Json): boolean {
   if (p.status !== "confirmed" || p.kind !== "regular" || auth.role === null) return false;
+  if (!PAYMENTS.reverse.contractStatuses.includes(p.contract_status as ContractStatus))
+    return false;
   const { anyRoles, ownRoles, ownDays } = PAYMENTS.reverse;
   if (anyRoles.includes(auth.role)) return true;
   return (
@@ -139,6 +143,7 @@ const PAYMENT_SELECT = sql`
          p.created_at, p.received_by, u.display_name as received_by_name, p.comment,
          p.reject_reason, p.reversed_at, p.reversal_code, p.reversal_reason,
          p.evidence_file_id is not null as has_evidence, public.app_business_day(p.confirmed_at) as confirmed_day,
+         (select c.status from public.contracts c where c.id = p.contract_id) as contract_status,
          coalesce((select jsonb_agg(jsonb_build_object('seq', i.seq, 'amountKop', a.amount) order by i.seq)
                      from public.payment_allocations a join public.installments i on i.id = a.installment_id
                     where a.payment_id = p.id), '[]'::jsonb) as allocations

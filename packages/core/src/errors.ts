@@ -18,6 +18,7 @@ export type CoreErrorCode =
   | "amount_exceeds_remaining"
   | "nothing_to_restructure"
   | "debt_increase_forbidden"
+  | "restructure_earlier_forbidden"
   | "discount_out_of_range";
 
 export class CoreError extends Error {

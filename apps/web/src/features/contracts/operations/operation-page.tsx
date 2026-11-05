@@ -94,7 +94,7 @@ function Operation({
   const [done, setDone] = useState<OperationApplied | null>(null);
 
   // ------------------------------------------------------------ решение человека
-  const open = card.schedule.filter((r) => r.status !== "paid" && r.status !== "waived");
+  const open = card.schedule.filter((r) => r.openKop > 0);
   const [returnKind, setReturnKind] = useState<"return_full" | "return_partial">("return_full");
   const kind: OperationKind = screen === "return" ? returnKind : screen;
   const [amountText, setAmountText] = useState("");
@@ -165,6 +165,12 @@ function Operation({
     },
   });
 
+  // «Готово» — первым: досрочка, возврат и прощение всего остатка закрывают договор,
+  // и карточка в кэше уже не «действует» (ревью цикла 7).
+  if (done !== null) {
+    return <Done card={card} done={done} back={back} kind={kind} />;
+  }
+
   if (!allowed || card.status !== "active") {
     return (
       <div className="flex max-w-content flex-col gap-xl">
@@ -174,10 +180,6 @@ function Operation({
         </StateCard>
       </div>
     );
-  }
-
-  if (done !== null) {
-    return <Done card={card} done={done} back={back} kind={kind} />;
   }
 
   const head = O.page.head(fullName(card.client), formatRub(BigInt(card.remainingKop)));
@@ -265,7 +267,7 @@ function Operation({
                     <option key={r.seq} value={r.seq}>
                       {O.restructure.fromOption(
                         formatDate(r.dueDate),
-                        formatRub(BigInt(r.amountKop - r.paidKop)),
+                        formatRub(BigInt(r.openKop)),
                       )}
                     </option>
                   ))}
@@ -385,7 +387,14 @@ function Operation({
           <Button
             type="submit"
             form={formId}
-            disabled={!ready || apply.isPending || preview.isFetching}
+            // Пока «станет» — от прежнего ввода (ввод опережает предпросмотр), не применять.
+            disabled={
+              !ready ||
+              apply.isPending ||
+              preview.isFetching ||
+              preview.isPlaceholderData ||
+              deferred !== request
+            }
             className="h-auto min-h-touch max-w-full whitespace-normal"
           >
             {apply.isPending ? <Spinner /> : null}
@@ -586,9 +595,11 @@ function Done({
   const verdict =
     kind === "return_full"
       ? O.history.return_full(formatRub(BigInt(r.refundKop ?? 0)))
-      : r.amountKop === 0
-        ? V.same(formatRub(BigInt(r.remainingKop)))
-        : V.decreased(formatRub(BigInt(r.amountKop)));
+      : r.amountKop > 0
+        ? V.decreased(formatRub(BigInt(r.amountKop)))
+        : kind === "early_payoff"
+          ? O.history.early_payoff(null)
+          : V.same(formatRub(BigInt(r.remainingKop)));
   return (
     <div className="flex max-w-form flex-col gap-xl">
       {back}

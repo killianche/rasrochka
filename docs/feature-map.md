@@ -346,13 +346,28 @@
   меню «Ещё», причины, «было / станет», итог, история, SMS, лист PDF, ошибки);
   журнал — `t.contracts.events["contract.restructure"…]`; статусы
   «Товар возвращён», «Прощён» — `t.contracts.status`.
+- **Ревью цикла 7 (0030, разбор — таблица Р-1…Р-17):** отсрочка только
+  отодвигает срок — `onlyLater` (`packages/core/src/installments/restructure.ts`,
+  эталон `docs/spec/installments.reference.mjs`, база `contract_restructure`);
+  сторно — только у договоров `PAYMENTS.reverse.contractStatuses`
+  (`packages/rules/src/payments.ts`, база `payment_reverse`, кнопка — `canReverse` в
+  `routes/payments.ts`); «я оплатил» на проверке блокирует операцию (`ready` в
+  `routes/operations.ts`, база `app_operation_start`); отпечаток тела — `requestHash`
+  и `app.op_hash` (`app_operation_record`, `app_operation_replay`); лист — фраза
+  `operationNote` и колонка «Списано» (`apps/api/src/contracts/pdf.ts`); строка графика
+  карточки — `waivedKop`, `openKop` (`routes/contracts.ts`, схема
+  `packages/contracts/src/contracts.ts`).
 - **Тесты:** `packages/core/test/operations.test.ts` (примеры и свойства «долг
   не растёт»), `installments.differential.test.ts` (ядро = эталон);
   `apps/api/test/operations.test.ts` (отсрочка с частичной оплатой, повтор,
   «договор изменился», пределы, досрочка со скидкой и сторно после, роли,
   возврат после двух платежей, отмена в 23:59 и 24:01, покупатель видит;
   база: прощённое не вернуть, сумма новой версии, прямая запись);
-  матрица изоляции — 5 строк; `packages/rules/src/rules.test.ts`.
+  матрица изоляции — 5 строк; `packages/rules/src/rules.test.ts`; ревью цикла 7 — `apps/api/test/operations.test.ts` («ревью цикла 7»: ускорение — отказ
+  в API и в функции базы, сторно после возврата и прощения, «я оплатил», ключ с другим
+  телом), `apps/api/src/contracts/operation-sheet.test.ts`, кабинет —
+  `operations-flow.test.tsx` («Готово» после досрочки, списанное), свойство `onlyLater` —
+  `packages/core/test/installments.invariants.test.ts`.
 
 ## Кому звонить и прогноз поступлений (E1.9б, D-084)
 

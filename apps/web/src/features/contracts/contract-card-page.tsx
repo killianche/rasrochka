@@ -99,7 +99,8 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
       [
         C.installmentStatus[r.status as keyof typeof C.installmentStatus] ?? "",
         // «оплачено …» — только когда оплачен не весь платёж («оплачен» и так видно).
-        r.paidKop > 0 && r.paidKop < r.amountKop ? C.paid(formatRub(BigInt(r.paidKop))) : "",
+        r.paidKop > 0 && r.openKop > 0 ? C.paid(formatRub(BigInt(r.paidKop))) : "",
+        r.waivedKop > 0 ? C.waived(formatRub(BigInt(r.waivedKop))) : "",
       ]
         .filter(Boolean)
         .join(" · "),
@@ -294,7 +295,7 @@ function PaymentsSection({ card }: { card: ContractCard }) {
   const [reversing, setReversing] = useState<Payment | null>(null);
   const P = t.payments;
   const items = payments.data?.items ?? [];
-  const next = card.schedule.find((r) => r.paidKop < r.amountKop);
+  const next = card.schedule.find((r) => r.openKop > 0);
   return (
     <Section title={C.payments}>
       {canAccept && card.status === "active" ? (
@@ -369,8 +370,7 @@ function PaymentsSection({ card }: { card: ContractCard }) {
             contractId: card.id,
             number: card.number,
             clientName: fullName(card.client),
-            dueKop:
-              card.overdueKop > 0 ? card.overdueKop : next ? next.amountKop - next.paidKop : 0,
+            dueKop: card.overdueKop > 0 ? card.overdueKop : next ? next.openKop : 0,
             remainingKop: card.remainingKop,
           }}
           onClose={() => setAccepting(false)}

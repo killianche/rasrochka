@@ -37,6 +37,23 @@ export const dateArb = fc
       `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
   );
 
+/**
+ * Дата позже всех строк графика (через 1–6 месяцев, число 1–28): отсрочка на неё
+ * всегда только отодвигает срок — нужна, чтобы наряду со случайными датами
+ * (часто раньше прежнего срока — отказ) проверялся и успешный перенос.
+ */
+export const laterDateArb = (rows: readonly { due: string }[]) => {
+  const last = rows.reduce((m, r) => (r.due > m ? r.due : m), "2000-01-01");
+  const [y, m] = [Number(last.slice(0, 4)), Number(last.slice(5, 7))];
+  return fc
+    .record({ k: fc.integer({ min: 1, max: 6 }), day: fc.integer({ min: 1, max: 28 }) })
+    .map(({ k, day }) => {
+      const month = m - 1 + k;
+      const year = y + Math.floor(month / 12);
+      return `${year}-${String((month % 12) + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    });
+};
+
 /** Чаще true: срок есть в таблице / цена попадает в диапазон. */
 const mostly = fc.oneof(
   { arbitrary: fc.constant(true), weight: 6 },

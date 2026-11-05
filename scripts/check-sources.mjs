@@ -61,7 +61,8 @@ const TODAY_FROZEN = /^db\/migrations\/00(0\d|1\d|2[0-4])_[a-z0-9_]+\.sql$/;
 /** Прямая запись в график и операции договора (D-083). */
 const DIRECT_WRITE = [
   /\b(insert\s+into|update)\s+(public\.)?(installments|contract_adjustments)\b/gi,
-  /\.(insert|update)\(\s*(installments|contractAdjustments)\s*\)/g,
+  /\.(insert|update)\(\s*([\w$]+\.)?(installments|contractAdjustments)\s*\)/g,
+  /\b(insert\s+into|update)\s+("?public"?\.)?"(installments|contract_adjustments)"/gi,
 ];
 const DIRECT_WRITE_DEMO = "apps/api/scripts/demo-seed.ts";
 const DIRECT_WRITE_MARK = "direct-write: демо";

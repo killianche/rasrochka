@@ -1,5 +1,11 @@
 import { allocate } from "@rasrochka/core";
-import { businessToday, COLLECTIONS, findForbiddenWords, PAYMENTS } from "@rasrochka/rules";
+import {
+  businessToday,
+  COLLECTIONS,
+  daysBetween,
+  findForbiddenWords,
+  PAYMENTS,
+} from "@rasrochka/rules";
 import { t as texts } from "@rasrochka/texts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { App } from "../src/app";
@@ -442,6 +448,18 @@ describe("«я оплатил», «Сегодня», касса", () => {
     const cashierCash = (await call(cashier.orgToken, "GET", "/v1/org/cash")).json();
     expect(cashierCash).toMatchObject({ onlyOwn: true, totalKop: 200_000, count: 1 });
     expect(cashierCash.byStaff.map((s: { userId: string }) => s.userId)).toEqual([cashier.userId]);
+  });
+
+  it("«Кому звонить»: платёж в льготные дни — в прогнозе этой недели, не в возрасте долга (ревью цикла 7)", async () => {
+    const { owner, id, card } = await activeContract();
+    const first = card.schedule[0];
+    await shiftScheduleBack(id, daysBetween(businessToday(), first.dueDate) + 1);
+    const row = await contractRow(id);
+    expect(Number(row.overdue_amount)).toBe(0);
+    const c = (await call(owner.orgToken, "GET", "/v1/org/collections")).json();
+    expect(c.weeks[0].amountKop).toBeGreaterThanOrEqual(first.amountKop);
+    expect(c.months[0].amountKop).toBeGreaterThanOrEqual(first.amountKop);
+    expect(c.overdueKop).toBe(0);
   });
 
   it("«Кому звонить» (E1.9б): прогноз по графику, возраст долга, кто сколько принял сегодня", async () => {

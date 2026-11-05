@@ -320,11 +320,41 @@ export interface OperationSheetInput {
   verdict: string;
   before: string;
   after: string;
-  /** Действующий график после операции. */
-  schedule: { seq: number; dueDate: string; amountKop: bigint; paidKop: bigint }[];
+  /** Что стало с ценой одной фразой — operationNote; null — без строки. */
+  note: string | null;
+  /** Действующий график после операции; списанное — отдельной колонкой. */
+  schedule: {
+    seq: number;
+    dueDate: string;
+    amountKop: bigint;
+    paidKop: bigint;
+    waivedKop: bigint;
+  }[];
   refundKop: bigint | null;
   annulledKop: bigint | null;
   guarantors: Party[];
+}
+
+/**
+ * Что стало с ценой — своё для каждой операции: «цена не изменилась» — только
+ * у отсрочки; прощение и уменьшение цены называют списанную сумму (ревью цикла 7:
+ * лист после прощения писал «перенесены только даты»).
+ */
+export function operationNote(
+  op: "restructure" | "forgive" | "return_partial" | "return_full" | "early_payoff",
+  decreaseKop: bigint,
+): string | null {
+  const O = t.operations.pdf;
+  switch (op) {
+    case "restructure":
+      return O.priceSame;
+    case "forgive":
+      return O.forgiven(formatRub(decreaseKop));
+    case "return_partial":
+      return O.priceReduced(formatRub(decreaseKop));
+    default:
+      return null;
+  }
 }
 
 /** Строки листа — для проверки слов (как contractPdfLines). */
@@ -338,7 +368,7 @@ export function operationSheetLines(input: OperationSheetInput): string[] {
     input.verdict,
     O.before(input.before),
     O.after(input.after),
-    ...(input.kind === "schedule_pdf" ? [O.priceSame] : []),
+    ...(input.note === null ? [] : [input.note]),
     ...(input.refundKop === null ? [] : [O.refund(formatRub(input.refundKop))]),
     ...(input.annulledKop === null ? [] : [O.annulled(formatRub(input.annulledKop))]),
     ...(input.guarantors.length > 0 ? [O.guarantor] : []),
@@ -363,7 +393,7 @@ export async function renderOperationSheet(input: OperationSheetInput): Promise<
   para(O.before(input.before));
   para(O.after(input.after));
   h(input.verdict);
-  if (input.kind === "schedule_pdf") para(O.priceSame);
+  if (input.note !== null) para(input.note);
   if (input.annulledKop !== null) para(O.annulled(formatRub(input.annulledKop)));
   if (input.refundKop !== null) para(O.refund(formatRub(input.refundKop)));
 
@@ -377,11 +407,19 @@ export async function renderOperationSheet(input: OperationSheetInput): Promise<
           formatDate(r.dueDate),
           formatRub(r.amountKop),
           r.paidKop > 0n ? formatRub(r.paidKop) : "",
+          r.waivedKop > 0n ? formatRub(r.waivedKop) : "",
         ]),
-        ["", O.total, formatRub(input.schedule.reduce((s, r) => s + r.amountKop, 0n)), ""],
+        ["", O.total, formatRub(input.schedule.reduce((s, r) => s + r.amountKop, 0n)), "", ""],
+        [
+          "",
+          O.left,
+          formatRub(input.schedule.reduce((s, r) => s + r.amountKop - r.paidKop - r.waivedKop, 0n)),
+          "",
+          "",
+        ],
       ],
-      [0.1, 0.4, 0.25, 0.25],
-      ["left", "left", "right", "right"],
+      [0.08, 0.32, 0.2, 0.2, 0.2],
+      ["left", "left", "right", "right", "right"],
       true,
     );
   }

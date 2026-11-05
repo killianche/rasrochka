@@ -55,7 +55,7 @@ import type { FastifyRequest, onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod, ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { authOf } from "../auth/authenticate";
-import { type OperationSheetInput, renderOperationSheet } from "../contracts/pdf";
+import { type OperationSheetInput, operationNote, renderOperationSheet } from "../contracts/pdf";
 import type { DbTx } from "../db/client";
 import { sqlState } from "../db/sql-state";
 import type { FileStorage } from "../files/storage";
@@ -80,6 +80,22 @@ const notFound = () => new ApiError(404, "contract.not_found", t.api.contracts.n
 const notAllowed = () => new ApiError(403, "operation.not_allowed", t.operations.page.noRight);
 const notActive = () => new ApiError(412, "operation.not_active", E.notActive);
 
+/** Операция — только у действующего договора и без непроверенного «я оплатил». */
+function ready(state: OpState) {
+  if (state.status !== "active") throw notActive();
+  if (state.pendingClaimKop > 0n) {
+    throw new ApiError(
+      409,
+      "operation.pending_claim",
+      E.pendingClaim(formatRub(state.pendingClaimKop)),
+    );
+  }
+}
+
+/** Отпечаток запроса операции: тот же ключ повтора с другим телом — отказ, а не старый ответ. */
+const requestHash = (req: OperationRequest) =>
+  createHash("sha256").update(JSON.stringify(req)).digest("hex");
+
 /** Отказы функций 0027 — в ответы API. */
 const DB_ERRORS: Record<string, () => ApiError> = {
   "42501": notAllowed,
@@ -91,6 +107,7 @@ const DB_ERRORS: Record<string, () => ApiError> = {
   RSO03: () => new ApiError(422, "operation.limits", E.limits),
   RSO04: () => new ApiError(400, "operation.reason", E.reason),
   RSO05: () => new ApiError(409, "operation.debt", E.debt),
+  RSO06: () => new ApiError(409, "operation.pending_claim", E.pendingClaim(null)),
   RSC03: () => new ApiError(409, "operation.key_reused", E.key),
 };
 
@@ -126,6 +143,8 @@ interface OpState {
   orgName: string;
   seller: OperationSheetInput["seller"];
   rows: InstallmentRow[];
+  /** «Я оплатил» ждёт проверки: сумма; операция до решения закрыла бы договор мимо неё. */
+  pendingClaimKop: bigint;
 }
 
 async function opState(tx: DbTx, id: string): Promise<OpState> {
@@ -134,6 +153,8 @@ async function opState(tx: DbTx, id: string): Promise<OpState> {
            o.address, o.phone,
            coalesce((select sum(p.amount) from public.payments p
                       where p.contract_id = c.id and p.kind = 'down_payment' and p.status = 'confirmed'), 0) as down,
+           coalesce((select sum(p.amount) from public.payments p
+                      where p.contract_id = c.id and p.status = 'pending'), 0) as pending_claims,
            coalesce((select jsonb_agg(jsonb_build_object('seq', i.seq, 'due', i.due_date, 'amount', i.amount,
                                        'paid', i.paid_amount, 'waived', i.waived_amount)
                                      order by i.due_date, i.seq)
@@ -150,6 +171,7 @@ async function opState(tx: DbTx, id: string): Promise<OpState> {
     status: String(c.status),
     remaining: big(c.remaining_total),
     down: big(c.down),
+    pendingClaimKop: big(c.pending_claims),
     orgName: String(c.org_name),
     seller: {
       name: String(c.legal_name ?? c.org_name),
@@ -213,7 +235,8 @@ function compute(state: OpState, req: OperationRequest): Computed {
           throw invalid(E.firstDue(firstMax), "body.firstDueDate");
         }
         const lastDueMax = restructureLastDueMax(
-          state.rows.reduce((m, r) => (r.due > m ? r.due : m), req.firstDueDate),
+          // Как в базе (0027): от последней даты действующего графика.
+          state.rows.reduce((m, r) => (r.due > m ? r.due : m), ""),
         );
         const r = restructure(state.rows, {
           fromSeq: req.fromSeq,
@@ -437,18 +460,31 @@ export const operationRoutes: FastifyPluginAsyncZod<OperationRoutesOptions> = as
         await tx.execute(sql`select public.payment_lock(${id}::uuid, null::uuid)`);
         // Повтор (обрыв связи, второе нажатие): тот же ответ, без расчёта по новому состоянию.
         const { rows: done } = await tx.execute<Json>(
-          sql`select a.contract_id, a.payload ->> 'op' as op, a.payload -> 'result' as r
+          sql`select a.contract_id, a.payload ->> 'op' as op, a.payload ->> 'hash' as hash,
+                     a.payload -> 'result' as r
                 from public.contract_adjustments a where a.idempotency_key = ${key}::uuid`,
         );
         const prior = done[0];
+        const hash = requestHash(req);
         if (prior !== undefined) {
-          if (String(prior.contract_id) !== id || prior.op !== req.kind) {
+          if (
+            String(prior.contract_id) !== id ||
+            prior.op !== req.kind ||
+            (prior.hash !== null && prior.hash !== hash)
+          ) {
             throw new ApiError(409, "operation.key_reused", E.key);
           }
           return { r: { ...(prior.r as Json), replay: true }, card: await card(tx, id) };
         }
+        // Ключ уже у платежа (досрочка пишет платёж с тем же ключом) — отказ, а не 500.
+        const { rows: paid } = await tx.execute(
+          sql`select 1 from public.payments where idempotency_key = ${key}::uuid`,
+        );
+        if (paid.length > 0) throw new ApiError(409, "operation.key_reused", E.key);
+        // База кладёт отпечаток в запись операции и сверяет его при повторе (0030).
+        await tx.execute(sql`select set_config('app.op_hash', ${hash}, true)`);
         const state = await opState(tx, id);
-        if (state.status !== "active") throw notActive();
+        ready(state);
         if (BigInt(expected) !== state.remaining) {
           throw new ApiError(409, "operation.changed", E.changed);
         }
@@ -484,6 +520,7 @@ export const operationRoutes: FastifyPluginAsyncZod<OperationRoutesOptions> = as
             operation: t.operations.title[req.kind],
             reason: reasonLabel(req),
             verdict: verdictOf(c, remainingOf(c.after)),
+            note: operationNote(req.kind, c.decrease),
             before: lineOf(openSummary(state.rows)),
             after: lineOf(openSummary(c.after)),
             schedule:
@@ -494,6 +531,7 @@ export const operationRoutes: FastifyPluginAsyncZod<OperationRoutesOptions> = as
                     dueDate: r.due,
                     amountKop: r.amount,
                     paidKop: r.paid,
+                    waivedKop: r.waived ?? 0n,
                   })),
             refundKop: c.refund,
             annulledKop: req.kind === "return_full" ? c.decrease : null,
@@ -608,7 +646,7 @@ export const operationRoutes: FastifyPluginAsyncZod<OperationRoutesOptions> = as
         return request
           .withRls(async (tx) => {
             const state = await opState(tx, request.params.id);
-            if (state.status !== "active") throw notActive();
+            ready(state);
             return previewOf(state, request.body, compute(state, request.body));
           })
           .catch(rethrow);

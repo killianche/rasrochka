@@ -16739,6 +16739,16 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "waivedKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "openKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "status": {
                             "type": "string"
                           }
@@ -16748,6 +16758,8 @@
                           "dueDate",
                           "amountKop",
                           "paidKop",
+                          "waivedKop",
+                          "openKop",
                           "status"
                         ],
                         "additionalProperties": false
@@ -17799,6 +17811,16 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "waivedKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "openKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "status": {
                             "type": "string"
                           }
@@ -17808,6 +17830,8 @@
                           "dueDate",
                           "amountKop",
                           "paidKop",
+                          "waivedKop",
+                          "openKop",
                           "status"
                         ],
                         "additionalProperties": false
@@ -18980,6 +19004,16 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "waivedKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "openKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "status": {
                             "type": "string"
                           }
@@ -18989,6 +19023,8 @@
                           "dueDate",
                           "amountKop",
                           "paidKop",
+                          "waivedKop",
+                          "openKop",
                           "status"
                         ],
                         "additionalProperties": false
@@ -20073,6 +20109,16 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "waivedKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "openKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "status": {
                             "type": "string"
                           }
@@ -20082,6 +20128,8 @@
                           "dueDate",
                           "amountKop",
                           "paidKop",
+                          "waivedKop",
+                          "openKop",
                           "status"
                         ],
                         "additionalProperties": false
@@ -21141,6 +21189,16 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "waivedKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "openKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "status": {
                             "type": "string"
                           }
@@ -21150,6 +21208,8 @@
                           "dueDate",
                           "amountKop",
                           "paidKop",
+                          "waivedKop",
+                          "openKop",
                           "status"
                         ],
                         "additionalProperties": false
@@ -22201,6 +22261,16 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "waivedKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "openKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "status": {
                             "type": "string"
                           }
@@ -22210,6 +22280,8 @@
                           "dueDate",
                           "amountKop",
                           "paidKop",
+                          "waivedKop",
+                          "openKop",
                           "status"
                         ],
                         "additionalProperties": false
@@ -23261,6 +23333,16 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "waivedKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "openKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "status": {
                             "type": "string"
                           }
@@ -23270,6 +23352,8 @@
                           "dueDate",
                           "amountKop",
                           "paidKop",
+                          "waivedKop",
+                          "openKop",
                           "status"
                         ],
                         "additionalProperties": false
@@ -24788,6 +24872,16 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "waivedKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "openKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "status": {
                             "type": "string"
                           }
@@ -24797,6 +24891,8 @@
                           "dueDate",
                           "amountKop",
                           "paidKop",
+                          "waivedKop",
+                          "openKop",
                           "status"
                         ],
                         "additionalProperties": false
@@ -25897,6 +25993,16 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "waivedKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "openKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "status": {
                             "type": "string"
                           }
@@ -25906,6 +26012,8 @@
                           "dueDate",
                           "amountKop",
                           "paidKop",
+                          "waivedKop",
+                          "openKop",
                           "status"
                         ],
                         "additionalProperties": false
@@ -26984,6 +27092,16 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "waivedKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "openKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "status": {
                             "type": "string"
                           }
@@ -26993,6 +27111,8 @@
                           "dueDate",
                           "amountKop",
                           "paidKop",
+                          "waivedKop",
+                          "openKop",
                           "status"
                         ],
                         "additionalProperties": false
@@ -28064,6 +28184,16 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "waivedKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "openKop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "status": {
                             "type": "string"
                           }
@@ -28073,6 +28203,8 @@
                           "dueDate",
                           "amountKop",
                           "paidKop",
+                          "waivedKop",
+                          "openKop",
                           "status"
                         ],
                         "additionalProperties": false
@@ -35168,6 +35300,16 @@
                                 "minimum": 0,
                                 "maximum": 9007199254740991
                               },
+                              "waivedKop": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "openKop": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
                               "status": {
                                 "type": "string"
                               }
@@ -35177,6 +35319,8 @@
                               "dueDate",
                               "amountKop",
                               "paidKop",
+                              "waivedKop",
+                              "openKop",
                               "status"
                             ],
                             "additionalProperties": false
@@ -36294,6 +36438,16 @@
                                 "minimum": 0,
                                 "maximum": 9007199254740991
                               },
+                              "waivedKop": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "openKop": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
                               "status": {
                                 "type": "string"
                               }
@@ -36303,6 +36457,8 @@
                               "dueDate",
                               "amountKop",
                               "paidKop",
+                              "waivedKop",
+                              "openKop",
                               "status"
                             ],
                             "additionalProperties": false
@@ -37408,6 +37564,16 @@
                                 "minimum": 0,
                                 "maximum": 9007199254740991
                               },
+                              "waivedKop": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "openKop": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
                               "status": {
                                 "type": "string"
                               }
@@ -37417,6 +37583,8 @@
                               "dueDate",
                               "amountKop",
                               "paidKop",
+                              "waivedKop",
+                              "openKop",
                               "status"
                             ],
                             "additionalProperties": false
@@ -38565,6 +38733,16 @@
                                 "minimum": 0,
                                 "maximum": 9007199254740991
                               },
+                              "waivedKop": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "openKop": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
                               "status": {
                                 "type": "string"
                               }
@@ -38574,6 +38752,8 @@
                               "dueDate",
                               "amountKop",
                               "paidKop",
+                              "waivedKop",
+                              "openKop",
                               "status"
                             ],
                             "additionalProperties": false

@@ -242,6 +242,8 @@ export const contracts = {
     continueDraft: "Продолжить оформление",
     continueSign: "Продолжить подтверждение",
     paid: (sum: string) => `оплачено ${sum}`,
+    /** Списано магазином (E1.9): «списано 2 900 ₽». */
+    waived: (sum: string) => `списано ${sum}`,
     createdBy: (name: string) => `Оформил ${name}`,
     document: {
       contract_pdf: "Договор и график",
