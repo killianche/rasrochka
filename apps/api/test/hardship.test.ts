@@ -385,6 +385,88 @@ describe("отметка просрочки", () => {
   });
 });
 
+describe("ревью цикла 8", () => {
+  it("продавец не заменяет «злостную» владельца на «трудности» (снять её он не вправе)", async () => {
+    const { owner, id } = await overdueContract(DELINQUENCY.minOverdueDays.procrastinator + 5);
+    const seller = await flow.member(owner.orgId, "manager");
+    expect(
+      (
+        await mark(owner.orgToken, id, {
+          status: "procrastinator",
+          reason: "Не платит и не звонит",
+        })
+      ).statusCode,
+    ).toBe(200);
+    const swap = await mark(seller.orgToken, id, {
+      status: "hardship",
+      reason: "Договорился со мной",
+    });
+    expect(swap.statusCode).toBe(403);
+    expect((await orgCard(owner.orgToken, id)).hardship.delinquency.status).toBe("procrastinator");
+  });
+
+  it("договор закрыт — отметку можно снять; в журнал не пишется текст причины", async () => {
+    const { owner, id } = await overdueContract(DELINQUENCY.minOverdueDays.procrastinator + 5);
+    expect(
+      (
+        await mark(owner.orgToken, id, {
+          status: "procrastinator",
+          reason: "Болеет, операция у мамы",
+        })
+      ).statusCode,
+    ).toBe(200);
+    const card = await orgCard(owner.orgToken, id);
+    const pay = await flow.call(
+      owner.orgToken,
+      "POST",
+      `/v1/org/contracts/${id}/early-payoff`,
+      {
+        kind: "early_payoff",
+        discountKop: 0,
+        method: "cash",
+        expectedRemainingKop: card.remainingKop,
+      },
+      key(),
+    );
+    expect(pay.statusCode, pay.body).toBe(200);
+    const clear = await mark(owner.orgToken, id, {
+      status: "none",
+      reason: "Долг погашен полностью",
+    });
+    expect(clear.statusCode, clear.body).toBe(200);
+    expect(clear.json().status).toBe("none");
+    const events = await q<{ payload: unknown }>(
+      "select payload from contract_events where contract_id = $1 and type like 'contract.delinquency%'",
+      [id],
+    );
+    expect(JSON.stringify(events)).not.toContain("операция у мамы");
+  });
+
+  it("объяснение в две строки принимается", async () => {
+    const { id, buyer } = await overdueContract();
+    const res = await ask(buyer, id, {
+      reasonCode: "other",
+      message: "Задержали зарплату.\nОплачу 20-го.",
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    expect(res.json().message).toBe("Задержали зарплату.\nОплачу 20-го.");
+  });
+
+  it("роль фоновых задач не читает объяснение", async () => {
+    const c = await t.adminPool.connect();
+    try {
+      await c.query("begin");
+      await c.query("set local role app_system");
+      await expect(c.query("select message from hardship_requests")).rejects.toMatchObject({
+        code: "42501",
+      });
+    } finally {
+      await c.query("rollback").catch(() => undefined);
+      c.release();
+    }
+  });
+});
+
 describe("база: только функциями", () => {
   it("роль API не пишет и не читает hardship_requests и не меняет delinquency_status; владелец схемы — тоже нет", async () => {
     const { owner, id, personId } = await overdueContract();

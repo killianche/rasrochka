@@ -28,6 +28,19 @@ const H = t.hardship.org;
 export function HardshipBlock({ canRestructure }: { canRestructure: boolean }) {
   const list = useQuery({ ...hardshipQueryOptions(), refetchInterval: 60_000 });
   const data = list.data;
+  // Сбой загрузки не прячет заявления молча (ревью цикла 8): строка и «Повторить».
+  if (data === undefined && list.isError) {
+    return (
+      <Block title={H.blockTitle}>
+        <li className="flex flex-col gap-sm px-lg py-md">
+          <FormAlert live={false}>{moneyErrorText(list.error)}</FormAlert>
+          <Button variant="soft" className="self-start" onClick={() => void list.refetch()}>
+            {t.common.retry}
+          </Button>
+        </li>
+      </Block>
+    );
+  }
   if (data === undefined || data.count === 0) return null;
   return (
     <Block
@@ -129,18 +142,23 @@ export function DeclineHardshipDialog({
   const decline = useMutation({
     mutationFn: () =>
       declineHardship(requestId, key, { decisionCode: code, note: note.trim() || null }),
-    onSuccess: () => {
+  });
+  // Списки — заново после закрытия окна: иначе строка с окном исчезала сразу и
+  // «Покупатель увидит ответ» не было видно (ревью цикла 8).
+  const close = () => {
+    if (decline.data) {
       void queryClient.invalidateQueries({ queryKey: ["hardship"] });
       invalidateMoney(queryClient, contractId);
-    },
-  });
+    }
+    onClose();
+  };
   if (decline.data) {
     return (
-      <ModalDialog title={H.declineTitle} onClose={onClose}>
+      <ModalDialog title={H.declineTitle} onClose={close}>
         {() => (
           <div className="flex flex-col gap-lg" role="status">
             <p className="text-body">{H.declined}</p>
-            <Button autoFocus onClick={onClose}>
+            <Button autoFocus onClick={close}>
               {t.payments.accept.done}
             </Button>
           </div>

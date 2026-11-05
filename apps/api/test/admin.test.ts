@@ -274,6 +274,23 @@ describe("демо-показ кода второго шага", () => {
 });
 
 describe("проверка магазинов", () => {
+  it("открыть карточку магазина — запись в аудит «кто и когда смотрел»; в истории решений её нет (цикл 8, П-5)", async () => {
+    const mod = await admin("moderator");
+    const owner = await ownerWithStore(app, codes, "Аудит просмотров");
+    const card = await call(mod.accessToken, "GET", `/v1/admin/orgs/${owner.orgId}`);
+    expect(card.statusCode, card.body).toBe(200);
+    const again = await call(mod.accessToken, "GET", `/v1/admin/orgs/${owner.orgId}`);
+    expect(again.json().history.map((h: { action: string }) => h.action)).not.toContain(
+      "admin.org_view",
+    );
+    const audit = await call(mod.accessToken, "GET", `/v1/admin/audit?orgId=${owner.orgId}`);
+    const views = audit
+      .json()
+      .items.filter((i: { action: string }) => i.action === "admin.org_view");
+    expect(views).toHaveLength(2);
+    expect(views[0]).toMatchObject({ actor: { phone: mod.phone } });
+  });
+
   it("модератор подтверждает заявку: магазин работает, в аудите — кто и когда", async () => {
     const mod = await admin("moderator");
     const owner = await ownerWithStore(app, codes, "Дом и уют Карабулак");

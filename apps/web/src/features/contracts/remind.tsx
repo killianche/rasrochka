@@ -8,7 +8,7 @@ import { waPhone } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { MessageCircle } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { contractReminder, logReminder } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { ModalDialog } from "@/components/modal-dialog";
@@ -40,14 +40,18 @@ export function RemindButton({
   variant?: "ghost" | "soft";
 }) {
   const queryClient = useQueryClient();
-  const [key] = useState(() => crypto.randomUUID());
+  // Ключ повтора — один на одно напоминание (открытие), а не на всю страницу
+  // (ревью цикла 8): иначе второе напоминание было повтором первого и предел не работал.
+  const key = useRef(crypto.randomUUID());
   const [open, setOpen] = useState(false);
   const reminder = useMutation({ mutationFn: () => contractReminder(contractId) });
   const logged = useMutation({
-    mutationFn: (channel: Channel) => logReminder(contractId, key, channel),
+    mutationFn: (channel: Channel) => logReminder(contractId, key.current, channel),
     onSuccess: () => invalidateMoney(queryClient, contractId),
   });
   const start = async () => {
+    key.current = crypto.randomUUID();
+    logged.reset();
     const r = await reminder.mutateAsync().catch(() => null);
     if (r === null) {
       setOpen(true);

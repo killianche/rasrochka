@@ -551,5 +551,21 @@ describe("«Мне сейчас трудно платить» (E1.10, D-085)", (
     ).toBeTruthy();
     expect(screen.getByRole("button", { name: t.hardship.buyer.notice.contact })).toBeTruthy();
     expect(r.container.textContent ?? "").not.toMatch(/должник|суд|коллектор|штраф/i);
+    r.unmount();
+    // Оплаченный договор — без «злостной» (ревью цикла 8).
+    sdk.getMyContract.mockReturnValue(
+      ok({
+        ...card,
+        status: "completed",
+        hardship: {
+          ...card.hardship,
+          block: "not_active",
+          delinquency: { status: "procrastinator", setAt: "2026-11-05T10:00:00.000Z" },
+        },
+      }),
+    );
+    renderScreen(<Contract />);
+    expect(await screen.findByText(t.buyer.contract.store)).toBeTruthy();
+    expect(screen.queryByText(t.hardship.buyer.notice.title("Электроника Назрань"))).toBeNull();
   });
 });

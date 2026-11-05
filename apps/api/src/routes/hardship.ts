@@ -64,8 +64,11 @@ const DB_ERRORS: Record<string, (surface: "client" | "org") => ApiError> = {
   "22023": () => new ApiError(400, "request.invalid", t.api.request.invalid),
   RS404: (s) =>
     s === "client" ? clientContractNotFound() : new ApiError(404, "hardship.not_found", O.notFound),
-  RS412: () => new ApiError(412, "hardship.not_active", B.notActive),
+  RS412: (s) =>
+    new ApiError(412, "hardship.not_active", s === "client" ? B.notActive : O.notActive),
   RSC03: keyReused,
+  // Один ключ повтора одновременно на двух договорах (ревью цикла 8): 409, а не 500.
+  "23505": keyReused,
   RSH01: () => new ApiError(409, "hardship.already_open", B.alreadyOpen),
   RSH02: () => new ApiError(429, "hardship.too_many", B.tooMany(HARDSHIP.perContractWindow.days)),
   RSH03: () => new ApiError(409, "hardship.decided", O.decided),

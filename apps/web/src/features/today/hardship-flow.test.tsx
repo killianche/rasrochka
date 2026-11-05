@@ -381,3 +381,46 @@ describe("«Напомнить со своего телефона» (E1.11)", ()
     expect(await screen.findByText(t.reminders.tooMany(3))).toBeInTheDocument();
   });
 });
+
+describe("ревью цикла 8", () => {
+  it("второе напоминание — новый ключ повтора, а не повтор первого", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.getContractReminder).mockReturnValue(
+      sdkOk({ text: "Здравствуйте, Зарема!", phone: "+79380000102", remindedToday: 0, limit: 3 }),
+    );
+    vi.mocked(api.logContractReminder).mockReturnValue(sdkOk({ remindedToday: 1, replay: false }));
+    const { user } = renderApp("/today");
+    const queue = await screen.findByRole("region", { name: /С кого начинать/ });
+    for (let i = 0; i < 2; i += 1) {
+      await user.click(
+        within(queue).getByRole("button", { name: t.reminders.buttonLabel("Зарема Е.") }),
+      );
+      const dialog = await screen.findByRole("dialog");
+      await user.click(within(dialog).getByRole("button", { name: t.reminders.copy }));
+      await vi.waitFor(() => expect(api.logContractReminder).toHaveBeenCalledTimes(i + 1));
+      await user.keyboard("{Escape}");
+    }
+    const keys = vi
+      .mocked(api.logContractReminder)
+      .mock.calls.map(
+        (c) => (c[0] as { headers: Record<string, string> }).headers["idempotency-key"],
+      );
+    expect(new Set(keys).size).toBe(2);
+  });
+
+  it("продавец при «злостной» владельца: «Отметить» нет — заменить её он не вправе", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
+    const c = card({ requests: [] });
+    c.hardship.delinquency = {
+      status: "procrastinator",
+      reason: "Не платит",
+      setAt: "2026-11-05T10:00:00.000Z",
+      setByName: null,
+    } as never;
+    vi.mocked(api.getContract).mockReturnValue(sdkOk(c));
+    renderApp(`/contracts/${CONTRACT}`);
+    expect(await screen.findByText(H.delinquency.status.procrastinator)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: H.delinquency.set })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: H.delinquency.clear })).not.toBeInTheDocument();
+  });
+});

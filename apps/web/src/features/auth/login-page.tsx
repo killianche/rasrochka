@@ -85,7 +85,11 @@ function DemoAgain() {
   const who = localStorage.getItem(DEMO_WHO_KEY);
   if (who === null || !/^[a-z-]{2,40}$/.test(who)) return null;
   return (
-    <a href={`/demo/${who}`} className={buttonVariants({ variant: "soft" })}>
+    // Длинная подпись — в две строки на 390 px, а не за край экрана (снимок цикла 8).
+    <a
+      href={`/demo/${who}`}
+      className={`${buttonVariants({ variant: "soft" })} h-auto min-h-touch max-w-full whitespace-normal py-sm text-center`}
+    >
       {t.auth.demoLink.again}
     </a>
   );

@@ -95,8 +95,13 @@ export function DelinquencySection({ card }: { card: ContractCard }) {
   const d = card.hardship.delinquency;
   const mayMark = (m: DelinquencyMark) =>
     DELINQUENCY.action[m] === "contracts.markProcrastinator" ? canBadMark : canHardshipMark;
+  // Снять — тому, кто может поставить текущую, и на закрытом договоре тоже;
+  // поставить или заменить — только если текущую он вправе снять (ревью цикла 8).
   const canClear = d.status !== "none" && mayMark(d.status);
-  const canSet = card.status === "active" && DELINQUENCY_MARKS.some(mayMark);
+  const canSet =
+    card.status === "active" &&
+    DELINQUENCY_MARKS.some(mayMark) &&
+    (d.status === "none" || mayMark(d.status));
   if (d.status === "none" && !canSet) return null;
   return (
     <section className="flex flex-col gap-xs pt-xs">
@@ -124,7 +129,7 @@ export function DelinquencySection({ card }: { card: ContractCard }) {
             {D.set}
           </Button>
         ) : null}
-        {canClear && card.status === "active" ? (
+        {canClear ? (
           <Button variant="ghost" onClick={() => setEditing("clear")}>
             {D.clear}
           </Button>

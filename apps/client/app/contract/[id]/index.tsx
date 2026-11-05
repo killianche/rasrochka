@@ -341,7 +341,8 @@ function HardshipState({ c }: { c: MyContract }) {
  */
 function DelinquencyNotice({ c }: { c: MyContract }) {
   const N = t.hardship.buyer.notice;
-  if (c.hardship.delinquency.status !== "procrastinator") return null;
+  // Только у действующего договора: оплаченный — без «злостной» (ревью цикла 8).
+  if (c.hardship.delinquency.status !== "procrastinator" || c.status !== "active") return null;
   return (
     <NoticePlate
       tone="danger"

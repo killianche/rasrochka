@@ -135,7 +135,14 @@ export const adminRoutes: FastifyPluginAsyncZod<{
     },
     async (request) => {
       const auth = authOf(request);
-      return asAdmin(auth.userId, (tx) => orgCard(tx, request.params.id));
+      return asAdmin(auth.userId, async (tx) => {
+        const org = await orgCard(tx, request.params.id);
+        // Просмотр карточки (телефон и имя владельца) — в аудит (разбор цикла 8, П-5).
+        await tx.execute(sql`
+          insert into audit_log (actor_user_id, action, entity, entity_id, ip)
+          values (${auth.userId}::uuid, 'admin.org_view', 'org', ${request.params.id}::uuid, ${request.ip}::inet)`);
+        return org;
+      });
     },
   );
 
@@ -307,6 +314,8 @@ async function orgCard(tx: DbTx, id: string) {
     select a.created_at, a.action, u.phone, u.display_name as name, a.meta from audit_log a
       left join users u on u.id = a.actor_user_id
      where a.entity = 'org' and a.entity_id = ${id}
+       -- Просмотры админки — в «Аудите», а не в истории решений по магазину.
+       and a.action <> 'admin.org_view'
      order by a.id desc limit 50`);
   // Тот же ИНН у заблокированного или отклонённого магазина — повод для
   // проверки: блокировку можно пытаться обойти новой заявкой (ревью E1.1б).

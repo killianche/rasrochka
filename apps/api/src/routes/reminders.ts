@@ -35,7 +35,7 @@ const DB_ERRORS: Record<string, () => ApiError> = {
   "42501": () => new ApiError(403, "reminder.not_allowed", t.domain.deniedBy("contracts.remind")),
   "22023": () => new ApiError(400, "request.invalid", t.api.request.invalid),
   RS404: () => new ApiError(404, "contract.not_found", t.api.contracts.notFound),
-  RS412: () => new ApiError(412, "reminder.not_active", t.hardship.buyer.errors.notActive),
+  RS412: () => new ApiError(412, "reminder.not_active", t.hardship.org.errors.notActive),
   RSR01: () =>
     new ApiError(429, "reminder.too_many", t.reminders.tooMany(REMINDERS.perContractDay)),
 };

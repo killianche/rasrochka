@@ -17,7 +17,8 @@ import { z } from "zod";
 
 const isoDateTime = z.iso.datetime({ offset: true });
 const kop = z.int().min(0);
-const HIDDEN_CHARS = /[\p{Cc}\p{Cf}]/u;
+// Скрытые знаки — нет; перевод строки — да: поля многострочные (ревью цикла 8).
+const HIDDEN_CHARS = /(?![\n\r])[\p{Cc}\p{Cf}]/u;
 const visible = (value: string) => !HIDDEN_CHARS.test(value);
 
 export const hardshipRequestSchema = z.object({
