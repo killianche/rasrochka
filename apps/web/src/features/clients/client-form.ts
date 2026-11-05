@@ -37,7 +37,7 @@ export const EMPTY_CLIENT: ClientValues = {
 
 const digits = (v: string) => v.replace(/\D/g, "");
 
-/** Дата из <input type="date"> — «ГГГГ-ММ-ДД», не позже сегодня. */
+/** Дата из поля «Дата» (DateInput) — «ГГГГ-ММ-ДД», не позже сегодня. */
 function dateOk(iso: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
   const at = new Date(`${iso}T00:00:00`);

@@ -33,7 +33,7 @@ import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { encodeItems } from "@/features/contracts/contract-form";
@@ -196,7 +196,7 @@ function CalculatorForm({ tariffs, productId }: { tariffs: TariffDto[]; productI
             }}
             aria-invalid={priceText.trim() !== "" && price === null ? true : undefined}
             aria-describedby="calc-price-hint"
-            className="h-price text-heading tabular"
+            className="text-heading tabular"
           />
           <div id="calc-price-hint">
             {priceText.trim() !== "" && price === null ? (

@@ -143,11 +143,10 @@ describe("контракт полей ввода (из xtrud)", () => {
     expect(source).not.toMatch(/lineHeight:/);
   });
 
-  it("поле и поиск — не ниже 44 pt, поле — 56 pt", () => {
-    expect(read(join(SRC, "components/Input.tsx"))).toContain("minHeight: size.input");
-    expect(read(join(SRC, "components/SearchField.tsx"))).toMatch(
-      /minHeight: size\.(button|touch)/,
-    );
+  it("поле и поиск — одной высоты поля (size.input, 52 pt, 09 §4.1)", () => {
+    expect(read(join(SRC, "components/Input.tsx"))).toContain("size.input");
+    expect(read(join(SRC, "components/SearchField.tsx"))).toMatch(/minHeight: size\.input/);
+    expect(read(join(SRC, "components/FormFields.tsx"))).toContain("minHeight: field.height");
   });
 });
 

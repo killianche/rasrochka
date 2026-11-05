@@ -26,6 +26,12 @@
 // formatRub / rubInputText / groupDigits из packages/core/src/format.ts.
 // Intl.NumberFormat, toLocaleString и toFixed(2) в коде продукта (apps, packages,
 // кроме тестов и разовых скриптов) — ошибка: значит, завели второе форматирование.
+//
+// Пятое правило (цикл 10, «Поля и формы»): поле формы рисует один набор —
+// веб: apps/web/src/components/ui (field.tsx), сайт: apps/site/src/fields.ts,
+// приложения: packages/ui-native. Голые <input>, <select>, <textarea> в вебе и
+// на сайте и `TextInput` из react-native в приложениях вне набора — ошибка:
+// значит, у поля снова свой вид и своя высота.
 //   node scripts/check-sources.mjs [путь]   — весь проект или только путь
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -109,6 +115,13 @@ const PRODUCT_CODE =
   /^(apps\/[^/]+\/(src|app)|packages\/[^/]+\/src)\/.+\.(ts|tsx|js|jsx|mjs|astro)$/;
 const OWN_MONEY = /\bIntl\.NumberFormat\b|\.toLocaleString\(|\.toFixed\(2\)/g;
 
+const BARE_FIELD = /<(input|select|textarea)\b/g;
+const BARE_FIELD_SCOPE = /^apps\/(web|site)\/src\/.+\.(tsx?|jsx?|mjs)$/;
+const FIELD_KIT = /^(apps\/web\/src\/components\/ui\/|apps\/site\/src\/fields\.ts$)/;
+const NATIVE_INPUT = /\bTextInput\b/g;
+const NATIVE_SCOPE =
+  /^(apps\/(client|business)\/(src|app)|packages\/(?!ui-native\/)[^/]+\/src)\/.+\.(tsx?|jsx?)$/;
+
 const only = process.argv[2] ? path.resolve(process.argv[2]) : ROOT;
 const problems = [];
 for (const file of files(path.relative(ROOT, only) || ".")) {
@@ -147,6 +160,20 @@ for (const file of files(path.relative(ROOT, only) || ".")) {
         );
       }
     }
+    if (BARE_FIELD_SCOPE.test(rel) && !FIELD_KIT.test(rel) && !isTest(rel)) {
+      for (const m of line.matchAll(BARE_FIELD)) {
+        problems.push(
+          `${rel}:${i + 1}  «${m[0]}»: поле формы — из набора (apps/web/src/components/ui/field.tsx, на сайте — apps/site/src/fields.ts)`,
+        );
+      }
+    }
+    if (NATIVE_SCOPE.test(rel) && !isTest(rel)) {
+      for (const m of line.matchAll(NATIVE_INPUT)) {
+        problems.push(
+          `${rel}:${i + 1}  «${m[0]}»: поле в приложении — из packages/ui-native (Input, Select, DateField, Stepper, TextArea)`,
+        );
+      }
+    }
     for (const m of line.matchAll(ZONE)) {
       problems.push(`${rel}:${i + 1}  часовой пояс «${m[0]}» вне ${SOURCE}`);
     }
@@ -160,10 +187,10 @@ for (const file of files(path.relative(ROOT, only) || ".")) {
 if (problems.length > 0) {
   console.error(problems.join("\n"));
   console.error(
-    `\ncheck-sources: ${problems.length} нарушений. Пояс и «сегодня» — BUSINESS_TIME, businessToday(), businessDay() из @rasrochka/rules; в SQL — app_business_today(), app_business_day(). График и операции договора — функциями базы (contract_restructure, contract_waive…); заявление и отметка просрочки — client_hardship_request, org_hardship_decline, contract_delinquency_set.`,
+    `\ncheck-sources: ${problems.length} нарушений. Пояс и «сегодня» — BUSINESS_TIME, businessToday(), businessDay() из @rasrochka/rules; в SQL — app_business_today(), app_business_day(). График и операции договора — функциями базы (contract_restructure, contract_waive…); заявление и отметка просрочки — client_hardship_request, org_hardship_decline, contract_delinquency_set. Поля форм — components/ui/field.tsx, apps/site/src/fields.ts, packages/ui-native.`,
   );
   process.exit(1);
 }
 console.log(
-  "check-sources: часовой пояс — только в packages/rules; график, операции, заявления и отметку просрочки пишет только база; деньги форматирует только packages/core",
+  "check-sources: часовой пояс — только в packages/rules; график, операции, заявления и отметку просрочки пишет только база; деньги форматирует только packages/core; поля форм — только из набора",
 );

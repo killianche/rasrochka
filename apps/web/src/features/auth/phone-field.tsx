@@ -1,7 +1,7 @@
 // Поле телефона (09 §7.2 PhoneInput): маска +7 (928) 123-45-67, вставка из
 // буфера в любом формате. Значение — 10 национальных цифр.
 import type * as React from "react";
-import { Input } from "@/components/ui/input";
+import { Input } from "@/components/ui/field";
 import { formatPhone, parsePhoneInput } from "@/lib/phone";
 
 type InputProps = Omit<React.ComponentProps<"input">, "value" | "onChange" | "type">;

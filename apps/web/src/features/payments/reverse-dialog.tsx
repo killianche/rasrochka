@@ -15,14 +15,13 @@ import {
 import { ModalDialog } from "@/components/modal-dialog";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
+import { Radio, Textarea } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { invalidateMoney } from "./invalidate";
 import { moneyErrorText, retryLabel } from "./money-error";
 
 const R = t.payments.reverse;
-const textareaClass =
-  "min-h-reason rounded-md border border-field-edge bg-canvas p-lg text-body text-ink focus-visible:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand aria-invalid:border-danger";
 
 const failureText = moneyErrorText;
 
@@ -82,8 +81,7 @@ export function ReverseDialog({ payment, onClose }: { payment: Payment; onClose:
                 key={r}
                 className="flex min-h-touch cursor-pointer items-center gap-sm text-body"
               >
-                <input
-                  type="radio"
+                <Radio
                   name={`${id}-reason`}
                   value={r}
                   checked={reason === r}
@@ -96,15 +94,13 @@ export function ReverseDialog({ payment, onClose }: { payment: Payment; onClose:
           </fieldset>
           <div className="flex flex-col gap-xs">
             <Label htmlFor={`${id}-text`}>{R.reasonText}</Label>
-            <textarea
+            <Textarea
               id={`${id}-text`}
               ref={textRef}
-              rows={3}
               maxLength={PAYMENTS.reasonMax}
               value={text}
               onChange={(e) => setText(e.target.value)}
               aria-invalid={tried && missing ? true : undefined}
-              className={textareaClass}
             />
             {tried && missing ? <FormAlert>{R.reasonTextRequired}</FormAlert> : null}
           </div>
@@ -167,15 +163,13 @@ export function RejectClaimDialog({
         >
           <div className="flex flex-col gap-xs">
             <Label htmlFor={`${id}-text`}>{C.rejectReason}</Label>
-            <textarea
+            <Textarea
               id={`${id}-text`}
               ref={ref}
-              rows={3}
               maxLength={PAYMENTS.reasonMax}
               value={text}
               onChange={(e) => setText(e.target.value)}
               aria-invalid={tried && missing ? true : undefined}
-              className={textareaClass}
             />
             {tried && missing ? <FormAlert>{C.rejectReasonRequired}</FormAlert> : null}
           </div>

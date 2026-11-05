@@ -17,7 +17,7 @@ import {
 import { formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Check, CircleAlert, FileText, Phone, Plus, Printer, Search, Trash2 } from "lucide-react";
+import { Check, CircleAlert, FileText, Phone, Plus, Printer, Trash2 } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useCan } from "@/access/can";
 import {
@@ -45,7 +45,15 @@ import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  Checkbox,
+  DateInput,
+  Field,
+  FileInput,
+  Input,
+  Radio,
+  SearchInput,
+} from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { Chips, DownField, ProductPicker, parseDown } from "@/features/calculator/fields";
@@ -632,20 +640,12 @@ function PersonSearch({
     .slice(0, 6);
   return (
     <div className="flex flex-col gap-sm">
-      <div className="relative">
-        <Search
-          className="pointer-events-none absolute top-1/2 left-lg size-icon-md -translate-y-1/2 text-mute"
-          aria-hidden="true"
-        />
-        <Input
-          type="search"
-          aria-label={label}
-          placeholder={W.clientSearchPlaceholder}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          className="pl-xxxl"
-        />
-      </div>
+      <SearchInput
+        aria-label={label}
+        placeholder={W.clientSearchPlaceholder}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
       {found.isPending ? (
         <Spinner />
       ) : found.isError ? (
@@ -954,27 +954,18 @@ function TermsStep({
         maxDown={maxDown}
         price={price}
       />
-      <div className="flex flex-col gap-xs">
-        <Label htmlFor={`${id}-due`}>{W.termsFirstDue}</Label>
-        <Input
-          id={`${id}-due`}
-          type="date"
+      <Field
+        id={`${id}-due`}
+        label={W.termsFirstDue}
+        {...(dueOk ? { hint: W.termsFirstDueHint } : { error: W.termsFirstDueHint })}
+      >
+        <DateInput
           min={addDays(businessToday(), CONTRACTS.firstDue.minDaysAhead)}
           max={addDays(businessToday(), CONTRACTS.firstDue.maxDaysAhead)}
           value={state.firstDueDate}
-          aria-invalid={dueOk ? undefined : true}
-          aria-describedby={`${id}-due-hint`}
-          onChange={(e) => onChange({ firstDueDate: e.target.value })}
-          className="tabular"
+          onValueChange={(v) => onChange({ firstDueDate: v })}
         />
-        <div id={`${id}-due-hint`}>
-          {dueOk ? (
-            <p className="text-small text-mute">{W.termsFirstDueHint}</p>
-          ) : (
-            <FormAlert live={false}>{W.termsFirstDueHint}</FormAlert>
-          )}
-        </div>
-      </div>
+      </Field>
       <fieldset className="flex flex-col gap-sm">
         <legend className="mb-xs text-small-strong">{W.termsClauses}</legend>
         <p className="text-small text-mute">{W.termsClausesHint}</p>
@@ -983,8 +974,7 @@ function TermsStep({
             key={key}
             className="flex min-h-touch cursor-pointer items-start gap-md rounded-md px-xs py-xs"
           >
-            <input
-              type="checkbox"
+            <Checkbox
               className="mt-xxs size-icon-md accent-brand"
               checked={state.clauses.includes(key)}
               onChange={(e) =>
@@ -1198,8 +1188,7 @@ function ReviewStep({
       <p className="text-small text-mute">{t.contracts.summary.noLateFees}</p>
       {inspectedRequired || card.goodsInspectedAt ? (
         <label className="flex min-h-touch cursor-pointer items-start gap-md">
-          <input
-            type="checkbox"
+          <Checkbox
             className="mt-xxs size-icon-md accent-brand"
             checked={card.goodsInspectedAt !== null}
             disabled={card.goodsInspectedAt !== null || inspect.isPending}
@@ -1224,8 +1213,7 @@ function ReviewStep({
               method === m ? "border-brand bg-brand-soft" : "border-outline bg-canvas",
             )}
           >
-            <input
-              type="radio"
+            <Radio
               name={name}
               className="mt-xxs size-icon-md accent-brand"
               checked={method === m}
@@ -1545,9 +1533,8 @@ function PaperConfirm({
           <FileText className="size-icon-md" aria-hidden="true" />
           {upload.isPending ? W.confirmPaperUploading : W.confirmPaperPhoto}
         </label>
-        <input
+        <FileInput
           id={`${id}-photo`}
-          type="file"
           accept="image/*"
           capture="environment"
           className="sr-only"

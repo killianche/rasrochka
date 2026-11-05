@@ -18,9 +18,20 @@ export {
   ChoiceList,
   type ChoiceListProps,
 } from "./components/ChoiceList";
+export {
+  DateField,
+  type DateFieldProps,
+  FieldShell,
+  monthGrid,
+  Select,
+  type SelectProps,
+  Stepper,
+  type StepperProps,
+  useFieldBox,
+} from "./components/FormFields";
 export { Icon, type IconProps } from "./components/Icon";
 export { Initials, type InitialsProps, initialsOf } from "./components/Initials";
-export { Input, type InputProps } from "./components/Input";
+export { Input, type InputProps, TextArea } from "./components/Input";
 export type { LucideIcon } from "./components/icons";
 export * as icons from "./components/icons";
 export { LinkButton, type LinkButtonProps } from "./components/LinkButton";

@@ -2,8 +2,10 @@
 // и по атрибуту data-theme; [data-theme="light"] принудительно светлая.
 
 import { type ColorToken, colors, type ThemeName } from "./colors";
+import { field, fieldColors } from "./field";
 import { material } from "./material";
 import { motion, radius, space, typography, webFontStack } from "./scales";
+import { toneColors } from "./tones";
 
 /** `surfacePressed` → `surface-pressed`. */
 function kebab(camel: string): string {
@@ -57,6 +59,31 @@ function sharedVariables(): string[] {
     `--material-ink: ${material.ink};`,
     `--material-ink-secondary: ${material.inkSecondary};`,
   );
+  // Поле формы (09 §4.1): размеры в rem — растут с размером шрифта; цвета —
+  // ссылки на палитру, поэтому обе темы работают без отдельного блока.
+  lines.push(
+    `--field-height: ${rem(field.height)};`,
+    `--field-textarea-min-height: ${rem(field.textareaMinHeight)};`,
+    `--field-radius: ${field.radius}px;`,
+    `--field-edge-width: ${field.edge}px;`,
+    `--field-edge-active-width: ${field.edgeActive}px;`,
+    `--field-padding-x: ${field.paddingX}px;`,
+    `--field-label-gap: ${field.labelGap}px;`,
+    `--field-gap: ${field.gap}px;`,
+    `--field-font-size: ${rem(field.fontSize)};`,
+    `--field-icon: ${rem(field.icon)};`,
+    `--field-stepper-max-width: ${rem(field.stepperMaxWidth)};`,
+  );
+  for (const [name, token] of Object.entries(fieldColors)) {
+    lines.push(`--field-${kebab(name)}: var(--color-${kebab(token)});`);
+  }
+  for (const [tone, c] of Object.entries(toneColors)) {
+    lines.push(
+      `--tone-${tone}-mark: var(--color-${kebab(c.mark)});`,
+      `--tone-${tone}-soft: var(--color-${kebab(c.soft)});`,
+      `--tone-${tone}-ink: var(--color-${kebab(c.ink)});`,
+    );
+  }
   return lines;
 }
 

@@ -21,13 +21,13 @@ import {
   staffQueryOptions,
 } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
-import { TextField } from "@/components/form-field";
 import { ModalDialog } from "@/components/modal-dialog";
 import { Page } from "@/components/page";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { Button } from "@/components/ui/button";
+import { Radio, Select, TextField } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { PhoneField } from "@/features/auth/phone-field";
@@ -183,8 +183,7 @@ function InviteForm() {
                 role === r ? "border-brand bg-brand-soft" : "border-outline bg-canvas",
               )}
             >
-              <input
-                type="radio"
+              <Radio
                 name={`${id}-role`}
                 className="mt-xxs size-icon-md accent-brand"
                 checked={role === r}
@@ -207,7 +206,11 @@ function InviteForm() {
           </p>
         ) : null}
         {invite.error ? <FormAlert>{errorText(invite.error)}</FormAlert> : null}
-        <Button type="submit" disabled={invite.isPending} className="self-start">
+        <Button
+          type="submit"
+          disabled={invite.isPending}
+          className="w-full sm:w-auto sm:self-start"
+        >
           {invite.isPending ? <Spinner /> : null}
           {invite.isPending ? S.invite.sending : S.invite.submit}
         </Button>
@@ -249,9 +252,8 @@ function MemberRow({ m }: { m: StaffMember }) {
           <label className="sr-only" htmlFor={`role-${m.userId}`}>
             {`${S.changeRole}: ${name}`}
           </label>
-          <select
+          <Select
             id={`role-${m.userId}`}
-            className="min-h-touch rounded-md border border-field-edge bg-canvas px-md text-body"
             value={m.role}
             disabled={role.isPending}
             onChange={(e) => role.mutate(e.target.value as StaffRole)}
@@ -261,7 +263,7 @@ function MemberRow({ m }: { m: StaffMember }) {
                 {t.domain.role[r]}
               </option>
             ))}
-          </select>
+          </Select>
           <Button variant="ghost" onClick={() => setConfirming(true)}>
             {S.disable}
           </Button>

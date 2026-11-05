@@ -9,6 +9,15 @@ export const native = {
   },
   back: common.back,
   clearSearch: "Очистить поиск",
+  /** Поля форм (packages/ui-native FormFields, цикл 10). */
+  fields: {
+    pick: "Выбрать",
+    pickDate: common.pickDate,
+    prevMonth: "Предыдущий месяц",
+    nextMonth: "Следующий месяц",
+    weekdays: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"] as const,
+    done: "Готово",
+  },
   loading: common.loadingShort,
   loadError: {
     title: common.loadFailed,

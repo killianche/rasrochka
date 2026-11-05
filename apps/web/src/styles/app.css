@@ -63,6 +63,8 @@
   --spacing-price: 56px;
   --spacing-desired: 180px;
   --spacing-client: 640px;
+  /* Счётчик (поля форм, 09 §4.1): не шире, на телефоне — во всю колонку. */
+  --spacing-stepper: var(--field-stepper-max-width);
   --grid-template-columns-tariff-editor: minmax(0, 1fr) minmax(320px, 380px);
   --grid-template-columns-calculator: minmax(0, 1fr) minmax(320px, 400px);
   /* Мастер договора: шаги, форма, итог и график (E1.4). */
@@ -186,6 +188,48 @@
   --text-caption--letter-spacing: var(--letter-spacing-caption);
 
   --ease-premium: var(--ease);
+
+  /* Поле формы (09 §4.1, packages/tokens/src/field.ts): h-field, px-field-x,
+     gap-field-label, gap-field-gap, rounded-field, text-field, bg-field-fill… */
+  --spacing-field: var(--field-height);
+  --spacing-field-textarea: var(--field-textarea-min-height);
+  --spacing-field-x: var(--field-padding-x);
+  --spacing-field-label: var(--field-label-gap);
+  --spacing-field-gap: var(--field-gap);
+  --spacing-field-icon: var(--field-icon);
+  --spacing-field-select: calc(var(--field-padding-x) * 2 + var(--field-icon));
+  --radius-field: var(--field-radius);
+  --text-field: var(--field-font-size);
+  --text-field--line-height: var(--line-height-body);
+  --color-field-fill: var(--field-fill);
+  --color-field-ink: var(--field-ink);
+  --color-field-placeholder: var(--field-placeholder);
+  --color-field-focus: var(--field-focus);
+  --color-field-error: var(--field-error);
+  --color-field-disabled: var(--field-disabled-fill);
+  --color-field-disabled-ink: var(--field-disabled-ink);
+  --color-field-stepper: var(--field-stepper-fill);
+  --color-field-stepper-pressed: var(--field-stepper-fill-pressed);
+
+  /* Тона статусов и букв (09 §2.5, packages/tokens/src/tones.ts). */
+  --color-tone-good: var(--tone-good-mark);
+  --color-tone-good-soft: var(--tone-good-soft);
+  --color-tone-good-ink: var(--tone-good-ink);
+  --color-tone-warning: var(--tone-warning-mark);
+  --color-tone-warning-soft: var(--tone-warning-soft);
+  --color-tone-warning-ink: var(--tone-warning-ink);
+  --color-tone-danger: var(--tone-danger-mark);
+  --color-tone-danger-soft: var(--tone-danger-soft);
+  --color-tone-danger-ink: var(--tone-danger-ink);
+  --color-tone-neutral: var(--tone-neutral-mark);
+  --color-tone-neutral-soft: var(--tone-neutral-soft);
+  --color-tone-neutral-ink: var(--tone-neutral-ink);
+  --color-tone-pending: var(--tone-pending-mark);
+  --color-tone-pending-soft: var(--tone-pending-soft);
+  --color-tone-pending-ink: var(--tone-pending-ink);
+  --color-tone-stop: var(--tone-stop-mark);
+  --color-tone-stop-soft: var(--tone-stop-soft);
+  --color-tone-stop-ink: var(--tone-stop-ink);
 }
 
 @layer base {
@@ -205,6 +249,24 @@
        верхнюю не уходит фокус. Нет панелей (широкий экран, загрузка) — 0. */
     --top-bar: 0px;
     --bottom-bar: 0px;
+    /* Высота открытой экранной клавиатуры (app-layout, visualViewport): низ
+       формы встаёт над ней. Нет клавиатуры — 0. */
+    --keyboard-inset: 0px;
+  }
+
+  /* Дата (components/ui/field.tsx): сам input невидим поверх коробки поля; iOS
+     Safari — без своей ширины и сжатия пустого поля (WebKit 301648, 198959). */
+  input[type="date"].date-native {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  input[type="date"].date-native::-webkit-date-and-time-value {
+    text-align: left;
+    height: 100%;
   }
 
   body {

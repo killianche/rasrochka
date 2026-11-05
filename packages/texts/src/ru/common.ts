@@ -34,6 +34,8 @@ export const common = {
   soon: "скоро",
   /** После подписи поля: «Адрес · необязательно». */
   optional: "· необязательно",
+  /** Пустое поле даты (components/ui/field.tsx). */
+  pickDate: "Выберите дату",
   loadingShort: "Загрузка",
   loadFailed: "Не удалось загрузить",
   uploadingPhotos: "Загружаем фото…",

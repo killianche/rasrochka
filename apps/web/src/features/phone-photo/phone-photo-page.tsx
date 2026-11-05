@@ -12,6 +12,7 @@ import { phonePhotoInfo, phonePhotoUpload } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
+import { FileInput } from "@/components/ui/field";
 import { failureText } from "@/features/auth/form-alert";
 import { PhotoError, type ResizedPhoto, resizePhoto } from "@/features/products/photos";
 
@@ -191,9 +192,8 @@ function Uploader({
     ) : null;
   const inputs = (
     <>
-      <input
+      <FileInput
         ref={camera}
-        type="file"
         accept="image/*"
         capture="environment"
         className="sr-only"
@@ -201,9 +201,8 @@ function Uploader({
         aria-hidden="true"
         onChange={(e) => pick(e.target.files)}
       />
-      <input
+      <FileInput
         ref={gallery}
-        type="file"
         accept="image/*"
         className="sr-only"
         tabIndex={-1}

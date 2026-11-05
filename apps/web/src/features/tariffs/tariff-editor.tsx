@@ -25,7 +25,7 @@ import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { AffixInput, Checkbox, FormFooter, Input, Radio, Select } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { NoAccess } from "@/features/sections/no-access";
@@ -343,7 +343,7 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
         />
       </div>
 
-      <div className="sticky bottom-(--bottom-bar) z-10 -mx-lg flex flex-wrap items-center justify-between gap-md border-t border-hairline bg-canvas px-lg py-md sm:-mx-xxl sm:px-xxl">
+      <FormFooter always className="flex-row flex-wrap items-center justify-between gap-md">
         <div className="flex min-w-0 flex-col gap-xxs">
           <CompactExample options={options} term={term} />
           {general ? (
@@ -362,7 +362,7 @@ function TariffEditor({ initial, id }: { initial: TariffDraft; id?: string }) {
         ) : (
           <p className="text-small-strong">{t.tariffs.editor.readOnly}</p>
         )}
-      </div>
+      </FormFooter>
     </form>
   );
 }
@@ -477,31 +477,20 @@ function SuffixField({
   return (
     <div className="flex min-w-0 flex-col gap-sm">
       {label ? <Label htmlFor={dom}>{label}</Label> : null}
-      <div
-        className={`flex h-input items-center gap-sm rounded-md border bg-canvas px-lg focus-within:border-brand focus-within:ring-1 focus-within:ring-brand ${
-          error ? "border-danger ring-1 ring-danger" : "border-field-edge"
-        }`}
-      >
-        {prefix ? (
-          <span className="text-body text-mute" aria-hidden="true">
-            {prefix}
-          </span>
-        ) : null}
-        <input
-          id={dom}
-          inputMode="decimal"
-          autoComplete="off"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          aria-invalid={error ? true : undefined}
-          aria-label={label ? undefined : srLabel}
-          aria-describedby={[suffixId, error ? `${dom}-message` : null].filter(Boolean).join(" ")}
-          className="tabular h-full w-0 min-w-digits flex-1 bg-transparent text-body text-ink outline-none"
-        />
-        <span id={suffixId} className="shrink-0 text-small text-mute">
-          {suffix}
-        </span>
-      </div>
+      <AffixInput
+        id={dom}
+        inputMode="decimal"
+        autoComplete="off"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-invalid={error ? true : undefined}
+        aria-label={label ? undefined : srLabel}
+        aria-describedby={error ? `${dom}-message` : undefined}
+        inputClassName="tabular"
+        {...(prefix ? { prefix } : {})}
+        suffix={suffix}
+        suffixId={suffixId}
+      />
       {error ? <FieldMessage id={`${dom}-message`} error={error} /> : hint}
     </div>
   );
@@ -731,8 +720,7 @@ function Check({
 }) {
   return (
     <label className="flex min-h-touch cursor-pointer items-center gap-md text-body">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
         className="size-icon-md shrink-0 accent-brand"
@@ -769,8 +757,7 @@ function Chips<T extends string | number>({
                 : "border-outline bg-canvas text-ink hover:bg-surface-pressed"
             }`}
           >
-            <input
-              type="radio"
+            <Radio
               name={name}
               className="sr-only"
               checked={option.value === value}
@@ -859,8 +846,7 @@ function Advanced({
               key={mode}
               className="flex min-h-touch cursor-pointer items-center gap-md rounded-md bg-canvas px-lg py-sm"
             >
-              <input
-                type="radio"
+              <Radio
                 name="mode"
                 checked={draft.mode === mode}
                 onChange={() => update({ mode })}
@@ -894,8 +880,7 @@ function Advanced({
               key={value}
               className="flex min-h-touch cursor-pointer items-center gap-md text-body"
             >
-              <input
-                type="radio"
+              <Radio
                 name="markupBase"
                 checked={draft.markupBase === value}
                 onChange={() => {
@@ -991,18 +976,13 @@ function NumberSelect({
   return (
     <div className="flex flex-col gap-sm">
       <Label htmlFor={id}>{label}</Label>
-      <select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className="h-input rounded-md border border-field-edge bg-canvas px-lg text-body text-ink focus-visible:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand"
-      >
+      <Select id={id} value={value} onChange={(event) => onChange(Number(event.target.value))}>
         {options.map((n) => (
           <option key={n} value={n}>
             {format(n)}
           </option>
         ))}
-      </select>
+      </Select>
     </div>
   );
 }

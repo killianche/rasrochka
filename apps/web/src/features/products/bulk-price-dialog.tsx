@@ -12,7 +12,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import type { BulkAction, ProductDto } from "@/api/adapter";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, Radio } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { parsePrice } from "./product-form";
@@ -290,8 +290,7 @@ function Chip({
           : "border-outline bg-canvas text-ink hover:bg-surface-pressed"
       }`}
     >
-      <input
-        type="radio"
+      <Radio
         name={name}
         className="sr-only"
         checked={checked}

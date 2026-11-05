@@ -7,7 +7,7 @@ import { CONTRACT_STATUSES } from "@rasrochka/rules";
 import { formatDate, t } from "@rasrochka/texts";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { ChevronRight, FileText, Plus, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronRight, FileText, Plus, SlidersHorizontal } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { useCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
@@ -21,8 +21,7 @@ import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Checkbox, DateInput, Field, SearchInput, Select } from "@/components/ui/field";
 import { Chips } from "@/features/calculator/fields";
 import { fullName } from "@/features/clients/client-form";
 import { useMe } from "@/features/shell/me-context";
@@ -35,9 +34,6 @@ const L = t.contracts.list;
 const FILTERS = CONTRACT_STATUSES.filter((s) =>
   ["draft", "awaiting_signature", "active", "completed", "cancelled"].includes(s),
 ) as ContractStatusFilter[];
-
-const selectClass =
-  "h-input w-full rounded-md border border-field-edge bg-canvas px-lg text-body text-ink focus-visible:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand";
 
 export function ContractsPage() {
   const canCreate = useCan("contracts.create");
@@ -75,20 +71,13 @@ export function ContractsPage() {
     <Page title={t.sections.contracts.title}>
       <div className="flex flex-col gap-lg">
         <div className="flex flex-wrap items-center gap-md">
-          <div className="relative min-w-0 flex-1">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-lg size-icon-md -translate-y-1/2 text-mute"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              aria-label={L.searchLabel}
-              placeholder={L.searchPlaceholder}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              className="pl-xxxl"
-            />
-          </div>
+          <SearchInput
+            className="min-w-0 basis-full sm:basis-0 sm:flex-1"
+            aria-label={L.searchLabel}
+            placeholder={L.searchPlaceholder}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
           <Button
             variant="soft"
             className="lg:hidden"
@@ -124,19 +113,15 @@ export function ContractsPage() {
           />
           <div className="grid gap-md sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
             <label className="flex min-h-touch cursor-pointer items-center gap-sm text-body">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={search.overdue === "1"}
                 onChange={(e) => set({ overdue: e.target.checked ? "1" : undefined })}
                 className="size-icon-md accent-brand"
               />
               {L.overdueOnly}
             </label>
-            <div className="flex flex-col gap-xs">
-              <Label htmlFor={`${panelId}-seller`}>{L.seller}</Label>
-              <select
-                id={`${panelId}-seller`}
-                className={selectClass}
+            <Field id={`${panelId}-seller`} label={L.seller}>
+              <Select
                 value={search.seller ?? ""}
                 onChange={(e) => set({ seller: e.target.value || undefined })}
               >
@@ -149,26 +134,20 @@ export function ContractsPage() {
                       {m.name ?? t.domain.role[m.role]}
                     </option>
                   ))}
-              </select>
-            </div>
-            <div className="flex flex-col gap-xs">
-              <Label htmlFor={`${panelId}-from`}>{L.from}</Label>
-              <Input
-                id={`${panelId}-from`}
-                type="date"
+              </Select>
+            </Field>
+            <Field id={`${panelId}-from`} label={L.from}>
+              <DateInput
                 value={search.from ?? ""}
-                onChange={(e) => set({ from: e.target.value || undefined })}
+                onValueChange={(v) => set({ from: v || undefined })}
               />
-            </div>
-            <div className="flex flex-col gap-xs">
-              <Label htmlFor={`${panelId}-to`}>{L.to}</Label>
-              <Input
-                id={`${panelId}-to`}
-                type="date"
+            </Field>
+            <Field id={`${panelId}-to`} label={L.to}>
+              <DateInput
                 value={search.to ?? ""}
-                onChange={(e) => set({ to: e.target.value || undefined })}
+                onValueChange={(v) => set({ to: v || undefined })}
               />
-            </div>
+            </Field>
           </div>
           {hasFilters(search) ? (
             <Button

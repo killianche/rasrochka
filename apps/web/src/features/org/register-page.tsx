@@ -8,9 +8,9 @@ import { ArrowLeft } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { meQueryOptions, registerStore } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
-import { FieldLabel, FieldMessage, TextField } from "@/components/form-field";
 import { Spinner } from "@/components/spinner";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { FieldLabel, FieldMessage, Radio, TextField } from "@/components/ui/field";
 import { AuthLayout, StepHeader } from "@/features/auth/auth-layout";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { PhoneField } from "@/features/auth/phone-field";
@@ -97,8 +97,7 @@ export function RegisterStorePage() {
                 key={kind.value}
                 className="flex min-h-row cursor-pointer items-center gap-md border-b border-hairline px-lg py-md last:border-b-0 hover:bg-surface-pressed"
               >
-                <input
-                  type="radio"
+                <Radio
                   name="kind"
                   value={kind.value}
                   checked={values.kind === kind.value}

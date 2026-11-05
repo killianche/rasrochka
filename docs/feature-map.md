@@ -800,3 +800,49 @@
 
 - **Ядро:** `packages/core/src/rating/score.ts`; эталон — `docs/spec/rating.reference.mjs`.
 - **Тесты:** `packages/core/test/*rating*`. **Тексты:** `t.core.rating`.
+
+## Поля и формы (цикл 10)
+
+Разбор — `docs/reviews/2026-11-05-polya-i-formy.md`; вид — 09 §4.1.
+
+- **Токены:** `packages/tokens/src/field.ts` (`field` — высота 52, край, отступы,
+  шаг между полями, шрифт 16; `fieldColors` — цвета по состояниям),
+  `size.input` в `scales.ts`; в CSS — `--field-*` (`packages/tokens/src/css.ts`),
+  в Tailwind — `h-field`, `px-field-x`, `gap-field-label`, `gap-field-gap`,
+  `rounded-field`, `text-field`, `bg-field-*` (`apps/web/src/styles/app.css`).
+  Поменять высоту, рамку или фокус «везде» — одна строка в `field.ts`.
+- **Веб (кабинет, админка, демо):** `apps/web/src/components/ui/field.tsx` —
+  `Field` (подпись, подсказка, ошибка, aria сами), `Input`, `AffixInput` (₽,
+  «% с каждых 100 ₽»), `SearchInput`, `Select`, `DateInput` / `DateField`,
+  `Textarea` (растёт), `Stepper`, `Checkbox`, `Radio`, `FileInput`, `TextField`,
+  `FormGrid`, `FormFooter` (низ формы над меню, safe-area и клавиатурой),
+  `focusFirstInvalid`; выбор одного — `components/ui/choice-chips.tsx`.
+  Клавиатура телефона — `apps/web/src/lib/keyboard.ts` (`--keyboard-inset`,
+  нижнее меню прячется — `features/shell/sidebar.tsx`).
+- **Где используется:** все формы кабинета — операции E1.9
+  (`features/contracts/operations/operation-page.tsx`), новый договор, фильтры
+  договоров, новый клиент, заметка клиента, приём и сторно
+  (`features/payments/*-dialog.tsx`), отмена договора, сотрудники, условия
+  (`tariff-editor.tsx`, `tariff-products.tsx`), товар, импорт, цены пачкой,
+  калькулятор, «Как вам платят», регистрация магазина, админка (магазины,
+  решение по магазину, люди), тема.
+- **Сайт:** `apps/site/src/fields.ts` (`textField`), вид — `apps/site/src/site.css`
+  на тех же `--field-*`; страница удаления аккаунта.
+- **Приложения:** `packages/ui-native/src/components/Input.tsx` (`Input`,
+  `TextArea`), `FormFields.tsx` (`Select` — шторка с вариантами, `DateField` —
+  календарь в шторке, на вебе — системный выбор, `Stepper`, `FieldShell`),
+  `SearchField.tsx`; галерея — `gallery/UiGallery.tsx` («Поля»).
+- **Запрет голых полей:** `scripts/check-sources.mjs` (пятое правило, в
+  `pnpm check`): `<input>`, `<select>`, `<textarea>` в `apps/web/src` вне
+  `components/ui` и в `apps/site/src` вне `fields.ts`, `TextInput` в
+  `apps/client`, `apps/business` и пакетах кроме `ui-native` — ошибка.
+  Компоненты набора считаются полями для правила подписи — `biome.json`
+  (`noLabelWithoutControl.inputComponents`).
+- **Тесты:** `apps/web/src/components/ui/field.test.tsx`,
+  `packages/ui-native/src/components/FormFields.test.tsx`,
+  `packages/ui-native/src/contracts/contracts.test.ts` (высота поля и поиска),
+  `packages/tokens/src/tones.test.ts` (край поля ≥ 3:1, шрифт ≥ 16, высота 48–52).
+  В браузере — `apps/web/scripts/shots-forms.py` (390 px с эмуляцией iPhone и
+  1440: нет прокрутки вбок, все поля одной высоты, поле не за краем, шрифт
+  ≥ 16; код выхода 1 — нарушение).
+- **Тексты:** `t.common.optional`, `t.common.pickDate`, `t.native.fields`.

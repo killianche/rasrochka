@@ -39,9 +39,9 @@ describe("форма 09 §4", () => {
   it("радиусы", () => {
     expect(radius).toEqual({ sm: 8, md: 12, lg: 20, xl: 28, full: 9999 });
   });
-  it("размеры элементов: кнопка 48, поле 56, цель нажатия ≥ 44", () => {
+  it("размеры элементов: кнопка 48, поле 52, цель нажатия ≥ 44", () => {
     expect(size.button).toBe(48);
-    expect(size.input).toBe(56);
+    expect(size.input).toBe(52);
     expect(size.touch).toBe(44);
     expect(size.quickAction).toBe(48);
     expect(size.photo).toBe(48);

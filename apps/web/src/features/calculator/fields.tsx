@@ -3,12 +3,12 @@
 import { formatRub } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Search, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { type ProductDto, productsQueryOptions } from "@/api/adapter";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, Radio, SearchInput } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { rubles } from "@/features/products/product-form";
@@ -44,8 +44,7 @@ export function Chips({
                 : "border-outline bg-canvas text-ink hover:bg-surface-pressed"
             }`}
           >
-            <input
-              type="radio"
+            <Radio
               name={name}
               className="sr-only"
               checked={value === item.key}
@@ -176,26 +175,18 @@ export function ProductPicker({
   };
   return (
     <div className="flex flex-col gap-sm">
-      <div className="relative">
-        <Search
-          className="pointer-events-none absolute top-1/2 left-lg size-icon-md -translate-y-1/2 text-mute"
-          aria-hidden="true"
-        />
-        <Input
-          type="search"
-          aria-label={t.calculator.picker.search}
-          placeholder={t.calculator.picker.placeholder}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && items[0]) {
-              e.preventDefault();
-              pick(items[0]);
-            }
-          }}
-          className="pl-xxxl"
-        />
-      </div>
+      <SearchInput
+        aria-label={t.calculator.picker.search}
+        placeholder={t.calculator.picker.placeholder}
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && items[0]) {
+            e.preventDefault();
+            pick(items[0]);
+          }
+        }}
+      />
       {enabled ? (
         found.isFetching && items.length === 0 ? (
           <Spinner />

@@ -13,7 +13,7 @@ import { acceptContractPayment, type PaymentResult } from "@/api/adapter";
 import { ModalDialog } from "@/components/modal-dialog";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, Radio } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { invalidateMoney } from "./invalidate";
@@ -132,8 +132,7 @@ export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClos
                   key={m}
                   className="flex min-h-touch cursor-pointer items-center gap-sm rounded-md border border-field-edge px-lg has-checked:border-brand has-checked:bg-brand-soft has-checked:text-brand-soft-ink"
                 >
-                  <input
-                    type="radio"
+                  <Radio
                     name={`${amountId}-method`}
                     value={m}
                     checked={method === m}

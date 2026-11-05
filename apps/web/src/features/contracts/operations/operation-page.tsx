@@ -15,7 +15,7 @@ import {
 import { formatDate, t } from "@rasrochka/texts";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, FileText } from "lucide-react";
+import { ArrowLeft, FileText, MessageSquareText } from "lucide-react";
 import { useDeferredValue, useId, useState } from "react";
 import { useCan } from "@/access/can";
 import {
@@ -30,14 +30,22 @@ import {
 } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { BeforeAfter, Verdict } from "@/components/before-after";
-import { ChoiceChips } from "@/components/choice-chips";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { ChoiceChips } from "@/components/ui/choice-chips";
+import {
+  AffixInput,
+  DateInput,
+  Field,
+  FormFooter,
+  FormGrid,
+  Select,
+  Stepper,
+  Textarea,
+} from "@/components/ui/field";
 import { FormAlert } from "@/features/auth/form-alert";
 import { fullName } from "@/features/clients/client-form";
 import { invalidateMoney } from "@/features/payments/invalidate";
@@ -47,9 +55,6 @@ import { openDocument } from "../parts";
 import { type OperationScreen, SCREEN_ACTION } from "./screens";
 
 const O = t.operations;
-const textareaClass =
-  "min-h-reason rounded-md border border-field-edge bg-canvas p-lg text-body text-ink focus-visible:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand";
-const selectClass = "min-h-touch rounded-md border border-field-edge bg-canvas px-md text-body";
 
 export function OperationPage({ id, screen }: { id: string; screen: OperationScreen }) {
   const contract = useQuery(contractQueryOptions(id));
@@ -202,29 +207,21 @@ function Operation({
           {head}
           {card.overdueKop > 0 ? ` · ${O.page.overdue(formatRub(BigInt(card.overdueKop)))}` : ""}
         </p>
-        {kind === "restructure" && asking ? (
-          <p className="text-small text-brand-soft-ink">
-            {[
-              t.hardship.org.fromHardship,
-              t.hardship.buyerReasons[asking.reasonCode],
-              asking.message ? `«${asking.message}»` : null,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        ) : null}
       </header>
+      {kind === "restructure" && asking ? (
+        <AskingPlate reason={t.hardship.buyerReasons[asking.reasonCode]} message={asking.message} />
+      ) : null}
 
       <form
         id={formId}
-        className="grid items-start gap-lg lg:grid-cols-calculator"
+        className="grid items-start gap-lg lg:grid-cols-calculator lg:grid-rows-[auto_1fr]"
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
           if (ready) apply.mutate();
         }}
       >
-        <div className="flex min-w-0 flex-col gap-lg rounded-lg bg-surface p-xl">
+        <FormGrid className="rounded-lg bg-surface p-lg sm:p-xl lg:row-span-2">
           {screen === "return" ? (
             <ChoiceChips
               legend={O.title.return_full}
@@ -274,14 +271,8 @@ function Operation({
 
           {kind === "restructure" ? (
             <>
-              <div className="flex flex-col gap-xs">
-                <Label htmlFor={`${formId}-from`}>{O.restructure.from}</Label>
-                <select
-                  id={`${formId}-from`}
-                  className={selectClass}
-                  value={fromSeq}
-                  onChange={(e) => setFromSeq(Number(e.target.value))}
-                >
+              <Field id={`${formId}-from`} label={O.restructure.from}>
+                <Select value={fromSeq} onChange={(e) => setFromSeq(Number(e.target.value))}>
                   {open.map((r) => (
                     <option key={r.seq} value={r.seq}>
                       {O.restructure.fromOption(
@@ -290,53 +281,21 @@ function Operation({
                       )}
                     </option>
                   ))}
-                </select>
-              </div>
-              <div className="flex flex-col gap-xs">
-                <Label htmlFor={`${formId}-n`}>{O.restructure.payments}</Label>
-                <div className="flex items-center gap-sm">
-                  <Button
-                    type="button"
-                    variant="soft"
-                    aria-label={O.restructure.fewer}
-                    disabled={payments <= 1}
-                    onClick={() => setPayments((n) => Math.max(1, n - 1))}
-                  >
-                    −
-                  </Button>
-                  <Input
-                    id={`${formId}-n`}
-                    inputMode="numeric"
-                    className="w-20 text-center tabular"
-                    value={String(payments)}
-                    onChange={(e) => {
-                      const n = Number(e.target.value.replace(/\D/g, ""));
-                      setPayments(Math.min(CONTRACT_OPS.restructure.paymentsMax, Math.max(0, n)));
-                    }}
-                  />
-                  <Button
-                    type="button"
-                    variant="soft"
-                    aria-label={O.restructure.more}
-                    disabled={payments >= CONTRACT_OPS.restructure.paymentsMax}
-                    onClick={() =>
-                      setPayments((n) => Math.min(CONTRACT_OPS.restructure.paymentsMax, n + 1))
-                    }
-                  >
-                    +
-                  </Button>
-                </div>
-              </div>
-              <div className="flex flex-col gap-xs">
-                <Label htmlFor={`${formId}-due`}>{O.restructure.firstDue}</Label>
-                <Input
-                  id={`${formId}-due`}
-                  type="date"
-                  className="tabular"
-                  value={firstDue}
-                  onChange={(e) => setFirstDue(e.target.value)}
+                </Select>
+              </Field>
+              <Field id={`${formId}-n`} label={O.restructure.payments}>
+                <Stepper
+                  value={payments}
+                  onValueChange={setPayments}
+                  min={1}
+                  max={CONTRACT_OPS.restructure.paymentsMax}
+                  decreaseLabel={O.restructure.fewer}
+                  increaseLabel={O.restructure.more}
                 />
-              </div>
+              </Field>
+              <Field id={`${formId}-due`} label={O.restructure.firstDue}>
+                <DateInput value={firstDue} onValueChange={setFirstDue} />
+              </Field>
             </>
           ) : null}
 
@@ -359,36 +318,34 @@ function Operation({
           ) : null}
 
           {needsReason ? (
-            <div className="flex flex-col gap-xs">
-              <Label htmlFor={`${formId}-reason`}>{O.page.reason}</Label>
-              <select
-                id={`${formId}-reason`}
-                className={selectClass}
-                value={activeReason}
-                onChange={(e) => setReason(e.target.value)}
-              >
-                {reasons.map((r) => (
-                  <option key={r} value={r}>
-                    {O.reasons[r]}
-                  </option>
-                ))}
-              </select>
-              <Label htmlFor={`${formId}-text`} className="mt-sm">
-                {reasonNeedsText(activeReason) ? O.page.reasonTextRequired : O.page.reasonText}
-              </Label>
-              <textarea
+            <>
+              <Field id={`${formId}-reason`} label={O.page.reason}>
+                <Select value={activeReason} onChange={(e) => setReason(e.target.value)}>
+                  {reasons.map((r) => (
+                    <option key={r} value={r}>
+                      {O.reasons[r]}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field
                 id={`${formId}-text`}
-                className={textareaClass}
-                value={reasonText}
-                maxLength={CONTRACT_OPS.reasonMax}
-                aria-invalid={reasonMissing ? true : undefined}
-                onChange={(e) => setReasonText(e.target.value)}
-              />
-            </div>
+                label={
+                  reasonNeedsText(activeReason) ? O.page.reasonTextRequired : O.page.reasonText
+                }
+              >
+                <Textarea
+                  value={reasonText}
+                  maxLength={CONTRACT_OPS.reasonMax}
+                  aria-invalid={reasonMissing ? true : undefined}
+                  onChange={(e) => setReasonText(e.target.value)}
+                />
+              </Field>
+            </>
           ) : null}
-        </div>
+        </FormGrid>
 
-        <div className="flex min-w-0 flex-col gap-lg lg:sticky lg:top-xl">
+        <div className="flex min-w-0 flex-col gap-lg">
           {preview.isError ? (
             <FormAlert>
               {preview.error instanceof ApiFailure
@@ -402,6 +359,8 @@ function Operation({
           ) : (
             <PreviewBlock preview={p} card={card} kind={kind} />
           )}
+        </div>
+        <FormFooter className="lg:col-start-2">
           {apply.error ? <FormAlert>{moneyErrorText(apply.error)}</FormAlert> : null}
           <Button
             type="submit"
@@ -414,12 +373,12 @@ function Operation({
               preview.isPlaceholderData ||
               deferred !== request
             }
-            className="h-auto min-h-touch max-w-full whitespace-normal"
+            className="h-auto min-h-touch w-full max-w-full whitespace-normal"
           >
             {apply.isPending ? <Spinner /> : null}
             {retryLabel(apply.error, submitLabel(kind, p, amount))}
           </Button>
-        </div>
+        </FormFooter>
       </form>
     </div>
   );
@@ -562,25 +521,19 @@ function MoneyField({
   value: string;
   onChange: (v: string) => void;
   invalid: boolean;
-  quick?: { label: string; onClick: () => void };
+  quick?: { label: string; onClick: () => void } | undefined;
 }) {
-  const id = useId();
   return (
-    <div className="flex flex-col gap-xs">
-      <Label htmlFor={id}>{label}</Label>
-      <Input
-        id={id}
+    <Field label={label} hint={hint}>
+      <AffixInput
         inputMode="decimal"
         autoComplete="off"
-        className="tabular"
+        inputClassName="tabular"
+        suffix="₽"
         value={value}
         aria-invalid={invalid ? true : undefined}
-        aria-describedby={`${id}-hint`}
         onChange={(e) => onChange(e.target.value)}
       />
-      <p id={`${id}-hint`} className="text-small text-mute">
-        {hint}
-      </p>
       {quick ? (
         <Button
           type="button"
@@ -592,7 +545,27 @@ function MoneyField({
           {quick.label}
         </Button>
       ) : null}
-    </div>
+    </Field>
+  );
+}
+
+/** Заявление покупателя — короткой плашкой; цитата — по «Подробнее». */
+function AskingPlate({ reason, message }: { reason: string; message: string | null }) {
+  return (
+    <details className="group rounded-md bg-brand-soft px-lg text-small text-brand-soft-ink">
+      <summary className="flex min-h-touch cursor-pointer list-none items-center gap-sm py-sm [&::-webkit-details-marker]:hidden">
+        <MessageSquareText className="size-icon-md shrink-0" aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <span className="text-small-strong">{O.page.asking}</span> · {reason}
+        </span>
+        {message ? (
+          <span className="shrink-0 underline underline-offset-4 group-open:hidden">
+            {O.page.askingMore}
+          </span>
+        ) : null}
+      </summary>
+      {message ? <p className="pb-md pl-xxl">«{message}»</p> : null}
+    </details>
   );
 }
 

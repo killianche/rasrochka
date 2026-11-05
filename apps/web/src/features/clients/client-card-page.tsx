@@ -17,12 +17,12 @@ import {
   saveClientNote,
 } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
-import { FieldMessage } from "@/components/form-field";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { FieldMessage, Textarea } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { StatusBadge } from "@/features/contracts/parts";
@@ -30,9 +30,6 @@ import { fullName, initials } from "./client-form";
 
 /** Адреса разделов — из списка SECTIONS, у них тип string (как в «Товарах»). */
 const CLIENTS_PATH: string = sectionById("clients").path;
-
-const textareaClass =
-  "min-h-reason rounded-md border border-field-edge bg-canvas p-lg text-body text-ink focus-visible:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand aria-invalid:border-danger";
 
 export function ClientCardPage({ id }: { id: string }) {
   const client = useQuery(clientQueryOptions(id));
@@ -215,16 +212,14 @@ function NoteBlock({ id, note }: { id: string; note: string | null }) {
       <Label htmlFor="client-note" className="text-heading">
         {t.clients.card.note}
       </Label>
-      <textarea
+      <Textarea
         id="client-note"
-        rows={3}
         value={text}
         onChange={(e) => {
           setText(e.target.value);
           setSaved(false);
         }}
         aria-describedby="client-note-message"
-        className={textareaClass}
       />
       <FieldMessage
         id="client-note-message"

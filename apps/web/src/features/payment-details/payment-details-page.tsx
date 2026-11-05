@@ -14,13 +14,13 @@ import {
   paymentDetailsQueryOptions,
   savePaymentDetails,
 } from "@/api/adapter";
-import { focusFirstInvalid, TextField } from "@/components/form-field";
 import { Page } from "@/components/page";
 import { ErrorState } from "@/components/states/error-state";
 import { OfflineBanner } from "@/components/states/offline-banner";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button } from "@/components/ui/button";
+import { FormFooter, focusFirstInvalid, TextField } from "@/components/ui/field";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 
 const K = t.paymentDetails;
@@ -145,8 +145,8 @@ function PaymentDetailsForm({ state }: { state: PaymentDetailsState }) {
       {save.isError ? <FormAlert>{failureText(save.error, 0)}</FormAlert> : null}
       {save.isSuccess ? <p role="status">{K.saved}</p> : null}
       {canEdit ? (
-        <div className="flex flex-col gap-sm sm:flex-row sm:items-center">
-          <Button type="submit" disabled={save.isPending}>
+        <FormFooter className="sm:flex-row sm:items-center">
+          <Button type="submit" disabled={save.isPending} className="w-full sm:w-auto">
             {save.isPending ? K.saving : K.save}
           </Button>
           {state.updatedAt ? (
@@ -154,7 +154,7 @@ function PaymentDetailsForm({ state }: { state: PaymentDetailsState }) {
               {K.updatedAt(formatDateTime(state.updatedAt))}
             </span>
           ) : null}
-        </div>
+        </FormFooter>
       ) : null}
     </form>
   );

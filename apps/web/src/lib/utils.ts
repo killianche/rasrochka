@@ -17,6 +17,8 @@ const twMerge = extendTailwindMerge({
             "small",
             "small-strong",
             "caption",
+            // Кегль поля формы (09 §4.1, --field-font-size).
+            "field",
           ],
         },
       ],

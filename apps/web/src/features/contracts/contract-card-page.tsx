@@ -39,6 +39,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Textarea } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { fullName } from "@/features/clients/client-form";
@@ -52,9 +53,6 @@ import { RemindButton } from "./remind";
 
 const CONTRACTS_PATH: string = sectionById("contracts").path;
 const C = t.contracts.card;
-
-const textareaClass =
-  "min-h-reason rounded-md border border-field-edge bg-canvas p-lg text-body text-ink focus-visible:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand aria-invalid:border-danger";
 
 export function ContractCardPage({ id }: { id: string }) {
   const contract = useQuery(contractQueryOptions(id));
@@ -488,9 +486,8 @@ function CancelDialog({ card, onClose }: { card: ContractCard; onClose: () => vo
         >
           <div className="flex flex-col gap-xs">
             <Label htmlFor={`${id}-reason`}>{W.cancelReason}</Label>
-            <textarea
+            <Textarea
               id={`${id}-reason`}
-              className={textareaClass}
               value={reason}
               required
               maxLength={CONTRACTS.reasonMax}

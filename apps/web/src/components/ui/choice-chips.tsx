@@ -2,6 +2,7 @@
 // способ оплаты, «весь товар / уменьшить цену», причина операции. Одна разметка
 // на кабинет — подпись группы, выбранный — фирменной заливкой.
 import { useId } from "react";
+import { Radio } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 
 export function ChoiceChips<T extends string>({
@@ -27,13 +28,12 @@ export function ChoiceChips<T extends string>({
             key={o.value}
             className="flex min-h-touch cursor-pointer items-center gap-sm rounded-md border border-field-edge px-lg has-checked:border-brand has-checked:bg-brand-soft has-checked:text-brand-soft-ink"
           >
-            <input
-              type="radio"
+            <Radio
               name={name}
               value={o.value}
               checked={value === o.value}
               onChange={() => onChange(o.value)}
-              className="accent-brand"
+              className="size-icon-sm shrink-0"
             />
             {o.label}
           </label>

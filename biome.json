@@ -39,6 +39,25 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      "a11y": {
+        "noLabelWithoutControl": {
+          "level": "error",
+          "options": {
+            "inputComponents": [
+              "Radio",
+              "Checkbox",
+              "FileInput",
+              "Input",
+              "Select",
+              "Textarea",
+              "DateInput",
+              "Stepper",
+              "AffixInput",
+              "SearchInput"
+            ]
+          }
+        }
+      },
       "style": {
         "useImportType": "error",
         "useNodejsImportProtocol": "error"

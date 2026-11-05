@@ -14,6 +14,7 @@ import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { OrgStatusBadge } from "@/features/shell/org-status-badge";
@@ -348,16 +349,14 @@ function ReasonDialog({
         </h2>
         <div className="flex flex-col gap-xs">
           <Label htmlFor={fieldId}>{t.admin.org.reasonLabel}</Label>
-          <textarea
+          <Textarea
             id={fieldId}
-            rows={4}
             maxLength={REASON_MAX}
             value={reason}
             autoFocus
             onChange={(e) => setReason(e.target.value)}
             aria-invalid={tried && empty ? true : undefined}
             aria-describedby={`${fieldId}-hint`}
-            className="min-h-reason rounded-md border border-field-edge bg-canvas p-lg text-body text-ink focus-visible:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand aria-invalid:border-danger"
           />
           <p id={`${fieldId}-hint`} className="text-small text-mute">
             {spec.reason?.hint}. {t.common.ofTotal(reason.length, REASON_MAX)}.

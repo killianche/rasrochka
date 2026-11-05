@@ -3,14 +3,14 @@
 import { formatDate, formatPhoneE164, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { ChevronRight, Search, Store } from "lucide-react";
+import { ChevronRight, Store } from "lucide-react";
 import { useEffect, useState } from "react";
 import { type AdminOrgFilter, adminOrgsOptions } from "@/api/adapter";
 import { Page } from "@/components/page";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
-import { Input } from "@/components/ui/input";
+import { Radio, SearchInput } from "@/components/ui/field";
 import { OrgStatusBadge } from "@/features/shell/org-status-badge";
 import { ORGS_PATH } from "./words";
 
@@ -50,8 +50,7 @@ export function AdminOrgsPage() {
                   : "border-outline bg-canvas text-ink hover:bg-surface-pressed"
               }`}
             >
-              <input
-                type="radio"
+              <Radio
                 name="admin-orgs-filter"
                 className="sr-only"
                 checked={filter === value}
@@ -61,20 +60,12 @@ export function AdminOrgsPage() {
             </label>
           ))}
         </fieldset>
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-lg size-icon-md -translate-y-1/2 text-mute"
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            aria-label={t.admin.orgs.searchLabel}
-            placeholder={t.admin.orgs.searchPlaceholder}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            className="pl-xxxl"
-          />
-        </div>
+        <SearchInput
+          aria-label={t.admin.orgs.searchLabel}
+          placeholder={t.admin.orgs.searchPlaceholder}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
         {orgs.data === undefined ? (
           orgs.isError ? (
             <ErrorState

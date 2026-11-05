@@ -12,6 +12,7 @@ import { signOut } from "@/api/adapter";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Wordmark } from "@/components/wordmark";
+import { useKeyboardInset } from "@/lib/keyboard";
 import { formatPhone, parsePhoneInput } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 import { useWideScreen } from "@/lib/wide-screen";
@@ -162,6 +163,8 @@ function MobileBars() {
   const moreButton = useRef<HTMLButtonElement>(null);
   const header = useBarHeight<HTMLElement>("--top-bar");
   const bar = useBarHeight<HTMLElement>("--bottom-bar");
+  // Клавиатура открыта — меню прячется (высота 0), низ формы встаёт над клавиатурой.
+  const keyboard = useKeyboardInset();
   const close = () => {
     setOpen(false);
     // Фокус — обратно на «Ещё» (Safari не ставит фокус на кнопку по нажатию).
@@ -183,7 +186,8 @@ function MobileBars() {
       <nav
         ref={bar}
         aria-label={t.shell.nav.label}
-        className="fixed inset-x-0 bottom-0 z-20 flex gap-xxs border-t border-hairline bg-canvas px-xs pt-xxs pb-[max(var(--space-xxs),env(safe-area-inset-bottom))]"
+        hidden={keyboard}
+        className="fixed inset-x-0 bottom-0 z-20 flex gap-xxs [&[hidden]]:hidden border-t border-hairline bg-canvas px-xs pt-xxs pb-[max(var(--space-xxs),env(safe-area-inset-bottom))]"
       >
         {tabs.map(({ id, path, title, shortTitle, icon: Icon }) => (
           <Link

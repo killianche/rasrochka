@@ -35,7 +35,7 @@ import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Checkbox, FileInput, FormFooter, Input, Radio, Textarea } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { NoAccess } from "@/features/sections/no-access";
@@ -478,8 +478,7 @@ function ProductEditor({
                         : "border-outline bg-canvas text-ink hover:bg-surface-pressed"
                     }`}
                   >
-                    <input
-                      type="radio"
+                    <Radio
                       name="stock"
                       className="sr-only"
                       checked={draft.stockStatus === value}
@@ -542,13 +541,11 @@ function ProductEditor({
               label={t.products.editor.optional(t.products.editor.description)}
               error={errors.description}
             >
-              <textarea
+              <Textarea
                 id="product-description"
-                rows={4}
                 value={draft.description}
                 onChange={(e) => update({ description: e.target.value })}
                 aria-describedby="product-description-message"
-                className="min-h-product-description rounded-md border border-field-edge bg-canvas p-lg text-body text-ink focus-visible:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand disabled:text-mute"
               />
             </Field>
           </Card>
@@ -566,7 +563,7 @@ function ProductEditor({
       </div>
 
       {readOnly ? null : (
-        <div className="sticky bottom-(--bottom-bar) z-10 -mx-lg flex flex-wrap items-center justify-between gap-md border-t border-hairline bg-canvas px-lg py-md sm:-mx-xxl sm:px-xxl">
+        <FormFooter always className="flex-row flex-wrap items-center justify-between gap-md">
           <div className="min-w-0 flex-1">
             {general ? (
               <FormAlert>{general}</FormAlert>
@@ -580,7 +577,7 @@ function ProductEditor({
             {save.isPending ? <Spinner /> : null}
             {save.isPending ? t.products.editor.saving : t.common.save}
           </Button>
-        </div>
+        </FormFooter>
       )}
     </form>
   );
@@ -637,8 +634,7 @@ function Check({
 }) {
   return (
     <label className="flex min-h-touch cursor-pointer items-center gap-md text-body has-disabled:cursor-default">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
         className="size-icon-md shrink-0 accent-brand"
@@ -908,9 +904,8 @@ function Photos({
             {busy ? t.products.editorPhotos.uploading : t.products.editorPhotos.add}
           </span>
           <span className="text-small text-mute">{t.products.editorPhotos.drop}</span>
-          <input
+          <FileInput
             ref={input}
-            type="file"
             accept="image/*"
             multiple
             className="sr-only"
@@ -999,8 +994,7 @@ function MiniCalculator({
                     : "border-outline bg-canvas"
                 }`}
               >
-                <input
-                  type="radio"
+                <Radio
                   name="calculator-tariff"
                   className="sr-only"
                   checked={item.id === tariff.id}

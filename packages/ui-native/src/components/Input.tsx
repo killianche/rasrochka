@@ -1,4 +1,4 @@
-// Input — поле ввода 56 pt (09 §4): радиус 12, край 1 px field-edge (≥ 3:1 к
+// Input — поле ввода 52 pt (09 §4.1, токены packages/tokens/src/field.ts): радиус 12, край 1 px field-edge (≥ 3:1 к
 // фону), при фокусе — 2 px brand, при ошибке — danger. Подпись сверху, подсказка
 // или ошибка снизу.
 //
@@ -15,7 +15,7 @@
 //  5. Подсказка и ошибка связаны с полем: это его accessibilityHint (суммы
 //     словами), а появившуюся ошибку читалка объявляет сразу.
 
-import { fontFamily, radius, size, space, typography } from "@rasrochka/tokens";
+import { field, fontFamily, size, space, typography } from "@rasrochka/tokens";
 import { type Ref, useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
@@ -81,26 +81,28 @@ export function Input({
     fontSize,
     color: colors.ink,
     ...(Platform.OS === "web" ? { lineHeight: fontSize * 1.5 } : {}),
+    ...(props.multiline ? { textAlignVertical: "top" as const } : {}),
     ...(numeric ? { fontVariant: ["tabular-nums"] } : {}),
   };
 
   return (
     <View style={style}>
-      <AppText variant="small" tone="mute" style={{ marginBottom: space.sm }}>
+      <AppText variant="smallStrong" style={{ marginBottom: field.labelGap }}>
         {label}
       </AppText>
       <View
         testID="input-field"
         style={{
-          minHeight: size.input,
-          borderRadius: radius.md,
+          minHeight: props.multiline ? field.textareaMinHeight : size.input,
+          borderRadius: field.radius,
           borderCurve: "continuous",
           borderWidth: edge,
           borderColor: error ? colors.danger : focused ? colors.brand : colors.fieldEdge,
           backgroundColor: colors.canvas,
-          paddingHorizontal: space.lg - edge,
+          paddingHorizontal: field.paddingX - edge,
+          ...(props.multiline ? { paddingVertical: space.md - edge } : {}),
           flexDirection: "row",
-          alignItems: "center",
+          alignItems: props.multiline ? "flex-start" : "center",
           opacity: editable ? 1 : 0.4,
         }}
       >
@@ -150,4 +152,9 @@ export function Input({
       ) : null}
     </View>
   );
+}
+
+/** Многострочное поле: та же рамка, от трёх строк (field.textareaMinHeight). */
+export function TextArea(props: Omit<InputProps, "multiline">) {
+  return <Input {...props} multiline />;
 }

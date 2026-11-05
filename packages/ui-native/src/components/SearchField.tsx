@@ -62,7 +62,7 @@ export function SearchField({
       accessibilityRole="search"
       style={[
         {
-          minHeight: size.button,
+          minHeight: size.input,
           borderRadius: radius.full,
           backgroundColor: colors.surface,
           paddingHorizontal: space.lg,

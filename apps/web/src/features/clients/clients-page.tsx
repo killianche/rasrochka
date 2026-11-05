@@ -4,7 +4,7 @@
 import { formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, Plus, Search, Users } from "lucide-react";
+import { ChevronRight, Plus, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useCan } from "@/access/can";
 import { clientsQueryOptions } from "@/api/adapter";
@@ -13,7 +13,7 @@ import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/field";
 import { fullName, initials } from "./client-form";
 
 export function ClientsPage() {
@@ -39,20 +39,13 @@ export function ClientsPage() {
     <Page title={t.sections.clients.title}>
       <div className="flex flex-col gap-lg">
         <div className="flex flex-wrap items-center gap-md">
-          <div className="relative min-w-0 flex-1">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-lg size-icon-md -translate-y-1/2 text-mute"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              aria-label={t.clients.list.searchLabel}
-              placeholder={t.clients.list.searchPlaceholder}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              className="pl-xxxl"
-            />
-          </div>
+          <SearchInput
+            className="min-w-0 basis-full sm:basis-0 sm:flex-1"
+            aria-label={t.clients.list.searchLabel}
+            placeholder={t.clients.list.searchPlaceholder}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
           {add}
         </div>
         {items === undefined ? (

@@ -16,11 +16,20 @@ import {
   lookupPersonByPhone,
   type PersonLookup,
 } from "@/api/adapter";
-import { FieldLabel, FieldMessage, focusFirstInvalid, TextField } from "@/components/form-field";
 import { Page } from "@/components/page";
 import { Spinner } from "@/components/spinner";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  DateField,
+  Field,
+  FieldLabel,
+  FieldMessage,
+  FormFooter,
+  focusFirstInvalid,
+  Textarea,
+  TextField,
+} from "@/components/ui/field";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { PhoneField } from "@/features/auth/phone-field";
 import { useMe } from "@/features/shell/me-context";
@@ -36,9 +45,6 @@ import {
 
 /** Адреса разделов — из списка SECTIONS, у них тип string (как в «Товарах»). */
 const CLIENTS_PATH: string = sectionById("clients").path;
-
-const textareaClass =
-  "min-h-reason rounded-md border border-field-edge bg-canvas p-lg text-body text-ink focus-visible:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand aria-invalid:border-danger";
 
 export function ClientNewPage() {
   const canCreate = useCan("clients.create");
@@ -114,7 +120,11 @@ export function ClientNewPage() {
               />
             </div>
             {lookup.isError ? <FormAlert>{failureText(lookup.error, 0)}</FormAlert> : null}
-            <Button type="submit" disabled={lookup.isPending} className="self-start">
+            <Button
+              type="submit"
+              disabled={lookup.isPending}
+              className="w-full sm:w-auto sm:self-start"
+            >
               {lookup.isPending ? <Spinner /> : null}
               {lookup.isPending ? t.clients.find.searching : t.clients.find.submit}
             </Button>
@@ -238,7 +248,7 @@ function LinkByPassport({
         />
       </div>
       {link.isError ? <FormAlert>{failureText(link.error, 0)}</FormAlert> : null}
-      <Button type="submit" disabled={link.isPending} className="self-start">
+      <Button type="submit" disabled={link.isPending} className="w-full sm:w-auto sm:self-start">
         {link.isPending ? <Spinner /> : null}
         {link.isPending ? t.clients.existing.submitting : t.clients.existing.submit}
       </Button>
@@ -302,11 +312,10 @@ function NewClientForm({
         onChange={set("middleName")}
         {...err("middleName")}
       />
-      <TextField
+      <DateField
         id="birthDate"
         label={t.clients.form.birthDate}
         optional
-        type="date"
         value={values.birthDate}
         onChange={set("birthDate")}
         {...err("birthDate")}
@@ -351,10 +360,9 @@ function NewClientForm({
           {...err("issuedBy")}
         />
         <div className="grid gap-md sm:grid-cols-2">
-          <TextField
+          <DateField
             id="issuedAt"
             label={t.clients.passport.issuedAt}
-            type="date"
             value={values.issuedAt}
             onChange={set("issuedAt")}
             {...err("issuedAt")}
@@ -380,27 +388,26 @@ function NewClientForm({
         onChange={set("address")}
         {...err("address")}
       />
-      <div className="flex flex-col gap-sm">
-        <FieldLabel htmlFor="note" label={t.clients.form.note} optional />
-        <textarea
-          id="note"
-          rows={3}
-          value={values.note}
-          onChange={(e) => set("note")(e.target.value)}
-          aria-invalid={errors.note ? true : undefined}
-          aria-describedby="note-message"
-          className={textareaClass}
-        />
-        <FieldMessage
-          id="note-message"
-          {...(errors.note ? { error: errors.note } : { hint: t.clients.form.noteHint })}
-        />
-      </div>
-      {create.isError ? <FormAlert>{failureText(create.error, 0)}</FormAlert> : null}
-      <Button type="submit" disabled={create.isPending} className="self-start">
-        {create.isPending ? <Spinner /> : null}
-        {create.isPending ? t.clients.form.submitting : t.clients.form.submit}
-      </Button>
+      <Field
+        id="note"
+        label={t.clients.form.note}
+        optional
+        hint={t.clients.form.noteHint}
+        error={errors.note}
+      >
+        <Textarea value={values.note} onChange={(e) => set("note")(e.target.value)} />
+      </Field>
+      <FormFooter>
+        {create.isError ? <FormAlert>{failureText(create.error, 0)}</FormAlert> : null}
+        <Button
+          type="submit"
+          disabled={create.isPending}
+          className="w-full lg:w-auto lg:self-start"
+        >
+          {create.isPending ? <Spinner /> : null}
+          {create.isPending ? t.clients.form.submitting : t.clients.form.submit}
+        </Button>
+      </FormFooter>
     </form>
   );
 }

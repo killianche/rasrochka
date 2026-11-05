@@ -16,6 +16,7 @@ import { findProductsBySku, invalidateProducts, uploadProductPhoto } from "@/api
 import { Spinner } from "@/components/spinner";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { FileInput } from "@/components/ui/field";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { isPhotoName, lookupKeys, matchPhotos, type PhotoMatch } from "./photo-names";
 import { PhotoError, resizePhoto } from "./photos";
@@ -313,9 +314,8 @@ function PhotosFlow() {
                   {t.photos.bulk.pickFiles}
                 </Button>
               </div>
-              <input
+              <FileInput
                 ref={folder}
-                type="file"
                 className="sr-only"
                 tabIndex={-1}
                 aria-hidden="true"
@@ -324,9 +324,8 @@ function PhotosFlow() {
                 {...{ webkitdirectory: "" }}
                 onChange={(e) => void choose([...(e.target.files ?? [])])}
               />
-              <input
+              <FileInput
                 ref={files}
-                type="file"
                 className="sr-only"
                 tabIndex={-1}
                 aria-hidden="true"

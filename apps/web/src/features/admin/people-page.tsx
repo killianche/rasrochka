@@ -7,14 +7,14 @@ import { formatRub } from "@rasrochka/core";
 import { formatDate, formatDateTime, formatPhoneE164, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { ArrowLeft, ChevronRight, Search, UserSearch } from "lucide-react";
+import { ArrowLeft, ChevronRight, UserSearch } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { type AdminPerson, adminPeopleOptions, adminPersonOptions } from "@/api/adapter";
 import { Page } from "@/components/page";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/field";
 import { Tag } from "@/components/ui/tag";
 import { PEOPLE_PATH } from "./words";
 
@@ -42,20 +42,12 @@ export function AdminPeoplePage() {
     <Page title={P.title}>
       <div className="flex flex-col gap-lg">
         <p className="text-small text-mute">{P.lead}</p>
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-lg size-icon-md -translate-y-1/2 text-mute"
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            aria-label={P.search}
-            placeholder={P.searchPlaceholder}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            className="pl-xxxl"
-          />
-        </div>
+        <SearchInput
+          aria-label={P.search}
+          placeholder={P.searchPlaceholder}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
         {q.length < 2 ? (
           <StateCard icon={UserSearch} title={P.startTitle}>
             <p>{q.length === 1 ? P.tooShort : P.startText}</p>

@@ -5,6 +5,7 @@
 // API, что приложение).
 import { ACCOUNT_DELETION } from "@rasrochka/rules";
 import { formatDate, type LegalDoc, t } from "@rasrochka/texts";
+import { textField } from "./fields";
 
 export interface SiteConfig {
   /** Демо: noindex и плашка «данные выдуманные». */
@@ -116,12 +117,12 @@ function deletion(): string {
 <p>${esc(A.again)}</p>
 <noscript><p class="alert">${esc(D.noScript)}</p></noscript>
 <form class="step" id="step-phone" hidden>
-<label for="phone">${esc(A.site.phoneLabel)}</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="${esc(D.phonePlaceholder)}" required>
+${textField({ id: "phone", name: "phone", label: A.site.phoneLabel, type: "tel", inputMode: "tel", autoComplete: "tel", placeholder: D.phonePlaceholder })}
 <button class="button" type="submit">${esc(A.site.sendLogin)}</button>
 </form>
 <form class="step" id="step-login" hidden>
 <p id="login-sent" class="mute"></p>
-<label for="login-code">${esc(A.site.loginCodeLabel)}</label><input id="login-code" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+${textField({ id: "login-code", name: "code", label: A.site.loginCodeLabel, inputMode: "numeric", autoComplete: "one-time-code" })}
 <button class="button" type="submit">${esc(A.site.login)}</button>
 </form>
 <section class="step" id="step-info" hidden aria-live="polite">
@@ -130,7 +131,7 @@ function deletion(): string {
 </section>
 <form class="step" id="step-code" hidden>
 <p id="code-sent" class="mute"></p>
-<label for="delete-code">${esc(A.codeLabel)}</label><input id="delete-code" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+${textField({ id: "delete-code", name: "code", label: A.codeLabel, inputMode: "numeric", autoComplete: "one-time-code" })}
 <button class="button" type="submit">${esc(A.confirm)}</button>
 </form>
 <section class="step" id="step-done" hidden aria-live="polite"><h2>${esc(A.doneTitle)}</h2><p>${esc(A.doneText)}</p></section>

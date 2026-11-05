@@ -45,7 +45,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
+import { Checkbox, Input, Radio, SearchInput } from "@/components/ui/field";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { BulkPriceDialog } from "./bulk-price-dialog";
 import { type FromPayment, fromPayment } from "./from-payment";
@@ -180,27 +180,19 @@ export function ProductsPage() {
             <MoreMenu />
           </div>
         ) : null}
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-lg size-icon-md -translate-y-1/2 text-mute"
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            autoFocus
-            aria-label={t.products.list.searchLabel}
-            placeholder={t.products.list.searchPlaceholder}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && search.trim() !== "") {
-                event.preventDefault();
-                setOpenWhenFound(search.trim());
-              }
-            }}
-            className="pl-xxxl"
-          />
-        </div>
+        <SearchInput
+          autoFocus
+          aria-label={t.products.list.searchLabel}
+          placeholder={t.products.list.searchPlaceholder}
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && search.trim() !== "") {
+              event.preventDefault();
+              setOpenWhenFound(search.trim());
+            }
+          }}
+        />
         {canImport ? <LastImport /> : null}
         <FilterChips value={filter} onChange={setFilter} />
         {noTariffs && items.length > 0 ? (
@@ -425,8 +417,7 @@ function FilterChips({
               : "border-outline bg-canvas text-ink hover:bg-surface-pressed"
           }`}
         >
-          <input
-            type="radio"
+          <Radio
             name="products-filter"
             className="sr-only"
             checked={value === f.value}
@@ -493,8 +484,7 @@ function ProductRows({
     <div className="flex flex-col gap-sm">
       {canEdit ? (
         <label className="flex min-h-touch w-fit cursor-pointer items-center gap-md text-small text-mute">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={allSelected}
             onChange={() => onSelected(allSelected ? new Set() : new Set(items.map((p) => p.id)))}
             className="size-icon-md accent-brand"
@@ -589,8 +579,7 @@ function ProductRow({
   return (
     <div className="flex min-h-product-row items-center gap-md px-lg py-sm">
       {canEdit ? (
-        <input
-          type="checkbox"
+        <Checkbox
           aria-label={t.products.list.select(product.title)}
           checked={checked}
           onChange={onCheck}

@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@rasrochka/core": "workspace:*",
+    "@rasrochka/rules": "workspace:*",
     "@rasrochka/texts": "workspace:*",
     "@rasrochka/tokens": "workspace:*"
   },

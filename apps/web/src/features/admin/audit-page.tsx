@@ -5,13 +5,13 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { ScrollText, X } from "lucide-react";
 import { adminAuditOptions } from "@/api/adapter";
-import { ChoiceChips } from "@/components/choice-chips";
 import { Page } from "@/components/page";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button } from "@/components/ui/button";
+import { ChoiceChips } from "@/components/ui/choice-chips";
 import { AUDIT_PATH, actionLabel } from "./words";
 
 const UUID = /^[0-9a-f-]{36}$/i;

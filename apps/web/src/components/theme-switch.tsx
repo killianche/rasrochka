@@ -3,6 +3,7 @@
 // выбранный — фон brand-soft, текст brand-soft-ink, край 2 px brand.
 import { t } from "@rasrochka/texts";
 import { Monitor, Moon, Sun } from "lucide-react";
+import { Radio } from "@/components/ui/field";
 import { setThemePreference, type ThemePreference, useThemePreference } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
@@ -30,8 +31,7 @@ export function ThemeSwitch({ className }: { className?: string }) {
             "has-focus-visible:outline-2 has-focus-visible:outline-brand has-focus-visible:outline-offset-2",
           )}
         >
-          <input
-            type="radio"
+          <Radio
             name="theme"
             value={value}
             checked={current === value}

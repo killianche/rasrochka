@@ -40,6 +40,7 @@ import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Checkbox, FileInput, FormFooter, Select } from "@/components/ui/field";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { productsWord } from "./words";
 
@@ -253,9 +254,8 @@ function FileStep({ onLoaded }: { onLoaded: (value: ImportDto) => void }) {
           <span className="text-body text-mute">
             {upload.isPending ? t.imports.file.checkingHint : t.imports.file.pickHint(FILE_MAX_MB)}
           </span>
-          <input
+          <FileInput
             ref={input}
-            type="file"
             accept={IMPORT_ACCEPT}
             className="sr-only"
             disabled={upload.isPending}
@@ -354,10 +354,10 @@ function ColumnsStep({
             </div>
             <label className="flex flex-col gap-xxs">
               <span className="sr-only">{t.imports.columns.selectLabel(column.header)}</span>
-              <select
+              <Select
+                className="min-w-import-column"
                 value={fields[i] ?? ""}
                 onChange={(e) => choose(i, (e.target.value || null) as ImportField | null)}
-                className="h-touch min-w-import-column rounded-md border border-field-edge bg-canvas px-md text-body text-ink focus-visible:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand"
               >
                 <option value="">{t.imports.columns.skip}</option>
                 {FIELDS.map((f) => (
@@ -365,7 +365,7 @@ function ColumnsStep({
                     {FIELD_LABEL[f]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           </li>
         ))}
@@ -509,7 +509,7 @@ function CheckStep({
         </Card>
       ) : null}
       {/* Внизу — только главное действие: на телефоне панель не закрывает экран. */}
-      <div className="sticky bottom-(--bottom-bar) z-10 -mx-lg flex flex-wrap items-center justify-end gap-md border-t border-hairline bg-canvas px-lg py-md sm:-mx-xxl sm:px-xxl">
+      <FormFooter always className="flex-row flex-wrap items-center justify-end gap-md">
         <div className="flex w-full flex-col items-stretch gap-xxs sm:w-auto sm:items-end">
           <Button
             disabled={ready <= 0 || apply.isPending}
@@ -529,7 +529,7 @@ function CheckStep({
             <FormAlert>{failureText(apply.error, 0) ?? t.imports.check.failed}</FormAlert>
           ) : null}
         </div>
-      </div>
+      </FormFooter>
     </>
   );
 }
@@ -564,8 +564,7 @@ function Confirm({
 }) {
   return (
     <label className="flex min-h-touch w-fit cursor-pointer items-center gap-md text-body">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
         className="size-icon-md shrink-0 accent-brand"

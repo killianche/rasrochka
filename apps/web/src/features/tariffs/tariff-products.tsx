@@ -5,12 +5,12 @@
 import { formatRub } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Plus, Search, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { productsQueryOptions, type TariffProduct } from "@/api/adapter";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/field";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 
 export function TariffProducts({
@@ -97,23 +97,15 @@ export function TariffProducts({
   return (
     <div className="flex flex-col gap-md">
       <p className="text-small text-mute">{t.tariffs.products.lead}</p>
-      <div className="relative">
-        <Search
-          className="pointer-events-none absolute top-1/2 left-lg size-icon-md -translate-y-1/2 text-mute"
-          aria-hidden="true"
-        />
-        <Input
-          id="products"
-          type="search"
-          aria-label={t.tariffs.products.searchLabel}
-          placeholder={t.tariffs.products.searchPlaceholder}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby="tariff-products-message"
-          className="pl-xxxl"
-        />
-      </div>
+      <SearchInput
+        id="products"
+        aria-label={t.tariffs.products.searchLabel}
+        placeholder={t.tariffs.products.searchPlaceholder}
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby="tariff-products-message"
+      />
       {results}
       <div className="flex flex-col gap-xs">
         <div id="tariff-products-message">

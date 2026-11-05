@@ -15,9 +15,10 @@ import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Chip } from "../components/Chip";
 import { ChoiceList } from "../components/ChoiceList";
+import { DateField, Select, Stepper } from "../components/FormFields";
 import { Icon } from "../components/Icon";
 import { Initials } from "../components/Initials";
-import { Input } from "../components/Input";
+import { Input, TextArea } from "../components/Input";
 import {
   Bell,
   ChevronRight,
@@ -551,6 +552,10 @@ function Fields() {
   const [down, setDown] = useState(`10${NB}000${NB}₽`);
   const [phone, setPhone] = useState("+7 (928) 123-45");
   const [query, setQuery] = useState("");
+  const [reason, setReason] = useState<"hardship" | "goodwill">("hardship");
+  const [due, setDue] = useState("2026-12-05");
+  const [count, setCount] = useState(2);
+  const [note, setNote] = useState("");
   return (
     <Section title="Поля" gap={space.lg}>
       <Input
@@ -570,6 +575,26 @@ function Fields() {
         error="Номер неполный: нужно 10 цифр после +7"
       />
       <SearchField value={query} onChangeText={setQuery} placeholder="Имя, телефон или товар" />
+      <Select
+        label="Причина"
+        value={reason}
+        onChange={setReason}
+        options={[
+          { value: "hardship", label: "Трудности у клиента" },
+          { value: "goodwill", label: "По доброй воле магазина" },
+        ]}
+      />
+      <DateField label="Первая новая дата" value={due} onChange={setDue} />
+      <Stepper
+        label="Сколько платежей"
+        value={count}
+        onChange={setCount}
+        min={1}
+        max={12}
+        decreaseLabel="Меньше платежей"
+        increaseLabel="Больше платежей"
+      />
+      <TextArea label="Подробнее" value={note} onChangeText={setNote} />
     </Section>
   );
 }
