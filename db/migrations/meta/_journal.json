@@ -281,6 +281,13 @@
       "when": 1793854668237,
       "tag": "0039_account_deletion_review",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1793855268237,
+      "tag": "0040_balance_guard_scale",
+      "breakpoints": true
     }
   ]
 }

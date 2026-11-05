@@ -416,6 +416,48 @@ describe("деньги сходятся везде", () => {
     expect(n.rows[0]?.n).toBe(1);
   });
 
+  it("сверка на коммите (ревью цикла 9): каждый договор транзакции — раз, следующая транзакция сеанса — снова", async () => {
+    const a = await deal();
+    const b = await deal();
+    await t.adminPool.query("create table if not exists public.test_balance_calls (id uuid)");
+    const { rows } = await t.adminPool.query<{ def: string }>(
+      "select pg_get_functiondef('public.app_contract_balance_check(uuid)'::regprocedure) as def",
+    );
+    const original = rows[0]?.def as string;
+    await t.adminPool.query(
+      original.replace(
+        /begin\s+select \* into c/,
+        "begin\n  insert into public.test_balance_calls values (p_contract);\n  select * into c",
+      ),
+    );
+    const c = await t.adminPool.connect();
+    const touch = async () => {
+      await c.query("begin");
+      // Каждая строка графика обоих договоров — событие сверки.
+      await c.query(
+        "update installments set amount = amount where contract_id = any ($1::uuid[])",
+        [[a.id, b.id]],
+      );
+      await c.query("update contracts set updated_at = updated_at where id = any ($1::uuid[])", [
+        [a.id, b.id],
+      ]);
+      await c.query("commit");
+    };
+    try {
+      await touch();
+      await touch();
+    } finally {
+      c.release();
+      await t.adminPool.query(original);
+    }
+    const n = await t.adminPool.query<{ id: string; n: number }>(
+      "select id, count(*)::int as n from public.test_balance_calls where id = any ($1::uuid[]) group by id",
+      [[a.id, b.id]],
+    );
+    // Два оператора в транзакции, сверка на коммите — по разу на договор; две транзакции — два.
+    expect(Object.fromEntries(n.rows.map((r) => [r.id, r.n]))).toEqual({ [a.id]: 2, [b.id]: 2 });
+  });
+
   it("любая последовательность операций: числа сходятся во всех местах (property)", async () => {
     const op = fc.oneof(
       fc.record({ k: fc.constant("pay" as const), part: fc.integer({ min: 1, max: 100 }) }),
