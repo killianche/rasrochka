@@ -343,7 +343,7 @@ async function uiCheck(contractId: string, step: string, shots: boolean): Promis
     overdue: want.overdue === null ? null : text.includes(want.overdue),
   });
   const out: Json = {};
-  const slug = step.replace(/[^a-z0-9]+/gi, "-");
+  const slug = step.split(".")[0] ?? step;
   const pages: [string, Page, string, string][] = [
     ["клиент: главная", ui.client, `${C}/`, "Рассрочки"],
     ["клиент: договор", ui.client, `${C}/contract/${contractId}`, "Осталось"],
@@ -356,7 +356,7 @@ async function uiCheck(contractId: string, step: string, shots: boolean): Promis
       p,
       url,
       wait,
-      shots ? `review9-recon-${slug}-${name.replace(/[^a-zа-я]+/gi, "-")}` : undefined,
+      shots ? `review9-recon-${slug}-${name.replace(/[^a-zа-яё]+/gi, "-")}` : undefined,
     );
     out[name] = has(text);
   }

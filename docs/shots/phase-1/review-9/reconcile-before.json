@@ -1,0 +1,2092 @@
+{
+ "today": "2026-11-05",
+ "steps": [
+  {
+   "step": "1. взнос",
+   "contract": "А-000003",
+   "snap": {
+    "card": {
+     "remaining": 9387788,
+     "overdue": 0,
+     "nextDate": "2026-12-05",
+     "nextKop": 1341200,
+     "paid": 2111111,
+     "waived": 0
+    },
+    "cardRowsPaid": "2111111",
+    "cardStatus": "active",
+    "cardTotal": "11498899",
+    "list": {
+     "remaining": 9387788,
+     "overdue": 0,
+     "nextDate": "2026-12-05",
+     "nextKop": 1341200,
+     "paid": null,
+     "waived": null
+    },
+    "today": "нет строки (не просрочен и не сегодня)",
+    "reminder": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": 1341200,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». Напоминаю про платёж по рассрочке: 13 412 ₽ до 5 декабря. График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 9387788,
+     "overdue": 0,
+     "nextDate": "2026-12-05",
+     "nextKop": 1341200,
+     "paid": 0,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":26270088,\"overdueKop\":0,\"overdueDays\":0,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 9387788,
+     "overdue": 0,
+     "nextDate": "2026-12-05",
+     "nextKop": 1341200,
+     "paid": 0,
+     "waived": 0
+    },
+    "buyerInstallmentsTotal": "9387788",
+    "buyerPricesTotal": "11498899",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": "2026-12-05",
+     "nextKop": 1341200,
+     "paid": 2111111,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 9387788,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 9387788,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 2111111,
+     "waived": 0
+    },
+    "dbRowsOpen": "9387788",
+    "dbStatus": "active",
+    "pdfKind": "contract_pdf",
+    "pdf": {
+     "remaining": 9387788,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "сходится"
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": true,
+     "overdue": null
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: список": {
+     "remaining": true,
+     "overdue": null
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": null
+    }
+   },
+   "notes": []
+  },
+  {
+   "step": "2а. платёж 1 вовремя",
+   "contract": "А-000003",
+   "snap": {
+    "card": {
+     "remaining": 8046588,
+     "overdue": 0,
+     "nextDate": "2027-01-05",
+     "nextKop": 1341200,
+     "paid": 3452311,
+     "waived": 0
+    },
+    "cardRowsPaid": "3452311",
+    "cardStatus": "active",
+    "cardTotal": "11498899",
+    "list": {
+     "remaining": 8046588,
+     "overdue": 0,
+     "nextDate": "2027-01-05",
+     "nextKop": 1341200,
+     "paid": null,
+     "waived": null
+    },
+    "today": "нет строки (не просрочен и не сегодня)",
+    "reminder": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": 1341200,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». Напоминаю про платёж по рассрочке: 13 412 ₽ до 5 января. График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 8046588,
+     "overdue": 0,
+     "nextDate": "2027-01-05",
+     "nextKop": 1341200,
+     "paid": 1341200,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":24928888,\"overdueKop\":0,\"overdueDays\":0,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 8046588,
+     "overdue": 0,
+     "nextDate": "2027-01-05",
+     "nextKop": 1341200,
+     "paid": 1341200,
+     "waived": 0
+    },
+    "buyerInstallmentsTotal": "9387788",
+    "buyerPricesTotal": "11498899",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": "2027-01-05",
+     "nextKop": 1341200,
+     "paid": 3452311,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 8046588,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 8046588,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 3452311,
+     "waived": 0
+    },
+    "dbRowsOpen": "8046588",
+    "dbStatus": "active",
+    "pdfKind": "contract_pdf",
+    "pdf": {
+     "remaining": -1,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "сходится"
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": true,
+     "overdue": null
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: список": {
+     "remaining": true,
+     "overdue": null
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": null
+    }
+   },
+   "notes": []
+  },
+  {
+   "step": "2б. платёж 2 вовремя",
+   "contract": "А-000003",
+   "snap": {
+    "card": {
+     "remaining": 6705388,
+     "overdue": 0,
+     "nextDate": "2027-02-05",
+     "nextKop": 1341200,
+     "paid": 4793511,
+     "waived": 0
+    },
+    "cardRowsPaid": "4793511",
+    "cardStatus": "active",
+    "cardTotal": "11498899",
+    "list": {
+     "remaining": 6705388,
+     "overdue": 0,
+     "nextDate": "2027-02-05",
+     "nextKop": 1341200,
+     "paid": null,
+     "waived": null
+    },
+    "today": "нет строки (не просрочен и не сегодня)",
+    "reminder": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": 1341200,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». Напоминаю про платёж по рассрочке: 13 412 ₽ до 5 февраля. График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 6705388,
+     "overdue": 0,
+     "nextDate": "2027-02-05",
+     "nextKop": 1341200,
+     "paid": 2682400,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":23587688,\"overdueKop\":0,\"overdueDays\":0,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 6705388,
+     "overdue": 0,
+     "nextDate": "2027-02-05",
+     "nextKop": 1341200,
+     "paid": 2682400,
+     "waived": 0
+    },
+    "buyerInstallmentsTotal": "9387788",
+    "buyerPricesTotal": "11498899",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": "2027-02-05",
+     "nextKop": 1341200,
+     "paid": 4793511,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 6705388,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 6705388,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 4793511,
+     "waived": 0
+    },
+    "dbRowsOpen": "6705388",
+    "dbStatus": "active",
+    "pdfKind": "contract_pdf",
+    "pdf": {
+     "remaining": -1,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "сходится"
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": true,
+     "overdue": null
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: список": {
+     "remaining": true,
+     "overdue": null
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": null
+    }
+   },
+   "notes": []
+  },
+  {
+   "step": "3а. просрочка 10 дней",
+   "contract": "А-000003",
+   "snap": {
+    "card": {
+     "remaining": 6705388,
+     "overdue": 1341200,
+     "nextDate": "2026-10-26",
+     "nextKop": 1341200,
+     "paid": 4793511,
+     "waived": 0
+    },
+    "cardRowsPaid": "4793511",
+    "cardStatus": "active",
+    "cardTotal": "11498899",
+    "list": {
+     "remaining": 6705388,
+     "overdue": 1341200,
+     "nextDate": "2026-10-26",
+     "nextKop": 1341200,
+     "paid": null,
+     "waived": null
+    },
+    "today": {
+     "remaining": 6705388,
+     "overdue": 1341200,
+     "nextDate": "2026-10-26",
+     "nextKop": 1341200,
+     "paid": null,
+     "waived": null
+    },
+    "reminder": {
+     "remaining": null,
+     "overdue": 1341200,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». По рассрочке ждём платёж 13 412 ₽ — срок был 26 октября. График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 6705388,
+     "overdue": 1341200,
+     "nextDate": "2026-10-26",
+     "nextKop": 1341200,
+     "paid": 2682400,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":23587688,\"overdueKop\":1341200,\"overdueDays\":10,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 6705388,
+     "overdue": 1341200,
+     "nextDate": "2026-10-26",
+     "nextKop": 1341200,
+     "paid": 2682400,
+     "waived": 0
+    },
+    "buyerInstallmentsTotal": "9387788",
+    "buyerPricesTotal": "11498899",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": "2026-10-26",
+     "nextKop": 1341200,
+     "paid": 4793511,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 6705388,
+     "overdue": 1341200,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 6705388,
+     "overdue": 1341200,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 4793511,
+     "waived": 0
+    },
+    "dbRowsOpen": "6705388",
+    "dbStatus": "active",
+    "pdfKind": "contract_pdf",
+    "pdf": {
+     "remaining": -1,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "сходится"
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": true,
+     "overdue": true
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": true
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": true
+    },
+    "кабинет: список": {
+     "remaining": true,
+     "overdue": true
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": true
+    }
+   },
+   "notes": []
+  },
+  {
+   "step": "3б. частичный платёж",
+   "contract": "А-000003",
+   "snap": {
+    "card": {
+     "remaining": 6034787,
+     "overdue": 670599,
+     "nextDate": "2026-10-26",
+     "nextKop": 670599,
+     "paid": 5464112,
+     "waived": 0
+    },
+    "cardRowsPaid": "5464112",
+    "cardStatus": "active",
+    "cardTotal": "11498899",
+    "list": {
+     "remaining": 6034787,
+     "overdue": 670599,
+     "nextDate": "2026-10-26",
+     "nextKop": 670599,
+     "paid": null,
+     "waived": null
+    },
+    "today": {
+     "remaining": 6034787,
+     "overdue": 670599,
+     "nextDate": "2026-10-26",
+     "nextKop": 670599,
+     "paid": null,
+     "waived": null
+    },
+    "reminder": {
+     "remaining": null,
+     "overdue": 670599,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». По рассрочке ждём платёж 6 705,99 ₽ — срок был 26 октября. График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 6034787,
+     "overdue": 670599,
+     "nextDate": "2026-10-26",
+     "nextKop": 670599,
+     "paid": 3353001,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":22917087,\"overdueKop\":670599,\"overdueDays\":10,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 6034787,
+     "overdue": 670599,
+     "nextDate": "2026-10-26",
+     "nextKop": 670599,
+     "paid": 3353001,
+     "waived": 0
+    },
+    "buyerInstallmentsTotal": "9387788",
+    "buyerPricesTotal": "11498899",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": "2026-10-26",
+     "nextKop": 670599,
+     "paid": 5464112,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 6034787,
+     "overdue": 670599,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 6034787,
+     "overdue": 670599,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 5464112,
+     "waived": 0
+    },
+    "dbRowsOpen": "6034787",
+    "dbStatus": "active",
+    "pdfKind": "contract_pdf",
+    "pdf": {
+     "remaining": -1,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "сходится"
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": true,
+     "overdue": true
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": true
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": true
+    },
+    "кабинет: список": {
+     "remaining": true,
+     "overdue": true
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": true
+    }
+   },
+   "notes": []
+  },
+  {
+   "step": "4а. ошибочный платёж 1 234,56",
+   "contract": "А-000003",
+   "snap": {
+    "card": {
+     "remaining": 5911331,
+     "overdue": 547143,
+     "nextDate": "2026-10-26",
+     "nextKop": 547143,
+     "paid": 5587568,
+     "waived": 0
+    },
+    "cardRowsPaid": "5587568",
+    "cardStatus": "active",
+    "cardTotal": "11498899",
+    "list": {
+     "remaining": 5911331,
+     "overdue": 547143,
+     "nextDate": "2026-10-26",
+     "nextKop": 547143,
+     "paid": null,
+     "waived": null
+    },
+    "today": {
+     "remaining": 5911331,
+     "overdue": 547143,
+     "nextDate": "2026-10-26",
+     "nextKop": 547143,
+     "paid": null,
+     "waived": null
+    },
+    "reminder": {
+     "remaining": null,
+     "overdue": 547143,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». По рассрочке ждём платёж 5 471,43 ₽ — срок был 26 октября. График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 5911331,
+     "overdue": 547143,
+     "nextDate": "2026-10-26",
+     "nextKop": 547143,
+     "paid": 3476457,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":22793631,\"overdueKop\":547143,\"overdueDays\":10,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 5911331,
+     "overdue": 547143,
+     "nextDate": "2026-10-26",
+     "nextKop": 547143,
+     "paid": 3476457,
+     "waived": 0
+    },
+    "buyerInstallmentsTotal": "9387788",
+    "buyerPricesTotal": "11498899",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": "2026-10-26",
+     "nextKop": 547143,
+     "paid": 5587568,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 5911331,
+     "overdue": 547143,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 5911331,
+     "overdue": 547143,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 5587568,
+     "waived": 0
+    },
+    "dbRowsOpen": "5911331",
+    "dbStatus": "active",
+    "pdfKind": "contract_pdf",
+    "pdf": {
+     "remaining": -1,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "сходится"
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": true,
+     "overdue": true
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": true
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": true
+    },
+    "кабинет: список": {
+     "remaining": true,
+     "overdue": true
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": true
+    }
+   },
+   "notes": []
+  },
+  {
+   "step": "4б. сторно ошибочного",
+   "contract": "А-000003",
+   "snap": {
+    "card": {
+     "remaining": 6034787,
+     "overdue": 670599,
+     "nextDate": "2026-10-26",
+     "nextKop": 670599,
+     "paid": 5464112,
+     "waived": 0
+    },
+    "cardRowsPaid": "5464112",
+    "cardStatus": "active",
+    "cardTotal": "11498899",
+    "list": {
+     "remaining": 6034787,
+     "overdue": 670599,
+     "nextDate": "2026-10-26",
+     "nextKop": 670599,
+     "paid": null,
+     "waived": null
+    },
+    "today": {
+     "remaining": 6034787,
+     "overdue": 670599,
+     "nextDate": "2026-10-26",
+     "nextKop": 670599,
+     "paid": null,
+     "waived": null
+    },
+    "reminder": {
+     "remaining": null,
+     "overdue": 670599,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». По рассрочке ждём платёж 6 705,99 ₽ — срок был 26 октября. График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 6034787,
+     "overdue": 670599,
+     "nextDate": "2026-10-26",
+     "nextKop": 670599,
+     "paid": 3353001,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":22917087,\"overdueKop\":670599,\"overdueDays\":10,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 6034787,
+     "overdue": 670599,
+     "nextDate": "2026-10-26",
+     "nextKop": 670599,
+     "paid": 3353001,
+     "waived": 0
+    },
+    "buyerInstallmentsTotal": "9387788",
+    "buyerPricesTotal": "11498899",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": "2026-10-26",
+     "nextKop": 670599,
+     "paid": 5464112,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 6034787,
+     "overdue": 670599,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 6034787,
+     "overdue": 670599,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 5464112,
+     "waived": 0
+    },
+    "dbRowsOpen": "6034787",
+    "dbStatus": "active",
+    "pdfKind": "contract_pdf",
+    "pdf": {
+     "remaining": -1,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "сходится"
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": true,
+     "overdue": true
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": true
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": true
+    },
+    "кабинет: список": {
+     "remaining": true,
+     "overdue": true
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": true
+    }
+   },
+   "notes": []
+  },
+  {
+   "step": "5. отсрочка",
+   "contract": "А-000003",
+   "snap": {
+    "card": {
+     "remaining": 6034787,
+     "overdue": 0,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": 5464112,
+     "waived": 0
+    },
+    "cardRowsPaid": "5464112",
+    "cardStatus": "active",
+    "cardTotal": "11498899",
+    "list": {
+     "remaining": 6034787,
+     "overdue": 0,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": null,
+     "waived": null
+    },
+    "today": "нет строки (не просрочен и не сегодня)",
+    "reminder": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": 1010000,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». Напоминаю про платёж по рассрочке: 10 100 ₽ до 10 декабря. График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 6034787,
+     "overdue": 0,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": 3353001,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":22917087,\"overdueKop\":0,\"overdueDays\":0,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 6034787,
+     "overdue": 0,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": 3353001,
+     "waived": 0
+    },
+    "buyerInstallmentsTotal": "9387788",
+    "buyerPricesTotal": "11498899",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": 5464112,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 6034787,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 6034787,
+     "overdue": 670599,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 5464112,
+     "waived": 0
+    },
+    "dbRowsOpen": "12069574",
+    "dbStatus": "active",
+    "pdfKind": "schedule_pdf",
+    "pdf": {
+     "remaining": 6034787,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "сходится"
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": true,
+     "overdue": null
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: список": {
+     "remaining": true,
+     "overdue": null
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": null
+    }
+   },
+   "notes": [
+    "предпросмотр: было 60 347,87 ₽, станет 60 347,87 ₽, долг меньше на 0 ₽"
+   ]
+  },
+  {
+   "step": "6. «трудно платить»",
+   "contract": "А-000003",
+   "snap": {
+    "card": {
+     "remaining": 6034787,
+     "overdue": 0,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": 5464112,
+     "waived": 0
+    },
+    "cardRowsPaid": "5464112",
+    "cardStatus": "active",
+    "cardTotal": "11498899",
+    "list": {
+     "remaining": 6034787,
+     "overdue": 0,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": null,
+     "waived": null
+    },
+    "today": "нет строки (не просрочен и не сегодня)",
+    "reminder": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": 1010000,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». Напоминаю про платёж по рассрочке: 10 100 ₽ до 10 декабря. График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 6034787,
+     "overdue": 0,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": 3353001,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":22917087,\"overdueKop\":0,\"overdueDays\":0,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 6034787,
+     "overdue": 0,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": 3353001,
+     "waived": 0
+    },
+    "buyerInstallmentsTotal": "9387788",
+    "buyerPricesTotal": "11498899",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": 5464112,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 6034787,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 6034787,
+     "overdue": 670599,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 5464112,
+     "waived": 0
+    },
+    "dbRowsOpen": "12069574",
+    "dbStatus": "active",
+    "pdfKind": "schedule_pdf",
+    "pdf": {
+     "remaining": 6034787,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "сходится"
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": true,
+     "overdue": null
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: список": {
+     "remaining": true,
+     "overdue": null
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": null
+    }
+   },
+   "notes": []
+  },
+  {
+   "step": "7. простить 1 111,11",
+   "contract": "А-000003",
+   "snap": {
+    "card": {
+     "remaining": 5923676,
+     "overdue": 0,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": 5464112,
+     "waived": 111111
+    },
+    "cardRowsPaid": "5464112",
+    "cardStatus": "active",
+    "cardTotal": "11498899",
+    "list": {
+     "remaining": 5923676,
+     "overdue": 0,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": null,
+     "waived": null
+    },
+    "today": "нет строки (не просрочен и не сегодня)",
+    "reminder": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": 1010000,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». Напоминаю про платёж по рассрочке: 10 100 ₽ до 10 декабря. График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 5923676,
+     "overdue": 0,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": 3464112,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":22805976,\"overdueKop\":0,\"overdueDays\":0,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 5923676,
+     "overdue": 0,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": 3464112,
+     "waived": 111111
+    },
+    "buyerInstallmentsTotal": "9387788",
+    "buyerPricesTotal": "11498899",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": 5464112,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 5923676,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 5923676,
+     "overdue": 670599,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 5464112,
+     "waived": 111111
+    },
+    "dbRowsOpen": "11958463",
+    "dbStatus": "active",
+    "pdfKind": "schedule_pdf",
+    "pdf": {
+     "remaining": 5923676,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "сходится"
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": true,
+     "overdue": null
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: список": {
+     "remaining": true,
+     "overdue": null
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": null
+    }
+   },
+   "notes": [
+    "предпросмотр: было 60 347,87 ₽, станет 59 236,76 ₽, долг меньше на 1 111,11 ₽"
+   ]
+  },
+  {
+   "step": "8. досрочно со скидкой 500,05",
+   "contract": "А-000003",
+   "snap": {
+    "card": {
+     "remaining": 0,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 11337783,
+     "waived": 161116
+    },
+    "cardRowsPaid": "11337783",
+    "cardStatus": "completed",
+    "cardTotal": "11498899",
+    "list": {
+     "remaining": 0,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "today": "нет строки (не просрочен и не сегодня)",
+    "reminder": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": 0,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». Напоминаю про платёж по рассрочке: 0 ₽ до . График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 0,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 9387788,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":16882300,\"overdueKop\":0,\"overdueDays\":0,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 0,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 9387788,
+     "waived": 161116
+    },
+    "buyerInstallmentsTotal": "9387788",
+    "buyerPricesTotal": "11498899",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 11337783,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 0,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 0,
+     "overdue": 670599,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 11337783,
+     "waived": 161116
+    },
+    "dbRowsOpen": "6034787",
+    "dbStatus": "completed",
+    "pdfKind": "schedule_pdf",
+    "pdf": {
+     "remaining": -1,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "сходится"
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": true,
+     "overdue": null
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: список": {
+     "remaining": false,
+     "overdue": null
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": null
+    }
+   },
+   "notes": [
+    "предпросмотр: было 59 236,76 ₽, станет 0 ₽, долг меньше на 500,05 ₽, платит 58 736,71 ₽"
+   ]
+  },
+  {
+   "step": "9. сторно после досрочки",
+   "contract": "А-000003",
+   "snap": {
+    "card": {
+     "remaining": 5873671,
+     "overdue": 0,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": 5464112,
+     "waived": 161116
+    },
+    "cardRowsPaid": "5464112",
+    "cardStatus": "active",
+    "cardTotal": "11498899",
+    "list": {
+     "remaining": 5873671,
+     "overdue": 0,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": null,
+     "waived": null
+    },
+    "today": "нет строки (не просрочен и не сегодня)",
+    "reminder": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": 1010000,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». Напоминаю про платёж по рассрочке: 10 100 ₽ до 10 декабря. График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 5873671,
+     "overdue": 0,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": 3514117,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":22755971,\"overdueKop\":0,\"overdueDays\":0,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 5873671,
+     "overdue": 0,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": 3514117,
+     "waived": 161116
+    },
+    "buyerInstallmentsTotal": "9387788",
+    "buyerPricesTotal": "11498899",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": "2026-12-10",
+     "nextKop": 1010000,
+     "paid": 5464112,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 5873671,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 5873671,
+     "overdue": 670599,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 5464112,
+     "waived": 161116
+    },
+    "dbRowsOpen": "11908458",
+    "dbStatus": "active",
+    "pdfKind": "schedule_pdf",
+    "pdf": {
+     "remaining": -1,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "сходится"
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": true,
+     "overdue": null
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: список": {
+     "remaining": true,
+     "overdue": null
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": null
+    }
+   },
+   "notes": [
+    "сторно после досрочки: ответ 200  "
+   ]
+  },
+  {
+   "step": "B1. взнос",
+   "contract": "А-000004",
+   "snap": {
+    "card": {
+     "remaining": 1056066,
+     "overdue": 0,
+     "nextDate": "2026-12-05",
+     "nextKop": 211300,
+     "paid": 300001,
+     "waived": 0
+    },
+    "cardRowsPaid": "300001",
+    "cardStatus": "active",
+    "cardTotal": "1356067",
+    "list": {
+     "remaining": 1056066,
+     "overdue": 0,
+     "nextDate": "2026-12-05",
+     "nextKop": 211300,
+     "paid": null,
+     "waived": null
+    },
+    "today": "нет строки (не просрочен и не сегодня)",
+    "reminder": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": 211300,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». Напоминаю про платёж по рассрочке: 2 113 ₽ до 5 декабря. График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 1056066,
+     "overdue": 0,
+     "nextDate": "2026-12-05",
+     "nextKop": 211300,
+     "paid": 0,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":23812037,\"overdueKop\":0,\"overdueDays\":0,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 1056066,
+     "overdue": 0,
+     "nextDate": "2026-12-05",
+     "nextKop": 211300,
+     "paid": 0,
+     "waived": 0
+    },
+    "buyerInstallmentsTotal": "1056066",
+    "buyerPricesTotal": "1356067",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": "2026-12-05",
+     "nextKop": 211300,
+     "paid": 300001,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 1056066,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 1056066,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 300001,
+     "waived": 0
+    },
+    "dbRowsOpen": "1056066",
+    "dbStatus": "active",
+    "pdfKind": "contract_pdf",
+    "pdf": {
+     "remaining": 1056066,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "сходится"
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": true,
+     "overdue": null
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: список": {
+     "remaining": true,
+     "overdue": null
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": null
+    }
+   },
+   "notes": []
+  },
+  {
+   "step": "B2. платёж 1",
+   "contract": "А-000004",
+   "snap": {
+    "card": {
+     "remaining": 844766,
+     "overdue": 0,
+     "nextDate": "2027-01-05",
+     "nextKop": 211300,
+     "paid": 511301,
+     "waived": 0
+    },
+    "cardRowsPaid": "511301",
+    "cardStatus": "active",
+    "cardTotal": "1356067",
+    "list": {
+     "remaining": 844766,
+     "overdue": 0,
+     "nextDate": "2027-01-05",
+     "nextKop": 211300,
+     "paid": null,
+     "waived": null
+    },
+    "today": "нет строки (не просрочен и не сегодня)",
+    "reminder": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": 211300,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». Напоминаю про платёж по рассрочке: 2 113 ₽ до 5 января. График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 844766,
+     "overdue": 0,
+     "nextDate": "2027-01-05",
+     "nextKop": 211300,
+     "paid": 211300,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":23600737,\"overdueKop\":0,\"overdueDays\":0,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 844766,
+     "overdue": 0,
+     "nextDate": "2027-01-05",
+     "nextKop": 211300,
+     "paid": 211300,
+     "waived": 0
+    },
+    "buyerInstallmentsTotal": "1056066",
+    "buyerPricesTotal": "1356067",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": "2027-01-05",
+     "nextKop": 211300,
+     "paid": 511301,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 844766,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 844766,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 511301,
+     "waived": 0
+    },
+    "dbRowsOpen": "844766",
+    "dbStatus": "active",
+    "pdfKind": "contract_pdf",
+    "pdf": {
+     "remaining": -1,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "сходится"
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": true,
+     "overdue": null
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: список": {
+     "remaining": true,
+     "overdue": null
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": null
+    }
+   },
+   "notes": []
+  },
+  {
+   "step": "B3. частичный возврат 1 000,01",
+   "contract": "А-000004",
+   "snap": {
+    "card": {
+     "remaining": 744765,
+     "overdue": 0,
+     "nextDate": "2027-01-05",
+     "nextKop": 211300,
+     "paid": 511301,
+     "waived": 100001
+    },
+    "cardRowsPaid": "511301",
+    "cardStatus": "active",
+    "cardTotal": "1356067",
+    "list": {
+     "remaining": 744765,
+     "overdue": 0,
+     "nextDate": "2027-01-05",
+     "nextKop": 211300,
+     "paid": null,
+     "waived": null
+    },
+    "today": "нет строки (не просрочен и не сегодня)",
+    "reminder": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": 211300,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». Напоминаю про платёж по рассрочке: 2 113 ₽ до 5 января. График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 744765,
+     "overdue": 0,
+     "nextDate": "2027-01-05",
+     "nextKop": 211300,
+     "paid": 311301,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":23500736,\"overdueKop\":0,\"overdueDays\":0,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 744765,
+     "overdue": 0,
+     "nextDate": "2027-01-05",
+     "nextKop": 211300,
+     "paid": 311301,
+     "waived": 100001
+    },
+    "buyerInstallmentsTotal": "1056066",
+    "buyerPricesTotal": "1356067",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": "2027-01-05",
+     "nextKop": 211300,
+     "paid": 511301,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 744765,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 744765,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 511301,
+     "waived": 100001
+    },
+    "dbRowsOpen": "744765",
+    "dbStatus": "active",
+    "pdfKind": "schedule_pdf",
+    "pdf": {
+     "remaining": 744765,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "сходится"
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": true,
+     "overdue": null
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: список": {
+     "remaining": true,
+     "overdue": null
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": null
+    }
+   },
+   "notes": [
+    "предпросмотр: было 8 447,66 ₽, станет 7 447,65 ₽, долг меньше на 1 000,01 ₽"
+   ]
+  },
+  {
+   "step": "B4. полный возврат",
+   "contract": "А-000004",
+   "snap": {
+    "card": {
+     "remaining": 0,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 511301,
+     "waived": 844766
+    },
+    "cardRowsPaid": "511301",
+    "cardStatus": "returned",
+    "cardTotal": "1356067",
+    "list": {
+     "remaining": 0,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "today": "нет строки (не просрочен и не сегодня)",
+    "reminder": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": 0,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». Напоминаю про платёж по рассрочке: 0 ₽ до . График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 0,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 1056066,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":22755971,\"overdueKop\":0,\"overdueDays\":0,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 0,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 1056066,
+     "waived": 844766
+    },
+    "buyerInstallmentsTotal": "1056066",
+    "buyerPricesTotal": "1356067",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 511301,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 0,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 0,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 511301,
+     "waived": 844766
+    },
+    "dbRowsOpen": "0",
+    "dbStatus": "returned",
+    "pdfKind": "schedule_pdf",
+    "pdf": {
+     "remaining": -1,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "сходится"
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": true,
+     "overdue": null
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: список": {
+     "remaining": false,
+     "overdue": null
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": null
+    }
+   },
+   "notes": [
+    "предпросмотр: было 7 447,65 ₽, станет 0 ₽, долг меньше на 7 447,65 ₽"
+   ]
+  },
+  {
+   "step": "C1. взнос",
+   "contract": "А-000005",
+   "snap": {
+    "card": {
+     "remaining": 502244,
+     "overdue": 0,
+     "nextDate": "2026-12-05",
+     "nextKop": 100500,
+     "paid": 111111,
+     "waived": 0
+    },
+    "cardRowsPaid": "111111",
+    "cardStatus": "active",
+    "cardTotal": "613355",
+    "list": {
+     "remaining": 502244,
+     "overdue": 0,
+     "nextDate": "2026-12-05",
+     "nextKop": 100500,
+     "paid": null,
+     "waived": null
+    },
+    "today": "нет строки (не просрочен и не сегодня)",
+    "reminder": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": 100500,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». Напоминаю про платёж по рассрочке: 1 005 ₽ до 5 декабря. График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 502244,
+     "overdue": 0,
+     "nextDate": "2026-12-05",
+     "nextKop": 100500,
+     "paid": 0,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":23258215,\"overdueKop\":0,\"overdueDays\":0,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 502244,
+     "overdue": 0,
+     "nextDate": "2026-12-05",
+     "nextKop": 100500,
+     "paid": 0,
+     "waived": 0
+    },
+    "buyerInstallmentsTotal": "502244",
+    "buyerPricesTotal": "613355",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": "2026-12-05",
+     "nextKop": 100500,
+     "paid": 111111,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 502244,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 502244,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 111111,
+     "waived": 0
+    },
+    "dbRowsOpen": "502244",
+    "dbStatus": "active",
+    "pdfKind": "contract_pdf",
+    "pdf": {
+     "remaining": 502244,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "сходится"
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": true,
+     "overdue": null
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: список": {
+     "remaining": true,
+     "overdue": null
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": null
+    }
+   },
+   "notes": []
+  },
+  {
+   "step": "C2. отмена",
+   "contract": "А-000005",
+   "snap": {
+    "card": {
+     "remaining": 502244,
+     "overdue": 0,
+     "nextDate": "2026-12-05",
+     "nextKop": 100500,
+     "paid": 0,
+     "waived": 0
+    },
+    "cardRowsPaid": "111111",
+    "cardStatus": "cancelled",
+    "cardTotal": "613355",
+    "list": {
+     "remaining": 502244,
+     "overdue": 0,
+     "nextDate": "2026-12-05",
+     "nextKop": 100500,
+     "paid": null,
+     "waived": null
+    },
+    "today": "нет строки (не просрочен и не сегодня)",
+    "reminder": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": 100500,
+     "paid": null,
+     "waived": null
+    },
+    "reminderText": "Здравствуйте, Ислам! Это Магомед Цороев, «Мебель Магас». Напоминаю про платёж по рассрочке: 1 005 ₽ до 5 декабря. График и как оплатить — в приложении: https://rasrochka-klient.217-177-75-68.sslip.io Если сейчас трудно — напишите, договоримся. Сумма долга не изменится.",
+    "buyerList": {
+     "remaining": 502244,
+     "overdue": 0,
+     "nextDate": "2026-12-05",
+     "nextKop": 100500,
+     "paid": 0,
+     "waived": null
+    },
+    "buyerSummary": "{\"remainingKop\":22755971,\"overdueKop\":0,\"overdueDays\":0,\"pendingKop\":0,\"next\":{\"contractId\":\"108bb3e3-e2a4-467c-b2c7-83d3c8669e98\",\"number\":\"А-000006\",\"date\":\"2026-11-05\",\"amountKop\":2020000,\"late\":false,\"store\":\"Электроника Назрань\"}}",
+    "buyerCard": {
+     "remaining": 502244,
+     "overdue": 0,
+     "nextDate": "2026-12-05",
+     "nextKop": 100500,
+     "paid": 0,
+     "waived": 0
+    },
+    "buyerInstallmentsTotal": "502244",
+    "buyerPricesTotal": "613355",
+    "buyerPayments": {
+     "remaining": null,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 0,
+     "waived": null
+    },
+    "admin": {
+     "remaining": 502244,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "db": {
+     "remaining": 502244,
+     "overdue": 0,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": 0,
+     "waived": 0
+    },
+    "dbRowsOpen": "502244",
+    "dbStatus": "cancelled",
+    "pdfKind": "contract_pdf",
+    "pdf": {
+     "remaining": 502244,
+     "overdue": null,
+     "nextDate": null,
+     "nextKop": null,
+     "paid": null,
+     "waived": null
+    },
+    "invariant": "расхождение 111111 коп."
+   },
+   "ui": {
+    "клиент: главная": {
+     "remaining": false,
+     "overdue": null
+    },
+    "клиент: договор": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: карточка": {
+     "remaining": true,
+     "overdue": null
+    },
+    "кабинет: список": {
+     "remaining": false,
+     "overdue": null
+    },
+    "админка: человек": {
+     "remaining": true,
+     "overdue": null
+    }
+   },
+   "notes": []
+  }
+ ],
+ "cash": {
+  "api": {
+   "totalKop": 11350713,
+   "reversedKop": 6108238,
+   "count": 9
+  },
+  "db": {
+   "receivedToday": 17458951,
+   "reversedToday": 6108238,
+   "confirmedStillToday": 11350713
+  }
+ },
+ "consoleErrors": []
+}
