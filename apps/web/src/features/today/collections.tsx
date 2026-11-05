@@ -92,7 +92,7 @@ function Lead({
     <div className="flex flex-col gap-xxs">
       <span className="text-small text-mute">{label}</span>
       <span className="text-title tabular">{rub(amountKop)}</span>
-      <span className="text-small text-mute tabular">{T.forecast.payments(payments)}</span>
+      <span className="text-small text-mute tabular">{t.cash.payments(payments)}</span>
     </div>
   );
 }
@@ -113,7 +113,7 @@ function Rows({
             <dt className="text-body">{r.label}</dt>
             <dd className="text-right text-body tabular">
               {rub(r.amountKop)}{" "}
-              <span className="text-small text-mute">· {T.forecast.payments(r.payments)}</span>
+              <span className="text-small text-mute">· {t.cash.payments(r.payments)}</span>
             </dd>
           </div>
         ))}

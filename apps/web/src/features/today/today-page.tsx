@@ -169,9 +169,9 @@ export function TodayPage() {
                         key={`${i}-${s.name}`}
                         className="flex items-baseline justify-between gap-md py-xxs"
                       >
-                        <dt className="text-small text-mute">{s.name ?? T.staffNoName}</dt>
-                        <dd className="text-small tabular">
-                          {T.dayTotalText(formatRub(BigInt(s.amountKop)), s.count)}
+                        <dt className="min-w-0 text-small text-mute">{s.name ?? T.staffNoName}</dt>
+                        <dd className="shrink-0 text-right text-small tabular">
+                          {`${formatRub(BigInt(s.amountKop))} · ${t.cash.payments(s.count)}`}
                         </dd>
                       </div>
                     ))}
@@ -256,7 +256,15 @@ function DueRow({
   const who = shortName(row.client);
   const amount = formatRub(BigInt(row.dueKop));
   return (
-    <li className="flex flex-col gap-md border-b border-hairline px-lg py-md last:border-b-0 sm:flex-row sm:items-center">
+    <li
+      className={
+        // В очереди три действия: в половине экрана 1440 они сжали бы имя и сумму —
+        // кнопки строкой под текстом; в «Ждём сегодня» одно действие — справа.
+        overdue
+          ? "flex flex-col gap-md border-b border-hairline px-lg py-md last:border-b-0"
+          : "flex flex-col gap-md border-b border-hairline px-lg py-md last:border-b-0 sm:flex-row sm:items-center"
+      }
+    >
       <Link
         to="/contracts/$contractId"
         params={{ contractId: row.contractId }}
@@ -278,7 +286,7 @@ function DueRow({
             .join(" · ")}
         </span>
       </Link>
-      <div className="flex flex-wrap gap-sm sm:justify-end">
+      <div className={overdue ? "flex flex-wrap gap-sm" : "flex flex-wrap gap-sm sm:justify-end"}>
         {overdue && row.client.phone ? (
           <a
             href={`tel:${row.client.phone}`}
