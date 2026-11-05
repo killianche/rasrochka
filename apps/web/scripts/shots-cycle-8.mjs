@@ -64,7 +64,6 @@ async function tap(p, sel) {
   await el.click();
 }
 const button = (n) => `::-p-aria([name="${n}"][role="button"])`;
-const link = (n) => `::-p-aria([name="${n}"][role="link"])`;
 
 try {
   // 1. Покупатель: просрочка → «трудно» → заявление.
@@ -78,7 +77,7 @@ try {
   await tap(buyer, button("Мне сейчас трудно платить"));
   await waitText(buyer, "Сумма долга не изменится");
   await shot(buyer, "review8-12-buyer-hardship-form-390");
-  await tap(buyer, "::-p-aria([name=\"Задержали зарплату или нет работы\"][role=\"radio\"])");
+  await tap(buyer, '::-p-aria([name="Задержали зарплату или нет работы"][role="radio"])');
   const field = await buyer.waitForSelector("textarea");
   await field.type("Зарплату задержали до 25-го, потом заплачу всё сразу");
   await shot(buyer, "review8-13-buyer-hardship-filled-390");
@@ -101,7 +100,8 @@ try {
     await p.goto(`${K}/today`, { waitUntil: "networkidle0" });
     await waitText(p, "Просят отсрочку");
     await shot(p, `review8-20-electronics-today-hardship-${w}-${scheme}`);
-    if (w === 390) facts.blockText = facts.text[`review8-20-electronics-today-hardship-${w}-${scheme}`];
+    if (w === 390)
+      facts.blockText = facts.text[`review8-20-electronics-today-hardship-${w}-${scheme}`];
     await p.browserContext().close();
   }
 
@@ -149,20 +149,22 @@ try {
   }
 
   // 5. Отказ и отметка: Цечоев — «Отказать» с причиной; отметка «трудности».
-  await owner.goto(`${K}/contracts?q=${encodeURIComponent("Цечоев")}`, { waitUntil: "networkidle0" });
+  await owner.goto(`${K}/contracts?q=${encodeURIComponent("Цечоев")}`, {
+    waitUntil: "networkidle0",
+  });
   await tap(owner, "xpath/.//main//a[contains(., 'Цечоев')]");
   await waitText(owner, "Заявление покупателя");
   await shot(owner, "review8-30-card-hardship-390");
   await tap(owner, button("Отметить просрочку"));
   await waitText(owner, "Причина — обязательно");
-  await tap(owner, "::-p-aria([name=\"Злостная просрочка\"][role=\"radio\"])");
+  await tap(owner, '::-p-aria([name="Злостная просрочка"][role="radio"])');
   // 10 дней просрочки: «злостная» — рано (с 30-го), и заявление ещё ждёт ответа.
   await waitText(owner, "Можно с 30 дней");
   await shot(owner, "review8-31-mark-blocked-390");
   await tap(owner, button("Отмена"));
   await tap(owner, button("Отказать"));
   await waitText(owner, "Отказать в отсрочке");
-  await tap(owner, "::-p-aria([name=\"Магазин просит позвонить и договориться\"][role=\"radio\"])");
+  await tap(owner, '::-p-aria([name="Магазин просит позвонить и договориться"][role="radio"])');
   await shot(owner, "review8-32-decline-dialog-390");
   await tap(owner, "xpath/.//*[@role='dialog']//button[@type='submit']");
   await waitText(owner, "Покупатель увидит ответ в приложении");

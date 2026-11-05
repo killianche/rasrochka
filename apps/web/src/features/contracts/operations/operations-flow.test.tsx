@@ -105,7 +105,9 @@ beforeEach(() => {
   vi.mocked(api.listContractPayments).mockReturnValue(sdkOk({ items: [] }));
 });
 
-describe("«Ещё» в карточке договора", () => {
+// Сценарии длинные (карточка → меню → экран → предпросмотр): под нагрузкой полного
+// прогона 5 с по умолчанию не хватает.
+describe("«Ещё» в карточке договора", { timeout: 20_000 }, () => {
   it("владелец: отсрочка — было / станет, «Сумма долга не изменилась», Перенести → Готово и лист", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.previewContractOperation).mockReturnValue(

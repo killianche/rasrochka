@@ -55,7 +55,8 @@ describe("«Сотрудники» владельца", () => {
   it("список и ждущие ответа; роли с тем, что может каждая — по матрице прав", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     renderApp("/staff");
-    const members = await screen.findByRole("region", { name: t.staff.members });
+    // Ленивая страница под нагрузкой полного прогона грузится дольше секунды.
+    const members = await screen.findByRole("region", { name: t.staff.members }, { timeout: 5000 });
     expect(within(members).getByText("Тимур А.")).toBeInTheDocument();
     expect(within(members).getByText(/\+7 \(938\) •••-••-07/)).toBeInTheDocument();
     const invites = screen.getByRole("region", { name: t.staff.invites });

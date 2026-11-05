@@ -19,7 +19,10 @@ const OUT = resolve(process.argv[3] ?? "docs/shots/phase-1/review-8");
 mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const facts = { errors: [], text: {}, taps: {} };
-const browser = await puppeteer.launch({ executablePath: CHROME, args: ["--no-sandbox", "--lang=ru-RU"] });
+const browser = await puppeteer.launch({
+  executablePath: CHROME,
+  args: ["--no-sandbox", "--lang=ru-RU"],
+});
 
 async function tab(width) {
   const ctx = await browser.createBrowserContext();

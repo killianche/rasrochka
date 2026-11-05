@@ -54,13 +54,7 @@ describe("раскладка по ролям", () => {
     renderApp("/");
     expect(await pageTitle("Обзор")).toBeInTheDocument();
     const nav = await menu();
-    for (const name of [
-      "Обзор",
-      "Магазины",
-      "Аудит",
-      "Поиск людей скоро",
-      "Журнал уведомлений скоро",
-    ]) {
+    for (const name of ["Обзор", "Магазины", "Аудит", "Люди", "Журнал уведомлений скоро"]) {
       expect(within(nav).getByRole("link", { name })).toBeInTheDocument();
     }
     expect(within(nav).queryByRole("link", { name: "Договоры" })).toBeNull();

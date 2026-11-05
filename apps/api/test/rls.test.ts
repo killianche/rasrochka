@@ -359,26 +359,34 @@ describe("RLS: клиент и админка не пишут в договор 
     );
   });
 
+  // Спор по отметке просрочки — фаза 2, функцией базы (D-085). С цикла 8 роль API
+  // напрямую не пишет в delinquency_disputes никому (0031): ни закрыть, ни удалить,
+  // ни открыть спор мимо функции нельзя.
   it("клиент не закрывает и не удаляет спор о просрочке", async () => {
-    const changed = await withRlsContext(t.appDb, client, async (tx) => {
-      const upd = await tx.execute(
-        sql`update delinquency_disputes set status = 'removed', resolved_at = now() where id = ${disputeId}`,
-      );
-      const del = await tx.execute(sql`delete from delinquency_disputes where id = ${disputeId}`);
-      return { updated: upd.rowCount, deleted: del.rowCount };
-    });
-    expect(changed).toEqual({ updated: 0, deleted: 0 });
+    await expectPgError(
+      withRlsContext(t.appDb, client, (tx) =>
+        tx.execute(
+          sql`update delinquency_disputes set status = 'removed', resolved_at = now() where id = ${disputeId}`,
+        ),
+      ),
+      "42501",
+    );
+    await expectPgError(
+      withRlsContext(t.appDb, client, (tx) =>
+        tx.execute(sql`delete from delinquency_disputes where id = ${disputeId}`),
+      ),
+      "42501",
+    );
   });
 
-  it("спор открывает покупатель — только по своему договору", async () => {
+  it("спор напрямую не открывает никто — ни покупатель, ни чужой", async () => {
     const open = (ctx: RlsContext) =>
       withRlsContext(t.appDb, ctx, (tx) =>
         tx.execute(
-          // По договору A спор уже открыт (один открытый на договор) — берём второй договор клиента.
           sql`insert into delinquency_disputes (contract_id, opened_by_user_id, reason) values (${ids.murabaha}, ${ctx.userId}, 'Синтетика')`,
         ),
       );
-    expect((await open(client)).rowCount).toBe(1);
+    await expectPgError(open(client), "42501");
     await expectPgError(open(stranger), "42501");
   });
 

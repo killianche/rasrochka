@@ -338,7 +338,19 @@ describe("мурабаха: сначала закупка, потом догов
 
 describe("просрочка", () => {
   it("статус «злостная просрочка» без причины отклонён", async () => {
+    // Мимо функции отметки — страж (0031, RSD05); и даже с флагом функции схема
+    // не примет отметку без причины (23514).
     await step(async (c) => {
+      await expectPgError(
+        c.query(
+          "update contracts set delinquency_status = 'procrastinator', delinquency_set_at = now() where id = $1",
+          [ids.contractA],
+        ),
+        "RSD05",
+      );
+    });
+    await step(async (c) => {
+      await c.query("select set_config('app.delinquency_fn', 'on', true)");
       await expectPgError(
         c.query(
           "update contracts set delinquency_status = 'procrastinator', delinquency_set_at = now() where id = $1",
