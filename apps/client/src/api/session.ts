@@ -39,6 +39,12 @@ export function apiBaseUrl(): string {
   return "http://127.0.0.1:3200";
 }
 
+/** Сайт (1.21): правила, политика, вопросы и ответы — EXPO_PUBLIC_SITE_URL; нет — ссылок нет. */
+export function siteUrl(): string | null {
+  const configured = process.env.EXPO_PUBLIC_SITE_URL;
+  return configured ? configured.replace(/\/$/, "") : null;
+}
+
 export function setupApi(): void {
   configureApiClient({
     baseUrl: apiBaseUrl(),

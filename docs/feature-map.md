@@ -329,8 +329,16 @@
 - **API:** `apps/api/src/routes/account.ts` — `GET /v1/me/deletion`,
   `POST /v1/me/deletion/code`, `DELETE /v1/me` (повтор по `Idempotency-Key` без сессии);
   схемы — `packages/contracts/src/account.ts`; docs/12.
+- **Приложение покупателя:** Профиль (`app/(tabs)/profile.tsx`, строка «Удалить
+  аккаунт», ссылки на сайт — `siteUrl()` из `EXPO_PUBLIC_SITE_URL`) →
+  `app/account/delete.tsx` (что будет, «Долг не исчезнет», код, «Аккаунт удалён»);
+  запросы — `src/api/queries.ts` (`deletionQuery`, `startDeletion`, `deleteAccount`).
+- **Демо:** `/demo/buyer-delete` — Ахмед Дзейтов (`DEMO_BUYERS.dzeitov`,
+  `apps/api/src/demo/people.ts`), договор с долгом в «Электронике» (`demo-seed.ts`);
+  ночной сброс возвращает; кнопка — главная демо.
 - **Тексты:** `t.account` (экран, сайт), ошибки — `t.api.account`.
-- **Тесты:** `apps/api/test/account.test.ts`; матрица — `test/support/route-matrix.ts`.
+- **Тесты:** `apps/api/test/account.test.ts`; матрица — `test/support/route-matrix.ts`;
+  экран — `apps/client/test/screens.test.tsx` («Удалить аккаунт»).
 
 ## Операции над договором (E1.9, D-083)
 

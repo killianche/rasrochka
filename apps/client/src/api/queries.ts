@@ -4,9 +4,11 @@
 import {
   claimPayment,
   confirmMyContract,
+  deleteMyAccount,
   disputeMyContract,
   type GetIdentityResponse,
   type GetMyContractResponse,
+  getAccountDeletion,
   getIdentity,
   getMyContract,
   getMyContractDocumentLink,
@@ -15,6 +17,7 @@ import {
   listMyContracts,
   listMyPayments,
   requestMyHardship,
+  startAccountDeletion,
   unwrap,
   verifyIdentity,
 } from "@rasrochka/api-client";
@@ -143,4 +146,31 @@ export function createQueryClient(): QueryClient {
       },
     },
   });
+}
+
+// ---------------------------------------------------------------- удаление аккаунта (1.22, D-089)
+
+export type DeletionInfo = Awaited<ReturnType<typeof loadDeletion>>;
+const loadDeletion = (signal: AbortSignal) =>
+  unwrap(getAccountDeletion({ signal, throwOnError: false }));
+
+export const deletionQuery = () => ({
+  queryKey: ["me", "deletion"] as const,
+  queryFn: ({ signal }: { signal: AbortSignal }) => loadDeletion(signal),
+});
+
+export function startDeletion() {
+  return unwrap(startAccountDeletion({ throwOnError: false }));
+}
+
+/** Код (или звонок) → аккаунт удалён; ключ повтора — один на экран. */
+export async function deleteAccount(input: { key: string; otpId: string; code?: string }) {
+  const body = await unwrap(
+    deleteMyAccount({
+      headers: { "idempotency-key": input.key },
+      body: { otpId: input.otpId, ...(input.code ? { code: input.code } : {}) },
+      throwOnError: false,
+    }),
+  );
+  return "status" in body ? ({ waiting: true } as const) : ({ waiting: false } as const);
 }

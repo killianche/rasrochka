@@ -160,16 +160,19 @@ function Contract({ c }: { c: MyContract }) {
         ) : null}
       </View>
 
-      <View style={{ gap: space.sm }}>
-        <AppText variant="heading" role="heading">
-          {t.native.schedule.title}
-        </AppText>
-        <LinkButton
-          tone="brand"
-          title={t.native.schedule.paidOf(rub(c.paidKop), rub(c.installmentsTotalKop))}
-          onPress={() => router.push(`/contract/${c.id}/schedule`)}
-        />
-      </View>
+      {/* У отменённого графика нет — «Оплачено 0 ₽ из …» не показываем (разбор цикла 9). */}
+      {c.status === "cancelled" ? null : (
+        <View style={{ gap: space.sm }}>
+          <AppText variant="heading" role="heading">
+            {t.native.schedule.title}
+          </AppText>
+          <LinkButton
+            tone="brand"
+            title={t.native.schedule.paidOf(rub(c.paidKop), rub(c.installmentsTotalKop))}
+            onPress={() => router.push(`/contract/${c.id}/schedule`)}
+          />
+        </View>
+      )}
 
       <View>
         <AppText variant="heading" role="heading" style={{ marginBottom: space.sm }}>

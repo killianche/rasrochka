@@ -171,6 +171,7 @@ export const DEMO_BUYER_LOGINS = [
   "buyer-closed",
   "buyer-confirm",
   "buyer-new",
+  "buyer-delete",
 ] as const;
 export type DemoBuyerLogin = (typeof DEMO_BUYER_LOGINS)[number];
 

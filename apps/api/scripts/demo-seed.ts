@@ -626,6 +626,13 @@ const CLIENTS_ELECTRO: ClientSeed[] = [
     passport: DEMO_BUYERS.akhilgova.passport,
     note: "Договор ждёт её подтверждения в приложении",
   },
+  {
+    lastName: DEMO_BUYERS.dzeitov.lastName,
+    firstName: DEMO_BUYERS.dzeitov.firstName,
+    phone: DEMO_BUYERS.dzeitov.phone,
+    passport: DEMO_BUYERS.dzeitov.passport,
+    note: "Демо удаления аккаунта: /demo/buyer-delete",
+  },
 ];
 
 const CLIENTS_FURNITURE: ClientSeed[] = [
@@ -767,6 +774,10 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
   // Ждёт подтверждения в приложении (E1.6г): вход /demo/buyer-confirm → «Подтверждаю».
   const forApp = await draft(byName("Ахильгова"), goods("Samsung"));
   await freeze(forApp.id);
+  // Удалит свой аккаунт (1.22, D-089): /demo/buyer-delete → Профиль → «Удалить аккаунт»;
+  // договор и долг остаются у магазина. Ночной сброс возвращает его.
+  const deletable = await draft(byName(DEMO_BUYERS.dzeitov.lastName), goods("Xiaomi"));
+  await activate(deletable.id);
   // Черновик.
   await draft(byName("Котиев"), goods("Apple"), tariff.terms.at(-1));
   // Отменён: клиент передумал.

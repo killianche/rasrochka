@@ -1,4 +1,5 @@
-// «Профиль» (фаза 1 — минимум, план E1.6): номер, тема, поддержка, выход.
+// «Профиль» (фаза 1 — минимум, план E1.6): номер, тема, поддержка, правила на
+// сайте (1.21), выход, «Удалить аккаунт» (1.22, D-089) — тихой строкой внизу.
 // Рейтинг, «Я поручитель», уведомления — следующие эпики (08 §1.2).
 
 import { getMe, unwrap } from "@rasrochka/api-client";
@@ -9,6 +10,7 @@ import {
   Button,
   Card,
   icons,
+  LinkButton,
   Screen,
   ScreenHeader,
   SegmentedControl,
@@ -16,16 +18,19 @@ import {
   useTheme,
 } from "@rasrochka/ui-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { Linking, View } from "react-native";
 import { prefs } from "@/api/persist";
-import { signOut } from "@/api/session";
+import { signOut, siteUrl } from "@/api/session";
 
 const P = t.buyer.profile;
 const MODES: readonly ThemeMode[] = ["system", "light", "dark"];
 
 export default function ProfileScreen() {
   const { mode, setMode } = useTheme();
+  const router = useRouter();
+  const site = siteUrl();
   const queryClient = useQueryClient();
   const [leaving, setLeaving] = useState(false);
   const me = useQuery({
@@ -59,6 +64,20 @@ export default function ProfileScreen() {
           <AppText tone="mute" style={{ marginTop: space.xs }}>
             {P.supportText}
           </AppText>
+          {site ? (
+            <>
+              <LinkButton
+                tone="brand"
+                title={P.supportSite}
+                onPress={() => void Linking.openURL(`${site}/support/`)}
+              />
+              <LinkButton
+                tone="brand"
+                title={P.rules}
+                onPress={() => void Linking.openURL(`${site}/privacy/`)}
+              />
+            </>
+          ) : null}
         </Card>
         <Button
           title={leaving ? P.loggingOut : P.logout}
@@ -71,6 +90,7 @@ export default function ProfileScreen() {
             queryClient.clear();
           }}
         />
+        <LinkButton title={t.account.entry} onPress={() => router.push("/account/delete")} />
       </View>
     </Screen>
   );

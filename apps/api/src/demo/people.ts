@@ -107,6 +107,14 @@ export const DEMO_BUYERS = {
     firstName: "Мадина",
     passport: { series: "0000", number: "100107" },
   },
+  /** Можно удалить аккаунт (1.22, D-089): одна рассрочка с долгом в «Электронике». */
+  dzeitov: {
+    phone: "+79380000108",
+    name: "Ахмед Дзейтов",
+    lastName: "Дзейтов",
+    firstName: "Ахмед",
+    passport: { series: "0000", number: "100108" },
+  },
 } satisfies Record<string, DemoBuyer>;
 
 export interface DemoBuyerTarget {
@@ -120,6 +128,7 @@ export const DEMO_BUYER_TARGETS: Record<DemoBuyerLogin, DemoBuyerTarget> = {
   "buyer-two-stores": { buyer: DEMO_BUYERS.kotiev },
   "buyer-closed": { buyer: DEMO_BUYERS.barakhoev },
   "buyer-confirm": { buyer: DEMO_BUYERS.akhilgova },
+  "buyer-delete": { buyer: DEMO_BUYERS.dzeitov },
   "buyer-new": { buyer: null },
 };
 

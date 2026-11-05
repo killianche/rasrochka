@@ -27,6 +27,13 @@ const sdk = vi.hoisted(() => ({
   confirmMyContract: vi.fn(),
   disputeMyContract: vi.fn(),
   requestMyHardship: vi.fn(),
+  getAccountDeletion: vi.fn(),
+  startAccountDeletion: vi.fn(),
+  deleteMyAccount: vi.fn(),
+}));
+vi.mock("@/api/session", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  signOut: vi.fn(async () => {}),
 }));
 vi.mock("@rasrochka/api-client", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -285,6 +292,25 @@ describe("договор и «Как оплатить»", () => {
     const r = renderScreen(<Contract />);
     expect(await screen.findByText(/Магазин списал 1\s111,11\s₽/)).toBeTruthy();
     expect(r.container.textContent?.replace(/\s/g, " ")).toContain("Оплачено 7 100 ₽ из 42 468 ₽");
+  });
+
+  it("отменённый договор: ни «Осталось», ни «Оплачено 0 ₽ из …»", async () => {
+    params = { id: "c1" };
+    const { default: Contract } = await import("../app/contract/[id]/index");
+    sdk.getMyContract.mockReturnValue(
+      ok({
+        ...card,
+        status: "cancelled",
+        paidKop: 0,
+        remainingKop: 0,
+        nextDueDate: null,
+        nextDueKop: null,
+      }),
+    );
+    const r = renderScreen(<Contract />);
+    expect((await screen.findAllByText(/Отменён/)).length).toBeGreaterThan(0);
+    expect(r.container.textContent).not.toMatch(/Оплачено 0/);
+    expect(r.container.textContent).not.toMatch(/Осталось/);
   });
 
   it("реквизиты с «Скопировать», комментарий «номер, фамилия», «Я оплатил» → форма", async () => {
@@ -579,5 +605,64 @@ describe("«Мне сейчас трудно платить» (E1.10, D-085)", (
     renderScreen(<Contract />);
     expect(await screen.findByText(t.buyer.contract.store)).toBeTruthy();
     expect(screen.queryByText(t.hardship.buyer.notice.title("Электроника Назрань"))).toBeNull();
+  });
+});
+
+describe("«Удалить аккаунт» (1.22, D-089)", () => {
+  const A = t.account;
+  it("с долгом: «Долг не исчезнет» и сумма по магазину; код → «Удалить» с ключом → «Аккаунт удалён»", async () => {
+    const { default: Delete } = await import("../app/account/delete");
+    sdk.getAccountDeletion.mockReturnValue(
+      ok({
+        blocked: null,
+        debts: [{ store: "Мебель Магас", contracts: 1, remainingKop: 5_923_676, overdueKop: 0 }],
+      }),
+    );
+    sdk.startAccountDeletion.mockReturnValue(
+      ok({
+        method: "code",
+        otpId: "00000000-0000-4000-8000-000000000001",
+        expiresInSec: 300,
+        phoneMasked: "+7 ••• ••• ••-07",
+      }),
+    );
+    sdk.deleteMyAccount.mockReturnValue(ok({ deleted: true, replay: false }));
+    const r = renderScreen(<Delete />);
+    expect(await screen.findByText(A.debtTitle)).toBeTruthy();
+    expect(r.container.textContent?.replace(/\s/g, " ")).toContain(
+      "Осталось заплатить 59 236,76 ₽ в «Мебель Магас»",
+    );
+    expect(r.container.textContent).toContain(A.erased.hardshipMessages);
+    expect(r.container.textContent).toContain(A.kept.contracts);
+    expect(r.container.textContent).not.toMatch(/кредит|суд|коллектор/i);
+    fireEvent.click(screen.getByRole("button", { name: A.getCode }));
+    const field = await screen.findByLabelText(A.codeLabel);
+    fireEvent.change(field, { target: { value: "123456" } });
+    fireEvent.click(screen.getByRole("button", { name: A.confirm }));
+    await waitFor(() => expect(sdk.deleteMyAccount).toHaveBeenCalledTimes(1));
+    const call = sdk.deleteMyAccount.mock.calls[0]?.[0];
+    expect(call.body).toEqual({ otpId: "00000000-0000-4000-8000-000000000001", code: "123456" });
+    expect(call.headers["idempotency-key"]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(await screen.findByText(A.doneTitle)).toBeTruthy();
+  });
+
+  it("долгов нет — так и сказано; сотрудник магазина — объяснение без кнопки", async () => {
+    const { default: Delete } = await import("../app/account/delete");
+    sdk.getAccountDeletion.mockReturnValue(ok({ blocked: null, debts: [] }));
+    const first = renderScreen(<Delete />);
+    expect(await screen.findByText(A.noDebt)).toBeTruthy();
+    first.unmount();
+    sdk.getAccountDeletion.mockReturnValue(ok({ blocked: "staff", debts: [] }));
+    renderScreen(<Delete />);
+    expect(await screen.findByText(A.blockedStaff)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: A.getCode })).toBeNull();
+  });
+
+  it("нет сети — «Нет сети» и «Повторить», а не пустой экран", async () => {
+    const { default: Delete } = await import("../app/account/delete");
+    sdk.getAccountDeletion.mockImplementation(offline);
+    renderScreen(<Delete />);
+    expect(await screen.findByText(t.native.offline.title)).toBeTruthy();
+    expect(screen.getByRole("button", { name: t.common.retry })).toBeTruthy();
   });
 });
