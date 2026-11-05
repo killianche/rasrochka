@@ -4400,8 +4400,11 @@ export const zGetTodayResponse = z.object({
         remindedToday: z.int().check(z.gte(0), z.lte(9007199254740991))
     })),
     total: z.object({
-        amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        amountKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        acceptedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         count: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        reversedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        reversedCount: z.int().check(z.gte(0), z.lte(9007199254740991)),
         byStaff: z.array(z.object({
             name: z.nullable(z.string()),
             amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),

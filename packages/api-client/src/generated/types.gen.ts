@@ -9280,7 +9280,10 @@ export type GetTodayResponses = {
         }>;
         total: {
             amountKop: number;
+            acceptedKop: number;
             count: number;
+            reversedKop: number;
+            reversedCount: number;
             byStaff: Array<{
                 name: string | null;
                 amountKop: number;

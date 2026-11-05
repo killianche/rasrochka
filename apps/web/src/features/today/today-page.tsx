@@ -165,9 +165,30 @@ export function TodayPage() {
               ) : null}
               <section className="flex flex-col gap-xs rounded-lg bg-surface p-xl">
                 <h2 className="text-heading">{T.dayTotal}</h2>
-                <p className="text-body tabular">
-                  {T.dayTotalText(formatRub(BigInt(data.total.amountKop)), data.total.count)}
-                </p>
+                {data.total.reversedCount === 0 ? (
+                  <p className="text-body tabular">
+                    {T.dayTotalText(formatRub(BigInt(data.total.acceptedKop)), data.total.count)}
+                  </p>
+                ) : (
+                  // Было сторно (цикл 9, ревью): итог = принято − сторно, как в «Кассе».
+                  <>
+                    <p className="text-body-strong tabular">
+                      {formatRub(BigInt(data.total.amountKop))}
+                    </p>
+                    <p className="text-small text-mute tabular">
+                      {[
+                        t.cash.accepted(
+                          t.cash.payments(data.total.count),
+                          formatRub(BigInt(data.total.acceptedKop)),
+                        ),
+                        t.cash.reversed(
+                          data.total.reversedCount,
+                          formatRub(BigInt(data.total.reversedKop)),
+                        ),
+                      ].join(" · ")}
+                    </p>
+                  </>
+                )}
                 {data.total.byStaff.length > 0 ? (
                   <dl aria-label={T.byStaff} className="flex flex-col">
                     {data.total.byStaff.map((s, i) => (

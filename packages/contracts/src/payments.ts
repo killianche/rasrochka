@@ -131,8 +131,13 @@ export const todayResponseSchema = z.object({
   dueToday: z.array(todayRowSchema),
   /** Итог дня — что видит этот сотрудник (CASH.allStaffRoles — всех). */
   total: z.object({
-    amountKop: kop,
+    /** Итог дня = принято − сторно (как «Касса», cashDay); бывает меньше нуля:
+     *  утром сторнировали вчерашний платёж, сегодня ещё ничего не приняли. */
+    amountKop: z.int(),
+    acceptedKop: kop,
     count: z.int().min(0),
+    reversedKop: kop,
+    reversedCount: z.int().min(0),
     /** Кто сколько принял сегодня (E1.9б) — тем, кто видит кассу всех; остальным пусто. */
     byStaff: z.array(
       z.object({ name: z.string().nullable(), amountKop: kop, count: z.int().min(0) }),

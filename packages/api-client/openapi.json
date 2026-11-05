@@ -36725,10 +36725,25 @@
                       "properties": {
                         "amountKop": {
                           "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "acceptedKop": {
+                          "type": "integer",
                           "minimum": 0,
                           "maximum": 9007199254740991
                         },
                         "count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "reversedKop": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "reversedCount": {
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 9007199254740991
@@ -36766,7 +36781,10 @@
                       },
                       "required": [
                         "amountKop",
+                        "acceptedKop",
                         "count",
+                        "reversedKop",
+                        "reversedCount",
                         "byStaff"
                       ],
                       "additionalProperties": false

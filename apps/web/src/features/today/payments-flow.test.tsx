@@ -1,6 +1,7 @@
 // E1.5 в кабинете: «Сегодня» → «Принять» → «Принято» (2 нажатия), сторно с
 // причиной из карточки договора, фильтры списка договоров в адресе, касса.
 import * as api from "@rasrochka/api-client";
+import { formatRub } from "@rasrochka/core";
 import { COLLECTIONS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { screen, within } from "@testing-library/react";
@@ -58,7 +59,7 @@ const today = (over: object = {}) => ({
   claims: [],
   overdue: [],
   dueToday: [row()],
-  total: { amountKop: 0, count: 0, byStaff: [] },
+  total: { amountKop: 0, acceptedKop: 0, count: 0, reversedKop: 0, reversedCount: 0, byStaff: [] },
   setup: {
     tariffs: true,
     paymentDetails: true,
@@ -241,7 +242,10 @@ describe("«Сегодня» и приём", () => {
           overdue,
           total: {
             amountKop: 1_710_000,
+            acceptedKop: 1_710_000,
             count: 2,
+            reversedKop: 0,
+            reversedCount: 0,
             byStaff: [
               { name: "Тимур Арчаков", amountKop: 1_000_000, count: 1 },
               { name: null, amountKop: 710_000, count: 1 },
@@ -298,6 +302,30 @@ describe("«Сегодня» и приём", () => {
     vi.mocked(api.getToday).mockReturnValue(sdkOk(today({ dueToday: [] })));
     renderApp("/today");
     expect(await screen.findByText("Сегодня никто не должен платить")).toBeInTheDocument();
+  });
+
+  it("итог дня со сторно вчерашнего — меньше нуля, ниже «принято … · сторно …», как в «Кассе»", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.getToday).mockReturnValue(
+      sdkOk(
+        today({
+          total: {
+            amountKop: -710_000,
+            acceptedKop: 0,
+            count: 0,
+            reversedKop: 710_000,
+            reversedCount: 1,
+            byStaff: [],
+          },
+        }),
+      ),
+    );
+    renderApp("/today");
+    const heading = await screen.findByRole("heading", { name: t.today.dayTotal });
+    const total = heading.parentElement?.textContent ?? "";
+    expect(total).toContain(formatRub(-710_000n));
+    expect(total).toContain(t.cash.reversed(1, formatRub(710_000n)));
+    expect(total).not.toContain(t.today.dayTotalText(formatRub(-710_000n), 0));
   });
 });
 

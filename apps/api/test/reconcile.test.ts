@@ -284,7 +284,7 @@ describe("деньги сходятся везде", () => {
     expect(reminder.statusCode).toBe(412);
   });
 
-  it("касса: сторно вчерашнего платежа не меняет вчерашний день; сегодня = принято − сторно", async () => {
+  it("касса: сторно вчерашнего платежа не меняет вчерашний день; сегодня = принято − сторно, и «Сегодня» — то же, даже меньше нуля", async () => {
     const d = await deal();
     const card = await get(d.owner.orgToken, `/v1/org/contracts/${d.id}`);
     const pay = await flow.call(
@@ -296,14 +296,15 @@ describe("деньги сходятся везде", () => {
     );
     expect(pay.statusCode, pay.body).toBe(200);
     const paymentId = pay.json().payment.id as string;
-    // Платёж приняли вчера (по Москве): как будто вчера, мимо триггеров — только тест.
+    // Платёж и взнос приняли вчера (по Москве): как будто вчера, мимо триггеров —
+    // только тест. Сегодня в этом магазине не принято ничего.
     const c = await t.adminPool.connect();
     try {
       await c.query("begin");
       await c.query("set local session_replication_role = replica");
       await c.query(
-        "update payments set confirmed_at = confirmed_at - interval '1 day', created_at = created_at - interval '1 day', paid_on = paid_on - 1 where id = $1",
-        [paymentId],
+        "update payments set confirmed_at = confirmed_at - interval '1 day', created_at = created_at - interval '1 day', paid_on = paid_on - 1 where contract_id = $1",
+        [d.id],
       );
       await c.query("commit");
     } finally {
@@ -329,6 +330,17 @@ describe("деньги сходятся везде", () => {
       todayAfter.totalKop - todayAfter.reversedKop,
     );
     expect(todayAfter.netKop).toBe(todayBefore.netKop - card.schedule[0].amountKop);
+    // Ревью цикла 9: утром сторно вчерашнего, сегодня ничего не приняли — итог
+    // меньше нуля, «Сегодня» отвечает (раньше 500: схема требовала ≥ 0).
+    expect(todayAfter.netKop).toBeLessThan(0);
+    const day = await get(d.owner.orgToken, "/v1/org/today");
+    expect(day.total).toMatchObject({
+      amountKop: todayAfter.netKop,
+      acceptedKop: todayAfter.totalKop,
+      count: todayAfter.count,
+      reversedKop: todayAfter.reversedKop,
+      reversedCount: todayAfter.reversedCount,
+    });
   });
 
   it("платёж в 00:30 по Москве — в кассе нового дня, не вчерашнего", async () => {

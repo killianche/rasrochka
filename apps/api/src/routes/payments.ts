@@ -773,7 +773,10 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
               .map((c) => ({ ...row(c), ...marks(c) })),
             total: {
               amountKop: dayCash.netKop,
+              acceptedKop: dayCash.totalKop,
               count: dayCash.count,
+              reversedKop: dayCash.reversedKop,
+              reversedCount: dayCash.reversedCount,
               // Кто сколько принял сегодня (E1.9б) — тем, кто видит кассу всех (CASH.allStaffRoles).
               byStaff: allStaff
                 ? dayCash.byStaff.map((b) => ({
