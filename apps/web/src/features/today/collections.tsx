@@ -89,20 +89,20 @@ function ForecastGlance({ data }: { data: Collections }) {
   const total = items.reduce((s, i) => s + i.amountKop, 0);
   return (
     <section aria-label={F.title} className="flex flex-col gap-md rounded-lg bg-surface p-lg">
-      <div className="flex items-start justify-between gap-md">
-        <div className="flex min-w-0 flex-col gap-xxs">
-          <h2 className="text-heading">{F.title}</h2>
-          <p className="text-small text-mute tabular">
-            {`${F.glance(items.length)} · ${rub(total)}`}
-          </p>
+      {/* Заголовок и «Подробнее» — строкой, подпись — под ними во всю ширину:
+          на 390 px ссылка не сжимает заголовок в две строки (снимки цикла 11). */}
+      <div className="flex flex-col gap-xxs">
+        <div className="flex items-center justify-between gap-md">
+          <h2 className="min-w-0 text-heading">{F.title}</h2>
+          <Link
+            to={FORECAST_PATH}
+            className={buttonVariants({ variant: "link", className: "min-h-touch shrink-0 px-0" })}
+          >
+            {t.common.details}
+            <ChevronRight className="size-icon-md" aria-hidden="true" />
+          </Link>
         </div>
-        <Link
-          to={FORECAST_PATH}
-          className={buttonVariants({ variant: "link", className: "min-h-touch shrink-0" })}
-        >
-          {t.common.details}
-          <ChevronRight className="size-icon-md" aria-hidden="true" />
-        </Link>
+        <p className="text-small text-mute tabular">{`${F.glance(items.length)} · ${rub(total)}`}</p>
       </div>
       <Bars
         title={F.title}

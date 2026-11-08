@@ -52,12 +52,12 @@ export function Bars({
       <>
         <span
           className={cn(
-            "truncate text-caption tabular",
+            "w-full text-center text-caption leading-tight tabular",
             x.empty ? "text-mute" : selected ? "text-ink" : "text-mute",
           )}
           aria-hidden="true"
         >
-          {x.empty ? t.today.forecast.barEmpty : formatRubCompact(BigInt(x.amountKop))}
+          {x.empty ? t.today.forecast.barEmpty : <CompactAmount kop={x.amountKop} />}
         </span>
         <span
           className={cn("flex w-full items-end justify-center", tall ? "h-bars-tall" : "h-bars")}
@@ -112,5 +112,21 @@ export function Bars({
     <div role="img" aria-label={label} {...grid}>
       {columns}
     </div>
+  );
+}
+
+/**
+ * «145 тыс ₽» над столбиком: в узкой колонке (6 столбиков на 390 px) единица
+ * переносится под число — «145 / тыс ₽», а не налезает на соседний столбик.
+ */
+function CompactAmount({ kop }: { kop: number }) {
+  const text = formatRubCompact(BigInt(kop));
+  const m = /^(.*\d)\u00a0(\D.*)$/.exec(text);
+  if (m === null) return text;
+  return (
+    <>
+      <span className="whitespace-nowrap">{m[1]}</span>{" "}
+      <span className="whitespace-nowrap">{m[2]}</span>
+    </>
   );
 }

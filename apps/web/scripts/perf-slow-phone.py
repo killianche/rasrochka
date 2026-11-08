@@ -3,6 +3,8 @@
 # перехода до картинок на договоре (полоса и лента) и на «Сегодня» (кольцо и
 # мини-график) — и сравниваем с заголовком страницы (картинка не должна ждать
 # дольше текста); самую длинную задачу главного потока (Long Tasks API).
+# Цикл 11: «Сегодня» «Большого магазина» (столбики, полоса долга) и обзор админки
+# (плитки с мини-графиком).
 #   /root/projects/rasrochka/.venv-e2e/bin/python -I apps/web/scripts/perf-slow-phone.py [кабинет]
 import json
 import subprocess
@@ -27,17 +29,25 @@ out = {}
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(**p.devices["iPhone 13"], locale="ru-RU")
-    page = ctx.new_page()
-    page.goto(f"{K}/demo/owner-electronics", wait_until="networkidle")
-    cdp = ctx.new_cdp_session(page)
-    cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
-    for name, path, sel in [
-        ("contract", f"/contracts/{T17}", "[role=progressbar]"),
-        ("today", "/today", "svg.size-ring, [aria-label*='Пришло за']"),
-    ]:
+    PAGES = [
+        ("owner-electronics", "contract", f"/contracts/{T17}", "[role=progressbar]"),
+        ("owner-electronics", "today", "/today", "svg.size-ring, [aria-label*='Пришло за']"),
+        ("owner-big", "today-big", "/today", "[role=img][aria-label*='Придёт'], [role=img][aria-label*='недел']"),
+        ("admin", "admin-overview", "/admin", "section[aria-label] svg, section[aria-label] [aria-label]"),
+    ]
+    who_now = None
+    page = None
+    for who, name, path, sel in PAGES:
+        if who != who_now:
+            if page is not None:
+                page.close()
+            page = ctx.new_page()
+            page.goto(f"{K}/demo/{who}", wait_until="networkidle")
+            cdp = ctx.new_cdp_session(page)
+            cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
+            who_now = who
         for run in range(3):
             page.add_init_script(LONG)
-            t0 = page.evaluate("() => performance.now()")
             page.goto(K + path)
             page.wait_for_selector("main h1", timeout=30_000)
             h1 = page.evaluate("() => performance.now()")
@@ -51,6 +61,5 @@ with sync_playwright() as p:
                 "toVisualMs": round(ms - nav),
                 "longestTaskMs": round(longest),
             })
-            del t0
     b.close()
 print(json.dumps(out, ensure_ascii=False, indent=2))

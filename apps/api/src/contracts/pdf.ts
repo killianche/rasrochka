@@ -508,7 +508,7 @@ export function payoffCertificateLines(input: PayoffCertificateInput): string[] 
 
 export async function renderPayoffCertificate(input: PayoffCertificateInput): Promise<Buffer> {
   const S = t.contracts.payoff.pdf;
-  const { h, para, table, party, finish } = template(
+  const { doc, h, para, table, party, finish } = template(
     S.title(input.number),
     input.number,
     S.footer(input.number),
@@ -521,7 +521,7 @@ export async function renderPayoffCertificate(input: PayoffCertificateInput): Pr
   party(S.buyer, input.buyerName);
   para(S.contract(input.contractNumber, formatDate(input.signedOn)));
 
-  h(S.goods);
+  doc.moveDown(0.4);
   table(
     [S.goods, P.goodsHead[3] ?? ""],
     input.items.map((i) => [i.qty > 1 ? `${i.name} × ${i.qty}` : i.name, formatRub(i.amountKop)]),

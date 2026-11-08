@@ -420,7 +420,7 @@ function PayoffCertificate({ c }: { c: MyContract }) {
   return (
     <NoticePlate title={P.open} text={P.hint} icon={icons.BadgeCheck}>
       <Button
-        title={opening ? t.common.loading : P.open}
+        title={opening ? t.common.loading : P.download}
         variant="soft"
         icon={icons.BadgeCheck}
         accessibilityHint={P.openLabel(c.number)}

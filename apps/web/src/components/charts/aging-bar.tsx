@@ -42,13 +42,17 @@ export function AgingBar({ buckets }: { buckets: readonly AgingBucket[] }) {
       >
         {a.segments.map((s) => (
           <div key={s.fromDays} className="flex min-h-touch items-center justify-between gap-md">
-            <dt className="flex items-center gap-sm text-body">
+            <dt className="flex items-center gap-sm whitespace-nowrap text-body">
               <span className={cn("size-dot-legend shrink-0 rounded-full", LEVEL[s.level])} />
               {A.bucket(s.fromDays, s.toDays)}
             </dt>
-            <dd className="text-right text-body tabular">
-              {formatRub(BigInt(s.amountKop))}{" "}
-              <span className="text-small text-mute">· {A.contracts(s.contracts)}</span>
+            {/* Сумма и «· 3 договора» не рвутся внутри: не хватает места — количество
+                целиком переходит строкой ниже, справа (снимки цикла 11). */}
+            <dd className="flex flex-wrap items-baseline justify-end gap-x-xs text-right text-body tabular">
+              <span className="whitespace-nowrap">{formatRub(BigInt(s.amountKop))}</span>
+              <span className="whitespace-nowrap text-small text-mute">
+                · {A.contracts(s.contracts)}
+              </span>
             </dd>
           </div>
         ))}
