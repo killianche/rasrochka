@@ -11,7 +11,7 @@ import { businessToday, LISTS } from "@rasrochka/rules";
 import { formatDayMonthShort, formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 import { useCan } from "@/access/can";
 import { type ClientLetterFilter, type ClientListItem, clientsQueryOptions } from "@/api/adapter";
 import { ClientMark, LetterDot, MarkLegend } from "@/components/client-mark";
@@ -23,6 +23,7 @@ import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox, Radio, SearchInput } from "@/components/ui/field";
 import { ArrowDownWideNarrow, ChevronRight, Plus, Users } from "@/components/ui/icons";
+import { PILL_CHIP, PILL_OFF, PillFilter } from "@/components/ui/pill-filter";
 import { StatusPill } from "@/components/ui/status-pill";
 import { cn } from "@/lib/utils";
 import { fullName, initials } from "./client-form";
@@ -215,51 +216,30 @@ function LetterFilter({
   onHardFirst: (v: boolean) => void;
 }) {
   const M = t.clientMark;
-  const name = useId();
-  const options: { key: ClientLetterFilter | "all"; label: string; count: number }[] = [
+  const options: { key: ClientLetterFilter | "all"; label: ReactNode; count: number }[] = [
     { key: "all", label: M.filter.all, count: counts.A + counts.B + counts.V + counts.N },
     ...(["A", "B", "V", "N"] as const).map((l) => ({
       key: l,
-      label: M.letter[l],
+      label: <LetterDot letter={l} />,
       count: counts[l],
     })),
     ...(counts.stop > 0
       ? [{ key: "stop" as const, label: M.filter.stop, count: counts.stop }]
       : []),
   ];
-  const chip =
-    "flex min-h-touch cursor-pointer items-center gap-xs rounded-full border px-lg text-small-strong has-focus-visible:ring-2 has-focus-visible:ring-brand";
   return (
     <div className="flex flex-col gap-sm">
-      <fieldset className="flex flex-wrap items-center gap-sm">
-        <legend className="sr-only">{M.filter.legend}</legend>
-        {options.map((o) => {
-          const on = (value ?? "all") === o.key;
-          return (
-            <label
-              key={o.key}
-              className={cn(
-                chip,
-                on
-                  ? "border-brand bg-brand-soft text-brand-soft-ink"
-                  : "border-hairline bg-canvas text-ink hover:bg-surface-pressed",
-              )}
-            >
-              <Radio
-                name={name}
-                className="sr-only"
-                checked={on}
-                onChange={() => onChange(o.key === "all" ? undefined : o.key)}
-              />
-              {o.key === "all" || o.key === "stop" ? o.label : <LetterDot letter={o.key} />}
-              <span className="tabular text-mute">{o.count}</span>
-            </label>
-          );
-        })}
+      <PillFilter
+        legend={M.filter.legend}
+        options={options}
+        value={value ?? "all"}
+        onChange={(k) => onChange(k === "all" ? undefined : k)}
+      >
         <label
           className={cn(
-            chip,
-            "border-hairline bg-canvas text-ink hover:bg-surface-pressed has-checked:border-brand has-checked:bg-brand-soft has-checked:text-brand-soft-ink",
+            PILL_CHIP,
+            PILL_OFF,
+            "has-checked:border-brand has-checked:bg-brand-soft has-checked:text-brand-soft-ink",
           )}
         >
           <Checkbox
@@ -270,7 +250,7 @@ function LetterFilter({
           <ArrowDownWideNarrow className="size-icon-sm" aria-hidden="true" />
           {M.filter.sort}
         </label>
-      </fieldset>
+      </PillFilter>
       <MarkLegend />
     </div>
   );

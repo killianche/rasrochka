@@ -41,6 +41,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import {
   CalendarCheck,
   CalendarClock,
+  Check,
   ChevronRight,
   ImageIcon,
   MessageCircle,
@@ -340,6 +341,7 @@ function DueRow({
           </a>
         ) : onAccept ? (
           <Button size="sm" onClick={onAccept} aria-label={T.acceptLabel(who, amount)}>
+            <Wallet className="size-icon-md" aria-hidden="true" />
             {t.payments.accept.open}
           </Button>
         ) : null}
@@ -437,30 +439,38 @@ function ClaimRow({ claim, canDecide }: { claim: TodayClaim; canDecide: boolean 
           </span>
         </Link>
         <div className="flex flex-wrap gap-sm">
-          {claim.hasEvidence ? (
-            <Button variant="soft" onClick={() => evidence.mutate()} disabled={evidence.isPending}>
-              {evidence.isPending ? (
+          {/* Одна главная — «Подтвердить»; скриншот — значком, «Не нашёл» — тихо (цикл 13). */}
+          {canDecide ? (
+            <Button
+              onClick={confirmOnce}
+              disabled={confirm.isPending}
+              className="h-auto min-h-touch max-w-full shrink whitespace-normal"
+            >
+              {confirm.isPending ? (
                 <Spinner />
               ) : (
-                <ImageIcon className="size-icon-md" aria-hidden="true" />
+                <Check className="size-icon-md" aria-hidden="true" />
               )}
-              {C.screenshot}
+              {retryLabel(confirm.error, C.confirmFull(amount))}
+            </Button>
+          ) : null}
+          {claim.hasEvidence ? (
+            <Button
+              variant="soft"
+              size="icon"
+              className="size-touch"
+              aria-label={C.screenshot}
+              title={C.screenshot}
+              onClick={() => evidence.mutate()}
+              disabled={evidence.isPending}
+            >
+              {evidence.isPending ? <Spinner /> : <ImageIcon aria-hidden="true" />}
             </Button>
           ) : null}
           {canDecide ? (
-            <>
-              <Button
-                onClick={confirmOnce}
-                disabled={confirm.isPending}
-                className="h-auto min-h-touch max-w-full shrink whitespace-normal"
-              >
-                {confirm.isPending ? <Spinner /> : null}
-                {retryLabel(confirm.error, C.confirmFull(amount))}
-              </Button>
-              <Button variant="ghost" onClick={() => setRejecting(true)}>
-                {C.reject}
-              </Button>
-            </>
+            <Button variant="link" className="min-h-touch" onClick={() => setRejecting(true)}>
+              {C.reject}
+            </Button>
           ) : null}
         </div>
       </div>

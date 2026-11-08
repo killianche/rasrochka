@@ -281,6 +281,16 @@ export const cash = {
   reversed: (n: number, amount: string) => `сторно: ${n} на ${amount}`,
   byMethod: "По способам",
   byStaff: "По сотрудникам",
+  /** Подпись под суммой дня (цикл 13, А-9): одна сумма крупно, под ней — сколько платежей. */
+  countLine: (payments: string) => payments,
+  /** «Сторно за день · 1 на 1 000 ₽» — раскрывается списком (Б-3 цикла 13). */
+  reversalsTitle: (n: number, amount: string) => `Сторно · ${n} на ${amount}`,
+  reversalsHint: "кто, кому и почему",
+  /** «А-000004 · 1 000 ₽ · 10:05» */
+  reversalLine: (number: string, amount: string, time: string) => `${number} · ${amount} · ${time}`,
+  /** «Сторно: Хадижат Б. · принимала она же» */
+  reversalBy: (by: string) => `Сторно: ${by}`,
+  reversalReceived: (who: string) => `принимал(а): ${who}`,
   onlyOwn: "Вы видите свои платежи. Кассу всех сотрудников видит владелец.",
   emptyTitle: "За этот день платежей нет",
   emptyText: "Принятые платежи появятся здесь сразу.",

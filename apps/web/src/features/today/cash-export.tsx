@@ -34,7 +34,8 @@ export function CashExportButton() {
   if (!canExport) return null;
   return (
     <>
-      <Button variant="soft" onClick={() => setOpen(true)}>
+      {/* Тихой ссылкой (цикл 13): главное в «Кассе» — сумма дня, выгрузка — раз в месяц. */}
+      <Button variant="link" className="min-h-touch" onClick={() => setOpen(true)}>
         <Download aria-hidden="true" />
         {E.open}
       </Button>

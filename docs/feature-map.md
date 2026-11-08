@@ -274,6 +274,30 @@
   подтверждение, паспорт, поручитель, лимиты, номер, запрещённые товары, срок
   ссылки), `ORG_STATUS_RULES.*.paymentsRecord`.
 
+## Остаток упрощения экранов (цикл 13, этап 2)
+
+- **Договоры:** `apps/web/src/features/contracts/contracts-page.tsx` — пилюли «Все · N /
+  Просрочка · N» (общий `components/ui/pill-filter.tsx`, им же — буквы «Клиентов»),
+  первые `LISTS.contractsPreview` и «Показать все» (`components/show-more.tsx`), пилюля
+  статуса только у требующего внимания, дата — `formatDateNear` (`packages/texts/src/format.ts`,
+  им же — график договора), кто оформил — только в фильтре.
+- **Касса:** `features/today/cash-page.tsx` — сумма дня один раз, «13 платежей»,
+  способы и сотрудники — полосками (`components/charts/staff-bars.tsx`, подпись для
+  диктора — параметр `label`), «Сторно · N» в `Details` списком (API `reversals` в
+  `GET /v1/org/cash`, `cashReversals` в `routes/payments.ts`); выгрузка — тихой ссылкой.
+- **«Сегодня»:** в «Сообщили об оплате» и «Просят отсрочку» одна главная кнопка, отказ —
+  ссылкой, скриншот — значком; просрочка — пилюлей.
+- **Сотрудники:** форма приглашения за кнопкой «Пригласить сотрудника», в первый день —
+  открыта (`features/staff/staff-page.tsx`).
+- **Обзор админки:** знаки плиток — `ADMIN_TILE_ICON` (`packages/rules/src/icons.ts`),
+  `StatTile` с `icon`.
+- **Кит, крупный шрифт:** `TileGrid` (плитки по одной в ряд), `Bars` без сумм над
+  столбиками и со строкой суммы выбранного (`useLargeTextLayout`).
+- **Связь, хвосты:** раздел не загрузился — `components/states/route-error.tsx`
+  (`defaultErrorComponent` роутера), `lazyPage` грузит заново после неудачи; «Медленная
+  связь» в `PageSkeleton`; после предела ожидания — без мгновенных повторов
+  (`isQuickRetryable`, `packages/api-client/src/errors.ts`).
+
 ## Связь: нет сети, плохая связь, сервер молчит (цикл 13)
 
 - **Логика:** `packages/offline/src/network.ts` — `screenNetwork` (что сказать: нет

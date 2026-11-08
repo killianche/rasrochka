@@ -2,7 +2,7 @@
 // график и открытие PDF. Общие для мастера, списка и карточки договора.
 import { formatRub, formatShareBp } from "@rasrochka/core";
 import { businessToday } from "@rasrochka/rules";
-import { formatDate, formatDayMonth, t } from "@rasrochka/texts";
+import { formatDate, formatDateNear, t } from "@rasrochka/texts";
 import type { ContractStatus } from "@/api/adapter";
 import { contractDocumentUrl } from "@/api/adapter";
 import { StatusPill } from "@/components/ui/status-pill";
@@ -68,14 +68,8 @@ export function TotalsBlock({ totals }: { totals: Totals }) {
   );
 }
 
-const NB = "\u00a0";
-
-/** «29 ноября» в текущем году, «27 января 2027 г.» — в другом; день и месяц не разрываются. */
-function scheduleDate(day: string): string {
-  if (day.slice(0, 4) === businessToday().slice(0, 4)) return formatDayMonth(day).replace(" ", NB);
-  const [d, m, ...rest] = formatDate(day).split(" ");
-  return `${d}${NB}${m} ${rest.join(NB)}`;
-}
+/** «29 ноября» в текущем году, «27 января 2027 г.» — в другом (formatDateNear). */
+const scheduleDate = (day: string) => formatDateNear(day, businessToday().slice(0, 4));
 
 export function ScheduleTable({
   rows,

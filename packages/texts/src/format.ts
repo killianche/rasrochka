@@ -122,6 +122,17 @@ export const formatDayMonth = (at: string | Date) => {
   const day = calendarDay(at);
   return day ? dayMonth.day.format(day) : dayMonth.at.format(new Date(at));
 };
+const NBSP = "\u00a0";
+/**
+ * Дата без лишнего года (цикл 12–13): «29 ноября» в текущем году, «27 января
+ * 2027 г.» — в другом. День и месяц не разрываются; перенос — только перед годом.
+ * currentYear — год бизнес-сегодня («2026»), его знает экран (businessToday).
+ */
+export const formatDateNear = (day: string, currentYear: string) => {
+  if (day.slice(0, 4) === currentYear) return formatDayMonth(day).replace(" ", NBSP);
+  const [d, m, ...rest] = formatDate(day).split(" ");
+  return `${d}${NBSP}${m} ${rest.join(NBSP)}`;
+};
 const dayMonthShort = new Intl.DateTimeFormat("ru-RU", {
   day: "numeric",
   month: "short",

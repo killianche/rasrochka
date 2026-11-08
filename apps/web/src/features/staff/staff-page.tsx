@@ -28,6 +28,7 @@ import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { Button } from "@/components/ui/button";
 import { Radio, Select, TextField } from "@/components/ui/field";
+import { UserPlus } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { PhoneField } from "@/features/auth/phone-field";
@@ -50,10 +51,22 @@ export function StaffPage() {
 
 function Staff() {
   const staff = useQuery(staffQueryOptions());
+  // Цикл 13: одна главная кнопка. Сотрудники уже есть — форма приглашения за
+  // «Пригласить сотрудника»; в первый день (только владелец) — открыта сразу.
+  const [inviting, setInviting] = useState<boolean | null>(null);
+  const firstDay = staff.data !== undefined && staff.data.members.length <= 1;
+  const showForm = inviting ?? firstDay;
   return (
     <Page title={S.title}>
       <p className="text-body text-mute">{S.lead}</p>
-      <InviteForm />
+      {showForm ? (
+        <InviteForm />
+      ) : staff.data !== undefined ? (
+        <Button className="self-start" onClick={() => setInviting(true)}>
+          <UserPlus className="size-icon-md" aria-hidden="true" />
+          {S.invite.open}
+        </Button>
+      ) : null}
       {staff.data === undefined ? (
         staff.isError ? (
           <ErrorState

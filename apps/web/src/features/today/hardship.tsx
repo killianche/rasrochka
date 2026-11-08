@@ -18,6 +18,7 @@ import { ChoiceChips } from "@/components/ui/choice-chips";
 import { Textarea } from "@/components/ui/field";
 import { CalendarClock } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
+import { StatusPill } from "@/components/ui/status-pill";
 import { FormAlert } from "@/features/auth/form-alert";
 import { invalidateMoney } from "@/features/payments/invalidate";
 import { moneyErrorText, retryLabel } from "@/features/payments/money-error";
@@ -86,14 +87,22 @@ export function HardshipRow({
           </span>
           <span className="text-mute">
             {` · ${[
-              item.overdueKop > 0
-                ? H.overdue(formatRub(BigInt(item.overdueKop)), item.overdueDays)
-                : H.noOverdue,
+              item.overdueKop > 0 ? formatRub(BigInt(item.overdueKop)) : H.noOverdue,
               H.restructures(item.restructures),
               item.number,
             ].join(" · ")}`}
           </span>
         </span>
+        {/* Просрочка — пилюлей, как в очереди (цикл 13): цвет + знак + слово. */}
+        {item.overdueKop > 0 ? (
+          <span className="flex">
+            <StatusPill
+              kind="installment"
+              status="overdue"
+              label={t.today.overduePill(item.overdueDays)}
+            />
+          </span>
+        ) : null}
         <span className="text-small">{t.hardship.buyerReasons[item.reasonCode]}</span>
         {message ? <span className="text-small text-mute">«{message}»</span> : null}
       </Link>
@@ -108,7 +117,8 @@ export function HardshipRow({
             {H.grant}
           </Link>
         ) : null}
-        <Button variant="ghost" onClick={() => setDeclining(true)}>
+        {/* Одна главная — «Дать отсрочку»; отказ — тихой ссылкой (цикл 13). */}
+        <Button variant="link" className="min-h-touch" onClick={() => setDeclining(true)}>
           {H.decline}
         </Button>
       </div>

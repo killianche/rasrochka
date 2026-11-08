@@ -46,6 +46,10 @@ export const contracts = {
     /** «Осталось 35 500 ₽» */
     left: (sum: string) => `Осталось ${sum}`,
     overdueDays: (sum: string, days: string) => `Просрочено ${sum} · ${days}`,
+    /** Быстрый фильтр-пилюля над списком (цикл 13): «Просрочка · 20». */
+    overdueChip: (n: number) => `Просрочка · ${n}`,
+    allChip: (n: number) => `Все · ${n}`,
+    quickLegend: "Показать",
   },
   steps: {
     client: "Клиент",

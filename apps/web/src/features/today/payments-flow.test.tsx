@@ -429,7 +429,8 @@ describe("фильтры договоров и касса", () => {
         query: expect.objectContaining({ status: "active", overdue: "1", from: "2026-11-01" }),
       }),
     );
-    await user.click(screen.getByRole("checkbox", { name: "С просрочкой" }));
+    // «Просрочка» — пилюлей над списком (цикл 13); «Все» снимает фильтр.
+    await user.click(screen.getByRole("radio", { name: /^Все · / }));
     expect(router.state.location.search).not.toHaveProperty("overdue");
     await user.click(screen.getByRole("button", { name: "Сбросить фильтры" }));
     expect(router.state.location.search).toEqual({});
@@ -447,6 +448,7 @@ describe("фильтры договоров и касса", () => {
         netKop: 710_000,
         reversedCount: 0,
         byMethod: [{ method: "cash", amountKop: 710_000, count: 1 }],
+        reversals: [],
         byStaff: [
           {
             userId: USER_ID,

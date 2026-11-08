@@ -5,14 +5,17 @@ import { t } from "@rasrochka/texts";
 
 export function StaffBars({
   rows,
+  label = t.visual.staffBars,
 }: {
   rows: readonly { name: string | null; amountKop: number; count: number }[];
+  /** Подпись для диктора (по умолчанию «Кто сколько принял»; в «Кассе» — и способы). */
+  label?: (parts: string[]) => string;
 }) {
   const list = barList(rows);
   const name = (n: string | null) => n ?? t.today.staffNoName;
   return (
     <ul
-      aria-label={t.visual.staffBars(
+      aria-label={label(
         list.map(
           (r) => `${name(r.name)} — ${formatRub(BigInt(r.amountKop))}, ${t.cash.payments(r.count)}`,
         ),

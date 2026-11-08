@@ -2,9 +2,13 @@
 // телефона; фильтры — статус, есть просрочка, кто оформил, период оформления.
 // Всё — в адресе страницы (contract-filters.ts). 390 — фильтры за кнопкой
 // «Фильтры», 1440 — в строку над списком. «Новый договор» — тем, кому можно.
+// Цикл 13 (как «Клиенты»): над списком — пилюли «Все · N» / «Просрочка · N»;
+// первые LISTS.contractsPreview строк и «Показать все»; в строке — кто, сколько
+// осталось и когда платёж (без текущего года); пилюля — только у того, что
+// требует внимания (просрочка, не «действует»); кто оформил — в фильтре.
 import { formatRub } from "@rasrochka/core";
-import { CONTRACT_STATUSES } from "@rasrochka/rules";
-import { formatDate, t } from "@rasrochka/texts";
+import { businessToday, CONTRACT_STATUSES, LISTS } from "@rasrochka/rules";
+import { formatDateNear, t } from "@rasrochka/texts";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useId, useState } from "react";
@@ -17,12 +21,15 @@ import {
 } from "@/api/adapter";
 import { ClientMark } from "@/components/client-mark";
 import { Page } from "@/components/page";
+import { ShowMoreButton, useShowMore } from "@/components/show-more";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Checkbox, DateInput, Field, SearchInput, Select } from "@/components/ui/field";
+import { DateInput, Field, SearchInput, Select } from "@/components/ui/field";
 import { ChevronRight, FileText, Plus, SlidersHorizontal } from "@/components/ui/icons";
+import { PillFilter } from "@/components/ui/pill-filter";
+import { StatusPill } from "@/components/ui/status-pill";
 import { Chips } from "@/features/calculator/fields";
 import { fullName } from "@/features/clients/client-form";
 import { useMe } from "@/features/shell/me-context";
@@ -64,9 +71,18 @@ export function ContractsPage() {
   });
   const members = useQuery(orgMembersQueryOptions());
   const contracts = useInfiniteQuery(contractsQueryOptions(filtersOf(search)));
+  // Сколько с просрочкой — для пилюли (та же выборка, первая страница).
+  const overdueCount = useInfiniteQuery(
+    contractsQueryOptions({ ...filtersOf(search), overdue: true }),
+  ).data?.pages[0]?.total;
+  const allCount = useInfiniteQuery(contractsQueryOptions({ ...filtersOf(search), overdue: false }))
+    .data?.pages[0]?.total;
   const items = contracts.data?.pages.flatMap((p) => p.items);
   const total = contracts.data?.pages[0]?.total ?? 0;
   const filtered = Boolean(search.q) || hasFilters(search);
+  const more = useShowMore(items ?? [], LISTS.contractsPreview);
+  const listId = useId();
+  const year = businessToday().slice(0, 4);
 
   return (
     <Page title={t.sections.contracts.title}>
@@ -100,6 +116,20 @@ export function ContractsPage() {
             </Link>
           ) : null}
         </div>
+        {/* Пилюли — когда есть просрочка или фильтр уже включён (снять его — здесь же). */}
+        {overdueCount !== undefined &&
+        allCount !== undefined &&
+        (overdueCount > 0 || search.overdue === "1") ? (
+          <PillFilter
+            legend={L.quickLegend}
+            options={[
+              { key: "all", label: L.allChip(allCount) },
+              { key: "overdue", label: L.overdueChip(overdueCount) },
+            ]}
+            value={search.overdue === "1" ? "overdue" : "all"}
+            onChange={(k) => set({ overdue: k === "overdue" ? "1" : undefined })}
+          />
+        ) : null}
         <div id={panelId} className={cn("flex-col gap-lg lg:flex", open ? "flex" : "hidden")}>
           <Chips
             legend={L.statusFilter}
@@ -113,14 +143,6 @@ export function ContractsPage() {
             }
           />
           <div className="grid gap-md sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
-            <label className="flex min-h-touch cursor-pointer items-center gap-sm text-body">
-              <Checkbox
-                checked={search.overdue === "1"}
-                onChange={(e) => set({ overdue: e.target.checked ? "1" : undefined })}
-                className="size-icon-md accent-brand"
-              />
-              {L.overdueOnly}
-            </label>
             <Field id={`${panelId}-seller`} label={L.seller}>
               <Select
                 value={search.seller ?? ""}
@@ -191,8 +213,8 @@ export function ContractsPage() {
             <p className="text-small text-mute" aria-live="polite">
               {L.total(total)}
             </p>
-            <ul className="flex flex-col overflow-hidden rounded-lg bg-surface">
-              {items.map((c) => (
+            <ul id={listId} className="flex flex-col overflow-hidden rounded-lg bg-surface">
+              {more.visible.map((c) => (
                 <li key={c.id} className="border-b border-hairline last:border-b-0">
                   <Link
                     to="/contracts/$contractId"
@@ -200,34 +222,30 @@ export function ContractsPage() {
                     className="flex min-h-row items-center gap-md px-lg py-md hover:bg-surface-pressed"
                   >
                     <span className="flex min-w-0 flex-1 flex-col gap-xxs">
-                      <span className="flex flex-wrap items-center gap-sm">
-                        <span className="text-body-strong tabular">{c.number}</span>
-                        <StatusBadge status={c.status} />
-                      </span>
-                      <span className="flex items-center gap-sm text-body">
-                        {fullName(c.client)}
+                      <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs">
+                        <span className="text-body-strong">{fullName(c.client)}</span>
                         <ClientMark mark={c.client.mark} size="sm" interactive={false} />
+                        {c.overdueKop > 0 ? (
+                          <StatusPill
+                            kind="installment"
+                            status="overdue"
+                            label={t.today.overduePill(c.overdueDays)}
+                          />
+                        ) : c.status !== "active" ? (
+                          <StatusBadge status={c.status} />
+                        ) : null}
                       </span>
-                      <span
-                        className={
-                          c.overdueKop > 0
-                            ? "text-small text-danger-ink tabular"
-                            : "text-small text-mute tabular"
-                        }
-                      >
+                      <span className="text-small text-mute tabular">
                         {[
+                          c.number,
                           c.status === "active"
                             ? L.left(formatRub(BigInt(c.remainingKop)))
                             : L.total_(formatRub(BigInt(c.totalKop))),
                           c.overdueKop > 0
-                            ? L.overdueDays(
-                                formatRub(BigInt(c.overdueKop)),
-                                t.today.overdueDays(c.overdueDays),
-                              )
+                            ? L.overdue(formatRub(BigInt(c.overdueKop)))
                             : c.nextDueDate && c.status === "active"
-                              ? L.nextDue(formatDate(c.nextDueDate))
+                              ? L.nextDue(formatDateNear(c.nextDueDate, year))
                               : null,
-                          c.sellerName,
                         ]
                           .filter(Boolean)
                           .join(" · ")}
@@ -238,9 +256,25 @@ export function ContractsPage() {
                 </li>
               ))}
             </ul>
-            {contracts.hasNextPage ? (
+            {total > LISTS.contractsPreview ? (
+              <ShowMoreButton
+                open={more.open}
+                total={total}
+                controls={listId}
+                onToggle={more.toggle}
+              />
+            ) : null}
+            {/* Раскрыто — следующие страницы сервера по кнопке, как у «Клиентов». */}
+            {more.open && contracts.isFetchNextPageError ? (
+              <ErrorState
+                error={contracts.error}
+                onRetry={() => void contracts.fetchNextPage()}
+                retrying={contracts.isFetchingNextPage}
+              />
+            ) : more.open && contracts.hasNextPage ? (
               <Button
                 variant="soft"
+                className="self-start"
                 onClick={() => void contracts.fetchNextPage()}
                 disabled={contracts.isFetchingNextPage}
               >

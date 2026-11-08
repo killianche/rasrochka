@@ -117,9 +117,11 @@ with sync_playwright() as p:
         res["offline_cached"] = page.evaluate(OBSERVE)
         page.screenshot(path=f"{OUT}/{key}-offline.png")
         if nav_to:
-            try:
-                page.get_by_role("link", name=nav_to).first.click(timeout=5000)
-            except Exception:  # noqa: BLE001
+            # Переход внутри приложения (без перезагрузки): ссылка, если видна, иначе роутер по адресу.
+            link = page.locator(f"a[href='{nav_to}']")
+            if link.count() and link.first.is_visible():
+                link.first.click()
+            else:
                 page.evaluate(f"history.pushState(null, '', '{nav_to}'); dispatchEvent(new PopStateEvent('popstate'))")
             page.wait_for_timeout(3000)
             res["offline_new_section"] = page.evaluate(OBSERVE)
@@ -168,11 +170,11 @@ with sync_playwright() as p:
         note(key, res)
 
     # ------------------------------------------------------------------ экраны
-    screen("cab-today", K, "owner-big", "/today", nav_to="Клиенты")
-    screen("cab-clients", K, "owner-big", "/clients", nav_to="Договоры")
+    screen("cab-today", K, "owner-big", "/today", nav_to="/clients")
+    screen("cab-clients", K, "owner-big", "/clients", nav_to="/contracts")
     cid8 = contract_id(EL, "А-000008")
-    screen("cab-contract", K, "owner-electronics", f"/contracts/{cid8}", nav_to="Касса")
-    screen("cab-cash", K, "owner-big", "/cash", nav_to="Сегодня")
+    screen("cab-contract", K, "owner-electronics", f"/contracts/{cid8}", nav_to="/cash")
+    screen("cab-cash", K, "owner-big", "/cash", nav_to="/today/forecast")
     screen("buyer-home", C, "buyer-overdue", "/", api=r"/v1/me/")
     screen("buyer-contract", C, "buyer-overdue", f"/contract/{cid8}", api=r"/v1/me/")
 

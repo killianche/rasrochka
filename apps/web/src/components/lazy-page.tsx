@@ -9,9 +9,18 @@ export function lazyPage<M, K extends keyof M>(
   load: () => Promise<M>,
   name: K,
 ): (props: PropsOf<M[K]>) => JSX.Element {
-  const Page = lazy(async () => ({
-    default: (await load())[name] as ComponentType<PropsOf<M[K]>>,
-  }));
+  // React.lazy запоминает неудачную загрузку навсегда: без сети раздел не открылся
+  // бы и после её возврата. Неудача — новый lazy, «Повторить» грузит заново (цикл 13).
+  const make = (): ComponentType<PropsOf<M[K]>> =>
+    lazy(async () => {
+      try {
+        return { default: (await load())[name] as ComponentType<PropsOf<M[K]>> };
+      } catch (error) {
+        Page = make();
+        throw error;
+      }
+    }) as unknown as ComponentType<PropsOf<M[K]>>;
+  let Page = make();
   return function LazyPage(props: PropsOf<M[K]>) {
     return (
       <Suspense fallback={<PageSkeleton />}>

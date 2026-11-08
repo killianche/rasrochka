@@ -99,6 +99,7 @@ export {
 } from "./rasrochka/ScheduleList";
 export { changeLabel, StatTile, type StatTileProps } from "./rasrochka/StatTile";
 export { SummaryCard, type SummaryCardProps } from "./rasrochka/SummaryCard";
+export { TileGrid } from "./rasrochka/TileGrid";
 export {
   LARGE_TEXT_LAYOUT_SCALE,
   LARGE_TEXT_SCALE,

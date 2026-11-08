@@ -11126,6 +11126,17 @@ export type GetCashDayResponses = {
             amountKop: number;
             count: number;
         }>;
+        reversals: Array<{
+            paymentId: string;
+            contractId: string;
+            number: string;
+            amountKop: number;
+            reasonCode: string | null;
+            reason: string | null;
+            byName: string | null;
+            receivedByName: string | null;
+            at: string;
+        }>;
     };
 };
 

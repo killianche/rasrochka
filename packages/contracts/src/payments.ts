@@ -262,6 +262,24 @@ export const cashResponseSchema = z.object({
       count: z.int().min(0),
     }),
   ),
+  /**
+   * Сторно за день (разбор цикла 13, Б-3): кто, по какому договору, сколько и
+   * почему — схема «принял — сторно — в карман» видна владельцу без поиска по договорам.
+   */
+  reversals: z.array(
+    z.object({
+      paymentId: z.uuid(),
+      contractId: z.uuid(),
+      number: z.string(),
+      amountKop: kop,
+      reasonCode: z.string().nullable(),
+      reason: z.string().nullable(),
+      /** Кто сторнировал и кто принимал (бывает один человек). */
+      byName: z.string().nullable(),
+      receivedByName: z.string().nullable(),
+      at: isoDateTime,
+    }),
+  ),
 });
 
 /** Прогноз поступлений по графикам и возраст долга (E1.9б, D-084; COLLECTIONS). */

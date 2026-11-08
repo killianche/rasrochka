@@ -208,6 +208,30 @@ async function cashDay(tx: DbTx, date: string, own: string | null) {
     })),
   };
 }
+/** Сторно за день списком (разбор цикла 13, Б-3) — те же условия reversedIn, что итог. */
+async function cashReversals(tx: DbTx, date: string, own: string | null) {
+  const { rows } = await tx.execute<Json>(sql`
+    select p.id, p.contract_id, c.number, p.amount, p.reversal_code, p.reversal_reason,
+           ub.display_name as by_name, ur.display_name as received_name, p.reversed_at
+      from public.payments p
+      join public.contracts c on c.id = p.contract_id
+      left join public.users ub on ub.id = p.reversed_by
+      left join public.users ur on ur.id = p.received_by
+     where ${reversedIn(date, date)} and (${own}::uuid is null or p.received_by = ${own}::uuid)
+     order by p.reversed_at desc limit 100`);
+  return rows.map((r) => ({
+    paymentId: String(r.id),
+    contractId: String(r.contract_id),
+    number: String(r.number),
+    amountKop: num(r.amount),
+    reasonCode: str(r.reversal_code),
+    reason: str(r.reversal_reason),
+    byName: str(r.by_name),
+    receivedByName: str(r.received_name),
+    at: iso(r.reversed_at),
+  }));
+}
+
 /** Месяц «YYYY-MM» → первый и последний день, но не дальше сегодняшнего. */
 function exportPeriod(month: string, today: string): { from: string; to: string } | null {
   const [y, m] = month.split("-").map(Number) as [number, number];
@@ -1222,6 +1246,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
           date,
           onlyOwn,
           ...(await cashDay(tx, date, onlyOwn ? staff.userId : null)),
+          reversals: await cashReversals(tx, date, onlyOwn ? staff.userId : null),
         }));
       },
     );

@@ -10,7 +10,7 @@ import { radius, size, space } from "@rasrochka/tokens";
 import { Pressable, View } from "react-native";
 import { AppText } from "../components/AppText";
 import { Appear } from "../motion/Appear";
-import { useTheme } from "../theme/ThemeProvider";
+import { useLargeTextLayout, useTheme } from "../theme/ThemeProvider";
 import { FIT_TEXT_PROPS } from "./fit";
 
 export interface BarsItem {
@@ -33,6 +33,10 @@ export interface BarsProps {
 
 export function Bars({ title, items, selectedKey, onPick, tall = false }: BarsProps) {
   const { colors } = useTheme();
+  // Крупный шрифт (цикл 13): суммы над узкими столбиками не помещаются даже
+  // ужатыми («43 т…») — над столбиками их нет, сумма выбранного (или самого
+  // большого) столбика — строкой под графиком во всю ширину.
+  const large = useLargeTextLayout();
   const V = t.visual.bars;
   const b = bars(items, { minFraction: 0.04 });
   const height = tall ? size.barsTall : size.bars;
@@ -41,7 +45,16 @@ export function Bars({ title, items, selectedKey, onPick, tall = false }: BarsPr
     const name = items[i]?.fullLabel ?? "";
     return x?.empty ? V.empty(name) : V.part(name, formatRub(BigInt(x?.amountKop ?? 0)));
   };
-  return (
+  const focusIndex = (() => {
+    const picked = items.findIndex((x) => x.key === selectedKey);
+    if (picked >= 0) return picked;
+    let best = 0;
+    b.bars.forEach((x, i) => {
+      if (x.amountKop > (b.bars[best]?.amountKop ?? 0)) best = i;
+    });
+    return best;
+  })();
+  const chart = (
     <View
       accessible={!onPick}
       role={onPick ? undefined : "img"}
@@ -58,9 +71,11 @@ export function Bars({ title, items, selectedKey, onPick, tall = false }: BarsPr
         const body = (
           <View key={x.key} style={{ alignItems: "center", gap: space.xxs, minHeight: size.touch }}>
             {/* Одна строка с ужатием, а не «43 т…» на крупном шрифте (Б-7). */}
-            <AppText variant="caption" tone="mute" numeric {...FIT_TEXT_PROPS} aria-hidden>
-              {x.empty ? t.today.forecast.barEmpty : formatRubCompact(BigInt(x.amountKop))}
-            </AppText>
+            {large ? null : (
+              <AppText variant="caption" tone="mute" numeric {...FIT_TEXT_PROPS} aria-hidden>
+                {x.empty ? t.today.forecast.barEmpty : formatRubCompact(BigInt(x.amountKop))}
+              </AppText>
+            )}
             <View
               style={{ height, width: "100%", justifyContent: "flex-end", alignItems: "center" }}
             >
@@ -126,6 +141,15 @@ export function Bars({ title, items, selectedKey, onPick, tall = false }: BarsPr
           </View>
         );
       })}
+    </View>
+  );
+  if (!large) return chart;
+  return (
+    <View style={{ gap: space.sm }}>
+      {chart}
+      <AppText variant="small" numeric aria-hidden>
+        {part(focusIndex)}
+      </AppText>
     </View>
   );
 }

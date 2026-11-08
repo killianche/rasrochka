@@ -2,6 +2,7 @@
 // SECTIONS (меню, адреса и проверка «Нет доступа» не расходятся), не нужен
 // сгенерированный routeTree.gen.ts, который пришлось бы прятать от Biome и
 // собирать до typecheck. Проверка входа — в beforeLoad, прав — в разделе.
+
 import type { QueryClient } from "@tanstack/react-query";
 import {
   createRootRouteWithContext,
@@ -16,6 +17,7 @@ import { SECTIONS, type SectionId } from "@/access/sections";
 import { rememberReturnTo } from "@/api/return-to";
 import { session } from "@/api/session";
 import { lazyPage } from "@/components/lazy-page";
+import { RouteError } from "@/components/states/route-error";
 import { AdminGate } from "@/features/admin/admin-gate";
 import { LoginPage } from "@/features/auth/login-page";
 import { CalculatorPage } from "@/features/calculator/calculator-page";
@@ -405,6 +407,8 @@ export function createAppRouter({
     context: { queryClient },
     ...(history ? { history } : {}),
     defaultPreload: "intent",
+    // Раздел не загрузился (нет сети) или упал — наша карточка, а не «Something went wrong».
+    defaultErrorComponent: RouteError,
     scrollRestoration: true,
   });
 }

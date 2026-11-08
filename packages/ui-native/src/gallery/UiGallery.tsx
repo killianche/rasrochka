@@ -62,6 +62,7 @@ import { ProgressLine } from "../rasrochka/ProgressLine";
 import { ScheduleList } from "../rasrochka/ScheduleList";
 import { StatTile } from "../rasrochka/StatTile";
 import { SummaryCard } from "../rasrochka/SummaryCard";
+import { TileGrid } from "../rasrochka/TileGrid";
 import { type ThemeMode, useTheme } from "../theme/ThemeProvider";
 import { CONTRACTS, PHOTO_CREDITS, PHOTOS, PRICE, SCHEDULE, SCHEDULE_LATE } from "./demo";
 
@@ -549,18 +550,14 @@ function Charts() {
   return (
     <Section title="Столбики и плитки" gap={space.lg}>
       <Bars title="Придёт по графику" items={weeks} selectedKey={picked} onPick={setPicked} />
-      <Wrap>
-        <View style={{ flexGrow: 1, flexBasis: "45%" }}>
-          <StatTile
-            title="Пришло за неделю"
-            series={[9_000_000, 10_000_000, 11_200_000]}
-            format={(v) => formatRub(BigInt(v))}
-          />
-        </View>
-        <View style={{ flexGrow: 1, flexBasis: "45%" }}>
-          <StatTile title="Новые магазины" series={[0, 0, 1]} format={String} />
-        </View>
-      </Wrap>
+      <TileGrid>
+        <StatTile
+          title="Пришло за неделю"
+          series={[9_000_000, 10_000_000, 11_200_000]}
+          format={(v) => formatRub(BigInt(v))}
+        />
+        <StatTile title="Новые магазины" series={[0, 0, 1]} format={String} />
+      </TileGrid>
     </Section>
   );
 }

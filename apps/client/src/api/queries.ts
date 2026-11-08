@@ -14,6 +14,7 @@ import {
   getMyContract,
   getMyContractDocumentLink,
   getMyLegal,
+  isQuickRetryable,
   issueMyPayoffCertificate,
   type ListMyContractsResponse,
   type ListMyPaymentsResponse,
@@ -162,7 +163,7 @@ export function createQueryClient(): QueryClient {
         networkMode: "always",
         staleTime: 30_000,
         // Нет сети — не долбим сервер: экран покажет «Нет сети» и «Повторить».
-        retry: (count, error) => count < 2 && (error as { kind?: string }).kind === "unavailable",
+        retry: (count, error) => count < 2 && isQuickRetryable(error),
       },
       mutations: { networkMode: "always", retry: false },
     },

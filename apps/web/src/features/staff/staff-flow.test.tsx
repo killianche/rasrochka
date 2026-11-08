@@ -2,7 +2,7 @@
 // отключение с подтверждением; приглашённый видит «Вас пригласили» и принимает.
 import * as api from "@rasrochka/api-client";
 import { t } from "@rasrochka/texts";
-import { act, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { session } from "@/api/session";
 import { meResponse, SHOP_ID, TOKENS, USER_ID } from "@/test/fixtures";
@@ -61,6 +61,9 @@ describe("«Сотрудники» владельца", () => {
     expect(within(members).getByText(/\+7 \(938\) •••-••-07/)).toBeInTheDocument();
     const invites = screen.getByRole("region", { name: t.staff.invites });
     expect(within(invites).getByText(/Продавец · до 8 ноября/)).toBeInTheDocument();
+    // Сотрудники уже есть — форма за одной кнопкой (цикл 13).
+    expect(screen.queryByLabelText(t.staff.invite.phone)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: t.staff.invite.open }));
     // Кассир — «принимать деньги», без «оформлять договоры».
     const cashier = screen.getByRole("radio", { name: /Кассир/ });
     const label = cashier.closest("label")?.textContent ?? "";
@@ -72,6 +75,9 @@ describe("«Сотрудники» владельца", () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.inviteStaff).mockReturnValue(sdkOk({ id: "x", again: false }));
     const { user } = renderApp("/staff");
+    await user.click(
+      await screen.findByRole("button", { name: t.staff.invite.open }, { timeout: 5000 }),
+    );
     await user.type(await screen.findByLabelText(t.staff.invite.phone), "89381112233");
     await user.click(screen.getByRole("radio", { name: /Кассир/ }));
     await user.click(screen.getByRole("button", { name: t.staff.invite.submit }));

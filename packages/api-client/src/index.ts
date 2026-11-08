@@ -9,6 +9,7 @@ export {
   type FailureKind,
   failureFromResponse,
   failureFromThrown,
+  isQuickRetryable,
   isUnknownOutcome,
   OFFLINE_MESSAGE,
   parseRetryAfter,

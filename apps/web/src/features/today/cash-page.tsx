@@ -6,16 +6,18 @@
 // остальные — свою строку.
 import { formatRub } from "@rasrochka/core";
 import { businessToday } from "@rasrochka/rules";
-import { capitalize, formatDayMonth, formatWeekdayDay, t } from "@rasrochka/texts";
+import { capitalize, formatDayMonth, formatTime, formatWeekdayDay, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { sectionById } from "@/access/sections";
 import { cashQueryOptions } from "@/api/adapter";
+import { StaffBars } from "@/components/charts/staff-bars";
 import { Page } from "@/components/page";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button } from "@/components/ui/button";
+import { Details } from "@/components/ui/details";
 import { DateInput } from "@/components/ui/field";
 import { ChevronLeft, ChevronRight, Wallet } from "@/components/ui/icons";
 import { CashExportButton } from "./cash-export";
@@ -65,54 +67,96 @@ export function CashPage() {
             </StateCard>
           ) : (
             <div className="grid grid-cols-1 gap-xl lg:grid-cols-2 lg:items-start">
-              <section className="flex flex-col gap-sm rounded-lg bg-surface p-xl">
-                <h2 className="text-heading">{K.total}</h2>
-                <p className="text-display tabular">{formatRub(BigInt(data.netKop))}</p>
-                <p className="text-body text-mute tabular">
-                  {[
-                    K.accepted(K.payments(data.count), formatRub(BigInt(data.totalKop))),
-                    data.reversedCount > 0
-                      ? K.reversed(data.reversedCount, formatRub(BigInt(data.reversedKop)))
-                      : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-                <h3 className="mt-md text-body-strong">{K.byMethod}</h3>
-                <ul className="flex flex-col gap-xs">
-                  {data.byMethod.map((m) => (
-                    <li key={m.method} className="flex justify-between gap-md text-body tabular">
-                      <span>
-                        {t.payments.method[m.method as keyof typeof t.payments.method] ?? m.method}
-                      </span>
-                      <span>{formatRub(BigInt(m.amountKop))}</span>
-                    </li>
-                  ))}
-                </ul>
+              {/* А-9 цикла 12: сумма дня — один раз крупно, под ней — сколько платежей. */}
+              <section
+                aria-label={K.total}
+                className="flex flex-col gap-md rounded-lg bg-surface p-xl"
+              >
+                <div className="flex flex-col gap-xxs">
+                  <h2 className="text-small-strong text-mute">{K.total}</h2>
+                  <p className="text-display tabular">{formatRub(BigInt(data.netKop))}</p>
+                  <p className="text-body text-mute tabular">
+                    {data.reversedCount > 0
+                      ? K.accepted(K.payments(data.count), formatRub(BigInt(data.totalKop)))
+                      : K.countLine(K.payments(data.count))}
+                  </p>
+                </div>
+                {data.byMethod.length > 0 ? (
+                  <div className="flex flex-col gap-sm">
+                    <h3 className="text-body-strong">{K.byMethod}</h3>
+                    <StaffBars
+                      label={t.visual.methodBars}
+                      rows={data.byMethod.map((m) => ({
+                        name:
+                          t.payments.method[m.method as keyof typeof t.payments.method] ?? m.method,
+                        amountKop: m.amountKop,
+                        count: m.count,
+                      }))}
+                    />
+                  </div>
+                ) : null}
               </section>
-              <section className="flex flex-col gap-sm rounded-lg bg-surface p-xl">
-                <h2 className="text-heading">{K.byStaff}</h2>
-                <ul className="flex flex-col">
-                  {data.byStaff.map((s) => (
-                    <li
-                      key={s.userId}
-                      className="flex flex-wrap justify-between gap-md border-b border-hairline py-md last:border-b-0"
-                    >
-                      <span className="flex flex-col">
-                        <span className="text-body">{s.name ?? "—"}</span>
-                        {s.role ? (
+              <div className="flex flex-col gap-xl">
+                {data.byStaff.length > 0 ? (
+                  <section className="flex flex-col gap-md rounded-lg bg-surface p-xl">
+                    <h2 className="text-heading">{K.byStaff}</h2>
+                    <StaffBars rows={data.byStaff} />
+                  </section>
+                ) : null}
+                {/* Б-3 цикла 13: кто сделал сторно, кому и почему — на виду у владельца. */}
+                {data.reversals.length > 0 ? (
+                  <Details
+                    summary={K.reversalsTitle(
+                      data.reversedCount,
+                      formatRub(BigInt(data.reversedKop)),
+                    )}
+                    hint={K.reversalsHint}
+                  >
+                    <ul className="flex flex-col px-lg pb-md">
+                      {data.reversals.map((r) => (
+                        <li
+                          key={r.paymentId}
+                          className="flex flex-col gap-xxs border-b border-hairline py-md last:border-b-0"
+                        >
+                          <Link
+                            to="/contracts/$contractId"
+                            params={{ contractId: r.contractId }}
+                            className="text-body-strong tabular underline-offset-4 hover:underline"
+                          >
+                            {K.reversalLine(
+                              r.number,
+                              formatRub(BigInt(r.amountKop)),
+                              formatTime(new Date(r.at)),
+                            )}
+                          </Link>
                           <span className="text-small text-mute">
-                            {t.domain.role[s.role as keyof typeof t.domain.role] ?? s.role}
+                            {[
+                              r.reasonCode
+                                ? (t.payments.reverse.reasons[
+                                    r.reasonCode as keyof typeof t.payments.reverse.reasons
+                                  ] ?? r.reasonCode)
+                                : null,
+                              r.reason,
+                            ]
+                              .filter(Boolean)
+                              .join(" — ")}
                           </span>
-                        ) : null}
-                      </span>
-                      <span className="text-body tabular">
-                        {formatRub(BigInt(s.amountKop))} · {s.count}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+                          <span className="text-small text-mute">
+                            {[
+                              K.reversalBy(r.byName ?? t.today.staffNoName),
+                              r.receivedByName && r.receivedByName !== r.byName
+                                ? K.reversalReceived(r.receivedByName)
+                                : null,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Details>
+                ) : null}
+              </div>
             </div>
           )}
         </div>

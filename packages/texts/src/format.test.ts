@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   count,
   formatDate,
+  formatDateNear,
   formatDateTime,
   formatDayMonth,
   formatPhoneE164,
@@ -47,6 +48,8 @@ describe("даты — по бизнес-поясу, не по поясу ком
   it("календарный день — тот же в любом поясе", () => {
     expect(formatDate("2028-02-29")).toBe("29 февраля 2028 г.");
     expect(formatDayMonth("2026-12-31")).toBe("31 декабря");
+    expect(formatDateNear("2026-11-29", "2026")).toBe("29\u00a0ноября");
+    expect(formatDateNear("2027-01-27", "2026")).toBe("27\u00a0января 2027\u00a0г.");
     expect(formatWeekdayDay("2026-11-02")).toBe("понедельник, 2 ноября");
   });
 });

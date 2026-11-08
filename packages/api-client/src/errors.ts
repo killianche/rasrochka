@@ -104,6 +104,11 @@ export function failureFromThrown(error: unknown): ApiFailure {
   // fetch бросает TypeError, когда запрос не ушёл: нет сети, DNS, обрыв.
   if (error instanceof TypeError)
     return new ApiFailure({ kind: "offline", message: OFFLINE_MESSAGE });
+  // Наш предел ожидания (configure.ts): сервер молчал — «недоступен», код timeout,
+  // чтобы его не повторяли сразу (иначе ожидание растягивается втрое, цикл 13).
+  if (error instanceof Error && error.name === "TimeoutError") {
+    return new ApiFailure({ kind: "unavailable", code: "timeout", message: UNAVAILABLE_MESSAGE });
+  }
   // Клиент проверил запрос по схеме API и не отправил его: это не «сервер
   // недоступен» — так человек ждал бы впустую.
   if (error instanceof Error && error.name === "ZodError") {
@@ -137,6 +142,11 @@ export async function unwrap<T>(call: Promise<SdkResult<T>>): Promise<T> {
  * знаем; повтор с тем же ключом (Idempotency-Key) безопасен — второго
  * платежа не будет (как у Stripe: тот же ключ — тот же результат).
  */
+/** Стоит ли повторить запрос сразу (react-query retry): сервер ответил 5xx, но не молчал. */
+export function isQuickRetryable(error: unknown): boolean {
+  return error instanceof ApiFailure && error.kind === "unavailable" && error.code !== "timeout";
+}
+
 export function isUnknownOutcome(error: unknown): boolean {
   return error instanceof ApiFailure && (error.kind === "offline" || error.kind === "unavailable");
 }

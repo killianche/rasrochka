@@ -63,6 +63,14 @@ export const ACTION_ICON = {
   logout: "log-out",
 } as const;
 
+/** Плитки обзора админки (цикл 13): знак у заголовка — найти плитку глазом за секунду. */
+export const ADMIN_TILE_ICON = {
+  newOrgs: "store",
+  contracts: "file-text",
+  received: "wallet",
+  onTime: "badge-check",
+} as const;
+
 type Values<T> = T[keyof T];
 type StatusIcon = {
   [K in keyof typeof STATUS_LOOK]: {
@@ -77,4 +85,5 @@ export type IconName =
   | Values<typeof SECTION_ICON>
   | Values<typeof APP_TAB_ICON>["icon"]
   | Values<typeof ACTION_ICON>
+  | Values<typeof ADMIN_TILE_ICON>
   | StatusIcon;

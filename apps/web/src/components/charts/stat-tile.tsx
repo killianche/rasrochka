@@ -3,9 +3,11 @@
 // packages/core statTile; мало данных — текст той же высоты, а не график из
 // нулей (ошибка Khyro). Касание — ссылка на список с фильтром, если она есть.
 import { statTile } from "@rasrochka/core";
+import type { IconName } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { Icon } from "@/components/ui/icon";
 import { ChevronRight } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { changeText } from "./sparkline";
@@ -20,6 +22,7 @@ export function StatTile({
   to,
   search,
   note,
+  icon,
 }: {
   title: string;
   /** По неделям, последняя — текущая. */
@@ -30,13 +33,22 @@ export function StatTile({
   search?: Record<string, string>;
   /** Строка под числом вместо изменения (например, «из 12 наступивших»). */
   note?: ReactNode;
+  /** Знак у заголовка (цикл 13) — из общей карты ADMIN_TILE_ICON. */
+  icon?: IconName;
 }) {
   const tile = statTile(series, W, H);
   const change = changeText(tile.change, "week");
   const body = (
     <>
       <div className="flex items-center justify-between gap-sm">
-        <h3 className="text-small-strong text-mute">{title}</h3>
+        <h3 className="flex min-w-0 items-center gap-sm text-small-strong text-mute">
+          {icon ? (
+            <span className="grid size-touch shrink-0 place-items-center rounded-full bg-canvas text-brand">
+              <Icon name={icon} size="md" />
+            </span>
+          ) : null}
+          {title}
+        </h3>
         {to ? (
           <ChevronRight className="size-icon-md shrink-0 text-mute" aria-hidden="true" />
         ) : null}

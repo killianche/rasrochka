@@ -13,7 +13,7 @@ describe("UiGallery", { timeout: 15_000 }, () => {
     expect(r.getByRole("heading", { name: "Мои рассрочки" })).toBeTruthy();
     expect(r.getByLabelText(/^Samsung Galaxy A55, осталось 28268 рублей/)).toBeTruthy();
     expect(r.getByRole("list", { name: "График платежей" })).toBeTruthy();
-    expect(r.getByText("Нет сети")).toBeTruthy();
+    expect(r.getByText(/^Нет сети — показываем сохранённое, обновлено в 10:14$/)).toBeTruthy();
   });
 
   it("бизнес: «Сегодня», принято за день и кого проверить", () => {

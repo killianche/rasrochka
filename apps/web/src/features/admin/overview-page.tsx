@@ -6,7 +6,7 @@
 // сюда не попадает (тест API admin-overview). Мало данных — текст, а не график
 // из нулей. Просьбы о помощи — нет канала поддержки (1.21), строки нет.
 import { formatRub } from "@rasrochka/core";
-import { ADMIN_OVERVIEW } from "@rasrochka/rules";
+import { ADMIN_OVERVIEW, ADMIN_TILE_ICON } from "@rasrochka/rules";
 import { formatDateTime, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -176,6 +176,7 @@ function Numbers({ data }: { data: AdminOverview }) {
       <div className="grid gap-md sm:grid-cols-2 lg:grid-cols-4">
         <StatTile
           title={O.newOrgs}
+          icon={ADMIN_TILE_ICON.newOrgs}
           series={weeks.map((w) => w.newOrgs)}
           format={String}
           to={ORGS_PATH}
@@ -184,17 +185,20 @@ function Numbers({ data }: { data: AdminOverview }) {
         />
         <StatTile
           title={O.contracts}
+          icon={ADMIN_TILE_ICON.contracts}
           series={weeks.map((w) => w.activeContracts)}
           format={String}
         />
         <StatTile
           title={O.received}
+          icon={ADMIN_TILE_ICON.received}
           series={weeks.map((w) => w.receivedKop)}
           format={(v) => formatRub(BigInt(v))}
         />
         {/* Изменение доли к доле — в пунктах, а не «+9 %» от 80 %: пишем прошлую неделю как есть. */}
         <StatTile
           title={O.onTime}
+          icon={ADMIN_TILE_ICON.onTime}
           series={weeks.map((w) => onTimeShare(w) ?? 0)}
           format={() => (lastShare === null ? O.shareNone : O.share(lastShare))}
           note={[

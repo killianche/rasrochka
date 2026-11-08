@@ -27,6 +27,7 @@ const cashDay = {
   netKop: 0,
   reversedCount: 0,
   byMethod: [],
+  reversals: [],
   byStaff: [],
 };
 
