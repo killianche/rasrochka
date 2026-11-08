@@ -1,0 +1,740 @@
+{
+  "tasks": {
+    "owner-morning-390": {
+      "title": "Владелец утром: что сегодня, кому звонить",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "today-owner-big-390",
+          "screens": 3.8,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 52,
+          "answerScreens": 1.6,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "owner-morning-390-dark": {
+      "title": "Владелец утром: что сегодня, кому звонить",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "today-owner-big-390-dark",
+          "screens": 3.8,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 52,
+          "answerScreens": 1.6,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "owner-morning-1440": {
+      "title": "Владелец утром: что сегодня, кому звонить",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "today-owner-big-1440",
+          "screens": 1.6,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 103,
+          "answerScreens": 1.1,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "owner-morning-1440-dark": {
+      "title": "Владелец утром: что сегодня, кому звонить",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "today-owner-big-1440-dark",
+          "screens": 1.6,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 103,
+          "answerScreens": 1.1,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "owner-electronics-390": {
+      "title": "Владелец «Электроники»: что сегодня",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "today-owner-el-390",
+          "screens": 3.2,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 12,
+          "answerScreens": 0.4,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "owner-electronics-1440": {
+      "title": "Владелец «Электроники»: что сегодня",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "today-owner-el-1440",
+          "screens": 1.4,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 11,
+          "answerScreens": 0.2,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "seller-accept-390": {
+      "title": "Продавец: принять платёж у человека в магазине",
+      "clicks": 4,
+      "screens": [
+        {
+          "shot": "seller-contracts-search-390",
+          "screens": 1.1,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 14,
+          "answerScreens": 0.6,
+          "answerFound": true
+        },
+        {
+          "shot": "seller-contract-390",
+          "screens": 3.4,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 16,
+          "answerScreens": 0.5,
+          "answerFound": true
+        },
+        {
+          "shot": "seller-accept-dialog-390",
+          "screens": 3.4,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 28,
+          "answerScreens": 0.5,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "seller-accept-1440": {
+      "title": "Продавец: принять платёж у человека в магазине",
+      "clicks": 4,
+      "screens": [
+        {
+          "shot": "seller-contracts-search-1440",
+          "screens": 1,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 33,
+          "answerScreens": 0.6,
+          "answerFound": true
+        },
+        {
+          "shot": "seller-contract-1440",
+          "screens": 2.3,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 22,
+          "answerScreens": 0.4,
+          "answerFound": true
+        },
+        {
+          "shot": "seller-accept-dialog-1440",
+          "screens": 2.3,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 27,
+          "answerScreens": 0.4,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "cashier-close-390": {
+      "title": "Кассир: закрыть день",
+      "clicks": 1,
+      "screens": [
+        {
+          "shot": "today-cashier-390",
+          "screens": 2,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 57,
+          "answerScreens": 1.8,
+          "answerFound": true
+        },
+        {
+          "shot": "cash-390",
+          "screens": 1,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 17,
+          "answerScreens": 0.8,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "cashier-close-1440": {
+      "title": "Кассир: закрыть день",
+      "clicks": 1,
+      "screens": [
+        {
+          "shot": "today-cashier-1440",
+          "screens": 1.1,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 40,
+          "answerScreens": 0.6,
+          "answerFound": true
+        },
+        {
+          "shot": "cash-1440",
+          "screens": 1,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 14,
+          "answerScreens": 0.3,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "viewer-check-390": {
+      "title": "Наблюдатель: всё ли в порядке",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "today-viewer-390",
+          "screens": 2.5,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 12,
+          "answerScreens": 0.4,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "viewer-check-1440": {
+      "title": "Наблюдатель: всё ли в порядке",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "today-viewer-1440",
+          "screens": 1.3,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 11,
+          "answerScreens": 0.2,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "restructure-390": {
+      "title": "Отсрочка (форма)",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "restructure-390",
+          "screens": 2.2,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 25,
+          "answerScreens": 0.9,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "restructure-1440": {
+      "title": "Отсрочка (форма)",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "restructure-1440",
+          "screens": 1.1,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 63,
+          "answerScreens": 1.1,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "payment-details-390": {
+      "title": "Как вам платят (форма)",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "payment-details-390",
+          "screens": 1.8,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": null,
+          "answerScreens": null,
+          "answerFound": null
+        }
+      ],
+      "problems": []
+    },
+    "payment-details-1440": {
+      "title": "Как вам платят (форма)",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "payment-details-1440",
+          "screens": 1.5,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": null,
+          "answerScreens": null,
+          "answerFound": null
+        }
+      ],
+      "problems": []
+    },
+    "buyer-pay-390": {
+      "title": "Покупатель: сколько и когда платить, оплатить",
+      "clicks": 2,
+      "screens": [
+        {
+          "shot": "buyer-home-390",
+          "screens": 1,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 6,
+          "answerScreens": 0.2,
+          "answerFound": true
+        },
+        {
+          "shot": "buyer-how-to-pay-390",
+          "screens": 1,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 23,
+          "answerScreens": 1,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "buyer-pay-1440": {
+      "title": "Покупатель: сколько и когда платить, оплатить",
+      "clicks": 2,
+      "screens": [
+        {
+          "shot": "buyer-home-1440",
+          "screens": 1,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 6,
+          "answerScreens": 0.2,
+          "answerFound": true
+        },
+        {
+          "shot": "buyer-how-to-pay-1440",
+          "screens": 1,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 21,
+          "answerScreens": 0.9,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "admin-new-store-390": {
+      "title": "Админ: проверить новый магазин",
+      "clicks": 3,
+      "screens": [
+        {
+          "shot": "admin-overview-390",
+          "screens": 1.8,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 8,
+          "answerScreens": 0.3,
+          "answerFound": true
+        },
+        {
+          "shot": "admin-orgs-pending-390",
+          "screens": 1,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 15,
+          "answerScreens": 0.5,
+          "answerFound": true
+        },
+        {
+          "shot": "admin-org-390",
+          "screens": 1.8,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 10,
+          "answerScreens": 0.4,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "admin-new-store-390-dark": {
+      "title": "Админ: проверить новый магазин",
+      "clicks": 3,
+      "screens": [
+        {
+          "shot": "admin-overview-390-dark",
+          "screens": 1.8,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 8,
+          "answerScreens": 0.3,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "admin-new-store-1440": {
+      "title": "Админ: проверить новый магазин",
+      "clicks": 3,
+      "screens": [
+        {
+          "shot": "admin-overview-1440",
+          "screens": 1,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 9,
+          "answerScreens": 0.2,
+          "answerFound": true
+        },
+        {
+          "shot": "admin-orgs-pending-1440",
+          "screens": 1,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 18,
+          "answerScreens": 0.3,
+          "answerFound": true
+        },
+        {
+          "shot": "admin-org-1440",
+          "screens": 1.2,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 13,
+          "answerScreens": 0.3,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "admin-new-store-1440-dark": {
+      "title": "Админ: проверить новый магазин",
+      "clicks": 3,
+      "screens": [
+        {
+          "shot": "admin-overview-1440-dark",
+          "screens": 1,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 9,
+          "answerScreens": 0.2,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "admin-person-390": {
+      "title": "Админ: найти человека по звонку",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "admin-people-search-390",
+          "screens": 1,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 10,
+          "answerScreens": 0.4,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "admin-person-1440": {
+      "title": "Админ: найти человека по звонку",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "admin-people-search-1440",
+          "screens": 1,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 12,
+          "answerScreens": 0.3,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "admin-audit-390": {
+      "title": "Админ: журнал",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "admin-audit-390",
+          "screens": 6,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": null,
+          "answerScreens": null,
+          "answerFound": null
+        }
+      ],
+      "problems": []
+    },
+    "admin-audit-1440": {
+      "title": "Админ: журнал",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "admin-audit-1440",
+          "screens": 4.7,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": null,
+          "answerScreens": null,
+          "answerFound": null
+        }
+      ],
+      "problems": []
+    },
+    "forecast-390": {
+      "title": "Владелец: прогноз поступлений",
+      "clicks": 1,
+      "screens": [
+        {
+          "shot": "forecast-390",
+          "screens": 1,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 14,
+          "answerScreens": 0.5,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "forecast-390-dark": {
+      "title": "Владелец: прогноз поступлений",
+      "clicks": 1,
+      "screens": [
+        {
+          "shot": "forecast-390-dark",
+          "screens": 1,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 14,
+          "answerScreens": 0.5,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "forecast-1440": {
+      "title": "Владелец: прогноз поступлений",
+      "clicks": 1,
+      "screens": [
+        {
+          "shot": "forecast-1440",
+          "screens": 1,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 16,
+          "answerScreens": 0.4,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "forecast-1440-dark": {
+      "title": "Владелец: прогноз поступлений",
+      "clicks": 1,
+      "screens": [
+        {
+          "shot": "forecast-1440-dark",
+          "screens": 1,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 16,
+          "answerScreens": 0.4,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "cash-export-390": {
+      "title": "Владелец: выгрузка для бухгалтера",
+      "clicks": 2,
+      "screens": [
+        {
+          "shot": "cash-owner-390",
+          "screens": 1.2,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 9,
+          "answerScreens": 0.4,
+          "answerFound": true
+        },
+        {
+          "shot": "cash-export-dialog-390",
+          "screens": 1.2,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 26,
+          "answerScreens": 0.7,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "cash-export-1440": {
+      "title": "Владелец: выгрузка для бухгалтера",
+      "clicks": 2,
+      "screens": [
+        {
+          "shot": "cash-owner-1440",
+          "screens": 1,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 10,
+          "answerScreens": 0.2,
+          "answerFound": true
+        },
+        {
+          "shot": "cash-export-dialog-1440",
+          "screens": 1,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 46,
+          "answerScreens": 0.7,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "payoff-store-390": {
+      "title": "Магазин: справка «Долга нет» по закрытому договору",
+      "clicks": 1,
+      "screens": [
+        {
+          "shot": "contract-closed-390",
+          "screens": 3.4,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 15,
+          "answerScreens": 0.5,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "payoff-store-1440": {
+      "title": "Магазин: справка «Долга нет» по закрытому договору",
+      "clicks": 1,
+      "screens": [
+        {
+          "shot": "contract-closed-1440",
+          "screens": 2.5,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 18,
+          "answerScreens": 0.3,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "payoff-check-390": {
+      "title": "Проверка справки по коду (без входа)",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "proverka-390",
+          "screens": 1,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 10,
+          "answerScreens": 0.5,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "payoff-check-1440": {
+      "title": "Проверка справки по коду (без входа)",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "proverka-1440",
+          "screens": 1,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 10,
+          "answerScreens": 0.5,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "payoff-buyer-390": {
+      "title": "Покупатель: справка на закрытом договоре",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "buyer-contract-closed-390",
+          "screens": 1,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "linesToAnswer": 13,
+          "answerScreens": 0.6,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    },
+    "payoff-buyer-1440": {
+      "title": "Покупатель: справка на закрытом договоре",
+      "clicks": 0,
+      "screens": [
+        {
+          "shot": "buyer-contract-closed-1440",
+          "screens": 1,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "linesToAnswer": 11,
+          "answerScreens": 0.5,
+          "answerFound": true
+        }
+      ],
+      "problems": []
+    }
+  },
+  "errors": [],
+  "console": []
+}
