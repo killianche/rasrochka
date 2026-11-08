@@ -1,23 +1,46 @@
-// Корень приложения: шрифт Inter (три начертания из 09 §3), тема и безопасная
-// область. Пока шрифт грузится — пустой экран, без вспышки системного шрифта.
+// Корень приложения магазина: шрифт Inter (три начертания из 09 §3), тема (как
+// в системе или выбранная в «Ещё»), безопасная область, react-query, вход.
+// Пока шрифт и сохранённый вход грузятся — пустой экран, без вспышки шрифта.
 
 // Начертания по одному: корень @expo-google-fonts/inter тянет в сборку все 18 файлов.
 import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
 import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
 import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
-import { ThemeProvider, useTheme } from "@rasrochka/ui-native";
+import { type ThemeMode, ThemeProvider, useTheme } from "@rasrochka/ui-native";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useEffect, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { syncClock } from "@/device";
+import { createQueryClient } from "@/queries";
+import { app, prefs, setupApi } from "@/session";
+
+setupApi();
+const queryClient = createQueryClient();
+const THEME_MODES: readonly ThemeMode[] = ["system", "light", "dark"];
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold });
-  if (!loaded && !error) return null;
+  const [ready, setReady] = useState(false);
+  const [mode, setMode] = useState<ThemeMode | null>(null);
+  const [largeText, setLargeText] = useState(false);
+  useEffect(() => {
+    void Promise.all([
+      app.hydrate(),
+      prefs.get("theme").then((v) => setMode(THEME_MODES.find((m) => m === v) ?? "system")),
+      prefs.get("largeText").then((v) => setLargeText(v === "1")),
+      syncClock(),
+    ]).finally(() => setReady(true));
+  }, []);
+  if ((!loaded && !error) || !ready || mode === null) return null;
   return (
     <SafeAreaProvider>
-      <ThemeProvider>
-        <ThemedStack />
+      <ThemeProvider initialMode={mode} initialLargeText={largeText}>
+        <QueryClientProvider client={queryClient}>
+          <ThemedStack />
+        </QueryClientProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -30,7 +53,9 @@ function ThemedStack() {
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}
-      />
+      >
+        <Stack.Screen name="accept/[id]" options={{ presentation: "modal" }} />
+      </Stack>
     </>
   );
 }

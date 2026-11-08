@@ -79,11 +79,36 @@ rasrochka-klient.217-177-75-68.sslip.io {
 	}
 }
 
-# Приложение магазина (Expo web): пока галерея экранных элементов.
+# Приложение магазина (Expo web, цикл 13): вход, «Сегодня», «Найти», «Принять»
+# без сети, «Касса», «Ещё» + тот же API демо. Вход по ссылке /demo/<кто> —
+# страница deploy/demo/business-demo (в сборке приложения её нет). CSP — как у
+# приложения покупателя.
 rasrochka-magazin.217-177-75-68.sslip.io {
 	import rasrochka_demo_common
-	root * /opt/rasrochka-demo/current/apps/business/dist/web
-	import rasrochka_demo_spa
+	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+	header X-Frame-Options "DENY"
+	header Referrer-Policy "no-referrer"
+	handle /v1/* {
+		reverse_proxy 127.0.0.1:3210 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+	handle /demo/login.js {
+		root * /opt/rasrochka-demo/current/deploy/demo/business-demo
+		rewrite * /login.js
+		header Cache-Control "no-cache"
+		file_server
+	}
+	handle /demo/* {
+		root * /opt/rasrochka-demo/current/deploy/demo/business-demo
+		rewrite * /index.html
+		header Cache-Control "no-cache"
+		file_server
+	}
+	handle {
+		root * /opt/rasrochka-demo/current/apps/business/dist/web
+		import rasrochka_demo_spa
+	}
 }
 
 # Сайт (1.21, apps/site): главная, как это работает, правила, поддержка,

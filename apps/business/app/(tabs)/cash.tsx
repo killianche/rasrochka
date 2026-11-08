@@ -1,0 +1,58 @@
+// «Касса» у прилавка: сколько я принял сегодня (тот же /v1/org/cash, что в
+// кабинете: кассир видит свою строку, владелец — всех) и что на этом телефоне
+// ещё ждёт отправки или не принято сервером (OutboxSummary).
+import { QueryView } from "@rasrochka/app-shell";
+import { formatRub } from "@rasrochka/core";
+import { t } from "@rasrochka/texts";
+import { space } from "@rasrochka/tokens";
+import { AppText, EmptyState, icons, MoneyHero, Screen, ScreenHeader } from "@rasrochka/ui-native";
+import { useQuery } from "@tanstack/react-query";
+import { View } from "react-native";
+import { useMe } from "@/gate";
+import { OutboxSummary } from "@/outbox-summary";
+import { cashQuery } from "@/queries";
+
+const K = t.cash;
+
+export default function CashScreen() {
+  const me = useMe();
+  const query = useQuery(cashQuery(me));
+  return (
+    <Screen testID="biz-cash">
+      <ScreenHeader title={t.business.cash.title} />
+      <View style={{ gap: space.lg }}>
+        <OutboxSummary />
+        <QueryView query={query}>
+          {(data) =>
+            data.count === 0 && data.reversedCount === 0 ? (
+              <EmptyState
+                icon={icons.Wallet}
+                art="calendar"
+                title={K.emptyTitle}
+                message={K.emptyText}
+              />
+            ) : (
+              <View style={{ gap: space.md }}>
+                {/* Одна сумма дня и под ней — сколько платежей (как «Касса» кабинета, цикл 13). */}
+                <MoneyHero
+                  label={K.total}
+                  kop={BigInt(data.netKop)}
+                  sub={
+                    data.reversedCount > 0
+                      ? `${K.accepted(K.payments(data.count), formatRub(BigInt(data.totalKop)))} · ${K.reversed(data.reversedCount, formatRub(BigInt(data.reversedKop)))}`
+                      : K.payments(data.count)
+                  }
+                />
+                {data.onlyOwn ? (
+                  <AppText variant="small" tone="mute">
+                    {K.onlyOwn}
+                  </AppText>
+                ) : null}
+              </View>
+            )
+          }
+        </QueryView>
+      </View>
+    </Screen>
+  );
+}

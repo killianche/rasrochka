@@ -4,7 +4,7 @@
 // открытое окно: повторное нажатие или повтор после обрыва не создаст второй
 // платёж. Разнесение считает сервер ядром.
 import { formatRub } from "@rasrochka/core";
-import { PAYMENTS, unusualPaymentTimes } from "@rasrochka/rules";
+import { acceptDefaultKop, PAYMENTS, unusualPaymentTimes } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
@@ -37,7 +37,7 @@ export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClos
   const amountId = useId();
   const amountRef = useRef<HTMLInputElement>(null);
   const [key] = useState(() => crypto.randomUUID());
-  const initial = Math.min(target.dueKop || target.remainingKop, target.remainingKop);
+  const initial = acceptDefaultKop(target.dueKop, target.remainingKop);
   const [text, setText] = useState(moneyText(initial));
   const [method, setMethod] = useState<string>(PAYMENTS.defaultMethod);
   const [tried, setTried] = useState(false);

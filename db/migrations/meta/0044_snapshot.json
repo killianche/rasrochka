@@ -376,10 +376,7 @@
         "contracts_org_id_number_key": {
           "name": "contracts_org_id_number_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "org_id",
-            "number"
-          ]
+          "columns": ["org_id", "number"]
         }
       },
       "policies": {},
@@ -461,10 +458,7 @@
         "devices_push_provider_push_token_key": {
           "name": "devices_push_provider_push_token_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "push_provider",
-            "push_token"
-          ]
+          "columns": ["push_provider", "push_token"]
         }
       },
       "policies": {},
@@ -557,10 +551,7 @@
         "files_bucket_key_key": {
           "name": "files_bucket_key_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "bucket",
-            "key"
-          ]
+          "columns": ["bucket", "key"]
         }
       },
       "policies": {},
@@ -722,10 +713,7 @@
       "compositePrimaryKeys": {
         "import_rows_import_id_row_no_pk": {
           "name": "import_rows_import_id_row_no_pk",
-          "columns": [
-            "import_id",
-            "row_no"
-          ]
+          "columns": ["import_id", "row_no"]
         }
       },
       "uniqueConstraints": {},
@@ -986,10 +974,7 @@
       "compositePrimaryKeys": {
         "org_members_pkey": {
           "name": "org_members_pkey",
-          "columns": [
-            "org_id",
-            "user_id"
-          ]
+          "columns": ["org_id", "user_id"]
         }
       },
       "uniqueConstraints": {},
@@ -1177,9 +1162,7 @@
         "orgs_slug_key": {
           "name": "orgs_slug_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         }
       },
       "policies": {},
@@ -1446,9 +1429,7 @@
         "payments_idempotency_key_key": {
           "name": "payments_idempotency_key_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "idempotency_key"
-          ]
+          "columns": ["idempotency_key"]
         }
       },
       "policies": {},
@@ -1503,10 +1484,7 @@
       "compositePrimaryKeys": {
         "person_phones_pkey": {
           "name": "person_phones_pkey",
-          "columns": [
-            "person_id",
-            "phone"
-          ]
+          "columns": ["person_id", "phone"]
         }
       },
       "uniqueConstraints": {},
@@ -1632,16 +1610,12 @@
         "persons_user_id_key": {
           "name": "persons_user_id_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "user_id"
-          ]
+          "columns": ["user_id"]
         },
         "persons_passport_hash_key": {
           "name": "persons_passport_hash_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "passport_hash"
-          ]
+          "columns": ["passport_hash"]
         }
       },
       "policies": {},
@@ -1717,9 +1691,7 @@
         "photo_links_token_hash_unique": {
           "name": "photo_links_token_hash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token_hash"
-          ]
+          "columns": ["token_hash"]
         }
       },
       "policies": {},
@@ -1761,10 +1733,7 @@
       "compositePrimaryKeys": {
         "product_photos_product_id_file_id_pk": {
           "name": "product_photos_product_id_file_id_pk",
-          "columns": [
-            "product_id",
-            "file_id"
-          ]
+          "columns": ["product_id", "file_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2023,9 +1992,7 @@
         "sessions_refresh_token_hash_key": {
           "name": "sessions_refresh_token_hash_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "refresh_token_hash"
-          ]
+          "columns": ["refresh_token_hash"]
         }
       },
       "policies": {},
@@ -2060,10 +2027,7 @@
       "compositePrimaryKeys": {
         "tariff_products_tariff_id_product_id_pk": {
           "name": "tariff_products_tariff_id_product_id_pk",
-          "columns": [
-            "tariff_id",
-            "product_id"
-          ]
+          "columns": ["tariff_id", "product_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2398,9 +2362,7 @@
         "users_phone_key": {
           "name": "users_phone_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "phone"
-          ]
+          "columns": ["phone"]
         }
       },
       "policies": {},

@@ -52,7 +52,10 @@ log "4. приложения покупателя и магазина (Expo web)
 # телефоне); вход по ссылке /demo/<кто> — страница deploy/demo/client-demo.
 # Ссылки «Правила» и «Вопросы и ответы» в профиле — на сайт демо (1.21).
 (cd apps/client && EXPO_PUBLIC_SITE_URL=https://rasrochka-sait.217-177-75-68.sslip.io pnpm export:web | tail -2)
-(cd apps/business && npx expo export --platform web --output-dir dist/web | tail -2)
+# Магазин (цикл 13): EXPO_PUBLIC_DEMO=1 — переключатель «Представить, что нет
+# сети» в «Ещё» (в рабочей сборке его нет: apps/business/metro.config.js);
+# вход по ссылке /demo/<кто> — страница deploy/demo/business-demo.
+(cd apps/business && EXPO_PUBLIC_DEMO=1 pnpm export:web | tail -2)
 
 log "4б. сайт (1.21): страницы из packages/texts и packages/tokens, noindex"
 (cd apps/site && SITE_DEMO=1 SITE_CLIENT_URL=https://rasrochka-klient.217-177-75-68.sslip.io \

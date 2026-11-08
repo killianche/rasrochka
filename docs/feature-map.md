@@ -298,6 +298,41 @@
   связь» в `PageSkeleton`; после предела ожидания — без мгновенных повторов
   (`isQuickRetryable`, `packages/api-client/src/errors.ts`).
 
+## Приложение магазина у прилавка (цикл 13: E0.7, E2.1, E2.2)
+
+- **Вход и сессия:** общий с приложением покупателя `packages/app-shell` —
+  `createAppSession(app)` (`session.ts`: вход по коду, токены `rasrochka.<app>.refresh`,
+  выбранный магазин переживает обновление входа), `LoginScreen` (`login-screen.tsx`),
+  хранилище токенов `secure-store.ts` / `.web.ts`, хранилище данных `device-storage.ts` /
+  `.web.ts` (файлы приложения / localStorage демо). Покупатель — `apps/client/src/api/session.ts`
+  и `app/login.tsx` берут то же.
+- **Вкладки по ролям:** `BUSINESS_TABS` (`packages/rules/src/business-app.ts`: вкладка →
+  действие матрицы прав) → `apps/business/app/(tabs)/_layout.tsx` (родные) и
+  `_layout.web.tsx` (демо). Выбор магазина — `app/store.tsx` (смена стирает кэш);
+  проверка входа и «кто я» на телефоне — `src/gate.tsx`.
+- **«Сегодня» и поиск без сети:** `app/(tabs)/index.tsx`, `find.tsx`; данные —
+  `src/queries.ts` (те же `/v1/org/today`, `/v1/org/contracts`), кэш —
+  `packages/offline/src/cache.ts` (`todayForDevice`, `contractsForDevice` — без паспорта,
+  телефон в поиске — 4 цифры; ключ человек + магазин; `OFFLINE.cacheMaxAgeHours`;
+  `clearDeviceCache` при выходе и смене магазина; `searchContracts`), подстановка
+  сохранённого — `src/saved.ts`.
+- **«Принять» и очередь отправки:** `app/accept/[id].tsx` (сумма — `acceptDefaultKop`,
+  необычная — `unusualPaymentTimes`, без сети — только наличные и лимиты `OFFLINE`);
+  очередь — `packages/offline/src/outbox.ts` (`createOutbox`, тесты и property-тест
+  `outbox.test.ts`), подключение — `apps/business/src/outbox.tsx` (отправка тем же
+  `acceptPayment`, `deviceAt` / `deviceId`, когда отправлять), «ждёт отправки / не
+  отправлено» — `src/outbox-summary.tsx`, пилюли у строк — `StatusPill` `payment`
+  `pending` / `rejected` с `t.network`. Телефон и часы — `src/device.ts` (`getDeviceId`,
+  `syncClock` по заголовку Date, `clockSkewTooBig`).
+- **«Касса», «Ещё»:** `app/(tabs)/cash.tsx` (тот же `/v1/org/cash`), `more.tsx` (выход и
+  смена магазина — только с пустой очередью).
+- **Демо:** вход по ссылке — `deploy/demo/business-demo/` (cashier, seller,
+  owner-electronics, owner-big), Caddy — `deploy/demo/Caddyfile.demo`; «Представить, что
+  нет сети» — `src/demo-offline.tsx`, в рабочей сборке пустышка (`metro.config.js`,
+  проверка `scripts/check-prod-build.mjs` в `pnpm check`), переключение запросов —
+  `src/session.ts` (`demoOffline`).
+- **Тексты:** `t.business`, общие — `t.today`, `t.payments.accept`, `t.network`, `t.cash`.
+
 ## Связь: нет сети, плохая связь, сервер молчит (цикл 13)
 
 - **Логика:** `packages/offline/src/network.ts` — `screenNetwork` (что сказать: нет

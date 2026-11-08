@@ -6,6 +6,7 @@ import { account } from "./ru/account";
 import { admin } from "./ru/admin";
 import { api } from "./ru/api";
 import { auth } from "./ru/auth";
+import { business } from "./ru/business";
 import { buyer } from "./ru/buyer";
 import { calculator } from "./ru/calculator";
 import { clientMark } from "./ru/clientMark";
@@ -60,6 +61,7 @@ export const ru = {
   tariffs,
   states,
   network,
+  business,
   status,
   clients,
   contracts,

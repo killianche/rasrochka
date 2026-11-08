@@ -1,11 +1,12 @@
 // Хранилище токенов, строки графика, подтверждение личности (D-079).
+
+import { createMemoryStore } from "@rasrochka/app-shell";
 import { t } from "@rasrochka/texts";
 import { ThemeProvider } from "@rasrochka/ui-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { describe, expect, it, vi } from "vitest";
-import { createMemoryStore } from "@/api/memory-store";
 import { scheduleItems } from "@/ui/schedule";
 
 vi.mock("expo-router", () => ({

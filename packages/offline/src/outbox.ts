@@ -22,6 +22,8 @@ export interface PaymentDraft {
   clientName: string;
   amountKop: number;
   method: PaymentMethod;
+  /** Кассир подтвердил необычную сумму (PAYMENTS.unusualDueMultiple). */
+  confirmUnusual?: boolean;
 }
 
 export interface OutboxEntry extends PaymentDraft {

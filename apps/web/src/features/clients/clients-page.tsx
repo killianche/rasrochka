@@ -21,7 +21,7 @@ import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Checkbox, Radio, SearchInput } from "@/components/ui/field";
+import { Checkbox, SearchInput } from "@/components/ui/field";
 import { ArrowDownWideNarrow, ChevronRight, Plus, Users } from "@/components/ui/icons";
 import { PILL_CHIP, PILL_OFF, PillFilter } from "@/components/ui/pill-filter";
 import { StatusPill } from "@/components/ui/status-pill";

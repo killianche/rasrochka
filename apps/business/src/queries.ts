@@ -1,0 +1,138 @@
+// Данные приложения магазина — только сгенерированный клиент API и react-query;
+// суммы и очереди считает сервер (тот же /v1/org/today, что у кабинета). Для
+// работы без сети «Сегодня» и договоры для поиска пишутся в кэш телефона
+// (@rasrochka/offline: только нужные поля, на человека и магазин, 72 ч) и
+// показываются из него, пока сеть не ответила, — со временем сохранения.
+import {
+  type GetCashDayResponse,
+  type GetMeResponse,
+  type GetTodayResponse,
+  getCashDay,
+  getMe,
+  getToday,
+  listContracts,
+  switchOrg,
+  unwrap,
+} from "@rasrochka/api-client";
+import { deviceStorage } from "@rasrochka/app-shell";
+import {
+  contractsForDevice,
+  createDeviceCache,
+  type DeviceContract,
+  type DeviceToday,
+  todayForDevice,
+} from "@rasrochka/offline";
+import { QueryClient, queryOptions } from "@tanstack/react-query";
+import { app } from "./session";
+
+export type Me = GetMeResponse;
+export type Today = GetTodayResponse;
+export type CashDay = GetCashDayResponse;
+
+export const keys = {
+  me: ["business", "me"] as const,
+  today: (org: string) => ["business", org, "today"] as const,
+  contracts: (org: string) => ["business", org, "contracts"] as const,
+  cash: (org: string) => ["business", org, "cash"] as const,
+};
+
+export const meQuery = () =>
+  queryOptions({
+    queryKey: keys.me,
+    queryFn: ({ signal }) => unwrap(getMe({ signal, throwOnError: false })),
+    staleTime: 60_000,
+  });
+
+/** Выбрать магазин: новый access с магазином, магазин — в сессии (переживёт обновление входа). */
+export async function chooseStore(client: QueryClient, orgId: string): Promise<void> {
+  const result = await unwrap(switchOrg({ body: { orgId }, throwOnError: false }));
+  app.store.setAccess(result.accessToken);
+  app.setOrg(result.org.id);
+  await client.invalidateQueries({ queryKey: keys.me });
+}
+
+const cacheFor = (me: Me) =>
+  createDeviceCache(deviceStorage, { userId: me.user.id, orgId: me.org?.id ?? "none" });
+
+/** Сохранённое на телефоне — для initialData: данные и время, когда их сохранили. */
+export async function loadSaved(me: Me) {
+  const cache = cacheFor(me);
+  const [today, contracts] = await Promise.all([
+    cache.load<DeviceToday>("today"),
+    cache.load<DeviceContract[]>("contracts"),
+  ]);
+  return { today, contracts };
+}
+
+export const todayQuery = (me: Me) =>
+  queryOptions({
+    queryKey: keys.today(me.org?.id ?? "none"),
+    queryFn: async ({ signal }): Promise<DeviceToday & { checks?: Today["checks"] }> => {
+      const full = await unwrap(getToday({ signal, throwOnError: false }));
+      const device = todayForDevice(full);
+      await cacheFor(me).save("today", device);
+      return device;
+    },
+    refetchInterval: 60_000,
+  });
+
+/** Все действующие договоры магазина для поиска у прилавка (по страницам API). */
+export const contractsQuery = (me: Me) =>
+  queryOptions({
+    queryKey: keys.contracts(me.org?.id ?? "none"),
+    queryFn: async ({ signal }): Promise<DeviceContract[]> => {
+      const items: Parameters<typeof contractsForDevice>[0][number][] = [];
+      for (let offset = 0; ; ) {
+        const page = await unwrap(
+          listContracts({ query: { status: "active", offset }, signal, throwOnError: false }),
+        );
+        items.push(
+          ...page.items.map((c) => ({
+            id: c.id,
+            number: c.number,
+            status: c.status,
+            client: {
+              lastName: c.client.lastName,
+              firstName: c.client.firstName,
+              phone: c.client.phone,
+            },
+            remainingKop: c.remainingKop,
+            overdueKop: c.overdueKop,
+            overdueDays: c.overdueDays,
+            nextDueDate: c.nextDueDate,
+            nextDueKop: c.nextDueKop,
+          })),
+        );
+        offset += page.items.length;
+        if (page.items.length === 0 || offset >= page.total) break;
+      }
+      const device = contractsForDevice(items);
+      await cacheFor(me).save("contracts", device);
+      return device;
+    },
+    staleTime: 5 * 60_000,
+  });
+
+export const cashQuery = (me: Me) =>
+  queryOptions({
+    queryKey: keys.cash(me.org?.id ?? "none"),
+    queryFn: ({ signal }) => unwrap(getCashDay({ query: {}, signal, throwOnError: false })),
+    refetchInterval: 60_000,
+  });
+
+export function createQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: {
+      // Как кабинет и покупатель: без сети — сразу «Нет сети», не скелетон «на паузе».
+      queries: {
+        networkMode: "always",
+        staleTime: 30_000,
+        retry: (count, error) =>
+          count < 2 &&
+          (error as { kind?: string; code?: string }).kind === "unavailable" &&
+          (error as { code?: string }).code !== "timeout",
+      },
+      mutations: { networkMode: "always", retry: false },
+    },
+  });
+}

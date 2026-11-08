@@ -2,7 +2,7 @@
 // график и открытие PDF. Общие для мастера, списка и карточки договора.
 import { formatRub, formatShareBp } from "@rasrochka/core";
 import { businessToday } from "@rasrochka/rules";
-import { formatDate, formatDateNear, t } from "@rasrochka/texts";
+import { formatDateNear, t } from "@rasrochka/texts";
 import type { ContractStatus } from "@/api/adapter";
 import { contractDocumentUrl } from "@/api/adapter";
 import { StatusPill } from "@/components/ui/status-pill";

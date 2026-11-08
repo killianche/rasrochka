@@ -1,6 +1,6 @@
-// Токены приложения покупателя: access — только в памяти, refresh — в
-// хранилище платформы (SecureStore на телефоне, localStorage в веб-версии
-// демо). Чтение — из памяти (TokenStore синхронный), запись в хранилище — в
+// Токены приложений (покупателя и магазина): access — только в памяти, refresh —
+// в хранилище платформы (SecureStore на телефоне, localStorage в веб-версии
+// демо; ключ у каждого приложения свой — rasrochka.<app>.refresh). Чтение — из памяти (TokenStore синхронный), запись в хранилище — в
 // фоне. При запуске refresh читается один раз (hydrate). Логика обновления и
 // выхода — общая с кабинетом (@rasrochka/api-client, createSessionController).
 import type { SessionTokens, TokenStore } from "@rasrochka/api-client";
@@ -10,8 +10,11 @@ export interface Persist {
   save(value: string | null): Promise<void>;
 }
 
-/** Ключ refresh приложения покупателя; его же пишет страница демо-входа (deploy/demo). */
-export const REFRESH_KEY = "rasrochka.client.refresh";
+/**
+ * Ключ refresh приложения; его же пишет страница демо-входа
+ * (deploy/demo/client-demo, deploy/demo/business-demo).
+ */
+export const refreshKey = (app: "client" | "business") => `rasrochka.${app}.refresh`;
 
 export function createMemoryStore(persist: Persist) {
   let access: string | null = null;

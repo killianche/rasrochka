@@ -101,6 +101,8 @@ export const TOP_INSET_MARKERS = [
   // Обёртки UI-кита: внутри useSafeAreaInsets + insets.top (проверено тестом).
   "<Screen",
   "<UiGallery",
+  // Общий вход приложений (@rasrochka/app-shell): внутри — <Screen>.
+  "<LoginScreen",
 ] as const;
 
 /** Файлы маршрутов `app/`, которые не учитывают верхнюю безопасную область. */
