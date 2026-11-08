@@ -50,6 +50,7 @@ import {
   type ContractClause,
   cancelDeadline,
   OTP,
+  PAYOFF_CERTIFICATE,
 } from "@rasrochka/rules";
 import { formatPhoneE164, t } from "@rasrochka/texts";
 import { and, eq, sql } from "drizzle-orm";
@@ -75,6 +76,7 @@ import { DocumentUrls } from "../files/document-url";
 import { sniffImage } from "../files/signed-url";
 import type { FileStorage } from "../files/storage";
 import { ApiError, errorResponseSchema } from "../http/errors";
+import { IpWindow } from "../http/ip-window";
 import { staffOf } from "../http/staff";
 import { toDto } from "../tariffs/mapping";
 import { BEARER } from "./auth";
@@ -353,6 +355,7 @@ export const contractRoutes: FastifyPluginAsyncZod<{
 }> = async (app, { authenticate, db, config, provider, storage, vault }) => {
   const urls = new DocumentUrls(config.JWT_SECRET);
   const lastPoll = new Map<string, number>();
+  const payoffChecks = new IpWindow(PAYOFF_CERTIFICATE.checkPerMinute);
 
   // Проверка справки «Долга нет» по коду — без входа (цикл 11): только магазин,
   // номер договора и даты; код — 80 бит случайности, перебором не подобрать.
@@ -365,10 +368,20 @@ export const contractRoutes: FastifyPluginAsyncZod<{
         summary:
           "Проверить справку «Долга нет» по коду: какой магазин выдал, по какому договору; без имени и сумм",
         params: payoffCheckParamsSchema,
-        response: { 200: payoffCheckResponseSchema, 410: errorResponseSchema, ...errors },
+        response: {
+          200: payoffCheckResponseSchema,
+          410: errorResponseSchema,
+          ...errors,
+        },
       },
     },
     async (request, reply) => {
+      // Лимит частоты с одного адреса — до базы (цикл 12, хвост ревью цикла 11).
+      if (!payoffChecks.allow(request.ip)) {
+        throw new ApiError(429, "request.rate_limited", t.api.request.tooOften, undefined, {
+          "retry-after": "60",
+        });
+      }
       const missing = () =>
         new ApiError(404, "contract.payoff_not_found", t.api.contracts.payoffNotFound);
       const code = parseVerifyCode(request.params.code);

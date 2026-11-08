@@ -4,7 +4,7 @@
 // Справка: по незакрытому договору — отказ; одна на договор; проверка по коду
 // без имени и сумм; покупатель — только своя; чужой магазин — 404.
 import { randomBytes } from "node:crypto";
-import { addDays, businessToday } from "@rasrochka/rules";
+import { addDays, businessToday, PAYOFF_CERTIFICATE } from "@rasrochka/rules";
 import { t as T } from "@rasrochka/texts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as XLSX from "xlsx";
@@ -338,5 +338,24 @@ describe("справка «Долга нет»", () => {
       "contract.payoff_certificate_client",
       "contract.payoff_certificate_link",
     ]);
+  });
+});
+
+describe("проверка справки по коду: лимит частоты (цикл 12)", () => {
+  it("с одного адреса — не больше checkPerMinute в минуту, дальше 429 и Retry-After; другой адрес — можно", async () => {
+    const check = (ip: string) =>
+      app.inject({
+        method: "GET",
+        url: "/v1/payoff-certificates/0000-0000-0000-0000",
+        remoteAddress: ip,
+      });
+    for (let i = 0; i < PAYOFF_CERTIFICATE.checkPerMinute; i++) {
+      expect((await check("203.0.113.7")).statusCode).toBe(404);
+    }
+    const blocked = await check("203.0.113.7");
+    expect(blocked.statusCode).toBe(429);
+    expect(blocked.headers["retry-after"]).toBe("60");
+    expect(blocked.json().error.code).toBe("request.rate_limited");
+    expect((await check("203.0.113.8")).statusCode).toBe(404);
   });
 });

@@ -34,6 +34,7 @@ import { storeProductPhoto } from "../files/product-photo";
 import { sniffImage } from "../files/signed-url";
 import type { FileStorage } from "../files/storage";
 import { ApiError, errorResponseSchema } from "../http/errors";
+import { IpWindow } from "../http/ip-window";
 import { staffOf } from "../http/staff";
 import { BEARER } from "./auth";
 
@@ -103,29 +104,12 @@ function tokenOf(request: FastifyRequest): string {
   return token;
 }
 
-/** Скользящее окно по адресу: перебор и поток больших тел отсекаются до тела. */
-class IpWindow {
-  private readonly hits = new Map<string, number[]>();
-
-  allow(ip: string, now = Date.now()): boolean {
-    const recent = (this.hits.get(ip) ?? []).filter((t) => t > now - 60_000);
-    recent.push(now);
-    this.hits.set(ip, recent);
-    if (this.hits.size > 10_000) {
-      for (const [key, list] of this.hits) {
-        if (list.every((t) => t <= now - 60_000)) this.hits.delete(key);
-      }
-    }
-    return recent.length <= PER_MINUTE;
-  }
-}
-
 export const photoLinkRoutes: FastifyPluginAsyncZod<{
   authenticate: onRequestHookHandler;
   db: Db;
   storage: FileStorage;
 }> = async (app, { authenticate, db, storage }) => {
-  const window = new IpWindow();
+  const window = new IpWindow(PER_MINUTE);
   /** Телефон: частота, формат секрета и сама ссылка — до разбора тела. */
   const phoneGuard = async (request: FastifyRequest) => {
     if (!window.allow(request.ip)) {
