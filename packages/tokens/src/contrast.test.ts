@@ -103,6 +103,14 @@ describe("contrastPairs: состав списка", () => {
     expect(has("brand", "canvas", 3)).toBe(true);
   });
 
+  it("картинки циклов 10–12 — знак графика на карточке ≥ 3 (цикл 12, угол Б)", () => {
+    for (const fg of ["brand", "warningInk", "danger", "dangerInk", "ink", "mute"])
+      expect(has(fg, "surface", 3)).toBe(true);
+    expect(has("brand", "surfacePressed", 3)).toBe(true);
+    // Бледная заливка невыбранного столбика (brandSoft на surface ≈ 1:1) больше не используется.
+    expect(contrastPairs.some((p) => p.fg === "brandSoft" && p.bg === "surface")).toBe(false);
+  });
+
   it("ссылается только на существующие токены или литералы цвета", () => {
     for (const pair of contrastPairs) {
       for (const ref of [pair.fg, pair.bg]) {

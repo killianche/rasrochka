@@ -10,6 +10,7 @@ import { Pressable, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { AppText } from "../components/AppText";
 import { useTheme } from "../theme/ThemeProvider";
+import { FIT_TEXT_PROPS, Measure, useFit } from "./fit";
 
 const W = 100;
 const H = 24;
@@ -38,14 +39,25 @@ export function StatTile({ title, series, format, period = "week", note, onPress
   const tile = statTile(series, W, H);
   const change = changeLabel(tile.change, period);
   const label = t.visual.tile.label(title, format(tile.value), change ?? "");
+  // Число — в одну строку с ужатием (разбор цикла 12, Б-7): «112 000 ₽» не
+  // рвётся на «112 / 000 / ₽» в половине ширины экрана и на крупном шрифте.
+  const fit = useFit();
+  const value = format(tile.value);
   const body = (
     <>
       <AppText variant="smallStrong" tone="mute">
         {title}
       </AppText>
-      <AppText variant="title" numeric>
-        {format(tile.value)}
-      </AppText>
+      <View onLayout={fit.onBoxLayout}>
+        <AppText variant="title" numeric {...FIT_TEXT_PROPS} fitScale={fit.scale}>
+          {value}
+        </AppText>
+        <Measure onLayout={fit.onNaturalLayout}>
+          <AppText variant="title" numeric>
+            {value}
+          </AppText>
+        </Measure>
+      </View>
       <AppText variant="small" tone={tile.change.kind === "up" ? "brandSoftInk" : "mute"} numeric>
         {note ?? change ?? " "}
       </AppText>
@@ -68,7 +80,9 @@ export function StatTile({ title, series, format, period = "week", note, onPress
           />
         </Svg>
       ) : (
-        <View style={{ height: size.tileSpark, justifyContent: "center" }}>
+        // Не меньше высоты графика, но растёт с текстом: на крупном шрифте подпись в две
+        // строки не налезает на строку выше (Б-7).
+        <View style={{ minHeight: size.tileSpark, justifyContent: "center" }}>
           <AppText variant="caption" tone="mute">
             {t.visual.tile.fewData}
           </AppText>

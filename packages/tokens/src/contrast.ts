@@ -144,6 +144,19 @@ export const contrastPairs: readonly ContrastPair[] = [
   { fg: "danger", bg: "surface", min: NON_TEXT, use: "знак просрочки в карточке" },
   { fg: "danger", bg: "dangerSoft", min: NON_TEXT, use: "знак просрочки на плашке" },
   { fg: "brand", bg: "canvas", min: NON_TEXT, use: "полоса оплаты, край выбранного сегмента" },
+  // Картинки циклов 10–12 (разбор цикла 12, угол Б): знак графика на карточке ≥ 3.
+  {
+    fg: "brand",
+    bg: "surface",
+    min: NON_TEXT,
+    use: "столбик прогноза, контур невыбранного столбика, линия плитки",
+  },
+  { fg: "brand", bg: "surfacePressed", min: NON_TEXT, use: "выбранный столбик на подложке" },
+  { fg: "warningInk", bg: "surface", min: NON_TEXT, use: "полоса возраста долга: 1–7 дней" },
+  { fg: "danger", bg: "surface", min: NON_TEXT, use: "полоса возраста долга: 8–30 дней" },
+  { fg: "dangerInk", bg: "surface", min: NON_TEXT, use: "полоса возраста долга: 31–90 дней" },
+  { fg: "ink", bg: "surface", min: NON_TEXT, use: "полоса возраста долга: больше 90 дней" },
+  { fg: "mute", bg: "surface", min: NON_TEXT, use: "пунктир прошлого периода" },
 ];
 
 function resolve(ref: ColorRef, theme: ThemeName): string {

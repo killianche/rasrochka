@@ -31,7 +31,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { contractsQuery, type MyContractRow, type MyContracts } from "@/api/queries";
-import { day, rub, rubSpoken } from "@/format";
+import { day, rub } from "@/format";
 import { QueryView } from "@/ui/query-view";
 import { useNobody } from "@/use-mine";
 
@@ -179,11 +179,6 @@ function Installments({ data }: { data: MyContracts }) {
                   rub(summary.next.amountKop),
                 ),
                 store: summary.next.store,
-                accessibilityLabel: (summary.next.late ? H.lateLabel : H.nextLabel)(
-                  day(summary.next.date),
-                  rubSpoken(summary.next.amountKop),
-                  summary.next.store,
-                ),
                 onPress: () => pay(summary.next?.contractId as string),
               },
             }

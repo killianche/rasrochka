@@ -214,7 +214,7 @@ describe("«Рассрочки»", () => {
     renderScreen(<Home />);
     expect(await screen.findByText(t.buyer.home.remaining)).toBeTruthy();
     expect(document.body.textContent).toContain(t.buyer.home.pending("7 100 ₽"));
-    fireEvent.click(screen.getByRole("button", { name: /Ближайший платёж 5 декабря/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Ближайший платёж: 5 декабря/ }));
     expect(router.push).toHaveBeenCalledWith("/contract/c1/pay");
   });
 

@@ -11,6 +11,7 @@ import { Pressable, View } from "react-native";
 import { AppText } from "../components/AppText";
 import { Appear } from "../motion/Appear";
 import { useTheme } from "../theme/ThemeProvider";
+import { FIT_TEXT_PROPS } from "./fit";
 
 export interface BarsItem {
   key: string;
@@ -56,7 +57,8 @@ export function Bars({ title, items, selectedKey, onPick, tall = false }: BarsPr
         const dim = selectedKey !== undefined && selectedKey !== null && !selected;
         const body = (
           <View key={x.key} style={{ alignItems: "center", gap: space.xxs, minHeight: size.touch }}>
-            <AppText variant="caption" tone="mute" numeric numberOfLines={1} aria-hidden>
+            {/* Одна строка с ужатием, а не «43 т…» на крупном шрифте (Б-7). */}
+            <AppText variant="caption" tone="mute" numeric {...FIT_TEXT_PROPS} aria-hidden>
               {x.empty ? t.today.forecast.barEmpty : formatRubCompact(BigInt(x.amountKop))}
             </AppText>
             <View
@@ -83,13 +85,20 @@ export function Bars({ title, items, selectedKey, onPick, tall = false }: BarsPr
                       maxWidth: size.touch,
                       borderTopLeftRadius: radius.sm,
                       borderTopRightRadius: radius.sm,
-                      backgroundColor: dim ? colors.brandSoft : colors.brand,
+                      // Невыбранный — контур фирменного цвета (≥ 3:1), а не бледная заливка (Б-6).
+                      ...(dim
+                        ? {
+                            borderWidth: size.selectedEdge,
+                            borderBottomWidth: 0,
+                            borderColor: colors.brand,
+                          }
+                        : { backgroundColor: colors.brand }),
                     }}
                   />
                 </Appear>
               )}
             </View>
-            <AppText variant="caption" tone="mute" numberOfLines={1} aria-hidden>
+            <AppText variant="caption" tone="mute" {...FIT_TEXT_PROPS} aria-hidden>
               {item.label}
             </AppText>
           </View>

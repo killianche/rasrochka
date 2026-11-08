@@ -5,6 +5,7 @@
 // При крупном шрифте сумма уменьшается под ширину, а не обрезается (fit).
 
 import { rubAccessibilityLabel } from "@rasrochka/core";
+import { t } from "@rasrochka/texts";
 import { material, size, space } from "@rasrochka/tokens";
 import type { StyleProp, ViewStyle } from "react-native";
 import { Pressable, View } from "react-native";
@@ -23,7 +24,6 @@ export interface SummaryCardProps {
     label: string;
     text: string;
     store: string;
-    accessibilityLabel: string;
     onPress?: () => void;
   };
   /** «На проверке у магазина: 7 100 ₽». */
@@ -44,7 +44,9 @@ export function SummaryCard({ label, remainingKop, next, pending, note, style }:
         <Pressable
           onPress={next.onPress}
           role="button"
-          accessibilityLabel={next.accessibilityLabel}
+          // Имя для диктора начинается с видимого текста (WCAG 2.5.3, разбор цикла 12, Б-3):
+          // человек, который управляет голосом, говорит то, что видит.
+          accessibilityLabel={`${next.label}: ${next.text}, ${next.store}${next.onPress ? `. ${t.buyer.pay.title}` : ""}`}
           style={({ pressed }) => ({
             marginTop: space.lg,
             minHeight: size.touch,

@@ -74,14 +74,15 @@ function Frame({
 }) {
   return (
     <div className="min-h-dvh bg-canvas text-ink lg:grid lg:grid-cols-[var(--spacing-sidebar)_minmax(0,1fr)]">
-      {sidebar}
-      {/* Первой в документе — «к содержимому»: клавиатура не проходит меню каждый раз. */}
+      {/* Первой в документе — «к содержимому»: клавиатура не проходит меню каждый раз
+          (до цикла 12 стояла после меню — 13-й по Tab, разбор Б-5). */}
       <a
         href="#main"
         className="sr-only z-30 rounded-md bg-brand px-lg py-sm text-body-strong text-on-brand focus:not-sr-only focus:fixed focus:top-xs focus:left-xs"
       >
         {t.shell.skipToContent}
       </a>
+      {sidebar}
       <main
         id="main"
         tabIndex={-1}

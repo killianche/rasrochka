@@ -20,7 +20,6 @@ describe("SummaryCard", () => {
           label: "Ближайший платёж",
           text: "5 декабря · 7 100 ₽",
           store: "Электроника Назрань",
-          accessibilityLabel: "Ближайший платёж 5 декабря, 7 100 рублей. Как оплатить",
           onPress,
         }}
         pending="На проверке у магазина: 7 100 ₽"
@@ -28,7 +27,12 @@ describe("SummaryCard", () => {
       { initialReduceMotion: true },
     );
     expect(r.getByLabelText(/^Осталось: 35368 рублей/)).toBeTruthy();
-    fireEvent.click(r.getByRole("button", { name: /Ближайший платёж 5 декабря/ }));
+    // Имя кнопки начинается с видимого текста (WCAG 2.5.3, цикл 12).
+    fireEvent.click(
+      r.getByRole("button", {
+        name: /^Ближайший платёж: 5 декабря · 7 100 ₽, Электроника Назрань/,
+      }),
+    );
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(r.getByText("На проверке у магазина: 7 100 ₽")).toBeTruthy();
   });

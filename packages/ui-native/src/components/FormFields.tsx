@@ -9,7 +9,7 @@
 
 import { businessToday } from "@rasrochka/rules";
 import { formatDate, formatMonth, t } from "@rasrochka/texts";
-import { field, fieldColors, radius, size, space, typography } from "@rasrochka/tokens";
+import { field, fieldColors, radius, size, space } from "@rasrochka/tokens";
 import { createElement, type ReactNode, useState } from "react";
 import { Platform, Pressable, type StyleProp, View, type ViewStyle } from "react-native";
 import { PressableScale } from "../motion/PressableScale";
@@ -388,7 +388,8 @@ export function Stepper({
           variant="bodyStrong"
           numeric
           aria-live="polite"
-          style={{ flex: 1, textAlign: "center", fontSize: typography.body.fontSize }}
+          // Размер — от варианта и шкалы текста: цифра растёт с Dynamic Type (Б-7).
+          style={{ flex: 1, textAlign: "center" }}
         >
           {String(value)}
         </AppText>

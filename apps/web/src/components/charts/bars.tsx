@@ -60,7 +60,8 @@ export function Bars({
             "w-full self-end text-center text-caption leading-tight tabular",
             x.empty ? "text-mute" : selected ? "text-ink" : "text-mute",
           )}
-          aria-hidden="true"
+          // В кнопке видимые сумма и дата — начало её имени для диктора (WCAG 2.5.3).
+          aria-hidden={onPick ? undefined : true}
         >
           {x.empty ? t.today.forecast.barEmpty : <CompactAmount kop={x.amountKop} />}
         </span>
@@ -72,9 +73,11 @@ export function Bars({
             <span className="w-full border-t border-dashed border-hairline" />
           ) : (
             <span
+              // Невыбранный — контур фирменного цвета (≥ 3:1 на карточке), а не бледная
+              // заливка ≈ 1:1 (разбор цикла 12, Б-6).
               className={cn(
                 "bar-grow block w-full max-w-touch origin-bottom rounded-t-sm",
-                dim ? "bg-tone-good-soft" : "bg-tone-good",
+                dim ? "border-2 border-b-0 border-tone-good bg-transparent" : "bg-tone-good",
               )}
               style={{ height: `${x.fraction * 100}%` }}
             />
@@ -83,10 +86,17 @@ export function Bars({
         {/* Дата — в ширину столбика: «22 нояб.» в узкой колонке переносится, а не слипается. */}
         <span
           className="w-full self-start text-center text-caption leading-tight text-mute"
-          aria-hidden="true"
+          aria-hidden={onPick ? undefined : true}
         >
           {item.label}
         </span>
+        {onPick ? (
+          <span className="sr-only">
+            {x.empty
+              ? V.empty(item.fullLabel)
+              : V.part(item.fullLabel, formatRub(BigInt(x.amountKop)))}
+          </span>
+        ) : null}
       </>
     );
     return onPick ? (
@@ -95,9 +105,6 @@ export function Bars({
         type="button"
         onClick={() => onPick(x.key)}
         aria-pressed={selected}
-        aria-label={
-          x.empty ? V.empty(item.fullLabel) : V.part(item.fullLabel, formatRub(BigInt(x.amountKop)))
-        }
         className={cn(
           "row-span-3 grid min-h-touch min-w-0 cursor-pointer grid-rows-subgrid justify-items-center gap-y-xxs rounded-md px-xxs pt-xs pb-xxs",
           "outline-none focus-visible:ring-2 focus-visible:ring-brand",

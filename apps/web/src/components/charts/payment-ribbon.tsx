@@ -46,9 +46,10 @@ export function PaymentRibbon({
 }) {
   return (
     <div className={cn("flex flex-col gap-sm", className)}>
-      <ol role="img" aria-label={dotsSummary(dots)} className="flex flex-wrap items-center gap-xs">
+      {/* Картинка с итогом для диктора: точки внутри — не пункты списка (axe listitem, Б-4). */}
+      <div role="img" aria-label={dotsSummary(dots)} className="flex flex-wrap items-center gap-xs">
         {dots.map((d, i) => (
-          <li
+          <span
             key={d.seq}
             title={d.label}
             style={{ ["--rise-step" as string]: Math.min(i, 12) / 3 }}
@@ -61,9 +62,9 @@ export function PaymentRibbon({
             )}
           >
             {size === "md" ? <Glyph kind={d.kind} /> : null}
-          </li>
+          </span>
         ))}
-      </ol>
+      </div>
       {legend ? <RibbonLegend dots={dots} /> : null}
     </div>
   );

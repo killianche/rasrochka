@@ -16,9 +16,9 @@ export function HistoryDots({ items }: { items: readonly HistoryItemInput[] }) {
   return (
     <div className="flex flex-col gap-xs">
       <p className="text-small-strong">{t.visual.history.title}</p>
-      <ol role="img" aria-label={h.label} className="flex flex-wrap items-end gap-xxs">
+      <div role="img" aria-label={h.label} className="flex flex-wrap items-end gap-xxs">
         {h.dots.map((d, i) => (
-          <li
+          <span
             key={`${d.dueDate}-${i}`}
             title={`${formatDate(d.dueDate)} — ${t.visual.dot[d.kind === "onTime" ? "paid" : d.kind === "late" ? "paidLate" : "overdue"]}`}
             className={cn(
@@ -28,7 +28,7 @@ export function HistoryDots({ items }: { items: readonly HistoryItemInput[] }) {
             )}
           />
         ))}
-      </ol>
+      </div>
       <p className="text-caption text-mute">{h.label}</p>
     </div>
   );

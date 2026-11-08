@@ -207,7 +207,6 @@ function ClientTop() {
             label: "Ближайший платёж",
             text: `5${NB}декабря · ${formatRub(710000n)}`,
             store: "Электроника Назрань",
-            accessibilityLabel: "Ближайший платёж 5 декабря. Как оплатить",
             onPress: () => {},
           }}
           pending={`На проверке у магазина: ${formatRub(710000n)}`}
