@@ -40,9 +40,14 @@ export function Bars({
       return x.empty ? V.empty(name) : V.part(name, formatRub(BigInt(x.amountKop)));
     }),
   );
+  // Три общие строки на все столбики (сумма, столбик, дата; subgrid): подпись в
+  // две строки у одного столбика не сдвигает основание остальных (снимки цикла 11).
   const grid = {
-    className: "grid items-end gap-xs",
-    style: { gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` },
+    className: "grid gap-x-xs",
+    style: {
+      gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`,
+      gridTemplateRows: "auto auto auto",
+    },
   };
   const columns = b.bars.map((x, i) => {
     const item = items[i] as BarItem;
@@ -52,7 +57,7 @@ export function Bars({
       <>
         <span
           className={cn(
-            "w-full text-center text-caption leading-tight tabular",
+            "w-full self-end text-center text-caption leading-tight tabular",
             x.empty ? "text-mute" : selected ? "text-ink" : "text-mute",
           )}
           aria-hidden="true"
@@ -77,7 +82,7 @@ export function Bars({
         </span>
         {/* Дата — в ширину столбика: «22 нояб.» в узкой колонке переносится, а не слипается. */}
         <span
-          className="w-full text-center text-caption leading-tight text-mute"
+          className="w-full self-start text-center text-caption leading-tight text-mute"
           aria-hidden="true"
         >
           {item.label}
@@ -94,7 +99,7 @@ export function Bars({
           x.empty ? V.empty(item.fullLabel) : V.part(item.fullLabel, formatRub(BigInt(x.amountKop)))
         }
         className={cn(
-          "flex min-h-touch min-w-0 cursor-pointer flex-col items-center gap-xxs rounded-md px-xxs pt-xs pb-xxs",
+          "row-span-3 grid min-h-touch min-w-0 cursor-pointer grid-rows-subgrid justify-items-center gap-y-xxs rounded-md px-xxs pt-xs pb-xxs",
           "outline-none focus-visible:ring-2 focus-visible:ring-brand",
           selected ? "bg-surface-pressed" : "hover:bg-surface-pressed",
         )}
@@ -102,7 +107,10 @@ export function Bars({
         {body}
       </button>
     ) : (
-      <div key={x.key} className="flex min-w-0 flex-col items-center gap-xxs px-xxs">
+      <div
+        key={x.key}
+        className="row-span-3 grid min-w-0 grid-rows-subgrid justify-items-center gap-y-xxs px-xxs"
+      >
         {body}
       </div>
     );
