@@ -21,6 +21,12 @@ export const common = {
   search: "Найти",
   logout: "Выйти",
   more: "Ещё",
+  /** «Показать все · 12» — длинный список на месте (components/show-more.tsx). */
+  showAll: (n: number) => `Показать все · ${n}`,
+  collapse: "Свернуть",
+  /** «Ещё действия: Зарема А.» — меню строки (components/row-menu.tsx). */
+  moreActions: (who: string) => `Ещё действия: ${who}`,
+  details: "Подробнее",
   all: "Все",
   yes: "Да",
   no: "Нет",

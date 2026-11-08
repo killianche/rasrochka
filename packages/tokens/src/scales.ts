@@ -142,6 +142,16 @@ export const size = {
   historyWidth: 6,
   historyHeight: 14,
   historyTall: 22,
+  /**
+   * Картинки второй очереди (цикл 11): столбики прогноза на «Сегодня» и на
+   * своём экране, полоса возраста долга, полоски «кто сколько принял»,
+   * мини-график плитки обзора админки.
+   */
+  bars: 88,
+  barsTall: 160,
+  agingBar: 12,
+  staffBar: 6,
+  tileSpark: 32,
 } as const;
 
 export type CubicBezier = readonly [number, number, number, number];

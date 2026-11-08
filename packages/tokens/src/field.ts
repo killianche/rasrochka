@@ -23,8 +23,6 @@ export const field = {
   fontSize: typography.body.fontSize,
   /** Значок справа (стрелка выбора, календарь). */
   icon: size.iconMedium,
-  /** Счётчик не шире; на телефоне — во всю колонку, если она уже. */
-  stepperMaxWidth: 240,
 } as const;
 
 /** Цвета поля по состояниям — имена токенов палитры (колонка «Где» в 09 §2.2). */

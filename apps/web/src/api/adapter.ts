@@ -58,6 +58,7 @@ import {
   type GetClientResponse,
   type GetCollectionsResponse,
   type GetContractResponse,
+  type GetForecastRowsResponse,
   type GetImportResponse,
   type GetMeResponse,
   type GetPaymentDetailsResponse,
@@ -72,6 +73,7 @@ import {
   getContractDocumentLink,
   getContractQueryKey,
   getContractReminder,
+  getForecastRows,
   getImport,
   getImportQueryKey,
   getMe,
@@ -1299,6 +1301,17 @@ export function collectionsQueryOptions() {
   return queryOptions({
     queryKey: ["today", "collections"] as const,
     queryFn: ({ signal }) => unwrap(getCollections({ signal, throwOnError: false })),
+  });
+}
+
+export type ForecastRows = GetForecastRowsResponse;
+
+/** Платежи периода под столбиком прогноза (цикл 11) — та же выборка, что сумма столбика. */
+export function forecastRowsQueryOptions(from: string, to: string) {
+  return queryOptions({
+    queryKey: ["today", "collections", "rows", from, to] as const,
+    queryFn: ({ signal }) =>
+      unwrap(getForecastRows({ query: { from, to }, signal, throwOnError: false })),
   });
 }
 

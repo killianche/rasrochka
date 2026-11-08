@@ -78,6 +78,7 @@ const TariffEditorPage = lazyPage(
   "TariffEditorPage",
 );
 const CashPage = lazyPage(() => import("@/features/today/cash-page"), "CashPage");
+const ForecastPage = lazyPage(() => import("@/features/today/forecast-page"), "ForecastPage");
 const StaffPage = lazyPage(() => import("@/features/staff/staff-page"), "StaffPage");
 const PaymentDetailsPage = lazyPage(
   () => import("@/features/payment-details/payment-details-page"),
@@ -208,6 +209,14 @@ const sectionRoutes = SECTIONS.map((section) =>
     component: SECTION_PAGES[section.id] ?? (() => <SectionPage id={section.id} />),
   }),
 );
+
+// «Придёт по графику» (цикл 11): столбики и платежи периода — ?view=&from=&to=
+// (адрес разбирает сам экран, как мастер договора).
+const forecastRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/today/forecast",
+  component: () => <ForecastPage />,
+});
 
 const newTariffRoute = createRoute({
   getParentRoute: () => appRoute,
@@ -349,6 +358,7 @@ const routeTree = rootRoute.addChildren([
   appRoute.addChildren([
     homeRoute,
     ...sectionRoutes,
+    forecastRoute,
     newTariffRoute,
     editTariffRoute,
     newProductRoute,

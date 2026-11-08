@@ -19,6 +19,8 @@ import {
   cashResponseSchema,
   collectionsResponseSchema,
   contractIdParamsSchema,
+  forecastQuerySchema,
+  forecastRowsResponseSchema,
   orgMembersResponseSchema,
   type PaymentDto,
   paymentAcceptBodySchema,
@@ -749,13 +751,16 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
                               where p.status = 'confirmed'
                                 and public.app_business_day(p.confirmed_at) = g.d
                                 and (${own}::uuid is null or p.received_by = ${own}::uuid)), 0) as amount
-              from generate_series(${today}::date - (${COLLECTIONS.sparkDays} - 1), ${today}::date, interval '1 day') g(d)
+              from generate_series(${today}::date - (2 * ${COLLECTIONS.sparkDays} - 1), ${today}::date, interval '1 day') g(d)
              order by g.d`);
+          // Первые sparkDays — прошлый период (пунктир, цикл 11), остальные — текущий.
+          const sparkDays = dayRows.map((r) => ({
+            date: String(r.d).slice(0, 10),
+            amountKop: num(r.amount),
+          }));
           return {
-            days: dayRows.map((r) => ({
-              date: String(r.d).slice(0, 10),
-              amountKop: num(r.amount),
-            })),
+            days: sparkDays.slice(COLLECTIONS.sparkDays),
+            previousDays: sparkDays.slice(0, COLLECTIONS.sparkDays),
             disputes: disputes.map((d) => ({
               contractId: String(d.contractId),
               number: String(d.number),
@@ -842,6 +847,8 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             })),
             months: ((j.months as Json[]) ?? []).map((m) => ({
               month: String(m.month),
+              from: day(m.from),
+              to: day(m.to),
               amountKop: num(m.amountKop),
               payments: num(m.payments),
             })),
@@ -852,6 +859,57 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
               amountKop: num(a.amountKop),
             })),
             overdueKop: num(j.overdueKop),
+          };
+        });
+      },
+    );
+
+    org.get(
+      "/org/collections/rows",
+      {
+        config: { action: "today.forecast" },
+        schema: {
+          operationId: "getForecastRows",
+          tags: ["payments"],
+          summary:
+            "Платежи по графику за период — список под столбиком прогноза (та же выборка, что сумма столбика)",
+          security: BEARER,
+          querystring: forecastQuerySchema,
+          response: { 200: forecastRowsResponseSchema, ...errors },
+        },
+      },
+      async (request) => {
+        staffOf(authOf(request));
+        const { from, to } = request.query;
+        if (from > to || addDays(from, COLLECTIONS.forecastRowsMaxDays) < to) {
+          throw new ApiError(400, "collections.bad_period", t.api.payments.badPeriod);
+        }
+        return request.withRls(async (tx) => {
+          const { rows } = await tx.execute<Json>(
+            sql`select * from public.org_forecast_rows(${from}::date, ${to}::date)`,
+          );
+          const people = await loadMarks(
+            tx,
+            null,
+            rows.map((r) => String(r.person_id)),
+          );
+          const items = rows.map((r) => ({
+            contractId: String(r.contract_id),
+            number: String(r.number),
+            client: {
+              personId: String(r.person_id),
+              lastName: String(r.last_name),
+              firstName: String(r.first_name),
+              mark: people.get(String(r.person_id)) ?? NO_MARK,
+            },
+            dueDate: day(r.due_date),
+            amountKop: num(r.amount_kop),
+          }));
+          return {
+            from,
+            to,
+            totalKop: items.reduce((sum, i) => sum + i.amountKop, 0),
+            items,
           };
         });
       },

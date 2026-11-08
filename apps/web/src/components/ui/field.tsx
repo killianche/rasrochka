@@ -223,6 +223,7 @@ export function DateInput({
   value,
   onValueChange,
   placeholder = t.common.pickDate,
+  format = formatDate,
   className,
   ...props
 }: Omit<ComponentProps<"input">, "type" | "value" | "onChange" | "placeholder"> & {
@@ -230,12 +231,14 @@ export function DateInput({
   value: string;
   onValueChange: (value: string) => void;
   placeholder?: string;
+  /** Как показать выбранный день: по умолчанию «5 ноября 2026 г.»; «Касса» — с днём недели. */
+  format?: (value: string) => string;
 }) {
   const ids = useFieldIds(props);
   return (
     <div className={cn(fieldWrap, "cursor-pointer", className)} data-field-control>
       <span className={cn("min-w-0 flex-1 truncate", value ? "" : "text-field-placeholder")}>
-        {value ? formatDate(value) : placeholder}
+        {value ? format(value) : placeholder}
       </span>
       <CalendarDays aria-hidden="true" className="size-field-icon shrink-0 text-mute" />
       <input
@@ -350,6 +353,8 @@ export function Textarea({ className, value, ref: outer, ...props }: ComponentPr
 /**
  * Счётчик: «−» · число · «+» в одной рамке, кнопки — квадраты высоты поля
  * (≥ 44). На пределе кнопка выключена; стрелки ↑/↓ на клавиатуре меняют число.
+ * Во всю ширину, как соседние поля формы (цикл 11, угол А, А-9): одна колонка
+ * ровным краем, число по центру.
  */
 export function Stepper({
   value,
@@ -373,10 +378,7 @@ export function Stepper({
   const step =
     "flex h-full aspect-square shrink-0 cursor-pointer items-center justify-center bg-field-stepper text-ink transition-colors duration-(--duration-press) hover:bg-field-stepper-pressed active:bg-field-stepper-pressed disabled:cursor-not-allowed disabled:bg-field-disabled disabled:text-field-disabled-ink";
   return (
-    <div
-      className={cn(fieldWrap, "max-w-stepper gap-0 overflow-hidden px-0", className)}
-      data-field-control
-    >
+    <div className={cn(fieldWrap, "gap-0 overflow-hidden px-0", className)} data-field-control>
       <button
         type="button"
         className={cn(step, "border-r border-(--field-edge)")}

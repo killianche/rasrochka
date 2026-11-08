@@ -49,6 +49,14 @@ describe("раскладка по ролям", () => {
       sdkOk({
         orgs: { pending: 3, active: 2, suspended: 0, blocked: 1, rejected: 0 },
         oldestPendingAt: null,
+        weeks: [],
+        disputes: [],
+        broken: {
+          adminStepFailed: 0,
+          notificationsFailed: 0,
+          notificationsSent: 0,
+          codesLocked: 0,
+        },
       }),
     );
     renderApp("/");

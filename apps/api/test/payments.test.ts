@@ -510,6 +510,71 @@ describe("«я оплатил», «Сегодня», касса", () => {
     const foreign = (await call(stranger.owner.orgToken, "GET", "/v1/org/collections")).json();
     expect(foreign.overdueKop).toBe(0);
   });
+
+  it("столбики прогноза (цикл 11): список платежей периода = сумма столбика, недели и месяцы", async () => {
+    const { owner, id, card } = await activeContract();
+    const first = card.schedule[0];
+    // Первый платёж в льготных днях — его забирает период, который начинается сегодня.
+    await shiftScheduleBack(id, daysBetween(businessToday(), first.dueDate) + 1);
+    const c = (await call(owner.orgToken, "GET", "/v1/org/collections")).json();
+    const periods = [
+      ...c.weeks.map((w: { from: string; to: string; amountKop: number; payments: number }) => w),
+      ...c.months.map((m: { from: string; to: string; amountKop: number; payments: number }) => m),
+    ];
+    for (const p of periods) {
+      const res = await call(
+        owner.orgToken,
+        "GET",
+        `/v1/org/collections/rows?from=${p.from}&to=${p.to}`,
+      );
+      expect(res.statusCode, res.body).toBe(200);
+      const list = res.json();
+      expect(list.totalKop).toBe(p.amountKop);
+      expect(list.items).toHaveLength(p.payments);
+      expect(list.items.reduce((s: number, i: { amountKop: number }) => s + i.amountKop, 0)).toBe(
+        p.amountKop,
+      );
+    }
+    const today = c.weeks[0];
+    const list = (
+      await call(
+        owner.orgToken,
+        "GET",
+        `/v1/org/collections/rows?from=${today.from}&to=${today.to}`,
+      )
+    ).json();
+    expect(list.items[0]).toMatchObject({ contractId: id, client: { mark: { stop: null } } });
+    expect(JSON.stringify(list)).not.toMatch(/passport|phone/i);
+    // Неверный период — 400; кассиру прогноз не положен; чужой магазин — пусто.
+    expect(
+      (
+        await call(
+          owner.orgToken,
+          "GET",
+          `/v1/org/collections/rows?from=${today.to}&to=${today.from}`,
+        )
+      ).statusCode,
+    ).toBe(400);
+    expect(
+      (await call(owner.orgToken, "GET", `/v1/org/collections/rows?from=2026-01-01&to=2026-12-31`))
+        .statusCode,
+    ).toBe(400);
+    const cashier = await member(owner.orgId, "cashier");
+    const url = `/v1/org/collections/rows?from=${today.from}&to=${today.to}`;
+    expect((await call(cashier.orgToken, "GET", url)).statusCode).toBe(403);
+    const stranger = await activeContract();
+    const foreign = (await call(stranger.owner.orgToken, "GET", url)).json();
+    expect(foreign.items.map((i: { contractId: string }) => i.contractId)).not.toContain(id);
+  });
+
+  it("мини-график (цикл 11): прошлые дни — отдельным рядом той же длины, вплотную к текущим", async () => {
+    const { owner } = await activeContract();
+    const board = (await call(owner.orgToken, "GET", "/v1/org/today")).json();
+    expect(board.days).toHaveLength(COLLECTIONS.sparkDays);
+    expect(board.previousDays).toHaveLength(COLLECTIONS.sparkDays);
+    expect(board.days.at(-1).date).toBe(businessToday());
+    expect(daysBetween(board.previousDays.at(-1).date, board.days[0].date)).toBe(1);
+  });
 });
 
 describe("инварианты в базе", () => {

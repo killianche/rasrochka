@@ -64,7 +64,6 @@
   --spacing-desired: 180px;
   --spacing-client: 640px;
   /* Счётчик (поля форм, 09 §4.1): не шире, на телефоне — во всю колонку. */
-  --spacing-stepper: var(--field-stepper-max-width);
   --grid-template-columns-tariff-editor: minmax(0, 1fr) minmax(320px, 380px);
   --grid-template-columns-calculator: minmax(0, 1fr) minmax(320px, 400px);
   /* Мастер договора: шаги, форма, итог и график (E1.4). */
@@ -168,6 +167,11 @@
   --spacing-history: var(--size-history-width);
   --spacing-history-h: var(--size-history-height);
   --spacing-history-tall: var(--size-history-tall);
+  --spacing-bars: var(--size-bars);
+  --spacing-bars-tall: var(--size-bars-tall);
+  --spacing-aging-bar: var(--size-aging-bar);
+  --spacing-staff-bar: var(--size-staff-bar);
+  --spacing-tile-spark: var(--size-tile-spark);
 
   --text-display: var(--font-size-display);
   --text-display--line-height: var(--line-height-display);
@@ -333,6 +337,14 @@
 @keyframes fill-grow {
   from {
     transform: scaleX(0);
+  }
+}
+@utility bar-grow {
+  animation: bar-grow var(--duration-chart-fill) var(--ease) both;
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
   }
 }
 @utility dot-in {

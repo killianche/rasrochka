@@ -16,6 +16,8 @@ vi.mock("@rasrochka/api-client", () => import("@/test/api-client-mock"));
 const CONTRACT = "0190a000-0000-7000-8000-0000000000d7";
 const REQUEST = "0190a000-0000-7000-8000-0000000000a7";
 const H = t.hardship;
+// Первое ожидание — с запасом: «Сегодня» грузит части лениво, под нагрузкой turbo дольше 1 с.
+const SLOW = { timeout: 3000 };
 
 const request = {
   id: REQUEST,
@@ -77,6 +79,7 @@ const today = {
   dueToday: [],
   total: { amountKop: 0, acceptedKop: 0, count: 0, reversedKop: 0, reversedCount: 0, byStaff: [] },
   days: [],
+  previousDays: [],
   setup: {
     tariffs: true,
     paymentDetails: true,
@@ -179,7 +182,7 @@ describe("«Просят отсрочку» в «Сегодня»", () => {
   it("владелец: блок со сроком, объяснением и суммой; метка в очереди; «Дать отсрочку» — экран E1.9", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     renderApp("/today");
-    const block = await screen.findByRole("region", { name: /Просят отсрочку/ });
+    const block = await screen.findByRole("region", { name: /Просят отсрочку/ }, SLOW);
     expect(within(block).getByText("Зарема Е.")).toBeInTheDocument();
     expect(within(block).getByText(H.org.waiting(4))).toHaveClass("text-danger-ink");
     expect(within(block).getByText("«Лежу в больнице до 20-го»")).toBeInTheDocument();
@@ -195,7 +198,9 @@ describe("«Просят отсрочку» в «Сегодня»", () => {
   it("кассиру блока нет (объяснение личное), метка в очереди — есть", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "cashier" })));
     renderApp("/today");
-    expect(await screen.findByRole("region", { name: /С кого начинать/ })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("region", { name: /С кого начинать/ }, SLOW),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: /Просят отсрочку/ })).not.toBeInTheDocument();
     expect(api.listOrgHardship).not.toHaveBeenCalled();
   });
@@ -206,7 +211,7 @@ describe("«Просят отсрочку» в «Сегодня»", () => {
       sdkOk({ ...request, status: "declined", decisionCode: "call_store", replay: false }),
     );
     const { user } = renderApp("/today");
-    const block = await screen.findByRole("region", { name: /Просят отсрочку/ });
+    const block = await screen.findByRole("region", { name: /Просят отсрочку/ }, SLOW);
     await user.click(within(block).getByRole("button", { name: H.org.decline }));
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("radio", { name: H.decision.other }));
@@ -227,6 +232,12 @@ describe("«Просят отсрочку» в «Сегодня»", () => {
   });
 });
 
+/** «Отметить просрочку» — пункт меню «Ещё» договора (цикл 11, А-7). */
+async function openMark(user: ReturnType<typeof renderApp>["user"]) {
+  await user.click(await screen.findByRole("button", { name: t.operations.menu.label }));
+  await user.click(await screen.findByRole("menuitem", { name: H.delinquency.set }));
+}
+
 describe("карточка договора: заявление и отметка просрочки", () => {
   it("продавец: заявление с «Дать отсрочку»; «злостной» в выборе нет; «злостная» у владельца при заявлении — нельзя", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
@@ -236,7 +247,7 @@ describe("карточка договора: заявление и отметк�
       await screen.findByRole("heading", { name: new RegExp(H.org.cardTitle) }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: H.org.grant })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: H.delinquency.set }));
+    await openMark(user);
     const dialog = await screen.findByRole("dialog");
     expect(
       within(dialog).getByRole("radio", { name: H.delinquency.status.hardship }),
@@ -250,7 +261,7 @@ describe("карточка договора: заявление и отметк�
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.getContract).mockReturnValue(sdkOk(card()));
     const { user, unmount } = renderApp(`/contracts/${CONTRACT}`);
-    await user.click(await screen.findByRole("button", { name: H.delinquency.set }));
+    await openMark(user);
     let dialog = await screen.findByRole("dialog");
     await user.click(
       within(dialog).getByRole("radio", { name: H.delinquency.status.procrastinator }),
@@ -261,7 +272,7 @@ describe("карточка договора: заявление и отметк�
 
     vi.mocked(api.getContract).mockReturnValue(sdkOk(card({ requests: [], overdueDays: 12 })));
     const second = renderApp(`/contracts/${CONTRACT}`);
-    await second.user.click(await screen.findByRole("button", { name: H.delinquency.set }));
+    await openMark(second.user);
     dialog = await screen.findByRole("dialog");
     await second.user.click(
       within(dialog).getByRole("radio", { name: H.delinquency.status.procrastinator }),
@@ -278,7 +289,7 @@ describe("карточка договора: заявление и отметк�
       sdkOk({ status: "hardship", setAt: "2026-11-05T10:00:00.000Z", replay: false }),
     );
     const { user } = renderApp(`/contracts/${CONTRACT}`);
-    await user.click(await screen.findByRole("button", { name: H.delinquency.set }));
+    await openMark(user);
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("button", { name: H.delinquency.save }));
     expect(
@@ -302,6 +313,16 @@ describe("карточка договора: заявление и отметк�
   });
 });
 
+/** «Напомнить» в очереди — пункт меню строки «Ещё» (цикл 11, угол А). */
+async function remindFromQueue(
+  user: { click: (el: Element) => Promise<void> },
+  queue: HTMLElement,
+  who: string,
+) {
+  await user.click(within(queue).getByRole("button", { name: t.common.moreActions(who) }));
+  await user.click(await screen.findByRole("menuitem", { name: t.reminders.buttonLabel(who) }));
+}
+
 describe("«Напомнить со своего телефона» (E1.11)", () => {
   const reminder = {
     text: "Здравствуйте, Зарема! Это Ибрагим, «Электроника Назрань». По рассрочке ждём платёж 15 000 ₽ — срок был 26 сентября.",
@@ -316,9 +337,7 @@ describe("«Напомнить со своего телефона» (E1.11)", ()
     vi.mocked(api.logContractReminder).mockReturnValue(sdkOk({ remindedToday: 1, replay: false }));
     const { user } = renderApp("/today");
     const queue = await screen.findByRole("region", { name: /С кого начинать/ });
-    await user.click(
-      within(queue).getByRole("button", { name: t.reminders.buttonLabel("Зарема Е.") }),
-    );
+    await remindFromQueue(user, queue, "Зарема Е.");
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText(reminder.text)).toBeInTheDocument();
     expect(within(dialog).getByRole("link", { name: t.reminders.whatsapp })).toHaveAttribute(
@@ -358,9 +377,7 @@ describe("«Напомнить со своего телефона» (E1.11)", ()
       );
       const { user } = renderApp("/today");
       const queue = await screen.findByRole("region", { name: /С кого начинать/ });
-      await user.click(
-        within(queue).getByRole("button", { name: t.reminders.buttonLabel("Зарема Е.") }),
-      );
+      await remindFromQueue(user, queue, "Зарема Е.");
       await vi.waitFor(() => expect(share).toHaveBeenCalledWith({ text: reminder.text }));
       await vi.waitFor(() =>
         expect(vi.mocked(api.logContractReminder).mock.calls.at(-1)?.[0]).toMatchObject({
@@ -377,16 +394,17 @@ describe("«Напомнить со своего телефона» (E1.11)", ()
   it("наблюдателю кнопки нет; предел за день — «хватит, чтобы не давить»", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "viewer" })));
     const viewer = renderApp("/today");
-    expect(await screen.findByRole("region", { name: /С кого начинать/ })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: t.reminders.buttonLabel("Зарема Е.") })).toBeNull();
+    expect(
+      await screen.findByRole("region", { name: /С кого начинать/ }, SLOW),
+    ).toBeInTheDocument();
+    // Наблюдатель только звонит: в меню строки ничего нет — и кнопки «Ещё» нет.
+    expect(screen.queryByRole("button", { name: t.common.moreActions("Зарема Е.") })).toBeNull();
     viewer.unmount();
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.getContractReminder).mockReturnValue(sdkOk({ ...reminder, remindedToday: 3 }));
     const { user } = renderApp("/today");
     const queue = await screen.findByRole("region", { name: /С кого начинать/ });
-    await user.click(
-      within(queue).getByRole("button", { name: t.reminders.buttonLabel("Зарема Е.") }),
-    );
+    await remindFromQueue(user, queue, "Зарема Е.");
     expect(await screen.findByText(t.reminders.tooMany(3))).toBeInTheDocument();
   });
 });
@@ -401,9 +419,7 @@ describe("ревью цикла 8", () => {
     const { user } = renderApp("/today");
     const queue = await screen.findByRole("region", { name: /С кого начинать/ });
     for (let i = 0; i < 2; i += 1) {
-      await user.click(
-        within(queue).getByRole("button", { name: t.reminders.buttonLabel("Зарема Е.") }),
-      );
+      await remindFromQueue(user, queue, "Зарема Е.");
       const dialog = await screen.findByRole("dialog");
       await user.click(within(dialog).getByRole("button", { name: t.reminders.copy }));
       await vi.waitFor(() => expect(api.logContractReminder).toHaveBeenCalledTimes(i + 1));
@@ -427,9 +443,11 @@ describe("ревью цикла 8", () => {
       setByName: null,
     } as never;
     vi.mocked(api.getContract).mockReturnValue(sdkOk(c));
-    renderApp(`/contracts/${CONTRACT}`);
+    const { user } = renderApp(`/contracts/${CONTRACT}`);
     expect(await screen.findByText(H.delinquency.status.procrastinator)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: H.delinquency.set })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: t.operations.menu.label }));
+    expect(screen.queryByRole("menuitem", { name: H.delinquency.set })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: H.delinquency.clear })).not.toBeInTheDocument();
   });
 });

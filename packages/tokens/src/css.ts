@@ -82,7 +82,6 @@ function sharedVariables(): string[] {
     `--field-gap: ${field.gap}px;`,
     `--field-font-size: ${rem(field.fontSize)};`,
     `--field-icon: ${rem(field.icon)};`,
-    `--field-stepper-max-width: ${rem(field.stepperMaxWidth)};`,
   );
   for (const [name, token] of Object.entries(fieldColors)) {
     lines.push(`--field-${kebab(name)}: var(--color-${kebab(token)});`);

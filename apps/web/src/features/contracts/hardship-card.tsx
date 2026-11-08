@@ -87,11 +87,10 @@ export function HardshipSection({ card }: { card: ContractCard }) {
   );
 }
 
-/** «Отметка просрочки» в шапке карточки — рядом с суммой просрочки. */
-export function DelinquencySection({ card }: { card: ContractCard }) {
+/** Права на отметку просрочки: поставить, заменить, снять (ревью цикла 8). */
+export function useDelinquencyRights(card: ContractCard) {
   const canHardshipMark = useCan("contracts.markHardship");
   const canBadMark = useCan("contracts.markProcrastinator");
-  const [editing, setEditing] = useState<"set" | "clear" | null>(null);
   const d = card.hardship.delinquency;
   const mayMark = (m: DelinquencyMark) =>
     DELINQUENCY.action[m] === "contracts.markProcrastinator" ? canBadMark : canHardshipMark;
@@ -102,47 +101,60 @@ export function DelinquencySection({ card }: { card: ContractCard }) {
     card.status === "active" &&
     DELINQUENCY_MARKS.some(mayMark) &&
     (d.status === "none" || mayMark(d.status));
-  if (d.status === "none" && !canSet) return null;
+  return { canSet, canClear, mayMark };
+}
+
+export type DelinquencyEdit = "set" | "clear" | null;
+
+/**
+ * «Отметка просрочки» в шапке карточки — только когда она стоит (цикл 11, А-7):
+ * поставить — редкое действие, оно в «Ещё» договора; заменить и снять — здесь,
+ * рядом с самой отметкой. Окно открывает и пункт меню (editing снаружи).
+ */
+export function DelinquencySection({
+  card,
+  editing,
+  onEdit,
+}: {
+  card: ContractCard;
+  editing: DelinquencyEdit;
+  onEdit: (mode: DelinquencyEdit) => void;
+}) {
+  const { canSet, canClear, mayMark } = useDelinquencyRights(card);
+  const d = card.hardship.delinquency;
+  const dialog = editing ? (
+    <DelinquencyDialog card={card} mode={editing} mayMark={mayMark} onClose={() => onEdit(null)} />
+  ) : null;
+  if (d.status === "none") return dialog;
   return (
     <section className="flex flex-col gap-xs pt-xs">
       <h2 className="text-body-strong">{D.title}</h2>
-      {d.status === "none" ? (
-        <p className="text-small text-mute">{D.none}</p>
-      ) : (
-        <>
-          <Tag tone={MARK_TONE[d.status]} className="self-start">
-            {D.status[d.status]}
-          </Tag>
-          {d.reason ? <p className="text-small">«{d.reason}»</p> : null}
-          {d.setAt ? (
-            <p className="text-small text-mute">
-              {d.setByName
-                ? D.setBy(nameOrPhone(d.setByName), formatDate(d.setAt))
-                : formatDate(d.setAt)}
-            </p>
-          ) : null}
-        </>
-      )}
-      <div className="flex flex-wrap gap-sm pt-xs">
-        {canSet ? (
-          <Button variant="soft" onClick={() => setEditing("set")}>
-            {D.set}
-          </Button>
-        ) : null}
-        {canClear ? (
-          <Button variant="ghost" onClick={() => setEditing("clear")}>
-            {D.clear}
-          </Button>
-        ) : null}
-      </div>
-      {editing ? (
-        <DelinquencyDialog
-          card={card}
-          mode={editing}
-          mayMark={mayMark}
-          onClose={() => setEditing(null)}
-        />
+      <Tag tone={MARK_TONE[d.status]} className="self-start">
+        {D.status[d.status]}
+      </Tag>
+      {d.reason ? <p className="text-small">«{d.reason}»</p> : null}
+      {d.setAt ? (
+        <p className="text-small text-mute">
+          {d.setByName
+            ? D.setBy(nameOrPhone(d.setByName), formatDate(d.setAt))
+            : formatDate(d.setAt)}
+        </p>
       ) : null}
+      {canSet || canClear ? (
+        <div className="flex flex-wrap gap-sm pt-xs">
+          {canSet ? (
+            <Button variant="soft" onClick={() => onEdit("set")}>
+              {D.set}
+            </Button>
+          ) : null}
+          {canClear ? (
+            <Button variant="ghost" onClick={() => onEdit("clear")}>
+              {D.clear}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      {dialog}
     </section>
   );
 }

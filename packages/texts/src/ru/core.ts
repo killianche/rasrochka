@@ -8,6 +8,9 @@ export const core = {
     rubles: (n: bigint) => plural(n, "рубль", "рубля", "рублей"),
     kopecks: (n: bigint) => plural(n, "копейка", "копейки", "копеек"),
     minus: "минус",
+    /** Короткая сумма над столбиком (цикл 11): «127 тыс ₽», «1,2 млн ₽». */
+    thousands: "тыс",
+    millions: "млн",
     divisorPositive: "Делитель должен быть больше нуля",
     bpInteger: (bp: unknown) => `Базисные пункты — целое число, получено ${bp}`,
   },

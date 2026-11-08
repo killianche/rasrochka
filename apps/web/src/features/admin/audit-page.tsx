@@ -1,10 +1,13 @@
 // Админка → «Аудит» (12 §5 /admin/audit): журнал только для чтения, новые
-// сверху, фильтр по магазину (из карточки магазина — ?orgId=…).
+// сверху, фильтр по магазину (из карточки магазина — ?orgId=…). Подряд
+// одинаковые события одного человека — одной строкой «· 12 раз» с раскрытием
+// (цикл 11, Б-4); коды — словами (t.domain.auditAction, тест API audit-words).
 import { formatDateTime, formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { ScrollText, X } from "lucide-react";
-import { adminAuditOptions } from "@/api/adapter";
+import { useState } from "react";
+import { type AdminAuditPage as AuditPage, adminAuditOptions } from "@/api/adapter";
 import { Page } from "@/components/page";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
@@ -12,7 +15,7 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/choice-chips";
-import { AUDIT_PATH, actionLabel } from "./words";
+import { AUDIT_PATH, actionLabel, groupAudit } from "./words";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -72,37 +75,8 @@ export function AdminAuditPage() {
         ) : (
           <>
             <ol className="flex flex-col overflow-hidden rounded-lg bg-surface">
-              {items.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex flex-col gap-xxs border-b border-hairline px-lg py-md last:border-b-0"
-                >
-                  <span className="text-body">
-                    {actionLabel(item.action)}
-                    {item.org && !orgId ? (
-                      <>
-                        {" · "}
-                        <Link
-                          to="/admin/orgs/$orgId"
-                          params={{ orgId: item.org.id }}
-                          className="text-brand underline-offset-4 hover:underline"
-                        >
-                          {item.org.name}
-                        </Link>
-                      </>
-                    ) : null}
-                  </span>
-                  <span className="text-small text-mute tabular">
-                    {formatDateTime(item.at)}
-                    {item.actor.phone
-                      ? ` · ${item.actor.displayName ?? formatPhoneE164(item.actor.phone)}`
-                      : ""}
-                    {item.actor.platformRole ? t.admin.audit.platform : ""}
-                  </span>
-                  {typeof item.meta.reason === "string" ? (
-                    <span className="text-small">{t.common.reasonQuoted(item.meta.reason)}</span>
-                  ) : null}
-                </li>
+              {groupAudit(items).map((group) => (
+                <AuditGroup key={group[0]?.id} group={group} showOrg={!orgId} />
               ))}
             </ol>
             {audit.hasNextPage ? (
@@ -123,5 +97,87 @@ export function AdminAuditPage() {
         )}
       </div>
     </Page>
+  );
+}
+
+type AuditItem = AuditPage["items"][number];
+
+function AuditRow({ item, showOrg, times }: { item: AuditItem; showOrg: boolean; times?: number }) {
+  return (
+    <>
+      <span className="text-body">
+        {actionLabel(item.action)}
+        {times ? (
+          <span className="text-mute tabular">{` · ${t.admin.audit.times(times)}`}</span>
+        ) : null}
+        {item.org && showOrg ? (
+          <>
+            {" · "}
+            <Link
+              to="/admin/orgs/$orgId"
+              params={{ orgId: item.org.id }}
+              className="text-brand underline-offset-4 hover:underline"
+            >
+              {item.org.name}
+            </Link>
+          </>
+        ) : null}
+      </span>
+      <span className="text-small text-mute tabular">
+        {formatDateTime(item.at)}
+        {item.actor.phone
+          ? ` · ${item.actor.displayName ?? formatPhoneE164(item.actor.phone)}`
+          : ""}
+        {item.actor.platformRole ? t.admin.audit.platform : ""}
+      </span>
+      {typeof item.meta.reason === "string" ? (
+        <span className="text-small">{t.common.reasonQuoted(item.meta.reason)}</span>
+      ) : null}
+    </>
+  );
+}
+
+/** Одно событие — строка; несколько одинаковых подряд — строка «· N раз» и раскрытие. */
+function AuditGroup({ group, showOrg }: { group: AuditItem[]; showOrg: boolean }) {
+  const [open, setOpen] = useState(false);
+  const head = group[0] as AuditItem;
+  const row = "flex flex-col gap-xxs border-b border-hairline px-lg py-md last:border-b-0";
+  if (group.length === 1) {
+    return (
+      <li className={row}>
+        <AuditRow item={head} showOrg={showOrg} />
+      </li>
+    );
+  }
+  const first = group.at(-1) as AuditItem;
+  return (
+    <li className={row}>
+      <AuditRow item={head} showOrg={showOrg} times={group.length} />
+      <span className="text-small text-mute tabular">
+        {t.admin.audit.span(formatDateTime(first.at), formatDateTime(head.at))}
+      </span>
+      <Button
+        variant="link"
+        className="min-h-touch self-start"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {open ? t.common.collapse : t.admin.audit.expand(group.length)}
+      </Button>
+      {open ? (
+        <ol className="flex flex-col border-t border-hairline">
+          {group.map((item) => (
+            <li key={item.id} className="flex flex-col gap-xxs py-xs">
+              <span className="text-small text-mute tabular">
+                {formatDateTime(item.at)}
+                {item.actor.phone
+                  ? ` · ${item.actor.displayName ?? formatPhoneE164(item.actor.phone)}`
+                  : ""}
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </li>
   );
 }

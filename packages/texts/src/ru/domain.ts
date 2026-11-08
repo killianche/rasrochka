@@ -201,5 +201,14 @@ export const domain = {
     "staff.role": "Сменил роль сотрудника",
     "staff.disable": "Отключил сотрудника",
     "admin.org_view": "Открыл карточку магазина в админке",
+    // Цикл 11, угол Б (Б-3): коды, которые журнал показывал как есть.
+    "admin.person_search": "Искал человека в админке",
+    "admin.person_view": "Открыл карточку человека в админке",
+    "admin.second_step_failed": "Неверный код второго шага входа",
+    "auth.refresh_grace": "Вход продлён повторно (ответ не дошёл)",
+    "account.deleted": "Покупатель удалил аккаунт",
+    "contract.document_issued": "Выпущен PDF договора",
+    "client.stop_set": "Отметил клиента «Не оформлять»",
+    "client.stop_clear": "Снял отметку «Не оформлять»",
   } as Record<string, string>,
 } as const;

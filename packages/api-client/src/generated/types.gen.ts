@@ -607,6 +607,28 @@ export type AdminOverviewResponses = {
             rejected: number;
         };
         oldestPendingAt: string | null;
+        weeks: Array<{
+            from: string;
+            to: string;
+            newOrgs: number;
+            activeContracts: number;
+            receivedKop: number;
+            due: number;
+            onTime: number;
+        }>;
+        disputes: Array<{
+            orgId: string;
+            store: string;
+            number: string;
+            reason: string;
+            at: string;
+        }>;
+        broken: {
+            adminStepFailed: number;
+            notificationsFailed: number;
+            notificationsSent: number;
+            codesLocked: number;
+        };
     };
 };
 
@@ -10036,6 +10058,10 @@ export type GetTodayResponses = {
             date: string;
             amountKop: number;
         }>;
+        previousDays: Array<{
+            date: string;
+            amountKop: number;
+        }>;
         disputes: Array<{
             contractId: string;
             number: string;
@@ -10167,6 +10193,8 @@ export type GetCollectionsResponses = {
         }>;
         months: Array<{
             month: string;
+            from: string;
+            to: string;
             amountKop: number;
             payments: number;
         }>;
@@ -10181,6 +10209,141 @@ export type GetCollectionsResponses = {
 };
 
 export type GetCollectionsResponse = GetCollectionsResponses[keyof GetCollectionsResponses];
+
+export type GetForecastRowsData = {
+    body?: never;
+    path?: never;
+    query: {
+        from: string;
+        to: string;
+    };
+    url: '/v1/org/collections/rows';
+};
+
+export type GetForecastRowsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetForecastRowsError = GetForecastRowsErrors[keyof GetForecastRowsErrors];
+
+export type GetForecastRowsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        from: string;
+        to: string;
+        totalKop: number;
+        items: Array<{
+            contractId: string;
+            number: string;
+            client: {
+                personId: string;
+                lastName: string;
+                firstName: string;
+                /**
+                 * Буква по договорам этого магазина и отметка «Не оформлять»
+                 */
+                mark: {
+                    /**
+                     * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+                     */
+                    letter: 'A' | 'B' | 'V' | 'N';
+                    reasons: Array<string>;
+                    stop: {
+                        reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                        comment: string | null;
+                        setAt: string;
+                        setByName: string | null;
+                    } | null;
+                };
+            };
+            dueDate: string;
+            amountKop: number;
+        }>;
+    };
+};
+
+export type GetForecastRowsResponse = GetForecastRowsResponses[keyof GetForecastRowsResponses];
 
 export type GetCashDayData = {
     body?: never;

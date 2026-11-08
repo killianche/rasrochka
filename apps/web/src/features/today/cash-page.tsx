@@ -1,8 +1,12 @@
 // «Касса за день» (03 п. 1.13, D-076): принято по способам и по сотрудникам,
-// сторно отдельно. День — в адресе (?date=), «‹ ›» листают дни. Владелец и
-// наблюдатель видят всех (CASH.allStaffRoles), остальные — свою строку.
+// сторно отдельно. День — в адресе (?date=); переключатель одной строкой
+// «‹ 5 ноября ›» (цикл 11): стрелки листают дни, касание даты — выбор дня
+// (наше поле «Дата» с системным выбором), «›» выключена на сегодняшнем дне —
+// будущей кассы нет. Владелец и наблюдатель видят всех (CASH.allStaffRoles),
+// остальные — свою строку.
 import { formatRub } from "@rasrochka/core";
-import { formatDayMonth, t } from "@rasrochka/texts";
+import { businessToday } from "@rasrochka/rules";
+import { capitalize, formatDayMonth, formatWeekdayDay, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Wallet } from "lucide-react";
@@ -14,6 +18,7 @@ import { OfflineBanner } from "@/components/states/offline-banner";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button } from "@/components/ui/button";
+import { DateInput } from "@/components/ui/field";
 
 const K = t.cash;
 const shiftDay = (date: string, days: number) =>
@@ -49,16 +54,7 @@ export function CashPage() {
       ) : (
         <div data-wide className="flex flex-col gap-xl">
           {cash.isError ? <OfflineBanner dataUpdatedAt={cash.dataUpdatedAt} /> : null}
-          <div className="flex flex-wrap gap-sm">
-            <Button variant="soft" onClick={() => go(shiftDay(data.date, -1))}>
-              <ChevronLeft className="size-icon-md" aria-hidden="true" />
-              {K.prevDay}
-            </Button>
-            <Button variant="soft" onClick={() => go(shiftDay(data.date, 1))}>
-              {K.nextDay}
-              <ChevronRight className="size-icon-md" aria-hidden="true" />
-            </Button>
-          </div>
+          <DaySwitcher date={data.date} onChange={go} />
           {data.onlyOwn ? <p className="text-small text-mute">{K.onlyOwn}</p> : null}
           {data.count === 0 && data.reversedCount === 0 ? (
             <StateCard icon={Wallet} title={K.emptyTitle}>
@@ -119,5 +115,45 @@ export function CashPage() {
         </div>
       )}
     </Page>
+  );
+}
+
+/** «‹ четверг, 5 ноября ›»: стрелки — соседние дни, дата — выбор дня; вперёд сегодняшнего нельзя. */
+function DaySwitcher({ date, onChange }: { date: string; onChange: (date: string) => void }) {
+  const today = businessToday();
+  return (
+    <div className="flex items-center gap-sm sm:max-w-(--spacing-phone-page)">
+      <Button
+        variant="soft"
+        size="icon"
+        className="size-field rounded-field"
+        aria-label={K.prevDay}
+        onClick={() => onChange(shiftDay(date, -1))}
+      >
+        <ChevronLeft aria-hidden="true" />
+      </Button>
+      <DateInput
+        value={date}
+        max={today}
+        onValueChange={(v) => {
+          // Будущего дня в кассе нет: выбор позже сегодня — сегодня.
+          if (v !== "" && v <= today) onChange(v);
+          else if (v !== "") onChange(today);
+        }}
+        format={(v) => capitalize(formatWeekdayDay(v))}
+        aria-label={K.pickDay(formatDayMonth(date))}
+        className="flex-1"
+      />
+      <Button
+        variant="soft"
+        size="icon"
+        className="size-field rounded-field"
+        aria-label={K.nextDay}
+        disabled={date >= today}
+        onClick={() => onChange(shiftDay(date, 1))}
+      >
+        <ChevronRight aria-hidden="true" />
+      </Button>
+    </div>
   );
 }

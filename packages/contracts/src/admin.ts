@@ -19,6 +19,42 @@ export const adminOverviewSchema = z.object({
   }),
   /** Самая давняя заявка на проверке — сколько она ждёт. */
   oldestPendingAt: isoDateTime.nullable(),
+  /**
+   * Плитки обзора (цикл 11): по неделям ADMIN_OVERVIEW.weeks, последняя кончается
+   * сегодня. Только счётчики и суммы — без имён, телефонов, паспортов.
+   */
+  weeks: z.array(
+    z.object({
+      from: z.iso.date(),
+      to: z.iso.date(),
+      newOrgs: z.int().min(0),
+      /** Действующие договоры на конец недели. */
+      activeContracts: z.int().min(0),
+      /** Пришло денег: принято минус сторно, как «Касса». */
+      receivedKop: z.int(),
+      /** Наступившие платежи недели и сколько из них оплачено вовремя. */
+      due: z.int().min(0),
+      onTime: z.int().min(0),
+    }),
+  ),
+  /** «Это не я» (D-081) на договорах, ждущих подтверждения, — по всем магазинам. */
+  disputes: z.array(
+    z.object({
+      orgId: z.uuid(),
+      store: z.string(),
+      number: z.string(),
+      reason: z.string(),
+      at: isoDateTime,
+    }),
+  ),
+  /** Что сломалось за ADMIN_OVERVIEW.brokenDays дней. */
+  broken: z.object({
+    adminStepFailed: z.int().min(0),
+    notificationsFailed: z.int().min(0),
+    /** Сколько уведомлений вообще было: 0 — «отправок ещё не было», а не «всё хорошо». */
+    notificationsSent: z.int().min(0),
+    codesLocked: z.int().min(0),
+  }),
 });
 
 export const ADMIN_ORG_FILTERS = ["pending", "all", "active", "blocked", "rejected"] as const;

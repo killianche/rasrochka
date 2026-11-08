@@ -45,6 +45,7 @@ import { SkeletonList } from "../components/Skeleton";
 import { EmptyState, ErrorState, OfflineBanner } from "../components/States";
 import { PAYMENT_STATUSES, StatusPill } from "../components/StatusPill";
 import { Appear } from "../motion/Appear";
+import { Bars } from "../rasrochka/Bars";
 import { ContractRow } from "../rasrochka/ContractRow";
 import { CopyField } from "../rasrochka/CopyField";
 import { CountUpMoney } from "../rasrochka/CountUpMoney";
@@ -53,6 +54,7 @@ import { NoticePlate } from "../rasrochka/NoticePlate";
 import { OverduePlate } from "../rasrochka/OverduePlate";
 import { ProgressLine } from "../rasrochka/ProgressLine";
 import { ScheduleList } from "../rasrochka/ScheduleList";
+import { StatTile } from "../rasrochka/StatTile";
 import { SummaryCard } from "../rasrochka/SummaryCard";
 import { type ThemeMode, useTheme } from "../theme/ThemeProvider";
 import { CONTRACTS, PHOTO_CREDITS, PHOTOS, PRICE, SCHEDULE, SCHEDULE_LATE } from "./demo";
@@ -76,6 +78,7 @@ export function UiGallery({ app }: UiGalleryProps) {
       {app === "client" ? <ClientTop /> : <BusinessTop />}
       <ContractDetail />
       <Statuses />
+      <Charts />
       <Buttons />
       <ChipsAndSegments />
       <Fields />
@@ -466,6 +469,40 @@ function Statuses() {
         <Badge label={`через 3${NB}дня`} />
         <Badge label="Сегодня" icon={Clock} />
         <Badge label="Закрыта" />
+      </Wrap>
+    </Section>
+  );
+}
+
+/** Картинки второй очереди (цикл 11): столбики прогноза и плитка с мини-графиком. */
+function Charts() {
+  const [picked, setPicked] = useState<string | null>(null);
+  const weeks = [
+    { key: "w1", label: `5${NB}нояб.`, fullLabel: "5–11 ноября", amountKop: 4_260_000, count: 6 },
+    { key: "w2", label: `12${NB}нояб.`, fullLabel: "12–18 ноября", amountKop: 710_000, count: 1 },
+    { key: "w3", label: `19${NB}нояб.`, fullLabel: "19–25 ноября", amountKop: 0, count: 0 },
+    {
+      key: "w4",
+      label: `26${NB}нояб.`,
+      fullLabel: "26 ноября – 2 декабря",
+      amountKop: 2_130_000,
+      count: 3,
+    },
+  ];
+  return (
+    <Section title="Столбики и плитки" gap={space.lg}>
+      <Bars title="Придёт по графику" items={weeks} selectedKey={picked} onPick={setPicked} />
+      <Wrap>
+        <View style={{ flexGrow: 1, flexBasis: "45%" }}>
+          <StatTile
+            title="Пришло за неделю"
+            series={[9_000_000, 10_000_000, 11_200_000]}
+            format={(v) => formatRub(BigInt(v))}
+          />
+        </View>
+        <View style={{ flexGrow: 1, flexBasis: "45%" }}>
+          <StatTile title="Новые магазины" series={[0, 0, 1]} format={String} />
+        </View>
       </Wrap>
     </Section>
   );

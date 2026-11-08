@@ -80,3 +80,4 @@ export const t: Catalog = ru;
 
 export * from "./format";
 export type { LegalDoc, LegalDocName, LegalSection } from "./ru/legal";
+export type { ChangePeriod } from "./ru/visual";

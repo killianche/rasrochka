@@ -1,4 +1,5 @@
 // Тексты: админка платформы — обзор, магазины, карточка магазина, аудит.
+import { count } from "../format";
 import { domain } from "./domain";
 import { sections } from "./sections";
 
@@ -11,6 +12,39 @@ export const admin = {
     active: domain.orgStatusPlural.active,
     blocked: domain.orgStatusPlural.blocked,
     rejected: "Заявки отклонены",
+    // Цикл 11, угол Б: обзор «всё ли в порядке за 5 минут» — как Stripe Home.
+    decisions: "Ждёт решения",
+    decisionsNone: "Решений сейчас не ждёт ничего",
+    /** «Заявки магазинов · 2» */
+    pendingRow: (n: number) => `Заявки магазинов · ${n}`,
+    disputes: (n: number) => `«Это не я» · ${n}`,
+    disputesHint: "Покупатель сказал, что договор оформлен не им или не на тех условиях",
+    /** «Электроника Назрань · А-000012 · 5 ноября в 10:12» */
+    disputeRow: (store: string, number: string, at: string) => `${store} · ${number} · ${at}`,
+    numbers: "Главные цифры",
+    numbersHint: (weeks: number) =>
+      `По неделям, последняя — сегодня и шесть дней до него; график — ${count(weeks, "неделя", "недели", "недель")}`,
+    newOrgs: "Новые магазины за неделю",
+    activeNow: (n: number) => `работают сейчас: ${n}`,
+    contracts: "Действующие договоры",
+    received: "Пришло за неделю",
+    onTime: "Платят вовремя",
+    /** «87 %» — доля наступивших платежей, оплаченных вовремя. */
+    share: (share: number) => `${share} %`,
+    shareNone: "—",
+    onTimeNote: (due: number) =>
+      due === 0
+        ? "на этой неделе сроков не было"
+        : `из ${count(due, "наступившего платежа", "наступивших платежей", "наступивших платежей")}`,
+    statuses: "Магазины по статусам",
+    broken: (days: number) => `Что сломалось за ${count(days, "день", "дня", "дней")}`,
+    brokenNone: "Ничего не сломалось",
+    adminStepFailed: "Неверный код второго шага входа",
+    notificationsFailed: "Не отправились уведомления",
+    notificationsNone: "Уведомлений ещё не отправляли",
+    codesLocked: "Коды входа заблокированы после ошибок",
+    /** «неделей раньше — 80 %» */
+    onTimePrev: (share: string) => `неделей раньше — ${share}`,
   },
   orgs: {
     filterLegend: "Какие магазины",
@@ -35,7 +69,8 @@ export const admin = {
   },
   org: {
     action: {
-      approve: "Подтвердить",
+      // Кнопка говорит, что будет (цикл 11, А-12).
+      approve: "Подтвердить магазин",
       reject: "Отклонить",
       block: "Заблокировать",
       restore: "Вернуть",
@@ -58,7 +93,7 @@ export const admin = {
     noName: "Без имени",
     noOwner: "нет",
     /** « · причина: «…»» — после статуса магазина */
-    statusReason: (reason: string) => ` · причина: «${reason}»`,
+    reason: (reason: string) => `Причина: «${reason}»`,
     decision: "Решение",
     reviewersOnly: "Решения по магазинам принимают администратор и модератор платформы.",
     callFirst: "Перед решением позвоните владельцу и сверьте ИНН и адрес.",
@@ -96,6 +131,11 @@ export const admin = {
       "contract.": "Договоры",
       "hardship.": "Отсрочки",
     } as Record<string, string>,
+    /** Подряд одинаковые события одного человека — одной строкой (цикл 11, Б-4). */
+    times: (n: number) => count(n, "раз", "раза", "раз"),
+    /** «5 ноября в 09:01 — 5 ноября в 10:12» */
+    span: (from: string, to: string) => `${from} — ${to}`,
+    expand: (n: number) => `Показать все ${n}`,
   },
   /** «Люди» (03 1.20, разбор цикла 8): поиск по номеру или ФИО, карточка человека. */
   people: {

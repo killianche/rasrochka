@@ -67,6 +67,14 @@ describe("проверка магазинов", () => {
       sdkOk({
         orgs: { pending: 0, active: 1, suspended: 0, blocked: 0, rejected: 0 },
         oldestPendingAt: null,
+        weeks: [],
+        disputes: [],
+        broken: {
+          adminStepFailed: 0,
+          notificationsFailed: 0,
+          notificationsSent: 0,
+          codesLocked: 0,
+        },
       }),
     );
     const { user } = renderApp("/admin/orgs");
@@ -78,7 +86,7 @@ describe("проверка магазинов", () => {
       "href",
       "tel:+79000000006",
     );
-    await user.click(screen.getByRole("button", { name: "Подтвердить" }));
+    await user.click(screen.getByRole("button", { name: "Подтвердить магазин" }));
     expect(api.adminReviewOrg).toHaveBeenCalledWith(
       expect.objectContaining({ path: { id: SHOP_ID }, body: { action: "approve" } }),
     );
@@ -114,7 +122,7 @@ describe("проверка магазинов", () => {
     vi.mocked(api.adminGetOrg).mockReturnValue(sdkOk(card()));
     renderApp(`/admin/orgs/${SHOP_ID}`);
     expect(await screen.findByText(/Решения по магазинам принимают/, {}, SLOW)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Подтвердить" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Подтвердить магазин" })).toBeNull();
   });
 
   it("сотрудник магазина в админку не попадает", async () => {
@@ -307,6 +315,118 @@ describe("«Люди» (03 1.20, цикл 8)", () => {
     expect(screen.getByText(/истёк, не введён/)).toBeInTheDocument();
     expect(api.adminGetPerson).toHaveBeenCalledWith(
       expect.objectContaining({ path: { id: PERSON } }),
+    );
+  });
+});
+
+describe("обзор админки (цикл 11, угол Б)", () => {
+  const week = (from: string, to: string, over: Record<string, number> = {}) => ({
+    from,
+    to,
+    newOrgs: 0,
+    activeContracts: 0,
+    receivedKop: 0,
+    due: 0,
+    onTime: 0,
+    ...over,
+  });
+
+  it("очередь решений сверху: заявки и «Это не я»; плитки с изменением; мало данных — текст", async () => {
+    vi.mocked(api.getMe).mockReturnValue(
+      sdkOk(meResponse({ role: null, platformRole: "superadmin" })),
+    );
+    vi.mocked(api.adminOverview).mockReturnValue(
+      sdkOk({
+        orgs: { pending: 2, active: 3, suspended: 0, blocked: 0, rejected: 1 },
+        oldestPendingAt: "2026-11-03T10:00:00.000Z",
+        weeks: [
+          week("2026-10-23", "2026-10-29", {
+            activeContracts: 10,
+            receivedKop: 10_000_000,
+            due: 10,
+            onTime: 8,
+          }),
+          week("2026-10-30", "2026-11-05", {
+            activeContracts: 12,
+            receivedKop: 11_200_000,
+            due: 5,
+            onTime: 5,
+          }),
+        ],
+        disputes: [
+          {
+            orgId: SHOP_ID,
+            store: "Электроника Назрань",
+            number: "А-000012",
+            reason: "not_me",
+            at: "2026-11-05T07:12:00.000Z",
+          },
+        ],
+        broken: {
+          adminStepFailed: 1,
+          notificationsFailed: 0,
+          notificationsSent: 0,
+          codesLocked: 0,
+        },
+      }),
+    );
+    renderApp("/admin");
+    const decisions = await screen.findByRole("region", { name: "Ждёт решения" }, SLOW);
+    expect(within(decisions).getByRole("link", { name: /Заявки магазинов · 2/ })).toHaveAttribute(
+      "href",
+      "/admin/orgs?filter=pending",
+    );
+    expect(within(decisions).getByText("«Это не я» · 1")).toBeInTheDocument();
+    expect(
+      within(decisions).getByRole("link", { name: /Электроника Назрань · А-000012/ }),
+    ).toHaveAttribute("href", `/admin/orgs/${SHOP_ID}`);
+    const numbers = screen.getByRole("region", { name: "Главные цифры" });
+    expect(within(numbers).getByText(/^112\s000\s₽$/)).toBeInTheDocument();
+    expect(within(numbers).getByText("+12 % к прошлой неделе")).toBeInTheDocument();
+    expect(within(numbers).getByText("100 %")).toBeInTheDocument();
+    expect(within(numbers).getByText(/неделей раньше — 80 %/)).toBeInTheDocument();
+    // Новых магазинов за 2 недели не было — не график из нулей.
+    expect(within(numbers).getAllByText("Пока мало данных для графика").length).toBeGreaterThan(0);
+    const broken = screen.getByRole("region", { name: /Что сломалось/ });
+    expect(
+      within(broken).getByRole("link", { name: /Неверный код второго шага входа · 1/ }),
+    ).toBeInTheDocument();
+    expect(within(broken).getByText("Уведомлений ещё не отправляли")).toBeInTheDocument();
+    // Ни слова «процент» на экране.
+    expect(document.body.textContent).not.toMatch(/процент/i);
+  });
+
+  it("журнал: подряд одинаковые входы одного человека — одной строкой «· N раз»", async () => {
+    vi.mocked(api.getMe).mockReturnValue(
+      sdkOk(meResponse({ role: null, platformRole: "superadmin" })),
+    );
+    const login = (id: number, at: string) => ({
+      id,
+      at,
+      action: "admin.login",
+      actor: { phone: "+79000000099", displayName: "Админ", platformRole: "superadmin" },
+      org: null,
+      entity: "user",
+      entityId: null,
+      meta: {},
+    });
+    vi.mocked(api.adminAudit).mockReturnValue(
+      sdkOk({
+        items: [
+          login(3, "2026-11-05T09:00:00.000Z"),
+          login(2, "2026-11-05T08:00:00.000Z"),
+          login(1, "2026-11-05T07:00:00.000Z"),
+        ],
+        nextBefore: null,
+      }),
+    );
+    const { user } = renderApp("/admin/audit");
+    expect(await screen.findByText(/· 3 раза/, undefined, SLOW)).toBeInTheDocument();
+    expect(screen.getAllByText("Вошёл в админку")).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "Показать все 3" }));
+    expect(screen.getByRole("button", { name: "Свернуть" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
     );
   });
 });

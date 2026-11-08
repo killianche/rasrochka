@@ -169,7 +169,7 @@ export const contracts = {
       `Код отправлен клиенту на ${phone}. Клиент называет его сам.`,
     confirmCodeLabel: "Код из сообщения",
     confirmCodeDemo: (code: string) => `Демо: код ${code}`,
-    confirmCodeSubmit: "Подтвердить",
+    confirmCodeSubmit: "Проверить код",
     confirmExpires: (sec: number) =>
       `Осталось ${Math.ceil(sec / 60)} ${plural(Math.ceil(sec / 60), "минута", "минуты", "минут")}`,
     confirmPaperTitle: "Подпись на бумаге",

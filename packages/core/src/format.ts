@@ -26,6 +26,26 @@ export function formatRub(kop: bigint): string {
 }
 
 /**
+ * Короткая сумма над столбиком и в плитке (цикл 11): до 10 000 ₽ — целыми
+ * рублями («9 990 ₽»), до миллиона — тысячами («127 тыс ₽»), дальше —
+ * миллионами с одной цифрой после запятой («1,2 млн ₽»). Округление к
+ * ближайшему, только целые; полная сумма — в подписи для диктора.
+ */
+export function formatRubCompact(kop: bigint): string {
+  const { negative, rub } = splitKop(kop + (kop < 0n ? -50n : 50n));
+  const sign = negative ? MINUS : "";
+  if (rub < 10_000n) return `${sign}${groupDigits(rub)}${NBSP}₽`;
+  if (rub < 999_500n) {
+    return `${sign}${groupDigits((rub + 500n) / 1000n)}${NBSP}${t.core.money.thousands}${NBSP}₽`;
+  }
+  const tenths = (rub + 50_000n) / 100_000n;
+  const whole = tenths / 10n;
+  const frac = tenths % 10n;
+  const num = frac === 0n ? groupDigits(whole) : `${groupDigits(whole)},${frac}`;
+  return `${sign}${num}${NBSP}${t.core.money.millions}${NBSP}₽`;
+}
+
+/**
  * Подпись для VoiceOver/TalkBack: число без разрядных пробелов, чтобы читалка
  * произнесла его целиком, и слово в нужной форме: «52468 рублей», «1 рубль 1 копейка».
  */

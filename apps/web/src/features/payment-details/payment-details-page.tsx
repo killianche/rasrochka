@@ -2,6 +2,8 @@
 // в «Как оплатить» — СБП (номер, банк, получатель), карта, наличные (адрес,
 // часы), подсказка. Меняет владелец (org.paymentDetails.edit), остальные
 // сотрудники только смотрят. Правка — в аудит (функция базы, 0019).
+// Номер СБП — поле телефона с маской «+7 (900) 000-00-01» (цикл 11, Ф-11),
+// в базу — E.164, как вход по номеру; покупатель видит его так же.
 import { formatDateTime, t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useRef, useState } from "react";
@@ -20,8 +22,15 @@ import { OfflineBanner } from "@/components/states/offline-banner";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button } from "@/components/ui/button";
-import { FormFooter, focusFirstInvalid, TextField } from "@/components/ui/field";
+import {
+  Field as FormField,
+  FormFooter,
+  focusFirstInvalid,
+  TextField,
+} from "@/components/ui/field";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
+import { PhoneField } from "@/features/auth/phone-field";
+import { isMobileNational, parsePhoneInput, toE164 } from "@/lib/phone";
 
 const K = t.paymentDetails;
 const FIELDS = [
@@ -36,12 +45,22 @@ const FIELDS = [
 type Field = (typeof FIELDS)[number];
 type Form = Record<Field, string>;
 
+/** В форме номер СБП — 10 национальных цифр (маска поля телефона), остальное — как есть. */
 const toForm = (state: PaymentDetailsState): Form =>
-  Object.fromEntries(FIELDS.map((f) => [f, state.details?.[f] ?? ""])) as Form;
+  Object.fromEntries(
+    FIELDS.map((f) => {
+      const v = state.details?.[f] ?? "";
+      return [f, f === "sbpPhone" ? parsePhoneInput(v) : v];
+    }),
+  ) as Form;
 
 const toBody = (form: Form): PaymentDetailsBody =>
   Object.fromEntries(
-    FIELDS.map((f) => [f, form[f].trim() === "" ? null : form[f].trim()]),
+    FIELDS.map((f) => {
+      const v = form[f].trim();
+      if (v === "") return [f, null];
+      return [f, f === "sbpPhone" ? toE164(v) : v];
+    }),
   ) as never;
 
 export function PaymentDetailsPage() {
@@ -107,6 +126,11 @@ function PaymentDetailsForm({ state }: { state: PaymentDetailsState }) {
       focusFirstInvalid(formRef.current);
       return;
     }
+    if (form.sbpPhone !== "" && !isMobileNational(form.sbpPhone)) {
+      setSbpError(K.sbpPhoneInvalid);
+      focusFirstInvalid(formRef.current);
+      return;
+    }
     save.mutate(toBody(form));
   };
   const field = (f: Field, label: string, hint?: string, extra: object = {}) => (
@@ -116,9 +140,8 @@ function PaymentDetailsForm({ state }: { state: PaymentDetailsState }) {
       value={form[f]}
       onChange={set(f)}
       readOnly={!canEdit}
-      optional={f !== "sbpPhone" && f !== "sbpBank" && f !== "recipient"}
+      optional={f !== "sbpBank" && f !== "recipient"}
       {...(hint ? { hint } : {})}
-      {...(sbpError && f === "sbpPhone" ? { error: sbpError } : {})}
       {...extra}
     />
   );
@@ -128,7 +151,15 @@ function PaymentDetailsForm({ state }: { state: PaymentDetailsState }) {
       <p className="text-mute">{canEdit ? K.lead : K.readOnly}</p>
       <fieldset className="flex flex-col gap-lg">
         <legend className="mb-md text-heading">{K.sbp}</legend>
-        {field("sbpPhone", K.sbpPhone, undefined, { inputMode: "tel", autoComplete: "off" })}
+        <FormField id="pd-sbpPhone" label={K.sbpPhone} {...(sbpError ? { error: sbpError } : {})}>
+          <PhoneField
+            name="pd-sbpPhone"
+            value={form.sbpPhone}
+            onValueChange={set("sbpPhone")}
+            readOnly={!canEdit}
+            autoComplete="off"
+          />
+        </FormField>
         {field("sbpBank", K.sbpBank, K.sbpBankHint)}
         {field("recipient", K.recipient, K.recipientHint)}
       </fieldset>

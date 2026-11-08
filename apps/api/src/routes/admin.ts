@@ -14,6 +14,7 @@ import {
   adminPeopleResponseSchema,
   adminPersonSchema,
 } from "@rasrochka/contracts";
+import { ADMIN_OVERVIEW, OTP } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
 import type { FastifyRequest, onRequestHookHandler } from "fastify";
@@ -57,7 +58,7 @@ export const adminRoutes: FastifyPluginAsyncZod<{
       schema: {
         operationId: "adminOverview",
         tags: ["admin"],
-        summary: "Обзор: сколько магазинов в каждом статусе",
+        summary: "Обзор: магазины по статусам, плитки по неделям, споры «Это не я», что сломалось",
         security: BEARER,
         response: { 200: adminOverviewSchema, ...errors },
       },
@@ -71,7 +72,39 @@ export const adminRoutes: FastifyPluginAsyncZod<{
                 from orgs group by status`,
         );
         const count = (status: string) => rows.find((r) => r.status === status)?.n ?? 0;
+        // Плитки, споры и «что сломалось» (цикл 11) — одна функция базы под RLS админки.
+        const { rows: statRows } = await tx.execute<{ j: Record<string, unknown> }>(
+          sql`select public.admin_overview_stats(${ADMIN_OVERVIEW.weeks}, ${ADMIN_OVERVIEW.brokenDays}, ${OTP.maxAttempts}) as j`,
+        );
+        const j = (statRows[0]?.j ?? {}) as {
+          weeks?: Record<string, unknown>[];
+          disputes?: Record<string, unknown>[];
+          broken?: Record<string, unknown>;
+        };
+        const n = (v: unknown) => Number(v ?? 0);
         return {
+          weeks: (j.weeks ?? []).map((w) => ({
+            from: String(w.from).slice(0, 10),
+            to: String(w.to).slice(0, 10),
+            newOrgs: n(w.newOrgs),
+            activeContracts: n(w.activeContracts),
+            receivedKop: n(w.receivedKop),
+            due: n(w.due),
+            onTime: n(w.onTime),
+          })),
+          disputes: (j.disputes ?? []).map((d) => ({
+            orgId: String(d.orgId),
+            store: String(d.store),
+            number: String(d.number),
+            reason: String(d.reason),
+            at: new Date(String(d.at)).toISOString(),
+          })),
+          broken: {
+            adminStepFailed: n(j.broken?.adminStepFailed),
+            notificationsFailed: n(j.broken?.notificationsFailed),
+            notificationsSent: n(j.broken?.notificationsSent),
+            codesLocked: n(j.broken?.codesLocked),
+          },
           orgs: {
             pending: count("pending"),
             active: count("active"),

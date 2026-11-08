@@ -397,6 +397,7 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "PUT /v1/org/payment-details": { guard: "org" },
   "GET /v1/org/today": { guard: "org" },
   "GET /v1/org/collections": { guard: "org" },
+  "GET /v1/org/collections/rows": { guard: "org", query: { from: "@today", to: "@today" } },
   "GET /v1/org/cash": { guard: "org" },
 
   // ------------------------------------------------------------ магазин: товары и фото

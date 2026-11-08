@@ -49,7 +49,12 @@ import { fullName } from "@/features/clients/client-form";
 import { AcceptDialog } from "@/features/payments/accept-dialog";
 import { ReverseDialog } from "@/features/payments/reverse-dialog";
 import { useMe } from "@/features/shell/me-context";
-import { DelinquencySection, HardshipSection } from "./hardship-card";
+import {
+  type DelinquencyEdit,
+  DelinquencySection,
+  HardshipSection,
+  useDelinquencyRights,
+} from "./hardship-card";
 import { OPERATION_SCREENS, SCREEN_ACTION } from "./operations/screens";
 import { openDocument, ScheduleTable, StatusBadge, TotalsBlock } from "./parts";
 import { RemindButton } from "./remind";
@@ -93,8 +98,13 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const canCreate = useCan("contracts.create");
   const canDocs = useCan("contracts.documents");
   const canRemind = useCan("contracts.remind");
+  const canAccept = useCan("payments.accept");
+  const delinquency = useDelinquencyRights(card);
   const [docError, setDocError] = useState<unknown>(null);
   const [cancelling, setCancelling] = useState(false);
+  const [accepting, setAccepting] = useState(false);
+  const [marking, setMarking] = useState<DelinquencyEdit>(null);
+  const next = card.schedule.find((r) => r.openKop > 0);
   const pdf = card.documents.findLast((d) => d.kind === "contract_pdf");
   const inProgress = card.status === "draft" || card.status === "awaiting_signature";
   const statuses = Object.fromEntries(
@@ -149,8 +159,12 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
             {t.contracts.list.overdue(formatRub(BigInt(card.overdueKop)))}
           </FormAlert>
         ) : null}
-        <DelinquencySection card={card} />
+        <DelinquencySection card={card} editing={marking} onEdit={setMarking} />
+        {/* Главное действие — первым (цикл 11, А-7): у прилавка «Принять платёж» не ищут под графиком. */}
         <div className="flex flex-wrap gap-sm pt-sm">
+          {canAccept && card.status === "active" ? (
+            <Button onClick={() => setAccepting(true)}>{t.payments.accept.openFull}</Button>
+          ) : null}
           {inProgress && canCreate ? (
             <Link
               to="/contracts/new"
@@ -175,12 +189,32 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
           {card.status === "active" && canRemind && card.client.phone ? (
             <RemindButton contractId={card.id} name={fullName(card.client)} variant="soft" />
           ) : null}
-          <MoreMenu card={card} onCancel={() => setCancelling(true)} />
+          <MoreMenu
+            card={card}
+            onCancel={() => setCancelling(true)}
+            onMarkOverdue={
+              delinquency.canSet && card.hardship.delinquency.status === "none"
+                ? () => setMarking("set")
+                : null
+            }
+          />
         </div>
         {docError ? (
           <FormAlert>
             {docError instanceof ApiFailure ? docError.message : t.common.somethingWrongRetry}
           </FormAlert>
+        ) : null}
+        {accepting ? (
+          <AcceptDialog
+            target={{
+              contractId: card.id,
+              number: card.number,
+              clientName: fullName(card.client),
+              dueKop: card.overdueKop > 0 ? card.overdueKop : next ? next.openKop : 0,
+              remainingKop: card.remainingKop,
+            }}
+            onClose={() => setAccepting(false)}
+          />
         ) : null}
       </header>
 
@@ -295,26 +329,18 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
 }
 
 /**
- * Платежи (E1.5): «Принять платёж» по действующему договору, строки с тем, кто
- * принял, разнесением и сторно (кнопка — только если этому сотруднику можно:
+ * Платежи (E1.5): строки с тем, кто принял, разнесением и сторно
+ * («Принять платёж» — главная кнопка в шапке карточки, цикл 11) (кнопка — только если этому сотруднику можно:
  * правила PAYMENTS.reverse, решает сервер, canReverse).
  */
 function PaymentsSection({ card }: { card: ContractCard }) {
   const payments = useQuery(paymentsQueryOptions(card.id));
-  const canAccept = useCan("payments.accept");
   const canReverse = useCan("payments.reverse");
-  const [accepting, setAccepting] = useState(false);
   const [reversing, setReversing] = useState<Payment | null>(null);
   const P = t.payments;
   const items = payments.data?.items ?? [];
-  const next = card.schedule.find((r) => r.openKop > 0);
   return (
     <Section title={C.payments}>
-      {canAccept && card.status === "active" ? (
-        <Button className="self-start" onClick={() => setAccepting(true)}>
-          {P.accept.openFull}
-        </Button>
-      ) : null}
       {payments.isError ? (
         <ErrorState
           error={payments.error}
@@ -376,18 +402,6 @@ function PaymentsSection({ card }: { card: ContractCard }) {
           ))}
         </ul>
       )}
-      {accepting ? (
-        <AcceptDialog
-          target={{
-            contractId: card.id,
-            number: card.number,
-            clientName: fullName(card.client),
-            dueKop: card.overdueKop > 0 ? card.overdueKop : next ? next.openKop : 0,
-            remainingKop: card.remainingKop,
-          }}
-          onClose={() => setAccepting(false)}
-        />
-      ) : null}
       {reversing ? <ReverseDialog payment={reversing} onClose={() => setReversing(null)} /> : null}
     </Section>
   );
@@ -410,7 +424,16 @@ function Section({ title, children }: { title: string; children: React.ReactNode
  * (OPERATION_ACTION) и состоянию договора; отмена — черновик, «на подписи» или
  * до срока с сервера (cancelUntil), после — пункт серым с причиной.
  */
-function MoreMenu({ card, onCancel }: { card: ContractCard; onCancel: () => void }) {
+function MoreMenu({
+  card,
+  onCancel,
+  onMarkOverdue,
+}: {
+  card: ContractCard;
+  onCancel: () => void;
+  /** «Отметить просрочку» (цикл 11, А-7) — редкое действие, в меню; null — нельзя. */
+  onMarkOverdue: (() => void) | null;
+}) {
   const me = useMe();
   const navigate = useNavigate();
   const M = t.operations.menu;
@@ -420,7 +443,7 @@ function MoreMenu({ card, onCancel }: { card: ContractCard; onCancel: () => void
   const early = card.status === "draft" || card.status === "awaiting_signature";
   const cancelOpen = canCancel && (early || card.cancelUntil !== null);
   const cancelShown = canCancel && (early || active);
-  if (screens.length === 0 && !cancelShown) return null;
+  if (screens.length === 0 && !cancelShown && !onMarkOverdue) return null;
   const paid = card.schedule.some((r) => r.paidKop > 0);
   return (
     <DropdownMenu>
@@ -444,6 +467,9 @@ function MoreMenu({ card, onCancel }: { card: ContractCard; onCancel: () => void
             {M[s]}
           </DropdownMenuItem>
         ))}
+        {onMarkOverdue ? (
+          <DropdownMenuItem onSelect={onMarkOverdue}>{t.hardship.delinquency.set}</DropdownMenuItem>
+        ) : null}
         {cancelShown ? (
           <>
             <DropdownMenuItem disabled={!cancelOpen} onSelect={onCancel} className="text-danger">

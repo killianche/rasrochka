@@ -2,6 +2,7 @@
 export { CoreError, type CoreErrorCode } from "./errors";
 export {
   formatRub,
+  formatRubCompact,
   groupDigits,
   parseRubInput,
   rubAccessibilityLabel,
@@ -87,7 +88,23 @@ export {
   type Review,
   score,
 } from "./rating/score";
-export { type DayProgress, dayProgress, type Sparkline, sparkline } from "./visual/charts";
+export {
+  type AgingBucket,
+  agingBar,
+  type Bar,
+  type BarInput,
+  barList,
+  bars,
+  type DayProgress,
+  dayProgress,
+  type PeriodChange,
+  periodChange,
+  type Sparkline,
+  type StatTile,
+  sparkline,
+  sparklinePair,
+  statTile,
+} from "./visual/charts";
 export {
   type ContractVisualState,
   DOT_KINDS,

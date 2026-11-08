@@ -13,3 +13,33 @@ export function actionLabel(action: string): string {
 export const ORGS_PATH: string = sectionById("admin-orgs").path;
 export const AUDIT_PATH: string = sectionById("admin-audit").path;
 export const PEOPLE_PATH: string = sectionById("admin-people").path;
+
+/**
+ * Подряд идущие одинаковые события одного человека в одном магазине — одной
+ * группой (цикл 11, Б-4): журнал не тонет в собственных входах админа. Порядок
+ * сохраняется; событие с причиной не склеивается — причину читают.
+ */
+export function groupAudit<
+  T extends {
+    action: string;
+    actor: { phone: string | null };
+    org?: { id: string } | null;
+    meta: Record<string, unknown>;
+  },
+>(items: readonly T[]): T[][] {
+  const out: T[][] = [];
+  for (const item of items) {
+    const last = out.at(-1);
+    const head = last?.[0];
+    const same =
+      head !== undefined &&
+      head.action === item.action &&
+      head.actor.phone === item.actor.phone &&
+      (head.org?.id ?? null) === (item.org?.id ?? null) &&
+      typeof item.meta.reason !== "string" &&
+      typeof head.meta.reason !== "string";
+    if (same && last) last.push(item);
+    else out.push([item]);
+  }
+  return out;
+}

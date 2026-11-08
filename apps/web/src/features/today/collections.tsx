@@ -1,17 +1,59 @@
-// «Придёт по графику» и «Возраст долга» (E1.9б, D-084) — правая колонка
-// «Сегодня» у тех, кому положено (`today.forecast`). Суммы считает база
-// (org_collections), границы групп и глубина — правило COLLECTIONS; экран
-// только показывает.
+// «Придёт по графику» и «Возраст долга» (E1.9б, D-084; картинки — цикл 11) —
+// правая колонка «Сегодня» у тех, кому положено (`today.forecast`). Суммы
+// считает база (org_collections), границы групп и глубина — правило
+// COLLECTIONS; экран только показывает: столбики ближайших недель со ссылкой
+// «Подробнее» на экран прогноза и полоса возраста долга.
+import type { AgingBucket } from "@rasrochka/core";
 import { formatRub } from "@rasrochka/core";
-import { formatDayMonth, formatMonth, t } from "@rasrochka/texts";
+import { COLLECTIONS } from "@rasrochka/rules";
+import {
+  formatDayMonth,
+  formatDayMonthShort,
+  formatMonth,
+  formatMonthShort,
+  t,
+} from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ChevronRight } from "lucide-react";
 import { type Collections, collectionsQueryOptions } from "@/api/adapter";
+import { AgingBar } from "@/components/charts/aging-bar";
+import { type BarItem, Bars } from "@/components/charts/bars";
 import { ErrorState } from "@/components/states/error-state";
+import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Block } from "./block";
 
 const T = t.today;
 const rub = (kop: number) => formatRub(BigInt(kop));
+
+/** Экран прогноза (forecast-page.tsx). */
+export const FORECAST_PATH = "/today/forecast";
+
+export type ForecastView = "weeks" | "months";
+
+/** Столбик периода: ключ — «from_to», чтобы по нему открыть список платежей. */
+export const periodKey = (p: { from: string; to: string }) => `${p.from}_${p.to}`;
+
+export function weekBars(data: Collections): BarItem[] {
+  return data.weeks.map((w) => ({
+    key: periodKey(w),
+    label: formatDayMonthShort(w.from),
+    fullLabel: T.forecast.range(formatDayMonth(w.from), formatDayMonth(w.to)),
+    amountKop: w.amountKop,
+    count: w.payments,
+  }));
+}
+
+export function monthBars(data: Collections): BarItem[] {
+  const year = Number(data.date.slice(0, 4));
+  return data.months.map((m) => ({
+    key: periodKey(m),
+    label: formatMonthShort(m.month),
+    fullLabel: formatMonth(m.month, year),
+    amountKop: m.amountKop,
+    count: m.payments,
+  }));
+}
 
 export function MoneyAhead() {
   const q = useQuery({ ...collectionsQueryOptions(), refetchInterval: 60_000 });
@@ -26,124 +68,71 @@ export function MoneyAhead() {
         className="flex flex-col gap-md"
       >
         <Skeleton className="h-(--line-height-title) w-56 rounded-md" />
-        {[0, 1, 2, 3].map((row) => (
-          <Skeleton key={row} className="h-row" />
-        ))}
+        <Skeleton className="h-bars rounded-lg" />
+        <Skeleton className="h-row" />
       </div>
     );
   }
   return (
     <>
-      <Forecast data={q.data} />
-      <Aging data={q.data} />
+      <ForecastGlance data={q.data} />
+      <AgingCard buckets={q.data.aging} overdueKop={q.data.overdueKop} />
     </>
   );
 }
 
-function Forecast({ data }: { data: Collections }) {
+/** Ближайшие недели столбиками; касание столбика — экран прогноза с этим периодом. */
+function ForecastGlance({ data }: { data: Collections }) {
   const F = T.forecast;
-  const year = Number(data.date.slice(0, 4));
-  const week = data.weeks[0];
-  const month = data.months[0];
+  const navigate = useNavigate();
+  const items = weekBars(data).slice(0, COLLECTIONS.forecastGlanceWeeks);
+  const total = items.reduce((s, i) => s + i.amountKop, 0);
   return (
-    <Block title={F.title} hint={F.note}>
-      <li className="grid grid-cols-1 gap-lg border-b border-hairline px-lg py-md sm:grid-cols-2">
-        {week ? <Lead label={F.week} amountKop={week.amountKop} payments={week.payments} /> : null}
-        {month ? (
-          <Lead
-            label={F.month(formatMonth(month.month, year))}
-            amountKop={month.amountKop}
-            payments={month.payments}
-          />
-        ) : null}
-      </li>
-      <Rows
-        title={F.weeks}
-        rows={data.weeks.map((w) => ({
-          key: w.from,
-          label: F.range(formatDayMonth(w.from), formatDayMonth(w.to)),
-          amountKop: w.amountKop,
-          payments: w.payments,
-        }))}
+    <section aria-label={F.title} className="flex flex-col gap-md rounded-lg bg-surface p-lg">
+      <div className="flex items-start justify-between gap-md">
+        <div className="flex min-w-0 flex-col gap-xxs">
+          <h2 className="text-heading">{F.title}</h2>
+          <p className="text-small text-mute tabular">
+            {`${F.glance(items.length)} · ${rub(total)}`}
+          </p>
+        </div>
+        <Link
+          to={FORECAST_PATH}
+          className={buttonVariants({ variant: "link", className: "min-h-touch shrink-0" })}
+        >
+          {t.common.details}
+          <ChevronRight className="size-icon-md" aria-hidden="true" />
+        </Link>
+      </div>
+      <Bars
+        title={F.title}
+        items={items}
+        onPick={(key) => {
+          const [from, to] = key.split("_");
+          void navigate({ to: FORECAST_PATH, search: { view: "weeks", from, to } as never });
+        }}
       />
-      <Rows
-        title={F.months}
-        rows={data.months.map((m) => ({
-          key: m.month,
-          label: formatMonth(m.month, year),
-          amountKop: m.amountKop,
-          payments: m.payments,
-        }))}
-      />
-    </Block>
+    </section>
   );
 }
 
-function Lead({
-  label,
-  amountKop,
-  payments,
+function AgingCard({
+  buckets,
+  overdueKop,
 }: {
-  label: string;
-  amountKop: number;
-  payments: number;
+  buckets: readonly AgingBucket[];
+  overdueKop: number;
 }) {
-  return (
-    <div className="flex flex-col gap-xxs">
-      <span className="text-small text-mute">{label}</span>
-      <span className="text-title tabular">{rub(amountKop)}</span>
-      <span className="text-small text-mute tabular">{t.cash.payments(payments)}</span>
-    </div>
-  );
-}
-
-function Rows({
-  title,
-  rows,
-}: {
-  title: string;
-  rows: { key: string; label: string; amountKop: number; payments: number }[];
-}) {
-  return (
-    <li className="flex flex-col gap-xs border-b border-hairline px-lg py-md last:border-b-0">
-      <h3 className="text-small-strong text-mute">{title}</h3>
-      <dl className="flex flex-col">
-        {rows.map((r) => (
-          <div key={r.key} className="flex min-h-touch items-baseline justify-between gap-md py-xs">
-            <dt className="text-body">{r.label}</dt>
-            <dd className="text-right text-body tabular">
-              {rub(r.amountKop)}{" "}
-              <span className="text-small text-mute">· {t.cash.payments(r.payments)}</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </li>
-  );
-}
-
-function Aging({ data }: { data: Collections }) {
   const A = T.aging;
   return (
-    <Block title={A.title} hint={data.overdueKop > 0 ? A.total(rub(data.overdueKop)) : A.empty}>
-      {data.aging.map((a) => (
-        <li
-          key={a.fromDays}
-          className="flex min-h-touch items-baseline justify-between gap-md border-b border-hairline px-lg py-md last:border-b-0"
-        >
-          <span className="text-body">{A.bucket(a.fromDays, a.toDays)}</span>
-          <span
-            className={
-              a.contracts > 0 && a.toDays === null
-                ? "text-right text-body text-danger-ink tabular"
-                : "text-right text-body tabular"
-            }
-          >
-            {rub(a.amountKop)}{" "}
-            <span className="text-small text-mute">· {A.contracts(a.contracts)}</span>
-          </span>
-        </li>
-      ))}
-    </Block>
+    <section aria-label={A.title} className="flex flex-col gap-md rounded-lg bg-surface p-lg">
+      <div className="flex flex-col gap-xxs">
+        <h2 className="text-heading">{A.title}</h2>
+        {overdueKop > 0 ? (
+          <p className="text-small text-mute tabular">{A.total(rub(overdueKop))}</p>
+        ) : null}
+      </div>
+      <AgingBar buckets={buckets} />
+    </section>
   );
 }

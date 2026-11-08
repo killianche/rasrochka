@@ -139,3 +139,22 @@ export const PAYMENT_DETAILS = {
   hoursMax: 100,
   noteMax: 200,
 } as const;
+
+/**
+ * Длинные списки на обзорных экранах (цикл 11, угол А): сколько строк видно
+ * сразу, остальное — «Показать все · N» на месте (components/show-more.tsx).
+ * «Показывать пять» — previewRows: 5.
+ */
+export const LISTS = {
+  previewRows: 3,
+} as const;
+
+/**
+ * Обзор админки (цикл 11, угол Б): плитки по неделям (последняя кончается
+ * сегодня) и «Что сломалось» за последние дни. «Смотреть 12 недель» —
+ * weeks: 12.
+ */
+export const ADMIN_OVERVIEW = {
+  weeks: 8,
+  brokenDays: 7,
+} as const;

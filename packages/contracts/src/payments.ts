@@ -150,6 +150,8 @@ export const todayResponseSchema = z.object({
    * подтверждённые платежи без сторнированных; кассе своей — только свои.
    */
   days: z.array(z.object({ date: isoDate, amountKop: kop })),
+  /** Те же дни на COLLECTIONS.sparkDays раньше — пунктир «прошлые две недели» (цикл 11). */
+  previousDays: z.array(z.object({ date: isoDate, amountKop: kop })),
   /** Покупатель сказал «Это не я» на договоре, который ждёт подтверждения (D-081). */
   disputes: z.array(
     z.object({
@@ -215,6 +217,9 @@ export const collectionsResponseSchema = z.object({
   months: z.array(
     z.object({
       month: z.string().regex(/^\d{4}-\d{2}$/),
+      /** Границы периода для списка платежей (текущий месяц — с сегодня). */
+      from: isoDate,
+      to: isoDate,
       amountKop: kop,
       payments: z.int().min(0),
     }),
@@ -229,4 +234,27 @@ export const collectionsResponseSchema = z.object({
     }),
   ),
   overdueKop: kop,
+});
+
+/** Платежи периода — по касанию столбика прогноза (цикл 11). Та же выборка, что у столбика. */
+export const forecastQuerySchema = z.object({ from: isoDate, to: isoDate });
+
+export const forecastRowsResponseSchema = z.object({
+  from: isoDate,
+  to: isoDate,
+  totalKop: kop,
+  items: z.array(
+    z.object({
+      contractId: z.uuid(),
+      number: z.string(),
+      client: z.object({
+        personId: z.uuid(),
+        lastName: z.string(),
+        firstName: z.string(),
+        mark: clientMarkSchema,
+      }),
+      dueDate: isoDate,
+      amountKop: kop,
+    }),
+  ),
 });

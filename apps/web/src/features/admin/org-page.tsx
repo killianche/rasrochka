@@ -130,10 +130,10 @@ function OrgCard({ org }: { org: AdminOrg }) {
           <h1 className="text-title">{org.name}</h1>
           <OrgStatusBadge status={org.status} />
         </div>
-        <p className="text-body text-mute">
-          {ORG_STATUS_LABEL[org.status]}
-          {org.reviewNote ? t.admin.org.statusReason(org.reviewNote) : ""}
-        </p>
+        {/* Статус уже знаком у названия (цикл 11, Б-5); строкой — только причина решения. */}
+        {org.reviewNote ? (
+          <p className="text-body text-mute">{t.admin.org.reason(org.reviewNote)}</p>
+        ) : null}
       </div>
 
       <section

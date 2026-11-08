@@ -1,0 +1,122 @@
+// Bars — столбики в приложениях (цикл 11): тот же вид и та же логика, что в
+// кабинете (apps/web/src/components/charts/bars.tsx). Высоты — packages/core
+// bars (сумма столбиков = сумма периодов), короткая сумма над столбиком,
+// пустой период — пунктир и «нет». С onPick столбик — кнопка не меньше 44 pt.
+// Рост — один раз при первом показе; при уменьшении движения — сразу.
+
+import { bars, formatRub, formatRubCompact } from "@rasrochka/core";
+import { t } from "@rasrochka/texts";
+import { radius, size, space } from "@rasrochka/tokens";
+import { Pressable, View } from "react-native";
+import { AppText } from "../components/AppText";
+import { Appear } from "../motion/Appear";
+import { useTheme } from "../theme/ThemeProvider";
+
+export interface BarsItem {
+  key: string;
+  /** Под столбиком: «5 нояб.». */
+  label: string;
+  /** Для диктора: «5–11 ноября». */
+  fullLabel: string;
+  amountKop: number;
+  count: number;
+}
+
+export interface BarsProps {
+  title: string;
+  items: readonly BarsItem[];
+  selectedKey?: string | null;
+  onPick?: (key: string) => void;
+  tall?: boolean;
+}
+
+export function Bars({ title, items, selectedKey, onPick, tall = false }: BarsProps) {
+  const { colors } = useTheme();
+  const V = t.visual.bars;
+  const b = bars(items, { minFraction: 0.04 });
+  const height = tall ? size.barsTall : size.bars;
+  const part = (i: number) => {
+    const x = b.bars[i];
+    const name = items[i]?.fullLabel ?? "";
+    return x?.empty ? V.empty(name) : V.part(name, formatRub(BigInt(x?.amountKop ?? 0)));
+  };
+  return (
+    <View
+      accessible={!onPick}
+      role={onPick ? undefined : "img"}
+      aria-label={V.label(
+        title,
+        items.map((_, i) => part(i)),
+      )}
+      style={{ flexDirection: "row", alignItems: "flex-end", gap: space.xs }}
+    >
+      {b.bars.map((x, i) => {
+        const item = items[i] as BarsItem;
+        const selected = selectedKey === x.key;
+        const dim = selectedKey !== undefined && selectedKey !== null && !selected;
+        const body = (
+          <View key={x.key} style={{ alignItems: "center", gap: space.xxs, minHeight: size.touch }}>
+            <AppText variant="caption" tone="mute" numeric numberOfLines={1} aria-hidden>
+              {x.empty ? t.today.forecast.barEmpty : formatRubCompact(BigInt(x.amountKop))}
+            </AppText>
+            <View
+              style={{ height, width: "100%", justifyContent: "flex-end", alignItems: "center" }}
+            >
+              {x.empty ? (
+                <View
+                  style={{
+                    width: "100%",
+                    borderTopWidth: size.hairline,
+                    borderStyle: "dashed",
+                    borderColor: colors.hairline,
+                  }}
+                />
+              ) : (
+                <Appear
+                  index={i / 3}
+                  style={{ width: "100%", height: `${x.fraction * 100}%`, alignItems: "center" }}
+                >
+                  <View
+                    style={{
+                      flex: 1,
+                      width: "100%",
+                      maxWidth: size.touch,
+                      borderTopLeftRadius: radius.sm,
+                      borderTopRightRadius: radius.sm,
+                      backgroundColor: dim ? colors.brandSoft : colors.brand,
+                    }}
+                  />
+                </Appear>
+              )}
+            </View>
+            <AppText variant="caption" tone="mute" numberOfLines={1} aria-hidden>
+              {item.label}
+            </AppText>
+          </View>
+        );
+        return onPick ? (
+          <Pressable
+            key={x.key}
+            role="button"
+            aria-label={part(i)}
+            aria-selected={selected}
+            onPress={() => onPick(x.key)}
+            style={({ pressed }) => ({
+              flex: 1,
+              minWidth: 0,
+              borderRadius: radius.md,
+              paddingTop: space.xs,
+              ...(selected || pressed ? { backgroundColor: colors.surfacePressed } : {}),
+            })}
+          >
+            {body}
+          </Pressable>
+        ) : (
+          <View key={x.key} style={{ flex: 1, minWidth: 0 }}>
+            {body}
+          </View>
+        );
+      })}
+    </View>
+  );
+}

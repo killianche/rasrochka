@@ -173,7 +173,10 @@ describe("«Ещё» в карточке договора", { timeout: 20_000 },
       reason: "hardship",
     });
 
-    await user.click(screen.getByRole("button", { name: "Перенести платежи" }));
+    // Пока предпросмотр пересчитывается, кнопка выключена — под нагрузкой ждём её.
+    const submit = screen.getByRole("button", { name: "Разбить остаток на 4 платежа" });
+    await vi.waitFor(() => expect(submit).toBeEnabled(), SLOW);
+    await user.click(submit);
     expect(await screen.findByRole("heading", { name: "Готово" }, SLOW)).toBeInTheDocument();
     expect(screen.getByText("Клиенту отправлено SMS")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Распечатать лист" })).toBeInTheDocument();

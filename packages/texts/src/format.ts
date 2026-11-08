@@ -122,6 +122,20 @@ export const formatDayMonth = (at: string | Date) => {
   const day = calendarDay(at);
   return day ? dayMonth.day.format(day) : dayMonth.at.format(new Date(at));
 };
+const dayMonthShort = new Intl.DateTimeFormat("ru-RU", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+/** «5 нояб.» — подпись под столбиком (цикл 11), только для дня «YYYY-MM-DD». */
+export const formatDayMonthShort = (day: string) =>
+  dayMonthShort.format(calendarDay(day) ?? new Date(day));
+const monthShort = new Intl.DateTimeFormat("ru-RU", { month: "short", timeZone: "UTC" });
+/** «нояб.» — для месяца «YYYY-MM». */
+export const formatMonthShort = (month: string) => {
+  const [y, m] = month.split("-").map(Number);
+  return monthShort.format(new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, 1)));
+};
 const monthName = new Intl.DateTimeFormat("ru-RU", { month: "long", timeZone: "UTC" });
 /** «ноябрь» — для месяца «YYYY-MM»; другой год — «январь 2027». */
 export const formatMonth = (month: string, currentYear?: number) => {

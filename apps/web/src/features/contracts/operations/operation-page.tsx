@@ -377,7 +377,7 @@ function Operation({
             className="h-auto min-h-touch w-full max-w-full whitespace-normal"
           >
             {apply.isPending ? <Spinner /> : null}
-            {retryLabel(apply.error, submitLabel(kind, p, amount))}
+            {retryLabel(apply.error, submitLabel(kind, p, amount, payments))}
           </Button>
         </FormFooter>
       </form>
@@ -385,12 +385,17 @@ function Operation({
   );
 }
 
-function submitLabel(kind: OperationKind, p: OperationPreview | undefined, amount: number | null) {
+function submitLabel(
+  kind: OperationKind,
+  p: OperationPreview | undefined,
+  amount: number | null,
+  payments: number,
+) {
   switch (kind) {
     case "early_payoff":
       return O.earlyPayoff.submit(formatRub(BigInt(p?.payKop ?? 0)));
     case "restructure":
-      return O.restructure.submit;
+      return O.restructure.submit(payments);
     case "forgive":
       return O.forgive.submit(formatRub(BigInt(amount ?? 0)));
     case "return_partial":

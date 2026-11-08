@@ -75,6 +75,7 @@ export { type GalleryApp, UiGallery, type UiGalleryProps } from "./gallery/UiGal
 export { Appear, type AppearProps } from "./motion/Appear";
 export { EASE } from "./motion/easing";
 export { PressableScale, type PressableScaleProps } from "./motion/PressableScale";
+export { Bars, type BarsItem, type BarsProps } from "./rasrochka/Bars";
 export { ClientMark, type ClientMarkProps } from "./rasrochka/ClientMark";
 export { ContractRow, type ContractRowProps } from "./rasrochka/ContractRow";
 export { CopyField, type CopyFieldProps } from "./rasrochka/CopyField";
@@ -90,6 +91,7 @@ export {
   type ScheduleListProps,
   type ScheduleStatus,
 } from "./rasrochka/ScheduleList";
+export { changeLabel, StatTile, type StatTileProps } from "./rasrochka/StatTile";
 export { SummaryCard, type SummaryCardProps } from "./rasrochka/SummaryCard";
 export {
   LARGE_TEXT_LAYOUT_SCALE,

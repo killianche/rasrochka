@@ -7,23 +7,34 @@
 //   «Сначала самые давние»        → COLLECTIONS.priority: "days"
 //   «Сначала самые крупные»       → COLLECTIONS.priority: "amount"
 //   «Показывать 10 первыми»       → COLLECTIONS.queueSize: 10
+//   «Сравнивать с прошлым месяцем» → COLLECTIONS.sparkDays: 30
 //   «Группы 1–30, 31–60, 61–90»   → COLLECTIONS.agingBuckets: [30, 60, 90]
 
 export const COLLECTION_PRIORITIES = ["amount_x_days", "days", "amount"] as const;
 export type CollectionPriority = (typeof COLLECTION_PRIORITIES)[number];
 
 export const COLLECTIONS = {
-  /** Мини-график «Пришло за N дней» на «Сегодня» (цикл 10). */
+  /**
+   * Мини-график «Пришло за N дней» на «Сегодня» (цикл 10); пунктиром — прошлые
+   * N дней (цикл 11).
+   */
   sparkDays: 14,
   /** Порядок «С кого начинать»: сумма просрочки × дни (как у Khyro), дни или сумма. */
   priority: "amount_x_days" as CollectionPriority,
-  /** Сколько строк очереди на «Сегодня»; остальные — «Все просрочки» в «Договорах». */
-  queueSize: 7,
+  /**
+   * Сколько строк «С кого начинать» видно сразу; остальные — «Показать все · N»
+   * на месте, в том же порядке (цикл 11). Прочие очереди — LISTS.previewRows.
+   */
+  queueSize: 5,
   /** Верхние границы групп возраста долга, дни: 1–7, 8–30, 31–90, больше 90. */
   agingBuckets: [7, 30, 90] as readonly number[],
   /** Прогноз поступлений по графикам: недель вперёд и месяцев вперёд (с текущим). */
-  forecastWeeks: 4,
+  forecastWeeks: 6,
   forecastMonths: 6,
+  /** Самый длинный период для списка платежей под столбиком, дней (месяц с запасом). */
+  forecastRowsMaxDays: 31,
+  /** Столбики прогноза на «Сегодня» — первые N недель; все — на экране «Прогноз». */
+  forecastGlanceWeeks: 4,
 } as const;
 
 /** Вес строки очереди: чем больше, тем раньше звонить. */

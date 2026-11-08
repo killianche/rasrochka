@@ -200,7 +200,7 @@ describe("мастер договора", () => {
     // Подтверждение: у провайдера dev — код (на демо он показан).
     expect(await screen.findByText("Демо: код 424242", undefined, SLOW)).toBeInTheDocument();
     await user.type(screen.getByLabelText("Код из сообщения"), "424242");
-    await user.click(screen.getByRole("button", { name: "Подтвердить" }));
+    await user.click(screen.getByRole("button", { name: "Проверить код" }));
     expect(api.verifyContractConfirm).toHaveBeenCalledWith(
       expect.objectContaining({
         body: { otpId: "0190a000-0000-7000-8000-0000000000b9", code: "424242" },

@@ -84,6 +84,39 @@
   `apps/web/src/features/admin/admin-flow.test.tsx`.
 - **Тексты:** `t.admin`, `t.domain.auditAction`, `t.domain.orgStatusPlural`,
   `t.api.admin`. **Права:** `admin.view`, `orgs.review`.
+- **Журнал (цикл 11, Б-3, Б-4):** у каждого кода, который пишут миграции и API,
+  есть слова — тест `apps/api/test/audit-words.test.ts`; подряд одинаковые
+  события одного человека — одной строкой «· N раз» (`groupAudit` в
+  `apps/web/src/features/admin/words.ts`, `AuditGroup` в `audit-page.tsx`).
+
+## Обзор админки (цикл 11, угол Б)
+
+«Всё ли в порядке за 5 минут»: очередь решений, главные цифры по неделям,
+что сломалось. Разбор — `docs/reviews/2026-11-06-adminka.md`.
+
+- **Правила:** `ADMIN_OVERVIEW` (`packages/rules/src/limits.ts`): `weeks` — плиток
+  по неделям, `brokenDays` — окно «что сломалось»; порог блокировки кода —
+  `OTP.maxAttempts`.
+- **База:** `admin_overview_stats(weeks, days, otp_max)` (`db/migrations/0042_…`):
+  security invoker под RLS поверхности admin (вне админки — отказ 42501);
+  недели (новые магазины, действующие договоры на конец недели, пришло = принято −
+  сторно по бизнес-дню как `cashDay`, наступившие и вовремя — день оплаты как у
+  буквы клиента), «Это не я» на договорах, ждущих подтверждения, сломалось
+  (неверный второй шаг, неотправленные уведомления, заблокированные коды).
+  Только счётчики и суммы; `org_client_stops` не читает.
+- **API:** `GET /v1/admin/overview` (`apps/api/src/routes/admin.ts`) — к прежним
+  `orgs`, `oldestPendingAt` добавлены `weeks`, `disputes`, `broken`; схема —
+  `adminOverviewSchema` (`packages/contracts/src/admin.ts`).
+- **Веб:** `apps/web/src/features/admin/overview-page.tsx` — «Ждёт решения»
+  (заявки → `/admin/orgs?filter=pending`, «Это не я» с «Показать все»), «Главные
+  цифры» плитками `StatTile`, «Что сломалось» (→ журнал), магазины по статусам.
+- **Тексты:** `t.admin.overview`, `t.visual.tile`, `t.visual.change`.
+- **Тесты:** API — `apps/api/test/admin-overview.test.ts` (недели и сегодня,
+  сторно как «Касса», споры, второй шаг, отказ вне админки; «Не оформлять» не видна
+  ни в обзоре, ни в карточках, ни в журнале); веб — `admin-flow.test.tsx`
+  («обзор админки», «журнал: · N раз»).
+- **Где ещё:** нет канала поддержки (1.21) — строки «просьбы о помощи» нет;
+  журнал уведомлений и SMS — после E1.7.
 
 ## Товары: список, карточка, цены пачкой, архив
 
@@ -474,20 +507,32 @@
   границы групп 7 / 30 / 90; `forecastWeeks`, `forecastMonths`), `collectionOrder`,
   `collectionScore`; в базе — `app_rule('collections.…')` (`sql.ts`). Право —
   `today.forecast` (`permissions.ts`: владелец, продавец, наблюдатель; кассиру нет).
+  Цикл 11: `queueSize` 5 — строк сразу, остальное «Показать все · N» на месте;
+  `forecastWeeks` 6, `forecastGlanceWeeks` 4 (столбики на «Сегодня»),
+  `forecastRowsMaxDays`; прочие очереди — `LISTS.previewRows` (`limits.ts`).
 - **База:** `db/migrations/0029_collections.sql` — `org_collections()`: недели от
   сегодня, календарные месяцы (текущий — с сегодня), открытое по будущим
-  платежам действующих договоров; возраст долга по `overdue_days`.
-- **API:** `apps/api/src/routes/payments.ts` — `GET /v1/org/collections`;
+  платежам действующих договоров; возраст долга по `overdue_days`. Цикл 11
+  (`0042_…`): `org_forecast_rows(from, to)` — платежи периода; недели и месяцы
+  `org_collections` — сумма по ней же (столбик = список), у месяцев `from`/`to`.
+- **API:** `apps/api/src/routes/payments.ts` — `GET /v1/org/collections`,
+  `GET /v1/org/collections/rows?from=&to=` (платежи под столбиком, метка клиента);
   `GET /v1/org/today`: `overdue` упорядочен `collectionOrder`, `total.byStaff` — кто
   сколько принял (тем, кто в `CASH.allStaffRoles`). Схемы —
   `packages/contracts/src/payments.ts` (`collectionsResponseSchema`, `todayResponseSchema`).
-- **Веб:** `apps/web/src/features/today/today-page.tsx` (очередь «С кого начинать»,
-  кнопки «Позвонить», «Отсрочка» → `/contracts/:id/change/restructure`, «Принять»;
-  «Все просрочки» → «Договоры» `?overdue=1`; «Кто сколько принял» в «Итоге дня»),
-  `features/today/collections.tsx` («Придёт по графику», «Возраст долга»),
+- **Веб:** `apps/web/src/features/today/today-page.tsx` (очередь «С кого начинать»:
+  в строке одно действие — «Позвонить», без телефона — «Принять»; «Принять»,
+  «Напомнить», «Отсрочка» — меню строки `components/row-menu.tsx`; «Показать все»
+  — `components/show-more.tsx` через `Block limit`; «Итог дня» — полоски «кто сколько
+  принял» `StaffBars`, «Касса за день ›»),
+  `features/today/collections.tsx` (столбики ближайших недель → экран прогноза,
+  полоса «Возраст долга»), `features/today/forecast-page.tsx` (`/today/forecast`:
+  «по неделям / по месяцам», касание столбика — платежи периода),
   `features/today/block.tsx` (блок «Сегодня»); запрос — `api/adapter.ts`
   (`collectionsQueryOptions`, ключ под `["today"]` — обновляется после платежей
   и операций).
+- **Напоминание:** `useReminder` (`features/contracts/remind.tsx`) — одно действие
+  для кнопки «Напомнить» и пункта меню строки.
 - **Тексты:** `t.today.queue`, `t.today.forecast`, `t.today.aging`, `t.today.byStaff`
   (`packages/texts/src/ru/payments.ts`); месяц — `formatMonth` (`format.ts`).
 - **Демо:** «Большой магазин» — `apps/api/scripts/demo-big-store.ts` (150 договоров,
@@ -498,7 +543,8 @@
   возраста, кассиру 403, «кто сколько принял»), матрица —
   `apps/api/test/support/route-matrix.ts`; веб —
   `apps/web/src/features/today/payments-flow.test.tsx` (порядок, «Отсрочка», прогноз,
-  кассир без прогноза).
+  кассир без прогноза; цикл 11 — одно действие в строке, «Показать все», «Отсрочка»
+  из меню); API цикла 11 — «столбики прогноза: список = сумма столбика».
 
 ## Трудно платить и отметка просрочки (E1.10, D-085)
 
@@ -926,5 +972,32 @@
 - **Приложения:** `packages/ui-native/src/rasrochka/PaymentRibbon.tsx` (и
   прежние `ProgressLine`, `ScheduleList`, `CountUpMoney`); договор покупателя —
   `apps/client/app/contract/[id]/index.tsx`.
-- **Во вторую очередь (план):** прогноз поступлений столбиками, плитки админки
-  с мини-графиками, сравнение с прошлым периодом пунктиром.
+- **Вторая очередь:** сделана в цикле 11 — см. «Столбики и сравнение с прошлым
+  периодом».
+
+## Столбики и сравнение с прошлым периодом (цикл 11, этап 2)
+
+Разбор — `docs/reviews/2026-11-06-dlina-i-nazhatiya.md`; вид и движение — 09 §6.1.
+
+- **Логика (чистые функции, тесты):** `packages/core/src/visual/charts.ts` —
+  `bars` (доля от максимума, крошечный столбик виден, пустой — признак; сумма
+  столбиков = сумма периодов), `barList` (полоски «кто сколько принял»),
+  `agingBar` (полоса возраста долга без пустых частей, ступень по месту группы),
+  `periodChange` (+12 % к прошлому периоду; прошлого нет — «new»),
+  `sparklinePair` (текущий и прошлый период на одной высоте), `statTile`
+  (плитка: число, изменение, мини-график, «мало данных»); `formatRubCompact`
+  (`format.ts`, «127 тыс ₽» над столбиком). Тесты — `packages/core/test/visual-second.test.ts`
+  (свойства на случайных данных).
+- **Веб:** `apps/web/src/components/charts/` — `bars.tsx`, `aging-bar.tsx`,
+  `staff-bars.tsx`, `stat-tile.tsx`, `sparkline.tsx` (пунктир прошлых двух недель,
+  `changeText`); анимация `bar-grow` (`app.css`).
+- **Приложения:** `packages/ui-native/src/rasrochka/Bars.tsx`, `StatTile.tsx`
+  (`changeLabel`) — в галерее `/dev/ui` («Столбики и плитки»).
+- **API:** `GET /v1/org/today` — `previousDays` (прошлые `sparkDays` дней);
+  `GET /v1/org/collections/rows` — список под столбиком.
+- **Токены:** `size.bars`, `barsTall`, `agingBar`, `staffBar`, `tileSpark`.
+- **Тексты:** `t.visual.change` (слово «процент» не пишем — знак %, это доля
+  прихода), `t.visual.bars`, `t.visual.aging`, `t.visual.tile`,
+  `t.today.forecast.*` (экран прогноза).
+- **Где:** «Сегодня» (мини-график, столбики, полоса, «Итог дня»), экран прогноза,
+  обзор админки (плитки).

@@ -102,7 +102,8 @@ export function ScheduleTable({
             <th scope="row" className="py-xs pr-md text-left font-normal text-mute">
               {r.seq}
             </th>
-            <td className="py-xs pr-md">{formatDate(r.dueDate)}</td>
+            {/* Дата не разрывается: «27 ноября 2026 г.» одной строкой (цикл 11, А-11). */}
+            <td className="whitespace-nowrap py-xs pr-md">{formatDate(r.dueDate)}</td>
             <td className="py-xs text-right">
               {formatRub(r.amountKop)}
               {statuses?.[r.seq] ? (

@@ -369,10 +369,7 @@ export function Stepper({
       <View
         role="group"
         aria-label={label}
-        style={[
-          box,
-          { paddingHorizontal: 0, gap: 0, overflow: "hidden", maxWidth: field.stepperMaxWidth },
-        ]}
+        style={[box, { paddingHorizontal: 0, gap: 0, overflow: "hidden" }]}
       >
         <PressableScale
           role="button"

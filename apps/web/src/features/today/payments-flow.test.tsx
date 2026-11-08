@@ -62,6 +62,7 @@ const today = (over: object = {}) => ({
   dueToday: [row()],
   total: { amountKop: 0, acceptedKop: 0, count: 0, reversedKop: 0, reversedCount: 0, byStaff: [] },
   days: [],
+  previousDays: [],
   setup: {
     tariffs: true,
     paymentDetails: true,
@@ -83,9 +84,9 @@ const collections = {
     { from: "2026-11-25", to: "2026-12-01", amountKop: 0, payments: 0 },
   ],
   months: [
-    { month: "2026-11", amountKop: 4_970_000, payments: 7 },
-    { month: "2026-12", amountKop: 2_130_000, payments: 3 },
-    { month: "2027-01", amountKop: 0, payments: 0 },
+    { month: "2026-11", from: "2026-11-04", to: "2026-11-30", amountKop: 4_970_000, payments: 7 },
+    { month: "2026-12", from: "2026-12-01", to: "2026-12-31", amountKop: 2_130_000, payments: 3 },
+    { month: "2027-01", from: "2027-01-01", to: "2027-01-31", amountKop: 0, payments: 0 },
   ],
   aging: [
     { fromDays: 1, toDays: 7, contracts: 1, amountKop: 710_000 },
@@ -141,6 +142,7 @@ describe("«Сегодня» и приём", () => {
         today({
           dueToday: [],
           days: [],
+          previousDays: [],
           setup: {
             tariffs: true,
             paymentDetails: false,
@@ -227,7 +229,7 @@ describe("«Сегодня» и приём", () => {
     expect(screen.queryByRole("button", { name: /Принять/ })).toBeNull();
   });
 
-  it("«С кого начинать» (E1.9б): порядок API, первые COLLECTIONS.queueSize, «Отсрочка», прогноз и возраст долга", async () => {
+  it("«С кого начинать» (E1.9б, цикл 11): порядок API, первые COLLECTIONS.queueSize и «Показать все», «Отсрочка» в меню строки, столбики и полоса", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     const overdue = Array.from({ length: COLLECTIONS.queueSize + 2 }, (_, i) =>
       row({
@@ -267,24 +269,40 @@ describe("«Сегодня» и приём", () => {
       overdue.slice(0, COLLECTIONS.queueSize).map((r) => `${r.client.firstName} А.`),
     );
     expect(within(queue).getByText(t.today.queue.why[COLLECTIONS.priority])).toBeInTheDocument();
-    const all = within(queue).getByRole("link", { name: t.today.queue.all(overdue.length) });
-    expect(within(queue).getByRole("link", { name: "Отсрочка: Имя0 А." })).toHaveAttribute(
-      "href",
-      "/contracts/c-0/change/restructure",
+    // В строке одно действие — «Позвонить»; «Принять» и «Отсрочка» — в меню «Ещё».
+    expect(within(queue).getAllByRole("link", { name: /^Позвонить/ })).toHaveLength(
+      COLLECTIONS.queueSize,
     );
+    expect(within(queue).queryByRole("button", { name: /^Принять/ })).toBeNull();
+    // «Показать все · N» — на месте и в том же порядке; «Свернуть» — обратно.
+    await user.click(within(queue).getByRole("button", { name: t.common.showAll(overdue.length) }));
+    expect(
+      within(queue)
+        .getAllByText(/^Имя\d+ А\.$/)
+        .map((n) => n.textContent),
+    ).toEqual(overdue.map((r) => `${r.client.firstName} А.`));
+    await user.click(within(queue).getByRole("button", { name: t.common.collapse }));
+    expect(within(queue).getAllByText(/^Имя\d+ А\.$/)).toHaveLength(COLLECTIONS.queueSize);
+    // Прогноз — столбики ближайших недель и «Подробнее»; возраст долга — полоса без пустых частей.
     const forecast = await screen.findByRole("region", { name: "Придёт по графику" });
-    expect(within(forecast).getByText("До конца месяца (ноябрь)")).toBeInTheDocument();
-    expect(within(forecast).getByText("январь 2027")).toBeInTheDocument();
+    expect(within(forecast).getByRole("link", { name: /Подробнее/ })).toHaveAttribute(
+      "href",
+      "/today/forecast",
+    );
+    expect(within(forecast).getAllByRole("button")).toHaveLength(COLLECTIONS.forecastGlanceWeeks);
     const aging = screen.getByRole("region", { name: "Возраст долга" });
     expect(within(aging).getByText("Больше 90 дней")).toBeInTheDocument();
+    expect(within(aging).queryByText("8–30 дней")).toBeNull();
     expect(within(aging).getByText(/Просрочено всего: 21\s300\s₽/)).toBeInTheDocument();
     expect(screen.getByText("Тимур Арчаков")).toBeInTheDocument();
     expect(screen.getByText(t.today.staffNoName)).toBeInTheDocument();
-    // «Все просрочки» — «Договоры» с фильтром «С просрочкой».
-    vi.mocked(api.listContracts).mockReturnValue(sdkOk({ items: [], total: 0, pageSize: 50 }));
-    await user.click(all);
-    expect(await screen.findByRole("checkbox", { name: "С просрочкой" })).toBeChecked();
-    expect(router.state.location.pathname).toBe("/contracts");
+    // «Отсрочка» из меню строки — экран операции этого договора.
+    await user.click(within(queue).getByRole("button", { name: t.common.moreActions("Имя0 А.") }));
+    vi.mocked(api.getContract).mockReturnValue(sdkOk(cardOf()));
+    await user.click(await screen.findByRole("menuitem", { name: "Отсрочка: Имя0 А." }));
+    await vi.waitFor(() =>
+      expect(router.state.location.pathname).toBe("/contracts/c-0/change/restructure"),
+    );
   });
 
   it("кассир: без прогноза и без «Отсрочки» — только звонок и приём", async () => {
@@ -325,7 +343,7 @@ describe("«Сегодня» и приём", () => {
     );
     renderApp("/today");
     const heading = await screen.findByRole("heading", { name: t.today.dayTotal });
-    const total = heading.parentElement?.textContent ?? "";
+    const total = heading.closest("section")?.textContent ?? "";
     expect(total).toContain(formatRub(-710_000n));
     expect(total).toContain(t.cash.reversed(1, formatRub(710_000n)));
     expect(total).not.toContain(t.today.dayTotalText(formatRub(-710_000n), 0));

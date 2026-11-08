@@ -29,16 +29,12 @@ function canShare(): boolean {
   );
 }
 
-export function RemindButton({
-  contractId,
-  name,
-  variant = "ghost",
-}: {
-  contractId: string;
-  /** Кому — для читалки: «Напомнить Зарема Е. со своего телефона». */
-  name: string;
-  variant?: "ghost" | "soft";
-}) {
+/**
+ * Напоминание как действие (цикл 11): его зовут и кнопка, и пункт меню строки
+ * «Ещё» на «Сегодня». start — текст с сервера, на телефоне сразу «Поделиться»,
+ * иначе окно; dialog — окно, его надо отрисовать рядом с тем, что зовёт start.
+ */
+export function useReminder(contractId: string) {
   const queryClient = useQueryClient();
   // Ключ повтора — один на одно напоминание (открытие), а не на всю страницу
   // (ревью цикла 8): иначе второе напоминание было повтором первого и предел не работал.
@@ -68,35 +64,46 @@ export function RemindButton({
     }
     setOpen(true);
   };
+  const dialog = open ? (
+    <ModalDialog title={R.title} onClose={() => setOpen(false)}>
+      {() => (
+        <ReminderBody
+          reminder={reminder.data ?? null}
+          error={reminder.error}
+          logged={logged.data?.remindedToday ?? null}
+          logError={logged.error}
+          onLog={(c) => logged.mutate(c)}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </ModalDialog>
+  ) : null;
+  return { start: () => void start(), pending: reminder.isPending, dialog };
+}
+
+export function RemindButton({
+  contractId,
+  name,
+  variant = "ghost",
+}: {
+  contractId: string;
+  /** Кому — для читалки: «Напомнить Зарема Е. со своего телефона». */
+  name: string;
+  variant?: "ghost" | "soft";
+}) {
+  const r = useReminder(contractId);
   return (
     <>
       <Button
         variant={variant}
-        onClick={() => void start()}
-        disabled={reminder.isPending}
+        onClick={r.start}
+        disabled={r.pending}
         aria-label={R.buttonLabel(name)}
       >
-        {reminder.isPending ? (
-          <Spinner />
-        ) : (
-          <MessageCircle className="size-icon-md" aria-hidden="true" />
-        )}
+        {r.pending ? <Spinner /> : <MessageCircle className="size-icon-md" aria-hidden="true" />}
         {R.button}
       </Button>
-      {open ? (
-        <ModalDialog title={R.title} onClose={() => setOpen(false)}>
-          {() => (
-            <ReminderBody
-              reminder={reminder.data ?? null}
-              error={reminder.error}
-              logged={logged.data?.remindedToday ?? null}
-              logError={logged.error}
-              onLog={(c) => logged.mutate(c)}
-              onClose={() => setOpen(false)}
-            />
-          )}
-        </ModalDialog>
-      ) : null}
+      {r.dialog}
     </>
   );
 }

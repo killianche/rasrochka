@@ -1,13 +1,28 @@
-// Админка → «Обзор» (08 §3): простые числа — сколько заявок ждёт проверки и
-// сколько магазинов работает. Подробности — в «Магазинах».
+// Админка → «Обзор» (08 §3; цикл 11, угол Б): за 5 минут ответить «всё ли в
+// порядке» — как Stripe Home. Сверху очередь решений (заявки магазинов, «Это
+// не я» покупателей), ниже главные цифры по неделям плитками с мини-графиком и
+// изменением к прошлой неделе, потом «Что сломалось» и магазины по статусам.
+// Только счётчики и суммы — без имён и паспортов; «Не оформлять» магазинов
+// сюда не попадает (тест API admin-overview). Мало данных — текст, а не график
+// из нулей. Просьбы о помощи — нет канала поддержки (1.21), строки нет.
+import { formatRub } from "@rasrochka/core";
+import { ADMIN_OVERVIEW } from "@rasrochka/rules";
 import { formatDateTime, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { adminOverviewOptions } from "@/api/adapter";
+import { ChevronRight } from "lucide-react";
+import type { ReactNode } from "react";
+import { type AdminOverview, adminOverviewOptions } from "@/api/adapter";
+import { StatTile } from "@/components/charts/stat-tile";
 import { Page } from "@/components/page";
+import { ShowMoreButton, useShowMore } from "@/components/show-more";
 import { ErrorState } from "@/components/states/error-state";
+import { OfflineBanner } from "@/components/states/offline-banner";
 import { PageSkeleton } from "@/components/states/page-skeleton";
-import { ORGS_PATH } from "./words";
+import { cn } from "@/lib/utils";
+import { AUDIT_PATH, ORGS_PATH } from "./words";
+
+const O = t.admin.overview;
 
 export function AdminOverviewPage() {
   const overview = useQuery(adminOverviewOptions());
@@ -25,36 +40,240 @@ export function AdminOverviewPage() {
           <PageSkeleton />
         )
       ) : (
-        <div className="flex flex-col gap-lg">
-          <Link
-            to={ORGS_PATH}
-            search={{ filter: "pending" }}
-            className="flex flex-col gap-xxs rounded-lg bg-surface p-xl hover:bg-surface-pressed"
-          >
-            <span className="text-body text-mute">{t.admin.overview.pending}</span>
-            <span className="text-display tabular">{data.orgs.pending}</span>
-            <span className="text-small text-mute">
-              {data.oldestPendingAt
-                ? t.admin.overview.oldestSince(formatDateTime(data.oldestPendingAt))
-                : t.admin.overview.noPending}
-            </span>
-          </Link>
-          <dl className="grid gap-md sm:grid-cols-3">
-            <Tile label={t.admin.overview.active} value={data.orgs.active} />
-            <Tile label={t.admin.overview.blocked} value={data.orgs.blocked} />
-            <Tile label={t.admin.overview.rejected} value={data.orgs.rejected} />
-          </dl>
+        <div data-wide className="flex flex-col gap-xxl">
+          {overview.isError ? <OfflineBanner dataUpdatedAt={overview.dataUpdatedAt} /> : null}
+          <Decisions data={data} />
+          <Numbers data={data} />
+          <div className="grid gap-xl lg:grid-cols-2 lg:items-start">
+            <Broken data={data} />
+            <Statuses data={data} />
+          </div>
         </div>
       )}
     </Page>
   );
 }
 
-function Tile({ label, value }: { label: string; value: number }) {
+function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-xxs rounded-lg bg-surface p-lg">
-      <dt className="text-small text-mute">{label}</dt>
-      <dd className="text-title tabular">{value}</dd>
-    </div>
+    <section aria-label={title} className="flex flex-col gap-md">
+      <div className="flex flex-col gap-xxs">
+        <h2 className="text-heading">{title}</h2>
+        {hint ? <p className="text-small text-mute">{hint}</p> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Строка-ссылка списка: подпись, пояснение, стрелка. */
+function RowLink({
+  to,
+  search,
+  title,
+  note,
+  tone,
+}: {
+  to: string;
+  search?: Record<string, string>;
+  title: string;
+  note?: string;
+  tone?: "danger";
+}) {
+  return (
+    <li className="border-b border-hairline last:border-b-0">
+      <Link
+        to={to}
+        search={search}
+        className="flex min-h-row items-center justify-between gap-md px-lg py-md hover:bg-surface-pressed"
+      >
+        <span className="flex min-w-0 flex-col gap-xxs">
+          <span className={cn("text-body-strong", tone === "danger" && "text-danger-ink")}>
+            {title}
+          </span>
+          {note ? <span className="text-small text-mute">{note}</span> : null}
+        </span>
+        <ChevronRight className="size-icon-md shrink-0 text-mute" aria-hidden="true" />
+      </Link>
+    </li>
+  );
+}
+
+function Decisions({ data }: { data: AdminOverview }) {
+  const disputes = useShowMore(data.disputes);
+  const nothing = data.orgs.pending === 0 && data.disputes.length === 0;
+  return (
+    <Section title={O.decisions}>
+      {nothing ? (
+        <p className="rounded-lg bg-surface p-lg text-body-strong text-tone-good-ink">
+          {O.decisionsNone}
+        </p>
+      ) : (
+        <ul className="flex flex-col overflow-hidden rounded-lg bg-surface">
+          {data.orgs.pending > 0 ? (
+            <RowLink
+              to={ORGS_PATH}
+              search={{ filter: "pending" }}
+              title={O.pendingRow(data.orgs.pending)}
+              {...(data.oldestPendingAt
+                ? { note: O.oldestSince(formatDateTime(data.oldestPendingAt)) }
+                : {})}
+            />
+          ) : null}
+          {data.disputes.length > 0 ? (
+            <li className="flex flex-col gap-xs border-b border-hairline px-lg py-md last:border-b-0">
+              <span className="text-body-strong text-danger-ink">
+                {O.disputes(data.disputes.length)}
+              </span>
+              <span className="text-small text-mute">{O.disputesHint}</span>
+              <ul id="admin-disputes" className="flex flex-col">
+                {disputes.visible.map((d) => (
+                  <li key={`${d.orgId}-${d.number}`}>
+                    <Link
+                      to="/admin/orgs/$orgId"
+                      params={{ orgId: d.orgId }}
+                      className="flex min-h-touch flex-col justify-center gap-xxs py-xs text-small hover:text-brand"
+                    >
+                      <span className="tabular">
+                        {O.disputeRow(d.store, d.number, formatDateTime(d.at))}
+                      </span>
+                      <span className="text-mute">
+                        {t.contracts.disputeReason[
+                          d.reason as keyof typeof t.contracts.disputeReason
+                        ] ?? d.reason}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {disputes.hidden > 0 ? (
+                <ShowMoreButton
+                  open={disputes.open}
+                  total={data.disputes.length}
+                  controls="admin-disputes"
+                  onToggle={disputes.toggle}
+                />
+              ) : null}
+            </li>
+          ) : null}
+        </ul>
+      )}
+    </Section>
+  );
+}
+
+type Week = AdminOverview["weeks"][number];
+
+/** Доля вовремя за неделю; сроков не было — null («—»), а не 0. */
+const onTimeShare = (w: Week | undefined) =>
+  w && w.due > 0 ? Math.round((w.onTime / w.due) * 100) : null;
+
+function Numbers({ data }: { data: AdminOverview }) {
+  const weeks = data.weeks;
+  const last = weeks.at(-1);
+  const lastShare = onTimeShare(last);
+  const prevShare = onTimeShare(weeks.at(-2));
+  return (
+    <Section title={O.numbers} hint={O.numbersHint(ADMIN_OVERVIEW.weeks)}>
+      <div className="grid gap-md sm:grid-cols-2 lg:grid-cols-4">
+        <StatTile
+          title={O.newOrgs}
+          series={weeks.map((w) => w.newOrgs)}
+          format={String}
+          to={ORGS_PATH}
+          search={{ filter: "all" }}
+          note={O.activeNow(data.orgs.active)}
+        />
+        <StatTile
+          title={O.contracts}
+          series={weeks.map((w) => w.activeContracts)}
+          format={String}
+        />
+        <StatTile
+          title={O.received}
+          series={weeks.map((w) => w.receivedKop)}
+          format={(v) => formatRub(BigInt(v))}
+        />
+        {/* Изменение доли к доле — в пунктах, а не «+9 %» от 80 %: пишем прошлую неделю как есть. */}
+        <StatTile
+          title={O.onTime}
+          series={weeks.map((w) => onTimeShare(w) ?? 0)}
+          format={() => (lastShare === null ? O.shareNone : O.share(lastShare))}
+          note={[
+            O.onTimeNote(last?.due ?? 0),
+            prevShare === null ? null : O.onTimePrev(O.share(prevShare)),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        />
+      </div>
+    </Section>
+  );
+}
+
+function Broken({ data }: { data: AdminOverview }) {
+  const b = data.broken;
+  const rows: { key: string; title: string; search?: Record<string, string> }[] = [];
+  if (b.adminStepFailed > 0) {
+    rows.push({
+      key: "step",
+      title: `${O.adminStepFailed} · ${b.adminStepFailed}`,
+      search: { action: "admin." },
+    });
+  }
+  if (b.codesLocked > 0) rows.push({ key: "codes", title: `${O.codesLocked} · ${b.codesLocked}` });
+  if (b.notificationsFailed > 0) {
+    rows.push({ key: "notify", title: `${O.notificationsFailed} · ${b.notificationsFailed}` });
+  }
+  return (
+    <Section title={O.broken(ADMIN_OVERVIEW.brokenDays)}>
+      {rows.length === 0 ? (
+        <div className="flex flex-col gap-xxs rounded-lg bg-surface p-lg">
+          <p className="text-body-strong text-tone-good-ink">{O.brokenNone}</p>
+          {b.notificationsSent === 0 ? (
+            <p className="text-small text-mute">{O.notificationsNone}</p>
+          ) : null}
+        </div>
+      ) : (
+        <ul className="flex flex-col overflow-hidden rounded-lg bg-surface">
+          {rows.map((r) => (
+            <RowLink
+              key={r.key}
+              to={AUDIT_PATH}
+              title={r.title}
+              tone="danger"
+              {...(r.search ? { search: r.search } : {})}
+            />
+          ))}
+          {b.notificationsSent === 0 ? (
+            <li className="px-lg py-md text-small text-mute">{O.notificationsNone}</li>
+          ) : null}
+        </ul>
+      )}
+    </Section>
+  );
+}
+
+function Statuses({ data }: { data: AdminOverview }) {
+  return (
+    <Section title={O.statuses}>
+      <ul className="flex flex-col overflow-hidden rounded-lg bg-surface">
+        <RowLink
+          to={ORGS_PATH}
+          search={{ filter: "active" }}
+          title={`${O.active} · ${data.orgs.active}`}
+        />
+        <RowLink
+          to={ORGS_PATH}
+          search={{ filter: "blocked" }}
+          title={`${O.blocked} · ${data.orgs.blocked}`}
+        />
+        <RowLink
+          to={ORGS_PATH}
+          search={{ filter: "rejected" }}
+          title={`${O.rejected} · ${data.orgs.rejected}`}
+        />
+      </ul>
+    </Section>
   );
 }

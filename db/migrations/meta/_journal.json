@@ -295,6 +295,13 @@
       "when": 1793868856373,
       "tag": "0041_client_stop",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1793895539667,
+      "tag": "0042_forecast_rows_admin_overview",
+      "breakpoints": true
     }
   ]
 }

@@ -187,6 +187,14 @@ describe("вход по коду", () => {
       sdkOk({
         orgs: { pending: 1, active: 2, suspended: 0, blocked: 0, rejected: 0 },
         oldestPendingAt: null,
+        weeks: [],
+        disputes: [],
+        broken: {
+          adminStepFailed: 0,
+          notificationsFailed: 0,
+          notificationsSent: 0,
+          codesLocked: 0,
+        },
       }),
     );
     const { user } = renderApp("/login");

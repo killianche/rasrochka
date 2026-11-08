@@ -6,6 +6,18 @@ import { plural } from "../format";
 
 const payments = (n: number) => plural(n, "платежа", "платежей", "платежей");
 
+/** С чем сравниваем: мини-график «Сегодня» — две недели, плитки админки — неделя. */
+export type ChangePeriod = "twoWeeks" | "week";
+const CHANGE_TO = { twoWeeks: "к прошлым двум неделям", week: "к прошлой неделе" } as const;
+const CHANGE_SAME = {
+  twoWeeks: "как за прошлые две недели",
+  week: "как на прошлой неделе",
+} as const;
+const CHANGE_NEW = {
+  twoWeeks: "за прошлые две недели не было",
+  week: "на прошлой неделе не было",
+} as const;
+
 export const visual = {
   /** Точка графика: статус для диктора и подсказки. */
   dot: {
@@ -69,6 +81,36 @@ export const visual = {
     sparkLabel: (days: number, total: string, best: string) =>
       `Пришло за ${days} дней: всего ${total}, больше всего за день — ${best}`,
     sparkEmpty: (days: number) => `За ${days} дней платежей не было`,
+    /** Пунктир — прошлый период той же длины (цикл 11). */
+    sparkPrevious: "пунктир — прошлые две недели",
+  },
+  /**
+   * Изменение к прошлому периоду: «+12 % к прошлым двум неделям». Это доля
+   * прихода, а не надбавка: слова «процент» нет, знак «%» — как в Stripe.
+   */
+  change: {
+    up: (share: number, period: ChangePeriod) => `+${share} % ${CHANGE_TO[period]}`,
+    down: (share: number, period: ChangePeriod) => `−${share} % ${CHANGE_TO[period]}`,
+    same: (period: ChangePeriod) => CHANGE_SAME[period],
+    new: (period: ChangePeriod) => CHANGE_NEW[period],
+  },
+  /** Столбики (прогноз): подпись для диктора. */
+  bars: {
+    label: (title: string, parts: string[]) => `${title}: ${parts.join("; ")}`,
+    part: (label: string, amount: string) => `${label} — ${amount}`,
+    empty: (label: string) => `${label} — нет платежей`,
+  },
+  /** Полоса возраста долга. */
+  aging: {
+    label: (total: string, parts: string[]) => `Просрочено ${total}: ${parts.join("; ")}`,
+  },
+  /** Полоски «кто сколько принял». */
+  staffBars: (parts: string[]) => `Кто сколько принял: ${parts.join("; ")}`,
+  /** Плитка с мини-графиком (обзор админки). */
+  tile: {
+    fewData: "Пока мало данных для графика",
+    label: (title: string, value: string, change: string) => `${title}: ${value}, ${change}`,
+    weeks: (n: number) => `за ${n} ${plural(n, "неделю", "недели", "недель")}`,
   },
   /** Карточка клиента: история платежей точками. */
   history: {
