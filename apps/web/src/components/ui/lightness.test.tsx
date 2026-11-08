@@ -2,7 +2,7 @@
 // лист снизу, главная сумма, экран успеха, пустое состояние с картинкой.
 import { STATUS_LISTS, type StatusKind } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -112,7 +112,9 @@ describe("SuccessScreen", () => {
     render(<SuccessScreen art="receipt" title="Платёж принят" onDone={done} />);
     expect(screen.getByRole("status")).toHaveTextContent("Платёж принят");
     expect(screen.getAllByRole("button")).toHaveLength(1);
-    expect(screen.getByRole("status").querySelector("img")?.getAttribute("alt")).toBe("");
+    // Объявляется только фраза: кнопки в области статуса нет.
+    expect(within(screen.getByRole("status")).queryByRole("button")).toBeNull();
+    expect(document.querySelector("img")?.getAttribute("alt")).toBe("");
     await userEvent.click(screen.getByRole("button", { name: t.common.done }));
     expect(done).toHaveBeenCalledOnce();
   });

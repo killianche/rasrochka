@@ -5,6 +5,7 @@
 import { type ContractVisualState, formatRub, paymentDots, paymentProgress } from "@rasrochka/core";
 import {
   ACTION_ICON,
+  businessToday,
   CONTRACTS,
   type InstallmentStatus,
   PAYOFF_CERTIFICATE,
@@ -117,6 +118,8 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const [accepting, setAccepting] = useState(false);
   const [marking, setMarking] = useState<DelinquencyEdit>(null);
   const next = card.schedule.find((r) => r.openKop > 0);
+  // «Следующий платёж» — только впереди: просроченный уже в пилюле «Просрочка» (снимки цикла 12).
+  const upcoming = card.schedule.find((r) => r.openKop > 0 && r.dueDate >= businessToday());
   const pdf = card.documents.findLast((d) => d.kind === "contract_pdf");
   const inProgress = card.status === "draft" || card.status === "awaiting_signature";
   const reminder = useReminder(card.id);
@@ -191,8 +194,13 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
                   ),
                 }
               : {})}
-            {...(next
-              ? { sub: C.nextPayment(formatDate(next.dueDate), formatRub(BigInt(next.openKop))) }
+            {...(upcoming
+              ? {
+                  sub: C.nextPayment(
+                    formatDate(upcoming.dueDate),
+                    formatRub(BigInt(upcoming.openKop)),
+                  ),
+                }
               : {})}
           />
         ) : null}
@@ -238,6 +246,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
             onRemind={
               card.status === "active" && canRemind && card.client.phone ? reminder.start : null
             }
+            remindPending={reminder.pending}
             onCancel={() => setCancelling(true)}
             onMarkOverdue={
               delinquency.canSet && card.hardship.delinquency.status === "none"
@@ -507,6 +516,7 @@ function MoreMenu({
   onMarkOverdue,
   onPrint,
   onRemind,
+  remindPending,
 }: {
   card: ContractCard;
   onCancel: () => void;
@@ -514,6 +524,8 @@ function MoreMenu({
   onPrint: (() => void) | null;
   /** «Напомнить» (цикл 12): было кнопкой рядом с главной. */
   onRemind: (() => void) | null;
+  /** Текст напоминания ещё готовится — пункт закрыт, второй запрос не уйдёт. */
+  remindPending: boolean;
   /** «Отметить просрочку» (цикл 11, А-7) — редкое действие, в меню; null — нельзя. */
   onMarkOverdue: (() => void) | null;
 }) {
@@ -546,6 +558,7 @@ function MoreMenu({
         {onRemind ? (
           <DropdownMenuItem
             onSelect={onRemind}
+            disabled={remindPending}
             aria-label={t.reminders.buttonLabel(fullName(card.client))}
           >
             <Icon name={ACTION_ICON.message} size="md" />

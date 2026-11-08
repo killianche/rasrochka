@@ -26,12 +26,10 @@ export function SuccessScreen({
   next?: ReactNode;
 }) {
   return (
-    <section
-      role="status"
-      className="mx-auto flex w-full max-w-form flex-col items-center gap-xl px-lg py-xxl text-center"
-    >
+    <section className="mx-auto flex w-full max-w-form flex-col items-center gap-xl px-lg py-xxl text-center">
       <Illustration name={art} size="lg" className="success-in" />
-      <div className="flex flex-col gap-xs">
+      {/* Объявляется только фраза — узкая область, без кнопки (ревью цикла 12). */}
+      <div role="status" className="flex flex-col gap-xs">
         <h2 className="text-title">{title}</h2>
         {text ? <p className="text-body text-mute">{text}</p> : null}
       </div>

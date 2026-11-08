@@ -7,7 +7,7 @@
 // хвост паспорта — только в карточке. Первые LISTS.clientsPreview строк,
 // остальное — общий «Показать все · N» (дозагружает страницы сервера).
 import { formatRub } from "@rasrochka/core";
-import { LISTS } from "@rasrochka/rules";
+import { businessToday, LISTS } from "@rasrochka/rules";
 import { formatDayMonthShort, formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -20,7 +20,7 @@ import { ShowMoreButton, useShowMore } from "@/components/show-more";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox, Radio, SearchInput } from "@/components/ui/field";
 import { ArrowDownWideNarrow, ChevronRight, Plus, Users } from "@/components/ui/icons";
 import { StatusPill } from "@/components/ui/status-pill";
@@ -45,11 +45,6 @@ export function ClientsPage() {
   const letters = clients.data?.pages[0]?.letters;
   const more = useShowMore(items ?? [], LISTS.clientsPreview);
   const listId = useId();
-  // «Показать все» — все клиенты поиска: дозагружаем страницы сервера по одной.
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = clients;
-  useEffect(() => {
-    if (more.open && hasNextPage && !isFetchingNextPage) void fetchNextPage();
-  }, [more.open, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const add = canCreate ? (
     <Link to="/clients/new" className={buttonVariants({ variant: "primary" })}>
@@ -117,8 +112,22 @@ export function ClientsPage() {
                 onToggle={more.toggle}
               />
             ) : null}
-            {more.open && isFetchingNextPage ? (
-              <p className="text-small text-mute">{t.common.loading}</p>
+            {/* Раскрыто — следующие страницы сервера по кнопке, а не все разом (ревью цикла 12). */}
+            {more.open && clients.isFetchNextPageError ? (
+              <ErrorState
+                error={clients.error}
+                onRetry={() => void clients.fetchNextPage()}
+                retrying={clients.isFetchingNextPage}
+              />
+            ) : more.open && clients.hasNextPage ? (
+              <Button
+                variant="soft"
+                className="self-start"
+                onClick={() => void clients.fetchNextPage()}
+                disabled={clients.isFetchingNextPage}
+              >
+                {clients.isFetchingNextPage ? t.common.loading : t.clients.list.more}
+              </Button>
             ) : null}
           </>
         )}
@@ -148,14 +157,17 @@ function ClientRow({ c }: { c: ClientListItem }) {
           <Link
             to="/clients/$personId"
             params={{ personId: c.id }}
-            className="min-w-0 truncate text-body-strong after:absolute after:inset-0 after:content-['']"
+            // Имя целиком, в две строки на узком экране — не «Матиева Х…» (снимки цикла 12).
+            className="line-clamp-2 min-w-0 text-body-strong after:absolute after:inset-0 after:content-['']"
           >
             {fullName(c)}
           </Link>
           <ClientMark mark={c.mark} size="sm" className="z-10" />
         </span>
         {c.phone ? (
-          <span className="truncate text-small text-mute tabular">{formatPhoneE164(c.phone)}</span>
+          <span className="whitespace-nowrap text-small text-mute tabular">
+            {formatPhoneE164(c.phone)}
+          </span>
         ) : null}
       </span>
       <span className="flex shrink-0 flex-col items-end gap-xxs text-right">
@@ -173,7 +185,7 @@ function ClientRow({ c }: { c: ClientListItem }) {
         ) : d.remainingKop > 0 ? (
           <>
             <span className="text-body-strong tabular">{formatRub(BigInt(d.remainingKop))}</span>
-            {d.next ? (
+            {d.next && d.next.date >= businessToday() ? (
               <span className="text-caption text-mute tabular">
                 {L.next(formatDayMonthShort(d.next.date))}
               </span>

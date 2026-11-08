@@ -141,7 +141,7 @@ function OrgCard({ org }: { org: AdminOrg }) {
                   .map((spec) => ({
                     key: spec.action,
                     label: spec.label,
-                    icon: ICON_BY_NAME[ACTION_ICON.block],
+                    icon: ICON_BY_NAME[spec.action === "block" ? ACTION_ICON.block : "circle-x"],
                     disabled: decide.isPending,
                     onSelect: () =>
                       spec.reason ? setAsking(spec) : decide.mutate({ action: spec.action }),

@@ -7,6 +7,7 @@
 // паспорт, адрес, дата рождения и заметка — в «Подробнее» (раскрыто, если
 // заметка есть). Главное действие — «Новый договор».
 import { formatRub } from "@rasrochka/core";
+import { businessToday } from "@rasrochka/rules";
 import { formatDate, formatDayMonthShort, formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -108,7 +109,7 @@ export function ClientCardPage({ id }: { id: string }) {
                 ),
               }
             : {})}
-          {...(c.debt.next
+          {...(c.debt.next && c.debt.next.date >= businessToday()
             ? {
                 sub: t.clients.card.nextPayment(
                   formatDayMonthShort(c.debt.next.date),

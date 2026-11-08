@@ -11,6 +11,11 @@ export class IpWindow {
 
   allow(ip: string, now = Date.now()): boolean {
     const recent = (this.hits.get(ip) ?? []).filter((t) => t > now - 60_000);
+    // Сверх предела запрос не записывается: поток с одного адреса не раздувает память.
+    if (recent.length >= this.perMinute) {
+      this.hits.set(ip, recent);
+      return false;
+    }
     recent.push(now);
     this.hits.set(ip, recent);
     if (this.hits.size > 10_000) {
