@@ -15,7 +15,6 @@ import {
 import { formatDate, t } from "@rasrochka/texts";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, FileText, MessageSquareText } from "lucide-react";
 import { useDeferredValue, useId, useState } from "react";
 import { useCan } from "@/access/can";
 import {
@@ -47,6 +46,7 @@ import {
   Stepper,
   Textarea,
 } from "@/components/ui/field";
+import { ArrowLeft, FileText, MessageSquareText } from "@/components/ui/icons";
 import { FormAlert } from "@/features/auth/form-alert";
 import { fullName } from "@/features/clients/client-form";
 import { invalidateMoney } from "@/features/payments/invalidate";

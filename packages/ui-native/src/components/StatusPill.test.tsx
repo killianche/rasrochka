@@ -1,20 +1,12 @@
+import { SCHEDULE_STATUSES, STATUS_LISTS, type StatusKind } from "@rasrochka/rules";
 import { describe, expect, it } from "vitest";
 import { propOf } from "../testing/propsOf";
 import { NB, renderWithTheme } from "../testing/renderWithTheme";
-import { PAYMENT_STATUSES, StatusPill, statusAppearance } from "./StatusPill";
+import { lookOf, PAYMENT_STATUSES, StatusPill, statusAppearance } from "./StatusPill";
 
 describe("StatusPill: статус никогда не передаётся только цветом", () => {
-  it("все статусы 09 §2.4", () => {
-    expect([...PAYMENT_STATUSES]).toEqual([
-      "paid",
-      "next",
-      "future",
-      "overdue",
-      "partial",
-      "pending",
-      "closed",
-      "refunded",
-    ]);
+  it("статусы графика — SCHEDULE_STATUSES из packages/rules", () => {
+    expect([...PAYMENT_STATUSES]).toEqual([...SCHEDULE_STATUSES]);
   });
 
   for (const status of PAYMENT_STATUSES) {
@@ -47,7 +39,7 @@ describe("StatusPill: статус никогда не передаётся то
     expect(propOf(pill, "accessible")).toBe(true);
   });
 
-  it("цвета и иконки по таблице 09 §2.4", () => {
+  it("цвета — общие тона ленты и букв: оплачен = А, частично = Б, просрочка = В", () => {
     const table = Object.fromEntries(
       PAYMENT_STATUSES.map((s) => {
         const a = statusAppearance(s);
@@ -55,14 +47,37 @@ describe("StatusPill: статус никогда не передаётся то
       }),
     );
     expect(table).toEqual({
-      paid: ["circle-check", "mute", "mute", "surface"],
-      next: ["clock", "badgeInk", "badgeInk", "badge"],
-      future: ["circle", "mute", "ink", "surface"],
+      paid: ["circle-check", "brand", "brandSoftInk", "brandSoft"],
+      today: ["calendar-clock", "brand", "badgeInk", "badge"],
+      next: ["clock", "brand", "badgeInk", "badge"],
+      future: ["circle", "mute", "mute", "surface"],
       overdue: ["triangle-alert", "danger", "dangerInk", "dangerSoft"],
       partial: ["circle-dashed", "warningInk", "warningInk", "warningSoft"],
       pending: ["hourglass", "warningInk", "warningInk", "warningSoft"],
-      closed: ["badge-check", "badgeInk", "badgeInk", "badge"],
+      moved: ["calendar-sync", "mute", "mute", "surface"],
+      closed: ["badge-check", "brand", "brandSoftInk", "brandSoft"],
       refunded: ["undo-2", "mute", "mute", "surface"],
     });
+  });
+
+  it("любой статус любого вида — пилюля с иконкой и непустой подписью", () => {
+    for (const kind of Object.keys(STATUS_LISTS) as StatusKind[]) {
+      for (const status of STATUS_LISTS[kind]) {
+        const look = lookOf(kind, status as never);
+        expect(look.glyph).toBeTruthy();
+        expect(look.label.length).toBeGreaterThan(2);
+      }
+    }
+  });
+
+  it("договор и магазин — тем же компонентом", () => {
+    const r = renderWithTheme(
+      <>
+        <StatusPill kind="contract" status="active" />
+        <StatusPill kind="org" status="blocked" />
+      </>,
+    );
+    expect(r.getByTestId("status-active").textContent).toBe("Действует");
+    expect(r.getByTestId("status-blocked").textContent).toBe("Заблокирован");
   });
 });

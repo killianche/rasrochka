@@ -5,8 +5,8 @@
 import { statTile } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
+import { ChevronRight } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { changeText } from "./sparkline";
 

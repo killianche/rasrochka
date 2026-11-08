@@ -1,6 +1,6 @@
 // Нет сети — спокойная плашка (08 §2.1): «Нет связи — показаны данные на 14:32».
 import { formatTime, t } from "@rasrochka/texts";
-import { WifiOff } from "lucide-react";
+import { WifiOff } from "@/components/ui/icons";
 import { useOnline } from "@/lib/online";
 
 export function OfflineBanner({ dataUpdatedAt }: { dataUpdatedAt?: number }) {

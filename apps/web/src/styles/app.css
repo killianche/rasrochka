@@ -172,6 +172,8 @@
   --spacing-aging-bar: var(--size-aging-bar);
   --spacing-staff-bar: var(--size-staff-bar);
   --spacing-tile-spark: var(--size-tile-spark);
+  --spacing-art-md: var(--size-art);
+  --spacing-art-lg: var(--size-art-large);
 
   --text-display: var(--font-size-display);
   --text-display--line-height: var(--line-height-display);
@@ -372,6 +374,65 @@
 @keyframes spark-draw {
   from {
     stroke-dashoffset: 400;
+  }
+}
+
+/* Компоненты лёгкости (цикл 12): пилюля проявляется при смене статуса, картинка
+   экрана успеха — с лёгким увеличением, лист выезжает снизу (на ПК — справа).
+   150–300 мс; при уменьшении движения — сразу (блок ниже). */
+@utility pill-in {
+  animation: dot-in var(--duration-dot-in) var(--ease) both;
+}
+@utility success-in {
+  animation: success-in var(--duration-chart-fill) var(--ease) both;
+}
+@keyframes success-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+/* Лист: на телефоне — от нижнего края во всю ширину, на ПК — панель справа. */
+dialog.sheet {
+  margin: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: calc(100dvh - var(--size-touch));
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+@variant md {
+  dialog.sheet {
+    margin: 0 0 0 auto;
+    height: 100dvh;
+    max-height: none;
+    width: min(100%, var(--spacing-form));
+    border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+  }
+}
+dialog.sheet[open] {
+  animation: sheet-up var(--duration-chart-fill) var(--ease) both;
+}
+dialog.sheet[open]::backdrop {
+  animation: scrim-in var(--duration-chart-fill) var(--ease) both;
+}
+@variant md {
+  dialog.sheet[open] {
+    animation-name: sheet-left;
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-left {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes scrim-in {
+  from {
+    opacity: 0;
   }
 }
 

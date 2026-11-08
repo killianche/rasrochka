@@ -14,7 +14,6 @@ import {
 } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ChevronDown, FileCheck, FileText, Printer } from "lucide-react";
 import { useId, useState } from "react";
 import { can, useCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
@@ -44,6 +43,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/field";
+import { ArrowLeft, ChevronDown, FileCheck, FileText, Printer } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { fullName } from "@/features/clients/client-form";

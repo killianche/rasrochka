@@ -6,10 +6,10 @@
 import type { OrgAction } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { Link } from "@tanstack/react-router";
-import { Circle, CircleCheck } from "lucide-react";
 import { useId } from "react";
 import { can } from "@/access/can";
 import type { Me, Today } from "@/api/adapter";
+import { Circle, CircleCheck } from "@/components/ui/icons";
 import { useMe } from "@/features/shell/me-context";
 
 const S = t.today.setup;

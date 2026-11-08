@@ -3,10 +3,10 @@
 // владельцу — причина от админа платформы.
 import { t } from "@rasrochka/texts";
 import type { UseMutationResult } from "@tanstack/react-query";
-import { ChevronRight, LogOut } from "lucide-react";
 import { ORG_ROLE_LABEL } from "@/access/sections";
 import { type OrgMembership, signOut } from "@/api/adapter";
 import { Button } from "@/components/ui/button";
+import { ChevronRight, LogOut } from "@/components/ui/icons";
 import { AuthLayout, StepHeader } from "@/features/auth/auth-layout";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { OrgStatusBadge } from "./org-status-badge";

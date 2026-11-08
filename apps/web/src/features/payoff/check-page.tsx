@@ -3,13 +3,13 @@
 // номер договора и даты — имя и суммы есть на самой справке.
 import { formatDate, t } from "@rasrochka/texts";
 import { useMutation } from "@tanstack/react-query";
-import { CircleCheck, SearchX } from "lucide-react";
 import { useState } from "react";
 import { checkCertificate } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
+import { CircleCheck, SearchX } from "@/components/ui/icons";
 import { AuthLayout, StepHeader } from "@/features/auth/auth-layout";
 import { FormAlert } from "@/features/auth/form-alert";
 

@@ -8,7 +8,6 @@ import { HARDSHIP, HARDSHIP_DECLINE_REASONS, hardshipNeedsText } from "@rasrochk
 import { t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CalendarClock } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { declineHardship, hardshipQueryOptions, type OrgHardshipItem } from "@/api/adapter";
 import { ClientMark } from "@/components/client-mark";
@@ -17,6 +16,7 @@ import { Spinner } from "@/components/spinner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/choice-chips";
 import { Textarea } from "@/components/ui/field";
+import { CalendarClock } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { invalidateMoney } from "@/features/payments/invalidate";

@@ -6,7 +6,6 @@ import { formatRub, lowestMonthly, quoteTariff, tariffFromKop } from "@rasrochka
 import { list, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, Plus, Tags } from "lucide-react";
 import { sectionById } from "@/access/sections";
 import { type TariffDto, tariffsQueryOptions } from "@/api/adapter";
 import { Page } from "@/components/page";
@@ -14,6 +13,7 @@ import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { buttonVariants } from "@/components/ui/button";
+import { ChevronRight, Plus, Tags } from "@/components/ui/icons";
 import { productsWord } from "@/features/products/words";
 import { NoAccess } from "@/features/sections/no-access";
 import { useOrgWritable } from "@/features/shell/pending-org-notice";

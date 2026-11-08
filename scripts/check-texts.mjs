@@ -51,6 +51,8 @@ const ALLOW = {
   "packages/ui-native/src/gallery/UiGallery.tsx":
     "витрина компонентов для разработчика (/dev/ui), выдуманные примеры",
   "packages/ui-native/src/gallery/demo.ts": "выдуманные данные витрины компонентов",
+  "apps/web/src/features/dev/ui-page.tsx":
+    "витрина компонентов веба для разработчика (/dev/ui, только демо-сборка), выдуманные примеры",
   "packages/ui-native/src/contracts/index.ts": "правила проверки, а не текст интерфейса",
 };
 

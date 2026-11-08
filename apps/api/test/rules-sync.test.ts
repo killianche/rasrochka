@@ -1,7 +1,14 @@
 // Правила в базе = модуль packages/rules (D-073): runMigrations записал
 // sqlRules() в app_rules(), списки ролей и статусов в схеме совпадают с
 // модулем, а смена строки правила меняет поведение функций базы.
-import { ORG_ROLES, ORG_STATUSES, PLATFORM_ROLES, REGISTRATION, sqlRules } from "@rasrochka/rules";
+import {
+  ORG_ROLES,
+  ORG_STATUSES,
+  PLATFORM_ROLES,
+  REGISTRATION,
+  STATUS_LOOK,
+  sqlRules,
+} from "@rasrochka/rules";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { App } from "../src/app";
 import { bearer, type CapturedCodes, login, startApp } from "./support/business";
@@ -65,6 +72,26 @@ describe("правила в базе", () => {
     expect(await checkValues("org_members", "role")).toEqual([...ORG_ROLES].sort());
     expect(await checkValues("users", "platform_role")).toEqual([...PLATFORM_ROLES].sort());
     expect(await checkValues("orgs", "status")).toEqual([...ORG_STATUSES].sort());
+  });
+
+  it("каждый статус из базы — с пилюлей: таблица STATUS_LOOK покрывает check-списки схемы", async () => {
+    // Цикл 12: новый статус в миграции без строки в STATUS_LOOK (тон, иконка) и
+    // подписи t.status — падение здесь, а не серая пустая пилюля на экране.
+    const keys = (o: object) => Object.keys(o).sort();
+    // Ровно ограничение «<таблица>_status_check»: у договора есть и delinquency_status.
+    const statuses = async (table: string) => {
+      const { rows } = await t.adminPool.query<{ def: string }>(
+        `select pg_get_constraintdef(oid) as def from pg_constraint
+          where conrelid = $1::regclass and contype = 'c' and conname = $2`,
+        [table, `${table}_status_check`],
+      );
+      expect(rows).toHaveLength(1);
+      return [...(rows[0]?.def ?? "").matchAll(/'([a-z_]+)'::text/g)].map((m) => m[1]).sort();
+    };
+    expect(await statuses("contracts")).toEqual(keys(STATUS_LOOK.contract));
+    expect(await statuses("installments")).toEqual(keys(STATUS_LOOK.installment));
+    expect(await statuses("payments")).toEqual(keys(STATUS_LOOK.payment));
+    expect(await statuses("orgs")).toEqual(keys(STATUS_LOOK.org));
   });
 });
 

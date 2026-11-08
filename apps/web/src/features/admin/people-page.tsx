@@ -7,7 +7,6 @@ import { formatRub } from "@rasrochka/core";
 import { formatDate, formatDateTime, formatPhoneE164, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { ArrowLeft, ChevronRight, UserSearch } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { type AdminPerson, adminPeopleOptions, adminPersonOptions } from "@/api/adapter";
 import { Page } from "@/components/page";
@@ -15,6 +14,7 @@ import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { SearchInput } from "@/components/ui/field";
+import { ArrowLeft, ChevronRight, UserSearch } from "@/components/ui/icons";
 import { Tag } from "@/components/ui/tag";
 import { PEOPLE_PATH } from "./words";
 

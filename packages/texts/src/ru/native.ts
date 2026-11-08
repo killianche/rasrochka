@@ -1,6 +1,7 @@
 // Тексты компонентов приложений (packages/ui-native): общие состояния,
 // статусы платежей и договоров, подписи для экранного диктора.
 import { common } from "./common";
+import { status } from "./status";
 
 export const native = {
   errorBoundary: {
@@ -29,16 +30,7 @@ export const native = {
     saved: "Показаны сохранённые данные",
   },
   /** Статусы платежа и договора — StatusPill. */
-  status: {
-    paid: "Оплачен",
-    next: "Ближайший",
-    future: "Будущий",
-    overdue: "Просрочка",
-    partial: "Оплачен частично",
-    pending: "Проверяется магазином",
-    closed: "Закрыта",
-    refund: "Возврат",
-  },
+  status: status.schedule,
   /** То же строчными — для диктора в строке графика. */
   scheduleStatus: {
     paid: "оплачен",

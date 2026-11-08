@@ -18,6 +18,7 @@ export {
   ChoiceList,
   type ChoiceListProps,
 } from "./components/ChoiceList";
+export { Details, type DetailsProps } from "./components/Details";
 export {
   DateField,
   type DateFieldProps,
@@ -30,6 +31,7 @@ export {
   useFieldBox,
 } from "./components/FormFields";
 export { Icon, type IconProps } from "./components/Icon";
+export { Illustration, type IllustrationProps } from "./components/Illustration";
 export { Initials, type InitialsProps, initialsOf } from "./components/Initials";
 export { Input, type InputProps, TextArea } from "./components/Input";
 export type { LucideIcon } from "./components/icons";
@@ -71,6 +73,7 @@ export {
   type StatusPillProps,
   statusAppearance,
 } from "./components/StatusPill";
+export { SuccessScreen, type SuccessScreenProps } from "./components/SuccessScreen";
 export { type GalleryApp, UiGallery, type UiGalleryProps } from "./gallery/UiGallery";
 export { Appear, type AppearProps } from "./motion/Appear";
 export { EASE } from "./motion/easing";
@@ -81,6 +84,7 @@ export { ContractRow, type ContractRowProps } from "./rasrochka/ContractRow";
 export { CopyField, type CopyFieldProps } from "./rasrochka/CopyField";
 export { CountUpMoney, type CountUpMoneyProps } from "./rasrochka/CountUpMoney";
 export { Money, type MoneyProps, type MoneyVariant } from "./rasrochka/Money";
+export { MoneyHero, type MoneyHeroProps } from "./rasrochka/MoneyHero";
 export { NoticePlate, type NoticePlateProps } from "./rasrochka/NoticePlate";
 export { OverduePlate, type OverduePlateProps } from "./rasrochka/OverduePlate";
 export { PaymentRibbon, type PaymentRibbonProps } from "./rasrochka/PaymentRibbon";

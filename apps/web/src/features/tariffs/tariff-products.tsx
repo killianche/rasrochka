@@ -5,12 +5,12 @@
 import { formatRub } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Plus, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { productsQueryOptions, type TariffProduct } from "@/api/adapter";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/field";
+import { Plus, X } from "@/components/ui/icons";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 
 export function TariffProducts({

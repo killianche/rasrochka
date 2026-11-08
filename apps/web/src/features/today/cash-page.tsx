@@ -9,7 +9,6 @@ import { businessToday } from "@rasrochka/rules";
 import { capitalize, formatDayMonth, formatWeekdayDay, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, Wallet } from "lucide-react";
 import { sectionById } from "@/access/sections";
 import { cashQueryOptions } from "@/api/adapter";
 import { Page } from "@/components/page";
@@ -19,6 +18,7 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button } from "@/components/ui/button";
 import { DateInput } from "@/components/ui/field";
+import { ChevronLeft, ChevronRight, Wallet } from "@/components/ui/icons";
 import { CashExportButton } from "./cash-export";
 
 const K = t.cash;

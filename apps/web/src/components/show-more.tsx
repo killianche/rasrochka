@@ -4,9 +4,9 @@
 // компонент на все экраны: «Сегодня» (Block), очередь решений и журнал админки.
 import { LISTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
-import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ChevronDown } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 export function useShowMore<T>(items: readonly T[], limit: number = LISTS.previewRows) {

@@ -12,6 +12,7 @@ import {
   type PlatformRole,
 } from "@rasrochka/rules";
 import { capitalize, count, list, plural } from "../format";
+import { status } from "./status";
 
 const role = {
   owner: "Владелец",
@@ -106,13 +107,7 @@ export const domain = {
     return `${capitalize(actionPhrase[action])} ${many ? "могут" : "может только"} ${names}`;
   },
   actionPhrase,
-  orgStatus: {
-    pending: "На проверке",
-    active: "Работает",
-    suspended: "Приостановлен",
-    blocked: "Заблокирован",
-    rejected: "Заявка отклонена",
-  } as const satisfies Record<OrgStatus, string>,
+  orgStatus: status.org satisfies Record<OrgStatus, string>,
   orgKind: {
     store: "Магазин",
     installment_company: "Рассрочечная компания",

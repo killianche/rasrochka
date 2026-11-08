@@ -4,7 +4,6 @@
 import { addDays, businessToday, CASH } from "@rasrochka/rules";
 import { capitalize, formatMonth, t } from "@rasrochka/texts";
 import { useMutation } from "@tanstack/react-query";
-import { Download } from "lucide-react";
 import { useState } from "react";
 import { useCan } from "@/access/can";
 import { downloadCashMonth } from "@/api/adapter";
@@ -13,6 +12,7 @@ import { ModalDialog } from "@/components/modal-dialog";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
 import { Field, Select } from "@/components/ui/field";
+import { Download } from "@/components/ui/icons";
 import { FormAlert } from "@/features/auth/form-alert";
 
 const E = t.cash.export;

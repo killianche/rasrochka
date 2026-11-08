@@ -32,6 +32,7 @@ import { shell } from "./ru/shell";
 import { site } from "./ru/site";
 import { staff } from "./ru/staff";
 import { states } from "./ru/states";
+import { status } from "./ru/status";
 import { tariffs } from "./ru/tariffs";
 import { visual } from "./ru/visual";
 
@@ -57,6 +58,7 @@ export const ru = {
   phonePhoto,
   tariffs,
   states,
+  status,
   clients,
   contracts,
   payments,

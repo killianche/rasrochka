@@ -7,13 +7,13 @@
 import { waPhone } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { MessageCircle } from "lucide-react";
 import { useRef, useState } from "react";
 import { contractReminder, logReminder } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { ModalDialog } from "@/components/modal-dialog";
 import { Spinner } from "@/components/spinner";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { MessageCircle } from "@/components/ui/icons";
 import { FormAlert } from "@/features/auth/form-alert";
 import { invalidateMoney } from "@/features/payments/invalidate";
 

@@ -17,7 +17,6 @@ import {
 import { formatDate, formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Check, CircleAlert, FileText, Phone, Plus, Printer, Trash2 } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useCan } from "@/access/can";
 import {
@@ -55,6 +54,7 @@ import {
   Radio,
   SearchInput,
 } from "@/components/ui/field";
+import { Check, CircleAlert, FileText, Phone, Plus, Printer, Trash2 } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { Chips, DownField, ProductPicker, parseDown } from "@/features/calculator/fields";

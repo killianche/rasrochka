@@ -8,7 +8,10 @@ import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
   [
-    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-sm whitespace-nowrap rounded-full",
+    // Подпись переносится, кнопка не шире экрана: при тексте 200 % «Выгрузить за
+    // месяц» больше не раздвигает телефон вбок (разбор цикла 12, Б-1).
+    "inline-flex max-w-full cursor-pointer items-center justify-center gap-sm rounded-full text-center",
+    "whitespace-normal py-xs",
     "text-body-strong select-none",
     "transition-[transform,background-color,color] duration-(--duration-press) ease-premium",
     "active:scale-(--press-scale)",
@@ -30,7 +33,7 @@ const buttonVariants = cva(
       size: {
         default: "min-h-button px-xl",
         sm: "min-h-touch px-lg text-small-strong",
-        icon: "size-touch",
+        icon: "size-touch shrink-0 py-0",
       },
     },
     // Ссылка — текст: длинная переносится, а не раздвигает экран телефона.

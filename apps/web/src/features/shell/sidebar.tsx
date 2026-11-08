@@ -5,11 +5,11 @@
 // «Ещё»), тема и выход — в «Ещё». Заголовок раздела виден сразу под шапкой.
 import { t } from "@rasrochka/texts";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LogOut, Menu, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { type Section, visibleSections } from "@/access/sections";
 import { signOut } from "@/api/adapter";
 import { ThemeSwitch } from "@/components/theme-switch";
+import { LogOut, Menu, X } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Wordmark } from "@/components/wordmark";
 import { useKeyboardInset } from "@/lib/keyboard";

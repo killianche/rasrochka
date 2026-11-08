@@ -6,8 +6,11 @@
 import { fireEvent, waitFor } from "@testing-library/react";
 import { Text } from "react-native";
 import { describe, expect, it } from "vitest";
+import { Details } from "../components/Details";
 import { Sheet } from "../components/Sheet";
 import { Skeleton } from "../components/Skeleton";
+import { StatusPill } from "../components/StatusPill";
+import { SuccessScreen } from "../components/SuccessScreen";
 import { CountUpMoney } from "../rasrochka/CountUpMoney";
 import { ProgressLine } from "../rasrochka/ProgressLine";
 import { renderWithTheme } from "../testing/renderWithTheme";
@@ -26,6 +29,33 @@ describe("уменьшение движения: сразу конечный в�
       calm,
     );
     expect(getComputedStyle(r.getByTestId("appear")).opacity).toBe("1");
+  });
+
+  it("SuccessScreen: картинка сразу видна; без уменьшения — проявляется из 0", () => {
+    const calmScreen = renderWithTheme(<SuccessScreen title="Готово" onDone={() => {}} />, calm);
+    expect(getComputedStyle(calmScreen.getByTestId("success-art")).opacity).toBe("1");
+    calmScreen.unmount();
+    const moving = renderWithTheme(<SuccessScreen title="Готово" onDone={() => {}} />);
+    expect(getComputedStyle(moving.getByTestId("success-art")).opacity).toBe("0");
+    moving.unmount();
+  });
+
+  it("Details: содержимое сразу видно при раскрытии", () => {
+    const r = renderWithTheme(
+      <Details>
+        <Text>Внутри</Text>
+      </Details>,
+      calm,
+    );
+    expect(r.queryByText("Внутри")).toBeNull();
+    fireEvent.click(r.getByRole("button"));
+    expect(r.getByText("Внутри")).toBeTruthy();
+  });
+
+  it("StatusPill: при смене статуса — сразу новый вид", () => {
+    const r = renderWithTheme(<StatusPill status="next" />, calm);
+    r.rerender(<StatusPill status="paid" />);
+    expect(r.getByTestId("status-paid").textContent).toBe("Оплачен");
   });
 
   it("CountUpMoney: итог без счёта", () => {

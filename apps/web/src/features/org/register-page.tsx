@@ -4,13 +4,13 @@
 import { t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { meQueryOptions, registerStore } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { Spinner } from "@/components/spinner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FieldLabel, FieldMessage, Radio, TextField } from "@/components/ui/field";
+import { ArrowLeft } from "@/components/ui/icons";
 import { AuthLayout, StepHeader } from "@/features/auth/auth-layout";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { PhoneField } from "@/features/auth/phone-field";

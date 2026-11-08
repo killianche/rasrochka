@@ -2,8 +2,8 @@
 // радиокнопки (стрелки и Tab работают сами), вид — сегменты по токенам:
 // выбранный — фон brand-soft, текст brand-soft-ink, край 2 px brand.
 import { t } from "@rasrochka/texts";
-import { Monitor, Moon, Sun } from "lucide-react";
 import { Radio } from "@/components/ui/field";
+import { Monitor, Moon, Sun } from "@/components/ui/icons";
 import { setThemePreference, type ThemePreference, useThemePreference } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 

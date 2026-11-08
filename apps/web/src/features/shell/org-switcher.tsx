@@ -3,7 +3,6 @@
 import { t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { ChevronsUpDown } from "lucide-react";
 import { ORG_ROLE_LABEL, PLATFORM_ROLE_LABEL } from "@/access/sections";
 import { meQueryOptions, type OrgMembership, selectOrg } from "@/api/adapter";
 import {
@@ -14,6 +13,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ChevronsUpDown } from "@/components/ui/icons";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { useMe } from "./me-context";
 import { OrgStatusBadge } from "./org-status-badge";

@@ -7,6 +7,7 @@
 import { type CLIENT, CONTRACTS, type ContractConfirmMethod } from "@rasrochka/rules";
 import { count, plural } from "../format";
 import { domain } from "./domain";
+import { status } from "./status";
 
 const I = domain.installment;
 
@@ -18,16 +19,7 @@ export const contracts = {
     other: "другое",
   } satisfies Record<(typeof CLIENT.disputeReasons)[number], string>,
   newContract: "Новый договор",
-  status: {
-    draft: "Черновик",
-    awaiting_signature: "Ждёт подтверждения",
-    active: "Действует",
-    completed: "Погашен",
-    cancelled: "Отменён",
-    returned: "Товар возвращён",
-    // Пока только прощение всего остатка (D-083); «безнадёжный» — с 1.25, свой вид операции.
-    written_off: "Прощён",
-  },
+  status: status.contract,
   list: {
     searchLabel: "Найти договор",
     searchPlaceholder: "Номер, ФИО или телефон",

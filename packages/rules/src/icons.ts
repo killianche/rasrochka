@@ -1,0 +1,80 @@
+// Какая иконка у какого раздела и действия (цикл 12) — одна карта на веб и
+// приложения. Имя — как у файла Lucide («calendar-days»); картинку по имени
+// даёт реестр: веб — apps/web/src/components/ui/icons.ts, приложения —
+// packages/ui-native/src/components/icons.ts. Новое имя здесь без картинки в
+// реестре не соберётся (тип IconName). Иконки статусов — в STATUS_LOOK.
+//
+// Нужно поменять иконку «Позвонить» во всём продукте — меняется одна строка.
+
+import type { STATUS_LOOK } from "./status-look";
+
+/** Разделы кабинета и админки (apps/web/src/access/sections.ts). */
+export const SECTION_ICON = {
+  today: "calendar-days",
+  calculator: "calculator",
+  contracts: "file-text",
+  clients: "users",
+  cash: "wallet",
+  products: "package",
+  tariffs: "tags",
+  "payment-details": "landmark",
+  staff: "id-card",
+  reports: "chart-column",
+  "admin-overview": "layout-dashboard",
+  "admin-orgs": "store",
+  "admin-people": "user-search",
+  "admin-notifications": "bell",
+  "admin-audit": "scroll-text",
+} as const;
+
+/**
+ * Вкладки приложения покупателя: Lucide — веб-версия демо, sf / md — родные
+ * вкладки iOS (SF Symbols) и Android (Material) в NativeTabs.
+ */
+export const APP_TAB_ICON = {
+  installments: { icon: "credit-card", sf: "creditcard", md: "credit_card" },
+  payments: { icon: "calendar-days", sf: "calendar", md: "calendar_month" },
+  profile: { icon: "user-round", sf: "person.crop.circle", md: "account_circle" },
+} as const;
+
+/** Действия: одна иконка у одного смысла на всех экранах. */
+export const ACTION_ICON = {
+  acceptPayment: "wallet",
+  howToPay: "credit-card",
+  call: "phone",
+  message: "message-circle",
+  remind: "bell",
+  print: "printer",
+  download: "download",
+  more: "ellipsis",
+  details: "chevron-down",
+  back: "arrow-left",
+  open: "chevron-right",
+  add: "plus",
+  newContract: "file-plus",
+  confirm: "badge-check",
+  hardship: "life-buoy",
+  reverse: "undo-2",
+  block: "ban",
+  close: "x",
+  done: "check",
+  search: "search",
+  copy: "copy",
+  logout: "log-out",
+} as const;
+
+type Values<T> = T[keyof T];
+type StatusIcon = {
+  [K in keyof typeof STATUS_LOOK]: {
+    [S in keyof (typeof STATUS_LOOK)[K]]: (typeof STATUS_LOOK)[K][S] extends { icon: infer I }
+      ? I
+      : never;
+  }[keyof (typeof STATUS_LOOK)[K]];
+}[keyof typeof STATUS_LOOK];
+
+/** Все имена иконок карты — реестр веба и приложений обязан нарисовать каждое. */
+export type IconName =
+  | Values<typeof SECTION_ICON>
+  | Values<typeof APP_TAB_ICON>["icon"]
+  | Values<typeof ACTION_ICON>
+  | StatusIcon;

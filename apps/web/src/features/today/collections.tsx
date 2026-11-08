@@ -15,11 +15,11 @@ import {
 } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
 import { type Collections, collectionsQueryOptions } from "@/api/adapter";
 import { AgingBar } from "@/components/charts/aging-bar";
 import { type BarItem, Bars } from "@/components/charts/bars";
 import { ErrorState } from "@/components/states/error-state";
+import { ChevronRight } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const T = t.today;

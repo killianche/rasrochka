@@ -5,7 +5,6 @@
 import { formatPhoneE164, t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Lock, UserCheck } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
@@ -30,6 +29,7 @@ import {
   Textarea,
   TextField,
 } from "@/components/ui/field";
+import { ArrowLeft, Lock, UserCheck } from "@/components/ui/icons";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { PhoneField } from "@/features/auth/phone-field";
 import { useMe } from "@/features/shell/me-context";

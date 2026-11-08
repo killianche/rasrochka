@@ -1,6 +1,7 @@
 // Состояния экрана (09 §1.4): пусто, ошибка, нет сети. Спокойный тон: иконка
 // в круге, короткий заголовок, одно действие.
 
+import type { IllustrationName } from "@rasrochka/illustrations";
 import { t } from "@rasrochka/texts";
 import { radius, size, space } from "@rasrochka/tokens";
 import { type StyleProp, View, type ViewStyle } from "react-native";
@@ -8,6 +9,7 @@ import { useTheme } from "../theme/ThemeProvider";
 import { AppText } from "./AppText";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
+import { Illustration } from "./Illustration";
 import { CloudOff, type LucideIcon, WifiOff } from "./icons";
 
 /** Иконка состояния в круге 56 на surface. */
@@ -31,16 +33,18 @@ function StateIcon({ icon }: { icon: LucideIcon }) {
 
 export interface EmptyStateProps {
   icon: LucideIcon;
+  /** Объёмная картинка вместо знака в круге (цикл 12). */
+  art?: IllustrationName;
   title: string;
   message?: string;
   action?: { title: string; onPress: () => void };
   style?: StyleProp<ViewStyle>;
 }
 
-export function EmptyState({ icon, title, message, action, style }: EmptyStateProps) {
+export function EmptyState({ icon, art, title, message, action, style }: EmptyStateProps) {
   return (
     <View style={[{ alignItems: "center", gap: space.sm, paddingVertical: space.xl }, style]}>
-      <StateIcon icon={icon} />
+      {art ? <Illustration name={art} /> : <StateIcon icon={icon} />}
       <AppText variant="heading" align="center" style={{ marginTop: space.xs }}>
         {title}
       </AppText>

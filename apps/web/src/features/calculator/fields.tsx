@@ -3,12 +3,12 @@
 import { formatRub } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { X } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { type ProductDto, productsQueryOptions } from "@/api/adapter";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
 import { Input, Radio, SearchInput } from "@/components/ui/field";
+import { X } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { rubles } from "@/features/products/product-form";

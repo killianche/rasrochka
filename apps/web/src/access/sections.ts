@@ -12,26 +12,10 @@ import {
   type OrgRole,
   type PlatformRole,
   rolesFor,
+  SECTION_ICON,
 } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
-import {
-  Bell,
-  Calculator,
-  CalendarDays,
-  ChartColumn,
-  FileText,
-  IdCard,
-  Landmark,
-  LayoutDashboard,
-  type LucideIcon,
-  Package,
-  ScrollText,
-  Store,
-  Tags,
-  UserSearch,
-  Users,
-  Wallet,
-} from "lucide-react";
+import { ICON_BY_NAME, type LucideIcon } from "@/components/ui/icons";
 
 export { ORG_ROLES, type OrgRole, PLATFORM_ROLES, type PlatformRole } from "@rasrochka/rules";
 
@@ -91,13 +75,9 @@ export interface Section {
 type Texts = (typeof t.sections)[SectionId];
 
 /** Раздел из каталога текстов: название, «скоро», пустое состояние. */
-function section(
-  id: SectionId,
-  area: Section["area"],
-  path: string,
-  icon: LucideIcon,
-  action?: OrgAction,
-): Section {
+function section(id: SectionId, area: Section["area"], path: string, action?: OrgAction): Section {
+  // Иконка раздела — из общей карты packages/rules (та же у приложений).
+  const icon = ICON_BY_NAME[SECTION_ICON[id]];
   const text: Texts = t.sections[id];
   return {
     id,
@@ -113,22 +93,22 @@ function section(
 }
 
 export const SECTIONS: readonly Section[] = [
-  section("today", "cabinet", "/today", CalendarDays, "today.view"),
-  section("calculator", "cabinet", "/calculator", Calculator, "tariffs.view"),
-  section("contracts", "cabinet", "/contracts", FileText, "contracts.view"),
+  section("today", "cabinet", "/today", "today.view"),
+  section("calculator", "cabinet", "/calculator", "tariffs.view"),
+  section("contracts", "cabinet", "/contracts", "contracts.view"),
   // У прилавка: «Сегодня», калькулятор, договоры — первые три (нижняя панель телефона).
-  section("clients", "cabinet", "/clients", Users, "clients.view"),
-  section("cash", "cabinet", "/cash", Wallet, "cash.view"),
-  section("products", "cabinet", "/products", Package, "products.view"),
-  section("tariffs", "cabinet", "/tariffs", Tags, "tariffs.manage"),
-  section("payment-details", "cabinet", "/payment-details", Landmark, "org.paymentDetails.view"),
-  section("staff", "cabinet", "/staff", IdCard, "staff.manage"),
-  section("reports", "cabinet", "/reports", ChartColumn, "reports.view"),
-  section("admin-overview", "admin", "/admin", LayoutDashboard),
-  section("admin-orgs", "admin", "/admin/orgs", Store),
-  section("admin-people", "admin", "/admin/people", UserSearch),
-  section("admin-notifications", "admin", "/admin/notifications", Bell),
-  section("admin-audit", "admin", "/admin/audit", ScrollText),
+  section("clients", "cabinet", "/clients", "clients.view"),
+  section("cash", "cabinet", "/cash", "cash.view"),
+  section("products", "cabinet", "/products", "products.view"),
+  section("tariffs", "cabinet", "/tariffs", "tariffs.manage"),
+  section("payment-details", "cabinet", "/payment-details", "org.paymentDetails.view"),
+  section("staff", "cabinet", "/staff", "staff.manage"),
+  section("reports", "cabinet", "/reports", "reports.view"),
+  section("admin-overview", "admin", "/admin"),
+  section("admin-orgs", "admin", "/admin/orgs"),
+  section("admin-people", "admin", "/admin/people"),
+  section("admin-notifications", "admin", "/admin/notifications"),
+  section("admin-audit", "admin", "/admin/audit"),
 ];
 
 /** Роли магазина, которым открыт раздел (из матрицы прав). */

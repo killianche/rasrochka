@@ -1,10 +1,10 @@
 // Нет прав — объясняем, чей это раздел и куда идти, а не пустая страница (08 §5).
 import { t } from "@rasrochka/texts";
 import { Link } from "@tanstack/react-router";
-import { Lock, Store } from "lucide-react";
 import { homePath, rolesText, SECTIONS, type Section, sectionRoles } from "@/access/sections";
 import { StateCard } from "@/components/states/state-card";
 import { buttonVariants } from "@/components/ui/button";
+import { Lock, Store } from "@/components/ui/icons";
 import { useMe } from "@/features/shell/me-context";
 
 /**

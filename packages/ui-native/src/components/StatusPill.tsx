@@ -1,42 +1,38 @@
-// StatusPill — статус платежа и договора (09 §2.4). Никогда не только цвет:
-// всегда иконка + текст.
+// StatusPill — статус платежа, договора, магазина (09 §2.4). Никогда не только
+// цвет: всегда иконка + слово. Тон и иконка — одна таблица STATUS_LOOK
+// (packages/rules), подпись — t.status (packages/texts); цвета — общие тона
+// ленты платежей и букв клиента (packages/tokens toneColors): оплачен = А,
+// частично = Б, просрочен = В. Тот же вид у веба — components/ui/status-pill.tsx.
+// При смене статуса пилюля появляется заново за motion.dotIn (180 мс); при
+// уменьшении движения — сразу.
 
+import {
+  SCHEDULE_STATUSES,
+  type ScheduleStatus,
+  type StatusKind,
+  type StatusOf,
+  statusLook,
+} from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
-import { type ColorToken, radius, size, space } from "@rasrochka/tokens";
+import { type ColorToken, motion, radius, size, space, toneColors } from "@rasrochka/tokens";
+import { type ReactNode, useEffect, useRef } from "react";
 import { type StyleProp, View, type ViewStyle } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { EASE } from "../motion/easing";
 import { speakable } from "../rasrochka/speech";
 import { useTheme } from "../theme/ThemeProvider";
 import { AppText } from "./AppText";
 import { Icon } from "./Icon";
-import {
-  BadgeCheck,
-  Circle,
-  CircleCheck,
-  CircleDashed,
-  Clock,
-  Hourglass,
-  type LucideIcon,
-  TriangleAlert,
-  Undo2,
-} from "./icons";
+import { ICON_BY_NAME, type LucideIcon } from "./icons";
 
-export const PAYMENT_STATUSES = [
-  "paid",
-  "next",
-  "future",
-  "overdue",
-  "partial",
-  "pending",
-  "closed",
-  "refunded",
-] as const;
-
-export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+/** Статусы платежа в графике — SCHEDULE_STATUSES из packages/rules. */
+export const PAYMENT_STATUSES = SCHEDULE_STATUSES;
+export type PaymentStatus = ScheduleStatus;
 
 export interface StatusAppearance {
   label: string;
   glyph: LucideIcon;
-  /** Имя иконки Lucide — для сверки с таблицей 09 §2.4. */
+  /** Имя иконки Lucide — из STATUS_LOOK. */
   iconName: string;
   /** Цвет иконки. */
   icon: ColorToken;
@@ -45,87 +41,82 @@ export interface StatusAppearance {
   background: ColorToken;
 }
 
-const APPEARANCE: Record<PaymentStatus, StatusAppearance> = {
-  paid: {
-    label: t.native.status.paid,
-    glyph: CircleCheck,
-    iconName: "circle-check",
-    icon: "mute",
-    ink: "mute",
-    background: "surface",
-  },
-  next: {
-    label: t.native.status.next,
-    glyph: Clock,
-    iconName: "clock",
-    icon: "badgeInk",
-    ink: "badgeInk",
-    background: "badge",
-  },
-  future: {
-    label: t.native.status.future,
-    glyph: Circle,
-    iconName: "circle",
-    icon: "mute",
-    ink: "ink",
-    background: "surface",
-  },
-  overdue: {
-    label: t.native.status.overdue,
-    glyph: TriangleAlert,
-    iconName: "triangle-alert",
-    icon: "danger",
-    ink: "dangerInk",
-    background: "dangerSoft",
-  },
-  partial: {
-    label: t.native.status.partial,
-    glyph: CircleDashed,
-    iconName: "circle-dashed",
-    icon: "warningInk",
-    ink: "warningInk",
-    background: "warningSoft",
-  },
-  pending: {
-    label: t.native.status.pending,
-    glyph: Hourglass,
-    iconName: "hourglass",
-    icon: "warningInk",
-    ink: "warningInk",
-    background: "warningSoft",
-  },
-  closed: {
-    label: t.native.status.closed,
-    glyph: BadgeCheck,
-    iconName: "badge-check",
-    icon: "badgeInk",
-    ink: "badgeInk",
-    background: "badge",
-  },
-  refunded: {
-    label: t.native.status.refund,
-    glyph: Undo2,
-    iconName: "undo-2",
-    icon: "mute",
-    ink: "mute",
-    background: "surface",
-  },
+const LABELS: { [K in StatusKind]: Record<StatusOf<K>, string> } = {
+  contract: t.status.contract,
+  installment: t.status.installment,
+  payment: t.status.payment,
+  org: t.status.org,
+  schedule: t.status.schedule,
 };
 
-export function statusAppearance(status: PaymentStatus): StatusAppearance {
-  return APPEARANCE[status];
+/** Вид статуса любого вида: тон и иконка из STATUS_LOOK, подпись из t.status. */
+export function lookOf<K extends StatusKind>(kind: K, status: StatusOf<K>): StatusAppearance {
+  const look = statusLook(kind, status);
+  const tone = toneColors[look.tone];
+  return {
+    label: (LABELS[kind] as Record<string, string>)[status] as string,
+    glyph: ICON_BY_NAME[look.icon as keyof typeof ICON_BY_NAME],
+    iconName: look.icon,
+    icon: tone.mark,
+    ink: tone.ink,
+    background: tone.soft,
+  };
 }
 
-export interface StatusPillProps {
-  status: PaymentStatus;
+export function statusAppearance(status: PaymentStatus): StatusAppearance {
+  return lookOf("schedule", status);
+}
+
+export type StatusPillProps = (
+  | { kind?: "schedule"; status: PaymentStatus }
+  | { [K in Exclude<StatusKind, "schedule">]: { kind: K; status: StatusOf<K> } }[Exclude<
+      StatusKind,
+      "schedule"
+    >]
+) & {
   /** Подпись точнее статуса: «Просрочка 3 дня», «Оплачено 3 000 из 7 100». */
   label?: string;
   style?: StyleProp<ViewStyle>;
+};
+
+export function StatusPill(props: StatusPillProps) {
+  const { label, style } = props;
+  const kind = props.kind ?? "schedule";
+  const look = lookOf(kind, props.status as never);
+  return (
+    <AppearOnChange token={`${kind}:${props.status}`}>
+      <Pill
+        look={look}
+        label={label ?? look.label}
+        testID={`status-${props.status}`}
+        style={style}
+      />
+    </AppearOnChange>
+  );
 }
 
-export function StatusPill({ status, label, style }: StatusPillProps) {
-  const look = APPEARANCE[status];
-  return <Pill look={look} label={label ?? look.label} testID={`status-${status}`} style={style} />;
+/** Пилюля при смене статуса проявляется (180 мс); при уменьшении движения — сразу. */
+function AppearOnChange({ token, children }: { token: string; children: ReactNode }) {
+  const { reduceMotion } = useTheme();
+  const shown = useSharedValue(1);
+  const first = useRef(true);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: проявление — только при смене статуса
+  useEffect(() => {
+    // Первый показ — без проявления: экран и так появляется целиком.
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (reduceMotion) return;
+    shown.value = 0;
+    shown.value = withTiming(1, { duration: motion.dotIn, easing: EASE });
+  }, [token]);
+  const style = useAnimatedStyle(() => ({ opacity: shown.value }), [shown]);
+  return (
+    <Animated.View style={[{ alignSelf: "flex-start", maxWidth: "100%" }, style]}>
+      {children}
+    </Animated.View>
+  );
 }
 
 export interface PillLook {

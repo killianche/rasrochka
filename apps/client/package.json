@@ -16,6 +16,7 @@
     "@expo/metro-runtime": "~58.0.16",
     "@rasrochka/api-client": "workspace:*",
     "@rasrochka/core": "workspace:*",
+    "@rasrochka/illustrations": "workspace:*",
     "@rasrochka/rules": "workspace:*",
     "@rasrochka/texts": "workspace:*",
     "@rasrochka/tokens": "workspace:*",

@@ -5,7 +5,6 @@
 import { formatDateTime, formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { ScrollText, X } from "lucide-react";
 import { useState } from "react";
 import { type AdminAuditPage as AuditPage, adminAuditOptions } from "@/api/adapter";
 import { Page } from "@/components/page";
@@ -15,6 +14,7 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/choice-chips";
+import { ScrollText, X } from "@/components/ui/icons";
 import { AUDIT_PATH, actionLabel, groupAudit } from "./words";
 
 const UUID = /^[0-9a-f-]{36}$/i;

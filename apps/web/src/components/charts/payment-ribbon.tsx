@@ -5,7 +5,7 @@
 // точек — packages/core paymentDots, подпись ленты — dotsSummary.
 import { dotsSummary, type PaymentDot } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
-import { AlertCircle, Check, Minus, X } from "lucide-react";
+import { AlertCircle, Check, Minus, X } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 const V = t.visual;

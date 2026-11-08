@@ -1,9 +1,9 @@
 // Неизвестный адрес.
 import { t } from "@rasrochka/texts";
 import { Link } from "@tanstack/react-router";
-import { MapPinOff } from "lucide-react";
 import { StateCard } from "@/components/states/state-card";
 import { buttonVariants } from "@/components/ui/button";
+import { MapPinOff } from "@/components/ui/icons";
 
 export function NotFoundPage() {
   return (

@@ -6,13 +6,13 @@
 import { PRODUCTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Camera, CircleCheck, Images, TriangleAlert } from "lucide-react";
 import { useRef, useState } from "react";
 import { phonePhotoInfo, phonePhotoUpload } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
 import { FileInput } from "@/components/ui/field";
+import { Camera, CircleCheck, Images, TriangleAlert } from "@/components/ui/icons";
 import { failureText } from "@/features/auth/form-alert";
 import { PhotoError, type ResizedPhoto, resizePhoto } from "@/features/products/photos";
 

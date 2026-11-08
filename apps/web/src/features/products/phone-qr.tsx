@@ -5,12 +5,12 @@
 import { PRODUCTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Smartphone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { renderSVG } from "uqr";
 import { type ProductDto, productQueryOptions, startPhotoLink, stopPhotoLink } from "@/api/adapter";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
+import { Smartphone } from "@/components/ui/icons";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 
 export function PhoneQrButton({

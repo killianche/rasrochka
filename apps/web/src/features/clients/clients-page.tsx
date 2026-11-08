@@ -4,7 +4,6 @@
 import { formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowDownWideNarrow, ChevronRight, Plus, Users } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { useCan } from "@/access/can";
 import { type ClientLetterFilter, clientsQueryOptions } from "@/api/adapter";
@@ -15,6 +14,7 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox, Radio, SearchInput } from "@/components/ui/field";
+import { ArrowDownWideNarrow, ChevronRight, Plus, Users } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { fullName, initials } from "./client-form";
 

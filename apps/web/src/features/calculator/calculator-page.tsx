@@ -18,7 +18,6 @@ import {
 import { t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearch } from "@tanstack/react-router";
-import { Calculator, FileSignature, Maximize2 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useCan, useRoleCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
@@ -34,6 +33,7 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
+import { Calculator, FileSignature, Maximize2 } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { encodeItems } from "@/features/contracts/contract-form";

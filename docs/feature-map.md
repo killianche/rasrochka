@@ -1057,3 +1057,48 @@
   `apps/web/src/features/today/payments-flow.test.tsx` (кнопка в карточке).
 - **Тексты:** `t.contracts.payoff` (кнопка, PDF, страница проверки),
   `t.api.contracts.payoffNotClosed`, `payoffNotFound`.
+
+## Вид статусов, иконки, картинки и компоненты лёгкости (цикл 12)
+
+- **Статус → пилюля:** таблица `STATUS_LOOK` — `packages/rules/src/status-look.ts`
+  (тон из `packages/tokens/src/tones.ts`, иконка Lucide; списки статусов
+  `STATUS_LISTS`); подписи — `t.status` (`packages/texts/src/ru/status.ts`, на
+  него ссылаются `t.contracts.status`, `t.domain.orgStatus`, `t.payments.status`,
+  `t.buyer.paymentStatus`, `t.native.status`). Рисуют: веб —
+  `apps/web/src/components/ui/status-pill.tsx`, приложения —
+  `packages/ui-native/src/components/StatusPill.tsx` (`lookOf`).
+  **Тесты:** `packages/rules/src/status-look.test.ts` (каждый статус — ровно одна
+  пилюля, fast-check), `apps/api/test/rules-sync.test.ts` (каждый статус из схемы
+  — в таблице), `apps/web/src/components/ui/lightness.test.tsx`,
+  `packages/ui-native/src/components/StatusPill.test.tsx`.
+  Поменять цвет или иконку статуса — одна строка в `STATUS_LOOK`; подпись — одна
+  строка в `t.status`.
+- **Иконки:** карта «раздел / действие → иконка» — `packages/rules/src/icons.ts`
+  (`SECTION_ICON`, `ACTION_ICON`, `APP_TAB_ICON`, тип `IconName`). Реестры:
+  веб — `apps/web/src/components/ui/icons.ts` (`ICON_BY_NAME`, все иконки веба
+  импортируются отсюда) и обёртка `icon.tsx`; приложения —
+  `packages/ui-native/src/components/icons.ts` (`ICON_BY_NAME`) и `Icon`.
+  Разделы меню берут иконку из `SECTION_ICON` (`apps/web/src/access/sections.ts`).
+  **Проверка:** прямой импорт `lucide-react` / `lucide-react-native` вне реестров —
+  `scripts/check-sources.mjs` (`pnpm check`).
+- **Объёмные картинки:** пакет `packages/illustrations` (`ILLUSTRATIONS` — где
+  какая используется; файлы `files/*.webp`, `LICENSE`, `SOURCES.md`), веб —
+  `@rasrochka/illustrations/web` + `apps/web/src/components/illustration.tsx`,
+  приложения — `@rasrochka/illustrations/native` + ui-native `Illustration`.
+  Размеры — токены `size.art`, `size.artLarge`. **Тест:**
+  `packages/illustrations/src/illustrations.test.ts` (список = папка, ≤ 30 КБ,
+  ≤ 10 штук, лицензия рядом); файл мимо пакета ловит `check-sources.mjs`.
+- **Компоненты лёгкости** (пары веб / приложения, docs/09 §7.0):
+  «Подробнее» — `components/ui/details.tsx` / `Details`; лист снизу —
+  `components/ui/bottom-sheet.tsx` / `Sheet`; главная сумма —
+  `components/ui/money-hero.tsx` / `MoneyHero` (`CountUpMoney`); пустое состояние
+  с картинкой — `components/states/empty-state.tsx` (`art`) / `EmptyState`
+  (`art`); экран успеха — `components/ui/success-screen.tsx` / `SuccessScreen`.
+  Анимации — CSS `pill-in`, `success-in`, `dialog.sheet` в
+  `apps/web/src/styles/app.css`; кит — `motion/reduced-motion.test.tsx`.
+- **Витрины:** веб — `/dev/ui` (только демо-сборка,
+  `apps/web/src/features/dev/ui-page.tsx`), приложения — `/dev/ui`
+  (`packages/ui-native/src/gallery/UiGallery.tsx`, раздел «Главное видно,
+  лишнее убрано»).
+- **Где ещё используется:** экраны этапа 2 цикла 12 (главная и договор
+  покупателя, договор у магазина, клиенты, экраны успеха) — см. их строки.

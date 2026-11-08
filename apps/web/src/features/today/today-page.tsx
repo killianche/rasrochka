@@ -13,15 +13,6 @@ import { COLLECTIONS, LISTS } from "@rasrochka/rules";
 import { formatDayMonth, formatPhoneE164, t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import {
-  CalendarCheck,
-  CalendarClock,
-  ChevronRight,
-  ImageIcon,
-  MessageCircle,
-  Phone,
-  Wallet,
-} from "lucide-react";
 import { useRef, useState } from "react";
 import { useCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
@@ -46,6 +37,15 @@ import { OfflineBanner } from "@/components/states/offline-banner";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  CalendarCheck,
+  CalendarClock,
+  ChevronRight,
+  ImageIcon,
+  MessageCircle,
+  Phone,
+  Wallet,
+} from "@/components/ui/icons";
 import { Tag } from "@/components/ui/tag";
 import { FormAlert } from "@/features/auth/form-alert";
 import { useReminder } from "@/features/contracts/remind";

@@ -6,17 +6,6 @@
 import { formatDateTime, groupNumber, t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import {
-  ArrowLeft,
-  CircleAlert,
-  CircleCheck,
-  FileSpreadsheet,
-  Info,
-  Lock,
-  RotateCcw,
-  TriangleAlert,
-  Upload,
-} from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useOrgWritable, useRoleCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
@@ -41,6 +30,17 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox, FileInput, FormFooter, Select } from "@/components/ui/field";
+import {
+  ArrowLeft,
+  CircleAlert,
+  CircleCheck,
+  FileSpreadsheet,
+  Info,
+  Lock,
+  RotateCcw,
+  TriangleAlert,
+  Upload,
+} from "@/components/ui/icons";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { productsWord } from "./words";
 

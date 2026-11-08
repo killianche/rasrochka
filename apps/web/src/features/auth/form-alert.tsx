@@ -1,8 +1,8 @@
 // Сообщение формы входа: знак + текст (не только цвет, 09 §1), спокойный тон.
 import { t } from "@rasrochka/texts";
-import { CircleAlert, Info } from "lucide-react";
 import type { ReactNode } from "react";
 import { ApiFailure } from "@/api/errors";
+import { CircleAlert, Info } from "@/components/ui/icons";
 import { formatWait } from "@/lib/countdown";
 import { cn } from "@/lib/utils";
 

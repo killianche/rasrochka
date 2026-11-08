@@ -152,6 +152,12 @@ export const size = {
   agingBar: 12,
   staffBar: 6,
   tileSpark: 32,
+  /**
+   * Объёмные картинки (цикл 12, @rasrochka/illustrations): пустое состояние —
+   * art, экран успеха — artLarge. Исходник 256 — резко и на экранах ×2.
+   */
+  art: 96,
+  artLarge: 128,
 } as const;
 
 export type CubicBezier = readonly [number, number, number, number];

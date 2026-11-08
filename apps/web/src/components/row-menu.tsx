@@ -3,8 +3,6 @@
 // нет пунктов — нет и кнопки. Кнопка 44 × 44 с подписью для диктора «Ещё
 // действия: Зарема А.».
 import { t } from "@rasrochka/texts";
-import type { LucideIcon } from "lucide-react";
-import { Ellipsis } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -12,6 +10,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { LucideIcon } from "@/components/ui/icons";
+import { Ellipsis } from "@/components/ui/icons";
 
 export interface RowAction {
   key: string;

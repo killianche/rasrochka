@@ -13,7 +13,6 @@ import {
 import { formatDate, formatDateTime, nameOrPhone, t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CalendarClock } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { useCan } from "@/access/can";
 import { type ContractCard, setDelinquency } from "@/api/adapter";
@@ -23,6 +22,7 @@ import { Spinner } from "@/components/spinner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/choice-chips";
 import { Textarea } from "@/components/ui/field";
+import { CalendarClock } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { Tag } from "@/components/ui/tag";
 import { FormAlert } from "@/features/auth/form-alert";

@@ -5,6 +5,8 @@
 // крупный шрифт ×2, уменьшение движения.
 
 import { formatRub } from "@rasrochka/core";
+import { ILLUSTRATION_NAMES } from "@rasrochka/illustrations";
+import { STATUS_LISTS } from "@rasrochka/rules";
 import { radius, size, space } from "@rasrochka/tokens";
 import { type ReactNode, useState } from "react";
 import { View } from "react-native";
@@ -15,8 +17,10 @@ import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Chip } from "../components/Chip";
 import { ChoiceList } from "../components/ChoiceList";
+import { Details } from "../components/Details";
 import { DateField, Select, Stepper } from "../components/FormFields";
 import { Icon } from "../components/Icon";
+import { Illustration } from "../components/Illustration";
 import { Initials } from "../components/Initials";
 import { Input, TextArea } from "../components/Input";
 import {
@@ -44,12 +48,14 @@ import { Sheet, SheetSurface } from "../components/Sheet";
 import { SkeletonList } from "../components/Skeleton";
 import { EmptyState, ErrorState, OfflineBanner } from "../components/States";
 import { PAYMENT_STATUSES, StatusPill } from "../components/StatusPill";
+import { SuccessScreen } from "../components/SuccessScreen";
 import { Appear } from "../motion/Appear";
 import { Bars } from "../rasrochka/Bars";
 import { ContractRow } from "../rasrochka/ContractRow";
 import { CopyField } from "../rasrochka/CopyField";
 import { CountUpMoney } from "../rasrochka/CountUpMoney";
 import { Money } from "../rasrochka/Money";
+import { MoneyHero } from "../rasrochka/MoneyHero";
 import { NoticePlate } from "../rasrochka/NoticePlate";
 import { OverduePlate } from "../rasrochka/OverduePlate";
 import { ProgressLine } from "../rasrochka/ProgressLine";
@@ -78,6 +84,7 @@ export function UiGallery({ app }: UiGalleryProps) {
       {app === "client" ? <ClientTop /> : <BusinessTop />}
       <ContractDetail />
       <Statuses />
+      <Lightness />
       <Charts />
       <Buttons />
       <ChipsAndSegments />
@@ -470,6 +477,57 @@ function Statuses() {
         <Badge label="Сегодня" icon={Clock} />
         <Badge label="Закрыта" />
       </Wrap>
+    </Section>
+  );
+}
+
+/**
+ * Компоненты лёгкости (цикл 12): пилюли всех видов статусов из STATUS_LOOK,
+ * главная сумма, «Подробнее», пустое состояние и экран успеха с объёмной
+ * картинкой, весь набор картинок.
+ */
+function Lightness() {
+  return (
+    <Section title="Главное видно, лишнее убрано" gap={space.lg}>
+      <MoneyHero
+        label="К оплате сейчас"
+        kop={1_500_000n}
+        pill={<StatusPill status="overdue" label={`Просрочка · 40${NB}дней`} />}
+        sub={`Осталось всего 50${NB}414${NB}₽`}
+      />
+      {(["contract", "installment", "payment", "org"] as const).map((kind) => (
+        <Wrap key={kind}>
+          {STATUS_LISTS[kind].map((status) => (
+            <StatusPill key={status} kind={kind as "contract"} status={status as "active"} />
+          ))}
+        </Wrap>
+      ))}
+      <Details hint="товары, документы">
+        <KeyValue label="Цена товара" kop={5_299_000n} />
+        <KeyValue label="Первый взнос" kop={529_900n} />
+      </Details>
+      <Wrap gap={space.md}>
+        {ILLUSTRATION_NAMES.map((name) => (
+          <Illustration
+            key={name}
+            name={name}
+            style={{ width: size.initials, height: size.initials }}
+          />
+        ))}
+      </Wrap>
+      <EmptyState
+        icon={Inbox}
+        art="box"
+        title="Рассрочек пока нет"
+        message="Когда магазин оформит рассрочку, она появится здесь"
+      />
+      <SuccessScreen
+        art="receipt"
+        title="Платёж принят"
+        message={`9${NB}000${NB}₽ · наличные`}
+        onDone={() => undefined}
+        next={{ title: "Принять ещё", onPress: () => undefined }}
+      />
     </Section>
   );
 }

@@ -2,8 +2,9 @@
 // хватает ширины (контейнерный запрос — в узкой колонке ПК тоже одна под другой),
 // иначе одна под другой; итог одной фразой крупно под ними (Verdict). Цвет
 // «успех» — только когда долг уменьшился или не изменился: это и есть итог.
-import { CheckCircle2 } from "lucide-react";
+
 import type * as React from "react";
+import { CheckCircle2 } from "@/components/ui/icons";
 
 export function BeforeAfter({
   beforeTitle,

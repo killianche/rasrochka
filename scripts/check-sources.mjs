@@ -32,6 +32,14 @@
 // приложения: packages/ui-native. Голые <input>, <select>, <textarea> в вебе и
 // на сайте и `TextInput` из react-native в приложениях вне набора — ошибка:
 // значит, у поля снова свой вид и своя высота.
+//
+// Шестое правило (цикл 12, «Главное видно»): иконки — один набор через одну
+// обёртку. Прямой импорт из "lucide-react" / "lucide-react-native" — только в
+// реестрах apps/web/src/components/ui/icons.ts и
+// packages/ui-native/src/components/icons.ts; экраны берут иконку оттуда (или по
+// имени из карты packages/rules). Объёмные картинки (*.webp, *.png из набора) —
+// только через @rasrochka/illustrations: файл картинки, подключённый мимо пакета,
+// — второй источник, его не найдёт список «картинка → где используется».
 //   node scripts/check-sources.mjs [путь]   — весь проект или только путь
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -122,6 +130,16 @@ const NATIVE_INPUT = /\bTextInput\b/g;
 const NATIVE_SCOPE =
   /^(apps\/(client|business)\/(src|app)|packages\/(?!ui-native\/)[^/]+\/src)\/.+\.(tsx?|jsx?)$/;
 
+const LUCIDE_IMPORT =
+  /from\s+["'](lucide-react(?:-native)?)(?:\/[^"']*)?["']|require\(\s*["']lucide-react/g;
+const ICON_REGISTRY = new Set([
+  "apps/web/src/components/ui/icons.ts",
+  "packages/ui-native/src/components/icons.ts",
+]);
+const ART_IMPORT =
+  /(?:from\s+|require\(\s*)["'][^"']*\/(?:illustrations\/)?files\/[a-z-]+\.(?:webp|png)["']/g;
+const ART_SOURCE = /^packages\/illustrations\/src\//;
+
 const only = process.argv[2] ? path.resolve(process.argv[2]) : ROOT;
 const problems = [];
 for (const file of files(path.relative(ROOT, only) || ".")) {
@@ -174,6 +192,20 @@ for (const file of files(path.relative(ROOT, only) || ".")) {
         );
       }
     }
+    if (PRODUCT_CODE.test(rel) && !ICON_REGISTRY.has(rel) && !isTest(rel)) {
+      for (const m of line.matchAll(LUCIDE_IMPORT)) {
+        problems.push(
+          `${rel}:${i + 1}  «${m[0]}»: иконка — через обёртку (веб: @/components/ui/icons и <Icon>, приложения: icons из packages/ui-native)`,
+        );
+      }
+    }
+    if (PRODUCT_CODE.test(rel) && !ART_SOURCE.test(rel)) {
+      for (const m of line.matchAll(ART_IMPORT)) {
+        problems.push(
+          `${rel}:${i + 1}  «${m[0]}»: объёмная картинка — только через @rasrochka/illustrations (список «картинка → где используется»)`,
+        );
+      }
+    }
     for (const m of line.matchAll(ZONE)) {
       problems.push(`${rel}:${i + 1}  часовой пояс «${m[0]}» вне ${SOURCE}`);
     }
@@ -187,10 +219,10 @@ for (const file of files(path.relative(ROOT, only) || ".")) {
 if (problems.length > 0) {
   console.error(problems.join("\n"));
   console.error(
-    `\ncheck-sources: ${problems.length} нарушений. Пояс и «сегодня» — BUSINESS_TIME, businessToday(), businessDay() из @rasrochka/rules; в SQL — app_business_today(), app_business_day(). График и операции договора — функциями базы (contract_restructure, contract_waive…); заявление и отметка просрочки — client_hardship_request, org_hardship_decline, contract_delinquency_set. Поля форм — components/ui/field.tsx, apps/site/src/fields.ts, packages/ui-native.`,
+    `\ncheck-sources: ${problems.length} нарушений. Пояс и «сегодня» — BUSINESS_TIME, businessToday(), businessDay() из @rasrochka/rules; в SQL — app_business_today(), app_business_day(). График и операции договора — функциями базы (contract_restructure, contract_waive…); заявление и отметка просрочки — client_hardship_request, org_hardship_decline, contract_delinquency_set. Поля форм — components/ui/field.tsx, apps/site/src/fields.ts, packages/ui-native. Иконки — через реестры icons.ts, картинки — через @rasrochka/illustrations.`,
   );
   process.exit(1);
 }
 console.log(
-  "check-sources: часовой пояс — только в packages/rules; график, операции, заявления и отметку просрочки пишет только база; деньги форматирует только packages/core; поля форм — только из набора",
+  "check-sources: часовой пояс — только в packages/rules; график, операции, заявления и отметку просрочки пишет только база; деньги форматирует только packages/core; поля форм — только из набора; иконки — только через обёртку, картинки — только из общего набора",
 );

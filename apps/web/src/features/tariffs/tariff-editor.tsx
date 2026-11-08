@@ -7,7 +7,6 @@ import { formatRub, TERM_MIN, type TermOption } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ChevronDown, Plus, X } from "lucide-react";
 import { type FormEvent, type ReactNode, useId, useMemo, useRef, useState } from "react";
 import { sectionById } from "@/access/sections";
 import {
@@ -26,6 +25,7 @@ import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { Button } from "@/components/ui/button";
 import { AffixInput, Checkbox, FormFooter, Input, Radio, Select } from "@/components/ui/field";
+import { ArrowLeft, ChevronDown, Plus, X } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { NoAccess } from "@/features/sections/no-access";

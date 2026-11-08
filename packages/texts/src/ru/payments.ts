@@ -2,6 +2,7 @@
 // сообщил об оплате», чек клиенту, «Сегодня», касса за день. Суммы и даты
 // приходят уже отформатированными (formatRub, formatDate в packages/core).
 import { count } from "../format";
+import { status } from "./status";
 
 export const payments = {
   method: {
@@ -79,12 +80,7 @@ export const payments = {
     confirmed: "Оплата подтверждена. Чек отправлен клиенту",
     rejected: "Сообщение отклонено",
   },
-  status: {
-    confirmed: "Принят",
-    pending: "Ждёт подтверждения",
-    rejected: "Отклонён",
-    reversed: "Сторно",
-  },
+  status: status.payment,
   kind: {
     down_payment: "Первый взнос",
     regular: "Платёж",

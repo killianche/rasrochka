@@ -11,6 +11,7 @@ import { common } from "./common";
 import { domain } from "./domain";
 import { native } from "./native";
 import { payments } from "./payments";
+import { status } from "./status";
 
 export const buyer = {
   appName: "Рассрочка",
@@ -119,12 +120,7 @@ export const buyer = {
   },
 
   /** Как покупатель видит платёж (у продавца — t.payments.status). */
-  paymentStatus: {
-    pending: "На проверке у магазина",
-    confirmed: "Принято",
-    rejected: "Магазин не нашёл платёж",
-    reversed: "Отменён",
-  },
+  paymentStatus: status.buyerPayment,
   /** «Отменён магазином: Ошибка в сумме» */
   reversedBecause: (reason: string) => `Отменён магазином: ${reason}`,
   /** «Магазин: перевода с вашей карты не нашли» */

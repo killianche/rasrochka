@@ -1,9 +1,10 @@
 // Выпадающее меню shadcn/ui (Radix) по токенам: лист surface на canvas без
 // теней и рамок (глубина — сменой поверхности, 09 §4), строки от 44 px,
 // выбранный пункт — галочка brand.
-import { Check } from "lucide-react";
+
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import type * as React from "react";
+import { Check } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 function DropdownMenu(props: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {

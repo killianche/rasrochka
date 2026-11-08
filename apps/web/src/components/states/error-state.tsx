@@ -1,9 +1,9 @@
 // Ошибка загрузки: что случилось простыми словами и «Повторить».
 import { t } from "@rasrochka/texts";
-import { RotateCw, ServerCrash, TriangleAlert, WifiOff } from "lucide-react";
 import { ApiFailure } from "@/api/errors";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
+import { RotateCw, ServerCrash, TriangleAlert, WifiOff } from "@/components/ui/icons";
 import { StateCard } from "./state-card";
 
 export function ErrorState({

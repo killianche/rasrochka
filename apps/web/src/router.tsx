@@ -122,7 +122,16 @@ const payoffCheckRoute = createRoute({
  * Только сборка демо (VITE_DEMO_LOGIN=1): вход по ссылке /demo/<кто>. В рабочей
  * сборке условие ложно при сборке — маршрута и куска страницы в ней нет вовсе.
  */
-const demoRoutes = import.meta.env.VITE_DEMO_LOGIN === "1" ? [demoLoginRoute()] : [];
+const demoRoutes = import.meta.env.VITE_DEMO_LOGIN === "1" ? [demoLoginRoute(), devUiRoute()] : [];
+
+/** Витрина компонентов веба (цикл 12) — только демо-сборка, пара к /dev/ui приложения. */
+function devUiRoute() {
+  return createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/dev/ui",
+    component: lazyPage(() => import("@/features/dev/ui-page"), "DevUiPage"),
+  });
+}
 
 function demoLoginRoute() {
   const Page = lazyPage(() => import("@/features/auth/demo-login-page"), "DemoLoginPage");

@@ -3,7 +3,6 @@
 import { formatDate, formatPhoneE164, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { ChevronRight, Store } from "lucide-react";
 import { useEffect, useState } from "react";
 import { type AdminOrgFilter, adminOrgsOptions } from "@/api/adapter";
 import { Page } from "@/components/page";
@@ -11,6 +10,7 @@ import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Radio, SearchInput } from "@/components/ui/field";
+import { ChevronRight, Store } from "@/components/ui/icons";
 import { OrgStatusBadge } from "@/features/shell/org-status-badge";
 import { ORGS_PATH } from "./words";
 

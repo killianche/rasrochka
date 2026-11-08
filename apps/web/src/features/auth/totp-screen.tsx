@@ -7,12 +7,12 @@
 import { ADMIN_STEP } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { LogOut } from "lucide-react";
 import { useState } from "react";
 import { confirmTotp, demoTotpCode, meQueryOptions, signOut } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
+import { LogOut } from "@/components/ui/icons";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { AuthLayout, StepHeader } from "./auth-layout";
 import { FormAlert, failureText } from "./form-alert";

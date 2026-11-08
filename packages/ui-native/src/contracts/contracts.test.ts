@@ -159,6 +159,7 @@ describe("контракт движения: только transform и opacity",
       "translateY",
       "scale",
       "scaleX",
+      "rotate",
     ]);
     const offenders = sources.flatMap((file) =>
       animatedStyleKeys(read(file))

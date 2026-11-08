@@ -5,7 +5,6 @@
 // поменялось на всех экранах. Голые <input>/<select>/<textarea> вне
 // components/ui ловит `pnpm check` (scripts/check-sources.mjs).
 import { formatDate, t } from "@rasrochka/texts";
-import { CalendarDays, ChevronDown, Minus, Plus, Search } from "lucide-react";
 import {
   type ComponentProps,
   createContext,
@@ -15,6 +14,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
+import { CalendarDays, ChevronDown, Minus, Plus, Search } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { cn } from "@/lib/utils";

@@ -2,8 +2,8 @@
 // проверке — работать можно; отклонён или приостановлен — только смотреть,
 // владельцу — причина от админа платформы. Работает — плашки нет.
 import { t } from "@rasrochka/texts";
-import { CircleAlert, Clock } from "lucide-react";
 import { useRoleCan } from "@/access/can";
+import { CircleAlert, Clock } from "@/components/ui/icons";
 import { useMe } from "./me-context";
 
 /** Можно ли менять данные выбранного магазина: работает или на проверке. */

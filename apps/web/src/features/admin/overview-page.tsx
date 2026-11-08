@@ -10,7 +10,6 @@ import { ADMIN_OVERVIEW } from "@rasrochka/rules";
 import { formatDateTime, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { type AdminOverview, adminOverviewOptions } from "@/api/adapter";
 import { StatTile } from "@/components/charts/stat-tile";
@@ -19,6 +18,7 @@ import { ShowMoreButton, useShowMore } from "@/components/show-more";
 import { ErrorState } from "@/components/states/error-state";
 import { OfflineBanner } from "@/components/states/offline-banner";
 import { PageSkeleton } from "@/components/states/page-skeleton";
+import { ChevronRight } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { AUDIT_PATH, ORGS_PATH } from "./words";
 
