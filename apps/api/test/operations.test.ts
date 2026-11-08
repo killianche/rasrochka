@@ -84,7 +84,7 @@ describe("отсрочка", () => {
       owner.orgToken,
       "POST",
       `/v1/org/contracts/${id}/payments`,
-      { amountKop: 300_000, method: "cash" },
+      { amountKop: 300_000, method: "cash", confirmUnusual: true },
       key(),
     );
     expect(pay.statusCode, pay.body).toBe(200);
@@ -180,7 +180,7 @@ describe("отсрочка", () => {
       owner.orgToken,
       "POST",
       `/v1/org/contracts/${id}/payments`,
-      { amountKop: 100_000, method: "cash" },
+      { amountKop: 100_000, method: "cash", confirmUnusual: true },
       key(),
     );
     const stale = await applyOp(owner.orgToken, id, "restructure", body);
@@ -351,7 +351,7 @@ describe("ревью цикла 7: отсрочка не ускоряет, за�
       owner.orgToken,
       "POST",
       `/v1/org/contracts/${id}/payments`,
-      { amountKop: 100_000, method: "cash" },
+      { amountKop: 100_000, method: "cash", confirmUnusual: true },
       pk,
     );
     expect(pay.statusCode, pay.body).toBe(200);
@@ -377,7 +377,7 @@ describe("ревью цикла 7: отсрочка не ускоряет, за�
         owner.orgToken,
         "POST",
         `/v1/org/contracts/${id}/payments`,
-        { amountKop: paid, method: "cash" },
+        { amountKop: paid, method: "cash", confirmUnusual: true },
         key(),
       );
       expect(pay.statusCode, pay.body).toBe(200);
@@ -522,7 +522,7 @@ describe("прощение и возврат", () => {
       owner.orgToken,
       "POST",
       `/v1/org/contracts/${id}/payments`,
-      { amountKop: two, method: "cash" },
+      { amountKop: two, method: "cash", confirmUnusual: true },
       key(),
     );
     const left = card.remainingKop - two;

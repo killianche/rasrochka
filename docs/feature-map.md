@@ -274,6 +274,49 @@
   подтверждение, паспорт, поручитель, лимиты, номер, запрещённые товары, срок
   ссылки), `ORG_STATUS_RULES.*.paymentsRecord`.
 
+## Связь: нет сети, плохая связь, сервер молчит (цикл 13)
+
+- **Логика:** `packages/offline/src/network.ts` — `screenNetwork` (что сказать: нет
+  сети / сервер не отвечает / всё хорошо, время самых старых данных); тесты рядом.
+- **Предел ожидания:** `packages/api-client/src/configure.ts` — `withTimeout`
+  (`NETWORK.readTimeoutMs`, `writeTimeoutMs` в `packages/rules/src/offline.ts`);
+  тест — `configure.test.ts`.
+- **Кабинет:** плашка `apps/web/src/components/states/network-banner.tsx` (одна, в
+  `features/shell/app-layout.tsx` и `features/auth/auth-layout.tsx`); карточка
+  ошибки сама повторяет — `components/states/error-state.tsx`; запросы
+  `networkMode: "always"` — `apps/web/src/query-client.ts`.
+- **Приложения:** `QueryView`, `useQueryNetwork`, `useOnline` —
+  `packages/app-shell/src/query-view.tsx` (покупатель и магазин); плашка
+  `NetworkBanner` — `packages/ui-native/src/components/States.tsx`; проверка входа
+  покупателя рисует скелетон — `apps/client/src/gate.tsx`.
+- **Сайт:** удаление аккаунта без сети — `apps/site/src/delete.ts` (`busy`, тексты
+  `offline` / `unknown`).
+- **Тексты:** `t.network` (одно понятие — один ключ; `t.states.error.offline`,
+  `t.errors.offline` ссылаются на те же слова).
+- **Живая проверка:** `apps/web/scripts/net-cycle-13.py` (set_offline, 3G через CDP,
+  500/429/молчание через page.route, деньги: без сети, потерянный ответ, двойное
+  нажатие). Разбор — `docs/reviews/2026-11-08-set-i-svyaz.md`.
+
+## Необычная сумма и похожий приём (цикл 13, D-092)
+
+- **Правила:** `PAYMENTS.unusualDueMultiple`, `unusualPaymentTimes`
+  (`packages/rules/src/payments.ts`); право `payments.reviewSimilar` (владелец).
+- **Ядро:** `dueNowOf` — «к оплате сейчас» (`packages/core/src/installments/allocate.ts`).
+- **База:** `db/migrations/0044_offline_payments_similar.sql` — `payment_accept`
+  (время приёма `p_device_at`, телефон `p_device`, пометка `similar_to` /
+  `similar_status`), `payment_similar_resolve`, `payment_rejections` +
+  `payment_rejection_record` / `_resolve`, `org_today_checks()`.
+- **API:** `POST /v1/org/contracts/:id/payments` (`confirmUnusual`, `deviceAt`,
+  `deviceId`; 409 `payment.unusual_amount`; 422 `payment.device_time_*`),
+  `POST /v1/org/payments/:paymentId/similar`, `POST /v1/org/payment-rejections/:id/resolve`,
+  `GET /v1/org/today` → `checks` (`apps/api/src/routes/payments.ts`, `loadChecks`).
+- **Кабинет:** шаг «Проверьте сумму» — `features/payments/accept-dialog.tsx`; блок
+  «Проверьте» и окно решения — `features/today/checks.tsx`.
+- **Тесты:** `apps/api/test/offline-payments.test.ts`,
+  `apps/web/src/features/today/payments-flow.test.tsx` (необычная сумма).
+- **Тексты:** `t.payments.accept.unusual*`, `t.today.checks`, `t.api.payments.unusualAmount`,
+  `deviceTime*`. Разбор — `docs/reviews/2026-11-08-oshibki-i-zloupotrebleniya.md`.
+
 ## Платежи и касса (E1.5, D-076)
 
 - **Ядро:** `packages/core/src/installments/allocate.ts` — `allocate` (приём, FIFO /

@@ -3,6 +3,7 @@
 // На каждом новом входе: номер мог сменить владельца. «Это не я» — как быть.
 // У номера нет рассрочек — сразу пустые «Рассрочки».
 
+import { QueryView } from "@rasrochka/app-shell";
 import { CLIENT } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
@@ -23,7 +24,6 @@ import { View } from "react-native";
 import { confirmIdentity, type Identity, identityQuery, keys } from "@/api/queries";
 import { signOut } from "@/api/session";
 import { useSignedIn } from "@/auth";
-import { QueryView } from "@/ui/query-view";
 
 const I = t.buyer.identity;
 

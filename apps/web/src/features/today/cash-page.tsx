@@ -13,7 +13,6 @@ import { sectionById } from "@/access/sections";
 import { cashQueryOptions } from "@/api/adapter";
 import { Page } from "@/components/page";
 import { ErrorState } from "@/components/states/error-state";
-import { OfflineBanner } from "@/components/states/offline-banner";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button } from "@/components/ui/button";
@@ -54,7 +53,6 @@ export function CashPage() {
         )
       ) : (
         <div data-wide className="flex flex-col gap-xl">
-          {cash.isError ? <OfflineBanner dataUpdatedAt={cash.dataUpdatedAt} /> : null}
           {/* Выгрузка — за месяц, а не за день: стоит рядом с выбором дня, справа на ПК. */}
           <div className="flex flex-wrap items-center justify-between gap-md">
             <DaySwitcher date={data.date} onChange={go} />

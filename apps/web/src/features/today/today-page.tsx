@@ -35,7 +35,6 @@ import { Page } from "@/components/page";
 import { type RowAction, RowMenu } from "@/components/row-menu";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
-import { OfflineBanner } from "@/components/states/offline-banner";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -57,6 +56,7 @@ import { invalidateMoney } from "@/features/payments/invalidate";
 import { moneyErrorText, retryLabel } from "@/features/payments/money-error";
 import { useMe } from "@/features/shell/me-context";
 import { Block } from "./block";
+import { ChecksBlock } from "./checks";
 import { MoneyAhead } from "./collections";
 import { FirstSteps, firstStepsFor } from "./first-steps";
 import { HardshipBlock } from "./hardship";
@@ -106,12 +106,15 @@ export function TodayPage() {
       ) : (
         // data-wide — на компьютере шире обычной колонки: две колонки блоков (как мастер договора).
         <div data-wide className="flex flex-col gap-xl">
-          {today.isError ? <OfflineBanner dataUpdatedAt={today.dataUpdatedAt} /> : null}
           {firstSteps ? <FirstSteps setup={data.setup} /> : null}
           {!firstSteps && hasGlance(data) ? <TodayGlance data={data} /> : null}
           {!firstSteps &&
           !hasGlance(data) &&
-          data.claims.length + data.overdue.length + data.dueToday.length + data.disputes.length ===
+          data.claims.length +
+            data.overdue.length +
+            data.dueToday.length +
+            data.disputes.length +
+            data.checks.length ===
             0 ? (
             <StateCard
               icon={CalendarCheck}
@@ -131,6 +134,8 @@ export function TodayPage() {
           ) : null}
           <div className="grid grid-cols-1 gap-xl lg:grid-cols-2 lg:items-start">
             <div className="flex flex-col gap-xl">
+              {/* Деньги могли прийти дважды (D-092) — выше всего остального. */}
+              <ChecksBlock checks={data.checks} />
               {data.disputes.length > 0 ? (
                 <Block title={T.disputes} count={data.disputes.length} limit={LISTS.previewRows}>
                   {data.disputes.map((d) => (

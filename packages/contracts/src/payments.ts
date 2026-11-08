@@ -20,6 +20,19 @@ export const paymentAcceptBodySchema = z.object({
   amountKop: z.int().min(1).max(MONEY_MAX_KOP),
   method: paymentMethodSchema,
   comment: z.string().trim().max(PAYMENTS.commentMax).refine(visible).nullish(),
+  /**
+   * Кассир подтвердил необычную сумму (больше PAYMENTS.unusualDueMultiple × «к
+   * оплате сейчас»). Без него такая сумма — 409 payment.unusual_amount (цикл 13).
+   */
+  confirmUnusual: z.boolean().optional(),
+  /**
+   * Приём без сети (цикл 13, D-029): время приёма по часам телефона с поправкой
+   * сверки. Окно — OFFLINE.acceptMaxAgeHours назад и acceptFutureToleranceMinutes
+   * вперёд; день платежа — по этому времени.
+   */
+  deviceAt: isoDateTime.optional(),
+  /** Телефон, на котором приняли (создаётся при установке приложения). */
+  deviceId: z.uuid().optional(),
 });
 
 export const paymentReverseBodySchema = z.object({
@@ -70,6 +83,14 @@ export const paymentSchema = z.object({
   allocations: z.array(z.object({ seq: z.int().min(1), amountKop: kop })),
   /** Этот сотрудник может сделать сторно (роль, свой ли, срок). */
   canReverse: z.boolean(),
+  /** Принят без сети: время по телефону; null — принят с сетью. */
+  deviceAt: isoDateTime.nullable(),
+  /**
+   * Похожий приём (D-092): тот же договор, сумма и день, что у similarTo.
+   * open — владелец ещё не решил; different — «это разные платежи».
+   */
+  similarTo: z.uuid().nullable(),
+  similarStatus: z.enum(["open", "different"]).nullable(),
 });
 export type PaymentDto = z.infer<typeof paymentSchema>;
 
@@ -126,8 +147,43 @@ export const todayClaimSchema = z.object({
   createdAt: isoDateTime,
 });
 
+/** Кто и когда принял (строка «Проверьте: два приёма»). */
+const checkSideSchema = z.object({
+  by: z.string().nullable(),
+  at: isoDateTime,
+  /** Принят без сети — время по телефону. */
+  offline: z.boolean(),
+});
+
+/**
+ * «Проверьте» (D-092, цикл 13): похожий приём (тот же договор, сумма и день) и
+ * приём без сети, который сервер не принял (деньги у кассира). Только тем, у
+ * кого payments.reviewSimilar; остальным пусто.
+ */
+export const todayCheckSchema = z.object({
+  kind: z.enum(["similar", "rejected"]),
+  /** similar — id второго платежа; rejected — id записи об отказе. */
+  id: z.uuid(),
+  contractId: z.uuid().nullable(),
+  number: z.string().nullable(),
+  client: z.object({ lastName: z.string(), firstName: z.string() }).nullable(),
+  amountKop: kop,
+  /** Первый приём (только similar). */
+  first: checkSideSchema.nullable(),
+  second: checkSideSchema,
+  /** Почему сервер не принял (только rejected): код отказа. */
+  code: z.string().nullable(),
+});
+export type TodayCheck = z.infer<typeof todayCheckSchema>;
+
+export const paymentCheckBodySchema = z.object({
+  note: z.string().trim().min(1).max(PAYMENTS.reasonMax).refine(visible),
+});
+export const paymentRejectionParamsSchema = z.object({ id: z.uuid() });
+
 export const todayResponseSchema = z.object({
   date: isoDate,
+  checks: z.array(todayCheckSchema),
   claims: z.array(todayClaimSchema),
   overdue: z.array(todayRowSchema),
   dueToday: z.array(todayRowSchema),

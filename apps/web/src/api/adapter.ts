@@ -138,6 +138,8 @@ import {
   refreshSession,
   registerOrg,
   removeContractGuarantor,
+  resolvePaymentRejection,
+  resolveSimilarPayment,
   restoreProduct,
   restructureContract,
   returnContractGoods,
@@ -1254,6 +1256,7 @@ export function applyOperation(
 
 export type Today = GetTodayResponse;
 export type TodayRow = Today["overdue"][number];
+export type TodayCheck = Today["checks"][number];
 export type TodayClaim = Today["claims"][number];
 export type CashDay = GetCashDayResponse;
 export type Payment = ListContractPaymentsResponse["items"][number];
@@ -1381,7 +1384,7 @@ export function paymentsQueryOptions(contractId: string) {
 export function acceptContractPayment(
   contractId: string,
   key: string,
-  body: { amountKop: number; method: string; comment?: string | null },
+  body: { amountKop: number; method: string; comment?: string | null; confirmUnusual?: boolean },
 ): Promise<PaymentResult> {
   return unwrap(
     acceptPayment({
@@ -1401,6 +1404,18 @@ export function reverseContractPayment(
   return unwrap(
     reversePayment({ path: { paymentId }, body: { reason, text }, throwOnError: false }),
   );
+}
+
+/** «Это разные платежи» (D-092): похожий приём — настоящий, причина — в журнал договора. */
+export function resolveSimilar(paymentId: string, note: string): Promise<unknown> {
+  return unwrap(
+    resolveSimilarPayment({ path: { paymentId }, body: { note }, throwOnError: false }),
+  );
+}
+
+/** «Разобрался» (D-092): приём без сети, который сервер не принял. */
+export function resolveRejection(id: string, note: string): Promise<unknown> {
+  return unwrap(resolvePaymentRejection({ path: { id }, body: { note }, throwOnError: false }));
 }
 
 export function decideClaim(

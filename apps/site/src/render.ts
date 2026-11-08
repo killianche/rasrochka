@@ -153,6 +153,9 @@ export function deletionTexts() {
     debtUnknown: A.debtUnknown,
     blockedStaff: A.blockedStaff,
     failed: S.deletion.failed,
+    // Связь (цикл 13): те же слова, что в приложениях (t.network); на повтор — тот же ключ.
+    offline: t.account.offline,
+    unknown: t.network.actionUnknown,
     devCode: t.auth.code.devCode,
   };
 }

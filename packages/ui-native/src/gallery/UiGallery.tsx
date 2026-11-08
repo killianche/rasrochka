@@ -46,7 +46,7 @@ import { SearchField } from "../components/SearchField";
 import { SegmentedControl } from "../components/SegmentedControl";
 import { Sheet, SheetSurface } from "../components/Sheet";
 import { SkeletonList } from "../components/Skeleton";
-import { EmptyState, ErrorState, OfflineBanner } from "../components/States";
+import { EmptyState, ErrorState, NetworkBanner } from "../components/States";
 import { PAYMENT_STATUSES, StatusPill } from "../components/StatusPill";
 import { SuccessScreen } from "../components/SuccessScreen";
 import { Appear } from "../motion/Appear";
@@ -796,7 +796,8 @@ function StatesDemo() {
   const [broken, setBroken] = useState(false);
   return (
     <Section title="Состояния экрана" gap={space.md}>
-      <OfflineBanner updatedAt={`сегодня в 10:14`} />
+      <NetworkBanner mode="offline" updatedAt="10:14" />
+      <NetworkBanner mode="server" onRetry={() => {}} />
       <SkeletonList rows={2} />
       <EmptyState
         icon={Inbox}

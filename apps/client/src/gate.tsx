@@ -2,9 +2,12 @@
 // политика текущей версии не приняты (цикл 9) — на «Правила и обработка
 // данных»; личность на этом входе не подтверждена (D-079) — на «Подтвердите,
 // что это вы».
+import { space } from "@rasrochka/tokens";
+import { Screen, SkeletonList } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
 import { Redirect } from "expo-router";
 import type { ReactNode } from "react";
+import { View } from "react-native";
 import { identityQuery, legalQuery } from "./api/queries";
 import { useSignedIn } from "./auth";
 
@@ -13,7 +16,18 @@ export function BuyerGate({ children }: { children: ReactNode }) {
   const identity = useQuery({ ...identityQuery(), enabled: signedIn });
   const legal = useQuery({ ...legalQuery(), enabled: signedIn });
   if (!signedIn) return <Redirect href="/login" />;
-  if (identity.isPending || legal.isPending) return null;
+  // Пока проверяем — скелетон, а не пустой экран (разбор цикла 13: на медленной
+  // связи и при молчащем сервере главная была пустой). Ошибка — не держим:
+  // вкладки покажут «Нет сети» или «Сервер не отвечает» с «Повторить».
+  if (identity.isPending || legal.isPending) {
+    return (
+      <Screen testID="gate-loading">
+        <View style={{ marginTop: space.xxl }}>
+          <SkeletonList rows={4} />
+        </View>
+      </Screen>
+    );
+  }
   // Нет связи — не держим у дверей: спросим при следующем запуске.
   if (legal.data?.needed) return <Redirect href="/legal" />;
   // Нет связи на запуске — не выкидываем: вкладки покажут «Нет сети». По

@@ -112,6 +112,7 @@ export { default as UserRound } from "lucide-react-native/icons/user-round";
 export { default as UserSearch } from "lucide-react-native/icons/user-search";
 export { default as Users } from "lucide-react-native/icons/users";
 export { default as Wallet } from "lucide-react-native/icons/wallet";
+export { default as Wifi } from "lucide-react-native/icons/wifi";
 export { default as WifiOff } from "lucide-react-native/icons/wifi-off";
 export { default as X } from "lucide-react-native/icons/x";
 

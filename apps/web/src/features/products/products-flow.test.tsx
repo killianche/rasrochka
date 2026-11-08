@@ -229,7 +229,7 @@ describe("товары", () => {
     expect(screen.getByText(rub("Целые рубли, например 45 990"))).toBeInTheDocument();
     await user.clear(field);
     await user.type(field, "39990{Enter}");
-    expect(await screen.findByRole("alert")).toHaveTextContent(/связ/i);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/сети/i);
     expect(
       screen.getByRole("button", { name: rub("Цена 45 990 ₽, изменить") }),
     ).toBeInTheDocument();

@@ -6,6 +6,7 @@
 // говорит почему, а не показывает форму.
 
 import { isUnknownOutcome } from "@rasrochka/api-client";
+import { QueryView } from "@rasrochka/app-shell";
 import { HARDSHIP, HARDSHIP_REASON_CHOICES, hardshipNeedsText } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
@@ -31,7 +32,6 @@ import {
   type MyContract,
   sendHardship,
 } from "@/api/queries";
-import { QueryView } from "@/ui/query-view";
 
 const B = t.hardship.buyer;
 

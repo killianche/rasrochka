@@ -62,7 +62,13 @@ const buyerLogin: ReturnType<typeof contractFlow>["buyerLogin"] = (...args) =>
   flow.buyerLogin(...args);
 
 const accept = (token: string, id: string, amountKop: number, headers = key(), method = "cash") =>
-  call(token, "POST", `/v1/org/contracts/${id}/payments`, { amountKop, method }, headers);
+  call(
+    token,
+    "POST",
+    `/v1/org/contracts/${id}/payments`,
+    { amountKop, method, confirmUnusual: true },
+    headers,
+  );
 
 const contractRow = async (id: string) =>
   (

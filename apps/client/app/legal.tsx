@@ -2,6 +2,7 @@
 // версии текста — суть тремя строками, ссылки на полный текст на сайте и
 // «Принимаю». Версии — t.legal (packages/texts), запись — функцией базы.
 
+import { QueryView } from "@rasrochka/app-shell";
 import { formatDate, t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import { AppText, Button, Card, LinkButton, Screen, ScreenHeader } from "@rasrochka/ui-native";
@@ -10,7 +11,6 @@ import { useRouter } from "expo-router";
 import { Linking, View } from "react-native";
 import { acceptLegal, legalQuery } from "@/api/queries";
 import { siteUrl } from "@/api/session";
-import { QueryView } from "@/ui/query-view";
 
 const L = t.legal.accept;
 

@@ -1,16 +1,13 @@
 // Тексты: состояния экрана (загрузка, ошибка, нет сети), тема, ожидание.
 import { common } from "./common";
+import { network } from "./network";
 
 export const states = {
   loading: common.loadingShort,
   error: {
-    offline: "Нет связи",
+    /** Слова сети — t.network (одно понятие — один ключ, цикл 13). */
+    offline: network.offline,
     loadFailed: common.loadFailed,
-  },
-  offline: {
-    /** «Нет связи — показаны данные на 14:32» */
-    dataAt: (time: string) => `Нет связи — показаны данные на ${time}`,
-    noData: "Нет связи. Проверьте интернет",
   },
   theme: {
     system: "Как в системе",

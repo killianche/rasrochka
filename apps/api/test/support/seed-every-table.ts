@@ -87,6 +87,8 @@ export async function seedEveryTable(admin: pg.Pool): Promise<void> {
      insert into org_invites (id, org_id, phone, role, invited_by, expires_at) values ('${invite}', '${orgA}', '+79280009999', 'cashier', '${ownerA}', now() + interval '3 days');
      insert into audit_log (actor_user_id, actor_org_id, action, entity) values ('${ownerA}', '${orgA}', 'person.view_history', 'person');
      select set_config('app.client_stop_fn', '1', true);
-     insert into org_client_stops (org_id, person_id, reason, set_by) values ('${orgA}', '${clientPerson}', 'other', '${ownerA}');`,
+     insert into org_client_stops (org_id, person_id, reason, set_by) values ('${orgA}', '${clientPerson}', 'other', '${ownerA}');
+     insert into payment_rejections (org_id, amount, method, idempotency_key, received_by, device_recorded_at, code)
+       values ('${orgA}', 710000, 'cash', gen_random_uuid(), '${ownerA}', now(), 'RS412');`,
   );
 }

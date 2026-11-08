@@ -198,3 +198,22 @@ describe("выгрузка для бухгалтера (цикл 11)", () => {
     expect([...ORG_ACTIONS["cash.export"]].sort()).toEqual([...CASH.allStaffRoles].sort());
   });
 });
+
+describe("необычная сумма приёма (цикл 13)", () => {
+  it("ошибка на порядок — спросить; два платежа сразу — нет; нечего платить — нет", async () => {
+    const { unusualPaymentTimes } = await import("./payments");
+    expect(unusualPaymentTimes(7_100_000, 710_000)).toBe(10);
+    expect(unusualPaymentTimes(1_420_000, 710_000)).toBe(null);
+    expect(unusualPaymentTimes(2_130_000, 710_000)).toBe(null);
+    expect(unusualPaymentTimes(2_130_001, 710_000)).toBe(3);
+    expect(unusualPaymentTimes(5_000_000, 0)).toBe(null);
+  });
+});
+
+describe("сверка часов (цикл 13)", () => {
+  it("больше 5 минут в любую сторону — предупредить", async () => {
+    const { clockSkewTooBig } = await import("./offline");
+    expect(clockSkewTooBig(4 * 60_000)).toBe(false);
+    expect(clockSkewTooBig(-6 * 60_000)).toBe(true);
+  });
+});

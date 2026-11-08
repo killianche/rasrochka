@@ -89,6 +89,7 @@ const today = {
     staff: true,
   },
   disputes: [],
+  checks: [],
 };
 
 function card(over: { overdueDays?: number; requests?: unknown[]; status?: string } = {}) {

@@ -309,6 +309,13 @@
       "when": 1794098710462,
       "tag": "0043_cash_export_payoff_certificate",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1794112178705,
+      "tag": "0044_offline_payments_similar",
+      "breakpoints": true
     }
   ]
 }

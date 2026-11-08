@@ -1,4 +1,5 @@
 import * as api from "@rasrochka/api-client";
+import { t } from "@rasrochka/texts";
 import { onlineManager } from "@tanstack/react-query";
 import { act, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -51,6 +52,7 @@ describe("раскладка по ролям", () => {
         oldestPendingAt: null,
         weeks: [],
         disputes: [],
+        checks: [],
         broken: {
           adminStepFailed: 0,
           notificationsFailed: 0,
@@ -132,7 +134,7 @@ describe("состояния экрана", () => {
       .mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     const { user } = renderApp("/reports");
     expect(await screen.findByText("Не удалось загрузить")).toBeInTheDocument();
-    expect(screen.getByText("Сервер недоступен. Попробуйте через минуту")).toBeInTheDocument();
+    expect(screen.getByText(t.network.serverDown)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Повторить" }));
     expect(await screen.findByText("Раздел скоро появится")).toBeInTheDocument();
   });
@@ -144,7 +146,9 @@ describe("состояния экрана", () => {
     act(() => {
       onlineManager.setOnline(false);
     });
-    expect(await screen.findByText(/Нет связи — показаны данные на \d\d:\d\d/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Нет сети — показываем сохранённое, обновлено в \d\d:\d\d/),
+    ).toBeInTheDocument();
   });
 });
 

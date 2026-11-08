@@ -265,7 +265,7 @@ describe("«Рассрочки»", () => {
     const { default: Home } = await import("../app/(tabs)/index");
     sdk.listMyContracts.mockImplementation(offline);
     renderScreen(<Home />);
-    expect(await screen.findByText(t.native.offline.title)).toBeTruthy();
+    expect(await screen.findByText(t.network.offline)).toBeTruthy();
     expect(screen.getByRole("button", { name: t.common.retry })).toBeTruthy();
   });
 });
@@ -721,7 +721,7 @@ describe("«Удалить аккаунт» (1.22, D-089)", () => {
     const { default: Delete } = await import("../app/account/delete");
     sdk.getAccountDeletion.mockImplementation(offline);
     renderScreen(<Delete />);
-    expect(await screen.findByText(t.native.offline.title)).toBeTruthy();
+    expect(await screen.findByText(t.network.offline)).toBeTruthy();
     expect(screen.getByRole("button", { name: t.common.retry })).toBeTruthy();
   });
 });

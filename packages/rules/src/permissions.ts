@@ -92,6 +92,12 @@ export const ORG_ACTIONS = {
   "payments.reverse": TILL,
   /** Подтвердить или отклонить «клиент сообщил об оплате» (08 §4.3). */
   "payments.confirmClaim": TILL,
+  /**
+   * «Проверьте: два приёма» (D-092, цикл 13): решить по похожему приёму («Это
+   * разные платежи» с причиной) и по приёму без сети, который сервер не принял
+   * («Разобрался»). Сторно второго — обычное payments.reverse.
+   */
+  "payments.reviewSimilar": OWNER,
   /** Касса за день; всех сотрудников — CASH.allStaffRoles, остальным — своя строка. */
   "cash.view": EVERY,
   /**
@@ -158,6 +164,7 @@ export const ORG_ACTION_NEEDS = {
   // данные: приостановленный принимает платежи, но не сторнирует (ревью E1.5а, п. 9).
   "payments.reverse": "write",
   "payments.confirmClaim": "paymentsRecord",
+  "payments.reviewSimilar": "write",
   "cash.view": "read",
   "cash.export": "read",
   "today.view": "read",

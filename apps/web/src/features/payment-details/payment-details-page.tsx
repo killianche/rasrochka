@@ -18,7 +18,6 @@ import {
 } from "@/api/adapter";
 import { Page } from "@/components/page";
 import { ErrorState } from "@/components/states/error-state";
-import { OfflineBanner } from "@/components/states/offline-banner";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button } from "@/components/ui/button";
@@ -80,7 +79,6 @@ export function PaymentDetailsPage() {
         )
       ) : (
         <div className="flex flex-col gap-xl">
-          {query.isError ? <OfflineBanner dataUpdatedAt={query.dataUpdatedAt} /> : null}
           <PaymentDetailsForm state={query.data} />
         </div>
       )}

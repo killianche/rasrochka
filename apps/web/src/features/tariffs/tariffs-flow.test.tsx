@@ -149,7 +149,7 @@ describe("условия рассрочки", () => {
     await user.clear(six);
     await user.type(six, "21");
     await user.click(screen.getByRole("button", { name: "Сохранить" }));
-    expect(await screen.findByText(/Нет связи/)).toBeInTheDocument();
+    expect(await screen.findByText(/Нет сети/)).toBeInTheDocument();
     expect(six).toHaveValue("21");
   });
 

@@ -275,7 +275,7 @@ describe("деньги сходятся везде", () => {
       d.owner.orgToken,
       "POST",
       `/v1/org/contracts/${d.id}/payments`,
-      { amountKop: card.remainingKop, method: "cash" },
+      { amountKop: card.remainingKop, method: "cash", confirmUnusual: true },
       key(),
     );
     expect(res.statusCode, res.body).toBe(200);
@@ -291,7 +291,7 @@ describe("деньги сходятся везде", () => {
       d.owner.orgToken,
       "POST",
       `/v1/org/contracts/${d.id}/payments`,
-      { amountKop: card.schedule[0].amountKop, method: "cash" },
+      { amountKop: card.schedule[0].amountKop, method: "cash", confirmUnusual: true },
       key(),
     );
     expect(pay.statusCode, pay.body).toBe(200);
@@ -401,7 +401,7 @@ describe("деньги сходятся везде", () => {
         d.owner.orgToken,
         "POST",
         `/v1/org/contracts/${d.id}/payments`,
-        { amountKop: card.remainingKop, method: "cash" },
+        { amountKop: card.remainingKop, method: "cash", confirmUnusual: true },
         key(),
       );
       expect(res.statusCode, res.body).toBe(200);
@@ -484,7 +484,7 @@ describe("деньги сходятся везде", () => {
               d.owner.orgToken,
               "POST",
               `${base}/payments`,
-              { amountKop: amount, method: "cash" },
+              { amountKop: amount, method: "cash", confirmUnusual: true },
               key(),
             );
           } else if (o.k === "reverse") {

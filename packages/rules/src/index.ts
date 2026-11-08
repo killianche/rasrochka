@@ -7,6 +7,7 @@ export * from "./contracts";
 export * from "./hardship";
 export * from "./icons";
 export * from "./limits";
+export * from "./offline";
 export * from "./operations";
 export * from "./org-status";
 export * from "./payments";

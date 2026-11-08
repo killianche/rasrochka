@@ -4,6 +4,7 @@
 // повтор после обрыва связи не создадут второе сообщение.
 
 import { isUnknownOutcome } from "@rasrochka/api-client";
+import { QueryView } from "@rasrochka/app-shell";
 import { parseRubInput, rubInputText } from "@rasrochka/core";
 import { PAYMENTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
@@ -26,7 +27,6 @@ import { useMemo, useState } from "react";
 import { Image, View } from "react-native";
 import { contractQuery, invalidateMine, type MyContract, sendClaim } from "@/api/queries";
 import { businessToday, rub } from "@/format";
-import { QueryView } from "@/ui/query-view";
 
 const K = t.buyer.claim;
 type Method = (typeof PAYMENTS.claimMethods)[number];

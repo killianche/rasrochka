@@ -74,6 +74,7 @@ const actionPhrase = {
   "payments.accept": "принимать платежи",
   "payments.reverse": "сторнировать платежи",
   "payments.confirmClaim": "подтверждать «я оплатил»",
+  "payments.reviewSimilar": "решать по похожим приёмам",
   "cash.view": "смотреть кассу за день",
   "cash.export": "выгружать кассу за месяц для бухгалтера",
   "staff.manage": "управлять сотрудниками",

@@ -72,6 +72,7 @@ const today = (over: object = {}) => ({
     staff: true,
   },
   disputes: [],
+  checks: [],
   ...over,
 });
 
@@ -202,6 +203,36 @@ describe("«Сегодня» и приём", () => {
     };
     expect(call.body).toEqual({ amountKop: 710_000, method: "cash" });
     expect(call.headers["idempotency-key"]).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it("необычная сумма (цикл 13): сначала «Проверьте сумму», запрос — только после «Да, принять»", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "cashier" })));
+    vi.mocked(api.getToday).mockReturnValue(sdkOk(today()));
+    vi.mocked(api.acceptPayment).mockReturnValue(
+      sdkOk({
+        payment: payment(),
+        remainingKop: 1_000,
+        completed: false,
+        receiptSent: true,
+        receipt: "sent",
+        replay: false,
+      }),
+    );
+    const { user } = renderApp("/");
+    await user.click(await screen.findByRole("button", { name: /Принять 7\s100\s₽: Мурад А\./ }));
+    const dialog = await screen.findByRole("dialog");
+    const field = within(dialog).getByLabelText("Сумма, ₽");
+    await user.clear(field);
+    await user.type(field, "35000");
+    await user.click(within(dialog).getByRole("button", { name: /^Принять 35\s000\s₽$/ }));
+    expect(
+      await within(dialog).findByText(/в 4 раз больше, чем к оплате сейчас/),
+    ).toBeInTheDocument();
+    expect(api.acceptPayment).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole("button", { name: /^Да, принять 35\s000\s₽$/ }));
+    expect(await screen.findByText("Чек отправлен клиенту")).toBeInTheDocument();
+    const call = vi.mocked(api.acceptPayment).mock.calls[0]?.[0] as { body: unknown };
+    expect(call.body).toEqual({ amountKop: 3_500_000, method: "cash", confirmUnusual: true });
   });
 
   it("сумма больше остатка — ошибка у поля, запрос не уходит", async () => {

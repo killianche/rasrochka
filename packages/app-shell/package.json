@@ -1,0 +1,45 @@
+{
+  "name": "@rasrochka/app-shell",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Общее приложений покупателя и магазина (Expo): вход по коду, сессия и хранилище, состояния экрана и связь",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@rasrochka/api-client": "workspace:*",
+    "@rasrochka/offline": "workspace:*",
+    "@rasrochka/rules": "workspace:*",
+    "@rasrochka/texts": "workspace:*",
+    "@rasrochka/tokens": "workspace:*",
+    "@rasrochka/ui-native": "workspace:*"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.105.3",
+    "expo-router": "~58.0.29",
+    "expo-secure-store": "~58.0.2",
+    "react": "*",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@rasrochka/config": "workspace:*",
+    "@tanstack/react-query": "^5.105.3",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "jsdom": "^30.1.3",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-native": "catalog:",
+    "react-native-web": "~0.21.4",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -10,7 +10,7 @@ import { AppText } from "./AppText";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
 import { Illustration } from "./Illustration";
-import { CloudOff, type LucideIcon, WifiOff } from "./icons";
+import { CloudOff, type LucideIcon, Wifi, WifiOff } from "./icons";
 
 /** Иконка состояния в круге 56 на surface. */
 function StateIcon({ icon }: { icon: LucideIcon }) {
@@ -104,18 +104,35 @@ export function ErrorState({
   );
 }
 
-export interface OfflineBannerProps {
-  /** Когда данные обновлялись: «сегодня в 10:14». */
-  updatedAt?: string;
+export interface NetworkBannerProps {
+  /**
+   * offline — нет сети, показываем сохранённое; server — сервер не отвечает;
+   * back — связь появилась (на пару секунд). Решает screenNetwork (@rasrochka/offline).
+   */
+  mode: "offline" | "server" | "back";
+  /** Время данных на экране: «14:05». Нет — данных нет. */
+  updatedAt?: string | null;
+  onRetry?: () => void;
   style?: StyleProp<ViewStyle>;
 }
 
-/** Нет сети: экран показывает кэш и честно об этом говорит. */
-export function OfflineBanner({ updatedAt, style }: OfflineBannerProps) {
+/**
+ * Плашка связи (цикл 13): те же слова и та же логика, что у кабинета
+ * (t.network, screenNetwork). Экран под ней показывает сохранённое.
+ */
+export function NetworkBanner({ mode, updatedAt, onRetry, style }: NetworkBannerProps) {
   const { colors } = useTheme();
+  const text =
+    mode === "back"
+      ? t.network.back
+      : mode === "server"
+        ? t.network.serverDown
+        : updatedAt
+          ? t.network.saved(updatedAt)
+          : t.network.noData;
   return (
     <View
-      role="alert"
+      role={mode === "back" ? "status" : "alert"}
       aria-live="polite"
       style={[
         {
@@ -124,18 +141,24 @@ export function OfflineBanner({ updatedAt, style }: OfflineBannerProps) {
           gap: space.md,
           padding: space.md,
           borderRadius: radius.md,
-          backgroundColor: colors.surface,
+          backgroundColor: mode === "back" ? colors.brandSoft : colors.warningSoft,
         },
         style,
       ]}
     >
-      <Icon icon={WifiOff} tone="mute" />
-      <View style={{ flex: 1 }}>
-        <AppText variant="bodyStrong">{t.native.offline.title}</AppText>
-        <AppText variant="small" tone="mute">
-          {updatedAt ? t.native.offline.updatedAt(updatedAt) : t.native.offline.saved}
-        </AppText>
-      </View>
+      <Icon
+        icon={mode === "back" ? Wifi : mode === "server" ? CloudOff : WifiOff}
+        color={mode === "back" ? colors.brandSoftInk : colors.warningInk}
+      />
+      <AppText
+        variant="smallStrong"
+        style={{ flex: 1, color: mode === "back" ? colors.brandSoftInk : colors.warningInk }}
+      >
+        {text}
+      </AppText>
+      {onRetry && mode === "server" ? (
+        <Button title={t.network.retry} variant="soft" onPress={onRetry} />
+      ) : null}
     </View>
   );
 }

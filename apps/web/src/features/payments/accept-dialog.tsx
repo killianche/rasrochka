@@ -4,11 +4,12 @@
 // открытое окно: повторное нажатие или повтор после обрыва не создаст второй
 // платёж. Разнесение считает сервер ядром.
 import { formatRub } from "@rasrochka/core";
-import { PAYMENTS } from "@rasrochka/rules";
+import { PAYMENTS, unusualPaymentTimes } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { acceptContractPayment, type PaymentResult } from "@/api/adapter";
+import { ApiFailure } from "@/api/errors";
 import { ModalDialog } from "@/components/modal-dialog";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
@@ -40,18 +41,31 @@ export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClos
   const [text, setText] = useState(moneyText(initial));
   const [method, setMethod] = useState<string>(PAYMENTS.defaultMethod);
   const [tried, setTried] = useState(false);
+  // Необычная сумма (цикл 13): сначала «Проверьте сумму», второе нажатие — «Да, принять».
+  const [checking, setChecking] = useState<number | null>(null);
   const amount = parseMoneyKop(text);
+  const times = amount === null ? null : unusualPaymentTimes(amount, target.dueKop);
   const amountError =
     amount === null
       ? A.amountRequired
       : amount > target.remainingKop
         ? A.amountTooBig(formatRub(BigInt(target.remainingKop)))
         : null;
+  const confirmed = checking !== null && checking === amount;
   const accept = useMutation({
     mutationFn: () =>
-      acceptContractPayment(target.contractId, key, { amountKop: amount ?? 0, method }),
+      acceptContractPayment(target.contractId, key, {
+        amountKop: amount ?? 0,
+        method,
+        ...(confirmed ? { confirmUnusual: true } : {}),
+      }),
     onSuccess: () => invalidateMoney(queryClient, target.contractId),
-    onError: () => amountRef.current?.focus(),
+    onError: (error) => {
+      // Сервер счёл сумму необычной (график изменился, пока окно было открыто).
+      if (error instanceof ApiFailure && error.code === "payment.unusual_amount")
+        setChecking(amount);
+      amountRef.current?.focus();
+    },
   });
 
   if (accept.data) return <Done result={accept.data} onClose={onClose} />;
@@ -67,6 +81,10 @@ export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClos
             setTried(true);
             if (amountError !== null) {
               amountRef.current?.focus();
+              return;
+            }
+            if (times !== null && !confirmed) {
+              setChecking(amount);
               return;
             }
             accept.mutate();
@@ -144,11 +162,35 @@ export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClos
               ))}
             </div>
           </fieldset>
-          {accept.error ? <FormAlert>{moneyErrorText(accept.error)}</FormAlert> : null}
+          {confirmed && times !== null ? (
+            <FormAlert>
+              {A.unusual(formatRub(BigInt(amount ?? 0)), times, formatRub(BigInt(target.dueKop)))}
+            </FormAlert>
+          ) : null}
+          {accept.error &&
+          !(
+            accept.error instanceof ApiFailure && accept.error.code === "payment.unusual_amount"
+          ) ? (
+            <FormAlert>{moneyErrorText(accept.error)}</FormAlert>
+          ) : null}
           <div className="flex flex-col-reverse gap-sm sm:flex-row sm:justify-end">
-            <Button type="button" variant="ghost" onClick={onClose}>
-              {t.common.cancel}
-            </Button>
+            {confirmed ? (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setChecking(null);
+                  amountRef.current?.focus();
+                  amountRef.current?.select();
+                }}
+              >
+                {A.fixAmount}
+              </Button>
+            ) : (
+              <Button type="button" variant="ghost" onClick={onClose}>
+                {t.common.cancel}
+              </Button>
+            )}
             <Button
               type="submit"
               disabled={accept.isPending}
@@ -157,7 +199,9 @@ export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClos
               {accept.isPending ? <Spinner /> : null}
               {accept.isPending
                 ? A.sending
-                : retryLabel(accept.error, A.submit(formatRub(BigInt(amount ?? 0))))}
+                : confirmed
+                  ? A.unusualConfirm(formatRub(BigInt(amount ?? 0)))
+                  : retryLabel(accept.error, A.submit(formatRub(BigInt(amount ?? 0))))}
             </Button>
           </div>
         </form>

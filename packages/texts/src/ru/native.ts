@@ -24,11 +24,6 @@ export const native = {
     title: common.loadFailed,
     text: "Проверьте интернет и попробуйте ещё раз",
   },
-  offline: {
-    title: "Нет сети",
-    updatedAt: (at: string) => `Показаны данные, обновлённые ${at}`,
-    saved: "Показаны сохранённые данные",
-  },
   /** Статусы платежа и договора — StatusPill. */
   status: status.schedule,
   /** То же строчными — для диктора в строке графика. */

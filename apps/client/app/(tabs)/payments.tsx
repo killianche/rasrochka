@@ -1,6 +1,7 @@
 // «Платежи» (08 §1.2): по всем магазинам — просроченные сверху, сегодня,
 // ближайшие, история (принятые, на проверке, не найденные, отменённые).
 
+import { QueryView } from "@rasrochka/app-shell";
 import { t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import {
@@ -18,7 +19,6 @@ import { View } from "react-native";
 import { type MyPayments, paymentsQuery } from "@/api/queries";
 import { businessToday, day, rub, rubSpoken } from "@/format";
 import { PaymentRow } from "@/ui/payment-row";
-import { QueryView } from "@/ui/query-view";
 import { useNobody } from "@/use-mine";
 
 const F = t.buyer.feed;

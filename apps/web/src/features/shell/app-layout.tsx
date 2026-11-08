@@ -9,7 +9,7 @@ import { type Me, meQueryOptions, selectOrg, signOut } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { session } from "@/api/session";
 import { ErrorState } from "@/components/states/error-state";
-import { OfflineBanner } from "@/components/states/offline-banner";
+import { NetworkBanner } from "@/components/states/network-banner";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { TotpScreen } from "@/features/auth/totp-screen";
 import { InviteGate } from "@/features/staff/invites-gate";
@@ -53,7 +53,7 @@ export function AppLayout() {
       {/* Приглашение в магазин (E1.8) — раньше выбора магазина и регистрации. */}
       <InviteGate me={data}>
         <OrgGate me={data}>
-          <Frame sidebar={<Sidebar />} dataUpdatedAt={me.dataUpdatedAt}>
+          <Frame sidebar={<Sidebar />}>
             <PendingOrgNotice />
             <Outlet />
           </Frame>
@@ -63,15 +63,7 @@ export function AppLayout() {
   );
 }
 
-function Frame({
-  sidebar,
-  children,
-  dataUpdatedAt,
-}: {
-  sidebar: React.ReactNode;
-  children: React.ReactNode;
-  dataUpdatedAt?: number;
-}) {
+function Frame({ sidebar, children }: { sidebar: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="min-h-dvh bg-canvas text-ink lg:grid lg:grid-cols-[var(--spacing-sidebar)_minmax(0,1fr)]">
       {/* Первой в документе — «к содержимому»: клавиатура не проходит меню каждый раз
@@ -90,7 +82,7 @@ function Frame({
       >
         {/* Широкий экран (мастер договора: шаги, форма, итог) отмечен data-wide. */}
         <div className="flex w-full max-w-content flex-col gap-xl has-[[data-wide]]:max-w-wide">
-          <OfflineBanner {...(dataUpdatedAt === undefined ? {} : { dataUpdatedAt })} />
+          <NetworkBanner />
           {children}
         </div>
       </main>

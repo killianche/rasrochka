@@ -6,6 +6,7 @@
 // «К оплате сейчас» с пилюлей и одной кнопкой (как на главной); товары, цены,
 // документы — в «Подробнее»: не пропали, а не мозолят глаз; что делал магазин — на виду.
 
+import { QueryView } from "@rasrochka/app-shell";
 import { type ContractVisualState, paymentDots } from "@rasrochka/core";
 import { HARDSHIP, PAYOFF_CERTIFICATE } from "@rasrochka/rules";
 import { formatDateTime, t } from "@rasrochka/texts";
@@ -40,7 +41,6 @@ import {
 import { apiBaseUrl } from "@/api/session";
 import { day, rub } from "@/format";
 import { PaymentRow } from "@/ui/payment-row";
-import { QueryView } from "@/ui/query-view";
 
 const C = t.buyer.contract;
 

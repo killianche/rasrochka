@@ -19,6 +19,18 @@ export const openOf = (r: InstallmentRow): bigint => r.amount - r.paid - (r.waiv
 export const remainingOf = (rows: readonly InstallmentRow[]): bigint =>
   rows.reduce((s, r) => s + openOf(r), 0n);
 
+/**
+ * «К оплате сейчас» (как у покупателя и в «Сегодня»): всё неоплаченное со
+ * сроком по сегодня включительно; если такого нет — ближайший платёж. Порог
+ * необычной суммы приёма (PAYMENTS.unusualDueMultiple) считается от неё.
+ */
+export function dueNowOf(rows: readonly InstallmentRow[], today: string): bigint {
+  const due = rows.filter((r) => r.due <= today).reduce((s, r) => s + openOf(r), 0n);
+  if (due > 0n) return due;
+  const next = rows.find((r) => openOf(r) > 0n);
+  return next === undefined ? 0n : openOf(next);
+}
+
 /** «С конца»: сначала первый неоплаченный (текущий или просроченный), затем с конца графика. */
 function fromEnd(rows: InstallmentRow[]): InstallmentRow[] {
   const first = rows.findIndex((r) => openOf(r) > 0n);

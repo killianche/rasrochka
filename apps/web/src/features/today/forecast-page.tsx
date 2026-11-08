@@ -14,7 +14,6 @@ import { Bars } from "@/components/charts/bars";
 import { ClientMark } from "@/components/client-mark";
 import { Page } from "@/components/page";
 import { ErrorState } from "@/components/states/error-state";
-import { OfflineBanner } from "@/components/states/offline-banner";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { buttonVariants } from "@/components/ui/button";
@@ -83,7 +82,6 @@ function Forecast() {
     <Page title={F.pageTitle}>
       <div data-wide className="flex flex-col gap-xl">
         {back}
-        {q.isError ? <OfflineBanner dataUpdatedAt={q.dataUpdatedAt} /> : null}
         <p className="text-small text-mute">{F.note}</p>
         <section className="flex flex-col gap-lg rounded-lg bg-surface p-lg">
           <ChoiceChips

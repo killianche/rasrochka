@@ -351,7 +351,7 @@ Dynamic Type до AX5.
 `MaterialCard` (§2.3), `ListRow` (одна или две строки, фото или иконка),
 `Badge`, `StatusPill` (§2.4), `Input` (56 pt), `SearchField`, `Sheet`,
 `ProductPhoto` (§5), `Initials`, `Icon` (Lucide), `Skeleton`, `EmptyState`,
-`ErrorState`, `OfflineBanner`, `ScreenHeader`, `AppErrorBoundary`; с цикла 12 —
+`ErrorState`, `NetworkBanner` (цикл 13: нет сети / сервер не отвечает / связь появилась — те же слова `t.network` и логика `screenNetwork`, что у плашки кабинета), `ScreenHeader`, `AppErrorBoundary`; с цикла 12 —
 `Details`, `SuccessScreen`, `Illustration`, `MoneyHero` (§7.0).
 
 Структура, контрактные тесты и правила качества — из xtrud; внешний вид — по
@@ -376,7 +376,7 @@ Dynamic Type до AX5.
 | `QRCodeView` / `QRScanner` | QR клиента в его приложении / сканер в бизнес-приложении |
 | `OtpInput` | Ввод кода (автозаполнение из SMS на iOS и Android) |
 | `EvidencePicker` | Прикрепить скриншот перевода / фото документа |
-| `SyncBadge` | «Не отправлено» у платежа из офлайн-очереди; «Отправлено» после синхронизации |
+| `SyncBadge` → `StatusPill` | Цикл 13: «ждёт отправки» и «не отправлено: причина» у платежа из очереди отправки — пилюлей (`t.network.pending` / `failed`); после отправки пилюля пропадает |
 
 ## 8. Шаблоны экранов
 

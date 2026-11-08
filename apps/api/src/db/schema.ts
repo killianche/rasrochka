@@ -574,4 +574,12 @@ export const payments = pgTable("payments", {
   kind: text("kind", { enum: ["regular", "down_payment"] })
     .notNull()
     .default("regular"),
+  // Приём без сети (0044, D-092): телефон, на котором приняли.
+  deviceId: uuid("device_id"),
+  // Похожий приём (D-092): тот же договор, сумма и день — владелец проверит.
+  similarTo: uuid("similar_to"),
+  similarStatus: text("similar_status", { enum: ["open", "different"] }),
+  similarNote: text("similar_note"),
+  similarBy: uuid("similar_by"),
+  similarAt: tstz("similar_at"),
 }).enableRLS();

@@ -168,3 +168,39 @@ describe("заголовки запроса (E1.4)", () => {
     expect(seen).toEqual([key]);
   });
 });
+
+describe("предел ожидания (разбор цикла 13: сервер молчит — не вечная загрузка)", () => {
+  it("сервер не ответил за предел — «Сервер недоступен», а не вечное ожидание", async () => {
+    const hang = (async (input: Request) =>
+      new Promise<Response>((_, reject) => {
+        input.signal.addEventListener("abort", () => reject(input.signal.reason));
+      })) as typeof fetch;
+    configureApiClient({
+      baseUrl: "https://api.test",
+      getAccessToken: () => "good",
+      refreshAccessToken: async () => null,
+      fetch: hang,
+      timeoutMs: { read: 30, write: 30 },
+    });
+    const { unwrap } = await import("./errors");
+    const failure = await unwrap(getMe({ throwOnError: false })).catch((e: unknown) => e);
+    expect(failure).toMatchObject({ kind: "unavailable" });
+  });
+
+  it("отмена снаружи прерывает запрос", async () => {
+    const { withTimeout } = await import("./configure");
+    let aborted = false;
+    const base = (async (input: Request) =>
+      new Promise<Response>((_, reject) => {
+        input.signal.addEventListener("abort", () => {
+          aborted = true;
+          reject(new DOMException("aborted", "AbortError"));
+        });
+      })) as typeof fetch;
+    const outer = new AbortController();
+    const call = withTimeout(base, 10_000)(new Request("https://x.test", { signal: outer.signal }));
+    outer.abort();
+    await expect(call).rejects.toBeTruthy();
+    expect(aborted).toBe(true);
+  });
+});

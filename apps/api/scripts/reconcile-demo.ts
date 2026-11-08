@@ -439,7 +439,7 @@ async function main() {
       tokens.owner,
       "POST",
       `/org/contracts/${id}/payments`,
-      { amountKop, method: "cash" },
+      { amountKop, method: "cash", confirmUnusual: true },
       idem(),
     );
   async function operation(id: string, path: string, body: Json) {

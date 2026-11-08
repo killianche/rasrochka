@@ -1069,7 +1069,8 @@ async function seedFurnitureContracts(token: string, db: pg.Client) {
   await call(
     "POST",
     `/org/contracts/${closed.id}/payments`,
-    { amountKop: card.remainingKop, method: "cash" },
+    // Весь остаток сразу — необычная сумма (цикл 13): кассир подтвердил.
+    { amountKop: card.remainingKop, method: "cash", confirmUnusual: true },
     token,
     { "idempotency-key": crypto.randomUUID() },
   );

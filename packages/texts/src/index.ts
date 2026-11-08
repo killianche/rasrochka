@@ -19,6 +19,7 @@ import { hardship } from "./ru/hardship";
 import { imports } from "./ru/imports";
 import { legal } from "./ru/legal";
 import { native } from "./ru/native";
+import { network } from "./ru/network";
 import { operations } from "./ru/operations";
 import { org } from "./ru/org";
 import { paymentDetails } from "./ru/paymentDetails";
@@ -58,6 +59,7 @@ export const ru = {
   phonePhoto,
   tariffs,
   states,
+  network,
   status,
   clients,
   contracts,

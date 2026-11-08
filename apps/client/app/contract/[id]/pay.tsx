@@ -2,6 +2,7 @@
 // перевод по номеру (СБП), на карту, наличными в магазине — с «Скопировать»,
 // комментарий к переводу «А-000001, Фамилия». Главное — «Я оплатил».
 
+import { QueryView } from "@rasrochka/app-shell";
 import { formatPhoneE164, t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import { AppText, Button, Card, CopyField, Screen, ScreenHeader } from "@rasrochka/ui-native";
@@ -11,7 +12,6 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
 import { contractQuery, type MyContract } from "@/api/queries";
 import { day, rub } from "@/format";
-import { QueryView } from "@/ui/query-view";
 
 const P = t.buyer.pay;
 

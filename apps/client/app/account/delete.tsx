@@ -5,6 +5,7 @@
 // один на экран: обрыв связи после отправки не удалит «второй раз», ответ тот же.
 // Сотрудник магазина удалить вход отсюда не может — экран говорит почему.
 
+import { QueryView } from "@rasrochka/app-shell";
 import { formatRub } from "@rasrochka/core";
 import { ACCOUNT_DELETION } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
@@ -25,7 +26,6 @@ import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { type DeletionInfo, deleteAccount, deletionQuery, startDeletion } from "@/api/queries";
 import { signOut } from "@/api/session";
-import { QueryView } from "@/ui/query-view";
 
 const A = t.account;
 

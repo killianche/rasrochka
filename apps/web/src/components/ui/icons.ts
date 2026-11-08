@@ -95,6 +95,7 @@ import {
   Users,
   UserX,
   Wallet,
+  Wifi,
   WifiOff,
   X,
 } from "lucide-react";
@@ -188,6 +189,7 @@ export {
   Users,
   UserX,
   Wallet,
+  Wifi,
   WifiOff,
   X,
 };

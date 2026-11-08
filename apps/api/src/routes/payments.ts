@@ -27,11 +27,13 @@ import {
   orgMembersResponseSchema,
   type PaymentDto,
   paymentAcceptBodySchema,
+  paymentCheckBodySchema,
   paymentClaimBodySchema,
   paymentClaimDecideBodySchema,
   paymentClaimResponseSchema,
   paymentIdParamsSchema,
   paymentListResponseSchema,
+  paymentRejectionParamsSchema,
   paymentResultSchema,
   paymentReverseBodySchema,
   todayResponseSchema,
@@ -40,6 +42,7 @@ import {
   type AllocationOrder,
   allocate,
   CoreError,
+  dueNowOf,
   formatRub,
   type InstallmentRow,
   replayPayments,
@@ -50,10 +53,13 @@ import {
   CASH,
   COLLECTIONS,
   type ContractStatus,
+  canOrg,
   collectionOrder,
   findForbiddenWords,
+  OFFLINE,
   PAYMENTS,
   type ReverseReason,
+  unusualPaymentTimes,
 } from "@rasrochka/rules";
 import { formatDate, formatTime, t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
@@ -106,7 +112,26 @@ const DB_ERRORS: Record<string, () => ApiError> = {
   RSP07: clientContractNotFound,
   RSP08: () => new ApiError(429, "payment.claim_too_often", P.claimTooOften),
   RSP13: () => new ApiError(409, "payment.contract_closed", P.contractClosed),
+  RSP09: () => new ApiError(422, "payment.device_time_future", P.deviceTimeFuture),
+  RSP10: () =>
+    new ApiError(422, "payment.device_time_old", P.deviceTimeOld(OFFLINE.acceptMaxAgeHours / 24)),
 };
+
+/**
+ * Отказы приёма без сети, которые записываются владельцу (D-092): деньги у
+ * кассира, сервер их не принял — договор закрыт другим приёмом, больше
+ * остатка, договора нет, пролежал слишком долго. Сеть и 5xx сюда не входят:
+ * телефон повторит.
+ */
+const OFFLINE_REJECT_STATES = new Set([
+  "RS412",
+  "RSP02",
+  "RSP03",
+  "RSP09",
+  "RSP10",
+  "RS404",
+  "contract.not_found",
+]);
 
 function rethrow(error: unknown): never {
   if (error instanceof ApiError) throw error;
@@ -327,6 +352,7 @@ const PAYMENT_SELECT = sql`
   select p.id, p.contract_id, p.amount, p.paid_on, p.method, p.source, p.status, p.kind,
          p.created_at, p.received_by, u.display_name as received_by_name, p.comment,
          p.reject_reason, p.reversed_at, p.reversal_code, p.reversal_reason,
+         p.device_recorded_at, p.similar_to, p.similar_status,
          p.evidence_file_id is not null as has_evidence, public.app_business_day(p.confirmed_at) as confirmed_day,
          (select c.status from public.contracts c where c.id = p.contract_id) as contract_status,
          coalesce((select jsonb_agg(jsonb_build_object('seq', i.seq, 'amountKop', a.amount) order by i.seq)
@@ -358,6 +384,9 @@ function toPayment(auth: RequestAuth, r: Json): PaymentDto {
       amountKop: num(a.amountKop),
     })),
     canReverse: canReverse(auth, r),
+    deviceAt: r.device_recorded_at ? iso(r.device_recorded_at) : null,
+    similarTo: str(r.similar_to),
+    similarStatus: (r.similar_status as PaymentDto["similarStatus"]) ?? null,
   };
 }
 
@@ -412,6 +441,39 @@ async function contractState(tx: DbTx, contractId: string): Promise<ContractStat
  * Замок договора в этой транзакции — до чтения графика: параллельные операции
  * одного договора идут по очереди, разнесение и чек — по свежим данным.
  */
+/** «Проверьте» (D-092): открытые похожие приёмы и непринятые приёмы без сети (функция базы). */
+async function loadChecks(tx: DbTx) {
+  const { rows } = await tx.execute<{ j: { similar: Json[]; rejected: Json[] } }>(
+    sql`select public.org_today_checks() as j`,
+  );
+  const j = rows[0]?.j ?? { similar: [], rejected: [] };
+  const client = (r: Json) =>
+    r.lastName ? { lastName: String(r.lastName), firstName: String(r.firstName) } : null;
+  const common = (r: Json) => ({
+    id: String(r.id),
+    contractId: str(r.contractId),
+    number: str(r.number),
+    client: client(r),
+    amountKop: num(r.amount),
+  });
+  return [
+    ...j.rejected.map((r) => ({
+      kind: "rejected" as const,
+      ...common(r),
+      first: null,
+      second: { by: str(r.by2), at: iso(r.at2), offline: true },
+      code: str(r.code),
+    })),
+    ...j.similar.map((r) => ({
+      kind: "similar" as const,
+      ...common(r),
+      first: { by: str(r.by1), at: iso(r.at1), offline: Boolean(r.off1) },
+      second: { by: str(r.by2), at: iso(r.at2), offline: Boolean(r.off2) },
+      code: null,
+    })),
+  ];
+}
+
 async function lockContract(tx: DbTx, contractId: string | null, paymentId: string | null) {
   const { rows } = await tx.execute<{ id: string }>(
     sql`select public.payment_lock(${contractId}::uuid, ${paymentId}::uuid) as id`,
@@ -576,6 +638,8 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
         staffOf(authOf(request));
         const key = idempotencyKey(request);
         const amount = BigInt(request.body.amountKop);
+        const deviceAt = request.body.deviceAt ?? null;
+        const deviceId = request.body.deviceId ?? null;
         // Две разные оплаты одного договора одновременно: вторая считала
         // разнесение до первой — база откажет (RSP01), считаем ещё раз.
         for (let attempt = 0; ; attempt += 1) {
@@ -583,6 +647,22 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             const out = await request.withRls(async (tx) => {
               await lockContract(tx, request.params.id, null);
               const state = await contractState(tx, request.params.id);
+              // Необычная сумма (цикл 13, разбор Б): без подтверждения — 409.
+              // Повтор с тем же ключом не проверяем: график уже другой.
+              if (request.body.confirmUnusual !== true && state.status === "active") {
+                const { rows: seen } = await tx.execute(
+                  sql`select 1 from public.payments where idempotency_key = ${key}::uuid`,
+                );
+                const due = dueNowOf(state.rows, businessToday());
+                const times = unusualPaymentTimes(Number(amount), Number(due));
+                if (seen.length === 0 && times !== null) {
+                  throw new ApiError(
+                    409,
+                    "payment.unusual_amount",
+                    P.unusualAmount(times, formatRub(due)),
+                  );
+                }
+              }
               const allocations =
                 state.status === "active" && amount <= state.remaining
                   ? allocationsFor(state, amount)
@@ -590,7 +670,8 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
               const { rows } = await tx.execute<{ r: Json }>(
                 sql`select public.payment_accept(${state.id}::uuid, ${amount}, ${request.body.method},
                       ${key}::uuid, ${JSON.stringify(allocations)}::jsonb,
-                      ${request.body.comment ?? null}, ${receiptText(state, amount)}) as r`,
+                      ${request.body.comment ?? null}, ${receiptText(state, amount)},
+                      ${deviceAt}::timestamptz, ${deviceId}::uuid) as r`,
               );
               return rows[0]?.r ?? {};
             });
@@ -600,6 +681,17 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             });
           } catch (error) {
             if (attempt === 0 && sqlState(error) === "RSP01") continue;
+            // Приём без сети не принят по делу — записать владельцу, не терять молча (D-092).
+            const state = sqlState(error) ?? (error instanceof ApiError ? error.code : "");
+            if (deviceAt !== null && OFFLINE_REJECT_STATES.has(state ?? "")) {
+              await request
+                .withRls((tx) =>
+                  tx.execute(sql`select public.payment_rejection_record(${request.params.id}::uuid,
+                    ${amount}, ${request.body.method}, ${key}::uuid, ${deviceAt}::timestamptz,
+                    ${deviceId}::uuid, ${state}) as id`),
+                )
+                .catch(() => undefined);
+            }
             rethrow(error);
           }
         }
@@ -681,6 +773,60 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
           notificationId: str(out.notificationId),
           replay: Boolean(out.replay),
         });
+      },
+    );
+
+    org.post(
+      "/org/payments/:paymentId/similar",
+      {
+        config: { action: "payments.reviewSimilar" },
+        schema: {
+          operationId: "resolveSimilarPayment",
+          tags: ["payments"],
+          summary:
+            "«Это разные платежи» (D-092): похожий приём — настоящий, с причиной; «Сторно второго» — обычное сторно",
+          security: BEARER,
+          params: paymentIdParamsSchema,
+          body: paymentCheckBodySchema,
+          response: { 204: z.null(), ...errors },
+        },
+      },
+      async (request, reply) => {
+        staffOf(authOf(request));
+        await request
+          .withRls((tx) =>
+            tx.execute(sql`select public.payment_similar_resolve(${request.params.paymentId}::uuid,
+                             ${request.body.note})`),
+          )
+          .catch(rethrow);
+        return reply.code(204).send(null);
+      },
+    );
+
+    org.post(
+      "/org/payment-rejections/:id/resolve",
+      {
+        config: { action: "payments.reviewSimilar" },
+        schema: {
+          operationId: "resolvePaymentRejection",
+          tags: ["payments"],
+          summary:
+            "«Разобрался» (D-092): приём без сети, который сервер не принял, — деньги вернули клиенту или внесли иначе",
+          security: BEARER,
+          params: paymentRejectionParamsSchema,
+          body: paymentCheckBodySchema,
+          response: { 204: z.null(), ...errors },
+        },
+      },
+      async (request, reply) => {
+        staffOf(authOf(request));
+        await request
+          .withRls((tx) =>
+            tx.execute(sql`select public.payment_rejection_resolve(${request.params.id}::uuid,
+                             ${request.body.note})`),
+          )
+          .catch(rethrow);
+        return reply.code(204).send(null);
       },
     );
 
@@ -879,6 +1025,8 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             sql`select public.org_today_disputes() as j`,
           );
           const disputes = disputeRows[0]?.j ?? [];
+          // «Проверьте» (D-092): похожие приёмы и приёмы без сети, которые сервер не принял.
+          const checks = canOrg(staff.role, "payments.reviewSimilar") ? await loadChecks(tx) : [];
           // Мини-график (цикл 10): пришло по дням — подтверждённые, без сторно; своя касса — свои.
           const own = allStaff ? null : staff.userId;
           const { rows: dayRows } = await tx.execute<{ d: string; amount: string | number }>(sql`
@@ -895,6 +1043,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             amountKop: num(r.amount),
           }));
           return {
+            checks,
             days: sparkDays.slice(COLLECTIONS.sparkDays),
             previousDays: sparkDays.slice(0, COLLECTIONS.sparkDays),
             disputes: disputes.map((d) => ({

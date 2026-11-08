@@ -4812,7 +4812,10 @@ export const zListContractPaymentsResponse = z.object({
             seq: z.int().check(z.gte(1), z.lte(9007199254740991)),
             amountKop: z.int().check(z.gte(0), z.lte(9007199254740991))
         })),
-        canReverse: z.boolean()
+        canReverse: z.boolean(),
+        deviceAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+        similarTo: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+        similarStatus: z.nullable(z.enum(['open', 'different']))
     }))
 });
 
@@ -4824,7 +4827,10 @@ export const zAcceptPaymentBody = z.object({
         'bank_transfer',
         'terminal'
     ]),
-    comment: z.nullish(z.string().check(z.maxLength(300)))
+    comment: z.nullish(z.string().check(z.maxLength(300))),
+    confirmUnusual: z.optional(z.boolean()),
+    deviceAt: z.optional(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+    deviceId: z.optional(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)))
 });
 
 export const zAcceptPaymentPath = z.object({
@@ -4873,7 +4879,10 @@ export const zAcceptPaymentResponse = z.object({
             seq: z.int().check(z.gte(1), z.lte(9007199254740991)),
             amountKop: z.int().check(z.gte(0), z.lte(9007199254740991))
         })),
-        canReverse: z.boolean()
+        canReverse: z.boolean(),
+        deviceAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+        similarTo: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+        similarStatus: z.nullable(z.enum(['open', 'different']))
     }),
     remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     completed: z.boolean(),
@@ -4944,7 +4953,10 @@ export const zReversePaymentResponse = z.object({
             seq: z.int().check(z.gte(1), z.lte(9007199254740991)),
             amountKop: z.int().check(z.gte(0), z.lte(9007199254740991))
         })),
-        canReverse: z.boolean()
+        canReverse: z.boolean(),
+        deviceAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+        similarTo: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+        similarStatus: z.nullable(z.enum(['open', 'different']))
     }),
     remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     completed: z.boolean(),
@@ -4957,6 +4969,32 @@ export const zReversePaymentResponse = z.object({
     ]),
     replay: z.boolean()
 });
+
+export const zResolveSimilarPaymentBody = z.object({
+    note: z.string().check(z.minLength(1), z.maxLength(500))
+});
+
+export const zResolveSimilarPaymentPath = z.object({
+    paymentId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zResolveSimilarPaymentResponse = z.void();
+
+export const zResolvePaymentRejectionBody = z.object({
+    note: z.string().check(z.minLength(1), z.maxLength(500))
+});
+
+export const zResolvePaymentRejectionPath = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zResolvePaymentRejectionResponse = z.void();
 
 export const zDecidePaymentClaimBody = z.object({
     decision: z.enum(['confirm', 'reject']),
@@ -5009,7 +5047,10 @@ export const zDecidePaymentClaimResponse = z.object({
             seq: z.int().check(z.gte(1), z.lte(9007199254740991)),
             amountKop: z.int().check(z.gte(0), z.lte(9007199254740991))
         })),
-        canReverse: z.boolean()
+        canReverse: z.boolean(),
+        deviceAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+        similarTo: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+        similarStatus: z.nullable(z.enum(['open', 'different']))
     }),
     remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     completed: z.boolean(),
@@ -5048,6 +5089,28 @@ export const zListOrgMembersResponse = z.object({
  */
 export const zGetTodayResponse = z.object({
     date: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+    checks: z.array(z.object({
+        kind: z.enum(['similar', 'rejected']),
+        id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        contractId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+        number: z.nullable(z.string()),
+        client: z.nullable(z.object({
+            lastName: z.string(),
+            firstName: z.string()
+        })),
+        amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        first: z.nullable(z.object({
+            by: z.nullable(z.string()),
+            at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+            offline: z.boolean()
+        })),
+        second: z.object({
+            by: z.nullable(z.string()),
+            at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+            offline: z.boolean()
+        }),
+        code: z.nullable(z.string())
+    })),
     claims: z.array(z.object({
         paymentId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
         contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),

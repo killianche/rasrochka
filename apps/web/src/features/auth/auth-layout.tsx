@@ -1,7 +1,7 @@
 // Рамка экранов входа: название слева сверху, тема справа, форма — узкой
 // колонкой по центру на canvas. Ничего лишнего: одно действие на экран (09 §1).
 import type { ReactNode } from "react";
-import { OfflineBanner } from "@/components/states/offline-banner";
+import { NetworkBanner } from "@/components/states/network-banner";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { Wordmark } from "@/components/wordmark";
 
@@ -14,7 +14,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       </header>
       <main className="flex flex-1 items-center justify-center px-lg pt-xl pb-xxxl">
         <div className="flex w-full max-w-form flex-col gap-xl">
-          <OfflineBanner />
+          <NetworkBanner />
           {children}
         </div>
       </main>

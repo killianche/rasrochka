@@ -17,6 +17,7 @@ import {
   HARDSHIP_REASONS,
 } from "./hardship";
 import { ADMIN_STEP, CLIENTS, PERSON_LOOKUP, PRODUCTS, REGISTRATION, REVIEW } from "./limits";
+import { OFFLINE } from "./offline";
 import { CONTRACT_OPS, OPERATION_ACTION, OPERATION_REASONS } from "./operations";
 import { ORG_STATUS_RULES } from "./org-status";
 import { CASH, PAYMENTS, PAYOFF_CERTIFICATE } from "./payments";
@@ -38,6 +39,7 @@ export function sqlRules() {
     review: REVIEW,
     contracts: CONTRACTS,
     payments: PAYMENTS,
+    offline: OFFLINE,
     cash: CASH,
     payoffCertificate: PAYOFF_CERTIFICATE,
     client: CLIENT,

@@ -8,6 +8,7 @@
 // платить» — тихой ссылкой, «Осталось всего» — тихой строкой. Договор на
 // подтверждение — второй карточкой с тихой кнопкой: залитая кнопка на экране одна.
 
+import { QueryView } from "@rasrochka/app-shell";
 import { CLIENT } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
@@ -32,7 +33,6 @@ import { useState } from "react";
 import { View } from "react-native";
 import { contractsQuery, type MyContractRow, type MyContracts } from "@/api/queries";
 import { day, rub } from "@/format";
-import { QueryView } from "@/ui/query-view";
 import { useNobody } from "@/use-mine";
 
 const H = t.buyer.home;

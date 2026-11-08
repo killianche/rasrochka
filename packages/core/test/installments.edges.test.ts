@@ -537,3 +537,19 @@ describe("checkDumChr2026: сетка и тексты", () => {
     expect(() => checkDumChr2026({ price: -1n, markup: 100n, termMonths: 3 })).toThrow(/Цена/);
   });
 });
+
+describe("к оплате сейчас (цикл 13)", () => {
+  const row = (seq: number, due: string, amount: bigint, paid = 0n) => ({ seq, due, amount, paid });
+  it("просроченное и сегодняшнее — вместе; нет такого — ближайший; всё оплачено — 0", async () => {
+    const { dueNowOf } = await import("../src");
+    const rows = [
+      row(1, "2026-10-01", 1000n, 1000n),
+      row(2, "2026-11-01", 1000n, 300n),
+      row(3, "2026-11-08", 1000n),
+      row(4, "2026-12-01", 1000n),
+    ];
+    expect(dueNowOf(rows, "2026-11-08")).toBe(1700n);
+    expect(dueNowOf(rows, "2026-10-15")).toBe(700n);
+    expect(dueNowOf([row(1, "2026-10-01", 10n, 10n)], "2026-11-08")).toBe(0n);
+  });
+});

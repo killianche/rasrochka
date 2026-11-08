@@ -12,6 +12,7 @@ export {
 export {
   type AllocateResult,
   allocate,
+  dueNowOf,
   openOf,
   type ReplayPayment,
   type ReplayResult,

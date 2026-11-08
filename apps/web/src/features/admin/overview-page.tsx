@@ -16,7 +16,6 @@ import { StatTile } from "@/components/charts/stat-tile";
 import { Page } from "@/components/page";
 import { ShowMoreButton, useShowMore } from "@/components/show-more";
 import { ErrorState } from "@/components/states/error-state";
-import { OfflineBanner } from "@/components/states/offline-banner";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { ChevronRight } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
@@ -41,7 +40,6 @@ export function AdminOverviewPage() {
         )
       ) : (
         <div data-wide className="flex flex-col gap-xxl">
-          {overview.isError ? <OfflineBanner dataUpdatedAt={overview.dataUpdatedAt} /> : null}
           <Decisions data={data} />
           <Numbers data={data} />
           <div className="grid grid-cols-1 gap-xl lg:grid-cols-2 lg:items-start">

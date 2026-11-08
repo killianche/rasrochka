@@ -9638,6 +9638,9 @@ export type ListContractPaymentsResponses = {
                 amountKop: number;
             }>;
             canReverse: boolean;
+            deviceAt: string | null;
+            similarTo: string | null;
+            similarStatus: 'open' | 'different' | null;
         }>;
     };
 };
@@ -9649,6 +9652,9 @@ export type AcceptPaymentData = {
         amountKop: number;
         method: 'cash' | 'card_transfer' | 'bank_transfer' | 'terminal';
         comment?: string | null;
+        confirmUnusual?: boolean;
+        deviceAt?: string;
+        deviceId?: string;
     };
     path: {
         id: string;
@@ -9770,6 +9776,9 @@ export type AcceptPaymentResponses = {
                 amountKop: number;
             }>;
             canReverse: boolean;
+            deviceAt: string | null;
+            similarTo: string | null;
+            similarStatus: 'open' | 'different' | null;
         };
         remainingKop: number;
         completed: boolean;
@@ -9906,6 +9915,9 @@ export type ReversePaymentResponses = {
                 amountKop: number;
             }>;
             canReverse: boolean;
+            deviceAt: string | null;
+            similarTo: string | null;
+            similarStatus: 'open' | 'different' | null;
         };
         remainingKop: number;
         completed: boolean;
@@ -9916,6 +9928,216 @@ export type ReversePaymentResponses = {
 };
 
 export type ReversePaymentResponse = ReversePaymentResponses[keyof ReversePaymentResponses];
+
+export type ResolveSimilarPaymentData = {
+    body: {
+        note: string;
+    };
+    path: {
+        paymentId: string;
+    };
+    query?: never;
+    url: '/v1/org/payments/{paymentId}/similar';
+};
+
+export type ResolveSimilarPaymentErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ResolveSimilarPaymentError = ResolveSimilarPaymentErrors[keyof ResolveSimilarPaymentErrors];
+
+export type ResolveSimilarPaymentResponses = {
+    /**
+     * Default Response
+     */
+    204: void;
+};
+
+export type ResolveSimilarPaymentResponse = ResolveSimilarPaymentResponses[keyof ResolveSimilarPaymentResponses];
+
+export type ResolvePaymentRejectionData = {
+    body: {
+        note: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/payment-rejections/{id}/resolve';
+};
+
+export type ResolvePaymentRejectionErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ResolvePaymentRejectionError = ResolvePaymentRejectionErrors[keyof ResolvePaymentRejectionErrors];
+
+export type ResolvePaymentRejectionResponses = {
+    /**
+     * Default Response
+     */
+    204: void;
+};
+
+export type ResolvePaymentRejectionResponse = ResolvePaymentRejectionResponses[keyof ResolvePaymentRejectionResponses];
 
 export type DecidePaymentClaimData = {
     body: {
@@ -10042,6 +10264,9 @@ export type DecidePaymentClaimResponses = {
                 amountKop: number;
             }>;
             canReverse: boolean;
+            deviceAt: string | null;
+            similarTo: string | null;
+            similarStatus: 'open' | 'different' | null;
         };
         remainingKop: number;
         completed: boolean;
@@ -10359,6 +10584,28 @@ export type GetTodayResponses = {
      */
     200: {
         date: string;
+        checks: Array<{
+            kind: 'similar' | 'rejected';
+            id: string;
+            contractId: string | null;
+            number: string | null;
+            client: {
+                lastName: string;
+                firstName: string;
+            } | null;
+            amountKop: number;
+            first: {
+                by: string | null;
+                at: string;
+                offline: boolean;
+            } | null;
+            second: {
+                by: string | null;
+                at: string;
+                offline: boolean;
+            };
+            code: string | null;
+        }>;
         claims: Array<{
             paymentId: string;
             contractId: string;

@@ -69,6 +69,7 @@ describe("проверка магазинов", () => {
         oldestPendingAt: null,
         weeks: [],
         disputes: [],
+        checks: [],
         broken: {
           adminStepFailed: 0,
           notificationsFailed: 0,

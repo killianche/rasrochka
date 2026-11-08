@@ -39,6 +39,15 @@ export const PAYMENTS = {
    * со скидкой — отдельная операция (04 §7.1).
    */
   overNextAllowed: true,
+  /**
+   * Необычная сумма (разбор цикла 13, Б: кассир принял 55 430 ₽ вместо 9 300 ₽ и
+   * закрыл договор без вопроса). Больше стольких «к оплате сейчас» — кассир
+   * подтверждает сумму ещё раз; сервер без подтверждения отвечает 409
+   * payment.unusual_amount (то же для приложения и прямого вызова API).
+   * Три — чтобы двойной платёж («за этот и следующий месяц») проходил без вопроса,
+   * а ошибка на порядок (7 100 → 71 000) — нет. «Не спрашивать» — Infinity.
+   */
+  unusualDueMultiple: 3,
   reverse: {
     /** Кто отменяет любой платёж договора, в любой день. */
     anyRoles: ["owner"] as readonly OrgRole[],
@@ -75,6 +84,16 @@ export const PAYMENTS = {
   claimsPerContractDay: 5,
   claimsPendingPerContract: 3,
 } as const;
+
+/**
+ * Необычная ли сумма приёма: во сколько раз больше «к оплате сейчас» (округлено
+ * вниз) или null — обычная. Нечего платить сейчас (dueKop = 0) — не спрашиваем:
+ * это досрочный платёж, его потолок — остаток.
+ */
+export function unusualPaymentTimes(amountKop: number, dueKop: number): number | null {
+  if (dueKop <= 0 || amountKop <= dueKop * PAYMENTS.unusualDueMultiple) return null;
+  return Math.floor(amountKop / dueKop);
+}
 
 export const CASH = {
   /** Кто видит кассу всех сотрудников; остальные — только свою строку (03 §2). */

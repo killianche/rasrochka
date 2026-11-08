@@ -6,6 +6,7 @@
 // этих условий; «Это не я» — причина магазину, договор не подтверждается.
 
 import { isUnknownOutcome } from "@rasrochka/api-client";
+import { QueryView } from "@rasrochka/app-shell";
 import { formatShareBp } from "@rasrochka/core";
 import { CLIENT, CONTRACTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
@@ -40,7 +41,6 @@ import {
 } from "@/api/queries";
 import { apiBaseUrl } from "@/api/session";
 import { rub } from "@/format";
-import { QueryView } from "@/ui/query-view";
 import { scheduleItems } from "@/ui/schedule";
 
 const F = t.buyer.confirm;

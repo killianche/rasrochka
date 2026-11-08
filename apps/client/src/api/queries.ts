@@ -156,11 +156,15 @@ export function invalidateMine(client: QueryClient): void {
 export function createQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
+      // networkMode "always" (как кабинет): без сети запрос сразу падает с «Нет сети»
+      // и экран показывает это, а не вечный скелетон «на паузе» (разбор цикла 13).
       queries: {
+        networkMode: "always",
         staleTime: 30_000,
         // Нет сети — не долбим сервер: экран покажет «Нет сети» и «Повторить».
         retry: (count, error) => count < 2 && (error as { kind?: string }).kind === "unavailable",
       },
+      mutations: { networkMode: "always", retry: false },
     },
   });
 }

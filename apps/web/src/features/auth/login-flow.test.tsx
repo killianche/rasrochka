@@ -152,7 +152,7 @@ describe("вход по коду", () => {
     vi.mocked(api.startOtp).mockReturnValue(sdkOffline());
     const { user } = renderApp("/login");
     await requestCode(user);
-    expect(await screen.findByRole("alert")).toHaveTextContent("Нет связи");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Нет сети");
   });
 
   it("сервер недоступен (502 от прокси) — «Сервер недоступен»", async () => {
@@ -189,6 +189,7 @@ describe("вход по коду", () => {
         oldestPendingAt: null,
         weeks: [],
         disputes: [],
+        checks: [],
         broken: {
           adminStepFailed: 0,
           notificationsFailed: 0,

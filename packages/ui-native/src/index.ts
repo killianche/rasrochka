@@ -61,8 +61,8 @@ export {
   type EmptyStateProps,
   ErrorState,
   type ErrorStateProps,
-  OfflineBanner,
-  type OfflineBannerProps,
+  NetworkBanner,
+  type NetworkBannerProps,
 } from "./components/States";
 export {
   lookOf,
