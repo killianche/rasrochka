@@ -20,7 +20,6 @@ import { type Collections, collectionsQueryOptions } from "@/api/adapter";
 import { AgingBar } from "@/components/charts/aging-bar";
 import { type BarItem, Bars } from "@/components/charts/bars";
 import { ErrorState } from "@/components/states/error-state";
-import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const T = t.today;
@@ -89,19 +88,17 @@ function ForecastGlance({ data }: { data: Collections }) {
   const total = items.reduce((s, i) => s + i.amountKop, 0);
   return (
     <section aria-label={F.title} className="flex flex-col gap-md rounded-lg bg-surface p-lg">
-      {/* Заголовок и «Подробнее» — строкой, подпись — под ними во всю ширину:
-          на 390 px ссылка не сжимает заголовок в две строки (снимки цикла 11). */}
+      {/* Вся строка заголовка — ссылка «Придёт по графику ›» (как заголовок раздела
+          в iOS): на 390 px заголовок и «Подробнее» рядом не помещались (снимки цикла 11). */}
       <div className="flex flex-col gap-xxs">
-        <div className="flex items-center justify-between gap-md">
+        <Link
+          to={FORECAST_PATH}
+          className="-my-xs flex min-h-touch items-center justify-between gap-md rounded-md outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        >
           <h2 className="min-w-0 text-heading">{F.title}</h2>
-          <Link
-            to={FORECAST_PATH}
-            className={buttonVariants({ variant: "link", className: "min-h-touch shrink-0 px-0" })}
-          >
-            {t.common.details}
-            <ChevronRight className="size-icon-md" aria-hidden="true" />
-          </Link>
-        </div>
+          <span className="sr-only">{t.common.details}</span>
+          <ChevronRight className="size-icon-md shrink-0 text-mute" aria-hidden="true" />
+        </Link>
         <p className="text-small text-mute tabular">{`${F.glance(items.length)} · ${rub(total)}`}</p>
       </div>
       <Bars

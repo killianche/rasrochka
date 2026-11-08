@@ -75,7 +75,11 @@ export function Bars({
             />
           )}
         </span>
-        <span className="truncate text-caption text-mute" aria-hidden="true">
+        {/* Дата — в ширину столбика: «22 нояб.» в узкой колонке переносится, а не слипается. */}
+        <span
+          className="w-full text-center text-caption leading-tight text-mute"
+          aria-hidden="true"
+        >
           {item.label}
         </span>
       </>
