@@ -98,7 +98,12 @@ with sync_playwright() as p:
             if scheme == "light":
                 # Текст 200 %: кабинет — корневой размер (всё в rem), приложение — крупный шрифт кита.
                 if base == K:
-                    page.evaluate("document.documentElement.style.fontSize = '200%'")
+                    # До загрузки: иначе мобильный Chrome на мгновение перестройки
+                    # уменьшает масштаб и так и остаётся (ложная «прокрутка вбок»).
+                    page.add_init_script(
+                        "document.addEventListener('DOMContentLoaded', () => "
+                        "{ document.documentElement.style.fontSize = '200%'; })")
+                    page.reload(wait_until="networkidle")
                 else:
                     page.evaluate("localStorage.setItem('rasrochka.client.largeText', '1')")
                     page.reload(wait_until="networkidle")
