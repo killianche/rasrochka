@@ -1,0 +1,136 @@
+{
+  "1_accept_then_reverse": {
+    "accept": {
+      "status": 200
+    },
+    "payment": "76b986da-bb0a-47c6-8114-5f82a0b59875",
+    "reverse": {
+      "status": 200
+    }
+  },
+  "2_wrong_contract": {
+    "accept": {
+      "status": 200
+    }
+  },
+  "3_amount_x10": {
+    "next_due": 930000,
+    "remaining": 5543000,
+    "sent": 5543000,
+    "accept": {
+      "status": 200
+    }
+  },
+  "4_two_staff_same_due": {
+    "first": {
+      "status": 200
+    },
+    "second": {
+      "status": 200
+    },
+    "payments_today": "4"
+  },
+  "5_seller_forgive": {
+    "status": 403,
+    "code": "org.role_forbidden",
+    "message": "Прощать долг может только владелец"
+  },
+  "5_seller_return_partial": {
+    "status": 403,
+    "code": "org.role_forbidden",
+    "message": "Оформлять возврат товара может только владелец"
+  },
+  "6_stop_client": {
+    "person": "ba23e0d5-7609-489a-bb67-dd986de55c93"
+  },
+  "6_seller_creates_for_stop": {
+    "status": 400,
+    "code": "contract.term_invalid",
+    "message": "Первый взнос должен быть от 1 000 ₽ до 9 000 ₽"
+  },
+  "6_seller_override_reason": {
+    "status": 400,
+    "code": "contract.term_invalid",
+    "message": "Первый взнос должен быть от 1 000 ₽ до 9 000 ₽"
+  },
+  "7_viewer": {
+    "accept": {
+      "status": 403,
+      "code": "org.role_forbidden",
+      "message": "Принимать платежи могут владелец, продавец и кассир"
+    },
+    "reverse": {
+      "status": 403,
+      "code": "org.role_forbidden",
+      "message": "Сторнировать платежи могут владелец, продавец и кассир"
+    },
+    "forgive": {
+      "status": 403,
+      "code": "org.role_forbidden",
+      "message": "Прощать долг может только владелец"
+    },
+    "create_contract": {
+      "status": 403,
+      "code": "org.role_forbidden",
+      "message": "Оформлять договоры могут владелец и продавец"
+    },
+    "cash": {
+      "status": 200
+    }
+  },
+  "8_disabled_staff": {
+    "disable": {
+      "status": 200
+    },
+    "accept_with_old_token": {
+      "status": 403,
+      "code": "auth.org_forbidden",
+      "message": "Вы больше не работаете в этом магазине"
+    },
+    "read": {
+      "status": 403,
+      "code": "auth.org_forbidden",
+      "message": "Вы больше не работаете в этом магазине"
+    }
+  },
+  "audit": [
+    "staff.disable · user · {\"to\": \"disabled\", \"from\": \"active\", \"role\": \"cashier\"}"
+  ],
+  "cash_owner": {
+    "date": "2026-11-08",
+    "onlyOwn": false,
+    "totalKop": 13362100,
+    "count": 18,
+    "reversedKop": 100000,
+    "reversedCount": 1,
+    "netKop": 13262100,
+    "byMethod": [
+      {
+        "method": "cash",
+        "amountKop": 12762100,
+        "count": 17
+      },
+      {
+        "method": "card_transfer",
+        "amountKop": 600000,
+        "count": 1
+      }
+    ],
+    "byStaff": [
+      {
+        "userId": "f79a558e-f65a-45f5-a40d-6c2f79f0a6e6",
+        "name": "Ибрагим Мальсагов",
+        "role": "owner",
+        "amountKop": 6809100,
+        "count": 13
+      },
+      {
+        "userId": "4f91e3e9-37e1-46f3-bced-a4e3da6d34a7",
+        "name": "Хадижат Белхароева",
+        "role": "cashier",
+        "amountKop": 6553000,
+        "count": 5
+      }
+    ]
+  }
+}

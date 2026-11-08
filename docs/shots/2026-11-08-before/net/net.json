@@ -1,0 +1,597 @@
+{
+  "cab-today": {
+    "offline_cached": {
+      "url": "/today",
+      "banners": [
+        "Нет связи — показаны данные на 07:37"
+      ],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Нет связи — показаны данные на 07:37 Сегодня, 8 ноября Сегодня по графику Сегодня пришло 114 122 ₽, ждём ещё 14 100 ₽ пришло 114 122 ₽ ждём ещё 14 100 ₽ Просрочено сейчас 290 900 ₽ 19 договоров Пришло за 14 дней 387 494 "
+    },
+    "offline_new_section": {
+      "url": "/%D0%9A%D0%BB%D0%B8%D0%B5%D0%BD%D1%82%D1%8B",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо Такой страницы нет Проверьте адрес или вернитесь на главную. На главную"
+    },
+    "back_online": {
+      "url": "/%D0%9A%D0%BB%D0%B8%D0%B5%D0%BD%D1%82%D1%8B",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо Такой страницы нет Проверьте адрес или вернитесь на главную. На главную"
+    },
+    "server_500": {
+      "url": "/today",
+      "banners": [],
+      "skeleton": false,
+      "retry": true,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Сегодня Не удалось загрузить Сервер недоступен. Попробуйте через минуту Повторить"
+    },
+    "server_429": {
+      "url": "/today",
+      "banners": [],
+      "skeleton": false,
+      "retry": true,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Сегодня Не удалось загрузить test Повторить"
+    },
+    "server_hang": {
+      "url": "/today",
+      "banners": [],
+      "skeleton": true,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Сегодня"
+    },
+    "slow_1_5s": {
+      "url": "/today",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Сегодня, 8 ноября Сегодня по графику Сегодня пришло 114 122 ₽, ждём ещё 14 100 ₽ пришло 114 122 ₽ ждём ещё 14 100 ₽ Просрочено сейчас 290 900 ₽ 19 договоров Пришло за 14 дней 387 494 ₽ +4 % к прошлым двум неделям · пункт"
+    },
+    "slow_idle_s": 2.6,
+    "slow_end": {
+      "url": "/today",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Сегодня, 8 ноября Сегодня по графику Сегодня пришло 114 122 ₽, ждём ещё 14 100 ₽ пришло 114 122 ₽ ждём ещё 14 100 ₽ Просрочено сейчас 290 900 ₽ 19 договоров Пришло за 14 дней 387 494 ₽ +4 % к прошлым двум неделям · пункт"
+    },
+    "page_errors": []
+  },
+  "cab-clients": {
+    "offline_cached": {
+      "url": "/clients",
+      "banners": [
+        "Нет связи — показаны данные на 07:39"
+      ],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Нет связи — показаны данные на 07:39 Клиенты Добавить клиента Буква Все 100 А 76 Б 10 В 9 Н 5 ■ Не оформлять 1 Сначала трудные Что значат буквы: А — легко, Б — бывают задержки, В — тяжело, Н — истории ещё нет, ■ — не офо"
+    },
+    "offline_new_section": {
+      "url": "/contracts",
+      "banners": [
+        "Нет связи — показаны данные на 07:39"
+      ],
+      "skeleton": false,
+      "retry": true,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Нет связи — показаны данные на 07:39 Договоры Фильтры Новый договор Нет связи Нет связи. Проверьте интернет и повторите Повторить"
+    },
+    "back_online": {
+      "url": "/contracts",
+      "banners": [],
+      "skeleton": false,
+      "retry": true,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Договоры Фильтры Новый договор Нет связи Нет связи. Проверьте интернет и повторите Повторить"
+    },
+    "server_500": {
+      "url": "/clients",
+      "banners": [],
+      "skeleton": false,
+      "retry": true,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Клиенты Добавить клиента Не удалось загрузить Сервер недоступен. Попробуйте через минуту Повторить"
+    },
+    "server_429": {
+      "url": "/clients",
+      "banners": [],
+      "skeleton": false,
+      "retry": true,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Клиенты Добавить клиента Не удалось загрузить test Повторить"
+    },
+    "server_hang": {
+      "url": "/clients",
+      "banners": [],
+      "skeleton": true,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Клиенты Добавить клиента"
+    },
+    "slow_1_5s": {
+      "url": "/clients",
+      "banners": [],
+      "skeleton": true,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Клиенты Добавить клиента"
+    },
+    "slow_idle_s": 2.5,
+    "slow_end": {
+      "url": "/clients",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Клиенты Добавить клиента Буква Все 100 А 76 Б 10 В 9 Н 5 ■ Не оформлять 1 Сначала трудные Что значат буквы: А — легко, Б — бывают задержки, В — тяжело, Н — истории ещё нет, ■ — не оформлять 100 клиентов МХ Матиева Хава А"
+    },
+    "page_errors": []
+  },
+  "cab-contract": {
+    "offline_cached": {
+      "url": "/contracts/e0b16036-cbeb-47a5-9b3f-c45504c7e7aa",
+      "banners": [
+        "Нет связи — показаны данные на 07:40"
+      ],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Нет связи — показаны данные на 07:40 Договоры Договор А-000008 Действует Евлоева Зарема Ахмедовна В · +7 (938) 000-01-02 Осталось 50414 рублей 50 414 ₽ Просрочка 15 000 ₽ Следующий платёж 30 ноября 2026 г. · 9 000 ₽ Прин"
+    },
+    "offline_new_section": {
+      "url": "/contracts/%D0%9A%D0%B0%D1%81%D1%81%D0%B0",
+      "banners": [
+        "Нет связи — показаны данные на 07:40"
+      ],
+      "skeleton": false,
+      "retry": true,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Нет связи — показаны данные на 07:40 Не удалось загрузить Сервер недоступен. Попробуйте через минуту Повторить"
+    },
+    "back_online": {
+      "url": "/contracts/%D0%9A%D0%B0%D1%81%D1%81%D0%B0",
+      "banners": [],
+      "skeleton": false,
+      "retry": true,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Не удалось загрузить Сервер недоступен. Попробуйте через минуту Повторить"
+    },
+    "server_500": {
+      "url": "/contracts/e0b16036-cbeb-47a5-9b3f-c45504c7e7aa",
+      "banners": [],
+      "skeleton": false,
+      "retry": true,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Не удалось загрузить Сервер недоступен. Попробуйте через минуту Повторить"
+    },
+    "server_429": {
+      "url": "/contracts/e0b16036-cbeb-47a5-9b3f-c45504c7e7aa",
+      "banners": [],
+      "skeleton": false,
+      "retry": true,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Не удалось загрузить test Повторить"
+    },
+    "server_hang": {
+      "url": "/contracts/e0b16036-cbeb-47a5-9b3f-c45504c7e7aa",
+      "banners": [],
+      "skeleton": true,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": ""
+    },
+    "slow_1_5s": {
+      "url": "/contracts/e0b16036-cbeb-47a5-9b3f-c45504c7e7aa",
+      "banners": [],
+      "skeleton": true,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": ""
+    },
+    "slow_idle_s": 3.7,
+    "slow_end": {
+      "url": "/contracts/e0b16036-cbeb-47a5-9b3f-c45504c7e7aa",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Договоры Договор А-000008 Действует Евлоева Зарема Ахмедовна В · +7 (938) 000-01-02 Осталось 50414 рублей 50 414 ₽ Просрочка 15 000 ₽ Следующий платёж 30 ноября 2026 г. · 9 000 ₽ Принять платёж Ещё Оплачено 0 из 6 платеж"
+    },
+    "page_errors": []
+  },
+  "cab-cash": {
+    "offline_cached": {
+      "url": "/cash",
+      "banners": [
+        "Нет связи — показаны данные на 07:41"
+      ],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Нет связи — показаны данные на 07:41 Касса · 8 ноября Воскресенье, 8 ноября Выгрузить за месяц Итог дня 114 122 ₽ принято: 13 платежей на 114 122 ₽ По способам Наличные 72 450 ₽ Перевод по номеру или на карту 41 672 ₽ По"
+    },
+    "offline_new_section": {
+      "url": "/today",
+      "banners": [
+        "Нет связи — показаны данные на 07:41"
+      ],
+      "skeleton": false,
+      "retry": true,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Нет связи — показаны данные на 07:41 Сегодня Нет связи Нет связи. Проверьте интернет и повторите Повторить"
+    },
+    "back_online": {
+      "url": "/today",
+      "banners": [],
+      "skeleton": false,
+      "retry": true,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Сегодня Нет связи Нет связи. Проверьте интернет и повторите Повторить"
+    },
+    "server_500": {
+      "url": "/cash",
+      "banners": [],
+      "skeleton": false,
+      "retry": true,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Касса за день Не удалось загрузить Сервер недоступен. Попробуйте через минуту Повторить"
+    },
+    "server_429": {
+      "url": "/cash",
+      "banners": [],
+      "skeleton": false,
+      "retry": true,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Касса за день Не удалось загрузить test Повторить"
+    },
+    "server_hang": {
+      "url": "/cash",
+      "banners": [],
+      "skeleton": true,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Касса за день"
+    },
+    "slow_1_5s": {
+      "url": "/cash",
+      "banners": [],
+      "skeleton": true,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Касса за день"
+    },
+    "slow_idle_s": 2.7,
+    "slow_end": {
+      "url": "/cash",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Касса · 8 ноября Воскресенье, 8 ноября Выгрузить за месяц Итог дня 114 122 ₽ принято: 13 платежей на 114 122 ₽ По способам Наличные 72 450 ₽ Перевод по номеру или на карту 41 672 ₽ По сотрудникам Ильяс Картоев Продавец 6"
+    },
+    "page_errors": []
+  },
+  "buyer-home": {
+    "offline_cached": {
+      "url": "/",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо Рассрочки К оплате сейчас 15 000 ₽ 15 000 ₽ Просрочка · 40 дней Осталось всего 50 414 ₽ · Электроника Назрань Сумма долга не изменится. Оплатите, как сможете, или позвоните в магаз"
+    },
+    "back_online": {
+      "url": "/",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо Рассрочки К оплате сейчас 15 000 ₽ 15 000 ₽ Просрочка · 40 дней Осталось всего 50 414 ₽ · Электроника Назрань Сумма долга не изменится. Оплатите, как сможете, или позвоните в магаз"
+    },
+    "server_500": {
+      "url": "/",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо"
+    },
+    "server_429": {
+      "url": "/",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо"
+    },
+    "server_hang": {
+      "url": "/",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо"
+    },
+    "slow_1_5s": {
+      "url": "/",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо Рассрочки К оплате сейчас 15 000 ₽ 15 000 ₽ Просрочка · 40 дней Осталось всего 50 414 ₽ · Электроника Назрань Сумма долга не изменится. Оплатите, как сможете, или позвоните в магаз"
+    },
+    "slow_idle_s": 2.1,
+    "slow_end": {
+      "url": "/",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо Рассрочки К оплате сейчас 15 000 ₽ 15 000 ₽ Просрочка · 40 дней Осталось всего 50 414 ₽ · Электроника Назрань Сумма долга не изменится. Оплатите, как сможете, или позвоните в магаз"
+    },
+    "page_errors": []
+  },
+  "buyer-contract": {
+    "offline_cached": {
+      "url": "/contract/e0b16036-cbeb-47a5-9b3f-c45504c7e7aa",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо Рассрочки Apple iPhone 13 128 ГБ, белый Электроника Назрань · А-000008 Действует К оплате сейчас 15 000 ₽ 15 000 ₽ Просрочка · 40 дней Сумма долга не изменится. Оплатите, как сможе"
+    },
+    "back_online": {
+      "url": "/contract/e0b16036-cbeb-47a5-9b3f-c45504c7e7aa",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо Рассрочки Apple iPhone 13 128 ГБ, белый Электроника Назрань · А-000008 Действует К оплате сейчас 15 000 ₽ 15 000 ₽ Просрочка · 40 дней Сумма долга не изменится. Оплатите, как сможе"
+    },
+    "server_500": {
+      "url": "/contract/e0b16036-cbeb-47a5-9b3f-c45504c7e7aa",
+      "banners": [
+        "Не удалось загрузить\nСервер недоступен. Попробуйте через минуту\nПовторить"
+      ],
+      "skeleton": false,
+      "retry": true,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо Рассрочки Не удалось загрузить Сервер недоступен. Попробуйте через минуту Повторить"
+    },
+    "server_429": {
+      "url": "/contract/e0b16036-cbeb-47a5-9b3f-c45504c7e7aa",
+      "banners": [
+        "Не удалось загрузить\ntest\nПовторить"
+      ],
+      "skeleton": false,
+      "retry": true,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо Рассрочки Не удалось загрузить test Повторить"
+    },
+    "server_hang": {
+      "url": "/contract/e0b16036-cbeb-47a5-9b3f-c45504c7e7aa",
+      "banners": [],
+      "skeleton": true,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо Рассрочки"
+    },
+    "slow_1_5s": {
+      "url": "/contract/e0b16036-cbeb-47a5-9b3f-c45504c7e7aa",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо Рассрочки Apple iPhone 13 128 ГБ, белый Электроника Назрань · А-000008 Действует К оплате сейчас 15 000 ₽ 15 000 ₽ Просрочка · 40 дней Сумма долга не изменится. Оплатите, как сможе"
+    },
+    "slow_idle_s": 2.2,
+    "slow_end": {
+      "url": "/contract/e0b16036-cbeb-47a5-9b3f-c45504c7e7aa",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо Рассрочки Apple iPhone 13 128 ГБ, белый Электроника Назрань · А-000008 Действует К оплате сейчас 15 000 ₽ 15 000 ₽ Просрочка · 40 дней Сумма долга не изменится. Оплатите, как сможе"
+    },
+    "page_errors": []
+  },
+  "cab-sign": {
+    "draft": "c73d299a-62a9-4ddc-98e8-48b582a8727a",
+    "before": {
+      "url": "/contracts/new",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Шаг 5 из 8 Договор А-000005 Проверка Покажите клиенту итог и график. После отправки на подтверждение условия не меняются. Покупатель Котиев Ислам Магомедович Товары Apple iPhone 13 128 ГБ, белый 52 990 ₽ Поручители Без п"
+    },
+    "offline": {
+      "url": "/contracts/new",
+      "banners": [
+        "Нет связи — показаны данные на 07:44",
+        "Нет сети: шаг не сохранится. Проверьте связь и нажмите «Повторить»."
+      ],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Нет связи — показаны данные на 07:44 Шаг 5 из 8 Договор А-000005 Нет сети: шаг не сохранится. Проверьте связь и нажмите «Повторить». Проверка Покажите клиенту итог и график. После отправки на подтверждение условия не мен"
+    },
+    "pressed": null,
+    "after_press": {
+      "url": "/contracts/new",
+      "banners": [
+        "Нет связи — показаны данные на 07:44",
+        "Нет сети: шаг не сохранится. Проверьте связь и нажмите «Повторить»."
+      ],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Нет связи — показаны данные на 07:44 Шаг 5 из 8 Договор А-000005 Нет сети: шаг не сохранится. Проверьте связь и нажмите «Повторить». Проверка Покажите клиенту итог и график. После отправки на подтверждение условия не мен"
+    },
+    "back_online": {
+      "url": "/contracts/new",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "Шаг 5 из 8 Договор А-000005 Проверка Покажите клиенту итог и график. После отправки на подтверждение условия не меняются. Покупатель Котиев Ислам Магомедович Товары Apple iPhone 13 128 ГБ, белый 52 990 ₽ Поручители Без п"
+    },
+    "errors": []
+  },
+  "money-offline": {
+    "amount_before": "3 700",
+    "amount_after_error": "3 700",
+    "dialog_offline": "Принять платёж Дзейтов Ахмед · А-000004 Очередной платёж 3 700 ₽ · осталось 22 166 ₽ Сумма, ₽ Можно больше очередного платежа, но не больше остатка 22 166 ₽ Платёж 3 700 ₽ Весь остаток 22 166 ₽ Способ Наличные Перевод по номеру или на карту Перевод на счёт Терминал Не знаем, дошло ли до сервера: свя",
+    "button_when_back": "Повторить",
+    "after_retry": "Принято Платёж принят 3 700 ₽ · Осталось 18 466 ₽ Чек отправлен клиенту Готово",
+    "payments_added": 1,
+    "keys": [
+      "500871de-13e9-4a50-bf17-3a7a47818fa7",
+      "500871de-13e9-4a50-bf17-3a7a47818fa7"
+    ],
+    "errors": []
+  },
+  "money-lost-response": {
+    "dialog_after_loss": "Принять платёж Дзейтов Ахмед · А-000004 Очередной платёж 3 700 ₽ · осталось 18 466 ₽ Сумма, ₽ Можно больше очередного платежа, но не больше остатка 18 466 ₽ Платёж 3 700 ₽ Весь остаток 18 466 ₽ Способ Наличные Перевод по номеру или на карту Перевод на счёт Терминал Не знаем, дошло ли до сервера: свя",
+    "after_retry": "Принято Платёж принят 3 700 ₽ · Осталось 14 766 ₽ Чек отправлен клиенту Готово",
+    "payments_added": 1,
+    "keys": [
+      "9fae3ddb-6bf8-43c0-8704-81c046fae80a",
+      "9fae3ddb-6bf8-43c0-8704-81c046fae80a"
+    ],
+    "same_key": true,
+    "errors": []
+  },
+  "money-double-tap": {
+    "posts": 1,
+    "distinct_keys": 1,
+    "payments_added": 1,
+    "dialog": "Принято Платёж принят 3 700 ₽ · Осталось 11 066 ₽ Чек отправлен клиенту Готово",
+    "errors": []
+  },
+  "money-500": {
+    "dialog": "Принять платёж Дзейтов Ахмед · А-000004 Очередной платёж 3 700 ₽ · осталось 11 066 ₽ Сумма, ₽ Можно больше очередного платежа, но не больше остатка 11 066 ₽ Платёж 3 700 ₽ Весь остаток 11 066 ₽ Способ Наличные Перевод по номеру или на карту Перевод на счёт Терминал Не знаем, дошло ли до сервера: свя",
+    "payments_added": 0,
+    "errors": []
+  },
+  "buyer-claim": {
+    "typed": "15 000",
+    "kept_after_error": [
+      "15 000",
+      ""
+    ],
+    "offline": {
+      "url": "/contract/e0b16036-cbeb-47a5-9b3f-c45504c7e7aa/claim",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо Назад Сообщить об оплате Сумма, ₽ Перевод по номеру или на карту Перевод на счёт Скриншот перевода · необязательно Картинка JPEG, PNG или WebP до 5 МБ Приложить скриншот Комментари"
+    },
+    "back_online": {
+      "url": "/contract/e0b16036-cbeb-47a5-9b3f-c45504c7e7aa/claim",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо Назад Сообщить об оплате Отправлено Магазин проверит и подтвердит. Статус — в «Платежах». Готово"
+    },
+    "errors": []
+  },
+  "buyer-hardship": {
+    "typed": "Проверка связи",
+    "kept_after_error": [
+      "Проверка связи"
+    ],
+    "offline": {
+      "url": "/contract/e0b16036-cbeb-47a5-9b3f-c45504c7e7aa/hardship",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо Назад Мне сейчас трудно платить Магазин увидит заявление и может перенести платежи на другие даты. Что случилось? Можно не отвечать Задержали зарплату или нет работы Болезнь — моя "
+    },
+    "back_online": {
+      "url": "/contract/e0b16036-cbeb-47a5-9b3f-c45504c7e7aa/hardship",
+      "banners": [],
+      "skeleton": false,
+      "retry": false,
+      "zeroRub": false,
+      "english": false,
+      "excerpt": "ДЕМО · данные выдуманные Все части демо Назад Мне сейчас трудно платить Магазин рассматривает Сумма долга не изменится Готово"
+    },
+    "errors": []
+  },
+  "site-delete": {
+    "error_text": "Failed to fetch",
+    "phone_kept": "+7 900 000-00-99",
+    "button_disabled_while_sending": null
+  }
+}
