@@ -340,7 +340,13 @@ function DueRow({
             <span className="max-sm:sr-only">{T.call}</span>
           </a>
         ) : onAccept ? (
-          <Button size="sm" onClick={onAccept} aria-label={T.acceptLabel(who, amount)}>
+          // В строке очереди — тихая кнопка: залитых на экране «Сегодня» нет, строк много (цикл 13).
+          <Button
+            size="sm"
+            variant="soft"
+            onClick={onAccept}
+            aria-label={T.acceptLabel(who, amount)}
+          >
             <Wallet className="size-icon-md" aria-hidden="true" />
             {t.payments.accept.open}
           </Button>
