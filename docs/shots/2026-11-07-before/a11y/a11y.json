@@ -1,0 +1,447 @@
+{
+  "buyer-home": {
+    "axe-light": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "n": 1,
+        "targets": [
+          ".css-g5y9jx:nth-child(1) > .css-g5y9jx > button"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "n": 11,
+        "targets": [
+          "b",
+          ".demo-short",
+          "#demo-banner > a",
+          ".r-150rngu > .css-g5y9jx > .css-g5y9jx:nth-child(1)"
+        ]
+      }
+    ],
+    "text200": {
+      "clipped": [],
+      "overflowX": false
+    },
+    "axe-dark": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "n": 1,
+        "targets": [
+          ".css-g5y9jx:nth-child(1) > button"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "n": 11,
+        "targets": [
+          "b",
+          ".demo-short",
+          "#demo-banner > a",
+          ".r-150rngu > .css-g5y9jx > .css-g5y9jx:nth-child(1)"
+        ]
+      }
+    ],
+    "zoom200": {
+      "clipped": [
+        "50 414 ₽",
+        "Просрочка"
+      ],
+      "overflowX": true
+    }
+  },
+  "buyer-contract": {
+    "axe-light": [
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "n": 13,
+        "targets": [
+          "b",
+          ".demo-short",
+          "a",
+          ".r-150rngu > .css-g5y9jx > .css-g5y9jx:nth-child(2) > .css-g5y9jx:nth-child(1)"
+        ]
+      }
+    ],
+    "text200": {
+      "clipped": [],
+      "overflowX": false
+    },
+    "axe-dark": [
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "n": 13,
+        "targets": [
+          "b",
+          ".demo-short",
+          "a",
+          ".r-150rngu > .css-g5y9jx > .css-g5y9jx:nth-child(2) > .css-g5y9jx:nth-child(1)"
+        ]
+      }
+    ],
+    "zoom200": {
+      "clipped": [],
+      "overflowX": true
+    }
+  },
+  "contract": {
+    "axe-light": [
+      {
+        "id": "aria-allowed-role",
+        "impact": "minor",
+        "help": "ARIA role should be appropriate for the element",
+        "n": 1,
+        "targets": [
+          "ol[role=\"img\"]"
+        ]
+      },
+      {
+        "id": "landmark-unique",
+        "impact": "moderate",
+        "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+        "n": 1,
+        "targets": [
+          ".p-lg"
+        ]
+      },
+      {
+        "id": "listitem",
+        "impact": "serious",
+        "help": "<li> elements must be contained in a <ul> or <ol>",
+        "n": 6,
+        "targets": [
+          ".bg-tone-danger.text-canvas.dot-in:nth-child(1)",
+          ".bg-tone-danger.text-canvas.dot-in:nth-child(2)",
+          ".ring-tone-neutral.dot-in.size-dot:nth-child(3)",
+          ".ring-tone-neutral.dot-in.size-dot:nth-child(4)"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "n": 4,
+        "targets": [
+          "b",
+          ".demo-short",
+          "#demo-banner > a",
+          ".z-30"
+        ]
+      }
+    ],
+    "text200": {
+      "clipped": [
+        "Электроника Назрань",
+        "Калькулятор",
+        "Договоры",
+        "Перейти к содержимому"
+      ],
+      "overflowX": true
+    },
+    "axe-dark": [
+      {
+        "id": "aria-allowed-role",
+        "impact": "minor",
+        "help": "ARIA role should be appropriate for the element",
+        "n": 1,
+        "targets": [
+          "ol[role=\"img\"]"
+        ]
+      },
+      {
+        "id": "landmark-unique",
+        "impact": "moderate",
+        "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+        "n": 1,
+        "targets": [
+          ".p-lg"
+        ]
+      },
+      {
+        "id": "listitem",
+        "impact": "serious",
+        "help": "<li> elements must be contained in a <ul> or <ol>",
+        "n": 6,
+        "targets": [
+          ".bg-tone-danger.text-canvas.dot-in:nth-child(1)",
+          ".bg-tone-danger.text-canvas.dot-in:nth-child(2)",
+          ".ring-tone-neutral.dot-in.size-dot:nth-child(3)",
+          ".ring-tone-neutral.dot-in.size-dot:nth-child(4)"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "n": 4,
+        "targets": [
+          "b",
+          ".demo-short",
+          "#demo-banner > a",
+          ".z-30"
+        ]
+      }
+    ],
+    "zoom200": {
+      "clipped": [
+        "Электроника Назрань",
+        "Калькулятор",
+        "Договоры",
+        "Перейти к содержимому"
+      ],
+      "overflowX": true
+    }
+  },
+  "today": {
+    "axe-light": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "n": 4,
+        "targets": [
+          ".row-span-3.grid-rows-subgrid.justify-items-center:nth-child(1)",
+          ".row-span-3.grid-rows-subgrid.justify-items-center:nth-child(2)",
+          ".row-span-3.grid-rows-subgrid.justify-items-center:nth-child(3)",
+          ".row-span-3.grid-rows-subgrid.justify-items-center:nth-child(4)"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "n": 4,
+        "targets": [
+          "b",
+          ".demo-short",
+          "#demo-banner > a",
+          ".z-30"
+        ]
+      }
+    ],
+    "text200": {
+      "clipped": [
+        "Калькулятор",
+        "Договоры",
+        "Перейти к содержимому",
+        "Ильяс Картоев",
+        "Седа Костоева",
+        "Руслан Хамхоев"
+      ],
+      "overflowX": true
+    },
+    "axe-dark": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "n": 4,
+        "targets": [
+          ".row-span-3.grid-rows-subgrid.justify-items-center:nth-child(1)",
+          ".row-span-3.grid-rows-subgrid.justify-items-center:nth-child(2)",
+          ".row-span-3.grid-rows-subgrid.justify-items-center:nth-child(3)",
+          ".row-span-3.grid-rows-subgrid.justify-items-center:nth-child(4)"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "n": 4,
+        "targets": [
+          "b",
+          ".demo-short",
+          "#demo-banner > a",
+          ".z-30"
+        ]
+      }
+    ],
+    "zoom200": {
+      "clipped": [
+        "Калькулятор",
+        "Перейти к содержимому",
+        "Ильяс Картоев",
+        "Руслан Хамхоев"
+      ],
+      "overflowX": true
+    }
+  },
+  "contract-new": {
+    "axe-light": [
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "n": 4,
+        "targets": [
+          "b",
+          ".demo-short",
+          "#demo-banner > a",
+          ".sr-only"
+        ]
+      }
+    ],
+    "text200": {
+      "clipped": [
+        "Электроника Назрань",
+        "Калькулятор",
+        "Перейти к содержимому"
+      ],
+      "overflowX": true
+    },
+    "axe-dark": [
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "n": 4,
+        "targets": [
+          "b",
+          ".demo-short",
+          "#demo-banner > a",
+          ".sr-only"
+        ]
+      }
+    ],
+    "zoom200": {
+      "clipped": [
+        "Электроника Назрань",
+        "Калькулятор",
+        "Перейти к содержимому"
+      ],
+      "overflowX": true
+    },
+    "focus": {
+      "order": [
+        "a: Все части демо",
+        "a: Сегодня",
+        "a: Калькулятор",
+        "a: Договоры",
+        "a: Клиенты",
+        "a: Касса",
+        "a: Товары",
+        "a: Условия рассрочки",
+        "a: Как вам платят",
+        "a: Сотрудники",
+        "a: Отчёты скоро",
+        "input: ",
+        "button: Выйти",
+        "a: Перейти к содержимому",
+        "input: Найти среди ваших клиентов",
+        "button: Мутальева ХадижатБ+7 (938) 000-03-01 · •",
+        "button: Хамхоева ЗалинаА+7 (938) 000-03-04 · •••",
+        "button: Цечоев БесланВ+7 (938) 000-01-06 · •••• ",
+        "button: Дзейтов АхмедН+7 (938) 000-01-08 · •••• ",
+        "button: Ахильгова Мадина АхмедовнаН+7 (938) 000-",
+        "button: Мальсагова ЛейлаН+7 (938) 000-01-05 · ••",
+        "a: Нового клиента — добавить",
+        null,
+        "a: Все части демо",
+        "a: Сегодня",
+        "a: Калькулятор",
+        "a: Договоры",
+        "a: Клиенты",
+        "a: Касса",
+        "a: Товары"
+      ],
+      "ringVisible": true
+    }
+  },
+  "cash": {
+    "axe-light": [
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "n": 4,
+        "targets": [
+          "b",
+          ".demo-short",
+          "#demo-banner > a",
+          ".sr-only"
+        ]
+      }
+    ],
+    "text200": {
+      "clipped": [
+        "Калькулятор",
+        "Перейти к содержимому"
+      ],
+      "overflowX": true
+    },
+    "axe-dark": [
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "n": 4,
+        "targets": [
+          "b",
+          ".demo-short",
+          "#demo-banner > a",
+          ".sr-only"
+        ]
+      }
+    ],
+    "zoom200": {
+      "clipped": [
+        "Перейти к содержимому"
+      ],
+      "overflowX": true
+    },
+    "focus": {
+      "order": [
+        "a: Все части демо",
+        "a: Сегодня",
+        "a: Калькулятор",
+        "a: Договоры",
+        "a: Клиенты",
+        "a: Касса",
+        "a: Товары",
+        "a: Условия рассрочки",
+        "a: Как вам платят",
+        "a: Сотрудники",
+        "a: Отчёты скоро",
+        "input: ",
+        "button: Выйти",
+        "a: Перейти к содержимому",
+        "button: Предыдущий день",
+        "input: Касса за 8 ноября. Выбрать другой день",
+        "input: Касса за 8 ноября. Выбрать другой день",
+        "input: Касса за 8 ноября. Выбрать другой день",
+        "input: Касса за 8 ноября. Выбрать другой день",
+        "button: Выгрузить за месяц",
+        null,
+        "a: Все части демо",
+        "a: Сегодня",
+        "a: Калькулятор",
+        "a: Договоры",
+        "a: Клиенты",
+        "a: Касса",
+        "a: Товары",
+        "a: Условия рассрочки",
+        "a: Как вам платят"
+      ],
+      "ringVisible": true
+    }
+  },
+  "menu": {
+    "found": true,
+    "openedMenu": true,
+    "focusInMenu": true,
+    "closed": true,
+    "focusBack": "button: Ещё действия: Ильяс М."
+  }
+}

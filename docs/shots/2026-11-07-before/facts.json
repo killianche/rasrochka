@@ -1,0 +1,414 @@
+{
+  "screens": {
+    "buyer-home-390": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/",
+      "screens": 1.4,
+      "height": 1189,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "actions": 7,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "К оплате сейчас 15000 рублей, Электроник",
+        "Посмотреть и подтвердить",
+        "Как оплатить",
+        "Мне сейчас трудно платить",
+        "Xiaomi Redmi Note 13 8/256 ГБ, осталось ",
+        "Apple iPhone 13 128 ГБ, белый, осталось "
+      ],
+      "answerScreens": 0.3
+    },
+    "buyer-home-390-dark": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/",
+      "screens": 1.4,
+      "height": 1189,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "actions": 7,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "К оплате сейчас 15000 рублей, Электроник",
+        "Посмотреть и подтвердить",
+        "Как оплатить",
+        "Мне сейчас трудно платить",
+        "Xiaomi Redmi Note 13 8/256 ГБ, осталось ",
+        "Apple iPhone 13 128 ГБ, белый, осталось "
+      ],
+      "answerScreens": 0.3
+    },
+    "buyer-home-1440": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/",
+      "screens": 1.2,
+      "height": 1066,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "actions": 7,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "К оплате сейчас 15000 рублей, Электроник",
+        "Посмотреть и подтвердить",
+        "Как оплатить",
+        "Мне сейчас трудно платить",
+        "Xiaomi Redmi Note 13 8/256 ГБ, осталось ",
+        "Apple iPhone 13 128 ГБ, белый, осталось "
+      ],
+      "answerScreens": 0.3
+    },
+    "buyer-home-1440-dark": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/",
+      "screens": 1.2,
+      "height": 1066,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "actions": 7,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "К оплате сейчас 15000 рублей, Электроник",
+        "Посмотреть и подтвердить",
+        "Как оплатить",
+        "Мне сейчас трудно платить",
+        "Xiaomi Redmi Note 13 8/256 ГБ, осталось ",
+        "Apple iPhone 13 128 ГБ, белый, осталось "
+      ],
+      "answerScreens": 0.3
+    },
+    "buyer-contract-390": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/contract/82e3f619-da71-48dc-b081-6ad3cba2e9f5",
+      "screens": 2,
+      "height": 1694,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "actions": 7,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "Рассрочки",
+        "Как оплатить",
+        "Мне сейчас трудно платить",
+        "Позвонить",
+        "Оплачено 3 000 ₽ из 53 414 ₽",
+        "Договор и график (PDF)"
+      ],
+      "answerScreens": 0.3
+    },
+    "buyer-contract-390-dark": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/contract/82e3f619-da71-48dc-b081-6ad3cba2e9f5",
+      "screens": 2,
+      "height": 1694,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "actions": 7,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "Рассрочки",
+        "Как оплатить",
+        "Мне сейчас трудно платить",
+        "Позвонить",
+        "Оплачено 3 000 ₽ из 53 414 ₽",
+        "Договор и график (PDF)"
+      ],
+      "answerScreens": 0.3
+    },
+    "buyer-contract-1440": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/contract/82e3f619-da71-48dc-b081-6ad3cba2e9f5",
+      "screens": 1.8,
+      "height": 1612,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "actions": 7,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "Рассрочки",
+        "Как оплатить",
+        "Мне сейчас трудно платить",
+        "Позвонить",
+        "Оплачено 3 000 ₽ из 53 414 ₽",
+        "Договор и график (PDF)"
+      ],
+      "answerScreens": 0.3
+    },
+    "buyer-contract-1440-dark": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/contract/82e3f619-da71-48dc-b081-6ad3cba2e9f5",
+      "screens": 1.8,
+      "height": 1612,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "actions": 7,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "Рассрочки",
+        "Как оплатить",
+        "Мне сейчас трудно платить",
+        "Позвонить",
+        "Оплачено 3 000 ₽ из 53 414 ₽",
+        "Договор и график (PDF)"
+      ],
+      "answerScreens": 0.3
+    },
+    "buyer-payments-390": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/payments",
+      "screens": 1,
+      "height": 844,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "actions": 4,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "6000 рублей, 29 сентября, Электроника На",
+        "9000 рублей, 30 октября, Электроника Наз",
+        "9000 рублей, 30 ноября, Электроника Назр"
+      ],
+      "answerScreens": null
+    },
+    "buyer-payments-390-dark": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/payments",
+      "screens": 1,
+      "height": 844,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "actions": 4,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "6000 рублей, 29 сентября, Электроника На",
+        "9000 рублей, 30 октября, Электроника Наз",
+        "9000 рублей, 30 ноября, Электроника Назр"
+      ],
+      "answerScreens": null
+    },
+    "buyer-payments-1440": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/payments",
+      "screens": 1,
+      "height": 900,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "actions": 4,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "6000 рублей, 29 сентября, Электроника На",
+        "9000 рублей, 30 октября, Электроника Наз",
+        "9000 рублей, 30 ноября, Электроника Назр"
+      ],
+      "answerScreens": null
+    },
+    "buyer-payments-1440-dark": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/payments",
+      "screens": 1,
+      "height": 900,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "actions": 4,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "6000 рублей, 29 сентября, Электроника На",
+        "9000 рублей, 30 октября, Электроника Наз",
+        "9000 рублей, 30 ноября, Электроника Назр"
+      ],
+      "answerScreens": null
+    },
+    "buyer-profile-390": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/profile",
+      "screens": 1.2,
+      "height": 1000,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "actions": 5,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "Вопросы и ответы",
+        "Правила и обработка данных",
+        "Выйти",
+        "Удалить аккаунт"
+      ],
+      "answerScreens": null
+    },
+    "buyer-profile-390-dark": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/profile",
+      "screens": 1.2,
+      "height": 1000,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "actions": 5,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "Вопросы и ответы",
+        "Правила и обработка данных",
+        "Выйти",
+        "Удалить аккаунт"
+      ],
+      "answerScreens": null
+    },
+    "buyer-profile-1440": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/profile",
+      "screens": 1,
+      "height": 936,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "actions": 5,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "Вопросы и ответы",
+        "Правила и обработка данных",
+        "Выйти",
+        "Удалить аккаунт"
+      ],
+      "answerScreens": null
+    },
+    "buyer-profile-1440-dark": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/profile",
+      "screens": 1,
+      "height": 936,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "actions": 5,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "Вопросы и ответы",
+        "Правила и обработка данных",
+        "Выйти",
+        "Удалить аккаунт"
+      ],
+      "answerScreens": null
+    },
+    "buyer-confirm-390": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/contract/feb80ecb-7d39-49f9-9660-2429bb3eec8d/confirm",
+      "screens": 1.8,
+      "height": 1498,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "actions": 5,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "Рассрочки",
+        "Договор целиком (PDF)",
+        "Подтверждаю",
+        "Это не я"
+      ],
+      "answerScreens": null
+    },
+    "buyer-confirm-390-dark": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/contract/feb80ecb-7d39-49f9-9660-2429bb3eec8d/confirm",
+      "screens": 1.8,
+      "height": 1498,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "actions": 5,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "Рассрочки",
+        "Договор целиком (PDF)",
+        "Подтверждаю",
+        "Это не я"
+      ],
+      "answerScreens": null
+    },
+    "buyer-confirm-1440": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/contract/feb80ecb-7d39-49f9-9660-2429bb3eec8d/confirm",
+      "screens": 1.6,
+      "height": 1416,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "actions": 5,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "Рассрочки",
+        "Договор целиком (PDF)",
+        "Подтверждаю",
+        "Это не я"
+      ],
+      "answerScreens": null
+    },
+    "buyer-confirm-1440-dark": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/contract/feb80ecb-7d39-49f9-9660-2429bb3eec8d/confirm",
+      "screens": 1.6,
+      "height": 1416,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "actions": 5,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "Рассрочки",
+        "Договор целиком (PDF)",
+        "Подтверждаю",
+        "Это не я"
+      ],
+      "answerScreens": null
+    },
+    "buyer-closed-390": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/",
+      "screens": 1,
+      "height": 844,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "actions": 2,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "Закрытые · 1"
+      ],
+      "answerScreens": null
+    },
+    "buyer-closed-390-dark": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/",
+      "screens": 1,
+      "height": 844,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "actions": 2,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "Закрытые · 1"
+      ],
+      "answerScreens": null
+    },
+    "buyer-closed-1440": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/",
+      "screens": 1,
+      "height": 900,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "actions": 2,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "Закрытые · 1"
+      ],
+      "answerScreens": null
+    },
+    "buyer-closed-1440-dark": {
+      "url": "https://rasrochka-klient.217-177-75-68.sslip.io/",
+      "screens": 1,
+      "height": 900,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "actions": 2,
+      "primary": 0,
+      "names": [
+        "Все части демо",
+        "Закрытые · 1"
+      ],
+      "answerScreens": null
+    }
+  },
+  "errors": [],
+  "console": []
+}
