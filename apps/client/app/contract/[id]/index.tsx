@@ -1,6 +1,10 @@
 // Договор покупателя (08 §1.2): осталось и прогресс, «Как оплатить» —
 // главное действие, магазин (позвонить, адрес), ближайшие платежи и весь
 // график, платежи (сторно — «Отменён» с причиной), PDF договора.
+//
+// Цикл 12 (разбор А-1): статус — пилюлей под названием; при просрочке сверху
+// «К оплате сейчас» с пилюлей и одной кнопкой (как на главной); товары, цены,
+// документы и что делал магазин — в «Подробнее»: не пропали, а не мозолят глаз.
 
 import { type ContractVisualState, paymentDots } from "@rasrochka/core";
 import { HARDSHIP, PAYOFF_CERTIFICATE } from "@rasrochka/rules";
@@ -10,11 +14,12 @@ import {
   AppText,
   Button,
   Card,
+  Details,
+  DueNowCard,
   icons,
   LinkButton,
   ListRow,
   NoticePlate,
-  OverduePlate,
   PaymentRibbon,
   ProgressLine,
   Screen,
@@ -71,8 +76,25 @@ function Contract({ c }: { c: MyContract }) {
         <AppText variant="title" role="heading">
           {c.title ?? c.number}
         </AppText>
-        <AppText tone="mute">{`${c.store.name} · ${c.number} · ${t.contracts.status[c.status]}`}</AppText>
+        <AppText tone="mute">{`${c.store.name} · ${c.number}`}</AppText>
+        <StatusPill kind="contract" status={c.status} />
       </View>
+
+      {c.status === "active" && c.overdueKop > 0 ? (
+        <DueNowCard
+          label={t.buyer.home.dueNow}
+          amountKop={BigInt(c.overdueKop)}
+          pill={
+            <StatusPill
+              status="overdue"
+              label={t.buyer.overdue.pill(t.buyer.overdue.days(c.overdueDays))}
+            />
+          }
+          calm={t.buyer.overdue.calmLine}
+          action={{ title: t.buyer.pay.title, onPress: () => router.push(`/contract/${c.id}/pay`) }}
+          quiet={<Hardship c={c} />}
+        />
+      ) : null}
 
       {/* У отменённого долга нет — «Осталось» не показываем (разбор цикла 7, М-1). */}
       {c.status === "cancelled" ? null : (
@@ -101,6 +123,7 @@ function Contract({ c }: { c: MyContract }) {
         </Card>
       )}
 
+      {/* Что магазин сделал с договором — на виду: показывается, только если было. */}
       <History c={c} />
 
       {c.terms.confirmation.isBuyer &&
@@ -127,32 +150,17 @@ function Contract({ c }: { c: MyContract }) {
 
       <DelinquencyNotice c={c} />
 
-      {c.overdueKop > 0 ? (
-        <OverduePlate
-          title={t.buyer.overdue.title(rub(c.overdueKop), t.buyer.overdue.days(c.overdueDays))}
-          calm={t.buyer.overdue.calm}
-          text={t.buyer.overdue.text}
-        />
-      ) : null}
+      {/* Просрочка не по действующему договору (вернули, простили) — плашкой нет: долга
+          к оплате нет; при действующем она — в «К оплате сейчас» сверху. */}
 
       <HardshipState c={c} />
 
       {PAYOFF_CERTIFICATE.contractStatuses.includes(c.status) ? <PayoffCertificate c={c} /> : null}
 
-      {c.status === "active" ? (
+      {c.status === "active" && c.overdueKop === 0 ? (
         <View style={{ gap: space.sm }}>
           <Button title={t.buyer.pay.title} onPress={() => router.push(`/contract/${c.id}/pay`)} />
-          {c.hardship.block === null ? (
-            <Button
-              title={t.hardship.buyer.button}
-              variant="soft"
-              onPress={() => router.push(`/contract/${c.id}/hardship`)}
-            />
-          ) : c.hardship.block === "too_many" ? (
-            <AppText variant="small" tone="mute">
-              {t.hardship.buyer.errors.tooMany(HARDSHIP.perContractWindow.days)}
-            </AppText>
-          ) : null}
+          <Hardship c={c} />
         </View>
       ) : null}
 
@@ -199,43 +207,66 @@ function Contract({ c }: { c: MyContract }) {
         )}
       </View>
 
-      <View>
-        <AppText variant="heading" role="heading" style={{ marginBottom: space.sm }}>
-          {C.items}
-        </AppText>
-        {c.items.map((item, i) => (
-          <ListRow
-            key={`${item.name}-${i}`}
-            title={item.name}
-            subtitle={C.itemQty(item.qty)}
-            trailing={rub(item.amountKop)}
-            separator={i > 0}
-          />
-        ))}
-        <ListRow title={C.cashPrice} trailing={rub(c.prices.cashPriceKop)} separator />
-        <ListRow title={C.downPayment} trailing={rub(c.prices.downPaymentKop)} separator />
-        <ListRow title={C.markup} trailing={rub(c.prices.markupKop)} separator />
-        <ListRow title={C.totalPrice} trailing={rub(c.prices.totalPriceKop)} separator />
-        <ListRow title={C.termLabel} trailing={C.term(c.prices.termMonths)} separator />
-      </View>
-
-      {pdf ? (
+      {/* Подробнее (цикл 12): товары и цены договора, документы. */}
+      <Details hint={C.detailsHint}>
         <View>
-          <AppText variant="heading" role="heading" style={{ marginBottom: space.sm }}>
-            {C.documents}
+          <AppText variant="bodyStrong" role="heading" style={{ marginBottom: space.sm }}>
+            {C.items}
           </AppText>
-          <Button
-            title={opening ? C.pdfOpening : C.pdf}
-            variant="outline"
-            icon={icons.FileText}
-            loading={opening}
-            onPress={() => void openPdf()}
-          />
+          {c.items.map((item, i) => (
+            <ListRow
+              key={`${item.name}-${i}`}
+              title={item.name}
+              subtitle={C.itemQty(item.qty)}
+              trailing={rub(item.amountKop)}
+              separator={i > 0}
+            />
+          ))}
+          <ListRow title={C.cashPrice} trailing={rub(c.prices.cashPriceKop)} separator />
+          <ListRow title={C.downPayment} trailing={rub(c.prices.downPaymentKop)} separator />
+          <ListRow title={C.markup} trailing={rub(c.prices.markupKop)} separator />
+          <ListRow title={C.totalPrice} trailing={rub(c.prices.totalPriceKop)} separator />
+          <ListRow title={C.termLabel} trailing={C.term(c.prices.termMonths)} separator />
         </View>
-      ) : null}
+
+        {pdf ? (
+          <View>
+            <AppText variant="bodyStrong" role="heading" style={{ marginBottom: space.sm }}>
+              {C.documents}
+            </AppText>
+            <Button
+              title={opening ? C.pdfOpening : C.pdf}
+              variant="outline"
+              icon={icons.FileText}
+              loading={opening}
+              onPress={() => void openPdf()}
+            />
+          </View>
+        ) : null}
+      </Details>
       <StatusLegend c={c} />
     </View>
   );
+}
+
+/** «Мне сейчас трудно платить» — тихой ссылкой под главной кнопкой (E1.10, цикл 12). */
+function Hardship({ c }: { c: MyContract }) {
+  const router = useRouter();
+  if (c.hardship.block === null)
+    return (
+      <LinkButton
+        title={t.hardship.buyer.button}
+        onPress={() => router.push(`/contract/${c.id}/hardship`)}
+        style={{ alignSelf: "center" }}
+      />
+    );
+  if (c.hardship.block === "too_many")
+    return (
+      <AppText variant="small" tone="mute">
+        {t.hardship.buyer.errors.tooMany(HARDSHIP.perContractWindow.days)}
+      </AppText>
+    );
+  return null;
 }
 
 /**

@@ -3,7 +3,12 @@
 // платежи и журнал. Черновик и «на подтверждении» — «Продолжить оформление»;
 // отмена — по правилам базы (черновик, на подписи или сутки без платежей).
 import { type ContractVisualState, formatRub, paymentDots, paymentProgress } from "@rasrochka/core";
-import { CONTRACTS, PAYOFF_CERTIFICATE } from "@rasrochka/rules";
+import {
+  ACTION_ICON,
+  CONTRACTS,
+  type InstallmentStatus,
+  PAYOFF_CERTIFICATE,
+} from "@rasrochka/rules";
 import {
   formatDate,
   formatDateTime,
@@ -31,10 +36,12 @@ import { PaymentProgress } from "@/components/charts/payment-progress";
 import { PaymentRibbon } from "@/components/charts/payment-ribbon";
 import { ClientMark } from "@/components/client-mark";
 import { ModalDialog } from "@/components/modal-dialog";
+import { RowMenu } from "@/components/row-menu";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Details } from "@/components/ui/details";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -43,8 +50,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/field";
-import { ArrowLeft, ChevronDown, FileCheck, FileText, Printer } from "@/components/ui/icons";
+import { Icon } from "@/components/ui/icon";
+import { ArrowLeft, ChevronDown, FileCheck, FileText, ICON_BY_NAME } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
+import { MoneyHero } from "@/components/ui/money-hero";
+import { StatusPill } from "@/components/ui/status-pill";
 import { FormAlert } from "@/features/auth/form-alert";
 import { fullName } from "@/features/clients/client-form";
 import { AcceptDialog } from "@/features/payments/accept-dialog";
@@ -57,8 +67,8 @@ import {
   useDelinquencyRights,
 } from "./hardship-card";
 import { OPERATION_SCREENS, SCREEN_ACTION } from "./operations/screens";
-import { openDocument, ScheduleTable, StatusBadge, TotalsBlock } from "./parts";
-import { RemindButton } from "./remind";
+import { openDocument, ScheduleTable, TotalsBlock } from "./parts";
+import { useReminder } from "./remind";
 
 const CONTRACTS_PATH: string = sectionById("contracts").path;
 const C = t.contracts.card;
@@ -109,18 +119,28 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const next = card.schedule.find((r) => r.openKop > 0);
   const pdf = card.documents.findLast((d) => d.kind === "contract_pdf");
   const inProgress = card.status === "draft" || card.status === "awaiting_signature";
+  const reminder = useReminder(card.id);
+  // Статус строки графика — пилюлей (цикл 12): «впереди» не показываем — дата и так
+  // в будущем; «оплачено …» — только когда оплачен не весь платёж.
   const statuses = Object.fromEntries(
-    card.schedule.map((r) => [
-      r.seq,
-      [
-        C.installmentStatus[r.status as keyof typeof C.installmentStatus] ?? "",
-        // «оплачено …» — только когда оплачен не весь платёж («оплачен» и так видно).
+    card.schedule.map((r) => {
+      const status = r.status as InstallmentStatus;
+      const extra = [
         r.paidKop > 0 && r.openKop > 0 ? C.paid(formatRub(BigInt(r.paidKop))) : "",
         r.waivedKop > 0 ? C.waived(formatRub(BigInt(r.waivedKop))) : "",
       ]
         .filter(Boolean)
-        .join(" · "),
-    ]),
+        .join(" · ");
+      return [
+        r.seq,
+        status === "upcoming" && !extra ? null : (
+          <>
+            {status === "upcoming" ? null : <StatusPill kind="installment" status={status} />}
+            {extra ? <span>{extra}</span> : null}
+          </>
+        ),
+      ];
+    }),
   );
 
   return (
@@ -129,7 +149,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
       <header className="rise flex flex-col gap-sm">
         <div className="flex flex-wrap items-center gap-md">
           <h1 className="text-title tabular">{C.title(card.number)}</h1>
-          <StatusBadge status={card.status} />
+          <StatusPill kind="contract" status={card.status} />
         </div>
         <p className="text-body text-mute">
           <Link
@@ -142,9 +162,6 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
           <ClientMark mark={card.client.mark} size="sm" />
           {card.client.phone ? ` · ${formatPhoneE164(card.client.phone)}` : ""}
         </p>
-        {card.confirmationMethod ? (
-          <p className="text-small text-mute">{C.signedBy[card.confirmationMethod]}</p>
-        ) : null}
         {card.clientDispute && !card.confirmedByClient ? (
           <FormAlert live={false}>
             {C.disputed(
@@ -156,10 +173,28 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
             {C.disputedNext}
           </FormAlert>
         ) : null}
-        {card.overdueKop > 0 ? (
-          <FormAlert live={false}>
-            {t.contracts.list.overdue(formatRub(BigInt(card.overdueKop)))}
-          </FormAlert>
+        {card.status === "active" ? (
+          // Главное (цикл 12, А-4): сколько осталось, просрочка — пилюлей рядом,
+          // ближайший платёж — тихо. Раньше остаток стоял только внизу в «Итого».
+          <MoneyHero
+            className="pt-sm"
+            label={C.heroRemaining}
+            kop={BigInt(card.remainingKop)}
+            {...(card.overdueKop > 0
+              ? {
+                  pill: (
+                    <StatusPill
+                      kind="installment"
+                      status="overdue"
+                      label={C.overduePill(formatRub(BigInt(card.overdueKop)))}
+                    />
+                  ),
+                }
+              : {})}
+            {...(next
+              ? { sub: C.nextPayment(formatDate(next.dueDate), formatRub(BigInt(next.openKop))) }
+              : {})}
+          />
         ) : null}
         <DelinquencySection card={card} editing={marking} onEdit={setMarking} />
         {/* Главное действие — первым (цикл 11, А-7): у прилавка «Принять платёж» не ищут под графиком. */}
@@ -176,22 +211,9 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
               {card.status === "draft" ? C.continueDraft : C.continueSign}
             </Link>
           ) : null}
-          {pdf && canDocs ? (
-            <Button
-              variant="outline"
-              onClick={() => {
-                setDocError(null);
-                openDocument(card.id, pdf.id).catch(setDocError);
-              }}
-            >
-              <Printer aria-hidden="true" />
-              {t.contracts.wizard.print}
-            </Button>
-          ) : null}
           {canPayoff && PAYOFF_CERTIFICATE.contractStatuses.includes(card.status) ? (
             // Справка «Долга нет» (цикл 11): закрытый договор — главное, что о нём спросят.
             <Button
-              variant="soft"
               aria-label={t.contracts.payoff.openLabel(card.number)}
               onClick={() => {
                 setDocError(null);
@@ -202,11 +224,20 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
               {t.contracts.payoff.open}
             </Button>
           ) : null}
-          {card.status === "active" && canRemind && card.client.phone ? (
-            <RemindButton contractId={card.id} name={fullName(card.client)} variant="soft" />
-          ) : null}
+          {/* Печать и напоминание — в «Ещё» (цикл 12, А-4): на виду одна главная кнопка. */}
           <MoreMenu
             card={card}
+            onPrint={
+              pdf && canDocs
+                ? () => {
+                    setDocError(null);
+                    openDocument(card.id, pdf.id).catch(setDocError);
+                  }
+                : null
+            }
+            onRemind={
+              card.status === "active" && canRemind && card.client.phone ? reminder.start : null
+            }
             onCancel={() => setCancelling(true)}
             onMarkOverdue={
               delinquency.canSet && card.hardship.delinquency.status === "none"
@@ -215,6 +246,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
             }
           />
         </div>
+        {reminder.dialog}
         {docError ? (
           <FormAlert>
             {docError instanceof ApiFailure ? docError.message : t.common.somethingWrongRetry}
@@ -249,76 +281,82 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
               statuses={statuses}
             />
           </Section>
-          <Section title={C.goods}>
-            <ul className="flex flex-col gap-sm">
-              {card.items.map((i) => (
-                <li key={i.id} className="flex justify-between gap-md">
-                  <span className="text-body">
-                    {i.name}
-                    {i.qty > 1 ? ` × ${i.qty}` : ""}
-                    {i.serial ? (
-                      <span className="block text-small text-mute tabular">{i.serial}</span>
-                    ) : null}
-                  </span>
-                  <span className="text-body tabular">{formatRub(BigInt(i.amountKop))}</span>
-                </li>
-              ))}
-            </ul>
-          </Section>
-          <Section title={C.guarantors}>
-            {card.guarantors.length === 0 ? (
-              <p className="text-body text-mute">{C.noGuarantors}</p>
-            ) : (
-              <ul className="flex flex-col gap-xs">
-                {card.guarantors.map((g) => (
-                  <li key={g.personId} className="text-body">
-                    {fullName(g)}
-                    {g.relation ? <span className="text-mute"> · {g.relation}</span> : null}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Section>
           <PaymentsSection card={card} />
-          <Section title={C.documents}>
-            {!canDocs ? (
-              <p className="text-body text-mute">{t.domain.deniedBy("contracts.documents")}</p>
-            ) : card.documents.length === 0 ? (
-              <p className="text-body text-mute">—</p>
-            ) : (
-              <ul className="flex flex-col gap-xs">
-                {card.documents.map((d) => (
-                  <li key={d.id}>
-                    <Button
-                      variant="link"
-                      onClick={() => {
-                        setDocError(null);
-                        openDocument(card.id, d.id).catch(setDocError);
-                      }}
-                    >
-                      <FileText className="size-icon-md" aria-hidden="true" />
-                      {C.document[d.kind]} · {formatDateTime(d.createdAt)}
-                    </Button>
+          {/* Подробнее (цикл 12, А-4): справочное и служебное — не пропало, а не мозолит глаз. */}
+          <Details hint={C.detailsHint}>
+            {card.confirmationMethod ? (
+              <p className="text-small text-mute">{C.signedBy[card.confirmationMethod]}</p>
+            ) : null}
+            <Section title={C.goods} sub>
+              <ul className="flex flex-col gap-sm">
+                {card.items.map((i) => (
+                  <li key={i.id} className="flex justify-between gap-md">
+                    <span className="text-body">
+                      {i.name}
+                      {i.qty > 1 ? ` × ${i.qty}` : ""}
+                      {i.serial ? (
+                        <span className="block text-small text-mute tabular">{i.serial}</span>
+                      ) : null}
+                    </span>
+                    <span className="text-body tabular">{formatRub(BigInt(i.amountKop))}</span>
                   </li>
                 ))}
               </ul>
-            )}
-          </Section>
-          <Section title={C.journal}>
-            <ol className="flex flex-col gap-xs">
-              {card.events.map((e) => (
-                <li key={e.id} className="flex flex-col text-small">
-                  <span className="text-body">
-                    {t.contracts.events[e.type] ?? t.contracts.events.other}
-                  </span>
-                  <span className="text-mute">
-                    {formatDateTime(e.createdAt)}
-                    {e.actorName ? ` · ${nameOrPhone(e.actorName)}` : ""}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </Section>
+            </Section>
+            <Section title={C.guarantors} sub>
+              {card.guarantors.length === 0 ? (
+                <p className="text-body text-mute">{C.noGuarantors}</p>
+              ) : (
+                <ul className="flex flex-col gap-xs">
+                  {card.guarantors.map((g) => (
+                    <li key={g.personId} className="text-body">
+                      {fullName(g)}
+                      {g.relation ? <span className="text-mute"> · {g.relation}</span> : null}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Section>
+            <Section title={C.documents} sub>
+              {!canDocs ? (
+                <p className="text-body text-mute">{t.domain.deniedBy("contracts.documents")}</p>
+              ) : card.documents.length === 0 ? (
+                <p className="text-body text-mute">—</p>
+              ) : (
+                <ul className="flex flex-col gap-xs">
+                  {card.documents.map((d) => (
+                    <li key={d.id}>
+                      <Button
+                        variant="link"
+                        onClick={() => {
+                          setDocError(null);
+                          openDocument(card.id, d.id).catch(setDocError);
+                        }}
+                      >
+                        <FileText className="size-icon-md" aria-hidden="true" />
+                        {C.document[d.kind]} · {formatDateTime(d.createdAt)}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Section>
+            <Section title={C.journal} sub>
+              <ol className="flex flex-col gap-xs">
+                {card.events.map((e) => (
+                  <li key={e.id} className="flex flex-col text-small">
+                    <span className="text-body">
+                      {t.contracts.events[e.type] ?? t.contracts.events.other}
+                    </span>
+                    <span className="text-mute">
+                      {formatDateTime(e.createdAt)}
+                      {e.actorName ? ` · ${nameOrPhone(e.actorName)}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </Section>
+          </Details>
           {cancelling ? <CancelDialog card={card} onClose={() => setCancelling(false)} /> : null}
         </div>
         <aside className="flex flex-col gap-lg rounded-lg bg-surface p-xl lg:sticky lg:top-xl">
@@ -381,7 +419,6 @@ function PaymentsSection({ card }: { card: ContractCard }) {
                     {" · "}
                     {[
                       P.method[p.method as keyof typeof P.method] ?? p.method,
-                      p.status === "confirmed" ? null : P.status[p.status],
                       p.receivedByName ? P.receivedBy(p.receivedByName) : null,
                     ]
                       .filter(Boolean)
@@ -408,11 +445,23 @@ function PaymentsSection({ card }: { card: ContractCard }) {
                 >
                   {formatRub(BigInt(p.amountKop))}
                 </span>
-                {canReverse && p.canReverse ? (
-                  <Button variant="ghost" onClick={() => setReversing(p)}>
-                    {P.reverse.open}
-                  </Button>
-                ) : null}
+                {p.status === "confirmed" ? null : <StatusPill kind="payment" status={p.status} />}
+                {/* Сторно — необратимое: в «⋯» строки, как возврат у Stripe (цикл 12, А-4). */}
+                <RowMenu
+                  who={`${formatRub(BigInt(p.amountKop))} · ${formatDate(p.paidOn)}`}
+                  actions={
+                    canReverse && p.canReverse
+                      ? [
+                          {
+                            key: "reverse",
+                            label: P.reverse.open,
+                            icon: ICON_BY_NAME[ACTION_ICON.reverse],
+                            onSelect: () => setReversing(p),
+                          },
+                        ]
+                      : []
+                  }
+                />
               </span>
             </li>
           ))}
@@ -423,11 +472,23 @@ function PaymentsSection({ card }: { card: ContractCard }) {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  sub = false,
+  children,
+}: {
+  title: string;
+  /** Раздел внутри «Подробнее»: без своей карточки, заголовок тише. */
+  sub?: boolean;
+  children: React.ReactNode;
+}) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-md rounded-lg bg-surface p-xl">
-      <h2 id={id} className="text-heading">
+    <section
+      aria-labelledby={id}
+      className={sub ? "flex flex-col gap-sm" : "flex flex-col gap-md rounded-lg bg-surface p-xl"}
+    >
+      <h2 id={id} className={sub ? "text-body-strong" : "text-heading"}>
         {title}
       </h2>
       {children}
@@ -444,9 +505,15 @@ function MoreMenu({
   card,
   onCancel,
   onMarkOverdue,
+  onPrint,
+  onRemind,
 }: {
   card: ContractCard;
   onCancel: () => void;
+  /** «Распечатать договор» (цикл 12): было кнопкой рядом с главной. */
+  onPrint: (() => void) | null;
+  /** «Напомнить» (цикл 12): было кнопкой рядом с главной. */
+  onRemind: (() => void) | null;
   /** «Отметить просрочку» (цикл 11, А-7) — редкое действие, в меню; null — нельзя. */
   onMarkOverdue: (() => void) | null;
 }) {
@@ -459,7 +526,7 @@ function MoreMenu({
   const early = card.status === "draft" || card.status === "awaiting_signature";
   const cancelOpen = canCancel && (early || card.cancelUntil !== null);
   const cancelShown = canCancel && (early || active);
-  if (screens.length === 0 && !cancelShown && !onMarkOverdue) return null;
+  if (screens.length === 0 && !cancelShown && !onMarkOverdue && !onPrint && !onRemind) return null;
   const paid = card.schedule.some((r) => r.paidKop > 0);
   return (
     <DropdownMenu>
@@ -470,6 +537,21 @@ function MoreMenu({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        {onPrint ? (
+          <DropdownMenuItem onSelect={onPrint}>
+            <Icon name={ACTION_ICON.print} size="md" />
+            {C.printMenu}
+          </DropdownMenuItem>
+        ) : null}
+        {onRemind ? (
+          <DropdownMenuItem
+            onSelect={onRemind}
+            aria-label={t.reminders.buttonLabel(fullName(card.client))}
+          >
+            <Icon name={ACTION_ICON.message} size="md" />
+            {t.reminders.button}
+          </DropdownMenuItem>
+        ) : null}
         {screens.map((s) => (
           <DropdownMenuItem
             key={s}

@@ -62,7 +62,7 @@ export function CashPage() {
           </div>
           {data.onlyOwn ? <p className="text-small text-mute">{K.onlyOwn}</p> : null}
           {data.count === 0 && data.reversedCount === 0 ? (
-            <StateCard icon={Wallet} title={K.emptyTitle}>
+            <StateCard icon={Wallet} art="calendar" title={K.emptyTitle}>
               <p>{K.emptyText}</p>
             </StateCard>
           ) : (

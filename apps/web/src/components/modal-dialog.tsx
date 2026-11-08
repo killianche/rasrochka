@@ -5,10 +5,13 @@ import { type ReactNode, useEffect, useId, useRef } from "react";
 
 export function ModalDialog({
   title,
+  hideTitle = false,
   onClose,
   children,
 }: {
   title: string;
+  /** Заголовок только для диктора: внутри свой крупный (экран успеха, цикл 12). */
+  hideTitle?: boolean;
   onClose: () => void;
   children: (titleId: string) => ReactNode;
 }) {
@@ -36,7 +39,7 @@ export function ModalDialog({
       className="m-auto w-[min(100%-2*var(--space-lg),32rem)] max-h-[calc(100dvh-2*var(--space-lg))] overflow-y-auto rounded-lg bg-canvas p-0 text-ink backdrop:bg-scrim"
     >
       <div className="flex flex-col gap-lg p-xl">
-        <h2 id={titleId} className="text-heading">
+        <h2 id={titleId} className={hideTitle ? "sr-only" : "text-heading"}>
           {title}
         </h2>
         {children(titleId)}

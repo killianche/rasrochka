@@ -56,6 +56,7 @@ import {
 } from "@/components/ui/field";
 import { Check, CircleAlert, FileText, Phone, Plus, Printer, Trash2 } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
+import { SuccessScreen } from "@/components/ui/success-screen";
 import { FormAlert } from "@/features/auth/form-alert";
 import { Chips, DownField, ProductPicker, parseDown } from "@/features/calculator/fields";
 import { fullName } from "@/features/clients/client-form";
@@ -1319,7 +1320,7 @@ function PrintButton({
   variant = "outline",
 }: {
   card: ContractCard;
-  variant?: "outline" | "primary";
+  variant?: "outline" | "primary" | "link";
 }) {
   const doc = card.documents.findLast((d) => d.kind === "contract_pdf");
   const [error, setError] = useState<unknown>(null);
@@ -1330,7 +1331,7 @@ function PrintButton({
     <div className="flex flex-col gap-xs">
       <Button
         variant={variant}
-        className="self-start"
+        className={variant === "link" ? "min-h-touch self-center text-center" : "self-start"}
         onClick={() => {
           setError(null);
           openDocument(card.id, doc.id).catch(setError);
@@ -1671,27 +1672,22 @@ function DownStep({ card, onDone }: { card: ContractCard; onDone: (c: ContractCa
 
 // ------------------------------------------------------------------ готово
 
+/**
+ * Договор оформлен (цикл 12, А-6): экран успеха — объёмная картинка, одна
+ * фраза, «Готово» ведёт в договор, «Распечатать договор» — тихой ссылкой.
+ * «Оформить ещё» — в разделе «Договоры» («Новый договор»), здесь не дублируется.
+ */
 function DoneStep({ card }: { card: ContractCard }) {
+  const navigate = useNavigate();
   return (
-    <div className="flex flex-col gap-lg">
-      <p className="flex items-center gap-sm text-heading text-brand">
-        <Check className="size-icon-lg" aria-hidden="true" />
-        {W.doneTitle}
-      </p>
-      <p className="text-body">{W.doneLead(card.number)}</p>
-      <PrintButton card={card} variant="primary" />
-      <div className="flex flex-wrap gap-sm">
-        <Link
-          to="/contracts/$contractId"
-          params={{ contractId: card.id }}
-          className={buttonVariants({ variant: "outline" })}
-        >
-          {W.doneOpen}
-        </Link>
-        <Link to="/contracts/new" search={{}} className={buttonVariants({ variant: "ghost" })}>
-          {W.doneAnother}
-        </Link>
-      </div>
-    </div>
+    <SuccessScreen
+      art="contract"
+      title={W.doneTitle}
+      text={W.doneLead(card.number)}
+      onDone={() =>
+        void navigate({ to: "/contracts/$contractId", params: { contractId: card.id } })
+      }
+      next={<PrintButton card={card} variant="link" />}
+    />
   );
 }

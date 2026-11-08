@@ -28,6 +28,13 @@ const CARD = {
   note: null,
   createdHere: true,
   history: [],
+  debt: {
+    remainingKop: 5_041_400,
+    overdueKop: 1_500_000,
+    overdueDays: 40,
+    activeContracts: 1,
+    next: { date: "2026-11-30", amountKop: 900_000 },
+  },
 };
 
 beforeEach(() => {
@@ -159,7 +166,12 @@ describe("клиенты", () => {
     vi.mocked(api.listClients).mockReturnValue(sdkOk({ items: [CARD], total: 1, pageSize: 50 }));
     vi.mocked(api.getClient).mockReturnValue(sdkOk({ ...CARD, note: "платит по пятницам" }));
     const { user } = renderApp("/clients");
-    await user.click(await screen.findByRole("link", { name: /Котиев Ислам/ }, SLOW));
+    // В строке — долг (цикл 12, А-3): просрочка пилюлей и остаток; хвоста паспорта нет.
+    const row = (await screen.findByRole("link", { name: /Котиев Ислам/ }, SLOW)).closest("li");
+    expect(row).toHaveTextContent(/Просрочка 15\s000\s₽/);
+    expect(row).toHaveTextContent(/осталось 50\s414\s₽/);
+    expect(row).not.toHaveTextContent("0042");
+    await user.click(screen.getByRole("link", { name: /Котиев Ислам/ }));
     expect(await screen.findByText("платит по пятницам", undefined, SLOW)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Показать паспорт" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Сохранить заметку" })).not.toBeInTheDocument();

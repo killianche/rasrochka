@@ -3922,6 +3922,16 @@ export type ListClientsResponses = {
                     setByName: string | null;
                 } | null;
             };
+            debt: {
+                remainingKop: number;
+                overdueKop: number;
+                overdueDays: number;
+                activeContracts: number;
+                next: {
+                    date: string;
+                    amountKop: number;
+                } | null;
+            };
         }>;
         letters: {
             A: number;
@@ -4069,6 +4079,16 @@ export type CreateClientResponses = {
                     setByName: string | null;
                 } | null;
             };
+            debt: {
+                remainingKop: number;
+                overdueKop: number;
+                overdueDays: number;
+                activeContracts: number;
+                next: {
+                    date: string;
+                    amountKop: number;
+                } | null;
+            };
             birthDate: string | null;
             /**
              * Только если клиента завёл этот магазин
@@ -4214,6 +4234,16 @@ export type LinkClientResponses = {
                     setByName: string | null;
                 } | null;
             };
+            debt: {
+                remainingKop: number;
+                overdueKop: number;
+                overdueDays: number;
+                activeContracts: number;
+                next: {
+                    date: string;
+                    amountKop: number;
+                } | null;
+            };
             birthDate: string | null;
             /**
              * Только если клиента завёл этот магазин
@@ -4345,6 +4375,16 @@ export type GetClientResponses = {
                 comment: string | null;
                 setAt: string;
                 setByName: string | null;
+            } | null;
+        };
+        debt: {
+            remainingKop: number;
+            overdueKop: number;
+            overdueDays: number;
+            activeContracts: number;
+            next: {
+                date: string;
+                amountKop: number;
             } | null;
         };
         birthDate: string | null;
@@ -4481,6 +4521,16 @@ export type UpdateClientNoteResponses = {
                 setByName: string | null;
             } | null;
         };
+        debt: {
+            remainingKop: number;
+            overdueKop: number;
+            overdueDays: number;
+            activeContracts: number;
+            next: {
+                date: string;
+                amountKop: number;
+            } | null;
+        };
         birthDate: string | null;
         /**
          * Только если клиента завёл этот магазин
@@ -4611,6 +4661,16 @@ export type ClearClientStopResponses = {
                 comment: string | null;
                 setAt: string;
                 setByName: string | null;
+            } | null;
+        };
+        debt: {
+            remainingKop: number;
+            overdueKop: number;
+            overdueDays: number;
+            activeContracts: number;
+            next: {
+                date: string;
+                amountKop: number;
             } | null;
         };
         birthDate: string | null;
@@ -4746,6 +4806,16 @@ export type SetClientStopResponses = {
                 comment: string | null;
                 setAt: string;
                 setByName: string | null;
+            } | null;
+        };
+        debt: {
+            remainingKop: number;
+            overdueKop: number;
+            overdueDays: number;
+            activeContracts: number;
+            next: {
+                date: string;
+                amountKop: number;
             } | null;
         };
         birthDate: string | null;

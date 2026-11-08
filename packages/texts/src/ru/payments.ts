@@ -42,6 +42,9 @@ export const payments = {
     doneLeft: (amount: string) => `Осталось ${amount}`,
     doneCompleted: "Договор оплачен полностью",
     done: "Готово",
+    /** Экран успеха (цикл 12, А-6): крупно — «Платёж принят», под ним сумма и остаток. */
+    doneHeading: "Платёж принят",
+    doneLine: (amount: string, rest: string) => `${amount} · ${rest}`,
     amountRequired: "Введите сумму",
     amountTooBig: (left: string) => `Больше остатка: по договору осталось ${left}`,
     notActive: "Принять платёж можно только по действующему договору",

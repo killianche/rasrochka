@@ -1,16 +1,15 @@
 // ContractRow (09 §7.2): фото товара · название + остаток · магазин +
-// следующий платёж или «Просрочка» (знак danger, текст danger-ink).
+// следующий платёж или пилюля статуса (цикл 12): «Просрочка», «Ждёт
+// подтверждения» — та же пилюля, что везде (STATUS_LOOK).
 
 import { formatRub, rubAccessibilityLabel } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
-import { size, space } from "@rasrochka/tokens";
 import type { ImageSource } from "expo-image";
-import { View } from "react-native";
+import type { ReactNode } from "react";
 import { AppText } from "../components/AppText";
-import { Icon } from "../components/Icon";
-import { TriangleAlert } from "../components/icons";
 import { ListRow } from "../components/ListRow";
 import { ProductPhoto } from "../components/ProductPhoto";
+import { StatusPill } from "../components/StatusPill";
 import { Money } from "./Money";
 
 export interface ContractRowProps {
@@ -22,6 +21,10 @@ export interface ContractRowProps {
   /** Следующий платёж: короткая дата («5 дек») и сумма. */
   next?: { date: string; amountKop: bigint };
   overdue?: boolean;
+  /** Статус не «действует» — пилюлей справа: «Ждёт подтверждения», «Погашен». */
+  pill?: ReactNode;
+  /** Подпись статуса для диктора, если есть pill. */
+  pillLabel?: string;
   separator?: boolean;
   onPress?: () => void;
 }
@@ -33,14 +36,18 @@ export function ContractRow({
   remainingKop,
   next,
   overdue = false,
+  pill,
+  pillLabel,
   separator,
   onPress,
 }: ContractRowProps) {
   const status = overdue
     ? t.native.contract.overdue
-    : next
-      ? t.native.contract.nextPayment(next.date, rubAccessibilityLabel(next.amountKop))
-      : null;
+    : pill
+      ? (pillLabel ?? null)
+      : next
+        ? t.native.contract.nextPayment(next.date, rubAccessibilityLabel(next.amountKop))
+        : null;
 
   return (
     <ListRow
@@ -50,12 +57,9 @@ export function ContractRow({
       trailing={<Money kop={remainingKop} variant="strong" />}
       trailingSub={
         overdue ? (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: space.xxs }}>
-            <Icon icon={TriangleAlert} tone="danger" size={size.iconSmall} />
-            <AppText variant="smallStrong" tone="dangerInk">
-              {t.native.status.overdue}
-            </AppText>
-          </View>
+          <StatusPill status="overdue" />
+        ) : pill ? (
+          pill
         ) : next ? (
           <AppText variant="small" tone="mute" numeric>
             {`${next.date}, ${formatRub(next.amountKop)}`}

@@ -1,20 +1,9 @@
-// Статус магазина рядом с названием: только если он не «работает».
-import { t } from "@rasrochka/texts";
+// Статус магазина рядом с названием: только если он не «работает». Вид — общая
+// пилюля статуса (цикл 12, STATUS_LOOK.org), а не свой цвет.
 import type { OrgMembership } from "@/api/adapter";
-import { cn } from "@/lib/utils";
+import { StatusPill } from "@/components/ui/status-pill";
 
 export function OrgStatusBadge({ status }: { status: OrgMembership["status"] }) {
   if (status === "active") return null;
-  return (
-    <span
-      className={cn(
-        "shrink-0 rounded-full px-sm py-xxs text-caption",
-        status === "pending"
-          ? "bg-warning-soft text-warning-ink"
-          : "bg-danger-soft text-danger-ink",
-      )}
-    >
-      {t.domain.orgStatus[status]}
-    </span>
-  );
+  return <StatusPill kind="org" status={status} className="shrink-0" />;
 }

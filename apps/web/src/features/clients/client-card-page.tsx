@@ -1,8 +1,13 @@
 // Карточка клиента (08 §3 «Клиент»): инициалы вместо фото (D-049), ФИО,
 // телефон, паспорт маской — целиком по кнопке и с записью в журнал, заметка
 // магазина, договоры (появятся в E1.4). Чужих телефонов и адресов нет.
+//
+// Цикл 12 (разбор А-5): главное — сколько клиент должен в этом магазине (с
+// пилюлей просрочки и следующим платежом), буква и «Не оформлять» — на виду;
+// паспорт, адрес, дата рождения и заметка — в «Подробнее» (раскрыто, если
+// заметка есть). Главное действие — «Новый договор».
 import { formatRub } from "@rasrochka/core";
-import { formatDate, formatPhoneE164, t } from "@rasrochka/texts";
+import { formatDate, formatDayMonthShort, formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useState } from "react";
@@ -23,11 +28,13 @@ import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Details } from "@/components/ui/details";
 import { FieldMessage, Textarea } from "@/components/ui/field";
 import { ArrowLeft, ChevronRight, FileText, Plus, UserX } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
+import { MoneyHero } from "@/components/ui/money-hero";
+import { StatusPill } from "@/components/ui/status-pill";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
-import { StatusBadge } from "@/features/contracts/parts";
 import { fullName, initials } from "./client-form";
 import { MarkBlock, StopBlock } from "./client-stop";
 
@@ -86,6 +93,32 @@ export function ClientCardPage({ id }: { id: string }) {
         </div>
       </header>
 
+      {c.debt.activeContracts > 0 ? (
+        <MoneyHero
+          label={t.clients.card.debt}
+          kop={BigInt(c.debt.remainingKop)}
+          {...(c.debt.overdueKop > 0
+            ? {
+                pill: (
+                  <StatusPill
+                    kind="installment"
+                    status="overdue"
+                    label={t.clients.list.overdue(formatRub(BigInt(c.debt.overdueKop)))}
+                  />
+                ),
+              }
+            : {})}
+          {...(c.debt.next
+            ? {
+                sub: t.clients.card.nextPayment(
+                  formatDayMonthShort(c.debt.next.date),
+                  formatRub(BigInt(c.debt.next.amountKop)),
+                ),
+              }
+            : {})}
+        />
+      ) : null}
+
       <dl className="flex flex-col overflow-hidden rounded-lg bg-surface">
         <Fact label={t.clients.card.phone}>
           {c.phone ? (
@@ -97,24 +130,29 @@ export function ClientCardPage({ id }: { id: string }) {
             </a>
           ) : null}
         </Fact>
-        {c.birthDate ? (
-          <Fact label={t.clients.card.birthDate}>{formatDate(c.birthDate)}</Fact>
-        ) : null}
-        <Fact label={t.clients.card.address}>
-          {c.address ??
-            (c.createdHere ? null : (
-              <span className="text-mute">{t.clients.card.addressOther}</span>
-            ))}
-        </Fact>
-        <PassportFact id={c.id} masked={c.passportMasked} own={c.createdHere} />
       </dl>
 
       <MarkBlock mark={c.mark} history={<HistoryDots items={c.history} />} />
       <StopBlock client={c} />
 
-      <NoteBlock id={c.id} note={c.note} />
-
       <ClientContracts personId={c.id} />
+
+      {/* Подробнее (цикл 12, А-5): справочное — не пропало, а не занимает пол-экрана. */}
+      <Details hint={t.clients.card.detailsHint} defaultOpen={c.note !== null}>
+        <dl className="flex flex-col overflow-hidden rounded-lg bg-canvas">
+          {c.birthDate ? (
+            <Fact label={t.clients.card.birthDate}>{formatDate(c.birthDate)}</Fact>
+          ) : null}
+          <Fact label={t.clients.card.address}>
+            {c.address ??
+              (c.createdHere ? null : (
+                <span className="text-mute">{t.clients.card.addressOther}</span>
+              ))}
+          </Fact>
+          <PassportFact id={c.id} masked={c.passportMasked} own={c.createdHere} />
+        </dl>
+        <NoteBlock id={c.id} note={c.note} />
+      </Details>
     </div>
   );
 }
@@ -291,19 +329,20 @@ function ClientContracts({ personId }: { personId: string }) {
                 <span className="flex min-w-0 flex-1 flex-col gap-xxs">
                   <span className="flex flex-wrap items-center gap-sm">
                     <span className="text-body-strong tabular">{k.number}</span>
-                    <StatusBadge status={k.status} />
+                    <StatusPill kind="contract" status={k.status} />
                   </span>
-                  <span
-                    className={
-                      k.overdueKop > 0
-                        ? "text-small text-danger-ink tabular"
-                        : "text-small text-mute tabular"
-                    }
-                  >
-                    {k.overdueKop > 0
-                      ? t.contracts.list.overdue(formatRub(BigInt(k.overdueKop)))
-                      : t.contracts.list.total_(formatRub(BigInt(k.totalKop)))}
-                  </span>
+                  {k.overdueKop > 0 ? (
+                    <StatusPill
+                      kind="installment"
+                      status="overdue"
+                      label={t.contracts.list.overdue(formatRub(BigInt(k.overdueKop)))}
+                      className="self-start"
+                    />
+                  ) : (
+                    <span className="text-small text-mute tabular">
+                      {t.contracts.list.total_(formatRub(BigInt(k.totalKop)))}
+                    </span>
+                  )}
                 </span>
                 <ChevronRight className="size-icon-md shrink-0 text-mute" aria-hidden="true" />
               </Link>

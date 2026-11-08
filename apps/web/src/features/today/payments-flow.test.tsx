@@ -192,7 +192,9 @@ describe("«Сегодня» и приём", () => {
     expect(within(dialog).getByRole("radio", { name: "Наличные" })).toBeChecked();
     await user.click(within(dialog).getByRole("button", { name: /^Принять 7\s100\s₽$/ }));
     expect(await screen.findByText("Чек отправлен клиенту")).toBeInTheDocument();
-    expect(screen.getByText(/^Осталось 35\s500\s₽$/)).toBeInTheDocument();
+    // Экран успеха (цикл 12): «Платёж принят», сумма и остаток одной строкой, одна кнопка.
+    expect(screen.getByRole("heading", { name: "Платёж принят" })).toBeInTheDocument();
+    expect(screen.getByText(/^7\s100\s₽ · Осталось 35\s500\s₽$/)).toBeInTheDocument();
     expect(api.acceptPayment).toHaveBeenCalledTimes(1);
     const call = vi.mocked(api.acceptPayment).mock.calls[0]?.[0] as {
       body: unknown;
@@ -366,7 +368,10 @@ describe("сторно", () => {
       }),
     );
     const { user } = renderApp(`/contracts/${CONTRACT}`);
-    await user.click(await screen.findByRole("button", { name: "Сторно" }));
+    // Сторно — в «⋯» строки платежа (цикл 12, А-4), а не кнопкой на виду.
+    expect(screen.queryByRole("button", { name: "Сторно" })).toBeNull();
+    await user.click(await screen.findByRole("button", { name: /^Ещё действия: 7\s100/ }));
+    await user.click(await screen.findByRole("menuitem", { name: "Сторно" }));
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("radio", { name: "Другое" }));
     await user.click(within(dialog).getByRole("button", { name: /^Сторно 7\s100/ }));

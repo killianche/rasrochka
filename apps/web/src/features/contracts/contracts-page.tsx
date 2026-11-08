@@ -179,7 +179,11 @@ export function ContractsPage() {
             <PageSkeleton />
           )
         ) : items.length === 0 ? (
-          <StateCard icon={FileText} title={filtered ? L.notFoundTitle : L.emptyTitle}>
+          <StateCard
+            icon={FileText}
+            {...(filtered ? {} : { art: "box" as const })}
+            title={filtered ? L.notFoundTitle : L.emptyTitle}
+          >
             <p>{filtered ? L.notFoundText : L.emptyText}</p>
           </StateCard>
         ) : (

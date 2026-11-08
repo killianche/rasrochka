@@ -107,6 +107,7 @@ export function TodayPage() {
             0 ? (
             <StateCard
               icon={CalendarCheck}
+              art="calendar"
               title={T.emptyTitle}
               action={
                 <Link

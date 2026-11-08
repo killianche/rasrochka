@@ -407,6 +407,8 @@ dialog.sheet {
     max-height: none;
     width: min(100%, var(--spacing-form));
     border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+    /* В тёмной теме панель того же цвета, что экран под затемнением, — край виден. */
+    border-left: var(--size-hairline) solid var(--color-hairline);
   }
 }
 dialog.sheet[open] {

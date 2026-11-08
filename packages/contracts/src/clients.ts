@@ -71,7 +71,19 @@ const clientBase = {
   mark: clientMarkSchema,
 };
 
-export const clientListItemSchema = z.object(clientBase);
+/**
+ * Долг в этом магазине (цикл 12): по действующим договорам — сколько осталось,
+ * сколько просрочено, ближайший платёж. Чужие магазины не входят (D-088).
+ */
+export const clientDebtSchema = z.object({
+  remainingKop: z.int().min(0),
+  overdueKop: z.int().min(0),
+  overdueDays: z.int().min(0),
+  activeContracts: z.int().min(0),
+  next: z.object({ date: isoDate, amountKop: z.int().min(0) }).nullable(),
+});
+
+export const clientListItemSchema = z.object({ ...clientBase, debt: clientDebtSchema });
 
 export const clientListResponseSchema = z.object({
   items: z.array(clientListItemSchema),
@@ -89,6 +101,7 @@ export const clientListResponseSchema = z.object({
 
 export const clientCardSchema = z.object({
   ...clientBase,
+  debt: clientDebtSchema,
   birthDate: isoDate.nullable(),
   address: z.string().nullable().meta({ description: "Только если клиента завёл этот магазин" }),
   note: z.string().nullable(),
@@ -112,4 +125,5 @@ export const passportResponseSchema = z.object({
 });
 
 export type ClientListItem = z.infer<typeof clientListItemSchema>;
+export type ClientDebt = z.infer<typeof clientDebtSchema>;
 export type ClientCard = z.infer<typeof clientCardSchema>;

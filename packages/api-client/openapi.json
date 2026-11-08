@@ -12976,6 +12976,66 @@
                             ],
                             "additionalProperties": false,
                             "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
+                          },
+                          "debt": {
+                            "type": "object",
+                            "properties": {
+                              "remainingKop": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "overdueKop": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "overdueDays": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "activeContracts": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "next": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                      },
+                                      "amountKop": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": [
+                                      "date",
+                                      "amountKop"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "remainingKop",
+                              "overdueKop",
+                              "overdueDays",
+                              "activeContracts",
+                              "next"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -12986,7 +13046,8 @@
                           "phone",
                           "passportMasked",
                           "createdAt",
-                          "mark"
+                          "mark",
+                          "debt"
                         ],
                         "additionalProperties": false
                       }
@@ -13549,6 +13610,66 @@
                           "additionalProperties": false,
                           "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                         },
+                        "debt": {
+                          "type": "object",
+                          "properties": {
+                            "remainingKop": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "overdueKop": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "overdueDays": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "activeContracts": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "next": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "date": {
+                                      "type": "string",
+                                      "format": "date",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                    },
+                                    "amountKop": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "date",
+                                    "amountKop"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "remainingKop",
+                            "overdueKop",
+                            "overdueDays",
+                            "activeContracts",
+                            "next"
+                          ],
+                          "additionalProperties": false
+                        },
                         "birthDate": {
                           "anyOf": [
                             {
@@ -13614,6 +13735,7 @@
                         "passportMasked",
                         "createdAt",
                         "mark",
+                        "debt",
                         "birthDate",
                         "address",
                         "note",
@@ -14041,6 +14163,66 @@
                           "additionalProperties": false,
                           "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                         },
+                        "debt": {
+                          "type": "object",
+                          "properties": {
+                            "remainingKop": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "overdueKop": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "overdueDays": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "activeContracts": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "next": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "date": {
+                                      "type": "string",
+                                      "format": "date",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                    },
+                                    "amountKop": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "date",
+                                    "amountKop"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "remainingKop",
+                            "overdueKop",
+                            "overdueDays",
+                            "activeContracts",
+                            "next"
+                          ],
+                          "additionalProperties": false
+                        },
                         "birthDate": {
                           "anyOf": [
                             {
@@ -14106,6 +14288,7 @@
                         "passportMasked",
                         "createdAt",
                         "mark",
+                        "debt",
                         "birthDate",
                         "address",
                         "note",
@@ -14498,6 +14681,66 @@
                       "additionalProperties": false,
                       "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                     },
+                    "debt": {
+                      "type": "object",
+                      "properties": {
+                        "remainingKop": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "overdueKop": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "overdueDays": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "activeContracts": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "next": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "date": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                },
+                                "amountKop": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "date",
+                                "amountKop"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "remainingKop",
+                        "overdueKop",
+                        "overdueDays",
+                        "activeContracts",
+                        "next"
+                      ],
+                      "additionalProperties": false
+                    },
                     "birthDate": {
                       "anyOf": [
                         {
@@ -14563,6 +14806,7 @@
                     "passportMasked",
                     "createdAt",
                     "mark",
+                    "debt",
                     "birthDate",
                     "address",
                     "note",
@@ -14973,6 +15217,66 @@
                       "additionalProperties": false,
                       "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                     },
+                    "debt": {
+                      "type": "object",
+                      "properties": {
+                        "remainingKop": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "overdueKop": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "overdueDays": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "activeContracts": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "next": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "date": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                },
+                                "amountKop": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "date",
+                                "amountKop"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "remainingKop",
+                        "overdueKop",
+                        "overdueDays",
+                        "activeContracts",
+                        "next"
+                      ],
+                      "additionalProperties": false
+                    },
                     "birthDate": {
                       "anyOf": [
                         {
@@ -15038,6 +15342,7 @@
                     "passportMasked",
                     "createdAt",
                     "mark",
+                    "debt",
                     "birthDate",
                     "address",
                     "note",
@@ -15460,6 +15765,66 @@
                       "additionalProperties": false,
                       "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                     },
+                    "debt": {
+                      "type": "object",
+                      "properties": {
+                        "remainingKop": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "overdueKop": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "overdueDays": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "activeContracts": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "next": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "date": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                },
+                                "amountKop": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "date",
+                                "amountKop"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "remainingKop",
+                        "overdueKop",
+                        "overdueDays",
+                        "activeContracts",
+                        "next"
+                      ],
+                      "additionalProperties": false
+                    },
                     "birthDate": {
                       "anyOf": [
                         {
@@ -15525,6 +15890,7 @@
                     "passportMasked",
                     "createdAt",
                     "mark",
+                    "debt",
                     "birthDate",
                     "address",
                     "note",
@@ -15909,6 +16275,66 @@
                       "additionalProperties": false,
                       "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
                     },
+                    "debt": {
+                      "type": "object",
+                      "properties": {
+                        "remainingKop": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "overdueKop": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "overdueDays": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "activeContracts": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "next": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "date": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                },
+                                "amountKop": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "date",
+                                "amountKop"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "remainingKop",
+                        "overdueKop",
+                        "overdueDays",
+                        "activeContracts",
+                        "next"
+                      ],
+                      "additionalProperties": false
+                    },
                     "birthDate": {
                       "anyOf": [
                         {
@@ -15974,6 +16400,7 @@
                     "passportMasked",
                     "createdAt",
                     "mark",
+                    "debt",
                     "birthDate",
                     "address",
                     "note",

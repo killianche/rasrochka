@@ -1100,5 +1100,33 @@
   `apps/web/src/features/dev/ui-page.tsx`), приложения — `/dev/ui`
   (`packages/ui-native/src/gallery/UiGallery.tsx`, раздел «Главное видно,
   лишнее убрано»).
-- **Где ещё используется:** экраны этапа 2 цикла 12 (главная и договор
-  покупателя, договор у магазина, клиенты, экраны успеха) — см. их строки.
+- **Экраны, упрощённые в цикле 12** (разбор `docs/reviews/2026-11-07-ierarkhiya-ekranov.md`):
+  - главная покупателя — `apps/client/app/(tabs)/index.tsx`: при просрочке «К оплате
+    сейчас» (`DueNowCard` кита: `MoneyHero` + пилюля + одна кнопка, «Мне трудно» —
+    ссылкой), подтверждение договора — тихой кнопкой; строка договора —
+    `ContractRow` с пилюлей статуса; тексты `t.buyer.home.remainingAll`,
+    `t.buyer.overdue.pill`, `calmLine`. Тест — `apps/client/test/screens.test.tsx`.
+  - договор покупателя — `apps/client/app/contract/[id]/index.tsx`: пилюля статуса,
+    «К оплате сейчас» при просрочке, товары, цены и PDF — в `Details`.
+  - договор у магазина — `apps/web/src/features/contracts/contract-card-page.tsx`:
+    `MoneyHero` «Осталось» + пилюля просрочки + следующий платёж; печать и
+    напоминание — в «Ещё» (`MoreMenu`); «Сторно» — в «⋯» строки платежа
+    (`RowMenu`); товары, поручители, документы, журнал — в `Details`; статус строки
+    графика — пилюлей (`ScheduleTable` принимает узлы). Тесты —
+    `features/today/payments-flow.test.tsx`, `contracts/operations/operations-flow.test.tsx`.
+  - список клиентов — `apps/web/src/features/clients/clients-page.tsx`: долг в
+    строке (`debt` из `GET /v1/org/clients`: `apps/api/src/clients/debts.ts`,
+    схема `clientDebtSchema` в `packages/contracts/src/clients.ts`), первые
+    `LISTS.clientsPreview` строк и «Показать все · N». Карточка —
+    `client-card-page.tsx`: `MoneyHero` «Должен в этом магазине» (`debt` из
+    `GET /v1/org/clients/:id`), паспорт, адрес, заметка — в `Details`. Тесты —
+    `apps/api/test/client-debt.test.ts` (числа как у договора, чужой магазин — 0),
+    `features/clients/clients-flow.test.tsx`.
+  - экраны успеха — «Договор оформлен» (`contract-new-page.tsx`, `DoneStep`) и
+    «Платёж принят» (`features/payments/accept-dialog.tsx`, `Done`).
+  - карточка магазина в админке — `features/admin/org-page.tsx`: статус пилюлей
+    всегда, «Заблокировать» — в «⋯».
+  - пустые состояния с картинкой: «Сегодня», «Касса», «Договоры», «Клиенты»,
+    главная покупателя.
+  - старые `StatusBadge` (договор) и `OrgStatusBadge` (магазин) рисуют общую
+    `StatusPill` — своих таблиц цвета больше нет.

@@ -147,6 +147,8 @@ export const PAYMENT_DETAILS = {
  */
 export const LISTS = {
   previewRows: 3,
+  /** «Клиенты» (цикл 12, А-3): первые строки, остальное — «Показать все · N». */
+  clientsPreview: 20,
 } as const;
 
 /**

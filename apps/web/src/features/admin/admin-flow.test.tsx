@@ -90,7 +90,11 @@ describe("проверка магазинов", () => {
     expect(api.adminReviewOrg).toHaveBeenCalledWith(
       expect.objectContaining({ path: { id: SHOP_ID }, body: { action: "approve" } }),
     );
-    expect(await screen.findByRole("button", { name: "Заблокировать" })).toBeInTheDocument();
+    // Магазин работает: статус пилюлей, «Заблокировать» — в «⋯», не кнопкой на виду (цикл 12, А-7).
+    expect(await screen.findByText("Работает")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Заблокировать" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: /^Ещё действия:/ }));
+    expect(await screen.findByRole("menuitem", { name: "Заблокировать" })).toBeInTheDocument();
   });
 
   it("«Отклонить» — окно с причиной: без причины не отправляет", async () => {

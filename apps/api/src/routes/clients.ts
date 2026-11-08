@@ -22,6 +22,7 @@ import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { normalizePhone } from "../auth/phone";
+import { loadDebts, NO_DEBT } from "../clients/debts";
 import { historyOf, loadMarks, markOf, NO_MARK } from "../clients/marks";
 import { normalizePassport, type PassportVault } from "../crypto/passport";
 import type { DbTx } from "../db/client";
@@ -84,6 +85,7 @@ async function card(tx: DbTx, personId: string) {
     ...toCard(row),
     mark: await markOf(tx, personId),
     history: await historyOf(tx, personId),
+    debt: (await loadDebts(tx, [personId])).get(personId) ?? NO_DEBT,
   };
 }
 
@@ -199,8 +201,16 @@ export const clientRoutes: FastifyPluginAsyncZod<{
             CLIENT_LETTER_ORDER[x.mark.letter] - CLIENT_LETTER_ORDER[y.mark.letter],
         );
       }
+      const page = picked.slice(offset, offset + CLIENTS.pageSize);
+      // Долг — только строкам страницы, одним запросом (цикл 12, А-3).
+      const debts = await request.withRls((tx) =>
+        loadDebts(
+          tx,
+          page.map(({ row }) => row.person_id),
+        ),
+      );
       return {
-        items: picked.slice(offset, offset + CLIENTS.pageSize).map(({ row: r, mark }) => ({
+        items: page.map(({ row: r, mark }) => ({
           id: r.person_id,
           lastName: r.last_name,
           firstName: r.first_name,
@@ -209,6 +219,7 @@ export const clientRoutes: FastifyPluginAsyncZod<{
           passportMasked: masked(r.passport_tail),
           createdAt: iso(r.created_at),
           mark,
+          debt: debts.get(r.person_id) ?? NO_DEBT,
         })),
         total: picked.length,
         pageSize: CLIENTS.pageSize,

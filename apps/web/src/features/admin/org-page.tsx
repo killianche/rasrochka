@@ -2,22 +2,23 @@
 // владелец (звонок — главная проверка), решения и их история. Решают
 // superadmin и moderator; поддержка и финансы только смотрят (D-071).
 // Отказ и блокировка — с причиной: её увидит владелец магазина.
-import { REVIEW } from "@rasrochka/rules";
+import { ACTION_ICON, REVIEW } from "@rasrochka/rules";
 import { formatDate, formatDateTime, formatPhoneE164, t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { useCanAdmin } from "@/access/can";
 import { type AdminOrg, type AdminReviewAction, adminOrgOptions, reviewOrg } from "@/api/adapter";
+import { RowMenu } from "@/components/row-menu";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/field";
-import { ArrowLeft } from "@/components/ui/icons";
+import { ArrowLeft, ICON_BY_NAME } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
+import { StatusPill } from "@/components/ui/status-pill";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
-import { OrgStatusBadge } from "@/features/shell/org-status-badge";
 import { AUDIT_PATH, actionLabel, ORGS_PATH } from "./words";
 
 const ORG_STATUS_LABEL = t.domain.orgStatus;
@@ -128,7 +129,26 @@ function OrgCard({ org }: { org: AdminOrg }) {
         </Link>
         <div className="flex flex-wrap items-center gap-sm">
           <h1 className="text-title">{org.name}</h1>
-          <OrgStatusBadge status={org.status} />
+          {/* Статус — всегда пилюлей, и «Работает» тоже (цикл 12, А-7). */}
+          <StatusPill kind="org" status={org.status} />
+          {/* Необратимое для другого человека — в «⋯», не первой кнопкой (цикл 12, А-7). */}
+          {canDecide ? (
+            <span className="ml-auto">
+              <RowMenu
+                who={org.name}
+                actions={actionsFor(org)
+                  .filter((spec) => spec.variant === "danger")
+                  .map((spec) => ({
+                    key: spec.action,
+                    label: spec.label,
+                    icon: ICON_BY_NAME[ACTION_ICON.block],
+                    disabled: decide.isPending,
+                    onSelect: () =>
+                      spec.reason ? setAsking(spec) : decide.mutate({ action: spec.action }),
+                  }))}
+              />
+            </span>
+          ) : null}
         </div>
         {/* Статус уже знаком у названия (цикл 11, Б-5); строкой — только причина решения. */}
         {org.reviewNote ? (
@@ -141,20 +161,24 @@ function OrgCard({ org }: { org: AdminOrg }) {
         aria-label={t.admin.org.decision}
       >
         {canDecide ? (
-          <div className="flex flex-wrap gap-sm">
-            {actionsFor(org).map((spec) => (
-              <Button
-                key={spec.action}
-                variant={spec.variant}
-                disabled={decide.isPending}
-                onClick={() =>
-                  spec.reason ? setAsking(spec) : decide.mutate({ action: spec.action })
-                }
-              >
-                {decide.isPending && decide.variables?.action === spec.action ? <Spinner /> : null}
-                {spec.label}
-              </Button>
-            ))}
+          <div className="flex flex-wrap gap-sm empty:hidden">
+            {actionsFor(org)
+              .filter((spec) => spec.variant !== "danger")
+              .map((spec) => (
+                <Button
+                  key={spec.action}
+                  variant={spec.variant}
+                  disabled={decide.isPending}
+                  onClick={() =>
+                    spec.reason ? setAsking(spec) : decide.mutate({ action: spec.action })
+                  }
+                >
+                  {decide.isPending && decide.variables?.action === spec.action ? (
+                    <Spinner />
+                  ) : null}
+                  {spec.label}
+                </Button>
+              ))}
           </div>
         ) : (
           <p className="text-small text-mute">{t.admin.org.reviewersOnly}</p>

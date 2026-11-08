@@ -4,30 +4,12 @@ import { formatRub, formatShareBp } from "@rasrochka/core";
 import { formatDate, t } from "@rasrochka/texts";
 import type { ContractStatus } from "@/api/adapter";
 import { contractDocumentUrl } from "@/api/adapter";
+import { StatusPill } from "@/components/ui/status-pill";
 import { cn } from "@/lib/utils";
 
-const STATUS_TONE: Record<ContractStatus, string> = {
-  draft: "bg-surface text-mute",
-  awaiting_signature: "bg-warning-soft text-warning-ink",
-  active: "bg-brand-soft text-brand-soft-ink",
-  completed: "bg-surface text-ink",
-  cancelled: "bg-surface text-mute",
-  returned: "bg-surface text-mute",
-  // Пока только «прощён» (D-083): не тревожный цвет.
-  written_off: "bg-surface text-mute",
-};
-
+/** Статус договора — общая пилюля (цикл 12, STATUS_LOOK.contract). */
 export function StatusBadge({ status }: { status: ContractStatus }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full px-md py-xxs text-caption-strong",
-        STATUS_TONE[status],
-      )}
-    >
-      {t.contracts.status[status]}
-    </span>
-  );
+  return <StatusPill kind="contract" status={status} />;
 }
 
 export interface Totals {
@@ -90,7 +72,8 @@ export function ScheduleTable({
   statuses,
 }: {
   rows: { seq: number; dueDate: string; amountKop: bigint; paidKop?: bigint }[];
-  statuses?: Record<number, string>;
+  /** Статус строки: пилюля и пояснение (договор) или слово. */
+  statuses?: Record<number, React.ReactNode>;
 }) {
   const s = t.contracts.summary;
   return (
@@ -107,7 +90,9 @@ export function ScheduleTable({
             <td className="py-xs text-right">
               {formatRub(r.amountKop)}
               {statuses?.[r.seq] ? (
-                <span className="block text-caption text-mute">{statuses[r.seq]}</span>
+                <span className="mt-xxs flex flex-col items-end gap-xxs text-caption text-mute">
+                  {statuses[r.seq]}
+                </span>
               ) : null}
             </td>
           </tr>

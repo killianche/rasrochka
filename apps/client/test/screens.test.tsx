@@ -234,9 +234,16 @@ describe("«Рассрочки»", () => {
     );
     renderScreen(<Home />);
     expect(await screen.findByText(t.buyer.home.dueNow)).toBeTruthy();
-    expect(screen.getByText(t.buyer.overdue.calm)).toBeTruthy();
+    // Цикл 12: главное — сумма к оплате с пилюлей просрочки; предупреждение не
+    // пропало, а стало одной строкой под суммой; «Осталось всего» — тихо.
+    expect(screen.getByText(t.buyer.overdue.pill(t.buyer.overdue.days(3)))).toBeTruthy();
+    expect(screen.getByText(t.buyer.overdue.calmLine)).toBeTruthy();
+    expect(screen.getByText(/^Осталось всего 35\s?368/)).toBeTruthy();
     expect(screen.queryByText(t.buyer.home.next)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /^К оплате сейчас/ }));
+    // Одна главная кнопка; «Мне сейчас трудно платить» — тихая ссылка.
+    expect(screen.getAllByRole("button", { name: t.buyer.pay.title })).toHaveLength(1);
+    expect(screen.getByRole("button", { name: t.hardship.buyer.button })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t.buyer.pay.title }));
     expect(router.push).toHaveBeenCalledWith("/contract/c1/pay");
   });
 

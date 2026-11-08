@@ -2,6 +2,7 @@
 // от сервера и итог крупно → причина → одна кнопка с ключом повтора → «Готово»
 // и лист для печати. Отмена после срока — пункт серым с причиной.
 import * as api from "@rasrochka/api-client";
+import { t } from "@rasrochka/texts";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -250,20 +251,27 @@ describe("«Ещё» в карточке договора", { timeout: 20_000 },
     expect(options.at(-1)).toMatch(/4\s920\s₽/);
   });
 
-  it("кассир видит только «Досрочное погашение»; наблюдатель — меню нет", async () => {
+  it("кассир видит только «Досрочное погашение»; наблюдатель — ни одной операции", async () => {
+    // С цикла 12 в «Ещё» и печать с напоминанием (были кнопками на виду) — по правам роли.
+    const OPS: string[] = Object.values(t.operations.menu).filter((v) => typeof v === "string");
+    const ops = () =>
+      screen
+        .getAllByRole("menuitem")
+        .map((m) => m.textContent ?? "")
+        .filter((x) => OPS.includes(x));
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "cashier" })));
     const user = userEvent.setup();
     const { unmount } = renderApp(`/contracts/${ID}`);
     await user.click(await screen.findByRole("button", { name: "Ещё действия с договором" }, SLOW));
-    expect(screen.getAllByRole("menuitem").map((m) => m.textContent)).toEqual([
-      "Досрочное погашение",
-    ]);
+    expect(ops()).toEqual(["Досрочное погашение"]);
     unmount();
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "viewer" })));
     renderApp(`/contracts/${ID}`);
     expect(await screen.findByRole("heading", { name: /А-000031/ }, SLOW)).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Ещё действия с договором" }),
-    ).not.toBeInTheDocument();
+    const more = screen.queryByRole("button", { name: "Ещё действия с договором" });
+    if (more) {
+      await user.click(more);
+      expect(ops()).toEqual([]);
+    }
   });
 });

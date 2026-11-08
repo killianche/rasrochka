@@ -65,6 +65,7 @@ export {
   type OfflineBannerProps,
 } from "./components/States";
 export {
+  lookOf,
   PAYMENT_STATUSES,
   type PaymentStatus,
   Pill,
@@ -83,6 +84,7 @@ export { ClientMark, type ClientMarkProps } from "./rasrochka/ClientMark";
 export { ContractRow, type ContractRowProps } from "./rasrochka/ContractRow";
 export { CopyField, type CopyFieldProps } from "./rasrochka/CopyField";
 export { CountUpMoney, type CountUpMoneyProps } from "./rasrochka/CountUpMoney";
+export { DueNowCard, type DueNowCardProps } from "./rasrochka/DueNowCard";
 export { Money, type MoneyProps, type MoneyVariant } from "./rasrochka/Money";
 export { MoneyHero, type MoneyHeroProps } from "./rasrochka/MoneyHero";
 export { NoticePlate, type NoticePlateProps } from "./rasrochka/NoticePlate";

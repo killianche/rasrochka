@@ -13,8 +13,8 @@ import { ModalDialog } from "@/components/modal-dialog";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
 import { Input, Radio } from "@/components/ui/field";
-import { CircleCheck } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
+import { SuccessScreen } from "@/components/ui/success-screen";
 import { FormAlert } from "@/features/auth/form-alert";
 import { invalidateMoney } from "./invalidate";
 import { moneyText, parseMoneyKop } from "./money";
@@ -166,31 +166,42 @@ export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClos
   );
 }
 
+/**
+ * Платёж принят (цикл 12, А-6): экран успеха — чек (договор оплачен — ключ),
+ * «Платёж принят», сумма и остаток одной строкой, что с чеком — тихо; одна
+ * кнопка «Готово».
+ */
 function Done({ result, onClose }: { result: PaymentResult; onClose: () => void }) {
+  const receipt =
+    result.receipt === "sent"
+      ? A.doneReceipt
+      : result.receipt === "sending"
+        ? A.doneReceiptSending
+        : result.receipt === "failed"
+          ? A.doneReceiptFailed
+          : A.doneNoPhone;
   return (
-    <ModalDialog title={A.doneTitle} onClose={onClose}>
+    <ModalDialog title={A.doneTitle} hideTitle onClose={onClose}>
       {() => (
-        <div className="flex flex-col gap-lg" role="status">
-          <p className="flex items-center gap-sm text-body">
-            <CircleCheck className="size-icon-md text-brand" aria-hidden="true" />
-            {result.receipt === "sent"
-              ? A.doneReceipt
-              : result.receipt === "sending"
-                ? A.doneReceiptSending
-                : result.receipt === "failed"
-                  ? A.doneReceiptFailed
-                  : A.doneNoPhone}
-          </p>
-          <p className="text-title tabular">{formatRub(BigInt(result.payment.amountKop))}</p>
-          <p className="text-body text-mute tabular">
-            {result.completed
-              ? A.doneCompleted
-              : A.doneLeft(formatRub(BigInt(result.remainingKop)))}
-          </p>
-          <Button autoFocus onClick={onClose}>
-            {A.done}
-          </Button>
-        </div>
+        <SuccessScreen
+          art={result.completed ? "key" : "receipt"}
+          title={A.doneHeading}
+          text={
+            <>
+              <span className="block text-body-strong text-ink tabular">
+                {A.doneLine(
+                  formatRub(BigInt(result.payment.amountKop)),
+                  result.completed
+                    ? A.doneCompleted
+                    : A.doneLeft(formatRub(BigInt(result.remainingKop))),
+                )}
+              </span>
+              <span className="mt-xs block text-small">{receipt}</span>
+            </>
+          }
+          doneLabel={A.done}
+          onDone={onClose}
+        />
       )}
     </ModalDialog>
   );

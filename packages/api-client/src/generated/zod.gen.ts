@@ -1358,6 +1358,16 @@ export const zListClientsResponse = z.object({
                 setAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
                 setByName: z.nullable(z.string())
             }))
+        }),
+        debt: z.object({
+            remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            activeContracts: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            next: z.nullable(z.object({
+                date: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+                amountKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+            }))
         })
     })),
     letters: z.object({
@@ -1421,6 +1431,16 @@ export const zCreateClientResponse = z.object({
                 setByName: z.nullable(z.string())
             }))
         }),
+        debt: z.object({
+            remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            activeContracts: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            next: z.nullable(z.object({
+                date: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+                amountKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+            }))
+        }),
         birthDate: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
         address: z.nullable(z.string()),
         note: z.nullable(z.string()),
@@ -1475,6 +1495,16 @@ export const zLinkClientResponse = z.object({
                 setByName: z.nullable(z.string())
             }))
         }),
+        debt: z.object({
+            remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            activeContracts: z.int().check(z.gte(0), z.lte(9007199254740991)),
+            next: z.nullable(z.object({
+                date: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+                amountKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+            }))
+        }),
         birthDate: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
         address: z.nullable(z.string()),
         note: z.nullable(z.string()),
@@ -1521,6 +1551,16 @@ export const zGetClientResponse = z.object({
             comment: z.nullable(z.string()),
             setAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
             setByName: z.nullable(z.string())
+        }))
+    }),
+    debt: z.object({
+        remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        activeContracts: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        next: z.nullable(z.object({
+            date: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+            amountKop: z.int().check(z.gte(0), z.lte(9007199254740991))
         }))
     }),
     birthDate: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
@@ -1574,6 +1614,16 @@ export const zUpdateClientNoteResponse = z.object({
             setByName: z.nullable(z.string())
         }))
     }),
+    debt: z.object({
+        remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        activeContracts: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        next: z.nullable(z.object({
+            date: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+            amountKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+        }))
+    }),
     birthDate: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
     address: z.nullable(z.string()),
     note: z.nullable(z.string()),
@@ -1619,6 +1669,16 @@ export const zClearClientStopResponse = z.object({
             comment: z.nullable(z.string()),
             setAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
             setByName: z.nullable(z.string())
+        }))
+    }),
+    debt: z.object({
+        remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        activeContracts: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        next: z.nullable(z.object({
+            date: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+            amountKop: z.int().check(z.gte(0), z.lte(9007199254740991))
         }))
     }),
     birthDate: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
@@ -1677,6 +1737,16 @@ export const zSetClientStopResponse = z.object({
             comment: z.nullable(z.string()),
             setAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
             setByName: z.nullable(z.string())
+        }))
+    }),
+    debt: z.object({
+        remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        activeContracts: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        next: z.nullable(z.object({
+            date: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+            amountKop: z.int().check(z.gte(0), z.lte(9007199254740991))
         }))
     }),
     birthDate: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
