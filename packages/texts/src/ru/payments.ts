@@ -139,6 +139,9 @@ export const today = {
   dueWas: (date: string) => `срок был ${date}`,
   /** «12 дней» */
   overdueDays: (days: number) => count(days, "день", "дня", "дней"),
+  /** Пилюля в строке очереди (цикл 12): «Просрочка · 40 дней». */
+  overduePill: (days: number) =>
+    `${status.schedule.overdue} · ${count(days, "день", "дня", "дней")}`,
   call: "Позвонить",
   /** «Позвонить Беслану Ц.» — для экранного диктора */
   callLabel: (who: string) => `Позвонить: ${who}`,

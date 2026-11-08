@@ -18,7 +18,9 @@ import { useCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
 import {
   claimEvidenceUrl,
+  collectionsQueryOptions,
   decideClaim,
+  hardshipQueryOptions,
   type Today,
   type TodayClaim,
   type TodayRow,
@@ -46,6 +48,7 @@ import {
   Phone,
   Wallet,
 } from "@/components/ui/icons";
+import { StatusPill } from "@/components/ui/status-pill";
 import { Tag } from "@/components/ui/tag";
 import { FormAlert } from "@/features/auth/form-alert";
 import { useReminder } from "@/features/contracts/remind";
@@ -77,6 +80,11 @@ export function TodayPage() {
   const canForecast = useCan("today.forecast");
   const canHardship = useCan("hardship.decide");
   const canRemind = useCan("contracts.remind");
+  // Н-6 (цикл 12): прогноз и заявления запрашиваются сразу, вместе с «Сегодня», а
+  // не после его ответа — блоки ниже берут готовое из общего кэша (те же ключи).
+  // Было по очереди: картинки появлялись на ≈ 0,9 с позже заголовка на слабом телефоне.
+  useQuery({ ...collectionsQueryOptions(), enabled: canForecast, refetchInterval: 60_000 });
+  useQuery({ ...hardshipQueryOptions(), enabled: canHardship, refetchInterval: 60_000 });
   const [accepting, setAccepting] = useState<AcceptTarget | null>(null);
   const data = today.data;
   // «Первые шаги» — тем, кто может их сделать; кассиру нового магазина — обычное пустое состояние.
@@ -298,19 +306,21 @@ function DueRow({
           <ClientMark mark={row.client.mark} size="sm" interactive={false} />
           {row.hardshipOpen ? <Tag>{t.hardship.org.queueLabel}</Tag> : null}
         </span>
-        <span
-          className={
-            overdue ? "text-small text-danger-ink tabular" : "text-small text-mute tabular"
-          }
-        >
-          {[
-            amount,
-            overdue ? T.overdueDays(row.overdueDays) : null,
-            late && row.dueDate ? T.dueWas(formatDayMonth(row.dueDate)) : null,
-            row.number,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
+        {/* Просрочка — пилюлей, как везде (цикл 12): цвет + знак + слово. */}
+        <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs text-small text-mute tabular">
+          <span className={overdue ? "text-small-strong text-ink" : undefined}>{amount}</span>
+          {overdue ? (
+            <StatusPill
+              kind="installment"
+              status="overdue"
+              label={T.overduePill(row.overdueDays)}
+            />
+          ) : null}
+          <span>
+            {[late && row.dueDate ? T.dueWas(formatDayMonth(row.dueDate)) : null, row.number]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
         </span>
       </Link>
       <div className="flex shrink-0 items-center gap-xs">
