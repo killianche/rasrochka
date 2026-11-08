@@ -1,7 +1,8 @@
 // Части экранов договора: статус, итог (цена, взнос, наценка, итог, платёж),
 // график и открытие PDF. Общие для мастера, списка и карточки договора.
 import { formatRub, formatShareBp } from "@rasrochka/core";
-import { formatDate, t } from "@rasrochka/texts";
+import { businessToday } from "@rasrochka/rules";
+import { formatDate, formatDayMonth, t } from "@rasrochka/texts";
 import type { ContractStatus } from "@/api/adapter";
 import { contractDocumentUrl } from "@/api/adapter";
 import { StatusPill } from "@/components/ui/status-pill";
@@ -67,6 +68,15 @@ export function TotalsBlock({ totals }: { totals: Totals }) {
   );
 }
 
+const NB = "\u00a0";
+
+/** «29 ноября» в текущем году, «27 января 2027 г.» — в другом; день и месяц не разрываются. */
+function scheduleDate(day: string): string {
+  if (day.slice(0, 4) === businessToday().slice(0, 4)) return formatDayMonth(day).replace(" ", NB);
+  const [d, m, ...rest] = formatDate(day).split(" ");
+  return `${d}${NB}${m} ${rest.join(NB)}`;
+}
+
 export function ScheduleTable({
   rows,
   statuses,
@@ -85,8 +95,9 @@ export function ScheduleTable({
             <th scope="row" className="py-xs pr-md text-left font-normal text-mute">
               {r.seq}
             </th>
-            {/* Дата не разрывается: «27 ноября 2026 г.» одной строкой (цикл 11, А-11). */}
-            <td className="whitespace-nowrap py-xs pr-md">{formatDate(r.dueDate)}</td>
+            {/* Дата: «29 ноября», год — только если не текущий; перенос — только перед
+                годом: «27 января / 2027 г.» (цикл 11, А-11; цикл 12 — текст 200 %). */}
+            <td className="py-xs pr-md">{scheduleDate(r.dueDate)}</td>
             <td className="py-xs text-right">
               {formatRub(r.amountKop)}
               {statuses?.[r.seq] ? (

@@ -175,8 +175,12 @@
   --spacing-art-md: var(--size-art);
   --spacing-art-lg: var(--size-art-large);
 
-  --text-display: var(--font-size-display);
-  --text-display--line-height: var(--line-height-display);
+  /* Главная сумма не шире экрана телефона: при тексте 200 % «114 122 ₽» ужимается
+     до 13vw, а не раздвигает страницу вбок (разбор цикла 12, Б-1; так же делает
+     fit в приложениях). Обычный размер (48) меньше 13vw на любом телефоне — не меняется.
+     Высота строки — как у токена (48/48 = 1). */
+  --text-display: min(var(--font-size-display), 13vw);
+  --text-display--line-height: 1;
   --text-display--font-weight: var(--font-weight-display);
   --text-display--letter-spacing: var(--letter-spacing-display);
   --text-title: var(--font-size-title);
