@@ -129,7 +129,7 @@ export function TodayPage() {
               <p>{T.emptyText}</p>
             </StateCard>
           ) : null}
-          <div className="grid gap-xl lg:grid-cols-2 lg:items-start">
+          <div className="grid grid-cols-1 gap-xl lg:grid-cols-2 lg:items-start">
             <div className="flex flex-col gap-xl">
               {data.disputes.length > 0 ? (
                 <Block title={T.disputes} count={data.disputes.length} limit={LISTS.previewRows}>

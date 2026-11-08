@@ -277,7 +277,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
 
       <PaymentsGlance card={card} />
 
-      <div className="grid items-start gap-lg lg:grid-cols-calculator">
+      <div className="grid grid-cols-1 items-start gap-lg lg:grid-cols-calculator">
         <div className="flex min-w-0 flex-col gap-lg">
           <HardshipSection card={card} />
           <Section title={C.schedule}>

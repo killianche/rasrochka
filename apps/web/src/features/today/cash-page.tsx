@@ -66,7 +66,7 @@ export function CashPage() {
               <p>{K.emptyText}</p>
             </StateCard>
           ) : (
-            <div className="grid gap-xl lg:grid-cols-2 lg:items-start">
+            <div className="grid grid-cols-1 gap-xl lg:grid-cols-2 lg:items-start">
               <section className="flex flex-col gap-sm rounded-lg bg-surface p-xl">
                 <h2 className="text-heading">{K.total}</h2>
                 <p className="text-display tabular">{formatRub(BigInt(data.netKop))}</p>
@@ -147,7 +147,8 @@ function DaySwitcher({ date, onChange }: { date: string; onChange: (date: string
         }}
         format={(v) => capitalize(formatWeekdayDay(v))}
         aria-label={K.pickDay(formatDayMonth(date))}
-        className="flex-1"
+        // min-w-0: при тексте 200 % длинная дата сокращается, а не раздвигает экран (Б-1).
+        className="min-w-0 flex-1"
       />
       <Button
         variant="soft"

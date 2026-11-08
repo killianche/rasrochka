@@ -44,7 +44,7 @@ export function AdminOverviewPage() {
           {overview.isError ? <OfflineBanner dataUpdatedAt={overview.dataUpdatedAt} /> : null}
           <Decisions data={data} />
           <Numbers data={data} />
-          <div className="grid gap-xl lg:grid-cols-2 lg:items-start">
+          <div className="grid grid-cols-1 gap-xl lg:grid-cols-2 lg:items-start">
             <Broken data={data} />
             <Statuses data={data} />
           </div>
