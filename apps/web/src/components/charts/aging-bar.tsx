@@ -41,14 +41,19 @@ export function AgingBar({ buckets }: { buckets: readonly AgingBucket[] }) {
         aria-label={t.visual.aging.label(formatRub(BigInt(a.totalKop)), parts)}
       >
         {a.segments.map((s) => (
-          <div key={s.fromDays} className="flex min-h-touch items-center justify-between gap-md">
+          // Строка переносится целиком (подпись — сверху, сумма — под ней), когда текст
+          // крупный: на 200 % экран не уезжает вбок (разбор цикла 12, Б-1).
+          <div
+            key={s.fromDays}
+            className="flex min-h-touch flex-wrap items-center justify-between gap-x-md"
+          >
             <dt className="flex items-center gap-sm whitespace-nowrap text-body">
               <span className={cn("size-dot-legend shrink-0 rounded-full", LEVEL[s.level])} />
               {A.bucket(s.fromDays, s.toDays)}
             </dt>
             {/* Сумма и «· 3 договора» не рвутся внутри: не хватает места — количество
                 целиком переходит строкой ниже, справа (снимки цикла 11). */}
-            <dd className="flex flex-wrap items-baseline justify-end gap-x-xs text-right text-body tabular">
+            <dd className="ml-auto flex flex-wrap items-baseline justify-end gap-x-xs text-right text-body tabular">
               <span className="whitespace-nowrap">{formatRub(BigInt(s.amountKop))}</span>
               <span className="whitespace-nowrap text-small text-mute">
                 · {A.contracts(s.contracts)}

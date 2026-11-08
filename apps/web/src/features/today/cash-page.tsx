@@ -127,7 +127,7 @@ export function CashPage() {
 function DaySwitcher({ date, onChange }: { date: string; onChange: (date: string) => void }) {
   const today = businessToday();
   return (
-    <div className="flex items-center gap-sm sm:max-w-(--spacing-phone-page)">
+    <div className="flex w-full min-w-0 items-center gap-sm sm:w-auto sm:max-w-(--spacing-phone-page)">
       <Button
         variant="soft"
         size="icon"
