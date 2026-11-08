@@ -92,20 +92,25 @@ export function ScheduleTable({
       <tbody>
         {rows.map((r) => (
           <tr key={r.seq} className="border-b border-hairline last:border-b-0">
-            <th scope="row" className="py-xs pr-md text-left font-normal text-mute">
+            {/* Номер — на телефоне только для диктора: три колонки с пилюлей не помещаются
+                на крупном тексте (цикл 12, текст 200 %). */}
+            <th
+              scope="row"
+              className="py-xs pr-md text-left align-top font-normal text-mute max-sm:sr-only"
+            >
               {r.seq}
             </th>
             {/* Дата: «29 ноября», год — только если не текущий; перенос — только перед
-                годом: «27 января / 2027 г.» (цикл 11, А-11; цикл 12 — текст 200 %). */}
-            <td className="py-xs pr-md">{scheduleDate(r.dueDate)}</td>
-            <td className="py-xs text-right">
-              {formatRub(r.amountKop)}
+                годом: «27 января / 2027 г.» (цикл 11, А-11). Статус — пилюлей под датой. */}
+            <td className="py-xs pr-md align-top">
+              {scheduleDate(r.dueDate)}
               {statuses?.[r.seq] ? (
-                <span className="mt-xxs flex flex-col items-end gap-xxs text-caption text-mute">
+                <span className="mt-xxs flex flex-col items-start gap-xxs text-caption text-mute">
                   {statuses[r.seq]}
                 </span>
               ) : null}
             </td>
+            <td className="py-xs text-right align-top">{formatRub(r.amountKop)}</td>
           </tr>
         ))}
       </tbody>
