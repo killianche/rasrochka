@@ -6,6 +6,7 @@ export {
   groupDigits,
   parseRubInput,
   rubAccessibilityLabel,
+  rubDecimal,
   rubInputText,
 } from "./format";
 export {

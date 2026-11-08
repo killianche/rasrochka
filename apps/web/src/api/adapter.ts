@@ -31,9 +31,11 @@ import {
   archiveProduct,
   type BulkProductsData,
   bulkProducts,
+  type CheckPayoffCertificateResponse,
   type CreateClientData,
   type CreateContractDraftData,
   cancelContract,
+  checkPayoffCertificate,
   clearClientStop,
   configureApiClient,
   createClient,
@@ -51,6 +53,7 @@ import {
   disableStaff,
   type EarlyPayoffContractData,
   earlyPayoffContract,
+  exportCashMonth,
   exportProducts,
   type ForgiveContractDebtData,
   forgiveContractDebt,
@@ -87,6 +90,7 @@ import {
   type InviteStaffData,
   importErrorsFile,
   inviteStaff,
+  issuePayoffCertificate,
   type ListClientsData,
   type ListClientsResponse,
   type ListContractPaymentsResponse,
@@ -1148,6 +1152,43 @@ export function cancelContractWithReason(id: string, reason: string): Promise<Co
 }
 
 /** Ссылка на документ на 5 минут; открываем сразу, без сохранения. */
+/** Выгрузка для бухгалтера (цикл 11): Excel за месяц «YYYY-MM» — сразу в «Загрузки». */
+export const downloadCashMonth = (month: string) =>
+  unwrap(exportCashMonth({ query: { month }, throwOnError: false })).then(saveDownload);
+
+/**
+ * Справка «Долга нет» (цикл 11): выдать (одна на договор) и открыть PDF в новой
+ * вкладке — вкладку открываем сразу, до ответа, иначе браузер её заблокирует.
+ */
+export async function openPayoffCertificate(contractId: string): Promise<void> {
+  const tab = window.open("", "_blank");
+  try {
+    const { url } = await unwrap(
+      issuePayoffCertificate({ path: { id: contractId }, throwOnError: false }),
+    );
+    if (tab) {
+      tab.opener = null;
+      tab.location.href = fileUrl(url);
+    } else window.location.href = fileUrl(url);
+  } catch (error) {
+    tab?.close();
+    throw error;
+  }
+}
+
+export type PayoffCheck = CheckPayoffCertificateResponse;
+
+/**
+ * Проверка справки по коду (открытая страница): нет такой — null; справка была,
+ * но долг вернулся или договор закрыт заново — "revoked".
+ */
+export async function checkCertificate(code: string): Promise<PayoffCheck | "revoked" | null> {
+  const res = await checkPayoffCertificate({ path: { code }, throwOnError: false });
+  if (res.response?.status === 404) return null;
+  if (res.response?.status === 410) return "revoked";
+  return unwrap(Promise.resolve(res));
+}
+
 export async function contractDocumentUrl(id: string, docId: string): Promise<string> {
   const { url } = await unwrap(
     getContractDocumentLink({ path: { id, docId }, throwOnError: false }),

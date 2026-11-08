@@ -37,6 +37,9 @@ import {
   contractListResponseSchema,
   contractPaperBodySchema,
   contractVerifyBodySchema,
+  payoffCertificateSchema,
+  payoffCheckParamsSchema,
+  payoffCheckResponseSchema,
   type TariffDto,
 } from "@rasrochka/contracts";
 import { formatShareBp } from "@rasrochka/core";
@@ -59,6 +62,7 @@ import { DevOtpProvider } from "../auth/otp-provider";
 import { generateOtpCode, otpCodeHash } from "../auth/tokens";
 import { type ClientMark, loadMarks, markOf, NO_MARK } from "../clients/marks";
 import type { Config } from "../config";
+import { issuePayoffCertificate, parseVerifyCode } from "../contracts/payoff";
 import { type ContractPdfInput, renderContractPdf } from "../contracts/pdf";
 import { CoreError, draftPayload, markupShareBp, priceContract } from "../contracts/pricing";
 import { NO_FACTS, scheduleFacts } from "../contracts/visual-rows";
@@ -123,6 +127,7 @@ const DB_ERRORS: Record<string, () => ApiError> = {
     ),
   RSC11: () => new ApiError(403, "contract.cancel_not_own", t.api.contracts.cancelNotOwn),
   RSC12: () => new ApiError(422, "contract.first_due_past", t.api.contracts.firstDuePast),
+  RSC13: () => new ApiError(422, "contract.payoff_not_closed", t.api.contracts.payoffNotClosed),
 };
 
 function rethrow(error: unknown): never {
@@ -348,6 +353,43 @@ export const contractRoutes: FastifyPluginAsyncZod<{
 }> = async (app, { authenticate, db, config, provider, storage, vault }) => {
   const urls = new DocumentUrls(config.JWT_SECRET);
   const lastPoll = new Map<string, number>();
+
+  // Проверка справки «Долга нет» по коду — без входа (цикл 11): только магазин,
+  // номер договора и даты; код — 80 бит случайности, перебором не подобрать.
+  app.get(
+    "/payoff-certificates/:code",
+    {
+      schema: {
+        operationId: "checkPayoffCertificate",
+        tags: ["contracts"],
+        summary:
+          "Проверить справку «Долга нет» по коду: какой магазин выдал, по какому договору; без имени и сумм",
+        params: payoffCheckParamsSchema,
+        response: { 200: payoffCheckResponseSchema, 410: errorResponseSchema, ...errors },
+      },
+    },
+    async (request, reply) => {
+      const missing = () =>
+        new ApiError(404, "contract.payoff_not_found", t.api.contracts.payoffNotFound);
+      const code = parseVerifyCode(request.params.code);
+      if (code === null) throw missing();
+      const { rows } = await db.execute<{ r: Record<string, string | boolean> | null }>(
+        sql`select public.payoff_certificate_check(${code}) as r`,
+      );
+      const r = rows[0]?.r;
+      if (!r) throw missing();
+      if (r.revoked) {
+        throw new ApiError(410, "contract.payoff_revoked", t.api.contracts.payoffRevoked);
+      }
+      reply.header("cache-control", "no-store");
+      return {
+        store: String(r.store),
+        number: String(r.number),
+        closedOn: String(r.closedOn),
+        issuedOn: String(r.issuedOn),
+      };
+    },
+  );
 
   // Байты документа — без входа, по подписи (как фото каталога): ссылку
   // открывает новая вкладка браузера, заголовка входа у неё нет.
@@ -1061,6 +1103,37 @@ export const contractRoutes: FastifyPluginAsyncZod<{
         }
         reply.header("cache-control", "no-store");
         return { url: urls.url(docId), expiresInSec: CONTRACTS.documentLinkTtlSec };
+      },
+    );
+
+    org.post(
+      "/org/contracts/:id/payoff-certificate",
+      {
+        config: { action: "contracts.payoffCertificate" },
+        schema: {
+          operationId: "issuePayoffCertificate",
+          tags: ["contracts"],
+          summary:
+            "Справка «Долга нет» по закрытому договору: выдать (одна на договор) и ссылка на PDF на 5 минут",
+          security: BEARER,
+          params: contractIdParamsSchema,
+          response: { 200: payoffCertificateSchema, ...errors },
+        },
+      },
+      async (request, reply) => {
+        const r = await request
+          .withRls((tx) =>
+            issuePayoffCertificate(
+              tx,
+              storage,
+              request.params.id,
+              request.ip,
+              config.CABINET_URL ?? null,
+            ),
+          )
+          .catch(rethrow);
+        reply.header("cache-control", "no-store");
+        return { ...r, url: urls.url(r.documentId), expiresInSec: CONTRACTS.documentLinkTtlSec };
       },
     );
   });

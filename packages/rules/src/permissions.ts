@@ -45,6 +45,8 @@ export const ORG_ACTIONS = {
   "clients.stop": OWNER,
   /** Смотреть договоры, их график, журнал и PDF. */
   "contracts.view": EVERY,
+  /** Справка «Долга нет» по закрытому договору (цикл 11): в ней нет паспорта — всем, кто видит договор. */
+  "contracts.payoffCertificate": EVERY,
   /**
    * Открыть PDF договора и фото подписи: в них паспорт клиента, поэтому — тем,
    * кто может видеть паспорт (как clients.passportReveal); выдача — в аудит (ревью E1.4а, п. 3).
@@ -92,6 +94,11 @@ export const ORG_ACTIONS = {
   "payments.confirmClaim": TILL,
   /** Касса за день; всех сотрудников — CASH.allStaffRoles, остальным — своя строка. */
   "cash.view": EVERY,
+  /**
+   * «Выгрузить за месяц» для бухгалтера (цикл 11): все платежи, сторно и
+   * списания магазина — тем, кто видит кассу всех (CASH.allStaffRoles).
+   */
+  "cash.export": ["owner", "viewer"],
   /** «Сегодня»: ждём, просрочка, сообщения об оплате, итог дня. */
   "today.view": EVERY,
   /** Прогноз поступлений и возраст долга (E1.9б): кассиру деньги магазина целиком не нужны. */
@@ -130,6 +137,7 @@ export const ORG_ACTION_NEEDS = {
   "clients.stop": "write",
   "contracts.view": "read",
   "contracts.documents": "read",
+  "contracts.payoffCertificate": "read",
   "contracts.create": "write",
   "contracts.sign": "write",
   "contracts.cancel": "write",
@@ -151,6 +159,7 @@ export const ORG_ACTION_NEEDS = {
   "payments.reverse": "write",
   "payments.confirmClaim": "paymentsRecord",
   "cash.view": "read",
+  "cash.export": "read",
   "today.view": "read",
   "today.forecast": "read",
   "reports.view": "read",

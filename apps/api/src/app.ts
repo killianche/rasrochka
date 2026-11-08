@@ -158,7 +158,7 @@ export function buildApp({
       await v1.register(meRoutes, { authenticate: requireAuth });
       await v1.register(accountRoutes, { authenticate: requireAuth, db, config, provider });
       await v1.register(legalRoutes, { authenticate: requireAuth });
-      await v1.register(buyerRoutes, { authenticate: requireAuth, config });
+      await v1.register(buyerRoutes, { authenticate: requireAuth, config, storage: files });
       await v1.register(paymentDetailsRoutes, { authenticate: requireAuth });
       await v1.register(staffRoutes, { authenticate: requireAuth });
       await v1.register(orgRoutes, { authenticate: requireAuth });

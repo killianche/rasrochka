@@ -54,6 +54,7 @@ const actionPhrase = {
   "contracts.view": "смотреть договоры",
   "reports.view": "смотреть отчёты",
   "contracts.documents": "открывать PDF договора с паспортом",
+  "contracts.payoffCertificate": "выдавать справку «Долга нет»",
   "contracts.create": "оформлять договоры",
   "contracts.sign": "принимать подтверждение клиента",
   "contracts.cancel": "отменять договоры",
@@ -73,6 +74,7 @@ const actionPhrase = {
   "payments.reverse": "сторнировать платежи",
   "payments.confirmClaim": "подтверждать «я оплатил»",
   "cash.view": "смотреть кассу за день",
+  "cash.export": "выгружать кассу за месяц для бухгалтера",
   "staff.manage": "управлять сотрудниками",
   "org.reviewNote": "видеть причину решения по магазину",
   "org.paymentDetails.view": "смотреть реквизиты для оплаты",
@@ -210,5 +212,10 @@ export const domain = {
     "contract.document_issued": "Выпущен PDF договора",
     "client.stop_set": "Отметил клиента «Не оформлять»",
     "client.stop_clear": "Снял отметку «Не оформлять»",
+    // Цикл 11, этап 3: выгрузка для бухгалтера и справка «Долга нет».
+    "cash.export": "Выгрузил кассу за месяц",
+    "contract.payoff_certificate": "Выдана справка «Долга нет»",
+    "contract.payoff_certificate_client": "Покупатель скачал справку «Долга нет»",
+    "contract.payoff_certificate_link": "Открыта справка «Долга нет»",
   } as Record<string, string>,
 } as const;

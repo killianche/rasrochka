@@ -97,7 +97,7 @@ type Party = { name: string };
  * подвал «договор № · страница». Один на PDF договора и листы операций (E1.9):
  * тот же вид бумаги у договора, нового графика и акта возврата.
  */
-function template(title: string, footerNumber: string) {
+function template(title: string, footerNumber: string, footer = P.footer(footerNumber)) {
   const doc = new PDFDocument({
     size: "A4",
     margins: { top: MARGIN, bottom: MARGIN + 16, left: MARGIN, right: MARGIN },
@@ -203,7 +203,7 @@ function template(title: string, footerNumber: string) {
         .font("regular")
         .fontSize(8)
         .fillColor("#666666")
-        .text(P.footer(footerNumber), left, y, { width: width / 2, lineBreak: false })
+        .text(footer, left, y, { width: width / 2, lineBreak: false })
         .text(P.page(i - range.start + 1, range.count), left + width / 2, y, {
           width: width / 2,
           align: "right",
@@ -459,5 +459,83 @@ export async function renderOperationSheet(input: OperationSheetInput): Promise<
     [P.signBuyer, input.buyer.name],
     ...input.guarantors.map((g) => [P.signGuarantor, g.name] as const),
   ]);
+  return finish();
+}
+
+/** Справка «Долга нет» (цикл 11, Д-8): по закрытому договору, с кодом проверки. */
+export interface PayoffCertificateInput {
+  /** Номер справки — номер договора с «С». */
+  number: string;
+  contractNumber: string;
+  /** Бизнес-даты YYYY-MM-DD. */
+  issuedOn: string;
+  signedOn: string;
+  closedOn: string;
+  lastPaidOn: string | null;
+  seller: { name: string; inn: string | null; address: string | null; phone: string | null };
+  buyerName: string;
+  items: { name: string; qty: number; amountKop: bigint }[];
+  totalKop: bigint;
+  paidKop: bigint;
+  waivedKop: bigint;
+  /** «7K2M-9QXA-P4TD-H3WN». */
+  verifyCode: string;
+  /** Адрес страницы проверки; нет — строка «проверяется по коду». */
+  checkUrl: string | null;
+}
+
+/** Все строки справки по порядку — для проверки слов и для самого PDF. */
+export function payoffCertificateLines(input: PayoffCertificateInput): string[] {
+  const S = t.contracts.payoff.pdf;
+  return [
+    S.title(input.number),
+    S.issued(formatDate(input.issuedOn)),
+    P.sellerLine(input.seller.name, input.seller.inn, input.seller.address, input.seller.phone),
+    input.buyerName,
+    S.contract(input.contractNumber, formatDate(input.signedOn)),
+    ...input.items.map((i) => (i.qty > 1 ? `${i.name} × ${i.qty}` : i.name)),
+    S.total,
+    S.paid,
+    ...(input.waivedKop > 0n ? [S.waived] : []),
+    ...(input.lastPaidOn === null ? [] : [S.lastPayment]),
+    S.closed,
+    input.waivedKop > 0n ? S.verdictWaived : S.verdictFull,
+    S.code(input.verifyCode),
+    input.checkUrl === null ? S.checkNoUrl : S.checkAt(input.checkUrl),
+    S.source,
+  ];
+}
+
+export async function renderPayoffCertificate(input: PayoffCertificateInput): Promise<Buffer> {
+  const S = t.contracts.payoff.pdf;
+  const { h, para, table, party, finish } = template(
+    S.title(input.number),
+    input.number,
+    S.footer(input.number),
+  );
+  para(S.issued(formatDate(input.issuedOn)));
+  party(
+    S.seller,
+    P.sellerLine(input.seller.name, input.seller.inn, input.seller.address, input.seller.phone),
+  );
+  party(S.buyer, input.buyerName);
+  para(S.contract(input.contractNumber, formatDate(input.signedOn)));
+
+  h(S.goods);
+  table(
+    [S.goods, P.goodsHead[3] ?? ""],
+    input.items.map((i) => [i.qty > 1 ? `${i.name} × ${i.qty}` : i.name, formatRub(i.amountKop)]),
+    [0.75, 0.25],
+    ["left", "right"],
+  );
+  party(S.total, formatRub(input.totalKop));
+  party(S.paid, formatRub(input.paidKop));
+  if (input.waivedKop > 0n) party(S.waived, formatRub(input.waivedKop));
+  if (input.lastPaidOn !== null) party(S.lastPayment, formatDate(input.lastPaidOn));
+  party(S.closed, formatDate(input.closedOn));
+  h(input.waivedKop > 0n ? S.verdictWaived : S.verdictFull);
+  para(S.code(input.verifyCode));
+  para(input.checkUrl === null ? S.checkNoUrl : S.checkAt(input.checkUrl));
+  para(S.source);
   return finish();
 }

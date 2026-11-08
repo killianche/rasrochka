@@ -4,6 +4,7 @@ import {
   BUSINESS_TIME,
   businessDay,
   businessToday,
+  CASH,
   COLLECTION_PRIORITIES,
   COLLECTIONS,
   CONTRACT_OPERATIONS,
@@ -189,5 +190,11 @@ describe("«С кого начинать» (E1.9б)", () => {
     ];
     expect(collectionOrder(same).map((r) => r.number)).toEqual(["А", "Б", "В"]);
     expect(COLLECTION_PRIORITIES).toContain(COLLECTIONS.priority);
+  });
+});
+
+describe("выгрузка для бухгалтера (цикл 11)", () => {
+  it("cash.export — ровно те роли, что видят кассу всех (CASH.allStaffRoles)", () => {
+    expect([...ORG_ACTIONS["cash.export"]].sort()).toEqual([...CASH.allStaffRoles].sort());
   });
 });

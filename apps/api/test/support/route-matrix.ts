@@ -138,6 +138,10 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     params: { docId: "documentA" },
     note: "подпись на id документа, 5 минут",
   },
+  "GET /v1/payoff-certificates/{code}": {
+    guard: "public",
+    note: "проверка справки «Долга нет»: код 80 бит; в ответе — магазин, номер и даты, без имени и сумм",
+  },
   "GET /v1/photo-link": { guard: "signed", note: "одноразовый токен QR в заголовке" },
   "POST /v1/photo-link/photos": { guard: "signed", note: "одноразовый токен QR в заголовке" },
   "POST /v1/auth/demo-login": {
@@ -186,6 +190,7 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     params: { id: "contractA" },
     body: { documentSha256: "0".repeat(64) },
   },
+  "POST /v1/me/contracts/{id}/payoff-certificate": { guard: "client", params: { id: "contractA" } },
   "POST /v1/me/contracts/{id}/dispute": {
     guard: "client",
     params: { id: "contractA" },
@@ -339,6 +344,7 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     guard: "org",
     params: { id: "contractA", docId: "documentA" },
   },
+  "POST /v1/org/contracts/{id}/payoff-certificate": { guard: "org", params: { id: "contractA" } },
 
   // ------------------------------------------------------------ магазин: операции (E1.9)
   "POST /v1/org/contracts/{id}/operations/preview": {
@@ -399,6 +405,7 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "GET /v1/org/collections": { guard: "org" },
   "GET /v1/org/collections/rows": { guard: "org", query: { from: "@today", to: "@today" } },
   "GET /v1/org/cash": { guard: "org" },
+  "GET /v1/org/cash/export": { guard: "org", query: { month: "@month" } },
 
   // ------------------------------------------------------------ магазин: товары и фото
   "GET /v1/org/products": { guard: "org", query: { q: "Смартфон" } },

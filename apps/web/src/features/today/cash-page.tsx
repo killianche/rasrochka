@@ -19,6 +19,7 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button } from "@/components/ui/button";
 import { DateInput } from "@/components/ui/field";
+import { CashExportButton } from "./cash-export";
 
 const K = t.cash;
 const shiftDay = (date: string, days: number) =>
@@ -54,7 +55,11 @@ export function CashPage() {
       ) : (
         <div data-wide className="flex flex-col gap-xl">
           {cash.isError ? <OfflineBanner dataUpdatedAt={cash.dataUpdatedAt} /> : null}
-          <DaySwitcher date={data.date} onChange={go} />
+          {/* Выгрузка — за месяц, а не за день: стоит рядом с выбором дня, справа на ПК. */}
+          <div className="flex flex-wrap items-center justify-between gap-md">
+            <DaySwitcher date={data.date} onChange={go} />
+            <CashExportButton />
+          </div>
           {data.onlyOwn ? <p className="text-small text-mute">{K.onlyOwn}</p> : null}
           {data.count === 0 && data.reversedCount === 0 ? (
             <StateCard icon={Wallet} title={K.emptyTitle}>

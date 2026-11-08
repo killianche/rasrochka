@@ -2610,6 +2610,85 @@ export type GetMyContractDocumentLinkResponses = {
 
 export type GetMyContractDocumentLinkResponse = GetMyContractDocumentLinkResponses[keyof GetMyContractDocumentLinkResponses];
 
+export type IssueMyPayoffCertificateData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/contracts/{id}/payoff-certificate';
+};
+
+export type IssueMyPayoffCertificateErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type IssueMyPayoffCertificateError = IssueMyPayoffCertificateErrors[keyof IssueMyPayoffCertificateErrors];
+
+export type IssueMyPayoffCertificateResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        documentId: string;
+        number: string;
+        verifyCode: string;
+        url: string;
+        expiresInSec: number;
+    };
+};
+
+export type IssueMyPayoffCertificateResponse = IssueMyPayoffCertificateResponses[keyof IssueMyPayoffCertificateResponses];
+
 export type ListMyPaymentsData = {
     body?: never;
     path?: never;
@@ -5635,6 +5714,144 @@ export type QuoteTariffResponses = {
 
 export type QuoteTariffResponse = QuoteTariffResponses[keyof QuoteTariffResponses];
 
+export type CheckPayoffCertificateData = {
+    body?: never;
+    path: {
+        code: string;
+    };
+    query?: never;
+    url: '/v1/payoff-certificates/{code}';
+};
+
+export type CheckPayoffCertificateErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    410: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    428: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type CheckPayoffCertificateError = CheckPayoffCertificateErrors[keyof CheckPayoffCertificateErrors];
+
+export type CheckPayoffCertificateResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        store: string;
+        number: string;
+        closedOn: string;
+        issuedOn: string;
+    };
+};
+
+export type CheckPayoffCertificateResponse = CheckPayoffCertificateResponses[keyof CheckPayoffCertificateResponses];
+
 export type GetContractDocumentFileData = {
     body?: never;
     path: {
@@ -6058,7 +6275,7 @@ export type CreateContractDraftResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other' | 'payoff_certificate';
             createdAt: string;
         }>;
         payments: Array<{
@@ -6326,7 +6543,7 @@ export type GetContractResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other' | 'payoff_certificate';
             createdAt: string;
         }>;
         payments: Array<{
@@ -6615,7 +6832,7 @@ export type UpdateContractDraftResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other' | 'payoff_certificate';
             createdAt: string;
         }>;
         payments: Array<{
@@ -6884,7 +7101,7 @@ export type RemoveContractGuarantorResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other' | 'payoff_certificate';
             createdAt: string;
         }>;
         payments: Array<{
@@ -7155,7 +7372,7 @@ export type SetContractGuarantorResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other' | 'payoff_certificate';
             createdAt: string;
         }>;
         payments: Array<{
@@ -7423,7 +7640,7 @@ export type MarkContractGoodsInspectedResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other' | 'payoff_certificate';
             createdAt: string;
         }>;
         payments: Array<{
@@ -7691,7 +7908,7 @@ export type StartContractSigningResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other' | 'payoff_certificate';
             createdAt: string;
         }>;
         payments: Array<{
@@ -8101,7 +8318,7 @@ export type VerifyContractConfirmResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other' | 'payoff_certificate';
             createdAt: string;
         }>;
         payments: Array<{
@@ -8378,7 +8595,7 @@ export type SignContractOnPaperResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other' | 'payoff_certificate';
             createdAt: string;
         }>;
         payments: Array<{
@@ -8648,7 +8865,7 @@ export type ActivateContractResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other' | 'payoff_certificate';
             createdAt: string;
         }>;
         payments: Array<{
@@ -8918,7 +9135,7 @@ export type CancelContractResponses = {
         }>;
         documents: Array<{
             id: string;
-            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+            kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other' | 'payoff_certificate';
             createdAt: string;
         }>;
         payments: Array<{
@@ -9099,6 +9316,135 @@ export type GetContractDocumentLinkResponses = {
 };
 
 export type GetContractDocumentLinkResponse = GetContractDocumentLinkResponses[keyof GetContractDocumentLinkResponses];
+
+export type IssuePayoffCertificateData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/payoff-certificate';
+};
+
+export type IssuePayoffCertificateErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    428: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type IssuePayoffCertificateError = IssuePayoffCertificateErrors[keyof IssuePayoffCertificateErrors];
+
+export type IssuePayoffCertificateResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        documentId: string;
+        number: string;
+        verifyCode: string;
+        url: string;
+        expiresInSec: number;
+    };
+};
+
+export type IssuePayoffCertificateResponse = IssuePayoffCertificateResponses[keyof IssuePayoffCertificateResponses];
 
 export type ListContractPaymentsData = {
     body?: never;
@@ -10468,6 +10814,112 @@ export type GetCashDayResponses = {
 
 export type GetCashDayResponse = GetCashDayResponses[keyof GetCashDayResponses];
 
+export type ExportCashMonthData = {
+    body?: never;
+    path?: never;
+    query: {
+        month: string;
+    };
+    url: '/v1/org/cash/export';
+};
+
+export type ExportCashMonthErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ExportCashMonthError = ExportCashMonthErrors[keyof ExportCashMonthErrors];
+
+export type ExportCashMonthResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        fileName: string;
+        contentBase64: string;
+    };
+};
+
+export type ExportCashMonthResponse = ExportCashMonthResponses[keyof ExportCashMonthResponses];
+
 export type ClaimPaymentData = {
     body: {
         amountKop: number;
@@ -10943,7 +11395,7 @@ export type EarlyPayoffContractResponses = {
             }>;
             documents: Array<{
                 id: string;
-                kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+                kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other' | 'payoff_certificate';
                 createdAt: string;
             }>;
             payments: Array<{
@@ -11203,7 +11655,7 @@ export type RestructureContractResponses = {
             }>;
             documents: Array<{
                 id: string;
-                kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+                kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other' | 'payoff_certificate';
                 createdAt: string;
             }>;
             payments: Array<{
@@ -11461,7 +11913,7 @@ export type ForgiveContractDebtResponses = {
             }>;
             documents: Array<{
                 id: string;
-                kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+                kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other' | 'payoff_certificate';
                 createdAt: string;
             }>;
             payments: Array<{
@@ -11724,7 +12176,7 @@ export type ReturnContractGoodsResponses = {
             }>;
             documents: Array<{
                 id: string;
-                kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other';
+                kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other' | 'payoff_certificate';
                 createdAt: string;
             }>;
             payments: Array<{

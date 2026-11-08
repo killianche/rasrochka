@@ -88,7 +88,7 @@ TASKS = [
     ]),
     ("restructure", "owner-electronics", K, "Отсрочка (форма)", [
         ("goto", "contract:Т-000017:/change/restructure"),
-        ("shot", "restructure", "Перенести платежи"),
+        ("shot", "restructure", "Разбить остаток"),
     ]),
     ("payment-details", "owner-electronics", K, "Как вам платят (форма)", [
         ("goto", "/payment-details"),
@@ -103,8 +103,8 @@ TASKS = [
     ]),
     ("admin-new-store", "admin", K, "Админ: проверить новый магазин", [
         ("goto", "/admin"),
-        ("shot", "admin-overview", "Заявки на проверке"),
-        ("click", "link", "Заявки на проверке"),
+        ("shot", "admin-overview", "Ждёт решения"),
+        ("click", "link", "Заявки магазинов"),
         ("shot", "admin-orgs-pending", "Дом и уют"),
         ("click", "link", "Дом и уют"),
         ("shot", "admin-org", "Подтвердить магазин"),
@@ -119,8 +119,34 @@ TASKS = [
         ("goto", "/admin/audit"),
         ("shot", "admin-audit", None),
     ]),
+    # Этапы 2–3 (снимки «после»): прогноз, выгрузка, справка «Долга нет», проверка.
+    ("forecast", "owner-big", K, "Владелец: прогноз поступлений", [
+        ("goto", "/today"),
+        ("click", "link", "Подробнее"),
+        ("shot", "forecast", "По неделям"),
+    ]),
+    ("cash-export", "owner-big", K, "Владелец: выгрузка для бухгалтера", [
+        ("goto", "/cash"),
+        ("shot", "cash-owner", "Выгрузить за месяц"),
+        ("click", "button", "Выгрузить за месяц"),
+        ("shot", "cash-export-dialog", "Скачать файл"),
+        ("tap", "button", "Скачать файл"),
+    ]),
+    ("payoff-store", "owner-furniture", K, "Магазин: справка «Долга нет» по закрытому договору", [
+        ("goto", "contract@Мебель Магас:А-000002:"),
+        ("shot", "contract-closed", "Справка «Долга нет»"),
+        ("tap", "button", "Скачать справку"),
+    ]),
+    ("payoff-check", "owner-big", K, "Проверка справки по коду (без входа)", [
+        ("goto", "/proverka"),
+        ("shot", "proverka", "Проверить"),
+    ]),
+    ("payoff-buyer", "buyer-closed", C, "Покупатель: справка на закрытом договоре", [
+        ("goto", "client@Мебель Магас:А-000002:"),
+        ("shot", "buyer-contract-closed", "Справка «Долга нет»"),
+    ]),
 ]
-DARK = {"today-owner-big", "admin-overview"}
+DARK = {"today-owner-big", "admin-overview", "forecast"}
 
 facts = {"tasks": {}, "errors": [], "console": []}
 
@@ -130,12 +156,15 @@ def contract_path(spec):
     # входа; берём из базы демо.
     import subprocess
 
-    _, number, tail = spec.split(":", 2)
+    # «contract@Магазин:НОМЕР:хвост» — другой магазин; «client@…» — путь приложения покупателя.
+    head, number, tail = spec.split(":", 2)
+    kind, _, store = head.partition("@")
+    store = store or "Электроника Назрань"
     cid = subprocess.run(
         ["docker", "exec", "-i", "rasrochka-demo-pg", "psql", "-qAt", "-U", "postgres", "-d", "rasrochka", "-c",
-         f"select c.id from contracts c join orgs o on o.id = c.org_id where c.number = '{number}' and o.name = 'Электроника Назрань'"],
+         f"select c.id from contracts c join orgs o on o.id = c.org_id where c.number = '{number}' and o.name = '{store}'"],
         capture_output=True, text=True, check=True).stdout.strip()
-    return f"/contracts/{cid}{tail}"
+    return f"/contract/{cid}{tail}" if kind == "client" else f"/contracts/{cid}{tail}"
 
 
 with sync_playwright() as p:
@@ -167,7 +196,7 @@ with sync_playwright() as p:
                             page.wait_for_timeout(1200)
                     for s in steps:
                         if s[0] == "goto":
-                            path = contract_path(s[1]) if s[1].startswith("contract:") else s[1]
+                            path = contract_path(s[1]) if s[1].startswith(("contract", "client@")) else s[1]
                             page.goto(base + path, wait_until="networkidle", timeout=45_000)
                             wait_ready(page)
                         elif s[0] == "click":

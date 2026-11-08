@@ -69,6 +69,16 @@ export function parseRubInput(text: string): bigint | null {
   return kop > 0n ? kop : null;
 }
 
+/**
+ * 12345678n → «123456.78», -5n → «-0.05» — рубли с копейками точкой для файла
+ * Excel (выгрузка для бухгалтера, цикл 11): из целых копеек, без дробной
+ * арифметики; ячейка получает Number этой строки — точное десятичное значение.
+ */
+export function rubDecimal(kop: bigint): string {
+  const { negative, rub, rest } = splitKop(kop);
+  return `${negative ? "-" : ""}${rub}.${rest.toString().padStart(2, "0")}`;
+}
+
 /** 710000n → «7 100», 710050n → «7 100,50» — значение поля суммы, без знака ₽. */
 export function rubInputText(kop: bigint): string {
   const { rub, rest } = splitKop(kop);

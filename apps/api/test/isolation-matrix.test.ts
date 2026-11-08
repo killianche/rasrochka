@@ -428,6 +428,7 @@ function resolve(value: unknown): unknown {
   if (typeof value === "string" && value.startsWith("@")) {
     const ref = value.slice(1);
     if (ref === "today") return mskToday();
+    if (ref === "month") return mskToday().slice(0, 7);
     if (ref === "random") return randomUUID();
     return foreign[ref as Foreign];
   }

@@ -1001,3 +1001,59 @@
   `t.today.forecast.*` (экран прогноза).
 - **Где:** «Сегодня» (мини-график, столбики, полоса, «Итог дня»), экран прогноза,
   обзор админки (плитки).
+
+## Выгрузка для бухгалтера (цикл 11, этап 3, Д-8)
+
+- **Правила:** право `cash.export` (`packages/rules/src/permissions.ts` — те же роли,
+  что `CASH.allStaffRoles`, сверка — `rules.test.ts`), месяцы в выборе —
+  `CASH.exportMonthsBack` (`payments.ts`).
+- **База:** `db/migrations/0043_cash_export_payoff_certificate.sql` —
+  `org_cash_export_log` (право и запись `cash.export` в журнал),
+  `org_cash_export_buyers` (только ФИО покупателей своих договоров: роль API не
+  читает имена из `persons` напрямую).
+- **API:** `GET /v1/org/cash/export?month=YYYY-MM` — `apps/api/src/routes/payments.ts`
+  (`exportPeriod`, `cashExport`): итоги дня — та же `cashDay`, что «Касса», строки
+  платежей и сторно — те же условия `acceptedIn` / `reversedIn`; своей математики
+  нет. Книга — `apps/api/src/cash/workbook.ts` (листы: итоги по дням, платежи,
+  сторно, списания, договоры; деньги — `rubDecimal` из `packages/core/src/format.ts`,
+  даты — день Excel по бизнес-дню). Паспортов нет.
+- **Веб:** «Касса» → «Выгрузить за месяц» — `apps/web/src/features/today/cash-export.tsx`
+  (`CashExportButton`, `exportMonths`), вызов — `downloadCashMonth` в `api/adapter.ts`.
+- **Тесты:** `apps/api/test/cash-export.test.ts` (итоги = «Касса» каждого дня,
+  строки сходятся с итогами, без паспорта и чужого магазина, кассиру и продавцу —
+  403, журнал), `apps/web/src/features/today/cash-export.test.tsx`,
+  `packages/core/test/format-input.test.ts` (`rubDecimal`, свойство).
+- **Тексты:** `t.cash.export` (кнопка, окно, листы, колонки, виды списаний),
+  `t.api.contracts.exportMonthInvalid`, журнал — `t.domain.auditAction["cash.export"]`.
+- **Где ещё:** матрица маршрутов `apps/api/test/support/route-matrix.ts`.
+
+## Справка «Долга нет» (цикл 11, этап 3, Д-8)
+
+- **Правила:** право `contracts.payoffCertificate` (все, кто видит договор: в справке
+  нет паспорта), `PAYOFF_CERTIFICATE` (`packages/rules/src/payments.ts`): статусы
+  договора, длина и группы кода проверки.
+- **База:** `0043` — вид документа `payoff_certificate` и `contract_documents.verify_code`
+  (уникален, только у справки; одна справка на договор — уникальный индекс),
+  `app_payoff_contract` (магазин — право и свой магазин, покупатель — свой договор;
+  незакрытый — `RSC13`), `payoff_certificate_data`, `payoff_certificate_issue`
+  (повтор — та же справка; журнал `contract.payoff_certificate` /
+  `contract.payoff_certificate_client`; событие договора), `payoff_certificate_check`
+  (открытая проверка: магазин, номер, даты — без имени и сумм).
+- **API:** `apps/api/src/contracts/payoff.ts` (код Crockford base32 — `newVerifyCode`,
+  `formatVerifyCode`, `parseVerifyCode`; `issuePayoffCertificate`), PDF —
+  `renderPayoffCertificate` в `apps/api/src/contracts/pdf.ts`; маршруты
+  `POST /v1/org/contracts/:id/payoff-certificate` (`routes/contracts.ts`),
+  `POST /v1/me/contracts/:id/payoff-certificate` (`routes/buyer.ts`),
+  `GET /v1/payoff-certificates/:code` (без входа); адрес страницы проверки на
+  справке — настройка `CABINET_URL` (`config.ts`).
+- **Веб:** кнопка в карточке закрытого договора — `features/contracts/contract-card-page.tsx`
+  (`openPayoffCertificate` в `api/adapter.ts`); страница проверки `/proverka` —
+  `features/payoff/check-page.tsx` (`router.tsx`).
+- **Приложение покупателя:** плашка на закрытом договоре — `apps/client/app/contract/[id]/index.tsx`
+  (`PayoffCertificate`), вызов — `payoffCertificate` в `apps/client/src/api/queries.ts`.
+- **Тесты:** `apps/api/test/cash-export.test.ts` (по незакрытому — отказ, одна
+  справка, PDF, проверка по коду без имени, покупатель — своя, чужие — 404),
+  `apps/web/src/features/today/cash-export.test.tsx` (страница проверки),
+  `apps/web/src/features/today/payments-flow.test.tsx` (кнопка в карточке).
+- **Тексты:** `t.contracts.payoff` (кнопка, PDF, страница проверки),
+  `t.api.contracts.payoffNotClosed`, `payoffNotFound`.

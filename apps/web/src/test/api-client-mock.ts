@@ -48,6 +48,9 @@ export const getProductQueryKey = (options: { path: { id: string } }) => [
 ];
 export const productsTemplate = vi.fn();
 export const exportProducts = vi.fn();
+export const exportCashMonth = vi.fn();
+export const issuePayoffCertificate = vi.fn();
+export const checkPayoffCertificate = vi.fn();
 export const lookupProducts = vi.fn();
 export const listImports = vi.fn();
 export const uploadImport = vi.fn();

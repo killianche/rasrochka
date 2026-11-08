@@ -222,6 +222,7 @@ export const contractCardSchema = z.object({
         "passport",
         "income",
         "other",
+        "payoff_certificate",
       ]),
       createdAt: isoDateTime,
     }),
@@ -279,4 +280,28 @@ export const contractConfirmWaitingSchema = z.object({
 export const contractDocumentLinkSchema = z.object({
   url: z.string(),
   expiresInSec: z.int(),
+});
+
+/**
+ * Справка «Долга нет» (цикл 11, Д-8): документ договора с кодом проверки и
+ * ссылкой на PDF (5 минут). Повторный запрос — та же справка.
+ */
+export const payoffCertificateSchema = z.object({
+  documentId: z.uuid(),
+  number: z.string(),
+  /** «7K2M-9QXA-P4TD-H3WN» — группами через дефис, как на справке. */
+  verifyCode: z.string(),
+  url: z.string(),
+  expiresInSec: z.int(),
+});
+
+/** Открытая проверка справки по коду: дефисы, пробелы и регистр не важны. */
+export const payoffCheckParamsSchema = z.object({ code: z.string().min(1).max(40) });
+
+/** Что подтверждает подлинность — без имени покупателя, сумм и телефона. */
+export const payoffCheckResponseSchema = z.object({
+  store: z.string(),
+  number: z.string(),
+  closedOn: isoDate,
+  issuedOn: isoDate,
 });

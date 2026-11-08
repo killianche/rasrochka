@@ -14,6 +14,7 @@ import {
   getMyContract,
   getMyContractDocumentLink,
   getMyLegal,
+  issueMyPayoffCertificate,
   type ListMyContractsResponse,
   type ListMyPaymentsResponse,
   listMyContracts,
@@ -92,6 +93,11 @@ export function disputeContract(id: string, reason: DisputeReason, comment: stri
 
 export function documentLink(id: string, docId: string) {
   return unwrap(getMyContractDocumentLink({ path: { id, docId }, throwOnError: false }));
+}
+
+/** Справка «Долга нет» по закрытому договору (цикл 11): та же, что выдаёт магазин. */
+export function payoffCertificate(id: string) {
+  return unwrap(issueMyPayoffCertificate({ path: { id }, throwOnError: false }));
 }
 
 export interface ClaimInput {

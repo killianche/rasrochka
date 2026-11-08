@@ -26,6 +26,7 @@ import {
   identityStateSchema,
   identityVerifyBodySchema,
   identityVerifyResponseSchema,
+  payoffCertificateSchema,
 } from "@rasrochka/contracts";
 import { CONTRACTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
@@ -35,10 +36,12 @@ import type { FastifyPluginAsyncZod, ZodTypeProvider } from "fastify-type-provid
 import { authOf } from "../auth/authenticate";
 import { loadMarks } from "../clients/marks";
 import type { Config } from "../config";
+import { issuePayoffCertificate } from "../contracts/payoff";
 import { markupShareBp } from "../contracts/pricing";
 import { NO_FACTS, scheduleFacts } from "../contracts/visual-rows";
 import { sqlState } from "../db/sql-state";
 import { DocumentUrls } from "../files/document-url";
+import type { FileStorage } from "../files/storage";
 import { clientContractNotFound, requireClient, requireIdentity } from "../http/client";
 import { ApiError, errorResponseSchema } from "../http/errors";
 import { BEARER } from "./auth";
@@ -64,6 +67,7 @@ const DB_ERRORS: Record<string, () => ApiError> = {
   // Подтверждение в приложении (D-081): договор уже не ждёт / условия изменились / неверная причина.
   RS412: () => new ApiError(409, "client.confirm_not_awaiting", C.confirmNotAwaiting),
   RS409: () => new ApiError(409, "client.confirm_terms_changed", C.confirmTermsChanged),
+  RSC13: () => new ApiError(422, "contract.payoff_not_closed", t.api.contracts.payoffNotClosed),
   "22023": () => new ApiError(400, "request.invalid", t.api.request.invalid),
 };
 
@@ -91,7 +95,8 @@ function utc<T>(value: T): T {
 export const buyerRoutes: FastifyPluginAsyncZod<{
   authenticate: onRequestHookHandler;
   config: Config;
-}> = async (app, { authenticate, config }) => {
+  storage: FileStorage;
+}> = async (app, { authenticate, config, storage }) => {
   const urls = new DocumentUrls(config.JWT_SECRET);
 
   await app.register(async (scope) => {
@@ -361,6 +366,36 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
           if (!found) throw new ApiError(404, "contract.document_not_found", C.documentNotFound);
           reply.header("cache-control", "no-store");
           return { url: urls.url(docId), expiresInSec: CONTRACTS.documentLinkTtlSec };
+        },
+      );
+
+      v.post(
+        "/me/contracts/:id/payoff-certificate",
+        {
+          schema: {
+            operationId: "issueMyPayoffCertificate",
+            tags: ["client"],
+            summary:
+              "Справка «Долга нет» по своему закрытому договору: выдать (одна на договор) и ссылка на PDF",
+            security: BEARER,
+            params: contractIdParamsSchema,
+            response: { 200: payoffCertificateSchema, ...errors },
+          },
+        },
+        async (request, reply) => {
+          const r = await request
+            .withRls((tx) =>
+              issuePayoffCertificate(
+                tx,
+                storage,
+                request.params.id,
+                request.ip,
+                config.CABINET_URL ?? null,
+              ),
+            )
+            .catch(rethrow);
+          reply.header("cache-control", "no-store");
+          return { ...r, url: urls.url(r.documentId), expiresInSec: CONTRACTS.documentLinkTtlSec };
         },
       );
 

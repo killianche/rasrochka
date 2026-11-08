@@ -491,3 +491,48 @@ function cardOf() {
     },
   };
 }
+
+describe("справка «Долга нет» в карточке договора (цикл 11)", () => {
+  it("закрытый договор — кнопка, справка открывается в новой вкладке; действующий — кнопки нет", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "cashier" })));
+    vi.mocked(api.listContractPayments).mockReturnValue(sdkOk({ items: [] }));
+    vi.mocked(api.getContract).mockReturnValue(
+      sdkOk({ ...cardOf(), status: "completed", remainingKop: 0, overdueKop: 0 }),
+    );
+    vi.mocked(api.issuePayoffCertificate).mockReturnValue(
+      sdkOk({
+        documentId: PAYMENT,
+        number: "А-000012-С",
+        verifyCode: "7K2M-9QXA-P4TD-H3WN",
+        url: "/v1/contract-documents/x?exp=1&sig=s",
+        expiresInSec: 300,
+      }),
+    );
+    const tab = { opener: {}, location: { href: "" }, close: vi.fn() };
+    const open = vi.spyOn(window, "open").mockReturnValue(tab as never);
+    const { user, unmount } = renderApp(`/contracts/${CONTRACT}`);
+    await user.click(
+      await screen.findByRole(
+        "button",
+        { name: t.contracts.payoff.openLabel("А-000012") },
+        { timeout: 3000 },
+      ),
+    );
+    await vi.waitFor(() => expect(tab.location.href).toContain("/v1/contract-documents/x"));
+    expect(tab.opener).toBeNull();
+    expect(vi.mocked(api.issuePayoffCertificate).mock.calls[0]?.[0]).toMatchObject({
+      path: { id: CONTRACT },
+    });
+    open.mockRestore();
+    unmount();
+
+    vi.mocked(api.getContract).mockReturnValue(sdkOk(cardOf()));
+    renderApp(`/contracts/${CONTRACT}`);
+    expect(
+      await screen.findByRole("heading", { name: /А-000012/, level: 1 }, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: t.contracts.payoff.openLabel("А-000012") }),
+    ).not.toBeInTheDocument();
+  });
+});

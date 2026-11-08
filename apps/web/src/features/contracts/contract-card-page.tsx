@@ -3,7 +3,7 @@
 // платежи и журнал. Черновик и «на подтверждении» — «Продолжить оформление»;
 // отмена — по правилам базы (черновик, на подписи или сутки без платежей).
 import { type ContractVisualState, formatRub, paymentDots, paymentProgress } from "@rasrochka/core";
-import { CONTRACTS } from "@rasrochka/rules";
+import { CONTRACTS, PAYOFF_CERTIFICATE } from "@rasrochka/rules";
 import {
   formatDate,
   formatDateTime,
@@ -14,7 +14,7 @@ import {
 } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ChevronDown, FileText, Printer } from "lucide-react";
+import { ArrowLeft, ChevronDown, FileCheck, FileText, Printer } from "lucide-react";
 import { useId, useState } from "react";
 import { can, useCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
@@ -23,6 +23,7 @@ import {
   cancelContractWithReason,
   contractKey,
   contractQueryOptions,
+  openPayoffCertificate,
   type Payment,
   paymentsQueryOptions,
 } from "@/api/adapter";
@@ -99,6 +100,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const canDocs = useCan("contracts.documents");
   const canRemind = useCan("contracts.remind");
   const canAccept = useCan("payments.accept");
+  const canPayoff = useCan("contracts.payoffCertificate");
   const delinquency = useDelinquencyRights(card);
   const [docError, setDocError] = useState<unknown>(null);
   const [cancelling, setCancelling] = useState(false);
@@ -184,6 +186,20 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
             >
               <Printer aria-hidden="true" />
               {t.contracts.wizard.print}
+            </Button>
+          ) : null}
+          {canPayoff && PAYOFF_CERTIFICATE.contractStatuses.includes(card.status) ? (
+            // Справка «Долга нет» (цикл 11): закрытый договор — главное, что о нём спросят.
+            <Button
+              variant="soft"
+              aria-label={t.contracts.payoff.openLabel(card.number)}
+              onClick={() => {
+                setDocError(null);
+                openPayoffCertificate(card.id).catch(setDocError);
+              }}
+            >
+              <FileCheck aria-hidden="true" />
+              {t.contracts.payoff.open}
             </Button>
           ) : null}
           {card.status === "active" && canRemind && card.client.phone ? (

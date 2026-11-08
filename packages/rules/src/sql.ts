@@ -19,7 +19,7 @@ import {
 import { ADMIN_STEP, CLIENTS, PERSON_LOOKUP, PRODUCTS, REGISTRATION, REVIEW } from "./limits";
 import { CONTRACT_OPS, OPERATION_ACTION, OPERATION_REASONS } from "./operations";
 import { ORG_STATUS_RULES } from "./org-status";
-import { CASH, PAYMENTS } from "./payments";
+import { CASH, PAYMENTS, PAYOFF_CERTIFICATE } from "./payments";
 import { ORG_ACTION_NEEDS, ORG_ACTIONS, PLATFORM_ACTIONS } from "./permissions";
 import { REMINDER_CHANNELS, REMINDERS } from "./reminders";
 import { STAFF } from "./staff";
@@ -39,6 +39,7 @@ export function sqlRules() {
     contracts: CONTRACTS,
     payments: PAYMENTS,
     cash: CASH,
+    payoffCertificate: PAYOFF_CERTIFICATE,
     client: CLIENT,
     clientActions: CLIENT_ACTIONS,
     businessTime: BUSINESS_TIME,

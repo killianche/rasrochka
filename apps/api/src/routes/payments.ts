@@ -10,15 +10,18 @@
 //   GET  /v1/org/payments/:paymentId/evidence скриншот перевода
 //   GET  /v1/org/today                        «Сегодня»
 //   GET  /v1/org/cash?date=                   касса за день по сотрудникам
+//   GET  /v1/org/cash/export?month=           выгрузка для бухгалтера (Excel за месяц)
 //   GET  /v1/org/members                      сотрудники (фильтр «кто оформил»)
 //   POST /v1/me/contracts/:id/payment-claims  покупатель: «я оплатил»
 
 import { createHash, randomUUID } from "node:crypto";
 import {
+  cashExportQuerySchema,
   cashQuerySchema,
   cashResponseSchema,
   collectionsResponseSchema,
   contractIdParamsSchema,
+  downloadFileSchema,
   forecastQuerySchema,
   forecastRowsResponseSchema,
   orgMembersResponseSchema,
@@ -52,13 +55,14 @@ import {
   PAYMENTS,
   type ReverseReason,
 } from "@rasrochka/rules";
-import { formatDate, t } from "@rasrochka/texts";
+import { formatDate, formatTime, t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
 import type { FastifyRequest, onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod, ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { authOf } from "../auth/authenticate";
 import type { RequestAuth } from "../auth/service";
+import { type CashExport, cashExportWorkbook } from "../cash/workbook";
 import { loadMarks, NO_MARK } from "../clients/marks";
 import type { DbTx } from "../db/client";
 import { sqlState } from "../db/sql-state";
@@ -126,6 +130,16 @@ const big = (v: unknown) => BigInt(String(v ?? 0));
 const str = (v: unknown) => (v === null || v === undefined ? null : String(v));
 
 /**
+ * Условия кассы — одни на «Кассу» дня, итог «Сегодня» и выгрузку за месяц
+ * (цикл 11): принят в дни периода — даже если потом сторнирован; сторно — в
+ * день сторно. Бизнес-день — по местному дню магазина (app_business_day).
+ */
+const acceptedIn = (from: string, to: string) =>
+  sql`p.status in ('confirmed', 'reversed') and public.app_business_day(p.confirmed_at) between ${from}::date and ${to}::date`;
+const reversedIn = (from: string, to: string) =>
+  sql`p.status = 'reversed' and public.app_business_day(p.reversed_at) between ${from}::date and ${to}::date`;
+
+/**
  * Касса за бизнес-день — одна на «Кассу» и итог «Сегодня» (разбор цикла 9,
  * угол 1): принято — все платежи, принятые в этот день, даже если их потом
  * сторнировали (вчерашняя касса задним числом не меняется); сторно — в день
@@ -133,7 +147,7 @@ const str = (v: unknown) => (v === null || v === undefined ? null : String(v));
  */
 async function cashDay(tx: DbTx, date: string, own: string | null) {
   const mine = sql`(${own}::uuid is null or p.received_by = ${own}::uuid)`;
-  const accepted = sql`p.status in ('confirmed', 'reversed') and public.app_business_day(p.confirmed_at) = ${date}::date and ${mine}`;
+  const accepted = sql`${acceptedIn(date, date)} and ${mine}`;
   const { rows: staffRows } = await tx.execute<Json>(sql`
     select p.received_by, u.display_name, m.role, sum(p.amount) as amount, count(*) as n
       from public.payments p
@@ -146,7 +160,7 @@ async function cashDay(tx: DbTx, date: string, own: string | null) {
      where ${accepted} group by p.method order by sum(p.amount) desc`);
   const { rows: reversed } = await tx.execute<Json>(sql`
     select coalesce(sum(p.amount), 0) as amount, count(*) as n from public.payments p
-     where p.status = 'reversed' and public.app_business_day(p.reversed_at) = ${date}::date and ${mine}`);
+     where ${reversedIn(date, date)} and ${mine}`);
   const totalKop = methods.reduce((sum, m) => sum + num(m.amount), 0);
   const reversedKop = num(reversed[0]?.amount);
   return {
@@ -169,6 +183,128 @@ async function cashDay(tx: DbTx, date: string, own: string | null) {
     })),
   };
 }
+/** Месяц «YYYY-MM» → первый и последний день, но не дальше сегодняшнего. */
+function exportPeriod(month: string, today: string): { from: string; to: string } | null {
+  const [y, m] = month.split("-").map(Number) as [number, number];
+  const [ty, tm] = today.split("-").map(Number) as [number, number];
+  const back = (ty - y) * 12 + (tm - m);
+  if (back < 0 || back > CASH.exportMonthsBack) return null;
+  const from = `${month}-01`;
+  const last = addDays(`${y + Math.floor(m / 12)}-${String((m % 12) + 1).padStart(2, "0")}-01`, -1);
+  return { from, to: last < today ? last : today };
+}
+
+/**
+ * Выгрузка за период (цикл 11, Д-8): итоги дня — та же cashDay, строки — те же
+ * условия (acceptedIn, reversedIn). Только свой магазин (RLS и org_id), без
+ * паспортов: из persons — только имя.
+ */
+async function cashExport(tx: DbTx, from: string, to: string): Promise<CashExport> {
+  const E = t.cash.export;
+  const days: CashExport["days"] = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) {
+    const c = await cashDay(tx, d, null);
+    days.push({
+      day: d,
+      acceptedKop: BigInt(c.totalKop),
+      acceptedCount: c.count,
+      reversedKop: BigInt(c.reversedKop),
+      reversedCount: c.reversedCount,
+    });
+  }
+  const mineOrg = sql`p.org_id = public.app_org()`;
+  const { rows: pays } = await tx.execute<Json>(sql`
+    select public.app_business_day(p.confirmed_at) as day, p.confirmed_at, c.id as contract_id,
+           c.number, p.amount, p.method, p.kind, p.status, u.display_name as received_by
+      from public.payments p
+      join public.contracts c on c.id = p.contract_id
+      left join public.users u on u.id = p.received_by
+     where ${acceptedIn(from, to)} and ${mineOrg}
+     order by p.confirmed_at, c.number`);
+  const { rows: revs } = await tx.execute<Json>(sql`
+    select public.app_business_day(p.reversed_at) as day,
+           public.app_business_day(p.confirmed_at) as accepted_day, c.id as contract_id, c.number,
+           p.amount, p.reversal_code, p.reversal_reason, u.display_name as reversed_by
+      from public.payments p
+      join public.contracts c on c.id = p.contract_id
+      left join public.users u on u.id = p.reversed_by
+     where ${reversedIn(from, to)} and ${mineOrg}
+     order by p.reversed_at, c.number`);
+  const { rows: adjs } = await tx.execute<Json>(sql`
+    select public.app_business_day(a.created_at) as day, c.id as contract_id, c.number,
+           a.kind, a.amount, a.reason
+      from public.contract_adjustments a
+      join public.contracts c on c.id = a.contract_id
+     where c.org_id = public.app_org() and a.amount > 0
+       and public.app_business_day(a.created_at) between ${from}::date and ${to}::date
+     order by a.created_at, c.number`);
+  const { rows: deals } = await tx.execute<Json>(sql`
+    select coalesce(c.signed_on, public.app_business_day(c.activated_at)) as signed_on,
+           c.id as contract_id, c.number, c.cash_price, c.down_payment, c.markup_amount, c.total_price,
+           c.term_months, c.remaining_total, c.status,
+           (select string_agg(case when i.qty > 1 then i.name || ' × ' || i.qty else i.name end, '; '
+                              order by i.name)
+              from public.contract_items i where i.contract_id = c.id) as goods
+      from public.contracts c
+     where c.org_id = public.app_org() and c.activated_at is not null
+       and public.app_business_day(c.activated_at) between ${from}::date and ${to}::date
+     order by c.activated_at, c.number`);
+  const ids = [...new Set([...pays, ...revs, ...adjs, ...deals].map((r) => String(r.contract_id)))];
+  const { rows: names } = await tx.execute<{ contract_id: string; buyer: string }>(
+    sql`select * from public.org_cash_export_buyers(${`{${ids.join(",")}}`}::uuid[])`,
+  );
+  const buyers = new Map(names.map((n) => [String(n.contract_id), String(n.buyer)]));
+  const buyerOf = (r: Json) => buyers.get(String(r.contract_id)) ?? "";
+  const reverseReasons = t.payments.reverse.reasons as Record<string, string>;
+  return {
+    days,
+    payments: pays.map((r) => ({
+      day: day(r.day),
+      time: formatTime(String(r.confirmed_at)),
+      contract: String(r.number),
+      buyer: buyerOf(r),
+      amountKop: big(r.amount),
+      method: t.payments.method[r.method as keyof typeof t.payments.method] ?? String(r.method),
+      kind: t.payments.kind[r.kind as keyof typeof t.payments.kind] ?? String(r.kind),
+      receivedBy: str(r.received_by) ?? "",
+      reversed: r.status === "reversed",
+    })),
+    reversals: revs.map((r) => ({
+      day: day(r.day),
+      acceptedDay: day(r.accepted_day),
+      contract: String(r.number),
+      buyer: buyerOf(r),
+      amountKop: big(r.amount),
+      reason:
+        r.reversal_code === "other" || r.reversal_code === null
+          ? (str(r.reversal_reason) ?? "")
+          : (reverseReasons[String(r.reversal_code)] ?? String(r.reversal_code)),
+      by: str(r.reversed_by) ?? "",
+    })),
+    adjustments: adjs.map((r) => ({
+      day: day(r.day),
+      contract: String(r.number),
+      buyer: buyerOf(r),
+      kind: E.adjustmentKind[String(r.kind)] ?? String(r.kind),
+      amountKop: big(r.amount),
+      reason: str(r.reason) ?? "",
+    })),
+    contracts: deals.map((r) => ({
+      signedOn: day(r.signed_on),
+      number: String(r.number),
+      buyer: buyerOf(r),
+      goods: str(r.goods) ?? "",
+      priceKop: big(r.cash_price),
+      downKop: big(r.down_payment),
+      markupKop: big(r.markup_amount),
+      totalKop: big(r.total_price),
+      termMonths: num(r.term_months),
+      remainingKop: big(r.remaining_total),
+      status: t.contracts.status[r.status as ContractStatus] ?? String(r.status),
+    })),
+  };
+}
+
 const iso = (v: unknown) => new Date(String(v)).toISOString();
 const day = (v: unknown) => String(v).slice(0, 10);
 
@@ -938,6 +1074,48 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
           onlyOwn,
           ...(await cashDay(tx, date, onlyOwn ? staff.userId : null)),
         }));
+      },
+    );
+
+    org.get(
+      "/org/cash/export",
+      {
+        config: { action: "cash.export" },
+        schema: {
+          operationId: "exportCashMonth",
+          tags: ["payments"],
+          summary:
+            "Выгрузка для бухгалтера: Excel за месяц — итоги дня как в «Кассе», платежи, сторно, списания, договоры; без паспортов",
+          security: BEARER,
+          querystring: cashExportQuerySchema,
+          response: { 200: downloadFileSchema, ...errors },
+        },
+      },
+      async (request, reply) => {
+        staffOf(authOf(request));
+        const period = exportPeriod(request.query.month, businessToday());
+        if (period === null) {
+          throw new ApiError(422, "cash.export_month_invalid", t.api.contracts.exportMonthInvalid);
+        }
+        const { store, data } = await request
+          .withRls(async (tx) => {
+            await tx.execute(
+              sql`select public.org_cash_export_log(${period.from}::date, ${period.to}::date, ${request.ip}::inet)`,
+            );
+            const { rows } = await tx.execute<{ name: string }>(
+              sql`select name from public.orgs where id = public.app_org()`,
+            );
+            return {
+              store: String(rows[0]?.name ?? ""),
+              data: await cashExport(tx, period.from, period.to),
+            };
+          })
+          .catch(rethrow);
+        reply.header("cache-control", "no-store");
+        return {
+          fileName: t.cash.export.fileName(store, request.query.month),
+          contentBase64: cashExportWorkbook(data).toString("base64"),
+        };
       },
     );
   });

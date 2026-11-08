@@ -258,3 +258,8 @@ export const forecastRowsResponseSchema = z.object({
     }),
   ),
 });
+
+/** «Выгрузить за месяц» (цикл 11, Д-8): месяц YYYY-MM; файл — downloadFileSchema. */
+export const cashExportQuerySchema = z.object({
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+});

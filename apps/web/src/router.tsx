@@ -111,6 +111,13 @@ const phonePhotoRoute = createRoute({
   component: PhonePhotoPage,
 });
 
+/** Проверка справки «Долга нет» по коду — без входа (цикл 11): адрес печатается на справке. */
+const payoffCheckRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/proverka",
+  component: lazyPage(() => import("@/features/payoff/check-page"), "PayoffCheckPage"),
+});
+
 /**
  * Только сборка демо (VITE_DEMO_LOGIN=1): вход по ссылке /demo/<кто>. В рабочей
  * сборке условие ложно при сборке — маршрута и куска страницы в ней нет вовсе.
@@ -354,6 +361,7 @@ const routeTree = rootRoute.addChildren([
   loginRoute,
   registerRoute,
   phonePhotoRoute,
+  payoffCheckRoute,
   ...demoRoutes,
   appRoute.addChildren([
     homeRoute,

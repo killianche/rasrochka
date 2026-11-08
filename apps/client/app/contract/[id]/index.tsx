@@ -3,7 +3,7 @@
 // график, платежи (сторно — «Отменён» с причиной), PDF договора.
 
 import { type ContractVisualState, paymentDots } from "@rasrochka/core";
-import { HARDSHIP } from "@rasrochka/rules";
+import { HARDSHIP, PAYOFF_CERTIFICATE } from "@rasrochka/rules";
 import { formatDateTime, t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import {
@@ -25,7 +25,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, View } from "react-native";
-import { contractQuery, documentLink, type MyContract, type MyHardship } from "@/api/queries";
+import {
+  contractQuery,
+  documentLink,
+  type MyContract,
+  type MyHardship,
+  payoffCertificate,
+} from "@/api/queries";
 import { apiBaseUrl } from "@/api/session";
 import { day, rub } from "@/format";
 import { PaymentRow } from "@/ui/payment-row";
@@ -130,6 +136,8 @@ function Contract({ c }: { c: MyContract }) {
       ) : null}
 
       <HardshipState c={c} />
+
+      {PAYOFF_CERTIFICATE.contractStatuses.includes(c.status) ? <PayoffCertificate c={c} /> : null}
 
       {c.status === "active" ? (
         <View style={{ gap: space.sm }}>
@@ -386,5 +394,44 @@ function StatusLegend({ c }: { c: MyContract }) {
         {rub(c.pendingKop)}
       </AppText>
     </View>
+  );
+}
+
+/**
+ * Справка «Долга нет» (цикл 11): договор закрыт — справку человек скачивает
+ * сам, как у лучших (её показывают в другом магазине или банке).
+ */
+function PayoffCertificate({ c }: { c: MyContract }) {
+  const [opening, setOpening] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const P = t.contracts.payoff;
+  const open = async () => {
+    setOpening(true);
+    setFailed(false);
+    try {
+      const r = await payoffCertificate(c.id);
+      await Linking.openURL(`${apiBaseUrl()}${r.url}`);
+    } catch {
+      setFailed(true);
+    } finally {
+      setOpening(false);
+    }
+  };
+  return (
+    <NoticePlate title={P.open} text={P.hint} icon={icons.BadgeCheck}>
+      <Button
+        title={opening ? t.common.loading : P.open}
+        variant="soft"
+        icon={icons.BadgeCheck}
+        accessibilityHint={P.openLabel(c.number)}
+        disabled={opening}
+        onPress={() => void open()}
+      />
+      {failed ? (
+        <AppText variant="small" tone="danger">
+          {t.common.somethingWrongRetry}
+        </AppText>
+      ) : null}
+    </NoticePlate>
   );
 }

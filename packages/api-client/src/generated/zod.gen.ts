@@ -1021,6 +1021,21 @@ export const zGetMyContractDocumentLinkResponse = z.object({
     expiresInSec: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
 });
 
+export const zIssueMyPayoffCertificatePath = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zIssueMyPayoffCertificateResponse = z.object({
+    documentId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    number: z.string(),
+    verifyCode: z.string(),
+    url: z.string(),
+    expiresInSec: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+});
+
 /**
  * Default Response
  */
@@ -2138,6 +2153,20 @@ export const zQuoteTariffResponse = z.object({
     }))
 });
 
+export const zCheckPayoffCertificatePath = z.object({
+    code: z.string().check(z.minLength(1), z.maxLength(40))
+});
+
+/**
+ * Default Response
+ */
+export const zCheckPayoffCertificateResponse = z.object({
+    store: z.string(),
+    number: z.string(),
+    closedOn: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+    issuedOn: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))
+});
+
 export const zGetContractDocumentFilePath = z.object({
     docId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
 });
@@ -2370,7 +2399,8 @@ export const zCreateContractDraftResponse = z.object({
             'pledge_agreement',
             'passport',
             'income',
-            'other'
+            'other',
+            'payoff_certificate'
         ]),
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
     })),
@@ -2581,7 +2611,8 @@ export const zGetContractResponse = z.object({
             'pledge_agreement',
             'passport',
             'income',
-            'other'
+            'other',
+            'payoff_certificate'
         ]),
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
     })),
@@ -2809,7 +2840,8 @@ export const zUpdateContractDraftResponse = z.object({
             'pledge_agreement',
             'passport',
             'income',
-            'other'
+            'other',
+            'payoff_certificate'
         ]),
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
     })),
@@ -3021,7 +3053,8 @@ export const zRemoveContractGuarantorResponse = z.object({
             'pledge_agreement',
             'passport',
             'income',
-            'other'
+            'other',
+            'payoff_certificate'
         ]),
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
     })),
@@ -3237,7 +3270,8 @@ export const zSetContractGuarantorResponse = z.object({
             'pledge_agreement',
             'passport',
             'income',
-            'other'
+            'other',
+            'payoff_certificate'
         ]),
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
     })),
@@ -3448,7 +3482,8 @@ export const zMarkContractGoodsInspectedResponse = z.object({
             'pledge_agreement',
             'passport',
             'income',
-            'other'
+            'other',
+            'payoff_certificate'
         ]),
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
     })),
@@ -3659,7 +3694,8 @@ export const zStartContractSigningResponse = z.object({
             'pledge_agreement',
             'passport',
             'income',
-            'other'
+            'other',
+            'payoff_certificate'
         ]),
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
     })),
@@ -3898,7 +3934,8 @@ export const zVerifyContractConfirmResponse = z.union([
                 'pledge_agreement',
                 'passport',
                 'income',
-                'other'
+                'other',
+                'payoff_certificate'
             ]),
             createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
         })),
@@ -4118,7 +4155,8 @@ export const zSignContractOnPaperResponse = z.object({
             'pledge_agreement',
             'passport',
             'income',
-            'other'
+            'other',
+            'payoff_certificate'
         ]),
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
     })),
@@ -4333,7 +4371,8 @@ export const zActivateContractResponse = z.object({
             'pledge_agreement',
             'passport',
             'income',
-            'other'
+            'other',
+            'payoff_certificate'
         ]),
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
     })),
@@ -4548,7 +4587,8 @@ export const zCancelContractResponse = z.object({
             'pledge_agreement',
             'passport',
             'income',
-            'other'
+            'other',
+            'payoff_certificate'
         ]),
         createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
     })),
@@ -4637,6 +4677,21 @@ export const zGetContractDocumentLinkPath = z.object({
  * Default Response
  */
 export const zGetContractDocumentLinkResponse = z.object({
+    url: z.string(),
+    expiresInSec: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+});
+
+export const zIssuePayoffCertificatePath = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zIssuePayoffCertificateResponse = z.object({
+    documentId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    number: z.string(),
+    verifyCode: z.string(),
     url: z.string(),
     expiresInSec: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
 });
@@ -5181,6 +5236,18 @@ export const zGetCashDayResponse = z.object({
     }))
 });
 
+export const zExportCashMonthQuery = z.object({
+    month: z.string().check(z.regex(/^\d{4}-(0[1-9]|1[0-2])$/))
+});
+
+/**
+ * Default Response
+ */
+export const zExportCashMonthResponse = z.object({
+    fileName: z.string(),
+    contentBase64: z.string()
+});
+
 export const zClaimPaymentBody = z.object({
     amountKop: z.int().check(z.gte(1), z.lte(100000000000)),
     method: z.enum(['card_transfer', 'bank_transfer']),
@@ -5486,7 +5553,8 @@ export const zEarlyPayoffContractResponse = z.object({
                 'pledge_agreement',
                 'passport',
                 'income',
-                'other'
+                'other',
+                'payoff_certificate'
             ]),
             createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
         })),
@@ -5732,7 +5800,8 @@ export const zRestructureContractResponse = z.object({
                 'pledge_agreement',
                 'passport',
                 'income',
-                'other'
+                'other',
+                'payoff_certificate'
             ]),
             createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
         })),
@@ -5976,7 +6045,8 @@ export const zForgiveContractDebtResponse = z.object({
                 'pledge_agreement',
                 'passport',
                 'income',
-                'other'
+                'other',
+                'payoff_certificate'
             ]),
             createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
         })),
@@ -6231,7 +6301,8 @@ export const zReturnContractGoodsResponse = z.object({
                 'pledge_agreement',
                 'passport',
                 'income',
-                'other'
+                'other',
+                'payoff_certificate'
             ]),
             createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
         })),
