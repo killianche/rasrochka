@@ -20,7 +20,7 @@ export const account = {
   kept: {
     contracts: "договоры и графики — договор вы заключили с магазином",
     payments: "платежи и ваши сообщения об оплате",
-    identity: "ФИО, паспорт и телефон в карточке клиента магазина",
+    identity: "ФИО, паспорт, фото документов и телефон в карточке клиента магазина",
   } satisfies Record<AccountKept, string>,
   keepYears: `Магазин хранит договоры ${count(ACCOUNT_DELETION.storeKeepYears, "год", "года", "лет")} — так требует учёт`,
   debtTitle: "Долг не исчезнет",

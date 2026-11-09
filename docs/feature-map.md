@@ -220,6 +220,38 @@
   `clients.passportReveal`. **Правила:** `CLIENTS` (лимиты, длины),
   `PERSON_LOOKUP`, статус — `ORG_STATUS_RULES.*.lookup`, `.passportReveal`.
 
+## Фото документов (E1.3б, D-049)
+
+- **API:** `apps/api/src/routes/client-documents.ts` —
+  `GET/POST /v1/org/clients/:personId/documents` (размытые превью data-адресом;
+  добавить снимок), `POST …/documents/:documentId/view` (снимок целиком с водяным
+  знаком, `no-store`, `inline`, `sandbox`), `DELETE …/documents/:documentId`
+  (байты стираются). Обработка и шифрование — `apps/api/src/clients/documents.ts`
+  (`prepareDocument`: sharp, без EXIF, WebP; `watermark`: шрифт Inter из пакета;
+  `DocumentSealer`: `SecretBox`, контекст `client-doc:<человек>:<файл>`, ключ —
+  `DATA_ENCRYPTION_KEY`). Хранилище — `files/storage.ts` (`delete`), бакет
+  `client-docs`.
+- **База:** миграция 0045 — `client_documents` (RLS, роль API без прав),
+  `org_client_document_add`, `org_client_documents`, `org_client_document_view`
+  (аудит `client.document_view`, дневные лимиты), `org_client_document_delete`.
+- **Веб:** `apps/web/src/features/clients/client-documents.tsx` — блок
+  «Документы» в «Подробнее» карточки (`client-card-page.tsx`); запросы —
+  `api/adapter.ts` (`clientDocumentsQueryOptions`, `addClientDocumentPhoto`,
+  `viewClientDocumentUrl` — blob только на время окна, `removeClientDocument`);
+  уменьшение снимка — `features/products/photos.ts` (`resizeDocument`); размер
+  превью — `--spacing-document-thumb` (`styles/app.css`).
+- **Демо:** `demo-seed.ts` (`seedDocumentPhoto`) — «ОБРАЗЕЦ» у Котиева в
+  «Электронике Назрань».
+- **Тесты:** `apps/api/test/client-documents.test.ts`; матрица —
+  `test/support/route-matrix.ts`, `seed-every-table.ts`; веб —
+  `features/clients/client-documents.test.tsx`.
+- **Тексты:** `t.clients.documents`, `t.api.clients.document…`,
+  `t.domain.auditAction["client.document_*"]`, `t.account.kept.identity`.
+  **Права:** `clients.documents` (превью), `clients.edit` (добавить, убрать),
+  `clients.passportReveal` (целиком; статус магазина — `passportReveal`).
+  **Правила:** `CLIENTS.documentPhotosPerClient`, `documentViewsPerOrgDay`,
+  `documentViewsPerUserDay`, `documentUploadMaxMb`, `documentMaxSide`.
+
 ## Договоры (E1.4, D-075)
 
 - **Ядро:** `packages/core` — `quoteTariff`, `schedule`, `split` (цена и график),

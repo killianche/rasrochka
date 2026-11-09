@@ -12,11 +12,16 @@ export const extraIds = {
   importId: "90000000-0000-4000-8000-00000000000a",
   draft: "40000000-0000-4000-8000-0000000000cc",
   invite: "a0000000-0000-4000-8000-00000000000a",
+  clientDoc: "b0000000-0000-4000-8000-00000000000a",
+  clientDocFile: "b0000000-0000-4000-8000-00000000000b",
+  clientDocPreview: "b0000000-0000-4000-8000-00000000000c",
+  rejection: "c0000000-0000-4000-8000-00000000000a",
 } as const;
 
 export async function seedEveryTable(admin: pg.Pool): Promise<void> {
   const { orgA, ownerA, clientUser, clientPerson, contractA, murabaha } = ids;
   const { file, payment, review, product, importId, draft, invite } = extraIds;
+  const { clientDoc, clientDocFile, clientDocPreview } = extraIds;
   await admin.query(
     `insert into categories (slug, name) values ('phones', 'Телефоны');
      insert into holidays (day, name) values ('2026-12-31', 'Новый год');
@@ -88,7 +93,12 @@ export async function seedEveryTable(admin: pg.Pool): Promise<void> {
      insert into audit_log (actor_user_id, actor_org_id, action, entity) values ('${ownerA}', '${orgA}', 'person.view_history', 'person');
      select set_config('app.client_stop_fn', '1', true);
      insert into org_client_stops (org_id, person_id, reason, set_by) values ('${orgA}', '${clientPerson}', 'other', '${ownerA}');
-     insert into payment_rejections (org_id, amount, method, idempotency_key, received_by, device_recorded_at, code)
-       values ('${orgA}', 710000, 'cash', gen_random_uuid(), '${ownerA}', now(), 'RS412');`,
+     insert into files (id, bucket, key, mime, size_bytes, sha256, visibility, org_id)
+       values ('${clientDocFile}', 'client-docs', 'client-docs/${orgA}/${clientDocFile}', 'image/webp', 10, repeat('a', 64), 'private', '${orgA}'),
+              ('${clientDocPreview}', 'client-docs', 'client-docs/${orgA}/${clientDocPreview}', 'image/webp', 10, repeat('b', 64), 'private', '${orgA}');
+     insert into client_documents (id, org_id, person_id, file_id, preview_file_id, created_by)
+       values ('${clientDoc}', '${orgA}', '${clientPerson}', '${clientDocFile}', '${clientDocPreview}', '${ownerA}');
+     insert into payment_rejections (id, org_id, amount, method, idempotency_key, received_by, device_recorded_at, code)
+       values ('${extraIds.rejection}', '${orgA}', 710000, 'cash', gen_random_uuid(), '${ownerA}', now(), 'RS412');`,
   );
 }

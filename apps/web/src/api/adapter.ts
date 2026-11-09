@@ -18,6 +18,7 @@ import {
   acceptInvite,
   acceptPayment,
   activateContract,
+  addClientDocument,
   addProductPhoto,
   adminAudit,
   adminGetOrg,
@@ -48,6 +49,7 @@ import {
   decidePaymentClaim,
   declineInvite,
   declineOrgHardship,
+  deleteClientDocument,
   deleteProductPhoto,
   demoLogin,
   disableStaff,
@@ -91,6 +93,7 @@ import {
   importErrorsFile,
   inviteStaff,
   issuePayoffCertificate,
+  type ListClientDocumentsResponse,
   type ListClientsData,
   type ListClientsResponse,
   type ListContractPaymentsResponse,
@@ -102,6 +105,7 @@ import {
   type ListStaffResponse,
   type LookupPersonResponse,
   linkClient,
+  listClientDocuments,
   listClients,
   listContractPayments,
   listContracts,
@@ -175,6 +179,7 @@ import {
   verifyContractConfirm,
   verifyOtp,
   verifySecondStep,
+  viewClientDocument,
 } from "@rasrochka/api-client";
 import { t } from "@rasrochka/texts";
 import {
@@ -976,6 +981,44 @@ export async function linkExistingClient(
 
 export function revealPassport(id: string): Promise<PassportFull> {
   return unwrap(revealClientPassport({ path: { personId: id }, throwOnError: false }));
+}
+
+// ------------------------------------------------------------------ фото документов (E1.3б, D-049)
+
+export type ClientDocuments = ListClientDocumentsResponse;
+
+export function clientDocumentsQueryOptions(personId: string) {
+  return queryOptions({
+    queryKey: ["clients", "documents", personId] as const,
+    queryFn: ({ signal }) =>
+      unwrap(listClientDocuments({ path: { personId }, signal, throwOnError: false })),
+  });
+}
+
+export function addClientDocumentPhoto(personId: string, image: string): Promise<ClientDocuments> {
+  return unwrap(addClientDocument({ path: { personId }, body: { image }, throwOnError: false }));
+}
+
+export function removeClientDocument(
+  personId: string,
+  documentId: string,
+): Promise<ClientDocuments> {
+  return unwrap(deleteClientDocument({ path: { personId, documentId }, throwOnError: false }));
+}
+
+/**
+ * Снимок целиком (с водяным знаком, просмотр — в журнал): адрес blob только на
+ * время показа, закрыли окно — URL.revokeObjectURL. Постоянного адреса нет.
+ */
+export async function viewClientDocumentUrl(personId: string, documentId: string): Promise<string> {
+  const blob = await unwrap<Blob>(
+    viewClientDocument({
+      path: { personId, documentId },
+      parseAs: "blob",
+      throwOnError: false,
+    }) as Promise<SdkResult<Blob>>,
+  );
+  return URL.createObjectURL(blob);
 }
 
 /** «Не оформлять» (D-091): поставить с причиной и снять — только владелец. */

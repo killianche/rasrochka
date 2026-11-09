@@ -1,6 +1,7 @@
 // Фото товара уменьшаются в браузере до отправки (план каталога, этап 2):
 // основное — до 1600 px по длинной стороне, малое для списка — до 320 px.
 // Так загрузка быстрая и на медленном интернете, а сервер не перекодирует.
+import { CLIENTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 
 export interface ResizedPhoto {
@@ -43,17 +44,30 @@ async function encode(bitmap: ImageBitmap, side: number, quality: number): Promi
   return btoa(binary);
 }
 
-/** Файл с компьютера → уменьшенные основное и малое фото. */
-export async function resizePhoto(file: File): Promise<ResizedPhoto> {
+async function openBitmap(file: File): Promise<ImageBitmap> {
   if (!file.type.startsWith("image/")) {
     throw new PhotoError(t.photos.errors.notImage);
   }
-  let bitmap: ImageBitmap;
   try {
-    bitmap = await createImageBitmap(file);
+    return await createImageBitmap(file);
   } catch {
     throw new PhotoError(t.photos.errors.cannotOpen);
   }
+}
+
+/** Снимок документа клиента (E1.3б): одно фото до CLIENTS.documentMaxSide, base64. */
+export async function resizeDocument(file: File): Promise<string> {
+  const bitmap = await openBitmap(file);
+  try {
+    return await encode(bitmap, CLIENTS.documentMaxSide, 0.9);
+  } finally {
+    bitmap.close();
+  }
+}
+
+/** Файл с компьютера → уменьшенные основное и малое фото. */
+export async function resizePhoto(file: File): Promise<ResizedPhoto> {
+  const bitmap = await openBitmap(file);
   try {
     return {
       image: await encode(bitmap, MAX_SIDE, 0.85),

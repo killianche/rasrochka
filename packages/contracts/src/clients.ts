@@ -127,3 +127,30 @@ export const passportResponseSchema = z.object({
 export type ClientListItem = z.infer<typeof clientListItemSchema>;
 export type ClientDebt = z.infer<typeof clientDebtSchema>;
 export type ClientCard = z.infer<typeof clientCardSchema>;
+
+// ---------------------------------------------------------------- фото документов (E1.3б, D-049)
+
+/** Снимок документа, base64 без «data:…,» (JPEG, PNG или WebP; браузер уменьшает). */
+export const clientDocumentUploadSchema = z.object({
+  image: z
+    .string()
+    .max(Math.ceil((CLIENTS.documentUploadMaxMb * 1024 * 1024 * 4) / 3) + 4)
+    .regex(/^[A-Za-z0-9+/]+={0,2}$/),
+});
+
+export const orgClientDocumentParamsSchema = z.object({ personId: z.uuid(), documentId: z.uuid() });
+
+export const clientDocumentSchema = z.object({
+  id: z.uuid(),
+  preview: z.string().nullable().meta({
+    description:
+      "Сильно размытое малое превью — data:image/webp;base64,…; null — байты превью не нашлись",
+  }),
+  createdAt: z.iso.datetime({ offset: true }),
+});
+
+export const clientDocumentsResponseSchema = z.object({
+  items: z.array(clientDocumentSchema),
+});
+
+export type ClientDocument = z.infer<typeof clientDocumentSchema>;

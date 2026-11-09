@@ -81,6 +81,8 @@ const foreign: Record<Foreign, string> = {
   fileA: extraIds.file,
   importA: extraIds.importId,
   documentA: "",
+  clientDocA: extraIds.clientDoc,
+  rejectionA: extraIds.rejection,
   staffUserA: ids.ownerA,
   inviteA: extraIds.invite,
   hardshipA: "",

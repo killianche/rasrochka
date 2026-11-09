@@ -5,7 +5,8 @@
 // Цикл 12 (разбор А-5): главное — сколько клиент должен в этом магазине (с
 // пилюлей просрочки и следующим платежом), буква и «Не оформлять» — на виду;
 // паспорт, адрес, дата рождения и заметка — в «Подробнее» (раскрыто, если
-// заметка есть). Главное действие — «Новый договор».
+// заметка есть). Главное действие — «Новый договор». Фото документов (E1.3б,
+// D-049) — там же, рядом с паспортом: размытые превью, целиком — с журналом.
 import { formatRub } from "@rasrochka/core";
 import { businessToday } from "@rasrochka/rules";
 import { formatDate, formatDayMonthShort, formatPhoneE164, t } from "@rasrochka/texts";
@@ -36,6 +37,7 @@ import { Label } from "@/components/ui/label";
 import { MoneyHero } from "@/components/ui/money-hero";
 import { StatusPill } from "@/components/ui/status-pill";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
+import { ClientDocumentsBlock } from "./client-documents";
 import { fullName, initials } from "./client-form";
 import { MarkBlock, StopBlock } from "./client-stop";
 
@@ -152,6 +154,7 @@ export function ClientCardPage({ id }: { id: string }) {
           </Fact>
           <PassportFact id={c.id} masked={c.passportMasked} own={c.createdHere} />
         </dl>
+        <ClientDocumentsBlock personId={c.id} />
         <NoteBlock id={c.id} note={c.note} />
       </Details>
     </div>

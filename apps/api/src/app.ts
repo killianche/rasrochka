@@ -22,8 +22,10 @@ import { AuthService } from "./auth/service";
 import { AccessTokens } from "./auth/tokens";
 import { type PhotoFetcher, SafePhotoFetcher } from "./catalog-import/photo-fetch";
 import { PhotoImporter } from "./catalog-import/photo-worker";
+import { DocumentSealer } from "./clients/documents";
 import type { Config } from "./config";
 import { PassportVault } from "./crypto/passport";
+import { SecretBox } from "./crypto/secret-box";
 import { createDb } from "./db/client";
 import { SignedFileUrls } from "./files/signed-url";
 import { DiskStorage, type FileStorage } from "./files/storage";
@@ -37,6 +39,7 @@ import { accountRoutes } from "./routes/account";
 import { adminRoutes } from "./routes/admin";
 import { authRoutes } from "./routes/auth";
 import { buyerRoutes } from "./routes/buyer";
+import { clientDocumentRoutes } from "./routes/client-documents";
 import { clientRoutes } from "./routes/clients";
 import { contractRoutes } from "./routes/contracts";
 import { fileRoutes } from "./routes/files";
@@ -128,6 +131,11 @@ export function buildApp({
     config.DATA_ENCRYPTION_KEY !== undefined && config.PASSPORT_HMAC_KEY !== undefined
       ? new PassportVault(config.DATA_ENCRYPTION_KEY, config.PASSPORT_HMAC_KEY)
       : null;
+  // Фото документов клиента (E1.3б): тот же ключ данных, свой контекст на файл.
+  const documentSealer =
+    config.DATA_ENCRYPTION_KEY !== undefined
+      ? new DocumentSealer(new SecretBox(Buffer.from(config.DATA_ENCRYPTION_KEY, "base64")))
+      : null;
 
   app.register(swagger, {
     openapi: {
@@ -164,6 +172,11 @@ export function buildApp({
       await v1.register(orgRoutes, { authenticate: requireAuth });
       await v1.register(personRoutes, { authenticate: requireAuth });
       await v1.register(clientRoutes, { authenticate: requireAuth, vault });
+      await v1.register(clientDocumentRoutes, {
+        authenticate: requireAuth,
+        storage: files,
+        sealer: documentSealer,
+      });
       await v1.register(tariffRoutes, { authenticate: requireAuth });
       await v1.register(contractRoutes, {
         authenticate: requireAuth,

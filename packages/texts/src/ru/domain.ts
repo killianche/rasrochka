@@ -50,6 +50,7 @@ const actionPhrase = {
   "clients.create": "добавлять клиентов",
   "clients.edit": "менять данные клиентов",
   "clients.passportReveal": "открывать паспорт клиента",
+  "clients.documents": "видеть фото документов клиента",
   "clients.stop": "ставить и снимать «Не оформлять»",
   "today.view": "смотреть «Сегодня»",
   "contracts.view": "смотреть договоры",
@@ -180,6 +181,9 @@ export const domain = {
     "client.link": "Добавил существующего человека в клиенты",
     "client.update": "Изменил данные клиента",
     "client.passport_view": "Открыл паспорт клиента",
+    "client.document_add": "Добавил фото документа клиента",
+    "client.document_view": "Открыл фото документа клиента",
+    "client.document_delete": "Убрал фото документа клиента",
     // Разбор цикла 8, угол 2 (П-4): коды, которые журнал показывал как есть.
     "client.identity_linked": "Покупатель привязан к номеру в приложении",
     "client.identity_verified": "Покупатель подтвердил личность в приложении",

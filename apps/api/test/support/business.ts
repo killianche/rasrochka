@@ -41,6 +41,9 @@ export class MemoryStorage implements FileStorage {
   async get(key: string): Promise<Buffer | null> {
     return this.files.get(key) ?? null;
   }
+  async delete(key: string): Promise<void> {
+    this.files.delete(key);
+  }
 }
 
 export async function startApp(

@@ -41,6 +41,12 @@ export const ORG_ACTIONS = {
   "clients.edit": EDITORS,
   /** Открыть паспорт клиента полностью (запись в журнал, D-074). */
   "clients.passportReveal": EDITORS,
+  /**
+   * Фото документов клиента (E1.3б, D-049): видеть размытые превью — те же роли,
+   * что открывают паспорт. Добавить и убрать снимок — clients.edit, открыть
+   * целиком — clients.passportReveal (с записью в журнал).
+   */
+  "clients.documents": EDITORS,
   /** Поставить и снять «Не оформлять» — с причиной, в журнал (D-091): решение владельца. */
   "clients.stop": OWNER,
   /** Смотреть договоры, их график, журнал и PDF. */
@@ -140,6 +146,7 @@ export const ORG_ACTION_NEEDS = {
   "clients.create": "lookup",
   "clients.edit": "write",
   "clients.passportReveal": "passportReveal",
+  "clients.documents": "read",
   "clients.stop": "write",
   "contracts.view": "read",
   "contracts.documents": "read",

@@ -34,6 +34,8 @@ export type Foreign =
   | "fileA"
   | "importA"
   | "documentA"
+  | "clientDocA"
+  | "rejectionA"
   | "staffUserA"
   | "inviteA"
   | "hardshipA";
@@ -278,6 +280,21 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     body: { reason: "other", comment: "чужая отметка" },
   },
   "DELETE /v1/org/clients/{personId}/stop": { guard: "org", params: { personId: "personA" } },
+  // Фото документов клиента (E1.3б, D-049): только свой клиент и свой снимок.
+  "GET /v1/org/clients/{personId}/documents": { guard: "org", params: { personId: "personA" } },
+  "POST /v1/org/clients/{personId}/documents": {
+    guard: "org",
+    params: { personId: "personA" },
+    body: { image: PNG_1PX },
+  },
+  "POST /v1/org/clients/{personId}/documents/{documentId}/view": {
+    guard: "org",
+    params: { personId: "personA", documentId: "clientDocA" },
+  },
+  "DELETE /v1/org/clients/{personId}/documents/{documentId}": {
+    guard: "org",
+    params: { personId: "personA", documentId: "clientDocA" },
+  },
 
   // ------------------------------------------------------------ магазин: условия рассрочки
   "GET /v1/org/tariffs": { guard: "org" },
@@ -401,6 +418,17 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "GET /v1/org/members": { guard: "org" },
   "GET /v1/org/payment-details": { guard: "org" },
   "PUT /v1/org/payment-details": { guard: "org" },
+  // «Проверьте» (D-092): похожий приём и приём без сети, который сервер не принял.
+  "POST /v1/org/payments/{paymentId}/similar": {
+    guard: "org",
+    params: { paymentId: "paymentA" },
+    body: { note: "проверил" },
+  },
+  "POST /v1/org/payment-rejections/{id}/resolve": {
+    guard: "org",
+    params: { id: "rejectionA" },
+    body: { note: "проверил" },
+  },
   "GET /v1/org/today": { guard: "org" },
   "GET /v1/org/collections": { guard: "org" },
   "GET /v1/org/collections/rows": { guard: "org", query: { from: "@today", to: "@today" } },

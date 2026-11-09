@@ -57,6 +57,8 @@ import {
   collectionOrder,
   findForbiddenWords,
   OFFLINE,
+  ORG_ACTION_NEEDS,
+  orgCan,
   PAYMENTS,
   type ReverseReason,
   unusualPaymentTimes,
@@ -100,6 +102,8 @@ const DB_ERRORS: Record<string, () => ApiError> = {
   "42501": () => new ApiError(403, "payment.not_allowed", P.notAllowed),
   "22023": () => new ApiError(400, "payment.invalid", t.api.request.invalid),
   RS404: notFound,
+  // payment_similar_resolve: платежа нет у этого магазина (чужой id).
+  P0002: notFound,
   RS412: () => new ApiError(412, "payment.wrong_state", P.wrongState),
   RSC03: () => new ApiError(409, "payment.key_reused", P.keyReused),
   RSP01: () => new ApiError(409, "payment.allocation_mismatch", P.allocationMismatch),
@@ -845,10 +849,16 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
       async (request, reply) => {
         staffOf(authOf(request));
         await request
-          .withRls((tx) =>
-            tx.execute(sql`select public.payment_rejection_resolve(${request.params.id}::uuid,
-                             ${request.body.note})`),
-          )
+          .withRls(async (tx) => {
+            // Функция базы чужое не трогает, но молчит; чужой или неизвестный id — 404.
+            const { rows } = await tx.execute<{ found: boolean }>(
+              sql`select exists (select 1 from public.payment_rejections
+                                  where id = ${request.params.id}::uuid) as found`,
+            );
+            if (!rows[0]?.found) throw notFound();
+            await tx.execute(sql`select public.payment_rejection_resolve(${request.params.id}::uuid,
+                                   ${request.body.note})`);
+          })
           .catch(rethrow);
         return reply.code(204).send(null);
       },
@@ -1050,7 +1060,12 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
           );
           const disputes = disputeRows[0]?.j ?? [];
           // «Проверьте» (D-092): похожие приёмы и приёмы без сети, которые сервер не принял.
-          const checks = canOrg(staff.role, "payments.reviewSimilar") ? await loadChecks(tx) : [];
+          // Магазину «только чтение» (приостановлен, отклонён) решать нечего — и
+          // функция базы откажет: без проверки статуса «Сегодня» падало с 500.
+          const reviewable =
+            canOrg(staff.role, "payments.reviewSimilar") &&
+            orgCan(auth.orgStatus ?? null, ORG_ACTION_NEEDS["payments.reviewSimilar"]);
+          const checks = reviewable ? await loadChecks(tx) : [];
           // Мини-график (цикл 10): пришло по дням — подтверждённые, без сторно; своя касса — свои.
           const own = allStaff ? null : staff.userId;
           const { rows: dayRows } = await tx.execute<{ d: string; amount: string | number }>(sql`

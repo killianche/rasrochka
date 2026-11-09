@@ -1183,6 +1183,30 @@ async function transferScreenshot(): Promise<Buffer> {
   return sharp(Buffer.from(svg)).jpeg({ quality: 70 }).toBuffer();
 }
 
+/**
+ * Фото документа клиента (E1.3б, D-049): выдуманная серая карточка «ОБРАЗЕЦ» —
+ * без лица и без настоящих данных. В карточке клиента видно размытое превью.
+ */
+async function seedDocumentPhoto(token: string, lastName: string) {
+  const list = await call<{ items: { id: string; lastName: string }[] }>(
+    "GET",
+    `/org/clients?q=${encodeURIComponent(lastName)}`,
+    undefined,
+    token,
+  );
+  const id = list.items.find((c) => c.lastName === lastName)?.id;
+  if (!id) throw new Error(`фото документа: нет клиента ${lastName}`);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800">
+    <rect width="1200" height="800" fill="#e4e2da"/>
+    <rect x="60" y="60" width="1080" height="680" rx="32" fill="none" stroke="#9a978c" stroke-width="6"/>
+    <rect x="120" y="180" width="300" height="400" rx="16" fill="#c9c6bb"/>
+    <text x="780" y="360" font-size="110" fill="#6d6a60" text-anchor="middle" font-family="sans-serif" font-weight="bold">ОБРАЗЕЦ</text>
+    <text x="780" y="460" font-size="40" fill="#6d6a60" text-anchor="middle" font-family="sans-serif">Демо: выдуманный документ</text>
+  </svg>`;
+  const image = await sharp(Buffer.from(svg)).jpeg({ quality: 80 }).toBuffer();
+  await call("POST", `/org/clients/${id}/documents`, { image: image.toString("base64") }, token);
+}
+
 // ---------------------------------------------------------------- «Большой магазин» (цикл 7)
 
 /**
@@ -1480,6 +1504,7 @@ try {
   // Клиенты: у каждого магазина свои; Котиев — клиент двух магазинов (Мебель
   // Магас добавила его по паспорту и фамилии, как в кабинете).
   await seedClients(electroStore.token, CLIENTS_ELECTRO);
+  await seedDocumentPhoto(electroStore.token, DEMO_BUYERS.kotiev.lastName);
   await seedClients(furnitureStore.token, CLIENTS_FURNITURE);
   await seedClients(homeStore.token, CLIENTS_HOME);
   await call(

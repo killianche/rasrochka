@@ -4934,6 +4934,407 @@ export type RevealClientPassportResponses = {
 
 export type RevealClientPassportResponse = RevealClientPassportResponses[keyof RevealClientPassportResponses];
 
+export type ListClientDocumentsData = {
+    body?: never;
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/v1/org/clients/{personId}/documents';
+};
+
+export type ListClientDocumentsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListClientDocumentsError = ListClientDocumentsErrors[keyof ListClientDocumentsErrors];
+
+export type ListClientDocumentsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: string;
+            /**
+             * Сильно размытое малое превью — data:image/webp;base64,…; null — байты превью не нашлись
+             */
+            preview: string | null;
+            createdAt: string;
+        }>;
+    };
+};
+
+export type ListClientDocumentsResponse = ListClientDocumentsResponses[keyof ListClientDocumentsResponses];
+
+export type AddClientDocumentData = {
+    body: {
+        image: string;
+    };
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/v1/org/clients/{personId}/documents';
+};
+
+export type AddClientDocumentErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AddClientDocumentError = AddClientDocumentErrors[keyof AddClientDocumentErrors];
+
+export type AddClientDocumentResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        items: Array<{
+            id: string;
+            /**
+             * Сильно размытое малое превью — data:image/webp;base64,…; null — байты превью не нашлись
+             */
+            preview: string | null;
+            createdAt: string;
+        }>;
+    };
+};
+
+export type AddClientDocumentResponse = AddClientDocumentResponses[keyof AddClientDocumentResponses];
+
+export type ViewClientDocumentData = {
+    body?: never;
+    path: {
+        personId: string;
+        documentId: string;
+    };
+    query?: never;
+    url: '/v1/org/clients/{personId}/documents/{documentId}/view';
+};
+
+export type ViewClientDocumentErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ViewClientDocumentError = ViewClientDocumentErrors[keyof ViewClientDocumentErrors];
+
+export type ViewClientDocumentResponses = {
+    /**
+     * Картинка WebP с водяным знаком
+     */
+    200: unknown;
+};
+
+export type DeleteClientDocumentData = {
+    body?: never;
+    path: {
+        personId: string;
+        documentId: string;
+    };
+    query?: never;
+    url: '/v1/org/clients/{personId}/documents/{documentId}';
+};
+
+export type DeleteClientDocumentErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type DeleteClientDocumentError = DeleteClientDocumentErrors[keyof DeleteClientDocumentErrors];
+
+export type DeleteClientDocumentResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: string;
+            /**
+             * Сильно размытое малое превью — data:image/webp;base64,…; null — байты превью не нашлись
+             */
+            preview: string | null;
+            createdAt: string;
+        }>;
+    };
+};
+
+export type DeleteClientDocumentResponse = DeleteClientDocumentResponses[keyof DeleteClientDocumentResponses];
+
 export type ListTariffsData = {
     body?: never;
     path?: never;

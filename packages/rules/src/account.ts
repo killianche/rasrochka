@@ -17,7 +17,7 @@ export type AccountErased = (typeof ACCOUNT_ERASED)[number];
 export const ACCOUNT_KEPT_BY_STORE = [
   "contracts", // договоры и графики
   "payments", // платежи, сторно, «я оплатил» со скриншотами
-  "identity", // ФИО, паспорт, телефон в карточке клиента магазина
+  "identity", // ФИО, паспорт и фото документов (E1.3б), телефон в карточке клиента магазина
 ] as const;
 export type AccountKept = (typeof ACCOUNT_KEPT_BY_STORE)[number];
 

@@ -41,6 +41,10 @@ export const archiveProduct = vi.fn();
 export const restoreProduct = vi.fn();
 export const bulkProducts = vi.fn();
 export const addProductPhoto = vi.fn();
+export const listClientDocuments = vi.fn();
+export const addClientDocument = vi.fn();
+export const viewClientDocument = vi.fn();
+export const deleteClientDocument = vi.fn();
 export const deleteProductPhoto = vi.fn();
 export const orderProductPhotos = vi.fn();
 export const getProductQueryKey = (options: { path: { id: string } }) => [

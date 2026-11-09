@@ -102,6 +102,17 @@ export const CLIENTS = {
   /** Просмотров паспорта целиком за сутки: на магазин и на сотрудника. */
   passportViewsPerOrgDay: 100,
   passportViewsPerUserDay: 50,
+  /**
+   * Фото документов клиента (E1.3б, D-049): сколько снимков у одного клиента в
+   * магазине и сколько полных просмотров за сутки — на магазин и на сотрудника.
+   * Просмотры документов считаются отдельно от просмотров паспорта.
+   */
+  documentPhotosPerClient: 4,
+  documentViewsPerOrgDay: 100,
+  documentViewsPerUserDay: 50,
+  /** Снимок документа: присланный файл — до стольких мегабайт, хранится — до стольких пикселей по длинной стороне. */
+  documentUploadMaxMb: 8,
+  documentMaxSide: 2000,
   nameMax: 60,
   noteMax: 1000,
   addressMax: 300,

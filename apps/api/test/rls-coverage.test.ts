@@ -30,6 +30,8 @@ const WITHOUT_RLS: Record<string, string> = {
 const API_CANNOT_READ: Record<string, string> = {
   hardship_requests:
     "объяснение покупателя личное: читают только функции 0031 (свой магазин, сам покупатель)",
+  client_documents:
+    "фото документов клиента (D-049): список, просмотр с журналом и удаление — только функции 0045",
 };
 
 let t: TestDatabase;
