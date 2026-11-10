@@ -10,7 +10,9 @@ import { ApiFailure } from "@/api/errors";
  * повод перечитать «кто я». Кабинет тогда покажет выбор магазина с причиной,
  * а не «Не удалось загрузить · Повторить», которое не поможет (разбор цикла 6).
  */
-const LOST_ORG_CODES = new Set(["auth.org_blocked", "auth.org_forbidden"]);
+// «Выберите магазин» (org.required): токен уже без магазина — сотрудника
+// отключили, обновлённая сессия магазин не вернула (проверка 09.11.2026).
+const LOST_ORG_CODES = new Set(["auth.org_blocked", "auth.org_forbidden", "org.required"]);
 const lostOrg = (error: unknown) =>
   error instanceof ApiFailure && LOST_ORG_CODES.has(error.code ?? "");
 

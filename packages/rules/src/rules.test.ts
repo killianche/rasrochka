@@ -27,8 +27,6 @@ import {
   PLATFORM_ACTIONS,
   PLATFORM_ROLES,
   reasonNeedsText,
-  restructureFirstDueValid,
-  restructureLastDueMax,
   sqlRules,
 } from "./index";
 
@@ -70,10 +68,9 @@ describe("статусы магазина", () => {
 });
 
 describe("покупатель (E1.6)", () => {
-  it("рассрочки смотрит и об оплате сообщает покупатель; поручитель — пока нет", () => {
+  it("рассрочки смотрит покупатель; поручитель — пока нет", () => {
     expect(canClient("buyer", "client.contracts.view")).toBe(true);
-    expect(canClient("buyer", "client.paymentClaim.create")).toBe(true);
-    expect(canClient("guarantor", "client.paymentClaim.create")).toBe(false);
+    expect(canClient("guarantor", "client.contracts.view")).toBe(false);
     expect(canClient(null, "client.contracts.view")).toBe(false);
   });
 });
@@ -137,23 +134,6 @@ describe("бизнес-время (04 §10)", () => {
 });
 
 describe("операции над договором (D-083)", () => {
-  it("первая дата отсрочки: от завтра до 90 дней, число 1–28", () => {
-    expect(restructureFirstDueValid("2026-11-06", "2026-11-05")).toBe(true);
-    expect(restructureFirstDueValid("2026-11-05", "2026-11-05")).toBe(false);
-    expect(restructureFirstDueValid("2027-02-03", "2026-11-05")).toBe(true);
-    expect(restructureFirstDueValid("2027-02-04", "2026-11-05")).toBe(false);
-    expect(restructureFirstDueValid("2026-11-29", "2026-11-05")).toBe(false);
-    expect(restructureFirstDueValid("5 декабря", "2026-11-05")).toBe(false);
-  });
-
-  it("последняя дата отсрочки — не позже прежней + 12 месяцев, через год", () => {
-    expect(restructureLastDueMax("2027-05-05")).toBe("2028-05-05");
-    expect(restructureLastDueMax("2026-12-28")).toBe("2027-12-28");
-    // Р-16: 29 февраля и 31-е — как в базе (date + interval), а не несуществующая дата.
-    expect(restructureLastDueMax("2028-02-29")).toBe("2029-02-28");
-    expect(restructureLastDueMax("2027-02-28")).toBe("2028-02-28");
-  });
-
   it("срок отмены — начало + cancelHours, без пояса", () => {
     expect(cancelDeadline("2026-11-04T21:05:00.000Z", CONTRACTS.cancelHours)).toBe(
       "2026-11-05T21:05:00.000Z",

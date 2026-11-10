@@ -1,4 +1,4 @@
-// «Метка клиента» (цикл 10): буква и ■ видны не только цветом, диктор слышит
+// «Метка клиента» (цикл 10; словами — с 10.11.2026): слово и ■ видны не только цветом, диктор слышит
 // смысл и главную причину, по нажатию — пояснение с причиной «Не оформлять».
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -12,12 +12,12 @@ const B = {
 };
 
 describe("Метка клиента", () => {
-  it("буква кириллицей, подпись для диктора — смысл и главная причина", () => {
+  it("словами, подпись для диктора — смысл и главная причина", () => {
     render(<ClientMark mark={B} />);
     const mark = screen.getByRole("button", {
-      name: "Б — бывают задержки. Сейчас просрочка 15 дн.",
+      name: "Бывают задержки. Сейчас просрочка 15 дн.",
     });
-    expect(mark.textContent).toBe("Б");
+    expect(mark.textContent).toBe("Бывают задержки");
   });
 
   it("«Не оформлять» — квадрат рядом и в подписи; по нажатию — причина и кто отметил", async () => {
@@ -45,6 +45,6 @@ describe("Метка клиента", () => {
   it("внутри другой кнопки — без своей кнопки, но с подписью", () => {
     render(<ClientMark mark={B} interactive={false} />);
     expect(screen.queryByRole("button")).toBeNull();
-    expect(screen.getByRole("img", { name: /Б — бывают задержки/ })).toBeTruthy();
+    expect(screen.getByRole("img", { name: /Бывают задержки/ })).toBeTruthy();
   });
 });

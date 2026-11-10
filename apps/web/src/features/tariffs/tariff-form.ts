@@ -19,7 +19,7 @@ export type MarkupMode = "table" | "per_month" | "linear" | "price_ranges";
 export type TableInput = "per100" | "coef";
 
 /** Сроки кнопками: чаще всего у магазинов региона (research/01 §6.3). */
-export const TERM_CHOICES = [3, 4, 6, 9, 10, 12, 18, 24] as const;
+export const TERM_CHOICES = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 24] as const;
 export const PAYMENT_ROUNDS = [100, 1000, 5000, 10000] as const;
 export type PaymentRound = (typeof PAYMENT_ROUNDS)[number];
 

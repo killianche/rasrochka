@@ -26,7 +26,9 @@ const config: ExpoConfig = {
     bundler: "metro",
     output: "single",
   },
-  plugins: ["expo-router"],
+  // Экраны — в общем файле, без догрузки по требованию: без сети веб-версия не
+  // может догрузить экран («Принять», «Касса») и падала в белый экран (проверка 09.11.2026).
+  plugins: [["expo-router", { asyncRoutes: { web: false } }]],
 };
 
 export default config;

@@ -54,6 +54,12 @@
   --spacing-phone-action: 64px;
   --spacing-phone-button: 56px;
 
+  /* Очень узкое окно (цикл 15: зум 200 % на телефоне 390 → ≈195 px): у вкладок
+     нижней панели — только значки. Класс — max-narrow:… */
+  --breakpoint-narrow: 20rem;
+  /* Низкое окно (тот же зум, телефон боком): шапка не закреплена. Вариант — short:… */
+  --height-short: 30rem;
+
   /* Размеры остальных экранов: */
   --spacing-state-text: 46ch;
   --spacing-sheet: 85dvh;
@@ -174,8 +180,10 @@
   --spacing-aging-bar: var(--size-aging-bar);
   --spacing-staff-bar: var(--size-staff-bar);
   --spacing-tile-spark: var(--size-tile-spark);
+  --spacing-art-sm: var(--size-art-small);
   --spacing-art-md: var(--size-art);
   --spacing-art-lg: var(--size-art-large);
+  --spacing-art-hero: var(--size-art-hero);
 
   /* Главная сумма не шире экрана телефона: при тексте 200 % «114 122 ₽» ужимается
      до 13vw, а не раздвигает страницу вбок (разбор цикла 12, Б-1; так же делает
@@ -259,7 +267,18 @@
   --color-tone-stop-ink: var(--tone-stop-ink);
 }
 
+/* Низкое окно — по токену --height-short (в @media переменные не работают,
+   поэтому значение подставляет Tailwind при сборке). */
+@custom-variant short (@media (max-height: --theme(--height-short)));
+
 @layer base {
+  /* Окна и листы — не выше экрана, длинное прокручивается внутри (цикл 15, зум
+     200 %). Свои размеры у листа (.sheet), «Ещё» и полноэкранных окон — классами. */
+  dialog {
+    max-height: calc(100dvh - 2 * var(--space-lg));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
   html {
     background-color: var(--color-canvas);
     color: var(--color-ink);
@@ -279,6 +298,13 @@
     /* Высота открытой экранной клавиатуры (app-layout, visualViewport): низ
        формы встаёт над ней. Нет клавиатуры — 0. */
     --keyboard-inset: 0px;
+  }
+
+  /* Низкое окно: шапка телефона не закреплена (sidebar.tsx, short:static) — отступ под неё не нужен. */
+  @variant short {
+    html {
+      scroll-padding-top: 0;
+    }
   }
 
   /* Дата (components/ui/field.tsx): сам input невидим поверх коробки поля; iOS
@@ -398,6 +424,19 @@
     transform: scale(0.8);
   }
 }
+/* Объёмная картинка парит (цикл 14): мягко вверх-вниз, бесконечно; при
+   «уменьшить движение» стоит — общее правило ниже. */
+@utility float {
+  animation: float var(--duration-float) ease-in-out infinite alternate;
+}
+@keyframes float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(var(--float-offset) * -1));
+  }
+}
 /* Лист: на телефоне — от нижнего края во всю ширину, на ПК — панель справа. */
 dialog.sheet {
   margin: auto 0 0;
@@ -444,6 +483,61 @@ dialog.sheet[open]::backdrop {
   }
 }
 
+/* Ползунок (components/ui/range.tsx): дорожка progress-bar, пройденная часть —
+   бренд, бегунок — круг mark с краем бренда; при нажатии чуть растёт. */
+.range {
+  appearance: none;
+  width: 100%;
+  height: var(--size-touch);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.range::-webkit-slider-runnable-track {
+  height: var(--size-progress-bar);
+  border-radius: var(--radius-full);
+  background: linear-gradient(
+    to right,
+    var(--color-brand) var(--fill),
+    var(--color-surface-pressed) var(--fill)
+  );
+}
+.range::-moz-range-track {
+  height: var(--size-progress-bar);
+  border-radius: var(--radius-full);
+  background: linear-gradient(
+    to right,
+    var(--color-brand) var(--fill),
+    var(--color-surface-pressed) var(--fill)
+  );
+}
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--size-mark);
+  height: var(--size-mark);
+  margin-top: calc((var(--size-progress-bar) - var(--size-mark)) / 2);
+  border: var(--size-selected-edge) solid var(--color-brand);
+  border-radius: var(--radius-full);
+  background: var(--color-canvas);
+  transition: transform var(--duration-dot-in) var(--ease);
+}
+.range::-moz-range-thumb {
+  width: var(--size-mark);
+  height: var(--size-mark);
+  box-sizing: border-box;
+  border: var(--size-selected-edge) solid var(--color-brand);
+  border-radius: var(--radius-full);
+  background: var(--color-canvas);
+  transition: transform var(--duration-dot-in) var(--ease);
+}
+.range:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+.range:active::-moz-range-thumb {
+  transform: scale(1.2);
+}
+
 /* Уменьшение движения: сразу конечный вид (не 0.01ms — ломает снимки). */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -451,6 +545,14 @@ dialog.sheet[open]::backdrop {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+  /* Бегунок — псевдоэлемент движка: общее правило выше его не задевает.
+     Отдельными правилами: чужой псевдоэлемент в списке ломает весь список. */
+  .range::-webkit-slider-thumb {
+    transition: none;
+  }
+  .range::-moz-range-thumb {
+    transition: none;
   }
 }
 

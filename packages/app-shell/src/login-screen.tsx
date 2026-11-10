@@ -5,7 +5,14 @@
 import { OTP } from "@rasrochka/rules";
 import { formatPhoneTyped, t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
-import { AppText, Button, Input, Screen } from "@rasrochka/ui-native";
+import {
+  AppText,
+  Button,
+  Illustration,
+  type IllustrationProps,
+  Input,
+  Screen,
+} from "@rasrochka/ui-native";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type Href, Redirect, useRouter } from "expo-router";
 import { useState } from "react";
@@ -16,11 +23,14 @@ export function LoginScreen({
   auth,
   title,
   lead,
+  art,
   home,
 }: {
   auth: Pick<AppSession, "startLogin" | "confirmLogin" | "useSignedIn">;
   title: string;
   lead: string;
+  /** Объёмная картинка над заголовком (цикл 14): покупатель — пакеты, магазин — здание. */
+  art?: IllustrationProps["name"];
   /** Куда после входа (и если вход уже есть). */
   home: Href;
 }) {
@@ -48,6 +58,7 @@ export function LoginScreen({
   return (
     <Screen testID="login">
       <View style={{ gap: space.lg, marginTop: space.xxl }}>
+        {art ? <Illustration name={art} size="hero" float /> : null}
         <AppText variant="title" role="heading">
           {title}
         </AppText>

@@ -6,7 +6,7 @@
 //
 //   «Без сети — до 3 дней»               → OFFLINE.acceptMaxAgeHours: 72
 //   «Без сети принимать и переводы»      → OFFLINE.methods: ["cash", "card_transfer"]
-//   «Кэш на телефоне — сутки»            → OFFLINE.cacheMaxAgeHours: 24
+//   «Кэш на телефоне — до 3 дней»        → OFFLINE.cacheMaxAgeHours: 72
 //   «Без сети — не больше 30 000 за раз» → OFFLINE.maxPaymentKop: 3_000_000
 
 import type { PaymentMethod } from "./payments";

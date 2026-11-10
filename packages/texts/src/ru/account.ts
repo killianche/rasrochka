@@ -14,12 +14,11 @@ export const account = {
     login: "вход в приложение по вашему номеру",
     devices: "устройства и уведомления",
     notifications: "настройки уведомлений и избранное",
-    hardshipMessages: "ваши объяснения к просьбам об отсрочке",
   } satisfies Record<AccountErased, string>,
   keptTitle: "Останется у магазина",
   kept: {
     contracts: "договоры и графики — договор вы заключили с магазином",
-    payments: "платежи и ваши сообщения об оплате",
+    payments: "платежи, которые принял магазин",
     identity: "ФИО, паспорт, фото документов и телефон в карточке клиента магазина",
   } satisfies Record<AccountKept, string>,
   keepYears: `Магазин хранит договоры ${count(ACCOUNT_DELETION.storeKeepYears, "год", "года", "лет")} — так требует учёт`,

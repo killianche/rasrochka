@@ -76,6 +76,23 @@ describe("строки графика", () => {
     expect(items.map((i) => i.status)).toEqual(["paid", "overdue", "future"]);
     expect(items[1]?.paidKop).toBe(30n);
   });
+
+  it("списанное магазином не входит в сумму строки и видно отдельно", () => {
+    const items = scheduleItems({
+      schedule: [
+        {
+          seq: 1,
+          dueDate: "2026-12-05",
+          amountKop: 893_000,
+          paidKop: 0,
+          waivedKop: 200_000,
+          status: "upcoming",
+        },
+      ],
+    } as never);
+    expect(items[0]?.amountKop).toBe(693_000n);
+    expect(items[0]?.waivedKop).toBe(200_000n);
+  });
 });
 
 describe("«Подтвердите, что это вы»", () => {

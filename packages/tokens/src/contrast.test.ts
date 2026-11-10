@@ -20,10 +20,10 @@ describe("contrast по WCAG 2.x", () => {
   it("сходится с ключевыми парами из 09 §2.2", () => {
     expect(contrast("#FFFFFF", "#007A5C")).toBeCloseTo(5.33, 2);
     expect(contrast("#000000", "#00A87E")).toBeCloseTo(6.9, 2);
-    expect(contrast("#007A5C", "#F4F4F4")).toBeCloseTo(4.85, 2);
-    expect(contrast("#505A63", "#F4F4F4")).toBeCloseTo(6.4, 2);
+    expect(contrast("#007A5C", "#F7F7F7")).toBeCloseTo(4.98, 2);
+    expect(contrast("#505A63", "#F7F7F7")).toBeCloseTo(6.57, 2);
     expect(contrast("#B8B8B8", "#16181A")).toBeCloseTo(8.97, 2);
-    expect(contrast("#8B0000", "#F4F4F4")).toBeCloseTo(9.1, 1);
+    expect(contrast("#8B0000", "#F7F7F7")).toBeCloseTo(9.34, 2);
     expect(contrast("#FF7B86", "#16181A")).toBeCloseTo(7.15, 2);
   });
 

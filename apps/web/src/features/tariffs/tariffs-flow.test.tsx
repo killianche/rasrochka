@@ -1,6 +1,7 @@
 // «Условия рассрочки» в кабинете (E1.2): список, создание из готовых условий,
 // живой пример, сохранение, ошибки, правка, доступ.
 import * as api from "@rasrochka/api-client";
+import { t } from "@rasrochka/texts";
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { session } from "@/api/session";
@@ -91,6 +92,30 @@ describe("условия рассрочки", () => {
     ).toBeInTheDocument();
   });
 
+  it("список: «Выключены» и «для N товаров» — тихие метки Tag (цикл 15)", async () => {
+    vi.mocked(api.listTariffs).mockReturnValue(
+      sdkOk({
+        items: [
+          {
+            ...savedTariff,
+            name: "Для телефонов",
+            isActive: false,
+            appliesTo: "selected",
+            productCount: 3,
+          },
+        ],
+      }),
+    );
+    renderApp("/tariffs");
+    const row = await screen.findByRole("link", { name: /Для телефонов/ }, SLOW);
+    for (const text of [t.tariffs.list.off, /^Для выбранных: 3 товар/]) {
+      const tag = within(row).getByText(text);
+      // Общая метка Tag tone="mute": пилюля, тихий цвет, кегль метки.
+      // Подложка видна и на серой строке списка (bg-surface): surface-pressed (ревью цикла 15).
+      expect(tag).toHaveClass("rounded-full", "bg-surface-pressed", "text-mute", "text-caption");
+    }
+  });
+
   it("пустая наценка — ошибка у поля и фокус на нём, запроса нет", async () => {
     vi.mocked(api.listTariffs).mockReturnValue(sdkOk({ items: [] }));
     const { user } = renderApp("/tariffs/new");
@@ -119,10 +144,14 @@ describe("условия рассрочки", () => {
     );
     const { user } = renderApp("/tariffs/new");
     const name = await screen.findByLabelText("Как назвать эти условия", {}, SLOW);
+    // «Другой способ…» — общий «Подробнее» (цикл 15): кнопка с aria-expanded, сначала свёрнут.
+    const advanced = screen.getByRole("button", { name: /Другой способ расчёта/ });
+    expect(advanced).toHaveAttribute("aria-expanded", "false");
     await user.clear(name);
     await user.type(name, "Экспресс");
     await user.click(screen.getByRole("button", { name: "Сохранить" }));
     // «Цена до» — в свёрнутом «Другом способе…»: блок раскрылся, ошибка у поля.
+    await vi.waitFor(() => expect(advanced).toHaveAttribute("aria-expanded", "true"));
     const priceMax = await screen.findByLabelText("до");
     await vi.waitFor(() => expect(priceMax).toHaveAttribute("aria-invalid", "true"));
     expect(messageOf(priceMax)).toHaveTextContent("Цена «до» — не меньше цены «от»");

@@ -16,6 +16,25 @@
 > «Где ещё используется» — смотрите строку функции: если меняете её
 > маршрут, текст или право, пройдите все перечисленные места.
 
+## Убрано решением владельца 10.11.2026 (D-097)
+
+- **Отсрочка / новый график (E1.9, `restructure`):** маршрут, экран, пункт
+  «Ещё» и очереди, правила `CONTRACT_OPS.restructure`, `contracts.restructure`,
+  тексты экрана. Осталось: история старых записей, `contract_restructure` в
+  базе, `packages/core/src/installments/restructure.ts` и эталон.
+- **«Мне сейчас трудно платить» (E1.10):** экран и кнопки покупателя,
+  «Просят отсрочку», карточка заявления, `routes/hardship.ts`,
+  `rules/hardship.ts`, `contracts/hardship.ts`, `texts/ru/hardship.ts`, право
+  `hardship.decide`. Осталось: отметка просрочки (раздел «Отметка просрочки»),
+  таблица `hardship_requests` и функции 0031.
+- **Оплата в приложении покупателя:** «Как оплатить» (`contract/[id]/pay.tsx`),
+  «Я оплатил» и проверка магазином (`/me/contracts/:id/payment-claims`,
+  `/org/payments/:paymentId/claim`, `…/evidence`, очередь «Сообщили об
+  оплате»), реквизиты (`routes/payment-details.ts`,
+  `apps/web/src/features/payment-details`, шаг «Первых шагов»,
+  `org.paymentDetails.*`, `PAYMENT_DETAILS`, `t.paymentDetails`). Осталось:
+  таблица `org_payment_details`, платежи `client_report` и функции 0017/0019.
+
 ## Вход по коду и сессии
 
 - **API:** `apps/api/src/routes/auth.ts` (`/v1/auth/otp/start`, `otp/verify`,
@@ -182,10 +201,15 @@
 
 - **Ядро:** `quote.ts`, `tariff.ts` (`quoteAllTerms`, `lowestMonthly`).
 - **API:** `/v1/org/tariffs`, `/v1/org/tariffs/:id/quote`, поиск товара — `/v1/org/products`.
-- **Веб:** `/calculator` — `features/calculator/calculator-page.tsx`.
+- **Веб:** `/calculator` — `features/calculator/calculator-page.tsx`; срок и
+  взнос — ползунки прямо под платежом (`features/calculator/sliders.tsx`,
+  общий `components/ui/range.tsx`, стиль `.range` в `styles/app.css`), платёж
+  перетекает к новой сумме (`MoneyHero`). Шаги срока — сроки условий магазина
+  (в редакторе условий — любой месяц 3–12, 18, 24: `TERM_CHOICES`).
 - **Тесты:** `apps/web/src/features/calculator/calculator-flow.test.tsx`.
 - **Тексты:** `t.calculator`, `t.domain.installment`, `t.common.productSearch`.
-  **Права:** `tariffs.view`; кнопка «Настроить условия» — `tariffs.manage`.
+  **Права:** `tariffs.view`; «Настроить» у заголовка и «Настроить условия» —
+  `tariffs.manage`.
 
 ## Поиск человека по телефону (Б-3)
 
@@ -290,6 +314,13 @@
 - **Демо:** `apps/api/scripts/demo-seed.ts` (`seedContracts`: действует, ждёт
   подтверждения, черновик, отменён; Цечоев — просрочка), сценарий —
   `deploy/demo/landing/index.html`, проход — `apps/web/scripts/shots-e1-4.mjs`.
+- **Демо, «всё уже случалось»:** `demo-seed.ts` (`seedHistory`) — в «Электронике»
+  досрочно со скидкой и справка «Долга нет» (Аушева), отметка «трудности»
+  (Белхароев), просрочка 10 дней (Плиева), полный возврат
+  (Оздоева), бумага + поручитель + частичный возврат (Яндиев), сторно и
+  «простить часть» (Котиев), отметка и напоминание (Цечоев); справка Барахоеву
+  в «Мебели»; в «Большом магазине» — три вида отметок и два сторно; в админке —
+  отклонённый «Техно Сунжа» и заблокированный «Ковры Малгобек».
 - **Тесты:** `apps/api/test/contracts.test.ts` (сценарии, права, изоляция,
   гонка номеров, повтор взноса, PDF → текст и PNG первой страницы в
   `docs/shots/phase-1/e1-4/`), `apps/api/src/contracts/pricing.test.ts`
@@ -313,12 +344,20 @@
   первые `LISTS.contractsPreview` и «Показать все» (`components/show-more.tsx`), пилюля
   статуса только у требующего внимания, дата — `formatDateNear` (`packages/texts/src/format.ts`,
   им же — график договора), кто оформил — только в фильтре.
+- **Раздел «Рассрочки» (10.11.2026, просьба владельца):** название раздела, кнопка «Новая
+  рассрочка» и счётчик — `t.sections.contracts`, `t.contracts.list` (договор остаётся
+  документом внутри карточки). Строка списка — `ContractRow` в `contracts-page.tsx`: метка
+  словами, номер, остаток крупно справа, полоса «Оплачено N %» (`role=progressbar`,
+  красная при просрочке, `fill-grow` со ступенькой `--duration-step`, при уменьшении
+  движения — сразу), под ней — «Просрочка N дней · сумма» или «Платёж 10 декабря».
+  Доля — как в карточке (`paymentProgress`): график без первого взноса и без списанного
+  магазином (`waivedKop` в `GET /v1/org/contracts`, миграция 0046).
 - **Касса:** `features/today/cash-page.tsx` — сумма дня один раз, «13 платежей»,
   способы и сотрудники — полосками (`components/charts/staff-bars.tsx`, подпись для
   диктора — параметр `label`), «Сторно · N» в `Details` списком (API `reversals` в
   `GET /v1/org/cash`, `cashReversals` в `routes/payments.ts`); выгрузка — тихой ссылкой.
-- **«Сегодня»:** в «Сообщили об оплате» и «Просят отсрочку» одна главная кнопка, отказ —
-  ссылкой, скриншот — значком; просрочка — пилюлей.
+- **«Сегодня»:** просрочка — пилюлей («Сообщили об оплате» и «Просят отсрочку»
+  убраны, D-097).
 - **Сотрудники:** форма приглашения за кнопкой «Пригласить сотрудника», в первый день —
   открыта (`features/staff/staff-page.tsx`).
 - **Обзор админки:** знаки плиток — `ADMIN_TILE_ICON` (`packages/rules/src/icons.ts`),
@@ -329,6 +368,32 @@
   (`defaultErrorComponent` роутера), `lazyPage` грузит заново после неудачи; «Медленная
   связь» в `PageSkeleton`; после предела ожидания — без мгновенных повторов
   (`isQuickRetryable`, `packages/api-client/src/errors.ts`).
+
+## Лёгкость веба, цикл 15
+
+- **«Сегодня»** (`features/today/today-page.tsx`): «Принять» и «Позвонить» в строке на
+  телефоне — только значок (`max-sm:sr-only`), имя и сумма — в `aria-label`; в «Клиент не
+  подтвердил» причина — `Tag tone="danger"`, номер договора — тихо.
+- **«Рассрочки»** (`features/contracts/contracts-page.tsx`): просрочка в строке —
+  `StatusPill kind="installment" status="overdue"` (тон из `STATUS_LOOK`).
+- **«Условия»**: метки «Выключены», «Для выбранных» — `Tag tone="mute"`
+  (`tariffs-page.tsx`); «Другой способ расчёта…» — общий `Details` с `openWhen`
+  (раскрывается при ошибке внутри, `components/ui/details.tsx`, `tariff-editor.tsx`).
+- **«Сотрудники»** (`features/staff/staff-page.tsx`): без вводного абзаца; в строке —
+  имя, роль тихо и `RowMenu` «⋯»: «Сменить роль» (лист `BottomSheet`, роли — `RoleChoice`,
+  одна кнопка «Сохранить») и «Отключить доступ» (подтверждение); у приглашения —
+  «Отозвать» в «⋯». Тексты — `t.staff.changeRoleAction`, `t.staff.roleSheetTitle`.
+- **Зум 200 % / узкое и низкое окно** (`styles/app.css`): `--breakpoint-narrow` →
+  у вкладок нижней панели только значки (`max-narrow:sr-only`, `features/shell/sidebar.tsx`);
+  `--height-short` → вариант `short:` — шапка телефона не закреплена; все `<dialog>` —
+  не выше экрана, прокрутка внутри; меню `DropdownMenuContent` не шире свободного места;
+  заголовок страницы (`components/page.tsx`) и строки `StaffBars` переносятся.
+- **Метки и пилюли:** кегль `text-caption` (09 §3 «бейджи»); несуществующий
+  `text-caption-strong` убран из `Tag` и `StatusPill`. `Tag tone="mute"` — на
+  `bg-surface-pressed` (подложка видна и на строке-карточке).
+- **Фокус после окна из «⋯»:** `lib/focus-return.ts` — `RowMenu` запоминает свою кнопку,
+  `BottomSheet` и `ModalDialog` возвращают на неё фокус при закрытии (роль, «Отключить»,
+  «Принять» и «Напомнить» на «Сегодня»).
 
 ## Приложение магазина у прилавка (цикл 13: E0.7, E2.1, E2.2)
 
@@ -347,9 +412,19 @@
   `packages/offline/src/cache.ts` (`todayForDevice`, `contractsForDevice` — без паспорта,
   телефон в поиске — 4 цифры; ключ человек + магазин; `OFFLINE.cacheMaxAgeHours`;
   `clearDeviceCache` при выходе и смене магазина; `searchContracts`), подстановка
-  сохранённого — `src/saved.ts`.
+  сохранённого — `src/saved.ts`. Строки — одной карточкой через линию, в две линии; просрочка —
+  короткой пилюлей справа под суммой `StatusPill` `installment` `overdue` с
+  `t.today.overdueShort` («40 дн.»), читалке — `t.today.overduePill` (`accessibilityLabel`);
+  метка клиента на обычном шрифте — в одну строку (`ClientMark` `numberOfLines`).
 - **«Принять» и очередь отправки:** `app/accept/[id].tsx` (сумма — `acceptDefaultKop`,
-  необычная — `unusualPaymentTimes`, без сети — только наличные и лимиты `OFFLINE`);
+  необычная — `unusualPaymentTimes`, без сети — только наличные и лимиты `OFFLINE`;
+  защита на одном телефоне E2.4, вариант А: по договору на телефоне ждёт отправки или
+  недавно отправлен платёж — строка `t.business.accept.pendingHere` / `sentHere`, остаток —
+  за вычетом того, чего кэш не видел, `contractOnPhone` (`packages/offline/src/pending.ts`,
+  правило и компромисс — в шапке; property-тест `pending.test.ts`), «Принять» — одно
+  подтверждение `pendingRepeat` / `pendingConfirm` вместе с «Проверьте сумму»; сервер не
+  менялся). Тесты экранов —
+  `apps/business/test/screens.test.tsx` (react-native-web в jsdom);
   очередь — `packages/offline/src/outbox.ts` (`createOutbox`, тесты и property-тест
   `outbox.test.ts`), подключение — `apps/business/src/outbox.tsx` (отправка тем же
   `acceptPayment`, `deviceAt` / `deviceId`, когда отправлять), «ждёт отправки / не
@@ -418,17 +493,25 @@
   (`packages/contracts/src/tariffs.ts`, `apps/api/src/tariffs/mapping.ts`, редактор
   `features/tariffs/tariff-editor.tsx`) → снимок договора `tariff_snapshot`.
 - **База:** миграция `db/migrations/0017_payments.sql` — `payment_accept`,
-  `payment_reverse`, `payment_claim` (покупатель), `payment_claim_decide`,
+  `payment_reverse`, `payment_claim` и `payment_claim_decide` (без маршрутов, D-097),
   `app_payment_allocate`, `app_contract_recalc` (выводимые поля и статусы строк),
   `app_overdue_nightly` (00:05 по Москве), `payment_receipt_sent`, `org_today`,
   `org_contract_list` (фильтры); триггеры сверки разнесения
   `payments_allocation_balance`; `contract_activate` (право `payments.accept`).
 - **API:** `apps/api/src/routes/payments.ts` — `GET/POST /v1/org/contracts/:id/payments`,
-  `POST /v1/org/payments/:paymentId/reverse`, `…/claim`, `GET …/evidence`,
-  `GET /v1/org/today`, `GET /v1/org/cash?date=`, `POST /v1/me/contracts/:id/payment-claims`;
+  `POST /v1/org/payments/:paymentId/reverse`, `GET /v1/org/today`,
+  `GET /v1/org/cash?date=` («я оплатил»: `…/claim`, `…/evidence`,
+  `/v1/me/contracts/:id/payment-claims` убраны — D-097);
   касса за день и итог «Сегодня» — одна функция `cashDay` в `payments.ts` (принято
   за день, даже если потом сторно; сторно — в день сторно; `netKop` = принято −
-  сторно; вчерашний день задним числом не меняется — разбор цикла 9);
+  сторно; вчерашний день задним числом не меняется — разбор цикла 9); граница
+  бизнес-дня в запросах — моментами `inDays` (`app_business_start`, 0047), а не
+  `app_business_day(col)` на каждой строке.
+  «Сегодня» быстрее (Н-6, `db/migrations/0047_today_fast.sql`): `org_today()` без
+  старых claims, `org_reminded_today()` по диапазону `created_at`, индекс
+  `payments_org_reversed`; в маршруте — один запрос на договоры, напоминания,
+  disputes и «Первые шаги», мини-график — один `group by`; тест-снимок ответа —
+  `apps/api/test/today-fast.test.ts`.
   фильтры списка — `GET /v1/org/contracts?overdue=1&seller=&from=&to=`
   (`routes/contracts.ts`); SMS-чек — `apps/api/src/notify/sms.ts`; коды ошибок базы —
   `apps/api/src/db/sql-state.ts`.
@@ -442,7 +525,7 @@
   разделы — `access/sections.ts` (`today`, `cash`); окно — `components/modal-dialog.tsx`;
   запросы — `api/adapter.ts` (раздел «платежи и касса»).
 - **Демо:** `apps/api/scripts/demo-seed.ts` (платёж сегодня, частичная просрочка,
-  «я оплатил» со скриншотом, касса двух сотрудников); снимки —
+  касса двух сотрудников); снимки —
   `apps/web/scripts/shots-e1-5.mjs` → `docs/shots/phase-1/e1-5/`.
 - **Ночной пересчёт:** функция `app_overdue_nightly()`; команда —
   `pnpm --filter @rasrochka/api overdue:nightly`; таймер демо —
@@ -455,7 +538,7 @@
   (`packages/texts/src/ru/payments.ts`), ошибки — `t.api.payments`.
 - **Тесты:** `apps/api/test/payments.test.ts` (приём, двойное нажатие, ключ с другой
   суммой, остаток, «с конца», сторно и пересчёт, роли, статусы магазина, чужой
-  магазин, «я оплатил», «Сегодня», касса, инварианты базы, ночной пересчёт, блок
+  магазин, «Сегодня», касса, инварианты базы, ночной пересчёт, блок
   «ревью E1.5а»); веб — `apps/web/src/features/today/payments-flow.test.tsx`.
 
 ## Деньги сходятся везде (разбор цикла 9, угол 1)
@@ -477,8 +560,8 @@
   «Сегодня», приложение покупателя (список, договор, «Платежи»), админка «Люди»,
   база и ядро (`remainingOf`, `openOf`); льготные дни, отмена, закрытый договор,
   касса задним числом, платёж в 00:30 по Москве, Р-15 (сверка графика раз на
-  договор); property — случайные цепочки платежей, сторно, прощения, возврата,
-  отсрочки и досрочки.
+  договор); property — случайные цепочки платежей, сторно, прощения, возврата
+  и досрочки.
 - **Сценарий на демо:** `apps/api/scripts/reconcile-demo.ts` (99 999,99 ₽ на 7
   месяцев, все места, PDF, браузер) → `docs/shots/phase-1/review-9/reconcile.json`
   и снимки `review9-recon-*`; разбор —
@@ -552,21 +635,22 @@
 
 ## Операции над договором (E1.9, D-083)
 
-Досрочное погашение со скидкой, отсрочка, прощение, уменьшение цены, возврат
-товара; отмена — из «Договоры» (E1.4), срок — с сервера. Главное правило:
-подписанная сумма графика не меняется, долг только уменьшается списанием.
+Досрочное погашение со скидкой, прощение, уменьшение цены, возврат товара;
+отмена — из «Договоры» (E1.4), срок — с сервера. Главное правило: подписанная
+сумма графика не меняется, долг только уменьшается списанием. **Отсрочка
+(новый график, `restructure`) убрана — D-097**: ни маршрута, ни экрана, ни
+пункта меню, ни правил; старые записи этого вида видны в истории («Новый
+график»), функция базы `contract_restructure` и ядро `restructure.ts` остались.
 
 - **Правила:** `packages/rules/src/operations.ts` — `CONTRACT_OPERATIONS`,
   `OPERATION_REASONS` (причины по виду), `OPERATION_ACTION` (вид → действие),
-  `CONTRACT_OPS` (пределы отсрочки, скидка — `contracts.discount`, лист для
-  печати, безнадёжный долг), `restructureFirstDueValid`, `restructureLastDueMax`,
-  `cancelDeadline`; действия `contracts.earlyPayoff`, `contracts.discount`,
-  `contracts.restructure`, `contracts.return`, `contracts.forgive`
+  `CONTRACT_OPS` (скидка — `contracts.discount`, лист для печати, безнадёжный
+  долг), `cancelDeadline`; действия `contracts.earlyPayoff`, `contracts.discount`,
+  `contracts.return`, `contracts.forgive`
   (`permissions.ts`); в базе — `app_rule('operations.…')` (`sql.ts`).
 - **Ядро:** `packages/core/src/installments/operations.ts` — `earlyPayoff`,
-  `waiveFromEnd`, `returnFull`, `openSummary`; отсрочка —
-  `installments/restructure.ts` (учитывает списанное; новые номера — после всех
-  прежних); `openOf`/`remainingOf` (`allocate.ts`). Эталон — примеры 11–14
+  `waiveFromEnd`, `returnFull`, `openSummary`; `installments/restructure.ts`
+  (эталон, маршрута к нему больше нет, D-097); `openOf`/`remainingOf` (`allocate.ts`). Эталон — примеры 11–14
   `docs/spec/installments.reference.mjs`, docs/04 §7.1.
 - **База:** `db/migrations/0027_contract_operations.sql` — стражи
   `contract_children_frozen_guard` (новая версия графика, списание не
@@ -574,7 +658,7 @@
   `app_contract_balance_check` (триггеры `installments_balance_guard`,
   `contracts_balance_guard`, `contract_adjustments_balance_guard`),
   `contract_adjustments_append_only`; функции `contract_early_payoff`,
-  `contract_restructure`, `contract_waive` (прощение, уменьшение цены),
+  `contract_restructure` (без маршрута, D-097), `contract_waive` (прощение, уменьшение цены),
   `contract_return_full`, чтение `org_contract_operations`,
   `client_contract_operations`; общие `app_operation_*`. Политика записи
   `contract_adjustments_business` снята.
@@ -583,7 +667,7 @@
   демо-сид — только строкой с пометкой `direct-write: демо`).
 - **API:** `apps/api/src/routes/operations.ts` —
   `POST /v1/org/contracts/:id/operations/preview`, `…/early-payoff`,
-  `…/restructure`, `…/forgive`, `…/return` (`Idempotency-Key`,
+  `…/forgive`, `…/return` (`Idempotency-Key`,
   `expectedRemainingKop`); лист PDF — `renderOperationSheet`
   (`apps/api/src/contracts/pdf.ts`, общий шаблон с договором); карточка —
   `cancelUntil`, `operations` (`routes/contracts.ts`); покупатель —
@@ -606,27 +690,27 @@
   `apps/client/test/screens.test.tsx`.
 - **Тексты:** `t.operations` (`packages/texts/src/ru/operations.ts`: названия,
   меню «Ещё», причины, «было / станет», итог, история, SMS, лист PDF, ошибки);
-  журнал — `t.contracts.events["contract.restructure"…]`; статусы
+  журнал — `t.contracts.events` (старые `contract.restructure` — «Новый график»); статусы
   «Товар возвращён», «Прощён» — `t.contracts.status`.
-- **Ревью цикла 7 (0030, разбор — таблица Р-1…Р-17):** отсрочка только
+- **Ревью цикла 7 (0030, разбор — таблица Р-1…Р-17):** новый график только
   отодвигает срок — `onlyLater` (`packages/core/src/installments/restructure.ts`,
-  эталон `docs/spec/installments.reference.mjs`, база `contract_restructure`);
+  эталон `docs/spec/installments.reference.mjs`, база `contract_restructure`; без маршрута, D-097);
   сторно — только у договоров `PAYMENTS.reverse.contractStatuses`
   (`packages/rules/src/payments.ts`, база `payment_reverse`, кнопка — `canReverse` в
-  `routes/payments.ts`); «я оплатил» на проверке блокирует операцию (`ready` в
-  `routes/operations.ts`, база `app_operation_start`); отпечаток тела — `requestHash`
+  `routes/payments.ts`); старое «я оплатил» на проверке (до D-097) блокирует
+  операцию — «напишите в поддержку» (`ready` в `routes/operations.ts`, база `app_operation_start`); отпечаток тела — `requestHash`
   и `app.op_hash` (`app_operation_record`, `app_operation_replay`); лист — фраза
   `operationNote` и колонка «Списано» (`apps/api/src/contracts/pdf.ts`); строка графика
   карточки — `waivedKop`, `openKop` (`routes/contracts.ts`, схема
   `packages/contracts/src/contracts.ts`).
 - **Тесты:** `packages/core/test/operations.test.ts` (примеры и свойства «долг
   не растёт»), `installments.differential.test.ts` (ядро = эталон);
-  `apps/api/test/operations.test.ts` (отсрочка с частичной оплатой, повтор,
-  «договор изменился», пределы, досрочка со скидкой и сторно после, роли,
+  `apps/api/test/operations.test.ts` (повтор, «договор изменился», нового
+  графика нет, досрочка со скидкой и сторно после, роли,
   возврат после двух платежей, отмена в 23:59 и 24:01, покупатель видит;
   база: прощённое не вернуть, сумма новой версии, прямая запись);
-  матрица изоляции — 5 строк; `packages/rules/src/rules.test.ts`; ревью цикла 7 — `apps/api/test/operations.test.ts` («ревью цикла 7»: ускорение — отказ
-  в API и в функции базы, сторно после возврата и прощения, «я оплатил», ключ с другим
+  матрица изоляции — 5 строк; `packages/rules/src/rules.test.ts`; ревью цикла 7 — `apps/api/test/operations.test.ts` («ревью цикла 7»:
+  сторно после возврата и прощения, старое «я оплатил», ключ с другим
   телом), `apps/api/src/contracts/operation-sheet.test.ts`, кабинет —
   `operations-flow.test.tsx` («Готово» после досрочки, списанное), свойство `onlyLater` —
   `packages/core/test/installments.invariants.test.ts`.
@@ -656,7 +740,7 @@
   `packages/contracts/src/payments.ts` (`collectionsResponseSchema`, `todayResponseSchema`).
 - **Веб:** `apps/web/src/features/today/today-page.tsx` (очередь «С кого начинать»:
   в строке одно действие — «Позвонить», без телефона — «Принять»; «Принять»,
-  «Напомнить», «Отсрочка» — меню строки `components/row-menu.tsx`; «Показать все»
+  «Напомнить» — меню строки `components/row-menu.tsx`; «Показать все»
   — `components/show-more.tsx` через `Block limit`; «Итог дня» — полоски «кто сколько
   принял» `StaffBars`, «Касса за день ›»),
   `features/today/collections.tsx` (столбики ближайших недель → экран прогноза,
@@ -670,71 +754,63 @@
 - **Тексты:** `t.today.queue`, `t.today.forecast`, `t.today.aging`, `t.today.byStaff`
   (`packages/texts/src/ru/payments.ts`); месяц — `formatMonth` (`format.ts`).
 - **Демо:** «Большой магазин» — `apps/api/scripts/demo-big-store.ts` (150 договоров,
-  20 просрочек разной давности, 3 сотрудника, 2 «я оплатил»), вход
+  20 просрочек разной давности, 3 сотрудника), вход
   `/demo/owner-big`.
 - **Тесты:** правила — `packages/rules/src/rules.test.ts` («С кого начинать»); API —
   `apps/api/test/payments.test.ts` («Кому звонить»: прогноз = график, группа
   возраста, кассиру 403, «кто сколько принял»), матрица —
   `apps/api/test/support/route-matrix.ts`; веб —
-  `apps/web/src/features/today/payments-flow.test.tsx` (порядок, «Отсрочка», прогноз,
-  кассир без прогноза; цикл 11 — одно действие в строке, «Показать все», «Отсрочка»
-  из меню); API цикла 11 — «столбики прогноза: список = сумма столбика».
+  `apps/web/src/features/today/payments-flow.test.tsx` (порядок, прогноз,
+  кассир без прогноза; цикл 11 — одно действие в строке, «Показать все», меню строки); API цикла 11 — «столбики прогноза: список = сумма столбика».
 
-## Трудно платить и отметка просрочки (E1.10, D-085)
+## Отметка просрочки (E1.10, D-085; заявление убрано — D-097)
 
-«Мне сейчас трудно платить» у покупателя → «Просят отсрочку» у магазина →
-отсрочка E1.9 (закрывает заявление) или отказ с причиной. Отметка просрочки
-«трудности / форс-мажор / злостная» — вручную, с причиной. Сумму долга ничто
-из этого не меняет.
+Отметка просрочки «трудности / форс-мажор / злостная» — вручную, с причиной.
+Сумму долга она не меняет. Заявление покупателя «Мне сейчас трудно платить»,
+«Просят отсрочку» и сама отсрочка убраны (D-097, 10.11.2026); условия
+«злостная — не при открытом заявлении» больше нет.
 
-- **Правила:** `packages/rules/src/hardship.ts` — `HARDSHIP_STATUSES`,
-  `HARDSHIP_REASONS`, `HARDSHIP_DECLINE_REASONS`, `HARDSHIP_DECISIONS`,
-  `HARDSHIP` (одно открытое, окно 3 за 30 дней, текст, хранение, «молчит»),
-  `DELINQUENCY_STATUSES`, `DELINQUENCY_MARKS`, `DELINQUENCY` (действие по виду,
-  пороги дней, «злостная» не при открытом заявлении, причина 5–500);
-  действия `hardship.decide`, `contracts.markHardship`,
-  `contracts.markProcrastinator` (`permissions.ts`), `client.hardship.create`
-  (`client.ts`); в базе — `app_rule('hardship.…')`, `app_rule('delinquency.…')`.
-- **Тексты:** `packages/texts/src/ru/hardship.ts` — `t.hardship.status`
-  (одно название статуса везде), `buyerReasons`, `decision`, `buyer.*`
-  (кнопка, экран, статусы, история, сообщение «злостная»), `org.*` («Просят
-  отсрочку», отказ), `delinquency.*` (отметка); журнал — `t.contracts.events`
-  `contract.hardship_*`, `contract.delinquency_*`; названия действий —
-  `t.domain.action`.
-- **База:** `db/migrations/0031_hardship.sql` — права роли API на
-  `hardship_requests` сняты (и чтение), политики прямой записи удалены (и у
-  `delinquency_disputes`); страж-триггеры `hardship_requests_guard`,
-  `contracts_delinquency_guard` (RSD05); функции `client_hardship_request`,
-  `client_contract_hardship`, `org_hardship_requests`,
-  `org_hardship_open_contracts`, `org_contract_hardship`,
-  `org_hardship_decline`, `contract_delinquency_set`; `app_hardship_close`
-  (из `contract_restructure` и триггера `contracts_hardship_close`),
-  `app_hardship_erase` (из `app_overdue_nightly`). Там же Р-13: предел
-  отсрочки — от подписанного графика.
+- **Правила:** `packages/rules/src/delinquency.ts` — `DELINQUENCY_STATUSES`,
+  `DELINQUENCY_MARKS`, `DELINQUENCY` (действие по виду, пороги дней, причина
+  5–500), `delinquencyAllowed`; действия `contracts.markHardship`,
+  `contracts.markProcrastinator` (`permissions.ts`); в базе —
+  `app_rule('delinquency.…')`. Для старых записей базы (`sql.ts`):
+  `hardship.contractStatuses = []` — выключатель заявления
+  (`app_hardship_block` → «not_active»), `hardship.messageKeepDays` — ночное
+  стирание объяснений, `delinquency.blockedByOpenHardship = []`.
+- **Тексты:** `packages/texts/src/ru/delinquency.ts` — `t.delinquency`
+  (виды, смысл, окно, ошибки, `buyerNotice` — сообщение «злостная» у
+  покупателя); журнал — `t.contracts.events` `contract.delinquency_*` и старые
+  `contract.hardship_*`; названия действий — `t.domain.action`.
+- **База (без изменений):** `db/migrations/0031_hardship.sql`, `0033` — права
+  роли API на `hardship_requests` сняты (и чтение), страж-триггеры
+  `hardship_requests_guard`, `contracts_delinquency_guard` (RSD05); живые
+  функции — `contract_delinquency_set`, `org_contract_hardship` (отметка в
+  карточке; заявления из неё не читаем), `client_contract_hardship` (отметка
+  покупателю), `app_hardship_erase` (из `app_overdue_nightly`). Функции
+  заявления (`client_hardship_request`, `org_hardship_requests`,
+  `org_hardship_decline`, `org_hardship_open_contracts`) остались без маршрутов.
 - **Проверка в `pnpm check`:** `scripts/check-sources.mjs` — `insert`/`update`/
   `delete` в `hardship_requests` и присваивание `delinquency_status`,
-  `delinquency_reason`, `delinquency_set_at` вне миграций — ошибка.
-- **API:** `apps/api/src/routes/hardship.ts` — `POST /v1/me/contracts/:id/hardship`,
-  `GET /v1/org/hardship`, `POST /v1/org/hardship/:requestId/decline`,
-  `POST /v1/org/contracts/:id/delinquency`; поле `hardship` в карточках
-  (`routes/contracts.ts` → `toOrgHardship`, `routes/buyer.ts` →
-  `toClientHardship`); `hardshipOpen` в строках «Сегодня» (`routes/payments.ts`).
-  Схемы — `packages/contracts/src/hardship.ts`.
-- **Приложение покупателя:** кнопка в плашке просрочки и договоре, экран
-  `apps/client/app/contract/[id]/hardship.tsx`, статус и история в договоре,
-  сообщение при «злостной». На главной (`(tabs)/index.tsx`) кнопка — только
-  если подать можно: `hardshipBlock` строки договора (`app_hardship_block` в
-  `app_client_contract_row`, 0038); заявление у магазина — строка
-  `t.hardship.buyer.homeOpen` вместо кнопки (Х-12).
-- **Кабинет:** блок «Просят отсрочку» (`apps/web/src/features/today/hardship.tsx`),
-  метка в очереди (`collections.tsx`), в карточке — заявление и «Отметка
-  просрочки» (`apps/web/src/features/contracts/hardship-card.tsx`); «Дать
-  отсрочку» → `/contracts/:id/operations/restructure?hardship=…`.
-- **Тесты:** `apps/api/test/hardship.test.ts` (путь, права, изоляция, «только
-  функцией», стирание, Р-13, property «долг не растёт»), строки матрицы
-  `test/support/route-matrix.ts`, `rls-coverage.test.ts` (`API_CANNOT_READ`).
-- **Демо:** открытое заявление у «Электроники» и «Большого магазина» —
-  `apps/api/scripts/demo-seed.ts`, `demo-big-store.ts`.
+  `delinquency_reason`, `delinquency_set_at` вне миграций — ошибка;
+  `scripts/check-texts.mjs` п. 4 — угрозы в `ru/delinquency.ts`.
+- **API:** `apps/api/src/routes/delinquency.ts` —
+  `POST /v1/org/contracts/:id/delinquency`; поле `delinquency` в карточках
+  (`routes/contracts.ts` → `toOrgDelinquency`, `routes/buyer.ts` →
+  `toClientDelinquency`). Схемы — `packages/contracts/src/delinquency.ts`
+  (там же схемы «Напомнить»).
+- **Приложение покупателя:** сообщение при «злостной» в договоре
+  (`apps/client/app/contract/[id]/index.tsx`, `DelinquencyNotice`).
+- **Кабинет:** «Отметка просрочки» в карточке договора и пункт «Отметить
+  просрочку» в «Ещё» — `apps/web/src/features/contracts/delinquency.tsx`.
+- **Тесты:** `apps/api/test/delinquency.test.ts` (права, дни, снятие на
+  закрытом, «только функцией», старое заявление не мешает «злостной», база не
+  примет новое, маршрутов заявления нет, ночное стирание, property «долг не
+  растёт»), `apps/web/src/features/today/delinquency-flow.test.tsx`, строки
+  матрицы `test/support/route-matrix.ts`, `rls-coverage.test.ts`
+  (`API_CANNOT_READ`).
+- **Демо:** отметки «трудности» и все три вида в «Большом магазине» —
+  `apps/api/scripts/demo-seed.ts`.
 
 ## Напомнить со своего телефона (E1.11, D-048)
 
@@ -750,7 +826,7 @@
   покупателя, магазин, продавец, сумма, дата, ссылка), кнопки и метка
   «напоминали сегодня»; журнал — `t.contracts.events["contract.reminded"]`.
 - **Проверка угроз:** `THREAT_WORDS_RE`, `findThreats` (`packages/rules/src/words.ts`);
-  `scripts/check-texts.mjs` п. 4 — `ru/buyer.ts`, `ru/hardship.ts`,
+  `scripts/check-texts.mjs` п. 4 — `ru/buyer.ts`, `ru/delinquency.ts`,
   `ru/reminders.ts`; тест API на собранном тексте.
 - **База:** `db/migrations/0032_reminders.sql` — `contract_reminder_log`
   (журнал с хэшем, предел в день, ключ повтора), `org_reminded_today`.
@@ -761,7 +837,7 @@
 - **Кабинет:** `apps/web/src/features/contracts/remind.tsx` — `RemindButton`
   в очереди «С кого начинать» (`today-page.tsx`) и в карточке договора.
 - **Тесты:** `apps/api/test/reminders.test.ts`,
-  `apps/web/src/features/today/hardship-flow.test.tsx` (ПК и телефон).
+  `apps/web/src/features/today/delinquency-flow.test.tsx` (ПК и телефон).
 
 ## Админка: люди и поиск (03 1.20, цикл 8)
 
@@ -772,7 +848,7 @@
   `PLATFORM_ACTIONS["admin.view"]`, второй шаг не старше `ADMIN_STEP.ttlHours`),
   `admin_people_search` (номер или ФИО через `norm_name`: Ӏ = I = 1 = l; в аудит —
   вид поиска и сколько нашёл, без самого запроса), `admin_person_card`
-  (магазины, договоры с фактом «просит отсрочку» без объяснения, входы, коды
+  (магазины, договоры с отметкой просрочки, входы, коды
   подтверждения без кодов; просмотр — в аудит).
 - **API:** `apps/api/src/routes/admin.ts` — `GET /v1/admin/people?q=`,
   `GET /v1/admin/people/:id`; карточка магазина — сотрудники (роль, статус,
@@ -828,32 +904,35 @@
 
 ## Приложение покупателя (E1.6, D-079)
 
+**Оплат в приложении нет — только данные (D-097, 10.11.2026):** договоры,
+товары, график, история платежей, которые принял магазин (подтверждённые и
+сторно), PDF, профиль. «Как оплатить» с реквизитами, «Я оплатил» и проверка
+его магазином, раздел кабинета «Как вам платят» убраны. Реквизиты больше нигде
+не использовались (ни PDF договора, ни SMS-чек, ни печать) — убраны и они;
+таблица `org_payment_details` и функции базы остались со старыми записями.
+
 - **Правила:** `packages/rules/src/client.ts` — `CLIENT_ACTIONS`
-  (`client.contracts.view`, `client.paymentClaim.create`), `CLIENT.identity`
-  (на каждом входе, 5 попыток), `CLIENT.contractStatuses`, `upcomingDays`;
-  `PAYMENTS.claimsPerContractDay`, `claimsPendingPerContract`, `claimFileTypes`,
-  `CLAIM_METHODS` (`payments.ts`); `org.paymentDetails.view/edit`
-  (`permissions.ts`); длины реквизитов — `PAYMENT_DETAILS` (`limits.ts`).
-- **База:** `db/migrations/0019_client_app.sql` — `org_payment_details` +
-  `org_payment_details_set`; привязка — `client_identity_state`,
-  `client_identity_verify`, `sessions.identity_verified_at`; чтение —
-  `client_contracts`, `client_contract`, `client_payments`, `client_document`;
-  `payment_claim` с лимитом частоты.
+  (`client.contracts.view`, `client.contracts.confirm`), `CLIENT.identity`
+  (на каждом входе, 5 попыток), `CLIENT.contractStatuses`, `upcomingDays`.
+- **База:** `db/migrations/0019_client_app.sql` — привязка —
+  `client_identity_state`, `client_identity_verify`,
+  `sessions.identity_verified_at`; чтение — `client_contracts`,
+  `client_contract`, `client_payments`, `client_document`. Без маршрутов
+  (D-097): `org_payment_details_set`, `payment_claim`, `payment_claim_decide`;
+  `client_contract` ещё отдаёт `store.payment`, а `client_contract`/
+  `client_payments` — старые «на проверке»/«не нашли»: API их отбрасывает.
 - **API:** `apps/api/src/routes/buyer.ts` (`/v1/me/identity`, `/v1/me/contracts`,
-  `/v1/me/contracts/:id`, `…/documents/:docId`, `/v1/me/payments`); «я оплатил» —
-  `routes/payments.ts`; хуки `requireClient`, `requireIdentity` —
-  `apps/api/src/http/client.ts`; реквизиты кабинета — `routes/payment-details.ts`;
-  ссылки на PDF — `src/files/document-url.ts`.
+  `/v1/me/contracts/:id`, `…/documents/:docId`, `/v1/me/payments`); платежи —
+  только `confirmed` и `reversed` (`accepted` в `buyer.ts`); хуки
+  `requireClient`, `requireIdentity` — `apps/api/src/http/client.ts`; ссылки на
+  PDF — `src/files/document-url.ts`.
 - **Схемы:** `packages/contracts/src/client.ts`.
-- **Кабинет:** «Как вам платят» — `apps/web/src/features/payment-details/payment-details-page.tsx`,
-  раздел `payment-details` (`access/sections.ts`), запросы — `api/adapter.ts`
-  (раздел «реквизиты для оплаты»).
 - **Тексты:** `t.buyer` (`packages/texts/src/ru/buyer.ts`) — экраны приложения;
   общие понятия — `t.payments.method`, `t.contracts.status`,
-  `t.payments.reverse.reasons`, `t.native`; кабинет — `t.paymentDetails`,
-  `t.sections["payment-details"]`; ошибки — `t.api.client`, `t.api.paymentDetails`.
-- **Тесты:** `apps/api/test/buyer.test.ts` (D-079, реквизиты, только своё,
-  «я оплатил» → решение магазина, сторно, лимит, PDF, блок «ревью E1.6а»),
+  `t.payments.reverse.reasons`, `t.native`; ошибки — `t.api.client`.
+- **Тесты:** `apps/api/test/buyer.test.ts` (D-079, только своё, только
+  принятые платежи и без реквизитов, маршрутов оплаты нет, сторно, PDF, блок
+  «ревью E1.6а»),
   матрица изоляции; оформление договора и вход покупателя для тестов —
   `test/support/contract-flow.ts`; база — `0020_client_app_review.sql`
   (подтверждение знает база: `app.session_id`, `app_client_verified`),
@@ -862,8 +941,7 @@
   вход `login.tsx`, D-079 `identity.tsx`, вкладки `(tabs)/_layout.tsx`
   (NativeTabs; веб-демо — `_layout.web.tsx`), «Рассрочки» `(tabs)/index.tsx`,
   «Платежи» `(tabs)/payments.tsx`, «Профиль» `(tabs)/profile.tsx`, договор
-  `contract/[id]/index.tsx`, график `…/schedule.tsx`, «Как оплатить» `…/pay.tsx`,
-  «Сообщить об оплате» `…/claim.tsx`. Код — `src/`: сессия и вход
+  `contract/[id]/index.tsx`, график `…/schedule.tsx`. Код — `src/`: сессия и вход
   `api/session.ts` (хранилище — `api/persist.ts` SecureStore / `persist.web.ts`
   localStorage, `api/memory-store.ts`), запросы — `api/queries.ts`,
   пропуск в вкладки — `gate.tsx`, «никого по номеру» — `use-mine.ts`,
@@ -875,11 +953,11 @@
   `unwrap`); веб — `apps/web/src/api/adapter.ts`, приложение — `apps/client/src/api/session.ts`.
 - **Компоненты** (`packages/ui-native`, галерея `/dev/ui`): `SummaryCard`
   (карточка-итог; при просрочке — «К оплате сейчас» `t.buyer.home.dueNow`, а не
-  следующий срок, Х-8), `OverduePlate` (плашка просрочки), `CopyField` (реквизит с
-  «Скопировать»); `ListRow` (строка справа — текстом кита), `ScreenHeader`
+  следующий срок, Х-8), `OverduePlate` (плашка просрочки), `CopyField`
+  («Скопировать»; в приложении покупателя больше не используется); `ListRow` (строка справа — текстом кита), `ScreenHeader`
   (крупный шрифт — заголовок отдельной строкой), `LinkButton.expanded`.
 - **Сумма в поле:** `packages/core/src/format.ts` — `parseRubInput`, `rubInputText`
-  (кабинет `features/payments/money.ts` и «Сообщить об оплате»).
+  (кабинет `features/payments/money.ts`).
 - **Веб-версия демо — облегчение:** `apps/client/metro.config.js` (переводы zod —
   `metro/zod-locales.js`; Reanimated на вебе — `metro/reanimated-web.js`),
   шрифты — `public/fonts` (`scripts/build-web-fonts.py`), шаблон — `public/index.html`;
@@ -893,12 +971,12 @@
 - **Проверки:** `scripts/check-texts.mjs` — `apps/client/app` и `src`: текст
   вне каталога, цвет мимо токенов, запрещённые слова.
 - **Тесты приложения:** `apps/client/test/screens.test.tsx` (главная, пусто,
-  нет сети, договор со сторно, «Как оплатить», «Сообщить об оплате»),
+  нет сети, договор со сторно, оплат в приложении нет),
   `units.test.tsx` (хранилище, график, D-079), `screen-top-inset.test.ts`;
   пакет — `packages/api-client/src/session.test.ts`, компоненты —
   `packages/ui-native/src/rasrochka/buyer-components.test.tsx`.
-- **Снимки и замеры:** `apps/client/scripts/shots-e1-6.mjs` (сквозной сценарий,
-  нажатия, скорость), стенд — `apps/client/scripts/stand-serve.mjs`;
+- **Снимки и замеры:** `apps/client/scripts/shots-e1-6.mjs` (сквозной сценарий
+  цикла E1.6 — исторический, шаги «Как оплатить» и «я оплатил» в нём устарели, D-097), стенд — `apps/client/scripts/stand-serve.mjs`;
   снимки — `docs/shots/phase-1/e1-6/`.
 
 ## Подтверждение договора покупателем (E1.6г, D-081)
@@ -1034,8 +1112,12 @@
   пороги — `packages/rules/src/client-mark.ts` (`CLIENT_LETTER`,
   `CLIENT_LETTER_ORDER`, `CLIENT_STOP`, `stopNeedsComment`); в базе —
   `app_rule('clientMark')`.
-- **Тексты:** `t.clientMark` (`packages/texts/src/ru/clientMark.ts`): буквы,
-  легенда, причины, «Не оформлять», предупреждение в мастере договора, блок
+- **Вид в кабинете (с 10.11.2026):** вместо буквы в кружке — слово в пилюле цветом тона
+  (`t.clientMark.short`: «Платит вовремя», «Бывают задержки», «Платит тяжело», «Новый
+  клиент») и пилюля «■ Не оформлять»; легенда букв убрана. Приложение магазина (Expo,
+  `packages/ui-native`) пока с буквами.
+- **Тексты:** `t.clientMark` (`packages/texts/src/ru/clientMark.ts`): буквы, слова,
+  причины, «Не оформлять», предупреждение в мастере договора, блок
   покупателя; ошибки — `t.api.clients.stopInvalid`, `t.api.contracts.clientStop`;
   права — `t.domain.action["clients.stop"]`, `["contracts.overrideStop"]`.
 - **Цвета:** тона `packages/tokens/src/tones.ts` (`good` — А, `warning` — Б,
@@ -1051,7 +1133,7 @@
   (`loadMarks`, `markOf`); поле `mark` в `GET /v1/org/clients` (фильтр
   `letter`, сортировка `sort=letter`, счётчики `letters`), `GET /v1/org/clients/:id`,
   `GET /v1/org/contracts` и `/:id` (`client.mark`), `GET /v1/org/today`
-  (очереди и «я оплатил»), `GET /v1/org/hardship` (`clientMark`);
+  (очереди);
   `PUT` / `DELETE /v1/org/clients/:id/stop`; покупателю — `GET /v1/me/marks`
   (без отметки). Схемы — `packages/contracts/src/client-mark.ts`.
 - **Веб:** компонент `apps/web/src/components/client-mark.tsx` (`ClientMark` —
@@ -1059,11 +1141,13 @@
   или кнопки; `LetterDot`, `MarkLegend`); где стоит — список клиентов (фильтр,
   «Сначала трудные», легенда), карточка клиента (`features/clients/client-stop.tsx`:
   «Как платит», «Не оформлять» с окном причины), карточка и список договоров,
-  «Сегодня» (очередь, ждём сегодня, «я оплатил»), «Просят отсрочку», мастер
+  «Сегодня» (очередь, ждём сегодня), мастер
   договора (поиск клиента, выбранный клиент, предупреждение ■).
-- **Приложения:** `packages/ui-native/src/rasrochka/ClientMark.tsx`; покупатель —
-  «Как вы платите» в профиле (`apps/client/app/(tabs)/profile.tsx`,
-  `marksQuery`). Бизнес-приложения с клиентами пока нет — компонент готов.
+- **Приложения:** `packages/ui-native/src/rasrochka/ClientMark.tsx` — с 10.11.2026,
+  как в кабинете, слово в пилюле («Платит вовремя»…) и «■ Не оформлять»; покупатель —
+  «Как вы платите» в профиле (`apps/client/app/(tabs)/profile.tsx`, `marksQuery`):
+  магазин, под ним метка и причины; бизнес-приложение — «Сегодня»
+  (`apps/business/app/(tabs)/index.tsx`), метка в строке под именем.
 - **Демо:** `apps/api/scripts/demo-seed.ts` (`seedMarks`) — в «Электронике»,
   «Мебели» и «Большом магазине» клиенты А, Б, В, Н и ■; «Дом и уют» на проверке —
   договоров в нём нет.
@@ -1219,9 +1303,16 @@
   какая используется; файлы `files/*.webp`, `LICENSE`, `SOURCES.md`), веб —
   `@rasrochka/illustrations/web` + `apps/web/src/components/illustration.tsx`,
   приложения — `@rasrochka/illustrations/native` + ui-native `Illustration`.
-  Размеры — токены `size.art`, `size.artLarge`. **Тест:**
+  Размеры — токены `size.artSmall` / `art` / `artLarge` / `artHero`; «парение» —
+  `motion.float` (веб — утилита `float` в `app.css`, приложения — `Float` из
+  ui-native; при «уменьшить движение» стоит). Вид товара по названию —
+  `goodsArt()` (телефон, ноутбук, ТВ, диван, кровать, наушники, часы,
+  фотоаппарат, приставка, авто; не узнали — коробка): товар без фото в
+  `ProductPhoto` (строка договора покупателя) и в «Товарах» кабинета, шапка
+  договора покупателя. **Тест:**
   `packages/illustrations/src/illustrations.test.ts` (список = папка, ≤ 30 КБ,
-  ≤ 10 штук, лицензия рядом); файл мимо пакета ловит `check-sources.mjs`.
+  ≤ 30 штук, лицензия рядом, подбор по названию); файл мимо пакета ловит
+  `check-sources.mjs`.
 - **Компоненты лёгкости** (пары веб / приложения, docs/09 §7.0):
   «Подробнее» — `components/ui/details.tsx` / `Details`; лист снизу —
   `components/ui/bottom-sheet.tsx` / `Sheet`; главная сумма —
@@ -1264,3 +1355,25 @@
     главная покупателя.
   - старые `StatusBadge` (договор) и `OrgStatusBadge` (магазин) рисуют общую
     `StatusPill` — своих таблиц цвета больше нет.
+
+## Проверка всего функционала (09.11.2026): что поправлено
+
+- **Приложение магазина, очередь без сети:** одна очередь на человека и магазин на
+  всё приложение (`apps/business/src/outbox.tsx`, `outboxFor`) — вкладки и экран
+  «Принять» видят одни записи, «Выйти» не стирает неотправленное. Экраны веба — без
+  догрузки по требованию (`asyncRoutes.web: false` в `app.config.ts` магазина и
+  покупателя): без сети не белый экран.
+- **Демо-Caddy:** `deploy/demo/build.sh` (шаг 6в) ставит `deploy/demo/Caddyfile.demo`
+  с проверкой и откатом.
+- **Покупатель:** строка графика — сумма к оплате без списанного + «списано …», частичная
+  оплата у просроченной (`apps/client/src/ui/schedule.ts`, `ScheduleList`); «Оплачено … из
+  …» — из суммы без списанного; «Оформляется в магазине» вместо «Ждёт подтверждения»,
+  когда ждут не покупателя; без сводки «Все оплачены», пока договоры только оформляются.
+- **Кабинет:** «Пришло» на «Сегодня» — принято − сторно; метка «напоминали сегодня» в
+  очереди; «Платёж в месяц» — по действующему
+  графику; «Было / станет» — обычный платёж по целым строкам (`openSummary`) и «последний
+  …»; причины сторно и списаний — словами (API `reversalText`, выгрузка); `/contracts/new`
+  и прогноз без права — «нет доступа» с понятной причиной; фильтр договоров — все статусы;
+  `org.required` перечитывает «кто я» (отключённый сотрудник).
+- **Админка:** без пустой плашки решения у работающего магазина; «ждёт подтверждения» в
+  «Людях» — один раз.

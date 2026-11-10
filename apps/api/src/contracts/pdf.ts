@@ -343,7 +343,7 @@ export interface OperationSheetInput {
   date: string;
   seller: { name: string; inn: string | null; address: string | null; phone: string | null };
   buyer: { name: string; phone: string | null };
-  /** «Отсрочка», «Простить часть долга»… — t.operations.title. */
+  /** «Досрочное погашение», «Простить часть долга»… — t.operations.title. */
   operation: string;
   reason: string;
   /** Итог одной фразой: «Сумма долга не изменилась: …» / «Долг уменьшился на …». */
@@ -366,18 +366,16 @@ export interface OperationSheetInput {
 }
 
 /**
- * Что стало с ценой — своё для каждой операции: «цена не изменилась» — только
- * у отсрочки; прощение и уменьшение цены называют списанную сумму (ревью цикла 7:
- * лист после прощения писал «перенесены только даты»).
+ * Что стало с ценой — своё для каждой операции: прощение и уменьшение цены
+ * называют списанную сумму (ревью цикла 7: лист после прощения писал
+ * «перенесены только даты»).
  */
 export function operationNote(
-  op: "restructure" | "forgive" | "return_partial" | "return_full" | "early_payoff",
+  op: "forgive" | "return_partial" | "return_full" | "early_payoff",
   decreaseKop: bigint,
 ): string | null {
   const O = t.operations.pdf;
   switch (op) {
-    case "restructure":
-      return O.priceSame;
     case "forgive":
       return O.forgiven(formatRub(decreaseKop));
     case "return_partial":

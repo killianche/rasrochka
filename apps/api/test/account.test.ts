@@ -51,15 +51,18 @@ describe("удаление аккаунта покупателя", () => {
   it("с долгом: «что будет» — долг у магазина; код; удалено; повтор по ключу — тот же ответ без сессии", async () => {
     const { owner, id, personId, phone, card } = await flow.activeContract();
     const buyer = await flow.buyerLogin(personId, phone);
-    // Объяснение «трудно платить» — сотрётся.
-    const ask = await flow.call(
-      buyer,
-      "POST",
-      `/v1/me/contracts/${id}/hardship`,
-      { reasonCode: "income", message: "Задержали зарплату" },
-      { "idempotency-key": randomUUID() },
-    );
-    expect(ask.statusCode, ask.body).toBe(200);
+    // Старое объяснение «трудно платить» (до D-097, прямо в таблицу) — сотрётся.
+    const pg = await t.adminPool.connect();
+    try {
+      await pg.query("select set_config('app.hardship_fn', 'on', false)");
+      await pg.query(
+        "insert into hardship_requests (contract_id, person_id, message) values ($1, $2, 'Задержали зарплату')",
+        [id, personId],
+      );
+    } finally {
+      await pg.query("select set_config('app.hardship_fn', '', false)");
+      pg.release();
+    }
     await flow.call(buyer, "POST", "/v1/me/devices", {
       provider: "apns",
       token: "ExponentPushToken[test-delete]",

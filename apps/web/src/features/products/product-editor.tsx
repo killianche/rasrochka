@@ -1012,9 +1012,9 @@ function MiniCalculator({
           <thead>
             <tr className="text-left text-mute">
               <th className="py-xs font-normal">{t.domain.installment.term}</th>
-              <th className="py-xs text-right font-normal">{t.products.mini.monthly}</th>
-              <th className="py-xs text-right font-normal">{t.domain.installment.markup}</th>
-              <th className="py-xs text-right font-normal">{t.products.mini.total}</th>
+              <th className="py-xs pl-sm text-right font-normal">{t.products.mini.monthly}</th>
+              <th className="py-xs pl-sm text-right font-normal">{t.domain.installment.markup}</th>
+              <th className="py-xs pl-sm text-right font-normal">{t.products.mini.total}</th>
             </tr>
           </thead>
           <tbody>
@@ -1022,11 +1022,11 @@ function MiniCalculator({
               o.ok ? (
                 <tr key={o.termMonths} className="border-t border-hairline">
                   <td className="py-sm">{t.domain.installment.months(o.termMonths)}</td>
-                  <td className="py-sm text-right text-small-strong">
+                  <td className="py-sm pl-sm text-right text-small-strong">
                     {formatRub(o.quote.regular)}
                   </td>
-                  <td className="py-sm text-right">{formatRub(o.quote.markup)}</td>
-                  <td className="py-sm text-right">{formatRub(o.quote.total)}</td>
+                  <td className="py-sm pl-sm text-right">{formatRub(o.quote.markup)}</td>
+                  <td className="py-sm pl-sm text-right">{formatRub(o.quote.total)}</td>
                 </tr>
               ) : null,
             )}

@@ -15,6 +15,7 @@ import { CountUpMoney } from "../rasrochka/CountUpMoney";
 import { ProgressLine } from "../rasrochka/ProgressLine";
 import { renderWithTheme } from "../testing/renderWithTheme";
 import { Appear } from "./Appear";
+import { Float } from "./Float";
 import { PressableScale } from "./PressableScale";
 
 const calm = { initialReduceMotion: true };
@@ -37,6 +38,33 @@ describe("уменьшение движения: сразу конечный в�
     calmScreen.unmount();
     const moving = renderWithTheme(<SuccessScreen title="Готово" onDone={() => {}} />);
     expect(getComputedStyle(moving.getByTestId("success-art")).opacity).toBe("0");
+    moving.unmount();
+  });
+
+  it("Float: картинка стоит на месте; без уменьшения — парит", async () => {
+    const still = renderWithTheme(
+      <Float>
+        <Text>Картинка</Text>
+      </Float>,
+      calm,
+    );
+    await sleep(600);
+    expect(getComputedStyle(still.getByTestId("float")).transform).toMatch(
+      /^(none|)$|translateY\(0(px)?\)|-0/,
+    );
+    still.unmount();
+    const moving = renderWithTheme(
+      <Float>
+        <Text>Картинка</Text>
+      </Float>,
+    );
+    await waitFor(
+      () =>
+        expect(getComputedStyle(moving.getByTestId("float")).transform).toMatch(
+          /translateY\(-[0-9.]*[1-9]/,
+        ),
+      { timeout: 2000 },
+    );
     moving.unmount();
   });
 

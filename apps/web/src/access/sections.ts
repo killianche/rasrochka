@@ -43,7 +43,6 @@ export type SectionId =
   | "products"
   | "clients"
   | "tariffs"
-  | "payment-details"
   | "staff"
   | "reports"
   | "admin-overview"
@@ -101,7 +100,6 @@ export const SECTIONS: readonly Section[] = [
   section("cash", "cabinet", "/cash", "cash.view"),
   section("products", "cabinet", "/products", "products.view"),
   section("tariffs", "cabinet", "/tariffs", "tariffs.manage"),
-  section("payment-details", "cabinet", "/payment-details", "org.paymentDetails.view"),
   section("staff", "cabinet", "/staff", "staff.manage"),
   section("reports", "cabinet", "/reports", "reports.view"),
   section("admin-overview", "admin", "/admin"),

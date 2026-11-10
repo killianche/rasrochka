@@ -9,14 +9,13 @@ export const ACCOUNT_ERASED = [
   "login", // номер и вход: учётная запись, все сессии
   "devices", // устройства и push-токены
   "notifications", // настройки уведомлений и избранное
-  "hardshipMessages", // объяснения к просьбам об отсрочке
 ] as const;
 export type AccountErased = (typeof ACCOUNT_ERASED)[number];
 
 /** Что остаётся у магазина как его учёт (договор заключён с магазином). */
 export const ACCOUNT_KEPT_BY_STORE = [
   "contracts", // договоры и графики
-  "payments", // платежи, сторно, «я оплатил» со скриншотами
+  "payments", // платежи и сторно
   "identity", // ФИО, паспорт и фото документов (E1.3б), телефон в карточке клиента магазина
 ] as const;
 export type AccountKept = (typeof ACCOUNT_KEPT_BY_STORE)[number];

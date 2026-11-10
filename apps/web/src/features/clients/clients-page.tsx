@@ -14,7 +14,7 @@ import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { useCan } from "@/access/can";
 import { type ClientLetterFilter, type ClientListItem, clientsQueryOptions } from "@/api/adapter";
-import { ClientMark, LetterDot, MarkLegend } from "@/components/client-mark";
+import { ClientMark, LetterDot } from "@/components/client-mark";
 import { Page } from "@/components/page";
 import { ShowMoreButton, useShowMore } from "@/components/show-more";
 import { ErrorState } from "@/components/states/error-state";
@@ -153,7 +153,8 @@ function ClientRow({ c }: { c: ClientListItem }) {
         {initials(c)}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-xxs">
-        <span className="flex min-w-0 items-center gap-sm">
+        {/* Метка словами длиннее буквы — переносится под имя, имя не сжимается. */}
+        <span className="flex min-w-0 flex-wrap items-center gap-x-sm gap-y-xxs">
           {/* Ссылка растянута на всю строку (after), метка — над ней (z-10). */}
           <Link
             to="/clients/$personId"
@@ -251,7 +252,6 @@ function LetterFilter({
           {M.filter.sort}
         </label>
       </PillFilter>
-      <MarkLegend />
     </div>
   );
 }

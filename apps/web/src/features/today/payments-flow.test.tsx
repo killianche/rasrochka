@@ -57,7 +57,6 @@ const payment = (over: object = {}) => ({
 });
 const today = (over: object = {}) => ({
   date: "2026-11-04",
-  claims: [],
   overdue: [],
   dueToday: [row()],
   total: { amountKop: 0, acceptedKop: 0, count: 0, reversedKop: 0, reversedCount: 0, byStaff: [] },
@@ -65,7 +64,6 @@ const today = (over: object = {}) => ({
   previousDays: [],
   setup: {
     tariffs: true,
-    paymentDetails: true,
     products: true,
     clients: true,
     contracts: true,
@@ -126,14 +124,15 @@ describe("«Сегодня» и приём", () => {
     );
     renderApp("/today");
     const block = await screen.findByRole("region", { name: /Клиент не подтвердил/ });
-    expect(
-      within(block).getByText(/«Это не я»: не оформлял эту рассрочку · А-000009/),
-    ).toBeInTheDocument();
+    // Цикл 15: причина — красной меткой (Tag), номер договора — тихим текстом рядом.
+    const reason = within(block).getByText(/^«Это не я»: покупатель не оформлял эту рассрочку$/);
+    expect(reason).toHaveClass("bg-danger-soft", "text-danger-ink", "rounded-full");
+    expect(within(block).getByText("А-000009")).toHaveClass("text-mute");
     expect(within(block).getByText("«Я ничего не покупала»")).toBeInTheDocument();
-    expect(within(block).getByRole("link", { name: /Позвонить: Мадина А\./ })).toHaveAttribute(
-      "href",
-      "tel:+79380000107",
-    );
+    const call = within(block).getByRole("link", { name: /Позвонить: Мадина А\./ });
+    expect(call).toHaveAttribute("href", "tel:+79380000107");
+    // На телефоне (390 px) — только значок: подпись видна с sm, имя — в aria-label.
+    expect(within(call).getByText(t.today.call)).toHaveClass("max-sm:sr-only");
   });
 
   it("новый магазин: «Первые шаги» вместо «никто не должен платить» (цикл 6, В-1)", async () => {
@@ -146,7 +145,6 @@ describe("«Сегодня» и приём", () => {
           previousDays: [],
           setup: {
             tariffs: true,
-            paymentDetails: false,
             products: false,
             clients: false,
             contracts: false,
@@ -156,14 +154,12 @@ describe("«Сегодня» и приём", () => {
     );
     renderApp("/today");
     const steps = await screen.findByRole("region", { name: "Первые шаги" });
-    expect(within(steps).getByText(/До первой рассрочки — 2 шага/)).toBeInTheDocument();
+    expect(within(steps).getByText(/До первой рассрочки — 1 шаг/)).toBeInTheDocument();
     expect(
       within(steps).getByRole("link", { name: "Задайте условия рассрочки. Сделано" }),
     ).toHaveAttribute("href", "/tariffs");
-    expect(within(steps).getByRole("link", { name: /Укажите, как вам платят/ })).toHaveAttribute(
-      "href",
-      "/payment-details",
-    );
+    // Реквизитов для оплаты больше нет (D-097) — и шага о них тоже.
+    expect(within(steps).queryByRole("link", { name: /как вам платят/ })).toBeNull();
     expect(within(steps).getByRole("link", { name: /Оформите первый договор/ })).toHaveAttribute(
       "href",
       "/contracts/new",
@@ -188,7 +184,11 @@ describe("«Сегодня» и приём", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: /^Сегодня, / }),
     ).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /Принять 7\s100\s₽: Мурад А\./ }));
+    const accept = screen.getByRole("button", { name: /Принять 7\s100\s₽: Мурад А\./ });
+    // Цикл 15: на 390 px у «Принять» в строке только значок — подпись видна с sm,
+    // полное «Принять 7 100 ₽: Мурад А.» остаётся в aria-label.
+    expect(within(accept).getByText(t.payments.accept.open)).toHaveClass("max-sm:sr-only");
+    await user.click(accept);
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("radio", { name: "Наличные" })).toBeChecked();
     await user.click(within(dialog).getByRole("button", { name: /^Принять 7\s100\s₽$/ }));
@@ -226,7 +226,7 @@ describe("«Сегодня» и приём", () => {
     await user.type(field, "35000");
     await user.click(within(dialog).getByRole("button", { name: /^Принять 35\s000\s₽$/ }));
     expect(
-      await within(dialog).findByText(/в 4 раз больше, чем к оплате сейчас/),
+      await within(dialog).findByText(/в 4 раза больше, чем к оплате сейчас/),
     ).toBeInTheDocument();
     expect(api.acceptPayment).not.toHaveBeenCalled();
     await user.click(within(dialog).getByRole("button", { name: /^Да, принять 35\s000\s₽$/ }));
@@ -292,7 +292,7 @@ describe("«Сегодня» и приём", () => {
         }),
       ),
     );
-    const { user, router } = renderApp("/today");
+    const { user } = renderApp("/today");
     const queue = await screen.findByRole("region", { name: /С кого начинать/ });
     // Порядок — как пришёл из API (правило в rules), на экране не пересортирован.
     const names = within(queue)
@@ -302,7 +302,7 @@ describe("«Сегодня» и приём", () => {
       overdue.slice(0, COLLECTIONS.queueSize).map((r) => `${r.client.firstName} А.`),
     );
     expect(within(queue).getByText(t.today.queue.why[COLLECTIONS.priority])).toBeInTheDocument();
-    // В строке одно действие — «Позвонить»; «Принять» и «Отсрочка» — в меню «Ещё».
+    // В строке одно действие — «Позвонить»; «Принять» и «Напомнить» — в меню «Ещё».
     expect(within(queue).getAllByRole("link", { name: /^Позвонить/ })).toHaveLength(
       COLLECTIONS.queueSize,
     );
@@ -329,16 +329,20 @@ describe("«Сегодня» и приём", () => {
     expect(within(aging).getByText(/Просрочено всего: 21\s300\s₽/)).toBeInTheDocument();
     expect(screen.getByText("Тимур Арчаков")).toBeInTheDocument();
     expect(screen.getByText(t.today.staffNoName)).toBeInTheDocument();
-    // «Отсрочка» из меню строки — экран операции этого договора.
-    await user.click(within(queue).getByRole("button", { name: t.common.moreActions("Имя0 А.") }));
-    vi.mocked(api.getContract).mockReturnValue(sdkOk(cardOf()));
-    await user.click(await screen.findByRole("menuitem", { name: "Отсрочка: Имя0 А." }));
-    await vi.waitFor(() =>
-      expect(router.state.location.pathname).toBe("/contracts/c-0/change/restructure"),
-    );
+    // В меню строки нового графика нет (D-097).
+    const more = within(queue).getByRole("button", { name: t.common.moreActions("Имя0 А.") });
+    await user.click(more);
+    expect(await screen.findByRole("menuitem", { name: /^Принять/ })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /Отсрочка/ })).toBeNull();
+    // Окно из меню закрыли — фокус на «⋯» той же строки, а не на body (цикл 15).
+    await user.click(screen.getByRole("menuitem", { name: /^Принять/ }));
+    const dialog = await screen.findByRole("dialog", undefined, { timeout: 3000 });
+    await user.click(within(dialog).getByRole("button", { name: t.common.cancel }));
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await vi.waitFor(() => expect(more).toHaveFocus());
   });
 
-  it("кассир: без прогноза и без «Отсрочки» — только звонок и приём", async () => {
+  it("кассир: без прогноза — только звонок и приём", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "cashier" })));
     vi.mocked(api.getToday).mockReturnValue(
       sdkOk(today({ dueToday: [], overdue: [row({ overdueKop: 710_000, overdueDays: 12 })] })),
@@ -346,7 +350,6 @@ describe("«Сегодня» и приём", () => {
     vi.mocked(api.getCollections).mockClear();
     renderApp("/today");
     await screen.findByRole("region", { name: /С кого начинать/ });
-    expect(screen.queryByRole("link", { name: /Отсрочка/ })).toBeNull();
     expect(screen.queryByRole("region", { name: "Придёт по графику" })).toBeNull();
     expect(api.getCollections).not.toHaveBeenCalled();
   });
@@ -521,9 +524,11 @@ function cardOf() {
     documents: [],
     payments: [],
     events: [],
-    hardship: {
-      requests: [],
-      delinquency: { status: "none", reason: null, setAt: null, setByName: null },
+    delinquency: {
+      status: "none",
+      reason: null,
+      setAt: null,
+      setByName: null,
       overdueDays: 0,
       overdueKop: 0,
     },

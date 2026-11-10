@@ -1,7 +1,8 @@
 // «Калькулятор» у прилавка (этап 4 плана каталога, research/05 §1.4, §5.4,
 // D-054): клиент спрашивает «сколько в месяц» — продавец вводит цену или
 // находит товар и сразу видит крупно платёж, рядом цену товара, наценку и
-// стоимость в рассрочку. Срок и взнос — кнопками; «Подобрать под платёж» —
+// стоимость в рассрочку. Срок и взнос — ползунками прямо под платежом (цифра
+// перетекает к новой сумме); «Подобрать под платёж» —
 // когда клиент называет сумму, которую может платить. «Показать клиенту» —
 // крупно и без служебного (без «%»), на весь экран. Считает ядро — той же
 // функцией, что потом договор: названная сумма с договором не разойдётся.
@@ -33,15 +34,17 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
-import { Calculator, FileSignature, Maximize2 } from "@/components/ui/icons";
+import { Calculator, FileSignature, Maximize2, SlidersHorizontal } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
+import { MoneyHero } from "@/components/ui/money-hero";
 import { FormAlert } from "@/features/auth/form-alert";
 import { encodeItems } from "@/features/contracts/contract-form";
 import { applicableTariffs } from "@/features/products/from-payment";
 import { parsePrice, rubles } from "@/features/products/product-form";
 import { useMe } from "@/features/shell/me-context";
 import { monthsWord } from "@/features/tariffs/words";
-import { Chips, DownField, ProductPicker, parseDown } from "./fields";
+import { Chips, ProductPicker, parseDown } from "./fields";
+import { DownSlider, TermSlider } from "./sliders";
 
 const TARIFFS_PATH: string = sectionById("tariffs").path;
 
@@ -66,9 +69,21 @@ export function CalculatorPage() {
   const active = tariffs.data.filter((x) => x.isActive);
   if (active.length === 0) return <NoTariffs />;
   return (
-    <Page title={t.sections.calculator.title}>
+    <Page title={t.sections.calculator.title} action={<SettingsLink />}>
       <CalculatorForm tariffs={active} productId={search.product} />
     </Page>
+  );
+}
+
+/** Владельцу — в настройку условий: сроки, наценка, взнос (простые и подробные). */
+function SettingsLink() {
+  const isOwner = useRoleCan("tariffs.manage");
+  if (!isOwner) return null;
+  return (
+    <Link to={TARIFFS_PATH} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+      <SlidersHorizontal aria-hidden="true" />
+      {t.calculator.settings}
+    </Link>
   );
 }
 
@@ -78,6 +93,7 @@ function NoTariffs() {
   return (
     <StateCard
       icon={Calculator}
+      art="abacus"
       title={t.calculator.noTariffs.title}
       titleLevel={1}
       action={
@@ -168,6 +184,12 @@ function CalculatorForm({ tariffs, productId }: { tariffs: TariffDto[]; productI
     }
   }
 
+  // Пока взнос вписывают («1», «15», «150»…), сумма бывает вне границ: платёж
+  // держим прошлый, приглушённо — карточка не прыгает, цифра не считает с нуля.
+  const lastQuote = useRef<Quote | null>(null);
+  if (quote) lastQuote.current = quote;
+  const held = quote === null && downError !== null ? lastQuote.current : null;
+
   function choose(next: ProductDto) {
     setProduct(next);
     setPriceText(rubles(next.priceKop));
@@ -226,9 +248,42 @@ function CalculatorForm({ tariffs, productId }: { tariffs: TariffDto[]; productI
         <Result
           price={price}
           quote={quote}
+          held={held}
           noInstallment={noInstallment}
           outOfTerms={price !== null && applicable.length === 0}
           tariff={tariff}
+          controls={
+            price !== null && !noInstallment && applicable.length > 0 && tariff ? (
+              <div className="flex flex-col gap-lg">
+                {applicable.length > 1 ? (
+                  <Chips
+                    legend={t.domain.installment.tariffsShort}
+                    items={applicable.map((x) => ({ key: x.id, label: x.name }))}
+                    value={tariff.id}
+                    onChange={(id) => {
+                      setTariffId(id);
+                      setTerm(null);
+                      setDownText("");
+                    }}
+                  />
+                ) : null}
+                {termNow !== undefined ? (
+                  <TermSlider
+                    terms={options.map((o) => o.termMonths)}
+                    value={termNow}
+                    onChange={setTerm}
+                  />
+                ) : null}
+                <DownSlider
+                  value={downText}
+                  onChange={setDownText}
+                  error={downError}
+                  minDown={minDown}
+                  maxDown={maxDown}
+                />
+              </div>
+            ) : null
+          }
         />
         {quote && tariff ? (
           <Button onClick={() => setShowClient(true)} className="w-full">
@@ -266,41 +321,6 @@ function CalculatorForm({ tariffs, productId }: { tariffs: TariffDto[]; productI
         ) : null}
       </aside>
 
-      {price !== null && !noInstallment && applicable.length > 0 && tariff ? (
-        <section className="flex min-w-0 flex-col gap-lg rounded-lg bg-surface p-xl lg:col-start-1">
-          {applicable.length > 1 ? (
-            <Chips
-              legend={t.domain.installment.tariffsShort}
-              items={applicable.map((x) => ({ key: x.id, label: x.name }))}
-              value={tariff.id}
-              onChange={(id) => {
-                setTariffId(id);
-                setTerm(null);
-                setDownText("");
-              }}
-            />
-          ) : null}
-          <Chips
-            legend={t.domain.installment.term}
-            items={options.map((o) => ({
-              key: String(o.termMonths),
-              label: `${o.termMonths} ${monthsWord(o.termMonths)}`,
-              sub: o.ok ? t.calculator.perMonth(formatRub(o.quote.regular)) : "",
-            }))}
-            value={String(termNow)}
-            onChange={(value) => setTerm(Number(value))}
-          />
-          <DownField
-            value={downText}
-            onChange={setDownText}
-            error={downError}
-            minDown={minDown}
-            maxDown={maxDown}
-            price={priceKop as bigint}
-          />
-        </section>
-      ) : null}
-
       {price !== null && !noInstallment && tariff && core ? (
         <Suggest
           onPick={(termMonths, downKop) => {
@@ -337,15 +357,21 @@ const paymentsWord = t.domain.installment.payments;
 function Result({
   price,
   quote,
+  held,
   noInstallment,
   outOfTerms,
   tariff,
+  controls,
 }: {
   price: number | null;
   quote: Quote | null;
+  /** Прошлый верный расчёт, пока взнос вписывают. */
+  held: Quote | null;
   noInstallment: boolean;
   outOfTerms: boolean;
   tariff: TariffDto | undefined;
+  /** Срок и взнос — сразу под платежом, чтобы видеть, как он меняется. */
+  controls: ReactNode;
 }) {
   // Ссылку на настройку условий видит тот, кто их настраивает.
   const isOwner = useRoleCan("tariffs.manage");
@@ -369,14 +395,31 @@ function Result({
       </p>
     );
   }
-  if (quote === null) return <p className="text-body text-mute">{t.calculator.result.checkDown}</p>;
+  if (quote === null) {
+    return (
+      <div className="flex flex-col gap-lg">
+        {held ? (
+          <MoneyHero
+            label={t.domain.installment.monthly}
+            kop={held.regular}
+            sub={t.calculator.result.checkDown}
+            className="opacity-60"
+          />
+        ) : (
+          <p className="text-body text-mute">{t.calculator.result.checkDown}</p>
+        )}
+        {controls}
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-lg">
-      <div className="flex flex-col gap-xxs">
-        <p className="text-small text-mute">{t.domain.installment.monthly}</p>
-        <p className="text-display tabular">{formatRub(quote.regular)}</p>
-        <p className="text-body tabular">{paymentsLine(quote)}</p>
-      </div>
+      <MoneyHero
+        label={t.domain.installment.monthly}
+        kop={quote.regular}
+        sub={paymentsLine(quote)}
+      />
+      {controls}
       <dl className="flex flex-col divide-y divide-hairline text-body tabular">
         <Row label={t.domain.installment.price} value={formatRub(quote.price)} />
         <Row label={t.domain.installment.downPayment} value={formatRub(quote.down)} />

@@ -1,15 +1,16 @@
 // Приложение покупателя (E1.6, D-079; docs/12 §4). Только вход из приложения
 // покупателя (requireClient); рассрочки — после подтверждения личности на
 // этом входе (requireIdentity). Данные — функциями базы 0019 с явными полями:
-// чужой и несуществующий договор отвечают одинаково 404.
+// чужой и несуществующий договор отвечают одинаково 404. Оплат в приложении
+// нет (D-097): реквизитов, «я оплатил» и заявления «трудно платить» здесь
+// больше нет — только данные, платежи — принятые магазином.
 //
 //   GET  /v1/me/identity                          что подтвердить на первом входе
 //   POST /v1/me/identity                          4 цифры паспорта / дата рождения
 //   GET  /v1/me/contracts                         «Рассрочки»: сводка и договоры
-//   GET  /v1/me/contracts/:id                     договор: магазин, реквизиты, график, платежи
+//   GET  /v1/me/contracts/:id                     договор: магазин, график, платежи
 //   GET  /v1/me/contracts/:id/documents/:docId    ссылка на PDF договора (5 минут)
-//   GET  /v1/me/payments                          «Платежи»: к оплате и история
-//   POST /v1/me/contracts/:id/payment-claims      «я оплатил» — routes/payments.ts
+//   GET  /v1/me/payments                          «Платежи»: по графику и история
 
 import {
   buyerMarksResponseSchema,
@@ -46,7 +47,7 @@ import { clientContractNotFound, requireClient, requireIdentity } from "../http/
 import { ApiError, errorResponseSchema } from "../http/errors";
 import { BEARER } from "./auth";
 import { toOperations } from "./contracts";
-import { toClientHardship } from "./hardship";
+import { toClientDelinquency } from "./delinquency";
 
 const errors = {
   400: errorResponseSchema,
@@ -78,6 +79,15 @@ function rethrow(error: unknown): never {
 }
 
 type Json = Record<string, unknown>;
+
+/**
+ * Покупателю — только платежи, которые принял магазин: подтверждённые и
+ * отменённые (сторно). Старые «я оплатил» на проверке и не найденные (до D-097)
+ * в приложении больше не показываем.
+ */
+const ACCEPTED = new Set(["confirmed", "reversed"]);
+const accepted = (list: unknown) =>
+  ((list as Json[] | undefined) ?? []).filter((p) => ACCEPTED.has(String(p.status)));
 
 const OFFSET_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?[+-]\d{2}:\d{2}$/;
 
@@ -239,7 +249,7 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
           schema: {
             operationId: "getMyContract",
             tags: ["client"],
-            summary: "Договор покупателя: товары, магазин и реквизиты, график, платежи, PDF",
+            summary: "Договор покупателя: товары, магазин, график, принятые платежи, PDF",
             security: BEARER,
             params: contractIdParamsSchema,
             response: { 200: clientContractCardSchema, ...errors },
@@ -252,12 +262,12 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
                 r: Json;
                 terms: Json;
                 ops: Json[];
-                hardship: Json | null;
+                marks: Json | null;
               }>(
                 sql`select public.client_contract(${request.params.id}::uuid) as r,
                            public.client_contract_terms(${request.params.id}::uuid) as terms,
                            public.client_contract_operations(${request.params.id}::uuid) as ops,
-                           public.client_contract_hardship(${request.params.id}::uuid) as hardship`,
+                           public.client_contract_hardship(${request.params.id}::uuid) as marks`,
               );
               const card = rows[0]?.r ?? {};
               const terms = rows[0]?.terms ?? {};
@@ -277,12 +287,17 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
                 ...r,
                 ...(facts.get(Number(r.seq)) ?? NO_FACTS),
               }));
+              // Реквизиты магазина (store.payment) база ещё отдаёт — в ответ не идут.
+              const { payment: _details, ...store } = (card.store as Json | undefined) ?? {};
               return utc({
                 ...card,
+                store,
+                payments: accepted(card.payments),
                 schedule,
                 terms: { ...terms, markupShareBp: share },
                 operations: toOperations(rows[0]?.ops),
-                hardship: toClientHardship(rows[0]?.hardship),
+                // Отметка просрочки — из client_contract_hardship (0031); заявления в нём не читаем.
+                delinquency: toClientDelinquency(rows[0]?.marks),
               }) as never;
             })
             .catch(rethrow),
@@ -405,7 +420,8 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
           schema: {
             operationId: "listMyPayments",
             tags: ["client"],
-            summary: "«Платежи»: просроченные, сегодня, ближайшие дни и история по всем магазинам",
+            summary:
+              "«Платежи»: просроченные, сегодня, ближайшие дни и история принятых платежей по всем магазинам",
             security: BEARER,
             response: { 200: clientPaymentsResponseSchema, ...errors },
           },
@@ -416,7 +432,8 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
               const { rows } = await tx.execute<{ r: Json }>(
                 sql`select public.client_payments() as r`,
               );
-              return utc(rows[0]?.r) as never;
+              const r = rows[0]?.r ?? {};
+              return utc({ ...r, history: accepted(r.history) }) as never;
             })
             .catch(rethrow),
       );

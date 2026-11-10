@@ -2,8 +2,9 @@
 // кто на него смотрит. На свежем демо (после deploy/demo/reset.sh) оформляет в
 // «Мебель Магас» договоры покупателю «buyer-two-stores» с неудобной ценой
 // (99 999,99 ₽ на 7 месяцев) и проводит цепочку: взнос → два платежа вовремя →
-// просрочка и частичный платёж → сторно ошибочного → отсрочка → «трудно
-// платить» → простить часть → досрочно со скидкой → сторно после досрочки;
+// просрочка и частичный платёж → сторно ошибочного → простить часть →
+// досрочно со скидкой → сторно после досрочки (новый график и «трудно платить»
+// убраны, D-097);
 // второй договор — частичный и полный возврат; третий — отмена. После каждого
 // шага снимает одни и те же числа: остаток, просрочка, ближайший платёж,
 // оплачено, списано — из API покупателя, кабинета, админки, текста
@@ -497,25 +498,6 @@ async function main() {
     idem(),
   );
   await step("4б. сторно ошибочного", A, true);
-  a = await card(A.id);
-  const from = a.schedule.find((r: Json) => r.openKop > 0).seq;
-  const nm = new Date(Date.parse(today) + 35 * 86_400_000).toISOString().slice(0, 10);
-  await operation(A.id, "restructure", {
-    kind: "restructure",
-    fromSeq: from,
-    payments: 6,
-    firstDueDate: nm,
-    reason: "hardship",
-  });
-  await step("5. отсрочка", A, true);
-  await ok(
-    tokens.buyer,
-    "POST",
-    `/me/contracts/${A.id}/hardship`,
-    { reasonCode: "income", message: null },
-    idem(),
-  );
-  await step("6. «трудно платить»", A);
   await operation(A.id, "forgive", { kind: "forgive", amountKop: 111_111, reason: "goodwill" });
   await step("7. простить 1 111,11", A, true);
   await operation(A.id, "early-payoff", {

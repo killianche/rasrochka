@@ -117,6 +117,11 @@ function OrgCard({ org }: { org: AdminOrg }) {
     ],
   ];
 
+  const hasDecision =
+    !canDecide ||
+    actionsFor(org).some((spec) => spec.variant !== "danger") ||
+    org.innMatches.length > 0 ||
+    (error !== null && asking === null);
   return (
     <div className="flex flex-col gap-xl">
       <div className="flex flex-col gap-xs">
@@ -156,60 +161,63 @@ function OrgCard({ org }: { org: AdminOrg }) {
         ) : null}
       </div>
 
-      <section
-        className="flex flex-col gap-md rounded-lg bg-surface p-xl"
-        aria-label={t.admin.org.decision}
-      >
-        {canDecide ? (
-          <div className="flex flex-wrap gap-sm empty:hidden">
-            {actionsFor(org)
-              .filter((spec) => spec.variant !== "danger")
-              .map((spec) => (
-                <Button
-                  key={spec.action}
-                  variant={spec.variant}
-                  disabled={decide.isPending}
-                  onClick={() =>
-                    spec.reason ? setAsking(spec) : decide.mutate({ action: spec.action })
-                  }
-                >
-                  {decide.isPending && decide.variables?.action === spec.action ? (
-                    <Spinner />
-                  ) : null}
-                  {spec.label}
-                </Button>
+      {/* У работающего магазина главных кнопок нет (блокировка — в «⋯»): пустую плашку не рисуем. */}
+      {hasDecision ? (
+        <section
+          className="flex flex-col gap-md rounded-lg bg-surface p-xl"
+          aria-label={t.admin.org.decision}
+        >
+          {canDecide ? (
+            <div className="flex flex-wrap gap-sm empty:hidden">
+              {actionsFor(org)
+                .filter((spec) => spec.variant !== "danger")
+                .map((spec) => (
+                  <Button
+                    key={spec.action}
+                    variant={spec.variant}
+                    disabled={decide.isPending}
+                    onClick={() =>
+                      spec.reason ? setAsking(spec) : decide.mutate({ action: spec.action })
+                    }
+                  >
+                    {decide.isPending && decide.variables?.action === spec.action ? (
+                      <Spinner />
+                    ) : null}
+                    {spec.label}
+                  </Button>
+                ))}
+            </div>
+          ) : (
+            <p className="text-small text-mute">{t.admin.org.reviewersOnly}</p>
+          )}
+          {org.status === "pending" && canDecide ? (
+            <p className="text-small text-mute">{t.admin.org.callFirst}</p>
+          ) : null}
+          {org.innMatches.length > 0 ? (
+            <div
+              role="status"
+              className="rounded-md bg-warning-soft px-lg py-md text-small text-warning-ink"
+            >
+              <span className="text-small-strong">{t.admin.org.innMatches}</span>{" "}
+              {org.innMatches.map((m, index) => (
+                <span key={m.id}>
+                  {index > 0 ? ", " : ""}
+                  <Link
+                    to="/admin/orgs/$orgId"
+                    params={{ orgId: m.id }}
+                    className="underline underline-offset-4"
+                  >
+                    {m.name}
+                  </Link>{" "}
+                  ({ORG_STATUS_LABEL[m.status].toLowerCase()})
+                </span>
               ))}
-          </div>
-        ) : (
-          <p className="text-small text-mute">{t.admin.org.reviewersOnly}</p>
-        )}
-        {org.status === "pending" && canDecide ? (
-          <p className="text-small text-mute">{t.admin.org.callFirst}</p>
-        ) : null}
-        {org.innMatches.length > 0 ? (
-          <div
-            role="status"
-            className="rounded-md bg-warning-soft px-lg py-md text-small text-warning-ink"
-          >
-            <span className="text-small-strong">{t.admin.org.innMatches}</span>{" "}
-            {org.innMatches.map((m, index) => (
-              <span key={m.id}>
-                {index > 0 ? ", " : ""}
-                <Link
-                  to="/admin/orgs/$orgId"
-                  params={{ orgId: m.id }}
-                  className="underline underline-offset-4"
-                >
-                  {m.name}
-                </Link>{" "}
-                ({ORG_STATUS_LABEL[m.status].toLowerCase()})
-              </span>
-            ))}
-            {t.admin.org.innMatchesTail}
-          </div>
-        ) : null}
-        {error && asking === null ? <FormAlert>{error}</FormAlert> : null}
-      </section>
+              {t.admin.org.innMatchesTail}
+            </div>
+          ) : null}
+          {error && asking === null ? <FormAlert>{error}</FormAlert> : null}
+        </section>
+      ) : null}
 
       <dl className="flex flex-col rounded-lg bg-surface px-xl py-md">
         {facts.map(([label, value]) => (

@@ -9,7 +9,7 @@ import {
 } from "@rasrochka/rules";
 import { z } from "zod";
 import { clientMarkSchema } from "./client-mark";
-import { orgContractHardshipSchema } from "./hardship";
+import { orgContractDelinquencySchema } from "./delinquency";
 import { contractOperationSchema } from "./operations";
 import { MONEY_MAX_KOP } from "./tariffs";
 
@@ -117,6 +117,8 @@ export const contractListItemSchema = z.object({
   totalKop: kop,
   downKop: kop,
   remainingKop: kop,
+  /** Списал магазин: скидка, прощение, возврат (E1.9). Не входит в «оплачено». */
+  waivedKop: kop,
   termMonths: z.int(),
   nextDueDate: isoDate.nullable(),
   overdueKop: kop,
@@ -245,10 +247,10 @@ export const contractCardSchema = z.object({
       actorName: z.string().nullable(),
     }),
   ),
-  /** Операции после подписи (E1.9): отсрочка, досрочка, прощение, возврат. */
+  /** Операции после подписи (E1.9): досрочка, прощение, возврат (и старые «новый график»). */
   operations: z.array(contractOperationSchema),
-  /** Заявления «трудно платить» и отметка просрочки (E1.10). */
-  hardship: orgContractHardshipSchema,
+  /** Отметка просрочки и сама просрочка (E1.10). */
+  delinquency: orgContractDelinquencySchema,
 });
 export type ContractCard = z.infer<typeof contractCardSchema>;
 export type ContractListItem = z.infer<typeof contractListItemSchema>;

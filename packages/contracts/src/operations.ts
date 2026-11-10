@@ -22,15 +22,6 @@ export const earlyPayoffRequestSchema = z.object({
   reason: z.enum(OPERATION_REASONS.early_payoff).nullish(),
   reasonText,
 });
-export const restructureRequestSchema = z.object({
-  kind: z.literal("restructure"),
-  /** С какого платежа переносить (номер строки графика). */
-  fromSeq: z.int().min(1),
-  payments: z.int().min(1).max(CONTRACT_OPS.restructure.paymentsMax),
-  firstDueDate: isoDate,
-  reason: z.enum(OPERATION_REASONS.restructure),
-  reasonText,
-});
 export const forgiveRequestSchema = z.object({
   kind: z.literal("forgive"),
   amountKop: amount,
@@ -52,7 +43,6 @@ export const returnFullRequestSchema = z.object({
 /** Предпросмотр: любая операция. */
 export const operationRequestSchema = z.discriminatedUnion("kind", [
   earlyPayoffRequestSchema,
-  restructureRequestSchema,
   forgiveRequestSchema,
   returnPartialRequestSchema,
   returnFullRequestSchema,
@@ -62,7 +52,6 @@ export type OperationRequest = z.infer<typeof operationRequestSchema>;
 /** Применить: то же + остаток, который человек видел в предпросмотре. */
 const expected = { expectedRemainingKop: kop };
 export const earlyPayoffBodySchema = earlyPayoffRequestSchema.extend(expected);
-export const restructureBodySchema = restructureRequestSchema.extend(expected);
 export const forgiveBodySchema = forgiveRequestSchema.extend(expected);
 export const returnBodySchema = z.discriminatedUnion("kind", [
   returnPartialRequestSchema.extend(expected),
@@ -75,7 +64,7 @@ const operationRowSchema = z.object({
   amountKop: kop,
   paidKop: kop,
   waivedKop: kop,
-  /** Строки нет в «было» — новый платёж (отсрочка). */
+  /** Строки нет в «было» — новый платёж. */
   fresh: z.boolean(),
   /** Строка изменилась: сумма, списание или оплата. */
   changed: z.boolean(),
@@ -90,7 +79,7 @@ const summarySchema = z.object({
 });
 
 export const operationPreviewSchema = z.object({
-  kind: z.enum(["early_payoff", "restructure", "forgive", "return_partial", "return_full"]),
+  kind: z.enum(["early_payoff", "forgive", "return_partial", "return_full"]),
   before: summarySchema,
   after: summarySchema,
   beforeRows: z.array(operationRowSchema),
@@ -103,8 +92,6 @@ export const operationPreviewSchema = z.object({
   refundKop: kop.nullable(),
   /** Договор закроется (остаток 0). */
   closes: z.boolean(),
-  /** Отсрочка: самая поздняя допустимая последняя дата. */
-  lastDueMax: isoDate.nullable(),
 });
 export type OperationPreview = z.infer<typeof operationPreviewSchema>;
 
@@ -123,10 +110,14 @@ export const operationResultSchema = z.object({
 });
 export type OperationResult = z.infer<typeof operationResultSchema>;
 
-/** Операция в истории договора (кабинет и приложение покупателя). */
+/**
+ * Операция в истории договора (кабинет и приложение покупателя). «restructure»
+ * (новый график) больше не делается (D-097), но старые записи contract_adjustments
+ * этого вида остаются в истории.
+ */
 export const contractOperationSchema = z.object({
   id: z.uuid(),
-  kind: operationPreviewSchema.shape.kind,
+  kind: z.enum(["early_payoff", "restructure", "forgive", "return_partial", "return_full"]),
   amountKop: kop,
   refundKop: kop.nullable(),
   createdAt: isoDateTime,

@@ -237,7 +237,7 @@ describe("результат проверки у магазина", () => {
 
 describe("«Люди» (03 1.20, цикл 8)", () => {
   const PERSON = "0190a000-0000-7000-8000-0000000000c1";
-  it("поддержка: номер → человек → договоры (чтение), коды без самих кодов, «просит отсрочку» без текста", async () => {
+  it("поддержка: номер → человек → договоры (чтение), коды без самих кодов, отметка просрочки", async () => {
     vi.mocked(api.getMe).mockReturnValue(
       sdkOk(meResponse({ role: null, platformRole: "support" })),
     );
@@ -282,8 +282,7 @@ describe("«Люди» (03 1.20, цикл 8)", () => {
             createdAt: "2026-09-01T10:00:00.000Z",
             clientConfirmed: true,
             clientDisputed: false,
-            hardshipOpen: true,
-            delinquency: "none",
+            delinquency: "hardship",
           },
         ],
         logins: [
@@ -316,7 +315,7 @@ describe("«Люди» (03 1.20, цикл 8)", () => {
     expect(
       screen.getByText("Только чтение: админка не меняет договоры и деньги."),
     ).toBeInTheDocument();
-    expect(screen.getByText("просит отсрочку")).toBeInTheDocument();
+    expect(screen.getByText("Трудности")).toBeInTheDocument();
     expect(screen.getByText(/истёк, не введён/)).toBeInTheDocument();
     expect(api.adminGetPerson).toHaveBeenCalledWith(
       expect.objectContaining({ path: { id: PERSON } }),

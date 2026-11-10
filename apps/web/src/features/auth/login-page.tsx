@@ -135,7 +135,9 @@ function PhoneStep({
 
   return (
     <form className="flex flex-col gap-xl" onSubmit={submit} noValidate>
-      <StepHeader title={t.auth.login.title}>{t.auth.login.lead}</StepHeader>
+      <StepHeader title={t.auth.login.title} art="store">
+        {t.auth.login.lead}
+      </StepHeader>
       <div className="flex flex-col gap-sm">
         <Label htmlFor="phone">{t.common.fields.phone}</Label>
         <PhoneField

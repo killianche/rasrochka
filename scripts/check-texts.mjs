@@ -4,7 +4,7 @@
 //      значение Tailwind вида text-[13px]);
 //   3. запрещённые слова (кредит, процент, …) в каталоге текстов;
 //   4. угрозы и давление (суд, коллектор, штраф, «должник»…) в текстах,
-//      которые читает покупатель: ru/buyer.ts, ru/hardship.ts, ru/reminders.ts,
+//      которые читает покупатель: ru/buyer.ts, ru/delinquency.ts, ru/reminders.ts,
 //      сайт и удаление аккаунта: ru/site.ts, ru/account.ts, ru/legal.ts;
 //   5. сайт (apps/site): текст, цвет и размер — только каталог и токены.
 //      Список — THREAT_WORDS_RE в packages/rules/src/words.ts (читается оттуда).
@@ -283,7 +283,7 @@ if (THREAT_SRC === null) {
   // Покупатель читает и сайт, и экран удаления, и правовые тексты (цикл 9).
   for (const rel of [
     "ru/buyer.ts",
-    "ru/hardship.ts",
+    "ru/delinquency.ts",
     "ru/reminders.ts",
     "ru/site.ts",
     "ru/account.ts",

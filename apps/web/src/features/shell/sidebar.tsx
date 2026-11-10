@@ -179,7 +179,8 @@ function MobileBars() {
     <>
       <header
         ref={header}
-        className="sticky top-0 z-20 border-b border-hairline bg-canvas px-lg py-xs"
+        // Низкое окно (зум 200 %, телефон боком) — шапка уезжает с экраном, не съедает высоту.
+        className="sticky top-0 z-20 border-b border-hairline bg-canvas px-lg py-xs short:static"
       >
         <OrgSwitcher compact />
       </header>
@@ -198,7 +199,8 @@ function MobileBars() {
             aria-label={title}
           >
             <Icon className="size-icon-md shrink-0" aria-hidden="true" />
-            <span className="max-w-full truncate">{shortTitle ?? title}</span>
+            {/* Очень узкое окно — только значки; название — в aria-label. */}
+            <span className="max-w-full truncate max-narrow:sr-only">{shortTitle ?? title}</span>
           </Link>
         ))}
         <button
@@ -210,7 +212,7 @@ function MobileBars() {
           onClick={() => setOpen(true)}
         >
           <Menu className="size-icon-md shrink-0" aria-hidden="true" />
-          <span>{t.common.more}</span>
+          <span className="max-narrow:sr-only">{t.common.more}</span>
         </button>
       </nav>
       {open ? (

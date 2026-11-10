@@ -2,7 +2,7 @@
 // номеру или ФИО (Ӏ = I = 1 = l) — звонки «мне пришёл договор, это не я» и «не
 // пришло SMS». Карточка: в каких магазинах, договоры (только чтение), входы,
 // коды подтверждения из журнала без самих кодов. Каждый поиск и просмотр
-// сервер пишет в аудит; объяснения «трудно платить» здесь нет — только факт.
+// сервер пишет в аудит.
 import { formatRub } from "@rasrochka/core";
 import { formatDate, formatDateTime, formatPhoneE164, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
@@ -63,7 +63,7 @@ export function AdminPeoplePage() {
             <PageSkeleton />
           )
         ) : people.data.items.length === 0 ? (
-          <StateCard icon={UserSearch} title={P.emptyTitle}>
+          <StateCard icon={UserSearch} title={P.emptyTitle} art="inbox">
             <p>{P.emptyText}</p>
           </StateCard>
         ) : (
@@ -182,18 +182,20 @@ function PersonCard({ p, back }: { p: AdminPerson; back: React.ReactNode }) {
                     {!c.clientConfirmed && c.status === "awaiting_signature" ? (
                       <Tag tone="warning">{P.notConfirmed}</Tag>
                     ) : null}
-                    {c.hardshipOpen ? <Tag>{P.hardshipOpen}</Tag> : null}
                     {c.delinquency !== "none" ? (
                       <Tag tone="mute">
-                        {t.hardship.delinquency.status[
-                          c.delinquency as keyof typeof t.hardship.delinquency.status
-                        ] ?? c.delinquency}
+                        {t.delinquency.status[c.delinquency as keyof typeof t.delinquency.status] ??
+                          c.delinquency}
                       </Tag>
                     ) : null}
                   </span>
                   <span className="text-small text-mute tabular">
                     {[
-                      t.contracts.status[c.status as keyof typeof t.contracts.status] ?? c.status,
+                      // «Ждёт подтверждения» уже меткой выше — второй раз строкой не пишем.
+                      !c.clientConfirmed && c.status === "awaiting_signature"
+                        ? null
+                        : (t.contracts.status[c.status as keyof typeof t.contracts.status] ??
+                          c.status),
                       formatRub(BigInt(c.remainingKop)),
                       c.overdueKop > 0
                         ? t.contracts.list.overdue(formatRub(BigInt(c.overdueKop)))

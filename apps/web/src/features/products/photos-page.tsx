@@ -153,6 +153,7 @@ export function PhotosPage() {
     return (
       <StateCard
         icon={Lock}
+        art="lock"
         title={t.products.noAccess.photosTitle()}
         titleLevel={1}
         action={

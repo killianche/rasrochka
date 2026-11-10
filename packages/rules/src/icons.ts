@@ -17,7 +17,6 @@ export const SECTION_ICON = {
   cash: "wallet",
   products: "package",
   tariffs: "tags",
-  "payment-details": "landmark",
   staff: "id-card",
   reports: "chart-column",
   "admin-overview": "layout-dashboard",
@@ -40,7 +39,6 @@ export const APP_TAB_ICON = {
 /** Действия: одна иконка у одного смысла на всех экранах. */
 export const ACTION_ICON = {
   acceptPayment: "wallet",
-  howToPay: "credit-card",
   call: "phone",
   message: "message-circle",
   remind: "bell",
@@ -53,7 +51,6 @@ export const ACTION_ICON = {
   add: "plus",
   newContract: "file-plus",
   confirm: "badge-check",
-  hardship: "life-buoy",
   reverse: "undo-2",
   block: "ban",
   close: "x",

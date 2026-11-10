@@ -26,8 +26,7 @@ const base = {
 };
 
 describe("лист операции", () => {
-  it("«цена не изменилась» — только у отсрочки; прощение и уменьшение цены называют сумму", () => {
-    expect(operationNote("restructure", 0n)).toBe(t.operations.pdf.priceSame);
+  it("прощение и уменьшение цены называют сумму; возврат — без пометки", () => {
     for (const op of ["forgive", "return_partial"] as const) {
       const note = operationNote(op, 150_000n) ?? "";
       expect(note).not.toBe(t.operations.pdf.priceSame);

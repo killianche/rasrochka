@@ -6,9 +6,15 @@
 // «Принято на этом телефоне. Отправим, когда появится связь». Без сети — только
 // наличные и лимиты OFFLINE. Необычная сумма — «Проверьте сумму», как в кабинете.
 // Двойное нажатие не создаёт второй записи (кнопка занята, ключ один).
+// Защита на одном телефоне (E2.4, вариант А): если по договору на этом телефоне
+// уже принят платёж (ждёт отправки или недавно отправлен) — спокойная строка
+// «уже принято …», остаток — за вычетом того, чего кэш договора не видел
+// (contractOnPhone, правило и компромисс — packages/offline/src/pending.ts), и
+// «Принять» просит одно подтверждение (вместе с «Проверьте сумму», если сумма
+// необычная). Сервер решает сам, как и раньше.
 import { useOnline } from "@rasrochka/app-shell";
 import { formatRub, parseRubInput, rubInputText } from "@rasrochka/core";
-import type { DeviceContract, DeviceRow } from "@rasrochka/offline";
+import { contractOnPhone, type DeviceContract, type DeviceRow } from "@rasrochka/offline";
 import {
   acceptDefaultKop,
   OFFLINE,
@@ -85,11 +91,13 @@ function AcceptScreen() {
     today.data?.dueToday.find((r) => r.contractId === id);
   const contract = contracts.data?.find((c) => c.id === id);
   const target = row ? fromRow(row) : contract ? fromContract(contract) : null;
+  // Когда кэш договора получен или сохранён (по часам телефона) — сверка с очередью.
+  const cachedAt = row ? today.dataUpdatedAt : contracts.dataUpdatedAt;
   return (
     <Screen testID="biz-accept">
       <ScreenHeader variant="detail" title={A.title} onBack={() => router.back()} />
       {target ? (
-        <AcceptForm target={target} onDone={() => router.back()} />
+        <AcceptForm target={target} cachedAt={cachedAt} onDone={() => router.back()} />
       ) : (
         <EmptyState
           icon={icons.Search}
@@ -103,10 +111,22 @@ function AcceptScreen() {
 
 type Done = { online: boolean; amountKop: number };
 
-function AcceptForm({ target, onDone }: { target: Target; onDone: () => void }) {
-  const { box } = useOutbox();
+function AcceptForm({
+  target: cached,
+  cachedAt,
+  onDone,
+}: {
+  target: Target;
+  cachedAt: number;
+  onDone: () => void;
+}) {
+  const { box, entries } = useOutbox();
   const online = useOnline();
   const client = useQueryClient();
+  // Принятое на этом телефоне, которого кэш договора не видел, — за вычетом.
+  const here = contractOnPhone(entries, cached.contractId, cached.remainingKop, cachedAt);
+  const repeat = here.waitingKop + here.sentKop > 0;
+  const target: Target = { ...cached, remainingKop: here.remainingKop };
   const [text, setText] = useState(
     rubInputText(BigInt(acceptDefaultKop(target.dueKop, target.remainingKop))),
   );
@@ -120,6 +140,8 @@ function AcceptForm({ target, onDone }: { target: Target; onDone: () => void }) 
   const parsed = parseRubInput(text);
   const amount = parsed === null ? null : Number(parsed);
   const times = amount === null ? null : unusualPaymentTimes(amount, target.dueKop);
+  // Одно подтверждение и для необычной суммы, и для второго приёма по договору.
+  const needsCheck = times !== null || repeat;
   const confirmed = checking !== null && checking === amount;
   const methods = online ? PAYMENTS.methods : OFFLINE.methods;
   const offlineRefusal =
@@ -153,7 +175,7 @@ function AcceptForm({ target, onDone }: { target: Target; onDone: () => void }) 
 
   const submit = async () => {
     if (lock.current || amount === null || fieldError !== null) return;
-    if (times !== null && !confirmed) {
+    if (needsCheck && !confirmed) {
       setChecking(amount);
       return;
     }
@@ -168,7 +190,7 @@ function AcceptForm({ target, onDone }: { target: Target; onDone: () => void }) 
           clientName: target.clientName,
           amountKop: amount,
           method: online ? method : "cash",
-          ...(confirmed ? { confirmUnusual: true } : {}),
+          ...(confirmed && times !== null ? { confirmUnusual: true } : {}),
         },
         { skewMs: clock.skewMs() },
       );
@@ -189,6 +211,7 @@ function AcceptForm({ target, onDone }: { target: Target; onDone: () => void }) 
   };
 
   const label = amount === null ? "" : formatRub(BigInt(amount));
+  const confirmTitle = repeat ? B.pendingConfirm(label) : A.unusualConfirm(label);
   return (
     <View style={{ gap: space.lg }}>
       <View style={{ gap: space.xxs }}>
@@ -202,6 +225,16 @@ function AcceptForm({ target, onDone }: { target: Target; onDone: () => void }) 
             A.left(formatRub(BigInt(target.remainingKop))),
           ].join(" · ")}
         </AppText>
+        {here.waitingKop > 0 ? (
+          <AppText variant="small" tone="mute" numeric testID="biz-accept-pending">
+            {B.pendingHere(formatRub(BigInt(here.waitingKop)))}
+          </AppText>
+        ) : null}
+        {here.sentKop > 0 ? (
+          <AppText variant="small" tone="mute" numeric testID="biz-accept-sent">
+            {B.sentHere(formatRub(BigInt(here.sentKop)))}
+          </AppText>
+        ) : null}
       </View>
       <Input
         label={A.amount}
@@ -222,11 +255,13 @@ function AcceptForm({ target, onDone }: { target: Target; onDone: () => void }) 
             onPress={() => setText(rubInputText(BigInt(target.dueKop)))}
           />
         ) : null}
-        <Chip
-          label={A.quickAll(formatRub(BigInt(target.remainingKop)))}
-          selected={amount === target.remainingKop}
-          onPress={() => setText(rubInputText(BigInt(target.remainingKop)))}
-        />
+        {target.remainingKop > 0 ? (
+          <Chip
+            label={A.quickAll(formatRub(BigInt(target.remainingKop)))}
+            selected={amount === target.remainingKop}
+            onPress={() => setText(rubInputText(BigInt(target.remainingKop)))}
+          />
+        ) : null}
       </View>
       <SegmentedControl
         label={A.method}
@@ -244,13 +279,18 @@ function AcceptForm({ target, onDone }: { target: Target; onDone: () => void }) 
           {A.unusual(label, times, formatRub(BigInt(target.dueKop)))}
         </AppText>
       ) : null}
+      {confirmed && repeat ? (
+        <AppText tone="dangerInk" role="alert">
+          {B.pendingRepeat(label, A.fixAmount)}
+        </AppText>
+      ) : null}
       {error ? (
         <AppText tone="dangerInk" role="alert">
           {error}
         </AppText>
       ) : null}
       <Button
-        title={busy ? B.sending : confirmed ? A.unusualConfirm(label) : A.submit(label)}
+        title={busy ? B.sending : confirmed ? confirmTitle : A.submit(label)}
         loading={busy}
         disabled={busy || fieldError !== null}
         icon={icons.Wallet}

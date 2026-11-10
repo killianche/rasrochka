@@ -77,7 +77,11 @@ export function AdminOrgsPage() {
             <PageSkeleton />
           )
         ) : orgs.data.length === 0 ? (
-          <StateCard icon={Store} title={q ? t.common.nothingFound : emptyTitle(filter)}>
+          <StateCard
+            icon={Store}
+            art="store"
+            title={q ? t.common.nothingFound : emptyTitle(filter)}
+          >
             <p>
               {q
                 ? t.admin.orgs.notFoundText

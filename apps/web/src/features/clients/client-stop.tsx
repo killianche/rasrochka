@@ -14,7 +14,7 @@ import {
   clientQueryOptions,
   setStop,
 } from "@/api/adapter";
-import { LetterDot } from "@/components/client-mark";
+import { MarkDot } from "@/components/client-mark";
 import { ModalDialog } from "@/components/modal-dialog";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
@@ -32,11 +32,9 @@ export function MarkBlock({ mark, history }: { mark: ClientMark; history?: React
       aria-labelledby="mark-title"
     >
       <div className="flex items-center gap-md">
-        <span className="scale-125">
-          <LetterDot letter={mark.letter} />
-        </span>
+        <MarkDot letter={mark.letter} large />
         <h2 id="mark-title" className="text-heading">
-          {M.spoken(M.letter[mark.letter], M.name[mark.letter])}
+          {M.short[mark.letter]}
         </h2>
       </div>
       {mark.reasons.length > 0 ? (

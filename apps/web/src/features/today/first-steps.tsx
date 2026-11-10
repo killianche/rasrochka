@@ -1,5 +1,5 @@
 // «Первые шаги» нового магазина на «Сегодня» (разбор цикла 6, В-1; как список
-// шагов на главной Stripe): условия → как вам платят → товары (по желанию) →
+// шагов на главной Stripe): условия → товары (по желанию) →
 // клиент и договор. Галочки — по данным магазина (`setup` из /v1/org/today),
 // шаги — только те, что этому сотруднику можно сделать (права из rules).
 // Пропадает сам после первого оформленного договора.
@@ -33,13 +33,6 @@ export function firstStepsFor(me: Me, setup: Today["setup"]): Step[] {
       hint: S.tariffsHint,
       to: "/tariffs",
       action: "tariffs.manage",
-    },
-    {
-      done: setup.paymentDetails,
-      title: S.paymentDetails,
-      hint: S.paymentDetailsHint,
-      to: "/payment-details",
-      action: "org.paymentDetails.edit",
     },
     {
       done: setup.products,

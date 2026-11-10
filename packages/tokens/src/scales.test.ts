@@ -28,6 +28,7 @@ describe("типографика 09 §3", () => {
       "400": "Inter_400Regular",
       "500": "Inter_500Medium",
       "600": "Inter_600SemiBold",
+      "700": "Inter_700Bold",
     });
   });
 });
@@ -91,7 +92,12 @@ describe("движение 09 §6", () => {
       settle: 1200,
       chartFill: 300,
       dotIn: 180,
+      float: 4200,
+      floatOffset: 6,
     });
+    // Парение (цикл 14): медленно и чуть-чуть — не отвлекает от суммы.
+    expect(motion.float).toBeGreaterThanOrEqual(3000);
+    expect(motion.floatOffset).toBeLessThanOrEqual(8);
     // Картинки (цикл 10): 150–300 мс.
     for (const ms of [motion.chartFill, motion.dotIn]) {
       expect(ms).toBeGreaterThanOrEqual(150);

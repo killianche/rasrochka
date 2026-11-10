@@ -127,7 +127,7 @@ async function loginByUi(page) {
   await page.waitForSelector("#phone");
   await page.type("#phone", PHONE);
   await page.click("button[type=submit]");
-  const hint = await page.waitForSelector("xpath/.//p[contains(., 'Код для разработки')]", {
+  const hint = await page.waitForSelector("xpath/.//p[contains(., 'Код в демо')]", {
     timeout: 15_000,
   });
   const code = (await hint.evaluate((el) => el.textContent ?? "")).replace(/\D/g, "");

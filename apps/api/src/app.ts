@@ -42,15 +42,14 @@ import { buyerRoutes } from "./routes/buyer";
 import { clientDocumentRoutes } from "./routes/client-documents";
 import { clientRoutes } from "./routes/clients";
 import { contractRoutes } from "./routes/contracts";
+import { delinquencyRoutes } from "./routes/delinquency";
 import { fileRoutes } from "./routes/files";
-import { hardshipRoutes } from "./routes/hardship";
 import { healthRoutes } from "./routes/health";
 import { importRoutes } from "./routes/imports";
 import { legalRoutes } from "./routes/legal";
 import { meRoutes } from "./routes/me";
 import { operationRoutes } from "./routes/operations";
 import { orgRoutes } from "./routes/orgs";
-import { paymentDetailsRoutes } from "./routes/payment-details";
 import { paymentRoutes } from "./routes/payments";
 import { personRoutes } from "./routes/persons";
 import { photoLinkRoutes } from "./routes/photo-links";
@@ -167,7 +166,6 @@ export function buildApp({
       await v1.register(accountRoutes, { authenticate: requireAuth, db, config, provider });
       await v1.register(legalRoutes, { authenticate: requireAuth });
       await v1.register(buyerRoutes, { authenticate: requireAuth, config, storage: files });
-      await v1.register(paymentDetailsRoutes, { authenticate: requireAuth });
       await v1.register(staffRoutes, { authenticate: requireAuth });
       await v1.register(orgRoutes, { authenticate: requireAuth });
       await v1.register(personRoutes, { authenticate: requireAuth });
@@ -189,7 +187,6 @@ export function buildApp({
       const smsSender = sms === undefined ? createSmsSender(config, app.log) : sms;
       await v1.register(paymentRoutes, {
         authenticate: requireAuth,
-        storage: files,
         sms: smsSender,
       });
       await v1.register(operationRoutes, {
@@ -197,7 +194,7 @@ export function buildApp({
         storage: files,
         sms: smsSender,
       });
-      await v1.register(hardshipRoutes, { authenticate: requireAuth });
+      await v1.register(delinquencyRoutes, { authenticate: requireAuth });
       await v1.register(reminderRoutes, {
         authenticate: requireAuth,
         clientAppUrl: config.CLIENT_APP_URL ?? null,

@@ -36,7 +36,7 @@ export type ThemeName = "light" | "dark";
 
 const light: ColorTokens = {
   canvas: "#FFFFFF",
-  surface: "#F4F4F4",
+  surface: "#F7F7F7",
   surfacePressed: "#E2E2E7",
   sheet: "#FFFFFF",
   thumb: "#F4F4F4",

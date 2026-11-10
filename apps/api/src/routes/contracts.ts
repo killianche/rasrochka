@@ -80,7 +80,7 @@ import { IpWindow } from "../http/ip-window";
 import { staffOf } from "../http/staff";
 import { toDto } from "../tariffs/mapping";
 import { BEARER } from "./auth";
-import { toOrgHardship } from "./hardship";
+import { toOrgDelinquency } from "./delinquency";
 
 const errors = {
   400: errorResponseSchema,
@@ -296,10 +296,12 @@ function toCard(j: Json): ContractCard {
       actorName: str(e.actorName),
     })),
     operations: toOperations(j.operations),
-    hardship: toOrgHardship(j.hardship as Json | null),
+    delinquency: toOrgDelinquency(j.hardship as Json | null),
   };
 }
 
+// Отметка просрочки — из org_contract_hardship (0031): заявления «трудно платить»
+// оттуда больше не читаем (D-097).
 async function cardRaw(tx: DbTx, id: string): Promise<CardRaw> {
   const { rows } = await tx.execute<{
     card: Json | null;
@@ -505,6 +507,7 @@ export const contractRoutes: FastifyPluginAsyncZod<{
             totalKop: num(r.total_price),
             downKop: num(r.down_payment),
             remainingKop: num(r.remaining_total),
+            waivedKop: num(r.waived_total),
             termMonths: num(r.term_months),
             nextDueDate: r.next_due_date ? String(r.next_due_date).slice(0, 10) : null,
             overdueKop: num(r.overdue_amount),

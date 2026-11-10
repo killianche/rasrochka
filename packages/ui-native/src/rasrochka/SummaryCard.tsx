@@ -46,7 +46,7 @@ export function SummaryCard({ label, remainingKop, next, pending, note, style }:
           role="button"
           // Имя для диктора начинается с видимого текста (WCAG 2.5.3, разбор цикла 12, Б-3):
           // человек, который управляет голосом, говорит то, что видит.
-          accessibilityLabel={`${next.label}: ${next.text}, ${next.store}${next.onPress ? `. ${t.buyer.pay.title}` : ""}`}
+          accessibilityLabel={`${next.label}: ${next.text}, ${next.store}${next.onPress ? `. ${t.buyer.home.openContract}` : ""}`}
           style={({ pressed }) => ({
             marginTop: space.lg,
             minHeight: size.touch,

@@ -4,6 +4,7 @@
 // что сумма столбика). Состояние — в адресе: ?view=&from=&to=. Право —
 // today.forecast (владелец, управляющий, наблюдатель).
 import { formatRub } from "@rasrochka/core";
+import { rolesFor } from "@rasrochka/rules";
 import { formatDayMonth, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
@@ -42,7 +43,17 @@ export function validateForecastSearch(raw: Record<string, unknown>): ForecastSe
 
 export function ForecastPage() {
   const canForecast = useCan("today.forecast");
-  if (!canForecast) return <NoAccess section={sectionById("today")} />;
+  // Раздел «Сегодня» кассиру открыт — нет только прогноза: так и пишем.
+  if (!canForecast)
+    return (
+      <NoAccess
+        section={sectionById("today")}
+        reason={t.shell.noAccess.actionOnlyFor(
+          t.today.forecast.title,
+          t.domain.rolesDative(rolesFor("today.forecast")),
+        )}
+      />
+    );
   return <Forecast />;
 }
 
@@ -135,7 +146,7 @@ function PeriodRows({ from, to, label }: { from: string; to: string; label: stri
   const list = q.data;
   if (list.items.length === 0) {
     return (
-      <StateCard icon={CalendarRange} title={F.periodEmpty(label)}>
+      <StateCard icon={CalendarRange} art="calendar" title={F.periodEmpty(label)}>
         <p>{F.note}</p>
       </StateCard>
     );

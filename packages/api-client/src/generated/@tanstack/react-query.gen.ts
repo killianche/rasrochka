@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { acceptInvite, acceptMyLegal, acceptPayment, activateContract, addClientDocument, addProductPhoto, adminAudit, adminGetOrg, adminGetPerson, adminListOrgs, adminOverview, adminPeopleSearch, adminReviewOrg, applyImport, archiveProduct, bulkProducts, cancelContract, checkPayoffCertificate, claimPayment, clearClientStop, confirmMyContract, createClient, createContractDraft, createPhotoLink, createProduct, createTariff, decidePaymentClaim, declineInvite, declineOrgHardship, deleteClientDocument, deleteMyAccount, deleteProductPhoto, demoLogin, disableStaff, disputeMyContract, earlyPayoffContract, exportCashMonth, exportProducts, forgiveContractDebt, getAccountDeletion, getCashDay, getClient, getCollections, getContract, getContractDocumentFile, getContractDocumentLink, getContractReminder, getFile, getForecastRows, getHealth, getIdentity, getImport, getMe, getMyContract, getMyContractDocumentLink, getMyLegal, getPaymentDetails, getPaymentEvidence, getProduct, getTariff, getToday, importErrorsFile, inviteStaff, issueMyPayoffCertificate, issuePayoffCertificate, linkClient, listClientDocuments, listClients, listContractPayments, listContracts, listImports, listMyContracts, listMyInvites, listMyMarks, listMyPayments, listOrgHardship, listOrgMembers, listProducts, listStaff, listTariffProducts, listTariffs, logContractReminder, logout, lookupPerson, lookupProducts, mapImport, markContractGoodsInspected, type Options, orderProductPhotos, photoLinkInfo, photoLinkUpload, previewContractOperation, productsTemplate, quoteTariff, refreshSession, registerDevice, registerOrg, removeContractGuarantor, requestMyHardship, resolvePaymentRejection, resolveSimilarPayment, restoreProduct, restructureContract, returnContractGoods, revealClientPassport, reversePayment, revokePhotoLink, revokeStaffInvite, secondStepDemoCode, setClientStop, setContractDelinquency, setContractGuarantor, setPaymentDetails, setStaffRole, setTariffProducts, signContractOnPaper, startAccountDeletion, startContractConfirm, startContractSigning, startOtp, switchOrg, undoImport, updateClientNote, updateContractDraft, updateProduct, updateTariff, uploadImport, verifyContractConfirm, verifyIdentity, verifyOtp, verifySecondStep, viewClientDocument } from '../sdk.gen';
-import type { AcceptInviteData, AcceptInviteError, AcceptInviteResponse, AcceptMyLegalData, AcceptMyLegalError, AcceptMyLegalResponse, AcceptPaymentData, AcceptPaymentError, AcceptPaymentResponse, ActivateContractData, ActivateContractError, ActivateContractResponse, AddClientDocumentData, AddClientDocumentError, AddClientDocumentResponse, AddProductPhotoData, AddProductPhotoError, AddProductPhotoResponse, AdminAuditData, AdminAuditError, AdminAuditResponse, AdminGetOrgData, AdminGetOrgError, AdminGetOrgResponse, AdminGetPersonData, AdminGetPersonError, AdminGetPersonResponse, AdminListOrgsData, AdminListOrgsError, AdminListOrgsResponse, AdminOverviewData, AdminOverviewError, AdminOverviewResponse, AdminPeopleSearchData, AdminPeopleSearchError, AdminPeopleSearchResponse, AdminReviewOrgData, AdminReviewOrgError, AdminReviewOrgResponse, ApplyImportData, ApplyImportError, ApplyImportResponse, ArchiveProductData, ArchiveProductError, ArchiveProductResponse, BulkProductsData, BulkProductsError, BulkProductsResponse, CancelContractData, CancelContractError, CancelContractResponse, CheckPayoffCertificateData, CheckPayoffCertificateError, CheckPayoffCertificateResponse, ClaimPaymentData, ClaimPaymentError, ClaimPaymentResponse, ClearClientStopData, ClearClientStopError, ClearClientStopResponse, ConfirmMyContractData, ConfirmMyContractError, ConfirmMyContractResponse, CreateClientData, CreateClientError, CreateClientResponse, CreateContractDraftData, CreateContractDraftError, CreateContractDraftResponse, CreatePhotoLinkData, CreatePhotoLinkError, CreatePhotoLinkResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateTariffData, CreateTariffError, CreateTariffResponse, DecidePaymentClaimData, DecidePaymentClaimError, DecidePaymentClaimResponse, DeclineInviteData, DeclineInviteError, DeclineInviteResponse, DeclineOrgHardshipData, DeclineOrgHardshipError, DeclineOrgHardshipResponse, DeleteClientDocumentData, DeleteClientDocumentError, DeleteClientDocumentResponse, DeleteMyAccountData, DeleteMyAccountError, DeleteMyAccountResponse, DeleteProductPhotoData, DeleteProductPhotoError, DeleteProductPhotoResponse, DemoLoginData, DemoLoginError, DemoLoginResponse, DisableStaffData, DisableStaffError, DisableStaffResponse, DisputeMyContractData, DisputeMyContractError, DisputeMyContractResponse, EarlyPayoffContractData, EarlyPayoffContractError, EarlyPayoffContractResponse, ExportCashMonthData, ExportCashMonthError, ExportCashMonthResponse, ExportProductsData, ExportProductsError, ExportProductsResponse, ForgiveContractDebtData, ForgiveContractDebtError, ForgiveContractDebtResponse, GetAccountDeletionData, GetAccountDeletionError, GetAccountDeletionResponse, GetCashDayData, GetCashDayError, GetCashDayResponse, GetClientData, GetClientError, GetClientResponse, GetCollectionsData, GetCollectionsError, GetCollectionsResponse, GetContractData, GetContractDocumentFileData, GetContractDocumentLinkData, GetContractDocumentLinkError, GetContractDocumentLinkResponse, GetContractError, GetContractReminderData, GetContractReminderError, GetContractReminderResponse, GetContractResponse, GetFileData, GetForecastRowsData, GetForecastRowsError, GetForecastRowsResponse, GetHealthData, GetHealthError, GetHealthResponse, GetIdentityData, GetIdentityError, GetIdentityResponse, GetImportData, GetImportError, GetImportResponse, GetMeData, GetMeError, GetMeResponse, GetMyContractData, GetMyContractDocumentLinkData, GetMyContractDocumentLinkError, GetMyContractDocumentLinkResponse, GetMyContractError, GetMyContractResponse, GetMyLegalData, GetMyLegalError, GetMyLegalResponse, GetPaymentDetailsData, GetPaymentDetailsError, GetPaymentDetailsResponse, GetPaymentEvidenceData, GetPaymentEvidenceError, GetProductData, GetProductError, GetProductResponse, GetTariffData, GetTariffError, GetTariffResponse, GetTodayData, GetTodayError, GetTodayResponse, ImportErrorsFileData, ImportErrorsFileError, ImportErrorsFileResponse, InviteStaffData, InviteStaffError, InviteStaffResponse, IssueMyPayoffCertificateData, IssueMyPayoffCertificateError, IssueMyPayoffCertificateResponse, IssuePayoffCertificateData, IssuePayoffCertificateError, IssuePayoffCertificateResponse, LinkClientData, LinkClientError, LinkClientResponse, ListClientDocumentsData, ListClientDocumentsError, ListClientDocumentsResponse, ListClientsData, ListClientsError, ListClientsResponse, ListContractPaymentsData, ListContractPaymentsError, ListContractPaymentsResponse, ListContractsData, ListContractsError, ListContractsResponse, ListImportsData, ListImportsError, ListImportsResponse, ListMyContractsData, ListMyContractsError, ListMyContractsResponse, ListMyInvitesData, ListMyInvitesError, ListMyInvitesResponse, ListMyMarksData, ListMyMarksError, ListMyMarksResponse, ListMyPaymentsData, ListMyPaymentsError, ListMyPaymentsResponse, ListOrgHardshipData, ListOrgHardshipError, ListOrgHardshipResponse, ListOrgMembersData, ListOrgMembersError, ListOrgMembersResponse, ListProductsData, ListProductsError, ListProductsResponse, ListStaffData, ListStaffError, ListStaffResponse, ListTariffProductsData, ListTariffProductsError, ListTariffProductsResponse, ListTariffsData, ListTariffsError, ListTariffsResponse, LogContractReminderData, LogContractReminderError, LogContractReminderResponse, LogoutData, LogoutError, LogoutResponse, LookupPersonData, LookupPersonError, LookupPersonResponse, LookupProductsData, LookupProductsError, LookupProductsResponse, MapImportData, MapImportError, MapImportResponse, MarkContractGoodsInspectedData, MarkContractGoodsInspectedError, MarkContractGoodsInspectedResponse, OrderProductPhotosData, OrderProductPhotosError, OrderProductPhotosResponse, PhotoLinkInfoData, PhotoLinkInfoError, PhotoLinkInfoResponse, PhotoLinkUploadData, PhotoLinkUploadError, PhotoLinkUploadResponse, PreviewContractOperationData, PreviewContractOperationError, PreviewContractOperationResponse, ProductsTemplateData, ProductsTemplateError, ProductsTemplateResponse, QuoteTariffData, QuoteTariffError, QuoteTariffResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RegisterDeviceData, RegisterDeviceError, RegisterDeviceResponse, RegisterOrgData, RegisterOrgError, RegisterOrgResponse, RemoveContractGuarantorData, RemoveContractGuarantorError, RemoveContractGuarantorResponse, RequestMyHardshipData, RequestMyHardshipError, RequestMyHardshipResponse, ResolvePaymentRejectionData, ResolvePaymentRejectionError, ResolvePaymentRejectionResponse, ResolveSimilarPaymentData, ResolveSimilarPaymentError, ResolveSimilarPaymentResponse, RestoreProductData, RestoreProductError, RestoreProductResponse, RestructureContractData, RestructureContractError, RestructureContractResponse, ReturnContractGoodsData, ReturnContractGoodsError, ReturnContractGoodsResponse, RevealClientPassportData, RevealClientPassportError, RevealClientPassportResponse, ReversePaymentData, ReversePaymentError, ReversePaymentResponse, RevokePhotoLinkData, RevokePhotoLinkError, RevokePhotoLinkResponse, RevokeStaffInviteData, RevokeStaffInviteError, RevokeStaffInviteResponse, SecondStepDemoCodeData, SecondStepDemoCodeError, SecondStepDemoCodeResponse, SetClientStopData, SetClientStopError, SetClientStopResponse, SetContractDelinquencyData, SetContractDelinquencyError, SetContractDelinquencyResponse, SetContractGuarantorData, SetContractGuarantorError, SetContractGuarantorResponse, SetPaymentDetailsData, SetPaymentDetailsError, SetPaymentDetailsResponse, SetStaffRoleData, SetStaffRoleError, SetStaffRoleResponse, SetTariffProductsData, SetTariffProductsError, SetTariffProductsResponse, SignContractOnPaperData, SignContractOnPaperError, SignContractOnPaperResponse, StartAccountDeletionData, StartAccountDeletionError, StartAccountDeletionResponse, StartContractConfirmData, StartContractConfirmError, StartContractConfirmResponse, StartContractSigningData, StartContractSigningError, StartContractSigningResponse, StartOtpData, StartOtpError, StartOtpResponse, SwitchOrgData, SwitchOrgError, SwitchOrgResponse, UndoImportData, UndoImportError, UndoImportResponse, UpdateClientNoteData, UpdateClientNoteError, UpdateClientNoteResponse, UpdateContractDraftData, UpdateContractDraftError, UpdateContractDraftResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateTariffData, UpdateTariffError, UpdateTariffResponse, UploadImportData, UploadImportError, UploadImportResponse, VerifyContractConfirmData, VerifyContractConfirmError, VerifyContractConfirmResponse, VerifyIdentityData, VerifyIdentityError, VerifyIdentityResponse, VerifyOtpData, VerifyOtpError, VerifyOtpResponse, VerifySecondStepData, VerifySecondStepError, VerifySecondStepResponse, ViewClientDocumentData, ViewClientDocumentError } from '../types.gen';
+import { acceptInvite, acceptMyLegal, acceptPayment, activateContract, addClientDocument, addProductPhoto, adminAudit, adminGetOrg, adminGetPerson, adminListOrgs, adminOverview, adminPeopleSearch, adminReviewOrg, applyImport, archiveProduct, bulkProducts, cancelContract, checkPayoffCertificate, clearClientStop, confirmMyContract, createClient, createContractDraft, createPhotoLink, createProduct, createTariff, declineInvite, deleteClientDocument, deleteMyAccount, deleteProductPhoto, demoLogin, disableStaff, disputeMyContract, earlyPayoffContract, exportCashMonth, exportProducts, forgiveContractDebt, getAccountDeletion, getCashDay, getClient, getCollections, getContract, getContractDocumentFile, getContractDocumentLink, getContractReminder, getFile, getForecastRows, getHealth, getIdentity, getImport, getMe, getMyContract, getMyContractDocumentLink, getMyLegal, getProduct, getTariff, getToday, importErrorsFile, inviteStaff, issueMyPayoffCertificate, issuePayoffCertificate, linkClient, listClientDocuments, listClients, listContractPayments, listContracts, listImports, listMyContracts, listMyInvites, listMyMarks, listMyPayments, listOrgMembers, listProducts, listStaff, listTariffProducts, listTariffs, logContractReminder, logout, lookupPerson, lookupProducts, mapImport, markContractGoodsInspected, type Options, orderProductPhotos, photoLinkInfo, photoLinkUpload, previewContractOperation, productsTemplate, quoteTariff, refreshSession, registerDevice, registerOrg, removeContractGuarantor, resolvePaymentRejection, resolveSimilarPayment, restoreProduct, returnContractGoods, revealClientPassport, reversePayment, revokePhotoLink, revokeStaffInvite, secondStepDemoCode, setClientStop, setContractDelinquency, setContractGuarantor, setStaffRole, setTariffProducts, signContractOnPaper, startAccountDeletion, startContractConfirm, startContractSigning, startOtp, switchOrg, undoImport, updateClientNote, updateContractDraft, updateProduct, updateTariff, uploadImport, verifyContractConfirm, verifyIdentity, verifyOtp, verifySecondStep, viewClientDocument } from '../sdk.gen';
+import type { AcceptInviteData, AcceptInviteError, AcceptInviteResponse, AcceptMyLegalData, AcceptMyLegalError, AcceptMyLegalResponse, AcceptPaymentData, AcceptPaymentError, AcceptPaymentResponse, ActivateContractData, ActivateContractError, ActivateContractResponse, AddClientDocumentData, AddClientDocumentError, AddClientDocumentResponse, AddProductPhotoData, AddProductPhotoError, AddProductPhotoResponse, AdminAuditData, AdminAuditError, AdminAuditResponse, AdminGetOrgData, AdminGetOrgError, AdminGetOrgResponse, AdminGetPersonData, AdminGetPersonError, AdminGetPersonResponse, AdminListOrgsData, AdminListOrgsError, AdminListOrgsResponse, AdminOverviewData, AdminOverviewError, AdminOverviewResponse, AdminPeopleSearchData, AdminPeopleSearchError, AdminPeopleSearchResponse, AdminReviewOrgData, AdminReviewOrgError, AdminReviewOrgResponse, ApplyImportData, ApplyImportError, ApplyImportResponse, ArchiveProductData, ArchiveProductError, ArchiveProductResponse, BulkProductsData, BulkProductsError, BulkProductsResponse, CancelContractData, CancelContractError, CancelContractResponse, CheckPayoffCertificateData, CheckPayoffCertificateError, CheckPayoffCertificateResponse, ClearClientStopData, ClearClientStopError, ClearClientStopResponse, ConfirmMyContractData, ConfirmMyContractError, ConfirmMyContractResponse, CreateClientData, CreateClientError, CreateClientResponse, CreateContractDraftData, CreateContractDraftError, CreateContractDraftResponse, CreatePhotoLinkData, CreatePhotoLinkError, CreatePhotoLinkResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateTariffData, CreateTariffError, CreateTariffResponse, DeclineInviteData, DeclineInviteError, DeclineInviteResponse, DeleteClientDocumentData, DeleteClientDocumentError, DeleteClientDocumentResponse, DeleteMyAccountData, DeleteMyAccountError, DeleteMyAccountResponse, DeleteProductPhotoData, DeleteProductPhotoError, DeleteProductPhotoResponse, DemoLoginData, DemoLoginError, DemoLoginResponse, DisableStaffData, DisableStaffError, DisableStaffResponse, DisputeMyContractData, DisputeMyContractError, DisputeMyContractResponse, EarlyPayoffContractData, EarlyPayoffContractError, EarlyPayoffContractResponse, ExportCashMonthData, ExportCashMonthError, ExportCashMonthResponse, ExportProductsData, ExportProductsError, ExportProductsResponse, ForgiveContractDebtData, ForgiveContractDebtError, ForgiveContractDebtResponse, GetAccountDeletionData, GetAccountDeletionError, GetAccountDeletionResponse, GetCashDayData, GetCashDayError, GetCashDayResponse, GetClientData, GetClientError, GetClientResponse, GetCollectionsData, GetCollectionsError, GetCollectionsResponse, GetContractData, GetContractDocumentFileData, GetContractDocumentLinkData, GetContractDocumentLinkError, GetContractDocumentLinkResponse, GetContractError, GetContractReminderData, GetContractReminderError, GetContractReminderResponse, GetContractResponse, GetFileData, GetForecastRowsData, GetForecastRowsError, GetForecastRowsResponse, GetHealthData, GetHealthError, GetHealthResponse, GetIdentityData, GetIdentityError, GetIdentityResponse, GetImportData, GetImportError, GetImportResponse, GetMeData, GetMeError, GetMeResponse, GetMyContractData, GetMyContractDocumentLinkData, GetMyContractDocumentLinkError, GetMyContractDocumentLinkResponse, GetMyContractError, GetMyContractResponse, GetMyLegalData, GetMyLegalError, GetMyLegalResponse, GetProductData, GetProductError, GetProductResponse, GetTariffData, GetTariffError, GetTariffResponse, GetTodayData, GetTodayError, GetTodayResponse, ImportErrorsFileData, ImportErrorsFileError, ImportErrorsFileResponse, InviteStaffData, InviteStaffError, InviteStaffResponse, IssueMyPayoffCertificateData, IssueMyPayoffCertificateError, IssueMyPayoffCertificateResponse, IssuePayoffCertificateData, IssuePayoffCertificateError, IssuePayoffCertificateResponse, LinkClientData, LinkClientError, LinkClientResponse, ListClientDocumentsData, ListClientDocumentsError, ListClientDocumentsResponse, ListClientsData, ListClientsError, ListClientsResponse, ListContractPaymentsData, ListContractPaymentsError, ListContractPaymentsResponse, ListContractsData, ListContractsError, ListContractsResponse, ListImportsData, ListImportsError, ListImportsResponse, ListMyContractsData, ListMyContractsError, ListMyContractsResponse, ListMyInvitesData, ListMyInvitesError, ListMyInvitesResponse, ListMyMarksData, ListMyMarksError, ListMyMarksResponse, ListMyPaymentsData, ListMyPaymentsError, ListMyPaymentsResponse, ListOrgMembersData, ListOrgMembersError, ListOrgMembersResponse, ListProductsData, ListProductsError, ListProductsResponse, ListStaffData, ListStaffError, ListStaffResponse, ListTariffProductsData, ListTariffProductsError, ListTariffProductsResponse, ListTariffsData, ListTariffsError, ListTariffsResponse, LogContractReminderData, LogContractReminderError, LogContractReminderResponse, LogoutData, LogoutError, LogoutResponse, LookupPersonData, LookupPersonError, LookupPersonResponse, LookupProductsData, LookupProductsError, LookupProductsResponse, MapImportData, MapImportError, MapImportResponse, MarkContractGoodsInspectedData, MarkContractGoodsInspectedError, MarkContractGoodsInspectedResponse, OrderProductPhotosData, OrderProductPhotosError, OrderProductPhotosResponse, PhotoLinkInfoData, PhotoLinkInfoError, PhotoLinkInfoResponse, PhotoLinkUploadData, PhotoLinkUploadError, PhotoLinkUploadResponse, PreviewContractOperationData, PreviewContractOperationError, PreviewContractOperationResponse, ProductsTemplateData, ProductsTemplateError, ProductsTemplateResponse, QuoteTariffData, QuoteTariffError, QuoteTariffResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RegisterDeviceData, RegisterDeviceError, RegisterDeviceResponse, RegisterOrgData, RegisterOrgError, RegisterOrgResponse, RemoveContractGuarantorData, RemoveContractGuarantorError, RemoveContractGuarantorResponse, ResolvePaymentRejectionData, ResolvePaymentRejectionError, ResolvePaymentRejectionResponse, ResolveSimilarPaymentData, ResolveSimilarPaymentError, ResolveSimilarPaymentResponse, RestoreProductData, RestoreProductError, RestoreProductResponse, ReturnContractGoodsData, ReturnContractGoodsError, ReturnContractGoodsResponse, RevealClientPassportData, RevealClientPassportError, RevealClientPassportResponse, ReversePaymentData, ReversePaymentError, ReversePaymentResponse, RevokePhotoLinkData, RevokePhotoLinkError, RevokePhotoLinkResponse, RevokeStaffInviteData, RevokeStaffInviteError, RevokeStaffInviteResponse, SecondStepDemoCodeData, SecondStepDemoCodeError, SecondStepDemoCodeResponse, SetClientStopData, SetClientStopError, SetClientStopResponse, SetContractDelinquencyData, SetContractDelinquencyError, SetContractDelinquencyResponse, SetContractGuarantorData, SetContractGuarantorError, SetContractGuarantorResponse, SetStaffRoleData, SetStaffRoleError, SetStaffRoleResponse, SetTariffProductsData, SetTariffProductsError, SetTariffProductsResponse, SignContractOnPaperData, SignContractOnPaperError, SignContractOnPaperResponse, StartAccountDeletionData, StartAccountDeletionError, StartAccountDeletionResponse, StartContractConfirmData, StartContractConfirmError, StartContractConfirmResponse, StartContractSigningData, StartContractSigningError, StartContractSigningResponse, StartOtpData, StartOtpError, StartOtpResponse, SwitchOrgData, SwitchOrgError, SwitchOrgResponse, UndoImportData, UndoImportError, UndoImportResponse, UpdateClientNoteData, UpdateClientNoteError, UpdateClientNoteResponse, UpdateContractDraftData, UpdateContractDraftError, UpdateContractDraftResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateTariffData, UpdateTariffError, UpdateTariffResponse, UploadImportData, UploadImportError, UploadImportResponse, VerifyContractConfirmData, VerifyContractConfirmError, VerifyContractConfirmResponse, VerifyIdentityData, VerifyIdentityError, VerifyIdentityResponse, VerifyOtpData, VerifyOtpError, VerifyOtpResponse, VerifySecondStepData, VerifySecondStepError, VerifySecondStepResponse, ViewClientDocumentData, ViewClientDocumentError } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -576,7 +576,7 @@ export const listMyMarksOptions = (options?: Options<ListMyMarksData>) => queryO
 export const getMyContractQueryKey = (options: Options<GetMyContractData>) => createQueryKey('getMyContract', options);
 
 /**
- * Договор покупателя: товары, магазин и реквизиты, график, платежи, PDF
+ * Договор покупателя: товары, магазин, график, принятые платежи, PDF
  */
 export const getMyContractOptions = (options: Options<GetMyContractData>) => queryOptions<GetMyContractResponse, GetMyContractError, GetMyContractResponse, ReturnType<typeof getMyContractQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -663,7 +663,7 @@ export const issueMyPayoffCertificateMutation = (options?: Partial<Options<Issue
 export const listMyPaymentsQueryKey = (options?: Options<ListMyPaymentsData>) => createQueryKey('listMyPayments', options);
 
 /**
- * «Платежи»: просроченные, сегодня, ближайшие дни и история по всем магазинам
+ * «Платежи»: просроченные, сегодня, ближайшие дни и история принятых платежей по всем магазинам
  */
 export const listMyPaymentsOptions = (options?: Options<ListMyPaymentsData>) => queryOptions<ListMyPaymentsResponse, ListMyPaymentsError, ListMyPaymentsResponse, ReturnType<typeof listMyPaymentsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -677,41 +677,6 @@ export const listMyPaymentsOptions = (options?: Options<ListMyPaymentsData>) => 
     },
     queryKey: listMyPaymentsQueryKey(options)
 });
-
-export const getPaymentDetailsQueryKey = (options?: Options<GetPaymentDetailsData>) => createQueryKey('getPaymentDetails', options);
-
-/**
- * Реквизиты для оплаты, которые видит покупатель в «Как оплатить»
- */
-export const getPaymentDetailsOptions = (options?: Options<GetPaymentDetailsData>) => queryOptions<GetPaymentDetailsResponse, GetPaymentDetailsError, GetPaymentDetailsResponse, ReturnType<typeof getPaymentDetailsQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await getPaymentDetails({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: getPaymentDetailsQueryKey(options)
-});
-
-/**
- * Изменить реквизиты для оплаты (владелец); правка — в аудит
- */
-export const setPaymentDetailsMutation = (options?: Partial<Options<SetPaymentDetailsData>>): UseMutationOptions<SetPaymentDetailsResponse, SetPaymentDetailsError, Options<SetPaymentDetailsData>> => {
-    const mutationOptions: UseMutationOptions<SetPaymentDetailsResponse, SetPaymentDetailsError, Options<SetPaymentDetailsData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await setPaymentDetails({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
 
 export const listStaffQueryKey = (options?: Options<ListStaffData>) => createQueryKey('listStaff', options);
 
@@ -1660,41 +1625,6 @@ export const resolvePaymentRejectionMutation = (options?: Partial<Options<Resolv
     return mutationOptions;
 };
 
-/**
- * «Клиент сообщил об оплате»: подтвердить (разнесение, чек) или «не нашёл» с причиной
- */
-export const decidePaymentClaimMutation = (options?: Partial<Options<DecidePaymentClaimData>>): UseMutationOptions<DecidePaymentClaimResponse, DecidePaymentClaimError, Options<DecidePaymentClaimData>> => {
-    const mutationOptions: UseMutationOptions<DecidePaymentClaimResponse, DecidePaymentClaimError, Options<DecidePaymentClaimData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await decidePaymentClaim({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-export const getPaymentEvidenceQueryKey = (options: Options<GetPaymentEvidenceData>) => createQueryKey('getPaymentEvidence', options);
-
-/**
- * Скриншот перевода, который прислал покупатель
- */
-export const getPaymentEvidenceOptions = (options: Options<GetPaymentEvidenceData>) => queryOptions<unknown, GetPaymentEvidenceError, unknown, ReturnType<typeof getPaymentEvidenceQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await getPaymentEvidence({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: getPaymentEvidenceQueryKey(options)
-});
-
 export const listOrgMembersQueryKey = (options?: Options<ListOrgMembersData>) => createQueryKey('listOrgMembers', options);
 
 /**
@@ -1716,7 +1646,7 @@ export const listOrgMembersOptions = (options?: Options<ListOrgMembersData>) => 
 export const getTodayQueryKey = (options?: Options<GetTodayData>) => createQueryKey('getToday', options);
 
 /**
- * «Сегодня»: сообщили об оплате, просрочка, ждём сегодня, итог дня
+ * «Сегодня»: просрочка, ждём сегодня, итог дня
  */
 export const getTodayOptions = (options?: Options<GetTodayData>) => queryOptions<GetTodayResponse, GetTodayError, GetTodayResponse, ReturnType<typeof getTodayQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -1804,28 +1734,9 @@ export const exportCashMonthOptions = (options: Options<ExportCashMonthData>) =>
 });
 
 /**
- * Покупатель: «я оплатил» переводом, со скриншотом; магазин подтвердит или отклонит
+ * «Было / станет» для досрочки, прощения, возврата: считает ядро, ничего не пишет
  *
- * Обязателен заголовок Idempotency-Key (UUID, один на отправку).
- */
-export const claimPaymentMutation = (options?: Partial<Options<ClaimPaymentData>>): UseMutationOptions<ClaimPaymentResponse, ClaimPaymentError, Options<ClaimPaymentData>> => {
-    const mutationOptions: UseMutationOptions<ClaimPaymentResponse, ClaimPaymentError, Options<ClaimPaymentData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await claimPayment({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-/**
- * «Было / станет» для досрочки, отсрочки, прощения, возврата: считает ядро, ничего не пишет
- *
- * Право на сам вид операции — по правилам (contracts.earlyPayoff, contracts.restructure, contracts.forgive, contracts.return; скидка — contracts.discount): иначе 403.
+ * Право на сам вид операции — по правилам (contracts.earlyPayoff, contracts.forgive, contracts.return; скидка — contracts.discount): иначе 403.
  */
 export const previewContractOperationMutation = (options?: Partial<Options<PreviewContractOperationData>>): UseMutationOptions<PreviewContractOperationResponse, PreviewContractOperationError, Options<PreviewContractOperationData>> => {
     const mutationOptions: UseMutationOptions<PreviewContractOperationResponse, PreviewContractOperationError, Options<PreviewContractOperationData>> = {
@@ -1850,25 +1761,6 @@ export const earlyPayoffContractMutation = (options?: Partial<Options<EarlyPayof
     const mutationOptions: UseMutationOptions<EarlyPayoffContractResponse, EarlyPayoffContractError, Options<EarlyPayoffContractData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await earlyPayoffContract({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-/**
- * Отсрочка: новый график, сумма долга та же
- *
- * Обязателен заголовок Idempotency-Key (UUID, один на экран операции): повтор — тот же ответ (replay: true). expectedRemainingKop — остаток из предпросмотра: изменился — 409 operation.changed.
- */
-export const restructureContractMutation = (options?: Partial<Options<RestructureContractData>>): UseMutationOptions<RestructureContractResponse, RestructureContractError, Options<RestructureContractData>> => {
-    const mutationOptions: UseMutationOptions<RestructureContractResponse, RestructureContractError, Options<RestructureContractData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await restructureContract({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1918,65 +1810,9 @@ export const returnContractGoodsMutation = (options?: Partial<Options<ReturnCont
 };
 
 /**
- * «Мне сейчас трудно платить»: заявление магазину об отсрочке; сумма долга не меняется
- *
- * Обязателен заголовок Idempotency-Key (UUID): повтор — тот же ответ (replay: true). Одно открытое заявление на договор (409), не больше HARDSHIP.perContractWindow за окно (429).
- */
-export const requestMyHardshipMutation = (options?: Partial<Options<RequestMyHardshipData>>): UseMutationOptions<RequestMyHardshipResponse, RequestMyHardshipError, Options<RequestMyHardshipData>> => {
-    const mutationOptions: UseMutationOptions<RequestMyHardshipResponse, RequestMyHardshipError, Options<RequestMyHardshipData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await requestMyHardship({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-export const listOrgHardshipQueryKey = (options?: Options<ListOrgHardshipData>) => createQueryKey('listOrgHardship', options);
-
-/**
- * «Просят отсрочку»: открытые заявления покупателей, суммы и счётчики
- */
-export const listOrgHardshipOptions = (options?: Options<ListOrgHardshipData>) => queryOptions<ListOrgHardshipResponse, ListOrgHardshipError, ListOrgHardshipResponse, ReturnType<typeof listOrgHardshipQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await listOrgHardship({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: listOrgHardshipQueryKey(options)
-});
-
-/**
- * Отказать в отсрочке с причиной — покупатель увидит ответ в приложении
- *
- * Обязателен заголовок Idempotency-Key (UUID). Дать отсрочку — POST /org/contracts/:id/restructure: заявление закроется само.
- */
-export const declineOrgHardshipMutation = (options?: Partial<Options<DeclineOrgHardshipData>>): UseMutationOptions<DeclineOrgHardshipResponse, DeclineOrgHardshipError, Options<DeclineOrgHardshipData>> => {
-    const mutationOptions: UseMutationOptions<DeclineOrgHardshipResponse, DeclineOrgHardshipError, Options<DeclineOrgHardshipData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await declineOrgHardship({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-/**
  * Отметка просрочки «трудности / форс-мажор / злостная» или снятие (none) — с обязательной причиной
  *
- * Обязателен заголовок Idempotency-Key (UUID). Вид — по правам роли (DELINQUENCY.action), не раньше DELINQUENCY.minOverdueDays; «злостная» — не при открытом заявлении «трудно платить».
+ * Обязателен заголовок Idempotency-Key (UUID). Вид — по правам роли (DELINQUENCY.action), не раньше DELINQUENCY.minOverdueDays.
  */
 export const setContractDelinquencyMutation = (options?: Partial<Options<SetContractDelinquencyData>>): UseMutationOptions<SetContractDelinquencyResponse, SetContractDelinquencyError, Options<SetContractDelinquencyData>> => {
     const mutationOptions: UseMutationOptions<SetContractDelinquencyResponse, SetContractDelinquencyError, Options<SetContractDelinquencyData>> = {

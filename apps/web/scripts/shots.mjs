@@ -65,7 +65,7 @@ try {
   const shown = await page.$eval("#phone", (el) => el.value);
   log("в поле:", shown);
   await page.click("button[type=submit]");
-  const hint = await page.waitForSelector("xpath/.//p[contains(., 'Код для разработки')]", {
+  const hint = await page.waitForSelector("xpath/.//p[contains(., 'Код в демо')]", {
     timeout: 10_000,
   });
   const devCode = (await hint.evaluate((el) => el.textContent ?? "")).replace(/\D/g, "");

@@ -8,7 +8,7 @@ describe("safeInternalPath", () => {
   it("внутренние пути проходят как есть", () => {
     for (const p of [
       "/contracts",
-      "/contracts/0190a000-0000-7000-8000-0000000000d1/change/restructure",
+      "/contracts/0190a000-0000-7000-8000-0000000000d1/change/forgive",
       "/contracts/new?client=0190a000-0000-7000-8000-0000000000d1",
       "/clients?letter=V",
       "/contract/{contract:А-000008}",

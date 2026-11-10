@@ -76,11 +76,13 @@ export type StatusPillProps = (
 ) & {
   /** Подпись точнее статуса: «Просрочка 3 дня», «Оплачено 3 000 из 7 100». */
   label?: string;
+  /** Для читалки, если на экране подпись короткая («40 дн.» → «Просрочка · 40 дней»). */
+  accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 };
 
 export function StatusPill(props: StatusPillProps) {
-  const { label, style } = props;
+  const { label, accessibilityLabel, style } = props;
   const kind = props.kind ?? "schedule";
   const look = lookOf(kind, props.status as never);
   return (
@@ -88,6 +90,7 @@ export function StatusPill(props: StatusPillProps) {
       <Pill
         look={look}
         label={label ?? look.label}
+        spoken={accessibilityLabel}
         testID={`status-${props.status}`}
         style={style}
       />
@@ -130,11 +133,14 @@ export interface PillLook {
 export function Pill({
   look,
   label,
+  spoken,
   testID,
   style,
 }: {
   look: PillLook;
   label: string;
+  /** Подпись для читалки, если отличается от экранной. */
+  spoken?: string;
   testID?: string;
   style?: StyleProp<ViewStyle>;
 }) {
@@ -143,7 +149,7 @@ export function Pill({
     <View
       // Для читалки пилюля — один элемент; суммы в подписи словами.
       accessible
-      aria-label={speakable(label)}
+      aria-label={speakable(spoken ?? label)}
       testID={testID}
       style={[
         {

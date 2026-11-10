@@ -47,6 +47,10 @@ export const staff = {
   until: (date: string) => `до ${date}`,
   revoke: "Отозвать",
   changeRole: "Роль",
+  /** Пункт меню «⋯» строки сотрудника (цикл 15): роль меняется в листе снизу. */
+  changeRoleAction: "Сменить роль",
+  /** Заголовок листа: «Роль: Тимур А.». */
+  roleSheetTitle: (name: string) => `Роль: ${name}`,
   roleSaved: "Роль изменена",
   ownerFixed: "Владельца меняет только поддержка платформы",
   disable: "Отключить доступ",

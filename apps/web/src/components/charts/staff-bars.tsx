@@ -25,9 +25,10 @@ export function StaffBars({
       {list.map((r, i) => (
         // Имя может повториться или отсутствовать — ключ по месту в списке.
         <li key={`${i}-${r.name}`} className="flex flex-col gap-xxs" aria-hidden="true">
-          <div className="flex items-baseline justify-between gap-md">
+          {/* Узкое окно (зум 200 %) — сумма переносится под имя, а не раздвигает экран. */}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-md">
             <span className="min-w-0 truncate text-small">{name(r.name)}</span>
-            <span className="shrink-0 text-small text-mute tabular">
+            <span className="text-small text-mute tabular">
               {`${formatRub(BigInt(r.amountKop))} · ${t.cash.payments(r.count)}`}
             </span>
           </div>

@@ -22,7 +22,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 export function AdminAuditPage() {
   const search = useSearch({ strict: false }) as { orgId?: string; action?: string };
   const orgId = search.orgId && UUID.test(search.orgId) ? search.orgId : null;
-  // Вид действия (разбор цикла 8, П-6): начало кода — «admin.», «hardship.»…
+  // Вид действия (разбор цикла 8, П-6): начало кода — «admin.», «contract.»…
   const action = search.action && search.action in t.admin.audit.kinds ? search.action : null;
   const navigate = useNavigate();
   const audit = useInfiniteQuery(adminAuditOptions(orgId, action));

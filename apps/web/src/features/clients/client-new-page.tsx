@@ -69,7 +69,13 @@ export function ClientNewPage() {
 
   if (!canCreate) {
     return (
-      <StateCard icon={Lock} title={t.clients.find.title} titleLevel={1} action={<BackToList />}>
+      <StateCard
+        icon={Lock}
+        art="lock"
+        title={t.clients.find.title}
+        titleLevel={1}
+        action={<BackToList />}
+      >
         <p>{t.clients.noAccessCreate()}</p>
       </StateCard>
     );

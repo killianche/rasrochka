@@ -14,16 +14,15 @@ import { clients } from "./ru/clients";
 import { common } from "./ru/common";
 import { contracts } from "./ru/contracts";
 import { core } from "./ru/core";
+import { delinquency } from "./ru/delinquency";
 import { domain } from "./ru/domain";
 import { errors } from "./ru/errors";
-import { hardship } from "./ru/hardship";
 import { imports } from "./ru/imports";
 import { legal } from "./ru/legal";
 import { native } from "./ru/native";
 import { network } from "./ru/network";
 import { operations } from "./ru/operations";
 import { org } from "./ru/org";
-import { paymentDetails } from "./ru/paymentDetails";
 import { cash, payments, today } from "./ru/payments";
 import { phonePhoto } from "./ru/phonePhoto";
 import { photos } from "./ru/photos";
@@ -67,9 +66,8 @@ export const ru = {
   contracts,
   payments,
   operations,
-  hardship,
+  delinquency,
   reminders,
-  paymentDetails,
   staff,
   today,
   cash,

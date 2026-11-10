@@ -34,9 +34,7 @@ export const status = {
   },
   /** payments.status — как платёж видит покупатель. */
   buyerPayment: {
-    pending: "На проверке у магазина",
     confirmed: "Принято",
-    rejected: "Магазин не нашёл платёж",
     reversed: "Отменён",
   },
   /** orgs.status. */

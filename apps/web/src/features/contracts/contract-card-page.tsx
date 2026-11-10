@@ -10,14 +10,7 @@ import {
   type InstallmentStatus,
   PAYOFF_CERTIFICATE,
 } from "@rasrochka/rules";
-import {
-  formatDate,
-  formatDateTime,
-  formatPhoneE164,
-  formatTime,
-  nameOrPhone,
-  t,
-} from "@rasrochka/texts";
+import { formatDate, formatDateTime, formatPhoneE164, nameOrPhone, t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
@@ -61,12 +54,7 @@ import { fullName } from "@/features/clients/client-form";
 import { AcceptDialog } from "@/features/payments/accept-dialog";
 import { ReverseDialog } from "@/features/payments/reverse-dialog";
 import { useMe } from "@/features/shell/me-context";
-import {
-  type DelinquencyEdit,
-  DelinquencySection,
-  HardshipSection,
-  useDelinquencyRights,
-} from "./hardship-card";
+import { type DelinquencyEdit, DelinquencySection, useDelinquencyRights } from "./delinquency";
 import { OPERATION_SCREENS, SCREEN_ACTION } from "./operations/screens";
 import { openDocument, ScheduleTable, TotalsBlock } from "./parts";
 import { useReminder } from "./remind";
@@ -249,7 +237,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
             remindPending={reminder.pending}
             onCancel={() => setCancelling(true)}
             onMarkOverdue={
-              delinquency.canSet && card.hardship.delinquency.status === "none"
+              delinquency.canSet && card.delinquency.status === "none"
                 ? () => setMarking("set")
                 : null
             }
@@ -279,7 +267,6 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
 
       <div className="grid grid-cols-1 items-start gap-lg lg:grid-cols-calculator">
         <div className="flex min-w-0 flex-col gap-lg">
-          <HardshipSection card={card} />
           <Section title={C.schedule}>
             <ScheduleTable
               rows={card.schedule.map((r) => ({
@@ -376,9 +363,11 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
               markupKop: BigInt(card.markupKop),
               totalKop: BigInt(card.totalKop),
               remainingKop: BigInt(card.remainingKop),
-              regularKop: BigInt(card.schedule[0]?.amountKop ?? 0),
+              // По действующему графику, а не по первой строке и сроку подписи:
+              // после нового графика (старые записи) платежей другое число и первая строка бывает частью.
+              regularKop: typicalAmount(card.schedule.map((r) => r.amountKop)),
               lastKop: BigInt(card.schedule.at(-1)?.amountKop ?? 0),
-              termMonths: card.termMonths,
+              termMonths: card.schedule.length || card.termMonths,
               markupShareBp: card.markupShareBp,
             }}
           />
@@ -579,7 +568,7 @@ function MoreMenu({
           </DropdownMenuItem>
         ))}
         {onMarkOverdue ? (
-          <DropdownMenuItem onSelect={onMarkOverdue}>{t.hardship.delinquency.set}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={onMarkOverdue}>{t.delinquency.set}</DropdownMenuItem>
         ) : null}
         {cancelShown ? (
           <>
@@ -589,7 +578,7 @@ function MoreMenu({
             <DropdownMenuLabel>
               {cancelOpen
                 ? card.cancelUntil
-                  ? M.cancelUntil(formatTime(card.cancelUntil))
+                  ? M.cancelUntil(formatDateTime(card.cancelUntil))
                   : null
                 : paid
                   ? M.cancelPaid
@@ -692,4 +681,14 @@ function PaymentsGlance({ card }: { card: ContractCard }) {
       <PaymentRibbon dots={paymentDots(card.schedule, state)} legend />
     </section>
   );
+}
+
+/** Обычный платёж графика: сумма, что встречается чаще всех (последний не в счёт). */
+function typicalAmount(amounts: readonly number[]): bigint {
+  const body = amounts.length > 1 ? amounts.slice(0, -1) : amounts;
+  const seen = new Map<number, number>();
+  for (const a of body) seen.set(a, (seen.get(a) ?? 0) + 1);
+  let best = body[0] ?? 0;
+  for (const [a, n] of seen) if (n > (seen.get(best) ?? 0)) best = a;
+  return BigInt(best);
 }

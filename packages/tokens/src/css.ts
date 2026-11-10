@@ -59,11 +59,13 @@ function sharedVariables(): string[] {
     "press",
     "chartFill",
     "dotIn",
+    "float",
   ] as const) {
     lines.push(`--duration-${kebab(name)}: ${motion[name]}ms;`);
   }
   lines.push(
     `--rise-offset: ${motion.riseOffset}px;`,
+    `--float-offset: ${motion.floatOffset}px;`,
     `--press-scale: ${motion.pressScale};`,
     `--material-bg: linear-gradient(${material.gradient.angle}deg, ${material.gradient.from} 0%, ${material.gradient.to} 100%);`,
     `--material-ink: ${material.ink};`,

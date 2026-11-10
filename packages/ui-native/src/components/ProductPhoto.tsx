@@ -1,23 +1,28 @@
 // ProductPhoto — фото товара (09 §5): плитка 48 в строках и 64 в шапке
 // договора, радиус 12, cover. Фон thumb и внутренний край 1 px photo-edge,
-// чтобы светлый фон снимка не сливался с карточкой. Нет фото — иконка
-// `package`. Только товары: у людей — Initials (D-049).
+// чтобы светлый фон снимка не сливался с карточкой. Нет фото — объёмная
+// картинка вида товара по названию (цикл 14, goodsArt; не узнали — коробка).
+// Только товары: у людей — Initials (D-049).
 
+import { goodsArt, ILLUSTRATION_SOURCE } from "@rasrochka/illustrations/native";
 import { radius, size } from "@rasrochka/tokens";
 import { Image, type ImageSource } from "expo-image";
 import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 import { useTheme } from "../theme/ThemeProvider";
-import { Icon } from "./Icon";
-import { Package } from "./icons";
+
+/** Картинка без фото — с отступом внутри плитки, как предмет на полке. */
+const ART_SHARE = 0.8;
 
 export interface ProductPhotoProps {
   /** `require("…jpg")` или `{ uri }` превью 96/192 px с сервера. */
   source?: ImageSource | number | null;
+  /** Название товара: без фото по нему выбирается объёмная картинка. */
+  title?: string | null;
   size?: "row" | "header";
   style?: StyleProp<ViewStyle>;
 }
 
-export function ProductPhoto({ source, size: kind = "row", style }: ProductPhotoProps) {
+export function ProductPhoto({ source, title, size: kind = "row", style }: ProductPhotoProps) {
   const { colors } = useTheme();
   const side = kind === "header" ? size.photoLarge : size.photo;
   return (
@@ -45,7 +50,13 @@ export function ProductPhoto({ source, size: kind = "row", style }: ProductPhoto
           style={{ width: side, height: side }}
         />
       ) : (
-        <Icon icon={Package} tone="mute" />
+        <Image
+          source={ILLUSTRATION_SOURCE[goodsArt(title)]}
+          contentFit="contain"
+          accessible={false}
+          testID={`art-${goodsArt(title)}`}
+          style={{ width: side * ART_SHARE, height: side * ART_SHARE }}
+        />
       )}
       <View
         style={[

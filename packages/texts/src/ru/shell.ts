@@ -54,6 +54,8 @@ export const shell = {
     /** «Раздел «Условия рассрочки» доступен только владельцу магазина.» */
     onlyFor: (section: string, whoDative: string) =>
       `Раздел «${section}» доступен только ${whoDative} магазина.`,
+    /** Действие внутри раздела: «Прогноз по графику — только владельцу, продавцу и наблюдателю магазина.» */
+    actionOnlyFor: (what: string, whoDative: string) => `${what} — только ${whoDative} магазина.`,
     /** «Перейти к «Товары»» */
     goTo: (section: string) => `Перейти к «${section}»`,
   },

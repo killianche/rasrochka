@@ -75,7 +75,9 @@ function RibbonLegend({ dots }: { dots: readonly PaymentDot[] }) {
   const has = (k: PaymentDot["kind"]) => dots.some((d) => d.kind === k);
   const items: [boolean, string, string][] = [
     [has("paid"), DOT_CLASS.paid, V.legend.paid],
-    [has("paidLate") || has("partial"), DOT_CLASS.paidLate, V.legend.late],
+    [has("paidLate"), DOT_CLASS.paidLate, V.legend.late],
+    // Частично оплаченный — свой знак: срок мог ещё не наступить, это не «с опозданием».
+    [has("partial"), DOT_CLASS.partial, V.legend.partial],
     [has("overdue"), DOT_CLASS.overdue, V.legend.overdue],
     [has("today"), DOT_CLASS.today, V.legend.today],
     [has("upcoming"), DOT_CLASS.upcoming, V.legend.upcoming],

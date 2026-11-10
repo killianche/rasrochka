@@ -1123,7 +1123,6 @@ export type AdminGetPersonResponses = {
             createdAt: string;
             clientConfirmed: boolean;
             clientDisputed: boolean;
-            hardshipOpen: boolean;
             delinquency: string;
         }>;
         logins: Array<{
@@ -2032,7 +2031,6 @@ export type ListMyContractsResponses = {
             remainingKop: number;
             overdueKop: number;
             overdueDays: number;
-            pendingKop: number;
             next: {
                 contractId: string;
                 number: string;
@@ -2062,8 +2060,6 @@ export type ListMyContractsResponses = {
             nextDueKop: number | null;
             overdueKop: number;
             overdueDays: number;
-            pendingKop: number;
-            hardshipBlock: 'not_active' | 'open' | 'too_many' | null;
             activatedAt: string | null;
             closedAt: string | null;
             awaitsMe: boolean;
@@ -2231,15 +2227,6 @@ export type GetMyContractResponses = {
             name: string;
             address: string | null;
             phone: string | null;
-            payment: {
-                sbpPhone: string | null;
-                sbpBank: string | null;
-                recipient: string | null;
-                cardNumber: string | null;
-                cashAddress: string | null;
-                cashHours: string | null;
-                note: string | null;
-            } | null;
         };
         title: string | null;
         itemsCount: number;
@@ -2253,8 +2240,6 @@ export type GetMyContractResponses = {
         nextDueKop: number | null;
         overdueKop: number;
         overdueDays: number;
-        pendingKop: number;
-        hardshipBlock: 'not_active' | 'open' | 'too_many' | null;
         activatedAt: string | null;
         closedAt: string | null;
         awaitsMe: boolean;
@@ -2289,11 +2274,9 @@ export type GetMyContractResponses = {
             paidOn: string;
             method: 'cash' | 'card_transfer' | 'bank_transfer' | 'terminal';
             source: 'merchant' | 'client_report' | 'online' | 'import';
-            status: 'pending' | 'confirmed' | 'rejected' | 'reversed';
+            status: 'confirmed' | 'reversed';
             kind: string;
             reversalCode: 'wrong_amount' | 'wrong_contract' | 'duplicate' | 'not_received' | 'other' | null;
-            rejectReason: string | null;
-            hasScreenshot: boolean;
             createdAt: string;
             confirmedAt: string | null;
             reversedAt: string | null;
@@ -2312,26 +2295,9 @@ export type GetMyContractResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
-        hardship: {
-            requests: Array<{
-                id: string;
-                contractId: string;
-                status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-                message: string | null;
-                messageErased: boolean;
-                createdAt: string;
-                decidedAt: string | null;
-                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-                decisionNote: string | null;
-                adjustmentId: string | null;
-                waitingDays: number;
-            }>;
-            block: 'not_active' | 'open' | 'too_many' | null;
-            delinquency: {
-                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
-                setAt: string | null;
-            };
+        delinquency: {
+            status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+            setAt: string | null;
         };
         terms: {
             shariaProfile: string;
@@ -2771,10 +2737,9 @@ export type ListMyPaymentsResponses = {
             paidOn: string;
             method: 'cash' | 'card_transfer' | 'bank_transfer' | 'terminal';
             source: 'merchant' | 'client_report' | 'online' | 'import';
-            status: 'pending' | 'confirmed' | 'rejected' | 'reversed';
+            status: 'confirmed' | 'reversed';
             kind: string;
             reversalCode: 'wrong_amount' | 'wrong_contract' | 'duplicate' | 'not_received' | 'other' | null;
-            rejectReason: string | null;
             createdAt: string;
             contractId: string;
             number: string;
@@ -2784,138 +2749,6 @@ export type ListMyPaymentsResponses = {
 };
 
 export type ListMyPaymentsResponse = ListMyPaymentsResponses[keyof ListMyPaymentsResponses];
-
-export type GetPaymentDetailsData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/v1/org/payment-details';
-};
-
-export type GetPaymentDetailsErrors = {
-    /**
-     * Default Response
-     */
-    400: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    401: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    403: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-};
-
-export type GetPaymentDetailsError = GetPaymentDetailsErrors[keyof GetPaymentDetailsErrors];
-
-export type GetPaymentDetailsResponses = {
-    /**
-     * Default Response
-     */
-    200: {
-        details: {
-            sbpPhone: string | null;
-            sbpBank: string | null;
-            recipient: string | null;
-            cardNumber: string | null;
-            cashAddress: string | null;
-            cashHours: string | null;
-            note: string | null;
-        } | null;
-        updatedAt: string | null;
-    };
-};
-
-export type GetPaymentDetailsResponse = GetPaymentDetailsResponses[keyof GetPaymentDetailsResponses];
-
-export type SetPaymentDetailsData = {
-    body: {
-        sbpPhone: string | null;
-        sbpBank: string | null;
-        recipient: string | null;
-        cardNumber: string | null;
-        cashAddress: string | null;
-        cashHours: string | null;
-        note: string | null;
-    };
-    path?: never;
-    query?: never;
-    url: '/v1/org/payment-details';
-};
-
-export type SetPaymentDetailsErrors = {
-    /**
-     * Default Response
-     */
-    400: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    401: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    403: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-};
-
-export type SetPaymentDetailsError = SetPaymentDetailsErrors[keyof SetPaymentDetailsErrors];
-
-export type SetPaymentDetailsResponses = {
-    /**
-     * Default Response
-     */
-    200: {
-        details: {
-            sbpPhone: string | null;
-            sbpBank: string | null;
-            recipient: string | null;
-            cardNumber: string | null;
-            cashAddress: string | null;
-            cashHours: string | null;
-            note: string | null;
-        } | null;
-        updatedAt: string | null;
-    };
-};
-
-export type SetPaymentDetailsResponse = SetPaymentDetailsResponses[keyof SetPaymentDetailsResponses];
 
 export type ListStaffData = {
     body?: never;
@@ -6498,6 +6331,7 @@ export type ListContractsResponses = {
             totalKop: number;
             downKop: number;
             remainingKop: number;
+            waivedKop: number;
             termMonths: number;
             nextDueDate: string | null;
             overdueKop: number;
@@ -6772,27 +6606,11 @@ export type CreateContractDraftResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
-        hardship: {
-            requests: Array<{
-                id: string;
-                contractId: string;
-                status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-                message: string | null;
-                messageErased: boolean;
-                createdAt: string;
-                decidedAt: string | null;
-                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-                decisionNote: string | null;
-                adjustmentId: string | null;
-                waitingDays: number;
-            }>;
-            delinquency: {
-                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
-                reason: string | null;
-                setAt: string | null;
-                setByName: string | null;
-            };
+        delinquency: {
+            status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+            reason: string | null;
+            setAt: string | null;
+            setByName: string | null;
             overdueDays: number;
             overdueKop: number;
         };
@@ -7040,27 +6858,11 @@ export type GetContractResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
-        hardship: {
-            requests: Array<{
-                id: string;
-                contractId: string;
-                status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-                message: string | null;
-                messageErased: boolean;
-                createdAt: string;
-                decidedAt: string | null;
-                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-                decisionNote: string | null;
-                adjustmentId: string | null;
-                waitingDays: number;
-            }>;
-            delinquency: {
-                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
-                reason: string | null;
-                setAt: string | null;
-                setByName: string | null;
-            };
+        delinquency: {
+            status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+            reason: string | null;
+            setAt: string | null;
+            setByName: string | null;
             overdueDays: number;
             overdueKop: number;
         };
@@ -7329,27 +7131,11 @@ export type UpdateContractDraftResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
-        hardship: {
-            requests: Array<{
-                id: string;
-                contractId: string;
-                status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-                message: string | null;
-                messageErased: boolean;
-                createdAt: string;
-                decidedAt: string | null;
-                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-                decisionNote: string | null;
-                adjustmentId: string | null;
-                waitingDays: number;
-            }>;
-            delinquency: {
-                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
-                reason: string | null;
-                setAt: string | null;
-                setByName: string | null;
-            };
+        delinquency: {
+            status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+            reason: string | null;
+            setAt: string | null;
+            setByName: string | null;
             overdueDays: number;
             overdueKop: number;
         };
@@ -7598,27 +7384,11 @@ export type RemoveContractGuarantorResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
-        hardship: {
-            requests: Array<{
-                id: string;
-                contractId: string;
-                status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-                message: string | null;
-                messageErased: boolean;
-                createdAt: string;
-                decidedAt: string | null;
-                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-                decisionNote: string | null;
-                adjustmentId: string | null;
-                waitingDays: number;
-            }>;
-            delinquency: {
-                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
-                reason: string | null;
-                setAt: string | null;
-                setByName: string | null;
-            };
+        delinquency: {
+            status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+            reason: string | null;
+            setAt: string | null;
+            setByName: string | null;
             overdueDays: number;
             overdueKop: number;
         };
@@ -7869,27 +7639,11 @@ export type SetContractGuarantorResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
-        hardship: {
-            requests: Array<{
-                id: string;
-                contractId: string;
-                status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-                message: string | null;
-                messageErased: boolean;
-                createdAt: string;
-                decidedAt: string | null;
-                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-                decisionNote: string | null;
-                adjustmentId: string | null;
-                waitingDays: number;
-            }>;
-            delinquency: {
-                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
-                reason: string | null;
-                setAt: string | null;
-                setByName: string | null;
-            };
+        delinquency: {
+            status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+            reason: string | null;
+            setAt: string | null;
+            setByName: string | null;
             overdueDays: number;
             overdueKop: number;
         };
@@ -8137,27 +7891,11 @@ export type MarkContractGoodsInspectedResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
-        hardship: {
-            requests: Array<{
-                id: string;
-                contractId: string;
-                status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-                message: string | null;
-                messageErased: boolean;
-                createdAt: string;
-                decidedAt: string | null;
-                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-                decisionNote: string | null;
-                adjustmentId: string | null;
-                waitingDays: number;
-            }>;
-            delinquency: {
-                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
-                reason: string | null;
-                setAt: string | null;
-                setByName: string | null;
-            };
+        delinquency: {
+            status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+            reason: string | null;
+            setAt: string | null;
+            setByName: string | null;
             overdueDays: number;
             overdueKop: number;
         };
@@ -8405,27 +8143,11 @@ export type StartContractSigningResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
-        hardship: {
-            requests: Array<{
-                id: string;
-                contractId: string;
-                status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-                message: string | null;
-                messageErased: boolean;
-                createdAt: string;
-                decidedAt: string | null;
-                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-                decisionNote: string | null;
-                adjustmentId: string | null;
-                waitingDays: number;
-            }>;
-            delinquency: {
-                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
-                reason: string | null;
-                setAt: string | null;
-                setByName: string | null;
-            };
+        delinquency: {
+            status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+            reason: string | null;
+            setAt: string | null;
+            setByName: string | null;
             overdueDays: number;
             overdueKop: number;
         };
@@ -8815,27 +8537,11 @@ export type VerifyContractConfirmResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
-        hardship: {
-            requests: Array<{
-                id: string;
-                contractId: string;
-                status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-                message: string | null;
-                messageErased: boolean;
-                createdAt: string;
-                decidedAt: string | null;
-                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-                decisionNote: string | null;
-                adjustmentId: string | null;
-                waitingDays: number;
-            }>;
-            delinquency: {
-                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
-                reason: string | null;
-                setAt: string | null;
-                setByName: string | null;
-            };
+        delinquency: {
+            status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+            reason: string | null;
+            setAt: string | null;
+            setByName: string | null;
             overdueDays: number;
             overdueKop: number;
         };
@@ -9092,27 +8798,11 @@ export type SignContractOnPaperResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
-        hardship: {
-            requests: Array<{
-                id: string;
-                contractId: string;
-                status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-                message: string | null;
-                messageErased: boolean;
-                createdAt: string;
-                decidedAt: string | null;
-                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-                decisionNote: string | null;
-                adjustmentId: string | null;
-                waitingDays: number;
-            }>;
-            delinquency: {
-                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
-                reason: string | null;
-                setAt: string | null;
-                setByName: string | null;
-            };
+        delinquency: {
+            status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+            reason: string | null;
+            setAt: string | null;
+            setByName: string | null;
             overdueDays: number;
             overdueKop: number;
         };
@@ -9362,27 +9052,11 @@ export type ActivateContractResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
-        hardship: {
-            requests: Array<{
-                id: string;
-                contractId: string;
-                status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-                message: string | null;
-                messageErased: boolean;
-                createdAt: string;
-                decidedAt: string | null;
-                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-                decisionNote: string | null;
-                adjustmentId: string | null;
-                waitingDays: number;
-            }>;
-            delinquency: {
-                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
-                reason: string | null;
-                setAt: string | null;
-                setByName: string | null;
-            };
+        delinquency: {
+            status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+            reason: string | null;
+            setAt: string | null;
+            setByName: string | null;
             overdueDays: number;
             overdueKop: number;
         };
@@ -9632,27 +9306,11 @@ export type CancelContractResponses = {
             reasonCode: string | null;
             documentId: string | null;
         }>;
-        hardship: {
-            requests: Array<{
-                id: string;
-                contractId: string;
-                status: 'open' | 'granted' | 'declined';
-                reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-                message: string | null;
-                messageErased: boolean;
-                createdAt: string;
-                decidedAt: string | null;
-                decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-                decisionNote: string | null;
-                adjustmentId: string | null;
-                waitingDays: number;
-            }>;
-            delinquency: {
-                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
-                reason: string | null;
-                setAt: string | null;
-                setByName: string | null;
-            };
+        delinquency: {
+            status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+            reason: string | null;
+            setAt: string | null;
+            setByName: string | null;
             overdueDays: number;
             overdueKop: number;
         };
@@ -10540,246 +10198,6 @@ export type ResolvePaymentRejectionResponses = {
 
 export type ResolvePaymentRejectionResponse = ResolvePaymentRejectionResponses[keyof ResolvePaymentRejectionResponses];
 
-export type DecidePaymentClaimData = {
-    body: {
-        decision: 'confirm' | 'reject';
-        reason?: string | null;
-    };
-    path: {
-        paymentId: string;
-    };
-    query?: never;
-    url: '/v1/org/payments/{paymentId}/claim';
-};
-
-export type DecidePaymentClaimErrors = {
-    /**
-     * Default Response
-     */
-    400: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    401: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    403: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    404: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    409: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    412: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    422: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    429: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-};
-
-export type DecidePaymentClaimError = DecidePaymentClaimErrors[keyof DecidePaymentClaimErrors];
-
-export type DecidePaymentClaimResponses = {
-    /**
-     * Default Response
-     */
-    200: {
-        payment: {
-            id: string;
-            contractId: string;
-            amountKop: number;
-            paidOn: string;
-            method: string;
-            source: 'merchant' | 'client_report' | 'online' | 'import';
-            status: 'pending' | 'confirmed' | 'rejected' | 'reversed';
-            kind: 'regular' | 'down_payment';
-            createdAt: string;
-            receivedById: string | null;
-            receivedByName: string | null;
-            comment: string | null;
-            rejectReason: string | null;
-            reversedAt: string | null;
-            reversalCode: 'wrong_amount' | 'wrong_contract' | 'duplicate' | 'not_received' | 'other' | null;
-            reversalReason: string | null;
-            hasEvidence: boolean;
-            allocations: Array<{
-                seq: number;
-                amountKop: number;
-            }>;
-            canReverse: boolean;
-            deviceAt: string | null;
-            similarTo: string | null;
-            similarStatus: 'open' | 'different' | null;
-        };
-        remainingKop: number;
-        completed: boolean;
-        receiptSent: boolean;
-        receipt: 'sent' | 'sending' | 'failed' | 'noPhone';
-        replay: boolean;
-    };
-};
-
-export type DecidePaymentClaimResponse = DecidePaymentClaimResponses[keyof DecidePaymentClaimResponses];
-
-export type GetPaymentEvidenceData = {
-    body?: never;
-    path: {
-        paymentId: string;
-    };
-    query?: never;
-    url: '/v1/org/payments/{paymentId}/evidence';
-};
-
-export type GetPaymentEvidenceErrors = {
-    /**
-     * Default Response
-     */
-    400: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    401: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    403: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    404: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    409: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    412: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    422: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    429: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-};
-
-export type GetPaymentEvidenceError = GetPaymentEvidenceErrors[keyof GetPaymentEvidenceErrors];
-
-export type GetPaymentEvidenceResponses = {
-    /**
-     * Картинка (JPEG, PNG или WebP)
-     */
-    200: unknown;
-};
-
 export type ListOrgMembersData = {
     body?: never;
     path?: never;
@@ -11007,39 +10425,6 @@ export type GetTodayResponses = {
             };
             code: string | null;
         }>;
-        claims: Array<{
-            paymentId: string;
-            contractId: string;
-            number: string;
-            client: {
-                personId: string;
-                lastName: string;
-                firstName: string;
-                phone: string | null;
-                /**
-                 * Буква по договорам этого магазина и отметка «Не оформлять»
-                 */
-                mark: {
-                    /**
-                     * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
-                     */
-                    letter: 'A' | 'B' | 'V' | 'N';
-                    reasons: Array<string>;
-                    stop: {
-                        reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
-                        comment: string | null;
-                        setAt: string;
-                        setByName: string | null;
-                    } | null;
-                };
-            };
-            amountKop: number;
-            method: string;
-            paidOn: string;
-            comment: string | null;
-            hasEvidence: boolean;
-            createdAt: string;
-        }>;
         overdue: Array<{
             contractId: string;
             number: string;
@@ -11070,7 +10455,6 @@ export type GetTodayResponses = {
             overdueKop: number;
             overdueDays: number;
             remainingKop: number;
-            hardshipOpen: boolean;
             remindedToday: number;
         }>;
         dueToday: Array<{
@@ -11103,7 +10487,6 @@ export type GetTodayResponses = {
             overdueKop: number;
             overdueDays: number;
             remainingKop: number;
-            hardshipOpen: boolean;
             remindedToday: number;
         }>;
         total: {
@@ -11140,7 +10523,6 @@ export type GetTodayResponses = {
         }>;
         setup: {
             tariffs: boolean;
-            paymentDetails: boolean;
             products: boolean;
             clients: boolean;
             contracts: boolean;
@@ -11649,130 +11031,12 @@ export type ExportCashMonthResponses = {
 
 export type ExportCashMonthResponse = ExportCashMonthResponses[keyof ExportCashMonthResponses];
 
-export type ClaimPaymentData = {
-    body: {
-        amountKop: number;
-        method: 'card_transfer' | 'bank_transfer';
-        paidOn: string;
-        comment?: string | null;
-        screenshot?: string | null;
-    };
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/me/contracts/{id}/payment-claims';
-};
-
-export type ClaimPaymentErrors = {
-    /**
-     * Default Response
-     */
-    400: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    401: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    403: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    404: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    409: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    412: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    422: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    429: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-};
-
-export type ClaimPaymentError = ClaimPaymentErrors[keyof ClaimPaymentErrors];
-
-export type ClaimPaymentResponses = {
-    /**
-     * Default Response
-     */
-    200: {
-        paymentId: string;
-    };
-};
-
-export type ClaimPaymentResponse = ClaimPaymentResponses[keyof ClaimPaymentResponses];
-
 export type PreviewContractOperationData = {
     body: {
         kind: 'early_payoff';
         discountKop?: number;
         method: 'cash' | 'card_transfer' | 'bank_transfer' | 'terminal';
         reason?: 'goodwill' | 'regular_client' | 'other' | null;
-        reasonText?: string | null;
-    } | {
-        kind: 'restructure';
-        fromSeq: number;
-        payments: number;
-        firstDueDate: string;
-        reason: 'hardship' | 'force_majeure' | 'client_request' | 'other';
         reasonText?: string | null;
     } | {
         kind: 'forgive';
@@ -11876,7 +11140,7 @@ export type PreviewContractOperationResponses = {
      * Default Response
      */
     200: {
-        kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+        kind: 'early_payoff' | 'forgive' | 'return_partial' | 'return_full';
         before: {
             count: number;
             remainingKop: number;
@@ -11915,7 +11179,6 @@ export type PreviewContractOperationResponses = {
         payKop: number | null;
         refundKop: number | null;
         closes: boolean;
-        lastDueMax: string | null;
     };
 };
 
@@ -12019,7 +11282,7 @@ export type EarlyPayoffContractResponses = {
     200: {
         result: {
             adjustmentId: string;
-            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            kind: 'early_payoff' | 'forgive' | 'return_partial' | 'return_full';
             amountKop: number;
             remainingKop: number;
             status: string;
@@ -12150,27 +11413,11 @@ export type EarlyPayoffContractResponses = {
                 reasonCode: string | null;
                 documentId: string | null;
             }>;
-            hardship: {
-                requests: Array<{
-                    id: string;
-                    contractId: string;
-                    status: 'open' | 'granted' | 'declined';
-                    reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-                    message: string | null;
-                    messageErased: boolean;
-                    createdAt: string;
-                    decidedAt: string | null;
-                    decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-                    decisionNote: string | null;
-                    adjustmentId: string | null;
-                    waitingDays: number;
-                }>;
-                delinquency: {
-                    status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
-                    reason: string | null;
-                    setAt: string | null;
-                    setByName: string | null;
-                };
+            delinquency: {
+                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                reason: string | null;
+                setAt: string | null;
+                setByName: string | null;
                 overdueDays: number;
                 overdueKop: number;
             };
@@ -12179,266 +11426,6 @@ export type EarlyPayoffContractResponses = {
 };
 
 export type EarlyPayoffContractResponse = EarlyPayoffContractResponses[keyof EarlyPayoffContractResponses];
-
-export type RestructureContractData = {
-    body: {
-        kind: 'restructure';
-        fromSeq: number;
-        payments: number;
-        firstDueDate: string;
-        reason: 'hardship' | 'force_majeure' | 'client_request' | 'other';
-        reasonText?: string | null;
-        expectedRemainingKop: number;
-    };
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/org/contracts/{id}/restructure';
-};
-
-export type RestructureContractErrors = {
-    /**
-     * Default Response
-     */
-    400: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    401: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    403: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    404: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    409: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    412: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    422: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-};
-
-export type RestructureContractError = RestructureContractErrors[keyof RestructureContractErrors];
-
-export type RestructureContractResponses = {
-    /**
-     * Default Response
-     */
-    200: {
-        result: {
-            adjustmentId: string;
-            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
-            amountKop: number;
-            remainingKop: number;
-            status: string;
-            payKop: number | null;
-            refundKop: number | null;
-            documentId: string | null;
-            noticeSent: boolean;
-            replay: boolean;
-        };
-        card: {
-            id: string;
-            number: string;
-            status: 'draft' | 'awaiting_signature' | 'active' | 'completed' | 'cancelled' | 'returned' | 'written_off';
-            createdAt: string;
-            updatedAt: string;
-            activatedAt: string | null;
-            cancelUntil: string | null;
-            signedOn: string | null;
-            closedAt: string | null;
-            createdByName: string | null;
-            client: {
-                id: string;
-                lastName: string;
-                firstName: string;
-                middleName: string | null;
-                phone: string | null;
-                passportMasked: string | null;
-                /**
-                 * Буква по договорам этого магазина и отметка «Не оформлять»
-                 */
-                mark: {
-                    /**
-                     * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
-                     */
-                    letter: 'A' | 'B' | 'V' | 'N';
-                    reasons: Array<string>;
-                    stop: {
-                        reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
-                        comment: string | null;
-                        setAt: string;
-                        setByName: string | null;
-                    } | null;
-                };
-            };
-            tariffId: string | null;
-            tariffName: string | null;
-            shariaProfile: 'shafii' | 'aaoifi' | 'dum_chr_2026';
-            priceKop: number;
-            downKop: number;
-            financedKop: number;
-            markupKop: number;
-            totalKop: number;
-            remainingKop: number;
-            termMonths: number;
-            paymentDay: number;
-            firstDueDate: string;
-            markupShareBp: number | null;
-            overdueKop: number;
-            clauses: Array<'acceleration' | 'collection_costs'>;
-            goodsInspectedAt: string | null;
-            confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
-            confirmedByClient: boolean;
-            clientDispute: {
-                at: string;
-                reason: string;
-                comment: string | null;
-            } | null;
-            items: Array<{
-                id: string;
-                productId: string | null;
-                name: string;
-                serial: string | null;
-                qty: number;
-                unitPriceKop: number;
-                amountKop: number;
-            }>;
-            schedule: Array<{
-                seq: number;
-                dueDate: string;
-                amountKop: number;
-                paidKop: number;
-                waivedKop: number;
-                openKop: number;
-                status: string;
-                paidOn: string | null;
-                lateDays: number | null;
-                moved: boolean;
-            }>;
-            guarantors: Array<{
-                personId: string;
-                lastName: string;
-                firstName: string;
-                middleName: string | null;
-                phone: string | null;
-                relation: string | null;
-                status: string;
-            }>;
-            signatures: Array<{
-                role: string;
-                method: string;
-                signedAt: string;
-            }>;
-            documents: Array<{
-                id: string;
-                kind: 'contract_pdf' | 'schedule_pdf' | 'return_act' | 'signed_scan' | 'pledge_agreement' | 'passport' | 'income' | 'other' | 'payoff_certificate';
-                createdAt: string;
-            }>;
-            payments: Array<{
-                id: string;
-                amountKop: number;
-                paidOn: string;
-                method: string;
-                status: string;
-                kind: 'regular' | 'down_payment';
-            }>;
-            events: Array<{
-                id: number;
-                type: string;
-                createdAt: string;
-                actorName: string | null;
-            }>;
-            operations: Array<{
-                id: string;
-                kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
-                amountKop: number;
-                refundKop: number | null;
-                createdAt: string;
-                reasonCode: string | null;
-                documentId: string | null;
-            }>;
-            hardship: {
-                requests: Array<{
-                    id: string;
-                    contractId: string;
-                    status: 'open' | 'granted' | 'declined';
-                    reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-                    message: string | null;
-                    messageErased: boolean;
-                    createdAt: string;
-                    decidedAt: string | null;
-                    decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-                    decisionNote: string | null;
-                    adjustmentId: string | null;
-                    waitingDays: number;
-                }>;
-                delinquency: {
-                    status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
-                    reason: string | null;
-                    setAt: string | null;
-                    setByName: string | null;
-                };
-                overdueDays: number;
-                overdueKop: number;
-            };
-        };
-    };
-};
-
-export type RestructureContractResponse = RestructureContractResponses[keyof RestructureContractResponses];
 
 export type ForgiveContractDebtData = {
     body: {
@@ -12537,7 +11524,7 @@ export type ForgiveContractDebtResponses = {
     200: {
         result: {
             adjustmentId: string;
-            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            kind: 'early_payoff' | 'forgive' | 'return_partial' | 'return_full';
             amountKop: number;
             remainingKop: number;
             status: string;
@@ -12668,27 +11655,11 @@ export type ForgiveContractDebtResponses = {
                 reasonCode: string | null;
                 documentId: string | null;
             }>;
-            hardship: {
-                requests: Array<{
-                    id: string;
-                    contractId: string;
-                    status: 'open' | 'granted' | 'declined';
-                    reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-                    message: string | null;
-                    messageErased: boolean;
-                    createdAt: string;
-                    decidedAt: string | null;
-                    decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-                    decisionNote: string | null;
-                    adjustmentId: string | null;
-                    waitingDays: number;
-                }>;
-                delinquency: {
-                    status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
-                    reason: string | null;
-                    setAt: string | null;
-                    setByName: string | null;
-                };
+            delinquency: {
+                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                reason: string | null;
+                setAt: string | null;
+                setByName: string | null;
                 overdueDays: number;
                 overdueKop: number;
             };
@@ -12800,7 +11771,7 @@ export type ReturnContractGoodsResponses = {
     200: {
         result: {
             adjustmentId: string;
-            kind: 'early_payoff' | 'restructure' | 'forgive' | 'return_partial' | 'return_full';
+            kind: 'early_payoff' | 'forgive' | 'return_partial' | 'return_full';
             amountKop: number;
             remainingKop: number;
             status: string;
@@ -12931,27 +11902,11 @@ export type ReturnContractGoodsResponses = {
                 reasonCode: string | null;
                 documentId: string | null;
             }>;
-            hardship: {
-                requests: Array<{
-                    id: string;
-                    contractId: string;
-                    status: 'open' | 'granted' | 'declined';
-                    reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-                    message: string | null;
-                    messageErased: boolean;
-                    createdAt: string;
-                    decidedAt: string | null;
-                    decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-                    decisionNote: string | null;
-                    adjustmentId: string | null;
-                    waitingDays: number;
-                }>;
-                delinquency: {
-                    status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
-                    reason: string | null;
-                    setAt: string | null;
-                    setByName: string | null;
-                };
+            delinquency: {
+                status: 'none' | 'hardship' | 'force_majeure' | 'procrastinator';
+                reason: string | null;
+                setAt: string | null;
+                setByName: string | null;
                 overdueDays: number;
                 overdueKop: number;
             };
@@ -12960,388 +11915,6 @@ export type ReturnContractGoodsResponses = {
 };
 
 export type ReturnContractGoodsResponse = ReturnContractGoodsResponses[keyof ReturnContractGoodsResponses];
-
-export type RequestMyHardshipData = {
-    body: {
-        reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-        message?: string | null;
-    };
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/me/contracts/{id}/hardship';
-};
-
-export type RequestMyHardshipErrors = {
-    /**
-     * Default Response
-     */
-    400: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    401: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    403: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    404: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    409: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    412: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    422: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    429: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-};
-
-export type RequestMyHardshipError = RequestMyHardshipErrors[keyof RequestMyHardshipErrors];
-
-export type RequestMyHardshipResponses = {
-    /**
-     * Default Response
-     */
-    200: {
-        id: string;
-        contractId: string;
-        status: 'open' | 'granted' | 'declined';
-        reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-        message: string | null;
-        messageErased: boolean;
-        createdAt: string;
-        decidedAt: string | null;
-        decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-        decisionNote: string | null;
-        adjustmentId: string | null;
-        waitingDays: number;
-        replay: boolean;
-    };
-};
-
-export type RequestMyHardshipResponse = RequestMyHardshipResponses[keyof RequestMyHardshipResponses];
-
-export type ListOrgHardshipData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/v1/org/hardship';
-};
-
-export type ListOrgHardshipErrors = {
-    /**
-     * Default Response
-     */
-    400: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    401: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    403: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    404: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    409: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    412: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    422: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    429: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-};
-
-export type ListOrgHardshipError = ListOrgHardshipErrors[keyof ListOrgHardshipErrors];
-
-export type ListOrgHardshipResponses = {
-    /**
-     * Default Response
-     */
-    200: {
-        count: number;
-        lateCount: number;
-        overdueKop: number;
-        items: Array<{
-            id: string;
-            contractId: string;
-            status: 'open' | 'granted' | 'declined';
-            reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-            message: string | null;
-            messageErased: boolean;
-            createdAt: string;
-            decidedAt: string | null;
-            decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-            decisionNote: string | null;
-            adjustmentId: string | null;
-            waitingDays: number;
-            number: string;
-            clientName: string;
-            /**
-             * Буква по договорам этого магазина и отметка «Не оформлять»
-             */
-            clientMark: {
-                /**
-                 * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
-                 */
-                letter: 'A' | 'B' | 'V' | 'N';
-                reasons: Array<string>;
-                stop: {
-                    reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
-                    comment: string | null;
-                    setAt: string;
-                    setByName: string | null;
-                } | null;
-            };
-            overdueKop: number;
-            overdueDays: number;
-            remainingKop: number;
-            restructures: number;
-            late: boolean;
-        }>;
-    };
-};
-
-export type ListOrgHardshipResponse = ListOrgHardshipResponses[keyof ListOrgHardshipResponses];
-
-export type DeclineOrgHardshipData = {
-    body: {
-        decisionCode: 'paid_soon' | 'call_store' | 'other';
-        note?: string | null;
-    };
-    path: {
-        requestId: string;
-    };
-    query?: never;
-    url: '/v1/org/hardship/{requestId}/decline';
-};
-
-export type DeclineOrgHardshipErrors = {
-    /**
-     * Default Response
-     */
-    400: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    401: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    403: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    404: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    409: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    412: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    422: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    429: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-};
-
-export type DeclineOrgHardshipError = DeclineOrgHardshipErrors[keyof DeclineOrgHardshipErrors];
-
-export type DeclineOrgHardshipResponses = {
-    /**
-     * Default Response
-     */
-    200: {
-        id: string;
-        contractId: string;
-        status: 'open' | 'granted' | 'declined';
-        reasonCode: 'income' | 'health' | 'family' | 'other' | 'unspecified';
-        message: string | null;
-        messageErased: boolean;
-        createdAt: string;
-        decidedAt: string | null;
-        decisionCode: 'restructured' | 'contract_closed' | 'paid_soon' | 'call_store' | 'other' | null;
-        decisionNote: string | null;
-        adjustmentId: string | null;
-        waitingDays: number;
-        replay: boolean;
-    };
-};
-
-export type DeclineOrgHardshipResponse = DeclineOrgHardshipResponses[keyof DeclineOrgHardshipResponses];
 
 export type SetContractDelinquencyData = {
     body: {
@@ -13420,16 +11993,6 @@ export type SetContractDelinquencyErrors = {
      * Default Response
      */
     422: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    429: {
         error: {
             code: string;
             message: string;

@@ -1,6 +1,6 @@
 // «Калькулятор» у прилавка (этап 4 плана каталога).
 import * as api from "@rasrochka/api-client";
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { session } from "@/api/session";
 import { PRESET, toBody } from "@/features/tariffs/tariff-form";
@@ -43,7 +43,7 @@ describe("калькулятор у прилавка", () => {
     vi.mocked(api.listProducts).mockReturnValue(sdkOk({ items: [product], nextCursor: null }));
   });
 
-  it("цена → сразу наименьший платёж; срок кнопкой; рядом цена, наценка и стоимость", async () => {
+  it("цена → сразу наименьший платёж; срок ползунком; рядом цена, наценка и стоимость", async () => {
     const { user } = renderApp("/calculator");
     const price = await screen.findByLabelText("Цена товара, ₽", {}, SLOW);
     expect(price).toHaveFocus();
@@ -58,22 +58,37 @@ describe("калькулятор у прилавка", () => {
     expect(within(result).getByText(rub("Наценка за весь срок"))).toBeInTheDocument();
     expect(within(result).getByText(rub("11 038 ₽"))).toBeInTheDocument();
     expect(within(result).getByText(rub("57 028 ₽"))).toBeInTheDocument();
-    await user.click(screen.getByLabelText(/6 месяцев/));
+    // Сроки «Основных»: 3, 6, 10, 12 — ползунок по шагам; 1-й шаг — 6 месяцев.
+    const term = within(result).getByRole("slider", { name: "Срок" });
+    expect(term).toHaveAttribute("aria-valuetext", "12 месяцев");
+    fireEvent.change(term, { target: { value: "1" } });
+    expect(term).toHaveAttribute("aria-valuetext", "6 месяцев");
     expect(within(result).getAllByText(rub("7 250 ₽"))[0]).toBeInTheDocument();
     expect(
       within(result).getByText(/6 платежей — 5 по 7[\s  ]250 ₽ и последний/),
     ).toBeInTheDocument();
   });
 
-  it("первый взнос: подсказка 50 %; вне границ — понятная ошибка", async () => {
+  it("первый взнос: ползунок от наименьшего до наибольшего, поле — точно; вне границ — ошибка", async () => {
     const { user } = renderApp("/calculator");
     await user.type(await screen.findByLabelText("Цена товара, ₽", {}, SLOW), "45990");
-    await user.click(screen.getByRole("button", { name: "50 %" }));
-    expect((screen.getByLabelText("Первый взнос, ₽") as HTMLInputElement).value).toMatch(
-      rub("22 995"),
-    );
     const result = screen.getByRole("complementary", { name: "Платёж в месяц" });
-    expect(within(result).getByText(rub("22 995 ₽"))).toBeInTheDocument();
+    const down = within(result).getByRole("slider", { name: "Первый взнос" });
+    // 20–80 % от 45 990 ₽: 9 198 ₽ … 36 792 ₽; шаг 500 ₽ между краями.
+    expect(down).toHaveAttribute("aria-valuetext", expect.stringMatching(rub("9 198 ₽")));
+    fireEvent.change(down, { target: { value: down.getAttribute("max") } });
+    expect((screen.getByLabelText("Первый взнос, ₽") as HTMLInputElement).value).toMatch(
+      rub("36 792"),
+    );
+    fireEvent.change(down, { target: { value: "1" } });
+    expect((screen.getByLabelText("Первый взнос, ₽") as HTMLInputElement).value).toMatch(
+      rub("9 500"),
+    );
+    expect(within(result).getAllByText(rub("9 500 ₽"))[0]).toBeInTheDocument();
+    fireEvent.change(down, { target: { value: "0" } });
+    expect((screen.getByLabelText("Первый взнос, ₽") as HTMLInputElement).value).toBe("");
+    await user.type(screen.getByLabelText("Первый взнос, ₽"), "22995");
+    expect(within(result).getAllByText(rub("22 995 ₽"))[0]).toBeInTheDocument();
     await user.clear(screen.getByLabelText("Первый взнос, ₽"));
     await user.type(screen.getByLabelText("Первый взнос, ₽"), "100");
     expect(screen.getByText(/Первый взнос — от 9[\s  ]198 ₽/)).toBeInTheDocument();
@@ -87,10 +102,18 @@ describe("калькулятор у прилавка", () => {
     const list = screen.getByRole("list", { name: "Подходящие варианты" });
     const first = within(list).getAllByRole("button")[0] as HTMLElement;
     expect(first).toHaveTextContent(/в месяц/);
+    const picked = first.textContent?.match(/^(\d+) (месяц\S*)/);
     await user.click(first);
     const result = screen.getByRole("complementary", { name: "Платёж в месяц" });
-    const regular = within(result).getByText(/^[\d\s  ]+₽$/, { selector: "p" });
-    expect(Number(regular.textContent?.replace(/\D/g, ""))).toBeLessThanOrEqual(6000);
+    // Выбранный вариант встал в ползунок срока, платёж — не больше названного.
+    expect(within(result).getByRole("slider", { name: "Срок" })).toHaveAttribute(
+      "aria-valuetext",
+      `${picked?.[1]} ${picked?.[2]}`,
+    );
+    const live = await screen.findByText(/в месяц, \d+ месяц/, {}, SLOW);
+    await expect
+      .poll(() => Number(live.textContent?.split("₽")[0]?.replace(/\D/g, "")))
+      .toBeLessThanOrEqual(6000);
   });
 
   it("товар — поиском; «Показать клиенту» — крупно, без служебного, «Закрыть» закрывает", async () => {
@@ -133,6 +156,19 @@ describe("калькулятор у прилавка", () => {
     await user.type(screen.getByLabelText("Первый взнос, ₽"), "45990");
     expect(screen.getByText(/больше нуля/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Калькулятор" })).toBeInTheDocument();
+  });
+
+  it("владельцу — «Настроить» у заголовка ведёт в условия; кассиру — нет", async () => {
+    const { unmount } = renderApp("/calculator");
+    await screen.findByLabelText("Цена товара, ₽", {}, SLOW);
+    expect(screen.queryByRole("link", { name: "Настроить" })).toBeNull();
+    unmount();
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    renderApp("/calculator");
+    expect(await screen.findByRole("link", { name: "Настроить" }, SLOW)).toHaveAttribute(
+      "href",
+      "/tariffs",
+    );
   });
 
   it("без условий рассрочки — объясняем; владельцу — ссылка «Настроить условия»", async () => {

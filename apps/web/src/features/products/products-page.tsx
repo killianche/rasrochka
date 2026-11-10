@@ -6,6 +6,7 @@
 // Одно главное действие — «Добавить товар». Кассир и наблюдатель — только
 // смотрят.
 import { formatRub, groupDigits } from "@rasrochka/core";
+import { goodsArt } from "@rasrochka/illustrations";
 import { MONEY } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -31,6 +32,7 @@ import {
   type TariffDto,
   tariffsQueryOptions,
 } from "@/api/adapter";
+import { Illustration } from "@/components/illustration";
 import { Page } from "@/components/page";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
@@ -45,7 +47,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Checkbox, Input, Radio, SearchInput } from "@/components/ui/field";
-import { ChevronDown, ImageOff, Package, Plus, Search, X } from "@/components/ui/icons";
+import { ChevronDown, Package, Plus, Search, X } from "@/components/ui/icons";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { BulkPriceDialog } from "./bulk-price-dialog";
 import { type FromPayment, fromPayment } from "./from-payment";
@@ -224,6 +226,7 @@ export function ProductsPage() {
         ) : nothingAtAll ? (
           <StateCard
             icon={Package}
+            art="box"
             title={t.products.list.empty.title}
             action={
               canEdit ? (
@@ -607,7 +610,7 @@ function ProductRow({
                   className="size-full object-cover"
                 />
               ) : (
-                <ImageOff className="size-icon-md text-mute" aria-hidden="true" />
+                <Illustration name={goodsArt(product.title)} size="sm" className="scale-80" />
               )}
             </span>
             <span className="flex min-w-0 flex-1 flex-col">

@@ -318,7 +318,7 @@ function ClientContracts({ personId }: { personId: string }) {
           <Spinner />
         )
       ) : items.length === 0 ? (
-        <StateCard icon={FileText} title={t.sections.contracts.empty.title}>
+        <StateCard icon={FileText} title={t.sections.contracts.empty.title} art="contract">
           <p>{t.clients.card.contractsEmpty}</p>
         </StateCard>
       ) : (

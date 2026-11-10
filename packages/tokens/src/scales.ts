@@ -1,6 +1,6 @@
 // Шкалы «Revolut Премиум»: шрифт (09 §3), форма (09 §4), движение (09 §6).
 
-export type FontWeight = "400" | "500" | "600";
+export type FontWeight = "400" | "500" | "600" | "700";
 
 export interface TypeStyle {
   fontSize: number;
@@ -46,6 +46,8 @@ export const fontFamily: Readonly<Record<FontWeight, string>> = {
   "400": "Inter_400Regular",
   "500": "Inter_500Medium",
   "600": "Inter_600SemiBold",
+  /** Только главная цифра «Сегодня» в приложении магазина (просьба владельца 10.11.2026). */
+  "700": "Inter_700Bold",
 };
 
 /** Шрифт для веба (переменный Inter) с системным запасом. */
@@ -102,6 +104,8 @@ export const size = {
   photoLarge: 64,
   /** Круг с инициалами. */
   initials: 56,
+  /** Круг с инициалами в строке списка — по ширине фото товара. */
+  initialsRow: 48,
   /** Полоса оплаты. */
   progress: 4,
   /** Минимальная высота строки списка. */
@@ -155,9 +159,12 @@ export const size = {
   /**
    * Объёмные картинки (цикл 12, @rasrochka/illustrations): пустое состояние —
    * art, экран успеха — artLarge. Исходник 256 — резко и на экранах ×2.
+   * Цикл 14: вид товара в строке списка — artSmall, вход — artHero.
    */
+  artSmall: 48,
   art: 96,
   artLarge: 128,
+  artHero: 160,
 } as const;
 
 export type CubicBezier = readonly [number, number, number, number];
@@ -186,4 +193,7 @@ export const motion = {
   /** Картинки (цикл 10): заполнение полосы и кольца, появление точки — 150–300 мс. */
   chartFill: 300,
   dotIn: 180,
+  /** Объёмная картинка «парит» (цикл 14): вверх-вниз на floatOffset за период float. */
+  float: 4200,
+  floatOffset: 6,
 } as const;

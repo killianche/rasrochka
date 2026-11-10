@@ -13,12 +13,14 @@ import {
   CONTRACTS,
   type ContractClause,
   type ContractConfirmMethod,
+  rolesFor,
 } from "@rasrochka/rules";
 import { formatDate, formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useCan } from "@/access/can";
+import { sectionById } from "@/access/sections";
 import {
   activate,
   type ContractCard,
@@ -63,6 +65,7 @@ import { fullName } from "@/features/clients/client-form";
 import { applicableTariffs } from "@/features/products/from-payment";
 import { PhotoError, resizePhoto } from "@/features/products/photos";
 import { parsePrice, rubles } from "@/features/products/product-form";
+import { NoAccess } from "@/features/sections/no-access";
 import { useOnline } from "@/lib/online";
 import { cn } from "@/lib/utils";
 import {
@@ -89,6 +92,22 @@ const errorText = (error: unknown) =>
   error instanceof ApiFailure ? error.message : error ? t.common.somethingWrongRetry : null;
 
 export function ContractNewPage({ search }: { search: WizardSearch }) {
+  // Прямая ссылка у кассира и наблюдателя: сразу «нет доступа», а не на шаге «Условия».
+  if (!useCan("contracts.create")) {
+    return (
+      <NoAccess
+        section={sectionById("contracts")}
+        reason={t.shell.noAccess.actionOnlyFor(
+          t.contracts.newContract,
+          t.domain.rolesDative(rolesFor("contracts.create")),
+        )}
+      />
+    );
+  }
+  return <ContractWizard search={search} />;
+}
+
+function ContractWizard({ search }: { search: WizardSearch }) {
   const draftId = search.draft ?? null;
   const contract = useQuery({ ...contractQueryOptions(draftId ?? ""), enabled: draftId !== null });
   const tariffs = useQuery(tariffsQueryOptions());
@@ -579,7 +598,7 @@ function ClientStep({
       {compact ? null : (
         <div className="flex items-center gap-md rounded-md bg-canvas px-lg py-md">
           <div className="flex min-w-0 flex-1 flex-col gap-xxs">
-            <span className="flex items-center gap-sm text-body-strong">
+            <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs text-body-strong">
               {fullName(c)}
               <ClientMark mark={c.mark} size="sm" />
             </span>
@@ -736,7 +755,7 @@ function PersonSearch({
                 onClick={() => onPick(c.id)}
                 className="flex min-h-touch w-full cursor-pointer flex-col justify-center gap-xxs rounded-md px-md py-xs text-left hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
-                <span className="flex items-center gap-sm text-body">
+                <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs text-body">
                   {fullName(c)}
                   <ClientMark mark={c.mark} size="sm" interactive={false} />
                 </span>

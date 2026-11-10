@@ -1,7 +1,9 @@
 // Initials — инициалы в круге 56 на surface (09 §5). Фото людей в системе нет
-// (D-049). Декоративны: имя написано рядом.
+// (D-049). Декоративны: имя написано рядом. В строке списка — круг 48 в тоне
+// метки клиента (`tone`): строка читается с первого взгляда, а смысл всё равно
+// несёт слово метки рядом.
 
-import { radius, size } from "@rasrochka/tokens";
+import { radius, size, type Tone, toneColors } from "@rasrochka/tokens";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import { useTheme } from "../theme/ThemeProvider";
 import { AppText, textStyle } from "./AppText";
@@ -18,20 +20,34 @@ export function initialsOf(name: string): string {
 
 export interface InitialsProps {
   name: string;
+  /** Круг в строке списка (48) вместо крупного (56). */
+  small?: boolean;
+  /** Тон подложки и букв; без него — surface и обычный текст. */
+  tone?: Tone;
   style?: StyleProp<ViewStyle>;
 }
 
-export function Initials({ name, style }: InitialsProps) {
+export function Initials({ name, small = false, tone, style }: InitialsProps) {
   const { colors } = useTheme();
+  const look = tone ? toneColors[tone] : null;
+  const box = small ? size.initialsRow : size.initials;
+  const variant = small ? "bodyStrong" : "heading";
+  // Нейтральная подложка — surface, а строки часто стоят на карточке surface:
+  // там круг пропал бы, поэтому — canvas.
+  const background = !look
+    ? colors.surface
+    : tone === "neutral"
+      ? colors.canvas
+      : colors[look.soft];
   return (
     <View
       aria-hidden
       style={[
         {
-          width: size.initials,
-          height: size.initials,
+          width: box,
+          height: box,
           borderRadius: radius.full,
-          backgroundColor: colors.surface,
+          backgroundColor: background,
           alignItems: "center",
           justifyContent: "center",
         },
@@ -39,7 +55,11 @@ export function Initials({ name, style }: InitialsProps) {
       ]}
     >
       {/* Круг фиксированный: буквы не растут с Dynamic Type, иначе вылезут за край. */}
-      <AppText variant="heading" allowFontScaling={false} style={textStyle("heading")}>
+      <AppText
+        variant={variant}
+        allowFontScaling={false}
+        style={[textStyle(variant), look ? { color: colors[look.ink] } : null]}
+      >
         {initialsOf(name)}
       </AppText>
     </View>

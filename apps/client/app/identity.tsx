@@ -75,6 +75,7 @@ function VerifyForm({ state }: { state: Identity }) {
     return (
       <EmptyState
         icon={icons.UserRound}
+        art="lock"
         title={I.notMeTitle}
         message={I.notMeText}
         action={{ title: t.buyer.profile.logout, onPress: () => void signOut() }}

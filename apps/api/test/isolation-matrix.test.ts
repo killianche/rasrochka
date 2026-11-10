@@ -77,7 +77,6 @@ const foreign: Record<Foreign, string> = {
   productA: extraIds.product,
   tariffA: ids.tariffA,
   paymentA: extraIds.payment,
-  claimA: "",
   fileA: extraIds.file,
   importA: extraIds.importId,
   documentA: "",
@@ -85,7 +84,6 @@ const foreign: Record<Foreign, string> = {
   rejectionA: extraIds.rejection,
   staffUserA: ids.ownerA,
   inviteA: extraIds.invite,
-  hardshipA: "",
 };
 
 /** Свои объекты магазина B: путь — свой, чужое — в теле или во втором параметре. */
@@ -278,32 +276,11 @@ beforeAll(async () => {
   const buyerA = await login(app, codes, "client", "+79280000003");
   await verifyIdentity(buyerA.accessToken);
   callers.push({ name: "buyerA", token: buyerA.accessToken, kind: "client", verified: true });
-  // Его «я оплатил» со скриншотом — чужой платёж для проверок магазина B.
-  const claim = await app.inject({
-    method: "POST",
-    url: `/v1/me/contracts/${ids.contractA}/payment-claims`,
-    headers: { ...bearer(buyerA.accessToken), "idempotency-key": randomUUID() },
-    payload: {
-      amountKop: 100_000,
-      method: "card_transfer",
-      paidOn: mskToday(),
-      comment: "Перевёл со своей карты",
-      screenshot:
-        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
-    },
-  });
-  expect(claim.statusCode, claim.body).toBe(200);
-  foreign.claimA = claim.json<{ paymentId: string }>().paymentId;
   const { rows: docs } = await t.adminPool.query<{ id: string }>(
     `select id from contract_documents where contract_id = $1 limit 1`,
     [ids.contractA],
   );
   foreign.documentA = String(docs[0]?.id);
-  const { rows: asks } = await t.adminPool.query<{ id: string }>(
-    `select id from hardship_requests where contract_id = $1 limit 1`,
-    [ids.contractA],
-  );
-  foreign.hardshipA = String(asks[0]?.id);
 
   // Другой покупатель — со своим договором в магазине B.
   const buyerB = await login(app, codes, "client");
@@ -657,10 +634,9 @@ describe("матрица изоляции", () => {
     const ownerA = await login(app, codes, "business", "+79280000001");
     const token = await switchOrg(app, ownerA, ids.orgA);
     const res = await app.inject({
-      method: "POST",
-      url: `/v1/me/contracts/${ids.contractA}/payment-claims`,
-      headers: { ...bearer(token), "idempotency-key": randomUUID() },
-      payload: { amountKop: 100_000, method: "card_transfer", paidOn: mskToday() },
+      method: "GET",
+      url: `/v1/me/contracts/${ids.contractA}`,
+      headers: bearer(token),
     });
     expect(res.statusCode).toBe(403);
   });

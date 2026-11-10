@@ -17,7 +17,7 @@ export async function requireClient(request: FastifyRequest): Promise<void> {
 }
 
 /**
- * Рассрочки и «я оплатил» — только после подтверждения личности на этом
+ * Рассрочки — только после подтверждения личности на этом
  * входе (D-079): номер мог сменить владельца. Хук — после requireClient.
  */
 export async function requireIdentity(request: FastifyRequest): Promise<void> {

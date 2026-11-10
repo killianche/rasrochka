@@ -12,7 +12,7 @@
 //
 // При крупном шрифте название переносится, а сумма остаётся целой справа.
 
-import { radius, size, space } from "@rasrochka/tokens";
+import { radius, size, space, type TypeToken } from "@rasrochka/tokens";
 import { type ReactNode, useEffect } from "react";
 import {
   type AccessibilityActionEvent,
@@ -28,6 +28,8 @@ import { AppText } from "./AppText";
 
 export interface ListRowProps {
   title: string;
+  /** Начертание названия: в списках людей имя — жирным (по умолчанию body). */
+  titleVariant?: TypeToken;
   /** Вторая строка слева: магазин, дата, телефон. */
   subtitle?: ReactNode;
   /** Справа в первой строке: обычно сумма. */
@@ -66,6 +68,7 @@ function part(node: ReactNode, label: string | undefined): string | null {
 
 export function ListRow({
   title,
+  titleVariant = "body",
   subtitle,
   trailing,
   trailingSub,
@@ -132,7 +135,9 @@ export function ListRow({
       {leading}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Line wrap={large}>
-          <AppText style={{ flexShrink: 1, flexGrow: 1 }}>{title}</AppText>
+          <AppText variant={titleVariant} style={{ flexShrink: 1, flexGrow: 1 }}>
+            {title}
+          </AppText>
           {trailing ? (
             <View style={styles.trailing}>
               {/* Строка — текстом кита (шрифт, тема, крупный шрифт), а не голым Text. */}

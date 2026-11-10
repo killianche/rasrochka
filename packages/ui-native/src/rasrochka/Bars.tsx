@@ -113,7 +113,14 @@ export function Bars({ title, items, selectedKey, onPick, tall = false }: BarsPr
                 </Appear>
               )}
             </View>
-            <AppText variant="caption" tone="mute" {...FIT_TEXT_PROPS} aria-hidden>
+            {/* Дата под столбиком: на крупном шрифте одна строка резалась многоточием
+                («5 но…», Ш8) — там она переносится в две строки целиком. */}
+            <AppText
+              variant="caption"
+              tone="mute"
+              {...(large ? { style: { textAlign: "center" } } : FIT_TEXT_PROPS)}
+              aria-hidden
+            >
               {item.label}
             </AppText>
           </View>

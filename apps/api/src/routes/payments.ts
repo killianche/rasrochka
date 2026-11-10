@@ -6,15 +6,14 @@
 //   GET  /v1/org/contracts/:id/payments       платежи договора с разнесением
 //   POST /v1/org/contracts/:id/payments       принять (Idempotency-Key)
 //   POST /v1/org/payments/:paymentId/reverse  сторно с причиной
-//   POST /v1/org/payments/:paymentId/claim    «я оплатил»: подтвердить / не нашёл
-//   GET  /v1/org/payments/:paymentId/evidence скриншот перевода
 //   GET  /v1/org/today                        «Сегодня»
 //   GET  /v1/org/cash?date=                   касса за день по сотрудникам
 //   GET  /v1/org/cash/export?month=           выгрузка для бухгалтера (Excel за месяц)
 //   GET  /v1/org/members                      сотрудники (фильтр «кто оформил»)
-//   POST /v1/me/contracts/:id/payment-claims  покупатель: «я оплатил»
+//
+// «Я оплатил» покупателя и его проверка магазином убраны (D-097): функции базы
+// payment_claim и payment_claim_decide остались, маршрутов к ним нет.
 
-import { createHash, randomUUID } from "node:crypto";
 import {
   cashExportQuerySchema,
   cashQuerySchema,
@@ -28,9 +27,6 @@ import {
   type PaymentDto,
   paymentAcceptBodySchema,
   paymentCheckBodySchema,
-  paymentClaimBodySchema,
-  paymentClaimDecideBodySchema,
-  paymentClaimResponseSchema,
   paymentIdParamsSchema,
   paymentListResponseSchema,
   paymentRejectionParamsSchema,
@@ -64,7 +60,7 @@ import {
   unusualPaymentTimes,
 } from "@rasrochka/rules";
 import { formatDate, formatTime, t } from "@rasrochka/texts";
-import { sql } from "drizzle-orm";
+import { type SQL, sql } from "drizzle-orm";
 import type { FastifyRequest, onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod, ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
@@ -74,9 +70,6 @@ import { type CashExport, cashExportWorkbook } from "../cash/workbook";
 import { loadMarks, NO_MARK } from "../clients/marks";
 import type { DbTx } from "../db/client";
 import { sqlState } from "../db/sql-state";
-import { sniffImage } from "../files/signed-url";
-import type { FileStorage } from "../files/storage";
-import { clientContractNotFound, requireClient, requireIdentity } from "../http/client";
 import { ApiError, errorResponseSchema } from "../http/errors";
 import { staffOf } from "../http/staff";
 import type { SmsSender } from "../notify/sms";
@@ -112,9 +105,6 @@ const DB_ERRORS: Record<string, () => ApiError> = {
   RSP04: () => new ApiError(403, "payment.reverse_not_own", P.reverseNotOwn),
   RSP05: () => new ApiError(403, "payment.reverse_too_late", P.reverseTooLate),
   RSP06: () => new ApiError(400, "payment.reason_required", P.reasonRequired),
-  // Чужой договор — как несуществующий: 404, без подтверждения, что он есть.
-  RSP07: clientContractNotFound,
-  RSP08: () => new ApiError(429, "payment.claim_too_often", P.claimTooOften),
   RSP13: () => new ApiError(409, "payment.contract_closed", P.contractClosed),
   RSP09: () => new ApiError(422, "payment.device_time_future", P.deviceTimeFuture),
   RSP10: () =>
@@ -157,16 +147,31 @@ type Json = Record<string, unknown>;
 const num = (v: unknown) => Number(v ?? 0);
 const big = (v: unknown) => BigInt(String(v ?? 0));
 const str = (v: unknown) => (v === null || v === undefined ? null : String(v));
+/**
+ * Текст причины сторно: без текста база кладёт в reversal_reason сам код
+ * («duplicate») — это не слова человека, название причины покажет код.
+ */
+const reversalText = (code: unknown, reason: unknown) =>
+  reason === null || reason === undefined || reason === code ? null : String(reason);
 
+/**
+ * Бизнес-дни from…to — моментами: [полночь from, полночь to + 1) по поясу
+ * магазина (app_business_start, 0047). То же, что app_business_day(col) between
+ * from and to, но работает индекс, а полночь считается один раз (подзапрос), а
+ * не на каждой строке (Н-6).
+ */
+const inDays = (col: SQL, from: string, to: string) =>
+  sql`${col} >= (select public.app_business_start(${from}::date)) and ${col} < (select public.app_business_start(${to}::date + 1))`;
 /**
  * Условия кассы — одни на «Кассу» дня, итог «Сегодня» и выгрузку за месяц
  * (цикл 11): принят в дни периода — даже если потом сторнирован; сторно — в
- * день сторно. Бизнес-день — по местному дню магазина (app_business_day).
+ * день сторно. Бизнес-день — по местному дню магазина. Магазин — и явно
+ * (кроме RLS): так работают индексы (org_id, confirmed_at) и (org_id, reversed_at).
  */
 const acceptedIn = (from: string, to: string) =>
-  sql`p.status in ('confirmed', 'reversed') and public.app_business_day(p.confirmed_at) between ${from}::date and ${to}::date`;
+  sql`p.org_id = public.app_org() and p.status in ('confirmed', 'reversed') and ${inDays(sql`p.confirmed_at`, from, to)}`;
 const reversedIn = (from: string, to: string) =>
-  sql`p.status = 'reversed' and public.app_business_day(p.reversed_at) between ${from}::date and ${to}::date`;
+  sql`p.org_id = public.app_org() and p.status = 'reversed' and ${inDays(sql`p.reversed_at`, from, to)}`;
 
 /**
  * Касса за бизнес-день — одна на «Кассу» и итог «Сегодня» (разбор цикла 9,
@@ -229,7 +234,7 @@ async function cashReversals(tx: DbTx, date: string, own: string | null) {
     number: String(r.number),
     amountKop: num(r.amount),
     reasonCode: str(r.reversal_code),
-    reason: str(r.reversal_reason),
+    reason: reversalText(r.reversal_code, r.reversal_reason),
     byName: str(r.by_name),
     receivedByName: str(r.received_name),
     at: iso(r.reversed_at),
@@ -285,7 +290,7 @@ async function cashExport(tx: DbTx, from: string, to: string): Promise<CashExpor
      order by p.reversed_at, c.number`);
   const { rows: adjs } = await tx.execute<Json>(sql`
     select public.app_business_day(a.created_at) as day, c.id as contract_id, c.number,
-           a.kind, a.amount, a.reason
+           a.kind, a.amount, a.reason, a.reason_code
       from public.contract_adjustments a
       join public.contracts c on c.id = a.contract_id
      where c.org_id = public.app_org() and a.amount > 0
@@ -340,7 +345,16 @@ async function cashExport(tx: DbTx, from: string, to: string): Promise<CashExpor
       buyer: buyerOf(r),
       kind: E.adjustmentKind[String(r.kind)] ?? String(r.kind),
       amountKop: big(r.amount),
-      reason: str(r.reason) ?? "",
+      // Причина — названием кода; текст человека — после тире. Без текста база
+      // кладёт в reason сам код («goodwill») — его не повторяем.
+      reason: [
+        r.reason_code
+          ? (t.operations.reasons[String(r.reason_code)] ?? String(r.reason_code))
+          : null,
+        r.reason !== r.reason_code ? str(r.reason) : null,
+      ]
+        .filter(Boolean)
+        .join(" — "),
     })),
     contracts: deals.map((r) => ({
       signedOn: day(r.signed_on),
@@ -405,7 +419,7 @@ function toPayment(auth: RequestAuth, r: Json): PaymentDto {
     rejectReason: str(r.reject_reason),
     reversedAt: r.reversed_at ? iso(r.reversed_at) : null,
     reversalCode: (r.reversal_code as ReverseReason | null) ?? null,
-    reversalReason: str(r.reversal_reason),
+    reversalReason: reversalText(r.reversal_code, r.reversal_reason),
     hasEvidence: Boolean(r.has_evidence),
     allocations: (r.allocations as { seq: number; amountKop: number }[]).map((a) => ({
       seq: num(a.seq),
@@ -535,13 +549,12 @@ function receiptText(state: ContractState, amount: bigint): string {
 
 export interface PaymentRoutesOptions {
   authenticate: onRequestHookHandler;
-  storage: FileStorage;
   sms: SmsSender | null;
 }
 
 export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async (
   app,
-  { authenticate, storage, sms },
+  { authenticate, sms },
 ) => {
   /** Отправить чек из очереди и отметить итог; сбой отправки платёж не отменяет. */
   const sendReceipt = async (request: FastifyRequest, notificationId: string | null) => {
@@ -864,94 +877,6 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
       },
     );
 
-    org.post(
-      "/org/payments/:paymentId/claim",
-      {
-        config: { action: "payments.confirmClaim" },
-        schema: {
-          operationId: "decidePaymentClaim",
-          tags: ["payments"],
-          summary:
-            "«Клиент сообщил об оплате»: подтвердить (разнесение, чек) или «не нашёл» с причиной",
-          security: BEARER,
-          params: paymentIdParamsSchema,
-          body: paymentClaimDecideBodySchema,
-          response: { 200: paymentResultSchema, ...errors },
-        },
-      },
-      async (request) => {
-        staffOf(authOf(request));
-        const { paymentId } = request.params;
-        const confirm = request.body.decision === "confirm";
-        if (!confirm && !request.body.reason) {
-          throw new ApiError(400, "payment.reason_required", P.reasonRequired, [
-            { field: "body.reason", code: "required", message: P.reasonRequired },
-          ]);
-        }
-        const out = await request
-          .withRls(async (tx) => {
-            await lockContract(tx, null, paymentId);
-            const { rows } = await tx.execute<Json>(
-              sql`select contract_id, amount, status from public.payments where id = ${paymentId}::uuid`,
-            );
-            const target = rows[0];
-            if (target === undefined) throw notFound();
-            const state = await contractState(tx, String(target.contract_id));
-            const amount = big(target.amount);
-            const pending = target.status === "pending";
-            const allocations =
-              confirm && pending && state.status === "active" && amount <= state.remaining
-                ? allocationsFor(state, amount)
-                : [];
-            const res = await tx.execute<{ r: Json }>(
-              sql`select public.payment_claim_decide(${paymentId}::uuid, ${confirm},
-                    ${request.body.reason ?? null}, ${JSON.stringify(allocations)}::jsonb,
-                    ${confirm ? receiptText(state, amount) : null}) as r`,
-            );
-            return res.rows[0]?.r ?? {};
-          })
-          .catch(rethrow);
-        return resultOf(request, paymentId, {
-          notificationId: str(out.notificationId),
-          replay: Boolean(out.replay),
-        });
-      },
-    );
-
-    org.get(
-      "/org/payments/:paymentId/evidence",
-      {
-        config: { action: "payments.confirmClaim" },
-        schema: {
-          operationId: "getPaymentEvidence",
-          tags: ["payments"],
-          summary: "Скриншот перевода, который прислал покупатель",
-          security: BEARER,
-          params: paymentIdParamsSchema,
-          response: {
-            200: z.any().meta({ description: "Картинка (JPEG, PNG или WebP)" }),
-            ...errors,
-          },
-        },
-      },
-      async (request, reply) => {
-        const { rows } = await request.withRls((tx) =>
-          tx.execute<Json>(sql`select f.key, f.mime from public.payments p
-                                 join public.files f on f.id = p.evidence_file_id
-                                where p.id = ${request.params.paymentId}::uuid`),
-        );
-        const file = rows[0];
-        if (file === undefined) throw notFound();
-        const bytes = await storage.get(String(file.key));
-        if (bytes === null) throw notFound();
-        return reply
-          .header("content-type", String(file.mime))
-          .header("cache-control", "no-store, private")
-          .header("x-content-type-options", "nosniff")
-          .send(bytes);
-      },
-    );
-
     org.get(
       "/org/members",
       {
@@ -989,7 +914,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
         schema: {
           operationId: "getToday",
           tags: ["payments"],
-          summary: "«Сегодня»: сообщили об оплате, просрочка, ждём сегодня, итог дня",
+          summary: "«Сегодня»: просрочка, ждём сегодня, итог дня",
           security: BEARER,
           response: { 200: todayResponseSchema, ...errors },
         },
@@ -1000,10 +925,32 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
         const today = businessToday();
         const allStaff = CASH.allStaffRoles.includes(staff.role);
         return request.withRls(async (tx) => {
-          const { rows } = await tx.execute<{ j: Json }>(sql`select public.org_today() as j`);
-          const j = rows[0]?.j ?? {};
+          // Одним запросом (Н-6): договоры дня, «напоминали сегодня», «Клиент не
+          // подтвердил» — функции базы со своей проверкой права today.view;
+          // «Первые шаги» (В-1) — по одной строке на вопрос, под RLS магазина.
+          const { rows } = await tx.execute<{
+            today: Json | null;
+            reminded: Record<string, number> | null;
+            disputes: Json[] | null;
+            tariffs: boolean;
+            products: boolean;
+            clients: boolean;
+            contracts: boolean;
+            staff: boolean;
+          }>(sql`
+            select public.org_today() as today,
+                   public.org_reminded_today() as reminded,
+                   public.org_today_disputes() as disputes,
+                   exists (select 1 from public.tariffs where is_active) as tariffs,
+                   exists (select 1 from public.products where archived_at is null) as products,
+                   exists (select 1 from public.org_clients) as clients,
+                   exists (select 1 from public.contracts where status <> 'draft') as contracts,
+                   (select count(*) from public.org_members where org_id = public.app_org()) > 1 as staff`);
+          const first = rows[0];
+          const j = first?.today ?? {};
+          const own = allStaff ? null : staff.userId;
           // Итог дня — та же касса, что на странице «Касса» (принято − сторно).
-          const dayCash = await cashDay(tx, today, allStaff ? null : staff.userId);
+          const dayCash = await cashDay(tx, today, own);
           type Client = {
             personId: string;
             lastName: string;
@@ -1011,12 +958,12 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             phone: string | null;
           };
           const contracts = (j.contracts as Json[]) ?? [];
-          const claimRows = (j.claims as Json[]) ?? [];
           // Буква клиента (цикл 10) — один запрос фактов на всех людей экрана.
-          const people = await loadMarks(tx, null, [
-            ...contracts.map((c) => String((c.client as Client).personId)),
-            ...claimRows.map((c) => String((c.client as Client).personId)),
-          ]);
+          const people = await loadMarks(
+            tx,
+            null,
+            contracts.map((c) => String((c.client as Client).personId)),
+          );
           const withMark = (c: Client) => ({ ...c, mark: people.get(c.personId) ?? NO_MARK });
           const row = (c: Json) => ({
             contractId: String(c.contractId),
@@ -1027,38 +974,22 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             overdueKop: num(c.overdueKop),
             overdueDays: num(c.overdueDays),
             remainingKop: num(c.remainingKop),
-            hardshipOpen: false,
             remindedToday: 0,
           });
-          // «Просит отсрочку» (E1.10) — только факт открытого заявления, без объяснения.
-          const { rows: hardshipRows } = await tx.execute<{ ids: string[] | null }>(
-            sql`select public.org_hardship_open_contracts() as ids`,
-          );
-          const asking = new Set((hardshipRows[0]?.ids ?? []).map(String));
           // «Напоминали сегодня» (E1.11) — по журналу договора.
-          const { rows: remindRows } = await tx.execute<{ j: Record<string, number> | null }>(
-            sql`select public.org_reminded_today() as j`,
-          );
-          const reminded = remindRows[0]?.j ?? {};
+          const reminded = first?.reminded ?? {};
           const marks = (c: Json) => ({
-            hardshipOpen: asking.has(String(c.contractId)),
             remindedToday: Number(reminded[String(c.contractId)] ?? 0),
           });
-          // Первые шаги (В-1): по одной строке на вопрос, под RLS магазина.
-          const { rows: setupRows } = await tx.execute<Json>(sql`
-            select exists (select 1 from public.tariffs where is_active) as tariffs,
-                   exists (select 1 from public.org_payment_details
-                            where sbp_phone is not null or card_number is not null) as payment_details,
-                   exists (select 1 from public.products where archived_at is null) as products,
-                   exists (select 1 from public.org_clients) as clients,
-                   exists (select 1 from public.contracts where status <> 'draft') as contracts,
-                   (select count(*) from public.org_members where org_id = public.app_org()) > 1 as staff`);
-          const setup = setupRows[0] ?? {};
+          const setup = {
+            tariffs: Boolean(first?.tariffs),
+            products: Boolean(first?.products),
+            clients: Boolean(first?.clients),
+            contracts: Boolean(first?.contracts),
+            staff: Boolean(first?.staff),
+          };
           // «Клиент не подтвердил» (D-081): «Это не я» на договоре, который ждёт подтверждения.
-          const { rows: disputeRows } = await tx.execute<{ j: Json[] }>(
-            sql`select public.org_today_disputes() as j`,
-          );
-          const disputes = disputeRows[0]?.j ?? [];
+          const disputes = first?.disputes ?? [];
           // «Проверьте» (D-092): похожие приёмы и приёмы без сети, которые сервер не принял.
           // Магазину «только чтение» (приостановлен, отклонён) решать нечего — и
           // функция базы откажет: без проверки статуса «Сегодня» падало с 500.
@@ -1067,14 +998,19 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             orgCan(auth.orgStatus ?? null, ORG_ACTION_NEEDS["payments.reviewSimilar"]);
           const checks = reviewable ? await loadChecks(tx) : [];
           // Мини-график (цикл 10): пришло по дням — подтверждённые, без сторно; своя касса — свои.
-          const own = allStaff ? null : staff.userId;
+          // Один проход по платежам окна (2 × sparkDays дней) с group by по бизнес-дню.
+          const from = addDays(today, -(2 * COLLECTIONS.sparkDays - 1));
           const { rows: dayRows } = await tx.execute<{ d: string; amount: string | number }>(sql`
-            select g.d::text as d,
-                   coalesce((select sum(p.amount) from public.payments p
-                              where p.status = 'confirmed'
-                                and public.app_business_day(p.confirmed_at) = g.d
-                                and (${own}::uuid is null or p.received_by = ${own}::uuid)), 0) as amount
-              from generate_series(${today}::date - (2 * ${COLLECTIONS.sparkDays} - 1), ${today}::date, interval '1 day') g(d)
+            with paid as (
+              select public.app_business_day(p.confirmed_at) as d, sum(p.amount) as amount
+                from public.payments p
+               where p.org_id = public.app_org() and p.status = 'confirmed'
+                 and ${inDays(sql`p.confirmed_at`, from, today)}
+                 and (${own}::uuid is null or p.received_by = ${own}::uuid)
+               group by 1)
+            select g.d::date::text as d, coalesce(paid.amount, 0) as amount
+              from generate_series(${from}::date, ${today}::date, interval '1 day') g(d)
+              left join paid on paid.d = g.d::date
              order by g.d`);
           // Первые sparkDays — прошлый период (пунктир, цикл 11), остальные — текущий.
           const sparkDays = dayRows.map((r) => ({
@@ -1093,27 +1029,8 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
               comment: str(d.comment),
               at: iso(d.at),
             })),
-            setup: {
-              tariffs: Boolean(setup.tariffs),
-              paymentDetails: Boolean(setup.payment_details),
-              products: Boolean(setup.products),
-              clients: Boolean(setup.clients),
-              contracts: Boolean(setup.contracts),
-              staff: Boolean(setup.staff),
-            },
+            setup,
             date: today,
-            claims: claimRows.map((c) => ({
-              paymentId: String(c.paymentId),
-              contractId: String(c.contractId),
-              number: String(c.number),
-              client: withMark(c.client as Client),
-              amountKop: num(c.amountKop),
-              method: String(c.method),
-              paidOn: day(c.paidOn),
-              comment: str(c.comment),
-              hasEvidence: Boolean(c.hasEvidence),
-              createdAt: iso(c.createdAt),
-            })),
             // «С кого начинать» (E1.9б): порядок — правило COLLECTIONS.priority (сумма × дни).
             overdue: collectionOrder(
               contracts
@@ -1305,83 +1222,6 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
           fileName: t.cash.export.fileName(store, request.query.month),
           contentBase64: cashExportWorkbook(data).toString("base64"),
         };
-      },
-    );
-  });
-
-  await app.register(async (scope) => {
-    const me = scope.withTypeProvider<ZodTypeProvider>();
-    me.addHook("onRequest", authenticate);
-    me.addHook("onRequest", requireClient);
-    me.addHook("onRequest", requireIdentity);
-
-    me.post(
-      "/me/contracts/:id/payment-claims",
-      {
-        bodyLimit: Math.ceil(PAYMENTS.claimFileMaxBytes * 1.4),
-        schema: {
-          operationId: "claimPayment",
-          tags: ["payments"],
-          summary:
-            "Покупатель: «я оплатил» переводом, со скриншотом; магазин подтвердит или отклонит",
-          description: "Обязателен заголовок Idempotency-Key (UUID, один на отправку).",
-          security: BEARER,
-          params: contractIdParamsSchema,
-          body: paymentClaimBodySchema,
-          response: { 200: paymentClaimResponseSchema, ...errors },
-        },
-      },
-      async (request) => {
-        const key = idempotencyKey(request);
-        const { amountKop, method, paidOn, comment, screenshot } = request.body;
-        let file: {
-          id: string;
-          key: string;
-          mime: string;
-          size: number;
-          sha: string;
-          bytes: Buffer;
-        } | null = null;
-        if (screenshot) {
-          const bytes = Buffer.from(screenshot, "base64");
-          const mime = sniffImage(bytes);
-          if (
-            mime === null ||
-            !PAYMENTS.claimFileTypes.includes(mime) ||
-            bytes.length > PAYMENTS.claimFileMaxBytes
-          ) {
-            throw new ApiError(400, "payment.claim_file", P.claimFile);
-          }
-          const id = randomUUID();
-          file = {
-            id,
-            key: `payments/${request.params.id}/${id}`,
-            mime,
-            size: bytes.length,
-            sha: createHash("sha256").update(bytes).digest("hex"),
-            bytes,
-          };
-        }
-        const paymentId = await request
-          .withRls(async (tx) => {
-            const { rows } = await tx.execute<{ id: string }>(
-              sql`select public.payment_claim(${request.params.id}::uuid, ${amountKop}, ${method},
-                    ${key}::uuid, ${paidOn}::date, ${file?.id ?? null}::uuid, ${file?.key ?? null},
-                    ${file?.mime ?? null}, ${file?.size ?? null}, ${file?.sha ?? null},
-                    ${comment ?? null}) as id`,
-            );
-            const id = String(rows[0]?.id);
-            // Байты — только когда база приняла сообщение (свой договор, ключ,
-            // сумма): чужой договор не оставит файла (ревью E1.5а, п. 5). Повтор
-            // с тем же ключом файла не пишет: база вернула прежний платёж.
-            const { rows: own } = await tx.execute<{ file: string | null }>(
-              sql`select evidence_file_id as file from public.payments where id = ${id}::uuid`,
-            );
-            if (file !== null && own[0]?.file === file.id) await storage.put(file.key, file.bytes);
-            return id;
-          })
-          .catch(rethrow);
-        return { paymentId };
       },
     );
   });

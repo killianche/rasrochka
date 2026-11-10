@@ -224,7 +224,7 @@ export const adminRoutes: FastifyPluginAsyncZod<{
 
   // «Люди» (03 1.20, разбор цикла 8, П-2 и П-3): поиск и карточка — функциями
   // базы 0034 (роль платформы и второй шаг входа проверяет база), каждый поиск и
-  // просмотр — в аудит. Объяснение «трудно платить» сюда не попадает.
+  // просмотр — в аудит.
   const asAdminSession = <T>(request: FastifyRequest, fn: (tx: DbTx) => Promise<T>) => {
     const auth = authOf(request);
     return withRlsContext(

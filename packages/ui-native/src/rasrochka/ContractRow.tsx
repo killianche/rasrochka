@@ -53,7 +53,7 @@ export function ContractRow({
     <ListRow
       title={title}
       subtitle={store}
-      leading={<ProductPhoto source={photo} />}
+      leading={<ProductPhoto source={photo} title={title} />}
       trailing={<Money kop={remainingKop} variant="strong" />}
       trailingSub={
         overdue ? (

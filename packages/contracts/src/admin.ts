@@ -140,7 +140,7 @@ export const adminOrgReviewBodySchema = z
 
 export const adminAuditQuerySchema = z.object({
   orgId: z.uuid().optional(),
-  /** Начало кода действия: «admin.», «org.», «client.», «hardship.» (разбор цикла 8, П-6). */
+  /** Начало кода действия: «admin.», «org.», «client.», «contract.» (разбор цикла 8, П-6). */
   action: z
     .string()
     .regex(/^[a-z_]{2,20}\.?[a-z_]{0,30}$/)
@@ -211,8 +211,6 @@ export const adminPersonSchema = adminPersonRowSchema
         createdAt: z.iso.datetime(),
         clientConfirmed: z.boolean(),
         clientDisputed: z.boolean(),
-        /** Факт заявления «трудно платить» — без объяснения. */
-        hardshipOpen: z.boolean(),
         delinquency: z.string(),
       }),
     ),

@@ -22,7 +22,7 @@ describe("раскладка по ролям", () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
     renderApp("/today");
     const nav = await menu();
-    for (const name of ["Сегодня", "Калькулятор", "Договоры", "Товары", "Клиенты", "Касса"]) {
+    for (const name of ["Сегодня", "Калькулятор", "Рассрочки", "Товары", "Клиенты", "Касса"]) {
       expect(within(nav).getByRole("link", { name })).toBeInTheDocument();
     }
     // Разделы будущих этапов — в меню, но с меткой «скоро».
@@ -67,7 +67,7 @@ describe("раскладка по ролям", () => {
     for (const name of ["Обзор", "Магазины", "Аудит", "Люди", "Журнал уведомлений скоро"]) {
       expect(within(nav).getByRole("link", { name })).toBeInTheDocument();
     }
-    expect(within(nav).queryByRole("link", { name: "Договоры" })).toBeNull();
+    expect(within(nav).queryByRole("link", { name: "Рассрочки" })).toBeNull();
   });
 
   it("кассир по адресу /staff получает «Нет доступа», а не пустую страницу", async () => {
@@ -142,7 +142,7 @@ describe("состояния экрана", () => {
   it("нет сети — плашка поверх раздела", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     renderApp("/contracts");
-    await pageTitle("Договоры");
+    await pageTitle("Рассрочки");
     act(() => {
       onlineManager.setOnline(false);
     });
@@ -218,7 +218,7 @@ describe("телефон: шапка в одну строку и нижняя п
       within(nav)
         .getAllByRole("link")
         .map((l) => l.textContent),
-    ).toEqual(["Сегодня", "Калькулятор", "Договоры"]);
+    ).toEqual(["Сегодня", "Калькулятор", "Рассрочки"]);
     // В шапке — только магазин: ни темы, ни выхода.
     expect(screen.queryByRole("radio", { name: "Тёмная" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Выйти" })).toBeNull();

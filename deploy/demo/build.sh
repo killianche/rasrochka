@@ -106,6 +106,19 @@ for timer in "$RENDERED"/*.timer; do
 done
 if [[ $changed -eq 1 ]]; then systemctl daemon-reload; fi
 
+log "6в. Caddy: конфиг демо — из выпуска (иначе сервер отстаёт от репозитория)"
+CADDY_DEST=/etc/caddy/rasrochka-demo.caddy
+if ! cmp -s "$REL/deploy/demo/Caddyfile.demo" "$CADDY_DEST"; then
+  cp "$CADDY_DEST" "$CADDY_DEST.prev" 2>/dev/null || true
+  cp "$REL/deploy/demo/Caddyfile.demo" "$CADDY_DEST"
+  if caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1; then
+    systemctl reload caddy
+  else
+    echo "Caddy: новый конфиг не прошёл проверку — вернул прежний" >&2
+    cp "$CADDY_DEST.prev" "$CADDY_DEST"
+  fi
+fi
+
 log "7. старые выпуски: оставляем три последних"
 ls -1dt "$ROOT"/releases/*/ | tail -n +4 | while read -r old; do
   [[ "$(readlink -f "$ROOT/current")/" == "$old" ]] || rm -rf "$old"

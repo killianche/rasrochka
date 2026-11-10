@@ -89,17 +89,55 @@ describe("«Сотрудники» владельца", () => {
     ).toBeInTheDocument();
   });
 
-  it("отключить доступ — только после подтверждения; смена роли — сразу", async () => {
+  it("в строке — одно меню «⋯»; роль меняется в листе снизу одной кнопкой (цикл 15)", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
-    vi.mocked(api.disableStaff).mockReturnValue(sdkOk({ ok: true }));
     vi.mocked(api.setStaffRole).mockReturnValue(sdkOk({ ok: true }));
     const { user } = renderApp("/staff");
-    const role = await screen.findByLabelText("Роль: Тимур А.");
-    await user.selectOptions(role, "viewer");
+    const members = await screen.findByRole("region", { name: t.staff.members }, { timeout: 5000 });
+    // Роль — тихо в строке; выбора роли и кнопок прямо в строке нет.
+    expect(within(members).getByText(/^Кассир · /)).toHaveClass("text-mute");
+    expect(within(members).queryByRole("combobox")).toBeNull();
+    expect(within(members).queryByRole("button", { name: t.staff.disable })).toBeNull();
+    // Единственная залитая кнопка экрана — «Пригласить сотрудника».
+    const main = screen.getByRole("main");
+    const filled = within(main)
+      .getAllByRole("button")
+      .filter((b) => b.classList.contains("bg-brand"));
+    expect(filled.map((b) => b.textContent)).toEqual([t.staff.invite.open]);
+
+    await user.click(
+      within(members).getByRole("button", { name: t.common.moreActions("Тимур А.") }),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: t.staff.changeRoleAction }));
+    const sheet = await screen.findByRole("dialog", { name: t.staff.roleSheetTitle("Тимур А.") });
+    expect(within(sheet).getByRole("radio", { name: /Кассир/ })).toBeChecked();
+    await user.click(within(sheet).getByRole("radio", { name: /Наблюдатель/ }));
+    // Запрос — только по одной кнопке листа, не при выборе.
+    expect(api.setStaffRole).not.toHaveBeenCalled();
+    expect(
+      within(sheet)
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual(["", t.common.save]);
+    await user.click(within(sheet).getByRole("button", { name: t.common.save }));
     expect(api.setStaffRole).toHaveBeenCalledWith(
       expect.objectContaining({ path: { userId: CASHIER }, body: { role: "viewer" } }),
     );
-    await user.click(screen.getByRole("button", { name: t.staff.disable }));
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("отключить доступ — из «⋯» и только после подтверждения", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.disableStaff).mockReturnValue(sdkOk({ ok: true }));
+    const { user } = renderApp("/staff");
+    await user.click(
+      await screen.findByRole(
+        "button",
+        { name: t.common.moreActions("Тимур А.") },
+        { timeout: 5000 },
+      ),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: t.staff.disable }));
     expect(api.disableStaff).not.toHaveBeenCalled();
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText(t.staff.disableTitle("Тимур А."))).toBeInTheDocument();
@@ -107,8 +145,67 @@ describe("«Сотрудники» владельца", () => {
     expect(api.disableStaff).toHaveBeenCalledWith(
       expect.objectContaining({ path: { userId: CASHIER } }),
     );
-    // У своей строки владельца нет «Отключить» и выбора роли.
-    expect(screen.queryByLabelText("Роль: Руслан К.")).not.toBeInTheDocument();
+  });
+
+  it("владелец, «я» и отключённые — без меню; последний владелец защищён", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    const base = staff();
+    vi.mocked(api.listStaff).mockReturnValue(
+      sdkOk({
+        ...base,
+        members: [
+          ...base.members,
+          { ...base.members[1], userId: "u-owner-2", name: "Ахмед Б.", role: "owner" },
+          { ...base.members[1], userId: "u-off", name: "Зелимхан О.", status: "disabled" },
+        ],
+      }),
+    );
+    renderApp("/staff");
+    const members = await screen.findByRole("region", { name: t.staff.members }, { timeout: 5000 });
+    expect(within(members).getByRole("button", { name: t.common.moreActions("Тимур А.") }));
+    for (const who of ["Руслан К.", "Ахмед Б.", "Зелимхан О."]) {
+      expect(within(members).queryByRole("button", { name: t.common.moreActions(who) })).toBeNull();
+    }
+    // Другого владельца меняет только поддержка — так и написано в строке.
+    expect(within(members).getByText(new RegExp(t.staff.ownerFixed))).toBeInTheDocument();
+  });
+
+  it("после листа «Сменить роль» и окна «Отключить» фокус — снова на «⋯» строки (цикл 15)", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    const { user } = renderApp("/staff");
+    const more = await screen.findByRole(
+      "button",
+      { name: t.common.moreActions("Тимур А.") },
+      { timeout: 5000 },
+    );
+    await user.click(more);
+    await user.click(await screen.findByRole("menuitem", { name: t.staff.changeRoleAction }));
+    const sheet = await screen.findByRole("dialog", { name: t.staff.roleSheetTitle("Тимур А.") });
+    await user.click(within(sheet).getByRole("button", { name: t.common.close }));
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await vi.waitFor(() => expect(more).toHaveFocus());
+
+    await user.click(more);
+    await user.click(await screen.findByRole("menuitem", { name: t.staff.disable }));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: t.common.cancel }));
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await vi.waitFor(() => expect(more).toHaveFocus());
+  });
+
+  it("приглашение: «Отозвать» — в «⋯» строки", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.revokeStaffInvite).mockReturnValue(sdkOk({ ok: true }));
+    const { user } = renderApp("/staff");
+    const invites = await screen.findByRole("region", { name: t.staff.invites }, { timeout: 5000 });
+    expect(within(invites).queryByRole("button", { name: t.staff.revoke })).toBeNull();
+    await user.click(
+      within(invites).getByRole("button", { name: t.common.moreActions("+7 (999) •••-••-11") }),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: t.staff.revoke }));
+    expect(api.revokeStaffInvite).toHaveBeenCalledWith(
+      expect.objectContaining({ path: { id: "0190a000-0000-7000-8000-00000000a001" } }),
+    );
   });
 
   it("продавец по адресу /staff — «Нет доступа»", async () => {

@@ -1,6 +1,6 @@
 // Тексты ошибок сервера (поле message ответа API, docs/12 §1): маршруты API
 // берут их отсюда. Код ошибки стабилен для программы, текст — для человека.
-import { PAYMENTS, PRODUCTS, REGISTRATION, STAFF, TARIFFS } from "@rasrochka/rules";
+import { PRODUCTS, REGISTRATION, STAFF, TARIFFS } from "@rasrochka/rules";
 import { count, groupNumber } from "../format";
 import { common } from "./common";
 import { domain } from "./domain";
@@ -123,8 +123,6 @@ export const api = {
     reverseNotOwn: "Продавец и кассир отменяют только свои платежи",
     reverseTooLate: "Свой платёж можно отменить только в день приёма. Попросите владельца",
     reasonRequired: "Укажите причину",
-    claimTooOften: `Сообщений об оплате по этой рассрочке уже много. Подождите, пока магазин проверит — не больше ${PAYMENTS.claimsPendingPerContract} сразу и ${PAYMENTS.claimsPerContractDay} в день`,
-    claimFile: `Скриншот — картинка JPEG, PNG или WebP до ${Math.round(PAYMENTS.claimFileMaxBytes / 1024 / 1024)} МБ`,
   },
   /** Приложение покупателя: /v1/me/… (E1.6). */
   client: {
@@ -144,7 +142,6 @@ export const api = {
     documentNotFound: "Документа нет или он не готов",
     identityOneOf: "Нужны цифры паспорта или дата рождения — что-то одно",
   },
-  /** Реквизиты для оплаты (кабинет, «Как вам платят»). */
   staff: {
     notFound: "Такого сотрудника или приглашения нет",
     alreadyMember: "Этот человек уже работает в магазине",
@@ -155,10 +152,6 @@ export const api = {
     inviteClosed: "Приглашение больше не действует — попросите пригласить заново",
     businessOnly: "Приглашения — в кабинете магазина",
     ownerBySupport: "Понизить или отключить другого владельца может только поддержка платформы",
-  },
-  paymentDetails: {
-    sbpIncomplete: "Для перевода по номеру нужны номер, банк и получатель",
-    phone: "Нужен мобильный номер для перевода вида +7 9XX XXX-XX-XX",
   },
   legal: {
     versionChanged: "Правила обновились. Обновите страницу и примите новую версию",

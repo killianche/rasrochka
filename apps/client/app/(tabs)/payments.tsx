@@ -1,5 +1,6 @@
 // «Платежи» (08 §1.2): по всем магазинам — просроченные сверху, сегодня,
-// ближайшие, история (принятые, на проверке, не найденные, отменённые).
+// ближайшие, история платежей, которые принял магазин (принятые и отменённые).
+// Оплат в приложении нет (D-097): строка графика ведёт в договор.
 
 import { QueryView } from "@rasrochka/app-shell";
 import { t } from "@rasrochka/texts";
@@ -44,7 +45,7 @@ function Feed({ data }: { data: MyPayments }) {
   if (data.due.length === 0 && data.history.length === 0) {
     return (
       <View style={{ marginTop: space.xl }}>
-        <EmptyState icon={icons.Receipt} title={F.emptyTitle} message={F.emptyText} />
+        <EmptyState icon={icons.Receipt} art="receipt" title={F.emptyTitle} message={F.emptyText} />
       </View>
     );
   }
@@ -72,7 +73,7 @@ function Feed({ data }: { data: MyPayments }) {
               }
               accessibilityLabel={`${rubSpoken(r.amountKop)}, ${day(r.dueDate)}, ${F.where(r.store, r.number)}`}
               separator={i > 0}
-              onPress={() => router.push(`/contract/${r.contractId}/pay`)}
+              onPress={() => router.push(`/contract/${r.contractId}`)}
             />
           ))}
         </View>

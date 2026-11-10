@@ -4,12 +4,13 @@
 //
 //   POST /v1/org/contracts/:id/operations/preview   «было / станет», без записи
 //   POST /v1/org/contracts/:id/early-payoff         весь остаток, скидка — владелец
-//   POST /v1/org/contracts/:id/restructure          отсрочка: новый график
 //   POST /v1/org/contracts/:id/forgive              простить часть или весь остаток
 //   POST /v1/org/contracts/:id/return               возврат: весь товар или уменьшить цену
 //
 // Применение — с заголовком Idempotency-Key (повтор — тот же ответ) и
 // expectedRemainingKop: другой сотрудник успел принять платёж — 409.
+// Новый график (restructure) убран (D-097): функция базы contract_restructure
+// осталась, но маршрута к ней нет.
 
 import { createHash, randomUUID } from "node:crypto";
 import {
@@ -23,7 +24,6 @@ import {
   operationPreviewSchema,
   operationRequestSchema,
   operationResultSchema,
-  restructureBodySchema,
   returnBodySchema,
 } from "@rasrochka/contracts";
 import {
@@ -33,21 +33,17 @@ import {
   type InstallmentRow,
   openSummary,
   remainingOf,
-  restructure,
   returnFull,
   type ScheduleSummary,
   waiveFromEnd,
 } from "@rasrochka/core";
 import {
-  addDays,
   businessToday,
   CONTRACT_OPS,
   type ContractOperation,
   canOrg,
   OPERATION_ACTION,
   reasonNeedsText,
-  restructureFirstDueValid,
-  restructureLastDueMax,
 } from "@rasrochka/rules";
 import { formatDate, t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
@@ -80,7 +76,11 @@ const notFound = () => new ApiError(404, "contract.not_found", t.api.contracts.n
 const notAllowed = () => new ApiError(403, "operation.not_allowed", t.operations.page.noRight);
 const notActive = () => new ApiError(412, "operation.not_active", E.notActive);
 
-/** Операция — только у действующего договора и без непроверенного «я оплатил». */
+/**
+ * Операция — только у действующего договора и без непроверенного сообщения
+ * покупателя об оплате: таких больше не бывает (D-097), но база (0030) так же
+ * не даст операцию по старой записи.
+ */
 function ready(state: OpState) {
   if (state.status !== "active") throw notActive();
   if (state.pendingClaimKop > 0n) {
@@ -143,10 +143,8 @@ interface OpState {
   orgName: string;
   seller: OperationSheetInput["seller"];
   rows: InstallmentRow[];
-  /** «Я оплатил» ждёт проверки: сумма; операция до решения закрыла бы договор мимо неё. */
+  /** Старое сообщение покупателя об оплате ждёт проверки: сумма (см. ready). */
   pendingClaimKop: bigint;
-  /** Последняя дата подписанного графика (первая версия) — от неё предел отсрочки (Р-13). */
-  signedLastDue: string;
 }
 
 async function opState(tx: DbTx, id: string): Promise<OpState> {
@@ -161,11 +159,7 @@ async function opState(tx: DbTx, id: string): Promise<OpState> {
                                        'paid', i.paid_amount, 'waived', i.waived_amount)
                                      order by i.due_date, i.seq)
                        from public.installments i where i.contract_id = c.id and i.is_active), '[]'::jsonb)
-             as installments,
-           (select max(i.due_date)::text from public.installments i
-             where i.contract_id = c.id
-               and i.version = (select min(x.version) from public.installments x where x.contract_id = c.id))
-             as signed_last_due
+             as installments
       from public.contracts c join public.orgs o on o.id = c.org_id
      where c.id = ${id}::uuid`);
   const c = rows[0];
@@ -178,7 +172,6 @@ async function opState(tx: DbTx, id: string): Promise<OpState> {
     remaining: big(c.remaining_total),
     down: big(c.down),
     pendingClaimKop: big(c.pending_claims),
-    signedLastDue: String(c.signed_last_due ?? "").slice(0, 10),
     orgName: String(c.org_name),
     seller: {
       name: String(c.legal_name ?? c.org_name),
@@ -205,16 +198,12 @@ interface Computed {
   refund: bigint | null;
   waivers: { seq: number; amount: number }[];
   allocations: { seq: number; amount: number }[];
-  lastDueMax: string | null;
 }
 
 const plainAlloc = (xs: readonly { seq: number; amount: bigint }[]) =>
   xs.map((x) => ({ seq: x.seq, amount: Number(x.amount) }));
 
-const invalid = (message: string, field: string, code = "invalid") =>
-  new ApiError(422, "operation.invalid", message, [{ field, code, message }]);
-
-/** Ядро считает «станет»; правила отсрочки — из packages/rules. */
+/** Ядро считает «станет». */
 function compute(state: OpState, req: OperationRequest): Computed {
   const before = state.remaining;
   try {
@@ -228,39 +217,6 @@ function compute(state: OpState, req: OperationRequest): Computed {
           refund: null,
           waivers: plainAlloc(r.waivers),
           allocations: plainAlloc(r.allocations),
-          lastDueMax: null,
-        };
-      }
-      case "restructure": {
-        const from = state.rows.find((r) => r.seq === req.fromSeq);
-        if (from === undefined || from.amount - from.paid - (from.waived ?? 0n) <= 0n) {
-          throw invalid(E.fromSeq, "body.fromSeq");
-        }
-        const today = businessToday();
-        const firstMax = formatDate(addDays(today, CONTRACT_OPS.restructure.firstDueMaxDays));
-        if (!restructureFirstDueValid(req.firstDueDate, today)) {
-          throw invalid(E.firstDue(firstMax), "body.firstDueDate");
-        }
-        const lastDueMax = restructureLastDueMax(
-          // Как в базе (0031, Р-13): от последней даты подписанного графика —
-          // повторная отсрочка не добавляет ещё extendMonthsMax.
-          state.signedLastDue || state.rows.reduce((m, r) => (r.due > m ? r.due : m), ""),
-        );
-        const r = restructure(state.rows, {
-          fromSeq: req.fromSeq,
-          newCount: req.payments,
-          firstDue: req.firstDueDate,
-        });
-        const newLast = r.rows.reduce((m, x) => (x.due > m ? x.due : m), "");
-        if (newLast > lastDueMax) throw invalid(E.lastDue(formatDate(lastDueMax)), "body.payments");
-        return {
-          after: r.rows,
-          decrease: 0n,
-          pay: null,
-          refund: null,
-          waivers: [],
-          allocations: [],
-          lastDueMax,
         };
       }
       case "forgive":
@@ -273,7 +229,6 @@ function compute(state: OpState, req: OperationRequest): Computed {
           refund: null,
           waivers: plainAlloc(r.waivers),
           allocations: [],
-          lastDueMax: null,
         };
       }
       case "return_full": {
@@ -285,7 +240,6 @@ function compute(state: OpState, req: OperationRequest): Computed {
           refund: r.refund,
           waivers: plainAlloc(r.waivers),
           allocations: [],
-          lastDueMax: null,
         };
       }
     }
@@ -339,7 +293,6 @@ function previewOf(state: OpState, req: OperationRequest, c: Computed): Operatio
     payKop: kopOrNull(c.pay),
     refundKop: kopOrNull(c.refund),
     closes: remainingOf(c.after) === 0n,
-    lastDueMax: c.lastDueMax,
   };
 }
 
@@ -365,16 +318,6 @@ function noticeOf(state: OpState, req: OperationRequest, c: Computed): string {
         formatRub(c.pay ?? 0n),
         c.decrease > 0n ? formatRub(c.decrease) : null,
       );
-    case "restructure": {
-      const next = openSummary(c.after);
-      return S.restructure(
-        state.orgName,
-        state.number,
-        left,
-        next.nextDue ? formatDate(next.nextDue) : "—",
-        formatRub(next.regular ?? 0n),
-      );
-    }
     case "forgive":
       return S.forgive(state.orgName, state.number, formatRub(c.decrease), left);
     case "return_partial":
@@ -583,22 +526,6 @@ export const operationRoutes: FastifyPluginAsyncZod<OperationRoutesOptions> = as
             result = rows[0]?.r ?? {};
             break;
           }
-          case "restructure": {
-            const rowsJson = JSON.stringify(
-              c.after.map((r) => ({
-                seq: r.seq,
-                due: r.due,
-                amount: Number(r.amount),
-                paid: Number(r.paid),
-                waived: Number(r.waived ?? 0n),
-              })),
-            );
-            const { rows } = await tx.execute<{ r: Json }>(sql`select public.contract_restructure(
-                ${id}::uuid, ${key}::uuid, ${exp}, ${rowsJson}::jsonb, ${reasonCode}, ${reasonText},
-                ${sheetJson}::jsonb, ${notice}) as r`);
-            result = rows[0]?.r ?? {};
-            break;
-          }
           case "forgive":
           case "return_partial": {
             const { rows } = await tx.execute<{ r: Json }>(sql`select public.contract_waive(
@@ -655,9 +582,9 @@ export const operationRoutes: FastifyPluginAsyncZod<OperationRoutesOptions> = as
           operationId: "previewContractOperation",
           tags: ["operations"],
           summary:
-            "«Было / станет» для досрочки, отсрочки, прощения, возврата: считает ядро, ничего не пишет",
+            "«Было / станет» для досрочки, прощения, возврата: считает ядро, ничего не пишет",
           description:
-            "Право на сам вид операции — по правилам (contracts.earlyPayoff, contracts.restructure, contracts.forgive, contracts.return; скидка — contracts.discount): иначе 403.",
+            "Право на сам вид операции — по правилам (contracts.earlyPayoff, contracts.forgive, contracts.return; скидка — contracts.discount): иначе 403.",
           security: BEARER,
           params: contractIdParamsSchema,
           body: operationRequestSchema,
@@ -695,22 +622,6 @@ export const operationRoutes: FastifyPluginAsyncZod<OperationRoutesOptions> = as
           summary:
             "Досрочно весь остаток: платёж по графику и, по решению владельца, скидка — договор закрыт",
           body: earlyPayoffBodySchema,
-        },
-      },
-      async (request) => {
-        const { expectedRemainingKop, ...req } = request.body;
-        return apply(request, req, expectedRemainingKop);
-      },
-    );
-
-    org.post(
-      "/org/contracts/:id/restructure",
-      {
-        config: { action: "contracts.restructure" },
-        schema: {
-          ...applyDoc("restructureContract"),
-          summary: "Отсрочка: новый график, сумма долга та же",
-          body: restructureBodySchema,
         },
       },
       async (request) => {

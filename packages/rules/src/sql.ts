@@ -8,14 +8,7 @@ import { CLIENT, CLIENT_ACTIONS } from "./client";
 import { CLIENT_LETTER, CLIENT_STOP } from "./client-mark";
 import { COLLECTIONS } from "./collections";
 import { CONTRACTS } from "./contracts";
-import {
-  DELINQUENCY,
-  DELINQUENCY_MARKS,
-  HARDSHIP,
-  HARDSHIP_DECISIONS,
-  HARDSHIP_DECLINE_REASONS,
-  HARDSHIP_REASONS,
-} from "./hardship";
+import { DELINQUENCY, DELINQUENCY_MARKS } from "./delinquency";
 import { ADMIN_STEP, CLIENTS, PERSON_LOOKUP, PRODUCTS, REGISTRATION, REVIEW } from "./limits";
 import { OFFLINE } from "./offline";
 import { CONTRACT_OPS, OPERATION_ACTION, OPERATION_REASONS } from "./operations";
@@ -48,13 +41,21 @@ export function sqlRules() {
     staff: STAFF,
     collections: COLLECTIONS,
     operations: { ...CONTRACT_OPS, reasons: OPERATION_REASONS, action: OPERATION_ACTION },
+    // Заявления «трудно платить» убраны (D-097); таблица и функции базы (0031)
+    // остались со старыми записями. Пустой contractStatuses — выключатель:
+    // app_hardship_block отвечает «not_active» любому договору, новое заявление
+    // база не примет. perContractWindow база читает в той же функции (план
+    // запроса вычисляет его и при пустом списке) — без него падали «Рассрочки».
+    // messageKeepDays — ночной пересчёт (app_hardship_erase) по-прежнему
+    // стирает объяснения в старых записях.
     hardship: {
-      ...HARDSHIP,
-      reasons: HARDSHIP_REASONS,
-      declineReasons: HARDSHIP_DECLINE_REASONS,
-      decisions: HARDSHIP_DECISIONS,
+      contractStatuses: [],
+      perContractWindow: { days: 30, max: 3 },
+      messageKeepDays: 30,
     },
-    delinquency: { ...DELINQUENCY, marks: DELINQUENCY_MARKS },
+    // «Злостная — не при открытом заявлении» больше не действует (D-097): пустой
+    // список выключает эту проверку в contract_delinquency_set (0033).
+    delinquency: { ...DELINQUENCY, marks: DELINQUENCY_MARKS, blockedByOpenHardship: [] },
     reminders: { ...REMINDERS, channels: REMINDER_CHANNELS },
     accountDeletion: ACCOUNT_DELETION,
     clientMark: { letter: CLIENT_LETTER, stop: CLIENT_STOP },

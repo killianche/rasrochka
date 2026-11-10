@@ -1,9 +1,9 @@
 // E1.6а: приложение покупателя (D-079; план 2026-11-04-e1-6-client-app):
 // привязка по номеру и 4 цифрам паспорта на каждом входе, только свои
-// рассрочки, реквизиты магазина, «я оплатил» с лимитом частоты и ключом
-// повтора, решение магазина видно покупателю, PDF своего договора.
+// рассрочки, платежи — только принятые магазином, PDF своего договора. Оплат
+// в приложении нет (D-097): ни реквизитов, ни «я оплатил».
 import { randomUUID } from "node:crypto";
-import { businessToday, CLIENT, PAYMENTS } from "@rasrochka/rules";
+import { CLIENT } from "@rasrochka/rules";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { App } from "../src/app";
@@ -34,8 +34,6 @@ afterAll(async () => {
   await t.drop();
 });
 
-const today = () => businessToday();
-
 /** Новый вход на тот же номер (как новый телефон): код раз в минуту тесту не мешает. */
 async function relogin(phone: string) {
   await t.adminPool.query("delete from otp_codes where phone = $1 and purpose = 'login'", [phone]);
@@ -50,14 +48,29 @@ const tailOf = async (personId: string) =>
     )
   ).rows[0]?.tail as string;
 
-const claim = (token: string, contractId: string, amountKop: number, headers = key()) =>
-  flow.call(
-    token,
-    "POST",
-    `/v1/me/contracts/${contractId}/payment-claims`,
-    { amountKop, method: "card_transfer", paidOn: today() },
-    headers,
-  );
+/**
+ * Старое «я оплатил» (до D-097) — прямо в таблицу, мимо функций: так в базе
+ * лежат записи прежней версии (на проверке и «не нашли»).
+ */
+async function legacyClaim(contractId: string, status: "pending" | "rejected") {
+  const c = await t.adminPool.connect();
+  try {
+    await c.query("set session_replication_role = replica");
+    const { rows } = await c.query<{ id: string }>(
+      `insert into payments (org_id, contract_id, amount, paid_on, method, source, status,
+                             idempotency_key, reject_reason)
+       select c.org_id, c.id, 100000, current_date, 'card_transfer', 'client_report', $2,
+              gen_random_uuid(), case when $2 = 'rejected' then 'Не нашли' end
+         from contracts c where c.id = $1
+       returning id`,
+      [contractId, status],
+    );
+    return String(rows[0]?.id);
+  } finally {
+    await c.query("set session_replication_role = origin");
+    c.release();
+  }
+}
 
 describe("привязка по номеру (D-079)", () => {
   it("первый вход: маска имени, без подтверждения рассрочек нет; неверные цифры — попытка; верные — привязка", async () => {
@@ -108,7 +121,9 @@ describe("привязка по номеру (D-079)", () => {
     const state = (await flow.call(stranger.accessToken, "GET", "/v1/me/identity")).json();
     expect(state).toMatchObject({ verified: false, linked: true, found: true });
     expect((await flow.call(stranger.accessToken, "GET", "/v1/me/contracts")).statusCode).toBe(403);
-    expect((await claim(stranger.accessToken, randomUUID(), 100)).statusCode).toBe(403);
+    expect(
+      (await flow.call(stranger.accessToken, "GET", `/v1/me/contracts/${randomUUID()}`)).statusCode,
+    ).toBe(403);
   });
 
   it("попытки на сутки кончаются — 429, и верные цифры уже не принимаются", async () => {
@@ -148,54 +163,39 @@ describe("привязка по номеру (D-079)", () => {
   });
 });
 
-describe("реквизиты для оплаты", () => {
-  const DETAILS = {
-    sbpPhone: "8 928 000-00-01",
-    sbpBank: "Т-Банк",
-    recipient: "Ибрагим М.",
-    cardNumber: "2200 1234 5678 9012",
-    cashAddress: "Назрань, ул. Московская, 1",
-    cashHours: "9:00–19:00",
-    note: null,
-  };
-
-  it("владелец задаёт, номер приводится к +7, правка — в аудит; продавец не меняет, наблюдатель видит", async () => {
-    const { owner } = await flow.activeContract();
-    const res = await flow.call(owner.orgToken, "PUT", "/v1/org/payment-details", DETAILS);
-    expect(res.statusCode, res.body).toBe(200);
-    expect(res.json().details).toMatchObject({
-      sbpPhone: "+79280000001",
-      cardNumber: "2200123456789012",
-    });
-    const audit = await t.adminPool.query<{ meta: { cardTail: string } }>(
-      "select meta from audit_log where actor_org_id = $1 and action = 'org.payment_details'",
-      [owner.orgId],
+describe("оплат в приложении нет (D-097)", () => {
+  it("маршрутов реквизитов, «я оплатил» и его проверки нет", async () => {
+    const { owner, id, personId, phone } = await flow.activeContract();
+    const buyer = await flow.buyerLogin(personId, phone);
+    expect((await flow.call(owner.orgToken, "GET", "/v1/org/payment-details")).statusCode).toBe(
+      404,
     );
-    expect(audit.rows[0]?.meta.cardTail).toBe("9012");
-    const manager = await flow.member(owner.orgId, "manager");
     expect(
-      (await flow.call(manager.orgToken, "PUT", "/v1/org/payment-details", DETAILS)).statusCode,
-    ).toBe(403);
-    const viewer = await flow.member(owner.orgId, "viewer");
-    const seen = await flow.call(viewer.orgToken, "GET", "/v1/org/payment-details");
-    expect(seen.json().details.recipient).toBe("Ибрагим М.");
+      (await flow.call(owner.orgToken, "PUT", "/v1/org/payment-details", { note: null }))
+        .statusCode,
+    ).toBe(404);
+    expect(
+      (
+        await flow.call(
+          buyer,
+          "POST",
+          `/v1/me/contracts/${id}/payment-claims`,
+          { amountKop: 100_000, method: "card_transfer" },
+          key(),
+        )
+      ).statusCode,
+    ).toBe(404);
+    const pending = await legacyClaim(id, "pending");
+    expect(
+      (
+        await flow.call(owner.orgToken, "POST", `/v1/org/payments/${pending}/claim`, {
+          decision: "confirm",
+        })
+      ).statusCode,
+    ).toBe(404);
   });
 
-  it("номер без банка и получателя — 400; чужой номер не мобильный — 400", async () => {
-    const { owner } = await flow.activeContract();
-    const half = await flow.call(owner.orgToken, "PUT", "/v1/org/payment-details", {
-      ...DETAILS,
-      sbpBank: null,
-    });
-    expect(half.statusCode).toBe(400);
-    const bad = await flow.call(owner.orgToken, "PUT", "/v1/org/payment-details", {
-      ...DETAILS,
-      sbpPhone: "123",
-    });
-    expect(bad.statusCode).toBe(400);
-  });
-
-  it("роль API пишет реквизиты только функцией", async () => {
+  it("роль API не пишет реквизиты в таблицу (таблица осталась со старыми записями)", async () => {
     const { owner } = await flow.activeContract();
     await expectPgError(
       withRlsContext(
@@ -212,17 +212,14 @@ describe("реквизиты для оплаты", () => {
 });
 
 describe("рассрочки покупателя", () => {
-  it("сводка, договор с реквизитами без лишнего, график; «я оплатил» → «на проверке» → решение магазина", async () => {
+  it("сводка, договор без реквизитов и лишнего, график; платежи — только принятые магазином", async () => {
     const { owner, id, personId, phone, card } = await flow.activeContract();
-    await flow.call(owner.orgToken, "PUT", "/v1/org/payment-details", {
-      sbpPhone: "+79280000001",
-      sbpBank: "Т-Банк",
-      recipient: "Ибрагим М.",
-      cardNumber: null,
-      cashAddress: null,
-      cashHours: "9:00–19:00",
-      note: "В комментарии — номер договора",
-    });
+    // Старые реквизиты в базе остались — покупателю они не уходят.
+    await t.adminPool.query(
+      `insert into org_payment_details (org_id, sbp_phone, sbp_bank, recipient)
+       values ($1, '+79280000001', 'Т-Банк', 'Ибрагим М.')`,
+      [owner.orgId],
+    );
     await t.adminPool.query(
       `update orgs set inn = '0601234567', address = 'Назрань, ул. Московская, 1' where id = $1`,
       [owner.orgId],
@@ -231,6 +228,7 @@ describe("рассрочки покупателя", () => {
 
     const list = (await flow.call(buyer, "GET", "/v1/me/contracts")).json();
     expect(list.summary.remainingKop).toBe(card.remainingKop);
+    expect(list.summary).not.toHaveProperty("pendingKop");
     expect(list.summary.next).toMatchObject({
       contractId: id,
       amountKop: card.schedule[0].amountKop,
@@ -242,54 +240,40 @@ describe("рассрочки покупателя", () => {
       installmentsPaid: 0,
     });
 
+    // Принятый магазином платёж — виден; старые «на проверке» и «не нашли» — нет.
+    const pending = await legacyClaim(id, "pending");
+    const rejected = await legacyClaim(id, "rejected");
+    const paid = await flow.call(
+      owner.orgToken,
+      "POST",
+      `/v1/org/contracts/${id}/payments`,
+      { amountKop: 200_000, method: "cash" },
+      key(),
+    );
+    expect(paid.statusCode, paid.body).toBe(200);
+    const paidId = paid.json().payment.id as string;
+
     const res = await flow.call(buyer, "GET", `/v1/me/contracts/${id}`);
     expect(res.statusCode, res.body).toBe(200);
     const c = res.json();
-    expect(c.store.payment).toMatchObject({
-      sbpPhone: "+79280000001",
-      cashAddress: "Назрань, ул. Московская, 1",
-    });
+    expect(c.store).not.toHaveProperty("payment");
+    expect(res.body).not.toContain("Ибрагим М.");
     expect(c.schedule).toHaveLength(6);
     expect(c.buyerLastName).toBe("Аушев");
     // Ни ИНН, ни настроек, ни паспорта, ни телефонов сотрудников.
     expect(res.body).not.toContain("0601234567");
     expect(res.body).not.toMatch(/passport|settings|inn/i);
-
-    // «Я оплатил»: тот же ключ — то же сообщение; в сводке «на проверке».
-    const k = key();
-    const first = await claim(buyer, id, 100_000, k);
-    expect(first.statusCode, first.body).toBe(200);
-    const again = await claim(buyer, id, 100_000, k);
-    expect(again.json().paymentId).toBe(first.json().paymentId);
-    const pending = (await flow.call(buyer, "GET", "/v1/me/contracts")).json();
-    expect(pending.summary.pendingKop).toBe(100_000);
-
-    // Магазин не нашёл — покупатель видит причину; второе — подтвердил, остаток меньше.
-    await flow.call(owner.orgToken, "POST", `/v1/org/payments/${first.json().paymentId}/claim`, {
-      decision: "reject",
-      reason: "Перевода с вашей карты не нашли",
-    });
-    const second = await claim(buyer, id, 200_000);
-    const ok = await flow.call(
-      owner.orgToken,
-      "POST",
-      `/v1/org/payments/${second.json().paymentId}/claim`,
-      {
-        decision: "confirm",
-      },
-    );
-    expect(ok.statusCode, ok.body).toBe(200);
-    const after = (await flow.call(buyer, "GET", `/v1/me/contracts/${id}`)).json();
-    const byId = new Map(after.payments.map((p: { id: string }) => [p.id, p]));
-    expect(byId.get(first.json().paymentId)).toMatchObject({
-      status: "rejected",
-      rejectReason: "Перевода с вашей карты не нашли",
-    });
-    expect(byId.get(second.json().paymentId)).toMatchObject({ status: "confirmed" });
-    expect(after.remainingKop).toBe(card.remainingKop - 200_000);
+    const ids = c.payments.map((p: { id: string }) => p.id);
+    expect(ids).toContain(paidId);
+    expect(ids).not.toContain(pending);
+    expect(ids).not.toContain(rejected);
+    expect(c.remainingKop).toBe(card.remainingKop - 200_000);
 
     const feed = (await flow.call(buyer, "GET", "/v1/me/payments")).json();
-    expect(feed.history.map((p: { id: string }) => p.id)).toContain(second.json().paymentId);
+    const history = feed.history.map((p: { id: string }) => p.id);
+    expect(history).toContain(paidId);
+    expect(history).not.toContain(pending);
+    expect(history).not.toContain(rejected);
     expect(feed.due[0]).toMatchObject({ contractId: id, seq: 1 });
   });
 
@@ -314,17 +298,6 @@ describe("рассрочки покупателя", () => {
     const reversed = res.json().payments.find((x: { id: string }) => x.id === p.json().payment.id);
     expect(reversed).toMatchObject({ status: "reversed", reversalCode: "other" });
     expect(res.body).not.toContain("Тимур ошибся");
-  });
-
-  it("«я оплатил» — не больше claimsPendingPerContract на проверке сразу: дальше 429", async () => {
-    const { id, personId, phone } = await flow.activeContract();
-    const buyer = await flow.buyerLogin(personId, phone);
-    for (let i = 0; i < PAYMENTS.claimsPendingPerContract; i++) {
-      expect((await claim(buyer, id, 10_000 + i)).statusCode).toBe(200);
-    }
-    const res = await claim(buyer, id, 50_000);
-    expect(res.statusCode).toBe(429);
-    expect(res.json().error.code).toBe("payment.claim_too_often");
   });
 
   it("PDF своего договора — ссылка на 5 минут; чужой — 404", async () => {
@@ -499,72 +472,6 @@ describe("ревью E1.6а", () => {
     expect(refreshed.statusCode, refreshed.body).toBe(200);
     const list = await flow.call(refreshed.json().accessToken, "GET", "/v1/me/contracts");
     expect(list.statusCode).toBe(200);
-  });
-
-  it("п. 4: реквизиты меняет только владелец — и прямым вызовом функции; в журнале «было / стало»", async () => {
-    const { owner } = await flow.activeContract();
-    const manager = await flow.member(owner.orgId, "manager");
-    const set = (ctx: { userId: string; orgId: string }) =>
-      withRlsContext(t.appDb, { ...ctx, surface: "business" }, (tx) =>
-        tx.execute(sql`select public.org_payment_details_set('+79280000005', 'Т-Банк', 'Подмена', null,
-                         null, null, null, '10.0.0.1'::inet)`),
-      );
-    await expectPgError(set({ userId: manager.userId, orgId: owner.orgId }), "42501");
-    await set({ userId: owner.userId, orgId: owner.orgId });
-    await set({ userId: owner.userId, orgId: owner.orgId }).catch(() => undefined);
-    await withRlsContext(
-      t.appDb,
-      { userId: owner.userId, orgId: owner.orgId, surface: "business" },
-      (tx) =>
-        tx.execute(sql`select public.org_payment_details_set('+79280000006', 'Сбербанк', 'Владелец', null,
-                       null, null, null, '10.0.0.1'::inet)`),
-    );
-    const { rows } = await t.adminPool.query<{
-      meta: { before: { recipient: string }; after: { recipient: string } };
-    }>(
-      "select meta from audit_log where actor_org_id = $1 and action = 'org.payment_details' order by id desc limit 1",
-      [owner.orgId],
-    );
-    expect(rows[0]?.meta.before.recipient).toBe("Подмена");
-    expect(rows[0]?.meta.after.recipient).toBe("Владелец");
-    // Только чтение: приостановленный магазин реквизиты не меняет.
-    await t.adminPool.query("update orgs set status = 'suspended' where id = $1", [owner.orgId]);
-    await expectPgError(set({ userId: owner.userId, orgId: owner.orgId }), "42501");
-  });
-
-  it("п. 4: заблокированный магазин реквизиты покупателю не показывает", async () => {
-    const { owner, id, personId, phone } = await flow.activeContract();
-    await flow.call(owner.orgToken, "PUT", "/v1/org/payment-details", {
-      sbpPhone: "+79280000001",
-      sbpBank: "Т-Банк",
-      recipient: "Ибрагим М.",
-      cardNumber: null,
-      cashAddress: null,
-      cashHours: null,
-      note: null,
-    });
-    const buyer = await flow.buyerLogin(personId, phone);
-    expect(
-      (await flow.call(buyer, "GET", `/v1/me/contracts/${id}`)).json().store.payment,
-    ).not.toBeNull();
-    await t.adminPool.query("update orgs set status = 'blocked' where id = $1", [owner.orgId]);
-    expect(
-      (await flow.call(buyer, "GET", `/v1/me/contracts/${id}`)).json().store.payment,
-    ).toBeNull();
-  });
-
-  it("«я оплатил» — не больше claimsPerContractDay в сутки, даже если магазин всё рассмотрел", async () => {
-    const { owner, id, personId, phone } = await flow.activeContract();
-    const buyer = await flow.buyerLogin(personId, phone);
-    for (let i = 0; i < PAYMENTS.claimsPerContractDay; i++) {
-      const res = await claim(buyer, id, 10_000 + i);
-      expect(res.statusCode, res.body).toBe(200);
-      await flow.call(owner.orgToken, "POST", `/v1/org/payments/${res.json().paymentId}/claim`, {
-        decision: "reject",
-        reason: "Не нашли",
-      });
-    }
-    expect((await claim(buyer, id, 50_000)).statusCode).toBe(429);
   });
 });
 

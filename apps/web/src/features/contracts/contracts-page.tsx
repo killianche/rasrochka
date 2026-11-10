@@ -3,9 +3,10 @@
 // Всё — в адресе страницы (contract-filters.ts). 390 — фильтры за кнопкой
 // «Фильтры», 1440 — в строку над списком. «Новый договор» — тем, кому можно.
 // Цикл 13 (как «Клиенты»): над списком — пилюли «Все · N» / «Просрочка · N»;
-// первые LISTS.contractsPreview строк и «Показать все»; в строке — кто, сколько
-// осталось и когда платёж (без текущего года); пилюля — только у того, что
-// требует внимания (просрочка, не «действует»); кто оформил — в фильтре.
+// первые LISTS.contractsPreview строк и «Показать все»; кто оформил — в фильтре.
+// 10.11.2026 (просьба владельца): раздел — «Рассрочки»; в строке — клиент и как
+// он платит словами, остаток крупно справа, полоса «сколько оплачено» (красная
+// при просрочке, заполняется при открытии) и под ней — просрочка или платёж.
 import { formatRub } from "@rasrochka/core";
 import { businessToday, CONTRACT_STATUSES, LISTS } from "@rasrochka/rules";
 import { formatDateNear, t } from "@rasrochka/texts";
@@ -15,6 +16,7 @@ import { useEffect, useId, useState } from "react";
 import { useCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
 import {
+  type ContractListItem,
   type ContractStatusFilter,
   contractsQueryOptions,
   orgMembersQueryOptions,
@@ -39,9 +41,9 @@ import { StatusBadge } from "./parts";
 
 const L = t.contracts.list;
 /** В фильтре — статусы, которые бывают в фазе 1. */
-const FILTERS = CONTRACT_STATUSES.filter((s) =>
-  ["draft", "awaiting_signature", "active", "completed", "cancelled"].includes(s),
-) as ContractStatusFilter[];
+// Все статусы: без «Товар возвращён» и «Прощён» такие договоры фильтром не найти,
+// а сумма по статусам не сходилась со «Все» (проверка 09.11.2026).
+const FILTERS = [...CONTRACT_STATUSES] as ContractStatusFilter[];
 
 export function ContractsPage() {
   const canCreate = useCan("contracts.create");
@@ -203,6 +205,7 @@ export function ContractsPage() {
         ) : items.length === 0 ? (
           <StateCard
             icon={FileText}
+            art="contract"
             {...(filtered ? {} : { art: "box" as const })}
             title={filtered ? L.notFoundTitle : L.emptyTitle}
           >
@@ -214,45 +217,9 @@ export function ContractsPage() {
               {L.total(total)}
             </p>
             <ul id={listId} className="flex flex-col overflow-hidden rounded-lg bg-surface">
-              {more.visible.map((c) => (
+              {more.visible.map((c, i) => (
                 <li key={c.id} className="border-b border-hairline last:border-b-0">
-                  <Link
-                    to="/contracts/$contractId"
-                    params={{ contractId: c.id }}
-                    className="flex min-h-row items-center gap-md px-lg py-md hover:bg-surface-pressed"
-                  >
-                    <span className="flex min-w-0 flex-1 flex-col gap-xxs">
-                      <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs">
-                        <span className="text-body-strong">{fullName(c.client)}</span>
-                        <ClientMark mark={c.client.mark} size="sm" interactive={false} />
-                        {c.overdueKop > 0 ? (
-                          <StatusPill
-                            kind="installment"
-                            status="overdue"
-                            label={t.today.overduePill(c.overdueDays)}
-                          />
-                        ) : c.status !== "active" ? (
-                          <StatusBadge status={c.status} />
-                        ) : null}
-                      </span>
-                      <span className="text-small text-mute tabular">
-                        {[
-                          c.number,
-                          c.status === "active"
-                            ? L.left(formatRub(BigInt(c.remainingKop)))
-                            : L.total_(formatRub(BigInt(c.totalKop))),
-                          c.overdueKop > 0
-                            ? L.overdue(formatRub(BigInt(c.overdueKop)))
-                            : c.nextDueDate && c.status === "active"
-                              ? L.nextDue(formatDateNear(c.nextDueDate, year))
-                              : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </span>
-                    </span>
-                    <ChevronRight className="size-icon-md shrink-0 text-mute" aria-hidden="true" />
-                  </Link>
+                  <ContractRow c={c} year={year} step={Math.min(i, 8)} />
                 </li>
               ))}
             </ul>
@@ -285,5 +252,87 @@ export function ContractsPage() {
         )}
       </div>
     </Page>
+  );
+}
+
+/** Строка рассрочки: кто и как платит, остаток, полоса оплаты, просрочка или платёж. */
+function ContractRow({ c, year, step }: { c: ContractListItem; year: string; step: number }) {
+  const total = BigInt(c.totalKop);
+  const active = c.status === "active";
+  const overdue = c.overdueKop > 0;
+  // Как полоса в карточке договора (paymentProgress): доля графика без первого
+  // взноса и без списанного магазином — иначе в списке «Оплачено 9 %», а в
+  // карточке «0 ₽ из 13 094 ₽», и прощённый долг выглядит оплаченным.
+  const plan = total - BigInt(c.downKop) - BigInt(c.waivedKop);
+  const paid = plan - BigInt(c.remainingKop);
+  // Доля — только для рисунка и подписи; деньги — копейками, без float.
+  const pct = plan > 0n ? Number((paid * 100n) / plan) : 100;
+  return (
+    <Link
+      to="/contracts/$contractId"
+      params={{ contractId: c.id }}
+      className="flex min-h-row items-center gap-md px-lg py-md hover:bg-surface-pressed"
+    >
+      <span className="flex min-w-0 flex-1 flex-col gap-sm">
+        <span className="flex items-start justify-between gap-md">
+          <span className="flex min-w-0 flex-col gap-xxs">
+            <span className="text-body-strong">{fullName(c.client)}</span>
+            <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs">
+              <ClientMark mark={c.client.mark} size="sm" interactive={false} />
+              <span className="text-caption text-mute tabular">{c.number}</span>
+            </span>
+          </span>
+          <span className="flex shrink-0 flex-col items-end gap-xxs">
+            <span className="text-body-strong tabular">
+              {formatRub(active ? BigInt(c.remainingKop) : total)}
+            </span>
+            <span className="text-caption text-mute">{active ? L.leftLabel : L.totalLabel}</span>
+          </span>
+        </span>
+        {active ? (
+          <span
+            role="progressbar"
+            aria-label={L.paidSpoken(pct, formatRub(paid), formatRub(plan))}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={pct}
+            className="block h-progress-bar overflow-hidden rounded-full bg-hairline"
+          >
+            <span
+              className={cn(
+                "fill-grow block h-full origin-left rounded-full",
+                overdue ? "bg-tone-danger" : "bg-tone-good",
+              )}
+              style={{
+                transform: `scaleX(${pct / 100})`,
+                animationDelay: `calc(var(--duration-step) * ${step})`,
+              }}
+            />
+          </span>
+        ) : null}
+        <span className="flex flex-wrap items-center justify-between gap-x-md gap-y-xxs text-small tabular">
+          {overdue ? (
+            // Просрочка — общей пилюлей статуса, как в «Клиентах» (цикл 15): тон из STATUS_LOOK.
+            <StatusPill
+              kind="installment"
+              status="overdue"
+              label={L.overdueLine(c.overdueDays, formatRub(BigInt(c.overdueKop)))}
+            />
+          ) : active ? (
+            // Для диктора доля уже в подписи полосы — здесь не повторяем.
+            <span className="text-mute" aria-hidden="true">
+              {L.paidShare(pct)}
+            </span>
+          ) : (
+            <StatusBadge status={c.status} />
+          )}
+          {/* При просрочке «Оплачено» не пишем: хватает полосы, строка не растёт. */}
+          {active && !overdue && c.nextDueDate ? (
+            <span className="text-mute">{L.nextDue(formatDateNear(c.nextDueDate, year))}</span>
+          ) : null}
+        </span>
+      </span>
+      <ChevronRight className="size-icon-md shrink-0 text-mute" aria-hidden="true" />
+    </Link>
   );
 }

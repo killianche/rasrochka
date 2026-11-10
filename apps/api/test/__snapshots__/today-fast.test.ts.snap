@@ -1,0 +1,590 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`«Сегодня» на одинаковых данных — тот же ответ (Н-6) > владелец: снимок ответа 1`] = `
+{
+  "checks": [],
+  "date": "today+0",
+  "days": [
+    {
+      "amountKop": 0,
+      "date": "today-13",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-12",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-11",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-10",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-9",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-8",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-7",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-6",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-5",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-4",
+    },
+    {
+      "amountKop": 50000,
+      "date": "today-3",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-2",
+    },
+    {
+      "amountKop": 150000,
+      "date": "today-1",
+    },
+    {
+      "amountKop": 140000,
+      "date": "today+0",
+    },
+  ],
+  "disputes": [],
+  "dueToday": [
+    {
+      "client": {
+        "firstName": "Ахмед",
+        "lastName": "Евлоев",
+        "mark": {
+          "letter": "N",
+          "reasons": [
+            "Платежей по графику ещё не было",
+          ],
+          "stop": null,
+        },
+        "personId": "id#4",
+        "phone": "<phone>",
+      },
+      "contractId": "id#3",
+      "dueDate": "today+0",
+      "dueKop": 710000,
+      "number": "А-000002",
+      "overdueDays": 0,
+      "overdueKop": 0,
+      "remainingKop": 4246800,
+      "remindedToday": 1,
+    },
+  ],
+  "overdue": [
+    {
+      "client": {
+        "firstName": "Мурад",
+        "lastName": "Аушев",
+        "mark": {
+          "letter": "V",
+          "reasons": [
+            "Сейчас просрочка 37 дн.",
+            "С опозданием 2 из 2 платежей за год",
+            "Вовремя 0 из 2 платежей",
+          ],
+          "stop": null,
+        },
+        "personId": "id#2",
+        "phone": "<phone>",
+      },
+      "contractId": "id#1",
+      "dueDate": "today-40",
+      "dueKop": 1170000,
+      "number": "А-000001",
+      "overdueDays": 40,
+      "overdueKop": 1170000,
+      "remainingKop": 3996800,
+      "remindedToday": 2,
+    },
+  ],
+  "previousDays": [
+    {
+      "amountKop": 0,
+      "date": "today-27",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-26",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-25",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-24",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-23",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-22",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-21",
+    },
+    {
+      "amountKop": 70000,
+      "date": "today-20",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-19",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-18",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-17",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-16",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-15",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-14",
+    },
+  ],
+  "setup": {
+    "clients": true,
+    "contracts": true,
+    "products": false,
+    "staff": true,
+    "tariffs": true,
+  },
+  "total": {
+    "acceptedKop": 340000,
+    "amountKop": 110000,
+    "byStaff": [
+      {
+        "amountKop": 200000,
+        "count": 1,
+        "name": "Руслан",
+      },
+      {
+        "amountKop": 100000,
+        "count": 1,
+        "name": "Седа",
+      },
+      {
+        "amountKop": 40000,
+        "count": 1,
+        "name": null,
+      },
+    ],
+    "count": 3,
+    "reversedCount": 2,
+    "reversedKop": 230000,
+  },
+}
+`;
+
+exports[`«Сегодня» на одинаковых данных — тот же ответ (Н-6) > кассир: снимок ответа 1`] = `
+{
+  "checks": [],
+  "date": "today+0",
+  "days": [
+    {
+      "amountKop": 0,
+      "date": "today-13",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-12",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-11",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-10",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-9",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-8",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-7",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-6",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-5",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-4",
+    },
+    {
+      "amountKop": 50000,
+      "date": "today-3",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-2",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-1",
+    },
+    {
+      "amountKop": 100000,
+      "date": "today+0",
+    },
+  ],
+  "disputes": [],
+  "dueToday": [
+    {
+      "client": {
+        "firstName": "Ахмед",
+        "lastName": "Евлоев",
+        "mark": {
+          "letter": "N",
+          "reasons": [
+            "Платежей по графику ещё не было",
+          ],
+          "stop": null,
+        },
+        "personId": "id#4",
+        "phone": "<phone>",
+      },
+      "contractId": "id#3",
+      "dueDate": "today+0",
+      "dueKop": 710000,
+      "number": "А-000002",
+      "overdueDays": 0,
+      "overdueKop": 0,
+      "remainingKop": 4246800,
+      "remindedToday": 1,
+    },
+  ],
+  "overdue": [
+    {
+      "client": {
+        "firstName": "Мурад",
+        "lastName": "Аушев",
+        "mark": {
+          "letter": "V",
+          "reasons": [
+            "Сейчас просрочка 37 дн.",
+            "С опозданием 2 из 2 платежей за год",
+            "Вовремя 0 из 2 платежей",
+          ],
+          "stop": null,
+        },
+        "personId": "id#2",
+        "phone": "<phone>",
+      },
+      "contractId": "id#1",
+      "dueDate": "today-40",
+      "dueKop": 1170000,
+      "number": "А-000001",
+      "overdueDays": 40,
+      "overdueKop": 1170000,
+      "remainingKop": 3996800,
+      "remindedToday": 2,
+    },
+  ],
+  "previousDays": [
+    {
+      "amountKop": 0,
+      "date": "today-27",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-26",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-25",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-24",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-23",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-22",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-21",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-20",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-19",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-18",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-17",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-16",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-15",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-14",
+    },
+  ],
+  "setup": {
+    "clients": true,
+    "contracts": true,
+    "products": false,
+    "staff": true,
+    "tariffs": true,
+  },
+  "total": {
+    "acceptedKop": 100000,
+    "amountKop": 100000,
+    "byStaff": [],
+    "count": 1,
+    "reversedCount": 0,
+    "reversedKop": 0,
+  },
+}
+`;
+
+exports[`«Сегодня» на одинаковых данных — тот же ответ (Н-6) > продавец: снимок ответа 1`] = `
+{
+  "checks": [],
+  "date": "today+0",
+  "days": [
+    {
+      "amountKop": 0,
+      "date": "today-13",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-12",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-11",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-10",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-9",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-8",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-7",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-6",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-5",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-4",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-3",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-2",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-1",
+    },
+    {
+      "amountKop": 40000,
+      "date": "today+0",
+    },
+  ],
+  "disputes": [],
+  "dueToday": [
+    {
+      "client": {
+        "firstName": "Ахмед",
+        "lastName": "Евлоев",
+        "mark": {
+          "letter": "N",
+          "reasons": [
+            "Платежей по графику ещё не было",
+          ],
+          "stop": null,
+        },
+        "personId": "id#4",
+        "phone": "<phone>",
+      },
+      "contractId": "id#3",
+      "dueDate": "today+0",
+      "dueKop": 710000,
+      "number": "А-000002",
+      "overdueDays": 0,
+      "overdueKop": 0,
+      "remainingKop": 4246800,
+      "remindedToday": 1,
+    },
+  ],
+  "overdue": [
+    {
+      "client": {
+        "firstName": "Мурад",
+        "lastName": "Аушев",
+        "mark": {
+          "letter": "V",
+          "reasons": [
+            "Сейчас просрочка 37 дн.",
+            "С опозданием 2 из 2 платежей за год",
+            "Вовремя 0 из 2 платежей",
+          ],
+          "stop": null,
+        },
+        "personId": "id#2",
+        "phone": "<phone>",
+      },
+      "contractId": "id#1",
+      "dueDate": "today-40",
+      "dueKop": 1170000,
+      "number": "А-000001",
+      "overdueDays": 40,
+      "overdueKop": 1170000,
+      "remainingKop": 3996800,
+      "remindedToday": 2,
+    },
+  ],
+  "previousDays": [
+    {
+      "amountKop": 0,
+      "date": "today-27",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-26",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-25",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-24",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-23",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-22",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-21",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-20",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-19",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-18",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-17",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-16",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-15",
+    },
+    {
+      "amountKop": 0,
+      "date": "today-14",
+    },
+  ],
+  "setup": {
+    "clients": true,
+    "contracts": true,
+    "products": false,
+    "staff": true,
+    "tariffs": true,
+  },
+  "total": {
+    "acceptedKop": 40000,
+    "amountKop": 40000,
+    "byStaff": [],
+    "count": 1,
+    "reversedCount": 0,
+    "reversedKop": 0,
+  },
+}
+`;

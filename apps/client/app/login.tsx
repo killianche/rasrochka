@@ -12,6 +12,7 @@ export default function Login() {
       auth={{ startLogin, confirmLogin, useSignedIn }}
       title={t.buyer.login.title}
       lead={t.buyer.login.lead}
+      art="bags"
       home="/"
     />
   );

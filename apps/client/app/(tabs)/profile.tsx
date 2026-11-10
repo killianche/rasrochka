@@ -63,22 +63,15 @@ export default function ProfileScreen() {
               {M.buyer.lead}
             </AppText>
             {marks.data.items.map((m) => (
-              <View
-                key={m.orgId}
-                style={{
-                  flexDirection: "row",
-                  gap: space.md,
-                  marginTop: space.lg,
-                  alignItems: "flex-start",
-                }}
-              >
+              // Метка словами — под названием магазина: слева пилюля не помещается.
+              <View key={m.orgId} style={{ gap: space.xs, marginTop: space.lg }}>
+                <AppText variant="bodyStrong">{M.buyer.store(m.orgName)}</AppText>
                 <ClientMark letter={m.letter} />
-                <View style={{ flex: 1, gap: space.xxs }}>
-                  <AppText variant="bodyStrong">{M.buyer.store(m.orgName)}</AppText>
+                {m.reasons.length > 0 ? (
                   <AppText variant="small" tone="mute">
-                    {[M.spoken(M.letter[m.letter], M.name[m.letter]), ...m.reasons].join(" · ")}
+                    {m.reasons.join(" · ")}
                   </AppText>
-                </View>
+                ) : null}
               </View>
             ))}
           </Card>

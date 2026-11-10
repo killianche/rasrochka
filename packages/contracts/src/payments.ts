@@ -1,7 +1,7 @@
 // Платежи и касса (E1.5, D-076; docs/12 §3.4). Разнесение считает сервер ядром
 // по порядку из условий договора; клиент присылает только сумму и способ.
 // Деньги — копейки (…Kop), даты платежа — по Москве.
-import { CLAIM_METHODS, PAYMENT_METHODS, PAYMENTS, REVERSE_REASONS } from "@rasrochka/rules";
+import { PAYMENT_METHODS, PAYMENTS, REVERSE_REASONS } from "@rasrochka/rules";
 import { z } from "zod";
 import { clientMarkSchema } from "./client-mark";
 import { MONEY_MAX_KOP } from "./tariffs";
@@ -41,25 +41,7 @@ export const paymentReverseBodySchema = z.object({
   text: z.string().trim().max(PAYMENTS.reasonMax).refine(visible).nullish(),
 });
 
-export const paymentClaimDecideBodySchema = z.object({
-  decision: z.enum(["confirm", "reject"]),
-  /** Обязательна при «не нашёл». */
-  reason: z.string().trim().max(PAYMENTS.reasonMax).refine(visible).nullish(),
-});
-
 export const paymentIdParamsSchema = z.object({ paymentId: z.uuid() });
-
-/** Покупатель: «я оплатил» переводом, скриншот — по желанию (base64). */
-export const paymentClaimBodySchema = z.object({
-  amountKop: z.int().min(1).max(MONEY_MAX_KOP),
-  method: z.enum(CLAIM_METHODS),
-  paidOn: isoDate,
-  comment: z.string().trim().max(PAYMENTS.commentMax).refine(visible).nullish(),
-  screenshot: z
-    .base64()
-    .max(Math.ceil((PAYMENTS.claimFileMaxBytes * 4) / 3) + 4)
-    .nullish(),
-});
 
 export const paymentSchema = z.object({
   id: z.uuid(),
@@ -108,8 +90,6 @@ export const paymentResultSchema = z.object({
   replay: z.boolean(),
 });
 
-export const paymentClaimResponseSchema = z.object({ paymentId: z.uuid() });
-
 const personShort = z.object({
   personId: z.uuid(),
   lastName: z.string(),
@@ -128,23 +108,8 @@ export const todayRowSchema = z.object({
   overdueKop: kop,
   overdueDays: z.int().min(0),
   remainingKop: kop,
-  /** Покупатель просит отсрочку (E1.10): открытое заявление «трудно платить». */
-  hardshipOpen: z.boolean(),
   /** Сколько раз сегодня напоминали со своего телефона (E1.11). */
   remindedToday: z.int().min(0),
-});
-
-export const todayClaimSchema = z.object({
-  paymentId: z.uuid(),
-  contractId: z.uuid(),
-  number: z.string(),
-  client: personShort,
-  amountKop: kop,
-  method: z.string(),
-  paidOn: isoDate,
-  comment: z.string().nullable(),
-  hasEvidence: z.boolean(),
-  createdAt: isoDateTime,
 });
 
 /** Кто и когда принял (строка «Проверьте: два приёма»). */
@@ -184,7 +149,6 @@ export const paymentRejectionParamsSchema = z.object({ id: z.uuid() });
 export const todayResponseSchema = z.object({
   date: isoDate,
   checks: z.array(todayCheckSchema),
-  claims: z.array(todayClaimSchema),
   overdue: z.array(todayRowSchema),
   dueToday: z.array(todayRowSchema),
   /** Итог дня — что видит этот сотрудник (CASH.allStaffRoles — всех). */
@@ -229,7 +193,6 @@ export const todayResponseSchema = z.object({
    */
   setup: z.object({
     tariffs: z.boolean(),
-    paymentDetails: z.boolean(),
     products: z.boolean(),
     clients: z.boolean(),
     contracts: z.boolean(),

@@ -4,7 +4,7 @@
 // содержимое недоступно ни фокусу, ни диктору (inert). Тот же компонент в
 // приложениях — ui-native Details.
 import { t } from "@rasrochka/texts";
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Icon } from "./icon";
 
@@ -12,6 +12,7 @@ export function Details({
   summary = t.common.details,
   hint,
   defaultOpen = false,
+  openWhen = false,
   children,
   className,
 }: {
@@ -19,10 +20,15 @@ export function Details({
   /** Что внутри, тихо справа: «журнал, документы». */
   hint?: string;
   defaultOpen?: boolean;
+  /** Раскрыть, когда станет true (ошибка в поле внутри): поле с ошибкой не прячется. */
+  openWhen?: boolean;
   children: ReactNode;
   className?: string;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useState(defaultOpen || openWhen);
+  useEffect(() => {
+    if (openWhen) setOpen(true);
+  }, [openWhen]);
   const id = useId();
   return (
     <div className={cn("rounded-lg bg-surface", className)}>

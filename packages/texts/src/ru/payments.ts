@@ -7,7 +7,7 @@ import { status } from "./status";
 export const payments = {
   method: {
     cash: "Наличные",
-    /** СБП по номеру телефона — тоже сюда: «Как оплатить» предлагает его первым (М-4). */
+    /** СБП по номеру телефона — тоже сюда (М-4). */
     card_transfer: "Перевод по номеру или на карту",
     bank_transfer: "Перевод на счёт",
     terminal: "Терминал",
@@ -53,7 +53,7 @@ export const payments = {
      * больше, чем к оплате сейчас (9 300 ₽). Проверьте сумму».
      */
     unusual: (amount: string, times: number, due: string) =>
-      `${amount} — в ${times} раз больше, чем к оплате сейчас (${due}). Проверьте сумму`,
+      `${amount} — в ${count(times, "раз", "раза", "раз")} больше, чем к оплате сейчас (${due}). Проверьте сумму`,
     /** «Да, принять 55 430 ₽» */
     unusualConfirm: (amount: string) => `Да, принять ${amount}`,
     fixAmount: "Исправить сумму",
@@ -76,21 +76,6 @@ export const payments = {
       not_received: "Деньги не поступили",
       other: "Другое",
     },
-  },
-  claim: {
-    /** «Мурад А.: оплата 7 100 ₽» — без рода: клиент мог быть и клиенткой */
-    reported: (who: string, amount: string) => `${who}: оплата ${amount}`,
-    screenshot: "Скриншот",
-    noScreenshot: "Без скриншота",
-    confirm: "Подтвердить",
-    confirmFull: (amount: string) => `Подтвердить ${amount}`,
-    reject: "Не нашёл",
-    rejectTitle: "Оплату не нашли",
-    rejectReason: "Что сказать клиенту",
-    rejectReasonRequired: "Напишите, что не так",
-    rejectSubmit: "Отклонить",
-    confirmed: "Оплата подтверждена. Чек отправлен клиенту",
-    rejected: "Сообщение отклонено",
   },
   status: status.payment,
   kind: {
@@ -118,7 +103,6 @@ export const today = {
   title: "Сегодня",
   /** «Сегодня, 4 ноября» */
   heading: (date: string) => `Сегодня, ${date}`,
-  claims: "Сообщили об оплате",
   overdue: "Просрочка",
   /** Первые шаги нового магазина (В-1). */
   setup: {
@@ -129,8 +113,6 @@ export const today = {
         : `До первой рассрочки — ${count(left, "шаг", "шага", "шагов")}. Ждать проверки магазина не нужно.`,
     tariffs: "Задайте условия рассрочки",
     tariffsHint: "Сроки и наценка — один раз, платёж в месяц посчитается сам",
-    paymentDetails: "Укажите, как вам платят",
-    paymentDetailsHint: "Номер для перевода — покупатель увидит его в приложении",
     products: "Добавьте товары",
     productsHint: "Можно и без каталога: договор оформляется на любой товар",
     staff: "Пригласите продавца или кассира",
@@ -195,6 +177,8 @@ export const today = {
   /** Пилюля в строке очереди (цикл 12): «Просрочка · 40 дней». */
   overduePill: (days: number) =>
     `${status.schedule.overdue} · ${count(days, "день", "дня", "дней")}`,
+  /** Короткая пилюля в строке «Сегодня» приложения магазина: «40 дн.»; полное — overduePill. */
+  overdueShort: (days: number) => `${days} дн.`,
   call: "Позвонить",
   /** «Позвонить Беслану Ц.» — для экранного диктора */
   callLabel: (who: string) => `Позвонить: ${who}`,
@@ -211,7 +195,6 @@ export const today = {
     all: (n: number) => `Все просрочки · ${n}`,
     /** Нет телефона — главное действие строки «Принять», звонить некуда. */
     noPhone: "нет телефона",
-    restructureLabel: (who: string) => `Отсрочка: ${who}`,
   },
   /** Прогноз по графикам (E1.9б): что должны заплатить, а не обещание. */
   forecast: {
@@ -254,6 +237,15 @@ export const today = {
   byStaff: "Кто сколько принял",
   staffNoName: "Без имени",
   dayTotal: "Итог дня",
+  /** Главная цифра «Сегодня» в приложении магазина (цикл 13): принято и сколько ещё ждём. */
+  hero: {
+    label: "Принято сегодня",
+    /** «ждём ещё 47 300 ₽ · 5 клиентов» */
+    waiting: (amount: string, n: number) =>
+      `ждём ещё ${amount} · ${count(n, "клиент", "клиента", "клиентов")}`,
+    /** «3 платежа» под суммой, когда ждать уже некого. */
+    done: (n: number) => `${count(n, "платёж", "платежа", "платежей")} · больше никого не ждём`,
+  },
   /** «принято 21 300 ₽ · 3 платежа» */
   dayTotalText: (amount: string, n: number) =>
     `принято ${amount} · ${count(n, "платёж", "платежа", "платежей")}`,
@@ -355,7 +347,7 @@ export const cash = {
       return_full: "Возврат товара",
       return_partial: "Уменьшить цену",
       bad_debt: "Долг списан",
-      restructure: "Отсрочка",
+      restructure: "Новый график",
       acceleration: "Весь остаток к оплате сразу",
     } as Record<string, string>,
     noDays: "За этот месяц движения денег не было — файл всё равно с заголовками.",

@@ -30,15 +30,13 @@ export type Foreign =
   | "productA"
   | "tariffA"
   | "paymentA"
-  | "claimA"
   | "fileA"
   | "importA"
   | "documentA"
   | "clientDocA"
   | "rejectionA"
   | "staffUserA"
-  | "inviteA"
-  | "hardshipA";
+  | "inviteA";
 
 /** Свои объекты магазина B — для проверки «свой в пути, чужой в теле». */
 export type Own = "draftB" | "productB" | "tariffB" | "photoB";
@@ -181,11 +179,6 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "GET /v1/me/payments": { guard: "client" },
   // «Как вы платите» (цикл 10): только своя буква.
   "GET /v1/me/marks": { guard: "client" },
-  "POST /v1/me/contracts/{id}/payment-claims": {
-    guard: "client",
-    params: { id: "contractA" },
-    body: { amountKop: 100_000, method: "card_transfer", paidOn: "@today" },
-  },
   // E1.6г, D-081: подтвердить договор и «Это не я» — только свой (покупатель).
   "POST /v1/me/contracts/{id}/confirm": {
     guard: "client",
@@ -198,19 +191,6 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     params: { id: "contractA" },
     body: { reason: "not_me", comment: null },
   },
-  // «Мне сейчас трудно платить» (E1.10): только свой договор.
-  "POST /v1/me/contracts/{id}/hardship": {
-    guard: "client",
-    params: { id: "contractA" },
-    body: { reasonCode: "income", message: null },
-  },
-  // «Просят отсрочку» и отметка (E1.10): объяснение — только своему магазину.
-  "GET /v1/org/hardship": { guard: "org" },
-  "POST /v1/org/hardship/{requestId}/decline": {
-    guard: "org",
-    params: { requestId: "hardshipA" },
-    body: { decisionCode: "call_store", note: null },
-  },
   // «Напомнить со своего телефона» (E1.11): только свой договор.
   "GET /v1/org/contracts/{id}/reminder": { guard: "org", params: { id: "contractA" } },
   "POST /v1/org/contracts/{id}/reminder": {
@@ -218,6 +198,7 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     params: { id: "contractA" },
     body: { channel: "sms" },
   },
+  // Отметка просрочки (E1.10): только свой договор.
   "POST /v1/org/contracts/{id}/delinquency": {
     guard: "org",
     params: { id: "contractA" },
@@ -374,18 +355,6 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     params: { id: "contractA" },
     body: { kind: "early_payoff", method: "cash", expectedRemainingKop: 0 },
   },
-  "POST /v1/org/contracts/{id}/restructure": {
-    guard: "org",
-    params: { id: "contractA" },
-    body: {
-      kind: "restructure",
-      fromSeq: 1,
-      payments: 3,
-      firstDueDate: nextFifth(),
-      reason: "hardship",
-      expectedRemainingKop: 0,
-    },
-  },
   "POST /v1/org/contracts/{id}/forgive": {
     guard: "org",
     params: { id: "contractA" },
@@ -409,15 +378,7 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     params: { paymentId: "paymentA" },
     body: { reason: "duplicate" },
   },
-  "POST /v1/org/payments/{paymentId}/claim": {
-    guard: "org",
-    params: { paymentId: "claimA" },
-    body: { decision: "confirm" },
-  },
-  "GET /v1/org/payments/{paymentId}/evidence": { guard: "org", params: { paymentId: "claimA" } },
   "GET /v1/org/members": { guard: "org" },
-  "GET /v1/org/payment-details": { guard: "org" },
-  "PUT /v1/org/payment-details": { guard: "org" },
   // «Проверьте» (D-092): похожий приём и приём без сети, который сервер не принял.
   "POST /v1/org/payments/{paymentId}/similar": {
     guard: "org",

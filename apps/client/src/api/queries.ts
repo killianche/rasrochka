@@ -3,7 +3,6 @@
 // их не пересчитываем.
 import {
   acceptMyLegal,
-  claimPayment,
   confirmMyContract,
   deleteMyAccount,
   disputeMyContract,
@@ -21,7 +20,6 @@ import {
   listMyContracts,
   listMyMarks,
   listMyPayments,
-  requestMyHardship,
   startAccountDeletion,
   unwrap,
   verifyIdentity,
@@ -101,55 +99,7 @@ export function payoffCertificate(id: string) {
   return unwrap(issueMyPayoffCertificate({ path: { id }, throwOnError: false }));
 }
 
-export interface ClaimInput {
-  contractId: string;
-  /** Один на открытый экран «Сообщить об оплате»: повтор не создаст второе сообщение. */
-  key: string;
-  amountKop: number;
-  method: "card_transfer" | "bank_transfer";
-  paidOn: string;
-  comment: string | null;
-  screenshot: string | null;
-}
-
-export function sendClaim(input: ClaimInput) {
-  return unwrap(
-    claimPayment({
-      path: { id: input.contractId },
-      headers: { "idempotency-key": input.key },
-      body: {
-        amountKop: input.amountKop,
-        method: input.method,
-        paidOn: input.paidOn,
-        comment: input.comment,
-        screenshot: input.screenshot,
-      },
-      throwOnError: false,
-    }),
-  );
-}
-
-export type HardshipReason = MyContract["hardship"]["requests"][number]["reasonCode"];
-export type MyHardship = MyContract["hardship"]["requests"][number];
-
-/** «Мне сейчас трудно платить» (E1.10): ключ — один на открытый экран. */
-export function sendHardship(input: {
-  contractId: string;
-  key: string;
-  reasonCode: HardshipReason;
-  message: string | null;
-}) {
-  return unwrap(
-    requestMyHardship({
-      path: { id: input.contractId },
-      headers: { "idempotency-key": input.key },
-      body: { reasonCode: input.reasonCode, message: input.message },
-      throwOnError: false,
-    }),
-  );
-}
-
-/** После «я оплатил» и решения магазина — всё покупателя заново с сервера. */
+/** После действия покупателя (подтверждение договора и т. п.) — всё покупателя заново с сервера. */
 export function invalidateMine(client: QueryClient): void {
   void client.invalidateQueries({ queryKey: ["me"] });
 }

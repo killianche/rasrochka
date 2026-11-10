@@ -82,10 +82,6 @@ const TariffEditorPage = lazyPage(
 const CashPage = lazyPage(() => import("@/features/today/cash-page"), "CashPage");
 const ForecastPage = lazyPage(() => import("@/features/today/forecast-page"), "ForecastPage");
 const StaffPage = lazyPage(() => import("@/features/staff/staff-page"), "StaffPage");
-const PaymentDetailsPage = lazyPage(
-  () => import("@/features/payment-details/payment-details-page"),
-  "PaymentDetailsPage",
-);
 const TariffsPage = lazyPage(() => import("@/features/tariffs/tariffs-page"), "TariffsPage");
 
 export interface RouterContext {
@@ -209,7 +205,6 @@ const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
   contracts: () => <ContractsPage />,
   today: () => <TodayPage />,
   cash: () => <CashPage />,
-  "payment-details": () => <PaymentDetailsPage />,
   staff: () => <StaffPage />,
 };
 
@@ -314,7 +309,7 @@ const contractRoute = createRoute({
   },
 });
 
-// Операция над договором (E1.9): /contracts/:id/change/restructure и т. д.
+// Операция над договором (E1.9): /contracts/:id/change/forgive и т. д.
 const operationRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/contracts/$contractId/change/$screen",

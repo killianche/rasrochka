@@ -111,8 +111,13 @@ export interface ScheduleSummary {
   /** Открытых платежей. */
   count: number;
   remaining: bigint;
-  /** Открытая часть первого открытого платежа и последнего. */
+  /**
+   * Обычный платёж — первый открытый целиком (не начатый оплатой или
+   * списанием); нет такого — открытая часть первого. Частично оплаченный первый
+   * не делает «6 платежей по 1 900 ₽», когда строки по 3 700 ₽.
+   */
   regular: bigint | null;
+  /** Открытая часть последнего открытого платежа. */
   last: bigint | null;
   nextDue: string | null;
   lastDue: string | null;
@@ -123,10 +128,11 @@ export function openSummary(rows: readonly InstallmentRow[]): ScheduleSummary {
   const open = rows.filter((r) => openOf(r) > 0n);
   const first = open[0];
   const last = open.at(-1);
+  const whole = open.find((r) => openOf(r) === r.amount) ?? first;
   return {
     count: open.length,
     remaining: remainingOf(rows),
-    regular: first ? openOf(first) : null,
+    regular: whole ? openOf(whole) : null,
     last: last ? openOf(last) : null,
     nextDue: first?.due ?? null,
     lastDue: last?.due ?? null,

@@ -24,8 +24,9 @@ import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { Button } from "@/components/ui/button";
+import { Details } from "@/components/ui/details";
 import { AffixInput, Checkbox, FormFooter, Input, Radio, Select } from "@/components/ui/field";
-import { ArrowLeft, ChevronDown, Plus, X } from "@/components/ui/icons";
+import { ArrowLeft, Plus, X } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { NoAccess } from "@/features/sections/no-access";
@@ -515,24 +516,27 @@ function TermPicker({
     <fieldset className="flex flex-col gap-sm" id="terms" tabIndex={-1}>
       <legend className="mb-sm text-small-strong">{t.tariffs.editor.markup.termsLegend}</legend>
       <div className="flex flex-wrap gap-sm">
-        {TERM_CHOICES.map((term) => {
-          const on = terms.includes(term);
-          return (
-            <button
-              key={term}
-              type="button"
-              aria-pressed={on}
-              onClick={() => toggle(term)}
-              className={`h-touch min-w-term cursor-pointer rounded-full border px-lg text-small-strong transition-colors ${
-                on
-                  ? "border-brand bg-brand-soft text-brand-soft-ink"
-                  : "border-outline bg-canvas text-ink hover:bg-surface-pressed"
-              }`}
-            >
-              {t.tariffs.monthsShort(term)}
-            </button>
-          );
-        })}
+        {/* Срок из базы вне набора (например 36) тоже видно — его можно снять. */}
+        {[...new Set([...TERM_CHOICES, ...terms])]
+          .sort((a, b) => a - b)
+          .map((term) => {
+            const on = terms.includes(term);
+            return (
+              <button
+                key={term}
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggle(term)}
+                className={`h-touch min-w-term cursor-pointer rounded-full border px-lg text-small-strong transition-colors ${
+                  on
+                    ? "border-brand bg-brand-soft text-brand-soft-ink"
+                    : "border-outline bg-canvas text-ink hover:bg-surface-pressed"
+                }`}
+              >
+                {t.tariffs.monthsShort(term)}
+              </button>
+            );
+          })}
       </div>
       {error ? <FormAlert live={false}>{error}</FormAlert> : null}
     </fieldset>
@@ -828,15 +832,9 @@ function Advanced({
     update({ tableInput: coef ? "coef" : "per100", table });
   };
   return (
-    <details className="group flex flex-col rounded-lg bg-surface" open={hasError || undefined}>
-      <summary className="flex min-h-touch cursor-pointer list-none items-center gap-sm px-xl py-lg text-body-strong text-brand">
-        <ChevronDown
-          className="size-icon-md transition-transform group-open:rotate-180"
-          aria-hidden="true"
-        />
-        {t.tariffs.editor.advanced.summary}
-      </summary>
-      <div className="flex flex-col gap-xl px-xl pb-xl">
+    // Общий «Подробнее» (цикл 15): ошибка в поле внутри — раскрывается сам.
+    <Details summary={t.tariffs.editor.advanced.summary} openWhen={hasError}>
+      <div className="flex flex-col gap-xl">
         <fieldset className="flex flex-col gap-sm">
           <legend className="mb-sm text-small-strong">
             {t.tariffs.editor.advanced.modeLegend}
@@ -954,7 +952,7 @@ function Advanced({
           {t.tariffs.editor.advanced.active}
         </Check>
       </div>
-    </details>
+    </Details>
   );
 }
 

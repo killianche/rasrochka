@@ -129,7 +129,6 @@ export const admin = {
       "staff.": "Сотрудники",
       "client.": "Клиенты и входы",
       "contract.": "Договоры",
-      "hardship.": "Отсрочки",
     } as Record<string, string>,
     /** Подряд одинаковые события одного человека — одной строкой (цикл 11, Б-4). */
     times: (n: number) => count(n, "раз", "раза", "раз"),
@@ -163,7 +162,6 @@ export const admin = {
     noContracts: "Договоров нет",
     disputed: "ответил «Это не я»",
     notConfirmed: "ждёт подтверждения",
-    hardshipOpen: "просит отсрочку",
     logins: "Входы",
     noLogins: "Входов нет",
     loginRevoked: "завершён",

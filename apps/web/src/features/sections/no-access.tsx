@@ -38,6 +38,7 @@ export function NoAccess({ section, reason }: { section?: Section; reason?: stri
   return (
     <StateCard
       icon={canRegister ? Store : Lock}
+      art={canRegister ? "store" : "lock"}
       title={canRegister ? t.shell.noAccess.noOrgTitle : t.shell.noAccess.title}
       titleLevel={1}
       action={

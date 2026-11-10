@@ -5,7 +5,7 @@ export * from "./client";
 export * from "./client-mark";
 export * from "./collections";
 export * from "./contracts";
-export * from "./hardship";
+export * from "./delinquency";
 export * from "./icons";
 export * from "./limits";
 export * from "./offline";

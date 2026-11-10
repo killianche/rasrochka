@@ -35,7 +35,7 @@ export function StateCard({
       )}
     >
       {art ? (
-        <Illustration name={art} />
+        <Illustration name={art} float />
       ) : (
         <span className="grid size-initials place-items-center rounded-full bg-canvas text-mute">
           <Icon className="size-icon" aria-hidden="true" strokeWidth={2} />

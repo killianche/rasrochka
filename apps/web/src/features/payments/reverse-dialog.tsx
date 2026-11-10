@@ -1,17 +1,11 @@
 // «Сторно» с обязательной причиной (04 §6.2, D-076): причина из списка
 // правил, для «другое» — текст. Платёж не удаляется, остаётся в журнале.
-// «Не нашёл оплату» («я оплатил», 08 §4.3) — то же окно с текстом для клиента.
 import { formatRub } from "@rasrochka/core";
 import { PAYMENTS } from "@rasrochka/rules";
 import { formatDate, t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
-import {
-  decideClaim,
-  type Payment,
-  type ReverseReason,
-  reverseContractPayment,
-} from "@/api/adapter";
+import { type Payment, type ReverseReason, reverseContractPayment } from "@/api/adapter";
 import { ModalDialog } from "@/components/modal-dialog";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
@@ -22,8 +16,6 @@ import { invalidateMoney } from "./invalidate";
 import { moneyErrorText, retryLabel } from "./money-error";
 
 const R = t.payments.reverse;
-
-const failureText = moneyErrorText;
 
 export function ReverseDialog({ payment, onClose }: { payment: Payment; onClose: () => void }) {
   const queryClient = useQueryClient();
@@ -112,75 +104,6 @@ export function ReverseDialog({ payment, onClose }: { payment: Payment; onClose:
             <Button type="submit" variant="danger" disabled={reverse.isPending}>
               {reverse.isPending ? <Spinner /> : null}
               {reverse.isPending ? R.sending : retryLabel(reverse.error, R.submit(amount))}
-            </Button>
-          </div>
-        </form>
-      )}
-    </ModalDialog>
-  );
-}
-
-const C = t.payments.claim;
-
-/** «Оплату не нашли»: что сказать клиенту — обязательно. */
-export function RejectClaimDialog({
-  paymentId,
-  contractId,
-  onClose,
-}: {
-  paymentId: string;
-  contractId: string;
-  onClose: () => void;
-}) {
-  const queryClient = useQueryClient();
-  const id = useId();
-  const ref = useRef<HTMLTextAreaElement>(null);
-  const [text, setText] = useState("");
-  const [tried, setTried] = useState(false);
-  const reject = useMutation({
-    mutationFn: () => decideClaim(paymentId, "reject", text.trim()),
-    onSuccess: () => {
-      invalidateMoney(queryClient, contractId);
-      onClose();
-    },
-  });
-  const missing = text.trim() === "";
-  return (
-    <ModalDialog title={C.rejectTitle} onClose={onClose}>
-      {() => (
-        <form
-          className="flex flex-col gap-lg"
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            setTried(true);
-            if (missing) {
-              ref.current?.focus();
-              return;
-            }
-            reject.mutate();
-          }}
-        >
-          <div className="flex flex-col gap-xs">
-            <Label htmlFor={`${id}-text`}>{C.rejectReason}</Label>
-            <Textarea
-              id={`${id}-text`}
-              ref={ref}
-              maxLength={PAYMENTS.reasonMax}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              aria-invalid={tried && missing ? true : undefined}
-            />
-            {tried && missing ? <FormAlert>{C.rejectReasonRequired}</FormAlert> : null}
-          </div>
-          {reject.error ? <FormAlert>{failureText(reject.error)}</FormAlert> : null}
-          <div className="flex flex-col-reverse gap-sm sm:flex-row sm:justify-end">
-            <Button type="button" variant="ghost" onClick={onClose}>
-              {t.common.cancel}
-            </Button>
-            <Button type="submit" variant="danger" disabled={reject.isPending}>
-              {reject.isPending ? <Spinner /> : null}
-              {C.rejectSubmit}
             </Button>
           </div>
         </form>

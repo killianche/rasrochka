@@ -5,6 +5,7 @@
 // продавцу дальше нельзя.
 import * as api from "@rasrochka/api-client";
 import { formatRub, quoteTariff, schedule, tariffFromKop } from "@rasrochka/core";
+import { t } from "@rasrochka/texts";
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { session } from "@/api/session";
@@ -102,9 +103,11 @@ function card(over: Record<string, unknown> = {}) {
     documents: [],
     payments: [],
     events: [],
-    hardship: {
-      requests: [],
-      delinquency: { status: "none", reason: null, setAt: null, setByName: null },
+    delinquency: {
+      status: "none",
+      reason: null,
+      setAt: null,
+      setByName: null,
       overdueDays: 0,
       overdueKop: 0,
     },
@@ -249,6 +252,7 @@ describe("мастер договора", () => {
             totalKop: 2_000_000,
             downKop: 0,
             remainingKop: 1_500_000,
+            waivedKop: 0,
             termMonths: 6,
             nextDueDate: "2026-10-05",
             overdueKop: 350_000,
@@ -283,5 +287,56 @@ describe("мастер договора", () => {
     expect(api.createContractDraft).toHaveBeenCalledWith(
       expect.objectContaining({ body: expect.objectContaining({ termMonths: tariff.terms[0] }) }),
     );
+  });
+});
+
+describe("список договоров", () => {
+  it("просрочка в строке — пилюля статуса (цвет + знак + слово), как в «Клиентах» (цикл 15)", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.listContracts).mockReturnValue(
+      sdkOk({
+        items: [
+          {
+            id: CONTRACT,
+            number: "А-000001",
+            status: "active",
+            client: {
+              id: PERSON,
+              lastName: "Котиев",
+              firstName: "Ислам",
+              middleName: null,
+              phone: null,
+              mark: MARK_A,
+            },
+            totalKop: 2_000_000,
+            downKop: 0,
+            remainingKop: 1_500_000,
+            waivedKop: 0,
+            termMonths: 6,
+            nextDueDate: "2026-10-05",
+            overdueKop: 350_000,
+            overdueDays: 10,
+            createdAt: "2026-06-01T10:00:00.000Z",
+          },
+        ],
+        total: 1,
+        pageSize: 50,
+      }),
+    );
+    renderApp("/contracts");
+    const label = t.contracts.list.overdueLine(10, formatRub(350_000n));
+    // Сравниваем textContent: в суммах узкие неразрывные пробелы, нормализатор их меняет.
+    const matches = await screen.findAllByText(
+      (_, el) => el?.textContent === label,
+      undefined,
+      SLOW,
+    );
+    // Самый внутренний узел с подписью — внутри пилюли.
+    const text = matches.at(-1);
+    const pill = text?.closest("[data-status]");
+    expect(pill).toHaveAttribute("data-status", "overdue");
+    expect(pill).toHaveClass("bg-tone-danger-soft", "text-tone-danger-ink", "rounded-full");
+    // Полоса оплаты и её подпись для диктора — на месте.
+    expect(screen.getByRole("progressbar", { name: /^Оплачено 25 %/ })).toBeInTheDocument();
   });
 });

@@ -68,17 +68,10 @@ export const ORG_ACTIONS = {
   "contracts.earlyPayoff": TILL,
   /** Скидка магазина при досрочке (ибра, HAL-51): решение в моменте — владелец. */
   "contracts.discount": OWNER,
-  /** Отсрочка: новый график без роста долга (04 §7, HAL-60). */
-  "contracts.restructure": EDITORS,
   /** Возврат товара: весь (расторжение) или уменьшение цены (арш, HAL-80/81). */
   "contracts.return": OWNER,
   /** Простить часть долга или весь остаток (садака; в рейтинг — «прощено магазином»). */
   "contracts.forgive": OWNER,
-  /**
-   * «Просят отсрочку» (E1.10, D-085): видеть заявления покупателей и отказать с
-   * причиной. Дать отсрочку — contracts.restructure (экран E1.9 закрывает заявление).
-   */
-  "hardship.decide": EDITORS,
   /** Отметить просрочку «трудности» или «форс-мажор» и снять её — с причиной (04 §12.3). */
   "contracts.markHardship": EDITORS,
   /** Отметить «злостную просрочку» и снять её (D-047): негатив — решение владельца. */
@@ -96,8 +89,6 @@ export const ORG_ACTIONS = {
    * (payments.ts): владелец — любой, продавец и кассир — свой и в тот же день.
    */
   "payments.reverse": TILL,
-  /** Подтвердить или отклонить «клиент сообщил об оплате» (08 §4.3). */
-  "payments.confirmClaim": TILL,
   /**
    * «Проверьте: два приёма» (D-092, цикл 13): решить по похожему приёму («Это
    * разные платежи» с причиной) и по приёму без сети, который сервер не принял
@@ -111,7 +102,7 @@ export const ORG_ACTIONS = {
    * списания магазина — тем, кто видит кассу всех (CASH.allStaffRoles).
    */
   "cash.export": ["owner", "viewer"],
-  /** «Сегодня»: ждём, просрочка, сообщения об оплате, итог дня. */
+  /** «Сегодня»: ждём, просрочка, итог дня. */
   "today.view": EVERY,
   /** Прогноз поступлений и возраст долга (E1.9б): кассиру деньги магазина целиком не нужны. */
   "today.forecast": ["owner", "manager", "viewer"],
@@ -120,10 +111,6 @@ export const ORG_ACTIONS = {
   "staff.manage": OWNER,
   /** Видеть причину решения админки по магазину (отказ, блокировка). */
   "org.reviewNote": OWNER,
-  /** Смотреть реквизиты для оплаты, которые видит покупатель (E1.6). */
-  "org.paymentDetails.view": EVERY,
-  /** Менять реквизиты для оплаты: куда покупатели переводят деньги — только владелец. */
-  "org.paymentDetails.edit": OWNER,
 } as const satisfies Record<string, readonly OrgRole[]>;
 
 export type OrgAction = keyof typeof ORG_ACTIONS;
@@ -156,13 +143,11 @@ export const ORG_ACTION_NEEDS = {
   "contracts.cancel": "write",
   "contracts.overrideOverdue": "write",
   "contracts.overrideStop": "write",
-  "hardship.decide": "write",
   "contracts.markHardship": "write",
   "contracts.markProcrastinator": "write",
   // Досрочка — приём денег: приостановленный магазин принимает, как платёж.
   "contracts.earlyPayoff": "paymentsRecord",
   "contracts.discount": "write",
-  "contracts.restructure": "write",
   "contracts.return": "write",
   "contracts.forgive": "write",
   "contracts.remind": "paymentsRecord",
@@ -170,7 +155,6 @@ export const ORG_ACTION_NEEDS = {
   // Сторно увеличивает долг клиента — только магазину, который может менять
   // данные: приостановленный принимает платежи, но не сторнирует (ревью E1.5а, п. 9).
   "payments.reverse": "write",
-  "payments.confirmClaim": "paymentsRecord",
   "payments.reviewSimilar": "write",
   "cash.view": "read",
   "cash.export": "read",
@@ -179,8 +163,6 @@ export const ORG_ACTION_NEEDS = {
   "reports.view": "read",
   "staff.manage": "write",
   "org.reviewNote": "read",
-  "org.paymentDetails.view": "read",
-  "org.paymentDetails.edit": "write",
 } as const satisfies Record<OrgAction, OrgCapability>;
 
 /** Действия в админке платформы (после второго шага, D-071). */

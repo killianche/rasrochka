@@ -1,6 +1,8 @@
 // Рамка экранов входа: название слева сверху, тема справа, форма — узкой
 // колонкой по центру на canvas. Ничего лишнего: одно действие на экран (09 §1).
+import type { IllustrationName } from "@rasrochka/illustrations";
 import type { ReactNode } from "react";
+import { Illustration } from "@/components/illustration";
 import { NetworkBanner } from "@/components/states/network-banner";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { Wordmark } from "@/components/wordmark";
@@ -22,9 +24,19 @@ export function AuthLayout({ children }: { children: ReactNode }) {
   );
 }
 
-export function StepHeader({ title, children }: { title: string; children?: ReactNode }) {
+export function StepHeader({
+  title,
+  art,
+  children,
+}: {
+  title: string;
+  /** Объёмная картинка над заголовком (цикл 14) — только на первом шаге входа. */
+  art?: IllustrationName;
+  children?: ReactNode;
+}) {
   return (
     <div className="rise flex flex-col gap-xs">
+      {art ? <Illustration name={art} size="lg" float className="mb-md" /> : null}
       <h1 className="text-title">{title}</h1>
       {children ? <p className="text-body text-mute">{children}</p> : null}
     </div>

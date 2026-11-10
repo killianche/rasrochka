@@ -5,7 +5,7 @@
 // t.domain.role, t.domain.actionPhrase). Решает база (0025): последний
 // владелец, лимит в сутки, «было / стало» в аудите.
 import { canOrg, DISPLAY_NAME, type OrgRole, STAFF, STAFF_INVITABLE_ROLES } from "@rasrochka/rules";
-import { formatDate, formatDayMonth, t } from "@rasrochka/texts";
+import { formatDayMonth, t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useCan } from "@/access/can";
@@ -23,12 +23,14 @@ import {
 import { ApiFailure } from "@/api/errors";
 import { ModalDialog } from "@/components/modal-dialog";
 import { Page } from "@/components/page";
+import { type RowAction, RowMenu } from "@/components/row-menu";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
-import { Radio, Select, TextField } from "@/components/ui/field";
-import { UserPlus } from "@/components/ui/icons";
+import { Radio, TextField } from "@/components/ui/field";
+import { UserCheck, UserPlus, UserX, X } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/features/auth/form-alert";
 import { PhoneField } from "@/features/auth/phone-field";
@@ -56,9 +58,10 @@ function Staff() {
   const [inviting, setInviting] = useState<boolean | null>(null);
   const firstDay = staff.data !== undefined && staff.data.members.length <= 1;
   const showForm = inviting ?? firstDay;
+  // Цикл 15: вводного абзаца нет — что делать, говорит сама кнопка «Пригласить»
+  // (единственная залитая на экране); в строках сотрудников — одно меню «⋯».
   return (
     <Page title={S.title}>
-      <p className="text-body text-mute">{S.lead}</p>
       {showForm ? (
         <InviteForm />
       ) : staff.data !== undefined ? (
@@ -186,33 +189,7 @@ function InviteForm() {
           maxLength={DISPLAY_NAME.max}
           autoComplete="off"
         />
-        <fieldset className="flex flex-col gap-sm">
-          <legend className="mb-xs text-small-strong">{S.invite.role}</legend>
-          {STAFF_INVITABLE_ROLES.map((r) => (
-            <label
-              key={r}
-              className={cn(
-                "flex min-h-touch cursor-pointer items-start gap-md rounded-md border p-lg has-focus-visible:ring-2 has-focus-visible:ring-brand",
-                role === r ? "border-brand bg-brand-soft" : "border-outline bg-canvas",
-              )}
-            >
-              <Radio
-                name={`${id}-role`}
-                className="mt-xxs size-icon-md accent-brand"
-                checked={role === r}
-                onChange={() => setRole(r)}
-              />
-              <span className="flex flex-col gap-xxs">
-                <span className="text-body-strong">{t.domain.role[r]}</span>
-                <span className="text-small text-mute">
-                  {canList(r).length > 0
-                    ? `${S.canTitle}: ${canList(r).join(", ")}`
-                    : t.domain.actionPhrase["contracts.view"]}
-                </span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+        <RoleChoice name={`${id}-role`} value={role} onChange={setRole} legend={S.invite.role} />
         {invite.isSuccess ? (
           <p className="text-body" role="status">
             {invite.data.again ? S.invite.again(sentTo) : S.invite.sent(sentTo)}
@@ -232,18 +209,73 @@ function InviteForm() {
   );
 }
 
-function MemberRow({ m }: { m: StaffMember }) {
-  const queryClient = useQueryClient();
-  const [confirming, setConfirming] = useState(false);
-  const name = m.name ?? S.noName;
-  const refresh = () => queryClient.invalidateQueries({ queryKey: staffKey });
-  const role = useMutation({
-    mutationFn: (next: StaffRole) => changeStaffRole(m.userId, next),
-    onSuccess: refresh,
-  });
-  const editable = m.role !== "owner" && m.status === "active" && !m.isMe;
+/** Роли с тем, что каждая может, — в приглашении и в листе «Сменить роль». */
+function RoleChoice({
+  name,
+  value,
+  onChange,
+  legend,
+}: {
+  name: string;
+  value: StaffRole;
+  onChange: (role: StaffRole) => void;
+  legend: string;
+}) {
   return (
-    <li className="flex flex-col gap-md border-b border-hairline px-lg py-md last:border-b-0 sm:flex-row sm:items-center">
+    <fieldset className="flex flex-col gap-sm">
+      <legend className="mb-xs text-small-strong">{legend}</legend>
+      {STAFF_INVITABLE_ROLES.map((r) => (
+        <label
+          key={r}
+          className={cn(
+            "flex min-h-touch cursor-pointer items-start gap-md rounded-md border p-lg has-focus-visible:ring-2 has-focus-visible:ring-brand",
+            value === r ? "border-brand bg-brand-soft" : "border-outline bg-canvas",
+          )}
+        >
+          <Radio
+            name={name}
+            className="mt-xxs size-icon-md accent-brand"
+            checked={value === r}
+            onChange={() => onChange(r)}
+          />
+          <span className="flex flex-col gap-xxs">
+            <span className="text-body-strong">{t.domain.role[r]}</span>
+            <span className="text-small text-mute">
+              {canList(r).length > 0
+                ? `${S.canTitle}: ${canList(r).join(", ")}`
+                : t.domain.actionPhrase["contracts.view"]}
+            </span>
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+function MemberRow({ m }: { m: StaffMember }) {
+  const [confirming, setConfirming] = useState(false);
+  const [changing, setChanging] = useState(false);
+  const name = m.name ?? S.noName;
+  // Права строки — как были: владельца, себя и неактивных не меняем (база тоже не даст).
+  const editable = m.role !== "owner" && m.status === "active" && !m.isMe;
+  const menu: RowAction[] = editable
+    ? [
+        {
+          key: "role",
+          label: S.changeRoleAction,
+          icon: UserCheck,
+          onSelect: () => setChanging(true),
+        },
+        {
+          key: "disable",
+          label: S.disable,
+          icon: UserX,
+          onSelect: () => setConfirming(true),
+        },
+      ]
+    : [];
+  return (
+    <li className="flex items-center gap-md border-b border-hairline px-lg py-md last:border-b-0">
       <div className="flex min-w-0 flex-1 flex-col gap-xxs">
         <span className="text-body-strong">
           {name}
@@ -251,44 +283,52 @@ function MemberRow({ m }: { m: StaffMember }) {
         </span>
         <span className="text-small text-mute tabular">
           {[
+            t.domain.role[m.role],
+            m.role === "owner" && !m.isMe ? S.ownerFixed : null,
             m.phoneMasked,
-            S.since(formatDate(m.since)),
             m.status === "active" ? null : S.status[m.status],
           ]
             .filter(Boolean)
             .join(" · ")}
         </span>
-        {role.error ? <FormAlert>{errorText(role.error)}</FormAlert> : null}
       </div>
-      {editable ? (
-        <div className="flex flex-wrap items-center gap-sm">
-          <label className="sr-only" htmlFor={`role-${m.userId}`}>
-            {`${S.changeRole}: ${name}`}
-          </label>
-          <Select
-            id={`role-${m.userId}`}
-            value={m.role}
-            disabled={role.isPending}
-            onChange={(e) => role.mutate(e.target.value as StaffRole)}
-          >
-            {STAFF_INVITABLE_ROLES.map((r) => (
-              <option key={r} value={r}>
-                {t.domain.role[r]}
-              </option>
-            ))}
-          </Select>
-          <Button variant="ghost" onClick={() => setConfirming(true)}>
-            {S.disable}
-          </Button>
-        </div>
-      ) : (
-        <span className="text-small text-mute">
-          {t.domain.role[m.role]}
-          {m.role === "owner" && !m.isMe ? ` · ${S.ownerFixed}` : ""}
-        </span>
-      )}
+      <RowMenu who={name} actions={menu} />
+      {changing ? <RoleSheet m={m} name={name} onClose={() => setChanging(false)} /> : null}
       {confirming ? <DisableDialog m={m} onClose={() => setConfirming(false)} /> : null}
     </li>
+  );
+}
+
+/** «Сменить роль» (цикл 15): те же роли, что в приглашении, и одна кнопка «Сохранить». */
+function RoleSheet({ m, name, onClose }: { m: StaffMember; name: string; onClose: () => void }) {
+  const queryClient = useQueryClient();
+  const id = useId();
+  const [next, setNext] = useState<StaffRole>(m.role as StaffRole);
+  const role = useMutation({
+    mutationFn: () => changeStaffRole(m.userId, next),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: staffKey });
+      onClose();
+    },
+  });
+  return (
+    <BottomSheet title={S.roleSheetTitle(name)} onClose={onClose}>
+      <form
+        className="flex flex-col gap-lg"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (next === m.role) onClose();
+          else if (!role.isPending) role.mutate();
+        }}
+      >
+        <RoleChoice name={`${id}-role`} value={next} onChange={setNext} legend={S.invite.role} />
+        {role.error ? <FormAlert>{errorText(role.error)}</FormAlert> : null}
+        <Button type="submit" disabled={role.isPending} className="w-full">
+          {role.isPending ? <Spinner /> : null}
+          {role.isPending ? t.common.saving : t.common.save}
+        </Button>
+      </form>
+    </BottomSheet>
   );
 }
 
@@ -340,10 +380,11 @@ function InviteRow({
     mutationFn: () => revokeInvite(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: staffKey }),
   });
+  const who = name ?? phone;
   return (
-    <li className="flex flex-col gap-md border-b border-hairline px-lg py-md last:border-b-0 sm:flex-row sm:items-center">
+    <li className="flex items-center gap-md border-b border-hairline px-lg py-md last:border-b-0">
       <div className="flex min-w-0 flex-1 flex-col gap-xxs">
-        <span className="text-body-strong">{name ?? phone}</span>
+        <span className="text-body-strong">{who}</span>
         <span className="text-small text-mute tabular">
           {[name ? phone : null, t.domain.role[role], S.until(formatDayMonth(until))]
             .filter(Boolean)
@@ -351,9 +392,18 @@ function InviteRow({
         </span>
         {revoke.error ? <FormAlert>{errorText(revoke.error)}</FormAlert> : null}
       </div>
-      <Button variant="ghost" disabled={revoke.isPending} onClick={() => revoke.mutate()}>
-        {S.revoke}
-      </Button>
+      <RowMenu
+        who={who}
+        actions={[
+          {
+            key: "revoke",
+            label: S.revoke,
+            icon: X,
+            disabled: revoke.isPending,
+            onSelect: () => revoke.mutate(),
+          },
+        ]}
+      />
     </li>
   );
 }

@@ -57,6 +57,7 @@ export const visual = {
   legend: {
     paid: "оплачен",
     late: "с опозданием",
+    partial: "оплачен частично",
     overdue: "просрочен",
     today: "сейчас",
     upcoming: "впереди",

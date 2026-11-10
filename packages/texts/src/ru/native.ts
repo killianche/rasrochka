@@ -37,6 +37,8 @@ export const native = {
   schedule: {
     title: "График платежей",
     paidOf: (paid: string, total: string) => `Оплачено ${paid} из ${total}`,
+    /** Строка графика: часть списал магазин — «списано 2 000 ₽». */
+    waived: (sum: string) => `списано ${sum}`,
   },
   contract: {
     overdue: "просрочка",

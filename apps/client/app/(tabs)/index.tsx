@@ -1,12 +1,12 @@
 // «Рассрочки» — главная покупателя (08 §1.2): карточка-итог «Осталось» и
-// ближайший платёж (нажатие → «Как оплатить»), договоры; закрытые — свёрнутым
-// разделом. Суммы — из API (выводимые поля договора).
+// ближайший платёж (нажатие → договор с графиком), договоры; закрытые —
+// свёрнутым разделом. Суммы — из API (выводимые поля договора). Оплат в
+// приложении нет (D-097): платит покупатель в магазине, отмечает магазин.
 //
 // Цикл 12 (разбор А-1, А-2): при просрочке главный вопрос — «сколько заплатить
 // сейчас». Вместо карточки «Осталось» — «К оплате сейчас» крупно с пилюлей
-// «Просрочка · 40 дней», одна главная кнопка «Как оплатить», «Мне сейчас трудно
-// платить» — тихой ссылкой, «Осталось всего» — тихой строкой. Договор на
-// подтверждение — второй карточкой с тихой кнопкой: залитая кнопка на экране одна.
+// «Просрочка · 40 дней», «Осталось всего» — тихой строкой. Договор на
+// подтверждение — второй карточкой с тихой кнопкой.
 
 import { QueryView } from "@rasrochka/app-shell";
 import { CLIENT } from "@rasrochka/rules";
@@ -39,7 +39,7 @@ const H = t.buyer.home;
 const CLOSED: readonly string[] = CLIENT.closedStatuses;
 
 const NOTHING: MyContracts = {
-  summary: { remainingKop: 0, overdueKop: 0, overdueDays: 0, pendingKop: 0, next: null },
+  summary: { remainingKop: 0, overdueKop: 0, overdueDays: 0, next: null },
   contracts: [],
 };
 
@@ -81,18 +81,17 @@ function Installments({ data }: { data: MyContracts }) {
   const open = contracts.filter((c) => !CLOSED.includes(c.status));
   const closed = contracts.filter((c) => CLOSED.includes(c.status));
   // Плашка — на каждый договор с просрочкой, со своим магазином (разбор цикла 8,
-  // Х-4): общая сумма и реквизиты одного магазина путали при двух магазинах.
+  // Х-4): общая сумма одного магазина путала при двух магазинах.
   const overdue = open.filter((c) => c.overdueKop > 0);
   // Договор ждёт подтверждения этого человека (D-081) — первым, плашкой над итогом.
   const awaiting = contracts.find((c) => c.awaitsMe);
-  const pay = (id: string) => router.push(`/contract/${id}/pay`);
+  const openContract = (id: string) => router.push(`/contract/${id}`);
 
   const awaitingPlate = awaiting ? (
     <NoticePlate
       title={t.buyer.confirm.awaitingTitle}
       text={t.buyer.confirm.awaitingText(awaiting.store.name)}
     >
-      {/* Тихая кнопка: залитая на экране одна — оплата (разбор А-2). */}
       <Button
         title={t.buyer.confirm.open}
         variant="soft"
@@ -100,21 +99,6 @@ function Installments({ data }: { data: MyContracts }) {
       />
     </NoticePlate>
   ) : null;
-
-  // «Мне сейчас трудно платить» (E1.10) — тише главного действия. Заявление уже
-  // у магазина (Х-12) — так и сказано; подать нельзя по другой причине — ничего.
-  const hardship = (c: MyContractRow) =>
-    c.hardshipBlock === null ? (
-      <LinkButton
-        title={t.hardship.buyer.button}
-        onPress={() => router.push(`/contract/${c.id}/hardship`)}
-        style={{ alignSelf: "center" }}
-      />
-    ) : c.hardshipBlock === "open" ? (
-      <AppText variant="small" tone="mute" align="center">
-        {t.hardship.buyer.homeOpen}
-      </AppText>
-    ) : null;
 
   if (overdue.length > 0) {
     const one = overdue.length === 1 ? (overdue[0] as MyContractRow) : null;
@@ -134,10 +118,11 @@ function Installments({ data }: { data: MyContracts }) {
           sub={`${H.remainingAll(rub(summary.remainingKop))} · ${
             one ? one.store.name : H.dueNowStores(overdue.length)
           }`}
-          {...(one ? { action: { title: t.buyer.pay.title, onPress: () => pay(one.id) } } : {})}
-          quiet={one ? hardship(one) : null}
+          {...(one
+            ? { action: { title: H.openContract, onPress: () => openContract(one.id) } }
+            : {})}
         />
-        {/* Несколько магазинов: у каждого свой долг и свои реквизиты (Х-4). */}
+        {/* Несколько магазинов: у каждого свой долг (Х-4). */}
         {one
           ? null
           : overdue.map((c) => (
@@ -150,41 +135,38 @@ function Installments({ data }: { data: MyContracts }) {
                 calm={t.buyer.overdue.calm}
                 text={t.buyer.overdue.inStore(c.store.name)}
               >
-                <Button title={t.buyer.pay.title} variant="soft" onPress={() => pay(c.id)} />
-                {hardship(c)}
+                <Button title={H.openContract} variant="soft" onPress={() => openContract(c.id)} />
               </OverduePlate>
             ))}
-        {summary.pendingKop > 0 ? (
-          <AppText variant="small" tone="mute">
-            {H.pending(rub(summary.pendingKop))}
-          </AppText>
-        ) : null}
         {awaitingPlate}
         {renderLists()}
       </View>
     );
   }
 
+  // Только договоры, которые ещё оформляются: сводки «Осталось 0 ₽ · Все оплачены» нет.
+  const started = contracts.some((c) => c.status !== "awaiting_signature");
   return (
     <View style={{ marginTop: space.lg, gap: space.xl }}>
-      <SummaryCard
-        label={H.remaining}
-        remainingKop={BigInt(summary.remainingKop)}
-        {...(summary.next
-          ? {
-              next: {
-                label: H.next,
-                text: (summary.next.late ? H.lateAt : H.nextAt)(
-                  day(summary.next.date),
-                  rub(summary.next.amountKop),
-                ),
-                store: summary.next.store,
-                onPress: () => pay(summary.next?.contractId as string),
-              },
-            }
-          : { note: H.allPaid })}
-        {...(summary.pendingKop > 0 ? { pending: H.pending(rub(summary.pendingKop)) } : {})}
-      />
+      {started ? (
+        <SummaryCard
+          label={H.remaining}
+          remainingKop={BigInt(summary.remainingKop)}
+          {...(summary.next
+            ? {
+                next: {
+                  label: H.next,
+                  text: (summary.next.late ? H.lateAt : H.nextAt)(
+                    day(summary.next.date),
+                    rub(summary.next.amountKop),
+                  ),
+                  store: summary.next.store,
+                  onPress: () => openContract(summary.next?.contractId as string),
+                },
+              }
+            : { note: H.allPaid })}
+        />
+      ) : null}
       {awaitingPlate}
       {renderLists()}
     </View>
@@ -235,6 +217,13 @@ function Installments({ data }: { data: MyContracts }) {
   }
 }
 
+/** «Ждёт подтверждения» — только пока ждут этого человека; подтвердил — оформляет магазин. */
+function statusLabel(c: MyContractRow): string {
+  return c.status === "awaiting_signature" && !c.awaitsMe
+    ? t.buyer.contract.awaitingStore
+    : t.contracts.status[c.status];
+}
+
 function Row({ c, first, onPress }: { c: MyContractRow; first: boolean; onPress: () => void }) {
   return (
     <ContractRow
@@ -244,8 +233,8 @@ function Row({ c, first, onPress }: { c: MyContractRow; first: boolean; onPress:
       {...(c.status === "active"
         ? {}
         : {
-            pill: <StatusPill kind="contract" status={c.status} />,
-            pillLabel: t.contracts.status[c.status],
+            pill: <StatusPill kind="contract" status={c.status} label={statusLabel(c)} />,
+            pillLabel: statusLabel(c),
           })}
       // У отменённого долга нет: сервер отдаёт 0 (0035, Р-16) — своей формулы здесь нет.
       remainingKop={BigInt(c.remainingKop)}

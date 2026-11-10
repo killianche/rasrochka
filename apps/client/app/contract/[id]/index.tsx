@@ -1,14 +1,16 @@
-// Договор покупателя (08 §1.2): осталось и прогресс, «Как оплатить» —
-// главное действие, магазин (позвонить, адрес), ближайшие платежи и весь
-// график, платежи (сторно — «Отменён» с причиной), PDF договора.
+// Договор покупателя (08 §1.2): осталось и прогресс, магазин (позвонить,
+// адрес), ближайшие платежи и весь график, принятые магазином платежи (сторно —
+// «Отменён» с причиной), PDF договора. Оплат в приложении нет (D-097): платёж
+// отмечает магазин, он появляется здесь сам.
 //
 // Цикл 12 (разбор А-1): статус — пилюлей под названием; при просрочке сверху
-// «К оплате сейчас» с пилюлей и одной кнопкой (как на главной); товары, цены,
-// документы — в «Подробнее»: не пропали, а не мозолят глаз; что делал магазин — на виду.
+// «К оплате сейчас» с пилюлей (как на главной); товары, цены, документы — в
+// «Подробнее»: не пропали, а не мозолят глаз; что делал магазин — на виду.
 
 import { QueryView } from "@rasrochka/app-shell";
 import { type ContractVisualState, paymentDots } from "@rasrochka/core";
-import { HARDSHIP, PAYOFF_CERTIFICATE } from "@rasrochka/rules";
+import { goodsArt } from "@rasrochka/illustrations";
+import { PAYOFF_CERTIFICATE } from "@rasrochka/rules";
 import { formatDateTime, t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import {
@@ -17,6 +19,7 @@ import {
   Card,
   Details,
   DueNowCard,
+  Illustration,
   icons,
   LinkButton,
   ListRow,
@@ -31,13 +34,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, View } from "react-native";
-import {
-  contractQuery,
-  documentLink,
-  type MyContract,
-  type MyHardship,
-  payoffCertificate,
-} from "@/api/queries";
+import { contractQuery, documentLink, type MyContract, payoffCertificate } from "@/api/queries";
 import { apiBaseUrl } from "@/api/session";
 import { day, rub } from "@/format";
 import { PaymentRow } from "@/ui/payment-row";
@@ -73,11 +70,18 @@ function Contract({ c }: { c: MyContract }) {
   return (
     <View style={{ gap: space.xl, marginTop: space.sm }}>
       <View style={{ gap: space.xs }}>
+        <Illustration name={goodsArt(c.title)} float />
         <AppText variant="title" role="heading">
           {c.title ?? c.number}
         </AppText>
         <AppText tone="mute">{`${c.store.name} · ${c.number}`}</AppText>
-        <StatusPill kind="contract" status={c.status} />
+        <StatusPill
+          kind="contract"
+          status={c.status}
+          {...(c.status === "awaiting_signature" && !c.awaitsMe
+            ? { label: t.buyer.contract.awaitingStore }
+            : {})}
+        />
       </View>
 
       {c.status === "active" && c.overdueKop > 0 ? (
@@ -91,8 +95,6 @@ function Contract({ c }: { c: MyContract }) {
             />
           }
           calm={t.buyer.overdue.calmLine}
-          action={{ title: t.buyer.pay.title, onPress: () => router.push(`/contract/${c.id}/pay`) }}
-          quiet={<Hardship c={c} />}
         />
       ) : null}
 
@@ -153,16 +155,7 @@ function Contract({ c }: { c: MyContract }) {
       {/* Просрочка не по действующему договору (вернули, простили) — плашкой нет: долга
           к оплате нет; при действующем она — в «К оплате сейчас» сверху. */}
 
-      <HardshipState c={c} />
-
       {PAYOFF_CERTIFICATE.contractStatuses.includes(c.status) ? <PayoffCertificate c={c} /> : null}
-
-      {c.status === "active" && c.overdueKop === 0 ? (
-        <View style={{ gap: space.sm }}>
-          <Button title={t.buyer.pay.title} onPress={() => router.push(`/contract/${c.id}/pay`)} />
-          <Hardship c={c} />
-        </View>
-      ) : null}
 
       <View style={{ gap: space.sm }}>
         <AppText variant="heading" role="heading">
@@ -190,7 +183,11 @@ function Contract({ c }: { c: MyContract }) {
           </AppText>
           <LinkButton
             tone="brand"
-            title={t.native.schedule.paidOf(rub(c.paidKop), rub(c.installmentsTotalKop))}
+            title={t.native.schedule.paidOf(
+              rub(c.paidKop),
+              // Списанное магазином платить не нужно — как в кабинете: оплачено + остаток.
+              rub(c.installmentsTotalKop - c.waivedKop),
+            )}
             onPress={() => router.push(`/contract/${c.id}/schedule`)}
           />
         </View>
@@ -244,34 +241,13 @@ function Contract({ c }: { c: MyContract }) {
           </View>
         ) : null}
       </Details>
-      <StatusLegend c={c} />
     </View>
   );
 }
 
-/** «Мне сейчас трудно платить» — тихой ссылкой под главной кнопкой (E1.10, цикл 12). */
-function Hardship({ c }: { c: MyContract }) {
-  const router = useRouter();
-  if (c.hardship.block === null)
-    return (
-      <LinkButton
-        title={t.hardship.buyer.button}
-        onPress={() => router.push(`/contract/${c.id}/hardship`)}
-        style={{ alignSelf: "center" }}
-      />
-    );
-  if (c.hardship.block === "too_many")
-    return (
-      <AppText variant="small" tone="mute">
-        {t.hardship.buyer.errors.tooMany(HARDSHIP.perContractWindow.days)}
-      </AppText>
-    );
-  return null;
-}
-
 /**
- * Что магазин сделал с договором после подписи (E1.9): «Магазин перенёс
- * платежи. Сумма долга не изменилась», «Магазин уменьшил долг на …»,
+ * Что магазин сделал с договором после подписи (E1.9): «Магазин уменьшил долг на …»,
+ * старые «Магазин перенёс платежи» (до D-097),
  * «Товар возвращён», «Договор отменён» — те же слова, что в SMS и кабинете.
  */
 function History({ c }: { c: MyContract }) {
@@ -292,23 +268,6 @@ function History({ c }: { c: MyContract }) {
   }));
   if (c.status === "cancelled")
     lines.push({ id: "cancelled", at: c.closedAt ?? "", text: H.cancelled });
-  // Заявления «трудно платить» (E1.10): подача и ответ магазина.
-  const HH = t.hardship.buyer.history;
-  for (const r of c.hardship.requests) {
-    lines.push({ id: `h-${r.id}`, at: r.createdAt, text: HH.requested });
-    if (r.decidedAt !== null) {
-      lines.push({
-        id: `h-${r.id}-d`,
-        at: r.decidedAt,
-        text:
-          r.status === "granted"
-            ? HH.granted
-            : r.decisionCode === "contract_closed"
-              ? HH.closed
-              : HH.declined,
-      });
-    }
-  }
   lines.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
   if (lines.length === 0) return null;
   return (
@@ -329,79 +288,19 @@ function History({ c }: { c: MyContract }) {
 }
 
 /**
- * Последнее заявление «Мне сейчас трудно платить» (E1.10): «Магазин
- * рассматривает» → «перенёс платежи» / «не смог — позвоните». Магазин молчит
- * HARDSHIP.silence.buyerCallDays — «позвоните, так быстрее».
- */
-function HardshipState({ c }: { c: MyContract }) {
-  const B = t.hardship.buyer;
-  const last: MyHardship | undefined = c.hardship.requests[0];
-  if (last === undefined) return null;
-  const call = c.store.phone ? (
-    <Button
-      title={B.call}
-      variant="soft"
-      icon={icons.Phone}
-      accessibilityHint={t.buyer.contract.callLabel(c.store.name)}
-      onPress={() => void Linking.openURL(`tel:${c.store.phone}`)}
-    />
-  ) : null;
-  if (last.status === "open") {
-    const silent = last.waitingDays >= HARDSHIP.silence.buyerCallDays;
-    return (
-      <NoticePlate
-        icon={icons.Clock}
-        title={B.stateTitle.open}
-        text={silent ? B.silent(last.waitingDays) : B.sentOn(day(last.createdAt))}
-      >
-        {silent ? call : null}
-      </NoticePlate>
-    );
-  }
-  if (last.status === "granted") {
-    return (
-      <NoticePlate
-        icon={icons.CircleCheck}
-        title={B.stateTitle.granted}
-        text={`${B.newSchedule} ${B.decidedOn(day(last.decidedAt ?? last.createdAt))}`}
-      />
-    );
-  }
-  if (last.decisionCode === "contract_closed") {
-    return (
-      <NoticePlate
-        icon={icons.CircleCheck}
-        title={B.stateTitle.closed}
-        text={t.hardship.decision.contract_closed}
-      />
-    );
-  }
-  const why = last.decisionCode ? t.hardship.decision[last.decisionCode] : "";
-  return (
-    <NoticePlate
-      tone="danger"
-      title={B.stateTitle.declined}
-      text={[why, last.decisionNote].filter(Boolean).join(". ")}
-    >
-      {call}
-    </NoticePlate>
-  );
-}
-
-/**
  * «Злостная просрочка» (D-047): сообщение сразу, пока нет push и SMS, — что
  * отмечено, что пока это видит только магазин, «Связаться с магазином».
  * «Оспорить» — фаза 2 (вместе с видимостью другим магазинам).
  */
 function DelinquencyNotice({ c }: { c: MyContract }) {
-  const N = t.hardship.buyer.notice;
+  const N = t.delinquency.buyerNotice;
   // Только у действующего договора: оплаченный — без «злостной» (ревью цикла 8).
-  if (c.hardship.delinquency.status !== "procrastinator" || c.status !== "active") return null;
+  if (c.delinquency.status !== "procrastinator" || c.status !== "active") return null;
   return (
     <NoticePlate
       tone="danger"
       title={N.title(c.store.name)}
-      text={`${N.body} ${c.hardship.delinquency.setAt ? N.since(day(c.hardship.delinquency.setAt)) : ""}`.trim()}
+      text={`${N.body} ${c.delinquency.setAt ? N.since(day(c.delinquency.setAt)) : ""}`.trim()}
     >
       {c.store.phone ? (
         <Button
@@ -412,19 +311,6 @@ function DelinquencyNotice({ c }: { c: MyContract }) {
         />
       ) : null}
     </NoticePlate>
-  );
-}
-
-/** Ничего на экране не сказано про «на проверке» — подсказка, если такие есть. */
-function StatusLegend({ c }: { c: MyContract }) {
-  if (c.pendingKop === 0) return null;
-  return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
-      <StatusPill status="pending" label={t.buyer.paymentStatus.pending} />
-      <AppText variant="small" tone="mute" numeric>
-        {rub(c.pendingKop)}
-      </AppText>
-    </View>
   );
 }
 

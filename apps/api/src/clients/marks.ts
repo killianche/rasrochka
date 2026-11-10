@@ -68,7 +68,9 @@ async function loadFacts(tx: DbTx, orgId: string | null, personIds: readonly str
          and c.person_id = any(${uuidArray(personIds)}::uuid[])
          and c.status in ('active', 'completed', 'returned', 'written_off')
     ),
-    inst as (
+    -- materialized: опоздание (с подзапросом дня оплаты под RLS) считается и
+    -- планируется один раз, а не в каждом агрегате ниже (Н-6).
+    inst as materialized (
       select ct.person_id, ct.status as contract_status,
              i.due_date < (select d from today) - interval '12 months' as old,
              case

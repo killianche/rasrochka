@@ -463,7 +463,6 @@ describe("деньги сходятся везде", () => {
       fc.record({ k: fc.constant("pay" as const), part: fc.integer({ min: 1, max: 100 }) }),
       fc.record({ k: fc.constant("reverse" as const) }),
       fc.record({ k: fc.constant("forgive" as const), part: fc.integer({ min: 1, max: 30 }) }),
-      fc.record({ k: fc.constant("restructure" as const) }),
       fc.record({ k: fc.constant("returnPart" as const), part: fc.integer({ min: 1, max: 20 }) }),
       fc.record({ k: fc.constant("payoff" as const), discount: fc.integer({ min: 0, max: 5 }) }),
     );
@@ -520,27 +519,6 @@ describe("деньги сходятся везде", () => {
               { kind: "return_partial", amountKop: amount, reason: "partial_goods", ...expected },
               key(),
             );
-          } else if (o.k === "restructure") {
-            const from = card.schedule.find((r: { openKop: number }) => r.openKop > 0)?.seq ?? 1;
-            const now = new Date(Date.parse(businessToday()));
-            const first = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 10))
-              .toISOString()
-              .slice(0, 10);
-            res = await flow.call(
-              d.owner.orgToken,
-              "POST",
-              `${base}/restructure`,
-              {
-                kind: "restructure",
-                fromSeq: from,
-                payments: 3,
-                firstDueDate: first,
-                reason: "client_request",
-                ...expected,
-              },
-              key(),
-            );
-            if (res.statusCode === 409 || res.statusCode === 422) continue;
           } else {
             const discount = Math.floor((rem * o.discount) / 100);
             res = await flow.call(

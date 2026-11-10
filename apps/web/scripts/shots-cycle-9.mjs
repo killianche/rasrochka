@@ -125,8 +125,8 @@ try {
   await waitText(buyer, "Долг не исчезнет");
   await shot(buyer, "review9-delete-2-what-390");
   await tap(buyer, button("Получить код"));
-  await waitText(buyer, "Код для разработки:");
-  const code = (await body(buyer)).match(/Код для разработки:\s*(\d{6})/)?.[1];
+  await waitText(buyer, "Код в демо:");
+  const code = (await body(buyer)).match(/Код в демо:\s*(\d{6})/)?.[1];
   if (!code) throw new Error("кода на экране нет");
   await shot(buyer, "review9-delete-3-code-390");
   const input = await buyer.waitForSelector('input[inputmode="numeric"], input', { visible: true });

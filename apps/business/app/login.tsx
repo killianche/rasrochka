@@ -11,6 +11,7 @@ export default function Login() {
       auth={{ startLogin, confirmLogin, useSignedIn }}
       title={t.business.login.title}
       lead={t.business.login.lead}
+      art="store"
       home="/"
     />
   );

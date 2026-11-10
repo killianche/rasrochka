@@ -78,6 +78,7 @@ export { SuccessScreen, type SuccessScreenProps } from "./components/SuccessScre
 export { type GalleryApp, UiGallery, type UiGalleryProps } from "./gallery/UiGallery";
 export { Appear, type AppearProps } from "./motion/Appear";
 export { EASE } from "./motion/easing";
+export { Float, type FloatProps } from "./motion/Float";
 export { PressableScale, type PressableScaleProps } from "./motion/PressableScale";
 export { Bars, type BarsItem, type BarsProps } from "./rasrochka/Bars";
 export { ClientMark, type ClientMarkProps } from "./rasrochka/ClientMark";

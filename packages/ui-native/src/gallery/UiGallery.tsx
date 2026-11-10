@@ -221,7 +221,7 @@ function ClientTop() {
           text="Оплатите, как сможете, или позвоните в магазин."
         >
           <Wrap gap={space.md}>
-            <Button title="Как оплатить" />
+            <Button title="Открыть договор" />
             <LinkButton title="Позвонить" />
           </Wrap>
         </OverduePlate>
@@ -243,7 +243,7 @@ function ClientTop() {
         />
       </Appear>
 
-      <Section title="Как оплатить" gap={space.lg}>
+      <Section title="Поле с копированием" gap={space.lg}>
         <Card>
           <CopyField
             label="По номеру телефона (СБП)"
@@ -320,7 +320,7 @@ function BusinessTop() {
             <Money kop={710000n} variant="strong" />
           </View>
           <AppText variant="small" tone="mute">
-            Перевод по СБП, есть скриншот
+            Наличными в магазине
           </AppText>
           <View
             style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm, marginTop: space.md }}
@@ -350,7 +350,7 @@ function BusinessTop() {
             subtitle={`${formatRub(710000n)}, 9${NB}дней`}
             trailing={
               <View style={{ flexDirection: "row", alignItems: "center", gap: space.xxs }}>
-                <AppText variant="small">Просит отсрочку</AppText>
+                <AppText variant="small">Напоминали сегодня</AppText>
                 <Icon icon={ChevronRight} size={size.iconSmall} />
               </View>
             }

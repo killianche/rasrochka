@@ -10,13 +10,7 @@
 //     tsx scripts/demo-seed.ts
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-  addDays,
-  businessToday,
-  contractNumber,
-  daysBetween,
-  defaultFirstDue,
-} from "@rasrochka/rules";
+import { businessToday, contractNumber, daysBetween, defaultFirstDue } from "@rasrochka/rules";
 import pg from "pg";
 import sharp from "sharp";
 import * as XLSX from "xlsx";
@@ -814,11 +808,21 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
     // Сегодня — бизнес-день (BUSINESS_TIME), а не день сервера в США.
     [orgId, overdueClient.rows[0]?.id, owner.rows[0]?.user_id, businessToday()],
   );
+  // Взнос по тетради — тоже платёж (как у «Большого магазина»): иначе «оплачено»
+  // на взнос меньше и цена ≠ оплачено + остаток.
+  await db.query(
+    `insert into payments (org_id, contract_id, amount, paid_on, method, source, status, received_by,
+       idempotency_key, kind, confirmed_at, created_at)
+     select c.org_id, c.id, c.down_payment, c.signed_on, 'cash', 'import', 'confirmed', c.created_by,
+       gen_random_uuid(), 'down_payment', c.activated_at, c.activated_at
+       from contracts c where c.org_id = $1 and c.number = 'Т-000017'`,
+    [orgId],
+  );
   await db.query("commit");
   console.log("== договоры: действует, ждёт подтверждения, черновик, отменён; Цечоев — просрочка");
 
   // Платежи (E1.5): договор с платежом сегодня, частичная оплата и просрочка,
-  // «я оплатил» со скриншотом, касса двух сотрудников.
+  // касса двух сотрудников.
   const dueToday = await draft(byName("Котиев"), goods("Холодильник"));
   await activate(dueToday.id);
   const partial = await draft(byName("Евлоева"), goods("Apple"));
@@ -852,38 +856,7 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
     token,
     { "idempotency-key": crypto.randomUUID() },
   );
-  // «Я оплатил»: ГӀазиков вошёл в приложение клиента и прислал скриншот перевода.
-  const buyer = CLIENTS_ELECTRO.find((c) => c.lastName === "ГӀазиков");
-  if (!buyer) throw new Error("нет ГӀазикова");
-  const buyerToken = await loginClient(DEMO_BUYERS.gazikov);
-  const card = await call<{ schedule: { amountKop: number }[] }>(
-    "GET",
-    `/org/contracts/${active.id}`,
-    undefined,
-    token,
-  );
-  await call(
-    "POST",
-    `/me/contracts/${active.id}/payment-claims`,
-    {
-      amountKop: card.schedule[0]?.amountKop ?? 100_000,
-      method: "card_transfer",
-      paidOn: businessToday(),
-      comment: "Перевёл с карты жены",
-      screenshot: (await transferScreenshot()).toString("base64"),
-    },
-    buyerToken,
-    { "idempotency-key": crypto.randomUUID() },
-  );
-  // «Мне сейчас трудно платить» (E1.10): Цечоев (договор из тетради, просрочка)
-  // уже попросил отсрочку — в «Сегодня» блок «Просят отсрочку». Евлоева может
-  // подать своё сама (/demo/buyer-overdue → iPhone 13).
-  await askHardship(OVERDUE_CLIENT, String(imported.rows[0]?.id), {
-    reasonCode: "income",
-    message: "Задержали зарплату до 20-го. Остаток оплачу сразу, как дадут.",
-  });
-  // Операции над договором (E1.9): под каждую — свой договор. Евлоева (просрочка,
-  // частичная оплата) — отсрочка и досрочка; Галаев — возврат после двух платежей
+  // Операции над договором (E1.9): под каждую — свой договор. Галаев — возврат после двух платежей
   // и свежий договор для отмены (первые сутки, без платежей); Мальсагова — простить часть.
   const forReturn = await draft(byName("Галаев"), goods("Стиральная машина LG"));
   await activate(forReturn.id);
@@ -910,10 +883,10 @@ async function seedContracts(token: string, orgId: string, db: pg.Client) {
   await activate(forCancel.id);
   await db.query("select public.app_overdue_nightly()");
   console.log(
-    "== платежи: Котиев — платёж сегодня, Евлоева — частично и просрочка, ГӀазиков — «я оплатил», Цечоев — просит отсрочку, касса владельца и кассира",
+    "== платежи: Котиев — платёж сегодня, Евлоева — частично и просрочка, касса владельца и кассира",
   );
   console.log(
-    "== операции: Евлоева — отсрочка и досрочка, Галаев — возврат (2 платежа) и отмена (свежий), Мальсагова — простить часть",
+    "== операции: Галаев — возврат (2 платежа) и отмена (свежий), Мальсагова — простить часть",
   );
 }
 
@@ -1078,39 +1051,6 @@ async function seedFurnitureContracts(token: string, db: pg.Client) {
   console.log("== Мебель Магас: Котиев — вторая рассрочка, Барахоев — оплачена полностью");
 }
 
-/** Реквизиты для оплаты (E1.6): покупатель видит их в «Как оплатить». */
-async function seedPaymentDetails(electroToken: string, furnitureToken: string) {
-  await call(
-    "PUT",
-    "/org/payment-details",
-    {
-      sbpPhone: PEOPLE.electroOwner.phone,
-      sbpBank: "Т-Банк",
-      recipient: "Ибрагим М.",
-      cardNumber: "2200000000001234",
-      cashAddress: null,
-      cashHours: "9:00–19:00, без выходных",
-      note: "В комментарии к переводу укажите номер договора и фамилию",
-    },
-    electroToken,
-  );
-  await call(
-    "PUT",
-    "/org/payment-details",
-    {
-      sbpPhone: PEOPLE.furnitureOwner.phone,
-      sbpBank: "Сбербанк",
-      recipient: "Магомед Ц.",
-      cardNumber: null,
-      cashAddress: null,
-      cashHours: "10:00–18:00, кроме пятницы",
-      note: null,
-    },
-    furnitureToken,
-  );
-  console.log("== реквизиты для оплаты: Электроника Назрань, Мебель Магас");
-}
-
 /** Сдвинуть график договора на days дней (демо: «прошло время»), мимо заморозки. */
 async function shiftSchedule(db: pg.Client, contractId: string, days: number) {
   await db.query("begin");
@@ -1125,62 +1065,6 @@ async function shiftSchedule(db: pg.Client, contractId: string, days: number) {
     days,
   ]);
   await db.query("commit");
-}
-
-/**
- * Вход в приложение покупателя (код dev) и подтверждение личности на этом
- * входе — 4 последние цифры паспорта (D-079), как сделал бы человек.
- */
-async function loginClient(buyer: {
-  phone: string;
-  passport: { number: string };
-}): Promise<string> {
-  const phone = buyer.phone;
-  const start = await call<{ otpId: string; devCode?: string }>("POST", "/auth/otp/start", {
-    phone,
-  });
-  if (!start.devCode) throw new Error("нет devCode: API должен работать с NODE_ENV=development");
-  const verified = await call<{ accessToken: string }>("POST", "/auth/otp/verify", {
-    otpId: start.otpId,
-    code: start.devCode,
-    app: "client",
-  });
-  await forgetOtp(start.otpId);
-  await call(
-    "POST",
-    "/me/identity",
-    { passportTail: buyer.passport.number.slice(-4) },
-    verified.accessToken,
-  );
-  return verified.accessToken;
-}
-
-/**
- * Заявление «трудно платить» от имени покупателя — тем же путём, что в
- * приложении (вход, 4 цифры паспорта, POST /me/contracts/:id/hardship): пишет
- * функция базы, ночной сброс возвращает заявление открытым.
- */
-async function askHardship(
-  buyer: { phone: string; passport?: { number: string } },
-  contractId: string,
-  body: { reasonCode: string; message: string | null },
-) {
-  if (!buyer.passport) throw new Error("заявление: у покупателя нет паспорта для входа");
-  const token = await loginClient({ phone: buyer.phone, passport: buyer.passport });
-  await call("POST", `/me/contracts/${contractId}/hardship`, body, token, {
-    "idempotency-key": crypto.randomUUID(),
-  });
-}
-
-/** «Скриншот перевода» — выдуманная картинка: зелёная плашка с суммой. */
-async function transferScreenshot(): Promise<Buffer> {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640">
-    <rect width="360" height="640" fill="#f4f4f4"/>
-    <rect x="24" y="200" width="312" height="200" rx="24" fill="#007a5c"/>
-    <text x="180" y="290" font-size="28" fill="#fff" text-anchor="middle" font-family="sans-serif">Перевод выполнен</text>
-    <text x="180" y="340" font-size="20" fill="#fff" text-anchor="middle" font-family="sans-serif">Демо: выдуманный скриншот</text>
-  </svg>`;
-  return sharp(Buffer.from(svg)).jpeg({ quality: 70 }).toBuffer();
 }
 
 /**
@@ -1205,6 +1089,344 @@ async function seedDocumentPhoto(token: string, lastName: string) {
   </svg>`;
   const image = await sharp(Buffer.from(svg)).jpeg({ quality: 80 }).toBuffer();
   await call("POST", `/org/clients/${id}/documents`, { image: image.toString("base64") }, token);
+}
+
+// ---------------------------------------------------------------- история: всё уже случалось
+
+/**
+ * Клиенты «Электроники», у которых всё уже случилось: операции проведены,
+ * платёж сторнирован, просрочка отмечена, договор подписан на бумаге. Отдельные
+ * люди — договоры для проб в демо (Евлоева, Галаев, Мальсагова) не трогаем.
+ */
+const HISTORY_CLIENTS = {
+  payoff: {
+    lastName: "Аушева",
+    firstName: "Хава",
+    middleName: "Исаевна",
+    birthDate: "1988-03-09",
+    phone: "+79380000110",
+    passport: { series: "0000", number: "100110" },
+    address: "Назрань, ул. Выдуманная, 15",
+    note: "Закрыла досрочно, постоянная покупательница",
+  },
+  deferred: {
+    lastName: "Белхароев",
+    firstName: "Магомед",
+    phone: "+79380000111",
+    passport: { series: "0000", number: "100111" },
+    note: "Лежал в больнице — отметили «трудности»",
+  },
+  declined: {
+    lastName: "Плиева",
+    firstName: "Фатима",
+    phone: "+79380000112",
+    passport: { series: "0000", number: "100112" },
+  },
+  returned: {
+    lastName: "Оздоева",
+    firstName: "Марьям",
+    phone: "+79380000113",
+    passport: { series: "0000", number: "100113" },
+    note: "Вернула телевизор: брак матрицы",
+  },
+  paper: {
+    lastName: "Яндиев",
+    firstName: "Хасан",
+    middleName: "Абукарович",
+    birthDate: "1979-12-02",
+    phone: "+79380000114",
+    passport: { series: "0000", number: "100114" },
+    address: "Сунжа, ул. Придуманная, 3",
+    note: "Подписывает только на бумаге, поручитель — сестра",
+  },
+} satisfies Record<string, ClientSeed>;
+
+/** Магазины, которые админ не пустил: отклонён и заблокирован (видно в админке). */
+const REFUSED_STORES = [
+  {
+    owner: { phone: "+79000000012", name: "Висита Албаков" },
+    name: "Техно Сунжа",
+    inn: "0603000005",
+    address: "Сунжа, ул. Выдуманная, 4",
+    phone: "+79000001005",
+    action: "reject",
+    reason: "ИНН не совпадает с названием в выписке. Пришлите выписку ЕГРИП",
+  },
+  {
+    owner: { phone: "+79000000013", name: "Ахмед Гандалоев" },
+    name: "Ковры Малгобек",
+    inn: "0601000006",
+    address: "Малгобек, ул. Придуманная, 11",
+    phone: "+79000001006",
+    action: "block",
+    reason: "Жалобы покупателей: брал деньги сверх подписанной цены",
+  },
+] as const;
+
+/** «Было / станет» и применить: остаток — из предпросмотра, как на экране операции. */
+async function operate(
+  token: string,
+  contractId: string,
+  path: "early-payoff" | "forgive" | "return",
+  body: Record<string, unknown>,
+) {
+  const preview = await call<{ before: { remainingKop: number } }>(
+    "POST",
+    `/org/contracts/${contractId}/operations/preview`,
+    body,
+    token,
+  );
+  return call<{ result: { status: string; documentId: string | null } }>(
+    "POST",
+    `/org/contracts/${contractId}/${path}`,
+    { ...body, expectedRemainingKop: preview.before.remainingKop },
+    token,
+    { "idempotency-key": crypto.randomUUID() },
+  );
+}
+
+async function pay(token: string, contractId: string, amountKop: number, method = "cash") {
+  return call<{ payment: { id: string } }>(
+    "POST",
+    `/org/contracts/${contractId}/payments`,
+    { amountKop, method, confirmUnusual: true },
+    token,
+    { "idempotency-key": crypto.randomUUID() },
+  );
+}
+
+async function scheduleOf(token: string, contractId: string) {
+  return call<{ remainingKop: number; schedule: { seq: number; amountKop: number }[] }>(
+    "GET",
+    `/org/contracts/${contractId}`,
+    undefined,
+    token,
+  );
+}
+
+/** «Подписанная страница» для подписи на бумаге — выдуманная картинка. */
+async function signedPageScan(): Promise<Buffer> {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1270">
+    <rect width="900" height="1270" fill="#fbfaf6"/>
+    <text x="450" y="140" font-size="40" fill="#333" text-anchor="middle" font-family="serif">Договор рассрочки</text>
+    ${Array.from({ length: 18 }, (_, i) => `<rect x="90" y="${220 + i * 44}" width="${i % 4 === 3 ? 420 : 720}" height="14" fill="#d8d5cc"/>`).join("")}
+    <path d="M560 1100 q40 -60 80 0 t80 0 t60 -20" stroke="#1d3c8f" stroke-width="5" fill="none"/>
+    <text x="450" y="1230" font-size="26" fill="#9a978c" text-anchor="middle" font-family="sans-serif">Демо: выдуманный скан</text>
+  </svg>`;
+  return sharp(Buffer.from(svg)).jpeg({ quality: 75 }).toBuffer();
+}
+
+async function seedHistory(
+  electroToken: string,
+  furnitureToken: string,
+  bigToken: string,
+  bigId: string,
+  adminToken: string,
+  db: pg.Client,
+) {
+  const token = electroToken;
+  await seedClients(token, Object.values(HISTORY_CLIENTS));
+  const { draft, activate, freeze, byName, goods } = await contractTools(token);
+  const H = HISTORY_CLIENTS;
+
+  // Досрочно со скидкой постоянной покупательнице: закрыт, справка «Долга нет» выдана.
+  const payoff = await draft(byName(H.payoff.lastName), goods("Сплит-система"));
+  await activate(payoff.id);
+  await shiftSchedule(db, payoff.id, -62);
+  const payoffCard = await scheduleOf(token, payoff.id);
+  // Один платёж: два за один день «Сегодня» показало бы как похожий приём.
+  await pay(token, payoff.id, payoffCard.schedule[0]?.amountKop ?? 0);
+  await operate(token, payoff.id, "early-payoff", {
+    kind: "early_payoff",
+    discountKop: 150_000,
+    method: "cash",
+    reason: "regular_client",
+    reasonText: null,
+  });
+  await call("POST", `/org/contracts/${payoff.id}/payoff-certificate`, undefined, token);
+
+  // Просрочка 20 дней: человек болел — отметка «трудности» с причиной.
+  const deferred = await draft(byName(H.deferred.lastName), goods("Холодильник"));
+  await activate(deferred.id);
+  await shiftSchedule(db, deferred.id, -daysBetween(businessToday(), firstDue()) - 20);
+  await db.query("select public.app_overdue_nightly()");
+  await call(
+    "POST",
+    `/org/contracts/${deferred.id}/delinquency`,
+    { status: "hardship", reason: "Болел, справку из больницы показал" },
+    token,
+    { "idempotency-key": crypto.randomUUID() },
+  );
+
+  // Просрочка 10 дней, без отметки: магазин ещё звонит.
+  const declined = await draft(byName(H.declined.lastName), goods("Пылесос Samsung"));
+  await activate(declined.id);
+  await shiftSchedule(db, declined.id, -daysBetween(businessToday(), firstDue()) - 10);
+  await db.query("select public.app_overdue_nightly()");
+
+  // Возврат товара целиком после первого платежа: остаток снят, уплаченное — к возврату.
+  const returned = await draft(byName(H.returned.lastName), goods("Samsung"));
+  await activate(returned.id);
+  await shiftSchedule(db, returned.id, -35);
+  const returnedCard = await scheduleOf(token, returned.id);
+  await pay(token, returned.id, returnedCard.schedule[0]?.amountKop ?? 0);
+  await operate(token, returned.id, "return", {
+    kind: "return_full",
+    reason: "defect",
+    reasonText: "Полосы на экране, сервис подтвердил брак",
+  });
+
+  // Подпись на бумаге и поручитель; часть товара не привезли — цену уменьшили.
+  const paper = await draft(byName(H.paper.lastName), goods("Стиральная машина"));
+  await call(
+    "PUT",
+    `/org/contracts/${paper.id}/guarantors/${byName(H.payoff.lastName)}`,
+    { relation: "Сестра" },
+    token,
+  );
+  await freeze(paper.id);
+  await call(
+    "POST",
+    `/org/contracts/${paper.id}/sign/paper`,
+    { image: (await signedPageScan()).toString("base64") },
+    token,
+  );
+  await call("POST", `/org/contracts/${paper.id}/activate`, { downPaymentMethod: "cash" }, token, {
+    "idempotency-key": crypto.randomUUID(),
+  });
+  await operate(token, paper.id, "return", {
+    kind: "return_partial",
+    amountKop: 300_000,
+    reason: "partial_goods",
+    reasonText: "Не привезли сливной шланг и подставку",
+  });
+
+  // Котиев (покупатель двух магазинов): кассир ошибся суммой — сторно и верный
+  // платёж; часть долга простили. В приложении у него видна история договора.
+  const kotiev = await draft(byName(DEMO_BUYERS.kotiev.lastName), goods("Пылесос Dyson"));
+  await activate(kotiev.id);
+  await shiftSchedule(db, kotiev.id, -31);
+  const kotievCard = await scheduleOf(token, kotiev.id);
+  const due = kotievCard.schedule[0]?.amountKop ?? 0;
+  const wrong = await pay(token, kotiev.id, due * 2);
+  await call(
+    "POST",
+    `/org/payments/${wrong.payment.id}/reverse`,
+    { reason: "wrong_amount", text: null },
+    token,
+    { "idempotency-key": crypto.randomUUID() },
+  );
+  await pay(token, kotiev.id, due);
+  await operate(token, kotiev.id, "forgive", {
+    kind: "forgive",
+    amountKop: 200_000,
+    reason: "goodwill",
+    reasonText: "Подарок к свадьбе сына",
+  });
+
+  // Цечоев (договор из тетради): отметка «трудности», напомнили в WhatsApp.
+  const tsechoev = await db.query<{ id: string }>(
+    "select id from contracts where number = 'Т-000017'",
+  );
+  const tsechoevId = String(tsechoev.rows[0]?.id);
+  await call(
+    "POST",
+    `/org/contracts/${tsechoevId}/delinquency`,
+    { status: "hardship", reason: "Задержали зарплату, обещал до 20-го" },
+    token,
+    { "idempotency-key": crypto.randomUUID() },
+  );
+  await call("POST", `/org/contracts/${tsechoevId}/reminder`, { channel: "whatsapp" }, token, {
+    "idempotency-key": crypto.randomUUID(),
+  });
+
+  // Фото документов ещё у троих — у Галаева тот самый «паспорт брата».
+  for (const lastName of ["Галаев", H.payoff.lastName, H.paper.lastName]) {
+    await seedDocumentPhoto(token, lastName);
+  }
+  console.log(
+    "== история «Электроники»: Аушева — досрочно со скидкой и справка, Белхароев — отметка «трудности», Плиева — просрочка 10 дней, Оздоева — возврат, Яндиев — бумага, поручитель, цену уменьшили, Котиев — сторно и простили часть, Цечоев — отметка и напоминание",
+  );
+
+  // «Мебель Магас»: справка «Долга нет» Барахоеву — видна и в его приложении.
+  const closed = await db.query<{ id: string }>(
+    `select c.id from contracts c join org_clients oc on oc.org_id = c.org_id and oc.person_id = c.person_id
+      where c.status = 'completed' and oc.phone = $1`,
+    [DEMO_BUYERS.barakhoev.phone],
+  );
+  await call(
+    "POST",
+    `/org/contracts/${closed.rows[0]?.id}/payoff-certificate`,
+    undefined,
+    furnitureToken,
+  );
+
+  // «Большой магазин»: отметки просрочки всех трёх видов и два сторно.
+  const overdue = await db.query<{ id: string; overdue_days: number }>(
+    `select c.id, c.overdue_days from contracts c
+      where c.org_id = $1 and c.status = 'active' and c.overdue_days > 0
+      order by c.overdue_days desc`,
+    [bigId],
+  );
+  const marks = [
+    { status: "procrastinator", reason: "Третий месяц обещает, на звонки не отвечает" },
+    { status: "force_majeure", reason: "Дом пострадал от паводка, ждёт выплат" },
+    { status: "hardship", reason: "Потерял работу, ищет новую" },
+  ];
+  for (const [i, mark] of marks.entries()) {
+    const row = mark.status === "procrastinator" ? overdue.rows[0] : overdue.rows.at(-1 - i);
+    if (row === undefined) continue;
+    await call("POST", `/org/contracts/${row.id}/delinquency`, mark, bigToken, {
+      "idempotency-key": crypto.randomUUID(),
+    });
+  }
+  const recent = await db.query<{ id: string }>(
+    `select p.id from payments p
+      where p.org_id = $1 and p.status = 'confirmed' and p.source = 'merchant'
+      order by p.paid_on desc, p.created_at desc limit 2`,
+    [bigId],
+  );
+  const reasons = [
+    { reason: "duplicate", text: null },
+    { reason: "other", text: "Деньги принял другой магазин, ошиблись договором в смене" },
+  ];
+  for (const [i, row] of recent.rows.entries()) {
+    await call("POST", `/org/payments/${row.id}/reverse`, reasons[i], bigToken, {
+      "idempotency-key": crypto.randomUUID(),
+    });
+  }
+  console.log("== Большой магазин: отметки «злостная», «форс-мажор», «трудности»; сторно 2");
+
+  // Админка: магазин отклонён с причиной и магазин заблокирован после проверки.
+  for (const store of REFUSED_STORES) {
+    const bare = await login(store.owner);
+    await db.query("update users set display_name = $2 where phone = $1", [
+      store.owner.phone,
+      store.owner.name,
+    ]);
+    const { org } = await call<{ org: { id: string } }>(
+      "POST",
+      "/orgs",
+      {
+        kind: "store",
+        name: store.name,
+        inn: store.inn,
+        address: store.address,
+        phone: store.phone,
+      },
+      bare,
+    );
+    if (store.action === "block") {
+      await call("POST", `/admin/orgs/${org.id}/review`, { action: "approve" }, adminToken);
+    }
+    await call(
+      "POST",
+      `/admin/orgs/${org.id}/review`,
+      { action: store.action, reason: store.reason },
+      adminToken,
+    );
+  }
+  console.log("== админка: «Техно Сунжа» отклонён, «Ковры Малгобек» заблокирован");
 }
 
 // ---------------------------------------------------------------- «Большой магазин» (цикл 7)
@@ -1337,15 +1559,6 @@ async function seedBigStore(token: string, orgId: string, db: pg.Client) {
         [id, p.seq, p.amount],
       );
     }
-    if (c.claim !== null) {
-      await db.query(
-        `insert into payments (org_id, contract_id, amount, paid_on, method, source, status,
-           idempotency_key, kind, comment, created_at)
-         values ($1, $2, $3, $4, 'card_transfer', 'client_report', 'pending', gen_random_uuid(),
-           'regular', 'Перевёл на карту магазина', now() - interval '3 hours')`,
-        [orgId, id, c.claim, addDays(today, -1)],
-      );
-    }
     await db.query(
       `insert into contract_events (contract_id, org_id, type, actor_user_id, payload, created_at)
        values ($1, $2, 'contract.activated', $3, '{}', now() - $4::interval)`,
@@ -1359,25 +1572,9 @@ async function seedBigStore(token: string, orgId: string, db: pg.Client) {
     [orgId, BIG_CONTRACTS],
   );
   await db.query("commit");
-  // Покупатель с просрочкой 8–30 дней уже попросил отсрочку (E1.10): в «Сегодня»
-  // — «Просят отсрочку», в очереди — метка.
-  const { rows: asking } = await db.query<{ id: string; phone: string }>(
-    `select c.id, oc.phone from contracts c
-       join org_clients oc on oc.org_id = c.org_id and oc.person_id = c.person_id
-      where c.org_id = $1 and c.status = 'active' and c.overdue_days between 8 and 30
-      order by c.overdue_days desc, c.number limit 1`,
-    [orgId],
-  );
-  const asker = clients.find((c) => c.phone === asking[0]?.phone);
-  if (!asker || !asking[0])
-    throw new Error("«Большой магазин»: нет просрочки 8–30 дней для заявления");
-  await askHardship(asker, asking[0].id, {
-    reasonCode: "health",
-    message: "Мама в больнице, все деньги сейчас туда. Через месяц смогу платить.",
-  });
   const overdue = plan.filter((c) => c.kind === "overdue").length;
   console.log(
-    `== Большой магазин: ${clients.length} клиентов, ${plan.length} договоров, просрочек ${overdue}, «я оплатил» 2, просят отсрочку 1 — за ${Math.round((Date.now() - started) / 100) / 10} с`,
+    `== Большой магазин: ${clients.length} клиентов, ${plan.length} договоров, просрочек ${overdue} — за ${Math.round((Date.now() - started) / 100) / 10} с`,
   );
 }
 
@@ -1527,7 +1724,7 @@ try {
   await seedMarks(DEMO_STORES.electronics, electroStore.token, db, 0);
   await seedMarks(DEMO_STORES.furniture, furnitureStore.token, db, 10);
   await seedMarks(DEMO_STORES.big, bigStore.token, db, 20);
-  await seedPaymentDetails(electroStore.token, furnitureStore.token);
+  await seedHistory(electroStore.token, furnitureStore.token, bigStore.token, big, adminToken, db);
   // Приглашение, которое ждёт ответа (E1.8): /demo/invited → «Вас пригласили» → «Принять».
   await call(
     "POST",

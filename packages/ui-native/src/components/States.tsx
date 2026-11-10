@@ -44,7 +44,7 @@ export interface EmptyStateProps {
 export function EmptyState({ icon, art, title, message, action, style }: EmptyStateProps) {
   return (
     <View style={[{ alignItems: "center", gap: space.sm, paddingVertical: space.xl }, style]}>
-      {art ? <Illustration name={art} /> : <StateIcon icon={icon} />}
+      {art ? <Illustration name={art} float /> : <StateIcon icon={icon} />}
       <AppText variant="heading" align="center" style={{ marginTop: space.xs }}>
         {title}
       </AppText>

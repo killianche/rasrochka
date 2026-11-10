@@ -96,7 +96,7 @@ describe("сайт", () => {
 
   it("удаление: что стирается и что остаётся — из ACCOUNT_DELETION, долг — словами экрана", () => {
     const html = page("/delete/");
-    expect(html).toContain(t.account.erased.hardshipMessages);
+    expect(html).toContain(t.account.erased.login);
     expect(html).toContain(t.account.kept.contracts);
     const data = JSON.parse(
       /<script type="application\/json" id="texts">([^<]+)<\/script>/.exec(html)?.[1] ?? "{}",

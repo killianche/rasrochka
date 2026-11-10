@@ -2,6 +2,7 @@
 // закрывают, фокус возвращается на кнопку, которая окно открыла. Ширина — до
 // формы на компьютере, на телефоне — во всю ширину с отступами.
 import { type ReactNode, useEffect, useId, useRef } from "react";
+import { returnFocus, takeOpener } from "@/lib/focus-return";
 
 export function ModalDialog({
   title,
@@ -20,12 +21,13 @@ export function ModalDialog({
   useEffect(() => {
     const element = dialog.current;
     if (element === null) return;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // Открыли из меню «⋯» — вернём на «⋯», а не на исчезнувший пункт (lib/focus-return).
+    const opener = takeOpener();
     if (typeof element.showModal === "function") element.showModal();
     else element.setAttribute("open", "");
     return () => {
       if (typeof element.close === "function" && element.open) element.close();
-      opener?.focus();
+      returnFocus(opener);
     };
   }, []);
   return (

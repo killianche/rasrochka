@@ -6,12 +6,12 @@ import { LinkButton } from "./LinkButton";
 describe("LinkButton", () => {
   it("тихая ссылка: подчёркнутый текст mute, цель нажатия от 44", () => {
     const onPress = vi.fn();
-    const r = renderWithTheme(<LinkButton title="Мне трудно платить" onPress={onPress} />);
-    const link = r.getByRole("button", { name: "Мне трудно платить" });
+    const r = renderWithTheme(<LinkButton title="Как это работает" onPress={onPress} />);
+    const link = r.getByRole("button", { name: "Как это работает" });
     fireEvent.click(link);
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(getComputedStyle(link).minHeight).toBe("44px");
-    const text = getComputedStyle(r.getByText("Мне трудно платить"));
+    const text = getComputedStyle(r.getByText("Как это работает"));
     expect(text.color).toBe("rgb(80, 90, 99)");
     expect(text.textDecorationLine ?? text.textDecoration).toContain("underline");
   });

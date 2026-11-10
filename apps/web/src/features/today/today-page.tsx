@@ -1,28 +1,25 @@
 // «Сегодня» (03 п. 1.10, 08 §3, D-076) — главная кабинета. Сверху за один экран —
 // ответ «что у меня сегодня»: кольцо «пришло / ждём», просрочка крупно,
-// мини-график с прошлыми двумя неделями. Ниже по срочности: «Сообщили об оплате»
-// → «С кого начинать» → «Ждём сегодня», «Итог дня» и прогноз.
+// мини-график с прошлыми двумя неделями. Ниже по срочности: «Проверьте»,
+// «Клиент не подтвердил» → «С кого начинать» → «Ждём сегодня», «Итог дня» и
+// прогноз. «Сообщили об оплате» и «Просят отсрочку» убраны (D-097).
 // В строке очереди одно главное действие (позвонить, а без телефона — принять),
 // остальные — в меню «Ещё» строки (цикл 11, угол А, как Stripe). Длинные очереди —
 // первые строки и «Показать все · N» на месте, в том же порядке (Block, limit).
 // Справа у кого есть «today.forecast» — столбики «Придёт по графику» и полоса
 // «Возраст долга» (E1.9б, цикл 11) со ссылкой «Подробнее» на экран прогноза.
-// 1440 — две колонки: слева сообщения и очередь, справа ждём, итог дня и прогноз.
+// 1440 — две колонки: слева проверки и очередь, справа ждём, итог дня и прогноз.
 import { formatRub } from "@rasrochka/core";
 import { COLLECTIONS, LISTS } from "@rasrochka/rules";
 import { formatDayMonth, formatPhoneE164, t } from "@rasrochka/texts";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { useCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
 import {
-  claimEvidenceUrl,
   collectionsQueryOptions,
-  decideClaim,
-  hardshipQueryOptions,
   type Today,
-  type TodayClaim,
   type TodayRow,
   todayQueryOptions,
 } from "@/api/adapter";
@@ -33,41 +30,23 @@ import { ClientMark } from "@/components/client-mark";
 import { lazyPart } from "@/components/lazy-page";
 import { Page } from "@/components/page";
 import { type RowAction, RowMenu } from "@/components/row-menu";
-import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  CalendarCheck,
-  CalendarClock,
-  Check,
-  ChevronRight,
-  ImageIcon,
-  MessageCircle,
-  Phone,
-  Wallet,
-} from "@/components/ui/icons";
+import { CalendarCheck, ChevronRight, MessageCircle, Phone, Wallet } from "@/components/ui/icons";
 import { StatusPill } from "@/components/ui/status-pill";
 import { Tag } from "@/components/ui/tag";
-import { FormAlert } from "@/features/auth/form-alert";
 import { useReminder } from "@/features/contracts/remind";
 import type { AcceptTarget } from "@/features/payments/accept-dialog";
-import { invalidateMoney } from "@/features/payments/invalidate";
-import { moneyErrorText, retryLabel } from "@/features/payments/money-error";
 import { useMe } from "@/features/shell/me-context";
 import { Block } from "./block";
 import { ChecksBlock } from "./checks";
 import { MoneyAhead } from "./collections";
 import { FirstSteps, firstStepsFor } from "./first-steps";
-import { HardshipBlock } from "./hardship";
 
 // Окна — отдельными кусками: «Сегодня» — первый экран, он грузится сразу.
 const AcceptDialog = lazyPart(() => import("@/features/payments/accept-dialog"), "AcceptDialog");
-const RejectClaimDialog = lazyPart(
-  () => import("@/features/payments/reverse-dialog"),
-  "RejectClaimDialog",
-);
 
 const T = t.today;
 const shortName = (c: { lastName: string; firstName: string }) =>
@@ -76,16 +55,12 @@ const shortName = (c: { lastName: string; firstName: string }) =>
 export function TodayPage() {
   const today = useQuery({ ...todayQueryOptions(), refetchInterval: 60_000 });
   const canAccept = useCan("payments.accept");
-  const canClaims = useCan("payments.confirmClaim");
-  const canRestructure = useCan("contracts.restructure");
   const canForecast = useCan("today.forecast");
-  const canHardship = useCan("hardship.decide");
   const canRemind = useCan("contracts.remind");
-  // Н-6 (цикл 12): прогноз и заявления запрашиваются сразу, вместе с «Сегодня», а
-  // не после его ответа — блоки ниже берут готовое из общего кэша (те же ключи).
-  // Было по очереди: картинки появлялись на ≈ 0,9 с позже заголовка на слабом телефоне.
+  // Н-6 (цикл 12): прогноз запрашивается сразу, вместе с «Сегодня», а не после
+  // его ответа — блок ниже берёт готовое из общего кэша (тот же ключ). Было по
+  // очереди: картинки появлялись на ≈ 0,9 с позже заголовка на слабом телефоне.
   useQuery({ ...collectionsQueryOptions(), enabled: canForecast, refetchInterval: 60_000 });
-  useQuery({ ...hardshipQueryOptions(), enabled: canHardship, refetchInterval: 60_000 });
   const [accepting, setAccepting] = useState<AcceptTarget | null>(null);
   const data = today.data;
   // «Первые шаги» — тем, кто может их сделать; кассиру нового магазина — обычное пустое состояние.
@@ -111,11 +86,7 @@ export function TodayPage() {
           {!firstSteps && hasGlance(data) ? <TodayGlance data={data} /> : null}
           {!firstSteps &&
           !hasGlance(data) &&
-          data.claims.length +
-            data.overdue.length +
-            data.dueToday.length +
-            data.disputes.length +
-            data.checks.length ===
+          data.overdue.length + data.dueToday.length + data.disputes.length + data.checks.length ===
             0 ? (
             <StateCard
               icon={CalendarCheck}
@@ -144,14 +115,6 @@ export function TodayPage() {
                   ))}
                 </Block>
               ) : null}
-              {canHardship ? <HardshipBlock canRestructure={canRestructure} /> : null}
-              {data.claims.length > 0 ? (
-                <Block title={T.claims} count={data.claims.length} limit={LISTS.previewRows}>
-                  {data.claims.map((c) => (
-                    <ClaimRow key={c.paymentId} claim={c} canDecide={canClaims} />
-                  ))}
-                </Block>
-              ) : null}
               {data.overdue.length > 0 ? (
                 <Block
                   title={T.queue.title}
@@ -164,7 +127,6 @@ export function TodayPage() {
                       key={r.contractId}
                       row={r}
                       overdue
-                      canRestructure={canRestructure}
                       canRemind={canRemind}
                       onAccept={canAccept ? () => setAccepting(targetOf(r)) : null}
                     />
@@ -204,26 +166,29 @@ function DisputeRow({ dispute }: { dispute: Today["disputes"][number] }) {
     t.contracts.disputeReason[dispute.reason as keyof typeof t.contracts.disputeReason] ??
     dispute.reason;
   return (
-    <li className="flex flex-col gap-md border-b border-hairline px-lg py-md last:border-b-0 sm:flex-row sm:items-center">
+    <li className="flex items-center gap-md border-b border-hairline px-lg py-md last:border-b-0">
       <Link
         to="/contracts/$contractId"
         params={{ contractId: dispute.contractId }}
         className="flex min-w-0 flex-1 flex-col gap-xxs"
       >
         <span className="text-body-strong">{who}</span>
-        <span className="text-small text-danger-ink">
-          {[T.disputeReason(reason), dispute.number].join(" · ")}
+        {/* Причина — красной меткой, номер договора — тихо рядом (цикл 15). */}
+        <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs">
+          <Tag tone="danger">{T.disputeReason(reason)}</Tag>
+          <span className="text-small text-mute tabular">{dispute.number}</span>
         </span>
         {dispute.comment ? <span className="text-small text-mute">«{dispute.comment}»</span> : null}
       </Link>
       {dispute.client.phone ? (
+        // Как в очереди: на телефоне — только значок, имя и номер — в aria-label.
         <a
           href={`tel:${dispute.client.phone}`}
           aria-label={T.callLabel(`${who} ${formatPhoneE164(dispute.client.phone)}`)}
-          className={buttonVariants({ variant: "soft" })}
+          className={buttonVariants({ variant: "soft", size: "sm", className: "shrink-0" })}
         >
           <Phone className="size-icon-md" aria-hidden="true" />
-          {T.call}
+          <span className="max-sm:sr-only">{T.call}</span>
         </a>
       ) : null}
     </li>
@@ -244,21 +209,17 @@ function DueRow({
   row,
   overdue,
   today,
-  canRestructure = false,
   canRemind = false,
   onAccept,
 }: {
   row: TodayRow;
   overdue: boolean;
-  /** «Отсрочка» (E1.9) прямо из очереди — тем, кому можно переносить платежи. */
-  canRestructure?: boolean;
   /** «Напомнить со своего телефона» (E1.11) — в очереди, тем, у кого contracts.remind. */
   canRemind?: boolean;
   /** Бизнес-день «Сегодня»: дата раньше него — «срок был …» (льготные дни, К-1). */
   today?: string;
   onAccept: (() => void) | null;
 }) {
-  const navigate = useNavigate();
   const late = !overdue && today !== undefined && row.dueDate !== null && row.dueDate < today;
   const who = shortName(row.client);
   const amount = formatRub(BigInt(row.dueKop));
@@ -287,19 +248,6 @@ function DueRow({
       onSelect: remind.start,
     });
   }
-  if (overdue && canRestructure) {
-    menu.push({
-      key: "restructure",
-      label: t.operations.menu.restructure,
-      icon: CalendarClock,
-      ariaLabel: T.queue.restructureLabel(who),
-      onSelect: () =>
-        void navigate({
-          to: "/contracts/$contractId/change/$screen",
-          params: { contractId: row.contractId, screen: "restructure" },
-        }),
-    });
-  }
   return (
     <li className="flex items-center gap-md border-b border-hairline px-lg py-md last:border-b-0">
       <Link
@@ -310,7 +258,8 @@ function DueRow({
         <span className="flex flex-wrap items-center gap-sm">
           <span className="text-body-strong">{who}</span>
           <ClientMark mark={row.client.mark} size="sm" interactive={false} />
-          {row.hardshipOpen ? <Tag>{t.hardship.org.queueLabel}</Tag> : null}
+          {/* Уже напоминали сегодня — второй раз звонить не надо (E1.11). */}
+          {row.remindedToday > 0 ? <Tag tone="mute">{t.reminders.remindedToday}</Tag> : null}
         </span>
         {/* Просрочка — пилюлей, как везде (цикл 12): цвет + знак + слово. */}
         <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs text-small text-mute tabular">
@@ -348,7 +297,8 @@ function DueRow({
             aria-label={T.acceptLabel(who, amount)}
           >
             <Wallet className="size-icon-md" aria-hidden="true" />
-            {t.payments.accept.open}
+            {/* На телефоне — только значок (как «Позвонить»), полное — в aria-label. */}
+            <span className="max-sm:sr-only">{t.payments.accept.open}</span>
           </Button>
         ) : null}
         <RowMenu who={who} actions={menu} />
@@ -399,102 +349,6 @@ function DayTotal({ total }: { total: Today["total"] }) {
   );
 }
 
-function ClaimRow({ claim, canDecide }: { claim: TodayClaim; canDecide: boolean }) {
-  const queryClient = useQueryClient();
-  const [rejecting, setRejecting] = useState(false);
-  const C = t.payments.claim;
-  const who = shortName(claim.client);
-  const amount = formatRub(BigInt(claim.amountKop));
-  const confirm = useMutation({
-    mutationFn: () => decideClaim(claim.paymentId, "confirm", null),
-    onSuccess: () => invalidateMoney(queryClient, claim.contractId),
-  });
-  // Второе нажатие до перерисовки (кнопка ещё не disabled) — без второго запроса (М-8).
-  const busy = useRef(false);
-  const confirmOnce = () => {
-    if (busy.current) return;
-    busy.current = true;
-    confirm.mutate(undefined, {
-      onSettled: () => {
-        busy.current = false;
-      },
-    });
-  };
-  const evidence = useMutation({
-    mutationFn: () => claimEvidenceUrl(claim.paymentId),
-    onSuccess: (url) => window.open(url, "_blank", "noopener"),
-  });
-  return (
-    <li className="flex flex-col gap-sm border-b border-hairline px-lg py-md last:border-b-0">
-      <div className="flex flex-wrap items-center gap-md">
-        <Link
-          to="/contracts/$contractId"
-          params={{ contractId: claim.contractId }}
-          className="flex min-w-0 flex-1 flex-col gap-xxs"
-        >
-          <span className="flex items-center gap-sm">
-            <span className="text-body-strong">{C.reported(who, amount)}</span>
-            <ClientMark mark={claim.client.mark} size="sm" interactive={false} />
-          </span>
-          <span className="text-small text-mute tabular">
-            {[
-              t.payments.method[claim.method as keyof typeof t.payments.method] ?? claim.method,
-              formatDayMonth(claim.paidOn),
-              claim.number,
-            ].join(" · ")}
-          </span>
-        </Link>
-        <div className="flex flex-wrap gap-sm">
-          {/* Одна главная — «Подтвердить»; скриншот — значком, «Не нашёл» — тихо (цикл 13). */}
-          {canDecide ? (
-            <Button
-              onClick={confirmOnce}
-              disabled={confirm.isPending}
-              className="h-auto min-h-touch max-w-full shrink whitespace-normal"
-            >
-              {confirm.isPending ? (
-                <Spinner />
-              ) : (
-                <Check className="size-icon-md" aria-hidden="true" />
-              )}
-              {retryLabel(confirm.error, C.confirmFull(amount))}
-            </Button>
-          ) : null}
-          {claim.hasEvidence ? (
-            <Button
-              variant="soft"
-              size="icon"
-              className="size-touch"
-              aria-label={C.screenshot}
-              title={C.screenshot}
-              onClick={() => evidence.mutate()}
-              disabled={evidence.isPending}
-            >
-              {evidence.isPending ? <Spinner /> : <ImageIcon aria-hidden="true" />}
-            </Button>
-          ) : null}
-          {canDecide ? (
-            <Button variant="link" className="min-h-touch" onClick={() => setRejecting(true)}>
-              {C.reject}
-            </Button>
-          ) : null}
-        </div>
-      </div>
-      {claim.comment ? <p className="text-small text-mute">{claim.comment}</p> : null}
-      {confirm.error || evidence.error ? (
-        <FormAlert>{moneyErrorText(confirm.error ?? evidence.error)}</FormAlert>
-      ) : null}
-      {rejecting ? (
-        <RejectClaimDialog
-          paymentId={claim.paymentId}
-          contractId={claim.contractId}
-          onClose={() => setRejecting(false)}
-        />
-      ) : null}
-    </li>
-  );
-}
-
 type TodayData = Today;
 
 /** Есть что показать картинкой: деньги сегодня, ожидание, просрочка или платежи за 14 дней. */
@@ -522,7 +376,8 @@ function TodayGlance({ data }: { data: TodayData }) {
       <div className="grid grid-cols-1 gap-lg rounded-lg bg-surface p-lg sm:grid-cols-2">
         <div className="flex flex-col gap-sm">
           <h2 className="text-small-strong text-mute">{V.title}</h2>
-          <DayRing receivedKop={data.total.acceptedKop} waitingKop={waiting} />
+          {/* «Пришло» — как итог дня и «Касса»: принято − сторно (не ниже нуля). */}
+          <DayRing receivedKop={Math.max(0, data.total.amountKop)} waitingKop={waiting} />
         </div>
         <div className="flex flex-col gap-sm">
           <h2 className="text-small-strong text-mute">{V.overdueTitle}</h2>

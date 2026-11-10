@@ -46,9 +46,7 @@ import {
   createSessionController,
   createTariff,
   type DemoLoginData,
-  decidePaymentClaim,
   declineInvite,
-  declineOrgHardship,
   deleteClientDocument,
   deleteProductPhoto,
   demoLogin,
@@ -58,6 +56,7 @@ import {
   exportCashMonth,
   exportProducts,
   type ForgiveContractDebtData,
+  type ForgiveContractDebtResponse,
   forgiveContractDebt,
   type GetCashDayResponse,
   type GetClientResponse,
@@ -66,7 +65,6 @@ import {
   type GetForecastRowsResponse,
   type GetImportResponse,
   type GetMeResponse,
-  type GetPaymentDetailsResponse,
   type GetProductResponse,
   type GetTariffResponse,
   type GetTodayResponse,
@@ -83,7 +81,6 @@ import {
   getImportQueryKey,
   getMe,
   getMeQueryKey,
-  getPaymentDetails,
   getProduct,
   getProductQueryKey,
   getTariff,
@@ -100,7 +97,6 @@ import {
   type ListContractsData,
   type ListContractsResponse,
   type ListMyInvitesResponse,
-  type ListOrgHardshipResponse,
   type ListProductsData,
   type ListStaffResponse,
   type LookupPersonResponse,
@@ -112,7 +108,6 @@ import {
   listImports,
   listImportsQueryKey,
   listMyInvites,
-  listOrgHardship,
   listOrgMembers,
   listProducts,
   listStaff,
@@ -134,8 +129,6 @@ import {
   previewContractOperation,
   productsTemplate,
   type RegisterOrgData,
-  type RestructureContractData,
-  type RestructureContractResponse,
   type ReturnContractGoodsData,
   type RevealClientPassportResponse,
   type ReversePaymentData,
@@ -145,14 +138,12 @@ import {
   resolvePaymentRejection,
   resolveSimilarPayment,
   restoreProduct,
-  restructureContract,
   returnContractGoods,
   revealClientPassport,
   reversePayment,
   revokePhotoLink,
   revokeStaffInvite,
   type SetClientStopData,
-  type SetPaymentDetailsData,
   type SetStaffRoleData,
   type StartContractConfirmResponse,
   type StartOtpResponse,
@@ -160,7 +151,6 @@ import {
   setClientStop,
   setContractDelinquency,
   setContractGuarantor,
-  setPaymentDetails,
   setStaffRole,
   setTariffProducts,
   signContractOnPaper,
@@ -1246,7 +1236,7 @@ export async function contractDocumentUrl(id: string, docId: string): Promise<st
 export type OperationRequest = PreviewContractOperationData["body"];
 export type OperationKind = OperationRequest["kind"];
 export type OperationPreview = PreviewContractOperationResponse;
-export type OperationApplied = RestructureContractResponse;
+export type OperationApplied = ForgiveContractDebtResponse;
 
 /** «Было / станет»: считает сервер ядром, ничего не пишет. */
 export function previewOperation(
@@ -1279,10 +1269,6 @@ export function applyOperation(
       return unwrap(
         earlyPayoffContract({ ...options, body: body as EarlyPayoffContractData["body"] }),
       );
-    case "restructure":
-      return unwrap(
-        restructureContract({ ...options, body: body as RestructureContractData["body"] }),
-      );
     case "forgive":
       return unwrap(
         forgiveContractDebt({ ...options, body: body as ForgiveContractDebtData["body"] }),
@@ -1300,7 +1286,6 @@ export function applyOperation(
 export type Today = GetTodayResponse;
 export type TodayRow = Today["overdue"][number];
 export type TodayCheck = Today["checks"][number];
-export type TodayClaim = Today["claims"][number];
 export type CashDay = GetCashDayResponse;
 export type Payment = ListContractPaymentsResponse["items"][number];
 export type PaymentResult = AcceptPaymentResponse;
@@ -1314,34 +1299,7 @@ export function todayQueryOptions() {
   });
 }
 
-// ------------------------------------------------------------------ «Просят отсрочку» (E1.10)
-
-export type OrgHardship = ListOrgHardshipResponse;
-export type OrgHardshipItem = OrgHardship["items"][number];
-
-/** Открытые заявления «трудно платить» — тем, у кого «hardship.decide». */
-export function hardshipQueryOptions() {
-  return queryOptions({
-    queryKey: ["hardship"] as const,
-    queryFn: ({ signal }) => unwrap(listOrgHardship({ signal, throwOnError: false })),
-  });
-}
-
-/** Отказать с причиной; key — один на открытое окно. */
-export function declineHardship(
-  requestId: string,
-  key: string,
-  body: { decisionCode: "paid_soon" | "call_store" | "other"; note: string | null },
-) {
-  return unwrap(
-    declineOrgHardship({
-      path: { requestId },
-      headers: { "idempotency-key": key },
-      body,
-      throwOnError: false,
-    }),
-  );
-}
+// ------------------------------------------------------------------ отметка просрочки (E1.10)
 
 /** Поставить или снять (none) отметку просрочки — с причиной; key — один на окно. */
 export function setDelinquency(
@@ -1461,51 +1419,12 @@ export function resolveRejection(id: string, note: string): Promise<unknown> {
   return unwrap(resolvePaymentRejection({ path: { id }, body: { note }, throwOnError: false }));
 }
 
-export function decideClaim(
-  paymentId: string,
-  decision: "confirm" | "reject",
-  reason: string | null,
-): Promise<PaymentResult> {
-  return unwrap(
-    decidePaymentClaim({ path: { paymentId }, body: { decision, reason }, throwOnError: false }),
-  );
-}
-
-/** Скриншот перевода — картинка с Bearer, на экране — адрес blob. */
-export async function claimEvidenceUrl(paymentId: string): Promise<string> {
-  const token = await accessTokenForRequest();
-  const base = import.meta.env.VITE_API_URL ?? location.origin;
-  const res = await fetch(`${base}/v1/org/payments/${paymentId}/evidence`, {
-    headers: token ? { authorization: `Bearer ${token}` } : {},
-  });
-  if (!res.ok) throw failureFromResponse(res, await res.json().catch(() => null));
-  return URL.createObjectURL(await res.blob());
-}
-
 export function orgMembersQueryOptions() {
   return queryOptions({
     queryKey: ["org", "members"] as const,
     queryFn: ({ signal }) => unwrap(listOrgMembers({ signal, throwOnError: false })),
     staleTime: 5 * 60_000,
   });
-}
-
-// ------------------------------------------------------------------ реквизиты для оплаты (E1.6)
-
-export type PaymentDetailsState = GetPaymentDetailsResponse;
-export type PaymentDetailsBody = SetPaymentDetailsData["body"];
-
-export const paymentDetailsKey = ["org", "payment-details"] as const;
-
-export function paymentDetailsQueryOptions() {
-  return queryOptions({
-    queryKey: paymentDetailsKey,
-    queryFn: ({ signal }) => unwrap(getPaymentDetails({ signal, throwOnError: false })),
-  });
-}
-
-export function savePaymentDetails(body: PaymentDetailsBody): Promise<PaymentDetailsState> {
-  return unwrap(setPaymentDetails({ body, throwOnError: false }));
 }
 
 // ------------------------------------------------------------------ сотрудники (E1.8)

@@ -17,12 +17,14 @@ export function scheduleItems(c: MyContract): ScheduleItem[] {
           : r.paidKop > 0
             ? "partial"
             : "future";
+    // Сумма строки — сколько платить: списанное магазином в неё не входит (как в кабинете).
     return {
       key: String(r.seq),
       date: day(r.dueDate),
-      amountKop: BigInt(r.amountKop),
+      amountKop: BigInt(r.amountKop - r.waivedKop),
       status,
       ...(r.paidKop > 0 && !closed ? { paidKop: BigInt(r.paidKop) } : {}),
+      ...(r.waivedKop > 0 ? { waivedKop: BigInt(r.waivedKop) } : {}),
     };
   });
 }

@@ -72,6 +72,7 @@ export function ImportPage({ id }: { id?: string }) {
     return (
       <StateCard
         icon={Lock}
+        art="lock"
         title={t.imports.readOnly.title}
         titleLevel={1}
         action={
@@ -88,6 +89,7 @@ export function ImportPage({ id }: { id?: string }) {
     return (
       <StateCard
         icon={Lock}
+        art="lock"
         title={t.imports.ownerOnly.title}
         titleLevel={1}
         action={

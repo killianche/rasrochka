@@ -68,6 +68,36 @@ async function send(entry: OutboxEntry): Promise<SendOutcome> {
 
 const OutboxContext = createContext<Outbox | null>(null);
 
+/**
+ * Одна очередь на человека и магазин на всё приложение. Вкладки и экран
+ * «Принять» (модальный, вне вкладок) ставят каждый свой <OutboxProvider>: со
+ * своей копией очереди вкладки не видели приём без сети, не отправляли его, а
+ * «Выйти» стирал его из хранилища (проверка 09.11.2026).
+ */
+const boxes = new Map<string, Outbox>();
+
+function outboxFor(userId: string, orgId: string): Outbox {
+  const key = `rasrochka.business.outbox.${userId}.${orgId}`;
+  const existing = boxes.get(key);
+  if (existing) return existing;
+  const box = createOutbox({
+    storage: {
+      load: async () => {
+        const raw = await deviceStorage.get(key);
+        return raw === null ? null : (JSON.parse(raw) as OutboxEntry[]);
+      },
+      save: (entries) =>
+        entries.length === 0
+          ? deviceStorage.remove(key)
+          : deviceStorage.set(key, JSON.stringify(entries)),
+    },
+    send,
+    newKey: uuid,
+  });
+  boxes.set(key, box);
+  return box;
+}
+
 export function OutboxProvider({
   userId,
   orgId,
@@ -78,23 +108,7 @@ export function OutboxProvider({
   children: ReactNode;
 }) {
   const client = useQueryClient();
-  const box = useMemo(() => {
-    const key = `rasrochka.business.outbox.${userId}.${orgId}`;
-    return createOutbox({
-      storage: {
-        load: async () => {
-          const raw = await deviceStorage.get(key);
-          return raw === null ? null : (JSON.parse(raw) as OutboxEntry[]);
-        },
-        save: (entries) =>
-          entries.length === 0
-            ? deviceStorage.remove(key)
-            : deviceStorage.set(key, JSON.stringify(entries)),
-      },
-      send,
-      newKey: uuid,
-    });
-  }, [userId, orgId]);
+  const box = useMemo(() => outboxFor(userId, orgId), [userId, orgId]);
 
   useEffect(() => {
     const flush = async () => {

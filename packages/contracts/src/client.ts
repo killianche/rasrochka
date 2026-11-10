@@ -1,29 +1,20 @@
-// Приложение покупателя (E1.6, D-079; docs/12 §4): /v1/me/… и реквизиты
-// магазина для оплаты (/v1/org/payment-details). Суммы — копейки (…Kop),
-// посчитаны базой (выводимые поля договора), приложение их не пересчитывает.
-import { CLIENT, PAYMENT_DETAILS, REVERSE_REASONS } from "@rasrochka/rules";
+// Приложение покупателя (E1.6, D-079; docs/12 §4): /v1/me/…. Суммы — копейки
+// (…Kop), посчитаны базой (выводимые поля договора), приложение их не
+// пересчитывает. Оплат в приложении нет (D-097): только данные — договоры,
+// график, принятые магазином платежи, PDF.
+import { CLIENT, REVERSE_REASONS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { z } from "zod";
 import { scheduleVisualFields } from "./contracts";
-import { clientHardshipSchema, hardshipBlockSchema } from "./hardship";
+import { clientDelinquencySchema } from "./delinquency";
 import { contractOperationSchema } from "./operations";
-import { paymentMethodSchema, paymentStatusSchema } from "./payments";
+import { paymentMethodSchema } from "./payments";
 
 const isoDate = z.iso.date();
 // Время — UTC с «Z»: сгенерированный клиент (Hey API) проверяет ответы этой
 // же схемой, а смещение «+00:00» из OpenAPI в нём не сохраняется.
 const isoDateTime = z.iso.datetime();
 const kop = z.int().min(0);
-const HIDDEN_CHARS = /[\p{Cc}\p{Cf}]/u;
-const visible = (value: string) => !HIDDEN_CHARS.test(value);
-const text = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .refine(visible)
-    .transform((v) => (v === "" ? null : v))
-    .nullable();
 
 // ---------------------------------------------------------------- привязка (D-079)
 
@@ -81,10 +72,6 @@ export const clientContractRowSchema = z.object({
   nextDueKop: kop.nullable(),
   overdueKop: kop,
   overdueDays: z.int().min(0),
-  /** «Я оплатил» на проверке у магазина. */
-  pendingKop: kop,
-  /** Почему «Мне сейчас трудно платить» подать нельзя (null — можно); Х-12, 0038. */
-  hardshipBlock: hardshipBlockSchema,
   activatedAt: isoDateTime.nullable(),
   closedAt: isoDateTime.nullable(),
   /** Договор ждёт подтверждения этого человека в приложении (D-081) — первым на «Рассрочках». */
@@ -96,7 +83,6 @@ export const clientContractsResponseSchema = z.object({
     remainingKop: kop,
     overdueKop: kop,
     overdueDays: z.int().min(0),
-    pendingKop: kop,
     next: z
       .object({
         contractId: z.uuid(),
@@ -112,29 +98,17 @@ export const clientContractsResponseSchema = z.object({
   contracts: z.array(clientContractRowSchema),
 });
 
-export const paymentDetailsSchema = z.object({
-  sbpPhone: z.string().nullable(),
-  sbpBank: z.string().nullable(),
-  recipient: z.string().nullable(),
-  cardNumber: z.string().nullable(),
-  cashAddress: z.string().nullable(),
-  cashHours: z.string().nullable(),
-  note: z.string().nullable(),
-});
-
+/** Платёж, принятый магазином: подтверждён или отменён (сторно). */
 export const clientPaymentSchema = z.object({
   id: z.uuid(),
   amountKop: kop,
   paidOn: isoDate,
   method: paymentMethodSchema,
   source: z.enum(["merchant", "client_report", "online", "import"]),
-  status: paymentStatusSchema,
+  status: z.enum(["confirmed", "reversed"]),
   kind: z.string(),
   /** Почему отменён — код; текст для покупателя — в каталоге текстов. */
   reversalCode: z.enum(REVERSE_REASONS).nullable(),
-  /** «Магазин не нашёл платёж»: причина, которую магазин написал покупателю. */
-  rejectReason: z.string().nullable(),
-  hasScreenshot: z.boolean(),
   createdAt: isoDateTime,
   confirmedAt: isoDateTime.nullable(),
   reversedAt: isoDateTime.nullable(),
@@ -155,7 +129,6 @@ export const clientContractCardSchema = clientContractRowSchema.extend({
     name: z.string(),
     address: z.string().nullable(),
     phone: z.string().nullable(),
-    payment: paymentDetailsSchema.nullable(),
   }),
   items: z.array(z.object({ name: z.string(), qty: z.int(), amountKop: kop })),
   schedule: z.array(
@@ -173,8 +146,8 @@ export const clientContractCardSchema = clientContractRowSchema.extend({
   documents: z.array(z.object({ id: z.uuid(), kind: z.string(), createdAt: isoDateTime })),
   /** Что магазин сделал с договором после подписи (E1.9): история покупателя. */
   operations: z.array(contractOperationSchema),
-  /** «Мне сейчас трудно платить» и отметка просрочки (E1.10). */
-  hardship: clientHardshipSchema,
+  /** Отметка просрочки магазина (E1.10): покупателю — только «злостная». */
+  delinquency: clientDelinquencySchema,
   /** Раскрытие условий (08 §1.2, E1.6г): то, что показывает экран подтверждения. */
   terms: z.object({
     shariaProfile: z.string(),
@@ -239,7 +212,6 @@ export const clientPaymentsResponseSchema = z.object({
         status: true,
         kind: true,
         reversalCode: true,
-        rejectReason: true,
         createdAt: true,
       })
       .extend({ contractId: z.uuid(), number: z.string(), store: z.string() }),
@@ -247,33 +219,3 @@ export const clientPaymentsResponseSchema = z.object({
 });
 
 export const clientDocumentParamsSchema = z.object({ id: z.uuid(), docId: z.uuid() });
-
-// ---------------------------------------------------------------- реквизиты магазина
-
-/** PUT /v1/org/payment-details: всё необязательно; СБП — тремя полями сразу. */
-export const paymentDetailsBodySchema = z
-  .object({
-    sbpPhone: z.string().trim().max(32).nullable(),
-    sbpBank: text(PAYMENT_DETAILS.bankMax),
-    recipient: text(PAYMENT_DETAILS.recipientMax),
-    cardNumber: z
-      .string()
-      .transform((v) => v.replace(/[\s-]/g, ""))
-      .pipe(z.string().regex(/^(\d{16,19})?$/))
-      .transform((v) => (v === "" ? null : v))
-      .nullable(),
-    cashAddress: text(PAYMENT_DETAILS.addressMax),
-    cashHours: text(PAYMENT_DETAILS.hoursMax),
-    note: text(PAYMENT_DETAILS.noteMax),
-  })
-  .refine(
-    (b) =>
-      (b.sbpPhone === null || b.sbpPhone === "") === (b.sbpBank === null) &&
-      (b.sbpBank === null) === (b.recipient === null),
-    { message: "sbp", path: ["sbpPhone"] },
-  );
-
-export const paymentDetailsResponseSchema = z.object({
-  details: paymentDetailsSchema.nullable(),
-  updatedAt: isoDateTime.nullable(),
-});

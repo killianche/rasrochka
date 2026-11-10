@@ -14,6 +14,7 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { buttonVariants } from "@/components/ui/button";
 import { ChevronRight, Plus, Tags } from "@/components/ui/icons";
+import { Tag } from "@/components/ui/tag";
 import { productsWord } from "@/features/products/words";
 import { NoAccess } from "@/features/sections/no-access";
 import { useOrgWritable } from "@/features/shell/pending-org-notice";
@@ -46,6 +47,7 @@ export function TariffsPage() {
       ) : items.length === 0 ? (
         <StateCard
           icon={Tags}
+          art="label"
           title={t.sections.tariffs.empty.title}
           action={
             writable ? (
@@ -70,17 +72,14 @@ export function TariffsPage() {
                   <span className="flex min-w-0 flex-1 flex-col gap-xxs">
                     <span className="flex flex-wrap items-center gap-sm">
                       <span className="text-body-strong">{tariff.name}</span>
-                      {tariff.isActive ? null : (
-                        <span className="rounded-full bg-canvas px-sm py-xxs text-caption text-mute">
-                          {t.tariffs.list.off}
-                        </span>
-                      )}
+                      {/* Метки — общим Tag (цикл 15), не своими пилюлями. */}
+                      {tariff.isActive ? null : <Tag tone="mute">{t.tariffs.list.off}</Tag>}
                       {tariff.appliesTo === "selected" ? (
-                        <span className="rounded-full bg-canvas px-sm py-xxs text-caption text-mute">
+                        <Tag tone="mute">
                           {t.tariffs.list.forSelected(
                             `${tariff.productCount} ${productsWord(tariff.productCount)}`,
                           )}
-                        </span>
+                        </Tag>
                       ) : null}
                     </span>
                     <span className="text-small text-mute">{summary(tariff)}</span>

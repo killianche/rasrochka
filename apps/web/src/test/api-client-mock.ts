@@ -8,8 +8,6 @@ export const configureApiClient = vi.fn();
 export * from "../../../../packages/api-client/src/errors";
 // Логика сессии — настоящая (не мок): её и проверяют экраны входа и выхода.
 export { createSessionController, signsOut } from "../../../../packages/api-client/src/session";
-export const getPaymentDetails = vi.fn();
-export const setPaymentDetails = vi.fn();
 export const startOtp = vi.fn();
 export const verifyOtp = vi.fn();
 export const refreshSession = vi.fn();
@@ -19,8 +17,6 @@ export const registerOrg = vi.fn();
 export const getMe = vi.fn();
 export const adminPeopleSearch = vi.fn();
 export const adminGetPerson = vi.fn();
-export const listOrgHardship = vi.fn();
-export const declineOrgHardship = vi.fn();
 export const setContractDelinquency = vi.fn();
 export const getContractReminder = vi.fn();
 export const logContractReminder = vi.fn();
@@ -112,7 +108,6 @@ export const getContractDocumentLink = vi.fn();
 // Операции над договором (E1.9).
 export const previewContractOperation = vi.fn();
 export const earlyPayoffContract = vi.fn();
-export const restructureContract = vi.fn();
 export const forgiveContractDebt = vi.fn();
 export const returnContractGoods = vi.fn();
 export const getContractQueryKey = (options: { path: { id: string } }) => [
@@ -125,7 +120,6 @@ export const getCashDay = vi.fn();
 export const listContractPayments = vi.fn();
 export const acceptPayment = vi.fn();
 export const reversePayment = vi.fn();
-export const decidePaymentClaim = vi.fn();
 export const listOrgMembers = vi.fn();
 // «Сотрудники» (E1.8). Приглашений по умолчанию нет — экраны открываются как раньше.
 export const listMyInvites = vi.fn(() =>

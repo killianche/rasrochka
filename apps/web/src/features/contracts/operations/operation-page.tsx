@@ -4,9 +4,7 @@
 // экран: второе нажатие и повтор после обрыва не сделают операцию дважды.
 import { formatRub, paymentDots } from "@rasrochka/core";
 import {
-  businessToday,
   CONTRACT_OPS,
-  defaultFirstDue,
   OPERATION_REASONS,
   PAYMENTS,
   type PaymentMethod,
@@ -36,17 +34,8 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/choice-chips";
-import {
-  AffixInput,
-  DateInput,
-  Field,
-  FormFooter,
-  FormGrid,
-  Select,
-  Stepper,
-  Textarea,
-} from "@/components/ui/field";
-import { ArrowLeft, FileText, MessageSquareText } from "@/components/ui/icons";
+import { AffixInput, Field, FormFooter, FormGrid, Select, Textarea } from "@/components/ui/field";
+import { ArrowLeft, FileText } from "@/components/ui/icons";
 import { FormAlert } from "@/features/auth/form-alert";
 import { fullName } from "@/features/clients/client-form";
 import { invalidateMoney } from "@/features/payments/invalidate";
@@ -100,26 +89,13 @@ function Operation({
   const [done, setDone] = useState<OperationApplied | null>(null);
 
   // ------------------------------------------------------------ решение человека
-  const open = card.schedule.filter((r) => r.openKop > 0);
   const [returnKind, setReturnKind] = useState<"return_full" | "return_partial">("return_full");
   const kind: OperationKind = screen === "return" ? returnKind : screen;
   const [amountText, setAmountText] = useState("");
   const [discountText, setDiscountText] = useState("");
   const [method, setMethod] = useState<PaymentMethod>(PAYMENTS.defaultMethod);
-  const [fromSeq, setFromSeq] = useState(open[0]?.seq ?? 1);
-  const [payments, setPayments] = useState(Math.max(open.length, 1));
-  const [firstDue, setFirstDue] = useState(() =>
-    defaultFirstDue(businessToday()).replace(/\d{2}$/, String(card.paymentDay).padStart(2, "0")),
-  );
   const reasons = OPERATION_REASONS[kind];
-  // Покупатель просит отсрочку (E1.10): причина — «трудности», заявление закроется
-  // вместе с отсрочкой (база, 0031).
-  const asking = card.hardship.requests.find((r) => r.status === "open");
-  const [reason, setReason] = useState<string>(
-    kind === "restructure" && asking && (reasons as readonly string[]).includes("hardship")
-      ? "hardship"
-      : reasons[0],
-  );
+  const [reason, setReason] = useState<string>(reasons[0]);
   const [reasonText, setReasonText] = useState("");
   const amount = parseMoneyKop(amountText);
   const discount = discountText.trim() === "" ? 0 : parseMoneyKop(discountText);
@@ -137,10 +113,6 @@ function Operation({
         return discount === null
           ? null
           : ({ kind, discountKop: discount, method, ...why } as OperationRequest);
-      case "restructure":
-        return payments >= 1 && /^\d{4}-\d{2}-\d{2}$/.test(firstDue)
-          ? ({ kind, fromSeq, payments, firstDueDate: firstDue, ...why } as OperationRequest)
-          : null;
       case "forgive":
       case "return_partial":
         return amount === null || amount <= 0
@@ -168,7 +140,6 @@ function Operation({
       setDone(out);
       queryClient.setQueryData(contractQueryOptions(card.id).queryKey, out.card);
       invalidateMoney(queryClient, card.id);
-      void queryClient.invalidateQueries({ queryKey: ["hardship"] });
     },
     onError: (error) => {
       // Другой сотрудник успел принять платёж — показать свежее «было / станет».
@@ -209,9 +180,6 @@ function Operation({
           {card.overdueKop > 0 ? ` · ${O.page.overdue(formatRub(BigInt(card.overdueKop)))}` : ""}
         </p>
       </header>
-      {kind === "restructure" && asking ? (
-        <AskingPlate reason={t.hardship.buyerReasons[asking.reasonCode]} message={asking.message} />
-      ) : null}
 
       <form
         id={formId}
@@ -267,36 +235,6 @@ function Operation({
                 options={PAYMENTS.methods.map((m) => ({ value: m, label: t.payments.method[m] }))}
               />
               <p className="text-small text-mute">{O.earlyPayoff.partHint}</p>
-            </>
-          ) : null}
-
-          {kind === "restructure" ? (
-            <>
-              <Field id={`${formId}-from`} label={O.restructure.from}>
-                <Select value={fromSeq} onChange={(e) => setFromSeq(Number(e.target.value))}>
-                  {open.map((r) => (
-                    <option key={r.seq} value={r.seq}>
-                      {O.restructure.fromOption(
-                        formatDate(r.dueDate),
-                        formatRub(BigInt(r.openKop)),
-                      )}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field id={`${formId}-n`} label={O.restructure.payments}>
-                <Stepper
-                  value={payments}
-                  onValueChange={setPayments}
-                  min={1}
-                  max={CONTRACT_OPS.restructure.paymentsMax}
-                  decreaseLabel={O.restructure.fewer}
-                  increaseLabel={O.restructure.more}
-                />
-              </Field>
-              <Field id={`${formId}-due`} label={O.restructure.firstDue}>
-                <DateInput value={firstDue} onValueChange={setFirstDue} />
-              </Field>
             </>
           ) : null}
 
@@ -377,7 +315,7 @@ function Operation({
             className="h-auto min-h-touch w-full max-w-full whitespace-normal"
           >
             {apply.isPending ? <Spinner /> : null}
-            {retryLabel(apply.error, submitLabel(kind, p, amount, payments))}
+            {retryLabel(apply.error, submitLabel(kind, p, amount))}
           </Button>
         </FormFooter>
       </form>
@@ -385,17 +323,10 @@ function Operation({
   );
 }
 
-function submitLabel(
-  kind: OperationKind,
-  p: OperationPreview | undefined,
-  amount: number | null,
-  payments: number,
-) {
+function submitLabel(kind: OperationKind, p: OperationPreview | undefined, amount: number | null) {
   switch (kind) {
     case "early_payoff":
       return O.earlyPayoff.submit(formatRub(BigInt(p?.payKop ?? 0)));
-    case "restructure":
-      return O.restructure.submit(payments);
     case "forgive":
       return O.forgive.submit(formatRub(BigInt(amount ?? 0)));
     case "return_partial":
@@ -425,10 +356,6 @@ function PreviewBlock({
   const notes = (
     [
       p.closes && p.debtDecreaseKop > 0 ? V.closes : null,
-      kind === "restructure" && p.afterRows.some((r) => r.changed && !r.fresh)
-        ? O.restructure.partialNote
-        : null,
-      kind === "restructure" && card.guarantors.length > 0 ? O.restructure.guarantorNote : null,
       (kind === "forgive" || kind === "return_partial") && card.guarantors.length > 0
         ? O.forgive.guarantorNote
         : null,
@@ -478,10 +405,15 @@ function Side({
   highlight?: boolean;
 }) {
   const S = O.summary;
-  const line =
+  const base =
     summary.count === 0 || summary.regularKop === null || summary.lastDue === null
       ? S.none
       : S.line(summary.count, formatRub(BigInt(summary.regularKop)), formatDate(summary.lastDue));
+  // Последний другой (простили часть, остаток графика) — как в SMS: «…, последний 5 472 ₽».
+  const line =
+    summary.lastKop !== null && summary.lastKop !== summary.regularKop && summary.count > 1
+      ? `${base}, ${S.lastDiffers(formatRub(BigInt(summary.lastKop)))}`
+      : base;
   return (
     <div className="flex flex-col gap-sm">
       <p className="text-body tabular">{line}</p>
@@ -518,7 +450,8 @@ function Side({
             >
               <span>{formatDate(r.dueDate)}</span>
               <span className="text-right">
-                {formatRub(BigInt(r.amountKop))}
+                {/* Сумма к оплате: прощённое в неё не входит, видно припиской. */}
+                {formatRub(BigInt(r.amountKop - r.waivedKop))}
                 {parts.length > 0 ? (
                   <span className="block text-caption">{parts.join(" · ")}</span>
                 ) : null}
@@ -573,25 +506,6 @@ function MoneyField({
 }
 
 /** Заявление покупателя — короткой плашкой; цитата — по «Подробнее». */
-function AskingPlate({ reason, message }: { reason: string; message: string | null }) {
-  return (
-    <details className="group rounded-md bg-brand-soft px-lg text-small text-brand-soft-ink">
-      <summary className="flex min-h-touch cursor-pointer list-none items-center gap-sm py-sm [&::-webkit-details-marker]:hidden">
-        <MessageSquareText className="size-icon-md shrink-0" aria-hidden="true" />
-        <span className="min-w-0 flex-1">
-          <span className="text-small-strong">{O.page.asking}</span> · {reason}
-        </span>
-        {message ? (
-          <span className="shrink-0 underline underline-offset-4 group-open:hidden">
-            {O.page.askingMore}
-          </span>
-        ) : null}
-      </summary>
-      {message ? <p className="pb-md pl-xxl">«{message}»</p> : null}
-    </details>
-  );
-}
-
 /** После операции: итог, SMS клиенту, лист для печати, к договору. */
 function Done({
   card,

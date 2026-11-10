@@ -29,6 +29,8 @@ export interface ScheduleItem {
   note?: string;
   /** Сколько уже внесено по частичному платежу. */
   paidKop?: bigint;
+  /** Сколько списал магазин (скидка, прощение, возврат): в amountKop уже не входит. */
+  waivedKop?: bigint;
 }
 
 const STATUS_WORDS: Record<ScheduleStatus, string> = {
@@ -41,6 +43,16 @@ const STATUS_WORDS: Record<ScheduleStatus, string> = {
 
 function partialLabel(item: ScheduleItem): string {
   return t.native.schedule.paidOf(formatRub(item.paidKop ?? 0n), formatRub(item.amountKop));
+}
+
+/** Подпись под датой: частичная оплата у просроченного и ближайшего, списанное магазином. */
+function extraLabel(item: ScheduleItem): string {
+  return [
+    item.paidKop && item.status !== "partial" ? partialLabel(item) : "",
+    item.waivedKop ? t.native.schedule.waived(formatRub(item.waivedKop)) : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 function Row({ item, large }: { item: ScheduleItem; large: boolean }) {
@@ -59,7 +71,10 @@ function Row({ item, large }: { item: ScheduleItem; large: boolean }) {
       item.date,
       rubAccessibilityLabel(item.amountKop),
       item.status === "partial" ? partialLabel(item) : (item.note ?? STATUS_WORDS[item.status]),
-    ].join(", "),
+      extraLabel(item),
+    ]
+      .filter(Boolean)
+      .join(", "),
   );
 
   return (
@@ -103,6 +118,11 @@ function Row({ item, large }: { item: ScheduleItem; large: boolean }) {
         {item.status === "overdue" ? <StatusPill status="overdue" label={item.note} /> : null}
         {item.status === "partial" ? (
           <StatusPill status="partial" label={partialLabel(item)} />
+        ) : null}
+        {extraLabel(item) ? (
+          <AppText variant="small" tone="mute" numeric>
+            {extraLabel(item)}
+          </AppText>
         ) : null}
       </View>
       <Money

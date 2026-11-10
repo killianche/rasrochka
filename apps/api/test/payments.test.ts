@@ -10,12 +10,7 @@ import { t as texts } from "@rasrochka/texts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { App } from "../src/app";
 import type { SmsResult, SmsSender } from "../src/notify/sms";
-import {
-  type CapturedCodes,
-  type MemoryStorage,
-  ownerWithStore,
-  startApp,
-} from "./support/business";
+import { type CapturedCodes, ownerWithStore, startApp } from "./support/business";
 import { contractFlow, key } from "./support/contract-flow";
 import { createTestDatabase, type TestDatabase } from "./support/database";
 import { expectPgError } from "./support/pg-error";
@@ -37,13 +32,12 @@ class CapturedSms implements SmsSender {
 
 let t: TestDatabase;
 let codes: CapturedCodes;
-let storage: MemoryStorage;
 let app: App;
 const sms = new CapturedSms();
 
 beforeAll(async () => {
   t = await createTestDatabase();
-  ({ app, codes, storage } = await startApp(t, { env: KEYS, sms }));
+  ({ app, codes } = await startApp(t, { env: KEYS, sms }));
   flow = contractFlow(app, codes, t);
 });
 
@@ -58,8 +52,6 @@ const call: ReturnType<typeof contractFlow>["call"] = (...args) => flow.call(...
 const member: ReturnType<typeof contractFlow>["member"] = (...args) => flow.member(...args);
 const activeContract: ReturnType<typeof contractFlow>["activeContract"] = (...args) =>
   flow.activeContract(...args);
-const buyerLogin: ReturnType<typeof contractFlow>["buyerLogin"] = (...args) =>
-  flow.buyerLogin(...args);
 
 const accept = (token: string, id: string, amountKop: number, headers = key(), method = "cash") =>
   call(
@@ -138,7 +130,6 @@ describe("приём платежа", () => {
     expect(empty.statusCode, empty.body).toBe(200);
     expect(empty.json().setup).toEqual({
       tariffs: false,
-      paymentDetails: false,
       products: false,
       clients: false,
       contracts: false,
@@ -364,7 +355,7 @@ describe("магазины и статусы (D-070, D-076)", () => {
     const list = await call(stranger.orgToken, "GET", `/v1/org/contracts/${id}/payments`);
     expect(list.statusCode).toBe(404);
     const today = (await call(stranger.orgToken, "GET", "/v1/org/today")).json();
-    expect([...today.overdue, ...today.dueToday, ...today.claims]).toEqual([]);
+    expect([...today.overdue, ...today.dueToday]).toEqual([]);
   });
 
   it("заблокированный не принимает; приостановленный — принимает (D-076), но договор не оформит", async () => {
@@ -376,70 +367,7 @@ describe("магазины и статусы (D-070, D-076)", () => {
   });
 });
 
-describe("«я оплатил», «Сегодня», касса", () => {
-  async function buyerToken(personId: string, phone: string) {
-    return buyerLogin(personId, phone);
-  }
-
-  it("покупатель сообщает со скриншотом; магазин видит в «Сегодня» и подтверждает", async () => {
-    const { owner, id, personId, phone } = await activeContract();
-    const buyer = await buyerToken(personId, phone);
-    const png =
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
-    const today = businessToday();
-    const claim = await call(
-      buyer,
-      "POST",
-      `/v1/me/contracts/${id}/payment-claims`,
-      { amountKop: 710_000, method: "card_transfer", paidOn: today, screenshot: png },
-      key(),
-    );
-    expect(claim.statusCode, claim.body).toBe(200);
-    const { paymentId } = claim.json();
-    // Чужой договор покупатель отметить не может.
-    const otherContract = await activeContract();
-    const foreign = await call(
-      buyer,
-      "POST",
-      `/v1/me/contracts/${otherContract.id}/payment-claims`,
-      { amountKop: 100, method: "card_transfer", paidOn: today },
-      key(),
-    );
-    // Чужой договор — как несуществующий (матрица изоляции).
-    expect(foreign.statusCode).toBe(404);
-
-    const board = (await call(owner.orgToken, "GET", "/v1/org/today")).json();
-    expect(board.claims).toHaveLength(1);
-    expect(board.claims[0]).toMatchObject({ paymentId, amountKop: 710_000, hasEvidence: true });
-    const evidence = await call(owner.orgToken, "GET", `/v1/org/payments/${paymentId}/evidence`);
-    expect(evidence.statusCode).toBe(200);
-    expect(evidence.headers["content-type"]).toBe("image/png");
-
-    const rejectNoReason = await call(
-      owner.orgToken,
-      "POST",
-      `/v1/org/payments/${paymentId}/claim`,
-      {
-        decision: "reject",
-      },
-    );
-    expect(rejectNoReason.statusCode).toBe(400);
-    const ok = await call(owner.orgToken, "POST", `/v1/org/payments/${paymentId}/claim`, {
-      decision: "confirm",
-    });
-    expect(ok.statusCode, ok.body).toBe(200);
-    expect(ok.json().payment).toMatchObject({
-      status: "confirmed",
-      allocations: [{ seq: 1, amountKop: 710_000 }],
-    });
-    expect((await call(owner.orgToken, "GET", "/v1/org/today")).json().claims).toEqual([]);
-    // Двойное нажатие «Подтвердить» — тот же ответ.
-    const again = await call(owner.orgToken, "POST", `/v1/org/payments/${paymentId}/claim`, {
-      decision: "confirm",
-    });
-    expect(again.json().replay).toBe(true);
-  });
-
+describe("«Сегодня», касса", () => {
   it("«Сегодня»: просрочка и ждём сегодня; касса по сотрудникам, кассир видит своё", async () => {
     const { owner, id } = await activeContract();
     await shiftScheduleBack(id, 40);
@@ -644,11 +572,6 @@ describe("инварианты в базе", () => {
 
 // Ревью денег и безопасности E1.5а (отдельный агент, differential-review).
 describe("ревью E1.5а", () => {
-  async function buyerToken(personId: string, phone: string) {
-    return buyerLogin(personId, phone);
-  }
-  const mskToday = () => businessToday();
-
   it("п. 1: сторно на завершённом договоре, у которого первая дата уже прошла", async () => {
     const { owner, id, card } = await activeContract();
     const all = (await accept(owner.orgToken, id, card.remainingKop)).json().payment;
@@ -700,58 +623,6 @@ describe("ревью E1.5а", () => {
     // Последний чек — с остатком после обоих платежей.
     const rub = new Intl.NumberFormat("ru-RU").format(left / 100).replace(/\s/g, "\u00a0");
     expect(texts.some((x) => x.includes(rub))).toBe(true);
-  });
-
-  it("п. 4: «я оплатил» задним числом — нельзя старше срока; подтверждённое — в кассе дня подтверждения", async () => {
-    const { owner, id, personId, phone } = await activeContract();
-    const buyer = await buyerToken(personId, phone);
-    const old = await call(
-      buyer,
-      "POST",
-      `/v1/me/contracts/${id}/payment-claims`,
-      { amountKop: 100_000, method: "card_transfer", paidOn: "2001-01-01" },
-      key(),
-    );
-    expect(old.statusCode).toBe(400);
-    const ok = await call(
-      buyer,
-      "POST",
-      `/v1/me/contracts/${id}/payment-claims`,
-      { amountKop: 100_000, method: "card_transfer", paidOn: mskToday() },
-      key(),
-    );
-    expect(ok.statusCode, ok.body).toBe(200);
-    const cashier = await member(owner.orgId, "cashier");
-    const decided = await call(
-      cashier.orgToken,
-      "POST",
-      `/v1/org/payments/${ok.json().paymentId}/claim`,
-      {
-        decision: "confirm",
-      },
-    );
-    expect(decided.statusCode, decided.body).toBe(200);
-    expect(decided.json().payment.canReverse).toBe(true);
-    const cash = (await call(cashier.orgToken, "GET", "/v1/org/cash")).json();
-    expect(cash.totalKop).toBe(100_000);
-  });
-
-  it("п. 5: скриншот к чужому договору не попадает в хранилище", async () => {
-    const mine = await activeContract();
-    const foreign = await activeContract();
-    const buyer = await buyerToken(mine.personId, mine.phone);
-    const png =
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
-    const files = storage.files.size;
-    const res = await call(
-      buyer,
-      "POST",
-      `/v1/me/contracts/${foreign.id}/payment-claims`,
-      { amountKop: 100, method: "card_transfer", paidOn: mskToday(), screenshot: png },
-      key(),
-    );
-    expect(res.statusCode).toBe(404);
-    expect(storage.files.size).toBe(files);
   });
 
   it("п. 9: приостановленный магазин принимает, но не сторнирует", async () => {
