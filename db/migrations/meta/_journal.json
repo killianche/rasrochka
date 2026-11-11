@@ -365,6 +365,13 @@
       "when": 1794501874593,
       "tag": "0051_buyer_catalog_fixes",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1794501974593,
+      "tag": "0052_whatsapp",
+      "breakpoints": true
     }
   ]
 }

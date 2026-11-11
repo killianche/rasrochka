@@ -112,6 +112,8 @@ export const ORG_ACTIONS = {
   "staff.manage": OWNER,
   /** Видеть причину решения админки по магазину (отказ, блокировка). */
   "org.reviewNote": OWNER,
+  /** WhatsApp магазина для покупателей (11.11.2026, D-101): кнопка рядом со звонком. */
+  "org.contacts": OWNER,
 } as const satisfies Record<string, readonly OrgRole[]>;
 
 export type OrgAction = keyof typeof ORG_ACTIONS;
@@ -164,6 +166,7 @@ export const ORG_ACTION_NEEDS = {
   "reports.view": "read",
   "staff.manage": "write",
   "org.reviewNote": "read",
+  "org.contacts": "write",
 } as const satisfies Record<OrgAction, OrgCapability>;
 
 /** Действия в админке платформы (после второго шага, D-071). */

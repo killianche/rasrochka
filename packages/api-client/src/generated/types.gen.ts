@@ -2228,6 +2228,7 @@ export type GetMyContractResponses = {
             name: string;
             address: string | null;
             phone: string | null;
+            whatsapp: string | null;
         };
         title: string | null;
         photoUrl: string | null;
@@ -2911,6 +2912,7 @@ export type GetCatalogProductResponses = {
             name: string;
             address: string | null;
             phone: string | null;
+            whatsapp: string | null;
             hours: string | null;
         };
     };
@@ -3721,6 +3723,109 @@ export type RegisterOrgResponses = {
 
 export type RegisterOrgResponse = RegisterOrgResponses[keyof RegisterOrgResponses];
 
+export type GetOrgContactsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/contacts';
+};
+
+export type GetOrgContactsErrors = {
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetOrgContactsError = GetOrgContactsErrors[keyof GetOrgContactsErrors];
+
+export type GetOrgContactsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        phone: string | null;
+        whatsapp: string | null;
+    };
+};
+
+export type GetOrgContactsResponse = GetOrgContactsResponses[keyof GetOrgContactsResponses];
+
+export type SetOrgWhatsappData = {
+    body: {
+        /**
+         * Номер WhatsApp магазина в любой записи (+7 928 …); null или пусто — убрать
+         */
+        whatsapp: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/org/contacts/whatsapp';
+};
+
+export type SetOrgWhatsappErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SetOrgWhatsappError = SetOrgWhatsappErrors[keyof SetOrgWhatsappErrors];
+
+export type SetOrgWhatsappResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        phone: string | null;
+        whatsapp: string | null;
+    };
+};
+
+export type SetOrgWhatsappResponse = SetOrgWhatsappResponses[keyof SetOrgWhatsappResponses];
+
 export type LookupPersonData = {
     body: {
         /**
@@ -3958,6 +4063,10 @@ export type CreateClientData = {
          * Мобильный номер клиента в любой записи: +7 928 …, 8 928 …
          */
         phone: string;
+        /**
+         * Номер WhatsApp клиента в любой записи (+7 928 …, 8 928 …); null или пусто — нет
+         */
+        whatsapp?: string | null;
         passport?: {
             series: string;
             number: string;
@@ -4096,6 +4205,7 @@ export type CreateClientResponses = {
              */
             address: string | null;
             note: string | null;
+            whatsapp: string | null;
             createdHere: boolean;
             history: Array<{
                 dueDate: string;
@@ -4251,6 +4361,7 @@ export type LinkClientResponses = {
              */
             address: string | null;
             note: string | null;
+            whatsapp: string | null;
             createdHere: boolean;
             history: Array<{
                 dueDate: string;
@@ -4394,6 +4505,7 @@ export type GetClientResponses = {
          */
         address: string | null;
         note: string | null;
+        whatsapp: string | null;
         createdHere: boolean;
         history: Array<{
             dueDate: string;
@@ -4538,6 +4650,7 @@ export type UpdateClientNoteResponses = {
          */
         address: string | null;
         note: string | null;
+        whatsapp: string | null;
         createdHere: boolean;
         history: Array<{
             dueDate: string;
@@ -4680,6 +4793,7 @@ export type ClearClientStopResponses = {
          */
         address: string | null;
         note: string | null;
+        whatsapp: string | null;
         createdHere: boolean;
         history: Array<{
             dueDate: string;
@@ -4825,6 +4939,7 @@ export type SetClientStopResponses = {
          */
         address: string | null;
         note: string | null;
+        whatsapp: string | null;
         createdHere: boolean;
         history: Array<{
             dueDate: string;
@@ -4835,6 +4950,154 @@ export type SetClientStopResponses = {
 };
 
 export type SetClientStopResponse = SetClientStopResponses[keyof SetClientStopResponses];
+
+export type SetClientWhatsappData = {
+    body: {
+        /**
+         * Номер WhatsApp клиента в любой записи (+7 928 …, 8 928 …); null или пусто — нет
+         */
+        whatsapp: string | null;
+    };
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/v1/org/clients/{personId}/whatsapp';
+};
+
+export type SetClientWhatsappErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SetClientWhatsappError = SetClientWhatsappErrors[keyof SetClientWhatsappErrors];
+
+export type SetClientWhatsappResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        lastName: string;
+        firstName: string;
+        middleName: string | null;
+        phone: string | null;
+        /**
+         * «•••• ••3456» или null — паспорта нет
+         */
+        passportMasked: string | null;
+        createdAt: string;
+        /**
+         * Буква по договорам этого магазина и отметка «Не оформлять»
+         */
+        mark: {
+            /**
+             * A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет
+             */
+            letter: 'A' | 'B' | 'V' | 'N';
+            reasons: Array<string>;
+            stop: {
+                reason: 'unpaid' | 'fraud' | 'documents' | 'conduct' | 'other';
+                comment: string | null;
+                setAt: string;
+                setByName: string | null;
+            } | null;
+        };
+        debt: {
+            remainingKop: number;
+            overdueKop: number;
+            overdueDays: number;
+            activeContracts: number;
+            next: {
+                date: string;
+                amountKop: number;
+            } | null;
+        };
+        birthDate: string | null;
+        /**
+         * Только если клиента завёл этот магазин
+         */
+        address: string | null;
+        note: string | null;
+        whatsapp: string | null;
+        createdHere: boolean;
+        history: Array<{
+            dueDate: string;
+            lateDays: number;
+            settled: boolean;
+        }>;
+    };
+};
+
+export type SetClientWhatsappResponse = SetClientWhatsappResponses[keyof SetClientWhatsappResponses];
 
 export type RevealClientPassportData = {
     body?: never;
@@ -6675,6 +6938,7 @@ export type CreateContractDraftResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             passportMasked: string | null;
             /**
              * Буква по договорам этого магазина и отметка «Не оформлять»
@@ -6743,6 +7007,7 @@ export type CreateContractDraftResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             relation: string | null;
             status: string;
         }>;
@@ -6927,6 +7192,7 @@ export type GetContractResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             passportMasked: string | null;
             /**
              * Буква по договорам этого магазина и отметка «Не оформлять»
@@ -6995,6 +7261,7 @@ export type GetContractResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             relation: string | null;
             status: string;
         }>;
@@ -7200,6 +7467,7 @@ export type UpdateContractDraftResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             passportMasked: string | null;
             /**
              * Буква по договорам этого магазина и отметка «Не оформлять»
@@ -7268,6 +7536,7 @@ export type UpdateContractDraftResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             relation: string | null;
             status: string;
         }>;
@@ -7453,6 +7722,7 @@ export type RemoveContractGuarantorResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             passportMasked: string | null;
             /**
              * Буква по договорам этого магазина и отметка «Не оформлять»
@@ -7521,6 +7791,7 @@ export type RemoveContractGuarantorResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             relation: string | null;
             status: string;
         }>;
@@ -7708,6 +7979,7 @@ export type SetContractGuarantorResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             passportMasked: string | null;
             /**
              * Буква по договорам этого магазина и отметка «Не оформлять»
@@ -7776,6 +8048,7 @@ export type SetContractGuarantorResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             relation: string | null;
             status: string;
         }>;
@@ -7960,6 +8233,7 @@ export type MarkContractGoodsInspectedResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             passportMasked: string | null;
             /**
              * Буква по договорам этого магазина и отметка «Не оформлять»
@@ -8028,6 +8302,7 @@ export type MarkContractGoodsInspectedResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             relation: string | null;
             status: string;
         }>;
@@ -8212,6 +8487,7 @@ export type StartContractSigningResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             passportMasked: string | null;
             /**
              * Буква по договорам этого магазина и отметка «Не оформлять»
@@ -8280,6 +8556,7 @@ export type StartContractSigningResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             relation: string | null;
             status: string;
         }>;
@@ -8606,6 +8883,7 @@ export type VerifyContractConfirmResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             passportMasked: string | null;
             /**
              * Буква по договорам этого магазина и отметка «Не оформлять»
@@ -8674,6 +8952,7 @@ export type VerifyContractConfirmResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             relation: string | null;
             status: string;
         }>;
@@ -8867,6 +9146,7 @@ export type SignContractOnPaperResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             passportMasked: string | null;
             /**
              * Буква по договорам этого магазина и отметка «Не оформлять»
@@ -8935,6 +9215,7 @@ export type SignContractOnPaperResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             relation: string | null;
             status: string;
         }>;
@@ -9121,6 +9402,7 @@ export type ActivateContractResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             passportMasked: string | null;
             /**
              * Буква по договорам этого магазина и отметка «Не оформлять»
@@ -9189,6 +9471,7 @@ export type ActivateContractResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             relation: string | null;
             status: string;
         }>;
@@ -9375,6 +9658,7 @@ export type CancelContractResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             passportMasked: string | null;
             /**
              * Буква по договорам этого магазина и отметка «Не оформлять»
@@ -9443,6 +9727,7 @@ export type CancelContractResponses = {
             firstName: string;
             middleName: string | null;
             phone: string | null;
+            whatsapp: string | null;
             relation: string | null;
             status: string;
         }>;
@@ -10606,6 +10891,7 @@ export type GetTodayResponses = {
                 lastName: string;
                 firstName: string;
                 phone: string | null;
+                whatsapp: string | null;
                 /**
                  * Буква по договорам этого магазина и отметка «Не оформлять»
                  */
@@ -10643,6 +10929,7 @@ export type GetTodayResponses = {
                 lastName: string;
                 firstName: string;
                 phone: string | null;
+                whatsapp: string | null;
                 /**
                  * Буква по договорам этого магазина и отметка «Не оформлять»
                  */
@@ -10699,6 +10986,7 @@ export type GetTodayResponses = {
                 lastName: string;
                 firstName: string;
                 phone: string | null;
+                whatsapp: string | null;
             };
             reason: string;
             comment: string | null;
@@ -11492,6 +11780,7 @@ export type EarlyPayoffContractResponses = {
                 firstName: string;
                 middleName: string | null;
                 phone: string | null;
+                whatsapp: string | null;
                 passportMasked: string | null;
                 /**
                  * Буква по договорам этого магазина и отметка «Не оформлять»
@@ -11560,6 +11849,7 @@ export type EarlyPayoffContractResponses = {
                 firstName: string;
                 middleName: string | null;
                 phone: string | null;
+                whatsapp: string | null;
                 relation: string | null;
                 status: string;
             }>;
@@ -11734,6 +12024,7 @@ export type ForgiveContractDebtResponses = {
                 firstName: string;
                 middleName: string | null;
                 phone: string | null;
+                whatsapp: string | null;
                 passportMasked: string | null;
                 /**
                  * Буква по договорам этого магазина и отметка «Не оформлять»
@@ -11802,6 +12093,7 @@ export type ForgiveContractDebtResponses = {
                 firstName: string;
                 middleName: string | null;
                 phone: string | null;
+                whatsapp: string | null;
                 relation: string | null;
                 status: string;
             }>;
@@ -11981,6 +12273,7 @@ export type ReturnContractGoodsResponses = {
                 firstName: string;
                 middleName: string | null;
                 phone: string | null;
+                whatsapp: string | null;
                 passportMasked: string | null;
                 /**
                  * Буква по договорам этого магазина и отметка «Не оформлять»
@@ -12049,6 +12342,7 @@ export type ReturnContractGoodsResponses = {
                 firstName: string;
                 middleName: string | null;
                 phone: string | null;
+                whatsapp: string | null;
                 relation: string | null;
                 status: string;
             }>;
@@ -12412,6 +12706,7 @@ export type GetContractReminderResponses = {
     200: {
         text: string;
         phone: string | null;
+        whatsapp: string | null;
         remindedToday: number;
         limit: number;
     };

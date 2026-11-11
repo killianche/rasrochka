@@ -6,16 +6,16 @@
 // payments.accept), ниже товары, график строками (опоздания: «с опозданием
 // 5 дн.», «Просрочка 12 дн.») и принятые платежи.
 //
-// Где показывается: вкладка «Договор» на экране «Принять» (apps/business/app/
-// accept/[id].tsx, переключатель под шапкой клиента — без перехода на второй
-// экран) и отдельный экран договора для тех, у кого нет приёма денег
-// (apps/business/app/contract/[id].tsx).
+// Где показывается: частями сразу на экране «Принять» (apps/business/app/
+// accept/[id].tsx: шапка, товар с датой покупки, «Осталось», форма, график —
+// без вкладок) и целиком (ContractBody) на отдельном экране договора для тех,
+// у кого нет приёма денег (apps/business/app/contract/[id].tsx).
 //
 // Только то, что даёт contracts.view всем ролям: паспорта, документов, PDF,
 // поручителей и журнала здесь нет — они в кабинете (clients.passportReveal,
 // contracts.documents).
 import { formatRub } from "@rasrochka/core";
-import { businessToday, type ClientLetter } from "@rasrochka/rules";
+import { businessToday, type ClientLetter, whatsappUrl } from "@rasrochka/rules";
 import { formatDateNear, formatPhoneE164, t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import {
@@ -69,6 +69,7 @@ export function ClientHead({
   const mark = c?.client.mark;
   const letter = mark?.letter as ClientLetter | undefined;
   const phone = c?.client.phone;
+  const whatsapp = c?.client.whatsapp;
   const word = mark?.stop ? t.clientMark.stop.spoken : letter ? t.clientMark.short[letter] : sub;
   return (
     <View
@@ -99,6 +100,14 @@ export function ClientHead({
           onPress={() => void Linking.openURL(`tel:${phone}`)}
         />
       ) : null}
+      {whatsapp ? (
+        <IconButton
+          tone="brand"
+          icon={icons.MessageCircle}
+          label={t.today.whatsappLabel(name)}
+          onPress={() => void Linking.openURL(whatsappUrl(whatsapp))}
+        />
+      ) : null}
     </View>
   );
 }
@@ -122,79 +131,119 @@ function heroFacts(c: Contract, today: string) {
 /** Тело договора без шапки клиента; `onAccept` — что делает «Принять». */
 export function ContractBody({ c, onAccept }: { c: Contract; onAccept: () => void }) {
   const canAccept = useCan("payments.accept");
+  return (
+    <View style={{ gap: space.lg }}>
+      <ContractHero c={c} />
+      {canAccept && c.status === "active" && c.remainingKop > 0 ? (
+        <Button title={P.accept.open} icon={icons.Wallet} onPress={onAccept} />
+      ) : null}
+      {c.items.length > 0 ? (
+        <View style={{ gap: space.md }}>
+          <SectionTitle title={K.goods} count={c.items.length} />
+          <ContractGoods c={c} />
+        </View>
+      ) : null}
+      <ContractHistory c={c} />
+    </View>
+  );
+}
+
+/**
+ * Герой «Осталось» с просрочкой, полосой и фактами «Следующий / Последний
+ * платёж»; у закрытого договора — ничего.
+ */
+export function ContractHero({ c }: { c: Contract }) {
+  if (c.status !== "active") return null;
   const today = businessToday();
   const year = today.slice(0, 4);
-  const active = c.status === "active";
-  const overdue = active && c.overdueKop > 0;
+  const overdue = c.overdueKop > 0;
   const facts = heroFacts(c, today);
   // Полоса — закрытая часть графика: оплачено и списано магазином (как у покупателя).
   const totalKop = c.schedule.reduce((s, r) => s + r.amountKop, 0);
   const paidKop = c.schedule.reduce((s, r) => s + r.paidKop, 0);
   const waivedKop = c.schedule.reduce((s, r) => s + r.waivedKop, 0);
   return (
+    <MoneyHero
+      label={K.heroRemaining}
+      kop={BigInt(c.remainingKop)}
+      {...(overdue
+        ? {
+            chip: (
+              <HeroChip
+                tone="danger"
+                icon={icons.TriangleAlert}
+                label={K.overduePill(rub(c.overdueKop))}
+                accessibilityLabel={`${K.overduePill(rub(c.overdueKop))}, ${t.today.overduePill(c.delinquency.overdueDays)}`}
+              />
+            ),
+          }
+        : {})}
+      {...(totalKop > 0
+        ? { progress: { paidKop: BigInt(paidKop + waivedKop), totalKop: BigInt(totalKop) } }
+        : {})}
+      sub={
+        <AppText variant="small" tone="onMaterialSecondary" numeric>
+          {K.heroPaid(rub(paidKop), rub(totalKop - waivedKop))}
+        </AppText>
+      }
+      footer={
+        <HeroFacts>
+          <HeroFact
+            label={K.heroNext}
+            amount={facts.next ? rub(facts.next.openKop) : null}
+            date={facts.next ? formatDateNear(facts.next.dueDate, year) : null}
+          />
+          <HeroFact
+            label={K.heroLast}
+            amount={facts.last ? rub(facts.last.amountKop) : null}
+            date={facts.last ? formatDateNear(facts.last.paidOn, year) : K.heroNoPayments}
+          />
+        </HeroFacts>
+      }
+    />
+  );
+}
+
+/**
+ * Что купил: строки товаров с ценой. `bought` — под первым товаром дата
+ * покупки («Куплено 3 октября») и значок сумки (экран «Принять»).
+ */
+export function ContractGoods({ c, bought = false }: { c: Contract; bought?: boolean }) {
+  if (c.items.length === 0) return null;
+  const year = businessToday().slice(0, 4);
+  const day = c.signedOn ?? (c.activatedAt ?? c.createdAt).slice(0, 10);
+  return (
+    <Card variant="list" testID="biz-contract-goods">
+      {c.items.map((item, i) => {
+        const sub =
+          bought && i === 0
+            ? [t.business.accept.bought(formatDateNear(day, year)), item.serial]
+                .filter(Boolean)
+                .join(" · ")
+            : item.serial;
+        return (
+          <ListRow
+            key={item.id}
+            title={item.qty > 1 ? `${item.name} × ${item.qty}` : item.name}
+            {...(sub ? { subtitle: sub } : {})}
+            {...(bought
+              ? { leading: <IconTile icon={icons.ShoppingBag} />, leadingWidth: size.avatar }
+              : {})}
+            trailing={rub(item.amountKop)}
+            separator={i > 0}
+          />
+        );
+      })}
+    </Card>
+  );
+}
+
+/** График строками (опоздания, просрочка) и принятые платежи. */
+export function ContractHistory({ c }: { c: Contract }) {
+  const today = businessToday();
+  const year = today.slice(0, 4);
+  return (
     <View style={{ gap: space.lg }}>
-      {active ? (
-        <MoneyHero
-          label={K.heroRemaining}
-          kop={BigInt(c.remainingKop)}
-          {...(overdue
-            ? {
-                chip: (
-                  <HeroChip
-                    tone="danger"
-                    icon={icons.TriangleAlert}
-                    label={K.overduePill(rub(c.overdueKop))}
-                    accessibilityLabel={`${K.overduePill(rub(c.overdueKop))}, ${t.today.overduePill(c.delinquency.overdueDays)}`}
-                  />
-                ),
-              }
-            : {})}
-          {...(totalKop > 0
-            ? { progress: { paidKop: BigInt(paidKop + waivedKop), totalKop: BigInt(totalKop) } }
-            : {})}
-          sub={
-            <AppText variant="small" tone="onMaterialSecondary" numeric>
-              {K.heroPaid(rub(paidKop), rub(totalKop - waivedKop))}
-            </AppText>
-          }
-          footer={
-            <HeroFacts>
-              <HeroFact
-                label={K.heroNext}
-                amount={facts.next ? rub(facts.next.openKop) : null}
-                date={facts.next ? formatDateNear(facts.next.dueDate, year) : null}
-              />
-              <HeroFact
-                label={K.heroLast}
-                amount={facts.last ? rub(facts.last.amountKop) : null}
-                date={facts.last ? formatDateNear(facts.last.paidOn, year) : K.heroNoPayments}
-              />
-            </HeroFacts>
-          }
-        />
-      ) : null}
-
-      {canAccept && active && c.remainingKop > 0 ? (
-        <Button title={P.accept.open} icon={icons.Wallet} onPress={onAccept} />
-      ) : null}
-
-      {c.items.length > 0 ? (
-        <View style={{ gap: space.md }}>
-          <SectionTitle title={K.goods} count={c.items.length} />
-          <Card variant="list">
-            {c.items.map((item, i) => (
-              <ListRow
-                key={item.id}
-                title={item.qty > 1 ? `${item.name} × ${item.qty}` : item.name}
-                {...(item.serial ? { subtitle: item.serial } : {})}
-                trailing={rub(item.amountKop)}
-                separator={i > 0}
-              />
-            ))}
-          </Card>
-        </View>
-      ) : null}
-
       {c.status === "cancelled" || c.schedule.length === 0 ? null : (
         <View style={{ gap: space.md }}>
           <SectionTitle title={t.native.schedule.title} count={c.schedule.length} />

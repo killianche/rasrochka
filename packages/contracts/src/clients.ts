@@ -8,6 +8,10 @@ const phone = z.string().min(1).max(32).meta({
   description: "Мобильный номер клиента в любой записи: +7 928 …, 8 928 …",
 });
 const name = z.string().trim().min(1).max(CLIENTS.nameMax);
+/** WhatsApp клиента (D-101): необязательный, мобильный РФ; пусто — нет. */
+const whatsapp = z.string().max(32).nullable().meta({
+  description: "Номер WhatsApp клиента в любой записи (+7 928 …, 8 928 …); null или пусто — нет",
+});
 const isoDate = z.iso.date();
 
 /** Паспорт РФ: серия — 4 цифры, номер — 6. Пробелы допускаются. */
@@ -35,6 +39,7 @@ export const clientCreateBodySchema = z.object({
   middleName: z.string().trim().max(CLIENTS.nameMax).nullish(),
   birthDate: isoDate.nullish(),
   phone,
+  whatsapp: whatsapp.optional(),
   passport: passportSchema.nullish(),
   address: z.string().trim().max(CLIENTS.addressMax).nullish(),
   note: z.string().trim().max(CLIENTS.noteMax).nullish(),
@@ -105,6 +110,8 @@ export const clientCardSchema = z.object({
   birthDate: isoDate.nullable(),
   address: z.string().nullable().meta({ description: "Только если клиента завёл этот магазин" }),
   note: z.string().nullable(),
+  /** WhatsApp, который вписал этот магазин (E.164), иначе null. */
+  whatsapp: z.string().nullable(),
   createdHere: z.boolean(),
   /** Наступившие платежи в этом магазине, от старых к новым (точки в карточке, цикл 10). */
   history: z.array(z.object({ dueDate: isoDate, lateDays: z.int().min(0), settled: z.boolean() })),
@@ -115,6 +122,8 @@ export const clientCreatedResponseSchema = z.object({ client: clientCardSchema }
 export const clientNoteBodySchema = z.object({
   note: z.string().trim().max(CLIENTS.noteMax).nullable(),
 });
+
+export const clientWhatsappBodySchema = z.object({ whatsapp });
 
 export const passportResponseSchema = z.object({
   series: z.string(),

@@ -153,6 +153,8 @@ export const contractCardSchema = z.object({
     id: z.uuid(),
     ...personName,
     phone: z.string().nullable(),
+    /** WhatsApp, который вписал магазин (D-101), иначе null. */
+    whatsapp: z.string().nullable(),
     passportMasked: z.string().nullable(),
     mark: clientMarkSchema,
   }),
@@ -209,6 +211,7 @@ export const contractCardSchema = z.object({
       personId: z.uuid(),
       ...personName,
       phone: z.string().nullable(),
+      whatsapp: z.string().nullable(),
       relation: z.string().nullable(),
       status: z.string(),
     }),

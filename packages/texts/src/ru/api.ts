@@ -210,6 +210,7 @@ export const api = {
   },
   persons: {
     phoneInvalid: `Нужен мобильный номер вида ${PHONE_FORMAT}`,
+    whatsappInvalid: `WhatsApp — мобильный номер вида ${PHONE_FORMAT}`,
     lookupLimit: "Лимит поиска людей на сегодня исчерпан. Он обновится в полночь по Москве",
   },
   files: {

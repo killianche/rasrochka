@@ -134,6 +134,8 @@ export const clientContractCardSchema = clientContractRowSchema.extend({
     name: z.string(),
     address: z.string().nullable(),
     phone: z.string().nullable(),
+    /** WhatsApp магазина (D-101), иначе null. */
+    whatsapp: z.string().nullable(),
   }),
   items: z.array(z.object({ name: z.string(), qty: z.int(), amountKop: kop })),
   schedule: z.array(

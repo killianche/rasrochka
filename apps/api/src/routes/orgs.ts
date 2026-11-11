@@ -2,13 +2,20 @@
 // Магазин создаёт функция базы register_org: у orgs нет политики INSERT, и
 // прямой insert под ролью API так и остаётся запрещён.
 
-import { orgRegisterBodySchema, orgRegisterResponseSchema } from "@rasrochka/contracts";
+import {
+  orgContactsSchema,
+  orgRegisterBodySchema,
+  orgRegisterResponseSchema,
+  orgWhatsappBodySchema,
+} from "@rasrochka/contracts";
 import { t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { authOf } from "../auth/authenticate";
 import { normalizePhone } from "../auth/phone";
+import { whatsappOf } from "../clients/whatsapp";
+import type { DbTx } from "../db/client";
 import { sqlState } from "../db/sql-state";
 import { ApiError, errorResponseSchema } from "../http/errors";
 import { BEARER } from "./auth";
@@ -20,6 +27,16 @@ const BLOCKED_OWNER = "RS403";
 const BLOCKED_INN = "RS406";
 /** SQLSTATE из register_org: неверное поле (invalid_parameter_value). */
 const INVALID_FIELD = "22023";
+
+/** Контакты своего магазина (RLS orgs_member_read: только свой). */
+async function contacts(tx: DbTx) {
+  const { rows } = await tx.execute<{ phone: string | null; whatsapp: string | null }>(
+    sql`select o.phone, o.whatsapp from public.orgs o where o.id = public.app_org()`,
+  );
+  const row = rows[0];
+  if (row === undefined) throw new ApiError(404, "org.not_found", t.api.org.notFound);
+  return { phone: row.phone, whatsapp: row.whatsapp };
+}
 
 export const orgRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandler }> = async (
   app,
@@ -98,6 +115,52 @@ export const orgRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandl
 
       reply.code(201);
       return { org: { id: orgId, name: body.name, kind: body.kind, status: "pending" as const } };
+    },
+  );
+
+  // WhatsApp магазина (D-101): покупатель видит кнопку рядом со «Позвонить».
+  app.get(
+    "/org/contacts",
+    {
+      config: { action: "org.contacts" },
+      schema: {
+        operationId: "getOrgContacts",
+        tags: ["orgs"],
+        summary: "Телефон и WhatsApp магазина, которые видят покупатели (владелец)",
+        security: BEARER,
+        response: { 200: orgContactsSchema, 401: errorResponseSchema, 403: errorResponseSchema },
+      },
+    },
+    async (request) => request.withRls(contacts),
+  );
+
+  app.put(
+    "/org/contacts/whatsapp",
+    {
+      config: { action: "org.contacts" },
+      schema: {
+        operationId: "setOrgWhatsapp",
+        tags: ["orgs"],
+        summary: "WhatsApp магазина для покупателей; пусто — убрать",
+        security: BEARER,
+        body: orgWhatsappBodySchema,
+        response: {
+          200: orgContactsSchema,
+          400: errorResponseSchema,
+          401: errorResponseSchema,
+          403: errorResponseSchema,
+        },
+      },
+    },
+    async (request) => {
+      const whatsapp = whatsappOf(request.body.whatsapp);
+      return request.withRls(async (tx) => {
+        // Политика orgs_business_update: только свой магазин; право — config.action.
+        await tx.execute(
+          sql`update public.orgs set whatsapp = ${whatsapp} where id = public.app_org()`,
+        );
+        return contacts(tx);
+      });
     },
   );
 };

@@ -492,6 +492,8 @@ async function seedStore(store: Store, db: pg.Client) {
     bare,
   );
   const token = await asOrg(bare, org.id);
+  // WhatsApp магазина (D-101) — тот же номер: покупатель видит кнопку рядом со звонком.
+  await call("PUT", "/org/contacts/whatsapp", { whatsapp: store.phone }, token);
   const tariffIds = await createTariffs(token, store.tariffs);
   console.log(`  условий: ${Object.keys(tariffIds).length}`);
 
@@ -571,6 +573,8 @@ interface ClientSeed {
   passport?: { series: string; number: string };
   address?: string;
   note?: string;
+  /** WhatsApp (D-101): у части клиентов — кнопка рядом со звонком. */
+  whatsapp?: string;
 }
 
 const CLIENTS_ELECTRO: ClientSeed[] = [
@@ -583,6 +587,7 @@ const CLIENTS_ELECTRO: ClientSeed[] = [
     passport: DEMO_BUYERS.kotiev.passport,
     address: "Назрань, ул. Выдуманная, 1",
     note: "Платит наличными по пятницам",
+    whatsapp: DEMO_BUYERS.kotiev.phone,
   },
   {
     lastName: DEMO_BUYERS.evloeva.lastName,
@@ -596,6 +601,7 @@ const CLIENTS_ELECTRO: ClientSeed[] = [
     lastName: "Галаев",
     firstName: "Руслан",
     phone: "+79380000103",
+    whatsapp: "+79380000193",
     passport: { series: "0000", number: "100103" },
   },
   {
@@ -638,7 +644,7 @@ const CLIENTS_FURNITURE: ClientSeed[] = [
     passport: DEMO_BUYERS.barakhoev.passport,
     address: "Магас, ул. Придуманная, 7",
   },
-  { lastName: "Хамхоева", firstName: "Мадина", phone: "+79380000202" },
+  { lastName: "Хамхоева", firstName: "Мадина", phone: "+79380000202", whatsapp: "+79380000202" },
 ];
 
 const CLIENTS_HOME: ClientSeed[] = [
@@ -658,6 +664,7 @@ const OVERDUE_CLIENT: ClientSeed = {
   lastName: "Цечоев",
   firstName: "Беслан",
   phone: "+79380000106",
+  whatsapp: "+79380000106",
   passport: { series: "0000", number: "100106" },
   note: "Старый договор из тетради — платёж просрочен",
 };

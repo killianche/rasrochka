@@ -21,6 +21,7 @@ import {
   type PassportFull,
   revealPassport,
   saveClientNote,
+  saveClientWhatsapp,
 } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { HistoryDots } from "@/components/charts/history-dots";
@@ -47,8 +48,11 @@ import {
 import { Label } from "@/components/ui/label";
 import { List } from "@/components/ui/list-row";
 import { HeroChip, HeroFact, MoneyHero } from "@/components/ui/money-hero";
+import { WhatsAppButton } from "@/components/whatsapp-button";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
+import { PhoneField } from "@/features/auth/phone-field";
 import { ContractRow } from "@/features/contracts/contract-row";
+import { isMobileNational, parsePhoneInput, toE164 } from "@/lib/phone";
 import { ClientDocumentsBlock } from "./client-documents";
 import { fullName } from "./client-form";
 import { MarkBlock, StopMenu, StopPlate } from "./client-stop";
@@ -129,6 +133,7 @@ export function ClientCardPage({ id }: { id: string }) {
             </a>
           </IconButton>
         ) : null}
+        <WhatsAppButton phone={c.whatsapp} label={t.today.whatsappLabel(fullName(c))} />
       </header>
 
       <StopPlate client={c} />
@@ -192,6 +197,7 @@ export function ClientCardPage({ id }: { id: string }) {
           <PassportFact id={c.id} masked={c.passportMasked} own={c.createdHere} />
         </dl>
         <ClientDocumentsBlock personId={c.id} />
+        <WhatsappBlock id={c.id} whatsapp={c.whatsapp} phone={c.phone} />
         <NoteBlock id={c.id} note={c.note} />
       </Details>
     </div>
@@ -264,6 +270,76 @@ function PassportFact({ id, masked, own }: { id: string; masked: string | null; 
         )}
       </span>
     </Fact>
+  );
+}
+
+/** WhatsApp клиента (D-101): необязательный номер; пусто — кнопки WhatsApp нет. */
+function WhatsappBlock({
+  id,
+  whatsapp,
+  phone,
+}: {
+  id: string;
+  whatsapp: string | null;
+  phone: string | null;
+}) {
+  const canEdit = useCan("clients.edit");
+  const queryClient = useQueryClient();
+  const [national, setNational] = useState(whatsapp ? parsePhoneInput(whatsapp) : "");
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const save = useMutation({
+    mutationFn: () => saveClientWhatsapp(id, national === "" ? null : toE164(national)),
+    onSuccess: (card) => {
+      queryClient.setQueryData(clientQueryOptions(id).queryKey, card);
+      setSaved(true);
+    },
+  });
+  if (!canEdit) return null;
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    setSaved(false);
+    if (national !== "" && !isMobileNational(national)) {
+      setError(national.length < 10 ? t.auth.phone.incomplete : t.auth.phone.notMobile);
+      return;
+    }
+    setError(null);
+    save.mutate();
+  };
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-sm" noValidate>
+      <Label htmlFor="client-whatsapp" className="text-heading">
+        {t.clients.card.whatsapp}
+      </Label>
+      <PhoneField
+        id="client-whatsapp"
+        name="whatsapp"
+        autoComplete="off"
+        value={national}
+        onValueChange={(v) => {
+          setNational(v);
+          setSaved(false);
+        }}
+        aria-invalid={error ? true : undefined}
+        aria-describedby="client-whatsapp-message"
+      />
+      <FieldMessage
+        id="client-whatsapp-message"
+        {...(error ? { error } : saved ? { hint: t.clients.card.whatsappSaved } : {})}
+      />
+      {save.isError ? <FormAlert>{failureText(save.error, 0)}</FormAlert> : null}
+      <div className="flex flex-wrap items-center gap-sm">
+        <Button type="submit" variant="soft" disabled={save.isPending}>
+          {save.isPending ? <Spinner /> : null}
+          {t.clients.card.whatsappSave}
+        </Button>
+        {phone && national === "" ? (
+          <Button type="button" variant="link" onClick={() => setNational(parsePhoneInput(phone))}>
+            {t.clients.form.samePhone}
+          </Button>
+        ) : null}
+      </div>
+    </form>
   );
 }
 

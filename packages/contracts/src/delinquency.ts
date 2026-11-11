@@ -55,6 +55,8 @@ export const delinquencyMarkSchema = z.enum(DELINQUENCY_MARKS);
 export const reminderSchema = z.object({
   text: z.string(),
   phone: z.string().nullable(),
+  /** WhatsApp клиента у этого магазина (D-101) — для кнопки WhatsApp; нет — `phone`. */
+  whatsapp: z.string().nullable(),
   remindedToday: z.int().min(0),
   /** Предел за день (REMINDERS.perContractDay). */
   limit: z.int().min(1),

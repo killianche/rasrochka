@@ -4,12 +4,12 @@
 // сверху одна строка с магазином, разделы — нижней панелью (три готовых +
 // «Ещё»), тема и выход — в «Ещё». Заголовок раздела виден сразу под шапкой.
 import { formatRub } from "@rasrochka/core";
-import type { OrgAction } from "@rasrochka/rules";
+import { ACTION_ICON, type OrgAction } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
-import { can } from "@/access/can";
+import { can, useCan } from "@/access/can";
 import { isInSection, type Section, sectionById, visibleSections } from "@/access/sections";
 import { signOut, todayQueryOptions } from "@/api/adapter";
 import { SectionGlyph } from "@/components/section-glyph";
@@ -25,6 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Icon } from "@/components/ui/icon";
 import { iconButtonClass } from "@/components/ui/icon-button";
 import {
   Ellipsis,
@@ -48,6 +49,7 @@ import { cn } from "@/lib/utils";
 import { useWideScreen } from "@/lib/wide-screen";
 import { useMe } from "./me-context";
 import { OrgSwitcher } from "./org-switcher";
+import { StoreWhatsappSheet } from "./store-whatsapp";
 
 // Редизайн 10.11.2026 (§4): меню легче содержимого. ПК — знак и название
 // магазина, разделы (активный — белая «таблетка» с тенью и иконкой brand),
@@ -94,28 +96,40 @@ const THEMES: ReadonlyArray<{ value: ThemePreference; label: string }> = [
 /** Меню пользователя: тема и выход (вместо переключателя на виду). */
 function UserMenu({ trigger }: { trigger: React.ReactNode }) {
   const theme = useThemePreference();
+  // WhatsApp магазина (D-101) — владельцу: одно поле в листе.
+  const canContacts = useCan("org.contacts");
+  const [whatsapp, setWhatsapp] = useState(false);
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuLabel>{t.common.theme}</DropdownMenuLabel>
-        <DropdownMenuRadioGroup
-          value={theme}
-          onValueChange={(v) => setThemePreference(v as ThemePreference)}
-        >
-          {THEMES.map((o) => (
-            <DropdownMenuRadioItem key={o.value} value={o.value}>
-              {o.label}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => void signOut()}>
-          <LogOut className="size-icon-md" aria-hidden="true" />
-          {t.common.logout}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuLabel>{t.common.theme}</DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            value={theme}
+            onValueChange={(v) => setThemePreference(v as ThemePreference)}
+          >
+            {THEMES.map((o) => (
+              <DropdownMenuRadioItem key={o.value} value={o.value}>
+                {o.label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+          <DropdownMenuSeparator />
+          {canContacts ? (
+            <DropdownMenuItem onSelect={() => setWhatsapp(true)}>
+              <Icon name={ACTION_ICON.whatsapp} size="md" />
+              {t.org.whatsapp.menu}
+            </DropdownMenuItem>
+          ) : null}
+          <DropdownMenuItem onSelect={() => void signOut()}>
+            <LogOut className="size-icon-md" aria-hidden="true" />
+            {t.common.logout}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {whatsapp ? <StoreWhatsappSheet onClose={() => setWhatsapp(false)} /> : null}
+    </>
   );
 }
 

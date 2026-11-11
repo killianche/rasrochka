@@ -116,7 +116,13 @@ function ReminderBody({
   onLog,
   onClose,
 }: {
-  reminder: { text: string; phone: string | null; remindedToday: number; limit: number } | null;
+  reminder: {
+    text: string;
+    phone: string | null;
+    whatsapp?: string | null;
+    remindedToday: number;
+    limit: number;
+  } | null;
   error: unknown;
   logged: number | null;
   logError: unknown;
@@ -141,6 +147,8 @@ function ReminderBody({
     );
   }
   const phone = reminder.phone;
+  // WhatsApp — на отдельный номер, если магазин его указал (D-101); SMS — на телефон.
+  const wa = reminder.whatsapp ?? phone;
   return (
     <div className="flex flex-col gap-lg">
       <p className="text-small text-mute">{R.hint}</p>
@@ -165,28 +173,27 @@ function ReminderBody({
         >
           {R.copy}
         </Button>
+        {wa ? (
+          <a
+            href={`https://wa.me/${waPhone(wa)}?text=${encodeURIComponent(reminder.text)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => onLog("whatsapp")}
+            className={buttonVariants({ variant: "soft" })}
+          >
+            {R.whatsapp}
+          </a>
+        ) : null}
         {phone ? (
-          <>
-            <a
-              href={`https://wa.me/${waPhone(phone)}?text=${encodeURIComponent(reminder.text)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => onLog("whatsapp")}
-              className={buttonVariants({ variant: "soft" })}
-            >
-              {R.whatsapp}
-            </a>
-            <a
-              href={`sms:${phone}?&body=${encodeURIComponent(reminder.text)}`}
-              onClick={() => onLog("sms")}
-              className={buttonVariants({ variant: "soft" })}
-            >
-              {R.sms}
-            </a>
-          </>
-        ) : (
-          <p className="text-small text-mute">{R.noPhone}</p>
-        )}
+          <a
+            href={`sms:${phone}?&body=${encodeURIComponent(reminder.text)}`}
+            onClick={() => onLog("sms")}
+            className={buttonVariants({ variant: "soft" })}
+          >
+            {R.sms}
+          </a>
+        ) : null}
+        {wa || phone ? null : <p className="text-small text-mute">{R.noPhone}</p>}
       </div>
     </div>
   );

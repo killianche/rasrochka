@@ -144,6 +144,8 @@ export const buyer = {
     store: "Магазин",
     call: "Позвонить",
     callLabel: (store: string) => `Позвонить в магазин ${store}`,
+    whatsapp: "WhatsApp",
+    whatsappLabel: (store: string) => `WhatsApp магазина ${store}`,
     items: "Товары",
     /** «Samsung Galaxy A55 · 1 шт.» */
     itemQty: (qty: number) => `${qty} шт.`,
@@ -206,6 +208,8 @@ export const buyer = {
       hours: "Часы работы",
       call: "Позвонить",
       callLabel: (store: string) => `Позвонить в магазин ${store}`,
+      whatsapp: "WhatsApp",
+      whatsappLabel: (store: string) => `WhatsApp магазина ${store}`,
       /** Галерея: «Фото 2 из 5». */
       photoOf: (n: number, total: number) => `Фото ${n} из ${total}`,
     },

@@ -107,6 +107,7 @@ export const reminderRoutes: FastifyPluginAsyncZod<{
             return {
               text: c.overdueKop > 0 ? T.overdue(parts) : T.due(parts),
               phone: c.client.phone,
+              whatsapp: c.client.whatsapp ?? null,
               remindedToday: Number(rows[0]?.n ?? 0),
               limit: REMINDERS.perContractDay,
             };

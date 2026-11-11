@@ -61,6 +61,18 @@ export const orgRegisterResponseSchema = z.object({
   }),
 });
 
+/** Контакты магазина для покупателей (D-101): телефон из регистрации и WhatsApp. */
+export const orgContactsSchema = z.object({
+  phone: z.string().nullable(),
+  whatsapp: z.string().nullable(),
+});
+
+export const orgWhatsappBodySchema = z.object({
+  whatsapp: z.string().max(32).nullable().meta({
+    description: "Номер WhatsApp магазина в любой записи (+7 928 …); null или пусто — убрать",
+  }),
+});
+
 export type OrgRegisterBody = z.infer<typeof orgRegisterBodySchema>;
 export type OrgRegisterResponse = z.infer<typeof orgRegisterResponseSchema>;
 

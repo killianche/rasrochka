@@ -7137,13 +7137,20 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "whatsapp": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
                         "id",
                         "name",
                         "address",
-                        "phone"
+                        "phone",
+                        "whatsapp"
                       ],
                       "additionalProperties": false
                     },
@@ -9786,6 +9793,12 @@
                             "null"
                           ]
                         },
+                        "whatsapp": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "hours": {
                           "type": [
                             "string",
@@ -9797,6 +9810,7 @@
                         "name",
                         "address",
                         "phone",
+                        "whatsapp",
                         "hours"
                       ],
                       "additionalProperties": false
@@ -12383,6 +12397,288 @@
         }
       }
     },
+    "/v1/org/contacts": {
+      "get": {
+        "operationId": "getOrgContacts",
+        "summary": "Телефон и WhatsApp магазина, которые видят покупатели (владелец)",
+        "tags": [
+          "orgs"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "phone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "whatsapp": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "phone",
+                    "whatsapp"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/org/contacts/whatsapp": {
+      "put": {
+        "operationId": "setOrgWhatsapp",
+        "summary": "WhatsApp магазина для покупателей; пусто — убрать",
+        "tags": [
+          "orgs"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "whatsapp": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 32
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Номер WhatsApp магазина в любой записи (+7 928 …); null или пусто — убрать"
+                  }
+                },
+                "required": [
+                  "whatsapp"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "phone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "whatsapp": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "phone",
+                    "whatsapp"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/org/persons/lookup": {
       "post": {
         "operationId": "lookupPerson",
@@ -13220,6 +13516,18 @@
                     "maxLength": 32,
                     "description": "Мобильный номер клиента в любой записи: +7 928 …, 8 928 …"
                   },
+                  "whatsapp": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 32
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Номер WhatsApp клиента в любой записи (+7 928 …, 8 928 …); null или пусто — нет"
+                  },
                   "passport": {
                     "anyOf": [
                       {
@@ -13518,6 +13826,12 @@
                             "null"
                           ]
                         },
+                        "whatsapp": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "createdHere": {
                           "type": "boolean"
                         },
@@ -13562,6 +13876,7 @@
                         "birthDate",
                         "address",
                         "note",
+                        "whatsapp",
                         "createdHere",
                         "history"
                       ],
@@ -14071,6 +14386,12 @@
                             "null"
                           ]
                         },
+                        "whatsapp": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "createdHere": {
                           "type": "boolean"
                         },
@@ -14115,6 +14436,7 @@
                         "birthDate",
                         "address",
                         "note",
+                        "whatsapp",
                         "createdHere",
                         "history"
                       ],
@@ -14589,6 +14911,12 @@
                         "null"
                       ]
                     },
+                    "whatsapp": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdHere": {
                       "type": "boolean"
                     },
@@ -14633,6 +14961,7 @@
                     "birthDate",
                     "address",
                     "note",
+                    "whatsapp",
                     "createdHere",
                     "history"
                   ],
@@ -15125,6 +15454,12 @@
                         "null"
                       ]
                     },
+                    "whatsapp": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdHere": {
                       "type": "boolean"
                     },
@@ -15169,6 +15504,7 @@
                     "birthDate",
                     "address",
                     "note",
+                    "whatsapp",
                     "createdHere",
                     "history"
                   ],
@@ -15673,6 +16009,12 @@
                         "null"
                       ]
                     },
+                    "whatsapp": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdHere": {
                       "type": "boolean"
                     },
@@ -15717,6 +16059,7 @@
                     "birthDate",
                     "address",
                     "note",
+                    "whatsapp",
                     "createdHere",
                     "history"
                   ],
@@ -16183,6 +16526,12 @@
                         "null"
                       ]
                     },
+                    "whatsapp": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdHere": {
                       "type": "boolean"
                     },
@@ -16227,6 +16576,553 @@
                     "birthDate",
                     "address",
                     "note",
+                    "whatsapp",
+                    "createdHere",
+                    "history"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/org/clients/{personId}/whatsapp": {
+      "put": {
+        "operationId": "setClientWhatsapp",
+        "summary": "WhatsApp клиента — кнопка рядом со звонком; пусто — убрать",
+        "tags": [
+          "clients"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "whatsapp": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 32
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Номер WhatsApp клиента в любой записи (+7 928 …, 8 928 …); null или пусто — нет"
+                  }
+                },
+                "required": [
+                  "whatsapp"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "personId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "lastName": {
+                      "type": "string"
+                    },
+                    "firstName": {
+                      "type": "string"
+                    },
+                    "middleName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "phone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "passportMasked": {
+                      "description": "«•••• ••3456» или null — паспорта нет",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "mark": {
+                      "type": "object",
+                      "properties": {
+                        "letter": {
+                          "type": "string",
+                          "enum": [
+                            "A",
+                            "B",
+                            "V",
+                            "N"
+                          ],
+                          "description": "A — легко, B — бывают задержки, V — тяжело, N — истории ещё нет"
+                        },
+                        "reasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "stop": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "unpaid",
+                                    "fraud",
+                                    "documents",
+                                    "conduct",
+                                    "other"
+                                  ]
+                                },
+                                "comment": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "setAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                },
+                                "setByName": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "reason",
+                                "comment",
+                                "setAt",
+                                "setByName"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "letter",
+                        "reasons",
+                        "stop"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Буква по договорам этого магазина и отметка «Не оформлять»"
+                    },
+                    "debt": {
+                      "type": "object",
+                      "properties": {
+                        "remainingKop": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "overdueKop": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "overdueDays": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "activeContracts": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "next": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "date": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                },
+                                "amountKop": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "date",
+                                "amountKop"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "remainingKop",
+                        "overdueKop",
+                        "overdueDays",
+                        "activeContracts",
+                        "next"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "birthDate": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "address": {
+                      "description": "Только если клиента завёл этот магазин",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "note": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "whatsapp": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "createdHere": {
+                      "type": "boolean"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dueDate": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "lateDays": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "settled": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "dueDate",
+                          "lateDays",
+                          "settled"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "lastName",
+                    "firstName",
+                    "middleName",
+                    "phone",
+                    "passportMasked",
+                    "createdAt",
+                    "mark",
+                    "debt",
+                    "birthDate",
+                    "address",
+                    "note",
+                    "whatsapp",
                     "createdHere",
                     "history"
                   ],
@@ -22994,6 +23890,12 @@
                             "null"
                           ]
                         },
+                        "whatsapp": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "passportMasked": {
                           "type": [
                             "string",
@@ -23081,6 +23983,7 @@
                         "firstName",
                         "middleName",
                         "phone",
+                        "whatsapp",
                         "passportMasked",
                         "mark"
                       ],
@@ -23414,6 +24317,12 @@
                               "null"
                             ]
                           },
+                          "whatsapp": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "relation": {
                             "type": [
                               "string",
@@ -23430,6 +24339,7 @@
                           "firstName",
                           "middleName",
                           "phone",
+                          "whatsapp",
                           "relation",
                           "status"
                         ],
@@ -24230,6 +25140,12 @@
                             "null"
                           ]
                         },
+                        "whatsapp": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "passportMasked": {
                           "type": [
                             "string",
@@ -24317,6 +25233,7 @@
                         "firstName",
                         "middleName",
                         "phone",
+                        "whatsapp",
                         "passportMasked",
                         "mark"
                       ],
@@ -24650,6 +25567,12 @@
                               "null"
                             ]
                           },
+                          "whatsapp": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "relation": {
                             "type": [
                               "string",
@@ -24666,6 +25589,7 @@
                           "firstName",
                           "middleName",
                           "phone",
+                          "whatsapp",
                           "relation",
                           "status"
                         ],
@@ -25587,6 +26511,12 @@
                             "null"
                           ]
                         },
+                        "whatsapp": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "passportMasked": {
                           "type": [
                             "string",
@@ -25674,6 +26604,7 @@
                         "firstName",
                         "middleName",
                         "phone",
+                        "whatsapp",
                         "passportMasked",
                         "mark"
                       ],
@@ -26007,6 +26938,12 @@
                               "null"
                             ]
                           },
+                          "whatsapp": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "relation": {
                             "type": [
                               "string",
@@ -26023,6 +26960,7 @@
                           "firstName",
                           "middleName",
                           "phone",
+                          "whatsapp",
                           "relation",
                           "status"
                         ],
@@ -26856,6 +27794,12 @@
                             "null"
                           ]
                         },
+                        "whatsapp": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "passportMasked": {
                           "type": [
                             "string",
@@ -26943,6 +27887,7 @@
                         "firstName",
                         "middleName",
                         "phone",
+                        "whatsapp",
                         "passportMasked",
                         "mark"
                       ],
@@ -27276,6 +28221,12 @@
                               "null"
                             ]
                           },
+                          "whatsapp": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "relation": {
                             "type": [
                               "string",
@@ -27292,6 +28243,7 @@
                           "firstName",
                           "middleName",
                           "phone",
+                          "whatsapp",
                           "relation",
                           "status"
                         ],
@@ -28100,6 +29052,12 @@
                             "null"
                           ]
                         },
+                        "whatsapp": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "passportMasked": {
                           "type": [
                             "string",
@@ -28187,6 +29145,7 @@
                         "firstName",
                         "middleName",
                         "phone",
+                        "whatsapp",
                         "passportMasked",
                         "mark"
                       ],
@@ -28520,6 +29479,12 @@
                               "null"
                             ]
                           },
+                          "whatsapp": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "relation": {
                             "type": [
                               "string",
@@ -28536,6 +29501,7 @@
                           "firstName",
                           "middleName",
                           "phone",
+                          "whatsapp",
                           "relation",
                           "status"
                         ],
@@ -29336,6 +30302,12 @@
                             "null"
                           ]
                         },
+                        "whatsapp": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "passportMasked": {
                           "type": [
                             "string",
@@ -29423,6 +30395,7 @@
                         "firstName",
                         "middleName",
                         "phone",
+                        "whatsapp",
                         "passportMasked",
                         "mark"
                       ],
@@ -29756,6 +30729,12 @@
                               "null"
                             ]
                           },
+                          "whatsapp": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "relation": {
                             "type": [
                               "string",
@@ -29772,6 +30751,7 @@
                           "firstName",
                           "middleName",
                           "phone",
+                          "whatsapp",
                           "relation",
                           "status"
                         ],
@@ -30572,6 +31552,12 @@
                             "null"
                           ]
                         },
+                        "whatsapp": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "passportMasked": {
                           "type": [
                             "string",
@@ -30659,6 +31645,7 @@
                         "firstName",
                         "middleName",
                         "phone",
+                        "whatsapp",
                         "passportMasked",
                         "mark"
                       ],
@@ -30992,6 +31979,12 @@
                               "null"
                             ]
                           },
+                          "whatsapp": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "relation": {
                             "type": [
                               "string",
@@ -31008,6 +32001,7 @@
                           "firstName",
                           "middleName",
                           "phone",
+                          "whatsapp",
                           "relation",
                           "status"
                         ],
@@ -32275,6 +33269,12 @@
                             "null"
                           ]
                         },
+                        "whatsapp": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "passportMasked": {
                           "type": [
                             "string",
@@ -32362,6 +33362,7 @@
                         "firstName",
                         "middleName",
                         "phone",
+                        "whatsapp",
                         "passportMasked",
                         "mark"
                       ],
@@ -32695,6 +33696,12 @@
                               "null"
                             ]
                           },
+                          "whatsapp": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "relation": {
                             "type": [
                               "string",
@@ -32711,6 +33718,7 @@
                           "firstName",
                           "middleName",
                           "phone",
+                          "whatsapp",
                           "relation",
                           "status"
                         ],
@@ -33560,6 +34568,12 @@
                             "null"
                           ]
                         },
+                        "whatsapp": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "passportMasked": {
                           "type": [
                             "string",
@@ -33647,6 +34661,7 @@
                         "firstName",
                         "middleName",
                         "phone",
+                        "whatsapp",
                         "passportMasked",
                         "mark"
                       ],
@@ -33980,6 +34995,12 @@
                               "null"
                             ]
                           },
+                          "whatsapp": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "relation": {
                             "type": [
                               "string",
@@ -33996,6 +35017,7 @@
                           "firstName",
                           "middleName",
                           "phone",
+                          "whatsapp",
                           "relation",
                           "status"
                         ],
@@ -34823,6 +35845,12 @@
                             "null"
                           ]
                         },
+                        "whatsapp": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "passportMasked": {
                           "type": [
                             "string",
@@ -34910,6 +35938,7 @@
                         "firstName",
                         "middleName",
                         "phone",
+                        "whatsapp",
                         "passportMasked",
                         "mark"
                       ],
@@ -35243,6 +36272,12 @@
                               "null"
                             ]
                           },
+                          "whatsapp": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "relation": {
                             "type": [
                               "string",
@@ -35259,6 +36294,7 @@
                           "firstName",
                           "middleName",
                           "phone",
+                          "whatsapp",
                           "relation",
                           "status"
                         ],
@@ -36079,6 +37115,12 @@
                             "null"
                           ]
                         },
+                        "whatsapp": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "passportMasked": {
                           "type": [
                             "string",
@@ -36166,6 +37208,7 @@
                         "firstName",
                         "middleName",
                         "phone",
+                        "whatsapp",
                         "passportMasked",
                         "mark"
                       ],
@@ -36499,6 +37542,12 @@
                               "null"
                             ]
                           },
+                          "whatsapp": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "relation": {
                             "type": [
                               "string",
@@ -36515,6 +37564,7 @@
                           "firstName",
                           "middleName",
                           "phone",
+                          "whatsapp",
                           "relation",
                           "status"
                         ],
@@ -40839,6 +41889,12 @@
                                   "null"
                                 ]
                               },
+                              "whatsapp": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
                               "mark": {
                                 "type": "object",
                                 "properties": {
@@ -40919,6 +41975,7 @@
                               "lastName",
                               "firstName",
                               "phone",
+                              "whatsapp",
                               "mark"
                             ],
                             "additionalProperties": false
@@ -41047,6 +42104,12 @@
                                   "null"
                                 ]
                               },
+                              "whatsapp": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
                               "mark": {
                                 "type": "object",
                                 "properties": {
@@ -41127,6 +42190,7 @@
                               "lastName",
                               "firstName",
                               "phone",
+                              "whatsapp",
                               "mark"
                             ],
                             "additionalProperties": false
@@ -41364,12 +42428,19 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "whatsapp": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
                               }
                             },
                             "required": [
                               "lastName",
                               "firstName",
-                              "phone"
+                              "phone",
+                              "whatsapp"
                             ],
                             "additionalProperties": false
                           },
@@ -44457,6 +45528,12 @@
                                 "null"
                               ]
                             },
+                            "whatsapp": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "passportMasked": {
                               "type": [
                                 "string",
@@ -44544,6 +45621,7 @@
                             "firstName",
                             "middleName",
                             "phone",
+                            "whatsapp",
                             "passportMasked",
                             "mark"
                           ],
@@ -44877,6 +45955,12 @@
                                   "null"
                                 ]
                               },
+                              "whatsapp": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
                               "relation": {
                                 "type": [
                                   "string",
@@ -44893,6 +45977,7 @@
                               "firstName",
                               "middleName",
                               "phone",
+                              "whatsapp",
                               "relation",
                               "status"
                             ],
@@ -45746,6 +46831,12 @@
                                 "null"
                               ]
                             },
+                            "whatsapp": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "passportMasked": {
                               "type": [
                                 "string",
@@ -45833,6 +46924,7 @@
                             "firstName",
                             "middleName",
                             "phone",
+                            "whatsapp",
                             "passportMasked",
                             "mark"
                           ],
@@ -46166,6 +47258,12 @@
                                   "null"
                                 ]
                               },
+                              "whatsapp": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
                               "relation": {
                                 "type": [
                                   "string",
@@ -46182,6 +47280,7 @@
                               "firstName",
                               "middleName",
                               "phone",
+                              "whatsapp",
                               "relation",
                               "status"
                             ],
@@ -47078,6 +48177,12 @@
                                 "null"
                               ]
                             },
+                            "whatsapp": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "passportMasked": {
                               "type": [
                                 "string",
@@ -47165,6 +48270,7 @@
                             "firstName",
                             "middleName",
                             "phone",
+                            "whatsapp",
                             "passportMasked",
                             "mark"
                           ],
@@ -47498,6 +48604,12 @@
                                   "null"
                                 ]
                               },
+                              "whatsapp": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
                               "relation": {
                                 "type": [
                                   "string",
@@ -47514,6 +48626,7 @@
                               "firstName",
                               "middleName",
                               "phone",
+                              "whatsapp",
                               "relation",
                               "status"
                             ],
@@ -48927,6 +50040,12 @@
                         "null"
                       ]
                     },
+                    "whatsapp": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "remindedToday": {
                       "type": "integer",
                       "minimum": 0,
@@ -48941,6 +50060,7 @@
                   "required": [
                     "text",
                     "phone",
+                    "whatsapp",
                     "remindedToday",
                     "limit"
                   ],

@@ -157,6 +157,9 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "POST /v1/me/legal": { guard: "session" },
   "POST /v1/me/devices": { guard: "session" },
   "POST /v1/orgs": { guard: "session", note: "регистрация своего магазина" },
+  // WhatsApp магазина (D-101): только свой магазин (app_org), владелец.
+  "GET /v1/org/contacts": { guard: "org" },
+  "PUT /v1/org/contacts/whatsapp": { guard: "org", body: { whatsapp: "+79280009998" } },
   "POST /v1/auth/switch-org": { guard: "session", body: { orgId: "@orgA" } },
   "POST /v1/auth/second-step": { guard: "session", note: "только у кого выпущен TOTP" },
   "GET /v1/auth/second-step/demo-code": {
@@ -268,6 +271,12 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     body: { note: "чужая заметка" },
   },
   "POST /v1/org/clients/{personId}/passport": { guard: "org", params: { personId: "personA" } },
+  // WhatsApp клиента (D-101): только свой клиент.
+  "PUT /v1/org/clients/{personId}/whatsapp": {
+    guard: "org",
+    params: { personId: "personA" },
+    body: { whatsapp: "+79280009999" },
+  },
   // «Не оформлять» (цикл 10, D-091): только свой клиент.
   "PUT /v1/org/clients/{personId}/stop": {
     guard: "org",

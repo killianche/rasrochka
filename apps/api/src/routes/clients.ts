@@ -13,6 +13,7 @@ import {
   clientListResponseSchema,
   clientNoteBodySchema,
   clientStopBodySchema,
+  clientWhatsappBodySchema,
   passportResponseSchema,
 } from "@rasrochka/contracts";
 import { CLIENT_LETTER_ORDER, CLIENTS } from "@rasrochka/rules";
@@ -24,6 +25,7 @@ import { z } from "zod";
 import { normalizePhone } from "../auth/phone";
 import { loadDebts, NO_DEBT } from "../clients/debts";
 import { historyOf, loadMarks, markOf, NO_MARK } from "../clients/marks";
+import { loadWhatsapps, whatsappOf } from "../clients/whatsapp";
 import { normalizePassport, type PassportVault, passportQuery } from "../crypto/passport";
 import type { DbTx } from "../db/client";
 import { sqlState } from "../db/sql-state";
@@ -83,6 +85,7 @@ async function card(tx: DbTx, personId: string) {
   if (row === undefined) throw new ApiError(404, "client.not_found", t.api.clients.notFound);
   return {
     ...toCard(row),
+    whatsapp: (await loadWhatsapps(tx, [personId])).get(personId) ?? null,
     mark: await markOf(tx, personId),
     history: await historyOf(tx, personId),
     debt: (await loadDebts(tx, [personId])).get(personId) ?? NO_DEBT,
@@ -248,6 +251,7 @@ export const clientRoutes: FastifyPluginAsyncZod<{
     async (request, reply) => {
       const body = request.body;
       const phone = phoneOf(body.phone);
+      const whatsapp = whatsappOf(body.whatsapp);
       const id = randomUUID();
       let enc: Buffer | null = null;
       let hash: Buffer | null = null;
@@ -268,8 +272,13 @@ export const clientRoutes: FastifyPluginAsyncZod<{
                   ${request.ip}::inet) as outcome`,
           );
           const outcome = rows[0]?.outcome ?? "";
-          if (outcome === "created") return { created: true as const, client: await card(tx, id) };
-          return { created: false as const, outcome };
+          if (outcome !== "created") return { created: false as const, outcome };
+          if (whatsapp !== null) {
+            await tx.execute(
+              sql`select public.org_client_set_whatsapp(${id}::uuid, ${whatsapp}, ${request.ip}::inet)`,
+            );
+          }
+          return { created: true as const, client: await card(tx, id) };
         })
         .catch(rethrow);
       // «Занято» — строка, а не ошибка базы: запись в журнал уже сделана.
@@ -420,6 +429,36 @@ export const clientRoutes: FastifyPluginAsyncZod<{
           return card(tx, request.params.personId);
         })
         .catch(rethrow),
+  );
+
+  // WhatsApp клиента (D-101): номер, который видит только этот магазин.
+  app.put(
+    "/org/clients/:personId/whatsapp",
+    {
+      config: { action: "clients.edit" },
+      schema: {
+        operationId: "setClientWhatsapp",
+        tags: ["clients"],
+        summary: "WhatsApp клиента — кнопка рядом со звонком; пусто — убрать",
+        security: BEARER,
+        params: idParams,
+        body: clientWhatsappBodySchema,
+        response: { 200: clientCardSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const whatsapp = whatsappOf(request.body.whatsapp);
+      return request
+        .withRls(async (tx) => {
+          const { rows } = await tx.execute<{ ok: boolean }>(
+            sql`select public.org_client_set_whatsapp(${request.params.personId}::uuid,
+                  ${whatsapp}, ${request.ip}::inet) as ok`,
+          );
+          if (!rows[0]?.ok) throw new ApiError(404, "client.not_found", t.api.clients.notFound);
+          return card(tx, request.params.personId);
+        })
+        .catch(rethrow);
+    },
   );
 
   app.post(

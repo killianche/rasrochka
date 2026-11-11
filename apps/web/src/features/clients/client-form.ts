@@ -3,6 +3,7 @@
 import { CLIENTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import type { ClientCreateBody } from "@/api/adapter";
+import { isMobileNational, toE164 } from "@/lib/phone";
 
 export interface ClientValues {
   lastName: string;
@@ -16,6 +17,8 @@ export interface ClientValues {
   divisionCode: string;
   address: string;
   note: string;
+  /** WhatsApp (D-101): 10 национальных цифр или пусто — необязательный. */
+  whatsapp: string;
 }
 
 export type ClientField = keyof ClientValues;
@@ -33,6 +36,7 @@ export const EMPTY_CLIENT: ClientValues = {
   divisionCode: "",
   address: "",
   note: "",
+  whatsapp: "",
 };
 
 const digits = (v: string) => v.replace(/\D/g, "");
@@ -74,6 +78,9 @@ export function buildClient(
     errors.address = t.clients.form.tooLong(CLIENTS.addressMax);
   }
   if (v.note.trim().length > CLIENTS.noteMax) errors.note = t.clients.form.tooLong(CLIENTS.noteMax);
+  if (v.whatsapp !== "" && !isMobileNational(v.whatsapp)) {
+    errors.whatsapp = v.whatsapp.length < 10 ? t.auth.phone.incomplete : t.auth.phone.notMobile;
+  }
 
   const hasPassport = [v.series, v.number, v.issuedBy, v.issuedAt, v.divisionCode].some(
     (x) => x.trim() !== "",
@@ -110,6 +117,7 @@ export function buildClient(
         : null,
       address: opt(v.address),
       note: opt(v.note),
+      ...(v.whatsapp === "" ? {} : { whatsapp: toE164(v.whatsapp) }),
     },
   };
 }

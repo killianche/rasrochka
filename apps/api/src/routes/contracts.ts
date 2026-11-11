@@ -62,6 +62,7 @@ import type { OtpProvider } from "../auth/otp-provider";
 import { DevOtpProvider } from "../auth/otp-provider";
 import { generateOtpCode, otpCodeHash } from "../auth/tokens";
 import { type ClientMark, loadMarks, markOf, NO_MARK } from "../clients/marks";
+import { loadWhatsapps } from "../clients/whatsapp";
 import type { Config } from "../config";
 import { type ContractBrief, loadContractBriefs, NO_BRIEF } from "../contracts/brief";
 import { issuePayoffCertificate, parseVerifyCode } from "../contracts/payoff";
@@ -208,6 +209,7 @@ function toCard(j: Json): ContractCard {
       firstName: String(client.firstName),
       middleName: str(client.middleName),
       phone: str(client.phone),
+      whatsapp: null,
       mark: NO_MARK,
       passportMasked: client.passportTail
         ? t.clients.passportMask(String(client.passportTail))
@@ -269,6 +271,7 @@ function toCard(j: Json): ContractCard {
       firstName: String(g.firstName),
       middleName: str(g.middleName),
       phone: str(g.phone),
+      whatsapp: null,
       relation: str(g.relation),
       status: String(g.status),
     })),
@@ -322,6 +325,13 @@ async function cardRaw(tx: DbTx, id: string): Promise<CardRaw> {
   const personId = String((j.client as Json).id);
   const card = toCard(j);
   card.client.mark = await markOf(tx, personId);
+  // WhatsApp, который вписал этот магазин (D-101), — клиенту и поручителям.
+  const whatsapps = await loadWhatsapps(tx, [personId, ...card.guarantors.map((g) => g.personId)]);
+  card.client.whatsapp = whatsapps.get(personId) ?? null;
+  card.guarantors = card.guarantors.map((g) => ({
+    ...g,
+    whatsapp: whatsapps.get(g.personId) ?? null,
+  }));
   // Картинки графика (цикл 10): день оплаты, опоздание, «перенесён».
   const facts = await scheduleFacts(tx, card.id);
   card.schedule = card.schedule.map((r) => ({ ...r, ...(facts.get(r.seq) ?? NO_FACTS) }));

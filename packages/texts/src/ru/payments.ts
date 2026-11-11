@@ -198,6 +198,8 @@ export const today = {
   call: "Позвонить",
   /** «Позвонить Беслану Ц.» — для экранного диктора */
   callLabel: (who: string) => `Позвонить: ${who}`,
+  /** «WhatsApp: Беслан Ц.» — кнопка рядом со звонком, для диктора (D-101). */
+  whatsappLabel: (who: string) => `WhatsApp: ${who}`,
   acceptLabel: (who: string, amount: string) => `Принять ${amount}: ${who}`,
   /** «С кого начинать» (E1.9б, D-084): очередь должников по правилу COLLECTIONS.priority. */
   queue: {

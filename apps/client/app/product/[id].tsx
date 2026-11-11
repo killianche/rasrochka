@@ -5,6 +5,7 @@
 // Заявки, переписки и избранного пока нет — и кнопок для них тоже.
 
 import { QueryView } from "@rasrochka/app-shell";
+import { whatsappUrl } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import {
@@ -47,6 +48,7 @@ function Product({ p }: { p: CatalogProduct }) {
     .map((f) => photoSource(f.url))
     .filter((s): s is ImageSource => s !== null);
   const call = p.store.phone ? () => void Linking.openURL(`tel:${p.store.phone}`) : null;
+  const whatsapp = p.store.whatsapp;
   return (
     <View style={{ gap: space.lg, marginTop: space.sm }}>
       <PhotoGallery photos={photos} title={p.title} />
@@ -120,6 +122,15 @@ function Product({ p }: { p: CatalogProduct }) {
             icon={icons.Phone}
             accessibilityHint={P.callLabel(p.store.name)}
             onPress={call}
+          />
+        ) : null}
+        {whatsapp ? (
+          <Button
+            title={P.whatsapp}
+            variant="soft"
+            icon={icons.MessageCircle}
+            accessibilityHint={P.whatsappLabel(p.store.name)}
+            onPress={() => void Linking.openURL(whatsappUrl(whatsapp))}
           />
         ) : null}
       </View>

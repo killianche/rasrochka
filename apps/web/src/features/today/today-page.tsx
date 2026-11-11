@@ -60,6 +60,7 @@ import { Fact, ListRow } from "@/components/ui/list-row";
 import { MaterialCard } from "@/components/ui/material-card";
 import { HeroAmount, HeroBar } from "@/components/ui/money-hero";
 import { Tag } from "@/components/ui/tag";
+import { WhatsAppButton } from "@/components/whatsapp-button";
 import { useReminder } from "@/features/contracts/remind";
 import { useLivePollMs } from "@/features/live/live-events";
 import type { AcceptTarget } from "@/features/payments/accept-dialog";
@@ -256,14 +257,17 @@ function DisputeRow({ dispute, step }: { dispute: Today["disputes"][number]; ste
       }
       action={
         dispute.client.phone ? (
-          <IconButton
-            asChild
-            label={T.callLabel(`${who} ${formatPhoneE164(dispute.client.phone)}`)}
-          >
-            <a href={`tel:${dispute.client.phone}`}>
-              <Phone aria-hidden="true" />
-            </a>
-          </IconButton>
+          <>
+            <IconButton
+              asChild
+              label={T.callLabel(`${who} ${formatPhoneE164(dispute.client.phone)}`)}
+            >
+              <a href={`tel:${dispute.client.phone}`}>
+                <Phone aria-hidden="true" />
+              </a>
+            </IconButton>
+            <WhatsAppButton phone={dispute.client.whatsapp} label={T.whatsappLabel(who)} />
+          </>
         ) : null
       }
     />
@@ -386,11 +390,14 @@ function DueRow({
       action={
         <>
           {callFirst ? (
-            <IconButton asChild label={T.callLabel(`${who} ${formatPhoneE164(phone)}`)}>
-              <a href={`tel:${phone}`}>
-                <Phone aria-hidden="true" />
-              </a>
-            </IconButton>
+            <>
+              <IconButton asChild label={T.callLabel(`${who} ${formatPhoneE164(phone)}`)}>
+                <a href={`tel:${phone}`}>
+                  <Phone aria-hidden="true" />
+                </a>
+              </IconButton>
+              <WhatsAppButton phone={row.client.whatsapp} label={T.whatsappLabel(who)} />
+            </>
           ) : onAccept ? (
             <Button
               size="sm"

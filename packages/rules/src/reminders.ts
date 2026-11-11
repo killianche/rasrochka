@@ -20,3 +20,8 @@ export const REMINDERS = {
 export function waPhone(phoneE164: string): string {
   return phoneE164.replace(/\D/g, "");
 }
+
+/** Чат WhatsApp с номером (без текста): кнопка рядом со «Позвонить». */
+export function whatsappUrl(phoneE164: string): string {
+  return `https://wa.me/${waPhone(phoneE164)}`;
+}

@@ -434,11 +434,13 @@
   короткой пилюлей справа под суммой `StatusPill` `installment` `overdue` с
   `t.today.overdueShort` («40 дн.»), читалке — `t.today.overduePill` (`accessibilityLabel`);
   метка клиента на обычном шрифте — в одну строку (`ClientMark` `numberOfLines`).
-- **Договор у прилавка (11.11.2026):** шапка клиента и тело — `src/contract-card.tsx`
-  (`ClientHead`, `ContractBody`). У кассира — вкладкой «Договор» на экране «Принять»
-  (переключатель «Платёж | Договор» — `t.business.accept.tabs` / `tabPay` / `tabContract`;
-  форма остаётся смонтированной, сумма не теряется; «Принять» в договоре — обратно на
-  «Платёж»); без `payments.accept` — отдельный экран `app/contract/[id].tsx` из строк
+- **Договор у прилавка (11.11.2026):** шапка клиента и части договора — `src/contract-card.tsx`
+  (`ClientHead`, `ContractHero`, `ContractGoods`, `ContractHistory`, вместе — `ContractBody`).
+  У кассира всё сразу на экране «Принять», без переключателя: шапка клиента, товар с датой
+  покупки (`ContractGoods bought`, `t.business.accept.bought` — «Куплено 3 октября»: `signedOn`,
+  иначе дата активации), герой «Осталось», форма приёма, ниже график и платежи; пока договор
+  не загружен (или без сети) — над формой два числа из кэша; без `payments.accept` —
+  отдельный экран `app/contract/[id].tsx` (`ContractBody`) из строк
   «Сегодня» и «Найти». Клиент (буква, слово метки, звонок), герой «Осталось» с просрочкой и фактами
   «Следующий / Последний платёж», «Принять» (только с `payments.accept`), товары, график
   (`scheduleItemsFrom(…, { late: true })` в `packages/ui-native/src/rasrochka/ScheduleList.tsx`:
@@ -900,6 +902,45 @@
   в очереди «С кого начинать» (`today-page.tsx`) и в карточке договора.
 - **Тесты:** `apps/api/test/reminders.test.ts`,
   `apps/web/src/features/today/delinquency-flow.test.tsx` (ПК и телефон).
+
+## WhatsApp рядом со «Позвонить» (11.11.2026, D-101)
+
+Везде, где есть кнопка «Позвонить» клиенту, поручителю или магазину, рядом —
+кнопка WhatsApp (ссылка `https://wa.me/<цифры>`), если номер WhatsApp указан.
+Платформа в WhatsApp ничего не шлёт (D-032).
+
+- **Правила:** `whatsappUrl` (`packages/rules/src/reminders.ts`, рядом с `waPhone`),
+  иконка `ACTION_ICON.whatsapp` (`icons.ts`), действие `org.contacts` — владелец
+  (`permissions.ts`, слово — `t.domain`).
+- **Тексты:** `t.today.whatsappLabel` (подпись для читалки, `ru/payments.ts`),
+  `t.clients.form.whatsapp` / `samePhone`, `t.clients.card.whatsapp*`,
+  `t.org.whatsapp`, `t.buyer.contract.whatsapp*` и `t.buyer.catalog.product.whatsapp*`,
+  `t.api.persons.whatsappInvalid`.
+- **База:** `db/migrations/0052_whatsapp.sql` — `org_clients.whatsapp` (номер
+  клиента у записи магазина, как `org_clients.phone`; RLS — только свой
+  магазин), пишет только `org_client_set_whatsapp` (`clients.edit`, аудит
+  `client.update`); проверка формы у `org_clients` и `orgs.whatsapp`;
+  `store.whatsapp` в `client_contract` и `client_catalog_product`.
+- **API:** `apps/api/src/clients/whatsapp.ts` (`whatsappOf` — та же нормализация,
+  что у телефона; `loadWhatsapps`, `loadContractWhatsapps` — одним запросом на
+  экран). `POST /v1/org/clients` (`whatsapp`), `PUT
+  /v1/org/clients/:personId/whatsapp`, `whatsapp` в карточке клиента, карточке
+  договора (клиент и поручители), строках «Сегодня» и «Клиент не подтвердил»;
+  `GET /v1/org/contacts`, `PUT /v1/org/contacts/whatsapp` (`routes/orgs.ts`);
+  покупателю — `store.whatsapp` (`/v1/me/contracts/:id`, `/v1/buyer/catalog/:id`).
+- **Кабинет:** `apps/web/src/components/whatsapp-button.tsx` — в шапке клиента
+  (`client-card-page.tsx`, там же поле в «Подробнее»), в карточке договора
+  (клиент и поручители), на «Сегодня» (очередь и «Клиент не подтвердил»); поле
+  в форме нового клиента (`client-new-page.tsx`, «Тот же номер»); WhatsApp
+  магазина — пункт меню у имени, владельцу (`features/shell/store-whatsapp.tsx`).
+- **Приложения:** магазин — `ClientHead` (`apps/business/src/contract-card.tsx`);
+  покупатель — карточка договора и товара (`apps/client/app/contract/[id]/index.tsx`,
+  `apps/client/app/product/[id].tsx`).
+- **Демо:** `apps/api/scripts/demo-seed.ts` — WhatsApp у магазинов и части клиентов.
+- **Тесты:** `apps/api/test/whatsapp.test.ts` (форма, изоляция, права, договор,
+  «Сегодня», покупатель); строки в `apps/api/test/support/route-matrix.ts`;
+  `apps/web/src/features/clients/whatsapp.test.tsx`;
+  `apps/business/test/screens.test.tsx` (шапка клиента).
 
 ## Админка: люди и поиск (03 1.20, цикл 8)
 

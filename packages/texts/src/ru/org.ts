@@ -22,6 +22,11 @@ export const org = {
     submitting: "Регистрируем",
     submit: "Зарегистрировать",
   },
+  /** WhatsApp магазина для покупателей (D-101) — пункт меню у имени, только владельцу. */
+  whatsapp: {
+    menu: "WhatsApp магазина",
+    label: "Номер WhatsApp",
+  },
   validation: {
     hiddenChars: "Есть служебные символы — наберите заново, без копирования",
     nameRequired: "Введите название магазина",

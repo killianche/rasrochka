@@ -82,6 +82,8 @@ import {
   getImportQueryKey,
   getMe,
   getMeQueryKey,
+  getOrgContacts,
+  getOrgContactsQueryKey,
   getProduct,
   getProductQueryKey,
   getReports,
@@ -151,8 +153,10 @@ import {
   type StartOtpResponse,
   secondStepDemoCode,
   setClientStop,
+  setClientWhatsapp,
   setContractDelinquency,
   setContractGuarantor,
+  setOrgWhatsapp,
   setStaffRole,
   setTariffProducts,
   signContractOnPaper,
@@ -1030,6 +1034,26 @@ export function clearStop(id: string): Promise<ClientCard> {
 
 export function saveClientNote(id: string, note: string | null): Promise<ClientCard> {
   return unwrap(updateClientNote({ path: { personId: id }, body: { note }, throwOnError: false }));
+}
+
+/** WhatsApp клиента (D-101): E.164 или null — убрать. */
+export function saveClientWhatsapp(id: string, whatsapp: string | null): Promise<ClientCard> {
+  return unwrap(
+    setClientWhatsapp({ path: { personId: id }, body: { whatsapp }, throwOnError: false }),
+  );
+}
+
+// ------------------------------------------------------------------ контакты магазина (D-101)
+
+export function orgContactsQueryOptions() {
+  return queryOptions({
+    queryKey: getOrgContactsQueryKey(),
+    queryFn: ({ signal }) => unwrap(getOrgContacts({ signal, throwOnError: false })),
+  });
+}
+
+export function saveOrgWhatsapp(whatsapp: string | null) {
+  return unwrap(setOrgWhatsapp({ body: { whatsapp }, throwOnError: false }));
 }
 
 // ------------------------------------------------------------------ договоры (E1.4, D-075)

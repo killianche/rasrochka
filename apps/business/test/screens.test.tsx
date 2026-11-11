@@ -15,10 +15,10 @@ import {
   type OutboxEntry,
 } from "@rasrochka/offline";
 import { businessToday, daysBetween } from "@rasrochka/rules";
-import { t } from "@rasrochka/texts";
+import { formatDateNear, t } from "@rasrochka/texts";
 import { ThemeProvider } from "@rasrochka/ui-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { useSyncExternalStore } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -31,6 +31,9 @@ const contractCard = vi.hoisted(() => ({
   id: "c1",
   number: "А-000004",
   status: "active",
+  signedOn: "2026-08-05",
+  activatedAt: "2026-08-05T09:00:00.000Z",
+  createdAt: "2026-08-05T08:00:00.000Z",
   client: {
     id: "k1",
     lastName: "Евлоева",
@@ -392,30 +395,27 @@ describe("«Сегодня»: строка очереди", () => {
   });
 });
 
-describe("Договор у прилавка: вкладка на экране «Принять»", () => {
-  it("«Договор» показывает товар и график здесь же, сумма при возврате та же", async () => {
+describe("Договор у прилавка: всё на экране «Принять»", () => {
+  it("сразу: товар с датой покупки, «Осталось», форма, ниже график — без вкладок", async () => {
     await useBox([]);
     params = { id: "c1" };
     renderScreen(<AcceptRoute />, today());
     // Шапка дополняется меткой из договора, переход на второй экран не нужен.
     await screen.findByText(t.clientMark.short.B);
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "1234" } });
-    fireEvent.click(screen.getByRole("radio", { name: t.business.accept.tabContract }));
-    await screen.findByText("Холодильник Indesit");
+    expect(screen.getByText("Холодильник Indesit")).toBeTruthy();
+    const bought = B.bought(formatDateNear("2026-08-05", businessToday().slice(0, 4)));
+    // В дате неразрывный пробел — сравниваем текст как есть.
+    expect(screen.getAllByText((_, el) => el?.textContent === bought).length).toBeGreaterThan(0);
+    expect(screen.getByText(t.contracts.card.heroRemaining)).toBeTruthy();
     expect(screen.getByText(t.native.schedule.paidLate(5))).toBeTruthy();
-    expect(router.push).not.toHaveBeenCalled();
-    // «Назад» на «Договоре» — к форме, экран не закрывается.
-    fireEvent.click(screen.getByRole("button", { name: new RegExp(t.native.back) }));
-    expect(router.back).not.toHaveBeenCalled();
-    expect(screen.queryByText("Холодильник Indesit")).toBeNull();
-    fireEvent.click(screen.getByRole("radio", { name: t.business.accept.tabContract }));
-    await screen.findByText("Холодильник Indesit");
-    // «Принять» в договоре — обратно к форме, без нового экрана.
-    fireEvent.click(screen.getByRole("button", { name: t.payments.accept.open }));
-    expect(screen.queryByText("Холодильник Indesit")).toBeNull();
+    expect(screen.queryByRole("radio", { name: "Договор" })).toBeNull();
+    // Герой «Осталось» заменил два числа над формой; сумма — из свежего договора
+    // (просрочка 5 000 ₽), а не из кэша «Сегодня» (7 100 ₽): числа не расходятся.
+    expect(screen.queryByTestId("biz-accept-due")).toBeNull();
     expect(
-      screen.getByRole("button", { name: t.payments.accept.submit(formatRub(123_400n)) }),
+      await screen.findByRole("button", { name: t.payments.accept.submit(formatRub(500_000n)) }),
     ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t.payments.accept.open })).toBeNull();
     expect(router.push).not.toHaveBeenCalled();
   });
 
@@ -447,5 +447,25 @@ describe("Договор у прилавка: вкладка на экране �
     renderScreen(<TodayScreen />, today());
     fireEvent.click(await screen.findByRole("button", { name: /Зарема Е\./ }));
     expect(router.push).toHaveBeenCalledWith("/contract/c1");
+  });
+
+  it("шапка клиента: WhatsApp рядом со звонком — только если номер указан (D-101)", async () => {
+    const label = t.today.whatsappLabel("Евлоева Зарема");
+    await useBox([]);
+    params = { id: "c1" };
+    const view = renderScreen(<ContractRoute />, today());
+    await screen.findByText("Холодильник Indesit");
+    expect(screen.queryByRole("button", { name: label })).toBeNull();
+    view.unmount();
+
+    Object.assign(contractCard.client, { whatsapp: "+79280000044" });
+    try {
+      renderScreen(<ContractRoute />, today());
+      const head = await screen.findByTestId("biz-client-head");
+      expect(within(head).getByRole("button", { name: label })).toBeTruthy();
+      expect(within(head).getByRole("button", { name: /Позвонить/ })).toBeTruthy();
+    } finally {
+      Object.assign(contractCard.client, { whatsapp: null });
+    }
   });
 });

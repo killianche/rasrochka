@@ -62,6 +62,8 @@ export const catalogProductSchema = z.object({
     name: z.string(),
     address: z.string().nullable(),
     phone: z.string().nullable(),
+    /** WhatsApp магазина (D-101), иначе null. */
+    whatsapp: z.string().nullable(),
     hours: z.string().nullable(),
   }),
 });

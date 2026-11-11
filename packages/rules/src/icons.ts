@@ -40,6 +40,8 @@ export const APP_TAB_ICON = {
 export const ACTION_ICON = {
   acceptPayment: "wallet",
   call: "phone",
+  /** Написать в WhatsApp — рядом со звонком, если номер WhatsApp указан. */
+  whatsapp: "message-circle",
   message: "message-circle",
   remind: "bell",
   print: "printer",

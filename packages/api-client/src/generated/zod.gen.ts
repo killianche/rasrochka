@@ -773,7 +773,8 @@ export const zGetMyContractResponse = z.object({
         id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
         name: z.string(),
         address: z.nullable(z.string()),
-        phone: z.nullable(z.string())
+        phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string())
     }),
     title: z.nullable(z.string()),
     photoUrl: z.nullable(z.string()),
@@ -1079,6 +1080,7 @@ export const zGetCatalogProductResponse = z.object({
         name: z.string(),
         address: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         hours: z.nullable(z.string())
     })
 });
@@ -1250,6 +1252,26 @@ export const zRegisterOrgResponse = z.object({
     })
 });
 
+/**
+ * Default Response
+ */
+export const zGetOrgContactsResponse = z.object({
+    phone: z.nullable(z.string()),
+    whatsapp: z.nullable(z.string())
+});
+
+export const zSetOrgWhatsappBody = z.object({
+    whatsapp: z.nullable(z.string().check(z.maxLength(32)))
+});
+
+/**
+ * Default Response
+ */
+export const zSetOrgWhatsappResponse = z.object({
+    phone: z.nullable(z.string()),
+    whatsapp: z.nullable(z.string())
+});
+
 export const zLookupPersonBody = z.object({
     phone: z.string().check(z.minLength(1), z.maxLength(32))
 });
@@ -1341,6 +1363,7 @@ export const zCreateClientBody = z.object({
     middleName: z.nullish(z.string().check(z.maxLength(60))),
     birthDate: z.nullish(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
     phone: z.string().check(z.minLength(1), z.maxLength(32)),
+    whatsapp: z.nullish(z.string().check(z.maxLength(32))),
     passport: z.nullish(z.object({
         series: z.string(),
         number: z.string(),
@@ -1398,6 +1421,7 @@ export const zCreateClientResponse = z.object({
         birthDate: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
         address: z.nullable(z.string()),
         note: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         createdHere: z.boolean(),
         history: z.array(z.object({
             dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
@@ -1462,6 +1486,7 @@ export const zLinkClientResponse = z.object({
         birthDate: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
         address: z.nullable(z.string()),
         note: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         createdHere: z.boolean(),
         history: z.array(z.object({
             dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
@@ -1520,6 +1545,7 @@ export const zGetClientResponse = z.object({
     birthDate: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
     address: z.nullable(z.string()),
     note: z.nullable(z.string()),
+    whatsapp: z.nullable(z.string()),
     createdHere: z.boolean(),
     history: z.array(z.object({
         dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
@@ -1581,6 +1607,7 @@ export const zUpdateClientNoteResponse = z.object({
     birthDate: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
     address: z.nullable(z.string()),
     note: z.nullable(z.string()),
+    whatsapp: z.nullable(z.string()),
     createdHere: z.boolean(),
     history: z.array(z.object({
         dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
@@ -1638,6 +1665,7 @@ export const zClearClientStopResponse = z.object({
     birthDate: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
     address: z.nullable(z.string()),
     note: z.nullable(z.string()),
+    whatsapp: z.nullable(z.string()),
     createdHere: z.boolean(),
     history: z.array(z.object({
         dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
@@ -1706,6 +1734,69 @@ export const zSetClientStopResponse = z.object({
     birthDate: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
     address: z.nullable(z.string()),
     note: z.nullable(z.string()),
+    whatsapp: z.nullable(z.string()),
+    createdHere: z.boolean(),
+    history: z.array(z.object({
+        dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+        lateDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        settled: z.boolean()
+    }))
+});
+
+export const zSetClientWhatsappBody = z.object({
+    whatsapp: z.nullable(z.string().check(z.maxLength(32)))
+});
+
+export const zSetClientWhatsappPath = z.object({
+    personId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zSetClientWhatsappResponse = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    lastName: z.string(),
+    firstName: z.string(),
+    middleName: z.nullable(z.string()),
+    phone: z.nullable(z.string()),
+    passportMasked: z.nullable(z.string()),
+    createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+    mark: z.object({
+        letter: z.enum([
+            'A',
+            'B',
+            'V',
+            'N'
+        ]),
+        reasons: z.array(z.string()),
+        stop: z.nullable(z.object({
+            reason: z.enum([
+                'unpaid',
+                'fraud',
+                'documents',
+                'conduct',
+                'other'
+            ]),
+            comment: z.nullable(z.string()),
+            setAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/)),
+            setByName: z.nullable(z.string())
+        }))
+    }),
+    debt: z.object({
+        remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        activeContracts: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        next: z.nullable(z.object({
+            date: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+            amountKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+        }))
+    }),
+    birthDate: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
+    address: z.nullable(z.string()),
+    note: z.nullable(z.string()),
+    whatsapp: z.nullable(z.string()),
     createdHere: z.boolean(),
     history: z.array(z.object({
         dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
@@ -2385,6 +2476,7 @@ export const zCreateContractDraftResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         passportMasked: z.nullable(z.string()),
         mark: z.object({
             letter: z.enum([
@@ -2466,6 +2558,7 @@ export const zCreateContractDraftResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
         status: z.string()
     })),
@@ -2565,6 +2658,7 @@ export const zGetContractResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         passportMasked: z.nullable(z.string()),
         mark: z.object({
             letter: z.enum([
@@ -2646,6 +2740,7 @@ export const zGetContractResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
         status: z.string()
     })),
@@ -2762,6 +2857,7 @@ export const zUpdateContractDraftResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         passportMasked: z.nullable(z.string()),
         mark: z.object({
             letter: z.enum([
@@ -2843,6 +2939,7 @@ export const zUpdateContractDraftResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
         status: z.string()
     })),
@@ -2943,6 +3040,7 @@ export const zRemoveContractGuarantorResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         passportMasked: z.nullable(z.string()),
         mark: z.object({
             letter: z.enum([
@@ -3024,6 +3122,7 @@ export const zRemoveContractGuarantorResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
         status: z.string()
     })),
@@ -3128,6 +3227,7 @@ export const zSetContractGuarantorResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         passportMasked: z.nullable(z.string()),
         mark: z.object({
             letter: z.enum([
@@ -3209,6 +3309,7 @@ export const zSetContractGuarantorResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
         status: z.string()
     })),
@@ -3308,6 +3409,7 @@ export const zMarkContractGoodsInspectedResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         passportMasked: z.nullable(z.string()),
         mark: z.object({
             letter: z.enum([
@@ -3389,6 +3491,7 @@ export const zMarkContractGoodsInspectedResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
         status: z.string()
     })),
@@ -3488,6 +3591,7 @@ export const zStartContractSigningResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         passportMasked: z.nullable(z.string()),
         mark: z.object({
             letter: z.enum([
@@ -3569,6 +3673,7 @@ export const zStartContractSigningResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
         status: z.string()
     })),
@@ -3696,6 +3801,7 @@ export const zVerifyContractConfirmResponse = z.union([
             firstName: z.string(),
             middleName: z.nullable(z.string()),
             phone: z.nullable(z.string()),
+            whatsapp: z.nullable(z.string()),
             passportMasked: z.nullable(z.string()),
             mark: z.object({
                 letter: z.enum([
@@ -3777,6 +3883,7 @@ export const zVerifyContractConfirmResponse = z.union([
             firstName: z.string(),
             middleName: z.nullable(z.string()),
             phone: z.nullable(z.string()),
+            whatsapp: z.nullable(z.string()),
             relation: z.nullable(z.string()),
             status: z.string()
         })),
@@ -3885,6 +3992,7 @@ export const zSignContractOnPaperResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         passportMasked: z.nullable(z.string()),
         mark: z.object({
             letter: z.enum([
@@ -3966,6 +4074,7 @@ export const zSignContractOnPaperResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
         status: z.string()
     })),
@@ -4069,6 +4178,7 @@ export const zActivateContractResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         passportMasked: z.nullable(z.string()),
         mark: z.object({
             letter: z.enum([
@@ -4150,6 +4260,7 @@ export const zActivateContractResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
         status: z.string()
     })),
@@ -4253,6 +4364,7 @@ export const zCancelContractResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         passportMasked: z.nullable(z.string()),
         mark: z.object({
             letter: z.enum([
@@ -4334,6 +4446,7 @@ export const zCancelContractResponse = z.object({
         firstName: z.string(),
         middleName: z.nullable(z.string()),
         phone: z.nullable(z.string()),
+        whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
         status: z.string()
     })),
@@ -4710,6 +4823,7 @@ export const zGetTodayResponse = z.object({
             lastName: z.string(),
             firstName: z.string(),
             phone: z.nullable(z.string()),
+            whatsapp: z.nullable(z.string()),
             mark: z.object({
                 letter: z.enum([
                     'A',
@@ -4752,6 +4866,7 @@ export const zGetTodayResponse = z.object({
             lastName: z.string(),
             firstName: z.string(),
             phone: z.nullable(z.string()),
+            whatsapp: z.nullable(z.string()),
             mark: z.object({
                 letter: z.enum([
                     'A',
@@ -4812,7 +4927,8 @@ export const zGetTodayResponse = z.object({
         client: z.object({
             lastName: z.string(),
             firstName: z.string(),
-            phone: z.nullable(z.string())
+            phone: z.nullable(z.string()),
+            whatsapp: z.nullable(z.string())
         }),
         reason: z.string(),
         comment: z.nullable(z.string()),
@@ -5123,6 +5239,7 @@ export const zEarlyPayoffContractResponse = z.object({
             firstName: z.string(),
             middleName: z.nullable(z.string()),
             phone: z.nullable(z.string()),
+            whatsapp: z.nullable(z.string()),
             passportMasked: z.nullable(z.string()),
             mark: z.object({
                 letter: z.enum([
@@ -5204,6 +5321,7 @@ export const zEarlyPayoffContractResponse = z.object({
             firstName: z.string(),
             middleName: z.nullable(z.string()),
             phone: z.nullable(z.string()),
+            whatsapp: z.nullable(z.string()),
             relation: z.nullable(z.string()),
             status: z.string()
         })),
@@ -5335,6 +5453,7 @@ export const zForgiveContractDebtResponse = z.object({
             firstName: z.string(),
             middleName: z.nullable(z.string()),
             phone: z.nullable(z.string()),
+            whatsapp: z.nullable(z.string()),
             passportMasked: z.nullable(z.string()),
             mark: z.object({
                 letter: z.enum([
@@ -5416,6 +5535,7 @@ export const zForgiveContractDebtResponse = z.object({
             firstName: z.string(),
             middleName: z.nullable(z.string()),
             phone: z.nullable(z.string()),
+            whatsapp: z.nullable(z.string()),
             relation: z.nullable(z.string()),
             status: z.string()
         })),
@@ -5558,6 +5678,7 @@ export const zReturnContractGoodsResponse = z.object({
             firstName: z.string(),
             middleName: z.nullable(z.string()),
             phone: z.nullable(z.string()),
+            whatsapp: z.nullable(z.string()),
             passportMasked: z.nullable(z.string()),
             mark: z.object({
                 letter: z.enum([
@@ -5639,6 +5760,7 @@ export const zReturnContractGoodsResponse = z.object({
             firstName: z.string(),
             middleName: z.nullable(z.string()),
             phone: z.nullable(z.string()),
+            whatsapp: z.nullable(z.string()),
             relation: z.nullable(z.string()),
             status: z.string()
         })),
@@ -5789,6 +5911,7 @@ export const zGetContractReminderPath = z.object({
 export const zGetContractReminderResponse = z.object({
     text: z.string(),
     phone: z.nullable(z.string()),
+    whatsapp: z.nullable(z.string()),
     remindedToday: z.int().check(z.gte(0), z.lte(9007199254740991)),
     limit: z.int().check(z.gte(1), z.lte(9007199254740991))
 });

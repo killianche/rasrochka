@@ -353,6 +353,31 @@ function NewClientForm({
         onChange={set("birthDate")}
         {...err("birthDate")}
       />
+      <div className="flex flex-col gap-sm">
+        <div className="flex items-center justify-between gap-md">
+          <FieldLabel htmlFor="whatsapp" label={t.clients.form.whatsapp} optional />
+          {values.whatsapp === "" ? (
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              onClick={() => set("whatsapp")(phone.slice(2))}
+            >
+              {t.clients.form.samePhone}
+            </Button>
+          ) : null}
+        </div>
+        <PhoneField
+          id="whatsapp"
+          name="whatsapp"
+          autoComplete="off"
+          value={values.whatsapp}
+          onValueChange={set("whatsapp")}
+          aria-invalid={errors.whatsapp ? true : undefined}
+          aria-describedby="whatsapp-message"
+        />
+        <FieldMessage id="whatsapp-message" {...err("whatsapp")} />
+      </div>
       <fieldset aria-labelledby="passport-title" className="flex flex-col gap-md card p-lg">
         <h3 id="passport-title" className="text-body-strong">
           {t.clients.passport.legend}

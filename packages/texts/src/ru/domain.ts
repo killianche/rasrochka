@@ -77,6 +77,7 @@ const actionPhrase = {
   "cash.export": "выгружать кассу за месяц для бухгалтера",
   "staff.manage": "управлять сотрудниками",
   "org.reviewNote": "видеть причину решения по магазину",
+  "org.contacts": "менять WhatsApp магазина",
   "admin.view": "смотреть админку",
   "orgs.review": "принимать решения по магазинам",
 } as const satisfies Record<OrgAction | PlatformAction, string>;

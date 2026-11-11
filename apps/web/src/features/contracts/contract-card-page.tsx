@@ -100,6 +100,7 @@ import { HeroChip, MoneyHero } from "@/components/ui/money-hero";
 import { StatusPill } from "@/components/ui/status-pill";
 import { type TabOption, TabPanel, TabStrip } from "@/components/ui/tabs";
 import { Tag } from "@/components/ui/tag";
+import { WhatsAppButton } from "@/components/whatsapp-button";
 import { FormAlert } from "@/features/auth/form-alert";
 import { fullName } from "@/features/clients/client-form";
 import { AcceptDialog } from "@/features/payments/accept-dialog";
@@ -267,6 +268,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
               </a>
             </IconButton>
           ) : null}
+          <WhatsAppButton phone={card.client.whatsapp} label={t.today.whatsappLabel(name)} />
         </div>
         <div className="flex items-center gap-md card rounded-lg p-md">
           <span className="grid size-product-art shrink-0 place-items-center rounded-md bg-surface-2">
@@ -716,15 +718,23 @@ function ClientTab({ card }: { card: ContractCard }) {
                   </Fact>
                 }
                 action={
-                  g.phone ? (
-                    <IconButton
-                      asChild
-                      label={t.today.callLabel(`${fullName(g)} ${formatPhoneE164(g.phone)}`)}
-                    >
-                      <a href={`tel:${g.phone}`}>
-                        <Phone aria-hidden="true" />
-                      </a>
-                    </IconButton>
+                  g.phone || g.whatsapp ? (
+                    <>
+                      {g.phone ? (
+                        <IconButton
+                          asChild
+                          label={t.today.callLabel(`${fullName(g)} ${formatPhoneE164(g.phone)}`)}
+                        >
+                          <a href={`tel:${g.phone}`}>
+                            <Phone aria-hidden="true" />
+                          </a>
+                        </IconButton>
+                      ) : null}
+                      <WhatsAppButton
+                        phone={g.whatsapp}
+                        label={t.today.whatsappLabel(fullName(g))}
+                      />
+                    </>
                   ) : null
                 }
               />

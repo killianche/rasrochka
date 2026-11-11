@@ -96,6 +96,8 @@ const personShort = z.object({
   lastName: z.string(),
   firstName: z.string(),
   phone: z.string().nullable(),
+  /** WhatsApp, который вписал магазин (D-101), иначе null. */
+  whatsapp: z.string().nullable(),
   mark: clientMarkSchema,
 });
 
@@ -183,6 +185,7 @@ export const todayResponseSchema = z.object({
         lastName: z.string(),
         firstName: z.string(),
         phone: z.string().nullable(),
+        whatsapp: z.string().nullable(),
       }),
       reason: z.string(),
       comment: z.string().nullable(),

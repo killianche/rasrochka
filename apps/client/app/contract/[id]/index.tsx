@@ -16,7 +16,7 @@
 // карточке магазина; условия — в «Подробнее».
 
 import { QueryView } from "@rasrochka/app-shell";
-import { dueState, PAYOFF_CERTIFICATE } from "@rasrochka/rules";
+import { dueState, PAYOFF_CERTIFICATE, whatsappUrl } from "@rasrochka/rules";
 import { formatDateNear, formatDateTime, t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import {
@@ -88,6 +88,7 @@ function Contract({ c }: { c: MyContract }) {
   const overdueNow = c.status === "active" && c.overdueKop > 0;
   const days = t.buyer.overdue.days(c.overdueDays);
   const call = c.store.phone ? () => void Linking.openURL(`tel:${c.store.phone}`) : null;
+  const whatsapp = c.store.whatsapp;
   const today = businessToday();
   const year = today.slice(0, 4);
   const facts = heroFacts(c, today);
@@ -259,15 +260,27 @@ function Contract({ c }: { c: MyContract }) {
             {...(c.store.address ? { subtitle: c.store.address } : {})}
             leading={<IconTile icon={icons.Store} />}
             leadingWidth={size.avatar}
-            {...(call
+            {...(call || whatsapp
               ? {
                   action: (
-                    <IconButton
-                      tone="brand"
-                      icon={icons.Phone}
-                      label={C.callLabel(c.store.name)}
-                      onPress={call}
-                    />
+                    <View style={{ flexDirection: "row", gap: space.xs }}>
+                      {call ? (
+                        <IconButton
+                          tone="brand"
+                          icon={icons.Phone}
+                          label={C.callLabel(c.store.name)}
+                          onPress={call}
+                        />
+                      ) : null}
+                      {whatsapp ? (
+                        <IconButton
+                          tone="brand"
+                          icon={icons.MessageCircle}
+                          label={C.whatsappLabel(c.store.name)}
+                          onPress={() => void Linking.openURL(whatsappUrl(whatsapp))}
+                        />
+                      ) : null}
+                    </View>
                   ),
                 }
               : {})}

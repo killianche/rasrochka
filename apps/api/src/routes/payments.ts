@@ -68,6 +68,7 @@ import { authOf } from "../auth/authenticate";
 import type { RequestAuth } from "../auth/service";
 import { type CashExport, cashExportWorkbook } from "../cash/workbook";
 import { loadMarks, NO_MARK } from "../clients/marks";
+import { loadContractWhatsapps, loadWhatsapps } from "../clients/whatsapp";
 import { loadContractBriefs, NO_BRIEF } from "../contracts/brief";
 import type { DbTx } from "../db/client";
 import { sqlState } from "../db/sql-state";
@@ -965,7 +966,16 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             null,
             contracts.map((c) => String((c.client as Client).personId)),
           );
-          const withMark = (c: Client) => ({ ...c, mark: people.get(c.personId) ?? NO_MARK });
+          // WhatsApp, который вписал магазин (D-101), — тем же одним запросом на экран.
+          const whatsapps = await loadWhatsapps(
+            tx,
+            contracts.map((c) => String((c.client as Client).personId)),
+          );
+          const withMark = (c: Client) => ({
+            ...c,
+            whatsapp: whatsapps.get(c.personId) ?? null,
+            mark: people.get(c.personId) ?? NO_MARK,
+          });
           // Товар и последний платёж (11.11.2026) — одним запросом на все строки.
           const briefs = await loadContractBriefs(
             tx,
@@ -997,6 +1007,10 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
           };
           // «Клиент не подтвердил» (D-081): «Это не я» на договоре, который ждёт подтверждения.
           const disputes = first?.disputes ?? [];
+          const disputeWhatsapps = await loadContractWhatsapps(
+            tx,
+            disputes.map((d) => String(d.contractId)),
+          );
           // «Проверьте» (D-092): похожие приёмы и приёмы без сети, которые сервер не принял.
           // Магазину «только чтение» (приостановлен, отклонён) решать нечего — и
           // функция базы откажет: без проверки статуса «Сегодня» падало с 500.
@@ -1031,7 +1045,10 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             disputes: disputes.map((d) => ({
               contractId: String(d.contractId),
               number: String(d.number),
-              client: d.client as { lastName: string; firstName: string; phone: string | null },
+              client: {
+                ...(d.client as { lastName: string; firstName: string; phone: string | null }),
+                whatsapp: disputeWhatsapps.get(String(d.contractId)) ?? null,
+              },
               reason: String(d.reason),
               comment: str(d.comment),
               at: iso(d.at),
