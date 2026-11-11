@@ -38,7 +38,7 @@ export function ModalDialog({
         e.preventDefault();
         onClose();
       }}
-      className="m-auto w-[min(100%-2*var(--space-lg),32rem)] max-h-[calc(100dvh-2*var(--space-lg))] overflow-y-auto rounded-lg bg-canvas p-0 text-ink backdrop:bg-scrim"
+      className="m-auto w-[min(100%-2*var(--space-lg),32rem)] max-h-[calc(100dvh-2*var(--space-lg))] overflow-y-auto rounded-lg bg-sheet p-0 text-ink backdrop:bg-scrim"
     >
       <div className="flex flex-col gap-lg p-xl">
         <h2 id={titleId} className={hideTitle ? "sr-only" : "text-heading"}>

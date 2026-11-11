@@ -12,12 +12,14 @@ export {
   resolvePair,
 } from "./contrast";
 export { buildTokensCss, toCssVariables } from "./css";
+export { depth } from "./depth";
 export { type FieldColor, field, fieldColors } from "./field";
 export { material } from "./material";
 export {
   type CubicBezier,
   type FontWeight,
   fontFamily,
+  heroUnit,
   motion,
   radius,
   size,

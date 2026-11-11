@@ -11,9 +11,20 @@ import { cn } from "@/lib/utils";
  * давняя — чёрная (в тёмной теме — белая). Знаки — не светлые подложки: части
  * полосы различимы и на surface (3:1, WCAG 1.4.11).
  */
-const LEVEL = ["bg-tone-warning", "bg-tone-danger", "bg-tone-danger-ink", "bg-tone-stop"];
+// Редизайн 10.11.2026: 8–30 и 31–90 — своя пара aging-1 / aging-2 (≥ 3:1 к surface).
+const LEVEL = ["bg-tone-warning", "bg-aging-1", "bg-aging-2", "bg-tone-stop"];
 
-export function AgingBar({ buckets }: { buckets: readonly AgingBucket[] }) {
+export function AgingBar({
+  buckets,
+  compact = false,
+}: {
+  buckets: readonly AgingBucket[];
+  /**
+   * Плитка «Просрочено» на «Сегодня»: полоса и легенда в строку — группа и сумма;
+   * число договоров по группам — в подсказке и для диктора (общее — в чипе плитки).
+   */
+  compact?: boolean;
+}) {
   const A = t.today.aging;
   const a = agingBar(buckets);
   if (a.empty) return <p className="text-body-strong text-tone-good-ink">{A.empty}</p>;
@@ -24,6 +35,37 @@ export function AgingBar({ buckets }: { buckets: readonly AgingBucket[] }) {
       A.contracts(s.contracts),
     ),
   );
+  if (compact) {
+    return (
+      <div className="flex flex-col gap-sm">
+        <div aria-hidden="true" className="flex h-aging-bar gap-xxs">
+          {a.segments.map((s) => (
+            <span
+              key={s.fromDays}
+              className={cn("bar-fill h-full rounded-full", LEVEL[s.level] ?? LEVEL.at(-1))}
+              style={{ flexGrow: s.fraction, flexBasis: 0 }}
+            />
+          ))}
+        </div>
+        <dl
+          className="flex flex-wrap gap-x-xl gap-y-sm"
+          aria-label={t.visual.aging.label(formatRub(BigInt(a.totalKop)), parts)}
+        >
+          {a.segments.map((s, i) => (
+            <div key={s.fromDays} className="flex flex-col" title={parts[i]}>
+              <dt className="flex items-center gap-xs text-caption text-mute whitespace-nowrap">
+                <span className={cn("size-dot-legend shrink-0 rounded-full", LEVEL[s.level])} />
+                {A.bucket(s.fromDays, s.toDays)}
+              </dt>
+              <dd className="text-body-strong tabular whitespace-nowrap">
+                {formatRub(BigInt(s.amountKop))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-md">
       {/* Полоса — для глаз; диктор читает легенду ниже (группа, сумма, договоры). */}
@@ -51,13 +93,12 @@ export function AgingBar({ buckets }: { buckets: readonly AgingBucket[] }) {
               <span className={cn("size-dot-legend shrink-0 rounded-full", LEVEL[s.level])} />
               {A.bucket(s.fromDays, s.toDays)}
             </dt>
-            {/* Сумма и «· 3 договора» не рвутся внутри: не хватает места — количество
-                целиком переходит строкой ниже, справа (снимки цикла 11). */}
-            <dd className="ml-auto flex flex-wrap items-baseline justify-end gap-x-xs text-right text-body tabular">
-              <span className="whitespace-nowrap">{formatRub(BigInt(s.amountKop))}</span>
-              <span className="whitespace-nowrap text-small text-mute">
-                · {A.contracts(s.contracts)}
-              </span>
+            {/* Редизайн 10.11.2026: справа — одна сумма; число договоров — подсказкой и для диктора. */}
+            <dd
+              className="ml-auto whitespace-nowrap text-right text-body-strong tabular"
+              title={A.contracts(s.contracts)}
+            >
+              {formatRub(BigInt(s.amountKop))}
             </dd>
           </div>
         ))}

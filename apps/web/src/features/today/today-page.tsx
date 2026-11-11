@@ -9,7 +9,14 @@
 // Справа у кого есть «today.forecast» — столбики «Придёт по графику» и полоса
 // «Возраст долга» (E1.9б, цикл 11) со ссылкой «Подробнее» на экран прогноза.
 // 1440 — две колонки: слева проверки и очередь, справа ждём, итог дня и прогноз.
-import { formatRub } from "@rasrochka/core";
+// Редизайн 10.11.2026 (docs/reviews/2026-11-10-redesign.md §5.1, макет
+// /tmp/redesign/web-today-*): герой «Пришло сегодня» на материальной карточке
+// с полосой к плану и мини-графиком 14 дней, плитка «Просрочено» с полосой
+// возраста долга; в строках — аватар с буквой, «⚠ 40 дней», сумма и круглый
+// звонок; номер договора и пилюли рейтинга из строк ушли (номер — в договоре,
+// буква — на аватаре, полное слово — подсказкой). ПК: герой 7 / плитка 5,
+// список 7 / правая колонка 5.
+import { type AgingBucket, formatRub } from "@rasrochka/core";
 import { COLLECTIONS, LISTS } from "@rasrochka/rules";
 import { formatDayMonth, formatPhoneE164, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
@@ -23,23 +30,39 @@ import {
   type TodayRow,
   todayQueryOptions,
 } from "@/api/adapter";
-import { DayRing } from "@/components/charts/day-ring";
-import { Sparkline } from "@/components/charts/sparkline";
+import { AgingBar } from "@/components/charts/aging-bar";
+import { HeroSpark } from "@/components/charts/sparkline";
 import { StaffBars } from "@/components/charts/staff-bars";
-import { ClientMark } from "@/components/client-mark";
 import { lazyPart } from "@/components/lazy-page";
 import { Page } from "@/components/page";
 import { type RowAction, RowMenu } from "@/components/row-menu";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
+import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { CalendarCheck, ChevronRight, MessageCircle, Phone, Wallet } from "@/components/ui/icons";
-import { StatusPill } from "@/components/ui/status-pill";
+import { Card, CardHead } from "@/components/ui/card";
+import { IconButton } from "@/components/ui/icon-button";
+import {
+  ArrowDownWideNarrow,
+  Bell,
+  CalendarCheck,
+  ChevronRight,
+  CircleCheck,
+  MessageCircle,
+  Phone,
+  TriangleAlert,
+  Wallet,
+} from "@/components/ui/icons";
+import { Fact, ListRow } from "@/components/ui/list-row";
+import { MaterialCard } from "@/components/ui/material-card";
+import { HeroAmount, HeroBar } from "@/components/ui/money-hero";
 import { Tag } from "@/components/ui/tag";
 import { useReminder } from "@/features/contracts/remind";
 import type { AcceptTarget } from "@/features/payments/accept-dialog";
 import { useMe } from "@/features/shell/me-context";
+import { cn } from "@/lib/utils";
+import { useWideScreen } from "@/lib/wide-screen";
 import { Block } from "./block";
 import { ChecksBlock } from "./checks";
 import { MoneyAhead } from "./collections";
@@ -60,7 +83,11 @@ export function TodayPage() {
   // Н-6 (цикл 12): прогноз запрашивается сразу, вместе с «Сегодня», а не после
   // его ответа — блок ниже берёт готовое из общего кэша (тот же ключ). Было по
   // очереди: картинки появлялись на ≈ 0,9 с позже заголовка на слабом телефоне.
-  useQuery({ ...collectionsQueryOptions(), enabled: canForecast, refetchInterval: 60_000 });
+  const collections = useQuery({
+    ...collectionsQueryOptions(),
+    enabled: canForecast,
+    refetchInterval: 60_000,
+  });
   const [accepting, setAccepting] = useState<AcceptTarget | null>(null);
   const data = today.data;
   // «Первые шаги» — тем, кто может их сделать; кассиру нового магазина — обычное пустое состояние.
@@ -68,7 +95,7 @@ export function TodayPage() {
   const firstSteps = data !== undefined && firstStepsFor(me, data.setup).length > 0;
 
   return (
-    <Page title={data ? T.heading(formatDayMonth(data.date)) : T.title}>
+    <Page title={T.title} {...(data ? { titleMute: formatDayMonth(data.date) } : {})}>
       {data === undefined ? (
         today.isError ? (
           <ErrorState
@@ -83,7 +110,9 @@ export function TodayPage() {
         // data-wide — на компьютере шире обычной колонки: две колонки блоков (как мастер договора).
         <div data-wide className="flex flex-col gap-xl">
           {firstSteps ? <FirstSteps setup={data.setup} /> : null}
-          {!firstSteps && hasGlance(data) ? <TodayGlance data={data} /> : null}
+          {!firstSteps && hasGlance(data) ? (
+            <TodayGlance data={data} aging={collections.data?.aging} />
+          ) : null}
           {!firstSteps &&
           !hasGlance(data) &&
           data.overdue.length + data.dueToday.length + data.disputes.length + data.checks.length ===
@@ -104,14 +133,14 @@ export function TodayPage() {
               <p>{T.emptyText}</p>
             </StateCard>
           ) : null}
-          <div className="grid grid-cols-1 gap-xl lg:grid-cols-2 lg:items-start">
-            <div className="flex flex-col gap-xl">
+          <div className="grid grid-cols-1 gap-xl lg:grid-cols-12 lg:items-start">
+            <div className="flex min-w-0 flex-col gap-xl lg:col-span-7">
               {/* Деньги могли прийти дважды (D-092) — выше всего остального. */}
               <ChecksBlock checks={data.checks} />
               {data.disputes.length > 0 ? (
                 <Block title={T.disputes} count={data.disputes.length} limit={LISTS.previewRows}>
-                  {data.disputes.map((d) => (
-                    <DisputeRow key={d.contractId} dispute={d} />
+                  {data.disputes.map((d, i) => (
+                    <DisputeRow key={d.contractId} dispute={d} step={i} />
                   ))}
                 </Block>
               ) : null}
@@ -119,14 +148,15 @@ export function TodayPage() {
                 <Block
                   title={T.queue.title}
                   count={data.overdue.length}
-                  hint={T.queue.why[COLLECTIONS.priority]}
+                  after={<QueueOrder />}
                   limit={COLLECTIONS.queueSize}
                 >
-                  {data.overdue.map((r) => (
+                  {data.overdue.map((r, i) => (
                     <DueRow
                       key={r.contractId}
                       row={r}
                       overdue
+                      step={i}
                       canRemind={canRemind}
                       onAccept={canAccept ? () => setAccepting(targetOf(r)) : null}
                     />
@@ -134,14 +164,22 @@ export function TodayPage() {
                 </Block>
               ) : null}
             </div>
-            <div className="flex flex-col gap-xl">
+            <div className="flex min-w-0 flex-col gap-xl lg:col-span-5">
               {data.dueToday.length > 0 ? (
-                <Block title={T.dueToday} count={data.dueToday.length} limit={LISTS.previewRows}>
-                  {data.dueToday.map((r) => (
+                <Block
+                  title={T.dueToday}
+                  count={data.dueToday.length}
+                  live
+                  limit={LISTS.previewRows}
+                >
+                  {data.dueToday.map((r, i) => (
                     <DueRow
                       key={r.contractId}
                       row={r}
                       overdue={false}
+                      step={i}
+                      // Одна залитая кнопка на экран (§7): у первой строки, у остальных — тихая.
+                      primary={i === 0}
                       today={data.date}
                       onAccept={canAccept ? () => setAccepting(targetOf(r)) : null}
                     />
@@ -159,39 +197,54 @@ export function TodayPage() {
   );
 }
 
+/** Порядок очереди: на телефоне — значок с подсказкой, на ПК — и короткая подпись. */
+function QueueOrder() {
+  const why = T.queue.why[COLLECTIONS.priority];
+  return (
+    <span className="flex items-center gap-xs text-small text-mute" title={why}>
+      <ArrowDownWideNarrow className="size-icon-md shrink-0" aria-hidden="true" />
+      <span className="sr-only">{why}</span>
+      <span aria-hidden="true" className="max-lg:hidden">
+        {T.web.sortShort}
+      </span>
+    </span>
+  );
+}
+
 /** «Клиент не подтвердил» (D-081): кто, почему, договор; позвонить — первым делом. */
-function DisputeRow({ dispute }: { dispute: Today["disputes"][number] }) {
+function DisputeRow({ dispute, step }: { dispute: Today["disputes"][number]; step: number }) {
   const who = shortName(dispute.client);
   const reason =
     t.contracts.disputeReason[dispute.reason as keyof typeof t.contracts.disputeReason] ??
     dispute.reason;
   return (
-    <li className="flex items-center gap-md border-b border-hairline px-lg py-md last:border-b-0">
-      <Link
-        to="/contracts/$contractId"
-        params={{ contractId: dispute.contractId }}
-        className="flex min-w-0 flex-1 flex-col gap-xxs"
-      >
-        <span className="text-body-strong">{who}</span>
-        {/* Причина — красной меткой, номер договора — тихо рядом (цикл 15). */}
-        <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs">
+    <ListRow
+      step={step}
+      link={{ to: "/contracts/$contractId", params: { contractId: dispute.contractId } }}
+      leading={<Avatar name={who} />}
+      title={who}
+      fact={
+        <>
+          {/* Причина — мягкой красной меткой (статус — подложкой soft-тона). */}
           <Tag tone="danger">{T.disputeReason(reason)}</Tag>
-          <span className="text-small text-mute tabular">{dispute.number}</span>
-        </span>
-        {dispute.comment ? <span className="text-small text-mute">«{dispute.comment}»</span> : null}
-      </Link>
-      {dispute.client.phone ? (
-        // Как в очереди: на телефоне — только значок, имя и номер — в aria-label.
-        <a
-          href={`tel:${dispute.client.phone}`}
-          aria-label={T.callLabel(`${who} ${formatPhoneE164(dispute.client.phone)}`)}
-          className={buttonVariants({ variant: "soft", size: "sm", className: "shrink-0" })}
-        >
-          <Phone className="size-icon-md" aria-hidden="true" />
-          <span className="max-sm:sr-only">{T.call}</span>
-        </a>
-      ) : null}
-    </li>
+          {/* Номер договора тут нужен: «Это не я» — разбирают по договору. */}
+          <Fact>{dispute.number}</Fact>
+          {dispute.comment ? <Fact>«{dispute.comment}»</Fact> : null}
+        </>
+      }
+      action={
+        dispute.client.phone ? (
+          <IconButton
+            asChild
+            label={T.callLabel(`${who} ${formatPhoneE164(dispute.client.phone)}`)}
+          >
+            <a href={`tel:${dispute.client.phone}`}>
+              <Phone aria-hidden="true" />
+            </a>
+          </IconButton>
+        ) : null
+      }
+    />
   );
 }
 
@@ -209,11 +262,16 @@ function DueRow({
   row,
   overdue,
   today,
+  step,
+  primary = false,
   canRemind = false,
   onAccept,
 }: {
   row: TodayRow;
   overdue: boolean;
+  step: number;
+  /** Залитая «Принять» — у первой строки «Ждём сегодня». */
+  primary?: boolean;
   /** «Напомнить со своего телефона» (E1.11) — в очереди, тем, у кого contracts.remind. */
   canRemind?: boolean;
   /** Бизнес-день «Сегодня»: дата раньше него — «срок был …» (льготные дни, К-1). */
@@ -225,8 +283,8 @@ function DueRow({
   const amount = formatRub(BigInt(row.dueKop));
   const phone = row.client.phone;
   const remind = useReminder(row.contractId);
-  // Главное действие строки: в очереди просрочки — позвонить; без телефона и в
-  // «Ждём сегодня» — принять. Остальное — меню «Ещё» (цикл 11, угол А).
+  // Главное действие строки: в очереди просрочки — позвонить (круглая кнопка);
+  // без телефона и в «Ждём сегодня» — принять. Остальное — «⋯» строки.
   const callFirst = overdue && phone !== null;
   const menu: RowAction[] = [];
   if (callFirst && onAccept) {
@@ -249,103 +307,105 @@ function DueRow({
     });
   }
   return (
-    <li className="flex items-center gap-md border-b border-hairline px-lg py-md last:border-b-0">
-      <Link
-        to="/contracts/$contractId"
-        params={{ contractId: row.contractId }}
-        className="flex min-w-0 flex-1 flex-col gap-xxs"
-      >
-        <span className="flex flex-wrap items-center gap-sm">
-          <span className="text-body-strong">{who}</span>
-          <ClientMark mark={row.client.mark} size="sm" interactive={false} />
-          {/* Уже напоминали сегодня — второй раз звонить не надо (E1.11). */}
-          {row.remindedToday > 0 ? <Tag tone="mute">{t.reminders.remindedToday}</Tag> : null}
-        </span>
-        {/* Просрочка — пилюлей, как везде (цикл 12): цвет + знак + слово. */}
-        <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs text-small text-mute tabular">
-          <span className={overdue ? "text-small-strong text-ink" : undefined}>{amount}</span>
-          {overdue ? (
-            <StatusPill
-              kind="installment"
-              status="overdue"
-              label={T.overduePill(row.overdueDays)}
-            />
+    <ListRow
+      step={step}
+      link={{ to: "/contracts/$contractId", params: { contractId: row.contractId } }}
+      leading={<Avatar name={who} mark={row.client.mark} />}
+      title={who}
+      // Просрочка — днями со знаком (цвет + знак + слово для диктора); в «Ждём сегодня» — сумма.
+      fact={
+        overdue ? (
+          <>
+            <Fact tone="danger">
+              <span className="sr-only">{t.status.schedule.overdue} · </span>
+              {T.overdueDays(row.overdueDays)}
+            </Fact>
+            {/* Уже напоминали сегодня — второй раз звонить не надо (E1.11). */}
+            {row.remindedToday > 0 ? (
+              <Fact icon={Bell}>
+                <span className="sr-only">{t.reminders.remindedToday}</span>
+                <span aria-hidden="true">{t.reminders.remindedShort}</span>
+              </Fact>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <Fact>{amount}</Fact>
+            {late && row.dueDate ? <Fact>{T.dueWas(formatDayMonth(row.dueDate))}</Fact> : null}
+          </>
+        )
+      }
+      {...(overdue ? { amount } : {})}
+      action={
+        <>
+          {callFirst ? (
+            <IconButton asChild label={T.callLabel(`${who} ${formatPhoneE164(phone)}`)}>
+              <a href={`tel:${phone}`}>
+                <Phone aria-hidden="true" />
+              </a>
+            </IconButton>
+          ) : onAccept ? (
+            <Button
+              size="sm"
+              variant={primary ? "primary" : "soft"}
+              onClick={onAccept}
+              aria-label={T.acceptLabel(who, amount)}
+            >
+              <Wallet className="size-icon-md" aria-hidden="true" />
+              {t.payments.accept.open}
+            </Button>
           ) : null}
-          <span>
-            {[late && row.dueDate ? T.dueWas(formatDayMonth(row.dueDate)) : null, row.number]
-              .filter(Boolean)
-              .join(" · ")}
-          </span>
-        </span>
-      </Link>
-      <div className="flex shrink-0 items-center gap-xs">
-        {callFirst ? (
-          <a
-            href={`tel:${phone}`}
-            aria-label={T.callLabel(`${who} ${formatPhoneE164(phone)}`)}
-            className={buttonVariants({ variant: "soft", size: "sm" })}
-          >
-            <Phone className="size-icon-md" aria-hidden="true" />
-            <span className="max-sm:sr-only">{T.call}</span>
-          </a>
-        ) : onAccept ? (
-          // В строке очереди — тихая кнопка: залитых на экране «Сегодня» нет, строк много (цикл 13).
-          <Button
-            size="sm"
-            variant="soft"
-            onClick={onAccept}
-            aria-label={T.acceptLabel(who, amount)}
-          >
-            <Wallet className="size-icon-md" aria-hidden="true" />
-            {/* На телефоне — только значок (как «Позвонить»), полное — в aria-label. */}
-            <span className="max-sm:sr-only">{t.payments.accept.open}</span>
-          </Button>
-        ) : null}
-        <RowMenu who={who} actions={menu} />
-      </div>
-      {remind.dialog}
-    </li>
+          {/* «⋯» (принять, напомнить) — на ПК; на телефоне те же действия — в карточке договора (макет 390). */}
+          {menu.length > 0 ? (
+            <span className="max-sm:hidden">
+              <RowMenu who={who} actions={menu} />
+            </span>
+          ) : null}
+          {remind.dialog}
+        </>
+      }
+    />
   );
 }
 
 /**
- * «Итог дня» (цикл 11): сумма — уже в кольце сверху, здесь не повторяется;
- * кто сколько принял — полосками; было сторно — строкой «принято · сторно»;
- * «Касса за день ›» — подробности.
+ * «Касса за день» (цикл 11; редизайн 10.11.2026): сумма — уже в герое, здесь не
+ * повторяется; одна строка «24 платежа, 1 сторно» (полное «принято … · сторно …»
+ * — подсказкой и для диктора; суммы — в «Кассе»), кто сколько принял — полосками.
+ * Было сторно — итог дня отличается от «пришло» в герое: показываем его.
  */
 function DayTotal({ total }: { total: Today["total"] }) {
+  const full =
+    total.reversedCount === 0
+      ? t.cash.payments(total.count)
+      : [
+          t.cash.accepted(t.cash.payments(total.count), formatRub(BigInt(total.acceptedKop))),
+          t.cash.reversed(total.reversedCount, formatRub(BigInt(total.reversedKop))),
+        ].join(" · ");
   return (
-    <section aria-label={T.dayTotal} className="flex flex-col gap-md rounded-lg bg-surface p-lg">
-      <div className="flex items-start justify-between gap-md">
-        <div className="flex min-w-0 flex-col gap-xxs">
-          <h2 className="text-heading">{T.dayTotal}</h2>
-          <p className="text-small text-mute tabular">
-            {total.reversedCount === 0
-              ? t.cash.payments(total.count)
-              : // Было сторно (цикл 9, ревью): итог = принято − сторно, как в «Кассе».
-                [
-                  t.cash.accepted(
-                    t.cash.payments(total.count),
-                    formatRub(BigInt(total.acceptedKop)),
-                  ),
-                  t.cash.reversed(total.reversedCount, formatRub(BigInt(total.reversedKop))),
-                ].join(" · ")}
-          </p>
-        </div>
-        <Link
-          to={sectionById("cash").path as string}
-          className={buttonVariants({ variant: "link", className: "min-h-touch shrink-0" })}
-        >
-          {T.toCash}
-          <ChevronRight className="size-icon-md" aria-hidden="true" />
-        </Link>
-      </div>
-      {/* Было сторно — итог дня отличается от «пришло» в кольце: показываем его. */}
-      {total.reversedCount > 0 ? (
-        <p className="text-title tabular">{formatRub(BigInt(total.amountKop))}</p>
+    <Card aria-label={T.dayTotal} className="flex flex-col gap-md">
+      <CardHead
+        icon={Wallet}
+        title={T.toCash}
+        to={sectionById("cash").path as string}
+        sub={
+          <span title={full}>
+            <span aria-hidden="true">{T.web.cashSub(total.count, total.reversedCount)}</span>
+            <span className="sr-only">{full}</span>
+          </span>
+        }
+      />
+      {/* Сторно вчерашнего увело итог ниже нуля — в герое «Пришло» 0, итог виден здесь. */}
+      {total.amountKop < 0 ? (
+        <p className="flex flex-wrap items-baseline justify-between gap-x-md text-small text-mute">
+          {T.dayTotal}
+          <span className="text-body-strong text-ink tabular">
+            {formatRub(BigInt(total.amountKop))}
+          </span>
+        </p>
       ) : null}
       {total.byStaff.length > 0 ? <StaffBars rows={total.byStaff} /> : null}
-    </section>
+    </Card>
   );
 }
 
@@ -363,43 +423,121 @@ function hasGlance(d: TodayData): boolean {
 }
 
 /**
- * «Сегодня» с первого взгляда (цикл 10, угол Б; цикл 11 — короче): одна карточка
- * — кольцо «пришло / ждём ещё» и просрочка крупно в две колонки; вторая —
- * мини-график «Пришло за 14 дней» с прошлыми двумя неделями пунктиром.
+ * «Сегодня» с первого взгляда (редизайн 10.11.2026): герой «Пришло сегодня» —
+ * сумма с полосой к плану дня и «Ждём ещё», в подвале (на ПК — справа) «За 14
+ * дней» с мини-графиком; рядом плитка «Просрочено» с полосой возраста долга.
  */
-function TodayGlance({ data }: { data: TodayData }) {
+function TodayGlance({
+  data,
+  aging,
+}: {
+  data: TodayData;
+  aging?: readonly AgingBucket[] | undefined;
+}) {
   const V = t.visual.today;
+  const W = T.web;
   const waiting = data.dueToday.reduce((s, r) => s + r.dueKop, 0);
   const overdue = data.overdue.reduce((s, r) => s + r.overdueKop, 0);
+  // «Пришло» — как итог дня и «Касса»: принято − сторно (не ниже нуля).
+  const received = Math.max(0, data.total.amountKop);
+  const plan = received + waiting;
+  const pct = plan > 0 ? Math.round((received * 100) / plan) : 0;
+  const wide = useWideScreen();
+  const spark = (
+    <HeroSpark
+      values={data.days.map((x) => x.amountKop)}
+      previous={data.previousDays.map((x) => x.amountKop)}
+      days={data.days.length}
+      wide={wide}
+    />
+  );
   return (
-    <section aria-label={V.title} className="rise grid gap-md lg:grid-cols-[3fr_2fr]">
-      <div className="grid grid-cols-1 gap-lg rounded-lg bg-surface p-lg sm:grid-cols-2">
-        <div className="flex flex-col gap-sm">
-          <h2 className="text-small-strong text-mute">{V.title}</h2>
-          {/* «Пришло» — как итог дня и «Касса»: принято − сторно (не ниже нуля). */}
-          <DayRing receivedKop={Math.max(0, data.total.amountKop)} waitingKop={waiting} />
+    <section aria-label={V.title} className="grid grid-cols-1 gap-lg lg:grid-cols-12">
+      <MaterialCard
+        aria-label={V.ring(formatRub(BigInt(received)), formatRub(BigInt(waiting)))}
+        className="rise lg:col-span-7"
+      >
+        <div className="grid gap-lg lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
+          <div className="flex min-w-0 flex-col gap-md">
+            <p className="text-label text-material-ink-2">{W.received}</p>
+            <HeroAmount kop={BigInt(received)} />
+            {plan > 0 ? <HeroBar pct={pct} /> : null}
+            <p className="text-body text-material-ink-2 tabular">
+              {waiting > 0 ? (
+                <>
+                  {W.waiting}{" "}
+                  <span className="text-body-strong text-material-ink">
+                    {formatRub(BigInt(waiting))}
+                  </span>
+                </>
+              ) : data.total.count > 0 ? (
+                V.allIn
+              ) : (
+                V.nothingDue
+              )}
+            </p>
+          </div>
+          <div className="min-w-0 border-t border-material-track pt-md lg:border-t-0 lg:border-l lg:pt-0 lg:pl-xl">
+            {spark}
+          </div>
         </div>
-        <div className="flex flex-col gap-sm">
-          <h2 className="text-small-strong text-mute">{V.overdueTitle}</h2>
-          {overdue > 0 ? (
-            <>
-              <p className="text-title text-tone-danger-ink tabular">
-                {formatRub(BigInt(overdue))}
-              </p>
-              <p className="text-small text-mute">{V.overdueCount(data.overdue.length)}</p>
-            </>
-          ) : (
-            <p className="text-body-strong text-tone-good-ink">{V.overdueNone}</p>
-          )}
-        </div>
-      </div>
-      <div className="flex flex-col gap-sm rounded-lg bg-surface p-lg">
-        <Sparkline
-          values={data.days.map((x) => x.amountKop)}
-          previous={data.previousDays.map((x) => x.amountKop)}
-          days={data.days.length}
-        />
-      </div>
+      </MaterialCard>
+      <OverdueTile
+        overdueKop={overdue}
+        contracts={data.overdue.length}
+        aging={aging}
+        className="rise [--rise-step:1] lg:col-span-5"
+      />
     </section>
+  );
+}
+
+/** Плитка «Просрочено»: знак, чип «5 договоров ›», число stat, полоса возраста и легенда. */
+function OverdueTile({
+  overdueKop,
+  contracts,
+  aging,
+  className,
+}: {
+  overdueKop: number;
+  contracts: number;
+  aging?: readonly AgingBucket[] | undefined;
+  className?: string;
+}) {
+  const V = t.visual.today;
+  const count = V.overdueCount(contracts);
+  return (
+    <Card aria-label={V.overdueTitle} className={cn("flex flex-col gap-md", className)}>
+      <div className="flex flex-wrap items-center gap-sm">
+        <span className="grid size-icon-button max-w-avatar-cap max-h-avatar-cap shrink-0 place-items-center rounded-full bg-danger-soft text-danger">
+          <TriangleAlert className="size-icon-md" aria-hidden="true" />
+        </span>
+        <h2 className="min-w-0 flex-1 text-label text-mute">{T.web.overdue}</h2>
+        {contracts > 0 ? (
+          <Link
+            to={sectionById("contracts").path as string}
+            search={{ overdue: "1" } as never}
+            aria-label={T.web.overdueLink(count)}
+            className="flex min-h-touch items-center gap-xs rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <span className="rounded-full bg-danger-soft px-md py-xxs text-small-strong text-danger-ink tabular">
+              {count}
+            </span>
+            <ChevronRight className="size-icon-md text-mute" aria-hidden="true" />
+          </Link>
+        ) : null}
+      </div>
+      {overdueKop > 0 ? (
+        <>
+          <HeroAmount kop={BigInt(overdueKop)} size="stat" className="text-danger-ink" />
+          {aging ? <AgingBar buckets={aging} compact /> : null}
+        </>
+      ) : (
+        <p className="flex items-center gap-xs text-body-strong text-tone-good-ink">
+          <CircleCheck className="size-icon-md text-tone-good" aria-hidden="true" />
+          {V.overdueNone}
+        </p>
+      )}
+    </Card>
   );
 }

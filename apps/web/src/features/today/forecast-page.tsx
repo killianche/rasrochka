@@ -11,15 +11,20 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
 import { collectionsQueryOptions, forecastRowsQueryOptions } from "@/api/adapter";
+import { AgingBar } from "@/components/charts/aging-bar";
 import { Bars } from "@/components/charts/bars";
-import { ClientMark } from "@/components/client-mark";
 import { Page } from "@/components/page";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
-import { buttonVariants } from "@/components/ui/button";
-import { ChoiceChips } from "@/components/ui/choice-chips";
-import { ArrowLeft, CalendarRange } from "@/components/ui/icons";
+import { Avatar } from "@/components/ui/avatar";
+import { Card, CardHead, SectionTitle } from "@/components/ui/card";
+import { Count } from "@/components/ui/count";
+import { IconButton } from "@/components/ui/icon-button";
+import { ArrowLeft, CalendarRange, TriangleAlert } from "@/components/ui/icons";
+import { Fact, List, ListRow } from "@/components/ui/list-row";
+import { HeroAmount } from "@/components/ui/money-hero";
+import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NoAccess } from "@/features/sections/no-access";
 import { FORECAST_PATH, type ForecastView, monthBars, weekBars } from "./collections";
@@ -66,13 +71,11 @@ function Forecast() {
   const view: ForecastView = search.view ?? "weeks";
   const go = (next: ForecastSearch) => void navigate({ to: FORECAST_PATH, search: next as never });
   const back = (
-    <Link
-      to={sectionById("today").path as string}
-      className={buttonVariants({ variant: "link", className: "min-h-touch self-start" })}
-    >
-      <ArrowLeft className="size-icon-md" aria-hidden="true" />
-      {t.today.title}
-    </Link>
+    <IconButton asChild tone="raised" label={t.today.title}>
+      <Link to={sectionById("today").path as string}>
+        <ArrowLeft aria-hidden="true" />
+      </Link>
+    </IconButton>
   );
   if (q.data === undefined) {
     return (
@@ -86,24 +89,35 @@ function Forecast() {
     );
   }
   const items = view === "weeks" ? weekBars(q.data) : monthBars(q.data);
+  const total = items.reduce((sum, i) => sum + i.amountKop, 0);
   const picked = items.find(
     (i) => i.key === (search.from && search.to ? `${search.from}_${search.to}` : ""),
   );
   return (
     <Page title={F.pageTitle}>
       <div data-wide className="flex flex-col gap-xl">
-        {back}
-        <p className="text-small text-mute">{F.note}</p>
-        <section className="flex flex-col gap-lg rounded-lg bg-surface p-lg">
-          <ChoiceChips
+        {/* Редизайн 10.11.2026: назад кружком и сегмент в одну строку → сумма крупно
+            над столбиками → возраст долга. Пояснения — в подсказке столбиков. */}
+        <div className="flex items-center gap-md">
+          {back}
+          <Segmented
             legend={F.title}
             value={view}
             options={[
-              { value: "weeks", label: F.byWeeks },
-              { value: "months", label: F.byMonths },
+              { key: "weeks", label: F.byWeeks },
+              { key: "months", label: F.byMonths },
             ]}
             onChange={(v) => go({ view: v })}
+            className="min-w-0 flex-1 sm:max-w-form sm:flex-none"
           />
+        </div>
+        <section className="flex flex-col gap-lg card p-lg" title={F.note}>
+          <div className="flex flex-col gap-xxs">
+            <p className="text-label text-mute">
+              {view === "weeks" ? F.aheadWeeks(items.length) : F.aheadMonths(items.length)}
+            </p>
+            <HeroAmount kop={BigInt(total)} size="stat" />
+          </div>
           <Bars
             title={view === "weeks" ? F.byWeeks : F.byMonths}
             items={items}
@@ -114,11 +128,22 @@ function Forecast() {
               go(picked?.key === key ? { view } : { view, from, to });
             }}
           />
-          {picked ? null : <p className="text-small text-mute">{F.pickBar}</p>}
         </section>
         {picked && search.from && search.to ? (
           <PeriodRows from={search.from} to={search.to} label={picked.fullLabel} />
         ) : null}
+        {/* Возраст долга целиком (группы, суммы, договоры) — переехал сюда с «Сегодня». */}
+        <Card aria-label={t.today.aging.title} className="flex flex-col gap-md">
+          <CardHead
+            icon={TriangleAlert}
+            tone="danger"
+            title={t.today.aging.title}
+            {...(q.data.overdueKop > 0
+              ? { sub: t.today.aging.total(formatRub(BigInt(q.data.overdueKop))) }
+              : {})}
+          />
+          <AgingBar buckets={q.data.aging} />
+        </Card>
       </div>
     </Page>
   );
@@ -153,34 +178,35 @@ function PeriodRows({ from, to, label }: { from: string; to: string; label: stri
   }
   return (
     <section aria-label={label} className="flex flex-col gap-md">
-      <h2 className="text-heading tabular">
+      <SectionTitle
+        after={<span className="text-body-strong tabular">{formatRub(BigInt(list.totalKop))}</span>}
+        count={
+          <span aria-hidden="true">
+            <Count value={list.items.length} />
+          </span>
+        }
+      >
+        {label}
+      </SectionTitle>
+      <span className="sr-only">
         {F.period(label, t.cash.payments(list.items.length), formatRub(BigInt(list.totalKop)))}
-      </h2>
-      <ul className="flex flex-col overflow-hidden rounded-lg bg-surface">
-        {list.items.map((r) => (
-          <li
-            key={`${r.contractId}-${r.dueDate}`}
-            className="border-b border-hairline last:border-b-0"
-          >
-            <Link
-              to="/contracts/$contractId"
-              params={{ contractId: r.contractId }}
-              className="flex min-h-row items-center justify-between gap-md px-lg py-md hover:bg-surface-pressed"
-            >
-              <span className="flex min-w-0 flex-col gap-xxs">
-                <span className="flex flex-wrap items-center gap-sm">
-                  <span className="text-body-strong">{`${r.client.firstName} ${r.client.lastName.slice(0, 1)}.`}</span>
-                  <ClientMark mark={r.client.mark} size="sm" interactive={false} />
-                </span>
-                <span className="text-small text-mute tabular">
-                  {[formatDayMonth(r.dueDate), r.number].join(" · ")}
-                </span>
-              </span>
-              <span className="shrink-0 text-body tabular">{formatRub(BigInt(r.amountKop))}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      </span>
+      <List>
+        {list.items.map((r, i) => {
+          const who = `${r.client.firstName} ${r.client.lastName.slice(0, 1)}.`;
+          return (
+            <ListRow
+              key={`${r.contractId}-${r.dueDate}`}
+              step={i}
+              link={{ to: "/contracts/$contractId", params: { contractId: r.contractId } }}
+              leading={<Avatar name={who} mark={r.client.mark} />}
+              title={who}
+              fact={<Fact>{formatDayMonth(r.dueDate)}</Fact>}
+              amount={formatRub(BigInt(r.amountKop))}
+            />
+          );
+        })}
+      </List>
     </section>
   );
 }

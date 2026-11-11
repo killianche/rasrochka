@@ -91,7 +91,7 @@ export function RegisterStorePage() {
 
         <fieldset className="rise flex flex-col gap-sm [--rise-step:1]">
           <legend className="mb-sm text-small text-mute">{t.org.register.kindLegend}</legend>
-          <div className="flex flex-col overflow-hidden rounded-lg bg-surface">
+          <div className="flex flex-col overflow-hidden card">
             {KINDS.map((kind) => (
               <label
                 key={kind.value}

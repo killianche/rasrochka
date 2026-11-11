@@ -27,7 +27,7 @@ export const field = {
 
 /** Цвета поля по состояниям — имена токенов палитры (колонка «Где» в 09 §2.2). */
 export const fieldColors = {
-  fill: "canvas",
+  fill: "surface",
   ink: "ink",
   placeholder: "mute",
   edge: "fieldEdge",
@@ -35,10 +35,10 @@ export const fieldColors = {
   error: "danger",
   errorInk: "dangerInk",
   /** Выключено и «только чтение»: заливка surface, текст mute. */
-  disabledFill: "surface",
+  disabledFill: "surface2",
   disabledInk: "mute",
   /** Кнопки счётчика. */
-  stepperFill: "surface",
+  stepperFill: "surface2",
   stepperFillPressed: "surfacePressed",
 } as const satisfies Record<string, ColorToken>;
 

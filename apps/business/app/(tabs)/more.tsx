@@ -2,14 +2,20 @@
 // магазин нельзя, пока на телефоне есть неотправленные платежи — иначе деньги
 // потеряются (как у Square: выход стирает ждущие). Выход стирает кэш телефона.
 // Демо: «Представить, что нет сети» — только в сборке демо (EXPO_PUBLIC_DEMO).
+// Вид (редизайн 10.11.2026): магазин — карточкой со знаком (инициалы на
+// brand-soft) и ролью; разделы — строками с иконками-плитками; тема — сегментом.
 import { formatRub } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
-import { space } from "@rasrochka/tokens";
+import { radius, size, space } from "@rasrochka/tokens";
 import {
   AppText,
   Button,
   Card,
-  LinkButton,
+  Icon,
+  IconTile,
+  icons,
+  initialsOf,
+  ListRow,
   Screen,
   ScreenHeader,
   SegmentedControl,
@@ -50,19 +56,23 @@ export default function MoreScreen() {
   return (
     <Screen testID="biz-more">
       <ScreenHeader title={t.business.tabs.more} />
-      <View style={{ gap: space.xl }}>
-        <Card>
-          <AppText variant="small" tone="mute">
-            {M.store}
-          </AppText>
-          <AppText variant="bodyStrong">{store?.name ?? ""}</AppText>
-          <AppText variant="small" tone="mute">
-            {me.org ? t.domain.role[me.org.role] : ""}
-          </AppText>
+      <View style={{ gap: space.lg, marginTop: space.sm }}>
+        <Card variant="list">
+          <ListRow
+            title={store?.name ?? ""}
+            titleVariant="bodyStrong"
+            subtitle={me.org ? `${M.store} · ${t.domain.role[me.org.role]}` : M.store}
+            leading={<StoreMark name={store?.name ?? ""} />}
+            leadingWidth={size.avatar}
+          />
           {me.orgs.length > 1 ? (
-            <LinkButton
+            <ListRow
+              separator
               title={M.switchStore}
-              tone="brand"
+              leading={<IconTile icon={icons.Store} />}
+              leadingWidth={size.avatar}
+              trailing={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
+              accessibilityLabel={M.switchStore}
               onPress={() => {
                 if (!blocked) router.push("/store");
               }}
@@ -74,22 +84,36 @@ export default function MoreScreen() {
             {`${M.pendingBlocks(waiting.length)} · ${formatRub(BigInt(waiting.reduce((s, e) => s + e.amountKop, 0)))}`}
           </AppText>
         ) : null}
-        <SegmentedControl<ThemeMode>
-          label={M.theme}
-          items={[
-            { value: "system", label: t.states.theme.system },
-            { value: "light", label: t.states.theme.light },
-            { value: "dark", label: t.states.theme.dark },
-          ]}
-          value={mode}
-          onChange={(v) => {
-            setMode(v);
-            void prefs.set("theme", v);
-          }}
-        />
+        <View style={{ gap: space.sm }}>
+          <AppText variant="label" tone="mute" style={{ paddingHorizontal: space.xxs }}>
+            {M.theme}
+          </AppText>
+          <SegmentedControl<ThemeMode>
+            label={M.theme}
+            items={[
+              { value: "system", label: t.states.theme.system },
+              { value: "light", label: t.states.theme.light },
+              { value: "dark", label: t.states.theme.dark },
+            ]}
+            value={mode}
+            onChange={(v) => {
+              setMode(v);
+              void prefs.set("theme", v);
+            }}
+          />
+        </View>
         {/* Только демо: в рабочей сборке модуль пустой (metro.config.js). */}
         <DemoOfflineSwitch />
-        <LinkButton title={M.gallery} onPress={() => router.push("/dev/ui")} />
+        <Card variant="list">
+          <ListRow
+            title={M.gallery}
+            leading={<IconTile icon={icons.LayoutDashboard} />}
+            leadingWidth={size.avatar}
+            trailing={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
+            accessibilityLabel={M.gallery}
+            onPress={() => router.push("/dev/ui")}
+          />
+        </Card>
         <Button
           title={M.signOut}
           variant="soft"
@@ -99,5 +123,27 @@ export default function MoreScreen() {
         />
       </View>
     </Screen>
+  );
+}
+
+/** Знак магазина: инициалы названия на brand-soft (свой знак, без загрузки файлов). */
+function StoreMark({ name }: { name: string }) {
+  const { colors } = useTheme();
+  return (
+    <View
+      aria-hidden
+      style={{
+        width: size.avatar,
+        height: size.avatar,
+        borderRadius: radius.md,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: colors.brandSoft,
+      }}
+    >
+      <AppText variant="smallStrong" tone="brandSoftInk" allowFontScaling={false}>
+        {initialsOf(name)}
+      </AppText>
+    </View>
   );
 }

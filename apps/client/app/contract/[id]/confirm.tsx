@@ -4,6 +4,9 @@
 // Слова — общие с кабинетом и PDF (t.domain.installment, t.contracts), суммы —
 // поля договора из API, своих формул нет. «Подтверждаю» отправляет хэш PDF
 // этих условий; «Это не я» — причина магазину, договор не подтверждается.
+// Вид (редизайн 10.11.2026, §5.3): товар картинкой, цена в рассрочку и
+// платежи — героем на материальной карточке; разделы — карточками со строками;
+// весь юридический текст условий остаётся на экране.
 
 import { isUnknownOutcome } from "@rasrochka/api-client";
 import { QueryView } from "@rasrochka/app-shell";
@@ -16,15 +19,18 @@ import {
   Button,
   Card,
   Chip,
-  EmptyState,
   Input,
   icons,
   LinkButton,
   ListRow,
+  MoneyHero,
   NoticePlate,
+  ProductArt,
   ScheduleList,
   Screen,
   ScreenHeader,
+  SectionTitle,
+  SuccessScreen,
 } from "@rasrochka/ui-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -76,14 +82,13 @@ function Confirm({ c }: { c: MyContract }) {
 
   if (confirm.isSuccess || k.confirmed) {
     return (
-      <View style={{ marginTop: space.xl }}>
-        <EmptyState
-          icon={icons.CircleCheck}
-          title={F.confirmedTitle}
-          message={F.confirmedText}
-          action={{ title: F.done, onPress: () => router.dismissTo("/") }}
-        />
-      </View>
+      <SuccessScreen
+        art="check"
+        title={F.confirmedTitle}
+        message={F.confirmedText}
+        doneTitle={F.done}
+        onDone={() => router.dismissTo("/")}
+      />
     );
   }
   if (k.disputedAt !== null) {
@@ -100,12 +105,30 @@ function Confirm({ c }: { c: MyContract }) {
 
   return (
     <View style={{ gap: space.xl, marginTop: space.sm }}>
-      <View style={{ gap: space.xs }}>
-        <AppText variant="title" role="heading">
-          {F.title}
-        </AppText>
-        <AppText tone="mute">{F.lead}</AppText>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space.lg }}>
+        <ProductArt title={c.title} size="card" />
+        <View style={{ flex: 1, gap: space.xxs }}>
+          <AppText variant="heading" role="heading">
+            {F.title}
+          </AppText>
+          <AppText variant="small" tone="mute">
+            {c.title ?? c.number}
+          </AppText>
+        </View>
       </View>
+      <AppText tone="mute" style={{ marginTop: -space.sm }}>
+        {F.lead}
+      </AppText>
+
+      <MoneyHero
+        label={I.totalPrice}
+        kop={BigInt(c.prices.totalPriceKop)}
+        footer={
+          <AppText variant="small" tone="onMaterialSecondary">
+            {t.contracts.summary.fixed}
+          </AppText>
+        }
+      />
 
       <Section title={F.what}>
         {c.items.map((item, i) => (
@@ -133,25 +156,21 @@ function Confirm({ c }: { c: MyContract }) {
           trailing={rub(c.prices.markupKop)}
           separator
         />
-        <ListRow title={I.totalPrice} trailing={rub(c.prices.totalPriceKop)} separator />
         <ListRow
           title={I.remaining}
           subtitle={payments(c)}
           trailing={rub(c.installmentsTotalKop)}
           separator
         />
-        <AppText variant="small" tone="mute" style={{ marginTop: space.sm }}>
-          {t.contracts.summary.fixed}
-        </AppText>
       </Section>
 
-      <Section title={F.schedule}>
+      <Section title={F.schedule} plain>
         <ScheduleList items={scheduleItems(c)} />
       </Section>
 
       <Section title={F.guarantors}>
         {c.terms.guarantors.length === 0 ? (
-          <AppText tone="mute">{F.noGuarantors}</AppText>
+          <ListRow title={F.noGuarantors} />
         ) : (
           c.terms.guarantors.map((g, i) => (
             <ListRow
@@ -164,9 +183,11 @@ function Confirm({ c }: { c: MyContract }) {
         )}
       </Section>
 
-      <Section title={F.clauses}>
+      <Section title={F.clauses} plain>
         {c.terms.clauses.length === 0 ? (
-          <AppText tone="mute">{F.noClauses}</AppText>
+          <AppText tone="mute" style={{ paddingHorizontal: space.xxs }}>
+            {F.noClauses}
+          </AppText>
         ) : (
           c.terms.clauses.map((key) => {
             const clause = t.contracts.clauses[key as keyof typeof t.contracts.clauses];
@@ -214,13 +235,20 @@ function Confirm({ c }: { c: MyContract }) {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+/** Раздел: заголовок и строки в карточке; `plain` — содержимое без своей карточки. */
+function Section({
+  title,
+  plain = false,
+  children,
+}: {
+  title: string;
+  plain?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <View style={{ gap: space.sm }}>
-      <AppText variant="heading" role="heading">
-        {title}
-      </AppText>
-      {children}
+    <View style={{ gap: space.md }}>
+      <SectionTitle title={title} />
+      {plain ? children : <Card variant="list">{children}</Card>}
     </View>
   );
 }

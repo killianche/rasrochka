@@ -10,7 +10,7 @@ const DOC = fileURLToPath(new URL("../../../docs/09-design-system.md", import.me
 
 /** `surface-pressed` → `surfacePressed`. */
 function camel(kebab: string): string {
-  return kebab.replace(/-([a-z])/g, (_, ch: string) => ch.toUpperCase());
+  return kebab.replace(/-([a-z0-9])/g, (_, ch: string) => ch.toUpperCase());
 }
 
 /** Ячейка таблицы без жирного шрифта и обратных кавычек. */
@@ -37,9 +37,9 @@ function parseColorTable(markdown: string): Map<string, { light: string; dark: s
 describe("цвета совпадают с таблицей 09 §2.2", () => {
   const table = parseColorTable(readFileSync(DOC, "utf8"));
 
-  it("в таблице все 25 токенов, и других нет", () => {
+  it("в таблице все 30 токенов, и других нет", () => {
     expect([...table.keys()].sort()).toEqual([...COLOR_TOKENS].sort());
-    expect(table.size).toBe(25);
+    expect(table.size).toBe(30);
   });
 
   it("значения светлой и тёмной темы — ровно из таблицы", () => {

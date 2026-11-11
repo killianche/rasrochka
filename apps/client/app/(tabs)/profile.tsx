@@ -1,19 +1,28 @@
 // «Профиль» (фаза 1 — минимум, план E1.6): номер, тема, поддержка, правила на
 // сайте (1.21), выход, «Удалить аккаунт» (1.22, D-089) — тихой строкой внизу.
 // Рейтинг, «Я поручитель», уведомления — следующие эпики (08 §1.2).
+// Вид (редизайн 10.11.2026, §5.3): номер — строкой с иконкой; «Как вы платите»
+// — буква в круге тона и слово метки по каждому магазину, пояснение — в
+// «Подробнее»; поддержка и правила — строками с иконками-плитками.
 
 import { getMe, unwrap } from "@rasrochka/api-client";
+import { LETTER_TONE } from "@rasrochka/core";
 import { formatPhoneE164, t } from "@rasrochka/texts";
-import { space } from "@rasrochka/tokens";
+import { radius, size, space, toneColors } from "@rasrochka/tokens";
 import {
   AppText,
   Button,
   Card,
   ClientMark,
+  Details,
+  Icon,
+  IconTile,
   icons,
   LinkButton,
+  ListRow,
   Screen,
   ScreenHeader,
+  SectionTitle,
   SegmentedControl,
   type ThemeMode,
   useTheme,
@@ -45,67 +54,91 @@ export default function ProfileScreen() {
   return (
     <Screen testID="profile">
       <ScreenHeader title={P.title} />
-      <View style={{ gap: space.xl, marginTop: space.lg }}>
-        <Card>
-          <AppText variant="small" tone="mute">
-            {P.phone}
-          </AppText>
-          <AppText variant="bodyStrong" numeric>
-            {me.data ? formatPhoneE164(me.data.user.phone) : "…"}
-          </AppText>
+      <View style={{ gap: space.lg, marginTop: space.sm }}>
+        <Card variant="list">
+          <ListRow
+            title={me.data ? formatPhoneE164(me.data.user.phone) : "…"}
+            titleVariant="bodyStrong"
+            subtitle={P.phone}
+            leading={<IconTile icon={icons.Smartphone} />}
+            leadingWidth={size.avatar}
+          />
         </Card>
         {marks.data && marks.data.items.length > 0 ? (
-          <Card>
-            <AppText variant="bodyStrong" role="heading">
-              {M.buyer.title}
-            </AppText>
-            <AppText variant="small" tone="mute" style={{ marginTop: space.xs }}>
-              {M.buyer.lead}
-            </AppText>
-            {marks.data.items.map((m) => (
-              // Метка словами — под названием магазина: слева пилюля не помещается.
-              <View key={m.orgId} style={{ gap: space.xs, marginTop: space.lg }}>
-                <AppText variant="bodyStrong">{M.buyer.store(m.orgName)}</AppText>
-                <ClientMark letter={m.letter} />
-                {m.reasons.length > 0 ? (
-                  <AppText variant="small" tone="mute">
-                    {m.reasons.join(" · ")}
-                  </AppText>
-                ) : null}
-              </View>
-            ))}
-          </Card>
+          <View style={{ gap: space.md, marginTop: space.sm }}>
+            <SectionTitle title={M.buyer.title} />
+            <Card variant="list">
+              {marks.data.items.map((m, i) => (
+                <ListRow
+                  key={m.orgId}
+                  separator={i > 0}
+                  title={M.buyer.store(m.orgName)}
+                  titleVariant="bodyStrong"
+                  leading={<LetterCircle letter={m.letter} />}
+                  leadingWidth={size.avatar}
+                  subtitle={
+                    <View style={{ gap: space.xxs }}>
+                      <ClientMark letter={m.letter} plain />
+                      {/* Причины — по одной в строке, а не цепочкой через «·». */}
+                      {m.reasons.map((r) => (
+                        <AppText key={r} variant="small" tone="mute">
+                          {r}
+                        </AppText>
+                      ))}
+                    </View>
+                  }
+                />
+              ))}
+            </Card>
+            <Details>
+              <AppText variant="small" tone="mute">
+                {M.buyer.lead}
+              </AppText>
+            </Details>
+          </View>
         ) : null}
-        <SegmentedControl
-          label={P.theme}
-          sizing="content"
-          items={MODES.map((m) => ({ value: m, label: P.themes[m] }))}
-          value={mode}
-          onChange={(m) => {
-            setMode(m);
-            void prefs.set("theme", m);
-          }}
-        />
-        <Card>
-          <AppText variant="bodyStrong">{P.support}</AppText>
-          <AppText tone="mute" style={{ marginTop: space.xs }}>
-            {P.supportText}
+        <View style={{ gap: space.sm, marginTop: space.sm }}>
+          <AppText variant="label" tone="mute" style={{ paddingHorizontal: space.xxs }}>
+            {P.theme}
           </AppText>
+          <SegmentedControl
+            label={P.theme}
+            sizing="content"
+            items={MODES.map((m) => ({ value: m, label: P.themes[m] }))}
+            value={mode}
+            onChange={(m) => {
+              setMode(m);
+              void prefs.set("theme", m);
+            }}
+          />
+        </View>
+        <View style={{ gap: space.md, marginTop: space.sm }}>
+          <SectionTitle title={P.support} />
           {site ? (
-            <>
-              <LinkButton
-                tone="brand"
+            <Card variant="list">
+              <ListRow
                 title={P.supportSite}
+                leading={<IconTile icon={icons.LifeBuoy} />}
+                leadingWidth={size.avatar}
+                trailing={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
+                accessibilityLabel={P.supportSite}
                 onPress={() => void Linking.openURL(`${site}/support/`)}
               />
-              <LinkButton
-                tone="brand"
+              <ListRow
+                separator
                 title={P.rules}
+                leading={<IconTile icon={icons.ScrollText} />}
+                leadingWidth={size.avatar}
+                trailing={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
+                accessibilityLabel={P.rules}
                 onPress={() => void Linking.openURL(`${site}/privacy/`)}
               />
-            </>
+            </Card>
           ) : null}
-        </Card>
+          <AppText variant="small" tone="mute" style={{ paddingHorizontal: space.xxs }}>
+            {P.supportText}
+          </AppText>
+        </View>
         <Button
           title={leaving ? P.loggingOut : P.logout}
           variant="outline"
@@ -120,5 +153,28 @@ export default function ProfileScreen() {
         <LinkButton title={t.account.entry} onPress={() => router.push("/account/delete")} />
       </View>
     </Screen>
+  );
+}
+
+/** Своя буква крупно в круге тона (А/Б/В/Н) — как её видит магазин. */
+function LetterCircle({ letter }: { letter: keyof typeof t.clientMark.letter }) {
+  const { colors } = useTheme();
+  const tone = toneColors[LETTER_TONE[letter]];
+  return (
+    <View
+      aria-hidden
+      style={{
+        width: size.avatar,
+        height: size.avatar,
+        borderRadius: radius.full,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: colors[tone.soft],
+      }}
+    >
+      <AppText variant="heading" allowFontScaling={false} style={{ color: colors[tone.ink] }}>
+        {t.clientMark.letter[letter]}
+      </AppText>
+    </View>
   );
 }

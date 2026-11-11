@@ -12,8 +12,10 @@ import { acceptContractPayment, type PaymentResult } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { ModalDialog } from "@/components/modal-dialog";
 import { Spinner } from "@/components/spinner";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input, Radio } from "@/components/ui/field";
+import { Banknote, CreditCard, Landmark, Smartphone, Wallet } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { SuccessScreen } from "@/components/ui/success-screen";
 import { FormAlert } from "@/features/auth/form-alert";
@@ -31,6 +33,14 @@ export interface AcceptTarget {
   dueKop: number;
   remainingKop: number;
 }
+
+/** Знак способа на плитке (тот же, что у платежа в карточке договора). */
+const METHOD_ICON = {
+  cash: Banknote,
+  card_transfer: Smartphone,
+  bank_transfer: Landmark,
+  terminal: CreditCard,
+} as const;
 
 export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClose: () => void }) {
   const queryClient = useQueryClient();
@@ -90,16 +100,18 @@ export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClos
             accept.mutate();
           }}
         >
-          <div className="flex flex-col gap-xxs">
-            <p className="text-body-strong">
-              {target.clientName} · <span className="tabular">{target.number}</span>
-            </p>
-            <p className="text-small text-mute tabular">
-              {[
-                A.next(formatRub(BigInt(target.dueKop))),
-                A.left(formatRub(BigInt(target.remainingKop))),
-              ].join(" · ")}
-            </p>
+          {/* Редизайн 10.11.2026 (§5.1 «Принять платёж»): клиент аватаром, номер тихо,
+              очередной платёж и остаток — двумя фактами; сумма крупно; способ — плитками. */}
+          <div className="flex items-center gap-md">
+            <Avatar name={target.clientName} />
+            <div className="flex min-w-0 flex-col">
+              <p className="text-body-strong wrap-break-word">{target.clientName}</p>
+              <p className="flex flex-wrap gap-x-md text-small text-mute">
+                <span>{target.number}</span>
+                <span>{A.next(formatRub(BigInt(target.dueKop)))}</span>
+                <span>{A.left(formatRub(BigInt(target.remainingKop)))}</span>
+              </p>
+            </div>
           </div>
           <div className="flex flex-col gap-xs">
             <Label htmlFor={amountId}>{A.amount}</Label>
@@ -112,7 +124,7 @@ export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClos
               onChange={(e) => setText(e.target.value)}
               aria-invalid={tried && amountError !== null ? true : undefined}
               aria-describedby={`${amountId}-hint`}
-              className="tabular"
+              className="h-auto py-sm text-title tabular"
             />
             <p id={`${amountId}-hint`} className="text-small text-mute">
               {A.amountHint(formatRub(BigInt(target.remainingKop)))}
@@ -144,22 +156,36 @@ export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClos
           </div>
           <fieldset className="flex flex-col gap-xs">
             <legend className="mb-xs text-body-strong">{A.method}</legend>
-            <div className="flex flex-wrap gap-sm">
-              {PAYMENTS.methods.map((m) => (
-                <label
-                  key={m}
-                  className="flex min-h-touch cursor-pointer items-center gap-sm rounded-md border border-field-edge px-lg has-checked:border-brand has-checked:bg-brand-soft has-checked:text-brand-soft-ink"
-                >
-                  <Radio
-                    name={`${amountId}-method`}
-                    value={m}
-                    checked={method === m}
-                    onChange={() => setMethod(m)}
-                    className="accent-brand"
-                  />
-                  {t.payments.method[m]}
-                </label>
-              ))}
+            <div className="grid grid-cols-2 gap-sm sm:grid-cols-4">
+              {PAYMENTS.methods.map((m) => {
+                const Glyph = METHOD_ICON[m as keyof typeof METHOD_ICON] ?? Wallet;
+                const short = t.payments.methodShort[m as keyof typeof t.payments.methodShort];
+                const full = t.payments.method[m];
+                return (
+                  <label
+                    key={m}
+                    title={full}
+                    className="flex min-h-touch cursor-pointer flex-col items-start gap-xs rounded-lg bg-surface-2 p-md text-small-strong text-ink has-checked:bg-brand-soft has-checked:text-brand-soft-ink has-focus-visible:ring-2 has-focus-visible:ring-brand"
+                  >
+                    <Radio
+                      name={`${amountId}-method`}
+                      value={m}
+                      checked={method === m}
+                      onChange={() => setMethod(m)}
+                      className="sr-only"
+                    />
+                    <Glyph className="size-icon-md" aria-hidden="true" />
+                    {short && short !== full ? (
+                      <>
+                        <span aria-hidden="true">{short}</span>
+                        <span className="sr-only">{full}</span>
+                      </>
+                    ) : (
+                      full
+                    )}
+                  </label>
+                );
+              })}
             </div>
           </fieldset>
           {confirmed && times !== null ? (

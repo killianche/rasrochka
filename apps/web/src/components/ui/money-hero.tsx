@@ -5,10 +5,14 @@
 // кривой motion.ease, при смене суммы — от старой к новой; при уменьшении
 // движения — сразу итог. Ширину задаёт невидимый итог — ничего не прыгает.
 // Диктор сразу слышит итог словами, живые цифры от него скрыты.
+// Редизайн 10.11.2026 (§2.2, §4): сумма — на материальной карточке с гильошем,
+// знак ₽ — 0,58 размера; под суммой — мятная полоса и одна строка; справа
+// сверху — один чип статуса; подвал через разделитель — второе число.
 import { formatRub, rubAccessibilityLabel } from "@rasrochka/core";
 import { motion } from "@rasrochka/tokens";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { MaterialCard } from "./material-card";
 
 const [x1, y1, x2, y2] = motion.ease;
 
@@ -57,45 +61,148 @@ function useFlow(kop: bigint): bigint {
   return shown === target ? kop : BigInt(shown) * 100n;
 }
 
+/** «158 995 ₽» → число и знак: знак набирается мельче (hero-unit). */
+export function splitRub(text: string): [string, string] {
+  const m = /^(.*?)[\s\u00a0\u202f]*₽$/.exec(text);
+  return m ? [m[1] as string, "₽"] : [text, ""];
+}
+
+/** Сумма с малым ₽; ширину держит невидимый итог — ничего не прыгает при счёте. */
+export function HeroAmount({
+  kop,
+  size = "display",
+  className,
+}: {
+  kop: bigint;
+  /** display — герой (56), stat — плитка (28). */
+  size?: "display" | "stat";
+  className?: string;
+}) {
+  const shown = useFlow(kop);
+  const [num, unit] = splitRub(formatRub(kop));
+  const [liveNum] = splitRub(formatRub(shown));
+  return (
+    <p
+      className={cn(
+        "relative whitespace-nowrap tabular",
+        size === "display" ? "text-display" : "text-stat",
+        className,
+      )}
+    >
+      <span className="sr-only">{rubAccessibilityLabel(kop)}</span>
+      <span aria-hidden="true" className="invisible">
+        {num}
+        <span className="hero-unit">{unit}</span>
+      </span>
+      <span aria-hidden="true" className="absolute inset-0">
+        {liveNum}
+        <span className="hero-unit">{unit}</span>
+      </span>
+    </p>
+  );
+}
+
+/** Мятная полоса оплаты на герое: доля 0–100 (только рисунок; смысл — в строке рядом). */
+export function HeroBar({ pct, className }: { pct: number; className?: string }) {
+  const share = Math.max(0, Math.min(100, pct));
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "block h-progress-bar overflow-hidden rounded-full bg-material-track",
+        className,
+      )}
+    >
+      <span
+        className="bar-fill block h-full rounded-full bg-material-fill"
+        style={{ width: `${share}%` }}
+      />
+    </span>
+  );
+}
+
+/** Чип на герое: просрочка — danger-soft, остальное — стекло. */
+export function HeroChip({
+  tone = "glass",
+  icon,
+  children,
+}: {
+  tone?: "glass" | "danger";
+  icon?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex min-h-touch max-w-full items-center gap-xs rounded-full px-md text-small-strong tabular",
+        tone === "danger" ? "bg-danger-soft text-danger-ink" : "bg-material-chip text-material-ink",
+      )}
+    >
+      {icon}
+      <span className="min-w-0">{children}</span>
+    </span>
+  );
+}
+
 export function MoneyHero({
   label,
   kop,
   pill,
   sub,
-  tone = "ink",
+  bar,
+  footer,
+  tone: _tone,
   className,
+  labelId,
 }: {
   label: string;
   kop: bigint;
-  /** Пилюля рядом с суммой: «Просрочка · 40 дней». */
+  /** Чип справа сверху: «Просрочка 15 000 ₽». */
   pill?: ReactNode;
-  /** Тихая строка под суммой: «Осталось всего 50 414 ₽». */
+  /** Одна строка под суммой: «Ждём ещё 20 200 ₽». */
   sub?: ReactNode;
+  /** Полоса под суммой: доля 0–100 или своя (сегменты графика). */
+  bar?: number | ReactNode;
+  /** Подвал через разделитель: второе число, мини-график, действие. */
+  footer?: ReactNode;
+  /** Прежний тон суммы — на материале сумма всегда белая (оставлено для совместимости). */
   tone?: "ink" | "danger";
   className?: string;
+  labelId?: string;
 }) {
-  const shown = useFlow(kop);
   return (
-    <div className={cn("flex min-w-0 flex-col gap-xxs", className)}>
-      <p className="text-small text-mute">{label}</p>
-      <div className="flex flex-wrap items-center gap-x-md gap-y-xs">
-        <p
-          className={cn(
-            "relative text-display tabular",
-            tone === "danger" ? "text-danger-ink" : "text-ink",
-          )}
-        >
-          <span className="sr-only">{rubAccessibilityLabel(kop)}</span>
-          <span aria-hidden="true" className="invisible">
-            {formatRub(kop)}
-          </span>
-          <span aria-hidden="true" className="absolute inset-0">
-            {formatRub(shown)}
-          </span>
-        </p>
-        {pill}
+    <MaterialCard className={className}>
+      <div className="flex flex-col gap-md">
+        <div className="flex flex-wrap items-start justify-between gap-x-md gap-y-xs">
+          <p id={labelId} className="pt-xs text-label text-material-ink-2">
+            {label}
+          </p>
+          {pill}
+        </div>
+        <HeroAmount kop={kop} />
+        {typeof bar === "number" ? <HeroBar pct={bar} /> : bar}
+        {sub ? <p className="text-body text-material-ink-2 tabular">{sub}</p> : null}
+        {footer ? <div className="mt-xs border-t border-material-track pt-md">{footer}</div> : null}
       </div>
-      {sub ? <p className="text-small text-mute tabular">{sub}</p> : null}
+    </MaterialCard>
+  );
+}
+
+/** Число в подвале героя: подпись, сумма, дата тише («Следующий платёж · 9 300 ₽ · 10 декабря»). */
+export function HeroFact({
+  label,
+  amount,
+  date,
+}: {
+  label: string;
+  amount: string | null;
+  date: string | null;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-xxs">
+      <dt className="text-small text-material-ink-2">{label}</dt>
+      <dd className="text-body-strong text-material-ink tabular">{amount ?? "—"}</dd>
+      {date ? <dd className="text-small text-material-ink-2 tabular">{date}</dd> : null}
     </div>
   );
 }

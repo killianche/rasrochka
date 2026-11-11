@@ -1,3 +1,4 @@
+import { colors } from "@rasrochka/tokens";
 import { fireEvent, render } from "@testing-library/react";
 import { Pressable, Text, View } from "react-native";
 import { describe, expect, it } from "vitest";
@@ -20,6 +21,10 @@ function Probe() {
   );
 }
 
+/** Ожидаемая строка пробы: значения — из токенов, а не литералы (D-098 сменил палитру). */
+const probe = (mode: string, scheme: "light" | "dark", scale = 1, calm = false) =>
+  [mode, scheme, colors[scheme].canvas, colors[scheme].brand, scale, calm].join("|");
+
 function Layout() {
   return <Text testID="layout">{String(useLargeTextLayout())}</Text>;
 }
@@ -27,29 +32,29 @@ function Layout() {
 describe("ThemeProvider", () => {
   it("по умолчанию как в системе (в jsdom система светлая)", () => {
     const r = renderWithTheme(<Probe />);
-    expect(r.getByTestId("probe").textContent).toBe("system|light|#FFFFFF|#007A5C|1|false");
+    expect(r.getByTestId("probe").textContent).toBe(probe("system", "light"));
   });
 
   it("ручной режим переключает значения токенов", () => {
     const r = renderWithTheme(<Probe />);
     fireEvent.click(r.getByTestId("dark"));
-    expect(r.getByTestId("probe").textContent).toBe("dark|dark|#000000|#00A87E|1|false");
+    expect(r.getByTestId("probe").textContent).toBe(probe("dark", "dark"));
     fireEvent.click(r.getByTestId("light"));
-    expect(r.getByTestId("probe").textContent).toBe("light|light|#FFFFFF|#007A5C|1|false");
+    expect(r.getByTestId("probe").textContent).toBe(probe("light", "light"));
     fireEvent.click(r.getByTestId("system"));
-    expect(r.getByTestId("probe").textContent).toBe("system|light|#FFFFFF|#007A5C|1|false");
+    expect(r.getByTestId("probe").textContent).toBe(probe("system", "light"));
   });
 
   it("начальный режим задаётся снаружи", () => {
     const r = renderWithTheme(<Probe />, { initialMode: "dark" });
-    expect(r.getByTestId("probe").textContent).toBe("dark|dark|#000000|#00A87E|1|false");
+    expect(r.getByTestId("probe").textContent).toBe(probe("dark", "dark"));
   });
 
   it("dev-переключатели: крупный шрифт ×2 и уменьшение движения", () => {
     const r = renderWithTheme(<Probe />);
     fireEvent.click(r.getByTestId("large"));
     fireEvent.click(r.getByTestId("calm"));
-    expect(r.getByTestId("probe").textContent).toBe("system|light|#FFFFFF|#007A5C|2|true");
+    expect(r.getByTestId("probe").textContent).toBe(probe("system", "light", 2, true));
   });
 
   it("раскладка для крупного шрифта включается от множителя 1,3", () => {

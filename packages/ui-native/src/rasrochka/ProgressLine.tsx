@@ -4,7 +4,7 @@
 
 import { rubAccessibilityLabel } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
-import { motion, radius, size } from "@rasrochka/tokens";
+import { material, motion, radius, size } from "@rasrochka/tokens";
 import { useEffect } from "react";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import Animated, {
@@ -22,6 +22,12 @@ export interface ProgressLineProps {
   totalKop: bigint;
   /** Задержка заливки, мс: обычно после счёта главной суммы. */
   delay?: number;
+  /**
+   * `material` — на материальной карточке (редизайн 10.11.2026): толще (8 pt),
+   * дорожка material.track, голубая заливка material.fill; заливается дольше
+   * (motion.ringDraw), как кольца и полосы героя.
+   */
+  tone?: "brand" | "material";
   style?: StyleProp<ViewStyle>;
 }
 
@@ -32,7 +38,14 @@ export function paidFraction(paidKop: bigint, totalKop: bigint): number {
   return Number((paidKop * 10_000n) / totalKop) / 10_000;
 }
 
-export function ProgressLine({ paidKop, totalKop, delay = 0, style }: ProgressLineProps) {
+export function ProgressLine({
+  paidKop,
+  totalKop,
+  delay = 0,
+  tone = "brand",
+  style,
+}: ProgressLineProps) {
+  const onMaterial = tone === "material";
   const { colors, reduceMotion } = useTheme();
   const fraction = paidFraction(paidKop, totalKop);
   const fill = useSharedValue(reduceMotion ? 1 : 0);
@@ -40,7 +53,10 @@ export function ProgressLine({ paidKop, totalKop, delay = 0, style }: ProgressLi
   // biome-ignore lint/correctness/useExhaustiveDependencies: заливка один раз при первом показе
   useEffect(() => {
     if (reduceMotion) return;
-    fill.value = withDelay(delay, withTiming(1, { duration: motion.fill, easing: EASE }));
+    fill.value = withDelay(
+      delay,
+      withTiming(1, { duration: onMaterial ? motion.ringDraw : motion.fill, easing: EASE }),
+    );
   }, []);
 
   useEffect(() => {
@@ -65,9 +81,9 @@ export function ProgressLine({ paidKop, totalKop, delay = 0, style }: ProgressLi
       aria-valuenow={Math.round(fraction * 100)}
       style={[
         {
-          height: size.progress,
+          height: onMaterial ? size.progressBar : size.progress,
           borderRadius: radius.full,
-          backgroundColor: colors.hairline,
+          backgroundColor: onMaterial ? material.track : colors.hairline,
           overflow: "hidden",
         },
         style,
@@ -80,7 +96,9 @@ export function ProgressLine({ paidKop, totalKop, delay = 0, style }: ProgressLi
             width: `${fraction * 100}%`,
             height: "100%",
             borderRadius: radius.full,
-            backgroundColor: colors.brand,
+            // Доля меньше толщины полосы видна точкой, а не исчезает.
+            minWidth: fraction > 0 && onMaterial ? size.progressBar * 2 : 0,
+            backgroundColor: onMaterial ? material.fill : colors.brand,
             transformOrigin: "left",
           },
           animated,

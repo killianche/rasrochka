@@ -18,6 +18,7 @@ import { Tag } from "@/components/ui/tag";
 import { productsWord } from "@/features/products/words";
 import { NoAccess } from "@/features/sections/no-access";
 import { useOrgWritable } from "@/features/shell/pending-org-notice";
+import { cn } from "@/lib/utils";
 import { useCanEditTariffs } from "./access";
 import { formatPer100, parseRubles } from "./tariff-form";
 import { monthsWord } from "./words";
@@ -61,34 +62,75 @@ export function TariffsPage() {
         </StateCard>
       ) : (
         <div className="flex flex-col gap-lg">
-          <ul className="flex flex-col overflow-hidden rounded-lg bg-surface">
-            {items.map((tariff) => (
-              <li key={tariff.id} className="border-b border-hairline last:border-b-0">
-                <Link
-                  to="/tariffs/$tariffId"
-                  params={{ tariffId: tariff.id }}
-                  className="flex min-h-row items-center gap-md px-xl py-lg hover:bg-surface-pressed"
+          {/* Редизайн 10.11.2026: карточка тарифа — название и метки, сроки чипами,
+              пример одной цифрой; полный пример и взнос — подсказкой и для диктора. */}
+          <ul className="grid gap-md lg:grid-cols-2">
+            {items.map((tariff, i) => {
+              const ex = exampleOf(tariff);
+              return (
+                <li
+                  key={tariff.id}
+                  className="row-rise min-w-0"
+                  style={{ ["--row" as string]: Math.min(i, 8) }}
                 >
-                  <span className="flex min-w-0 flex-1 flex-col gap-xxs">
-                    <span className="flex flex-wrap items-center gap-sm">
-                      <span className="text-body-strong">{tariff.name}</span>
-                      {/* Метки — общим Tag (цикл 15), не своими пилюлями. */}
-                      {tariff.isActive ? null : <Tag tone="mute">{t.tariffs.list.off}</Tag>}
-                      {tariff.appliesTo === "selected" ? (
-                        <Tag tone="mute">
-                          {t.tariffs.list.forSelected(
-                            `${tariff.productCount} ${productsWord(tariff.productCount)}`,
-                          )}
-                        </Tag>
-                      ) : null}
+                  <Link
+                    to="/tariffs/$tariffId"
+                    params={{ tariffId: tariff.id }}
+                    title={`${summary(tariff)}. ${example(tariff)}`}
+                    className={cn(
+                      "card flex h-full min-w-0 flex-col gap-md p-lg outline-none hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-brand",
+                      !tariff.isActive && "opacity-70",
+                    )}
+                  >
+                    <span className="flex items-start gap-md">
+                      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-sm">
+                        <span className="text-body-strong wrap-break-word">{tariff.name}</span>
+                        {/* Метки — общим Tag (цикл 15), не своими пилюлями. */}
+                        {tariff.isActive ? null : <Tag tone="mute">{t.tariffs.list.off}</Tag>}
+                        {tariff.appliesTo === "selected" ? (
+                          <Tag tone="brand">
+                            {t.tariffs.list.forSelected(
+                              `${tariff.productCount} ${productsWord(tariff.productCount)}`,
+                            )}
+                          </Tag>
+                        ) : null}
+                      </span>
+                      <ChevronRight
+                        className="size-icon-md shrink-0 text-mute"
+                        aria-hidden="true"
+                      />
                     </span>
-                    <span className="text-small text-mute">{summary(tariff)}</span>
-                    <span className="text-small tabular">{example(tariff)}</span>
-                  </span>
-                  <ChevronRight className="size-icon-md shrink-0 text-mute" aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
+                    <span className="sr-only">
+                      {summary(tariff)}. {example(tariff)}
+                    </span>
+                    <span aria-hidden="true" className="flex flex-wrap gap-xs">
+                      {tariff.terms.map((n) => (
+                        <span
+                          key={n}
+                          className="rounded-full bg-surface-2 px-md py-xxs text-small-strong tabular"
+                        >
+                          {t.tariffs.list.termChip(n)}
+                        </span>
+                      ))}
+                    </span>
+                    {ex ? (
+                      <span aria-hidden="true" className="flex flex-wrap items-baseline gap-x-sm">
+                        <span className="text-heading tabular">
+                          {t.tariffs.list.monthlyFrom(ex.monthly)}
+                        </span>
+                        <span className="text-small text-mute tabular">
+                          {t.tariffs.list.exampleShort(ex.price, ex.term)}
+                        </span>
+                      </span>
+                    ) : (
+                      <span aria-hidden="true" className="text-small text-mute">
+                        {t.tariffs.list.exampleNotFit}
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
           {writable ? (
             <Link to="/tariffs/new" className={`${buttonVariants({ variant: "soft" })} self-start`}>
@@ -109,6 +151,19 @@ function summary(tariff: TariffDto): string {
     ? t.tariffs.list.zeroDown
     : t.tariffs.list.downFrom(formatPer100(tariff.downMinBp));
   return t.tariffs.list.summary(list(terms.map(String)), down);
+}
+
+/** Пример цифрами для карточки: платёж, цена, срок; null — товар-пример не подходит. */
+function exampleOf(tariff: TariffDto): { monthly: string; price: string; term: number } | null {
+  const terms = tariffFromKop(tariff);
+  const best = lowestMonthly(terms, EXAMPLE_PRICE_KOP);
+  if (best === null) return null;
+  const q = quoteTariff(terms, {
+    price: EXAMPLE_PRICE_KOP,
+    termMonths: best.termMonths,
+    down: best.down,
+  });
+  return { monthly: formatRub(q.regular), price: formatRub(q.price), term: q.termMonths };
 }
 
 /**

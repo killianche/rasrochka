@@ -1,6 +1,8 @@
+import { colors } from "@rasrochka/tokens";
 import { fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithTheme } from "../testing/renderWithTheme";
+import { cssRgb as rgb } from "../testing/rgb";
 import { LinkButton } from "./LinkButton";
 
 describe("LinkButton", () => {
@@ -12,7 +14,7 @@ describe("LinkButton", () => {
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(getComputedStyle(link).minHeight).toBe("44px");
     const text = getComputedStyle(r.getByText("Как это работает"));
-    expect(text.color).toBe("rgb(80, 90, 99)");
+    expect(text.color).toBe(rgb(colors.light.mute));
     expect(text.textDecorationLine ?? text.textDecoration).toContain("underline");
   });
 
@@ -20,6 +22,6 @@ describe("LinkButton", () => {
     const r = renderWithTheme(<LinkButton title="Заменить" tone="brand" />, {
       initialMode: "dark",
     });
-    expect(getComputedStyle(r.getByText("Заменить")).color).toBe("rgb(0, 168, 126)");
+    expect(getComputedStyle(r.getByText("Заменить")).color).toBe(rgb(colors.dark.brand));
   });
 });

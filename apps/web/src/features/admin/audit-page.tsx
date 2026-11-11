@@ -74,7 +74,7 @@ export function AdminAuditPage() {
           </StateCard>
         ) : (
           <>
-            <ol className="flex flex-col overflow-hidden rounded-lg bg-surface">
+            <ol className="flex flex-col overflow-hidden card">
               {groupAudit(items).map((group) => (
                 <AuditGroup key={group[0]?.id} group={group} showOrg={!orgId} />
               ))}
@@ -123,7 +123,7 @@ function AuditRow({ item, showOrg, times }: { item: AuditItem; showOrg: boolean;
           </>
         ) : null}
       </span>
-      <span className="text-small text-mute tabular">
+      <span className="text-small text-mute">
         {formatDateTime(item.at)}
         {item.actor.phone
           ? ` · ${item.actor.displayName ?? formatPhoneE164(item.actor.phone)}`
@@ -168,7 +168,7 @@ function AuditGroup({ group, showOrg }: { group: AuditItem[]; showOrg: boolean }
         <ol className="flex flex-col border-t border-hairline">
           {group.map((item) => (
             <li key={item.id} className="flex flex-col gap-xxs py-xs">
-              <span className="text-small text-mute tabular">
+              <span className="text-small text-mute">
                 {formatDateTime(item.at)}
                 {item.actor.phone
                   ? ` · ${item.actor.displayName ?? formatPhoneE164(item.actor.phone)}`

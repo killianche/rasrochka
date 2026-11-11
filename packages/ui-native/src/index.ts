@@ -31,6 +31,7 @@ export {
   useFieldBox,
 } from "./components/FormFields";
 export { Icon, type IconProps } from "./components/Icon";
+export { ICON_TILE, IconTile } from "./components/IconTile";
 export { Illustration, type IllustrationProps } from "./components/Illustration";
 export { Initials, type InitialsProps, initialsOf } from "./components/Initials";
 export { Input, type InputProps, TextArea } from "./components/Input";
@@ -38,13 +39,23 @@ export type { LucideIcon } from "./components/icons";
 export * as icons from "./components/icons";
 export { LinkButton, type LinkButtonProps } from "./components/LinkButton";
 export { ListRow, type ListRowProps } from "./components/ListRow";
-export { gradientPoints, MaterialCard, type MaterialCardProps } from "./components/MaterialCard";
+export {
+  gradientPoints,
+  guillochePaths,
+  MATERIAL_PADDING,
+  MaterialCard,
+  type MaterialCardProps,
+} from "./components/MaterialCard";
+export { ProductArt, type ProductArtProps } from "./components/ProductArt";
 export { ProductPhoto, type ProductPhotoProps } from "./components/ProductPhoto";
 export { QuickAction, type QuickActionProps } from "./components/QuickAction";
 export { Screen, type ScreenProps } from "./components/Screen";
 export {
+  IconBadge,
   IconButton,
   type IconButtonProps,
+  type IconButtonTone,
+  iconButtonLook,
   ScreenHeader,
   type ScreenHeaderProps,
 } from "./components/ScreenHeader";
@@ -72,25 +83,37 @@ export {
   type StatusAppearance,
   StatusPill,
   type StatusPillProps,
+  StatusText,
   statusAppearance,
 } from "./components/StatusPill";
 export { SuccessScreen, type SuccessScreenProps } from "./components/SuccessScreen";
+export { TabBar, type TabBarItem } from "./components/TabBar";
 export { type GalleryApp, UiGallery, type UiGalleryProps } from "./gallery/UiGallery";
 export { Appear, type AppearProps } from "./motion/Appear";
 export { EASE } from "./motion/easing";
 export { Float, type FloatProps } from "./motion/Float";
 export { PressableScale, type PressableScaleProps } from "./motion/PressableScale";
+export { PulseDot } from "./motion/PulseDot";
 export { Bars, type BarsItem, type BarsProps } from "./rasrochka/Bars";
 export { ClientMark, type ClientMarkProps } from "./rasrochka/ClientMark";
 export { ContractRow, type ContractRowProps } from "./rasrochka/ContractRow";
 export { CopyField, type CopyFieldProps } from "./rasrochka/CopyField";
 export { CountUpMoney, type CountUpMoneyProps } from "./rasrochka/CountUpMoney";
 export { DueNowCard, type DueNowCardProps } from "./rasrochka/DueNowCard";
-export { Money, type MoneyProps, type MoneyVariant } from "./rasrochka/Money";
+export {
+  HeroChip,
+  type HeroChipProps,
+  HeroDivider,
+  HeroFact,
+  HeroFacts,
+  HeroLine,
+} from "./rasrochka/HeroParts";
+export { HeroUnitText, Money, type MoneyProps, type MoneyVariant } from "./rasrochka/Money";
 export { MoneyHero, type MoneyHeroProps } from "./rasrochka/MoneyHero";
 export { NoticePlate, type NoticePlateProps } from "./rasrochka/NoticePlate";
 export { OverduePlate, type OverduePlateProps } from "./rasrochka/OverduePlate";
 export { PaymentRibbon, type PaymentRibbonProps } from "./rasrochka/PaymentRibbon";
+export { PaymentRing, type PaymentRingProps } from "./rasrochka/PaymentRing";
 export { ProgressLine, type ProgressLineProps, paidFraction } from "./rasrochka/ProgressLine";
 export {
   type ScheduleItem,
@@ -98,9 +121,16 @@ export {
   type ScheduleListProps,
   type ScheduleStatus,
 } from "./rasrochka/ScheduleList";
+export {
+  Count,
+  type CountProps,
+  SectionTitle,
+  type SectionTitleProps,
+} from "./rasrochka/SectionTitle";
 export { changeLabel, StatTile, type StatTileProps } from "./rasrochka/StatTile";
 export { SummaryCard, type SummaryCardProps } from "./rasrochka/SummaryCard";
 export { TileGrid } from "./rasrochka/TileGrid";
+export { type DepthKind, useDepth } from "./theme/depth";
 export {
   LARGE_TEXT_LAYOUT_SCALE,
   LARGE_TEXT_SCALE,
@@ -109,5 +139,6 @@ export {
   ThemeProvider,
   type ThemeProviderProps,
   useLargeTextLayout,
+  useTextScale,
   useTheme,
 } from "./theme/ThemeProvider";

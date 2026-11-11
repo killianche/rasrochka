@@ -46,7 +46,7 @@ export function ChecksBlock({ checks }: { checks: TodayCheck[] }) {
           return (
             <li
               key={`${c.kind}-${c.id}`}
-              className="flex items-center gap-md border-b border-hairline px-lg py-md last:border-b-0"
+              className="relative flex min-h-row-lg items-center gap-md px-lg py-md"
             >
               <div className="flex min-w-0 flex-1 flex-col gap-xxs">
                 <span className="flex flex-wrap items-center gap-sm">

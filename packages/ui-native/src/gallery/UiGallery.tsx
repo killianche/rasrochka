@@ -24,42 +24,53 @@ import { Illustration } from "../components/Illustration";
 import { Initials } from "../components/Initials";
 import { Input, TextArea } from "../components/Input";
 import {
+  ArrowLeftRight,
+  Banknote,
   Bell,
-  ChevronRight,
+  CalendarDays,
   Clock,
+  CreditCard,
+  Ellipsis,
   Inbox,
+  Landmark,
   Lock,
   MessageCircle,
   Phone,
   Plus,
   ScanLine,
+  Search,
   TriangleAlert,
+  Wallet,
 } from "../components/icons";
-import { LinkButton } from "../components/LinkButton";
 import { ListRow } from "../components/ListRow";
 import { MaterialCard } from "../components/MaterialCard";
+import { ProductArt } from "../components/ProductArt";
 import { ProductPhoto } from "../components/ProductPhoto";
 import { QuickAction } from "../components/QuickAction";
 import { Screen } from "../components/Screen";
-import { ScreenHeader } from "../components/ScreenHeader";
+import { IconButton, ScreenHeader } from "../components/ScreenHeader";
 import { SearchField } from "../components/SearchField";
 import { SegmentedControl } from "../components/SegmentedControl";
 import { Sheet, SheetSurface } from "../components/Sheet";
 import { SkeletonList } from "../components/Skeleton";
 import { EmptyState, ErrorState, NetworkBanner } from "../components/States";
-import { PAYMENT_STATUSES, StatusPill } from "../components/StatusPill";
+import { PAYMENT_STATUSES, StatusPill, StatusText } from "../components/StatusPill";
 import { SuccessScreen } from "../components/SuccessScreen";
+import { TabBar } from "../components/TabBar";
 import { Appear } from "../motion/Appear";
+import { PulseDot } from "../motion/PulseDot";
 import { Bars } from "../rasrochka/Bars";
 import { ContractRow } from "../rasrochka/ContractRow";
 import { CopyField } from "../rasrochka/CopyField";
-import { CountUpMoney } from "../rasrochka/CountUpMoney";
+import { DueNowCard } from "../rasrochka/DueNowCard";
+import { HeroChip } from "../rasrochka/HeroParts";
 import { Money } from "../rasrochka/Money";
 import { MoneyHero } from "../rasrochka/MoneyHero";
 import { NoticePlate } from "../rasrochka/NoticePlate";
 import { OverduePlate } from "../rasrochka/OverduePlate";
 import { ProgressLine } from "../rasrochka/ProgressLine";
 import { ScheduleList } from "../rasrochka/ScheduleList";
+import { Count, SectionTitle } from "../rasrochka/SectionTitle";
 import { StatTile } from "../rasrochka/StatTile";
 import { SummaryCard } from "../rasrochka/SummaryCard";
 import { TileGrid } from "../rasrochka/TileGrid";
@@ -79,10 +90,12 @@ export function UiGallery({ app }: UiGalleryProps) {
     <Screen testID="ui-gallery">
       <ScreenHeader
         title={app === "client" ? "Рассрочки" : "Сегодня"}
+        {...(app === "client" ? {} : { titleMute: `2${NB}декабря` })}
         action={{ icon: Bell, label: "Уведомления" }}
       />
       <DevPanel app={app} />
       {app === "client" ? <ClientTop /> : <BusinessTop />}
+      <Redesign />
       <ContractDetail />
       <Statuses />
       <Lightness />
@@ -200,7 +213,48 @@ function DevPanel({ app }: { app: GalleryApp }) {
 function ClientTop() {
   return (
     <>
-      <Appear index={0} style={{ marginTop: space.xl }}>
+      <Appear index={0} style={{ marginTop: space.lg }}>
+        <DueNowCard
+          label="К оплате сейчас"
+          amountKop={1500000n}
+          chip={<HeroChip tone="danger" icon={TriangleAlert} label={`40${NB}дней`} />}
+          chipLabel={`Просрочка · 40${NB}дней`}
+          calm="Сумма не вырастет"
+          footer={{ label: "Электроника Назрань", value: `Осталось всего ${formatRub(5041400n)}` }}
+          footerAction={<IconButton tone="glass" icon={Phone} label="Позвонить в магазин" />}
+          onPress={() => {}}
+          pressHint="Открыть договор"
+        />
+      </Appear>
+
+      <Appear index={1} style={{ marginTop: space.md }}>
+        <Card style={{ gap: space.md }}>
+          <View
+            style={{
+              flexDirection: "row",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: space.sm,
+            }}
+          >
+            <StatusPill kind="contract" status="awaiting_signature" />
+            <Money kop={2097800n} variant="strong" />
+          </View>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+            <ProductArt title="Xiaomi Redmi Note 13" size="card" />
+            <View style={{ flex: 1 }}>
+              <AppText variant="bodyStrong">Xiaomi Redmi Note 13</AppText>
+              <AppText variant="small" tone="mute">
+                Электроника Назрань
+              </AppText>
+            </View>
+          </View>
+          <Button title="Проверить и подтвердить" />
+        </Card>
+      </Appear>
+
+      <Appear index={2} style={{ marginTop: space.xl }}>
         <SummaryCard
           label="Осталось"
           remainingKop={8496800n}
@@ -214,28 +268,17 @@ function ClientTop() {
         />
       </Appear>
 
-      <Appear index={1} style={{ marginTop: space.xxl }}>
+      <Appear index={3} style={{ marginTop: space.lg }}>
         <OverduePlate
           title={`Просрочка ${formatRub(590000n)} · 3${NB}дня`}
           calm="Сумма долга не изменится"
           text="Оплатите, как сможете, или позвоните в магазин."
         >
-          <Wrap gap={space.md}>
-            <Button title="Открыть договор" />
-            <LinkButton title="Позвонить" />
-          </Wrap>
+          <Button title="Открыть договор" variant="soft" />
         </OverduePlate>
       </Appear>
 
-      <Appear index={2} style={{ marginTop: space.lg }}>
-        <NoticePlate
-          title="Ждёт вашего подтверждения"
-          text="Электроника Назрань оформила на вас рассрочку. Проверьте условия и подтвердите."
-        >
-          <Button title="Посмотреть и подтвердить" />
-        </NoticePlate>
-      </Appear>
-      <Appear index={3} style={{ marginTop: space.lg }}>
+      <Appear index={4} style={{ marginTop: space.lg }}>
         <NoticePlate
           tone="danger"
           title="Вы сообщили: это не я"
@@ -257,14 +300,14 @@ function ClientTop() {
         </Card>
       </Section>
 
-      <Appear index={2}>
-        <Section title="Мои рассрочки" gap={0}>
+      <View style={{ marginTop: space.xxl - space.xxs, gap: space.md }}>
+        <SectionTitle title="Мои рассрочки" count={CONTRACTS.length} />
+        <Card variant="list">
           {CONTRACTS.map((contract, i) => (
             <ContractRow
               key={contract.key}
               title={contract.title}
               store={contract.store}
-              photo={contract.photo}
               remainingKop={contract.remainingKop}
               next={"next" in contract ? contract.next : undefined}
               overdue={"overdue" in contract}
@@ -272,38 +315,85 @@ function ClientTop() {
               onPress={() => {}}
             />
           ))}
-        </Section>
-      </Appear>
+        </Card>
+      </View>
     </>
   );
 }
 
 // ——— Верх экрана: «Сегодня» магазина ———
 
+const QUEUE = [
+  { name: "Зарема Евлоева", letter: "V", days: 40, kop: 1500000n },
+  { name: "Магомед Барахоев", letter: "B", days: 20, kop: 2020000n },
+  { name: "Хадижат Мальсагова", letter: "B", days: 15, kop: 390000n, stop: true },
+] as const;
+
 function BusinessTop() {
   return (
     <>
-      <AppText tone="mute" style={{ marginTop: space.xl }}>
-        {`Среда, 2${NB}декабря`}
-      </AppText>
-      <Appear index={0} style={{ marginTop: space.md }}>
-        <CountUpMoney kop={2140000n} variant="display" />
-        <AppText tone="mute" style={{ marginTop: space.xs }}>
-          принято сегодня
-        </AppText>
-        <AppText style={{ marginTop: space.xxs }}>
-          {"Ждём ещё 12 платежей на "}
-          <AppText variant="bodyStrong" numeric>
-            {formatRub(4530000n)}
-          </AppText>
-        </AppText>
-        <View style={{ flexDirection: "row", gap: space.lg, marginTop: space.md }}>
-          <QuickAction icon={Plus} label="Новая рассрочка" />
-          <QuickAction icon={ScanLine} label="Сканировать QR" />
-        </View>
+      <Appear index={0} style={{ marginTop: space.lg }}>
+        <MoneyHero
+          label="Принято сегодня"
+          kop={2140000n}
+          progress={{ paidKop: 2140000n, totalKop: 6670000n }}
+          sub={
+            <AppText variant="small" tone="onMaterialSecondary" numeric>
+              {"Ждём ещё "}
+              <AppText variant="smallStrong" tone="onMaterial" numeric>
+                {formatRub(4530000n)}
+              </AppText>
+            </AppText>
+          }
+          subEnd={<HeroChip label="12 клиентов" />}
+        />
       </Appear>
 
-      <Appear index={1} style={{ marginTop: space.lg }}>
+      <Appear index={1} style={{ marginTop: space.xxl - space.xxs, gap: space.md }}>
+        <SectionTitle title="С кого начинать" count={QUEUE.length} />
+        <Card variant="list">
+          {QUEUE.map((q, i) => (
+            <ListRow
+              key={q.name}
+              separator={i > 0}
+              title={q.name.split(" ")[0] ?? q.name}
+              titleVariant="bodyStrong"
+              leading={
+                <Initials name={q.name} small letter={q.letter} stop={"stop" in q && q.stop} />
+              }
+              leadingWidth={size.avatar}
+              subtitle={
+                <StatusText
+                  kind="installment"
+                  status="overdue"
+                  label={`${q.days}${NB}дн.`}
+                  accessibilityLabel={`Просрочка · ${q.days}${NB}дней`}
+                />
+              }
+              trailing={<Money kop={q.kop} variant="strong" />}
+              trailingLabel={formatRub(q.kop)}
+              action={<IconButton tone="brand" icon={Phone} label="Позвонить" />}
+            />
+          ))}
+        </Card>
+      </Appear>
+
+      <Appear index={2} style={{ marginTop: space.xxl - space.xxs, gap: space.md }}>
+        <SectionTitle title="Ждём сегодня" count={1} live />
+        <Card variant="list">
+          <ListRow
+            title="Ислам К."
+            titleVariant="bodyStrong"
+            leading={<Initials name="Ислам Костоев" small letter="A" />}
+            leadingWidth={size.avatar}
+            subtitle={formatRub(2020000n)}
+            action={<Button title="Принять" icon={Wallet} size="small" />}
+            onPress={() => {}}
+          />
+        </Card>
+      </Appear>
+
+      <Appear index={3} style={{ marginTop: space.lg }}>
         <Card>
           <AppText variant="heading" role="heading">
             Проверьте оплату
@@ -331,41 +421,7 @@ function BusinessTop() {
         </Card>
       </Appear>
 
-      <Appear index={2} style={{ marginTop: space.xl, gap: space.sm }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
-          <Icon icon={TriangleAlert} tone="danger" />
-          <AppText variant="heading" tone="dangerInk" role="heading" style={{ flexShrink: 1 }}>
-            {`Просрочено ${formatRub(1420000n)}`}
-          </AppText>
-        </View>
-        <Card variant="list">
-          <ListRow
-            title="Ахмед Мальсагов"
-            subtitle={`${formatRub(590000n)}, 3${NB}дня`}
-            trailing={<Chip label="Позвонить" variant="outline" icon={Phone} />}
-          />
-          <ListRow
-            separator
-            title="Луиза Аушева"
-            subtitle={`${formatRub(710000n)}, 9${NB}дней`}
-            trailing={
-              <View style={{ flexDirection: "row", alignItems: "center", gap: space.xxs }}>
-                <AppText variant="small">Напоминали сегодня</AppText>
-                <Icon icon={ChevronRight} size={size.iconSmall} />
-              </View>
-            }
-            onPress={() => {}}
-          />
-          <ListRow
-            separator
-            title="Ещё 1 клиент"
-            trailing={<Money kop={120000n} />}
-            onPress={() => {}}
-          />
-        </Card>
-      </Appear>
-
-      <Appear index={3} style={{ marginTop: space.xxl }}>
+      <Appear index={4} style={{ marginTop: space.xxl }}>
         <AppText variant="small" tone="mute" style={{ marginBottom: space.sm }}>
           Итог в оформлении договора
         </AppText>
@@ -378,7 +434,7 @@ function BusinessTop() {
               columnGap: space.sm,
             }}
           >
-            <Money kop={710000n} variant="display" tone="onMaterial" />
+            <Money kop={710000n} variant="display" tone="onMaterial" unit="small" />
             <AppText variant="heading" tone="onMaterial">
               в месяц
             </AppText>
@@ -392,6 +448,92 @@ function BusinessTop() {
         </MaterialCard>
       </Appear>
     </>
+  );
+}
+
+// ——— Редизайн 10.11.2026: аватары, кнопки-иконки, счётчики, панель ———
+
+function Redesign() {
+  const [segment, setSegment] = useState<"all" | "late">("all");
+  const [method, setMethod] = useState<"cash" | "transfer" | "terminal" | "bank">("cash");
+  const [tab, setTab] = useState("today");
+  return (
+    <Section title="Аватары, действия, панель" gap={space.lg}>
+      <Wrap gap={space.lg}>
+        <Initials name="Ислам Костоев" small letter="A" />
+        <Initials name="Магомед Барахоев" small letter="B" />
+        <Initials name="Зарема Евлоева" small letter="V" />
+        <Initials name="Адам Газиков" small letter="N" />
+        <Initials name="Беслан Цечоев" small letter="V" stop />
+        <Initials name="Ахмед Оздоев" letter="A" />
+      </Wrap>
+      <Wrap gap={space.lg}>
+        <Initials name="Ислам Костоев" small letter="A" ring={{ fraction: 0.67, tone: "good" }} />
+        <Initials
+          name="Зарема Евлоева"
+          small
+          letter="V"
+          ring={{ fraction: 0.17, tone: "danger" }}
+        />
+        <Initials name="Адам Газиков" small letter="A" ring={{ fraction: 1, tone: "good" }} />
+      </Wrap>
+      <Wrap gap={space.md}>
+        <IconButton tone="ghost" icon={Bell} label="Уведомления" />
+        <IconButton tone="soft" icon={Ellipsis} label="Ещё" />
+        <IconButton tone="brand" icon={Phone} label="Позвонить" />
+        <MaterialCard padding={space.sm}>
+          <IconButton tone="glass" icon={Phone} label="Позвонить в магазин" />
+        </MaterialCard>
+        <Count value={5} />
+        <Count value={3} tone="danger" />
+        <PulseDot />
+      </Wrap>
+      <Wrap gap={space.md}>
+        <StatusText kind="installment" status="overdue" label={`40${NB}дн.`} />
+        <StatusText kind="contract" status="awaiting_signature" label="Ждёт" />
+        <StatusText kind="contract" status="completed" />
+      </Wrap>
+      <Wrap gap={space.md}>
+        <ProductArt title="Apple iPhone 13" />
+        <ProductArt title="Диван угловой" size="card" />
+        <ProductArt title="Холодильник" size="header" />
+      </Wrap>
+      <SegmentedControl
+        label="Фильтр"
+        items={[
+          { value: "all", label: "Все", count: 20 },
+          { value: "late", label: "Просрочка", count: 5 },
+        ]}
+        value={segment}
+        onChange={setSegment}
+      />
+      <SegmentedControl
+        label="Способ"
+        variant="tiles"
+        items={[
+          { value: "cash", label: "Наличные", icon: Banknote },
+          { value: "transfer", label: "Перевод", icon: ArrowLeftRight },
+          { value: "bank", label: "На счёт", icon: Landmark },
+          { value: "terminal", label: "Терминал", icon: CreditCard },
+        ]}
+        value={method}
+        onChange={setMethod}
+      />
+      <View style={{ marginHorizontal: -space.lg }}>
+        <TabBar
+          items={[
+            { key: "today", label: "Сегодня", icon: CalendarDays },
+            { key: "find", label: "Найти", icon: Search },
+            { key: "cash", label: "Касса", icon: Wallet },
+            { key: "more", label: "Ещё", icon: Ellipsis },
+          ].map((item) => ({
+            ...item,
+            focused: tab === item.key,
+            onPress: () => setTab(item.key),
+          }))}
+        />
+      </View>
+    </Section>
   );
 }
 
@@ -492,7 +634,7 @@ function Lightness() {
       <MoneyHero
         label="К оплате сейчас"
         kop={1_500_000n}
-        pill={<StatusPill status="overdue" label={`Просрочка · 40${NB}дней`} />}
+        chip={<HeroChip tone="danger" icon={TriangleAlert} label={`40${NB}дней`} />}
         sub={`Осталось всего 50${NB}414${NB}₽`}
       />
       {(["contract", "installment", "payment", "org"] as const).map((kind) => (

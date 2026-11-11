@@ -17,7 +17,8 @@ import { Page } from "@/components/page";
 import { ShowMoreButton, useShowMore } from "@/components/show-more";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
-import { ChevronRight } from "@/components/ui/icons";
+import { ChevronRight, CircleCheck } from "@/components/ui/icons";
+import { MaterialCard } from "@/components/ui/material-card";
 import { cn } from "@/lib/utils";
 import { AUDIT_PATH, ORGS_PATH } from "./words";
 
@@ -53,11 +54,12 @@ export function AdminOverviewPage() {
 }
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  // Редизайн 10.11.2026: пояснение к разделу — подсказкой и для диктора, а не строкой прозы.
   return (
     <section aria-label={title} className="flex flex-col gap-md">
-      <div className="flex flex-col gap-xxs">
-        <h2 className="text-heading">{title}</h2>
-        {hint ? <p className="text-small text-mute">{hint}</p> : null}
+      <div className="flex flex-col gap-xxs" {...(hint ? { title: hint } : {})}>
+        <h2 className="px-xxs text-heading">{title}</h2>
+        {hint ? <p className="sr-only">{hint}</p> : null}
       </div>
       {children}
     </section>
@@ -103,21 +105,38 @@ function Decisions({ data }: { data: AdminOverview }) {
   return (
     <Section title={O.decisions}>
       {nothing ? (
-        <p className="rounded-lg bg-surface p-lg text-body-strong text-tone-good-ink">
+        <p className="card flex items-center gap-sm p-lg text-body-strong text-tone-good-ink">
+          <CircleCheck className="size-icon-md text-tone-good" aria-hidden="true" />
           {O.decisionsNone}
         </p>
-      ) : (
-        <ul className="flex flex-col overflow-hidden rounded-lg bg-surface">
-          {data.orgs.pending > 0 ? (
-            <RowLink
+      ) : null}
+      {/* Редизайн 10.11.2026 (§5.2): заявки — герой с числом и одной кнопкой «Разобрать». */}
+      {data.orgs.pending > 0 ? (
+        <MaterialCard aria-label={O.pendingRow(data.orgs.pending)}>
+          <div className="flex flex-wrap items-end justify-between gap-lg">
+            <div className="flex min-w-0 flex-col gap-xs">
+              <p className="text-label text-material-ink-2">{O.pendingHero}</p>
+              <p className="text-display tabular">{data.orgs.pending}</p>
+              {data.oldestPendingAt ? (
+                <p className="text-small text-material-ink-2">
+                  {O.oldestSince(formatDateTime(data.oldestPendingAt))}
+                </p>
+              ) : null}
+            </div>
+            <Link
               to={ORGS_PATH}
-              search={{ filter: "pending" }}
-              title={O.pendingRow(data.orgs.pending)}
-              {...(data.oldestPendingAt
-                ? { note: O.oldestSince(formatDateTime(data.oldestPendingAt)) }
-                : {})}
-            />
-          ) : null}
+              search={{ filter: "pending" } as never}
+              aria-label={`${O.review}: ${O.pendingRow(data.orgs.pending)}`}
+              className="press-round inline-flex min-h-button items-center gap-sm rounded-full bg-material-ink px-xl text-body-strong text-brand-pressed"
+            >
+              {O.review}
+              <ChevronRight className="size-icon-md" aria-hidden="true" />
+            </Link>
+          </div>
+        </MaterialCard>
+      ) : null}
+      {data.disputes.length > 0 ? (
+        <ul className="flex flex-col overflow-hidden card">
           {data.disputes.length > 0 ? (
             <li className="flex flex-col gap-xs border-b border-hairline px-lg py-md last:border-b-0">
               <span className="text-body-strong text-danger-ink">
@@ -155,7 +174,7 @@ function Decisions({ data }: { data: AdminOverview }) {
             </li>
           ) : null}
         </ul>
-      )}
+      ) : null}
     </Section>
   );
 }
@@ -230,14 +249,17 @@ function Broken({ data }: { data: AdminOverview }) {
   return (
     <Section title={O.broken(ADMIN_OVERVIEW.brokenDays)}>
       {rows.length === 0 ? (
-        <div className="flex flex-col gap-xxs rounded-lg bg-surface p-lg">
-          <p className="text-body-strong text-tone-good-ink">{O.brokenNone}</p>
+        <div className="flex flex-col gap-xxs card p-lg">
+          <p className="flex items-center gap-sm text-body-strong text-tone-good-ink">
+            <CircleCheck className="size-icon-md text-tone-good" aria-hidden="true" />
+            {O.brokenNone}
+          </p>
           {b.notificationsSent === 0 ? (
             <p className="text-small text-mute">{O.notificationsNone}</p>
           ) : null}
         </div>
       ) : (
-        <ul className="flex flex-col overflow-hidden rounded-lg bg-surface">
+        <ul className="flex flex-col overflow-hidden card">
           {rows.map((r) => (
             <RowLink
               key={r.key}
@@ -259,7 +281,7 @@ function Broken({ data }: { data: AdminOverview }) {
 function Statuses({ data }: { data: AdminOverview }) {
   return (
     <Section title={O.statuses}>
-      <ul className="flex flex-col overflow-hidden rounded-lg bg-surface">
+      <ul className="flex flex-col overflow-hidden card">
         <RowLink
           to={ORGS_PATH}
           search={{ filter: "active" }}

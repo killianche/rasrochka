@@ -1,42 +1,42 @@
-// «Сегодня» у прилавка (E2.1, вид цикла 13): сверху одна цифра — сколько
-// принято сегодня — со счётом и полосой «принято / ждём ещё». Ниже те же
-// очереди «С кого начинать» и «Ждём сегодня», что в кабинете (тот же ответ
-// /v1/org/today, порядок — сервер по COLLECTIONS.priority). Строки — одной
-// карточкой через линию («Группа»): инициалы цветом метки, имя и сумма, под
-// ними метка словом (на обычном шрифте — в одну строку) и справа короткая
-// пилюля просрочки «40 дн.» (StatusPill, как в кабинете; читалке — «Просрочка ·
-// 40 дней»). Две линии на строку. Касание строки — «Принять» (одно главное
-// действие). Пока платёж в очереди отправки — вместо пилюли «ждёт отправки»
-// или «не отправлено».
+// «Сегодня» у прилавка (E2.1; редизайн 10.11.2026, макет app-today-390): сверху
+// заголовок «Сегодня 10 ноября» (дата тоном mute) и герой на материальной
+// карточке — «Принято сегодня» крупно со счётом, голубая полоса «принято / ждём»,
+// строка «Ждём ещё 67 500 ₽» и чип «6 клиентов». Ниже те же очереди «С кого
+// начинать» и «Ждём сегодня», что в кабинете (тот же ответ /v1/org/today,
+// порядок — сервер по COLLECTIONS.priority). Строка — одной высоты: аватар с
+// буквой клиента в углу (полное слово метки — в подписи для диктора), имя, один
+// факт «⚠ 40 дн.», сумма и знак действия; касание строки — «Принять» (одно
+// главное действие). Пока платёж в очереди отправки — вместо дней «ждёт
+// отправки» или «не отправлено».
 //
-// Движение (09 §6): блоки и строки поднимаются ступенькой один раз; принятая
-// строка тает, остальные плавно встают на её место. При уменьшении движения —
-// сразу итог.
+// Движение (§2.7): блоки поднимаются ступенькой, строки — своей ступенькой
+// motion.rowStep; у «Ждём сегодня» пульсирует точка; принятая строка тает,
+// остальные плавно встают на её место. При уменьшении движения — сразу итог.
 import { QueryView } from "@rasrochka/app-shell";
-import { formatRub, LETTER_TONE, rubAccessibilityLabel } from "@rasrochka/core";
+import { formatRub, rubAccessibilityLabel } from "@rasrochka/core";
 import type { DeviceRow, DeviceToday } from "@rasrochka/offline";
 import { type ClientLetter, COLLECTIONS, clockSkewTooBig, LISTS } from "@rasrochka/rules";
 import { formatDayMonth, t } from "@rasrochka/texts";
-import { fontFamily, motion, size, space } from "@rasrochka/tokens";
+import { motion, size, space } from "@rasrochka/tokens";
 import {
   Appear,
   AppText,
   Card,
-  ClientMark,
-  CountUpMoney,
   EmptyState,
+  HeroChip,
   Icon,
+  IconBadge,
   Initials,
   icons,
   LinkButton,
   ListRow,
   Money,
+  MoneyHero,
   NoticePlate,
-  ProgressLine,
   Screen,
   ScreenHeader,
-  StatusPill,
-  useLargeTextLayout,
+  SectionTitle,
+  StatusText,
   useTheme,
 } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
@@ -64,10 +64,10 @@ export default function TodayScreen() {
   return (
     <Screen testID="biz-today">
       <ScreenHeader
-        title={query.data ? T.heading(formatDayMonth(query.data.date)) : T.title}
-        meta={me.orgs.find((o) => o.id === me.org?.id)?.name}
+        title={T.title}
+        {...(query.data ? { titleMute: formatDayMonth(query.data.date) } : {})}
       />
-      <View style={{ gap: space.lg }}>
+      <View style={{ gap: space.md, marginTop: space.sm }}>
         {clockSkewTooBig(skew) ? (
           <NoticePlate
             tone="danger"
@@ -83,6 +83,9 @@ export default function TodayScreen() {
 
 /** Строк со ступенькой не больше этого: экран успокаивается за 1,2 с (09 §6). */
 const STAGGER_ROWS = 8;
+/** Ступенька строк в шагах Appear (motion.step): строки идут чаще блоков (motion.rowStep). */
+const ROW_STEP = motion.rowStep / motion.step;
+const B = t.business.today;
 const [e1, e2, e3, e4] = motion.ease;
 const SETTLE = LinearTransition.duration(motion.rise).easing(Easing.bezier(e1, e2, e3, e4));
 const MELT = FadeOut.duration(motion.rise / 2);
@@ -90,7 +93,7 @@ const MELT = FadeOut.duration(motion.rise / 2);
 function Queues({ data }: { data: DeviceToday }) {
   const rows = data.overdue.length + data.dueToday.length;
   return (
-    <View style={{ gap: space.xl }}>
+    <View style={{ gap: space.xxl - space.xxs }}>
       <Appear index={0}>
         <DayHero data={data} />
       </Appear>
@@ -110,6 +113,7 @@ function Queues({ data }: { data: DeviceToday }) {
           limit={COLLECTIONS.queueSize}
           overdue
           first={1}
+          firstAccept={data.dueToday.length === 0}
         />
       ) : null}
       {data.dueToday.length > 0 ? (
@@ -118,7 +122,9 @@ function Queues({ data }: { data: DeviceToday }) {
           rows={data.dueToday}
           limit={LISTS.previewRows}
           overdue={false}
-          first={2 + Math.min(data.overdue.length, COLLECTIONS.queueSize)}
+          live
+          first={2}
+          firstAccept
         />
       ) : null}
     </View>
@@ -126,56 +132,51 @@ function Queues({ data }: { data: DeviceToday }) {
 }
 
 /**
- * Главная цифра дня: «Принято сегодня» крупно со счётом, полоса — какая часть
- * дня уже пришла, под ней — сколько ещё ждём и от скольких клиентов.
+ * Главная цифра дня: «Принято сегодня» крупно со счётом на материальной
+ * карточке, голубая полоса — какая часть дня уже пришла, под ней — сколько ещё
+ * ждём, справа — от скольких клиентов.
  */
 function DayHero({ data }: { data: DeviceToday }) {
   const accepted = BigInt(data.total.amountKop);
   const queue = [...data.overdue, ...data.dueToday];
   const waiting = queue.reduce((sum, r) => sum + BigInt(r.dueKop), 0n);
-  const sub =
+  const waitingText = formatRub(waiting);
+  const spoken =
     queue.length > 0
-      ? T.hero.waiting(formatRub(waiting), queue.length)
+      ? T.hero.waiting(rubAccessibilityLabel(waiting), queue.length)
       : data.total.count > 0
         ? T.hero.done(data.total.count)
-        : null;
+        : undefined;
   return (
-    <Card>
-      <View style={{ gap: space.xs }}>
-        <AppText variant="small" tone="mute">
-          {T.hero.label}
-        </AppText>
-        {/* Главная цифра дня — жирная (Inter 700), а не обычная `display`. */}
-        <CountUpMoney
-          kop={accepted}
-          delay={motion.step}
-          style={{ fontFamily: fontFamily["700"] }}
-        />
-      </View>
-      {accepted + waiting > 0n ? (
-        <ProgressLine
-          paidKop={accepted}
-          totalKop={accepted + waiting}
-          delay={motion.step + motion.count}
-          style={{ marginTop: space.lg }}
-        />
-      ) : null}
-      {sub ? (
-        <AppText
-          variant="small"
-          tone="mute"
-          numeric
-          aria-label={
-            queue.length > 0
-              ? T.hero.waiting(rubAccessibilityLabel(waiting), queue.length)
-              : undefined
-          }
-          style={{ marginTop: space.sm }}
-        >
-          {sub}
-        </AppText>
-      ) : null}
-    </Card>
+    <MoneyHero
+      label={T.hero.label}
+      kop={accepted}
+      delay={motion.step}
+      {...(accepted + waiting > 0n
+        ? { progress: { paidKop: accepted, totalKop: accepted + waiting } }
+        : {})}
+      sub={
+        queue.length > 0 ? (
+          <AppText variant="small" tone="onMaterialSecondary" numeric aria-label={spoken}>
+            {`${B.heroWaiting} `}
+            <AppText variant="smallStrong" tone="onMaterial" numeric>
+              {waitingText}
+            </AppText>
+          </AppText>
+        ) : data.total.count > 0 ? (
+          <AppText variant="small" tone="onMaterialSecondary" aria-label={spoken}>
+            {B.heroNoOneLeft}
+          </AppText>
+        ) : undefined
+      }
+      subEnd={
+        queue.length > 0 ? (
+          <HeroChip label={B.heroClients(queue.length)} />
+        ) : data.total.count > 0 ? (
+          <HeroChip label={B.heroPayments(data.total.count)} />
+        ) : undefined
+      }
+    />
   );
 }
 
@@ -185,15 +186,21 @@ function Queue({
   rows,
   limit,
   overdue,
+  live = false,
   first,
+  firstAccept = false,
 }: {
   title: string;
   hint?: string;
   rows: readonly DeviceRow[];
   limit: number;
   overdue: boolean;
+  /** «Живой» раздел — пульсирующая точка у заголовка. */
+  live?: boolean;
   /** Номер блока на экране — с него начинается ступенька строк. */
   first: number;
+  /** У первой строки — залитая «Принять» (одна на экран), у остальных — знак. */
+  firstAccept?: boolean;
 }) {
   const { reduceMotion } = useTheme();
   const [open, setOpen] = useState(false);
@@ -202,10 +209,7 @@ function Queue({
     <View style={{ gap: space.md }}>
       <Appear index={first}>
         {/* Почему такой порядок — для диктора; глазами порядок понятен и так. */}
-        <AppText variant="heading" role="heading" accessibilityHint={hint}>
-          {title}
-          <AppText variant="heading" tone="mute" numeric>{`  ${rows.length}`}</AppText>
-        </AppText>
+        <SectionTitle title={title} count={rows.length} live={live} accessibilityHint={hint} />
       </Appear>
       <Card variant="list">
         {visible.map((r, i) => (
@@ -215,8 +219,14 @@ function Queue({
             exiting={reduceMotion ? undefined : MELT}
           >
             {/* Строки, раскрытые «Показать все», поднимаются своей ступенькой с нуля. */}
-            <Appear index={i < limit ? Math.min(first + 1 + i, STAGGER_ROWS) : i - limit}>
-              <Row row={r} overdue={overdue} separator={i > 0} />
+            <Appear
+              index={
+                i < limit
+                  ? first + 1 + Math.min(i, STAGGER_ROWS) * ROW_STEP
+                  : (i - limit) * ROW_STEP
+              }
+            >
+              <Row row={r} overdue={overdue} separator={i > 0} primary={firstAccept && i === 0} />
             </Appear>
           </Animated.View>
         ))}
@@ -236,15 +246,17 @@ function Row({
   row,
   overdue,
   separator,
+  primary,
 }: {
   row: DeviceRow;
   overdue: boolean;
   separator: boolean;
+  /** Залитая «Принять» — у одной строки на экране. */
+  primary: boolean;
 }) {
   const router = useRouter();
   const canAccept = useCan("payments.accept");
   const { entries } = useOutbox();
-  const large = useLargeTextLayout();
   const mine = entries.filter((e) => e.contractId === row.contractId);
   const waiting = mine.some((e) => e.status === "queued" || e.status === "sending");
   const failed = mine.find((e) => e.status === "failed");
@@ -252,8 +264,8 @@ function Row({
   const amount = formatRub(BigInt(row.dueKop));
   const mark = row.client.mark;
   const letter = mark?.letter as ClientLetter | undefined;
-  // Пока платёж в очереди — вместо пилюли «ждёт отправки» / «не отправлено» справа.
-  const pill = overdue && row.overdueDays > 0 && !failed && !waiting;
+  // Пока платёж в очереди — вместо дней «ждёт отправки» / «не отправлено».
+  const days = overdue && row.overdueDays > 0 && !failed && !waiting;
   const status = failed
     ? t.network.failed(failed.reason?.message ?? "")
     : waiting
@@ -261,8 +273,9 @@ function Row({
       : overdue
         ? T.overduePill(row.overdueDays)
         : null;
-  // Подпись собрана целиком: метка, дни и номер договора — для диктора; номер
-  // глазами не нужен, он есть на экране приёма.
+  // Подпись собрана целиком: метка словом (на экране — буква в углу аватара),
+  // дни и номер договора — для диктора; номер глазами не нужен, он есть на
+  // экране приёма.
   const spoken = [
     name,
     letter ? t.clientMark.short[letter] : null,
@@ -279,36 +292,39 @@ function Row({
       titleVariant="bodyStrong"
       accessibilityLabel={spoken}
       separator={separator}
-      leading={<Initials name={name} small tone={letter ? LETTER_TONE[letter] : "neutral"} />}
-      leadingWidth={size.initialsRow}
-      subtitle={
-        letter ? (
-          // Обычный шрифт — метка в одну строку (рядом пилюля), крупный — переносится.
-          <ClientMark
-            letter={letter}
-            stop={mark?.stop}
-            plain
-            {...(large ? {} : { numberOfLines: 1 })}
-          />
-        ) : undefined
+      leading={
+        <Initials
+          name={name}
+          small
+          {...(letter ? { letter } : {})}
+          {...(mark?.stop ? { stop: true } : {})}
+        />
       }
-      trailing={<Money kop={BigInt(row.dueKop)} variant="strong" />}
-      trailingLabel={amount}
-      trailingSub={
+      leadingWidth={size.avatar}
+      subtitle={
         failed || waiting ? (
           <RowStatus failed={failed} />
-        ) : pill ? (
-          // Просрочка — пилюлей, как в кабинете, но короткой: «40 дн.»; читалке — полностью.
-          <StatusPill
+        ) : days ? (
+          // Просрочка — значком и днями, как в макете: «⚠ 40 дн.»; читалке — полностью.
+          <StatusText
             kind="installment"
             status="overdue"
             label={T.overdueShort(row.overdueDays)}
             accessibilityLabel={T.overduePill(row.overdueDays)}
           />
-        ) : undefined
+        ) : overdue ? undefined : (
+          <Money kop={BigInt(row.dueKop)} variant="small" tone="mute" />
+        )
       }
+      {...(overdue ? { trailing: <Money kop={BigInt(row.dueKop)} variant="strong" /> } : {})}
+      trailingLabel={amount}
       {...(canAccept
         ? {
+            // Одна залитая «Принять» на экран; остальные строки нажимаются целиком,
+            // без одинаковых значков в каждой (владелец: «чисто, без лишнего»).
+            ...(primary
+              ? { action: <IconBadge icon={icons.Wallet} label={t.payments.accept.open} /> }
+              : {}),
             onPress: () => router.push(`/accept/${row.contractId}`),
             accessibilityHint: T.acceptLabel(name, amount),
           }

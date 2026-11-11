@@ -99,7 +99,7 @@ async function demoLogin(page, who) {
 
 const remainingOnContract = (page) =>
   page.evaluate(
-    () => /Осталось ([\d\s ]+₽)/.exec(document.body.innerText)?.[1]?.replace(/\s/g, " ") ?? null,
+    () => /Осталось ([\d\s ]+₽)/.exec(document.body.textContent)?.[1]?.replace(/\s/g, " ") ?? null,
   );
 
 /** ONLY=perf — только замер скорости (повторный прогон без сценария). */
@@ -123,7 +123,7 @@ async function scenario() {
     await demoLogin(page, who);
     await page.waitForSelector('[data-testid="installments"]', { timeout: 30_000 });
     await sleep(800);
-    const text = await page.evaluate(() => document.body.innerText);
+    const text = await page.evaluate(() => document.body.textContent);
     facts.links[who] = {
       ms: Date.now() - t0,
       path: await page.evaluate(() => location.pathname),
@@ -157,7 +157,7 @@ async function scenario() {
   await shot(buyer, "b-01-pay-390-light", { tall: true });
   await tap(buyer, button("Скопировать"), taps);
   await sleep(300);
-  facts.copied = await buyer.evaluate(() => /Скопировано/.test(document.body.innerText));
+  facts.copied = await buyer.evaluate(() => /Скопировано/.test(document.body.textContent));
   await tap(buyer, button("Я оплатил"), taps);
   await buyer.waitForSelector('[data-testid="claim"]');
   await sleep(600);
@@ -206,7 +206,7 @@ async function scenario() {
     return false;
   });
   if (!clicked) throw new Error("нет кнопки «Подтвердить» у Котиева");
-  await owner.waitForFunction(() => !/Ислам К\.: оплата/.test(document.body.innerText), {
+  await owner.waitForFunction(() => !/Ислам К\.: оплата/.test(document.body.textContent), {
     timeout: 20_000,
   });
   await sleep(800);
@@ -277,7 +277,7 @@ async function perf() {
     await page.goto(`${APP}/`, { waitUntil: "domcontentloaded", timeout: 90_000 });
     const ready = await page
       .waitForFunction(
-        () => (/Осталось/.test(document.body.innerText) ? performance.now() : false),
+        () => (/Осталось/.test(document.body.textContent) ? performance.now() : false),
         { timeout: 90_000, polling: 50 },
       )
       .then((h) => h.jsonValue());

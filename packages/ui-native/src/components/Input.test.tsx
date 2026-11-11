@@ -1,20 +1,22 @@
+import { colors } from "@rasrochka/tokens";
 import { AccessibilityInfo } from "react-native";
 import { describe, expect, it, vi } from "vitest";
 import { propOf } from "../testing/propsOf";
 import { NB, renderWithTheme } from "../testing/renderWithTheme";
+import { cssRgb as rgb } from "../testing/rgb";
 import { Card } from "./Card";
 import { Input } from "./Input";
 import { SearchField } from "./SearchField";
 
 describe("Input", () => {
-  it("заливка всегда canvas, и внутри карточки surface тоже (09 §4): край читается 3:1", () => {
+  it("заливка — surface и на холсте, и в карточке (редизайн 10.11.2026): край читается 3:1", () => {
     const r = renderWithTheme(
       <Card>
         <Input label="Первый взнос" value="10 000" onChangeText={() => {}} />
       </Card>,
     );
     expect(getComputedStyle(r.getByTestId("input-field")).backgroundColor).toBe(
-      "rgb(255, 255, 255)",
+      rgb(colors.light.surface),
     );
   });
 

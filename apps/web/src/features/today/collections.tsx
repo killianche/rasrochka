@@ -3,7 +3,6 @@
 // считает база (org_collections), границы групп и глубина — правило
 // COLLECTIONS; экран только показывает: столбики ближайших недель со ссылкой
 // «Подробнее» на экран прогноза и полоса возраста долга.
-import type { AgingBucket } from "@rasrochka/core";
 import { formatRub } from "@rasrochka/core";
 import { COLLECTIONS } from "@rasrochka/rules";
 import {
@@ -14,12 +13,12 @@ import {
   t,
 } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { type Collections, collectionsQueryOptions } from "@/api/adapter";
-import { AgingBar } from "@/components/charts/aging-bar";
 import { type BarItem, Bars } from "@/components/charts/bars";
 import { ErrorState } from "@/components/states/error-state";
-import { ChevronRight } from "@/components/ui/icons";
+import { Card, CardHead } from "@/components/ui/card";
+import { ChartColumn } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const T = t.today;
@@ -72,12 +71,8 @@ export function MoneyAhead() {
       </div>
     );
   }
-  return (
-    <>
-      <ForecastGlance data={q.data} />
-      <AgingCard buckets={q.data.aging} overdueKop={q.data.overdueKop} />
-    </>
-  );
+  // Возраст долга — в плитке «Просрочено» наверху «Сегодня» (редизайн 10.11.2026).
+  return <ForecastGlance data={q.data} />;
 }
 
 /** Ближайшие недели столбиками; касание столбика — экран прогноза с этим периодом. */
@@ -87,20 +82,14 @@ function ForecastGlance({ data }: { data: Collections }) {
   const items = weekBars(data).slice(0, COLLECTIONS.forecastGlanceWeeks);
   const total = items.reduce((s, i) => s + i.amountKop, 0);
   return (
-    <section aria-label={F.title} className="flex flex-col gap-md rounded-lg bg-surface p-lg">
-      {/* Вся строка заголовка — ссылка «Придёт по графику ›» (как заголовок раздела
-          в iOS): на 390 px заголовок и «Подробнее» рядом не помещались (снимки цикла 11). */}
-      <div className="flex flex-col gap-xxs">
-        <Link
-          to={FORECAST_PATH}
-          className="-my-xs flex min-h-touch items-center justify-between gap-md rounded-md outline-none focus-visible:ring-2 focus-visible:ring-brand"
-        >
-          <h2 className="min-w-0 text-heading">{F.title}</h2>
-          <span className="sr-only">{t.common.details}</span>
-          <ChevronRight className="size-icon-md shrink-0 text-mute" aria-hidden="true" />
-        </Link>
-        <p className="text-small text-mute tabular">{`${F.glance(items.length)} · ${rub(total)}`}</p>
-      </div>
+    <Card aria-label={F.title} className="flex flex-col gap-md">
+      {/* Вся шапка — ссылка на экран прогноза (как заголовок раздела в iOS). */}
+      <CardHead
+        icon={ChartColumn}
+        title={F.title}
+        to={FORECAST_PATH}
+        sub={T.web.forecastSub(rub(total), items.length)}
+      />
       <Bars
         title={F.title}
         items={items}
@@ -109,27 +98,6 @@ function ForecastGlance({ data }: { data: Collections }) {
           void navigate({ to: FORECAST_PATH, search: { view: "weeks", from, to } as never });
         }}
       />
-    </section>
-  );
-}
-
-function AgingCard({
-  buckets,
-  overdueKop,
-}: {
-  buckets: readonly AgingBucket[];
-  overdueKop: number;
-}) {
-  const A = T.aging;
-  return (
-    <section aria-label={A.title} className="flex flex-col gap-md rounded-lg bg-surface p-lg">
-      <div className="flex flex-col gap-xxs">
-        <h2 className="text-heading">{A.title}</h2>
-        {overdueKop > 0 ? (
-          <p className="text-small text-mute tabular">{A.total(rub(overdueKop))}</p>
-        ) : null}
-      </div>
-      <AgingBar buckets={buckets} />
-    </section>
+    </Card>
   );
 }

@@ -245,7 +245,7 @@ export function BulkPriceDialog({
           </div>
         </div>
         {sample && action !== null ? (
-          <p className="rounded-md bg-surface p-md text-small tabular" aria-live="polite">
+          <p className="rounded-md bg-surface-2 p-md text-small tabular" aria-live="polite">
             {t.products.bulkPrice.sample(
               sample.title,
               formatRub(BigInt(sample.priceKop)),
@@ -287,7 +287,7 @@ function Chip({
       className={`flex h-touch min-w-touch cursor-pointer items-center justify-center rounded-full border px-lg text-small-strong has-focus-visible:ring-2 has-focus-visible:ring-brand ${
         checked
           ? "border-brand bg-brand-soft text-brand-soft-ink"
-          : "border-outline bg-canvas text-ink hover:bg-surface-pressed"
+          : "border-hairline bg-surface text-ink hover:bg-surface-pressed"
       }`}
     >
       <Radio

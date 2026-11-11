@@ -131,8 +131,8 @@ describe("«Сегодня» и приём", () => {
     expect(within(block).getByText("«Я ничего не покупала»")).toBeInTheDocument();
     const call = within(block).getByRole("link", { name: /Позвонить: Мадина А\./ });
     expect(call).toHaveAttribute("href", "tel:+79380000107");
-    // На телефоне (390 px) — только значок: подпись видна с sm, имя — в aria-label.
-    expect(within(call).getByText(t.today.call)).toHaveClass("max-sm:sr-only");
+    // Редизайн 10.11.2026: звонок — круглая кнопка-иконка, подпись — aria-label и подсказка.
+    expect(call).toHaveAttribute("title", expect.stringMatching(/^Позвонить: Мадина А\./));
   });
 
   it("новый магазин: «Первые шаги» вместо «никто не должен платить» (цикл 6, В-1)", async () => {
@@ -182,12 +182,12 @@ describe("«Сегодня» и приём", () => {
     );
     const { user } = renderApp("/");
     expect(
-      await screen.findByRole("heading", { level: 1, name: /^Сегодня, / }),
+      await screen.findByRole("heading", { level: 1, name: /^Сегодня \d/ }),
     ).toBeInTheDocument();
     const accept = screen.getByRole("button", { name: /Принять 7\s100\s₽: Мурад А\./ });
-    // Цикл 15: на 390 px у «Принять» в строке только значок — подпись видна с sm,
-    // полное «Принять 7 100 ₽: Мурад А.» остаётся в aria-label.
-    expect(within(accept).getByText(t.payments.accept.open)).toHaveClass("max-sm:sr-only");
+    // Редизайн 10.11.2026: «Принять» в строке «Ждём сегодня» — словом (единственная
+    // залитая кнопка экрана), полное «Принять 7 100 ₽: Мурад А.» — в aria-label.
+    expect(within(accept).getByText(t.payments.accept.open)).toBeInTheDocument();
     await user.click(accept);
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("radio", { name: "Наличные" })).toBeChecked();
@@ -323,10 +323,14 @@ describe("«Сегодня» и приём", () => {
       "/today/forecast",
     );
     expect(within(forecast).getAllByRole("button")).toHaveLength(COLLECTIONS.forecastGlanceWeeks);
-    const aging = screen.getByRole("region", { name: "Возраст долга" });
+    // Редизайн 10.11.2026: возраст долга — в плитке «Просрочено» наверху (группа и сумма);
+    // для диктора — итог и группы с числом договоров.
+    const aging = screen.getByRole("region", { name: t.visual.today.overdueTitle });
     expect(within(aging).getByText("Больше 90 дней")).toBeInTheDocument();
     expect(within(aging).queryByText("8–30 дней")).toBeNull();
-    expect(within(aging).getByText(/Просрочено всего: 21\s300\s₽/)).toBeInTheDocument();
+    expect(aging.querySelector("dl")?.getAttribute("aria-label")).toMatch(
+      /^Просрочено 21\s300\s₽: .*Больше 90 дней/,
+    );
     expect(screen.getByText("Тимур Арчаков")).toBeInTheDocument();
     expect(screen.getByText(t.today.staffNoName)).toBeInTheDocument();
     // В меню строки нового графика нет (D-097).
@@ -378,8 +382,8 @@ describe("«Сегодня» и приём", () => {
       ),
     );
     renderApp("/today");
-    const heading = await screen.findByRole("heading", { name: t.today.dayTotal });
-    const total = heading.closest("section")?.textContent ?? "";
+    // Редизайн 10.11.2026: карточка — «Касса за день», итог ниже нуля и «принято · сторно» — в ней.
+    const total = (await screen.findByRole("region", { name: t.today.dayTotal })).textContent ?? "";
     expect(total).toContain(formatRub(-710_000n));
     expect(total).toContain(t.cash.reversed(1, formatRub(710_000n)));
     expect(total).not.toContain(t.today.dayTotalText(formatRub(-710_000n), 0));
@@ -387,6 +391,20 @@ describe("«Сегодня» и приём", () => {
 });
 
 describe("сторно", () => {
+  it("герой договора: под «Осталось» — следующий и последний платёж (10.11.2026)", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.getContract).mockReturnValue(sdkOk(cardOf()));
+    vi.mocked(api.listContractPayments).mockReturnValue(
+      sdkOk({ items: [payment(), payment({ id: "p-old", paidOn: "2026-10-04", amountKop: 100 })] }),
+    );
+    renderApp(`/contracts/${CONTRACT}`);
+    const last = (await screen.findByText(t.contracts.card.heroLast)).parentElement as HTMLElement;
+    // Список платежей — от новых к старым: последний — первый подтверждённый.
+    expect(await within(last).findByText(/^7\s100\s₽$/)).toBeInTheDocument();
+    expect(within(last).getByText(/^4 ноября/)).toBeInTheDocument();
+    expect(screen.getByText(t.contracts.card.heroNext)).toBeInTheDocument();
+  });
+
   it("«другое» без текста — ошибка и фокус; с причиной из списка — уходит", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.getContract).mockReturnValue(sdkOk(cardOf()));

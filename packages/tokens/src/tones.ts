@@ -18,7 +18,7 @@ export const toneColors: Readonly<
   /** Просрочен, буква В. */
   danger: { mark: "danger", soft: "dangerSoft", ink: "dangerInk" },
   /** Впереди, отменён, прощён, буква Н (истории нет). */
-  neutral: { mark: "mute", soft: "surface", ink: "mute" },
+  neutral: { mark: "mute", soft: "surface2", ink: "mute" },
   /** Сегодня, ждёт подтверждения: контур фирменного цвета. */
   pending: { mark: "brand", soft: "badge", ink: "badgeInk" },
   /** «Не оформлять» — чёрный квадрат (в тёмной теме — белый). */

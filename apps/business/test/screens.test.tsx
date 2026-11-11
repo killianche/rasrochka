@@ -4,7 +4,7 @@
 //
 // E2.4 «защита на одном телефоне» (вариант А): по договору уже ждёт отправки
 // платёж — «Принять» показывает спокойную строку, остаток за вычетом ждущего и
-// просит одно подтверждение. «Сегодня»: просрочка — короткой пилюлей справа.
+// просит одно подтверждение. «Сегодня»: просрочка — значком и днями под именем.
 import { formatRub } from "@rasrochka/core";
 import {
   createOutbox,
@@ -71,18 +71,6 @@ vi.mock("@/saved", () => ({ useSeedFromDevice: () => {} }));
 import TodayScreen from "../app/(tabs)/index";
 import AcceptRoute from "../app/accept/[id]";
 
-/** Свойство, которое экран передал в Text React Native (react-native-web не переносит его в DOM). */
-function propOf(node: Element, name: string): unknown {
-  type Fiber = { memoizedProps?: Record<string, unknown>; return?: Fiber | null };
-  const key = Object.keys(node).find((k) => k.startsWith("__reactFiber$"));
-  let fiber = key ? ((node as unknown as Record<string, Fiber>)[key] ?? null) : null;
-  while (fiber) {
-    if (fiber.memoizedProps && name in fiber.memoizedProps) return fiber.memoizedProps[name];
-    fiber = fiber.return ?? null;
-  }
-  return undefined;
-}
-
 const A = t.payments.accept;
 const B = t.business.accept;
 const rub = (kop: number) => formatRub(BigInt(kop));
@@ -109,6 +97,18 @@ const today = (over: Partial<DeviceToday> = {}): DeviceToday => ({
   total: { amountKop: 0, count: 0 },
   ...over,
 });
+
+/**
+ * Номер договора, очередной платёж и остаток (редизайн 10.11.2026: числа
+ * подписями под клиентом, а не строкой «А-000004 · Очередной платёж … · осталось …»).
+ */
+function expectFacts(dueKop: number, leftKop: number) {
+  expect(screen.getByText(row().number)).toBeTruthy();
+  expect(screen.getByText(B.dueLabel)).toBeTruthy();
+  expect(screen.getByTestId("biz-accept-due").textContent).toBe(rub(dueKop));
+  expect(screen.getByText(B.leftLabel)).toBeTruthy();
+  expect(screen.getByTestId("biz-accept-left").textContent).toBe(rub(leftKop));
+}
 
 /** Когда «Сегодня» сохранено на телефоне (dataUpdatedAt кэша). */
 const CACHE_AT = Date.parse("2026-11-10T09:00:00.000Z");
@@ -177,11 +177,7 @@ describe("«Принять»: защита на одном телефоне (E2.
     params = { id: "c1" };
     renderScreen(<AcceptRoute />, today());
     expect(screen.queryByTestId("biz-accept-pending")).toBeNull();
-    expect(
-      screen.getByText(
-        exact([row().number, A.next(rub(710_000)), A.left(rub(3_536_800))].join(" · ")),
-      ),
-    ).toBeTruthy();
+    expectFacts(710_000, 3_536_800);
   });
 
   it("платёж по договору ждёт отправки — строка, остаток меньше, одно подтверждение", async () => {
@@ -191,11 +187,7 @@ describe("«Принять»: защита на одном телефоне (E2.
 
     expect(screen.getByTestId("biz-accept-pending").textContent).toBe(B.pendingHere(rub(710_000)));
     // 35 368 − 7 100 = 28 268 ₽; ждущее другого договора не вычитается.
-    expect(
-      screen.getByText(
-        exact([row().number, A.next(rub(710_000)), A.left(rub(2_826_800))].join(" · ")),
-      ),
-    ).toBeTruthy();
+    expectFacts(710_000, 2_826_800);
 
     fireEvent.click(screen.getByRole("button", { name: A.submit(rub(710_000)) }));
     // Первое нажатие ничего не записывает — только спрашивает.
@@ -212,9 +204,7 @@ describe("«Принять»: защита на одном телефоне (E2.
     await useBox([queued("c1", 3_600_000)]);
     params = { id: "c1" };
     renderScreen(<AcceptRoute />, today());
-    expect(
-      screen.getByText(exact([row().number, A.next(rub(710_000)), A.left(rub(0))].join(" · "))),
-    ).toBeTruthy();
+    expectFacts(710_000, 0);
   });
 
   it("отправлен после кэша (кэш не перезапросился) — строка «отправлено», остаток меньше, подтверждение", async () => {
@@ -222,11 +212,7 @@ describe("«Принять»: защита на одном телефоне (E2.
     params = { id: "c1" };
     renderScreen(<AcceptRoute />, today());
     expect(screen.getByTestId("biz-accept-sent").textContent).toBe(B.sentHere(rub(500_000)));
-    expect(
-      screen.getByText(
-        exact([row().number, A.next(rub(710_000)), A.left(rub(3_036_800))].join(" · ")),
-      ),
-    ).toBeTruthy();
+    expectFacts(710_000, 3_036_800);
     fireEvent.click(screen.getByRole("button", { name: A.submit(rub(710_000)) }));
     expect(box.list()).toHaveLength(1);
     expect(screen.getByRole("button", { name: B.pendingConfirm(rub(710_000)) })).toBeTruthy();
@@ -237,11 +223,7 @@ describe("«Принять»: защита на одном телефоне (E2.
     params = { id: "c1" };
     renderScreen(<AcceptRoute />, today());
     expect(screen.getByTestId("biz-accept-sent").textContent).toBe(B.sentHere(rub(500_000)));
-    expect(
-      screen.getByText(
-        exact([row().number, A.next(rub(710_000)), A.left(rub(3_536_800))].join(" · ")),
-      ),
-    ).toBeTruthy();
+    expectFacts(710_000, 3_536_800);
   });
 
   it("ждёт, но принят до кэша (ответ мог потеряться) — остаток не занижается, строка и подтверждение есть", async () => {
@@ -251,11 +233,7 @@ describe("«Принять»: защита на одном телефоне (E2.
     expect(screen.getByTestId("biz-accept-pending").textContent).toBe(
       B.pendingHere(rub(3_536_800)),
     );
-    expect(
-      screen.getByText(
-        exact([row().number, A.next(rub(710_000)), A.left(rub(3_536_800))].join(" · ")),
-      ),
-    ).toBeTruthy();
+    expectFacts(710_000, 3_536_800);
     // Нет ложного «больше остатка»: кнопка доступна, просит подтверждение.
     fireEvent.click(screen.getByRole("button", { name: A.submit(rub(710_000)) }));
     expect(screen.getByRole("button", { name: B.pendingConfirm(rub(710_000)) })).toBeTruthy();
@@ -274,7 +252,7 @@ describe("«Принять»: защита на одном телефоне (E2.
 });
 
 describe("«Сегодня»: строка очереди", () => {
-  it("просрочка — короткой пилюлей «9 дн.» справа, читалке — «Просрочка · 9 дней»", async () => {
+  it("просрочка — значком и днями «9 дн.» под именем, читалке — «Просрочка · 9 дней»", async () => {
     await useBox([]);
     renderScreen(<TodayScreen />, today());
     const pill = await screen.findByTestId("status-overdue");
@@ -282,7 +260,7 @@ describe("«Сегодня»: строка очереди", () => {
     expect(pill.getAttribute("aria-label")).toBe(t.today.overduePill(9));
   });
 
-  it("метка клиента — в одну строку на обычном шрифте, строка — в две линии", async () => {
+  it("метка клиента — буквой в углу аватара, словом — в подписи строки для диктора", async () => {
     await useBox([]);
     renderScreen(
       <TodayScreen />,
@@ -290,11 +268,12 @@ describe("«Сегодня»: строка очереди", () => {
         overdue: [row({ client: { ...row().client, mark: { letter: "V", stop: false } } })],
       }),
     );
-    const mark = await screen.findByText(t.clientMark.short.V);
-    expect(propOf(mark, "numberOfLines")).toBe(1);
+    expect((await screen.findByTestId("letter-badge")).textContent).toBe(t.clientMark.letter.V);
+    const rowButton = screen.getByRole("button", { name: new RegExp(t.clientMark.short.V) });
+    expect(rowButton.getAttribute("aria-label")).toContain("Зарема Е.");
   });
 
-  it("платёж ждёт отправки — вместо пилюли «ждёт отправки»", async () => {
+  it("платёж ждёт отправки — вместо дней «ждёт отправки»", async () => {
     await useBox([queued("c1", 710_000)]);
     renderScreen(<TodayScreen />, today());
     await screen.findByText(t.network.pending);

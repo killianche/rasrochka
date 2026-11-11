@@ -149,6 +149,8 @@
   `apps/web/src/features/products/products-flow.test.tsx`.
 - **Тексты:** `t.products`, `t.domain.product`, `t.api.products`.
   **Права:** `products.view`, `products.edit`. **Правила:** `PRODUCTS`, `MONEY`.
+- **Строка списка (редизайн 10.11.2026):** на телефоне — только «от X ₽ в месяц ·
+  N мес.»; взнос и наценка — в колонке на ПК и в карточке товара.
 
 ## Фото товаров: с компьютера, архивом, по ссылкам, с телефона (QR)
 
@@ -1183,6 +1185,15 @@
   `payment-ribbon.tsx` (и мини-лента `size="sm"`), `sparkline.tsx`,
   `day-ring.tsx`, `history-dots.tsx`; анимации — `fill-grow`, `dot-in`,
   `ring-draw`, `spark-draw` в `apps/web/src/styles/app.css`.
+- **Карточка договора после редизайна (10.11.2026, голос владельца «непонятно, когда
+  платил и сколько осталось»):** у действующего — герой «Осталось», под ним
+  «Следующий платёж» и «Последний платёж» (`HeroFact`; последний — первый
+  подтверждённый из `GET /v1/org/contracts/:id/payments`, тексты
+  `t.contracts.card.heroNext/heroLast/heroNoPayments`); у закрытого и
+  возвращённого — `PaymentsGlance`: полоса и строка «Последний платёж …»
+  (`lastPaidLine`, `noPaymentsYet`), ленты кружков с легендой там больше нет.
+  Номер договора и телефоны — без табличных цифр: у Inter `tnum` расширяет дефис
+  («А - 000017»). Тест — `payments-flow.test.tsx` «герой договора».
 - **Где:** карточка договора (`PaymentsGlance` в `contract-card-page.tsx`),
   «Сегодня» (`TodayGlance` в `today-page.tsx`), карточка клиента (точки истории
   в «Как платит»), операции E1.9 («было / станет» мини-лентами в

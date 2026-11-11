@@ -20,22 +20,24 @@ export function StaffBars({
           (r) => `${name(r.name)} — ${formatRub(BigInt(r.amountKop))}, ${t.cash.payments(r.count)}`,
         ),
       )}
-      className="flex flex-col gap-sm"
+      className="flex flex-col gap-md"
     >
       {list.map((r, i) => (
         // Имя может повториться или отсутствовать — ключ по месту в списке.
         <li key={`${i}-${r.name}`} className="flex flex-col gap-xxs" aria-hidden="true">
           {/* Узкое окно (зум 200 %) — сумма переносится под имя, а не раздвигает экран. */}
+          {/* Редизайн 10.11.2026: имя и сумма; без мелких подписей рядом. */}
           <div className="flex flex-wrap items-baseline justify-between gap-x-md">
-            <span className="min-w-0 truncate text-small">{name(r.name)}</span>
-            <span className="text-small text-mute tabular">
-              {`${formatRub(BigInt(r.amountKop))} · ${t.cash.payments(r.count)}`}
+            <span className="min-w-0 truncate text-body">{name(r.name)}</span>
+            {/* Число платежей — подсказкой и для диктора: на виду только сумма. */}
+            <span className="text-body-strong tabular" title={t.cash.payments(r.count)}>
+              {formatRub(BigInt(r.amountKop))}
             </span>
           </div>
-          <div className="h-staff-bar overflow-hidden rounded-full bg-hairline">
+          <div className="h-staff-bar overflow-hidden rounded-full bg-surface-2">
             <div
-              className="fill-grow h-full origin-left rounded-full bg-tone-good"
-              style={{ transform: `scaleX(${r.fraction})` }}
+              className="bar-fill h-full rounded-full bg-brand"
+              style={{ width: `${Math.max(r.fraction * 100, 2)}%` }}
             />
           </div>
         </li>

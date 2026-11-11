@@ -1,10 +1,11 @@
-// Корень приложения покупателя: шрифт Inter (09 §3), тема (как в системе или
+// Корень приложения покупателя: шрифт Inter (09 §3; 700 — главная сумма `display`), тема (как в системе или
 // выбранная в «Профиле»), безопасная область, react-query и вход. Пока шрифт
 // и сохранённый вход грузятся — пустой экран, без вспышки системного шрифта.
 
 import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
 import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
 import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
+import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
 import { type ThemeMode, ThemeProvider, useTheme } from "@rasrochka/ui-native";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
@@ -26,7 +27,9 @@ const THEME_MODES: readonly ThemeMode[] = ["system", "light", "dark"];
  * Веб-версия демо: woff2 из public/fonts с font-display: swap — экран сразу.
  */
 const FONTS: Record<string, number> =
-  Platform.OS === "web" ? {} : { Inter_400Regular, Inter_500Medium, Inter_600SemiBold };
+  Platform.OS === "web"
+    ? {}
+    : { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold };
 
 export default function RootLayout() {
   const [loaded, error] = useFonts(FONTS);

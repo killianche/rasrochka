@@ -16,7 +16,7 @@ const DOT_CLASS: Record<PaymentDot["kind"], string> = {
   partial: "bg-tone-warning-soft text-tone-warning-ink ring-2 ring-inset ring-tone-warning",
   overdue: "bg-tone-danger text-canvas",
   today: "bg-tone-pending-soft text-tone-pending-ink ring-2 ring-inset ring-tone-pending",
-  upcoming: "bg-canvas ring-1 ring-inset ring-tone-neutral",
+  upcoming: "bg-surface ring-1 ring-inset ring-tone-neutral",
   forgiven: "bg-tone-neutral-soft text-tone-neutral-ink ring-1 ring-inset ring-tone-neutral",
   cancelled: "bg-surface text-mute",
 };

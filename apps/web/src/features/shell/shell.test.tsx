@@ -25,10 +25,8 @@ describe("раскладка по ролям", () => {
     for (const name of ["Сегодня", "Калькулятор", "Рассрочки", "Товары", "Клиенты", "Касса"]) {
       expect(within(nav).getByRole("link", { name })).toBeInTheDocument();
     }
-    // Разделы будущих этапов — в меню, но с меткой «скоро».
-    for (const name of ["Отчёты"]) {
-      expect(within(nav).getByRole("link", { name: `${name} скоро` })).toBeInTheDocument();
-    }
+    // Редизайн 10.11.2026: неготовые разделы («скоро») в меню не показываем.
+    expect(within(nav).queryByRole("link", { name: /Отчёты/ })).toBeNull();
     for (const name of ["Условия рассрочки", "Сотрудники", "Магазины на проверке", "Аудит"]) {
       expect(within(nav).queryByRole("link", { name })).toBeNull();
     }
@@ -64,9 +62,10 @@ describe("раскладка по ролям", () => {
     renderApp("/");
     expect(await pageTitle("Обзор")).toBeInTheDocument();
     const nav = await menu();
-    for (const name of ["Обзор", "Магазины", "Аудит", "Люди", "Журнал уведомлений скоро"]) {
+    for (const name of ["Обзор", "Магазины", "Аудит", "Люди"]) {
       expect(within(nav).getByRole("link", { name })).toBeInTheDocument();
     }
+    expect(within(nav).queryByRole("link", { name: /Журнал уведомлений/ })).toBeNull();
     expect(within(nav).queryByRole("link", { name: "Рассрочки" })).toBeNull();
   });
 
@@ -117,9 +116,9 @@ describe("состояния экрана", () => {
       "href",
       "/calculator",
     );
-    // В меню будущий раздел помечен «скоро».
+    // Редизайн 10.11.2026: в меню неготового раздела нет, адрес открывается.
     const nav = await menu();
-    expect(within(nav).getByRole("link", { name: "Отчёты скоро" })).toBeInTheDocument();
+    expect(within(nav).queryByRole("link", { name: /Отчёты/ })).toBeNull();
   });
 
   it("загрузка — скелетон", async () => {
@@ -225,12 +224,12 @@ describe("телефон: шапка в одну строку и нижняя п
 
     await user.click(within(nav).getByRole("button", { name: "Ещё" }));
     const sheet = await screen.findByRole("dialog", { name: "Все разделы" });
-    expect(within(sheet).getByRole("link", { name: "Отчёты скоро" })).toBeInTheDocument();
+    expect(within(sheet).queryByRole("link", { name: /Отчёты/ })).toBeNull();
     expect(within(sheet).getByRole("radio", { name: "Тёмная" })).toBeInTheDocument();
     expect(within(sheet).getByRole("button", { name: "Выйти" })).toBeInTheDocument();
 
-    await user.click(within(sheet).getByRole("link", { name: "Отчёты скоро" }));
-    expect(await pageTitle("Отчёты")).toBeInTheDocument();
+    await user.click(within(sheet).getByRole("link", { name: "Клиенты" }));
+    expect(await pageTitle("Клиенты")).toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "Все разделы" })).toBeNull();
   });
 });

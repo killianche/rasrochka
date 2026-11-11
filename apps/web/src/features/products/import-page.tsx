@@ -215,7 +215,7 @@ function StepHeading({ children }: { children: ReactNode }) {
 }
 
 function Card({ children }: { children: ReactNode }) {
-  return <section className="flex flex-col gap-lg rounded-lg bg-surface p-xl">{children}</section>;
+  return <section className="flex flex-col gap-lg card p-xl">{children}</section>;
 }
 
 // ------------------------------------------------------------------ 1. файл
@@ -238,7 +238,7 @@ function FileStep({ onLoaded }: { onLoaded: (value: ImportDto) => void }) {
     <>
       <Card>
         <label
-          className="flex min-h-import-drop cursor-pointer flex-col items-center justify-center gap-md rounded-md border border-dashed border-outline bg-canvas p-xl text-center hover:bg-surface-pressed has-focus-visible:ring-2 has-focus-visible:ring-brand"
+          className="flex min-h-import-drop cursor-pointer flex-col items-center justify-center gap-md rounded-md border border-dashed border-hairline bg-surface p-xl text-center hover:bg-surface-pressed has-focus-visible:ring-2 has-focus-visible:ring-brand"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
@@ -491,7 +491,7 @@ function CheckStep({
             })}
           </ul>
           {s.errors > 0 ? (
-            <div className="flex flex-col gap-sm rounded-md bg-canvas p-lg">
+            <div className="flex flex-col gap-sm rounded-md bg-surface-2 p-lg">
               <p className="text-small">{t.imports.check.errorsHint}</p>
               <Button
                 variant="soft"
@@ -546,7 +546,7 @@ function Tile({
   danger?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-xxs rounded-md bg-canvas p-lg">
+    <div className="flex flex-col gap-xxs rounded-md bg-surface-2 p-lg">
       <dt className="text-small text-mute">{label}</dt>
       <dd className={`text-title tabular ${danger ? "text-danger-ink" : ""}`}>
         {groupNumber(value)}
@@ -665,7 +665,7 @@ function DoneStep({ value: start }: { value: ImportDto }) {
             {photos.failed > 0 ? t.imports.done.photosFailed(photos.failed) : ""}
           </p>
           <div
-            className="h-sm overflow-hidden rounded-full bg-canvas"
+            className="h-sm overflow-hidden rounded-full bg-surface-2"
             role="progressbar"
             aria-label={t.imports.done.photosLabel}
             aria-valuemin={0}

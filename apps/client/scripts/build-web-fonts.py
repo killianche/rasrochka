@@ -1,4 +1,4 @@
-# Статические woff2 Inter 400/500/600 для веб-версии приложения покупателя
+# Статические woff2 Inter 400/500/600/700 для веб-версии приложения покупателя
 # (public/fonts): из переменного Inter (@fontsource-variable/inter, SIL OFL 1.1)
 # — латиница, кириллица, «Ӏ», знак ₽. Запуск из корня репозитория:
 #   python3 apps/client/scripts/build-web-fonts.py
@@ -13,7 +13,12 @@ from fontTools.varLib import instancer
 SRC = "apps/web/node_modules/@fontsource-variable/inter/files"
 OUT = "apps/client/public/fonts"
 PARTS = ["latin", "cyrillic", "latin-ext", "cyrillic-ext"]
-WEIGHTS = [(400, "Inter_400Regular"), (500, "Inter_500Medium"), (600, "Inter_600SemiBold")]
+WEIGHTS = [
+    (400, "Inter_400Regular"),
+    (500, "Inter_500Medium"),
+    (600, "Inter_600SemiBold"),
+    (700, "Inter_700Bold"),
+]
 
 
 def span(a, b):

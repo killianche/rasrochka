@@ -20,11 +20,11 @@ export function BeforeAfter({
   return (
     <div className="@container">
       <div className="grid gap-md @xl:grid-cols-2">
-        <section className="flex min-w-0 flex-col gap-sm rounded-lg bg-surface p-lg">
+        <section className="flex min-w-0 flex-col gap-sm card p-lg">
           <h3 className="text-body-strong text-mute">{beforeTitle}</h3>
           {before}
         </section>
-        <section className="flex min-w-0 flex-col gap-sm rounded-lg bg-surface p-lg ring-1 ring-brand">
+        <section className="flex min-w-0 flex-col gap-sm card p-lg ring-1 ring-brand">
           <h3 className="text-body-strong">{afterTitle}</h3>
           {after}
         </section>

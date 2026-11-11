@@ -48,10 +48,7 @@ export function OrgPicker({
       >
         {lead}
       </StepHeader>
-      <ul
-        hidden={none}
-        className="rise flex flex-col overflow-hidden rounded-lg bg-surface [--rise-step:1]"
-      >
+      <ul hidden={none} className="rise flex flex-col overflow-hidden card [--rise-step:1]">
         {orgs.map((org) => {
           const blocked = org.status === "blocked";
           return (

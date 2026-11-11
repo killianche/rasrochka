@@ -12,11 +12,13 @@ import { Skeleton } from "../components/Skeleton";
 import { StatusPill } from "../components/StatusPill";
 import { SuccessScreen } from "../components/SuccessScreen";
 import { CountUpMoney } from "../rasrochka/CountUpMoney";
+import { PaymentRing } from "../rasrochka/PaymentRing";
 import { ProgressLine } from "../rasrochka/ProgressLine";
 import { renderWithTheme } from "../testing/renderWithTheme";
 import { Appear } from "./Appear";
 import { Float } from "./Float";
 import { PressableScale } from "./PressableScale";
+import { PulseDot } from "./PulseDot";
 
 const calm = { initialReduceMotion: true };
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -156,6 +158,30 @@ describe("уменьшение движения: сразу конечный в�
     await waitFor(() =>
       expect(Number(getComputedStyle(moving.getByTestId("sk")).opacity)).toBeLessThan(1),
     );
+    moving.unmount();
+  });
+
+  it("PulseDot: только точка без волны; без уменьшения — волна расходится", async () => {
+    const still = renderWithTheme(<PulseDot />, calm);
+    expect(still.getByTestId("pulse-dot")).toBeTruthy();
+    expect(still.queryByTestId("pulse-wave")).toBeNull();
+    still.unmount();
+    const moving = renderWithTheme(<PulseDot />);
+    await waitFor(() =>
+      expect(moving.getByTestId("pulse-wave").style.transform).toMatch(/scale\(1\.[0-9]*[1-9]/),
+    );
+    moving.unmount();
+  });
+
+  it("PaymentRing: дуга сразу на доле; без уменьшения — рисуется из 0", async () => {
+    const still = renderWithTheme(<PaymentRing fraction={0.5} tone="good" />, calm);
+    expect(still.getByTestId("payment-ring-fill")).toBeTruthy();
+    still.unmount();
+    const moving = renderWithTheme(<PaymentRing fraction={0.5} tone="good" delay={0} />);
+    expect(moving.queryByTestId("payment-ring-fill")).toBeNull();
+    await waitFor(() => expect(moving.getByTestId("payment-ring-fill")).toBeTruthy(), {
+      timeout: 2000,
+    });
     moving.unmount();
   });
 });

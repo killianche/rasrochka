@@ -2,15 +2,29 @@
 // график, товары, поручители, документы (PDF на 5 минут, «Распечатать»),
 // платежи и журнал. Черновик и «на подтверждении» — «Продолжить оформление»;
 // отмена — по правилам базы (черновик, на подписи или сутки без платежей).
-import { type ContractVisualState, formatRub, paymentDots, paymentProgress } from "@rasrochka/core";
+// Редизайн 10.11.2026 (docs/reviews/2026-11-10-redesign.md §5.1, макет
+// web-contract-390): шапка «назад · номер · ⋯», товар с картинкой вида и
+// статусом, клиент карточкой со звонком, герой «Осталось» с сегментной полосой
+// графика и чипом просрочки, лента графика, платежи строками; условия и «Товар,
+// поручители, документы» — строками, открывают лист снизу (ничего не пропало).
+// Главная кнопка — одна, в доке снизу.
 import {
-  ACTION_ICON,
-  businessToday,
-  CONTRACTS,
-  type InstallmentStatus,
-  PAYOFF_CERTIFICATE,
-} from "@rasrochka/rules";
-import { formatDate, formatDateTime, formatPhoneE164, nameOrPhone, t } from "@rasrochka/texts";
+  type ContractVisualState,
+  formatRub,
+  type PaymentDot,
+  paymentDots,
+  paymentProgress,
+} from "@rasrochka/core";
+import { goodsArt } from "@rasrochka/illustrations";
+import { ACTION_ICON, businessToday, CONTRACTS, PAYOFF_CERTIFICATE } from "@rasrochka/rules";
+import {
+  formatDate,
+  formatDateNear,
+  formatDateTime,
+  formatPhoneE164,
+  nameOrPhone,
+  t,
+} from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
@@ -27,15 +41,19 @@ import {
 } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { PaymentProgress } from "@/components/charts/payment-progress";
-import { PaymentRibbon } from "@/components/charts/payment-ribbon";
 import { ClientMark } from "@/components/client-mark";
+import { Illustration } from "@/components/illustration";
 import { ModalDialog } from "@/components/modal-dialog";
 import { RowMenu } from "@/components/row-menu";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
+import { ActionDock } from "@/components/ui/action-dock";
+import { Avatar } from "@/components/ui/avatar";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Details } from "@/components/ui/details";
+import { SectionTitle, Card as Surface } from "@/components/ui/card";
+import { Count } from "@/components/ui/count";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -45,18 +63,38 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
-import { ArrowLeft, ChevronDown, FileCheck, FileText, ICON_BY_NAME } from "@/components/ui/icons";
+import { IconButton } from "@/components/ui/icon-button";
+import {
+  ArrowLeft,
+  Banknote,
+  Check,
+  ChevronRight,
+  CreditCard,
+  Ellipsis,
+  FileCheck,
+  FileText,
+  ICON_BY_NAME,
+  Landmark,
+  Lock,
+  Phone,
+  Smartphone,
+  TriangleAlert,
+  Wallet,
+} from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
-import { MoneyHero } from "@/components/ui/money-hero";
+import { Fact, List, ListRow } from "@/components/ui/list-row";
+import { HeroChip, MoneyHero } from "@/components/ui/money-hero";
 import { StatusPill } from "@/components/ui/status-pill";
+import { Tag } from "@/components/ui/tag";
 import { FormAlert } from "@/features/auth/form-alert";
 import { fullName } from "@/features/clients/client-form";
 import { AcceptDialog } from "@/features/payments/accept-dialog";
 import { ReverseDialog } from "@/features/payments/reverse-dialog";
 import { useMe } from "@/features/shell/me-context";
+import { cn } from "@/lib/utils";
 import { type DelinquencyEdit, DelinquencySection, useDelinquencyRights } from "./delinquency";
 import { OPERATION_SCREENS, SCREEN_ACTION } from "./operations/screens";
-import { openDocument, ScheduleTable, TotalsBlock } from "./parts";
+import { openDocument, TotalsBlock } from "./parts";
 import { useReminder } from "./remind";
 
 const CONTRACTS_PATH: string = sectionById("contracts").path;
@@ -65,13 +103,11 @@ const C = t.contracts.card;
 export function ContractCardPage({ id }: { id: string }) {
   const contract = useQuery(contractQueryOptions(id));
   const back = (
-    <Link
-      to={CONTRACTS_PATH}
-      className={buttonVariants({ variant: "link", className: "self-start" })}
-    >
-      <ArrowLeft className="size-icon-md" aria-hidden="true" />
-      {t.sections.contracts.title}
-    </Link>
+    <IconButton asChild tone="raised" label={t.sections.contracts.title}>
+      <Link to={CONTRACTS_PATH}>
+        <ArrowLeft aria-hidden="true" />
+      </Link>
+    </IconButton>
   );
   if (contract.data === undefined) {
     if (contract.error instanceof ApiFailure && contract.error.status === 404) {
@@ -111,92 +147,314 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const pdf = card.documents.findLast((d) => d.kind === "contract_pdf");
   const inProgress = card.status === "draft" || card.status === "awaiting_signature";
   const reminder = useReminder(card.id);
-  // Статус строки графика — пилюлей (цикл 12): «впереди» не показываем — дата и так
-  // в будущем; «оплачено …» — только когда оплачен не весь платёж.
-  const statuses = Object.fromEntries(
-    card.schedule.map((r) => {
-      const status = r.status as InstallmentStatus;
-      const extra = [
-        r.paidKop > 0 && r.openKop > 0 ? C.paid(formatRub(BigInt(r.paidKop))) : "",
-        r.waivedKop > 0 ? C.waived(formatRub(BigInt(r.waivedKop))) : "",
-      ]
-        .filter(Boolean)
-        .join(" · ");
-      return [
-        r.seq,
-        status === "upcoming" && !extra ? null : (
-          <>
-            {status === "upcoming" ? null : <StatusPill kind="installment" status={status} />}
-            {extra ? <span>{extra}</span> : null}
-          </>
-        ),
-      ];
-    }),
+  const year = businessToday().slice(0, 4);
+  const lastPaid = useQuery(paymentsQueryOptions(card.id)).data?.items.find(
+    (p) => p.status === "confirmed",
   );
+  const P = t.payments;
+  const regular = typicalAmount(card.schedule.map((r) => r.amountKop));
+  const firstItem = card.items[0];
+  const totals = {
+    priceKop: BigInt(card.priceKop),
+    downKop: BigInt(card.downKop),
+    markupKop: BigInt(card.markupKop),
+    totalKop: BigInt(card.totalKop),
+    remainingKop: BigInt(card.remainingKop),
+    // По действующему графику, а не по первой строке и сроку подписи:
+    // после нового графика (старые записи) платежей другое число и первая строка бывает частью.
+    regularKop: regular,
+    lastKop: BigInt(card.schedule.at(-1)?.amountKop ?? 0),
+    termMonths: card.schedule.length || card.termMonths,
+    markupShareBp: card.markupShareBp,
+  };
+  const visual = card.status as ContractVisualState;
+  const shown = card.schedule.length > 0 && !inProgress;
+  const progress = shown ? paymentProgress(card.schedule, visual) : null;
+  const dots = shown ? paymentDots(card.schedule, visual) : [];
+  const [sheet, setSheet] = useState<"terms" | "details" | null>(null);
+  const callLabel = card.client.phone
+    ? t.today.callLabel(`${fullName(card.client)} ${formatPhoneE164(card.client.phone)}`)
+    : "";
 
   return (
-    <div className="flex max-w-content flex-col gap-xl">
-      {back}
-      <header className="rise flex flex-col gap-sm">
-        <div className="flex flex-wrap items-center gap-md">
-          <h1 className="text-title tabular">{C.title(card.number)}</h1>
+    <div className="flex max-w-content flex-col gap-lg">
+      {/* Шапка: назад · номер тихо · «⋯» (печать, напоминание, операции, отмена). */}
+      <div className="flex items-center gap-md">
+        {back}
+        <h1 className="min-w-0 flex-1 text-center text-body text-mute">
+          <span className="sr-only">{C.title(card.number)}</span>
+          <span aria-hidden="true">{card.number}</span>
+        </h1>
+        <MoreMenu
+          card={card}
+          onPrint={
+            pdf && canDocs
+              ? () => {
+                  setDocError(null);
+                  openDocument(card.id, pdf.id).catch(setDocError);
+                }
+              : null
+          }
+          onRemind={
+            card.status === "active" && canRemind && card.client.phone ? reminder.start : null
+          }
+          remindPending={reminder.pending}
+          onCancel={() => setCancelling(true)}
+          onMarkOverdue={
+            delinquency.canSet && card.delinquency.status === "none"
+              ? () => setMarking("set")
+              : null
+          }
+        />
+      </div>
+
+      {/* Товар: картинка вида, название, статус. */}
+      <header className="rise flex items-center gap-lg">
+        <span className="grid size-product-art shrink-0 place-items-center card rounded-lg">
+          <Illustration name={goodsArt(firstItem?.name)} size="sm" className="float" />
+        </span>
+        <div className="flex min-w-0 flex-col items-start gap-xs">
+          <p className="text-heading wrap-break-word">
+            {firstItem ? firstItem.name : C.goods}
+            {card.items.length > 1 ? (
+              <span className="block text-small text-mute">
+                {C.moreGoods(card.items.length - 1)}
+              </span>
+            ) : null}
+          </p>
           <StatusPill kind="contract" status={card.status} />
         </div>
-        <p className="text-body text-mute">
+      </header>
+
+      {/* Клиент: аватар с буквой, ФИО — ссылка на карточку, телефон, звонок. */}
+      <Surface className="rise flex items-center gap-md [--rise-step:1]">
+        <Avatar name={fullName(card.client)} mark={card.client.mark} size="lg" />
+        <div className="flex min-w-0 flex-1 flex-col">
           <Link
             to="/clients/$personId"
             params={{ personId: card.client.id }}
-            className="text-brand hover:underline"
+            className="text-body-strong wrap-break-word hover:underline"
           >
             {fullName(card.client)}
-          </Link>{" "}
-          <ClientMark mark={card.client.mark} size="sm" />
-          {card.client.phone ? ` · ${formatPhoneE164(card.client.phone)}` : ""}
-        </p>
-        {card.clientDispute && !card.confirmedByClient ? (
-          <FormAlert live={false}>
-            {C.disputed(
-              t.contracts.disputeReason[
-                card.clientDispute.reason as keyof typeof t.contracts.disputeReason
-              ] ?? card.clientDispute.reason,
-            )}
-            {card.clientDispute.comment ? ` «${card.clientDispute.comment}». ` : ". "}
-            {C.disputedNext}
-          </FormAlert>
+          </Link>
+          <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs text-small text-mute">
+            {card.client.phone ? (
+              <span className="whitespace-nowrap">{formatPhoneE164(card.client.phone)}</span>
+            ) : null}
+            <ClientMark mark={card.client.mark} size="sm" />
+          </span>
+        </div>
+        {card.client.phone ? (
+          <IconButton asChild label={callLabel}>
+            <a href={`tel:${card.client.phone}`}>
+              <Phone aria-hidden="true" />
+            </a>
+          </IconButton>
         ) : null}
-        {card.status === "active" ? (
-          // Главное (цикл 12, А-4): сколько осталось, просрочка — пилюлей рядом,
-          // ближайший платёж — тихо. Раньше остаток стоял только внизу в «Итого».
-          <MoneyHero
-            className="pt-sm"
-            label={C.heroRemaining}
-            kop={BigInt(card.remainingKop)}
-            {...(card.overdueKop > 0
-              ? {
-                  pill: (
-                    <StatusPill
-                      kind="installment"
-                      status="overdue"
-                      label={C.overduePill(formatRub(BigInt(card.overdueKop)))}
-                    />
-                  ),
-                }
-              : {})}
-            {...(upcoming
-              ? {
-                  sub: C.nextPayment(
-                    formatDate(upcoming.dueDate),
-                    formatRub(BigInt(upcoming.openKop)),
-                  ),
-                }
-              : {})}
-          />
-        ) : null}
-        <DelinquencySection card={card} editing={marking} onEdit={setMarking} />
-        {/* Главное действие — первым (цикл 11, А-7): у прилавка «Принять платёж» не ищут под графиком. */}
-        <div className="flex flex-wrap gap-sm pt-sm">
+      </Surface>
+
+      {card.clientDispute && !card.confirmedByClient ? (
+        <FormAlert live={false}>
+          {C.disputed(
+            t.contracts.disputeReason[
+              card.clientDispute.reason as keyof typeof t.contracts.disputeReason
+            ] ?? card.clientDispute.reason,
+          )}
+          {card.clientDispute.comment ? ` «${card.clientDispute.comment}». ` : ". "}
+          {C.disputedNext}
+        </FormAlert>
+      ) : null}
+
+      {card.status === "active" && progress ? (
+        // Главное: сколько осталось; просрочка — чипом справа сверху; полоса — части графика.
+        <MoneyHero
+          className="rise [--rise-step:2]"
+          label={C.heroRemaining}
+          kop={BigInt(card.remainingKop)}
+          {...(card.overdueKop > 0
+            ? {
+                pill: (
+                  <HeroChip
+                    tone="danger"
+                    icon={<TriangleAlert className="size-icon-sm text-danger" aria-hidden="true" />}
+                  >
+                    {C.overduePill(formatRub(BigInt(card.overdueKop)))}
+                  </HeroChip>
+                ),
+              }
+            : {})}
+          bar={<ScheduleBar dots={dots} label={`${progress.countText}. ${progress.moneyText}`} />}
+          sub={
+            <>
+              {C.heroPaidLead}{" "}
+              <span className="text-body-strong text-material-ink">
+                {formatRub(BigInt(progress.paidKop))}
+              </span>{" "}
+              {C.heroPaidOf(formatRub(BigInt(progress.dueKop)))}
+            </>
+          }
+          footer={
+            // Ответ «когда платить и когда платили» — сразу под суммой (голос владельца 10.11.2026).
+            <dl className="grid grid-cols-2 gap-md">
+              <HeroFact
+                label={C.heroNext}
+                amount={upcoming ? formatRub(BigInt(upcoming.openKop)) : null}
+                date={upcoming ? formatDateNear(upcoming.dueDate, year) : null}
+              />
+              <HeroFact
+                label={C.heroLast}
+                amount={lastPaid ? formatRub(BigInt(lastPaid.amountKop)) : null}
+                date={lastPaid ? formatDateNear(lastPaid.paidOn, year) : C.heroNoPayments}
+              />
+            </dl>
+          }
+        />
+      ) : (
+        <PaymentsGlance card={card} lastPaid={lastPaid} />
+      )}
+
+      <DelinquencySection card={card} editing={marking} onEdit={setMarking} />
+      {reminder.dialog}
+      {docError ? (
+        <FormAlert>
+          {docError instanceof ApiFailure ? docError.message : t.common.somethingWrongRetry}
+        </FormAlert>
+      ) : null}
+
+      {card.schedule.length > 0 ? (
+        <Section
+          title={C.schedule}
+          count={card.schedule.length}
+          after={
+            <span className="text-small text-mute tabular">
+              {C.scheduleSum(formatRub(regular), card.schedule.length)}
+            </span>
+          }
+        >
+          <ScheduleTimeline card={card} dots={dots} />
+        </Section>
+      ) : null}
+
+      <PaymentsSection card={card} />
+
+      {/* Условия и справочное — строками; содержимое — в листе снизу. */}
+      <List inset="avatar">
+        <ListRow
+          onClick={() => setSheet("terms")}
+          leading={<Avatar name="" square icon={Lock} />}
+          title={C.conditions}
+          fact={<Fact>{C.conditionsSub}</Fact>}
+          amount={formatRub(BigInt(card.totalKop))}
+          action={<ChevronRight className="size-icon-md text-mute" aria-hidden="true" />}
+        />
+        <ListRow
+          onClick={() => setSheet("details")}
+          leading={<Avatar name="" square icon={FileText} />}
+          title={C.detailsRow}
+          action={<ChevronRight className="size-icon-md text-mute" aria-hidden="true" />}
+        />
+      </List>
+
+      {sheet === "terms" ? (
+        <BottomSheet title={C.conditions} onClose={() => setSheet(null)}>
+          <div className="flex flex-col gap-lg">
+            <TotalsBlock totals={totals} />
+            {card.confirmationMethod ? (
+              <p className="text-small text-mute">{C.signedBy[card.confirmationMethod]}</p>
+            ) : null}
+            {card.createdByName ? (
+              <p className="text-small text-mute">{C.createdBy(nameOrPhone(card.createdByName))}</p>
+            ) : null}
+          </div>
+        </BottomSheet>
+      ) : null}
+      {sheet === "details" ? (
+        <BottomSheet title={C.detailsRow} onClose={() => setSheet(null)}>
+          <div className="flex flex-col gap-xl">
+            <SheetGroup title={C.goods}>
+              <ul className="flex flex-col gap-sm">
+                {card.items.map((i) => (
+                  <li key={i.id} className="flex justify-between gap-md">
+                    <span className="text-body">
+                      {i.name}
+                      {i.qty > 1 ? ` × ${i.qty}` : ""}
+                      {i.serial ? (
+                        <span className="block text-small text-mute tabular">{i.serial}</span>
+                      ) : null}
+                    </span>
+                    <span className="text-body tabular">{formatRub(BigInt(i.amountKop))}</span>
+                  </li>
+                ))}
+              </ul>
+            </SheetGroup>
+            <SheetGroup title={C.guarantors}>
+              {card.guarantors.length === 0 ? (
+                <p className="text-body text-mute">{C.noGuarantors}</p>
+              ) : (
+                <ul className="flex flex-col gap-xs">
+                  {card.guarantors.map((g) => (
+                    <li key={g.personId} className="text-body">
+                      {fullName(g)}
+                      {g.relation ? <span className="text-mute"> · {g.relation}</span> : null}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </SheetGroup>
+            <SheetGroup title={C.documents}>
+              {!canDocs ? (
+                <p className="text-body text-mute">{t.domain.deniedBy("contracts.documents")}</p>
+              ) : card.documents.length === 0 ? (
+                <p className="text-body text-mute">—</p>
+              ) : (
+                <ul className="flex flex-col gap-xs">
+                  {card.documents.map((d) => (
+                    <li key={d.id}>
+                      <Button
+                        variant="link"
+                        onClick={() => {
+                          setDocError(null);
+                          openDocument(card.id, d.id).catch(setDocError);
+                        }}
+                      >
+                        <FileText className="size-icon-md" aria-hidden="true" />
+                        {C.document[d.kind]} · {formatDateTime(d.createdAt)}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </SheetGroup>
+            <SheetGroup title={C.journal}>
+              <ol className="flex flex-col gap-xs">
+                {card.events.map((e) => (
+                  <li key={e.id} className="flex flex-col text-small">
+                    <span className="text-body">
+                      {t.contracts.events[e.type] ?? t.contracts.events.other}
+                    </span>
+                    <span className="text-mute">
+                      {formatDateTime(e.createdAt)}
+                      {e.actorName ? ` · ${nameOrPhone(e.actorName)}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </SheetGroup>
+          </div>
+        </BottomSheet>
+      ) : null}
+      {cancelling ? <CancelDialog card={card} onClose={() => setCancelling(false)} /> : null}
+
+      {/* Одна главная кнопка — в доке (на ПК — в потоке). */}
+      {(canAccept && card.status === "active") ||
+      (inProgress && canCreate) ||
+      (canPayoff && PAYOFF_CERTIFICATE.contractStatuses.includes(card.status)) ? (
+        <ActionDock>
           {canAccept && card.status === "active" ? (
-            <Button onClick={() => setAccepting(true)}>{t.payments.accept.openFull}</Button>
+            <Button onClick={() => setAccepting(true)}>
+              <Wallet aria-hidden="true" />
+              {P.accept.openFull}
+            </Button>
           ) : null}
           {inProgress && canCreate ? (
             <Link
@@ -220,163 +478,150 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
               {t.contracts.payoff.open}
             </Button>
           ) : null}
-          {/* Печать и напоминание — в «Ещё» (цикл 12, А-4): на виду одна главная кнопка. */}
-          <MoreMenu
-            card={card}
-            onPrint={
-              pdf && canDocs
-                ? () => {
-                    setDocError(null);
-                    openDocument(card.id, pdf.id).catch(setDocError);
-                  }
-                : null
-            }
-            onRemind={
-              card.status === "active" && canRemind && card.client.phone ? reminder.start : null
-            }
-            remindPending={reminder.pending}
-            onCancel={() => setCancelling(true)}
-            onMarkOverdue={
-              delinquency.canSet && card.delinquency.status === "none"
-                ? () => setMarking("set")
-                : null
-            }
-          />
-        </div>
-        {reminder.dialog}
-        {docError ? (
-          <FormAlert>
-            {docError instanceof ApiFailure ? docError.message : t.common.somethingWrongRetry}
-          </FormAlert>
-        ) : null}
-        {accepting ? (
-          <AcceptDialog
-            target={{
-              contractId: card.id,
-              number: card.number,
-              clientName: fullName(card.client),
-              dueKop: card.overdueKop > 0 ? card.overdueKop : next ? next.openKop : 0,
-              remainingKop: card.remainingKop,
-            }}
-            onClose={() => setAccepting(false)}
-          />
-        ) : null}
-      </header>
-
-      <PaymentsGlance card={card} />
-
-      <div className="grid grid-cols-1 items-start gap-lg lg:grid-cols-calculator">
-        <div className="flex min-w-0 flex-col gap-lg">
-          <Section title={C.schedule}>
-            <ScheduleTable
-              rows={card.schedule.map((r) => ({
-                seq: r.seq,
-                dueDate: r.dueDate,
-                amountKop: BigInt(r.amountKop),
-              }))}
-              statuses={statuses}
-            />
-          </Section>
-          <PaymentsSection card={card} />
-          {/* Подробнее (цикл 12, А-4): справочное и служебное — не пропало, а не мозолит глаз. */}
-          <Details hint={C.detailsHint}>
-            {card.confirmationMethod ? (
-              <p className="text-small text-mute">{C.signedBy[card.confirmationMethod]}</p>
-            ) : null}
-            <Section title={C.goods} sub>
-              <ul className="flex flex-col gap-sm">
-                {card.items.map((i) => (
-                  <li key={i.id} className="flex justify-between gap-md">
-                    <span className="text-body">
-                      {i.name}
-                      {i.qty > 1 ? ` × ${i.qty}` : ""}
-                      {i.serial ? (
-                        <span className="block text-small text-mute tabular">{i.serial}</span>
-                      ) : null}
-                    </span>
-                    <span className="text-body tabular">{formatRub(BigInt(i.amountKop))}</span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-            <Section title={C.guarantors} sub>
-              {card.guarantors.length === 0 ? (
-                <p className="text-body text-mute">{C.noGuarantors}</p>
-              ) : (
-                <ul className="flex flex-col gap-xs">
-                  {card.guarantors.map((g) => (
-                    <li key={g.personId} className="text-body">
-                      {fullName(g)}
-                      {g.relation ? <span className="text-mute"> · {g.relation}</span> : null}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Section>
-            <Section title={C.documents} sub>
-              {!canDocs ? (
-                <p className="text-body text-mute">{t.domain.deniedBy("contracts.documents")}</p>
-              ) : card.documents.length === 0 ? (
-                <p className="text-body text-mute">—</p>
-              ) : (
-                <ul className="flex flex-col gap-xs">
-                  {card.documents.map((d) => (
-                    <li key={d.id}>
-                      <Button
-                        variant="link"
-                        onClick={() => {
-                          setDocError(null);
-                          openDocument(card.id, d.id).catch(setDocError);
-                        }}
-                      >
-                        <FileText className="size-icon-md" aria-hidden="true" />
-                        {C.document[d.kind]} · {formatDateTime(d.createdAt)}
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Section>
-            <Section title={C.journal} sub>
-              <ol className="flex flex-col gap-xs">
-                {card.events.map((e) => (
-                  <li key={e.id} className="flex flex-col text-small">
-                    <span className="text-body">
-                      {t.contracts.events[e.type] ?? t.contracts.events.other}
-                    </span>
-                    <span className="text-mute">
-                      {formatDateTime(e.createdAt)}
-                      {e.actorName ? ` · ${nameOrPhone(e.actorName)}` : ""}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </Section>
-          </Details>
-          {cancelling ? <CancelDialog card={card} onClose={() => setCancelling(false)} /> : null}
-        </div>
-        <aside className="flex flex-col gap-lg rounded-lg bg-surface p-xl lg:sticky lg:top-xl">
-          <TotalsBlock
-            totals={{
-              priceKop: BigInt(card.priceKop),
-              downKop: BigInt(card.downKop),
-              markupKop: BigInt(card.markupKop),
-              totalKop: BigInt(card.totalKop),
-              remainingKop: BigInt(card.remainingKop),
-              // По действующему графику, а не по первой строке и сроку подписи:
-              // после нового графика (старые записи) платежей другое число и первая строка бывает частью.
-              regularKop: typicalAmount(card.schedule.map((r) => r.amountKop)),
-              lastKop: BigInt(card.schedule.at(-1)?.amountKop ?? 0),
-              termMonths: card.schedule.length || card.termMonths,
-              markupShareBp: card.markupShareBp,
-            }}
-          />
-          {card.createdByName ? (
-            <p className="text-small text-mute">{C.createdBy(nameOrPhone(card.createdByName))}</p>
-          ) : null}
-        </aside>
-      </div>
+        </ActionDock>
+      ) : null}
+      {accepting ? (
+        <AcceptDialog
+          target={{
+            contractId: card.id,
+            number: card.number,
+            clientName: fullName(card.client),
+            dueKop: card.overdueKop > 0 ? card.overdueKop : next ? next.openKop : 0,
+            remainingKop: card.remainingKop,
+          }}
+          onClose={() => setAccepting(false)}
+        />
+      ) : null}
     </div>
+  );
+}
+
+/** Раздел внутри листа: заголовок тише, без своей карточки. */
+function SheetGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  const id = useId();
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-sm">
+      <h3 id={id} className="text-body-strong">
+        {title}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * Сегментная полоса графика на герое: часть на платёж — оплачен (мятная),
+ * частично (мятная доля), просрочен (красная), впереди — дорожка. Для диктора —
+ * «Оплачено 1 из 6 платежей. 3 000 ₽ из 53 414 ₽».
+ */
+function ScheduleBar({ dots, label }: { dots: readonly PaymentDot[]; label: string }) {
+  return (
+    <div role="img" aria-label={label} className="flex h-progress-bar gap-xxs">
+      {dots.map((d) => {
+        const done = d.kind === "paid" || d.kind === "paidLate" || d.kind === "forgiven";
+        return (
+          <span
+            key={d.seq}
+            className={cn(
+              "relative h-full flex-1 overflow-hidden rounded-full",
+              d.kind === "overdue" ? "bg-danger" : "bg-material-track",
+            )}
+          >
+            {done || d.kind === "partial" ? (
+              <span
+                className="bar-fill absolute inset-y-0 left-0 rounded-full bg-material-fill"
+                style={{ width: done ? "100%" : "50%" }}
+              />
+            ) : null}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Лента графика: знак слева на соединительной линии — красный у просроченных,
+ * кольцо brand и метка «Следующий» у ближайшего, галочка у оплаченных, будущие —
+ * тихо; дата, «оплачено …» / «списано …», сумма справа. Для диктора — подпись точки.
+ */
+function ScheduleTimeline({ card, dots }: { card: ContractCard; dots: readonly PaymentDot[] }) {
+  const today = businessToday();
+  const year = today.slice(0, 4);
+  const nextSeq = card.schedule.find((r) => r.openKop > 0 && r.dueDate >= today)?.seq;
+  const kinds = new Map(dots.map((d) => [d.seq, d]));
+  return (
+    <ol className="card flex flex-col px-lg py-md">
+      {card.schedule.map((r, i) => {
+        const dot = kinds.get(r.seq);
+        const kind = dot?.kind ?? "upcoming";
+        const overdue = kind === "overdue";
+        const done = kind === "paid" || kind === "paidLate" || kind === "forgiven";
+        const isNext = r.seq === nextSeq;
+        const extra = [
+          r.paidKop > 0 && r.openKop > 0 ? C.paid(formatRub(BigInt(r.paidKop))) : "",
+          r.waivedKop > 0 ? C.waived(formatRub(BigInt(r.waivedKop))) : "",
+        ]
+          .filter(Boolean)
+          .join(", ");
+        const last = i === card.schedule.length - 1;
+        return (
+          <li
+            key={r.seq}
+            className="row-rise relative flex min-h-row-lg items-start gap-md py-xs"
+            style={{ ["--row" as string]: Math.min(i, 10) }}
+          >
+            {last ? null : (
+              <span
+                aria-hidden="true"
+                className="absolute top-[calc(var(--space-xs)+var(--size-touch))] bottom-0 left-[calc(var(--size-touch)/2)] w-px -translate-x-1/2 bg-hairline"
+              />
+            )}
+            <span
+              aria-hidden="true"
+              className={cn(
+                "relative grid size-touch max-w-avatar-cap max-h-avatar-cap shrink-0 place-items-center rounded-full",
+                overdue && "bg-danger-soft text-danger",
+                done && "bg-brand-soft text-brand-soft-ink",
+                isNext && "bg-surface ring-2 ring-brand ring-inset",
+                !overdue && !done && !isNext && "bg-surface ring-1 ring-hairline ring-inset",
+              )}
+            >
+              {overdue ? <TriangleAlert className="size-icon-md" /> : null}
+              {done ? <Check className="size-icon-md" /> : null}
+              {isNext ? <span className="size-dot-sm rounded-full bg-brand" /> : null}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-md gap-y-xxs pt-xs">
+              <span className="flex min-w-0 grow basis-24 flex-col">
+                <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs">
+                  <span
+                    className={cn(
+                      "text-body tabular",
+                      overdue && "text-body-strong text-danger-ink",
+                      isNext && "text-body-strong",
+                      !overdue && !isNext && !done && "text-mute",
+                    )}
+                  >
+                    {formatDateNear(r.dueDate, year)}
+                  </span>
+                  {isNext ? <Tag tone="brand">{C.next}</Tag> : null}
+                </span>
+                {extra ? <span className="text-small text-mute tabular">{extra}</span> : null}
+                {dot ? <span className="sr-only">{dot.label}</span> : null}
+              </span>
+              <span
+                className={cn(
+                  "ml-auto whitespace-nowrap tabular",
+                  overdue || isNext ? "text-body-strong" : "text-body text-mute",
+                )}
+              >
+                {formatRub(BigInt(r.amountKop))}
+              </span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -402,93 +647,116 @@ function PaymentsSection({ card }: { card: ContractCard }) {
       ) : payments.data === undefined ? (
         <p className="text-body text-mute">{t.common.loading}</p>
       ) : items.length === 0 ? (
-        <p className="text-body text-mute">—</p>
+        <p className="px-xxs text-body text-mute">—</p>
       ) : (
-        <ul className="flex flex-col">
-          {items.map((p) => (
-            <li
-              key={p.id}
-              className="flex flex-wrap items-center justify-between gap-md border-b border-hairline py-sm last:border-b-0"
-            >
-              <span className="flex min-w-0 flex-col">
-                <span className="text-body">
-                  {p.kind === "down_payment" ? P.kind.down_payment : formatDate(p.paidOn)}
-                  <span className="text-small text-mute">
-                    {" · "}
-                    {[
-                      P.method[p.method as keyof typeof P.method] ?? p.method,
-                      p.receivedByName ? P.receivedBy(p.receivedByName) : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                </span>
-                {p.status === "reversed" && p.reversalCode ? (
-                  <span className="text-small text-mute">
-                    {P.reversedBecause(
-                      p.reversalCode === "other" && p.reversalReason
-                        ? p.reversalReason
-                        : P.reverse.reasons[p.reversalCode],
+        <List>
+          {items.map((p, i) => {
+            const struck = p.status === "reversed" || p.status === "rejected";
+            const method = P.method[p.method as keyof typeof P.method] ?? p.method;
+            return (
+              <ListRow
+                key={p.id}
+                step={i}
+                leading={
+                  <Avatar
+                    name=""
+                    square
+                    tone="good"
+                    icon={METHOD_ICON[p.method as keyof typeof METHOD_ICON] ?? Wallet}
+                  />
+                }
+                title={
+                  p.kind === "down_payment"
+                    ? P.kind.down_payment
+                    : formatDateNear(p.paidOn, businessToday().slice(0, 4))
+                }
+                fact={
+                  <>
+                    <Fact>
+                      {[method, p.receivedByName ? shortPerson(p.receivedByName) : null]
+                        .filter(Boolean)
+                        .join(", ")}
+                      {p.receivedByName ? (
+                        <span className="sr-only">. {P.receivedBy(p.receivedByName)}</span>
+                      ) : null}
+                    </Fact>
+                    {p.status === "confirmed" ? null : (
+                      <StatusPill kind="payment" status={p.status} />
                     )}
+                    {p.status === "reversed" && p.reversalCode ? (
+                      <Fact>
+                        {P.reversedBecause(
+                          p.reversalCode === "other" && p.reversalReason
+                            ? p.reversalReason
+                            : P.reverse.reasons[p.reversalCode],
+                        )}
+                      </Fact>
+                    ) : null}
+                  </>
+                }
+                amount={
+                  <span className={struck ? "text-mute line-through" : undefined}>
+                    {formatRub(BigInt(p.amountKop))}
                   </span>
-                ) : null}
-              </span>
-              <span className="flex items-center gap-sm">
-                <span
-                  className={
-                    p.status === "reversed" || p.status === "rejected"
-                      ? "text-body tabular text-mute line-through"
-                      : "text-body tabular"
-                  }
-                >
-                  {formatRub(BigInt(p.amountKop))}
-                </span>
-                {p.status === "confirmed" ? null : <StatusPill kind="payment" status={p.status} />}
-                {/* Сторно — необратимое: в «⋯» строки, как возврат у Stripe (цикл 12, А-4). */}
-                <RowMenu
-                  who={`${formatRub(BigInt(p.amountKop))} · ${formatDate(p.paidOn)}`}
-                  actions={
-                    canReverse && p.canReverse
-                      ? [
-                          {
-                            key: "reverse",
-                            label: P.reverse.open,
-                            icon: ICON_BY_NAME[ACTION_ICON.reverse],
-                            onSelect: () => setReversing(p),
-                          },
-                        ]
-                      : []
-                  }
-                />
-              </span>
-            </li>
-          ))}
-        </ul>
+                }
+                action={
+                  <>
+                    {/* Сторно — необратимое: в «⋯» строки, как возврат у Stripe (цикл 12, А-4). */}
+                    <RowMenu
+                      who={`${formatRub(BigInt(p.amountKop))} · ${formatDate(p.paidOn)}`}
+                      actions={
+                        canReverse && p.canReverse
+                          ? [
+                              {
+                                key: "reverse",
+                                label: P.reverse.open,
+                                icon: ICON_BY_NAME[ACTION_ICON.reverse],
+                                onSelect: () => setReversing(p),
+                              },
+                            ]
+                          : []
+                      }
+                    />
+                  </>
+                }
+              />
+            );
+          })}
+        </List>
       )}
       {reversing ? <ReverseDialog payment={reversing} onClose={() => setReversing(null)} /> : null}
     </Section>
   );
 }
 
+/** Раздел: заголовок над карточкой (28 сверху, 12 снизу), счётчик бейджем, справа — итог. */
 function Section({
   title,
-  sub = false,
+  count,
+  after,
   children,
 }: {
   title: string;
-  /** Раздел внутри «Подробнее»: без своей карточки, заголовок тише. */
-  sub?: boolean;
+  count?: number;
+  after?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const id = useId();
   return (
-    <section
-      aria-labelledby={id}
-      className={sub ? "flex flex-col gap-sm" : "flex flex-col gap-md rounded-lg bg-surface p-xl"}
-    >
-      <h2 id={id} className={sub ? "text-body-strong" : "text-heading"}>
+    <section aria-labelledby={id} className="flex flex-col gap-md pt-sm">
+      <SectionTitle
+        id={id}
+        after={after}
+        count={
+          count === undefined ? null : (
+            <span aria-hidden="true">
+              <Count value={count} />
+            </span>
+          )
+        }
+      >
         {title}
-      </h2>
+      </SectionTitle>
       {children}
     </section>
   );
@@ -532,10 +800,9 @@ function MoreMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="soft" aria-label={M.label}>
-          {M.open}
-          <ChevronDown aria-hidden="true" />
-        </Button>
+        <IconButton tone="raised" label={M.label}>
+          <Ellipsis aria-hidden="true" />
+        </IconButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {onPrint ? (
@@ -662,7 +929,7 @@ function CancelDialog({ card, onClose }: { card: ContractCard; onClose: () => vo
  * «На каком этапе оплата» (цикл 10, угол Б): полоса «оплачено 1 из 3 · 10 000 из
  * 22 000 ₽» и лента точек — сверху, до графика текстом. Логика — ядро.
  */
-function PaymentsGlance({ card }: { card: ContractCard }) {
+function PaymentsGlance({ card, lastPaid }: { card: ContractCard; lastPaid?: Payment }) {
   if (
     card.schedule.length === 0 ||
     card.status === "draft" ||
@@ -674,13 +941,54 @@ function PaymentsGlance({ card }: { card: ContractCard }) {
   return (
     <section
       aria-label={C.schedule}
-      className="rise flex flex-col gap-md rounded-lg bg-surface p-lg"
+      className="rise flex flex-col gap-md card p-lg"
       style={{ ["--rise-step" as string]: 1 }}
     >
       <PaymentProgress progress={paymentProgress(card.schedule, state)} />
-      <PaymentRibbon dots={paymentDots(card.schedule, state)} legend />
+      {/* Ленту кружков с легендой убрали: владелец не понял её (10.11.2026), подробно — в графике ниже. */}
+      <p className="text-small text-mute tabular">
+        {lastPaid
+          ? C.lastPaidLine(
+              formatDateNear(lastPaid.paidOn, businessToday().slice(0, 4)),
+              formatRub(BigInt(lastPaid.amountKop)),
+            )
+          : C.noPaymentsYet}
+      </p>
     </section>
   );
+}
+
+/** Факт в подвале героя: подпись, сумма крупно, дата тише. */
+function HeroFact({
+  label,
+  amount,
+  date,
+}: {
+  label: string;
+  amount: string | null;
+  date: string | null;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-xxs">
+      <dt className="text-small text-material-ink-2">{label}</dt>
+      <dd className="text-body-strong text-material-ink tabular">{amount ?? "—"}</dd>
+      {date ? <dd className="text-small text-material-ink-2 tabular">{date}</dd> : null}
+    </div>
+  );
+}
+
+/** Знак способа оплаты в квадрате слева у платежа. */
+const METHOD_ICON = {
+  cash: Banknote,
+  card_transfer: Smartphone,
+  bank_transfer: Landmark,
+  terminal: CreditCard,
+} as const;
+
+/** «Хадижат Белхароева» → «Хадижат Б.»: в строке коротко, полное — для диктора. */
+function shortPerson(name: string): string {
+  const [first, last] = name.trim().split(/\s+/);
+  return last ? `${first} ${last.charAt(0)}.` : (first ?? name);
 }
 
 /** Обычный платёж графика: сумма, что встречается чаще всех (последний не в счёт). */

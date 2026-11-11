@@ -88,8 +88,8 @@ export const clients = {
     /** Главная сумма карточки (цикл 12, А-5). */
     debt: "Должен в этом магазине",
     noDebt: "Долга в этом магазине нет",
-    /** «Следующий платёж 30 нояб. · 9 000 ₽». */
-    nextPayment: (date: string, amount: string) => `Следующий платёж ${date} · ${amount}`,
+    /** Второе число в подвале героя: сколько рассрочек идёт сейчас. */
+    activeLabel: "Рассрочек сейчас",
     /** Что внутри «Подробнее». */
     detailsHint: "паспорт, документы, адрес, заметка",
     phone: common.fields.phone,
@@ -97,7 +97,7 @@ export const clients = {
     address: "Адрес",
     addressOther: "Адрес вписал другой магазин — вам он не виден",
     passport: "Паспорт",
-    since: (date: string) => `Клиент с ${date}`,
+    sinceLabel: "Клиент с",
     note: "Заметка",
     noteEmpty: "Заметок нет",
     noteSave: "Сохранить заметку",

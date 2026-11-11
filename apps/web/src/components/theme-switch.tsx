@@ -17,7 +17,7 @@ export function ThemeSwitch({ className }: { className?: string }) {
   const current = useThemePreference();
   return (
     <fieldset
-      className={cn("m-0 flex min-w-0 gap-xxs rounded-full border-0 bg-surface p-xxs", className)}
+      className={cn("m-0 flex min-w-0 gap-xxs rounded-full border-0 bg-surface-2 p-xxs", className)}
     >
       <legend className="sr-only">{t.common.theme}</legend>
       {OPTIONS.map(({ value, label, icon: Icon }) => (

@@ -23,7 +23,7 @@ import { AppText, type TextTone } from "../components/AppText";
 import { EASE } from "../motion/easing";
 import { useTheme } from "../theme/ThemeProvider";
 import { FIT_TEXT_PROPS, Measure, useFit } from "./fit";
-import { MONEY_VARIANT, Money, type MoneyVariant } from "./Money";
+import { HeroUnitText, MONEY_VARIANT, Money, type MoneyVariant } from "./Money";
 
 export interface CountUpMoneyProps {
   kop: bigint;
@@ -33,6 +33,8 @@ export interface CountUpMoneyProps {
   delay?: number;
   /** Счёт закончился (или его не было): например, запустить полосу оплаты. */
   onDone?: () => void;
+  /** Малый знак ₽ у главной суммы (Money.unit). */
+  unit?: "inline" | "small";
   style?: StyleProp<TextStyle>;
 }
 
@@ -42,6 +44,7 @@ export function CountUpMoney({
   tone = "ink",
   delay = motion.step,
   onDone,
+  unit = "inline",
   style,
 }: CountUpMoneyProps) {
   const { reduceMotion } = useTheme();
@@ -68,7 +71,7 @@ export function CountUpMoney({
   }, [reduceMotion, counting]);
 
   if (reduceMotion || !counting) {
-    return <Money kop={kop} variant={variant} tone={tone} style={style} />;
+    return <Money kop={kop} variant={variant} tone={tone} unit={unit} style={style} />;
   }
 
   return (
@@ -77,6 +80,7 @@ export function CountUpMoney({
       variant={variant}
       tone={tone}
       delay={delay}
+      unit={unit}
       style={style}
       onFinish={() => setCounting(false)}
     />
@@ -88,9 +92,10 @@ function Counter({
   variant,
   tone,
   delay,
+  unit,
   style,
   onFinish,
-}: Required<Pick<CountUpMoneyProps, "kop" | "variant" | "tone" | "delay">> & {
+}: Required<Pick<CountUpMoneyProps, "kop" | "variant" | "tone" | "delay" | "unit">> & {
   style?: StyleProp<TextStyle>;
   onFinish: () => void;
 }) {
@@ -123,6 +128,10 @@ function Counter({
   const fit = useFit();
   const oneLine = variant === "display" ? { ...FIT_TEXT_PROPS, fitScale: fit.scale } : null;
   const final = formatRub(kop);
+  const live = formatRub(BigInt(shownRub) * 100n);
+  const small = unit === "small";
+  const show = (text: string, fitScale = 1) =>
+    small ? <HeroUnitText text={text} variant={type} fit={fitScale} /> : text;
   return (
     <View
       accessible
@@ -138,17 +147,17 @@ function Counter({
         {...oneLine}
         style={[style, styles.hidden]}
       >
-        {final}
+        {show(final, oneLine ? fit.scale : 1)}
       </AppText>
       <View aria-hidden style={styles.overlay}>
         <AppText testID="count-live" variant={type} tone={tone} numeric {...oneLine} style={style}>
-          {formatRub(BigInt(shownRub) * 100n)}
+          {show(live, oneLine ? fit.scale : 1)}
         </AppText>
       </View>
       {oneLine ? (
         <Measure onLayout={fit.onNaturalLayout}>
           <AppText aria-hidden variant={type} numeric>
-            {final}
+            {show(final)}
           </AppText>
         </Measure>
       ) : null}

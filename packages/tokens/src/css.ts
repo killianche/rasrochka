@@ -2,14 +2,15 @@
 // и по атрибуту data-theme; [data-theme="light"] принудительно светлая.
 
 import { type ColorToken, colors, type ThemeName } from "./colors";
+import { depth } from "./depth";
 import { field, fieldColors } from "./field";
 import { material } from "./material";
-import { motion, radius, space, typography, webFontStack } from "./scales";
+import { heroUnit, motion, radius, space, typography, webFontStack } from "./scales";
 import { toneColors } from "./tones";
 
-/** `surfacePressed` → `surface-pressed`. */
+/** `surfacePressed` → `surface-pressed`, `surface2` → `surface-2`. */
 function kebab(camel: string): string {
-  return camel.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`);
+  return camel.replace(/[A-Z]|\d+/g, (ch) => `-${ch.toLowerCase()}`);
 }
 
 function block(selector: string, lines: string[], indent = ""): string {
@@ -26,6 +27,8 @@ export function toCssVariables(theme: ThemeName): string {
   }
   lines.push(`--material-depth: ${material.depth[theme]};`);
   lines.push(`--sheet-depth: ${material.sheetDepth[theme]};`);
+  lines.push(`--shadow-card: ${depth.card[theme]};`);
+  lines.push(`--shadow-raised: ${depth.raised[theme]};`);
   return lines.join("\n");
 }
 
@@ -60,6 +63,9 @@ function sharedVariables(): string[] {
     "chartFill",
     "dotIn",
     "float",
+    "rowStep",
+    "ringDraw",
+    "pulse",
   ] as const) {
     lines.push(`--duration-${kebab(name)}: ${motion[name]}ms;`);
   }
@@ -70,6 +76,14 @@ function sharedVariables(): string[] {
     `--material-bg: linear-gradient(${material.gradient.angle}deg, ${material.gradient.from} 0%, ${material.gradient.to} 100%);`,
     `--material-ink: ${material.ink};`,
     `--material-ink-secondary: ${material.inkSecondary};`,
+    `--material-glow: ${material.glow};`,
+    `--material-track: ${material.track};`,
+    `--material-fill: ${material.fill};`,
+    `--material-line: ${material.line};`,
+    `--material-chip: ${material.chip};`,
+    `--material-edge: ${material.edge};`,
+    `--hero-unit-scale: ${heroUnit.scale}em;`,
+    `--hero-unit-opacity: ${heroUnit.opacity};`,
   );
   // Поле формы (09 §4.1): размеры в rem — растут с размером шрифта; цвета —
   // ссылки на палитру, поэтому обе темы работают без отдельного блока.

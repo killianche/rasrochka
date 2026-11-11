@@ -11,21 +11,25 @@ export interface TypeStyle {
 
 export type TypeToken =
   | "display"
+  | "stat"
   | "title"
   | "heading"
   | "bodyStrong"
   | "body"
   | "small"
   | "smallStrong"
-  | "caption";
+  | "caption"
+  | "label";
 
 export const typography: Readonly<Record<TypeToken, TypeStyle>> = {
   /** Главная сумма экрана. */
-  display: { fontSize: 48, lineHeight: 48, fontWeight: "500", letterSpacing: -0.48 },
-  /** Заголовок корня вкладки. */
-  title: { fontSize: 32, lineHeight: 38, fontWeight: "500", letterSpacing: -0.32 },
+  display: { fontSize: 56, lineHeight: 56, fontWeight: "700", letterSpacing: -2.24 },
+  /** Итог в плитке: просрочено, касса, прогноз (редизайн 10.11.2026). */
+  stat: { fontSize: 28, lineHeight: 32, fontWeight: "600", letterSpacing: -0.7 },
+  /** Заголовок корня вкладки: меньше суммы — экран начинается с денег. */
+  title: { fontSize: 28, lineHeight: 34, fontWeight: "600", letterSpacing: -0.7 },
   /** Заголовок карточки и раздела. */
-  heading: { fontSize: 20, lineHeight: 28, fontWeight: "500", letterSpacing: 0 },
+  heading: { fontSize: 19, lineHeight: 24, fontWeight: "600", letterSpacing: -0.23 },
   /** Название и сумма в строке, кнопка. */
   bodyStrong: { fontSize: 16, lineHeight: 24, fontWeight: "600", letterSpacing: 0.16 },
   body: { fontSize: 16, lineHeight: 24, fontWeight: "400", letterSpacing: 0.24 },
@@ -35,7 +39,12 @@ export const typography: Readonly<Record<TypeToken, TypeStyle>> = {
   smallStrong: { fontSize: 14, lineHeight: 20, fontWeight: "600", letterSpacing: 0 },
   /** Подписи вкладок и быстрых действий, бейджи. Меньше 13 не бывает. */
   caption: { fontSize: 13, lineHeight: 18, fontWeight: "400", letterSpacing: 0 },
+  /** Подпись плитки над цифрой («Пришло сегодня», «Просрочено»), цвет mute. */
+  label: { fontSize: 14, lineHeight: 18, fontWeight: "500", letterSpacing: 0 },
 };
+
+/** Знак ₽ рядом с главной суммой: доля кегля суммы и прозрачность. */
+export const heroUnit = { scale: 0.58, opacity: 0.78 } as const;
 
 /**
  * Inter по весам: статические начертания `@expo-google-fonts/inter`.
@@ -74,6 +83,8 @@ export const radius = {
   lg: 20,
   /** Верхние углы шторки. */
   xl: 28,
+  /** Материальная карточка с главной суммой (редизайн 10.11.2026). */
+  hero: 28,
   /** Кнопки, чипы, бейджи, круглые действия. */
   full: 9999,
 } as const;
@@ -165,6 +176,18 @@ export const size = {
   art: 96,
   artLarge: 128,
   artHero: 160,
+  /**
+   * Редизайн 10.11.2026: аватар в строке и его буква-метка в углу, кольцо
+   * оплаты вокруг аватара, строка списка, круглая кнопка-иконка, вид товара
+   * в шапке договора.
+   */
+  avatar: 44,
+  avatarBadge: 20,
+  avatarRing: 58,
+  avatarRingStroke: 3,
+  row: 72,
+  iconButton: 44,
+  productArt: 88,
 } as const;
 
 export type CubicBezier = readonly [number, number, number, number];
@@ -196,4 +219,8 @@ export const motion = {
   /** Объёмная картинка «парит» (цикл 14): вверх-вниз на floatOffset за период float. */
   float: 4200,
   floatOffset: 6,
+  /** Редизайн 10.11.2026: ступенька строк списка, рисование кольца, пульс точки «Ждём сегодня». */
+  rowStep: 40,
+  ringDraw: 1000,
+  pulse: 2000,
 } as const;

@@ -8,8 +8,8 @@
 // заметка есть). Главное действие — «Новый договор». Фото документов (E1.3б,
 // D-049) — там же, рядом с паспортом: размытые превью, целиком — с журналом.
 import { formatRub } from "@rasrochka/core";
-import { businessToday } from "@rasrochka/rules";
-import { formatDate, formatDayMonthShort, formatPhoneE164, t } from "@rasrochka/texts";
+import { businessToday, statusLook } from "@rasrochka/rules";
+import { formatDate, formatDateNear, formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useState } from "react";
@@ -24,22 +24,34 @@ import {
 } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { HistoryDots } from "@/components/charts/history-dots";
-import { ClientMark } from "@/components/client-mark";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
+import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { SectionTitle } from "@/components/ui/card";
+import { Count } from "@/components/ui/count";
 import { Details } from "@/components/ui/details";
 import { FieldMessage, Textarea } from "@/components/ui/field";
-import { ArrowLeft, ChevronRight, FileText, Plus, UserX } from "@/components/ui/icons";
+import { IconButton } from "@/components/ui/icon-button";
+import {
+  ArrowLeft,
+  CircleCheck,
+  FileText,
+  ICON_BY_NAME,
+  Phone,
+  Plus,
+  TriangleAlert,
+  UserX,
+} from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
-import { MoneyHero } from "@/components/ui/money-hero";
-import { StatusPill } from "@/components/ui/status-pill";
+import { List, ListRow, Fact as RowFact } from "@/components/ui/list-row";
+import { HeroChip, HeroFact, MoneyHero } from "@/components/ui/money-hero";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { ClientDocumentsBlock } from "./client-documents";
-import { fullName, initials } from "./client-form";
-import { MarkBlock, StopBlock } from "./client-stop";
+import { fullName } from "./client-form";
+import { MarkBlock, StopMenu, StopPlate } from "./client-stop";
 
 /** Адреса разделов — из списка SECTIONS, у них тип string (как в «Товарах»). */
 const CLIENTS_PATH: string = sectionById("clients").path;
@@ -47,7 +59,7 @@ const CLIENTS_PATH: string = sectionById("clients").path;
 export function ClientCardPage({ id }: { id: string }) {
   const client = useQuery(clientQueryOptions(id));
 
-  const back = (
+  const backLink = (
     <Link
       to={CLIENTS_PATH}
       className={buttonVariants({ variant: "link", className: "self-start" })}
@@ -60,7 +72,7 @@ export function ClientCardPage({ id }: { id: string }) {
   if (client.data === undefined) {
     if (client.error instanceof ApiFailure && client.error.status === 404) {
       return (
-        <StateCard icon={UserX} title={t.clients.card.notFound} titleLevel={1} action={back}>
+        <StateCard icon={UserX} title={t.clients.card.notFound} titleLevel={1} action={backLink}>
           <p>{t.clients.card.notFoundText}</p>
         </StateCard>
       );
@@ -76,73 +88,98 @@ export function ClientCardPage({ id }: { id: string }) {
     );
   }
 
+  const back = (
+    <IconButton asChild tone="raised" label={t.clients.card.toList}>
+      <Link to={CLIENTS_PATH}>
+        <ArrowLeft aria-hidden="true" />
+      </Link>
+    </IconButton>
+  );
   const c = client.data;
+  const next = c.debt.next && c.debt.next.date >= businessToday() ? c.debt.next : null;
+  const year = businessToday().slice(0, 4);
   return (
-    <div className="flex max-w-content flex-col gap-xl">
-      {back}
+    <div className="flex max-w-content flex-col gap-lg">
+      {/* Редизайн 10.11.2026 (§5.1 «Клиент», как договор): назад кружком · «⋯»;
+          шапка — аватар 56 с буквой, имя, телефон и звонок; ниже — главный ответ
+          «сколько должен» одной цифрой. «Клиент с …» — в «Подробнее». */}
+      <div className="flex items-center justify-between gap-md">
+        {back}
+        <StopMenu client={c} />
+      </div>
       <header className="rise flex items-center gap-lg">
-        <span
-          className="grid size-touch shrink-0 place-items-center rounded-full bg-brand-soft text-body-strong text-brand-soft-ink"
-          aria-hidden="true"
-        >
-          {initials(c)}
-        </span>
-        <div className="flex min-w-0 flex-col gap-xxs">
-          <h1 className="flex flex-wrap items-center gap-sm text-title">
-            {fullName(c)}
-            <ClientMark mark={c.mark} />
-          </h1>
-          <p className="text-body text-mute">{t.clients.card.since(formatDate(c.createdAt))}</p>
+        <Avatar name={fullName(c)} mark={c.mark} size="lg" />
+        <div className="flex min-w-0 flex-1 flex-col gap-xxs">
+          <h1 className="text-title wrap-break-word">{fullName(c)}</h1>
+          {/* Телефон — без табличных цифр: у Inter они раздвигают дефисы. */}
+          {c.phone ? (
+            <span className="text-small text-mute">
+              <span className="sr-only">{t.clients.card.phone}: </span>
+              {formatPhoneE164(c.phone)}
+            </span>
+          ) : null}
         </div>
+        {c.phone ? (
+          <IconButton
+            asChild
+            label={t.today.callLabel(`${fullName(c)} ${formatPhoneE164(c.phone)}`)}
+          >
+            <a href={`tel:${c.phone}`}>
+              <Phone aria-hidden="true" />
+            </a>
+          </IconButton>
+        ) : null}
       </header>
+
+      <StopPlate client={c} />
 
       {c.debt.activeContracts > 0 ? (
         <MoneyHero
+          className="rise [--rise-step:1]"
           label={t.clients.card.debt}
           kop={BigInt(c.debt.remainingKop)}
           {...(c.debt.overdueKop > 0
             ? {
                 pill: (
-                  <StatusPill
-                    kind="installment"
-                    status="overdue"
-                    label={t.clients.list.overdue(formatRub(BigInt(c.debt.overdueKop)))}
-                  />
+                  <HeroChip
+                    tone="danger"
+                    icon={<TriangleAlert className="size-icon-sm text-danger" aria-hidden="true" />}
+                  >
+                    {t.clients.list.overdue(formatRub(BigInt(c.debt.overdueKop)))}
+                  </HeroChip>
                 ),
               }
             : {})}
-          {...(c.debt.next && c.debt.next.date >= businessToday()
-            ? {
-                sub: t.clients.card.nextPayment(
-                  formatDayMonthShort(c.debt.next.date),
-                  formatRub(BigInt(c.debt.next.amountKop)),
-                ),
-              }
-            : {})}
+          footer={
+            <dl className="grid grid-cols-2 gap-md">
+              <HeroFact
+                label={t.contracts.card.heroNext}
+                amount={next ? formatRub(BigInt(next.amountKop)) : null}
+                date={next ? formatDateNear(next.date, year) : null}
+              />
+              <HeroFact
+                label={t.clients.card.activeLabel}
+                amount={String(c.debt.activeContracts)}
+                date={null}
+              />
+            </dl>
+          }
         />
-      ) : null}
-
-      <dl className="flex flex-col overflow-hidden rounded-lg bg-surface">
-        <Fact label={t.clients.card.phone}>
-          {c.phone ? (
-            <a
-              href={`tel:${c.phone}`}
-              className="text-brand tabular underline-offset-4 hover:underline"
-            >
-              {formatPhoneE164(c.phone)}
-            </a>
-          ) : null}
-        </Fact>
-      </dl>
+      ) : (
+        <p className="rise flex items-center gap-sm card px-lg py-md text-body-strong text-tone-good-ink">
+          <CircleCheck className="size-icon-md shrink-0 text-tone-good" aria-hidden="true" />
+          {t.clients.card.noDebt}
+        </p>
+      )}
 
       <MarkBlock mark={c.mark} history={<HistoryDots items={c.history} />} />
-      <StopBlock client={c} />
 
-      <ClientContracts personId={c.id} />
+      <ClientContracts personId={c.id} year={year} />
 
       {/* Подробнее (цикл 12, А-5): справочное — не пропало, а не занимает пол-экрана. */}
       <Details hint={t.clients.card.detailsHint} defaultOpen={c.note !== null}>
-        <dl className="flex flex-col overflow-hidden rounded-lg bg-canvas">
+        <dl className="flex flex-col">
+          <Fact label={t.clients.card.sinceLabel}>{formatDate(c.createdAt)}</Fact>
           {c.birthDate ? (
             <Fact label={t.clients.card.birthDate}>{formatDate(c.birthDate)}</Fact>
           ) : null}
@@ -164,7 +201,7 @@ export function ClientCardPage({ id }: { id: string }) {
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   if (children === null || children === undefined) return null;
   return (
-    <div className="flex flex-col gap-xxs border-b border-hairline px-lg py-md last:border-b-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-lg">
+    <div className="flex flex-col gap-xxs border-b border-hairline py-md last:border-b-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-lg">
       <dt className="text-small text-mute">{label}</dt>
       <dd className="text-body sm:text-right">{children}</dd>
     </div>
@@ -286,27 +323,37 @@ function NoteBlock({ id, note }: { id: string; note: string | null }) {
 }
 
 /** Договоры клиента в этом магазине и «Новый договор» (клиент уже выбран). */
-function ClientContracts({ personId }: { personId: string }) {
+function ClientContracts({ personId, year }: { personId: string; year: string }) {
   const canCreate = useCan("contracts.create");
   const contracts = useInfiniteQuery(contractsQueryOptions({ personId }));
   const items = contracts.data?.pages.flatMap((p) => p.items);
+  const L = t.contracts.list;
   return (
-    <section className="flex flex-col gap-md" aria-labelledby="contracts-title">
-      <div className="flex flex-wrap items-center justify-between gap-md">
-        <h2 id="contracts-title" className="text-heading">
-          {t.clients.card.contracts}
-        </h2>
-        {canCreate ? (
-          <Link
-            to="/contracts/new"
-            search={{ client: personId, step: "goods" }}
-            className={buttonVariants({ variant: "primary" })}
-          >
-            <Plus className="size-icon-md" aria-hidden="true" />
-            {t.contracts.newContract}
-          </Link>
-        ) : null}
-      </div>
+    <section className="flex flex-col gap-md pt-sm" aria-labelledby="contracts-title">
+      <SectionTitle
+        id="contracts-title"
+        count={
+          items && items.length > 0 ? (
+            <span aria-hidden="true">
+              <Count value={items.length} />
+            </span>
+          ) : null
+        }
+        after={
+          canCreate ? (
+            <Link
+              to="/contracts/new"
+              search={{ client: personId, step: "goods" }}
+              className={buttonVariants({ variant: "soft", size: "sm" })}
+            >
+              <Plus className="size-icon-md" aria-hidden="true" />
+              {t.contracts.newContract}
+            </Link>
+          ) : null
+        }
+      >
+        {t.clients.card.contracts}
+      </SectionTitle>
       {items === undefined ? (
         contracts.isError ? (
           <ErrorState
@@ -322,37 +369,53 @@ function ClientContracts({ personId }: { personId: string }) {
           <p>{t.clients.card.contractsEmpty}</p>
         </StateCard>
       ) : (
-        <ul className="flex flex-col overflow-hidden rounded-lg bg-surface">
-          {items.map((k) => (
-            <li key={k.id} className="border-b border-hairline last:border-b-0">
-              <Link
-                to="/contracts/$contractId"
-                params={{ contractId: k.id }}
-                className="flex min-h-row items-center gap-md px-lg py-md hover:bg-surface-pressed"
-              >
-                <span className="flex min-w-0 flex-1 flex-col gap-xxs">
-                  <span className="flex flex-wrap items-center gap-sm">
-                    <span className="text-body-strong tabular">{k.number}</span>
-                    <StatusPill kind="contract" status={k.status} />
+        // Строка как в «Рассрочках»: номер · один факт · остаток справа (номер — без табличных цифр).
+        <List>
+          {items.map((k, i) => {
+            const active = k.status === "active";
+            const look = statusLook("contract", k.status);
+            return (
+              <ListRow
+                key={k.id}
+                step={i}
+                link={{ to: "/contracts/$contractId", params: { contractId: k.id } }}
+                leading={
+                  <span className="grid size-icon-button shrink-0 place-items-center rounded-md bg-surface-2 text-mute">
+                    <FileText className="size-icon-md" aria-hidden="true" />
                   </span>
-                  {k.overdueKop > 0 ? (
-                    <StatusPill
-                      kind="installment"
-                      status="overdue"
-                      label={t.contracts.list.overdue(formatRub(BigInt(k.overdueKop)))}
-                      className="self-start"
-                    />
+                }
+                title={k.number}
+                fact={
+                  k.overdueKop > 0 ? (
+                    <RowFact tone="danger">
+                      {L.overdueFact(formatRub(BigInt(k.overdueKop)))}
+                    </RowFact>
+                  ) : active ? (
+                    k.nextDueDate ? (
+                      <RowFact>{L.nextDue(formatDateNear(k.nextDueDate, year))}</RowFact>
+                    ) : null
                   ) : (
-                    <span className="text-small text-mute tabular">
-                      {t.contracts.list.total_(formatRub(BigInt(k.totalKop)))}
-                    </span>
-                  )}
-                </span>
-                <ChevronRight className="size-icon-md shrink-0 text-mute" aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
+                    <RowFact
+                      tone={
+                        look.tone === "good" ? "good" : look.tone === "danger" ? "danger" : "mute"
+                      }
+                      icon={ICON_BY_NAME[look.icon as keyof typeof ICON_BY_NAME]}
+                    >
+                      {t.contracts.status[k.status]}
+                    </RowFact>
+                  )
+                }
+                amount={
+                  <>
+                    <span className="sr-only">{active ? L.leftLabel : L.totalLabel} </span>
+                    {formatRub(BigInt(active ? k.remainingKop : k.totalKop))}
+                  </>
+                }
+                amountMute={!active}
+              />
+            );
+          })}
+        </List>
       )}
     </section>
   );

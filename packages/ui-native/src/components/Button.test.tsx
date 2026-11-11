@@ -1,6 +1,8 @@
+import { colors } from "@rasrochka/tokens";
 import { fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithTheme } from "../testing/renderWithTheme";
+import { cssRgb as rgb } from "../testing/rgb";
 import { Button } from "./Button";
 
 describe("Button", () => {
@@ -14,18 +16,18 @@ describe("Button", () => {
   it("главная — цвет бренда и текст on-brand, высота от 48", () => {
     const r = renderWithTheme(<Button title="Далее" />);
     const face = r.getByTestId("button-face");
-    expect(getComputedStyle(face).backgroundColor).toBe("rgb(0, 122, 92)");
+    expect(getComputedStyle(face).backgroundColor).toBe(rgb(colors.light.brand));
     expect(getComputedStyle(face).minHeight).toBe("48px");
-    expect(getComputedStyle(r.getByText("Далее")).color).toBe("rgb(255, 255, 255)");
+    expect(getComputedStyle(r.getByText("Далее")).color).toBe(rgb(colors.light.onBrand));
   });
 
-  it("контурная — край outline на фоне canvas", () => {
+  it("контурная — край outline на фоне surface (стоит на карточках)", () => {
     const r = renderWithTheme(<Button title="Не нашёл" variant="outline" />, {
       initialMode: "dark",
     });
     const face = getComputedStyle(r.getByTestId("button-face"));
-    expect(face.backgroundColor).toBe("rgb(0, 0, 0)");
-    expect(face.borderTopColor).toBe("rgb(255, 255, 255)");
+    expect(face.backgroundColor).toBe(rgb(colors.dark.surface));
+    expect(face.borderTopColor).toBe(rgb(colors.dark.outline));
   });
 
   it("недоступная не нажимается и сообщает об этом читалке", () => {

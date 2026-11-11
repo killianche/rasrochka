@@ -1,9 +1,9 @@
 // Веб-версия демо (D-003: Expo web — не продукт): нижние вкладки Expo Router с
-// теми же названиями, иконками и правами, что у родных (BUSINESS_TABS).
+// теми же названиями, иконками и правами, что у родных (BUSINESS_TABS). Панель
+// — силуэт системной плавающей (TabBar кита, редизайн 10.11.2026).
 import { BUSINESS_TABS, canOrg } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
-import { fontFamily, size } from "@rasrochka/tokens";
-import { Icon, icons, useTheme } from "@rasrochka/ui-native";
+import { icons, TabBar } from "@rasrochka/ui-native";
 import { Tabs } from "expo-router/tabs";
 import { BusinessGate, useMe } from "@/gate";
 
@@ -16,40 +16,46 @@ export default function TabsLayout() {
 }
 
 function WebTabs() {
-  const { colors } = useTheme();
   const me = useMe();
   const role = me.org?.role ?? null;
+  const allowed = new Set(
+    BUSINESS_TABS.filter((tab) => tab.action === null || canOrg(role, tab.action)).map(
+      (tab) => tab.key,
+    ),
+  );
+  const routeOf = (key: string) => (key === "today" ? "index" : key);
   return (
     <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.brand,
-        tabBarInactiveTintColor: colors.mute,
-        tabBarStyle: {
-          backgroundColor: colors.canvas,
-          borderTopColor: colors.hairline,
-          minHeight: size.listRow + size.touch / 2,
-        },
-        tabBarLabelStyle: { fontFamily: fontFamily["500"] },
-      }}
+      screenOptions={{ headerShown: false }}
+      tabBar={({ state, navigateToTab }) => (
+        <TabBar
+          items={BUSINESS_TABS.filter((tab) => allowed.has(tab.key)).map((tab) => {
+            const index = state.routes.findIndex((r) => r.name === routeOf(tab.key));
+            const route = state.routes[index];
+            return {
+              key: tab.key,
+              label: t.business.tabs[tab.key],
+              icon: icons.ICON_BY_NAME[tab.icon],
+              focused: state.index === index,
+              onPress: () => {
+                if (route) navigateToTab(route.key);
+              },
+            };
+          })}
+        />
+      )}
     >
-      {BUSINESS_TABS.map((tab) => {
-        const allowed = tab.action === null || canOrg(role, tab.action);
-        return (
-          <Tabs.Screen
-            key={tab.key}
-            name={tab.key === "today" ? "index" : tab.key}
-            options={{
-              title: t.business.tabs[tab.key],
-              // Нет права — вкладки нет (маршрут остаётся, но в панели не виден).
-              ...(allowed ? {} : { href: null }),
-              tabBarIcon: ({ color }) => (
-                <Icon icon={icons.ICON_BY_NAME[tab.icon]} color={String(color)} />
-              ),
-            }}
-          />
-        );
-      })}
+      {BUSINESS_TABS.map((tab) => (
+        <Tabs.Screen
+          key={tab.key}
+          name={routeOf(tab.key)}
+          options={{
+            title: t.business.tabs[tab.key],
+            // Нет права — вкладки нет (маршрут остаётся, но в панели не виден).
+            ...(allowed.has(tab.key) ? {} : { href: null }),
+          }}
+        />
+      ))}
     </Tabs>
   );
 }

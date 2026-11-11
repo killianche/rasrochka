@@ -7,24 +7,36 @@
 // сейчас». Вместо карточки «Осталось» — «К оплате сейчас» крупно с пилюлей
 // «Просрочка · 40 дней», «Осталось всего» — тихой строкой. Договор на
 // подтверждение — второй карточкой с тихой кнопкой.
+//
+// Редизайн 10.11.2026 (макет buyer-home-390): герой на материальной карточке —
+// «К оплате сейчас» с чипом «⚠ 40 дней» и строкой «🔒 Сумма не вырастет»,
+// в подвале — магазин и «Осталось всего» (нажатие на героя — договор);
+// «Ждёт подтверждения» — карточкой с картинкой товара и единственной залитой
+// кнопкой; «Мои рассрочки» — строками в карточке со счётчиком.
 
 import { QueryView } from "@rasrochka/app-shell";
 import { CLIENT } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import {
+  Appear,
   AppText,
   Button,
+  Card,
   ContractRow,
   DueNowCard,
   EmptyState,
+  HeroChip,
   icons,
   LinkButton,
-  NoticePlate,
+  Money,
   OverduePlate,
+  ProductArt,
   Screen,
   ScreenHeader,
+  SectionTitle,
   StatusPill,
+  StatusText,
   SummaryCard,
 } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
@@ -86,42 +98,71 @@ function Installments({ data }: { data: MyContracts }) {
   // Договор ждёт подтверждения этого человека (D-081) — первым, плашкой над итогом.
   const awaiting = contracts.find((c) => c.awaitsMe);
   const openContract = (id: string) => router.push(`/contract/${id}`);
+  // Договор на подтверждение уже показан карточкой выше: в коротком списке его не
+  // повторяем (разбор макетов, §7) — при трёх и больше он остаётся на своём месте.
+  const listed = awaiting && open.length < 3 ? open.filter((c) => c.id !== awaiting.id) : open;
 
   const awaitingPlate = awaiting ? (
-    <NoticePlate
-      title={t.buyer.confirm.awaitingTitle}
-      text={t.buyer.confirm.awaitingText(awaiting.store.name)}
-    >
+    <Card style={{ gap: space.md }}>
+      <View
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: space.sm,
+        }}
+      >
+        {/* Текст 200 %: плашка переносится внутри карточки, а не уходит за край. */}
+        <View
+          role="heading"
+          aria-label={t.buyer.confirm.awaitingTitle}
+          style={{ maxWidth: "100%", flexShrink: 1 }}
+        >
+          <StatusPill
+            kind="contract"
+            status="awaiting_signature"
+            label={t.buyer.confirm.awaitingTitle}
+          />
+        </View>
+        <Money kop={BigInt(awaiting.remainingKop)} variant="strong" />
+      </View>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+        <ProductArt title={awaiting.title} size="card" />
+        <View style={{ flex: 1, gap: space.xxs / 2 }}>
+          <AppText variant="bodyStrong">{awaiting.title ?? awaiting.number}</AppText>
+          <AppText variant="small" tone="mute">
+            {awaiting.store.name}
+          </AppText>
+        </View>
+      </View>
       <Button
         title={t.buyer.confirm.open}
-        variant="soft"
         onPress={() => router.push(`/contract/${awaiting.id}/confirm`)}
       />
-    </NoticePlate>
+    </Card>
   ) : null;
 
   if (overdue.length > 0) {
     const one = overdue.length === 1 ? (overdue[0] as MyContractRow) : null;
     const maxDays = Math.max(...overdue.map((c) => c.overdueDays));
+    const days = t.buyer.overdue.days(maxDays);
     return (
-      <View style={{ marginTop: space.lg, gap: space.xl }}>
-        <DueNowCard
-          label={H.dueNow}
-          amountKop={BigInt(summary.overdueKop)}
-          pill={
-            <StatusPill
-              status="overdue"
-              label={t.buyer.overdue.pill(t.buyer.overdue.days(maxDays))}
-            />
-          }
-          calm={t.buyer.overdue.calmLine}
-          sub={`${H.remainingAll(rub(summary.remainingKop))} · ${
-            one ? one.store.name : H.dueNowStores(overdue.length)
-          }`}
-          {...(one
-            ? { action: { title: H.openContract, onPress: () => openContract(one.id) } }
-            : {})}
-        />
+      <View style={{ marginTop: space.sm, gap: space.md }}>
+        <Appear index={0}>
+          <DueNowCard
+            label={H.dueNow}
+            amountKop={BigInt(summary.overdueKop)}
+            chip={<HeroChip tone="danger" icon={icons.TriangleAlert} label={days} />}
+            chipLabel={t.buyer.overdue.pill(days)}
+            calm={H.notGrow}
+            footer={{
+              label: one ? one.store.name : H.dueNowStores(overdue.length),
+              value: H.remainingAll(rub(summary.remainingKop)),
+            }}
+            {...(one ? { onPress: () => openContract(one.id), pressHint: H.openContract } : {})}
+          />
+        </Appear>
         {/* Несколько магазинов: у каждого свой долг (Х-4). */}
         {one
           ? null
@@ -138,7 +179,7 @@ function Installments({ data }: { data: MyContracts }) {
                 <Button title={H.openContract} variant="soft" onPress={() => openContract(c.id)} />
               </OverduePlate>
             ))}
-        {awaitingPlate}
+        {awaitingPlate ? <Appear index={1}>{awaitingPlate}</Appear> : null}
         {renderLists()}
       </View>
     );
@@ -147,7 +188,7 @@ function Installments({ data }: { data: MyContracts }) {
   // Только договоры, которые ещё оформляются: сводки «Осталось 0 ₽ · Все оплачены» нет.
   const started = contracts.some((c) => c.status !== "awaiting_signature");
   return (
-    <View style={{ marginTop: space.lg, gap: space.xl }}>
+    <View style={{ marginTop: space.sm, gap: space.md }}>
       {started ? (
         <SummaryCard
           label={H.remaining}
@@ -175,41 +216,43 @@ function Installments({ data }: { data: MyContracts }) {
   function renderLists() {
     return (
       <>
-        {open.length > 0 ? (
-          <View>
-            <AppText variant="heading" role="heading" style={{ marginBottom: space.sm }}>
-              {H.mine}
-            </AppText>
-            {open.map((c, i) => (
-              <Row
-                key={c.id}
-                c={c}
-                first={i === 0}
-                onPress={() =>
-                  router.push(c.awaitsMe ? `/contract/${c.id}/confirm` : `/contract/${c.id}`)
-                }
-              />
-            ))}
-          </View>
+        {listed.length > 0 ? (
+          <Appear index={2} style={{ marginTop: space.lg, gap: space.md }}>
+            <SectionTitle title={H.mine} count={listed.length} />
+            <Card variant="list">
+              {listed.map((c, i) => (
+                <Row
+                  key={c.id}
+                  c={c}
+                  first={i === 0}
+                  onPress={() =>
+                    router.push(c.awaitsMe ? `/contract/${c.id}/confirm` : `/contract/${c.id}`)
+                  }
+                />
+              ))}
+            </Card>
+          </Appear>
         ) : null}
 
         {closed.length > 0 ? (
-          <View>
+          <View style={{ gap: space.sm }}>
             <LinkButton
               title={H.closed(closed.length)}
               onPress={() => setShowClosed((v) => !v)}
               expanded={showClosed}
             />
-            {showClosed
-              ? closed.map((c, i) => (
+            {showClosed ? (
+              <Card variant="list">
+                {closed.map((c, i) => (
                   <Row
                     key={c.id}
                     c={c}
                     first={i === 0}
                     onPress={() => router.push(`/contract/${c.id}`)}
                   />
-                ))
-              : null}
+                ))}
+              </Card>
+            ) : null}
           </View>
         ) : null}
       </>
@@ -233,7 +276,7 @@ function Row({ c, first, onPress }: { c: MyContractRow; first: boolean; onPress:
       {...(c.status === "active"
         ? {}
         : {
-            pill: <StatusPill kind="contract" status={c.status} label={statusLabel(c)} />,
+            pill: <StatusText kind="contract" status={c.status} label={statusLabel(c)} />,
             pillLabel: statusLabel(c),
           })}
       // У отменённого долга нет: сервер отдаёт 0 (0035, Р-16) — своей формулы здесь нет.

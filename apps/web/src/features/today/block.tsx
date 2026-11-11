@@ -1,21 +1,33 @@
-// Блок «Сегодня»: заголовок с числом, подсказка и список строк на поверхности.
+// Блок «Сегодня»: заголовок раздела со счётчиком-бейджем, подсказка и список
+// строк в карточке (редизайн 10.11.2026: List, разделитель после аватара).
 // limit — первые строки и «Показать все · N» на месте (components/show-more.tsx).
 import type { ReactNode } from "react";
 import { Children, useId } from "react";
 import { ShowMoreButton, useShowMore } from "@/components/show-more";
+import { SectionTitle } from "@/components/ui/card";
+import { Count } from "@/components/ui/count";
+import { List } from "@/components/ui/list-row";
 
 export function Block({
   title,
   count,
+  countTone = "neutral",
   hint,
+  after,
+  live = false,
   footer,
   limit,
   children,
 }: {
   title: string;
   count?: number;
-  /** Одна строка под заголовком: почему такой порядок, что значат суммы. */
+  countTone?: "neutral" | "danger";
+  /** Одна строка под заголовком: что делать (проверки). */
   hint?: string;
+  /** Справа в строке заголовка: сортировка. */
+  after?: ReactNode;
+  /** «Живой» раздел — пульсирующая точка (Ждём сегодня). */
+  live?: boolean;
   footer?: ReactNode;
   /** Сколько строк видно сразу; без предела — все. */
   limit?: number;
@@ -25,17 +37,27 @@ export function Block({
   const rows = Children.toArray(children);
   const more = useShowMore(rows, limit ?? rows.length);
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-md">
+    <section aria-labelledby={id} className="flex min-w-0 flex-col gap-md">
       <div className="flex flex-col gap-xxs">
-        <h2 id={id} className="text-heading">
+        <SectionTitle
+          id={id}
+          live={live}
+          after={after}
+          count={
+            count === undefined ? null : (
+              <span aria-hidden="true">
+                <Count value={count} tone={countTone} />
+              </span>
+            )
+          }
+        >
           {title}
-          {count === undefined ? null : <span className="text-mute tabular"> · {count}</span>}
-        </h2>
-        {hint ? <p className="text-small text-mute">{hint}</p> : null}
+          {/* Диктор слышит «С кого начинать · 5», как раньше; глазу — бейдж. */}
+          {count === undefined ? null : <span className="sr-only"> · {count}</span>}
+        </SectionTitle>
+        {hint ? <p className="px-xxs text-small text-mute">{hint}</p> : null}
       </div>
-      <ul id={`${id}-list`} className="flex flex-col overflow-hidden rounded-lg bg-surface">
-        {more.visible}
-      </ul>
+      <List id={`${id}-list`}>{more.visible}</List>
       {more.hidden > 0 ? (
         <ShowMoreButton
           open={more.open}

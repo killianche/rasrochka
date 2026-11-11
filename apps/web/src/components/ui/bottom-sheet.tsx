@@ -45,7 +45,7 @@ export function BottomSheet({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="sheet overflow-y-auto bg-canvas p-0 text-ink backdrop:bg-scrim"
+      className="sheet overflow-y-auto bg-sheet p-0 text-ink backdrop:bg-scrim"
     >
       <div className="flex flex-col gap-lg px-lg pt-md pb-[max(var(--space-xl),env(safe-area-inset-bottom))] md:p-xl">
         <span

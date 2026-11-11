@@ -12,10 +12,10 @@ const TONE = {
 
 export function HistoryDots({ items }: { items: readonly HistoryItemInput[] }) {
   const h = historyDots(items);
-  if (h.dots.length === 0) return <p className="text-small text-mute">{h.label}</p>;
+  // Редизайн 10.11.2026: пустую историю не повторяем словами — причина буквы уже сказала.
+  if (h.dots.length === 0) return null;
   return (
     <div className="flex flex-col gap-xs">
-      <p className="text-small-strong">{t.visual.history.title}</p>
       <div role="img" aria-label={h.label} className="flex flex-wrap items-end gap-xxs">
         {h.dots.map((d, i) => (
           <span

@@ -79,6 +79,8 @@ export const visual = {
     overdueCount: (n: number) => `${n} ${plural(n, "договор", "договора", "договоров")}`,
     overdueNone: "Просрочки нет",
     spark: (days: number) => `Пришло за ${days} дней`,
+    /** Подвал героя (редизайн 10.11.2026): «За 14 дней». */
+    hero14: (days: number) => `За ${days} дней`,
     sparkLabel: (days: number, total: string, best: string) =>
       `Пришло за ${days} дней: всего ${total}, больше всего за день — ${best}`,
     sparkEmpty: (days: number) => `За ${days} дней платежей не было`,

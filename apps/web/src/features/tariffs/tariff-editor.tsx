@@ -387,7 +387,7 @@ function focusField(key: string) {
 
 function Card({ title, text, children }: { title: string; text?: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-lg rounded-lg bg-surface p-xl">
+    <section className="flex flex-col gap-lg card p-xl">
       <div className="flex flex-col gap-xxs">
         <h2 className="text-heading">{title}</h2>
         {text ? <p className="text-small text-mute">{text}</p> : null}
@@ -530,7 +530,7 @@ function TermPicker({
                 className={`h-touch min-w-term cursor-pointer rounded-full border px-lg text-small-strong transition-colors ${
                   on
                     ? "border-brand bg-brand-soft text-brand-soft-ink"
-                    : "border-outline bg-canvas text-ink hover:bg-surface-pressed"
+                    : "border-hairline bg-surface text-ink hover:bg-surface-pressed"
                 }`}
               >
                 {t.tariffs.monthsShort(term)}
@@ -651,7 +651,7 @@ function RangesEditor({
       {draft.ranges.map((range, i) => (
         <div
           key={i}
-          className="flex flex-col gap-sm rounded-md border border-hairline bg-canvas p-lg"
+          className="flex flex-col gap-sm rounded-md border border-hairline bg-surface-2 p-lg"
         >
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-sm">
             <SuffixField
@@ -758,7 +758,7 @@ function Chips<T extends string | number>({
             className={`flex h-touch cursor-pointer items-center rounded-full border px-lg text-small-strong has-focus-visible:ring-2 has-focus-visible:ring-brand ${
               option.value === value
                 ? "border-brand bg-brand-soft text-brand-soft-ink"
-                : "border-outline bg-canvas text-ink hover:bg-surface-pressed"
+                : "border-hairline bg-surface text-ink hover:bg-surface-pressed"
             }`}
           >
             <Radio
@@ -842,7 +842,7 @@ function Advanced({
           {(Object.keys(MODE_LABEL) as MarkupMode[]).map((mode) => (
             <label
               key={mode}
-              className="flex min-h-touch cursor-pointer items-center gap-md rounded-md bg-canvas px-lg py-sm"
+              className="flex min-h-touch cursor-pointer items-center gap-md rounded-md bg-surface-2 px-lg py-sm"
             >
               <Radio
                 name="mode"
@@ -1025,7 +1025,7 @@ function Preview({
   return (
     <aside
       aria-label={t.tariffs.editor.preview.title}
-      className="flex flex-col gap-lg rounded-lg bg-surface p-xl lg:sticky lg:top-xl"
+      className="flex flex-col gap-lg card p-xl lg:sticky lg:top-xl"
     >
       <h2 className="text-heading">{t.tariffs.editor.preview.title}</h2>
       <div className="grid grid-cols-2 gap-sm">
@@ -1091,7 +1091,7 @@ function Preview({
           </dl>
         </div>
       ) : (
-        <p className="rounded-lg bg-canvas p-lg text-small text-mute">
+        <p className="rounded-lg bg-surface-2 p-lg text-small text-mute">
           {options === null
             ? (problem ?? t.tariffs.editor.preview.fillFirst)
             : ((options.find((o) => !o.ok && "message" in o) as { message?: string } | undefined)

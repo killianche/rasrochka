@@ -203,7 +203,7 @@ function CalculatorForm({ tariffs, productId }: { tariffs: TariffDto[]; productI
     // Узкий экран: цена → платёж → срок и взнос → подбор (платёж виден сразу).
     // Широкий: слева ввод, справа платёж на всю высоту.
     <div className="grid items-start gap-lg lg:grid-cols-calculator lg:gap-x-xl">
-      <section className="flex min-w-0 flex-col gap-lg rounded-lg bg-surface p-xl lg:col-start-1">
+      <section className="flex min-w-0 flex-col gap-lg card p-xl lg:col-start-1">
         <div className="flex flex-col gap-sm">
           <Label htmlFor="calc-price">{t.calculator.price.label}</Label>
           <Input
@@ -242,7 +242,7 @@ function CalculatorForm({ tariffs, productId }: { tariffs: TariffDto[]; productI
       {/* Сразу после цены — и на экране телефона, и для клавиатуры и VoiceOver. */}
       <aside
         aria-label={t.domain.installment.monthly}
-        className="row-start-2 flex flex-col gap-lg rounded-lg bg-surface p-xl lg:sticky lg:top-xl lg:col-start-2 lg:row-span-3 lg:row-start-1"
+        className="row-start-2 flex flex-col gap-lg card p-xl lg:sticky lg:top-xl lg:col-start-2 lg:row-span-3 lg:row-start-1"
       >
         <LiveSummary quote={quote} />
         <Result
@@ -475,7 +475,7 @@ function Suggest({
   const desired = money(text);
   const options = asked === null ? [] : run(asked);
   return (
-    <section className="flex flex-col gap-md rounded-lg bg-surface p-xl">
+    <section className="flex flex-col gap-md card p-xl">
       <div className="flex flex-col gap-xxs">
         <h2 className="text-heading">{t.calculator.suggest.title}</h2>
         <p className="text-small text-mute">{t.calculator.suggest.lead}</p>
@@ -517,7 +517,7 @@ function Suggest({
                 <button
                   type="button"
                   onClick={() => onPick(o.termMonths, o.quote.down)}
-                  className="flex min-h-touch w-full cursor-pointer flex-wrap items-center justify-between gap-x-md rounded-md bg-canvas px-lg py-sm text-left hover:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="flex min-h-touch w-full cursor-pointer flex-wrap items-center justify-between gap-x-md rounded-md bg-surface-2 px-lg py-sm text-left hover:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   <span className="flex flex-col">
                     <span className="text-body-strong">
@@ -585,7 +585,7 @@ function ClientView({
         e.preventDefault();
         onClose();
       }}
-      className="m-0 h-full max-h-none w-full max-w-none bg-canvas p-0 text-ink backdrop:bg-scrim"
+      className="m-0 h-full max-h-none w-full max-w-none bg-sheet p-0 text-ink backdrop:bg-scrim"
     >
       {/* Покупатель смотрит через прилавок: на большом экране всё крупнее. */}
       <div className="mx-auto flex min-h-full max-w-client flex-col gap-xl px-xl py-xxl md:[zoom:1.3] xl:[zoom:1.5]">

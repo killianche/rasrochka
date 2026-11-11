@@ -1,59 +1,76 @@
-// DueNowCard — «К оплате сейчас» (цикл 12, разбор А-1): при просрочке главный
-// вопрос покупателя — сколько заплатить сейчас. Крупно — сумма к оплате
-// (MoneyHero, счёт CountUpMoney), рядом пилюля «Просрочка · 40 дней», одной
-// строкой — «Сумма долга не изменится…» (без угроз), одна кнопка (в приложении
-// покупателя — «Открыть договор»: оплат в нём нет, D-097); «Осталось всего» —
-// тихой строкой. Заменяет плашку просрочки.
+// DueNowCard — «К оплате сейчас» (цикл 12; редизайн 10.11.2026, макет
+// buyer-home-390): при просрочке главный вопрос покупателя — сколько заплатить
+// сейчас. Материальная карточка: подпись и чип «⚠ 40 дней» справа сверху,
+// крупно сумма с малым ₽ и счётом, одна спокойная строка «🔒 Сумма не
+// вырастет» (без угроз), в подвале — магазин и «Осталось всего», круглое
+// «Позвонить». Нажатие на карточку — договор (оплат в приложении нет, D-097).
 
+import { rubAccessibilityLabel } from "@rasrochka/core";
 import { space } from "@rasrochka/tokens";
 import type { ReactNode } from "react";
-import { type StyleProp, View, type ViewStyle } from "react-native";
+import type { StyleProp, ViewStyle } from "react-native";
+import { View } from "react-native";
 import { AppText } from "../components/AppText";
-import { Button } from "../components/Button";
-import { Card } from "../components/Card";
+import { Lock } from "../components/icons";
+import { HeroLine } from "./HeroParts";
 import { MoneyHero } from "./MoneyHero";
 
 export interface DueNowCardProps {
   /** «К оплате сейчас». */
   label: string;
   amountKop: bigint;
-  /** Пилюля «Просрочка · 40 дней». */
-  pill?: ReactNode;
-  /** «Сумма долга не изменится. Оплатите, как сможете…». */
+  /** Чип справа сверху: HeroChip «⚠ 40 дней». */
+  chip?: ReactNode;
+  /** Подпись чипа для диктора: «Просрочка · 40 дней». */
+  chipLabel?: string;
+  /** «Сумма не вырастет» — с замком. */
   calm?: string;
-  /** «Осталось всего 50 414 ₽ · Электроника Назрань». */
-  sub?: string;
-  /** Одна главная кнопка. */
-  action?: { title: string; onPress: () => void };
-  /** Тихое: ссылка или строка под кнопкой. */
-  quiet?: ReactNode;
+  /** Подвал: магазин (или «В 2 магазинах») и «Осталось всего 50 414 ₽». */
+  footer?: { label: string; value: string };
+  /** Круглое действие в подвале: «Позвонить в магазин». */
+  footerAction?: ReactNode;
+  /** Нажатие на карточку и что оно делает — «Открыть договор» (подсказка диктору). */
+  onPress?: () => void;
+  pressHint?: string;
   style?: StyleProp<ViewStyle>;
 }
 
 export function DueNowCard({
   label,
   amountKop,
-  pill,
+  chip,
+  chipLabel,
   calm,
-  sub,
-  action,
-  quiet,
+  footer,
+  footerAction,
+  onPress,
+  pressHint,
   style,
 }: DueNowCardProps) {
   return (
-    <Card style={style}>
-      <MoneyHero label={label} kop={amountKop} pill={pill} {...(sub ? { sub } : {})} />
-      {calm ? (
-        <AppText variant="small" tone="mute" style={{ marginTop: space.md }}>
-          {calm}
-        </AppText>
-      ) : null}
-      {action || quiet ? (
-        <View style={{ marginTop: space.lg, gap: space.sm, alignItems: "stretch" }}>
-          {action ? <Button title={action.title} onPress={action.onPress} /> : null}
-          {quiet}
-        </View>
-      ) : null}
-    </Card>
+    <MoneyHero
+      label={label}
+      kop={amountKop}
+      chip={chip}
+      sub={calm ? <HeroLine icon={Lock}>{calm}</HeroLine> : undefined}
+      footer={
+        footer ? (
+          <View style={{ gap: space.xxs / 2 }}>
+            <AppText variant="small" tone="onMaterialSecondary">
+              {footer.label}
+            </AppText>
+            <AppText variant="bodyStrong" tone="onMaterial" numeric>
+              {footer.value}
+            </AppText>
+          </View>
+        ) : undefined
+      }
+      footerAction={footerAction}
+      accessibilityLabel={[`${label}: ${rubAccessibilityLabel(amountKop)}`, chipLabel, calm]
+        .filter(Boolean)
+        .join(", ")}
+      {...(onPress ? { onPress, accessibilityHint: pressHint } : {})}
+      style={style}
+    />
   );
 }

@@ -331,11 +331,15 @@ describe("список договоров", () => {
       undefined,
       SLOW,
     );
-    // Самый внутренний узел с подписью — внутри пилюли.
+    // Редизайн 10.11.2026: просрочка — фактом со знаком (цвет + знак + слово), полная
+    // строка с днями — для диктора и в подсказке; на виду — «Просрочка 3 500 ₽».
     const text = matches.at(-1);
-    const pill = text?.closest("[data-status]");
-    expect(pill).toHaveAttribute("data-status", "overdue");
-    expect(pill).toHaveClass("bg-tone-danger-soft", "text-tone-danger-ink", "rounded-full");
+    expect(text?.closest(".text-danger-ink")).not.toBeNull();
+    expect(
+      screen.getByText(t.contracts.list.overdueFact(formatRub(350_000n)).replace(/\s/g, " "), {
+        normalizer: (v) => v.replace(/\s/g, " "),
+      }),
+    ).toBeInTheDocument();
     // Полоса оплаты и её подпись для диктора — на месте.
     expect(screen.getByRole("progressbar", { name: /^Оплачено 25 %/ })).toBeInTheDocument();
   });

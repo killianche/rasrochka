@@ -6,28 +6,38 @@
 // Цикл 12 (разбор А-1): статус — пилюлей под названием; при просрочке сверху
 // «К оплате сейчас» с пилюлей (как на главной); товары, цены, документы — в
 // «Подробнее»: не пропали, а не мозолят глаз; что делал магазин — на виду.
+//
+// Редизайн 10.11.2026 (§5.3): шапка — картинка товара 88, название, магазин и
+// пилюля статуса, номер договора — тихо справа вверху. Герой (голос владельца
+// 10.11.2026 «непонятно, когда последний раз платил, сколько осталось»): крупно
+// «Осталось», при просрочке — чип «Просрочка 15 000 ₽», под суммой два факта:
+// «Следующий платёж» и «Последний платёж» (сумма и дата, иначе «ещё не было») —
+// как в кабинете. График — строками без легенды кружков; «Позвонить» — одно, в
+// карточке магазина; условия — в «Подробнее».
 
 import { QueryView } from "@rasrochka/app-shell";
-import { type ContractVisualState, paymentDots } from "@rasrochka/core";
-import { goodsArt } from "@rasrochka/illustrations";
 import { PAYOFF_CERTIFICATE } from "@rasrochka/rules";
-import { formatDateTime, t } from "@rasrochka/texts";
-import { space } from "@rasrochka/tokens";
+import { formatDateNear, formatDateTime, t } from "@rasrochka/texts";
+import { size, space } from "@rasrochka/tokens";
 import {
   AppText,
   Button,
   Card,
   Details,
-  DueNowCard,
-  Illustration,
+  HeroChip,
+  HeroFact,
+  HeroFacts,
+  IconButton,
+  IconTile,
   icons,
-  LinkButton,
   ListRow,
+  MoneyHero,
   NoticePlate,
-  PaymentRibbon,
-  ProgressLine,
+  ProductArt,
+  ScheduleList,
   Screen,
   ScreenHeader,
+  SectionTitle,
   StatusPill,
 } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
@@ -36,10 +46,12 @@ import { useState } from "react";
 import { Linking, View } from "react-native";
 import { contractQuery, documentLink, type MyContract, payoffCertificate } from "@/api/queries";
 import { apiBaseUrl } from "@/api/session";
-import { day, rub } from "@/format";
+import { businessToday, day, rub } from "@/format";
 import { PaymentRow } from "@/ui/payment-row";
+import { heroFacts, scheduleItems } from "@/ui/schedule";
 
 const C = t.buyer.contract;
+const K = t.contracts.card;
 
 export default function ContractScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -47,7 +59,12 @@ export default function ContractScreen() {
   const query = useQuery(contractQuery(id));
   return (
     <Screen testID="contract">
-      <ScreenHeader variant="detail" backLabel={t.buyer.home.title} onBack={() => router.back()} />
+      <ScreenHeader
+        variant="detail"
+        backLabel={t.buyer.home.title}
+        onBack={() => router.back()}
+        {...(query.data ? { meta: query.data.number } : {})}
+      />
       <QueryView query={query}>{(c) => <Contract c={c} />}</QueryView>
     </Screen>
   );
@@ -67,62 +84,95 @@ function Contract({ c }: { c: MyContract }) {
       setOpening(false);
     }
   };
+  const overdueNow = c.status === "active" && c.overdueKop > 0;
+  const days = t.buyer.overdue.days(c.overdueDays);
+  const call = c.store.phone ? () => void Linking.openURL(`tel:${c.store.phone}`) : null;
+  const today = businessToday();
+  const year = today.slice(0, 4);
+  const facts = heroFacts(c, today);
   return (
-    <View style={{ gap: space.xl, marginTop: space.sm }}>
-      <View style={{ gap: space.xs }}>
-        <Illustration name={goodsArt(c.title)} float />
-        <AppText variant="title" role="heading">
-          {c.title ?? c.number}
-        </AppText>
-        <AppText tone="mute">{`${c.store.name} · ${c.number}`}</AppText>
-        <StatusPill
-          kind="contract"
-          status={c.status}
-          {...(c.status === "awaiting_signature" && !c.awaitsMe
-            ? { label: t.buyer.contract.awaitingStore }
-            : {})}
-        />
+    <View style={{ gap: space.lg, marginTop: space.sm }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space.lg }}>
+        <ProductArt title={c.title} size="header" float />
+        <View style={{ flex: 1, gap: space.xs }}>
+          <AppText variant="heading" role="heading">
+            {c.title ?? c.number}
+          </AppText>
+          <AppText variant="small" tone="mute">
+            {c.store.name}
+          </AppText>
+          <StatusPill
+            kind="contract"
+            status={c.status}
+            {...(c.status === "awaiting_signature" && !c.awaitsMe
+              ? { label: t.buyer.contract.awaitingStore }
+              : {})}
+          />
+        </View>
       </View>
 
-      {c.status === "active" && c.overdueKop > 0 ? (
-        <DueNowCard
-          label={t.buyer.home.dueNow}
-          amountKop={BigInt(c.overdueKop)}
-          pill={
-            <StatusPill
-              status="overdue"
-              label={t.buyer.overdue.pill(t.buyer.overdue.days(c.overdueDays))}
-            />
+      {/* У отменённого долга нет — «Осталось» не показываем (разбор цикла 7, М-1).
+          Закрытый — без героя: справка ниже и строка «Последний платёж». */}
+      {c.status === "active" || c.status === "awaiting_signature" ? (
+        <MoneyHero
+          label={t.buyer.home.remaining}
+          kop={BigInt(c.remainingKop)}
+          {...(overdueNow
+            ? {
+                chip: (
+                  <HeroChip
+                    tone="danger"
+                    icon={icons.TriangleAlert}
+                    label={K.overduePill(rub(c.overdueKop))}
+                    accessibilityLabel={`${K.overduePill(rub(c.overdueKop))}, ${t.buyer.overdue.pill(days)}`}
+                  />
+                ),
+              }
+            : {})}
+          // Полоса — закрытая часть графика: оплачено и списано магазином.
+          progress={{
+            paidKop: BigInt(c.paidKop) + BigInt(c.waivedKop),
+            totalKop: BigInt(c.installmentsTotalKop),
+          }}
+          // Под полосой — сколько уже внесено; списанное магазином платить не нужно —
+          // как в кабинете: оплачено + остаток.
+          sub={
+            <View style={{ gap: space.xxs / 2, flexShrink: 1 }}>
+              <AppText variant="small" tone="onMaterialSecondary" numeric>
+                {t.native.schedule.paidOf(
+                  rub(c.paidKop),
+                  rub(c.installmentsTotalKop - c.waivedKop),
+                )}
+              </AppText>
+              {c.waivedKop > 0 ? (
+                <AppText variant="small" tone="onMaterialSecondary" numeric>
+                  {C.waived(rub(c.waivedKop))}
+                </AppText>
+              ) : null}
+            </View>
           }
-          calm={t.buyer.overdue.calmLine}
+          footer={
+            // Когда платить и когда платили — сразу под суммой (голос владельца 10.11.2026).
+            <HeroFacts>
+              <HeroFact
+                label={K.heroNext}
+                amount={facts.next ? rub(facts.next.openKop) : null}
+                date={facts.next ? formatDateNear(facts.next.dueDate, year) : null}
+              />
+              <HeroFact
+                label={K.heroLast}
+                amount={facts.last ? rub(facts.last.amountKop) : null}
+                date={facts.last ? formatDateNear(facts.last.paidOn, year) : K.heroNoPayments}
+              />
+            </HeroFacts>
+          }
         />
-      ) : null}
-
-      {/* У отменённого долга нет — «Осталось» не показываем (разбор цикла 7, М-1). */}
-      {c.status === "cancelled" ? null : (
-        <Card>
-          <AppText variant="bodyStrong" numeric>
-            {C.remainingOf(rub(c.remainingKop), rub(c.installmentsTotalKop))}
-          </AppText>
-          {/* Полоса — закрытая часть графика: оплачено и списано магазином. */}
-          <ProgressLine
-            paidKop={BigInt(c.paidKop) + BigInt(c.waivedKop)}
-            totalKop={BigInt(c.installmentsTotalKop)}
-            style={{ marginTop: space.md }}
-          />
-          {c.waivedKop > 0 ? (
-            <AppText variant="small" tone="mute" numeric style={{ marginTop: space.sm }}>
-              {C.waived(rub(c.waivedKop))}
-            </AppText>
-          ) : null}
-          <AppText variant="small" tone="mute" style={{ marginTop: space.sm }}>
-            {t.buyer.home.progress(c.installmentsPaid, c.installmentsCount)}
-          </AppText>
-          {/* Платежи точками (цикл 10): оплачен, просрочен, сейчас, впереди — по касанию график. */}
-          <View style={{ marginTop: space.md }}>
-            <PaymentRibbon dots={paymentDots(c.schedule, c.status as ContractVisualState)} />
-          </View>
-        </Card>
+      ) : c.status === "cancelled" ? null : (
+        <AppText variant="small" tone="mute" numeric style={{ paddingHorizontal: space.xxs }}>
+          {facts.last
+            ? K.lastPaidLine(formatDateNear(facts.last.paidOn, year), rub(facts.last.amountKop))
+            : K.noPaymentsYet}
+        </AppText>
       )}
 
       {/* Что магазин сделал с договором — на виду: показывается, только если было. */}
@@ -157,51 +207,53 @@ function Contract({ c }: { c: MyContract }) {
 
       {PAYOFF_CERTIFICATE.contractStatuses.includes(c.status) ? <PayoffCertificate c={c} /> : null}
 
-      <View style={{ gap: space.sm }}>
-        <AppText variant="heading" role="heading">
-          {C.store}
-        </AppText>
-        <AppText variant="bodyStrong">{c.store.name}</AppText>
-        {c.store.address ? <AppText tone="mute">{c.store.address}</AppText> : null}
-        {c.store.phone ? (
-          <Button
-            title={C.call}
-            variant="soft"
-            icon={icons.Phone}
-            accessibilityHint={C.callLabel(c.store.name)}
-            onPress={() => void Linking.openURL(`tel:${c.store.phone}`)}
-            style={{ alignSelf: "flex-start" }}
-          />
-        ) : null}
-      </View>
-
-      {/* У отменённого графика нет — «Оплачено 0 ₽ из …» не показываем (разбор цикла 9). */}
-      {c.status === "cancelled" ? null : (
-        <View style={{ gap: space.sm }}>
-          <AppText variant="heading" role="heading">
-            {t.native.schedule.title}
-          </AppText>
-          <LinkButton
-            tone="brand"
-            title={t.native.schedule.paidOf(
-              rub(c.paidKop),
-              // Списанное магазином платить не нужно — как в кабинете: оплачено + остаток.
-              rub(c.installmentsTotalKop - c.waivedKop),
-            )}
-            onPress={() => router.push(`/contract/${c.id}/schedule`)}
-          />
+      {/* У отменённого графика нет (разбор цикла 9). Лента кружков с легендой
+          убрана (владелец не понял её, 10.11.2026) — график строками: дата, сумма, знак. */}
+      {c.status === "cancelled" || c.schedule.length === 0 ? null : (
+        <View style={{ gap: space.md, marginTop: space.sm }}>
+          <SectionTitle title={t.native.schedule.title} count={c.installmentsCount} />
+          <ScheduleList items={scheduleItems(c)} />
         </View>
       )}
 
-      <View>
-        <AppText variant="heading" role="heading" style={{ marginBottom: space.sm }}>
-          {C.payments}
-        </AppText>
+      <View style={{ gap: space.md, marginTop: space.sm }}>
+        <SectionTitle title={C.payments} count={c.payments.length} />
         {c.payments.length === 0 ? (
-          <AppText tone="mute">{C.paymentsEmpty}</AppText>
+          <AppText tone="mute" style={{ paddingHorizontal: space.xxs }}>
+            {C.paymentsEmpty}
+          </AppText>
         ) : (
-          c.payments.map((p, i) => <PaymentRow key={p.id} p={p} separator={i > 0} />)
+          <Card variant="list">
+            {c.payments.map((p, i) => (
+              <PaymentRow key={p.id} p={p} separator={i > 0} />
+            ))}
+          </Card>
         )}
+      </View>
+
+      <View style={{ gap: space.md, marginTop: space.sm }}>
+        <SectionTitle title={C.store} />
+        <Card variant="list">
+          <ListRow
+            title={c.store.name}
+            titleVariant="bodyStrong"
+            {...(c.store.address ? { subtitle: c.store.address } : {})}
+            leading={<IconTile icon={icons.Store} />}
+            leadingWidth={size.avatar}
+            {...(call
+              ? {
+                  action: (
+                    <IconButton
+                      tone="brand"
+                      icon={icons.Phone}
+                      label={C.callLabel(c.store.name)}
+                      onPress={call}
+                    />
+                  ),
+                }
+              : {})}
+          />
+        </Card>
       </View>
 
       {/* Подробнее (цикл 12): товары и цены договора, документы. */}

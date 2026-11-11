@@ -20,7 +20,7 @@
   --animate-*: initial;
 
   /* Раскладка веба: ширина бокового меню, колонки формы входа и содержимого. */
-  --spacing-sidebar: 288px;
+  --spacing-sidebar: 272px;
   --spacing-form: 400px;
   --spacing-content: 880px;
   /* Широкие экраны: мастер договора — шаги, форма, итог и график. */
@@ -53,6 +53,16 @@
   --spacing-phone-shoot-icon: 64px;
   --spacing-phone-action: 64px;
   --spacing-phone-button: 56px;
+
+  /* Аватар и кольцо с крупным шрифтом — не больше 56 / 74 (редизайн 10.11.2026, §3.4). */
+  --spacing-avatar-cap: 56px;
+  --spacing-avatar-ring-cap: 74px;
+  /* Боковое меню и колонка содержимого на ПК (редизайн: 272 и 1216). */
+  --spacing-content-wide: 76rem;
+  /* Нижняя панель телефона: таблетка 56×32 под иконкой, подпись не крупнее 16 px. */
+  --spacing-tab-pill: 3.5rem;
+  --spacing-tab-pill-h: 2rem;
+  --spacing-tab-label: 16px;
 
   /* Очень узкое окно (цикл 15: зум 200 % на телефоне 390 → ≈195 px): у вкладок
      нижней панели — только значки. Класс — max-narrow:… */
@@ -114,6 +124,23 @@
   --color-canvas: var(--color-canvas);
   --color-surface: var(--color-surface);
   --color-surface-pressed: var(--color-surface-pressed);
+  --color-surface-2: var(--color-surface-2);
+  --color-grabber: var(--color-grabber);
+  --color-photo-edge: var(--color-photo-edge);
+  /* Редизайн 10.11.2026: возраст долга, стекло нижней панели и шапки. */
+  --color-aging-1: var(--color-aging-1);
+  --color-aging-2: var(--color-aging-2);
+  --color-tabbar: var(--color-tabbar);
+  --color-chrome: var(--color-chrome);
+  /* Материальная карточка (герой): текст, дорожка и мятная полоса, гильош, стекло. */
+  --color-material-ink: var(--material-ink);
+  --color-material-ink-2: var(--material-ink-secondary);
+  --color-material-track: var(--material-track);
+  --color-material-fill: var(--material-fill);
+  --color-material-line: var(--material-line);
+  --color-material-chip: var(--material-chip);
+  --color-material-edge: var(--material-edge);
+  --color-material-glow: var(--material-glow);
   --color-sheet: var(--color-sheet);
   --color-thumb: var(--color-thumb);
   --color-ink: var(--color-ink);
@@ -142,6 +169,12 @@
   --radius-lg: var(--radius-lg);
   --radius-xl: var(--radius-xl);
   --radius-full: var(--radius-full);
+  --radius-hero: var(--radius-hero);
+
+  /* Глубина (редизайн 10.11.2026): светлая — одна мягкая тень, тёмная — край 1 px. */
+  --shadow-card: var(--shadow-card);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-hero: var(--material-depth);
 
   --spacing-xxs: var(--space-xxs);
   --spacing-xs: var(--space-xs);
@@ -184,15 +217,36 @@
   --spacing-art-md: var(--size-art);
   --spacing-art-lg: var(--size-art-large);
   --spacing-art-hero: var(--size-art-hero);
+  /* Редизайн 10.11.2026: аватар 44 (56 в шапке), буква-метка 20, кольцо 58,
+     строка 72, круглая кнопка 44, вид товара 88. С крупным шрифтом аватар не
+     больше 56 — min() в компоненте Initials. */
+  --spacing-avatar: var(--size-avatar);
+  --spacing-avatar-lg: var(--size-initials);
+  --spacing-avatar-badge: var(--size-avatar-badge);
+  --spacing-avatar-ring: var(--size-avatar-ring);
+  --spacing-row-lg: var(--size-row);
+  --spacing-icon-button: var(--size-icon-button);
+  --spacing-product-art: var(--size-product-art);
 
   /* Главная сумма не шире экрана телефона: при тексте 200 % «114 122 ₽» ужимается
-     до 13vw, а не раздвигает страницу вбок (разбор цикла 12, Б-1; так же делает
-     fit в приложениях). Обычный размер (48) меньше 13vw на любом телефоне — не меняется.
+     до 17vw, а не раздвигает страницу вбок (разбор цикла 12, Б-1; так же делает
+     fit в приложениях; редизайн 10.11.2026 — 56 и min(3.5rem, 17vw)). На 390 px 17vw
+     больше 56 — обычный размер не меняется.
      Высота строки — как у токена (48/48 = 1). */
-  --text-display: min(var(--font-size-display), 13vw);
+  --text-display: min(var(--font-size-display), 17vw);
   --text-display--line-height: 1;
   --text-display--font-weight: var(--font-weight-display);
   --text-display--letter-spacing: var(--letter-spacing-display);
+  /* Число в плитке (просрочено, итоги): 28/32. */
+  --text-stat: var(--font-size-stat);
+  --text-stat--line-height: var(--line-height-stat);
+  --text-stat--font-weight: var(--font-weight-stat);
+  --text-stat--letter-spacing: var(--letter-spacing-stat);
+  /* Подпись плитки и героя: 14/18, 500. */
+  --text-label: var(--font-size-label);
+  --text-label--line-height: var(--line-height-label);
+  --text-label--font-weight: var(--font-weight-label);
+  --text-label--letter-spacing: var(--letter-spacing-label);
   --text-title: var(--font-size-title);
   --text-title--line-height: var(--line-height-title);
   --text-title--font-weight: var(--font-weight-title);
@@ -344,6 +398,126 @@
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Карточка (редизайн 10.11.2026, §2.3): белая на сером холсте с одной мягкой
+ * тенью; в тёмной — карточка на графитовом холсте с краем 1 px (тот же --shadow-card).
+ * Вложенных карточек нет: внутренние плашки — bg-surface-2.
+ */
+@utility card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/*
+ * Материальная карточка — герой корневого экрана (не больше одной на экран):
+ * изумрудный градиент, блик справа сверху, тень в светлой / край в тёмной.
+ * Гильош рисует компонент MaterialCard (svg), здесь — только поверхность.
+ */
+@utility material {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-hero);
+  color: var(--material-ink);
+  background:
+    radial-gradient(110% 80% at 100% 0%, var(--material-glow) 0%, transparent 60%),
+    var(--material-bg);
+  box-shadow:
+    var(--material-depth),
+    inset 0 0 0 var(--size-hairline) var(--material-edge);
+}
+
+/* Знак ₽ в герое и в плитке: 0,58 размера, вес 500, прозрачность 78 %. */
+@utility hero-unit {
+  font-size: var(--hero-unit-scale);
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: var(--hero-unit-opacity);
+  margin-left: 0.12em;
+}
+
+/* Буква-метка в углу аватара: край цветом тона (--mark), обводка фоном карточки. */
+@utility avatar-badge {
+  font-size: var(--font-size-caption);
+  line-height: 1;
+  font-weight: var(--font-weight-display);
+  color: inherit;
+  box-shadow:
+    inset 0 0 0 calc(var(--size-hairline) * 1.5) var(--mark),
+    0 0 0 calc(var(--size-hairline) * 2) var(--color-surface);
+}
+
+/* Строки карточки-списка (ListRow): разделитель начинается после аватара. */
+@utility list-rows {
+  --row-inset: var(--size-avatar);
+  & > li + li::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: var(--row-left, calc(var(--space-lg) + var(--row-inset) + var(--space-md)));
+    height: var(--size-hairline);
+    background: var(--color-hairline);
+  }
+}
+
+/* Ступенька строк списка: 40 мс на строку (--row from 0), появление как rise. */
+@utility row-rise {
+  animation: rise var(--duration-rise) var(--ease) both;
+  animation-delay: calc(var(--row, 0) * var(--duration-row-step));
+}
+
+/* Кольцо оплаты вокруг аватара: дуга дорисовывается от 0 до своей длины (--arc). */
+@utility ring-sweep {
+  animation: ring-sweep var(--duration-ring-draw) var(--ease) both;
+  animation-delay: calc(var(--row, 0) * var(--duration-row-step) + var(--duration-step) * 3);
+}
+@keyframes ring-sweep {
+  from {
+    stroke-dashoffset: var(--arc);
+  }
+}
+
+/* Полоса на герое и полоски в карточках: 0,9 с (дольше служебного fill-grow). */
+@utility bar-fill {
+  transform-origin: left;
+  animation: fill-grow var(--duration-ring-draw) var(--ease) both;
+  animation-delay: calc(var(--duration-step) * 4);
+}
+
+/* «Живая» точка раздела «Ждём сегодня»: мягкий пульс, бесконечно. */
+@utility live-dot {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: live-pulse var(--duration-pulse) var(--ease) infinite;
+  }
+}
+@keyframes live-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  80%,
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+/* Нажатие на круглую кнопку — сжатие 0,94 (у обычных — --press-scale 0,97). */
+@utility press-round {
+  transition: transform var(--duration-press) var(--ease);
+  &:active {
+    transform: scale(0.94);
+  }
 }
 
 /* Появление блоков экрана (09 §6): 420 мс, сдвиг 12 → 0, ступенька 60 мс. */

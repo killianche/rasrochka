@@ -112,3 +112,88 @@ export function Sparkline({
     </figure>
   );
 }
+
+/**
+ * Мини-график в подвале героя «Сегодня» (редизайн 10.11.2026): «За 14 дней»,
+ * сумма и мятная линия на материале; прошлые две недели — пунктиром дорожки.
+ * Линия — только когда приход был больше чем в один день (§7: иначе почти пусто).
+ * Изменение «+12 % …» — строкой, только если оно есть (рост или спад); итог,
+ * лучший день и сравнение — всегда в подписи для диктора.
+ */
+export function HeroSpark({
+  values,
+  previous = [],
+  days,
+  wide = false,
+}: {
+  values: readonly number[];
+  previous?: readonly number[];
+  days: number;
+  /** ПК: график во всю правую колонку героя. */
+  wide?: boolean;
+}) {
+  const pair = sparklinePair(values, previous, W, H);
+  const s = pair.current;
+  const T = t.visual.today;
+  const prevTotal = previous.reduce((sum, v) => sum + v, 0);
+  const change = periodChange(s.total, prevTotal);
+  const changeLine = changeText(change, "twoWeeks");
+  const daysWithMoney = values.filter((v) => v > 0).length;
+  const showLine = !s.empty && (daysWithMoney > 1 || pair.previous !== null);
+  const last = s.points.at(-1);
+  const spoken = s.empty
+    ? T.sparkEmpty(days)
+    : [T.sparkLabel(days, formatRub(BigInt(s.total)), formatRub(BigInt(s.max))), changeLine]
+        .filter(Boolean)
+        .join(". ");
+  return (
+    <figure
+      aria-label={spoken}
+      className={cn(
+        "flex min-w-0 gap-md",
+        wide ? "h-full flex-col justify-between" : "flex-wrap items-end justify-between",
+      )}
+    >
+      <figcaption className="flex min-w-0 flex-col" aria-hidden="true">
+        <span className="text-label text-material-ink-2">{T.hero14(days)}</span>
+        <span className="text-body-strong text-material-ink tabular">
+          {formatRub(BigInt(s.total))}
+        </span>
+        {changeLine && (change.kind === "up" || change.kind === "down") ? (
+          <span className="text-small text-material-ink-2 tabular">{changeLine}</span>
+        ) : null}
+      </figcaption>
+      {showLine ? (
+        <svg
+          viewBox={`-2 -2 ${W + 4} ${H + 4}`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className={cn("overflow-visible", wide ? "h-bars w-full" : "h-spark w-bars")}
+        >
+          {pair.previous ? (
+            <path
+              d={pair.previous.path}
+              className="fill-none stroke-material-track"
+              strokeWidth={1.5}
+              strokeDasharray="3 3"
+              vectorEffect="non-scaling-stroke"
+              strokeLinejoin="round"
+            />
+          ) : null}
+          <path d={`${s.path} L${W} ${H} L0 ${H} Z`} className="fill-material-line" />
+          <path
+            d={s.path}
+            className="spark-draw fill-none stroke-material-fill"
+            strokeWidth={2}
+            vectorEffect="non-scaling-stroke"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+          {last ? (
+            <circle cx={last[0]} cy={last[1]} r={2.5} className="fill-material-fill" />
+          ) : null}
+        </svg>
+      ) : null}
+    </figure>
+  );
+}

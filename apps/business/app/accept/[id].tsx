@@ -6,6 +6,10 @@
 // «Принято на этом телефоне. Отправим, когда появится связь». Без сети — только
 // наличные и лимиты OFFLINE. Необычная сумма — «Проверьте сумму», как в кабинете.
 // Двойное нажатие не создаёт второй записи (кнопка занята, ключ один).
+// Вид (редизайн 10.11.2026, §5.4): клиент аватаром, номер договора тихо; два
+// числа подписями («Очередной платёж», «Осталось») вместо строки «a · b · c»;
+// быстрые суммы — сегментом, способ — плитками с иконкой и коротким словом
+// (полное название — под плитками и для диктора).
 // Защита на одном телефоне (E2.4, вариант А): если по договору на этом телефоне
 // уже принят платёж (ждёт отправки или недавно отправлен) — спокойная строка
 // «уже принято …», остаток — за вычетом того, чего кэш договора не видел
@@ -23,14 +27,18 @@ import {
   unusualPaymentTimes,
 } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
-import { space } from "@rasrochka/tokens";
+import { size, space } from "@rasrochka/tokens";
 import {
   AppText,
   Button,
-  Chip,
+  Card,
   EmptyState,
+  Icon,
+  Initials,
   Input,
   icons,
+  type LucideIcon,
+  Money,
   Screen,
   ScreenHeader,
   SegmentedControl,
@@ -47,6 +55,14 @@ import { contractsQuery, todayQuery } from "@/queries";
 
 const A = t.payments.accept;
 const B = t.business.accept;
+
+/** Значок способа на плитке. */
+const METHOD_ICON: Record<PaymentMethod, LucideIcon> = {
+  cash: icons.Banknote,
+  card_transfer: icons.ArrowLeftRight,
+  bank_transfer: icons.Landmark,
+  terminal: icons.CreditCard,
+};
 
 interface Target {
   contractId: string;
@@ -212,30 +228,48 @@ function AcceptForm({
 
   const label = amount === null ? "" : formatRub(BigInt(amount));
   const confirmTitle = repeat ? B.pendingConfirm(label) : A.unusualConfirm(label);
+  const quick = [
+    ...(target.dueKop > 0 && target.dueKop < target.remainingKop
+      ? [{ value: "due" as const, label: A.quickDue(formatRub(BigInt(target.dueKop))) }]
+      : []),
+    ...(target.remainingKop > 0
+      ? [{ value: "all" as const, label: A.quickAll(formatRub(BigInt(target.remainingKop))) }]
+      : []),
+  ];
+  const quickValue =
+    amount === target.dueKop && quick.some((q) => q.value === "due")
+      ? "due"
+      : amount === target.remainingKop
+        ? "all"
+        : "none";
+  const shownMethod: PaymentMethod = online ? method : "cash";
   return (
     <View style={{ gap: space.lg }}>
-      <View style={{ gap: space.xxs }}>
-        <AppText variant="heading" role="heading">
-          {target.clientName}
-        </AppText>
-        <AppText variant="small" tone="mute" numeric>
-          {[
-            target.number,
-            A.next(formatRub(BigInt(target.dueKop))),
-            A.left(formatRub(BigInt(target.remainingKop))),
-          ].join(" · ")}
-        </AppText>
-        {here.waitingKop > 0 ? (
-          <AppText variant="small" tone="mute" numeric testID="biz-accept-pending">
-            {B.pendingHere(formatRub(BigInt(here.waitingKop)))}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+        <Initials name={target.clientName} />
+        <View style={{ flex: 1, gap: space.xxs / 2 }}>
+          <AppText variant="heading" role="heading">
+            {target.clientName}
           </AppText>
+          <AppText variant="small" tone="mute">
+            {target.number}
+          </AppText>
+        </View>
+      </View>
+      <Card style={{ flexDirection: "row", flexWrap: "wrap", gap: space.lg }}>
+        <Fact label={B.dueLabel} kop={target.dueKop} testID="biz-accept-due" />
+        <Fact label={B.leftLabel} kop={target.remainingKop} testID="biz-accept-left" />
+        {here.waitingKop > 0 ? (
+          <Note icon={icons.Hourglass} testID="biz-accept-pending">
+            {B.pendingHere(formatRub(BigInt(here.waitingKop)))}
+          </Note>
         ) : null}
         {here.sentKop > 0 ? (
-          <AppText variant="small" tone="mute" numeric testID="biz-accept-sent">
+          <Note icon={icons.CircleCheck} testID="biz-accept-sent">
             {B.sentHere(formatRub(BigInt(here.sentKop)))}
-          </AppText>
+          </Note>
         ) : null}
-      </View>
+      </Card>
       <Input
         label={A.amount}
         value={text}
@@ -247,28 +281,37 @@ function AcceptForm({
         numeric
         {...(fieldError && text !== "" ? { error: fieldError } : {})}
       />
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
-        {target.dueKop > 0 && target.dueKop < target.remainingKop ? (
-          <Chip
-            label={A.quickDue(formatRub(BigInt(target.dueKop)))}
-            selected={amount === target.dueKop}
-            onPress={() => setText(rubInputText(BigInt(target.dueKop)))}
-          />
-        ) : null}
-        {target.remainingKop > 0 ? (
-          <Chip
-            label={A.quickAll(formatRub(BigInt(target.remainingKop)))}
-            selected={amount === target.remainingKop}
-            onPress={() => setText(rubInputText(BigInt(target.remainingKop)))}
-          />
+      {quick.length > 0 ? (
+        <SegmentedControl<"due" | "all" | "none">
+          label={A.amount}
+          sizing="content"
+          items={quick}
+          value={quickValue}
+          onChange={(v) =>
+            setText(rubInputText(BigInt(v === "due" ? target.dueKop : target.remainingKop)))
+          }
+        />
+      ) : null}
+      <View style={{ gap: space.sm }}>
+        <AppText variant="smallStrong">{A.method}</AppText>
+        <SegmentedControl
+          label={A.method}
+          variant="tiles"
+          items={methods.map((m) => ({
+            value: m,
+            label: B.methodShort[m],
+            accessibilityLabel: t.payments.method[m],
+            icon: METHOD_ICON[m],
+          }))}
+          value={shownMethod}
+          onChange={setMethod}
+        />
+        {t.payments.method[shownMethod] !== B.methodShort[shownMethod] ? (
+          <AppText variant="small" tone="mute">
+            {t.payments.method[shownMethod]}
+          </AppText>
         ) : null}
       </View>
-      <SegmentedControl
-        label={A.method}
-        items={methods.map((m) => ({ value: m, label: t.payments.method[m] }))}
-        value={online ? method : "cash"}
-        onChange={setMethod}
-      />
       {!online ? (
         <AppText variant="small" tone="mute">
           {B.offlineMethods}
@@ -299,6 +342,30 @@ function AcceptForm({
       {confirmed ? (
         <Button title={A.fixAmount} variant="soft" onPress={() => setChecking(null)} />
       ) : null}
+    </View>
+  );
+}
+
+/** Число с подписью над ним: «Очередной платёж / 7 100 ₽». */
+function Fact({ label, kop, testID }: { label: string; kop: number; testID: string }) {
+  return (
+    <View style={{ flexGrow: 1, flexBasis: "40%", gap: space.xxs / 2 }}>
+      <AppText variant="label" tone="mute">
+        {label}
+      </AppText>
+      <Money testID={testID} kop={BigInt(kop)} variant="strong" />
+    </View>
+  );
+}
+
+/** Тихая строка со значком: «На этом телефоне уже принято …». */
+function Note({ icon, testID, children }: { icon: LucideIcon; testID: string; children: string }) {
+  return (
+    <View style={{ flexBasis: "100%", flexDirection: "row", gap: space.xs, alignItems: "center" }}>
+      <Icon icon={icon} tone="mute" size={size.iconSmall} />
+      <AppText variant="small" tone="mute" numeric testID={testID} style={{ flex: 1 }}>
+        {children}
+      </AppText>
     </View>
   );
 }

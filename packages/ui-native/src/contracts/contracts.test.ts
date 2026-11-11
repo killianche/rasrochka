@@ -26,9 +26,9 @@ const rel = (file: string) => relative(SRC, file);
 
 describe("помощники контрактов", () => {
   it("находят литералы цвета: hex, rgb/rgba, hsl и имена цветов в стилях", () => {
-    expect(findColorLiterals('const a = "#FFF"; const b = "#0b5e48";')).toEqual([
+    expect(findColorLiterals('const a = "#FFF"; const b = "#1570a8";')).toEqual([
       "#FFF",
-      "#0b5e48",
+      "#1570a8",
     ]);
     expect(findColorLiterals('style={{ color: "rgba(0, 0, 0, 0.4)" }}')).toEqual([
       "rgba(0, 0, 0, 0.4)",

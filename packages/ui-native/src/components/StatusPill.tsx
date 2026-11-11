@@ -175,3 +175,29 @@ export function Pill({
     </View>
   );
 }
+
+/**
+ * Статус в строке списка без пилюли (редизайн 10.11.2026, §2.8): значок и одно
+ * слово цветом тона — «⚠ 40 дн.», «⌛ Ждёт». Пилюли — только на экране
+ * сущности; в строке их было по две-три, и они перестали быть сигналом.
+ * Тот же вид и та же таблица STATUS_LOOK, что у StatusPill.
+ */
+export function StatusText(props: StatusPillProps) {
+  const { label, accessibilityLabel, style } = props;
+  const kind = props.kind ?? "schedule";
+  const look = lookOf(kind, props.status as never);
+  const text = label ?? look.label;
+  return (
+    <View
+      role="img"
+      aria-label={speakable(accessibilityLabel ?? text)}
+      testID={`status-${props.status}`}
+      style={[{ flexDirection: "row", alignItems: "center", gap: space.xxs, flexShrink: 1 }, style]}
+    >
+      <Icon icon={look.glyph} tone={look.icon} size={size.iconSmall} />
+      <AppText variant="smallStrong" tone={look.ink} numeric style={{ flexShrink: 1 }}>
+        {text}
+      </AppText>
+    </View>
+  );
+}

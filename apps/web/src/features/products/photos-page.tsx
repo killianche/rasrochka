@@ -285,14 +285,14 @@ function PhotosFlow() {
             onStartOver={startOver}
           />
         ) : (
-          <section className="flex flex-col gap-lg rounded-lg bg-surface p-xl">
+          <section className="flex flex-col gap-lg card p-xl">
             <div className="flex flex-col gap-xs">
               <h2 className="text-heading">{t.photos.bulk.howTo.title}</h2>
               <p className="text-body text-mute">{t.photos.bulk.howTo.text}</p>
             </div>
             {/* biome-ignore lint/a11y/noStaticElementInteractions: перетаскивание — добавка для мыши; с клавиатуры то же делают кнопки внутри */}
             <div
-              className="flex min-h-photos-drop flex-col items-center justify-center gap-md rounded-md border border-dashed border-outline bg-canvas p-xl text-center"
+              className="flex min-h-photos-drop flex-col items-center justify-center gap-md rounded-md border border-dashed border-hairline bg-surface p-xl text-center"
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
                 e.preventDefault();
@@ -404,7 +404,7 @@ function UploadState({
         ? t.photos.bulk.progress.partial
         : t.common.done;
   return (
-    <section className="flex flex-col gap-lg rounded-lg bg-surface p-xl">
+    <section className="flex flex-col gap-lg card p-xl">
       <h2 className="text-heading" role="status">
         {heading}
       </h2>
@@ -414,7 +414,7 @@ function UploadState({
         {progress.stopped > 0 ? t.photos.bulk.progress.notStarted(progress.stopped) : ""}
       </p>
       <div
-        className="h-sm overflow-hidden rounded-full bg-canvas"
+        className="h-sm overflow-hidden rounded-full bg-surface-2"
         role="progressbar"
         aria-label={t.photos.bulk.progress.label}
         aria-valuemin={0}

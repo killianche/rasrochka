@@ -190,7 +190,7 @@ function Operation({
           if (ready) apply.mutate();
         }}
       >
-        <FormGrid className="rounded-lg bg-surface p-lg sm:p-xl lg:row-span-2">
+        <FormGrid className="card p-lg sm:p-xl lg:row-span-2">
           {screen === "return" ? (
             <ChoiceChips
               legend={O.title.return_full}

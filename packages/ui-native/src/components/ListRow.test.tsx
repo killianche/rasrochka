@@ -1,8 +1,10 @@
+import { colors } from "@rasrochka/tokens";
 import { fireEvent, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Money } from "../rasrochka/Money";
 import { propOf } from "../testing/propsOf";
 import { NB, renderWithTheme } from "../testing/renderWithTheme";
+import { cssRgb as rgb } from "../testing/rgb";
 import { Chip } from "./Chip";
 import { ListRow } from "./ListRow";
 
@@ -63,9 +65,11 @@ describe("ListRow: нажатие", () => {
       initialReduceMotion: true,
     });
     const face = r.getByTestId("list-row-face");
-    expect(getComputedStyle(face).backgroundColor).not.toBe("rgb(226, 226, 231)");
+    expect(getComputedStyle(face).backgroundColor).not.toBe(rgb(colors.light.surfacePressed));
     fireEvent.mouseDown(r.getByRole("button"), { button: 0, buttons: 1 });
-    await waitFor(() => expect(getComputedStyle(face).backgroundColor).toBe("rgb(226, 226, 231)"));
+    await waitFor(() =>
+      expect(getComputedStyle(face).backgroundColor).toBe(rgb(colors.light.surfacePressed)),
+    );
     expect(face.style.transform ?? "").not.toContain("0.97");
     fireEvent.mouseUp(r.getByRole("button"), { button: 0 });
   });

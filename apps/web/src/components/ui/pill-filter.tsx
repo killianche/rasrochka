@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export const PILL_CHIP =
   "flex min-h-touch cursor-pointer items-center gap-xs rounded-full border px-lg text-small-strong has-focus-visible:ring-2 has-focus-visible:ring-brand";
 export const PILL_ON = "border-brand bg-brand-soft text-brand-soft-ink";
-export const PILL_OFF = "border-hairline bg-canvas text-ink hover:bg-surface-pressed";
+export const PILL_OFF = "border-hairline bg-surface text-ink hover:bg-surface-pressed";
 
 export function PillFilter<K extends string>({
   legend,

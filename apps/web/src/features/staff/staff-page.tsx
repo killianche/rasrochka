@@ -27,11 +27,14 @@ import { type RowAction, RowMenu } from "@/components/row-menu";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
+import { Avatar } from "@/components/ui/avatar";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Radio, TextField } from "@/components/ui/field";
 import { UserCheck, UserPlus, UserX, X } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
+import { StatusPill } from "@/components/ui/status-pill";
+import { Tag } from "@/components/ui/tag";
 import { FormAlert } from "@/features/auth/form-alert";
 import { PhoneField } from "@/features/auth/phone-field";
 import { NoAccess } from "@/features/sections/no-access";
@@ -62,50 +65,52 @@ function Staff() {
   // (единственная залитая на экране); в строках сотрудников — одно меню «⋯».
   return (
     <Page title={S.title}>
-      {showForm ? (
-        <InviteForm />
-      ) : staff.data !== undefined ? (
-        <Button className="self-start" onClick={() => setInviting(true)}>
-          <UserPlus className="size-icon-md" aria-hidden="true" />
-          {S.invite.open}
-        </Button>
-      ) : null}
-      {staff.data === undefined ? (
-        staff.isError ? (
-          <ErrorState
-            error={staff.error}
-            onRetry={() => void staff.refetch()}
-            retrying={staff.isFetching}
-          />
+      <div className="flex flex-col gap-xl">
+        {showForm ? (
+          <InviteForm />
+        ) : staff.data !== undefined ? (
+          <Button className="self-start" onClick={() => setInviting(true)}>
+            <UserPlus className="size-icon-md" aria-hidden="true" />
+            {S.invite.open}
+          </Button>
+        ) : null}
+        {staff.data === undefined ? (
+          staff.isError ? (
+            <ErrorState
+              error={staff.error}
+              onRetry={() => void staff.refetch()}
+              retrying={staff.isFetching}
+            />
+          ) : (
+            <PageSkeleton />
+          )
         ) : (
-          <PageSkeleton />
-        )
-      ) : (
-        <>
-          <Section title={S.members}>
-            {staff.data.members.length <= 1 ? (
-              <p className="p-lg text-small text-mute">{S.empty}</p>
-            ) : null}
-            {staff.data.members.map((m) => (
-              <MemberRow key={m.userId} m={m} />
-            ))}
-          </Section>
-          {staff.data.invites.length > 0 ? (
-            <Section title={S.invites}>
-              {staff.data.invites.map((i) => (
-                <InviteRow
-                  key={i.id}
-                  id={i.id}
-                  phone={i.phoneMasked}
-                  role={i.role}
-                  name={i.name}
-                  until={i.expiresAt}
-                />
+          <>
+            <Section title={S.members}>
+              {staff.data.members.length <= 1 ? (
+                <p className="p-lg text-small text-mute">{S.empty}</p>
+              ) : null}
+              {staff.data.members.map((m) => (
+                <MemberRow key={m.userId} m={m} />
               ))}
             </Section>
-          ) : null}
-        </>
-      )}
+            {staff.data.invites.length > 0 ? (
+              <Section title={S.invites}>
+                {staff.data.invites.map((i) => (
+                  <InviteRow
+                    key={i.id}
+                    id={i.id}
+                    phone={i.phoneMasked}
+                    role={i.role}
+                    name={i.name}
+                    until={i.expiresAt}
+                  />
+                ))}
+              </Section>
+            ) : null}
+          </>
+        )}
+      </div>
     </Page>
   );
 }
@@ -117,7 +122,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <h2 id={id} className="text-heading">
         {title}
       </h2>
-      <ul className="flex flex-col overflow-hidden rounded-lg bg-surface">{children}</ul>
+      <ul className="card list-rows flex flex-col overflow-hidden">{children}</ul>
     </section>
   );
 }
@@ -150,10 +155,7 @@ function InviteForm() {
   });
   const sentTo = phone.length === 10 ? S.phoneMask(toE164(phone)) : "";
   return (
-    <section
-      aria-labelledby={`${id}-t`}
-      className="flex flex-col gap-lg rounded-lg bg-surface p-xl"
-    >
+    <section aria-labelledby={`${id}-t`} className="flex flex-col gap-lg card p-xl">
       <h2 id={`${id}-t`} className="text-heading">
         {S.invite.title}
       </h2>
@@ -229,7 +231,7 @@ function RoleChoice({
           key={r}
           className={cn(
             "flex min-h-touch cursor-pointer items-start gap-md rounded-md border p-lg has-focus-visible:ring-2 has-focus-visible:ring-brand",
-            value === r ? "border-brand bg-brand-soft" : "border-outline bg-canvas",
+            value === r ? "border-brand bg-brand-soft" : "border-hairline bg-surface",
           )}
         >
           <Radio
@@ -275,21 +277,20 @@ function MemberRow({ m }: { m: StaffMember }) {
       ]
     : [];
   return (
-    <li className="flex items-center gap-md border-b border-hairline px-lg py-md last:border-b-0">
+    // Редизайн 10.11.2026 (§5.1 «Сотрудники»): аватар, имя, роль — бейджем; телефон и
+    // пометки — тихой строкой без цепочки «a · b · c».
+    <li className="relative flex min-h-row-lg items-center gap-md px-lg py-md">
+      <Avatar name={name} tone={m.isMe ? "good" : "neutral"} />
       <div className="flex min-w-0 flex-1 flex-col gap-xxs">
-        <span className="text-body-strong">
-          {name}
-          {m.isMe ? <span className="text-small text-mute"> · {S.me}</span> : null}
+        <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs">
+          <span className="text-body-strong wrap-break-word">{name}</span>
+          <Tag tone={m.role === "owner" ? "brand" : "mute"}>{t.domain.role[m.role]}</Tag>
+          {m.isMe ? <span className="text-small text-mute">{S.me}</span> : null}
         </span>
-        <span className="text-small text-mute tabular">
-          {[
-            t.domain.role[m.role],
-            m.role === "owner" && !m.isMe ? S.ownerFixed : null,
-            m.phoneMasked,
-            m.status === "active" ? null : S.status[m.status],
-          ]
-            .filter(Boolean)
-            .join(" · ")}
+        <span className="flex flex-wrap gap-x-md text-small text-mute tabular">
+          {m.phoneMasked ? <span>{m.phoneMasked}</span> : null}
+          {m.role === "owner" && !m.isMe ? <span>{S.ownerFixed}</span> : null}
+          {m.status === "active" ? null : <span>{S.status[m.status]}</span>}
         </span>
       </div>
       <RowMenu who={name} actions={menu} />
@@ -382,13 +383,16 @@ function InviteRow({
   });
   const who = name ?? phone;
   return (
-    <li className="flex items-center gap-md border-b border-hairline px-lg py-md last:border-b-0">
+    <li className="relative flex min-h-row-lg items-center gap-md px-lg py-md">
+      <Avatar name={who} />
       <div className="flex min-w-0 flex-1 flex-col gap-xxs">
-        <span className="text-body-strong">{who}</span>
-        <span className="text-small text-mute tabular">
-          {[name ? phone : null, t.domain.role[role], S.until(formatDayMonth(until))]
-            .filter(Boolean)
-            .join(" · ")}
+        <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs">
+          <span className="text-body-strong wrap-break-word">{who}</span>
+          <Tag tone="mute">{t.domain.role[role]}</Tag>
+        </span>
+        <span className="flex flex-wrap items-center gap-x-md gap-y-xxs text-small text-mute tabular">
+          {name ? <span>{phone}</span> : null}
+          <StatusPill kind="org" status="pending" label={S.until(formatDayMonth(until))} />
         </span>
         {revoke.error ? <FormAlert>{errorText(revoke.error)}</FormAlert> : null}
       </div>

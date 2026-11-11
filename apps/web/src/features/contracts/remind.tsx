@@ -144,7 +144,7 @@ function ReminderBody({
   return (
     <div className="flex flex-col gap-lg">
       <p className="text-small text-mute">{R.hint}</p>
-      <p className="whitespace-pre-wrap rounded-md bg-surface p-lg text-body">{reminder.text}</p>
+      <p className="whitespace-pre-wrap rounded-md bg-surface-2 p-lg text-body">{reminder.text}</p>
       {copied ? (
         <p className="text-small text-brand-soft-ink" role="status">
           {R.copied}

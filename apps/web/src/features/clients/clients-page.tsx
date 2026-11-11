@@ -8,25 +8,27 @@
 // остальное — общий «Показать все · N» (дозагружает страницы сервера).
 import { formatRub } from "@rasrochka/core";
 import { businessToday, LISTS } from "@rasrochka/rules";
-import { formatDayMonthShort, formatPhoneE164, t } from "@rasrochka/texts";
+import { formatDayMonthShort, t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { useCan } from "@/access/can";
 import { type ClientLetterFilter, type ClientListItem, clientsQueryOptions } from "@/api/adapter";
-import { ClientMark, LetterDot } from "@/components/client-mark";
+import { LetterDot } from "@/components/client-mark";
 import { Page } from "@/components/page";
 import { ShowMoreButton, useShowMore } from "@/components/show-more";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
+import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox, SearchInput } from "@/components/ui/field";
-import { ArrowDownWideNarrow, ChevronRight, Plus, Users } from "@/components/ui/icons";
+import { IconButton } from "@/components/ui/icon-button";
+import { ArrowDownWideNarrow, Plus, SlidersHorizontal, Users } from "@/components/ui/icons";
+import { Fact, List, ListRow } from "@/components/ui/list-row";
 import { PILL_CHIP, PILL_OFF, PillFilter } from "@/components/ui/pill-filter";
-import { StatusPill } from "@/components/ui/status-pill";
 import { cn } from "@/lib/utils";
-import { fullName, initials } from "./client-form";
+import { fullName } from "./client-form";
 
 export function ClientsPage() {
   const canCreate = useCan("clients.create");
@@ -38,6 +40,7 @@ export function ClientsPage() {
   }, [text]);
   const [letter, setLetter] = useState<ClientLetterFilter | undefined>(undefined);
   const [hardFirst, setHardFirst] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const clients = useInfiniteQuery(
     clientsQueryOptions(q, { letter, sort: hardFirst ? "letter" : undefined }),
   );
@@ -54,21 +57,42 @@ export function ClientsPage() {
     </Link>
   ) : null;
 
+  const hasLetters = Boolean(letters && letters.A + letters.B + letters.V + letters.N > 0);
+  const filtersShown = filtersOpen || letter !== undefined || hardFirst;
+
+  // Редизайн 10.11.2026 (§5.1 «Клиенты»): «+ Добавить» — в шапке; фильтры по букве и
+  // «Сначала трудные» — за кнопкой в поле поиска; в строке — аватар с буквой, один
+  // факт (просрочка или следующий платёж) и остаток справа; телефон — в карточке.
   return (
-    <Page title={t.sections.clients.title}>
+    <Page
+      title={t.sections.clients.title}
+      // Клиентов нет совсем — кнопка одна, в пустом состоянии с картинкой.
+      action={items !== undefined && items.length === 0 && !q && !letter ? null : add}
+    >
       <div className="flex flex-col gap-lg">
-        <div className="flex flex-wrap items-center gap-md">
-          <SearchInput
-            className="min-w-0 basis-full sm:basis-0 sm:flex-1"
-            aria-label={t.clients.list.searchLabel}
-            placeholder={t.clients.list.searchPlaceholder}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-          {/* Клиентов нет совсем — кнопка одна, в пустом состоянии с картинкой. */}
-          {items !== undefined && items.length === 0 && !q && !letter ? null : add}
-        </div>
-        {letters && letters.A + letters.B + letters.V + letters.N > 0 ? (
+        <SearchInput
+          className="min-w-0 rounded-full border-hairline pr-xs shadow-card"
+          aria-label={t.clients.list.searchLabel}
+          placeholder={t.clients.list.searchPlaceholder}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          {...(hasLetters
+            ? {
+                suffix: (
+                  <IconButton
+                    tone={filtersShown ? "brand" : "soft"}
+                    label={t.clientMark.filter.legend}
+                    aria-expanded={filtersShown}
+                    onClick={() => setFiltersOpen((v) => !v)}
+                    className="size-touch"
+                  >
+                    <SlidersHorizontal aria-hidden="true" />
+                  </IconButton>
+                ),
+              }
+            : {})}
+        />
+        {letters && hasLetters && filtersShown ? (
           <LetterFilter
             counts={letters}
             value={letter}
@@ -97,14 +121,14 @@ export function ClientsPage() {
           </StateCard>
         ) : (
           <>
-            <p className="text-small text-mute" aria-live="polite">
+            <p className="px-lg text-small text-mute" aria-live="polite">
               {t.clients.list.total(total)}
             </p>
-            <ul id={listId} className="flex flex-col overflow-hidden rounded-lg bg-surface">
-              {more.visible.map((c) => (
-                <ClientRow key={c.id} c={c} />
+            <List id={listId}>
+              {more.visible.map((c, i) => (
+                <ClientRow key={c.id} c={c} step={Math.min(i, 8)} />
               ))}
-            </ul>
+            </List>
             {total > LISTS.clientsPreview ? (
               <ShowMoreButton
                 open={more.open}
@@ -138,67 +162,40 @@ export function ClientsPage() {
 }
 
 /**
- * Строка клиента: инициалы, имя и буква, телефон тихо; справа — долг в этом
- * магазине: просрочка пилюлей, иначе остаток и дата следующего платежа.
+ * Строка клиента: аватар с буквой (полное слово — подсказкой и для диктора),
+ * имя, один факт — просрочка или следующий платёж; остаток в этом магазине справа.
  */
-function ClientRow({ c }: { c: ClientListItem }) {
+function ClientRow({ c, step }: { c: ClientListItem; step: number }) {
   const L = t.clients.list;
   const d = c.debt;
   return (
-    <li className="relative flex min-h-row items-center gap-md border-b border-hairline px-lg py-md last:border-b-0 has-[a:hover]:bg-surface-pressed">
-      <span
-        className="grid size-touch shrink-0 place-items-center rounded-full bg-brand-soft text-small-strong text-brand-soft-ink"
-        aria-hidden="true"
-      >
-        {initials(c)}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-xxs">
-        {/* Метка словами длиннее буквы — переносится под имя, имя не сжимается. */}
-        <span className="flex min-w-0 flex-wrap items-center gap-x-sm gap-y-xxs">
-          {/* Ссылка растянута на всю строку (after), метка — над ней (z-10). */}
-          <Link
-            to="/clients/$personId"
-            params={{ personId: c.id }}
-            // Имя целиком, в две строки на узком экране — не «Матиева Х…» (снимки цикла 12).
-            className="line-clamp-2 min-w-0 text-body-strong after:absolute after:inset-0 after:content-['']"
-          >
-            {fullName(c)}
-          </Link>
-          <ClientMark mark={c.mark} size="sm" className="z-10" />
-        </span>
-        {c.phone ? (
-          <span className="whitespace-nowrap text-small text-mute tabular">
-            {formatPhoneE164(c.phone)}
-          </span>
-        ) : null}
-      </span>
-      <span className="flex shrink-0 flex-col items-end gap-xxs text-right">
-        {d.overdueKop > 0 ? (
-          <>
-            <StatusPill
-              kind="installment"
-              status="overdue"
-              label={L.overdue(formatRub(BigInt(d.overdueKop)))}
-            />
-            <span className="text-caption text-mute tabular">
-              {L.debtLabel(formatRub(BigInt(d.remainingKop)))}
-            </span>
-          </>
+    <ListRow
+      step={step}
+      link={{ to: "/clients/$personId", params: { personId: c.id } }}
+      leading={<Avatar name={fullName(c)} mark={c.mark} />}
+      title={fullName(c)}
+      fact={
+        d.overdueKop > 0 ? (
+          <Fact tone="danger">{L.overdue(formatRub(BigInt(d.overdueKop)))}</Fact>
         ) : d.remainingKop > 0 ? (
-          <>
-            <span className="text-body-strong tabular">{formatRub(BigInt(d.remainingKop))}</span>
-            {d.next && d.next.date >= businessToday() ? (
-              <span className="text-caption text-mute tabular">
-                {L.next(formatDayMonthShort(d.next.date))}
-              </span>
-            ) : null}
-          </>
+          d.next && d.next.date >= businessToday() ? (
+            <Fact>{L.next(formatDayMonthShort(d.next.date))}</Fact>
+          ) : null
         ) : (
-          <span className="text-small text-mute">{L.noDebt}</span>
-        )}
-      </span>
-      <ChevronRight className="size-icon-md shrink-0 text-mute" aria-hidden="true" />
-    </li>
+          <Fact>{L.noDebt}</Fact>
+        )
+      }
+      {...(d.remainingKop > 0
+        ? {
+            amount: (
+              <>
+                <span className="sr-only">{L.debtLabel(formatRub(BigInt(d.remainingKop)))}</span>
+                <span aria-hidden="true">{formatRub(BigInt(d.remainingKop))}</span>
+              </>
+            ),
+          }
+        : {})}
+    />
   );
 }
 

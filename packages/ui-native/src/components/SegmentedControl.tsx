@@ -1,16 +1,28 @@
-// SegmentedControl — выбор одного из 2–4 вариантов (09 §4): сегменты-пилюли
-// на surface, выбранный — brand-soft с краем 2 px brand. При крупном шрифте
+// SegmentedControl — выбор одного из 2–4 вариантов (редизайн 10.11.2026, §4):
+// дорожка surface2, выбранный сегмент — белая «таблетка» с тенью (в тёмной —
+// край), у сегмента может быть счётчик («Просрочка 5»). При крупном шрифте
 // сегменты переносятся по два в ряд, а не сжимают подписи в столбик букв.
+//
+// `variant="tiles"` — плитки с иконкой (способ оплаты: «Наличные», «Перевод»,
+// «Терминал»): по две в ряд, выбранная — brand-soft с краем 2 px brand.
 
 import { radius, size, space } from "@rasrochka/tokens";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import { PressableScale } from "../motion/PressableScale";
+import { useDepth } from "../theme/depth";
 import { useLargeTextLayout, useTheme } from "../theme/ThemeProvider";
 import { AppText } from "./AppText";
+import { Icon } from "./Icon";
+import type { LucideIcon } from "./icons";
 
 export interface SegmentItem<T extends string> {
   value: T;
   label: string;
+  /** Полная подпись для диктора, если на сегменте — короткое слово. */
+  accessibilityLabel?: string;
+  icon?: LucideIcon;
+  /** Счётчик на сегменте: «Все 20 / Просрочка 5». */
+  count?: number;
 }
 
 export interface SegmentedControlProps<T extends string> {
@@ -21,6 +33,7 @@ export interface SegmentedControlProps<T extends string> {
   label: string;
   /** `equal` — сегменты одной ширины (срок, тариф); `content` — по длине подписи. */
   sizing?: "equal" | "content";
+  variant?: "segments" | "tiles";
   style?: StyleProp<ViewStyle>;
 }
 
@@ -30,16 +43,76 @@ export function SegmentedControl<T extends string>({
   onChange,
   label,
   sizing = "equal",
+  variant = "segments",
   style,
 }: SegmentedControlProps<T>) {
   const { colors } = useTheme();
-  const wrap = useLargeTextLayout() && items.length > 2;
+  const raised = useDepth("raised");
+  const large = useLargeTextLayout();
+  if (variant === "tiles") {
+    return (
+      <View
+        role="radiogroup"
+        aria-label={label}
+        style={[{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }, style]}
+      >
+        {items.map((item) => {
+          const selected = item.value === value;
+          return (
+            <PressableScale
+              key={item.value}
+              role="radio"
+              aria-label={item.accessibilityLabel ?? item.label}
+              aria-checked={selected}
+              onPress={() => onChange(item.value)}
+              style={{ flexGrow: 1, flexBasis: large ? "100%" : "40%" }}
+              faceStyle={(pressed) => [
+                {
+                  minHeight: size.input + space.xl,
+                  padding: space.md,
+                  gap: space.sm,
+                  borderRadius: radius.lg,
+                  borderCurve: "continuous",
+                  borderWidth: size.selectedEdge,
+                  borderColor: selected ? colors.brand : "transparent",
+                  backgroundColor: selected
+                    ? colors.brandSoft
+                    : pressed
+                      ? colors.surfacePressed
+                      : colors.surface,
+                },
+                selected ? null : raised,
+              ]}
+            >
+              {item.icon ? (
+                <Icon icon={item.icon} color={selected ? colors.brandSoftInk : colors.ink} />
+              ) : null}
+              <AppText variant="smallStrong" tone={selected ? "brandSoftInk" : "ink"}>
+                {item.label}
+              </AppText>
+            </PressableScale>
+          );
+        })}
+      </View>
+    );
+  }
 
+  const wrap = large && items.length > 2;
   return (
     <View
       role="radiogroup"
       aria-label={label}
-      style={[{ flexDirection: "row", flexWrap: wrap ? "wrap" : "nowrap", gap: space.sm }, style]}
+      style={[
+        {
+          flexDirection: "row",
+          flexWrap: wrap ? "wrap" : "nowrap",
+          gap: space.xxs,
+          padding: space.xxs,
+          borderRadius: wrap ? radius.lg : radius.full,
+          backgroundColor: colors.surface2,
+        },
+        style,
+      ]}
     >
       {items.map((item) => {
         const selected = item.value === value;
@@ -47,7 +120,7 @@ export function SegmentedControl<T extends string>({
           <PressableScale
             key={item.value}
             role="radio"
-            aria-label={item.label}
+            aria-label={item.accessibilityLabel ?? item.label}
             aria-checked={selected}
             onPress={() => onChange(item.value)}
             style={
@@ -57,25 +130,52 @@ export function SegmentedControl<T extends string>({
                   ? { flexGrow: 1, flexShrink: 1, flexBasis: "auto" }
                   : { flex: 1 }
             }
-            faceStyle={(pressed) => ({
-              minHeight: size.touch,
-              paddingHorizontal: space.sm,
-              paddingVertical: space.xs,
-              borderRadius: radius.full,
-              alignItems: "center",
-              justifyContent: "center",
-              borderWidth: size.selectedEdge,
-              borderColor: selected ? colors.brand : "transparent",
-              backgroundColor: selected
-                ? colors.brandSoft
-                : pressed
-                  ? colors.surfacePressed
-                  : colors.surface,
-            })}
+            faceStyle={(pressed) => [
+              {
+                minHeight: size.touch,
+                paddingHorizontal: space.sm,
+                paddingVertical: space.xs,
+                borderRadius: radius.full,
+                flexDirection: "row",
+                gap: space.xs,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: selected
+                  ? colors.surface
+                  : pressed
+                    ? colors.surfacePressed
+                    : "transparent",
+              },
+              selected ? raised : null,
+            ]}
           >
-            <AppText variant="smallStrong" tone={selected ? "brandSoftInk" : "ink"} align="center">
+            {item.icon ? (
+              <Icon
+                icon={item.icon}
+                size={size.iconSmall}
+                color={selected ? colors.ink : colors.mute}
+              />
+            ) : null}
+            <AppText variant="smallStrong" tone={selected ? "ink" : "mute"} align="center">
               {item.label}
             </AppText>
+            {item.count === undefined ? null : (
+              <View
+                style={{
+                  minWidth: size.iconMedium,
+                  height: size.iconMedium,
+                  paddingHorizontal: space.xxs,
+                  borderRadius: radius.full,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: selected ? colors.surface2 : colors.surface,
+                }}
+              >
+                <AppText variant="caption" tone="mute" numeric allowFontScaling={false}>
+                  {String(item.count)}
+                </AppText>
+              </View>
+            )}
           </PressableScale>
         );
       })}

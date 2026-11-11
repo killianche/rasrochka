@@ -40,7 +40,7 @@ export function DevUiPage() {
       </div>
 
       <Block title="Главная сумма">
-        <div className="rounded-lg bg-surface p-lg">
+        <div className="card p-lg">
           <MoneyHero
             label="К оплате сейчас"
             kop={kop}
@@ -123,7 +123,7 @@ export function DevUiPage() {
       </Block>
 
       <Block title="Экран успеха">
-        <div className="rounded-lg bg-surface">
+        <div className="card">
           <SuccessScreen
             art="receipt"
             title="Платёж принят"

@@ -68,7 +68,7 @@ export function FirstSteps({ setup }: { setup: Today["setup"] }) {
   if (steps.length === 0) return null;
   const left = steps.filter((s) => !s.done && !s.optional).length;
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-md rounded-lg bg-surface p-xl">
+    <section aria-labelledby={id} className="flex flex-col gap-md card p-xl">
       <div className="flex flex-col gap-xxs">
         <h2 id={id} className="text-heading">
           {S.title}

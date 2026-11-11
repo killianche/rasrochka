@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Details } from "@/components/ui/details";
 import { DateInput } from "@/components/ui/field";
 import { ChevronLeft, ChevronRight, Wallet } from "@/components/ui/icons";
+import { HeroFact, MoneyHero } from "@/components/ui/money-hero";
 import { CashExportButton } from "./cash-export";
 
 const K = t.cash;
@@ -42,7 +43,7 @@ export function CashPage() {
     void navigate({ to: sectionById("cash").path as string, search: { date } as never });
 
   return (
-    <Page title={data ? K.heading(formatDayMonth(data.date)) : K.title}>
+    <Page title={K.short}>
       {data === undefined ? (
         cash.isError ? (
           <ErrorState
@@ -68,22 +69,36 @@ export function CashPage() {
           ) : (
             <div className="grid grid-cols-1 gap-xl lg:grid-cols-2 lg:items-start">
               {/* А-9 цикла 12: сумма дня — один раз крупно, под ней — сколько платежей. */}
-              <section
-                aria-label={K.total}
-                className="flex flex-col gap-md rounded-lg bg-surface p-xl"
-              >
-                <div className="flex flex-col gap-xxs">
-                  <h2 className="text-small-strong text-mute">{K.total}</h2>
-                  <p className="text-display tabular">{formatRub(BigInt(data.netKop))}</p>
-                  <p className="text-body text-mute tabular">
-                    {data.reversedCount > 0
-                      ? K.accepted(K.payments(data.count), formatRub(BigInt(data.totalKop)))
-                      : K.countLine(K.payments(data.count))}
-                  </p>
-                </div>
+              {/* Редизайн 10.11.2026 (§5.1 «Касса»): итог дня — герой на материальной
+                  карточке, способы и сотрудники — полосками в своих карточках. */}
+              <section aria-label={K.total} className="flex flex-col gap-xl">
+                <MoneyHero
+                  label={K.total}
+                  kop={BigInt(data.netKop)}
+                  sub={K.countLine(K.payments(data.count))}
+                  {...(data.reversedCount > 0
+                    ? {
+                        // Итог = принято − сторно: оба числа рядом, под разделителем.
+                        footer: (
+                          <dl className="grid grid-cols-2 gap-md">
+                            <HeroFact
+                              label={K.acceptedLabel}
+                              amount={formatRub(BigInt(data.totalKop))}
+                              date={null}
+                            />
+                            <HeroFact
+                              label={K.reversedLabel}
+                              amount={formatRub(BigInt(data.reversedKop))}
+                              date={K.payments(data.reversedCount)}
+                            />
+                          </dl>
+                        ),
+                      }
+                    : {})}
+                />
                 {data.byMethod.length > 0 ? (
-                  <div className="flex flex-col gap-sm">
-                    <h3 className="text-body-strong">{K.byMethod}</h3>
+                  <div className="card flex flex-col gap-md p-lg">
+                    <h2 className="text-heading">{K.byMethod}</h2>
                     <StaffBars
                       label={t.visual.methodBars}
                       rows={data.byMethod.map((m) => ({
@@ -98,7 +113,7 @@ export function CashPage() {
               </section>
               <div className="flex flex-col gap-xl">
                 {data.byStaff.length > 0 ? (
-                  <section className="flex flex-col gap-md rounded-lg bg-surface p-xl">
+                  <section className="flex flex-col gap-md card p-lg">
                     <h2 className="text-heading">{K.byStaff}</h2>
                     <StaffBars rows={data.byStaff} />
                   </section>
@@ -110,25 +125,31 @@ export function CashPage() {
                       data.reversedCount,
                       formatRub(BigInt(data.reversedKop)),
                     )}
-                    hint={K.reversalsHint}
                   >
-                    <ul className="flex flex-col px-lg pb-md">
+                    <ul className="flex flex-col">
                       {data.reversals.map((r) => (
                         <li
                           key={r.paymentId}
                           className="flex flex-col gap-xxs border-b border-hairline py-md last:border-b-0"
                         >
-                          <Link
-                            to="/contracts/$contractId"
-                            params={{ contractId: r.contractId }}
-                            className="text-body-strong tabular underline-offset-4 hover:underline"
-                          >
-                            {K.reversalLine(
-                              r.number,
-                              formatRub(BigInt(r.amountKop)),
-                              formatTime(new Date(r.at)),
-                            )}
-                          </Link>
+                          {/* Номер — без табличных цифр (у Inter они раздвигают дефис), сумма и время — справа. */}
+                          <span className="flex flex-wrap items-baseline justify-between gap-x-md">
+                            <Link
+                              to="/contracts/$contractId"
+                              params={{ contractId: r.contractId }}
+                              className="text-body-strong underline-offset-4 hover:underline"
+                            >
+                              {r.number}
+                            </Link>
+                            <span className="flex items-baseline gap-sm tabular">
+                              <span className="text-body-strong">
+                                {formatRub(BigInt(r.amountKop))}
+                              </span>
+                              <span className="text-small text-mute">
+                                {formatTime(new Date(r.at))}
+                              </span>
+                            </span>
+                          </span>
                           <span className="text-small text-mute">
                             {[
                               r.reasonCode

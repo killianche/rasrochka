@@ -217,16 +217,21 @@ describe("«Рассрочки»", () => {
     );
     renderScreen(<Home />);
     expect(await screen.findByText(t.buyer.home.dueNow)).toBeTruthy();
-    // Цикл 12: главное — сумма к оплате с пилюлей просрочки; предупреждение не
-    // пропало, а стало одной строкой под суммой; «Осталось всего» — тихо.
-    expect(screen.getByText(t.buyer.overdue.pill(t.buyer.overdue.days(3)))).toBeTruthy();
-    expect(screen.getByText(t.buyer.overdue.calmLine)).toBeTruthy();
+    // Редизайн 10.11.2026: главное — сумма к оплате на герое с чипом дней
+    // (диктору — «Просрочка · 3 дня»); спокойная строка «Сумма не вырастет»;
+    // «Осталось всего» — в подвале героя.
+    expect(screen.getByText(t.buyer.overdue.days(3))).toBeTruthy();
+    expect(screen.getByText(t.buyer.home.notGrow)).toBeTruthy();
     expect(screen.getByText(/^Осталось всего 35\s?368/)).toBeTruthy();
     expect(screen.queryByText(t.buyer.home.next)).toBeNull();
-    // Одна кнопка — открыть договор; ни «Как оплатить», ни «трудно платить» (D-097).
-    expect(screen.getAllByRole("button", { name: t.buyer.home.openContract })).toHaveLength(1);
+    // Одно действие — герой целиком открывает договор; ни «Как оплатить», ни «трудно платить» (D-097).
+    const hero = screen.getAllByRole("button", { name: /^К оплате сейчас/ });
+    expect(hero).toHaveLength(1);
+    expect(hero[0]?.getAttribute("aria-label")).toContain(
+      t.buyer.overdue.pill(t.buyer.overdue.days(3)),
+    );
     expect(screen.queryByRole("button", { name: /Как оплатить|трудно платить/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: t.buyer.home.openContract }));
+    fireEvent.click(hero[0] as HTMLElement);
     expect(router.push).toHaveBeenCalledWith("/contract/c1");
   });
 
@@ -311,6 +316,52 @@ describe("договор", () => {
     expect(r.container.textContent?.replace(/\s/g, " ")).toContain(
       "Оплачено 7 100 ₽ из 41 356,89 ₽",
     );
+  });
+
+  it("герой (10.11.2026): «Осталось» крупно, «Следующий платёж» и «Последний платёж» с суммой и датой", async () => {
+    params = { id: "c1" };
+    const { default: Contract } = await import("../app/contract/[id]/index");
+    sdk.getMyContract.mockReturnValue(
+      ok({
+        ...card,
+        schedule: [
+          card.schedule[0],
+          { ...card.schedule[1], dueDate: "2099-12-05", paidKop: 210_000 },
+        ],
+        payments: [
+          ...card.payments,
+          {
+            ...card.payments[0],
+            id: "p2",
+            amountKop: 710_000,
+            paidOn: "2026-11-05",
+            status: "confirmed",
+            reversalCode: null,
+            reversedAt: null,
+          },
+        ],
+      }),
+    );
+    const r = renderScreen(<Contract />);
+    expect(await screen.findByText(t.contracts.card.heroNext)).toBeTruthy();
+    expect(screen.getByText(t.contracts.card.heroLast)).toBeTruthy();
+    expect(screen.getByText(t.buyer.home.remaining)).toBeTruthy();
+    const text = r.container.textContent?.replace(/\s/g, " ") ?? "";
+    // Следующий — остаток строки графика (7 100 − 2 100), последний — принятый, не отменённый.
+    expect(text).toContain("5 000 ₽");
+    expect(text).toContain("5 декабря 2099 г.");
+    expect(text).toContain("5 ноября");
+    expect(text).not.toContain(t.contracts.card.heroNoPayments);
+    // Легенды кружков нет: ни ленты, ни подписей точек.
+    expect(screen.queryByRole("img", { name: /оплачен.*впереди|впереди/i })).toBeNull();
+  });
+
+  it("платежей ещё не было — «ещё не было» под «Последний платёж»", async () => {
+    params = { id: "c1" };
+    const { default: Contract } = await import("../app/contract/[id]/index");
+    sdk.getMyContract.mockReturnValue(ok(card));
+    renderScreen(<Contract />);
+    expect(await screen.findByText(t.contracts.card.heroNoPayments)).toBeTruthy();
   });
 
   it("отменённый договор: ни «Осталось», ни «Оплачено 0 ₽ из …»", async () => {

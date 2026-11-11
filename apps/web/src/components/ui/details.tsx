@@ -31,7 +31,7 @@ export function Details({
   }, [openWhen]);
   const id = useId();
   return (
-    <div className={cn("rounded-lg bg-surface", className)}>
+    <div className={cn("card", className)}>
       <button
         type="button"
         aria-expanded={open}

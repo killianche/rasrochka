@@ -41,7 +41,7 @@ export function Chips({
             className={`flex min-h-touch cursor-pointer flex-col items-center justify-center rounded-lg border px-lg py-xs text-center has-focus-visible:ring-2 has-focus-visible:ring-brand ${
               value === item.key
                 ? "border-brand bg-brand-soft text-brand-soft-ink"
-                : "border-outline bg-canvas text-ink hover:bg-surface-pressed"
+                : "border-hairline bg-surface text-ink hover:bg-surface-pressed"
             }`}
           >
             <Radio
@@ -151,7 +151,7 @@ export function ProductPicker({
   );
   if (product) {
     return (
-      <div className="flex items-center gap-md rounded-md bg-canvas px-lg py-sm">
+      <div className="flex items-center gap-md rounded-md bg-surface-2 px-lg py-sm">
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-body-strong">{product.title}</span>
           <span className="text-small text-mute tabular">

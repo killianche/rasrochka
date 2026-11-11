@@ -173,7 +173,7 @@ function ProductView({ product }: { product: ProductDto }) {
                   <img
                     src={fileUrl(index === 0 ? photo.url : photo.thumbUrl)}
                     alt={index === 0 ? product.title : ""}
-                    className={`rounded-lg bg-surface object-contain ${index === 0 ? "size-product-photo-main" : "size-product-photo-thumb"}`}
+                    className={`card object-contain ${index === 0 ? "size-product-photo-main" : "size-product-photo-thumb"}`}
                   />
                 </li>
               ))}
@@ -475,7 +475,7 @@ function ProductEditor({
                     className={`flex h-touch cursor-pointer items-center rounded-full border px-lg text-small-strong has-focus-visible:ring-2 has-focus-visible:ring-brand has-disabled:cursor-default ${
                       draft.stockStatus === value
                         ? "border-brand bg-brand-soft text-brand-soft-ink"
-                        : "border-outline bg-canvas text-ink hover:bg-surface-pressed"
+                        : "border-hairline bg-surface text-ink hover:bg-surface-pressed"
                     }`}
                   >
                     <Radio
@@ -585,7 +585,7 @@ function ProductEditor({
 
 function Card({ title, text, children }: { title: string; text?: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-lg rounded-lg bg-surface p-xl">
+    <section className="flex flex-col gap-lg card p-xl">
       <div className="flex flex-col gap-xxs">
         <h2 className="text-heading">{title}</h2>
         {text ? <p className="text-small text-mute">{text}</p> : null}
@@ -820,19 +820,19 @@ function Photos({
             const n = position + 1;
             return (
               <li key={tile.key} className="flex flex-col gap-xs">
-                <div className="relative aspect-square overflow-hidden rounded-md bg-canvas">
+                <div className="relative aspect-square overflow-hidden rounded-md bg-surface-2">
                   <img
                     src={tile.src}
                     alt={t.products.editorPhotos.alt(n)}
                     className="size-full object-cover"
                   />
                   {position === 0 ? (
-                    <span className="absolute top-xs left-xs rounded-full bg-canvas px-sm py-xxs text-caption">
+                    <span className="absolute top-xs left-xs rounded-full bg-surface px-sm py-xxs text-caption">
                       {t.products.editorPhotos.main}
                     </span>
                   ) : null}
                   {tile.kind === "queued" && product ? (
-                    <span className="absolute right-xs bottom-xs left-xs rounded-full bg-canvas px-sm py-xxs text-center text-caption">
+                    <span className="absolute right-xs bottom-xs left-xs rounded-full bg-surface-2 px-sm py-xxs text-center text-caption">
                       {t.products.editorPhotos.notUploaded}
                     </span>
                   ) : null}
@@ -892,7 +892,7 @@ function Photos({
       ) : null}
       {readOnly ? null : count < PRODUCTS.photosPerProduct ? (
         <label
-          className="flex min-h-product-photo-drop cursor-pointer flex-col items-center justify-center gap-sm rounded-md border border-dashed border-outline bg-canvas p-lg text-center hover:bg-surface-pressed has-focus-visible:ring-2 has-focus-visible:ring-brand"
+          className="flex min-h-product-photo-drop cursor-pointer flex-col items-center justify-center gap-sm rounded-md border border-dashed border-hairline bg-surface p-lg text-center hover:bg-surface-pressed has-focus-visible:ring-2 has-focus-visible:ring-brand"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
@@ -991,7 +991,7 @@ function MiniCalculator({
                 className={`flex h-touch cursor-pointer items-center rounded-full border px-md text-small-strong has-focus-visible:ring-2 has-focus-visible:ring-brand ${
                   item.id === tariff.id
                     ? "border-brand bg-brand-soft text-brand-soft-ink"
-                    : "border-outline bg-canvas"
+                    : "border-hairline bg-surface"
                 }`}
               >
                 <Radio
@@ -1052,7 +1052,7 @@ function MiniCalculator({
   return (
     <aside
       aria-label={t.domain.installment.monthly}
-      className="flex flex-col gap-md rounded-lg bg-surface p-xl lg:sticky lg:top-xl"
+      className="flex flex-col gap-md card p-xl lg:sticky lg:top-xl"
     >
       <h2 className="text-heading">{t.domain.installment.monthly}</h2>
       {priceKop !== null ? (

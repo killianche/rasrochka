@@ -10,12 +10,12 @@
 //  2. Клавиатура в тёмной теме тёмная (`keyboardAppearance`).
 //  3. Высота — minHeight: при крупном шрифте поле растёт, а не режет текст;
 //     ширина — minWidth 0: в узком ряду поле сжимается, а не вылезает за экран.
-//  4. Заливка всегда canvas, и внутри карточки surface тоже (09 §4): так край
-//     field-edge читается ≥ 3:1.
+//  4. Заливка — fieldColors.fill (surface, редизайн 10.11.2026): белое поле и на
+//     холсте, и в белой карточке; край field-edge читается ≥ 3:1.
 //  5. Подсказка и ошибка связаны с полем: это его accessibilityHint (суммы
 //     словами), а появившуюся ошибку читалка объявляет сразу.
 
-import { field, fontFamily, size, space, typography } from "@rasrochka/tokens";
+import { field, fieldColors, fontFamily, size, space, typography } from "@rasrochka/tokens";
 import { type Ref, useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
@@ -98,7 +98,7 @@ export function Input({
           borderCurve: "continuous",
           borderWidth: edge,
           borderColor: error ? colors.danger : focused ? colors.brand : colors.fieldEdge,
-          backgroundColor: colors.canvas,
+          backgroundColor: colors[fieldColors.fill],
           paddingHorizontal: field.paddingX - edge,
           ...(props.multiline ? { paddingVertical: space.md - edge } : {}),
           flexDirection: "row",

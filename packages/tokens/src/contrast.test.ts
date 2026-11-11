@@ -39,9 +39,9 @@ describe("contrast по WCAG 2.x", () => {
     expect(composite("#007A5C", "#FFFFFF")).toBe("#007A5C");
   });
 
-  it("самая светлая точка блика материала — белый 12 % на #0B5E48", () => {
-    expect(GLINT_PEAK).toBe("#28715E");
-    expect(contrast(material.inkSecondary, GLINT_PEAK)).toBeCloseTo(4.62, 1);
+  it("самая светлая точка блика материала — белый 12 % на #185E92", () => {
+    expect(GLINT_PEAK).toBe("#34719F");
+    expect(contrast(material.inkSecondary, GLINT_PEAK)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("подложка обязана быть непрозрачной", () => {

@@ -108,12 +108,19 @@ describe("условия рассрочки", () => {
     );
     renderApp("/tariffs");
     const row = await screen.findByRole("link", { name: /Для телефонов/ }, SLOW);
-    for (const text of [t.tariffs.list.off, /^Для выбранных: 3 товар/]) {
-      const tag = within(row).getByText(text);
-      // Общая метка Tag tone="mute": пилюля, тихий цвет, кегль метки.
-      // Подложка видна и на серой строке списка (bg-surface): surface-pressed (ревью цикла 15).
-      expect(tag).toHaveClass("rounded-full", "bg-surface-pressed", "text-mute", "text-caption");
-    }
+    // Общая метка Tag: «Выключены» — тихая (surface-pressed на строке bg-surface, ревью цикла 15),
+    // «для N товаров» — мягкий бренд (редизайн 10.11.2026).
+    expect(within(row).getByText(t.tariffs.list.off)).toHaveClass(
+      "rounded-full",
+      "bg-surface-pressed",
+      "text-mute",
+      "text-caption",
+    );
+    expect(within(row).getByText(/^Для выбранных: 3 товар/)).toHaveClass(
+      "rounded-full",
+      "bg-brand-soft",
+      "text-caption",
+    );
   });
 
   it("пустая наценка — ошибка у поля и фокус на нём, запроса нет", async () => {

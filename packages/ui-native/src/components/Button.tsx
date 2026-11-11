@@ -18,8 +18,10 @@ const FACE: Record<
   { background: ColorToken; pressed: ColorToken; ink: ColorToken; edge?: ColorToken }
 > = {
   primary: { background: "brand", pressed: "brandPressed", ink: "onBrand" },
-  outline: { background: "canvas", pressed: "surfacePressed", ink: "ink", edge: "outline" },
-  soft: { background: "surface", pressed: "surfacePressed", ink: "ink" },
+  // Редизайн 10.11.2026: контурная стоит на белых карточках — фон surface;
+  // мягкая — тон бренда (brand-soft), а не серая плашка, которая терялась на белом.
+  outline: { background: "surface", pressed: "surfacePressed", ink: "ink", edge: "outline" },
+  soft: { background: "brandSoft", pressed: "badge", ink: "brandSoftInk" },
 };
 
 export interface ButtonProps {
@@ -30,6 +32,8 @@ export interface ButtonProps {
   /** Идёт отправка: вместо подписи — индикатор, подпись остаётся для читалки. */
   loading?: boolean;
   icon?: LucideIcon;
+  /** `small` — кнопка в строке списка («Принять»): 44 pt, подпись 14. */
+  size?: "regular" | "small";
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -41,9 +45,11 @@ export function Button({
   disabled = false,
   loading = false,
   icon,
+  size: kind = "regular",
   accessibilityHint,
   style,
 }: ButtonProps) {
+  const small = kind === "small";
   const { colors } = useTheme();
   const face = FACE[variant];
   const inactive = disabled || loading;
@@ -60,8 +66,8 @@ export function Button({
       style={[{ maxWidth: "100%" }, style]}
       faceTestID="button-face"
       faceStyle={(pressed) => ({
-        minHeight: size.button,
-        paddingHorizontal: space.xl,
+        minHeight: small ? size.touch : size.button,
+        paddingHorizontal: small ? space.lg : space.xl,
         paddingVertical: space.sm,
         borderRadius: radius.full,
         borderCurve: "continuous",
@@ -85,8 +91,15 @@ export function Button({
           opacity: loading ? 0 : 1,
         }}
       >
-        {icon ? <Icon icon={icon} tone={face.ink} size={size.iconMedium} /> : null}
-        <AppText variant="bodyStrong" tone={face.ink} align="center" style={{ flexShrink: 1 }}>
+        {icon ? (
+          <Icon icon={icon} tone={face.ink} size={small ? size.iconSmall : size.iconMedium} />
+        ) : null}
+        <AppText
+          variant={small ? "smallStrong" : "bodyStrong"}
+          tone={face.ink}
+          align="center"
+          style={{ flexShrink: 1 }}
+        >
           {title}
         </AppText>
       </View>

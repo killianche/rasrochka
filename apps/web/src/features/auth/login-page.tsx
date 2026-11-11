@@ -323,7 +323,7 @@ function CallStep({
       </StepHeader>
       <a
         href={`tel:+${challenge.callPhone.replace(/\D/g, "")}`}
-        className="tabular rounded-lg bg-surface px-lg py-xl text-center text-title text-ink"
+        className="tabular card px-lg py-xl text-center text-title text-ink"
       >
         {challenge.callPhonePretty}
       </a>

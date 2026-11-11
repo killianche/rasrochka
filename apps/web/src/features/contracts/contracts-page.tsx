@@ -7,8 +7,13 @@
 // 10.11.2026 (просьба владельца): раздел — «Рассрочки»; в строке — клиент и как
 // он платит словами, остаток крупно справа, полоса «сколько оплачено» (красная
 // при просрочке, заполняется при открытии) и под ней — просрочка или платёж.
+// Редизайн 10.11.2026 (§5.1, макет web-contracts-390): «+ Новая» — в шапке,
+// единственная залитая; поиск-таблетка с кнопкой фильтров внутри; сегмент «Все /
+// Просрочка»; строка 72 — кольцо оплаты вокруг аватара с буквой, один факт
+// («⚠ Просрочка 2 200 ₽», «Платёж 10 декабря», «✓ Погашена»), остаток справа.
+// Номер договора и отчество из строки ушли (номер — в договоре, ищется поиском).
 import { formatRub } from "@rasrochka/core";
-import { businessToday, CONTRACT_STATUSES, LISTS } from "@rasrochka/rules";
+import { businessToday, CONTRACT_STATUSES, LISTS, statusLook } from "@rasrochka/rules";
 import { formatDateNear, t } from "@rasrochka/texts";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
@@ -21,23 +26,22 @@ import {
   contractsQueryOptions,
   orgMembersQueryOptions,
 } from "@/api/adapter";
-import { ClientMark } from "@/components/client-mark";
 import { Page } from "@/components/page";
 import { ShowMoreButton, useShowMore } from "@/components/show-more";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
+import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DateInput, Field, SearchInput, Select } from "@/components/ui/field";
-import { ChevronRight, FileText, Plus, SlidersHorizontal } from "@/components/ui/icons";
-import { PillFilter } from "@/components/ui/pill-filter";
-import { StatusPill } from "@/components/ui/status-pill";
+import { IconButton } from "@/components/ui/icon-button";
+import { FileText, ICON_BY_NAME, Plus, SlidersHorizontal } from "@/components/ui/icons";
+import { Fact, List, ListRow } from "@/components/ui/list-row";
+import { Segmented } from "@/components/ui/segmented";
 import { Chips } from "@/features/calculator/fields";
-import { fullName } from "@/features/clients/client-form";
 import { useMe } from "@/features/shell/me-context";
 import { cn } from "@/lib/utils";
 import { type ContractsSearch, filtersOf, hasFilters } from "./contract-filters";
-import { StatusBadge } from "./parts";
 
 const L = t.contracts.list;
 /** В фильтре — статусы, которые бывают в фазе 1. */
@@ -87,52 +91,57 @@ export function ContractsPage() {
   const year = businessToday().slice(0, 4);
 
   return (
-    <Page title={t.sections.contracts.title}>
-      <div className="flex flex-col gap-lg">
-        <div className="flex flex-wrap items-center gap-md">
-          <SearchInput
-            className="min-w-0 basis-full sm:basis-0 sm:flex-1"
-            aria-label={L.searchLabel}
-            placeholder={L.searchPlaceholder}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-          <Button
-            variant="soft"
-            className="lg:hidden"
-            aria-expanded={open}
-            aria-controls={panelId}
-            onClick={() => setOpen((v) => !v)}
+    <Page
+      title={t.sections.contracts.title}
+      action={
+        canCreate ? (
+          <Link
+            to="/contracts/new"
+            search={{}}
+            aria-label={t.contracts.newContract}
+            className={buttonVariants({ variant: "primary" })}
           >
-            <SlidersHorizontal className="size-icon-md" aria-hidden="true" />
-            {L.filters}
-          </Button>
-          {canCreate ? (
-            <Link
-              to="/contracts/new"
-              search={{}}
-              className={buttonVariants({ variant: "primary" })}
+            <Plus className="size-icon-md" aria-hidden="true" />
+            {L.newShort}
+          </Link>
+        ) : null
+      }
+    >
+      <div className="flex flex-col gap-lg">
+        <SearchInput
+          className="min-w-0 rounded-full border-hairline pr-xs shadow-card"
+          aria-label={L.searchLabel}
+          placeholder={L.searchPlaceholder}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          suffix={
+            <IconButton
+              tone={open || hasFilters(search) ? "brand" : "soft"}
+              label={L.filtersOpen}
+              aria-expanded={open}
+              aria-controls={panelId}
+              onClick={() => setOpen((v) => !v)}
+              className="size-touch"
             >
-              <Plus className="size-icon-md" aria-hidden="true" />
-              {t.contracts.newContract}
-            </Link>
-          ) : null}
-        </div>
-        {/* Пилюли — когда есть просрочка или фильтр уже включён (снять его — здесь же). */}
+              <SlidersHorizontal aria-hidden="true" />
+            </IconButton>
+          }
+        />
+        {/* Сегмент — когда есть просрочка или фильтр уже включён (снять его — здесь же). */}
         {overdueCount !== undefined &&
         allCount !== undefined &&
         (overdueCount > 0 || search.overdue === "1") ? (
-          <PillFilter
+          <Segmented
             legend={L.quickLegend}
             options={[
-              { key: "all", label: L.allChip(allCount) },
-              { key: "overdue", label: L.overdueChip(overdueCount) },
+              { key: "all", label: L.allSeg, count: allCount },
+              { key: "overdue", label: L.overdueSeg, count: overdueCount, danger: true },
             ]}
             value={search.overdue === "1" ? "overdue" : "all"}
             onChange={(k) => set({ overdue: k === "overdue" ? "1" : undefined })}
           />
         ) : null}
-        <div id={panelId} className={cn("flex-col gap-lg lg:flex", open ? "flex" : "hidden")}>
+        <div id={panelId} className={cn("card flex-col gap-lg p-lg", open ? "flex" : "hidden")}>
           <Chips
             legend={L.statusFilter}
             items={[
@@ -144,7 +153,7 @@ export function ContractsPage() {
               set({ status: key === "all" ? undefined : (key as ContractStatusFilter) })
             }
           />
-          <div className="grid gap-md sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+          <div className="grid gap-md sm:grid-cols-2 lg:grid-cols-3 lg:items-end">
             <Field id={`${panelId}-seller`} label={L.seller}>
               <Select
                 value={search.seller ?? ""}
@@ -212,17 +221,19 @@ export function ContractsPage() {
             <p>{filtered ? L.notFoundText : L.emptyText}</p>
           </StateCard>
         ) : (
-          <>
-            <p className="text-small text-mute" aria-live="polite">
-              {L.total(total)}
+          <div className="flex flex-col gap-sm">
+            <p
+              className="flex justify-between gap-md px-lg text-small text-mute"
+              aria-live="polite"
+            >
+              <span>{L.total(total)}</span>
+              <span aria-hidden="true">{L.remainingColumn}</span>
             </p>
-            <ul id={listId} className="flex flex-col overflow-hidden rounded-lg bg-surface">
+            <List id={listId} inset="ring">
               {more.visible.map((c, i) => (
-                <li key={c.id} className="border-b border-hairline last:border-b-0">
-                  <ContractRow c={c} year={year} step={Math.min(i, 8)} />
-                </li>
+                <ContractRow key={c.id} c={c} year={year} step={Math.min(i, 8)} />
               ))}
-            </ul>
+            </List>
             {total > LISTS.contractsPreview ? (
               <ShowMoreButton
                 open={more.open}
@@ -248,14 +259,17 @@ export function ContractsPage() {
                 {contracts.isFetchingNextPage ? t.common.loading : L.more}
               </Button>
             ) : null}
-          </>
+          </div>
         )}
       </div>
     </Page>
   );
 }
 
-/** Строка рассрочки: кто и как платит, остаток, полоса оплаты, просрочка или платёж. */
+/**
+ * Строка рассрочки: кольцо оплаты вокруг аватара с буквой (красное при просрочке,
+ * полное — погашена), имя, один факт и остаток справа. Доля — для кольца и диктора.
+ */
 function ContractRow({ c, year, step }: { c: ContractListItem; year: string; step: number }) {
   const total = BigInt(c.totalKop);
   const active = c.status === "active";
@@ -267,72 +281,66 @@ function ContractRow({ c, year, step }: { c: ContractListItem; year: string; ste
   const paid = plan - BigInt(c.remainingKop);
   // Доля — только для рисунка и подписи; деньги — копейками, без float.
   const pct = plan > 0n ? Number((paid * 100n) / plan) : 100;
+  // Без отчества (редизайн §5.1): полное ФИО — в карточке договора и клиента.
+  const name = `${c.client.lastName} ${c.client.firstName}`;
+  const look = statusLook("contract", c.status);
+  const ring = active
+    ? { pct, tone: overdue ? ("danger" as const) : ("good" as const) }
+    : c.status === "completed"
+      ? { pct: 100, tone: "good" as const }
+      : { pct: 0, tone: "neutral" as const };
   return (
-    <Link
-      to="/contracts/$contractId"
-      params={{ contractId: c.id }}
-      className="flex min-h-row items-center gap-md px-lg py-md hover:bg-surface-pressed"
-    >
-      <span className="flex min-w-0 flex-1 flex-col gap-sm">
-        <span className="flex items-start justify-between gap-md">
-          <span className="flex min-w-0 flex-col gap-xxs">
-            <span className="text-body-strong">{fullName(c.client)}</span>
-            <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs">
-              <ClientMark mark={c.client.mark} size="sm" interactive={false} />
-              <span className="text-caption text-mute tabular">{c.number}</span>
-            </span>
-          </span>
-          <span className="flex shrink-0 flex-col items-end gap-xxs">
-            <span className="text-body-strong tabular">
-              {formatRub(active ? BigInt(c.remainingKop) : total)}
-            </span>
-            <span className="text-caption text-mute">{active ? L.leftLabel : L.totalLabel}</span>
-          </span>
+    <ListRow
+      step={step}
+      link={{ to: "/contracts/$contractId", params: { contractId: c.id } }}
+      leading={
+        <span
+          className="contents"
+          {...(active
+            ? {
+                role: "progressbar",
+                "aria-label": L.paidSpoken(pct, formatRub(paid), formatRub(plan)),
+                "aria-valuemin": 0,
+                "aria-valuemax": 100,
+                "aria-valuenow": pct,
+              }
+            : {})}
+        >
+          <Avatar name={name} mark={c.client.mark} ring={ring} />
         </span>
-        {active ? (
-          <span
-            role="progressbar"
-            aria-label={L.paidSpoken(pct, formatRub(paid), formatRub(plan))}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={pct}
-            className="block h-progress-bar overflow-hidden rounded-full bg-hairline"
+      }
+      title={name}
+      fact={
+        overdue ? (
+          // Просрочка: знак, слово и сумма; дни — подсказкой и для диктора.
+          <span title={L.overdueLine(c.overdueDays, formatRub(BigInt(c.overdueKop)))}>
+            <Fact tone="danger">
+              <span aria-hidden="true">{L.overdueFact(formatRub(BigInt(c.overdueKop)))}</span>
+              <span className="sr-only">
+                {L.overdueLine(c.overdueDays, formatRub(BigInt(c.overdueKop)))}
+              </span>
+            </Fact>
+          </span>
+        ) : active ? (
+          c.nextDueDate ? (
+            <Fact>{L.nextDue(formatDateNear(c.nextDueDate, year))}</Fact>
+          ) : null
+        ) : (
+          <Fact
+            tone={look.tone === "good" ? "good" : look.tone === "danger" ? "danger" : "mute"}
+            icon={ICON_BY_NAME[look.icon as keyof typeof ICON_BY_NAME]}
           >
-            <span
-              className={cn(
-                "fill-grow block h-full origin-left rounded-full",
-                overdue ? "bg-tone-danger" : "bg-tone-good",
-              )}
-              style={{
-                transform: `scaleX(${pct / 100})`,
-                animationDelay: `calc(var(--duration-step) * ${step})`,
-              }}
-            />
-          </span>
-        ) : null}
-        <span className="flex flex-wrap items-center justify-between gap-x-md gap-y-xxs text-small tabular">
-          {overdue ? (
-            // Просрочка — общей пилюлей статуса, как в «Клиентах» (цикл 15): тон из STATUS_LOOK.
-            <StatusPill
-              kind="installment"
-              status="overdue"
-              label={L.overdueLine(c.overdueDays, formatRub(BigInt(c.overdueKop)))}
-            />
-          ) : active ? (
-            // Для диктора доля уже в подписи полосы — здесь не повторяем.
-            <span className="text-mute" aria-hidden="true">
-              {L.paidShare(pct)}
-            </span>
-          ) : (
-            <StatusBadge status={c.status} />
-          )}
-          {/* При просрочке «Оплачено» не пишем: хватает полосы, строка не растёт. */}
-          {active && !overdue && c.nextDueDate ? (
-            <span className="text-mute">{L.nextDue(formatDateNear(c.nextDueDate, year))}</span>
-          ) : null}
-        </span>
-      </span>
-      <ChevronRight className="size-icon-md shrink-0 text-mute" aria-hidden="true" />
-    </Link>
+            {t.contracts.status[c.status]}
+          </Fact>
+        )
+      }
+      amount={
+        <>
+          <span className="sr-only">{active ? L.leftLabel : L.totalLabel} </span>
+          {formatRub(active ? BigInt(c.remainingKop) : total)}
+        </>
+      }
+      amountMute={!active}
+    />
   );
 }

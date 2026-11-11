@@ -108,8 +108,6 @@ export const products = {
     main: (monthly: string, months: number) => `от ${monthly} в месяц · ${months} мес.`,
     /** «взнос 5 000 ₽, наценка 9 000 ₽» */
     detail: (down: string, markup: string) => `взнос ${down}, наценка ${markup}`,
-    /** Узкий экран: детали — через запятую после платежа. */
-    detailInline: (detail: string) => `, ${detail}`,
   },
   price: {
     /** «Цена «…»: 45 990 ₽ → 44 990 ₽» — суммы уже с ₽ (formatRub из packages/core). */

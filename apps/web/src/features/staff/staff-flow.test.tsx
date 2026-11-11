@@ -60,7 +60,9 @@ describe("«Сотрудники» владельца", () => {
     expect(within(members).getByText("Тимур А.")).toBeInTheDocument();
     expect(within(members).getByText(/\+7 \(938\) •••-••-07/)).toBeInTheDocument();
     const invites = screen.getByRole("region", { name: t.staff.invites });
-    expect(within(invites).getByText(/Продавец · до 8 ноября/)).toBeInTheDocument();
+    // Редизайн 10.11.2026: роль — метка, срок — пилюля рядом.
+    expect(within(invites).getByText("Продавец")).toBeInTheDocument();
+    expect(within(invites).getByText(/до 8 ноября/)).toBeInTheDocument();
     // Сотрудники уже есть — форма за одной кнопкой (цикл 13).
     expect(screen.queryByLabelText(t.staff.invite.phone)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: t.staff.invite.open }));
@@ -95,7 +97,7 @@ describe("«Сотрудники» владельца", () => {
     const { user } = renderApp("/staff");
     const members = await screen.findByRole("region", { name: t.staff.members }, { timeout: 5000 });
     // Роль — тихо в строке; выбора роли и кнопок прямо в строке нет.
-    expect(within(members).getByText(/^Кассир · /)).toHaveClass("text-mute");
+    expect(within(members).getByText("Кассир")).toHaveClass("text-mute");
     expect(within(members).queryByRole("combobox")).toBeNull();
     expect(within(members).queryByRole("button", { name: t.staff.disable })).toBeNull();
     // Единственная залитая кнопка экрана — «Пригласить сотрудника».

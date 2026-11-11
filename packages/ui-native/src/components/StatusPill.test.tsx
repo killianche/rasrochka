@@ -50,13 +50,13 @@ describe("StatusPill: статус никогда не передаётся то
       paid: ["circle-check", "brand", "brandSoftInk", "brandSoft"],
       today: ["calendar-clock", "brand", "badgeInk", "badge"],
       next: ["clock", "brand", "badgeInk", "badge"],
-      future: ["circle", "mute", "mute", "surface"],
+      future: ["circle", "mute", "mute", "surface2"],
       overdue: ["triangle-alert", "danger", "dangerInk", "dangerSoft"],
       partial: ["circle-dashed", "warningInk", "warningInk", "warningSoft"],
       pending: ["hourglass", "warningInk", "warningInk", "warningSoft"],
-      moved: ["calendar-sync", "mute", "mute", "surface"],
+      moved: ["calendar-sync", "mute", "mute", "surface2"],
       closed: ["badge-check", "brand", "brandSoftInk", "brandSoft"],
-      refunded: ["undo-2", "mute", "mute", "surface"],
+      refunded: ["undo-2", "mute", "mute", "surface2"],
     });
   });
 

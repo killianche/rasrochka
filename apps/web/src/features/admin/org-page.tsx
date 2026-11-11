@@ -163,10 +163,7 @@ function OrgCard({ org }: { org: AdminOrg }) {
 
       {/* У работающего магазина главных кнопок нет (блокировка — в «⋯»): пустую плашку не рисуем. */}
       {hasDecision ? (
-        <section
-          className="flex flex-col gap-md rounded-lg bg-surface p-xl"
-          aria-label={t.admin.org.decision}
-        >
+        <section className="flex flex-col gap-md card p-xl" aria-label={t.admin.org.decision}>
           {canDecide ? (
             <div className="flex flex-wrap gap-sm empty:hidden">
               {actionsFor(org)
@@ -219,7 +216,7 @@ function OrgCard({ org }: { org: AdminOrg }) {
         </section>
       ) : null}
 
-      <dl className="flex flex-col rounded-lg bg-surface px-xl py-md">
+      <dl className="flex flex-col card px-xl py-md">
         {facts.map(([label, value]) => (
           <div
             key={label}
@@ -231,10 +228,7 @@ function OrgCard({ org }: { org: AdminOrg }) {
         ))}
       </dl>
 
-      <section
-        className="flex flex-col gap-sm rounded-lg bg-surface p-xl"
-        aria-label={t.admin.org.staffTitle}
-      >
+      <section className="flex flex-col gap-sm card p-xl" aria-label={t.admin.org.staffTitle}>
         <h2 className="text-heading">{t.admin.org.staffTitle}</h2>
         <p className="text-small text-mute">{t.admin.org.staffLead}</p>
         <ul className="flex flex-col">
@@ -284,7 +278,7 @@ function OrgCard({ org }: { org: AdminOrg }) {
             {t.admin.org.fullJournal}
           </Link>
         </div>
-        <ol className="flex flex-col rounded-lg bg-surface px-xl py-md">
+        <ol className="flex flex-col card px-xl py-md">
           {org.history.map((h) => (
             <li
               key={`${h.at}-${h.action}`}
@@ -365,7 +359,7 @@ function ReasonDialog({
         e.preventDefault();
         onCancel();
       }}
-      className="m-auto w-[min(100%-2*var(--space-lg),32rem)] rounded-lg bg-canvas p-0 text-ink backdrop:bg-scrim"
+      className="m-auto w-[min(100%-2*var(--space-lg),32rem)] rounded-lg bg-sheet p-0 text-ink backdrop:bg-scrim"
     >
       <form
         className="flex flex-col gap-lg p-xl"

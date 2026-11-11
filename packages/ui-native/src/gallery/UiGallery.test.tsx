@@ -1,6 +1,8 @@
+import { colors } from "@rasrochka/tokens";
 import { fireEvent } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderWithTheme } from "../testing/renderWithTheme";
+import { cssRgb as rgb } from "../testing/rgb";
 import { UiGallery } from "./UiGallery";
 
 // Галерея рисует весь UI-кит целиком: отдельно тест идёт ~1 с, но в общей
@@ -25,14 +27,14 @@ describe("UiGallery", { timeout: 15_000 }, () => {
   it("переключатели галереи меняют тему и шрифт", () => {
     const r = renderWithTheme(<UiGallery app="client" />, { initialReduceMotion: true });
     const gallery = r.getByTestId("ui-gallery");
-    expect(getComputedStyle(gallery).backgroundColor).toBe("rgb(255, 255, 255)");
+    expect(getComputedStyle(gallery).backgroundColor).toBe(rgb(colors.light.canvas));
     fireEvent.click(r.getByRole("radio", { name: "Тёмная" }));
-    expect(getComputedStyle(gallery).backgroundColor).toBe("rgb(0, 0, 0)");
+    expect(getComputedStyle(gallery).backgroundColor).toBe(rgb(colors.dark.canvas));
     const large = r.getByRole("switch", { name: "Крупный шрифт" });
     fireEvent.click(large);
     expect(large.getAttribute("aria-checked")).toBe("true");
     expect(getComputedStyle(r.getByRole("heading", { name: "Мои рассрочки" })).fontSize).toBe(
-      "40px",
+      "38px",
     );
   });
 });

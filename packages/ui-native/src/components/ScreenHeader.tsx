@@ -4,7 +4,7 @@
 // Отступ от чёлки шапка не ставит — его держит Screen (контракт в тестах).
 
 import { t } from "@rasrochka/texts";
-import { radius, size, space } from "@rasrochka/tokens";
+import { fontFamily, material, radius, size, space } from "@rasrochka/tokens";
 import { Pressable, type StyleProp, View, type ViewStyle } from "react-native";
 import { PressableScale } from "../motion/PressableScale";
 import { useLargeTextLayout, useTheme } from "../theme/ThemeProvider";
@@ -12,17 +12,43 @@ import { AppText } from "./AppText";
 import { Icon } from "./Icon";
 import { ChevronLeft, type LucideIcon } from "./icons";
 
+export type IconButtonTone = "ghost" | "soft" | "brand" | "glass";
+
 export interface IconButtonProps {
   icon: LucideIcon;
-  /** Действие словами: «Уведомления», «Закрыть». */
+  /** Действие словами: «Уведомления», «Закрыть», «Позвонить в магазин». */
   label: string;
   onPress?: () => void;
+  /**
+   * Вид круга 44 (редизайн 10.11.2026, §2.6): `ghost` — без фона (шапка),
+   * `soft` — surface2, `brand` — brand-soft (действие в строке: позвонить,
+   * принять), `glass` — стекло на материальной карточке.
+   */
+  tone?: IconButtonTone;
   style?: StyleProp<ViewStyle>;
 }
 
-/** Круглая кнопка-иконка 44 pt без фона, нажатие — surface-pressed. */
-export function IconButton({ icon, label, onPress, style }: IconButtonProps) {
+/** Цвет фона и значка круглой кнопки по виду. */
+export function iconButtonLook(
+  tone: IconButtonTone,
+  colors: ReturnType<typeof useTheme>["colors"],
+) {
+  switch (tone) {
+    case "soft":
+      return { background: colors.surface2, pressed: colors.surfacePressed, ink: colors.ink };
+    case "brand":
+      return { background: colors.brandSoft, pressed: colors.badge, ink: colors.brandSoftInk };
+    case "glass":
+      return { background: material.chip, pressed: material.track, ink: material.ink };
+    default:
+      return { background: "transparent", pressed: colors.surfacePressed, ink: colors.ink };
+  }
+}
+
+/** Круглая кнопка-иконка 44 pt (size.iconButton); нажатие — сжатие и тон нажатия. */
+export function IconButton({ icon, label, onPress, tone = "ghost", style }: IconButtonProps) {
   const { colors } = useTheme();
+  const look = iconButtonLook(tone, colors);
   return (
     <PressableScale
       role="button"
@@ -30,21 +56,80 @@ export function IconButton({ icon, label, onPress, style }: IconButtonProps) {
       onPress={onPress}
       style={[{ flexShrink: 0 }, style]}
       faceStyle={(pressed) => ({
-        width: size.touch,
-        height: size.touch,
+        width: size.iconButton,
+        height: size.iconButton,
         borderRadius: radius.full,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: pressed ? colors.surfacePressed : "transparent",
+        backgroundColor: pressed ? look.pressed : look.background,
       })}
     >
-      <Icon icon={icon} />
+      <Icon icon={icon} color={look.ink} size={size.iconMedium} />
     </PressableScale>
+  );
+}
+
+/**
+ * Тот же круг без своего нажатия — знак действия всей строки (строка «Принять»
+ * нажимается целиком; второй кнопки внутри кнопки не бывает). С `label` —
+ * залитая таблетка бренда «💳 Принять» (единственная залитая на экране).
+ */
+export function IconBadge({
+  icon,
+  tone = "brand",
+  label,
+}: {
+  icon: LucideIcon;
+  tone?: IconButtonTone;
+  label?: string;
+}) {
+  const { colors } = useTheme();
+  const look = iconButtonLook(tone, colors);
+  if (label) {
+    return (
+      <View
+        aria-hidden
+        testID="icon-badge-label"
+        style={{
+          minHeight: size.iconButton - space.xs,
+          paddingHorizontal: space.lg,
+          borderRadius: radius.full,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: space.xs,
+          backgroundColor: colors.brand,
+          flexShrink: 0,
+        }}
+      >
+        <Icon icon={icon} color={colors.onBrand} size={size.iconSmall} />
+        <AppText variant="smallStrong" tone="onBrand">
+          {label}
+        </AppText>
+      </View>
+    );
+  }
+  return (
+    <View
+      aria-hidden
+      style={{
+        width: size.iconButton,
+        height: size.iconButton,
+        borderRadius: radius.full,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: look.background,
+        flexShrink: 0,
+      }}
+    >
+      <Icon icon={icon} color={look.ink} size={size.iconMedium} />
+    </View>
   );
 }
 
 export interface ScreenHeaderProps {
   title?: string;
+  /** Вторая часть заголовка корня тоном mute: «Сегодня **10 ноября**». */
+  titleMute?: string;
   variant?: "root" | "detail";
   /** Куда ведёт «назад»: «Рассрочки», «Клиенты». */
   backLabel?: string;
@@ -57,6 +142,7 @@ export interface ScreenHeaderProps {
 
 export function ScreenHeader({
   title,
+  titleMute,
   variant = "root",
   backLabel = t.native.back,
   onBack,
@@ -83,10 +169,13 @@ export function ScreenHeader({
       >
         <AppText variant="title" role="heading" style={{ flexShrink: 1 }}>
           {title}
+          {titleMute ? (
+            <AppText variant="title" tone="mute" style={{ fontFamily: fontFamily["500"] }}>
+              {` ${titleMute}`}
+            </AppText>
+          ) : null}
         </AppText>
-        {action ? (
-          <IconButton {...action} style={{ marginLeft: "auto", marginRight: -space.sm }} />
-        ) : null}
+        {action ? <IconButton tone="soft" {...action} style={{ marginLeft: "auto" }} /> : null}
       </View>
     );
   }

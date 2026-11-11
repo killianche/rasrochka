@@ -58,7 +58,7 @@ export function Bars({
         <span
           className={cn(
             "w-full self-end text-center text-caption leading-tight tabular",
-            x.empty ? "text-mute" : selected ? "text-ink" : "text-mute",
+            x.empty ? "text-mute" : "text-ink [font-weight:var(--font-weight-small-strong)]",
           )}
           // В кнопке видимые сумма и дата — начало её имени для диктора (WCAG 2.5.3).
           aria-hidden={onPick ? undefined : true}
@@ -76,8 +76,8 @@ export function Bars({
               // Невыбранный — контур фирменного цвета (≥ 3:1 на карточке), а не бледная
               // заливка ≈ 1:1 (разбор цикла 12, Б-6).
               className={cn(
-                "bar-grow block w-full max-w-touch origin-bottom rounded-t-sm",
-                dim ? "border-2 border-b-0 border-tone-good bg-transparent" : "bg-tone-good",
+                "bar-grow block w-full max-w-avatar-cap origin-bottom rounded-t-md rounded-b-sm",
+                dim ? "border-2 border-brand bg-transparent" : "bg-brand",
               )}
               style={{ height: `${x.fraction * 100}%` }}
             />
@@ -108,7 +108,7 @@ export function Bars({
         className={cn(
           "row-span-3 grid min-h-touch min-w-0 cursor-pointer grid-rows-subgrid justify-items-center gap-y-xxs rounded-md px-xxs pt-xs pb-xxs",
           "outline-none focus-visible:ring-2 focus-visible:ring-brand",
-          selected ? "bg-surface-pressed" : "hover:bg-surface-pressed",
+          selected ? "bg-surface-2" : "hover:bg-surface-2",
         )}
       >
         {body}

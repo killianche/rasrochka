@@ -16,21 +16,23 @@ import {
 } from "@/api/adapter";
 import { MarkDot } from "@/components/client-mark";
 import { ModalDialog } from "@/components/modal-dialog";
+import { RowMenu } from "@/components/row-menu";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/choice-chips";
 import { Field, FormGrid, Textarea } from "@/components/ui/field";
+import { Ban } from "@/components/ui/icons";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 
 const M = t.clientMark;
 
-/** «Как платит»: буква крупно, что она значит и почему; ниже — история (слот). */
+/**
+ * «Как платит» (редизайн 10.11.2026): буква и слово, почему — коротко тихим
+ * текстом, история — столбиками. Пустая история не повторяет причину словами.
+ */
 export function MarkBlock({ mark, history }: { mark: ClientMark; history?: ReactNode }) {
   return (
-    <section
-      className="flex flex-col gap-md rounded-lg bg-surface p-lg"
-      aria-labelledby="mark-title"
-    >
+    <section className="flex flex-col gap-md card p-lg" aria-labelledby="mark-title">
       <div className="flex items-center gap-md">
         <MarkDot letter={mark.letter} large />
         <h2 id="mark-title" className="text-heading">
@@ -49,49 +51,56 @@ export function MarkBlock({ mark, history }: { mark: ClientMark; history?: React
   );
 }
 
-/** Отметка «Не оформлять»: показать, поставить, снять. */
-export function StopBlock({ client }: { client: ClientCard }) {
+/** Отметка «Не оформлять» на виду: мягкая плашка, причина, кто и когда. */
+export function StopPlate({ client }: { client: ClientCard }) {
+  const stop = client.mark.stop;
+  if (!stop) return null;
+  return (
+    <section
+      aria-label={M.stop.title}
+      className="flex flex-col gap-xs rounded-lg bg-tone-stop-soft p-lg text-tone-stop-ink"
+    >
+      <p className="flex items-center gap-sm text-body-strong">
+        <span
+          aria-hidden="true"
+          className="inline-block size-mark-stop rounded-none bg-tone-stop"
+        />
+        {M.stop.mark}: {M.stop.reasons[stop.reason]}
+      </p>
+      {stop.comment ? <p className="text-small">{stop.comment}</p> : null}
+      <p className="text-small text-mute">
+        {M.stop.since(stop.setByName ?? "—", formatDate(stop.setAt))}
+      </p>
+    </section>
+  );
+}
+
+/** «⋯» в шапке карточки: поставить или снять «Не оформлять» (только владелец). */
+export function StopMenu({ client }: { client: ClientCard }) {
   const can = useCan("clients.stop");
   const [dialog, setDialog] = useState<"set" | "clear" | null>(null);
   const stop = client.mark.stop;
-  if (!stop && !can) return null;
+  if (!can) return null;
   return (
-    <section className="flex flex-col gap-sm" aria-label={M.stop.title}>
-      {stop ? (
-        <div className="flex flex-col gap-xs rounded-lg bg-tone-stop p-lg text-tone-stop-ink">
-          <p className="flex items-center gap-sm text-body-strong">
-            <span
-              aria-hidden="true"
-              className="inline-block size-mark-stop rounded-none bg-tone-stop-ink"
-            />
-            {M.stop.mark}: {M.stop.reasons[stop.reason]}
-          </p>
-          {stop.comment ? <p className="text-small">{stop.comment}</p> : null}
-          <p className="text-caption opacity-80">
-            {M.stop.since(stop.setByName ?? "—", formatDate(stop.setAt))}
-          </p>
-        </div>
-      ) : null}
-      {can ? (
-        <Button
-          variant="ghost"
-          className="self-start"
-          onClick={() => setDialog(stop ? "clear" : "set")}
-        >
-          <span
-            aria-hidden="true"
-            className="inline-block size-mark-stop-sm rounded-none bg-tone-stop"
-          />
-          {stop ? M.stop.clear : M.stop.set}
-        </Button>
-      ) : null}
+    <>
+      <RowMenu
+        who={`${client.lastName} ${client.firstName}`}
+        actions={[
+          {
+            key: "stop",
+            label: stop ? M.stop.clear : M.stop.set,
+            icon: Ban,
+            onSelect: () => setDialog(stop ? "clear" : "set"),
+          },
+        ]}
+      />
       {dialog === "set" ? (
         <SetStopDialog personId={client.id} onClose={() => setDialog(null)} />
       ) : null}
       {dialog === "clear" ? (
         <ClearStopDialog personId={client.id} onClose={() => setDialog(null)} />
       ) : null}
-    </section>
+    </>
   );
 }
 

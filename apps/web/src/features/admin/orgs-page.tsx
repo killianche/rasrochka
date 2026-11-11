@@ -47,7 +47,7 @@ export function AdminOrgsPage() {
               className={`flex h-touch cursor-pointer items-center rounded-full border px-lg text-small-strong has-focus-visible:ring-2 has-focus-visible:ring-brand ${
                 filter === value
                   ? "border-brand bg-brand-soft text-brand-soft-ink"
-                  : "border-outline bg-canvas text-ink hover:bg-surface-pressed"
+                  : "border-hairline bg-surface text-ink hover:bg-surface-pressed"
               }`}
             >
               <Radio
@@ -91,7 +91,7 @@ export function AdminOrgsPage() {
             </p>
           </StateCard>
         ) : (
-          <ul className="flex flex-col overflow-hidden rounded-lg bg-surface">
+          <ul className="flex flex-col overflow-hidden card">
             {orgs.data.map((org) => (
               <li key={org.id} className="border-b border-hairline last:border-b-0">
                 <Link
@@ -104,7 +104,7 @@ export function AdminOrgsPage() {
                       <span className="text-body-strong">{org.name}</span>
                       <OrgStatusBadge status={org.status} />
                     </span>
-                    <span className="text-small text-mute tabular">
+                    <span className="text-small text-mute">
                       {[
                         org.owner
                           ? `${org.owner.displayName ?? t.admin.orgs.owner} · ${formatPhoneE164(org.owner.phone)}`

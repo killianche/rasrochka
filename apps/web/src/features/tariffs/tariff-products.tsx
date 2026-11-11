@@ -121,7 +121,7 @@ export function TariffProducts({
         </div>
         {value.length > 0 ? (
           <ul
-            className="flex flex-col divide-y divide-hairline rounded-md bg-canvas"
+            className="flex flex-col divide-y divide-hairline rounded-md bg-surface-2"
             aria-label={t.tariffs.products.chosen}
           >
             {value.map((p) => (

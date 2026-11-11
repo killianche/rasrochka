@@ -12,6 +12,13 @@ export const payments = {
     bank_transfer: "Перевод на счёт",
     terminal: "Терминал",
   },
+  /** Плитки способа в окне приёма (редизайн 10.11.2026): коротко; полное — method. */
+  methodShort: {
+    cash: "Наличные",
+    card_transfer: "Перевод",
+    bank_transfer: "На счёт",
+    terminal: "Терминал",
+  },
   /** Нет ответа на денежное действие (В-10): прошло ли — неизвестно, повтор безопасен. */
   unknownOutcome:
     "Не знаем, дошло ли до сервера: связь оборвалась или сервер не ответил. Нажмите «Повторить» — второго платежа не будет.",
@@ -213,6 +220,9 @@ export const today = {
     byWeeks: "По неделям",
     byMonths: "По месяцам",
     pickBar: "Нажмите на столбик — покажем, кто должен заплатить",
+    /** Сумма над столбиками экрана прогноза: «За 6 недель», «За 3 месяца». */
+    aheadWeeks: (n: number) => `За ${count(n, "неделю", "недели", "недель")}`,
+    aheadMonths: (n: number) => `За ${count(n, "месяц", "месяца", "месяцев")}`,
     /** «5–11 ноября · 3 платежа на 27 000 ₽» */
     period: (range: string, payments: string, amount: string) =>
       `${range} · ${payments} на ${amount}`,
@@ -222,7 +232,7 @@ export const today = {
   },
   aging: {
     title: "Возраст долга",
-    total: (amount: string) => `Просрочено всего: ${amount}`,
+    total: (amount: string) => `Всего ${amount}`,
     /** «1–7 дней», «больше 90 дней» */
     bucket: (from: number, to: number | null) =>
       to === null
@@ -254,10 +264,39 @@ export const today = {
   emptyText: "Просрочек нет, сообщений об оплате нет.",
   toContracts: "Все договоры",
   blockEmpty: "Нет",
+  /**
+   * Веб «Сегодня» после редизайна 10.11.2026 (docs/reviews/2026-11-10-redesign.md
+   * §5.1): меньше слов — герой «Пришло сегодня», плитка «Просрочено», короткие
+   * подписи карточек. Полные строки (принято / сторно, причины порядка) — в
+   * подсказках, для диктора и на своих экранах.
+   */
+  web: {
+    received: "Пришло сегодня",
+    /** «Ждём ещё» + сумма жирно. */
+    waiting: "Ждём ещё",
+    overdue: "Просрочено",
+    /** «Все просрочки: 5 договоров» — подпись ссылки для диктора. */
+    overdueLink: (contracts: string) => `Все просрочки: ${contracts}`,
+    /** «24 платежа, 1 сторно» */
+    cashSub: (n: number, reversed: number) =>
+      reversed === 0
+        ? count(n, "платёж", "платежа", "платежей")
+        : `${count(n, "платёж", "платежа", "платежей")}, ${reversed} сторно`,
+    /** «61 500 ₽ за 4 недели» */
+    forecastSub: (amount: string, weeks: number) =>
+      `${amount} за ${count(weeks, "неделю", "недели", "недель")}`,
+    /** Подпись сортировки очереди на ПК — коротко; полное — подсказкой. */
+    sortShort: "Сначала большой долг",
+    more: (who: string) => `Ещё: ${who}`,
+  },
 } as const;
 
 export const cash = {
   title: "Касса за день",
+  /** Заголовок экрана: день — в переключателе под ним. */
+  short: "Касса",
+  acceptedLabel: "Принято",
+  reversedLabel: "Сторно",
   /** «Касса · 4 ноября» */
   heading: (date: string) => `Касса · ${date}`,
   prevDay: "Предыдущий день",
@@ -276,7 +315,8 @@ export const cash = {
   /** Подпись под суммой дня (цикл 13, А-9): одна сумма крупно, под ней — сколько платежей. */
   countLine: (payments: string) => payments,
   /** «Сторно за день · 1 на 1 000 ₽» — раскрывается списком (Б-3 цикла 13). */
-  reversalsTitle: (n: number, amount: string) => `Сторно · ${n} на ${amount}`,
+  reversalsTitle: (n: number, amount: string) =>
+    `Сторно: ${count(n, "платёж", "платежа", "платежей")} на ${amount}`,
   reversalsHint: "кто, кому и почему",
   /** «А-000004 · 1 000 ₽ · 10:05» */
   reversalLine: (number: string, amount: string, time: string) => `${number} · ${amount} · ${time}`,

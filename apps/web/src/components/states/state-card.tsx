@@ -29,21 +29,18 @@ export function StateCard({
   const Heading = titleLevel === 1 ? "h1" : "h2";
   return (
     <section
-      className={cn(
-        "flex flex-col items-center gap-xl rounded-lg bg-surface px-xl py-xxxl text-center",
-        className,
-      )}
+      className={cn("flex flex-col items-center gap-xl card px-xl py-xxxl text-center", className)}
     >
       {art ? (
         <Illustration name={art} float />
       ) : (
-        <span className="grid size-initials place-items-center rounded-full bg-canvas text-mute">
+        <span className="grid size-initials place-items-center rounded-full bg-surface-2 text-mute">
           <Icon className="size-icon" aria-hidden="true" strokeWidth={2} />
         </span>
       )}
       <div className="flex max-w-state-text flex-col gap-xs">
         <Heading className={titleLevel === 1 ? "text-title" : "text-heading"}>{title}</Heading>
-        <div className="text-body text-mute">{children}</div>
+        <div className="text-small text-mute">{children}</div>
       </div>
       {action}
     </section>

@@ -39,6 +39,15 @@ export const tariffs = {
       markup: string;
     }) =>
       `Товар за ${p.price} — от ${p.monthly} в месяц на ${p.term} ${p.months} при взносе ${p.down}, наценка ${p.markup}`,
+    /**
+     * Редизайн 10.11.2026 (§5.1 «Условия рассрочки»): сроки — чипами, пример —
+     * одной цифрой «от 4 300 ₽/мес»; полный пример (взнос, наценка) — подсказкой
+     * и для диктора.
+     */
+    termChip: (n: number) => `${n} мес`,
+    termsLegend: "Сроки",
+    monthlyFrom: (monthly: string) => `от ${monthly}/мес`,
+    exampleShort: (price: string, term: number) => `товар за ${price}, ${term} мес`,
   },
   form: {
     presetName: "Основные условия",

@@ -15,7 +15,7 @@ const buttonVariants = cva(
     "text-body-strong select-none",
     "transition-[transform,background-color,color] duration-(--duration-press) ease-premium",
     "active:scale-(--press-scale)",
-    "disabled:pointer-events-none disabled:bg-surface disabled:text-mute",
+    "disabled:pointer-events-none disabled:bg-surface-2 disabled:text-mute",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon-md",
   ],
   {
@@ -23,9 +23,9 @@ const buttonVariants = cva(
       variant: {
         primary: "bg-brand text-on-brand hover:bg-brand-pressed active:bg-brand-pressed",
         outline:
-          "border border-outline bg-canvas text-ink hover:bg-surface active:bg-surface-pressed",
-        soft: "bg-surface text-ink hover:bg-surface-pressed active:bg-surface-pressed",
-        ghost: "bg-transparent text-ink hover:bg-surface active:bg-surface-pressed",
+          "border border-outline bg-surface text-ink hover:bg-surface-2 active:bg-surface-pressed",
+        soft: "bg-surface text-ink shadow-raised hover:bg-surface-pressed active:bg-surface-pressed",
+        ghost: "bg-transparent text-ink hover:bg-surface-2 active:bg-surface-pressed",
         /** Необратимое для другого человека (заблокировать магазин): пара danger-soft / danger-ink. */
         danger: "bg-danger-soft text-danger-ink hover:opacity-90 active:opacity-80",
         link: "h-auto rounded-sm px-0 text-brand underline-offset-4 hover:underline active:scale-100",

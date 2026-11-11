@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import { AppText } from "../components/AppText";
 import { Card } from "../components/Card";
-import { Icon } from "../components/Icon";
+import { IconTile } from "../components/IconTile";
 import { TriangleAlert } from "../components/icons";
 
 export interface OverduePlateProps {
@@ -26,12 +26,12 @@ export function OverduePlate({ title, calm, text, children, style }: OverduePlat
   return (
     <Card style={style}>
       <View style={{ flexDirection: "row", alignItems: "flex-start", gap: space.md }}>
-        <Icon icon={TriangleAlert} tone="danger" />
+        <IconTile icon={TriangleAlert} tone="danger" />
         <View style={{ flex: 1, gap: space.xs }}>
           <AppText variant="bodyStrong" tone="dangerInk" role="heading" numeric>
             {title}
           </AppText>
-          <AppText variant="heading">{calm}</AppText>
+          <AppText variant="bodyStrong">{calm}</AppText>
           <AppText variant="small" tone="mute">
             {text}
           </AppText>

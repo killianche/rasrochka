@@ -67,7 +67,7 @@ export function AdminPeoplePage() {
             <p>{P.emptyText}</p>
           </StateCard>
         ) : (
-          <ul className="flex flex-col overflow-hidden rounded-lg bg-surface">
+          <ul className="flex flex-col overflow-hidden card">
             {people.data.items.map((p) => (
               <li key={p.id} className="border-b border-hairline last:border-b-0">
                 <Link
@@ -139,7 +139,7 @@ function Section({
 }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-sm rounded-lg bg-surface p-xl">
+    <section aria-labelledby={id} className="flex flex-col gap-sm card p-xl">
       <h2 id={id} className="text-heading">
         {title}
       </h2>

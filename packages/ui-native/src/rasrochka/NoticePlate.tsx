@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import { AppText } from "../components/AppText";
 import { Card } from "../components/Card";
-import { Icon } from "../components/Icon";
+import { IconTile } from "../components/IconTile";
 import { CircleAlert, FilePen, type LucideIcon } from "../components/icons";
 
 export interface NoticePlateProps {
@@ -35,8 +35,11 @@ export function NoticePlate({
   return (
     <Card style={style}>
       <View style={{ flexDirection: "row", alignItems: "flex-start", gap: space.md }}>
-        <Icon icon={icon ?? (tone === "danger" ? CircleAlert : FilePen)} tone={tone} />
-        <View style={{ flex: 1, gap: space.xs }}>
+        <IconTile
+          icon={icon ?? (tone === "danger" ? CircleAlert : FilePen)}
+          tone={tone === "danger" ? "danger" : "good"}
+        />
+        <View style={{ flex: 1, gap: space.xxs, alignSelf: "center" }}>
           <AppText
             variant="bodyStrong"
             tone={tone === "danger" ? "dangerInk" : "ink"}

@@ -310,7 +310,7 @@ function Wizard({
       {!online ? <FormAlert tone="info">{W.offlineStep}</FormAlert> : null}
       <div className="grid items-start gap-lg lg:grid-cols-calculator lg:gap-x-xl xl:grid-cols-contract">
         <Steps current={step} frozen={frozen} hasDraft={card !== null} onPick={(s) => go(s)} />
-        <section className="flex min-w-0 flex-col gap-lg rounded-lg bg-surface p-xl">
+        <section className="flex min-w-0 flex-col gap-lg card p-xl">
           <h2 ref={heading} tabIndex={-1} className="text-heading outline-none">
             {t.contracts.steps[step]}
           </h2>
@@ -394,7 +394,7 @@ function Wizard({
         </section>
         <aside
           aria-label={t.contracts.summary.schedule}
-          className="hidden flex-col gap-lg rounded-lg bg-surface p-xl lg:sticky lg:top-xl lg:flex"
+          className="hidden flex-col gap-lg card p-xl lg:sticky lg:top-xl lg:flex"
         >
           {shownTotals ? (
             <>
@@ -434,7 +434,7 @@ function SummaryBar({ totals }: { totals: Totals }) {
   const s = t.contracts.summary;
   return (
     <div
-      className="sticky bottom-(--bottom-bar) z-10 -mx-lg border-t border-hairline bg-canvas px-lg py-md sm:-mx-xxl sm:px-xxl lg:hidden"
+      className="sticky bottom-(--bottom-bar) z-10 -mx-lg border-t border-hairline bg-chrome backdrop-blur-xl px-lg py-md sm:-mx-xxl sm:px-xxl lg:hidden"
       aria-live="polite"
     >
       <p className="text-body-strong tabular">
@@ -490,7 +490,7 @@ function Steps({
                 <button
                   type="button"
                   onClick={() => onPick(s)}
-                  className="flex min-h-touch w-full cursor-pointer items-center gap-md rounded-md px-sm text-left hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="flex min-h-touch w-full cursor-pointer items-center gap-md rounded-md px-sm text-left hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   {label}
                 </button>
@@ -596,13 +596,13 @@ function ClientStep({
   return (
     <div className="flex flex-col gap-lg">
       {compact ? null : (
-        <div className="flex items-center gap-md rounded-md bg-canvas px-lg py-md">
+        <div className="flex items-center gap-md rounded-md bg-surface-2 px-lg py-md">
           <div className="flex min-w-0 flex-1 flex-col gap-xxs">
             <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs text-body-strong">
               {fullName(c)}
               <ClientMark mark={c.mark} size="sm" />
             </span>
-            <span className="text-small text-mute tabular">
+            <span className="text-small text-mute">
               {[c.phone ? formatPhoneE164(c.phone) : null, c.passportMasked]
                 .filter(Boolean)
                 .join(" · ")}
@@ -753,13 +753,13 @@ function PersonSearch({
               <button
                 type="button"
                 onClick={() => onPick(c.id)}
-                className="flex min-h-touch w-full cursor-pointer flex-col justify-center gap-xxs rounded-md px-md py-xs text-left hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="flex min-h-touch w-full cursor-pointer flex-col justify-center gap-xxs rounded-md px-md py-xs text-left hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs text-body">
                   {fullName(c)}
                   <ClientMark mark={c.mark} size="sm" interactive={false} />
                 </span>
-                <span className="text-small text-mute tabular">
+                <span className="text-small text-mute">
                   {[
                     c.phone ? formatPhoneE164(c.phone) : null,
                     c.passportMasked ?? t.clients.list.noPassport,
@@ -822,7 +822,7 @@ function GoodsStep({
           {items.map((item, i) => (
             <li
               key={`${item.productId ?? "manual"}-${i}`}
-              className="flex flex-col gap-sm rounded-md bg-canvas p-lg"
+              className="flex flex-col gap-sm rounded-md bg-surface-2 p-lg"
             >
               <div className="flex items-start gap-md">
                 <div className="flex min-w-0 flex-1 flex-col gap-xxs">
@@ -879,7 +879,7 @@ function GoodsStep({
       )}
       {forbidden ? <FormAlert>{W.goodsForbidden}</FormAlert> : null}
       {full ? null : manual ? (
-        <div className="flex flex-col gap-md rounded-md bg-canvas p-lg">
+        <div className="flex flex-col gap-md rounded-md bg-surface-2 p-lg">
           <div className="flex flex-col gap-xs">
             <Label htmlFor={`${id}-name`}>{W.goodsName}</Label>
             <Input
@@ -1139,7 +1139,7 @@ function GuarantorsStep({
           {card.guarantors.map((g) => (
             <li
               key={g.personId}
-              className="flex items-center gap-md rounded-md bg-canvas px-lg py-sm"
+              className="flex items-center gap-md rounded-md bg-surface-2 px-lg py-sm"
             >
               <span className="flex min-w-0 flex-1 flex-col gap-xxs">
                 <span className="text-body-strong">{fullName(g)}</span>
@@ -1159,7 +1159,7 @@ function GuarantorsStep({
         </ul>
       )}
       {adding ? (
-        <div className="flex flex-col gap-md rounded-md bg-canvas p-lg">
+        <div className="flex flex-col gap-md rounded-md bg-surface-2 p-lg">
           {picked === null ? (
             <PersonSearch
               label={W.guarantorsSearch}
@@ -1234,7 +1234,7 @@ function ReviewStep({
   return (
     <div className="flex flex-col gap-lg">
       <p className="text-body text-mute">{W.reviewLead}</p>
-      <dl className="flex flex-col gap-xs rounded-md bg-canvas p-lg">
+      <dl className="flex flex-col gap-xs rounded-md bg-surface-2 p-lg">
         <dt className="text-small text-mute">{t.contracts.card.client}</dt>
         <dd className="text-body-strong">{fullName(card.client)}</dd>
         <dt className="mt-sm text-small text-mute">{t.contracts.card.goods}</dt>
@@ -1303,7 +1303,7 @@ function ReviewStep({
             key={m}
             className={cn(
               "flex min-h-touch cursor-pointer items-start gap-md rounded-md border p-lg has-focus-visible:ring-2 has-focus-visible:ring-brand",
-              method === m ? "border-brand bg-brand-soft" : "border-outline bg-canvas",
+              method === m ? "border-brand bg-brand-soft" : "border-hairline bg-surface",
             )}
           >
             <Radio

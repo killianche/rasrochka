@@ -309,7 +309,10 @@ export function AffixInput({
 }
 
 /** Поиск: значок лупы в коробке поля, тот же вид и высота. */
-export function SearchInput({ className, ...props }: Omit<ComponentProps<typeof Input>, "type">) {
+export function SearchInput({
+  className,
+  ...props
+}: Omit<ComponentProps<typeof AffixInput>, "type" | "prefix">) {
   return (
     <AffixInput
       type="search"
@@ -465,7 +468,7 @@ export function FormFooter({
     <div
       data-form-footer
       className={cn(
-        "sticky bottom-[calc(var(--bottom-bar)+var(--keyboard-inset))] z-10 -mx-lg flex flex-col gap-sm border-t border-hairline bg-canvas px-lg py-md sm:-mx-xxl sm:px-xxl",
+        "sticky bottom-[calc(var(--bottom-bar)+var(--keyboard-inset))] z-10 -mx-lg flex flex-col gap-sm border-t border-hairline bg-chrome backdrop-blur-xl px-lg py-md sm:-mx-xxl sm:px-xxl",
         always ? "" : "lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0",
         className,
       )}

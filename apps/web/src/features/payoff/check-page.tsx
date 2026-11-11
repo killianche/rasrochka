@@ -64,12 +64,12 @@ export function PayoffCheckPage() {
         </FormAlert>
       ) : null}
       {r === null || r === "revoked" ? (
-        <section role="status" className="flex items-start gap-md rounded-lg bg-surface p-lg">
+        <section role="status" className="flex items-start gap-md card p-lg">
           <SearchX className="size-icon-lg shrink-0 text-tone-danger-ink" aria-hidden="true" />
           <p className="text-body">{r === null ? K.notFound : K.revoked}</p>
         </section>
       ) : r ? (
-        <section role="status" className="flex flex-col gap-md rounded-lg bg-surface p-lg">
+        <section role="status" className="flex flex-col gap-md card p-lg">
           <p className="flex items-center gap-sm text-heading text-tone-good-ink">
             <CircleCheck className="size-icon-lg shrink-0" aria-hidden="true" />
             {K.valid}

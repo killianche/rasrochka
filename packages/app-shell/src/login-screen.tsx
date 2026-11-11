@@ -71,7 +71,6 @@ export function LoginScreen({
               onChangeText={setPhone}
               keyboardType="phone-pad"
               autoComplete="tel"
-              numeric
               {...(start.isError ? { error: start.error.message } : {})}
             />
             <Button
@@ -83,7 +82,7 @@ export function LoginScreen({
         ) : challenge.method === "call" ? (
           <>
             <AppText variant="heading">{t.auth.call.title}</AppText>
-            <AppText variant="display" numeric selectable>
+            <AppText variant="display" selectable>
               {challenge.callPhonePretty}
             </AppText>
             <AppText tone="mute">{`${t.auth.call.lead} ${formatPhoneTyped(phone)}`}</AppText>

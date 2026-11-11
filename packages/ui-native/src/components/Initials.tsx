@@ -1,10 +1,17 @@
-// Initials — инициалы в круге 56 на surface (09 §5). Фото людей в системе нет
-// (D-049). Декоративны: имя написано рядом. В строке списка — круг 48 в тоне
-// метки клиента (`tone`): строка читается с первого взгляда, а смысл всё равно
-// несёт слово метки рядом.
+// Initials — аватар человека (редизайн 10.11.2026, §2.5): инициалы в круге тона
+// буквы клиента, справа внизу — буква-знак (А/Б/В/Н) в маленьком круге, у
+// «Не оформлять» — чёрный квадрат. Буква заменяет пилюли «Платит вовремя /
+// Бывают задержки…» в списках: полное слово — в подписи строки для диктора и в
+// карточке клиента. Вариант с кольцом оплаты (PaymentRing) — вокруг аватара.
+// Фото людей в системе нет (D-049). Круг фиксированный: буквы не растут с
+// Dynamic Type, иначе вылезут за край (с крупным шрифтом аватар не больше 56).
 
-import { radius, size, type Tone, toneColors } from "@rasrochka/tokens";
+import { LETTER_TONE } from "@rasrochka/core";
+import type { ClientLetter } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
+import { fontFamily, radius, size, space, type Tone, toneColors } from "@rasrochka/tokens";
 import { type StyleProp, View, type ViewStyle } from "react-native";
+import { PaymentRing } from "../rasrochka/PaymentRing";
 import { useTheme } from "../theme/ThemeProvider";
 import { AppText, textStyle } from "./AppText";
 
@@ -20,26 +27,27 @@ export function initialsOf(name: string): string {
 
 export interface InitialsProps {
   name: string;
-  /** Круг в строке списка (48) вместо крупного (56). */
+  /** Круг в строке списка (44) вместо крупного (56, шапка). */
   small?: boolean;
-  /** Тон подложки и букв; без него — surface и обычный текст. */
+  /** Тон подложки и букв; без него — тон буквы `letter` или нейтральный. */
   tone?: Tone;
+  /** Буква клиента — знаком в углу; тон круга берётся от неё. */
+  letter?: ClientLetter;
+  /** «Не оформлять» — квадрат вместо буквы. */
+  stop?: boolean;
+  /** Кольцо оплаты вокруг аватара: доля 0–1 и тон (зелёный, красный). */
+  ring?: { fraction: number; tone: Tone };
   style?: StyleProp<ViewStyle>;
 }
 
-export function Initials({ name, small = false, tone, style }: InitialsProps) {
+export function Initials({ name, small = false, tone, letter, stop, ring, style }: InitialsProps) {
   const { colors } = useTheme();
-  const look = tone ? toneColors[tone] : null;
-  const box = small ? size.initialsRow : size.initials;
-  const variant = small ? "bodyStrong" : "heading";
-  // Нейтральная подложка — surface, а строки часто стоят на карточке surface:
-  // там круг пропал бы, поэтому — canvas.
-  const background = !look
-    ? colors.surface
-    : tone === "neutral"
-      ? colors.canvas
-      : colors[look.soft];
-  return (
+  const resolved: Tone | undefined = tone ?? (letter ? LETTER_TONE[letter] : undefined);
+  const look = resolved ? toneColors[resolved] : null;
+  const box = small ? size.avatar : size.initials;
+  const variant = small ? "smallStrong" : "heading";
+  const background = look ? colors[look.soft] : colors.surface2;
+  const circle = (
     <View
       aria-hidden
       style={[
@@ -51,17 +59,99 @@ export function Initials({ name, small = false, tone, style }: InitialsProps) {
           alignItems: "center",
           justifyContent: "center",
         },
-        style,
+        ring ? null : style,
       ]}
     >
-      {/* Круг фиксированный: буквы не растут с Dynamic Type, иначе вылезут за край. */}
       <AppText
         variant={variant}
         allowFontScaling={false}
-        style={[textStyle(variant), look ? { color: colors[look.ink] } : null]}
+        style={[
+          textStyle(variant),
+          { fontFamily: fontFamily["700"] },
+          { color: look ? colors[look.ink] : colors.mute },
+        ]}
       >
         {initialsOf(name)}
       </AppText>
+      {letter || stop ? <LetterBadge letter={letter} stop={stop} /> : null}
+    </View>
+  );
+  if (!ring) return circle;
+  return (
+    <View
+      aria-hidden
+      style={[
+        {
+          width: size.avatarRing,
+          height: size.avatarRing,
+          alignItems: "center",
+          justifyContent: "center",
+        },
+        style,
+      ]}
+    >
+      <PaymentRing fraction={ring.fraction} tone={ring.tone} />
+      {circle}
+    </View>
+  );
+}
+
+/** Буква-знак в углу аватара: круг surface, край цветом тона, буква тоном. */
+function LetterBadge({ letter, stop }: { letter: ClientLetter | undefined; stop?: boolean }) {
+  const { colors } = useTheme();
+  const tone = toneColors[stop ? "stop" : letter ? LETTER_TONE[letter] : "neutral"];
+  return (
+    <View
+      testID="letter-badge"
+      style={{
+        position: "absolute",
+        // Как в макете: знак выступает за круг (−6/−5 pt плюс кольцо 2 pt).
+        right: -space.sm,
+        bottom: -space.xs,
+        padding: size.selectedEdge,
+        borderRadius: radius.full,
+        backgroundColor: colors.surface,
+      }}
+    >
+      <View
+        style={{
+          minWidth: size.avatarBadge,
+          height: size.avatarBadge,
+          paddingHorizontal: size.selectedEdge,
+          borderRadius: radius.full,
+          borderWidth: size.hairline + size.hairline / 2,
+          borderColor: colors[tone.mark],
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: colors.surface,
+        }}
+      >
+        {stop ? (
+          <View
+            style={{
+              width: size.dotLegend,
+              height: size.dotLegend,
+              borderRadius: size.selectedEdge,
+              backgroundColor: colors.ink,
+            }}
+          />
+        ) : letter ? (
+          <AppText
+            variant="caption"
+            allowFontScaling={false}
+            style={[
+              textStyle("caption"),
+              {
+                fontFamily: fontFamily["700"],
+                color: colors[tone.ink],
+                lineHeight: size.iconSmall,
+              },
+            ]}
+          >
+            {t.clientMark.letter[letter]}
+          </AppText>
+        ) : null}
+      </View>
     </View>
   );
 }

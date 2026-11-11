@@ -1,27 +1,31 @@
-// ContractRow (09 §7.2): фото товара · название + остаток · магазин +
-// следующий платёж или пилюля статуса (цикл 12): «Просрочка», «Ждёт
-// подтверждения» — та же пилюля, что везде (STATUS_LOOK).
+// ContractRow (редизайн 10.11.2026, §2.5, §4): картинка вида товара на плитке ·
+// название + остаток · магазин + один знак статуса без пилюли: «⚠ Просрочка»,
+// «⌛ Ждёт подтверждения», следующий платёж — датой и суммой. Высота строки —
+// одна (72), с крупным шрифтом правая часть уходит под название.
 
 import { formatRub, rubAccessibilityLabel } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
+import { size } from "@rasrochka/tokens";
 import type { ImageSource } from "expo-image";
 import type { ReactNode } from "react";
 import { AppText } from "../components/AppText";
 import { ListRow } from "../components/ListRow";
+import { ProductArt } from "../components/ProductArt";
 import { ProductPhoto } from "../components/ProductPhoto";
-import { StatusPill } from "../components/StatusPill";
+import { StatusText } from "../components/StatusPill";
 import { Money } from "./Money";
 
 export interface ContractRowProps {
   title: string;
   store: string;
+  /** Фото товара; без него — объёмная картинка вида товара по названию. */
   photo?: ImageSource | number | null;
   /** Сколько осталось заплатить, копейки. */
   remainingKop: bigint;
   /** Следующий платёж: короткая дата («5 дек») и сумма. */
   next?: { date: string; amountKop: bigint };
   overdue?: boolean;
-  /** Статус не «действует» — пилюлей справа: «Ждёт подтверждения», «Погашен». */
+  /** Статус не «действует» — знаком справа: StatusText «Ждёт подтверждения», «Погашен». */
   pill?: ReactNode;
   /** Подпись статуса для диктора, если есть pill. */
   pillLabel?: string;
@@ -52,12 +56,14 @@ export function ContractRow({
   return (
     <ListRow
       title={title}
+      titleVariant="bodyStrong"
       subtitle={store}
-      leading={<ProductPhoto source={photo} title={title} />}
+      leading={photo ? <ProductPhoto source={photo} title={title} /> : <ProductArt title={title} />}
+      leadingWidth={size.photo}
       trailing={<Money kop={remainingKop} variant="strong" />}
       trailingSub={
         overdue ? (
-          <StatusPill status="overdue" />
+          <StatusText status="overdue" />
         ) : pill ? (
           pill
         ) : next ? (

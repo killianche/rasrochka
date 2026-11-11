@@ -9,21 +9,38 @@ import { useEffect, useId, useRef, useState } from "react";
 import { type Section, visibleSections } from "@/access/sections";
 import { signOut } from "@/api/adapter";
 import { ThemeSwitch } from "@/components/theme-switch";
-import { LogOut, Menu, X } from "@/components/ui/icons";
+import { Avatar } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { iconButtonClass } from "@/components/ui/icon-button";
+import { Ellipsis, LogOut, Menu, X } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Wordmark } from "@/components/wordmark";
 import { useKeyboardInset } from "@/lib/keyboard";
 import { formatPhone, parsePhoneInput } from "@/lib/phone";
+import { setThemePreference, type ThemePreference, useThemePreference } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { useWideScreen } from "@/lib/wide-screen";
 import { useMe } from "./me-context";
 import { OrgSwitcher } from "./org-switcher";
 
-// Отступ сверху как у содержимого: название и заголовок раздела на одной высоте.
+// Редизайн 10.11.2026 (§4): меню легче содержимого. ПК — знак и название
+// магазина, разделы (активный — белая «таблетка» с тенью и иконкой brand),
+// неготовые («скоро») скрыты, тема и выход — в меню «⋯» у имени внизу.
+// Телефон — шапка 56 на стекле chrome (знак, магазин, аватар с тем же меню),
+// нижняя панель на стекле tabbar: активный — таблетка brand-soft под иконкой.
 const asideClass =
-  "flex min-w-0 flex-col gap-lg px-lg pt-xl lg:sticky lg:top-0 lg:h-dvh lg:gap-xl lg:overflow-y-auto lg:py-xxl";
+  "flex min-w-0 flex-col gap-xl px-lg pt-xl lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:py-xxl";
 
-/** Название на высоте строки заголовка раздела (title 38). */
+/** Название платформы — когда магазина нет (админ платформы). */
 function SidebarWordmark() {
   return (
     <div className="flex h-(--line-height-title) items-center px-md">
@@ -33,9 +50,9 @@ function SidebarWordmark() {
 }
 
 const itemClass = [
-  "flex h-touch cursor-pointer items-center gap-md rounded-full px-md text-body text-ink",
-  "transition-[background-color,color] duration-(--duration-press) ease-premium",
-  "hover:bg-surface",
+  "flex min-h-touch cursor-pointer items-center gap-md rounded-md px-md py-xs text-body text-ink",
+  "transition-[background-color,color,box-shadow] duration-(--duration-press) ease-premium",
+  "hover:bg-surface-2",
 ].join(" ");
 
 function SignOutButton() {
@@ -51,17 +68,67 @@ function SignOutButton() {
   );
 }
 
-/** Тема и выход: внизу меню на широком экране, строкой в шапке — на узком. */
-function SidebarFooter({ phone }: { phone?: string }) {
+const THEMES: ReadonlyArray<{ value: ThemePreference; label: string }> = [
+  { value: "system", label: t.states.theme.system },
+  { value: "light", label: t.states.theme.light },
+  { value: "dark", label: t.states.theme.dark },
+];
+
+/** Меню пользователя: тема и выход (вместо переключателя на виду). */
+function UserMenu({ trigger }: { trigger: React.ReactNode }) {
+  const theme = useThemePreference();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel>{t.common.theme}</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={theme}
+          onValueChange={(v) => setThemePreference(v as ThemePreference)}
+        >
+          {THEMES.map((o) => (
+            <DropdownMenuRadioItem key={o.value} value={o.value}>
+              {o.label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => void signOut()}>
+          <LogOut className="size-icon-md" aria-hidden="true" />
+          {t.common.logout}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function userName(me: ReturnType<typeof useMe>): string {
+  return me.displayName ?? formatPhone(parsePhoneInput(me.phone));
+}
+
+/** Низ меню на ПК: аватар, имя и «⋯» — тема и выход. */
+function SidebarUser({ name }: { name: string }) {
+  return (
+    <div className="mt-auto flex items-center gap-md px-xs">
+      <Avatar name={name} size="md" />
+      <span className="min-w-0 flex-1 text-small-strong wrap-break-word">{name}</span>
+      <UserMenu
+        trigger={
+          <button type="button" className={iconButtonClass("ghost")} aria-label={t.shell.userMenu}>
+            <Ellipsis aria-hidden="true" />
+          </button>
+        }
+      />
+    </div>
+  );
+}
+
+/** Без профиля (/v1/me не загрузился): тема и выход на виду — меню некому открыть. */
+function SidebarFooter() {
   return (
     <div className="flex gap-md max-lg:items-center max-lg:justify-between lg:mt-auto lg:flex-col">
       <ThemeSwitch />
-      <div className="flex flex-col gap-xxs">
-        {phone ? (
-          <p className="truncate px-md text-small text-mute tabular max-lg:hidden">{phone}</p>
-        ) : null}
-        <SignOutButton />
-      </div>
+      <SignOutButton />
     </div>
   );
 }
@@ -77,7 +144,7 @@ function DesktopSidebar() {
 
   return (
     <aside className={asideClass}>
-      <SidebarWordmark />
+      {me.activeOrg ? null : <SidebarWordmark />}
       <OrgSwitcher />
       <nav aria-label={t.shell.nav.label} className="flex flex-col gap-xl">
         {cabinet.length > 0 ? (
@@ -87,19 +154,13 @@ function DesktopSidebar() {
           <NavGroup label={both ? t.shell.nav.groupPlatform : undefined} sections={admin} />
         ) : null}
       </nav>
-      <SidebarFooter phone={me.displayName ?? formatPhone(parsePhoneInput(me.phone))} />
+      <SidebarUser name={userName(me)} />
     </aside>
   );
 }
 
-/** Метка будущего раздела: честно «скоро», а не «пока нет», будто он работает. */
-function SoonBadge() {
-  return (
-    <span className="ml-auto shrink-0 rounded-full bg-surface-pressed px-sm py-xxs text-caption text-mute">
-      {t.common.soon}
-    </span>
-  );
-}
+/** Неготовые разделы («скоро») в меню не показываем — адрес по-прежнему открывается. */
+const ready = (sections: Section[]) => sections.filter((s) => s.soon === undefined);
 
 function NavGroup({
   label,
@@ -112,9 +173,9 @@ function NavGroup({
 }) {
   return (
     <div className="flex flex-col gap-xxs">
-      {label ? <p className="px-md pb-xxs text-small text-mute">{label}</p> : null}
+      {label ? <p className="px-md pb-xxs text-label text-mute">{label}</p> : null}
       <ul className="flex flex-col gap-xxs">
-        {sections.map(({ id, path, title, icon: Icon, soon }) => (
+        {ready(sections).map(({ id, path, title, icon: Icon }) => (
           <li key={id}>
             <Link
               to={path}
@@ -123,18 +184,48 @@ function NavGroup({
               onClick={onNavigate}
               className={cn(
                 itemClass,
-                "aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand-soft-ink",
+                "group aria-[current=page]:bg-surface aria-[current=page]:text-body-strong aria-[current=page]:shadow-raised",
               )}
             >
-              <Icon className="size-icon-md shrink-0" aria-hidden="true" />
+              <Icon
+                className="size-icon-md shrink-0 text-mute group-aria-[current=page]:text-brand"
+                aria-hidden="true"
+              />
               <span className="truncate">{title}</span>
-              {/* Пробел — чтобы диктор читал «Договоры скоро», а не «Договорыскоро». */}
-              {soon !== undefined ? (
-                <>
-                  {" "}
-                  <SoonBadge />
-                </>
-              ) : null}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Плитки разделов в листе «Ещё»: 2 колонки, иконка-плитка и название. */
+function TileGroup({
+  label,
+  sections,
+  onNavigate,
+}: {
+  label: string | undefined;
+  sections: Section[];
+  onNavigate: () => void;
+}) {
+  return (
+    <div className="flex flex-col gap-sm">
+      {label ? <p className="px-xxs text-label text-mute">{label}</p> : null}
+      <ul className="grid grid-cols-2 gap-sm">
+        {ready(sections).map(({ id, path, title, icon: Icon }) => (
+          <li key={id} className="min-w-0">
+            <Link
+              to={path}
+              activeOptions={{ exact: path === "/admin" }}
+              onClick={onNavigate}
+              className="group flex min-h-touch flex-col items-start gap-sm rounded-lg bg-surface-2 p-md text-small-strong text-ink outline-none hover:bg-surface-pressed focus-visible:ring-2 focus-visible:ring-brand aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand-soft-ink"
+            >
+              <span className="grid size-icon-button place-items-center rounded-md bg-surface text-ink group-aria-[current=page]:text-brand">
+                <Icon className="size-icon-md" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 wrap-break-word">{title}</span>
             </Link>
           </li>
         ))}
@@ -147,10 +238,14 @@ function NavGroup({
 const TAB_COUNT = 3;
 
 const tabClass = [
-  "flex min-h-touch min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-xxs rounded-md px-xxs py-xs text-caption text-mute",
+  "group flex min-h-touch min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-xxs rounded-md px-xxs py-xxs text-[min(var(--font-size-caption),var(--spacing-tab-label))] text-mute",
   "transition-colors duration-(--duration-press) ease-premium",
-  "aria-[current=page]:text-brand data-[active=true]:text-brand",
+  "aria-[current=page]:text-ink data-[active=true]:text-ink",
 ].join(" ");
+
+/** Таблетка под иконкой вкладки: у активной — brand-soft. */
+const tabPill =
+  "grid h-tab-pill-h w-tab-pill place-items-center rounded-full transition-colors duration-(--duration-press) ease-premium group-aria-[current=page]:bg-brand-soft group-aria-[current=page]:text-brand-soft-ink group-data-[active=true]:bg-brand-soft group-data-[active=true]:text-brand-soft-ink";
 
 /** Телефон: магазин сверху, нижняя панель с готовыми разделами и «Ещё». */
 function MobileBars() {
@@ -174,21 +269,35 @@ function MobileBars() {
   const inTabs = tabs.some(
     (t) => pathname === t.path || (t.path !== "/admin" && pathname.startsWith(`${t.path}/`)),
   );
+  const name = userName(me);
 
   return (
     <>
       <header
         ref={header}
         // Низкое окно (зум 200 %, телефон боком) — шапка уезжает с экраном, не съедает высоту.
-        className="sticky top-0 z-20 border-b border-hairline bg-canvas px-lg py-xs short:static"
+        className="sticky top-0 z-20 flex min-h-icon-button items-center gap-sm bg-chrome px-lg py-xs backdrop-blur-xl short:static"
       >
-        <OrgSwitcher compact />
+        <div className="min-w-0 flex-1">
+          <OrgSwitcher compact />
+        </div>
+        <UserMenu
+          trigger={
+            <button
+              type="button"
+              aria-label={t.shell.userMenu}
+              className="press-round shrink-0 cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <Avatar name={name} size="sm" />
+            </button>
+          }
+        />
       </header>
       <nav
         ref={bar}
         aria-label={t.shell.nav.label}
         hidden={keyboard}
-        className="fixed inset-x-0 bottom-0 z-20 flex gap-xxs [&[hidden]]:hidden border-t border-hairline bg-canvas px-xs pt-xxs pb-[max(var(--space-xxs),env(safe-area-inset-bottom))]"
+        className="fixed inset-x-0 bottom-0 z-20 flex gap-xxs [&[hidden]]:hidden bg-tabbar px-xxs pt-xs pb-[max(var(--space-xs),env(safe-area-inset-bottom))] shadow-[0_calc(var(--size-hairline)*-1)_0_var(--color-hairline)] backdrop-blur-2xl"
       >
         {tabs.map(({ id, path, title, shortTitle, icon: Icon }) => (
           <Link
@@ -198,7 +307,9 @@ function MobileBars() {
             className={tabClass}
             aria-label={title}
           >
-            <Icon className="size-icon-md shrink-0" aria-hidden="true" />
+            <span className={tabPill}>
+              <Icon className="size-icon-md shrink-0" aria-hidden="true" />
+            </span>
             {/* Очень узкое окно — только значки; название — в aria-label. */}
             <span className="max-w-full truncate max-narrow:sr-only">{shortTitle ?? title}</span>
           </Link>
@@ -211,21 +322,23 @@ function MobileBars() {
           aria-haspopup="dialog"
           onClick={() => setOpen(true)}
         >
-          <Menu className="size-icon-md shrink-0" aria-hidden="true" />
+          <span className={tabPill}>
+            <Menu className="size-icon-md shrink-0" aria-hidden="true" />
+          </span>
           <span className="max-narrow:sr-only">{t.common.more}</span>
         </button>
       </nav>
       {open ? (
         <MoreSheet onClose={close}>
           {cabinet.length > 0 ? (
-            <NavGroup
+            <TileGroup
               label={both ? t.shell.nav.groupOrg : undefined}
               sections={cabinet}
               onNavigate={close}
             />
           ) : null}
           {admin.length > 0 ? (
-            <NavGroup
+            <TileGroup
               label={both ? t.shell.nav.groupPlatform : undefined}
               sections={admin}
               onNavigate={close}
@@ -233,15 +346,14 @@ function MobileBars() {
           ) : null}
           <div className="flex flex-col gap-xs border-t border-hairline pt-lg">
             {/* Для диктора тему называет legend переключателя. */}
-            <p className="px-md text-small text-mute" aria-hidden="true">
+            <p className="px-xxs text-label text-mute" aria-hidden="true">
               {t.common.theme}
             </p>
             <ThemeSwitch />
           </div>
-          <div className="flex flex-col gap-xxs">
-            <p className="truncate px-md text-small text-mute tabular">
-              {me.displayName ?? formatPhone(parsePhoneInput(me.phone))}
-            </p>
+          <div className="flex items-center gap-md">
+            <Avatar name={name} size="md" />
+            <p className="min-w-0 flex-1 truncate text-small-strong tabular">{name}</p>
             <SignOutButton />
           </div>
         </MoreSheet>
@@ -298,7 +410,7 @@ function MoreSheet({ onClose, children }: { onClose: () => void; children: React
         // Нажатие на затемнение (мимо листа) закрывает, как у системных листов.
         if (event.target === event.currentTarget) onClose();
       }}
-      className="mx-0 mt-auto mb-0 max-h-sheet w-full max-w-none rounded-t-xl bg-canvas p-0 text-ink backdrop:bg-scrim"
+      className="mx-0 mt-auto mb-0 max-h-sheet w-full max-w-none rounded-t-xl bg-sheet p-0 text-ink backdrop:bg-scrim"
     >
       <div className="flex flex-col gap-lg px-lg pt-md pb-[max(var(--space-xl),env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between">
@@ -308,7 +420,7 @@ function MoreSheet({ onClose, children }: { onClose: () => void; children: React
           <button
             type="button"
             onClick={onClose}
-            className="grid size-touch cursor-pointer place-items-center rounded-full text-mute hover:bg-surface"
+            className="grid size-touch cursor-pointer place-items-center rounded-full text-mute hover:bg-surface-2"
           >
             <X className="size-icon-md" aria-hidden="true" />
             <span className="sr-only">{t.common.close}</span>
@@ -325,7 +437,7 @@ export function SidebarSkeleton() {
   return (
     <aside className={asideClass} aria-hidden="true">
       <SidebarWordmark />
-      <div className="flex flex-col rounded-lg bg-surface px-md py-sm">
+      <div className="flex flex-col card px-md py-sm">
         <span className="flex h-(--line-height-body-strong) items-center">
           <Skeleton className="h-md w-40 bg-surface-pressed" />
         </span>

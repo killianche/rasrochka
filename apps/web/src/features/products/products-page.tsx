@@ -372,7 +372,7 @@ function LastImport() {
   const r = last.result;
   const n = (v: number) => groupDigits(BigInt(v));
   return (
-    <div className="flex flex-wrap items-center gap-md rounded-md bg-surface px-lg py-sm">
+    <div className="flex flex-wrap items-center gap-md card px-lg py-sm">
       <p className="text-small">
         {last.status === "importing"
           ? t.products.lastImport.running(last.fileName)
@@ -417,7 +417,7 @@ function FilterChips({
           className={`flex h-touch cursor-pointer items-center rounded-full border px-lg text-small-strong has-focus-visible:ring-2 has-focus-visible:ring-brand ${
             value === f.value
               ? "border-brand bg-brand-soft text-brand-soft-ink"
-              : "border-outline bg-canvas text-ink hover:bg-surface-pressed"
+              : "border-hairline bg-surface text-ink hover:bg-surface-pressed"
           }`}
         >
           <Radio
@@ -498,7 +498,7 @@ function ProductRows({
       <ul
         ref={listRef}
         aria-label={t.products.list.label}
-        className="relative overflow-hidden rounded-lg bg-surface"
+        className="relative overflow-hidden card"
         style={{ height: virtualizer.getTotalSize() }}
       >
         {rows.map((row) => {
@@ -598,7 +598,7 @@ function ProductRow({
             }
             className="flex min-h-touch min-w-0 flex-1 cursor-pointer items-center gap-md rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            <span className="grid size-product-thumb shrink-0 place-items-center overflow-hidden rounded-md bg-canvas">
+            <span className="grid size-product-thumb shrink-0 place-items-center overflow-hidden rounded-md bg-surface-2">
               {photo ? (
                 <img
                   src={fileUrl(photo.thumbUrl)}
@@ -632,10 +632,9 @@ function ProductRow({
           </span>
           <PriceCell product={product} canEdit={canEdit} onNotice={onNotice} />
         </div>
-        {/* Узкий экран: платёж — строкой под товаром, во всю ширину. */}
+        {/* Узкий экран: только платёж в месяц; взнос и наценка — в карточке товара. */}
         <p className="text-small text-mute tabular lg:hidden">
           <span className={payment.from ? "text-ink" : undefined}>{payment.main}</span>
-          {payment.detail ? t.products.payment.detailInline(payment.detail) : null}
         </p>
       </div>
     </div>
@@ -644,7 +643,7 @@ function ProductRow({
 
 function Badge({ children }: { children: string }) {
   return (
-    <span className="shrink-0 rounded-full bg-canvas px-sm py-xxs text-caption text-mute">
+    <span className="shrink-0 rounded-full bg-surface-2 px-sm py-xxs text-caption text-mute">
       {children}
     </span>
   );
@@ -873,7 +872,7 @@ function BottomBar({
     <div
       ref={barRef}
       tabIndex={barRef ? -1 : undefined}
-      className="sticky bottom-(--bottom-bar) z-10 -mx-lg mt-lg flex flex-wrap items-center gap-sm border-t border-hairline bg-canvas px-lg py-md sm:-mx-xxl sm:px-xxl"
+      className="sticky bottom-(--bottom-bar) z-10 -mx-lg mt-lg flex flex-wrap items-center gap-sm border-t border-hairline bg-chrome backdrop-blur-xl px-lg py-md sm:-mx-xxl sm:px-xxl"
     >
       {children}
     </div>

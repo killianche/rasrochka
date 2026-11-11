@@ -157,6 +157,20 @@ export const contrastPairs: readonly ContrastPair[] = [
   { fg: "dangerInk", bg: "surface", min: NON_TEXT, use: "полоса возраста долга: 31–90 дней" },
   { fg: "ink", bg: "surface", min: NON_TEXT, use: "полоса возраста долга: больше 90 дней" },
   { fg: "mute", bg: "surface", min: NON_TEXT, use: "пунктир прошлого периода" },
+  // Редизайн 10.11.2026: белые карточки на холсте, плитки surface2, мятная полоса героя.
+  { fg: "ink", bg: "surface2", min: TEXT, use: "текст чипа, сегмента, плитки" },
+  { fg: "mute", bg: "surface2", min: TEXT, use: "подпись в чипе и плитке" },
+  { fg: "brandSoftInk", bg: "surface2", min: TEXT, use: "выбранное в сегменте на плитке" },
+  { fg: "brandSoftInk", bg: "brandSoft", min: TEXT, use: "аватар «А», выбранная строка" },
+  { fg: "fieldEdge", bg: "surface", min: NON_TEXT, use: "край поля в карточке" },
+  { fg: "aging1", bg: "surface", min: NON_TEXT, use: "полоса возраста долга: 8–30 дней" },
+  { fg: "aging2", bg: "surface", min: NON_TEXT, use: "полоса возраста долга: 31–90 дней" },
+  {
+    fg: material.fill,
+    bg: material.gradient.from,
+    min: NON_TEXT,
+    use: "мятная полоса оплаты на герое",
+  },
 ];
 
 function resolve(ref: ColorRef, theme: ThemeName): string {

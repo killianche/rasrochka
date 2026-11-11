@@ -1,15 +1,24 @@
-// Что ждёт отправки на этом телефоне (E2.2, раскадровка разбора цикла 13):
-// «1 платёж ждёт отправки · 7 100 ₽» и тихое «Отправить сейчас» (с сетью);
+// Что ждёт отправки на этом телефоне (E2.2, раскадровка разбора цикла 13;
+// редизайн 10.11.2026 — тонкая плашка над героем): песочные часы, «1 платёж
+// ждёт отправки · 7 100 ₽» и круглая «Отправить сейчас» (с сетью);
 // не принятые сервером — отдельно, с причиной и «Понятно» (владелец видит их в
 // «Проверьте»). Пусто — ничего не рисуем.
 import { useOnline } from "@rasrochka/app-shell";
 import { formatRub } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
-import { AppText, Button, icons, LinkButton, NoticePlate } from "@rasrochka/ui-native";
+import {
+  AppText,
+  Card,
+  IconButton,
+  IconTile,
+  icons,
+  LinkButton,
+  NoticePlate,
+} from "@rasrochka/ui-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import { useOutbox } from "./outbox";
 
 const O = t.business.outbox;
@@ -26,31 +35,44 @@ export function OutboxSummary() {
   return (
     <View style={{ gap: space.md }}>
       {waiting.length > 0 ? (
-        <NoticePlate
-          icon={icons.Hourglass}
-          title={O.pending(waiting.length, formatRub(BigInt(sum)))}
+        <Card
+          testID="outbox-pending"
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: space.md,
+            paddingVertical: space.sm,
+          }}
         >
+          <IconTile icon={icons.Hourglass} tone="pending" />
+          <AppText variant="smallStrong" numeric role="status" style={{ flex: 1 }}>
+            {O.pending(waiting.length, formatRub(BigInt(sum)))}
+          </AppText>
           {online ? (
-            <Button
-              title={O.sendNow}
-              variant="soft"
-              loading={sending}
-              onPress={() => {
-                setSending(true);
-                void box
-                  .flush()
-                  .then(() => client.invalidateQueries({ queryKey: ["business"] }))
-                  .finally(() => setSending(false));
-              }}
-            />
+            sending ? (
+              <ActivityIndicator accessibilityLabel={O.sendNow} />
+            ) : (
+              <IconButton
+                tone="brand"
+                icon={icons.Send}
+                label={O.sendNow}
+                onPress={() => {
+                  setSending(true);
+                  void box
+                    .flush()
+                    .then(() => client.invalidateQueries({ queryKey: ["business"] }))
+                    .finally(() => setSending(false));
+                }}
+              />
+            )
           ) : null}
-        </NoticePlate>
+        </Card>
       ) : null}
       {failed.length > 0 ? (
         <NoticePlate tone="danger" title={O.failedTitle} text={O.failedText}>
           {failed.map((e) => (
             <View key={e.key} style={{ gap: space.xxs }}>
-              <AppText variant="bodyStrong" numeric>
+              <AppText variant="bodyStrong">
                 {`${e.clientName} · ${e.number} · ${formatRub(BigInt(e.amountKop))}`}
               </AppText>
               <AppText variant="small" tone="dangerInk">

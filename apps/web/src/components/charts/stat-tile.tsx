@@ -43,7 +43,7 @@ export function StatTile({
       <div className="flex items-center justify-between gap-sm">
         <h3 className="flex min-w-0 items-center gap-sm text-small-strong text-mute">
           {icon ? (
-            <span className="grid size-touch shrink-0 place-items-center rounded-full bg-canvas text-brand">
+            <span className="grid size-touch shrink-0 place-items-center rounded-full bg-surface-2 text-brand">
               <Icon name={icon} size="md" />
             </span>
           ) : null}
@@ -85,7 +85,7 @@ export function StatTile({
       )}
     </>
   );
-  const className = "flex min-w-0 flex-col gap-xxs rounded-lg bg-surface p-lg";
+  const className = "flex min-w-0 flex-col gap-xxs card p-lg";
   const label = t.visual.tile.label(title, format(tile.value), change ?? "");
   return to ? (
     <Link

@@ -77,7 +77,7 @@ export function ClientDocumentsBlock({ personId }: { personId: string }) {
                     disabled={!canOpen}
                     onClick={() => setOpened({ doc, n: i + 1 })}
                     aria-label={D.thumb(i + 1)}
-                    className="grid size-document-thumb cursor-pointer place-items-center overflow-hidden rounded-lg bg-surface outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-default"
+                    className="grid size-document-thumb cursor-pointer place-items-center overflow-hidden card outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-default"
                   >
                     {doc.preview ? (
                       <img src={doc.preview} alt="" className="size-full object-cover" />
@@ -237,7 +237,7 @@ function DocumentDialog({
               alt={D.viewerTitle}
               draggable={false}
               onContextMenu={(e) => e.preventDefault()}
-              className="w-full select-none rounded-lg bg-surface object-contain"
+              className="w-full select-none card object-contain"
             />
             <div className="flex items-center justify-between gap-sm">
               {canRemove ? (

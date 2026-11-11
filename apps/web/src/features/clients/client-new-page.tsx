@@ -138,7 +138,7 @@ export function ClientNewPage() {
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-md">
-              <span className="text-body-strong tabular">{formatPhoneE164(found.phone)}</span>
+              <span className="text-body-strong">{formatPhoneE164(found.phone)}</span>
               <Button variant="link" onClick={reset}>
                 {t.clients.find.changePhone}
               </Button>
@@ -216,11 +216,7 @@ function LinkByPassport({
     else focusFirstInvalid(event.currentTarget as HTMLFormElement);
   };
   return (
-    <form
-      onSubmit={submit}
-      noValidate
-      className="flex max-w-form flex-col gap-lg rounded-lg bg-surface p-xl"
-    >
+    <form onSubmit={submit} noValidate className="flex max-w-form flex-col gap-lg card p-xl">
       <h2 className="text-heading">{t.clients.existing.title(name)}</h2>
       <p className="text-body text-mute">{t.clients.existing.lead}</p>
       <TextField
@@ -326,10 +322,7 @@ function NewClientForm({
         onChange={set("birthDate")}
         {...err("birthDate")}
       />
-      <fieldset
-        aria-labelledby="passport-title"
-        className="flex flex-col gap-md rounded-lg bg-surface p-lg"
-      >
+      <fieldset aria-labelledby="passport-title" className="flex flex-col gap-md card p-lg">
         <h3 id="passport-title" className="text-body-strong">
           {t.clients.passport.legend}
           <span className="font-normal text-mute"> {t.common.optional}</span>

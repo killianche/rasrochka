@@ -1,5 +1,7 @@
-// ListRow — строка списка от 52 pt (09 §4): одна или две строки, слева фото
-// или иконка. Двухстрочная: название + сумма, вторая строка + статус.
+// ListRow — строка списка (09 §4; редизайн 10.11.2026, §2.1): с аватаром или
+// картинкой слева — одной высоты 72 pt (size.row), без — от 52. Две строки
+// максимум: название + сумма, один факт + статус; справа — одно круглое
+// действие (`action`). С крупным шрифтом действие уходит под текст.
 // Разделитель hairline сверху, у строк с фото — с отступом под фото.
 // Нажатая строка — фон surface-pressed (09 §2.2) и сжатие; при уменьшении
 // движения — только фон.
@@ -44,6 +46,8 @@ export interface ListRowProps {
   actions?: readonly RowAction[];
   /** Фото товара, инициалы или иконка. */
   leading?: ReactNode;
+  /** Справа за суммой: круглая кнопка-иконка, «Принять» или знак действия строки. */
+  action?: ReactNode;
   /** Ширина `leading` — для отступа разделителя (по умолчанию фото 48). */
   leadingWidth?: number;
   separator?: boolean;
@@ -76,6 +80,7 @@ export function ListRow({
   trailingSubLabel,
   actions,
   leading,
+  action,
   leadingWidth = size.photo,
   separator = false,
   onPress,
@@ -133,7 +138,7 @@ export function ListRow({
         />
       ) : null}
       {leading}
-      <View style={{ flex: 1, minWidth: 0 }}>
+      <View style={{ flex: 1, minWidth: large && action ? "60%" : 0 }}>
         <Line wrap={large}>
           <AppText variant={titleVariant} style={{ flexShrink: 1, flexGrow: 1 }}>
             {title}
@@ -158,14 +163,17 @@ export function ListRow({
           </Line>
         ) : null}
       </View>
+      {action ? <View style={{ flexShrink: 0, marginLeft: "auto" }}>{action}</View> : null}
     </>
   );
 
   // Фон нажатия выходит на 8 pt за текст, а отступ внутри это компенсирует:
   // содержимое стоит на своей сетке.
   const face: ViewStyle = {
-    minHeight: size.listRow,
-    paddingVertical: space.md,
+    minHeight: leading ? size.row : size.listRow,
+    flexWrap: large && action ? "wrap" : "nowrap",
+    rowGap: space.sm,
+    paddingVertical: leading ? space.md - space.xxs : space.md,
     paddingHorizontal: space.sm,
     marginHorizontal: -space.sm,
     borderRadius: radius.md,

@@ -28,7 +28,7 @@ function DropdownMenuContent({
         className={cn(
           // Не выше и не шире свободного места (зум 200 %): длинный пункт переносится.
           "z-50 max-h-(--radix-dropdown-menu-content-available-height) max-w-(--radix-dropdown-menu-content-available-width) min-w-(--radix-dropdown-menu-trigger-width)",
-          "overflow-y-auto rounded-lg bg-surface p-xs text-ink",
+          "overflow-y-auto card p-xs text-ink",
           className,
         )}
         {...props}
