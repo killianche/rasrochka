@@ -203,7 +203,6 @@ function TariffCard({ tariff, price }: { tariff: TariffDto; price: bigint }) {
                 )}
               >
                 {L.termChip(o.termMonths)}
-                {o.quote.regular === lightest && fits.length > 1 ? ` · ${L.lightest}` : ""}
               </span>
               <span className="text-body-strong tabular whitespace-nowrap">
                 {formatRub(o.quote.regular)}

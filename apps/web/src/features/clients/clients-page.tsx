@@ -178,15 +178,19 @@ function ClientRow({ c, step }: { c: ClientListItem; step: number }) {
       leading={<Avatar name={fullName(c)} mark={c.mark} />}
       title={fullName(c)}
       fact={
-        d.overdueKop > 0 ? (
-          <Fact tone="danger">{L.overdue(formatRub(BigInt(d.overdueKop)))}</Fact>
-        ) : d.remainingKop > 0 ? (
-          d.next && d.next.date >= businessToday() ? (
-            <Fact>{L.next(formatDayMonthShort(d.next.date))}</Fact>
-          ) : null
-        ) : (
-          <Fact>{L.noDebt}</Fact>
-        )
+        <>
+          {/* Сколько рассрочек у человека — раздел «Клиенты» живёт во «Рассрочках». */}
+          {d.activeContracts > 0 ? <Fact>{L.active(d.activeContracts)}</Fact> : null}
+          {d.overdueKop > 0 ? (
+            <Fact tone="danger">{L.overdue(formatRub(BigInt(d.overdueKop)))}</Fact>
+          ) : d.remainingKop > 0 ? (
+            d.next && d.next.date >= businessToday() ? (
+              <Fact>{L.next(formatDayMonthShort(d.next.date))}</Fact>
+            ) : null
+          ) : (
+            <Fact>{L.noDebt}</Fact>
+          )}
+        </>
       }
       {...(d.remainingKop > 0
         ? {

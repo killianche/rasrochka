@@ -63,8 +63,6 @@ export const tariffs = {
       `${term} мес: ${monthly} в месяц, наценка ${markup}`,
     tileNotFit: "не подходит",
     tileNotFitSpoken: (term: number) => `${term} мес: по этой цене нельзя`,
-    /** Метка плитки с самым лёгким платежом. */
-    lightest: "легче всего",
     addTitle: "Новый вариант",
     addHint: "Сроки, наценка и взнос",
     termsLegend: "Сроки",
