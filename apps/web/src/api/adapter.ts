@@ -66,6 +66,7 @@ import {
   type GetImportResponse,
   type GetMeResponse,
   type GetProductResponse,
+  type GetReportsResponse,
   type GetTariffResponse,
   type GetTodayResponse,
   getCashDay,
@@ -83,6 +84,7 @@ import {
   getMeQueryKey,
   getProduct,
   getProductQueryKey,
+  getReports,
   getTariff,
   getTariffQueryKey,
   getToday,
@@ -1354,6 +1356,16 @@ export function collectionsQueryOptions() {
     queryFn: ({ signal }) => unwrap(getCollections({ signal, throwOnError: false })),
   });
 }
+
+/** «Отчёты» (11.11.2026): портфель, месяцы, вовремя, сотрудники, возраст долга. */
+export function reportsQueryOptions() {
+  return queryOptions({
+    queryKey: ["reports"] as const,
+    queryFn: ({ signal }) => unwrap(getReports({ signal, throwOnError: false })),
+  });
+}
+
+export type Reports = GetReportsResponse;
 
 export type ForecastRows = GetForecastRowsResponse;
 

@@ -12031,6 +12031,86 @@ export type SetContractDelinquencyResponses = {
 
 export type SetContractDelinquencyResponse = SetContractDelinquencyResponses[keyof SetContractDelinquencyResponses];
 
+export type GetReportsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/reports';
+};
+
+export type GetReportsErrors = {
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetReportsError = GetReportsErrors[keyof GetReportsErrors];
+
+export type GetReportsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        date: string;
+        portfolio: {
+            activeContracts: number;
+            clients: number;
+            remainingKop: number;
+            overdueKop: number;
+            overdueContracts: number;
+            completedContracts: number;
+        };
+        months: Array<{
+            month: string;
+            collectedKop: number;
+            scheduledKop: number;
+            scheduledPaidKop: number;
+            newContracts: number;
+            newKop: number;
+        }>;
+        onTime: {
+            days: number;
+            due: number;
+            onTime: number;
+            late: number;
+            unpaid: number;
+        };
+        staff: Array<{
+            userId: string;
+            name: string | null;
+            acceptedKop: number;
+            payments: number;
+            contracts: number;
+            contractsKop: number;
+        }>;
+        aging: Array<{
+            fromDays: number;
+            toDays: number | null;
+            contracts: number;
+            amountKop: number;
+        }>;
+    };
+};
+
+export type GetReportsResponse = GetReportsResponses[keyof GetReportsResponses];
+
 export type StreamOrgEventsData = {
     body?: never;
     path?: never;

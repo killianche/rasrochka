@@ -48,6 +48,7 @@ import {
   ArrowDownWideNarrow,
   Bell,
   CalendarCheck,
+  ChartColumn,
   ChevronRight,
   CircleCheck,
   MessageCircle,
@@ -84,6 +85,7 @@ export function TodayPage() {
   const today = useQuery({ ...todayQueryOptions(), refetchInterval: pollMs });
   const canAccept = useCan("payments.accept");
   const canForecast = useCan("today.forecast");
+  const canReports = useCan("reports.view");
   const canRemind = useCan("contracts.remind");
   // Н-6 (цикл 12): прогноз запрашивается сразу, вместе с «Сегодня», а не после
   // его ответа — блок ниже берёт готовое из общего кэша (тот же ключ). Было по
@@ -100,7 +102,22 @@ export function TodayPage() {
   const firstSteps = data !== undefined && firstStepsFor(me, data.setup).length > 0;
 
   return (
-    <Page title={T.title} {...(data ? { titleMute: formatDayMonth(data.date) } : {})}>
+    <Page
+      title={T.title}
+      {...(data ? { titleMute: formatDayMonth(data.date) } : {})}
+      // Аналитика (11.11.2026) — одной кнопкой в шапке «Сегодня».
+      action={
+        canReports ? (
+          <Link
+            to={sectionById("reports").path as string}
+            className={buttonVariants({ variant: "soft", size: "sm" })}
+          >
+            <ChartColumn className="size-icon-md" aria-hidden="true" />
+            {t.reports.open}
+          </Link>
+        ) : null
+      }
+    >
       {data === undefined ? (
         today.isError ? (
           <ErrorState

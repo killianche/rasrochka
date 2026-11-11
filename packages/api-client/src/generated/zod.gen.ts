@@ -5666,6 +5666,50 @@ export const zSetContractDelinquencyResponse = z.object({
     replay: z.boolean()
 });
 
+/**
+ * Default Response
+ */
+export const zGetReportsResponse = z.object({
+    date: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+    portfolio: z.object({
+        activeContracts: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        clients: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueContracts: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        completedContracts: z.int().check(z.gte(0), z.lte(9007199254740991))
+    }),
+    months: z.array(z.object({
+        month: z.string().check(z.regex(/^\d{4}-\d{2}$/)),
+        collectedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        scheduledKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        scheduledPaidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        newContracts: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        newKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+    })),
+    onTime: z.object({
+        days: z.int().check(z.gte(1), z.lte(9007199254740991)),
+        due: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        onTime: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        late: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        unpaid: z.int().check(z.gte(0), z.lte(9007199254740991))
+    }),
+    staff: z.array(z.object({
+        userId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        name: z.nullable(z.string()),
+        acceptedKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        payments: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        contracts: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        contractsKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+    })),
+    aging: z.array(z.object({
+        fromDays: z.int().check(z.gte(1), z.lte(9007199254740991)),
+        toDays: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+        contracts: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        amountKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+    }))
+});
+
 export const zGetContractReminderPath = z.object({
     id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
 });

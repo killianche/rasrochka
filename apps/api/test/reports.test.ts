@@ -1,0 +1,85 @@
+// «Отчёты» (11.11.2026): портфель, месяцы поступлений против графика, платежи
+// вовремя, сотрудники за месяц, возраст долга. Кассиру отчёт закрыт (как прогноз).
+import { addDays, businessToday, COLLECTIONS } from "@rasrochka/rules";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { App } from "../src/app";
+import { monthStart } from "../src/routes/reports";
+import { type CapturedCodes, startApp } from "./support/business";
+import { contractFlow } from "./support/contract-flow";
+import { createTestDatabase, type TestDatabase } from "./support/database";
+
+const KEYS = {
+  DATA_ENCRYPTION_KEY: Buffer.alloc(32, 3).toString("base64"),
+  PASSPORT_HMAC_KEY: Buffer.alloc(32, 5).toString("base64"),
+};
+
+let t: TestDatabase;
+let codes: CapturedCodes;
+let app: App;
+let flow: ReturnType<typeof contractFlow>;
+
+beforeAll(async () => {
+  t = await createTestDatabase();
+  ({ app, codes } = await startApp(t, { env: KEYS }));
+  flow = contractFlow(app, codes, t);
+});
+
+afterAll(async () => {
+  await app.close();
+  await t.drop();
+});
+
+describe("начало месяца", () => {
+  it("сдвиг через границу года", () => {
+    expect(monthStart("2026-11-11")).toBe("2026-11-01");
+    expect(monthStart("2026-11-11", 5)).toBe("2026-06-01");
+    expect(monthStart("2026-02-28", 3)).toBe("2025-11-01");
+    expect(monthStart("2026-01-31", 12)).toBe("2025-01-01");
+  });
+});
+
+describe("отчёты магазина", () => {
+  it("портфель, месяцы, вовремя, сотрудники и возраст долга; кассиру — 403", async () => {
+    const today = businessToday();
+    const { owner, id } = await flow.activeContract();
+    // Первый платёж графика — 40 дней назад: просрочка и «не оплачен» в «вовремя».
+    const c = await t.adminPool.connect();
+    try {
+      await c.query("set session_replication_role = replica");
+      await c.query(
+        "update installments set due_date = $2::date + 30 * (seq - 1) where contract_id = $1 and is_active",
+        [id, addDays(today, -40)],
+      );
+    } finally {
+      await c.query("set session_replication_role = origin");
+      c.release();
+    }
+    await t.adminPool.query("select public.app_overdue_nightly()");
+
+    const res = await flow.call(owner.orgToken, "GET", "/v1/org/reports");
+    expect(res.statusCode).toBe(200);
+    const r = res.json();
+    expect(r.date).toBe(today);
+    expect(r.portfolio.activeContracts).toBe(1);
+    expect(r.portfolio.clients).toBe(1);
+    expect(r.portfolio.remainingKop).toBeGreaterThan(0);
+    expect(r.portfolio.overdueKop).toBeGreaterThan(0);
+    expect(r.portfolio.overdueContracts).toBe(1);
+    expect(r.months).toHaveLength(COLLECTIONS.reportMonths);
+    expect(r.months.at(-1).month).toBe(today.slice(0, 7));
+    // Взнос принят сегодня — он в поступлениях текущего месяца; договор — новый.
+    expect(r.months.at(-1).collectedKop).toBeGreaterThan(0);
+    expect(r.months.at(-1).newContracts).toBe(1);
+    expect(r.onTime.days).toBe(COLLECTIONS.reportOnTimeDays);
+    expect(r.onTime.due).toBeGreaterThanOrEqual(1);
+    expect(r.onTime.unpaid).toBeGreaterThanOrEqual(1);
+    expect(r.aging.reduce((s: number, a: { contracts: number }) => s + a.contracts, 0)).toBe(1);
+    expect(r.staff).toHaveLength(1);
+    expect(r.staff[0].contracts).toBe(1);
+
+    const cashier = await flow.member(owner.orgId, "cashier");
+    expect((await flow.call(cashier.orgToken, "GET", "/v1/org/reports")).statusCode).toBe(403);
+    const viewer = await flow.member(owner.orgId, "viewer");
+    expect((await flow.call(viewer.orgToken, "GET", "/v1/org/reports")).statusCode).toBe(200);
+  });
+});

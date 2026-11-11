@@ -58,6 +58,7 @@ import { personRoutes } from "./routes/persons";
 import { photoLinkRoutes } from "./routes/photo-links";
 import { productRoutes } from "./routes/products";
 import { reminderRoutes } from "./routes/reminders";
+import { reportRoutes } from "./routes/reports";
 import { staffRoutes } from "./routes/staff";
 import { tariffRoutes } from "./routes/tariffs";
 
@@ -204,6 +205,7 @@ export function buildApp({
         sms: smsSender,
       });
       await v1.register(delinquencyRoutes, { authenticate: requireAuth });
+      await v1.register(reportRoutes, { authenticate: requireAuth });
       await v1.register(eventRoutes, { authenticate: requireAuth, hub: orgEvents, limits: live });
       await v1.register(reminderRoutes, {
         authenticate: requireAuth,

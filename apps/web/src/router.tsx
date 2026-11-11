@@ -75,6 +75,7 @@ const ProductEditorPage = lazyPage(
   () => import("@/features/products/product-editor"),
   "ProductEditorPage",
 );
+const ReportsPage = lazyPage(() => import("@/features/reports/reports-page"), "ReportsPage");
 const ProductsPage = lazyPage(() => import("@/features/products/products-page"), "ProductsPage");
 const TariffEditorPage = lazyPage(
   () => import("@/features/tariffs/tariff-editor"),
@@ -200,6 +201,7 @@ const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
     </AdminGate>
   ),
   tariffs: () => <TariffsPage />,
+  reports: () => <ReportsPage />,
   calculator: () => <CalculatorPage />,
   products: () => <ProductsPage />,
   clients: () => <ClientsPage />,

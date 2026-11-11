@@ -29,7 +29,6 @@ const NO_ROUTES_YET: readonly OrgAction[] = [
   // Отметка просрочки (E1.10, D-085): один маршрут /delinquency, вид — проверка внутри.
   "contracts.markHardship",
   "contracts.markProcrastinator",
-  "reports.view",
   "org.reviewNote",
 ];
 

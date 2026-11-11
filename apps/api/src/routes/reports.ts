@@ -1,0 +1,183 @@
+// «Отчёты» магазина (docs/08 §«Отчёты»; 11.11.2026, просьба владельца о
+// «расширенной и качественной аналитике»). Один ответ на экран: портфель,
+// поступления против графика по месяцам, доля платежей вовремя, сотрудники за
+// текущий месяц и возраст долга (тот же расчёт, что у прогноза, —
+// public.org_collections). Всё — по договорам своего магазина (RLS).
+import { reportsResponseSchema } from "@rasrochka/contracts";
+import { addDays, businessToday, COLLECTIONS } from "@rasrochka/rules";
+import { sql } from "drizzle-orm";
+import type { onRequestHookHandler } from "fastify";
+import type { FastifyPluginAsyncZod, ZodTypeProvider } from "fastify-type-provider-zod";
+import { paidDaySql } from "../clients/marks";
+import { errorResponseSchema } from "../http/errors";
+import { BEARER } from "./auth";
+
+type Json = Record<string, unknown>;
+
+const errors = {
+  401: errorResponseSchema,
+  403: errorResponseSchema,
+} as const;
+
+const num = (v: unknown) => Number(v ?? 0);
+
+/** Первое число месяца на shift месяцев раньше («2026-11-11», 5 → «2026-06-01»). */
+export function monthStart(day: string, shift = 0): string {
+  const y = Number(day.slice(0, 4));
+  const m = Number(day.slice(5, 7)) - 1 - shift;
+  const yy = y + Math.floor(m / 12);
+  const mm = ((m % 12) + 12) % 12;
+  return `${yy}-${String(mm + 1).padStart(2, "0")}-01`;
+}
+
+export const reportRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandler }> = async (
+  app,
+  { authenticate },
+) => {
+  await app.register(async (scope) => {
+    const org = scope.withTypeProvider<ZodTypeProvider>();
+    org.addHook("onRequest", authenticate);
+
+    org.get(
+      "/org/reports",
+      {
+        config: { action: "reports.view" },
+        schema: {
+          operationId: "getReports",
+          tags: ["payments"],
+          summary:
+            "Отчёты: портфель, поступления против графика по месяцам, платежи вовремя, сотрудники за месяц, возраст долга",
+          security: BEARER,
+          response: { 200: reportsResponseSchema, ...errors },
+        },
+      },
+      async (request) => {
+        const today = businessToday();
+        const first = monthStart(today, COLLECTIONS.reportMonths - 1);
+        const thisMonth = monthStart(today);
+        const onTimeFrom = addDays(today, -COLLECTIONS.reportOnTimeDays);
+        return request.withRls(async (tx) => {
+          const { rows: p } = await tx.execute<Json>(sql`
+            select count(*) filter (where c.status = 'active') as active,
+                   count(distinct c.person_id) filter (where c.status = 'active') as clients,
+                   coalesce(sum(c.remaining_total) filter (where c.status = 'active'), 0) as remaining,
+                   count(*) filter (where c.status = 'completed') as completed
+              from public.contracts c
+             where c.org_id = public.app_org()`);
+          // Возраст долга и просрочка — как у прогноза (одно правило COLLECTIONS.agingBuckets).
+          const { rows: col } = await tx.execute<{ j: Json }>(
+            sql`select public.org_collections() as j`,
+          );
+          const j = col[0]?.j ?? {};
+          const aging = ((j.aging as Json[]) ?? []).map((a) => ({
+            fromDays: num(a.fromDays),
+            toDays: a.toDays === null || a.toDays === undefined ? null : num(a.toDays),
+            contracts: num(a.contracts),
+            amountKop: num(a.amountKop),
+          }));
+          const { rows: months } = await tx.execute<Json>(sql`
+            with m as (
+              select g::date as m, (g + interval '1 month')::date as n
+                from generate_series(${first}::date, ${thisMonth}::date, interval '1 month') g),
+            sched as (
+              select i.due_date, i.amount - i.waived_amount as amount,
+                     least(i.paid_amount, i.amount - i.waived_amount) as paid
+                from public.installments i join public.contracts c on c.id = i.contract_id
+               where c.org_id = public.app_org() and i.is_active
+                 and i.due_date >= ${first}::date and i.status <> 'cancelled')
+            select to_char(m.m, 'YYYY-MM') as month,
+                   (select coalesce(sum(p.amount), 0) from public.payments p
+                     where p.org_id = public.app_org() and p.status = 'confirmed'
+                       and p.paid_on >= m.m and p.paid_on < m.n) as collected,
+                   (select coalesce(sum(s.amount), 0) from sched s
+                     where s.due_date >= m.m and s.due_date < m.n) as scheduled,
+                   (select coalesce(sum(s.paid), 0) from sched s
+                     where s.due_date >= m.m and s.due_date < m.n) as scheduled_paid,
+                   (select count(*) from public.contracts c
+                     where c.org_id = public.app_org() and c.activated_at is not null
+                       and coalesce(c.signed_on, public.app_business_day(c.activated_at)) >= m.m
+                       and coalesce(c.signed_on, public.app_business_day(c.activated_at)) < m.n)
+                     as new_contracts,
+                   (select coalesce(sum(c.total_price), 0) from public.contracts c
+                     where c.org_id = public.app_org() and c.activated_at is not null
+                       and coalesce(c.signed_on, public.app_business_day(c.activated_at)) >= m.m
+                       and coalesce(c.signed_on, public.app_business_day(c.activated_at)) < m.n)
+                     as new_kop
+              from m order by m.m`);
+          // Вовремя — оплачен полностью не позже срока (день оплаты — как у букв клиента).
+          const { rows: ot } = await tx.execute<Json>(sql`
+            with d as (
+              select i.paid_amount + i.waived_amount >= i.amount as settled,
+                     i.due_date, ${paidDaySql("i")} as paid_day
+                from public.installments i join public.contracts c on c.id = i.contract_id
+               where c.org_id = public.app_org() and i.is_active and i.status <> 'cancelled'
+                 and i.due_date > ${onTimeFrom}::date and i.due_date < ${today}::date
+                 -- Целиком списанный магазином платёж — не про клиента.
+                 and i.waived_amount < i.amount)
+            select count(*) as due,
+                   count(*) filter (where settled and paid_day <= due_date) as on_time,
+                   count(*) filter (where settled and (paid_day is null or paid_day > due_date)) as late,
+                   count(*) filter (where not settled) as unpaid
+              from d`);
+          const { rows: staff } = await tx.execute<Json>(sql`
+            with acc as (
+              select p.received_by as uid, sum(p.amount) as amount, count(*) as n
+                from public.payments p
+               where p.org_id = public.app_org() and p.status = 'confirmed'
+                 and p.received_by is not null and p.paid_on >= ${thisMonth}::date
+               group by 1),
+            sold as (
+              select c.created_by as uid, count(*) as n, sum(c.total_price) as amount
+                from public.contracts c
+               where c.org_id = public.app_org() and c.activated_at is not null
+                 and c.created_by is not null
+                 and coalesce(c.signed_on, public.app_business_day(c.activated_at)) >= ${thisMonth}::date
+               group by 1)
+            select coalesce(acc.uid, sold.uid) as uid, u.display_name,
+                   coalesce(acc.amount, 0) as accepted, coalesce(acc.n, 0) as payments,
+                   coalesce(sold.n, 0) as contracts, coalesce(sold.amount, 0) as contracts_kop
+              from acc full join sold on sold.uid = acc.uid
+              left join public.users u on u.id = coalesce(acc.uid, sold.uid)
+             order by coalesce(acc.amount, 0) + coalesce(sold.amount, 0) desc`);
+          const row = p[0] ?? {};
+          const o = ot[0] ?? {};
+          return {
+            date: today,
+            portfolio: {
+              activeContracts: num(row.active),
+              clients: num(row.clients),
+              remainingKop: num(row.remaining),
+              overdueKop: num(j.overdueKop),
+              overdueContracts: aging.reduce((s, a) => s + a.contracts, 0),
+              completedContracts: num(row.completed),
+            },
+            months: months.map((m) => ({
+              month: String(m.month),
+              collectedKop: num(m.collected),
+              scheduledKop: num(m.scheduled),
+              scheduledPaidKop: num(m.scheduled_paid),
+              newContracts: num(m.new_contracts),
+              newKop: num(m.new_kop),
+            })),
+            onTime: {
+              days: COLLECTIONS.reportOnTimeDays,
+              due: num(o.due),
+              onTime: num(o.on_time),
+              late: num(o.late),
+              unpaid: num(o.unpaid),
+            },
+            staff: staff.map((s) => ({
+              userId: String(s.uid),
+              name: s.display_name === null ? null : String(s.display_name),
+              acceptedKop: num(s.accepted),
+              payments: num(s.payments),
+              contracts: num(s.contracts),
+              contractsKop: num(s.contracts_kop),
+            })),
+            aging,
+          };
+        });
+      },
+    );
+  });
+};

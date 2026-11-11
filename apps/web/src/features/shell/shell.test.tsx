@@ -43,8 +43,8 @@ describe("раскладка по ролям", () => {
     }
     // «Клиенты» — вкладка «Рассрочек» (11.11.2026), не пункт меню.
     expect(within(nav).queryByRole("link", { name: "Клиенты" })).toBeNull();
-    // Редизайн 10.11.2026: неготовые разделы («скоро») в меню не показываем.
-    expect(within(nav).queryByRole("link", { name: /Отчёты/ })).toBeNull();
+    // «Отчёты» (11.11.2026) — готовы: продавцу открыты, как прогноз.
+    expect(within(nav).getByRole("link", { name: /Отчёты/ })).toBeInTheDocument();
     for (const name of ["Варианты рассрочки", "Сотрудники", "Магазины на проверке", "Аудит"]) {
       expect(within(nav).queryByRole("link", { name })).toBeNull();
     }
@@ -124,19 +124,12 @@ describe("состояния экрана", () => {
     session.signIn(TOKENS);
   });
 
-  it("раздела ещё нет — честное «скоро» и ссылки на то, что работает, а не «пока нет»", async () => {
-    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+  it("«Отчёты» кассиру закрыты: в меню нет, по адресу — «нет доступа»", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "cashier" })));
     renderApp("/reports");
-    expect(await pageTitle("Отчёты")).toBeInTheDocument();
-    expect(screen.getByText("Раздел скоро появится")).toBeInTheDocument();
-    const working = screen.getByRole("navigation", { name: "Что уже работает" });
-    expect(within(working).getByRole("link", { name: "Калькулятор" })).toHaveAttribute(
-      "href",
-      "/calculator",
-    );
-    // Редизайн 10.11.2026: в меню неготового раздела нет, адрес открывается.
     const nav = await menu();
     expect(within(nav).queryByRole("link", { name: /Отчёты/ })).toBeNull();
+    expect(await screen.findByText(/Раздел «Отчёты» доступен только/)).toBeInTheDocument();
   });
 
   it("загрузка — скелетон", async () => {
@@ -153,7 +146,7 @@ describe("состояния экрана", () => {
     expect(await screen.findByText("Не удалось загрузить")).toBeInTheDocument();
     expect(screen.getByText(t.network.serverDown)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Повторить" }));
-    expect(await screen.findByText("Раздел скоро появится")).toBeInTheDocument();
+    expect(await pageTitle("Отчёты")).toBeInTheDocument();
   });
 
   it("нет сети — плашка поверх раздела", async () => {
@@ -242,7 +235,7 @@ describe("телефон: шапка в одну строку и нижняя п
 
     await user.click(within(nav).getByRole("button", { name: "Ещё" }));
     const sheet = await screen.findByRole("dialog", { name: "Все разделы" });
-    expect(within(sheet).queryByRole("link", { name: /Отчёты/ })).toBeNull();
+    expect(within(sheet).getByRole("link", { name: /Отчёты/ })).toBeInTheDocument();
     expect(within(sheet).getByRole("radio", { name: "Тёмная" })).toBeInTheDocument();
     expect(within(sheet).getByRole("button", { name: "Выйти" })).toBeInTheDocument();
 

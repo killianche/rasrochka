@@ -28,6 +28,7 @@ import { phonePhoto } from "./ru/phonePhoto";
 import { photos } from "./ru/photos";
 import { products } from "./ru/products";
 import { reminders } from "./ru/reminders";
+import { reports } from "./ru/reports";
 import { sections } from "./ru/sections";
 import { shell } from "./ru/shell";
 import { site } from "./ru/site";
@@ -68,6 +69,7 @@ export const ru = {
   operations,
   delinquency,
   reminders,
+  reports,
   staff,
   today,
   cash,
