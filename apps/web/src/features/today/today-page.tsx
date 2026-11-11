@@ -42,6 +42,7 @@ import { StateCard } from "@/components/states/state-card";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardHead } from "@/components/ui/card";
+import { GoodsLine } from "@/components/ui/contract-brief";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   ArrowDownWideNarrow,
@@ -316,6 +317,7 @@ function DueRow({
       link={{ to: "/contracts/$contractId", params: { contractId: row.contractId } }}
       leading={<Avatar name={who} mark={row.client.mark} />}
       title={who}
+      sub={<GoodsLine goods={row.goods} />}
       // Просрочка — днями со знаком (цвет + знак + слово для диктора); в «Ждём сегодня» — сумма.
       fact={
         overdue ? (

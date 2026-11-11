@@ -68,6 +68,7 @@ import { authOf } from "../auth/authenticate";
 import type { RequestAuth } from "../auth/service";
 import { type CashExport, cashExportWorkbook } from "../cash/workbook";
 import { loadMarks, NO_MARK } from "../clients/marks";
+import { loadContractBriefs, NO_BRIEF } from "../contracts/brief";
 import type { DbTx } from "../db/client";
 import { sqlState } from "../db/sql-state";
 import { ApiError, errorResponseSchema } from "../http/errors";
@@ -965,6 +966,11 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             contracts.map((c) => String((c.client as Client).personId)),
           );
           const withMark = (c: Client) => ({ ...c, mark: people.get(c.personId) ?? NO_MARK });
+          // Товар и последний платёж (11.11.2026) — одним запросом на все строки.
+          const briefs = await loadContractBriefs(
+            tx,
+            contracts.map((c) => String(c.contractId)),
+          );
           const row = (c: Json) => ({
             contractId: String(c.contractId),
             number: String(c.number),
@@ -975,6 +981,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             overdueDays: num(c.overdueDays),
             remainingKop: num(c.remainingKop),
             remindedToday: 0,
+            ...(briefs.get(String(c.contractId)) ?? NO_BRIEF),
           });
           // «Напоминали сегодня» (E1.11) — по журналу договора.
           const reminded = first?.reminded ?? {};

@@ -1,4 +1,4 @@
-// Строка списка (редизайн 10.11.2026, §2.1, §4): аватар · имя · один факт
+// Строка списка (редизайн 10.11.2026, §2.1, §4): аватар · имя · товар · один факт
 // («⚠ 40 дней», «Платёж 10 декабря») · сумма справа · одно круглое действие.
 // Высота одна (72), две строки текста максимум; разделитель начинается после
 // аватара (List). С крупным шрифтом строка переносится: сумма и действие уходят
@@ -42,7 +42,9 @@ export function ListRow({
   onClick,
   leading,
   title,
+  sub,
   fact,
+  meter,
   amount,
   amountMute = false,
   action,
@@ -56,8 +58,12 @@ export function ListRow({
   onClick?: () => void;
   leading?: ReactNode;
   title: ReactNode;
+  /** Тихая строка под именем — товар договора (components/ui/contract-brief). */
+  sub?: ReactNode;
   /** Один факт второй строкой. */
   fact?: ReactNode;
+  /** Шкала «был платёж → следующий»: на ПК — колонкой перед суммой, на телефоне — снизу. */
+  meter?: ReactNode;
   amount?: ReactNode;
   /** Сумма тише (закрытый договор). */
   amountMute?: boolean;
@@ -74,12 +80,18 @@ export function ListRow({
       {leading}
       <span className="flex min-w-0 grow basis-20 flex-col">
         <span className="text-body-strong wrap-anywhere">{title}</span>
+        {sub}
         {fact ? (
           <span className="flex min-w-0 flex-wrap items-center gap-x-sm gap-y-xxs text-small text-mute">
             {fact}
           </span>
         ) : null}
       </span>
+      {meter ? (
+        <span className="order-last min-w-0 basis-full pl-[calc(var(--row-inset)+var(--space-md))] sm:order-none sm:basis-44 sm:shrink-0 sm:pl-0">
+          {meter}
+        </span>
+      ) : null}
       {amount !== undefined ? (
         <span
           className={cn(

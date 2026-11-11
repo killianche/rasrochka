@@ -20,6 +20,24 @@ export const contracts = {
   } satisfies Record<(typeof CLIENT.disputeReasons)[number], string>,
   newContract: "Новая рассрочка",
   status: status.contract,
+  /**
+   * Коротко о договоре в строках списков (11.11.2026): товар и шкала «был
+   * платёж → следующий». Одни строки — на «Сегодня», в «Рассрочках» и у клиента.
+   */
+  brief: {
+    /** «Холодильник LG GA-B509» или «Холодильник LG GA-B509 · 3 товара». */
+    goods: (name: string, n: number) =>
+      n > 1 ? `${name} · ${count(n, "товар", "товара", "товаров")}` : name,
+    /** Подпись левого края шкалы. */
+    paid: (date: string) => `был ${date}`,
+    neverPaid: "ещё не платил",
+    /** Подпись правого края шкалы. */
+    next: (date: string) => `след. ${date}`,
+    dueWas: (date: string) => `срок ${date}`,
+    /** Шкала для диктора. */
+    spoken: (last: string | null, next: string, late: boolean) =>
+      `${last ? `Последний платёж ${last}` : "Платежей ещё не было"}, ${late ? "срок был" : "следующий"} ${next}`,
+  },
   list: {
     searchLabel: "Найти рассрочку",
     searchPlaceholder: "Номер, ФИО или телефон",

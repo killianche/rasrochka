@@ -63,6 +63,7 @@ import { DevOtpProvider } from "../auth/otp-provider";
 import { generateOtpCode, otpCodeHash } from "../auth/tokens";
 import { type ClientMark, loadMarks, markOf, NO_MARK } from "../clients/marks";
 import type { Config } from "../config";
+import { type ContractBrief, loadContractBriefs, NO_BRIEF } from "../contracts/brief";
 import { issuePayoffCertificate, parseVerifyCode } from "../contracts/payoff";
 import { type ContractPdfInput, renderContractPdf } from "../contracts/pdf";
 import { CoreError, draftPayload, markupShareBp, priceContract } from "../contracts/pricing";
@@ -487,7 +488,14 @@ export const contractRoutes: FastifyPluginAsyncZod<{
               null,
               res.rows.map((r) => String(r.person_id)),
             );
-            for (const r of res.rows) r.mark = marks.get(String(r.person_id)) ?? NO_MARK;
+            const briefs = await loadContractBriefs(
+              tx,
+              res.rows.map((r) => String(r.id)),
+            );
+            for (const r of res.rows) {
+              r.mark = marks.get(String(r.person_id)) ?? NO_MARK;
+              r.brief = briefs.get(String(r.id)) ?? NO_BRIEF;
+            }
             return res.rows;
           })
           .catch(rethrow);
@@ -516,6 +524,7 @@ export const contractRoutes: FastifyPluginAsyncZod<{
             sellerId: str(r.created_by),
             sellerName: str(r.seller_name),
             createdAt: iso(r.created_at),
+            ...(r.brief as ContractBrief),
           })),
           total: num(rows[0]?.total ?? 0),
           pageSize: CLIENTS.pageSize,

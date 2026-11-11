@@ -6340,6 +6340,11 @@ export type ListContractsResponses = {
             nextDueKop: number | null;
             sellerId: string | null;
             sellerName: string | null;
+            goods: {
+                name: string;
+                count: number;
+            } | null;
+            lastPaidOn: string | null;
         }>;
         total: number;
         pageSize: number;
@@ -10456,6 +10461,11 @@ export type GetTodayResponses = {
             overdueDays: number;
             remainingKop: number;
             remindedToday: number;
+            goods: {
+                name: string;
+                count: number;
+            } | null;
+            lastPaidOn: string | null;
         }>;
         dueToday: Array<{
             contractId: string;
@@ -10488,6 +10498,11 @@ export type GetTodayResponses = {
             overdueDays: number;
             remainingKop: number;
             remindedToday: number;
+            goods: {
+                name: string;
+                count: number;
+            } | null;
+            lastPaidOn: string | null;
         }>;
         total: {
             amountKop: number;

@@ -8,7 +8,7 @@
 // заметка есть). Главное действие — «Новый договор». Фото документов (E1.3б,
 // D-049) — там же, рядом с паспортом: размытые превью, целиком — с журналом.
 import { formatRub } from "@rasrochka/core";
-import { businessToday, statusLook } from "@rasrochka/rules";
+import { businessToday } from "@rasrochka/rules";
 import { formatDate, formatDateNear, formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -39,16 +39,16 @@ import {
   ArrowLeft,
   CircleCheck,
   FileText,
-  ICON_BY_NAME,
   Phone,
   Plus,
   TriangleAlert,
   UserX,
 } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
-import { List, ListRow, Fact as RowFact } from "@/components/ui/list-row";
+import { List } from "@/components/ui/list-row";
 import { HeroChip, HeroFact, MoneyHero } from "@/components/ui/money-hero";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
+import { ContractRow } from "@/features/contracts/contract-row";
 import { ClientDocumentsBlock } from "./client-documents";
 import { fullName } from "./client-form";
 import { MarkBlock, StopMenu, StopPlate } from "./client-stop";
@@ -174,7 +174,7 @@ export function ClientCardPage({ id }: { id: string }) {
 
       <MarkBlock mark={c.mark} history={<HistoryDots items={c.history} />} />
 
-      <ClientContracts personId={c.id} year={year} />
+      <ClientContracts personId={c.id} today={businessToday()} />
 
       {/* Подробнее (цикл 12, А-5): справочное — не пропало, а не занимает пол-экрана. */}
       <Details hint={t.clients.card.detailsHint} defaultOpen={c.note !== null}>
@@ -323,11 +323,10 @@ function NoteBlock({ id, note }: { id: string; note: string | null }) {
 }
 
 /** Договоры клиента в этом магазине и «Новый договор» (клиент уже выбран). */
-function ClientContracts({ personId, year }: { personId: string; year: string }) {
+function ClientContracts({ personId, today }: { personId: string; today: string }) {
   const canCreate = useCan("contracts.create");
   const contracts = useInfiniteQuery(contractsQueryOptions({ personId }));
   const items = contracts.data?.pages.flatMap((p) => p.items);
-  const L = t.contracts.list;
   return (
     <section className="flex flex-col gap-md pt-sm" aria-labelledby="contracts-title">
       <SectionTitle
@@ -369,52 +368,11 @@ function ClientContracts({ personId, year }: { personId: string; year: string })
           <p>{t.clients.card.contractsEmpty}</p>
         </StateCard>
       ) : (
-        // Строка как в «Рассрочках»: номер · один факт · остаток справа (номер — без табличных цифр).
-        <List>
-          {items.map((k, i) => {
-            const active = k.status === "active";
-            const look = statusLook("contract", k.status);
-            return (
-              <ListRow
-                key={k.id}
-                step={i}
-                link={{ to: "/contracts/$contractId", params: { contractId: k.id } }}
-                leading={
-                  <span className="grid size-icon-button shrink-0 place-items-center rounded-md bg-surface-2 text-mute">
-                    <FileText className="size-icon-md" aria-hidden="true" />
-                  </span>
-                }
-                title={k.number}
-                fact={
-                  k.overdueKop > 0 ? (
-                    <RowFact tone="danger">
-                      {L.overdueFact(formatRub(BigInt(k.overdueKop)))}
-                    </RowFact>
-                  ) : active ? (
-                    k.nextDueDate ? (
-                      <RowFact>{L.nextDue(formatDateNear(k.nextDueDate, year))}</RowFact>
-                    ) : null
-                  ) : (
-                    <RowFact
-                      tone={
-                        look.tone === "good" ? "good" : look.tone === "danger" ? "danger" : "mute"
-                      }
-                      icon={ICON_BY_NAME[look.icon as keyof typeof ICON_BY_NAME]}
-                    >
-                      {t.contracts.status[k.status]}
-                    </RowFact>
-                  )
-                }
-                amount={
-                  <>
-                    <span className="sr-only">{active ? L.leftLabel : L.totalLabel} </span>
-                    {formatRub(BigInt(active ? k.remainingKop : k.totalKop))}
-                  </>
-                }
-                amountMute={!active}
-              />
-            );
-          })}
+        // Та же строка, что в «Рассрочках» (contract-row): товар, шкала оплаты, остаток.
+        <List inset="ring">
+          {items.map((k, i) => (
+            <ContractRow key={k.id} c={k} today={today} step={i} withClient={false} />
+          ))}
         </List>
       )}
     </section>

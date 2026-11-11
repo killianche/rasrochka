@@ -4,6 +4,7 @@
 import { PAYMENT_METHODS, PAYMENTS, REVERSE_REASONS } from "@rasrochka/rules";
 import { z } from "zod";
 import { clientMarkSchema } from "./client-mark";
+import { contractBriefFields } from "./contract-brief";
 import { MONEY_MAX_KOP } from "./tariffs";
 
 const isoDate = z.iso.date();
@@ -110,6 +111,7 @@ export const todayRowSchema = z.object({
   remainingKop: kop,
   /** Сколько раз сегодня напоминали со своего телефона (E1.11). */
   remindedToday: z.int().min(0),
+  ...contractBriefFields,
 });
 
 /** Кто и когда принял (строка «Проверьте: два приёма»). */

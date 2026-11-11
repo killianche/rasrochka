@@ -9,6 +9,7 @@ import {
 } from "@rasrochka/rules";
 import { z } from "zod";
 import { clientMarkSchema } from "./client-mark";
+import { contractBriefFields } from "./contract-brief";
 import { orgContractDelinquencySchema } from "./delinquency";
 import { contractOperationSchema } from "./operations";
 import { MONEY_MAX_KOP } from "./tariffs";
@@ -127,6 +128,7 @@ export const contractListItemSchema = z.object({
   nextDueKop: kop.nullable(),
   sellerId: z.uuid().nullable(),
   sellerName: z.string().nullable(),
+  ...contractBriefFields,
 });
 
 export const contractListResponseSchema = z.object({
