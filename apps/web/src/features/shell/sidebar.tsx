@@ -10,7 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { can } from "@/access/can";
-import { type Section, sectionById, visibleSections } from "@/access/sections";
+import { isInSection, type Section, sectionById, visibleSections } from "@/access/sections";
 import { signOut, todayQueryOptions } from "@/api/adapter";
 import { SectionGlyph } from "@/components/section-glyph";
 import { ThemeSwitch } from "@/components/theme-switch";
@@ -188,6 +188,7 @@ function NavGroup({
   sections: Section[];
   onNavigate?: () => void;
 }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   return (
     <div className="flex flex-col gap-xxs">
       {label ? <p className="px-md pb-xxs text-label text-mute">{label}</p> : null}
@@ -199,14 +200,17 @@ function NavGroup({
               // «/admin» — начало адресов остальных разделов админки: подсвечиваем только сам «Обзор».
               activeOptions={{ exact: path === "/admin" }}
               onClick={onNavigate}
+              // Вкладка раздела («Клиенты» во «Рассрочках») — пункт родителя тоже подсвечен.
+              data-active={path !== "/admin" && isInSection(id, pathname)}
               className={cn(
                 itemClass,
                 "group aria-[current=page]:bg-surface aria-[current=page]:text-body-strong aria-[current=page]:shadow-raised",
+                "data-[active=true]:bg-surface data-[active=true]:text-body-strong data-[active=true]:shadow-raised",
               )}
             >
               <SectionGlyph
                 id={id}
-                className="size-icon-md shrink-0 text-mute group-aria-[current=page]:text-brand"
+                className="size-icon-md shrink-0 text-mute group-aria-[current=page]:text-brand group-data-[active=true]:text-brand"
               />
               <span className="truncate">{title}</span>
             </Link>
@@ -407,7 +411,7 @@ function MobileBars() {
   // вкладками карточки, назад — стрелкой в шапке, внизу — только главная кнопка.
   const insideContract = CONTRACT_PAGE.test(pathname);
   const inTabs = tabs.some(
-    (t) => pathname === t.path || (t.path !== "/admin" && pathname.startsWith(`${t.path}/`)),
+    (t) => pathname === t.path || (t.path !== "/admin" && isInSection(t.id, pathname)),
   );
   const name = userName(me);
 
@@ -444,6 +448,7 @@ function MobileBars() {
             key={id}
             to={path}
             activeOptions={{ exact: path === "/admin" }}
+            data-active={path !== "/admin" && isInSection(id, pathname)}
             className={tabClass}
             aria-label={title}
           >

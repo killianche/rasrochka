@@ -27,6 +27,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { ArrowDownWideNarrow, Plus, SlidersHorizontal, Users } from "@/components/ui/icons";
 import { Fact, List, ListRow } from "@/components/ui/list-row";
 import { PILL_CHIP, PILL_OFF, PillFilter } from "@/components/ui/pill-filter";
+import { useInstallmentTabs } from "@/features/contracts/installment-tabs";
 import { cn } from "@/lib/utils";
 import { fullName } from "./client-form";
 
@@ -63,9 +64,11 @@ export function ClientsPage() {
   // Редизайн 10.11.2026 (§5.1 «Клиенты»): «+ Добавить» — в шапке; фильтры по букве и
   // «Сначала трудные» — за кнопкой в поле поиска; в строке — аватар с буквой, один
   // факт (просрочка или следующий платёж) и остаток справа; телефон — в карточке.
+  const tabs = useInstallmentTabs();
   return (
     <Page
       title={t.sections.clients.title}
+      {...(tabs ? { tabs } : {})}
       // Клиентов нет совсем — кнопка одна, в пустом состоянии с картинкой.
       action={items !== undefined && items.length === 0 && !q && !letter ? null : add}
     >

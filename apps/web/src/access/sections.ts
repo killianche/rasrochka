@@ -69,12 +69,23 @@ export interface Section {
   soon?: string;
   /** Действие из матрицы прав, которое открывает раздел; для админки — «admin.view». */
   action?: OrgAction;
+  /**
+   * Раздел живёт вкладкой внутри другого (11.11.2026: «Клиенты» — во «Рассрочках»):
+   * своего пункта меню нет, пункт родителя подсвечен и на его адресах.
+   */
+  inside?: SectionId;
 }
 
 type Texts = (typeof t.sections)[SectionId];
 
 /** Раздел из каталога текстов: название, «скоро», пустое состояние. */
-function section(id: SectionId, area: Section["area"], path: string, action?: OrgAction): Section {
+function section(
+  id: SectionId,
+  area: Section["area"],
+  path: string,
+  action?: OrgAction,
+  inside?: SectionId,
+): Section {
   // Иконка раздела — из общей карты packages/rules (та же у приложений).
   const icon = ICON_BY_NAME[SECTION_ICON[id]];
   const text: Texts = t.sections[id];
@@ -88,6 +99,7 @@ function section(id: SectionId, area: Section["area"], path: string, action?: Or
     ...("shortTitle" in text ? { shortTitle: text.shortTitle } : {}),
     ...("soon" in text ? { soon: text.soon } : {}),
     ...(action ? { action } : {}),
+    ...(inside ? { inside } : {}),
   };
 }
 
@@ -96,7 +108,9 @@ export const SECTIONS: readonly Section[] = [
   section("calculator", "cabinet", "/calculator", "tariffs.view"),
   section("contracts", "cabinet", "/contracts", "contracts.view"),
   // У прилавка: «Сегодня», калькулятор, договоры — первые три (нижняя панель телефона).
-  section("clients", "cabinet", "/clients", "clients.view"),
+  // «Клиенты» — вкладка «Рассрочек» (просьба владельца 11.11.2026): у человека
+  // бывает несколько рассрочек, а раздел в меню один.
+  section("clients", "cabinet", "/clients", "clients.view", "contracts"),
   section("cash", "cabinet", "/cash", "cash.view"),
   section("products", "cabinet", "/products", "products.view"),
   section("tariffs", "cabinet", "/tariffs", "tariffs.manage"),
@@ -126,8 +140,21 @@ export function canAccess(viewer: Viewer, id: SectionId): boolean {
   return section.action !== undefined && canOrg(viewer.activeOrg?.role, section.action);
 }
 
+/** Адрес раздела и его вкладок-разделов: пункт меню подсвечен на всех. */
+export function sectionPaths(id: SectionId): string[] {
+  return [sectionById(id).path, ...SECTIONS.filter((s) => s.inside === id).map((s) => s.path)];
+}
+
+/** Открыт ли адрес внутри раздела (сам раздел или его вкладка). */
+export function isInSection(id: SectionId, pathname: string): boolean {
+  return sectionPaths(id).some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
 export function visibleSections(viewer: Viewer): { cabinet: Section[]; admin: Section[] } {
-  const allowed = SECTIONS.filter((s) => canAccess(viewer, s.id));
+  // Вкладка чужого раздела — без своего пункта, если родитель открыт этой роли.
+  const allowed = SECTIONS.filter(
+    (s) => canAccess(viewer, s.id) && !(s.inside && canAccess(viewer, s.inside)),
+  );
   return {
     cabinet: allowed.filter((s) => s.area === "cabinet"),
     admin: allowed.filter((s) => s.area === "admin"),

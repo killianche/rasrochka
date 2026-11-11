@@ -18,13 +18,31 @@ describe("раскладка по ролям", () => {
     session.signIn(TOKENS);
   });
 
+  it("«Клиенты» — вкладка «Рассрочек»: на «Клиентах» подсвечен пункт «Рассрочки», вверху — вкладки обоих", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    renderApp("/clients");
+    const nav = await menu();
+    expect(within(nav).getByRole("link", { name: "Рассрочки" })).toHaveAttribute(
+      "data-active",
+      "true",
+    );
+    const tabs = await screen.findByRole("navigation", { name: "Клиенты" });
+    expect(within(tabs).getByRole("link", { name: "Рассрочки" })).toBeInTheDocument();
+    expect(within(tabs).getByRole("link", { name: "Клиенты" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
   it("продавец видит кабинет, но не админку, тарифы и сотрудников", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
     renderApp("/today");
     const nav = await menu();
-    for (const name of ["Сегодня", "Калькулятор", "Рассрочки", "Товары", "Клиенты", "Касса"]) {
+    for (const name of ["Сегодня", "Калькулятор", "Рассрочки", "Товары", "Касса"]) {
       expect(within(nav).getByRole("link", { name })).toBeInTheDocument();
     }
+    // «Клиенты» — вкладка «Рассрочек» (11.11.2026), не пункт меню.
+    expect(within(nav).queryByRole("link", { name: "Клиенты" })).toBeNull();
     // Редизайн 10.11.2026: неготовые разделы («скоро») в меню не показываем.
     expect(within(nav).queryByRole("link", { name: /Отчёты/ })).toBeNull();
     for (const name of ["Условия рассрочки", "Сотрудники", "Магазины на проверке", "Аудит"]) {
@@ -228,8 +246,8 @@ describe("телефон: шапка в одну строку и нижняя п
     expect(within(sheet).getByRole("radio", { name: "Тёмная" })).toBeInTheDocument();
     expect(within(sheet).getByRole("button", { name: "Выйти" })).toBeInTheDocument();
 
-    await user.click(within(sheet).getByRole("link", { name: "Клиенты" }));
-    expect(await pageTitle("Клиенты")).toBeInTheDocument();
+    await user.click(within(sheet).getByRole("link", { name: "Касса" }));
+    expect(await pageTitle("Касса")).toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "Все разделы" })).toBeNull();
   });
 

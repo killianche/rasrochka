@@ -22,7 +22,8 @@ const ids = (viewer: Viewer) => {
 describe("меню по ролям", () => {
   it("продавец видит кабинет без тарифов и сотрудников и не видит админку", () => {
     expect(ids(seller)).toEqual({
-      cabinet: ["today", "calculator", "contracts", "clients", "cash", "products", "reports"],
+      // «Клиенты» — вкладка «Рассрочек» (11.11.2026): своего пункта нет.
+      cabinet: ["today", "calculator", "contracts", "cash", "products", "reports"],
       admin: [],
     });
   });
@@ -32,7 +33,6 @@ describe("меню по ролям", () => {
       "today",
       "calculator",
       "contracts",
-      "clients",
       "cash",
       "products",
       "tariffs",

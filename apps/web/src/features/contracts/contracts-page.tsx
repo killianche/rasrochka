@@ -22,6 +22,7 @@ import { FileText, Plus, SlidersHorizontal } from "@/components/ui/icons";
 import { List } from "@/components/ui/list-row";
 import { Segmented } from "@/components/ui/segmented";
 import { Chips } from "@/features/calculator/fields";
+import { useInstallmentTabs } from "@/features/contracts/installment-tabs";
 import { useMe } from "@/features/shell/me-context";
 import { cn } from "@/lib/utils";
 import { type ContractsSearch, filtersOf, hasFilters } from "./contract-filters";
@@ -74,9 +75,11 @@ export function ContractsPage() {
   const listId = useId();
   const today = businessToday();
 
+  const tabs = useInstallmentTabs();
   return (
     <Page
       title={t.sections.contracts.title}
+      {...(tabs ? { tabs } : {})}
       action={
         canCreate ? (
           <Link
