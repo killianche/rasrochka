@@ -442,6 +442,8 @@ function TodayGlance({
   const W = T.web;
   const { waitingKop: waiting, receivedKop: received, planKop: plan, pct } = dayMoney(data);
   const overdue = data.overdue.reduce((s, r) => s + r.overdueKop, 0);
+  // Людей, а не договоров: у одного клиента бывает два договора на сегодня.
+  const clients = new Set(data.dueToday.map((r) => r.client.personId)).size;
   const wide = useWideScreen();
   const spark = (
     <HeroSpark
@@ -468,7 +470,8 @@ function TodayGlance({
                   {W.waiting}{" "}
                   <span className="text-body-strong text-material-ink">
                     {formatRub(BigInt(waiting))}
-                  </span>
+                  </span>{" "}
+                  {W.waitingFrom(clients)}
                 </>
               ) : data.total.count > 0 ? (
                 V.allIn

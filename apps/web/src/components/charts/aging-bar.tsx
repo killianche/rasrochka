@@ -20,8 +20,8 @@ export function AgingBar({
 }: {
   buckets: readonly AgingBucket[];
   /**
-   * Плитка «Просрочено» на «Сегодня»: полоса и легенда в строку — группа и сумма;
-   * число договоров по группам — в подсказке и для диктора (общее — в чипе плитки).
+   * Плитка «Просрочено» на «Сегодня»: полоса и под ней строки — группа, число
+   * договоров и сумма (общее число договоров — в чипе плитки).
    */
   compact?: boolean;
 }) {
@@ -47,18 +47,25 @@ export function AgingBar({
             />
           ))}
         </div>
+        {/* Строки, а не колонки (11.11.2026): группа слева, договоры и сумма — справа,
+            суммы стоят столбиком и читаются сверху вниз. */}
         <dl
-          className="flex flex-wrap gap-x-xl gap-y-sm"
+          className="flex flex-col gap-xs"
           aria-label={t.visual.aging.label(formatRub(BigInt(a.totalKop)), parts)}
         >
           {a.segments.map((s, i) => (
-            <div key={s.fromDays} className="flex flex-col" title={parts[i]}>
-              <dt className="flex items-center gap-xs text-caption text-mute whitespace-nowrap">
+            <div
+              key={s.fromDays}
+              className="flex flex-wrap items-center justify-between gap-x-md"
+              title={parts[i]}
+            >
+              <dt className="flex items-center gap-sm text-body text-mute whitespace-nowrap">
                 <span className={cn("size-dot-legend shrink-0 rounded-full", LEVEL[s.level])} />
                 {A.bucket(s.fromDays, s.toDays)}
               </dt>
-              <dd className="text-body-strong tabular whitespace-nowrap">
-                {formatRub(BigInt(s.amountKop))}
+              <dd className="ml-auto flex items-baseline gap-md whitespace-nowrap tabular">
+                <span className="text-small text-mute">{A.contracts(s.contracts)}</span>
+                <span className="text-body-strong">{formatRub(BigInt(s.amountKop))}</span>
               </dd>
             </div>
           ))}
