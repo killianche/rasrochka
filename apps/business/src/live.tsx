@@ -47,10 +47,11 @@ export function useLivePollMs(): number {
 
 // ------------------------------------------------------------- обновление
 
-/** «Сегодня» и касса — заново (открытые экраны), договоры — устаревшими. */
+/** «Сегодня», касса и открытая карточка договора — заново, договоры для поиска — устаревшими. */
 export function invalidateLive(client: QueryClient, orgId: string): void {
   void client.invalidateQueries({ queryKey: keys.today(orgId) });
   void client.invalidateQueries({ queryKey: keys.cash(orgId) });
+  void client.invalidateQueries({ queryKey: ["business", orgId, "contract"] });
   // Договоры для поиска — все страницы магазина, а вкладка «Найти» остаётся
   // смонтированной: не грузим их на каждый платёж, перечитаются при следующем
   // запросе экрана.

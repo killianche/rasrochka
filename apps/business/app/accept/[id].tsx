@@ -16,6 +16,8 @@
 // (contractOnPhone, правило и компромисс — packages/offline/src/pending.ts), и
 // «Принять» просит одно подтверждение (вместе с «Проверьте сумму», если сумма
 // необычная). Сервер решает сам, как и раньше.
+// Шапка с клиентом нажимается (11.11.2026) — карточка договора: товар, график,
+// платежи (apps/business/app/contract/[id].tsx).
 import { useOnline } from "@rasrochka/app-shell";
 import { formatRub, parseRubInput, rubInputText } from "@rasrochka/core";
 import { contractOnPhone, type DeviceContract, type DeviceRow } from "@rasrochka/offline";
@@ -39,6 +41,7 @@ import {
   icons,
   type LucideIcon,
   Money,
+  PressableScale,
   Screen,
   ScreenHeader,
   SegmentedControl,
@@ -113,7 +116,12 @@ function AcceptScreen() {
     <Screen testID="biz-accept">
       <ScreenHeader variant="detail" title={A.title} onBack={() => router.back()} />
       {target ? (
-        <AcceptForm target={target} cachedAt={cachedAt} onDone={() => router.back()} />
+        <AcceptForm
+          target={target}
+          cachedAt={cachedAt}
+          onDone={() => router.back()}
+          onOpen={() => router.push(`/contract/${target.contractId}?from=accept`)}
+        />
       ) : (
         <EmptyState
           icon={icons.Search}
@@ -131,10 +139,13 @@ function AcceptForm({
   target: cached,
   cachedAt,
   onDone,
+  onOpen,
 }: {
   target: Target;
   cachedAt: number;
   onDone: () => void;
+  /** Касание по клиенту — карточка договора. */
+  onOpen: () => void;
 }) {
   const { box, entries } = useOutbox();
   const online = useOnline();
@@ -245,7 +256,14 @@ function AcceptForm({
   const shownMethod: PaymentMethod = online ? method : "cash";
   return (
     <View style={{ gap: space.lg }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+      <PressableScale
+        testID="biz-accept-client"
+        role="button"
+        aria-label={`${target.clientName}, ${target.number}`}
+        accessibilityHint={t.business.contract.openHint}
+        onPress={onOpen}
+        faceStyle={() => ({ flexDirection: "row", alignItems: "center", gap: space.md })}
+      >
         <Initials name={target.clientName} />
         <View style={{ flex: 1, gap: space.xxs / 2 }}>
           <AppText variant="heading" role="heading">
@@ -255,7 +273,8 @@ function AcceptForm({
             {target.number}
           </AppText>
         </View>
-      </View>
+        <Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />
+      </PressableScale>
       <Card style={{ flexDirection: "row", flexWrap: "wrap", gap: space.lg }}>
         <Fact label={B.dueLabel} kop={target.dueKop} testID="biz-accept-due" />
         <Fact label={B.leftLabel} kop={target.remainingKop} testID="biz-accept-left" />

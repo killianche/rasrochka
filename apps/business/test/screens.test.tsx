@@ -14,6 +14,7 @@ import {
   type Outbox,
   type OutboxEntry,
 } from "@rasrochka/offline";
+import { businessToday, daysBetween } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { ThemeProvider } from "@rasrochka/ui-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -24,6 +25,101 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const ORG = "o1";
+
+/** Договор, как его отдаёт GET /v1/org/contracts/{id} (поля, которые рисует карточка). */
+const contractCard = vi.hoisted(() => ({
+  id: "c1",
+  number: "А-000004",
+  status: "active",
+  client: {
+    id: "k1",
+    lastName: "Евлоева",
+    firstName: "Зарема",
+    middleName: null,
+    phone: "+79280000004",
+    passportMasked: "26 •• ••••45",
+    mark: { letter: "B", reasons: [], stop: null },
+  },
+  remainingKop: 2_000_000,
+  overdueKop: 500_000,
+  items: [
+    {
+      id: "i1",
+      productId: null,
+      name: "Холодильник Indesit",
+      serial: null,
+      qty: 1,
+      unitPriceKop: 3_000_000,
+      amountKop: 3_000_000,
+    },
+  ],
+  schedule: [
+    {
+      seq: 1,
+      dueDate: "2026-09-05",
+      amountKop: 500_000,
+      paidKop: 500_000,
+      waivedKop: 0,
+      openKop: 0,
+      status: "paid",
+      paidOn: "2026-09-10",
+      lateDays: 5,
+      moved: false,
+    },
+    {
+      seq: 2,
+      dueDate: "2026-10-05",
+      amountKop: 500_000,
+      paidKop: 0,
+      waivedKop: 0,
+      openKop: 500_000,
+      status: "overdue",
+      paidOn: null,
+      lateDays: 12,
+      moved: false,
+    },
+    {
+      seq: 3,
+      dueDate: "2099-11-05",
+      amountKop: 500_000,
+      paidKop: 0,
+      waivedKop: 0,
+      openKop: 500_000,
+      status: "upcoming",
+      paidOn: null,
+      lateDays: null,
+      moved: false,
+    },
+  ],
+  payments: [
+    {
+      id: "p2",
+      amountKop: 500_000,
+      paidOn: "2026-09-10",
+      method: "cash",
+      status: "confirmed",
+      kind: "regular",
+    },
+    {
+      id: "p1",
+      amountKop: 300_000,
+      paidOn: "2026-09-01",
+      method: "terminal",
+      status: "reversed",
+      kind: "regular",
+    },
+  ],
+  documents: [{ id: "d1", kind: "contract_pdf", createdAt: "2026-08-05T10:00:00Z" }],
+  guarantors: [],
+  delinquency: {
+    status: "none",
+    reason: null,
+    setAt: null,
+    setByName: null,
+    overdueDays: 37,
+    overdueKop: 500_000,
+  },
+}));
 const me = {
   user: { id: "u1", phone: "" },
   org: { id: ORG, role: "owner" },
@@ -44,12 +140,15 @@ vi.mock("@rasrochka/api-client", async (importOriginal) => ({
   getToday: vi.fn(() => new Promise(() => {})),
   listContracts: vi.fn(() => new Promise(() => {})),
   acceptPayment: vi.fn(() => new Promise(() => {})),
+  getContract: vi.fn(async () => ({ data: contractCard, response: { ok: true } })),
 }));
 
+/** Права сотрудника: по умолчанию всё; кассира без приёма — denied. */
+const denied = vi.hoisted(() => new Set<string>());
 vi.mock("@/gate", () => ({
   BusinessGate: ({ children }: { children: ReactNode }) => children,
   useMe: () => me,
-  useCan: () => true,
+  useCan: (action: string) => !denied.has(action),
 }));
 
 vi.mock("@/device", () => ({
@@ -70,6 +169,7 @@ vi.mock("@/saved", () => ({ useSeedFromDevice: () => {} }));
 
 import TodayScreen from "../app/(tabs)/index";
 import AcceptRoute from "../app/accept/[id]";
+import ContractRoute from "../app/contract/[id]";
 
 const A = t.payments.accept;
 const B = t.business.accept;
@@ -168,6 +268,7 @@ function renderScreen(ui: ReactElement, data: DeviceToday) {
 
 beforeEach(() => {
   params = {};
+  denied.clear();
   vi.clearAllMocks();
 });
 
@@ -288,5 +389,54 @@ describe("«Сегодня»: строка очереди", () => {
     );
     await screen.findByText("Зарема Е.");
     expect(screen.queryByTestId("status-overdue")).toBeNull();
+  });
+});
+
+describe("Договор у прилавка: касание по клиенту", () => {
+  it("в «Принять» шапка с клиентом открывает карточку договора", async () => {
+    await useBox([]);
+    params = { id: "c1" };
+    renderScreen(<AcceptRoute />, today());
+    fireEvent.click(screen.getByTestId("biz-accept-client"));
+    expect(router.push).toHaveBeenCalledWith("/contract/c1?from=accept");
+  });
+
+  it("карточка: товар, график с опозданиями, платежи; паспорта и документов нет", async () => {
+    await useBox([]);
+    params = { id: "c1" };
+    renderScreen(<ContractRoute />, today());
+    await screen.findByText("Холодильник Indesit");
+    expect(screen.getByText(t.clientMark.short.B)).toBeTruthy();
+    expect(screen.getByText(t.native.schedule.paidLate(5))).toBeTruthy();
+    // Дни просрочки строки — от срока до сегодня, как overdueDays в «Сегодня».
+    const days = daysBetween("2026-10-05", businessToday());
+    expect(screen.getByText(t.native.schedule.overdueDays(days))).toBeTruthy();
+    expect(screen.getByTestId("status-reversed")).toBeTruthy();
+    expect(screen.queryByText(/••/)).toBeNull();
+    expect(screen.queryByText(t.contracts.card.documents)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: t.payments.accept.open }));
+    expect(router.push).toHaveBeenCalledWith("/accept/c1");
+  });
+
+  it("открыта из «Принять» — «Принять» возвращает назад, стек не растёт", async () => {
+    await useBox([]);
+    params = { id: "c1", from: "accept" };
+    renderScreen(<ContractRoute />, today());
+    fireEvent.click(await screen.findByRole("button", { name: t.payments.accept.open }));
+    expect(router.back).toHaveBeenCalled();
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("без права приёма — нет «Принять», строка «Сегодня» ведёт в карточку", async () => {
+    denied.add("payments.accept");
+    await useBox([]);
+    params = { id: "c1" };
+    const view = renderScreen(<ContractRoute />, today());
+    await screen.findByText("Холодильник Indesit");
+    expect(screen.queryByRole("button", { name: t.payments.accept.open })).toBeNull();
+    view.unmount();
+    renderScreen(<TodayScreen />, today());
+    fireEvent.click(await screen.findByRole("button", { name: /Зарема Е\./ }));
+    expect(router.push).toHaveBeenCalledWith("/contract/c1");
   });
 });

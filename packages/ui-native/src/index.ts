@@ -119,7 +119,9 @@ export {
   type ScheduleItem,
   ScheduleList,
   type ScheduleListProps,
+  type ScheduleRowLike,
   type ScheduleStatus,
+  scheduleItemsFrom,
 } from "./rasrochka/ScheduleList";
 export {
   Count,

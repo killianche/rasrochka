@@ -5,9 +5,11 @@
 // показываются из него, пока сеть не ответила, — со временем сохранения.
 import {
   type GetCashDayResponse,
+  type GetContractResponse,
   type GetMeResponse,
   type GetTodayResponse,
   getCashDay,
+  getContract,
   getMe,
   getToday,
   listContracts,
@@ -29,12 +31,14 @@ import { app } from "./session";
 export type Me = GetMeResponse;
 export type Today = GetTodayResponse;
 export type CashDay = GetCashDayResponse;
+export type Contract = GetContractResponse;
 
 export const keys = {
   me: ["business", "me"] as const,
   today: (org: string) => ["business", org, "today"] as const,
   contracts: (org: string) => ["business", org, "contracts"] as const,
   cash: (org: string) => ["business", org, "cash"] as const,
+  contract: (org: string, id: string) => ["business", org, "contract", id] as const,
 };
 
 export const meQuery = () =>
@@ -113,6 +117,16 @@ export const contractsQuery = (me: Me) =>
       return device;
     },
     staleTime: 5 * 60_000,
+  });
+
+/**
+ * Карточка договора у прилавка: товар, график, платежи. Только с сетью — на
+ * телефон не сохраняется (там паспорт и полный график, кэш — только для приёма).
+ */
+export const contractQuery = (me: Me, id: string) =>
+  queryOptions({
+    queryKey: keys.contract(me.org?.id ?? "none", id),
+    queryFn: ({ signal }) => unwrap(getContract({ path: { id }, signal, throwOnError: false })),
   });
 
 export const cashQuery = (me: Me) =>

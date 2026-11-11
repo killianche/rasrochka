@@ -112,6 +112,8 @@ describe("поток событий в приложении магазина", (
     expect(invalidate.mock.calls.map((c: unknown[]) => c[0])).toEqual([
       { queryKey: ["business", ORG, "today"] },
       { queryKey: ["business", ORG, "cash"] },
+      // Открытая карточка договора — заново (платёж с другого телефона или из кабинета).
+      { queryKey: ["business", ORG, "contract"] },
       // Все страницы договоров не грузим на каждый платёж — только помечаем.
       { queryKey: ["business", ORG, "contracts"], refetchType: "none" },
     ]);
@@ -125,7 +127,7 @@ describe("поток событий в приложении магазина", (
 
     setAppState("active");
     expect(started).toHaveLength(2);
-    expect(invalidate).toHaveBeenCalledTimes(3);
+    expect(invalidate).toHaveBeenCalledTimes(4);
   });
 
   it("iOS «inactive» (шторка, звонок) — поток не рвётся", () => {

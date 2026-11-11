@@ -1,6 +1,7 @@
 // «Найти» у прилавка (E2.1): договор по номеру, фамилии или последним цифрам
 // телефона — по договорам, сохранённым на телефоне (searchContracts,
-// @rasrochka/offline), поэтому ищет и без сети. Касание — «Принять».
+// @rasrochka/offline), поэтому ищет и без сети. Касание — «Принять» (без права
+// приёма — карточка договора; из «Принять» она открывается касанием по клиенту).
 // Вид (редизайн 10.11.2026): строки одной высоты в карточке — аватар, имя,
 // один факт («⚠ 12 дн.» или номер договора), сумма к оплате справа.
 import { QueryView } from "@rasrochka/app-shell";
@@ -98,7 +99,10 @@ function Results({ list, q }: { list: readonly DeviceContract[]; q: string }) {
               ]
                 .filter(Boolean)
                 .join(", ")}
-              {...(canAccept ? { onPress: () => router.push(`/accept/${c.id}`) } : {})}
+              onPress={() => router.push(canAccept ? `/accept/${c.id}` : `/contract/${c.id}`)}
+              accessibilityHint={
+                canAccept ? t.today.acceptLabel(name, due) : t.business.contract.openHint
+              }
             />
           );
         })}

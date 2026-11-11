@@ -4,7 +4,8 @@
 // При крупном шрифте дата и бейдж переносятся, сумма остаётся целой справа.
 
 import { formatRub, rubAccessibilityLabel } from "@rasrochka/core";
-import { t } from "@rasrochka/texts";
+import { daysBetween } from "@rasrochka/rules";
+import { formatDayMonth, t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import { AppText } from "../components/AppText";
@@ -31,6 +32,61 @@ export interface ScheduleItem {
   paidKop?: bigint;
   /** Сколько списал магазин (скидка, прощение, возврат): в amountKop уже не входит. */
   waivedKop?: bigint;
+  /** Оплачен позже срока — на сколько дней (карточка договора у прилавка). */
+  lateDays?: number;
+}
+
+/** Строка графика, как её отдаёт API (договор покупателя и договор в магазине). */
+export interface ScheduleRowLike {
+  seq: number;
+  dueDate: string;
+  amountKop: number;
+  paidKop: number;
+  waivedKop: number;
+  /** paid | due | overdue | upcoming — считает база (app_contract_recalc). */
+  status: string;
+  lateDays?: number | null;
+}
+
+/**
+ * Строки списка из графика API: статус — из базы, «ближайший» — первая
+ * неоплаченная. `late` — показать опоздание (приложение магазина: «где были
+ * задержки»): у оплаченной «с опозданием N дн.» (lateDays базы, после льготных
+ * дней), у просроченной — дни от срока до `late.today` в пилюле, как
+ * overdueDays в «Сегодня» и «Найти».
+ */
+export function scheduleItemsFrom(
+  rows: readonly ScheduleRowLike[],
+  { late }: { late?: { today: string } } = {},
+): ScheduleItem[] {
+  const next = rows.find((r) => r.paidKop + r.waivedKop < r.amountKop);
+  return rows.map((r) => {
+    const closed = r.paidKop + r.waivedKop >= r.amountKop;
+    const status: ScheduleStatus = closed
+      ? "paid"
+      : r.status === "overdue"
+        ? "overdue"
+        : r === next
+          ? "next"
+          : r.paidKop > 0
+            ? "partial"
+            : "future";
+    const paidLate = late ? (r.lateDays ?? 0) : 0;
+    const overdueDays = late ? daysBetween(r.dueDate, late.today) : 0;
+    // Сумма строки — сколько платить: списанное магазином в неё не входит (как в кабинете).
+    return {
+      key: String(r.seq),
+      date: formatDayMonth(r.dueDate),
+      amountKop: BigInt(r.amountKop - r.waivedKop),
+      status,
+      ...(r.paidKop > 0 && !closed ? { paidKop: BigInt(r.paidKop) } : {}),
+      ...(r.waivedKop > 0 ? { waivedKop: BigInt(r.waivedKop) } : {}),
+      ...(paidLate > 0 && status === "paid" && r.paidKop > 0 ? { lateDays: paidLate } : {}),
+      ...(overdueDays > 0 && status === "overdue"
+        ? { note: t.native.schedule.overdueDays(overdueDays) }
+        : {}),
+    };
+  });
 }
 
 const STATUS_WORDS: Record<ScheduleStatus, string> = {
@@ -71,6 +127,7 @@ function Row({ item, large }: { item: ScheduleItem; large: boolean }) {
       item.date,
       rubAccessibilityLabel(item.amountKop),
       item.status === "partial" ? partialLabel(item) : (item.note ?? STATUS_WORDS[item.status]),
+      item.lateDays ? t.native.schedule.paidLateSpoken(item.lateDays) : "",
       extraLabel(item),
     ]
       .filter(Boolean)
@@ -118,6 +175,11 @@ function Row({ item, large }: { item: ScheduleItem; large: boolean }) {
         {item.status === "overdue" ? <StatusPill status="overdue" label={item.note} /> : null}
         {item.status === "partial" ? (
           <StatusPill status="partial" label={partialLabel(item)} />
+        ) : null}
+        {item.lateDays ? (
+          <AppText variant="small" tone="warningInk" numeric>
+            {t.native.schedule.paidLate(item.lateDays)}
+          </AppText>
         ) : null}
         {extraLabel(item) ? (
           <AppText variant="small" tone="mute" numeric>

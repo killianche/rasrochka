@@ -1,5 +1,6 @@
 // Тексты компонентов приложений (packages/ui-native): общие состояния,
 // статусы платежей и договоров, подписи для экранного диктора.
+import { count } from "../format";
 import { common } from "./common";
 import { status } from "./status";
 
@@ -39,6 +40,11 @@ export const native = {
     paidOf: (paid: string, total: string) => `Оплачено ${paid} из ${total}`,
     /** Строка графика: часть списал магазин — «списано 2 000 ₽». */
     waived: (sum: string) => `списано ${sum}`,
+    /** Строка оплачена позже срока (карточка в приложении магазина): «с опозданием 5 дн.». */
+    paidLate: (days: number) => `с опозданием ${days} дн.`,
+    paidLateSpoken: (days: number) => `оплачен с опозданием ${count(days, "день", "дня", "дней")}`,
+    /** Пилюля просроченной строки: «Просрочка 12 дн.». */
+    overdueDays: (days: number) => `Просрочка ${days} дн.`,
   },
   contract: {
     overdue: "просрочка",
