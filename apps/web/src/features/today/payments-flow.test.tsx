@@ -420,6 +420,8 @@ describe("сторно", () => {
       }),
     );
     const { user } = renderApp(`/contracts/${CONTRACT}`);
+    // Платежи — своя вкладка карточки (11.11.2026).
+    await user.click(await screen.findByRole("tab", { name: t.contracts.card.tab.payments }));
     // Сторно — в «⋯» строки платежа (цикл 12, А-4), а не кнопкой на виду.
     expect(screen.queryByRole("button", { name: "Сторно" })).toBeNull();
     await user.click(await screen.findByRole("button", { name: /^Ещё действия: 7\s100/ }));
@@ -552,6 +554,89 @@ function cardOf() {
     },
   };
 }
+
+describe("разделы карточки договора (голос владельца 11.11.2026)", () => {
+  it("сверху — товар, когда взял и долг; график открыт первым: просрочка и опоздание видны; клиент — во вкладке", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.listContractPayments).mockReturnValue(sdkOk({ items: [payment()] }));
+    vi.mocked(api.getClient).mockReturnValue(
+      sdkOk({ note: "Платит после 10-го, зарплата" } as never),
+    );
+    const card = cardOf();
+    vi.mocked(api.getContract).mockReturnValue(
+      sdkOk({
+        ...card,
+        overdueKop: 710_000,
+        items: [
+          {
+            id: "i1",
+            productId: null,
+            name: "Холодильник Atlant",
+            serial: "SN-77",
+            qty: 1,
+            unitPriceKop: 4_599_000,
+            amountKop: 4_599_000,
+          },
+        ],
+        client: { ...card.client, passportMasked: "26 •• ••••12" },
+        schedule: [
+          {
+            seq: 1,
+            dueDate: "2026-09-05",
+            amountKop: 710_000,
+            paidKop: 710_000,
+            waivedKop: 0,
+            openKop: 0,
+            status: "paid",
+            paidOn: "2026-09-12",
+            lateDays: 7,
+            moved: false,
+          },
+          {
+            seq: 2,
+            dueDate: "2026-10-05",
+            amountKop: 710_000,
+            paidKop: 0,
+            waivedKop: 0,
+            openKop: 710_000,
+            status: "overdue",
+            paidOn: null,
+            lateDays: null,
+            moved: false,
+          },
+          ...card.schedule.map((r) => ({ ...r, seq: 3 })),
+        ],
+      }),
+    );
+    const { user } = renderApp(`/contracts/${CONTRACT}`);
+    const C = t.contracts.card;
+    expect(await screen.findByText("Холодильник Atlant")).toBeInTheDocument();
+    expect(screen.getByText(/Аушев Мурад.*Взял 1\sноября/)).toBeInTheDocument();
+    expect(screen.getByText(C.heroRemaining)).toBeInTheDocument();
+    // График — выбран, в бейдже — число просроченных платежей.
+    const scheduleTab = screen.getByRole("tab", { name: /^График/ });
+    expect(scheduleTab).toHaveAttribute("aria-selected", "true");
+    const panel = screen.getByRole("tabpanel", { name: /^График/ });
+    expect(within(panel).getByText(/^Просрочка \d+ дн\.$/)).toBeInTheDocument();
+    expect(within(panel).getByText(C.paidLate(7))).toBeInTheDocument();
+    // Личные данные — не на первом экране.
+    expect(screen.queryByText("26 •• ••••12")).toBeNull();
+
+    await user.click(screen.getByRole("tab", { name: C.tab.client }));
+    const client = screen.getByRole("tabpanel", { name: C.tab.client });
+    expect(within(client).getByText("26 •• ••••12")).toBeInTheDocument();
+    expect(await within(client).findByText("Платит после 10-го, зарплата")).toBeInTheDocument();
+    expect(within(client).getByText(C.noGuarantors)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: C.tab.goods }));
+    expect(screen.getByRole("tabpanel", { name: C.tab.goods })).toHaveTextContent("SN-77");
+
+    // Стрелка вправо — следующая вкладка, фокус на ней.
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("tab", { name: C.tab.terms })).toHaveFocus();
+    expect(screen.getByRole("tabpanel", { name: C.tab.terms })).toBeInTheDocument();
+  });
+});
 
 describe("справка «Долга нет» в карточке договора (цикл 11)", () => {
   it("закрытый договор — кнопка, справка открывается в новой вкладке; действующий — кнопки нет", async () => {

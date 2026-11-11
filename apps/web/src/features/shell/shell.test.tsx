@@ -233,6 +233,16 @@ describe("телефон: шапка в одну строку и нижняя п
     expect(screen.queryByRole("dialog", { name: "Все разделы" })).toBeNull();
   });
 
+  it("внутри договора нижней панели нет (11.11.2026); в мастере договора — есть", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    const { unmount } = renderApp("/contracts/0190a000-0000-7000-8000-00000000c001");
+    expect(await screen.findByRole("button", { name: t.shell.userMenu })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Разделы" })).toBeNull();
+    unmount();
+    renderApp("/contracts/new");
+    expect(await menu()).toBeInTheDocument();
+  });
+
   it("«Пульт»: карточка дня и быстрые действия по правам роли", async () => {
     vi.mocked(api.getToday).mockReturnValue(
       sdkOk({

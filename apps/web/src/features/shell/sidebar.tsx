@@ -371,6 +371,9 @@ function TileGroup({
 /** Сколько разделов в нижней панели телефона; остальное — в «Ещё». */
 const TAB_COUNT = 3;
 
+/** Карточка договора и операции над ним — без нижней панели; мастер «/contracts/new» — с ней. */
+const CONTRACT_PAGE = /^\/contracts\/(?!new(?:\/|$))[^/]+/;
+
 const tabClass = [
   "group flex min-h-touch min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-xxs rounded-md px-xxs py-xxs text-[min(var(--font-size-caption),var(--spacing-tab-label))] text-mute",
   "transition-colors duration-(--duration-press) ease-premium",
@@ -400,6 +403,9 @@ function MobileBars() {
     moreButton.current?.focus();
   };
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  // Внутри договора нижнее меню не нужно (голос владельца 11.11.2026): разделы —
+  // вкладками карточки, назад — стрелкой в шапке, внизу — только главная кнопка.
+  const insideContract = CONTRACT_PAGE.test(pathname);
   const inTabs = tabs.some(
     (t) => pathname === t.path || (t.path !== "/admin" && pathname.startsWith(`${t.path}/`)),
   );
@@ -430,7 +436,7 @@ function MobileBars() {
       <nav
         ref={bar}
         aria-label={t.shell.nav.label}
-        hidden={keyboard}
+        hidden={keyboard || insideContract}
         className="fixed inset-x-0 bottom-0 z-20 flex gap-xxs [&[hidden]]:hidden bg-tabbar px-xxs pt-xs pb-[max(var(--space-xs),env(safe-area-inset-bottom))] shadow-[0_calc(var(--size-hairline)*-1)_0_var(--color-hairline)] backdrop-blur-2xl"
       >
         {tabs.map(({ id, path, title, shortTitle }) => (

@@ -579,7 +579,7 @@
   (`?date=`); окна — `features/payments/accept-dialog.tsx` (приём, ключ повтора на
   окно), `reverse-dialog.tsx` (сторно, «не нашёл»), обновление данных —
   `invalidate.ts`, сумма — `money.ts`; платежи в карточке —
-  `features/contracts/contract-card-page.tsx` (`PaymentsSection`); фильтры
+  `features/contracts/contract-card-page.tsx` (`PaymentsList`, вкладка «Платежи»); фильтры
   списка — `features/contracts/contract-filters.ts` + `contracts-page.tsx`;
   разделы — `access/sections.ts` (`today`, `cash`); окно — `components/modal-dialog.tsx`;
   запросы — `api/adapter.ts` (раздел «платежи и касса»).
@@ -1251,6 +1251,24 @@
   (`lastPaidLine`, `noPaymentsYet`), ленты кружков с легендой там больше нет.
   Номер договора и телефоны — без табличных цифр: у Inter `tnum` расширяет дефис
   («А - 000017»). Тест — `payments-flow.test.tsx` «герой договора».
+- **Разделы карточки договора (11.11.2026, голос владельца «долг, что взял, когда,
+  график, где просрочил — сразу; личное — не вперёд»):** сверху — товар, статус,
+  «ФИО · Взял 1 ноября» (`signedOn`, иначе `activatedAt`), «Это не я», герой
+  «Осталось», отметка просрочки. Ниже — вкладки `TabStrip`/`TabPanel`
+  (`apps/web/src/components/ui/tabs.tsx`, шаблон WAI-ARIA Tabs, лента прилипает
+  под шапкой): «График» (первая; бейдж — число просроченных платежей; у строки —
+  «Просрочка N дн.» от срока до сегодня и «с опозданием N дн.» из `lateDays`
+  базы), «Платежи» (`PaymentsList`, сторно в «⋯»), «Товар» (`GoodsTab`: серийный
+  номер, «Клиент видел товар»), «Условия» (`TermsTab`: итог, условия рассрочки,
+  день платежа, подпись, документы), «Клиент» (`ClientTab`: звонок, буква,
+  телефон, паспорт маской, заметка магазина из `GET /v1/org/clients/:id` при
+  `clients.view`, поручители со звонком, «Все данные клиента»), «История»
+  (`HistoryTab`: журнал, новые сверху). Черновик — без «График»/«Платежи», если
+  графика нет. Нижняя панель телефона на `/contracts/:id` и операциях скрыта
+  (`CONTRACT_PAGE` в `features/shell/sidebar.tsx`), в мастере `/contracts/new` —
+  есть. Тексты — `t.contracts.card.tab*`, `takenOn`, `paidLate`, `overdueDays`.
+  Тесты — `payments-flow.test.tsx` «разделы карточки договора»,
+  `shell.test.tsx` «внутри договора нижней панели нет».
 - **Где:** карточка договора (`PaymentsGlance` в `contract-card-page.tsx`),
   «Сегодня» (`TodayGlance` в `today-page.tsx`), карточка клиента (точки истории
   в «Как платит»), операции E1.9 («было / станет» мини-лентами в

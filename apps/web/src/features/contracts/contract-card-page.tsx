@@ -16,7 +16,14 @@ import {
   paymentProgress,
 } from "@rasrochka/core";
 import { goodsArt } from "@rasrochka/illustrations";
-import { ACTION_ICON, businessToday, CONTRACTS, PAYOFF_CERTIFICATE } from "@rasrochka/rules";
+import {
+  ACTION_ICON,
+  businessDay,
+  businessToday,
+  CONTRACTS,
+  daysBetween,
+  PAYOFF_CERTIFICATE,
+} from "@rasrochka/rules";
 import {
   formatDate,
   formatDateNear,
@@ -25,7 +32,7 @@ import {
   nameOrPhone,
   t,
 } from "@rasrochka/texts";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type UseQueryResult, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { can, useCan } from "@/access/can";
@@ -33,6 +40,7 @@ import { sectionById } from "@/access/sections";
 import {
   type ContractCard,
   cancelContractWithReason,
+  clientQueryOptions,
   contractKey,
   contractQueryOptions,
   openPayoffCertificate,
@@ -50,7 +58,6 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { ActionDock } from "@/components/ui/action-dock";
 import { Avatar } from "@/components/ui/avatar";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { SectionTitle, Card as Surface } from "@/components/ui/card";
 import { Count } from "@/components/ui/count";
@@ -75,7 +82,6 @@ import {
   FileText,
   ICON_BY_NAME,
   Landmark,
-  Lock,
   Phone,
   Smartphone,
   TriangleAlert,
@@ -85,6 +91,7 @@ import { Label } from "@/components/ui/label";
 import { Fact, List, ListRow } from "@/components/ui/list-row";
 import { HeroChip, MoneyHero } from "@/components/ui/money-hero";
 import { StatusPill } from "@/components/ui/status-pill";
+import { type TabOption, TabPanel, TabStrip } from "@/components/ui/tabs";
 import { Tag } from "@/components/ui/tag";
 import { FormAlert } from "@/features/auth/form-alert";
 import { fullName } from "@/features/clients/client-form";
@@ -130,6 +137,8 @@ export function ContractCardPage({ id }: { id: string }) {
   return <Card card={contract.data} back={back} />;
 }
 
+type Tab = "schedule" | "payments" | "goods" | "terms" | "client" | "history";
+
 function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const canCreate = useCan("contracts.create");
   const canDocs = useCan("contracts.documents");
@@ -148,33 +157,39 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const inProgress = card.status === "draft" || card.status === "awaiting_signature";
   const reminder = useReminder(card.id);
   const year = businessToday().slice(0, 4);
-  const lastPaid = useQuery(paymentsQueryOptions(card.id)).data?.items.find(
-    (p) => p.status === "confirmed",
-  );
+  const payments = useQuery(paymentsQueryOptions(card.id));
+  const lastPaid = payments.data?.items.find((p) => p.status === "confirmed");
   const P = t.payments;
   const regular = typicalAmount(card.schedule.map((r) => r.amountKop));
   const firstItem = card.items[0];
-  const totals = {
-    priceKop: BigInt(card.priceKop),
-    downKop: BigInt(card.downKop),
-    markupKop: BigInt(card.markupKop),
-    totalKop: BigInt(card.totalKop),
-    remainingKop: BigInt(card.remainingKop),
-    // По действующему графику, а не по первой строке и сроку подписи:
-    // после нового графика (старые записи) платежей другое число и первая строка бывает частью.
-    regularKop: regular,
-    lastKop: BigInt(card.schedule.at(-1)?.amountKop ?? 0),
-    termMonths: card.schedule.length || card.termMonths,
-    markupShareBp: card.markupShareBp,
-  };
   const visual = card.status as ContractVisualState;
   const shown = card.schedule.length > 0 && !inProgress;
   const progress = shown ? paymentProgress(card.schedule, visual) : null;
   const dots = shown ? paymentDots(card.schedule, visual) : [];
-  const [sheet, setSheet] = useState<"terms" | "details" | null>(null);
-  const callLabel = card.client.phone
-    ? t.today.callLabel(`${fullName(card.client)} ${formatPhoneE164(card.client.phone)}`)
-    : "";
+  const taken = card.signedOn ?? (card.activatedAt ? businessDay(card.activatedAt) : null);
+
+  // Разделы (голос владельца 11.11.2026): сверху — что взял, когда и долг;
+  // остальное — вкладками. Первая — график: где просрочил, виден сразу.
+  const tabs: TabOption<Tab>[] = [
+    ...(card.schedule.length > 0
+      ? [
+          {
+            key: "schedule" as const,
+            label: C.tab.schedule,
+            count: dots.filter((d) => d.kind === "overdue").length,
+            danger: true,
+          },
+        ]
+      : []),
+    ...(inProgress ? [] : [{ key: "payments" as const, label: C.tab.payments }]),
+    { key: "goods", label: C.tab.goods, count: card.items.length > 1 ? card.items.length : 0 },
+    { key: "terms", label: C.tab.terms },
+    { key: "client", label: C.tab.client },
+    { key: "history", label: C.tab.history },
+  ];
+  const [picked, setPicked] = useState<Tab | null>(null);
+  const tab = tabs.find((o) => o.key === picked)?.key ?? (tabs[0]?.key as Tab);
+  const base = useId();
 
   return (
     <div className="flex max-w-content flex-col gap-lg">
@@ -208,7 +223,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
         />
       </div>
 
-      {/* Товар: картинка вида, название, статус. */}
+      {/* Что взял и когда: картинка вида, название, статус, дата. Клиент — тихо, во вкладке подробно. */}
       <header className="rise flex items-center gap-lg">
         <span className="grid size-product-art shrink-0 place-items-center card rounded-lg">
           <Illustration name={goodsArt(firstItem?.name)} size="sm" className="float" />
@@ -222,36 +237,16 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
               </span>
             ) : null}
           </p>
-          <StatusPill kind="contract" status={card.status} />
-        </div>
-      </header>
-
-      {/* Клиент: аватар с буквой, ФИО — ссылка на карточку, телефон, звонок. */}
-      <Surface className="rise flex items-center gap-md [--rise-step:1]">
-        <Avatar name={fullName(card.client)} mark={card.client.mark} size="lg" />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <Link
-            to="/clients/$personId"
-            params={{ personId: card.client.id }}
-            className="text-body-strong wrap-break-word hover:underline"
-          >
-            {fullName(card.client)}
-          </Link>
-          <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs text-small text-mute">
-            {card.client.phone ? (
-              <span className="whitespace-nowrap">{formatPhoneE164(card.client.phone)}</span>
-            ) : null}
-            <ClientMark mark={card.client.mark} size="sm" />
+          <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs">
+            <StatusPill kind="contract" status={card.status} />
+            <span className="text-small text-mute">
+              {[fullName(card.client), taken ? C.takenOn(formatDateNear(taken, year)) : null]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
           </span>
         </div>
-        {card.client.phone ? (
-          <IconButton asChild label={callLabel}>
-            <a href={`tel:${card.client.phone}`}>
-              <Phone aria-hidden="true" />
-            </a>
-          </IconButton>
-        ) : null}
-      </Surface>
+      </header>
 
       {card.clientDispute && !card.confirmedByClient ? (
         <FormAlert live={false}>
@@ -268,7 +263,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
       {card.status === "active" && progress ? (
         // Главное: сколько осталось; просрочка — чипом справа сверху; полоса — части графика.
         <MoneyHero
-          className="rise [--rise-step:2]"
+          className="rise [--rise-step:1]"
           label={C.heroRemaining}
           kop={BigInt(card.remainingKop)}
           {...(card.overdueKop > 0
@@ -321,128 +316,25 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
         </FormAlert>
       ) : null}
 
-      {card.schedule.length > 0 ? (
-        <Section
-          title={C.schedule}
-          count={card.schedule.length}
-          after={
-            <span className="text-small text-mute tabular">
+      <TabStrip label={C.tabsLabel} base={base} options={tabs} value={tab} onChange={setPicked} />
+      <TabPanel base={base} value={tab}>
+        {tab === "schedule" ? (
+          <>
+            <p className="px-xxs text-small text-mute tabular">
               {C.scheduleSum(formatRub(regular), card.schedule.length)}
-            </span>
-          }
-        >
-          <ScheduleTimeline card={card} dots={dots} />
-        </Section>
-      ) : null}
+            </p>
+            <ScheduleTimeline card={card} dots={dots} />
+          </>
+        ) : null}
+        {tab === "payments" ? <PaymentsList payments={payments} /> : null}
+        {tab === "goods" ? <GoodsTab card={card} /> : null}
+        {tab === "terms" ? (
+          <TermsTab card={card} regular={regular} onError={setDocError} canDocs={canDocs} />
+        ) : null}
+        {tab === "client" ? <ClientTab card={card} /> : null}
+        {tab === "history" ? <HistoryTab card={card} /> : null}
+      </TabPanel>
 
-      <PaymentsSection card={card} />
-
-      {/* Условия и справочное — строками; содержимое — в листе снизу. */}
-      <List inset="avatar">
-        <ListRow
-          onClick={() => setSheet("terms")}
-          leading={<Avatar name="" square icon={Lock} />}
-          title={C.conditions}
-          fact={<Fact>{C.conditionsSub}</Fact>}
-          amount={formatRub(BigInt(card.totalKop))}
-          action={<ChevronRight className="size-icon-md text-mute" aria-hidden="true" />}
-        />
-        <ListRow
-          onClick={() => setSheet("details")}
-          leading={<Avatar name="" square icon={FileText} />}
-          title={C.detailsRow}
-          action={<ChevronRight className="size-icon-md text-mute" aria-hidden="true" />}
-        />
-      </List>
-
-      {sheet === "terms" ? (
-        <BottomSheet title={C.conditions} onClose={() => setSheet(null)}>
-          <div className="flex flex-col gap-lg">
-            <TotalsBlock totals={totals} />
-            {card.confirmationMethod ? (
-              <p className="text-small text-mute">{C.signedBy[card.confirmationMethod]}</p>
-            ) : null}
-            {card.createdByName ? (
-              <p className="text-small text-mute">{C.createdBy(nameOrPhone(card.createdByName))}</p>
-            ) : null}
-          </div>
-        </BottomSheet>
-      ) : null}
-      {sheet === "details" ? (
-        <BottomSheet title={C.detailsRow} onClose={() => setSheet(null)}>
-          <div className="flex flex-col gap-xl">
-            <SheetGroup title={C.goods}>
-              <ul className="flex flex-col gap-sm">
-                {card.items.map((i) => (
-                  <li key={i.id} className="flex justify-between gap-md">
-                    <span className="text-body">
-                      {i.name}
-                      {i.qty > 1 ? ` × ${i.qty}` : ""}
-                      {i.serial ? (
-                        <span className="block text-small text-mute tabular">{i.serial}</span>
-                      ) : null}
-                    </span>
-                    <span className="text-body tabular">{formatRub(BigInt(i.amountKop))}</span>
-                  </li>
-                ))}
-              </ul>
-            </SheetGroup>
-            <SheetGroup title={C.guarantors}>
-              {card.guarantors.length === 0 ? (
-                <p className="text-body text-mute">{C.noGuarantors}</p>
-              ) : (
-                <ul className="flex flex-col gap-xs">
-                  {card.guarantors.map((g) => (
-                    <li key={g.personId} className="text-body">
-                      {fullName(g)}
-                      {g.relation ? <span className="text-mute"> · {g.relation}</span> : null}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </SheetGroup>
-            <SheetGroup title={C.documents}>
-              {!canDocs ? (
-                <p className="text-body text-mute">{t.domain.deniedBy("contracts.documents")}</p>
-              ) : card.documents.length === 0 ? (
-                <p className="text-body text-mute">—</p>
-              ) : (
-                <ul className="flex flex-col gap-xs">
-                  {card.documents.map((d) => (
-                    <li key={d.id}>
-                      <Button
-                        variant="link"
-                        onClick={() => {
-                          setDocError(null);
-                          openDocument(card.id, d.id).catch(setDocError);
-                        }}
-                      >
-                        <FileText className="size-icon-md" aria-hidden="true" />
-                        {C.document[d.kind]} · {formatDateTime(d.createdAt)}
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </SheetGroup>
-            <SheetGroup title={C.journal}>
-              <ol className="flex flex-col gap-xs">
-                {card.events.map((e) => (
-                  <li key={e.id} className="flex flex-col text-small">
-                    <span className="text-body">
-                      {t.contracts.events[e.type] ?? t.contracts.events.other}
-                    </span>
-                    <span className="text-mute">
-                      {formatDateTime(e.createdAt)}
-                      {e.actorName ? ` · ${nameOrPhone(e.actorName)}` : ""}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </SheetGroup>
-          </div>
-        </BottomSheet>
-      ) : null}
       {cancelling ? <CancelDialog card={card} onClose={() => setCancelling(false)} /> : null}
 
       {/* Одна главная кнопка — в доке (на ПК — в потоке). */}
@@ -496,16 +388,225 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   );
 }
 
-/** Раздел внутри листа: заголовок тише, без своей карточки. */
-function SheetGroup({ title, children }: { title: string; children: React.ReactNode }) {
-  const id = useId();
+/** Строка «подпись — значение» во вкладке (условия, клиент). */
+function FactRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-sm">
-      <h3 id={id} className="text-body-strong">
-        {title}
-      </h3>
-      {children}
-    </section>
+    <div className="flex items-baseline justify-between gap-md">
+      <dt className="text-body text-mute">{label}</dt>
+      <dd className="text-right text-body tabular wrap-break-word">{children}</dd>
+    </div>
+  );
+}
+
+/** Вкладка «Товар»: что взял — строками, с серийным номером и ценой. */
+function GoodsTab({ card }: { card: ContractCard }) {
+  return (
+    <>
+      <List>
+        {card.items.map((i, n) => (
+          <ListRow
+            key={i.id}
+            step={n}
+            leading={<Illustration name={goodsArt(i.name)} size="sm" className="shrink-0" />}
+            title={`${i.name}${i.qty > 1 ? ` × ${i.qty}` : ""}`}
+            fact={i.serial ? <Fact>{i.serial}</Fact> : null}
+            amount={formatRub(BigInt(i.amountKop))}
+          />
+        ))}
+      </List>
+      {card.goodsInspectedAt ? (
+        <p className="px-xxs text-small text-mute">
+          {C.goodsSeen(
+            formatDateNear(businessDay(card.goodsInspectedAt), businessToday().slice(0, 4)),
+          )}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+/** Вкладка «Условия»: итог (цена зафиксирована), как подписан, документы. */
+function TermsTab({
+  card,
+  regular,
+  canDocs,
+  onError,
+}: {
+  card: ContractCard;
+  regular: bigint;
+  canDocs: boolean;
+  onError: (e: unknown) => void;
+}) {
+  const totals = {
+    priceKop: BigInt(card.priceKop),
+    downKop: BigInt(card.downKop),
+    markupKop: BigInt(card.markupKop),
+    totalKop: BigInt(card.totalKop),
+    remainingKop: BigInt(card.remainingKop),
+    // По действующему графику, а не по первой строке и сроку подписи:
+    // после нового графика (старые записи) платежей другое число и первая строка бывает частью.
+    regularKop: regular,
+    lastKop: BigInt(card.schedule.at(-1)?.amountKop ?? 0),
+    termMonths: card.schedule.length || card.termMonths,
+    markupShareBp: card.markupShareBp,
+  };
+  return (
+    <>
+      <Surface>
+        <TotalsBlock totals={totals} />
+      </Surface>
+      <Surface>
+        <dl className="flex flex-col gap-xs">
+          {card.tariffName ? <FactRow label={C.tariff}>{card.tariffName}</FactRow> : null}
+          <FactRow label={C.payDay}>{C.payDayValue(card.paymentDay)}</FactRow>
+          {card.signedOn ? (
+            <FactRow label={C.signedOn}>
+              {formatDateNear(card.signedOn, businessToday().slice(0, 4))}
+            </FactRow>
+          ) : null}
+        </dl>
+        {card.confirmationMethod || card.createdByName ? (
+          <p className="mt-md text-small text-mute">
+            {[
+              card.confirmationMethod ? C.signedBy[card.confirmationMethod] : null,
+              card.createdByName ? C.createdBy(nameOrPhone(card.createdByName)) : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        ) : null}
+      </Surface>
+      {canDocs && card.documents.length > 0 ? (
+        <Section title={C.documents} count={card.documents.length}>
+          <List>
+            {card.documents.map((d, n) => (
+              <ListRow
+                key={d.id}
+                step={n}
+                onClick={() => {
+                  onError(null);
+                  openDocument(card.id, d.id).catch(onError);
+                }}
+                leading={<Avatar name="" square icon={FileText} />}
+                title={C.document[d.kind]}
+                fact={<Fact>{formatDateTime(d.createdAt)}</Fact>}
+                action={<ChevronRight className="size-icon-md text-mute" aria-hidden="true" />}
+              />
+            ))}
+          </List>
+        </Section>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * Вкладка «Клиент»: кто взял — звонок, буква, паспорт (маска), заметка магазина
+ * о клиенте, поручители; всё остальное — в карточке клиента.
+ */
+function ClientTab({ card }: { card: ContractCard }) {
+  const canView = useCan("clients.view");
+  const client = useQuery({ ...clientQueryOptions(card.client.id), enabled: canView });
+  const note = client.data?.note?.trim();
+  const name = fullName(card.client);
+  return (
+    <>
+      <Surface className="flex flex-col gap-lg">
+        <div className="flex items-center gap-md">
+          <Avatar name={name} mark={card.client.mark} size="lg" />
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-xxs">
+            <span className="text-body-strong wrap-break-word">{name}</span>
+            <ClientMark mark={card.client.mark} size="sm" />
+          </div>
+          {card.client.phone ? (
+            <IconButton
+              asChild
+              label={t.today.callLabel(`${name} ${formatPhoneE164(card.client.phone)}`)}
+            >
+              <a href={`tel:${card.client.phone}`}>
+                <Phone aria-hidden="true" />
+              </a>
+            </IconButton>
+          ) : null}
+        </div>
+        <dl className="flex flex-col gap-xs">
+          {card.client.phone ? (
+            <FactRow label={C.phone}>{formatPhoneE164(card.client.phone)}</FactRow>
+          ) : null}
+          {card.client.passportMasked ? (
+            <FactRow label={C.passport}>{card.client.passportMasked}</FactRow>
+          ) : null}
+        </dl>
+        {note ? (
+          <div className="flex flex-col gap-xxs">
+            <p className="text-small text-mute">{C.clientNote}</p>
+            <p className="text-body whitespace-pre-line wrap-break-word">{note}</p>
+          </div>
+        ) : null}
+        <Link
+          to="/clients/$personId"
+          params={{ personId: card.client.id }}
+          className={buttonVariants({ variant: "outline", className: "self-start" })}
+        >
+          {C.openClient}
+        </Link>
+      </Surface>
+      <Section title={C.guarantors} count={card.guarantors.length}>
+        {card.guarantors.length === 0 ? (
+          <p className="px-xxs text-body text-mute">{C.noGuarantors}</p>
+        ) : (
+          <List>
+            {card.guarantors.map((g, n) => (
+              <ListRow
+                key={g.personId}
+                step={n}
+                leading={<Avatar name={fullName(g)} />}
+                title={fullName(g)}
+                fact={
+                  <Fact>
+                    {[g.relation, g.phone ? formatPhoneE164(g.phone) : null]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </Fact>
+                }
+                action={
+                  g.phone ? (
+                    <IconButton
+                      asChild
+                      label={t.today.callLabel(`${fullName(g)} ${formatPhoneE164(g.phone)}`)}
+                    >
+                      <a href={`tel:${g.phone}`}>
+                        <Phone aria-hidden="true" />
+                      </a>
+                    </IconButton>
+                  ) : null
+                }
+              />
+            ))}
+          </List>
+        )}
+      </Section>
+    </>
+  );
+}
+
+/** Вкладка «История»: журнал договора — что и кто делал, новые сверху. */
+function HistoryTab({ card }: { card: ContractCard }) {
+  if (card.events.length === 0) return <p className="px-xxs text-body text-mute">{C.noHistory}</p>;
+  return (
+    <ol className="card flex flex-col gap-md px-lg py-md">
+      {[...card.events].reverse().map((e) => (
+        <li key={e.id} className="flex flex-col">
+          <span className="text-body">
+            {t.contracts.events[e.type] ?? t.contracts.events.other}
+          </span>
+          <span className="text-small text-mute">
+            {formatDateTime(e.createdAt)}
+            {e.actorName ? ` · ${nameOrPhone(e.actorName)}` : ""}
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -605,8 +706,17 @@ function ScheduleTimeline({ card, dots }: { card: ContractCard; dots: readonly P
                     {formatDateNear(r.dueDate, year)}
                   </span>
                   {isNext ? <Tag tone="brand">{C.next}</Tag> : null}
+                  {overdue ? (
+                    <Tag tone="danger">{C.overdueDays(daysBetween(r.dueDate, today))}</Tag>
+                  ) : null}
                 </span>
                 {extra ? <span className="text-small text-mute tabular">{extra}</span> : null}
+                {/* Где были задержки (голос владельца 11.11.2026): дни — из базы, после льготных. */}
+                {done && r.lateDays ? (
+                  <span className="text-small text-warning-ink tabular">
+                    {C.paidLate(r.lateDays)}
+                  </span>
+                ) : null}
                 {dot ? <span className="sr-only">{dot.label}</span> : null}
               </span>
               <span
@@ -626,18 +736,17 @@ function ScheduleTimeline({ card, dots }: { card: ContractCard; dots: readonly P
 }
 
 /**
- * Платежи (E1.5): строки с тем, кто принял, разнесением и сторно
- * («Принять платёж» — главная кнопка в шапке карточки, цикл 11) (кнопка — только если этому сотруднику можно:
- * правила PAYMENTS.reverse, решает сервер, canReverse).
+ * Вкладка «Платежи» (E1.5): строки с тем, кто принял, разнесением и сторно
+ * («Принять платёж» — главная кнопка в доке, цикл 11) (сторно — только если этому
+ * сотруднику можно: правила PAYMENTS.reverse, решает сервер, canReverse).
  */
-function PaymentsSection({ card }: { card: ContractCard }) {
-  const payments = useQuery(paymentsQueryOptions(card.id));
+function PaymentsList({ payments }: { payments: UseQueryResult<{ items: Payment[] }> }) {
   const canReverse = useCan("payments.reverse");
   const [reversing, setReversing] = useState<Payment | null>(null);
   const P = t.payments;
   const items = payments.data?.items ?? [];
   return (
-    <Section title={C.payments}>
+    <>
       {payments.isError ? (
         <ErrorState
           error={payments.error}
@@ -725,7 +834,7 @@ function PaymentsSection({ card }: { card: ContractCard }) {
         </List>
       )}
       {reversing ? <ReverseDialog payment={reversing} onClose={() => setReversing(null)} /> : null}
-    </Section>
+    </>
   );
 }
 
