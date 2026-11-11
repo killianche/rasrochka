@@ -434,9 +434,12 @@
   короткой пилюлей справа под суммой `StatusPill` `installment` `overdue` с
   `t.today.overdueShort` («40 дн.»), читалке — `t.today.overduePill` (`accessibilityLabel`);
   метка клиента на обычном шрифте — в одну строку (`ClientMark` `numberOfLines`).
-- **Договор у прилавка (11.11.2026):** `app/contract/[id].tsx` — касание по клиенту в шапке
-  «Принять» (`biz-accept-client`), а без `payments.accept` — касание строки «Сегодня» и
-  «Найти». Клиент (буква, слово метки, звонок), герой «Осталось» с просрочкой и фактами
+- **Договор у прилавка (11.11.2026):** шапка клиента и тело — `src/contract-card.tsx`
+  (`ClientHead`, `ContractBody`). У кассира — вкладкой «Договор» на экране «Принять»
+  (переключатель «Платёж | Договор» — `t.business.accept.tabs` / `tabPay` / `tabContract`;
+  форма остаётся смонтированной, сумма не теряется; «Принять» в договоре — обратно на
+  «Платёж»); без `payments.accept` — отдельный экран `app/contract/[id].tsx` из строк
+  «Сегодня» и «Найти». Клиент (буква, слово метки, звонок), герой «Осталось» с просрочкой и фактами
   «Следующий / Последний платёж», «Принять» (только с `payments.accept`), товары, график
   (`scheduleItemsFrom(…, { late: true })` в `packages/ui-native/src/rasrochka/ScheduleList.tsx`:
   «с опозданием N дн.», «Просрочка N дн.» — `t.native.schedule.paidLate` / `overdueDays`;

@@ -16,9 +16,14 @@
 // (contractOnPhone, правило и компромисс — packages/offline/src/pending.ts), и
 // «Принять» просит одно подтверждение (вместе с «Проверьте сумму», если сумма
 // необычная). Сервер решает сам, как и раньше.
-// Шапка с клиентом нажимается (11.11.2026) — карточка договора: товар, график,
-// платежи (apps/business/app/contract/[id].tsx).
-import { useOnline } from "@rasrochka/app-shell";
+// Один экран клиента (11.11.2026, владелец: «зашёл на клиента — и ещё раз жать,
+// чтобы увидеть больше, неправильно»): под шапкой клиента — переключатель
+// «Платёж | Договор». «Договор» — товар, график, платежи на этом же экране
+// (apps/business/src/contract-card.tsx), без перехода; набранная сумма и способ
+// при переключении не теряются. Договор грузится сразу, с сетью: буква метки и
+// звонок появляются в шапке; без сети вкладка «Договор» — обычное «Нет сети», а
+// приём работает, как раньше.
+import { QueryView, useOnline } from "@rasrochka/app-shell";
 import { formatRub, parseRubInput, rubInputText } from "@rasrochka/core";
 import { contractOnPhone, type DeviceContract, type DeviceRow } from "@rasrochka/offline";
 import {
@@ -36,12 +41,10 @@ import {
   Card,
   EmptyState,
   Icon,
-  Initials,
   Input,
   icons,
   type LucideIcon,
   Money,
-  PressableScale,
   Screen,
   ScreenHeader,
   SegmentedControl,
@@ -49,12 +52,13 @@ import {
 } from "@rasrochka/ui-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useRef, useState } from "react";
-import { View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { BackHandler, Keyboard, View } from "react-native";
+import { ClientHead, ContractBody } from "@/contract-card";
 import { clock } from "@/device";
 import { BusinessGate, useMe } from "@/gate";
 import { useOutbox } from "@/outbox";
-import { contractsQuery, todayQuery } from "@/queries";
+import { contractQuery, contractsQuery, todayQuery } from "@/queries";
 
 const A = t.payments.accept;
 const B = t.business.accept;
@@ -112,16 +116,67 @@ function AcceptScreen() {
   const target = row ? fromRow(row) : contract ? fromContract(contract) : null;
   // Когда кэш договора получен или сохранён (по часам телефона) — сверка с очередью.
   const cachedAt = row ? today.dataUpdatedAt : contracts.dataUpdatedAt;
+  // Договор целиком — для шапки (метка, звонок) и вкладки «Договор».
+  const card = useQuery(contractQuery(me, id));
+  const [tab, setTab] = useState<"pay" | "contract">("pay");
+  const [done, setDone] = useState<Done | null>(null);
+  // На «Договоре» «назад» (стрелка и кнопка Android) — к форме с той же суммой.
+  const onContract = tab === "contract" && !done;
+  useEffect(() => {
+    if (!onContract) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      setTab("pay");
+      return true;
+    });
+    return () => sub.remove();
+  }, [onContract]);
+  const showTab = (next: "pay" | "contract") => {
+    // Скрытое поле суммы не держит клавиатуру над договором.
+    if (next === "contract") Keyboard.dismiss();
+    setTab(next);
+  };
   return (
     <Screen testID="biz-accept">
-      <ScreenHeader variant="detail" title={A.title} onBack={() => router.back()} />
-      {target ? (
-        <AcceptForm
-          target={target}
-          cachedAt={cachedAt}
+      <ScreenHeader
+        variant="detail"
+        title={tab === "pay" || done ? A.title : t.business.contract.title}
+        onBack={() => (onContract ? setTab("pay") : router.back())}
+        {...(target && !done ? { meta: target.number } : {})}
+      />
+      {done ? (
+        <SuccessScreen
+          art="receipt"
+          title={done.online ? A.doneHeading : B.savedTitle}
+          message={
+            done.online
+              ? formatRub(BigInt(done.amountKop))
+              : `${formatRub(BigInt(done.amountKop))} · ${B.savedText}`
+          }
+          doneTitle={A.done}
           onDone={() => router.back()}
-          onOpen={() => router.push(`/contract/${target.contractId}?from=accept`)}
         />
+      ) : target ? (
+        <View style={{ gap: space.lg, marginTop: space.sm }}>
+          <ClientHead name={target.clientName} c={card.data} />
+          <SegmentedControl<"pay" | "contract">
+            label={B.tabs}
+            items={[
+              { value: "pay", label: B.tabPay },
+              { value: "contract", label: B.tabContract },
+            ]}
+            value={tab}
+            onChange={showTab}
+          />
+          {/* Форма остаётся смонтированной: сумма и способ не сбрасываются. */}
+          <View style={tab === "pay" ? undefined : { display: "none" }}>
+            <AcceptForm target={target} cachedAt={cachedAt} onAccepted={setDone} />
+          </View>
+          {tab === "contract" ? (
+            <QueryView query={card}>
+              {(c) => <ContractBody c={c} onAccept={() => setTab("pay")} />}
+            </QueryView>
+          ) : null}
+        </View>
       ) : (
         <EmptyState
           icon={icons.Search}
@@ -138,14 +193,11 @@ type Done = { online: boolean; amountKop: number };
 function AcceptForm({
   target: cached,
   cachedAt,
-  onDone,
-  onOpen,
+  onAccepted,
 }: {
   target: Target;
   cachedAt: number;
-  onDone: () => void;
-  /** Касание по клиенту — карточка договора. */
-  onOpen: () => void;
+  onAccepted: (done: Done) => void;
 }) {
   const { box, entries } = useOutbox();
   const online = useOnline();
@@ -161,7 +213,6 @@ function AcceptForm({
   const [checking, setChecking] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<Done | null>(null);
   const lock = useRef(false);
 
   const parsed = parseRubInput(text);
@@ -183,22 +234,6 @@ function AcceptForm({
           : offlineRefusal === "pending_full"
             ? B.offlineFull
             : null;
-
-  if (done) {
-    return (
-      <SuccessScreen
-        art="receipt"
-        title={done.online ? A.doneHeading : B.savedTitle}
-        message={
-          done.online
-            ? formatRub(BigInt(done.amountKop))
-            : `${formatRub(BigInt(done.amountKop))} · ${B.savedText}`
-        }
-        doneTitle={A.done}
-        onDone={onDone}
-      />
-    );
-  }
 
   const submit = async () => {
     if (lock.current || amount === null || fieldError !== null) return;
@@ -230,7 +265,7 @@ function AcceptForm({
         return;
       }
       void client.invalidateQueries({ queryKey: ["business"] });
-      setDone({ online: now?.status === "sent", amountKop: amount });
+      onAccepted({ online: now?.status === "sent", amountKop: amount });
     } finally {
       lock.current = false;
       setBusy(false);
@@ -256,25 +291,6 @@ function AcceptForm({
   const shownMethod: PaymentMethod = online ? method : "cash";
   return (
     <View style={{ gap: space.lg }}>
-      <PressableScale
-        testID="biz-accept-client"
-        role="button"
-        aria-label={`${target.clientName}, ${target.number}`}
-        accessibilityHint={t.business.contract.openHint}
-        onPress={onOpen}
-        faceStyle={() => ({ flexDirection: "row", alignItems: "center", gap: space.md })}
-      >
-        <Initials name={target.clientName} />
-        <View style={{ flex: 1, gap: space.xxs / 2 }}>
-          <AppText variant="heading" role="heading">
-            {target.clientName}
-          </AppText>
-          <AppText variant="small" tone="mute">
-            {target.number}
-          </AppText>
-        </View>
-        <Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />
-      </PressableScale>
       <Card style={{ flexDirection: "row", flexWrap: "wrap", gap: space.lg }}>
         <Fact label={B.dueLabel} kop={target.dueKop} testID="biz-accept-due" />
         <Fact label={B.leftLabel} kop={target.remainingKop} testID="biz-accept-left" />

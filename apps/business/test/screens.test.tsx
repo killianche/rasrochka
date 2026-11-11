@@ -392,13 +392,31 @@ describe("«Сегодня»: строка очереди", () => {
   });
 });
 
-describe("Договор у прилавка: касание по клиенту", () => {
-  it("в «Принять» шапка с клиентом открывает карточку договора", async () => {
+describe("Договор у прилавка: вкладка на экране «Принять»", () => {
+  it("«Договор» показывает товар и график здесь же, сумма при возврате та же", async () => {
     await useBox([]);
     params = { id: "c1" };
     renderScreen(<AcceptRoute />, today());
-    fireEvent.click(screen.getByTestId("biz-accept-client"));
-    expect(router.push).toHaveBeenCalledWith("/contract/c1?from=accept");
+    // Шапка дополняется меткой из договора, переход на второй экран не нужен.
+    await screen.findByText(t.clientMark.short.B);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "1234" } });
+    fireEvent.click(screen.getByRole("radio", { name: t.business.accept.tabContract }));
+    await screen.findByText("Холодильник Indesit");
+    expect(screen.getByText(t.native.schedule.paidLate(5))).toBeTruthy();
+    expect(router.push).not.toHaveBeenCalled();
+    // «Назад» на «Договоре» — к форме, экран не закрывается.
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(t.native.back) }));
+    expect(router.back).not.toHaveBeenCalled();
+    expect(screen.queryByText("Холодильник Indesit")).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: t.business.accept.tabContract }));
+    await screen.findByText("Холодильник Indesit");
+    // «Принять» в договоре — обратно к форме, без нового экрана.
+    fireEvent.click(screen.getByRole("button", { name: t.payments.accept.open }));
+    expect(screen.queryByText("Холодильник Indesit")).toBeNull();
+    expect(
+      screen.getByRole("button", { name: t.payments.accept.submit(formatRub(123_400n)) }),
+    ).toBeTruthy();
+    expect(router.push).not.toHaveBeenCalled();
   });
 
   it("карточка: товар, график с опозданиями, платежи; паспорта и документов нет", async () => {
@@ -416,15 +434,6 @@ describe("Договор у прилавка: касание по клиенту
     expect(screen.queryByText(t.contracts.card.documents)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: t.payments.accept.open }));
     expect(router.push).toHaveBeenCalledWith("/accept/c1");
-  });
-
-  it("открыта из «Принять» — «Принять» возвращает назад, стек не растёт", async () => {
-    await useBox([]);
-    params = { id: "c1", from: "accept" };
-    renderScreen(<ContractRoute />, today());
-    fireEvent.click(await screen.findByRole("button", { name: t.payments.accept.open }));
-    expect(router.back).toHaveBeenCalled();
-    expect(router.push).not.toHaveBeenCalled();
   });
 
   it("без права приёма — нет «Принять», строка «Сегодня» ведёт в карточку", async () => {
