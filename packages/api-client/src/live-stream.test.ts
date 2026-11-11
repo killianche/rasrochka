@@ -1,4 +1,4 @@
-// Поток событий магазина в кабинете: кадры, сигналы, переподключение по bye
+// Поток событий магазина (кабинет и приложение магазина): кадры, сигналы, переподключение по bye
 // сразу, пауза после обрыва, одно обновление токена на 401, на 403 — стоп,
 // тишина дольше пульсов — переподключение.
 import { describe, expect, it, vi } from "vitest";
@@ -20,7 +20,10 @@ const sse = (...frames: string[]) =>
 const frame = (event: string, data: unknown = {}) =>
   `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 
-function harness(responses: (() => Response)[]) {
+function harness(
+  responses: (() => Response)[],
+  opts: { token?: () => Promise<string | null>; refresh?: () => Promise<string | null> } = {},
+) {
   const signals: LiveSignal[] = [];
   const live: boolean[] = [];
   const sleeps: number[] = [];
@@ -31,10 +34,10 @@ function harness(responses: (() => Response)[]) {
     if (next === undefined) return new Promise<Response>(() => undefined);
     return next();
   });
-  const refresh = vi.fn(async () => "fresh");
+  const refresh = vi.fn(opts.refresh ?? (async () => "fresh"));
   const stop = startLiveStream({
     url: "https://api.test/v1/org/events",
-    token: async () => "token",
+    token: opts.token ?? (async () => "token"),
     refresh,
     onSignal: (s) => signals.push(s),
     onLive: (v) => live.push(v),
@@ -111,6 +114,36 @@ describe("поток", () => {
     await settle();
     expect(h.refresh).toHaveBeenCalledTimes(1);
     expect(h.sleeps).toEqual([10]);
+    h.stop();
+  });
+
+  it("нет связи при получении токена — пауза и новая попытка, а не конец потока", async () => {
+    let first = true;
+    const h = harness([() => sse(frame("ready"))], {
+      token: async () => {
+        if (first) {
+          first = false;
+          throw new TypeError("Network request failed");
+        }
+        return "token";
+      },
+    });
+    await settle();
+    // Пауза после «нет связи», затем подключение (дальше поток кончился — обрыв).
+    expect(h.sleeps[0]).toBe(10);
+    expect(h.fetchMock).toHaveBeenCalled();
+    expect(h.live[0]).toBe(true);
+    h.stop();
+  });
+
+  it("401 и refresh не дошёл (нет связи) — пауза; на следующем 401 обновляем снова", async () => {
+    const h = harness(
+      [() => new Response(null, { status: 401 }), () => new Response(null, { status: 401 })],
+      { refresh: async () => null },
+    );
+    await settle();
+    expect(h.refresh).toHaveBeenCalledTimes(2);
+    expect(h.sleeps.slice(0, 2)).toEqual([10, 20]);
     h.stop();
   });
 

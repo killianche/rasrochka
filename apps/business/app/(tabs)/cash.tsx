@@ -20,6 +20,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { View } from "react-native";
 import { useMe } from "@/gate";
+import { useLivePollMs } from "@/live";
 import { OutboxSummary } from "@/outbox-summary";
 import { cashQuery } from "@/queries";
 
@@ -27,7 +28,7 @@ const K = t.cash;
 
 export default function CashScreen() {
   const me = useMe();
-  const query = useQuery(cashQuery(me));
+  const query = useQuery({ ...cashQuery(me), refetchInterval: useLivePollMs() });
   return (
     <Screen testID="biz-cash">
       <ScreenHeader title={t.business.cash.title} />

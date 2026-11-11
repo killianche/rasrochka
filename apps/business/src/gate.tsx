@@ -1,7 +1,8 @@
 // Вход в приложение магазина: нет входа — «Вход»; магазин не выбран — один
 // выбирается сам, несколько — «Выберите магазин». «Кто я» сохраняется на
 // телефоне (без номера телефона), чтобы приложение открывалось и без сети.
-// Дальше — очередь отправки этого человека в этом магазине.
+// Дальше — очередь отправки этого человека в этом магазине и поток событий
+// магазина (живое «Сегодня», D-100).
 import { deviceStorage, QueryView } from "@rasrochka/app-shell";
 import { canOrg, type OrgAction } from "@rasrochka/rules";
 import { space } from "@rasrochka/tokens";
@@ -10,6 +11,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Redirect } from "expo-router";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { View } from "react-native";
+import { LiveEvents } from "./live";
 import { OutboxProvider } from "./outbox";
 import { chooseStore, type Me, meQuery } from "./queries";
 import { useSignedIn } from "./session";
@@ -79,6 +81,7 @@ function WithMe({
   return (
     <MeContext.Provider value={data}>
       <OutboxProvider userId={data.user.id} orgId={data.org.id}>
+        <LiveEvents orgId={data.org.id} />
         {children}
       </OutboxProvider>
     </MeContext.Provider>

@@ -46,6 +46,7 @@ import { View } from "react-native";
 import Animated, { Easing, FadeOut, LinearTransition } from "react-native-reanimated";
 import { clock } from "@/device";
 import { useCan, useMe } from "@/gate";
+import { useLivePollMs } from "@/live";
 import { useOutbox } from "@/outbox";
 import { OutboxSummary } from "@/outbox-summary";
 import { loadSaved, todayQuery } from "@/queries";
@@ -58,7 +59,8 @@ export default function TodayScreen() {
   const me = useMe();
   const options = todayQuery(me);
   useSeedFromDevice(options.queryKey, () => loadSaved(me).then((s) => s.today));
-  const query = useQuery(options);
+  // Поток событий подключён — опрос редкий; нет — раз в минуту.
+  const query = useQuery({ ...options, refetchInterval: useLivePollMs() });
   const skew = useSyncExternalStore(clock.subscribe, clock.skewMs, clock.skewMs);
   const minutes = Math.round(Math.abs(skew) / 60_000);
   return (

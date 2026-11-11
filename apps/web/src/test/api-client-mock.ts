@@ -6,6 +6,8 @@ import { vi } from "vitest";
 
 export const configureApiClient = vi.fn();
 export * from "../../../../packages/api-client/src/errors";
+// Поток событий — настоящий: без потока кабинет просто опрашивает (fetch в тестах свой).
+export { parseFrames, startLiveStream } from "../../../../packages/api-client/src/live-stream";
 // Логика сессии — настоящая (не мок): её и проверяют экраны входа и выхода.
 export { createSessionController, signsOut } from "../../../../packages/api-client/src/session";
 export const startOtp = vi.fn();

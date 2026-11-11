@@ -3,11 +3,11 @@
 // («Сегодня», касса, списки, карточки) перечитываются сами. Сигналы за
 // LIVE.debounceMs склеиваются в одно обновление. Поток не подключён — экраны
 // опрашивают сервер чаще (useLivePollMs). На экране ничего не добавляется.
+import { type LiveSignal, startLiveStream } from "@rasrochka/api-client";
 import { LIVE } from "@rasrochka/rules";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useSyncExternalStore } from "react";
 import { accessTokenForRequest, apiUrl, refreshAccess } from "@/api/adapter";
-import { type LiveSignal, startLiveStream } from "./live-stream";
 
 // ------------------------------------------------------- подключён ли поток
 

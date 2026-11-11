@@ -516,13 +516,22 @@
   `apps/api/src/routes/events.ts` (`GET /v1/org/events`, право `today.view`,
   лимиты на сессию и магазин с начала запроса, срок с разбросом, медленный
   клиент — закрыть, остановка сервера — 503 и закрытие открытых потоков). Тест — `apps/api/test/org-events.test.ts`.
-- **Веб:** `apps/web/src/features/live/live-stream.ts` (fetch-поток, кадры,
-  повторы, сторож тишины 2,5 пульса, 401 → одно обновление токена, 403 → стоп), `live-events.tsx`
-  (`<LiveEvents>` в `app-layout.tsx`, `invalidateLive`, `useLivePollMs` —
-  шаг опроса «Сегодня» и прогноза). Тест — `live-stream.test.ts`.
+- **Поток (общий):** `packages/api-client/src/live-stream.ts` (`startLiveStream`:
+  fetch-поток, кадры, повторы, сторож тишины 2,5 пульса, 401 → одно обновление
+  токена, 403 → стоп). Тест — `live-stream.test.ts` там же.
+- **Веб:** `apps/web/src/features/live/live-events.tsx` (`<LiveEvents>` в
+  `app-layout.tsx`, `invalidateLive`, `useLivePollMs` — шаг опроса «Сегодня» и
+  прогноза).
+- **Приложение магазина (11.11.2026):** `apps/business/src/live.tsx`
+  (`<LiveEvents>` в `gate.tsx`, когда магазин выбран; сигнал → «Сегодня», касса
+  и договоры для поиска; в фоне и в демо «нет сети» поток закрыт, вернулись —
+  перечитать; `useLivePollMs` — опрос «Сегодня» и кассы: 60 с без потока,
+  5 мин с потоком), `src/live-fetch.ts` (`expo/fetch` — тело по кускам; веб —
+  `live-fetch.web.ts`). Тест — `apps/business/test/live.test.tsx`.
 - **Правила:** `LIVE` в `packages/rules/src/live.ts` (срок потока, пульс,
-  лимиты, склейка, шаги опроса и повторов).
-- **Не сделано:** приложение магазина — пока опрос 60 с (D-100).
+  лимиты, склейка, шаги опроса кабинета и приложения, повторы).
+- **Не проверено на устройстве:** поток в сборке iOS/Android (`expo/fetch`) —
+  ждёт сборки на телефон; веб-версия демо проверена.
 
 ## Платежи и касса (E1.5, D-076)
 

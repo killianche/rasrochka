@@ -1,11 +1,14 @@
 // Поток событий магазина (GET /v1/org/events, docs/12 «Реальное время»):
 // подключение, разбор кадров, переподключение. Без React — его держит
-// <LiveEvents> в оболочке кабинета.
+// <LiveEvents> в оболочке кабинета и в приложении магазина (там fetch — из
+// expo/fetch, он читает тело по кускам).
 //
 // EventSource не умеет заголовок Authorization, поэтому — fetch и чтение тела
 // по кускам. Сервер сам закрывает поток раз в LIVE.streamMaxSec (bye): тогда
 // подключаемся сразу со свежим токеном. Обрыв — пауза по LIVE.retryMs. 401 —
-// одно обновление токена; 403 (нет права, магазин закрыт) — поток не нужен.
+// одно обновление токена; 403 (нет права, магазин закрыт) или нет входа —
+// поток не нужен. Нет связи (токен не обновить, refresh не дошёл) — не конец,
+// а тот же обрыв: телефон часто открывают без сети, сеть вернётся.
 // Сервер шлёт пульс раз в heartbeatSec: тишина дольше 2,5 пульса — связь
 // умерла молча (уснувший ноутбук, полуоткрытый TCP), переподключаемся.
 
@@ -174,14 +177,15 @@ export function startLiveStream(deps: LiveStreamDeps): () => void {
   async function run() {
     let refreshed = false;
     while (!ctrl.signal.aborted) {
-      const token = await deps.token().catch(() => null);
-      if (ctrl.signal.aborted) return;
-      if (token === null) {
-        setLive(false);
-        return;
-      }
       let outcome: Outcome;
       try {
+        // null — входа нет (вышли, сессия отозвана); бросок — нет связи.
+        const token = await deps.token();
+        if (ctrl.signal.aborted) return;
+        if (token === null) {
+          setLive(false);
+          return;
+        }
         outcome = await once(token);
       } catch {
         outcome = "broken";
@@ -193,8 +197,12 @@ export function startLiveStream(deps: LiveStreamDeps): () => void {
         // Одно обновление токена; второй 401 подряд — как обрыв, с паузой.
         if (!refreshed) {
           refreshed = true;
-          if ((await deps.refresh().catch(() => null)) === null) return;
-          continue;
+          const fresh = await deps.refresh().catch(() => null);
+          if (ctrl.signal.aborted) return;
+          if (fresh !== null) continue;
+          // Не обновилось: вход кончился — следующий token() вернёт null;
+          // нет связи — пауза, и на следующем 401 пробуем снова.
+          refreshed = false;
         }
       } else {
         refreshed = false;

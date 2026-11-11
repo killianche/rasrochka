@@ -22,6 +22,7 @@ import {
   type DeviceToday,
   todayForDevice,
 } from "@rasrochka/offline";
+import { LIVE } from "@rasrochka/rules";
 import { QueryClient, queryOptions } from "@tanstack/react-query";
 import { app } from "./session";
 
@@ -73,7 +74,8 @@ export const todayQuery = (me: Me) =>
       await cacheFor(me).save("today", device);
       return device;
     },
-    refetchInterval: 60_000,
+    // Экран ставит свой шаг (useLivePollMs): с потоком событий — реже.
+    refetchInterval: LIVE.appFallbackPollMs,
   });
 
 /** Все действующие договоры магазина для поиска у прилавка (по страницам API). */
@@ -117,7 +119,7 @@ export const cashQuery = (me: Me) =>
   queryOptions({
     queryKey: keys.cash(me.org?.id ?? "none"),
     queryFn: ({ signal }) => unwrap(getCashDay({ query: {}, signal, throwOnError: false })),
-    refetchInterval: 60_000,
+    refetchInterval: LIVE.appFallbackPollMs,
   });
 
 export function createQueryClient(): QueryClient {

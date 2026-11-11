@@ -138,7 +138,7 @@ rasrochka/
 | ORM / миграции | Drizzle ORM + drizzle-kit (SQL-миграции ревьюятся глазами) | Типобезопасно, близко к SQL |
 | База | PostgreSQL 17 + `pg_trgm` + `pgcrypto` + RLS | Схема проверена: `docs/spec/verify-schema.sh` |
 | Очередь и cron | pg-boss | Без Redis |
-| Реальное время | SSE `/v1/org/events` (сигналы без данных из `pg_notify`, D-100) + опрос 20 с запасной | xtrud |
+| Реальное время | SSE `/v1/org/events` (сигналы без данных из `pg_notify`, D-100) + опрос запасной: кабинет 20 с, приложение магазина 60 с (поток — через `expo/fetch`, только на экране) | xtrud |
 | Push | APNs напрямую (iOS), FCM (Android с Google), RuStore Push (Android без Google) | Модули xtrud `server/src/push/*`, плагин `plugins/with-rustore-push.js` |
 | Вход | Обратный звонок SMS.ru → SMS → голосовой код | xtrud `server/src/auth/smsru-callcheck.ts` |
 | SMS-провайдер | SMS.ru (основной), второй — SMS Aero / Exolve | API, статусы, вебхуки, стоп-лист |
