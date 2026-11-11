@@ -10,6 +10,13 @@ export const shell = {
     groupOrg: "Магазин",
     groupPlatform: "Платформа",
     allSections: "Все разделы",
+    /** Быстрые действия в листе «Все разделы» (макет «Пульт», 11.11.2026). */
+    quick: {
+      label: "Быстрые действия",
+      newContract: "Новая рассрочка",
+      acceptPayment: "Принять платёж",
+      newClient: "Новый клиент",
+    },
   },
   orgSwitcher: {
     platformAdmin: "Админка платформы",

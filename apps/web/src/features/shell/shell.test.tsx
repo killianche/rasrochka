@@ -232,6 +232,37 @@ describe("телефон: шапка в одну строку и нижняя п
     expect(await pageTitle("Клиенты")).toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "Все разделы" })).toBeNull();
   });
+
+  it("«Пульт»: карточка дня и быстрые действия по правам роли", async () => {
+    vi.mocked(api.getToday).mockReturnValue(
+      sdkOk({
+        date: "2026-11-04",
+        overdue: [],
+        dueToday: [{ dueKop: 500_000 }],
+        total: { amountKop: 1_500_000, acceptedKop: 1_500_000, count: 2, reversedKop: 0 },
+        days: [],
+        previousDays: [],
+        disputes: [],
+        checks: [],
+      } as never),
+    );
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "cashier" })));
+    const { user } = renderApp("/products");
+    await user.click(within(await menu()).getByRole("button", { name: "Ещё" }));
+    const sheet = await screen.findByRole("dialog", { name: "Все разделы" });
+    expect(
+      await within(sheet).findByRole("link", {
+        name: /^Пришло сегодня .*Ждём ещё 5.000.₽$/,
+      }),
+    ).toBeInTheDocument();
+    // Кассир принимает оплату, но не заводит договоры и клиентов.
+    const quick = within(sheet).getByRole("list", { name: "Быстрые действия" });
+    expect(
+      within(quick)
+        .getAllByRole("link")
+        .map((l) => l.textContent),
+    ).toEqual(["Принять платёж"]);
+  });
 });
 
 // Разбор 2026-11-04-payments-and-session, угол 1: 401 при живой сессии — сбой

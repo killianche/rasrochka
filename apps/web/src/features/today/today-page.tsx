@@ -67,6 +67,7 @@ import { useWideScreen } from "@/lib/wide-screen";
 import { Block } from "./block";
 import { ChecksBlock } from "./checks";
 import { MoneyAhead } from "./collections";
+import { dayMoney } from "./day-money";
 import { FirstSteps, firstStepsFor } from "./first-steps";
 
 // Окна — отдельными кусками: «Сегодня» — первый экран, он грузится сразу.
@@ -439,12 +440,8 @@ function TodayGlance({
 }) {
   const V = t.visual.today;
   const W = T.web;
-  const waiting = data.dueToday.reduce((s, r) => s + r.dueKop, 0);
+  const { waitingKop: waiting, receivedKop: received, planKop: plan, pct } = dayMoney(data);
   const overdue = data.overdue.reduce((s, r) => s + r.overdueKop, 0);
-  // «Пришло» — как итог дня и «Касса»: принято − сторно (не ниже нуля).
-  const received = Math.max(0, data.total.amountKop);
-  const plan = received + waiting;
-  const pct = plan > 0 ? Math.round((received * 100) / plan) : 0;
   const wide = useWideScreen();
   const spark = (
     <HeroSpark

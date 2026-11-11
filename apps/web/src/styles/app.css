@@ -44,6 +44,10 @@
   --spacing-editor-side-min: 320px;
   --spacing-editor-side-max: 380px;
   --spacing-photo-tile: 148px;
+  /* Лист «Все разделы»: самая узкая колонка разделов и быстрых действий — в rem,
+     растёт с крупным шрифтом, и сетка сама переходит с 4 (3) колонок на меньше. */
+  --spacing-section-cell: 5rem;
+  --spacing-quick-cell: 5.5rem;
   --spacing-import-drop: 200px;
   --spacing-import-column: 200px;
   --spacing-import-submit: 220px;
@@ -601,16 +605,16 @@
   }
 }
 /*
- * Плитка значка раздела в «Все разделы» (11.11.2026). Обычная — белая на
- * плашке, значок цвета бренда; главная (glyph-tile-hero) — тот же материал,
- * что у героя: синий градиент, блик сверху, светлый край и мягкая цветная тень;
- * значок белый, акцент голубой.
+ * Круглый значок раздела в «Все разделы» (макет «Пульт», 11.11.2026): белый,
+ * значок цвета бренда; у текущего раздела — brand-soft без тени.
+ * glyph-tile-hero — главное быстрое действие: тот же материал, что у героя
+ * (синий градиент, блик сверху, светлый край, мягкая цветная тень), значок белый.
  */
 @utility glyph-tile {
   --glyph-tint: 0.2;
   display: grid;
   place-items: center;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   color: var(--color-brand);
   background: linear-gradient(
     160deg,
@@ -620,6 +624,10 @@
   box-shadow:
     inset 0 0 0 var(--size-hairline) color-mix(in srgb, var(--color-brand) 10%, transparent),
     var(--shadow-raised);
+  :where([aria-current="page"]) > & {
+    background: var(--color-brand-soft);
+    box-shadow: none;
+  }
 }
 
 @utility glyph-tile-hero {
@@ -627,7 +635,7 @@
   --glyph-accent: var(--material-fill);
   display: grid;
   place-items: center;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   color: var(--material-ink);
   background:
     linear-gradient(180deg, var(--material-track) 0%, transparent 50%),

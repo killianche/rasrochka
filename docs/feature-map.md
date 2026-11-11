@@ -390,10 +390,17 @@
   «Отозвать» в «⋯». Тексты — `t.staff.changeRoleAction`, `t.staff.roleSheetTitle`.
 - **Значки разделов** (11.11.2026): свой набор — `components/section-glyph.tsx`
   (линия + подложка `--glyph-tint` + одна деталь-акцент `--glyph-accent`), в меню ПК,
-  нижней панели и листе «Все разделы» (`features/shell/sidebar.tsx`). В листе плитка
-  значка — `glyph-tile`, у главных разделов (`featured` в `access/sections.ts`:
-  «Сегодня», «Рассрочки», «Касса») — синяя `glyph-tile-hero` (`styles/app.css`).
+  нижней панели и листе «Все разделы» (`features/shell/sidebar.tsx`).
   При открытии листа фокус — на заголовке, без кольца у «Закрыть».
+- **Лист «Все разделы» — «Пульт»** (11.11.2026, макет `docs/prototype/menu/b-bank.html`):
+  сверху карточка дня `SheetToday` (материал героя: «Пришло сегодня», полоса к плану,
+  «Ждём ещё»; нажатие — «Сегодня»; суммы — `features/today/day-money.ts`, общий с
+  героем «Сегодня»; нет ни пришедшего, ни ожидаемого — карточки нет); под ней
+  `QuickActions` — «Новая рассрочка» (`contracts.create`), «Принять платёж»
+  (`payments.accept`, ведёт в «Сегодня»: оплата — по строке договора), «Новый клиент»
+  (`clients.create`), по правам и статусу магазина (`can`), первое — синий круг
+  `glyph-tile-hero`; ниже разделы круглыми значками `glyph-tile` по 4 в ряд, у текущего —
+  brand-soft (`styles/app.css`). Тексты — `t.shell.nav.quick`.
 - **Зум 200 % / узкое и низкое окно** (`styles/app.css`): `--breakpoint-narrow` →
   у вкладок нижней панели только значки (`max-narrow:sr-only`, `features/shell/sidebar.tsx`);
   `--height-short` → вариант `short:` — шапка телефона не закреплена; все `<dialog>` —

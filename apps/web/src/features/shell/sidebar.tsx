@@ -3,11 +3,15 @@
 // Уже lg (телефон, узкое окно) — как в Kaspi Магазин, Ozon Seller и Revolut:
 // сверху одна строка с магазином, разделы — нижней панелью (три готовых +
 // «Ещё»), тема и выход — в «Ещё». Заголовок раздела виден сразу под шапкой.
+import { formatRub } from "@rasrochka/core";
+import type { OrgAction } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
-import { type Section, visibleSections } from "@/access/sections";
-import { signOut } from "@/api/adapter";
+import { can } from "@/access/can";
+import { type Section, sectionById, visibleSections } from "@/access/sections";
+import { signOut, todayQueryOptions } from "@/api/adapter";
 import { SectionGlyph } from "@/components/section-glyph";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { Avatar } from "@/components/ui/avatar";
@@ -22,9 +26,21 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { iconButtonClass } from "@/components/ui/icon-button";
-import { Ellipsis, LogOut, Menu, X } from "@/components/ui/icons";
+import {
+  Ellipsis,
+  FilePlus,
+  LogOut,
+  type LucideIcon,
+  Menu,
+  UserPlus,
+  Wallet,
+  X,
+} from "@/components/ui/icons";
+import { MaterialCard } from "@/components/ui/material-card";
+import { HeroAmount, HeroBar } from "@/components/ui/money-hero";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Wordmark } from "@/components/wordmark";
+import { dayMoney } from "@/features/today/day-money";
 import { useKeyboardInset } from "@/lib/keyboard";
 import { formatPhone, parsePhoneInput } from "@/lib/phone";
 import { setThemePreference, type ThemePreference, useThemePreference } from "@/lib/theme";
@@ -201,7 +217,124 @@ function NavGroup({
   );
 }
 
-/** Плитки разделов в листе «Ещё»: 2 колонки, значок на плитке и название; главные — синие. */
+// Лист «Все разделы» — макет «Пульт» (docs/prototype/menu/b-bank.html, выбор
+// владельца 11.11.2026): карточка дня, три быстрых действия, разделы круглыми
+// значками по 4 в ряд (на крупном шрифте — меньше).
+
+/** Карточка дня: пришло сегодня, полоса к плану, «Ждём ещё»; нажатие — «Сегодня». */
+function SheetToday({ onNavigate }: { onNavigate: () => void }) {
+  // Тот же ключ, что у экрана «Сегодня»: обычно ответ уже в кэше.
+  const { data, isPending } = useQuery(todayQueryOptions());
+  const W = t.today.web;
+  // Пока ответа нет — заглушка той же высоты: действия и разделы ниже не прыгают.
+  if (isPending) {
+    return (
+      <MaterialCard aria-hidden="true" className="flex flex-col gap-sm p-lg">
+        <p className="text-label text-material-ink-2">{W.received}</p>
+        <span className="flex h-(--line-height-stat) items-center">
+          <Skeleton className="h-lg w-40 bg-material-track" />
+        </span>
+        <HeroBar pct={0} />
+        <span className="flex h-(--line-height-small) items-center">
+          <Skeleton className="h-sm w-32 bg-material-track" />
+        </span>
+      </MaterialCard>
+    );
+  }
+  if (data === undefined) return null;
+  const { receivedKop, waitingKop, planKop, pct } = dayMoney(data);
+  // Ни пришло, ни ждём — карточке нечего сказать.
+  if (planKop === 0) return null;
+  // Имя ссылки — видимый текст карточки (сумма — словами для диктора, HeroAmount).
+  return (
+    <Link
+      to={sectionById("today").path}
+      onClick={onNavigate}
+      className="block rounded-xl outline-none transition-transform duration-(--duration-press) ease-premium active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-brand"
+    >
+      <MaterialCard className="flex flex-col gap-sm p-lg">
+        <p className="text-label text-material-ink-2">{W.received}</p>
+        <HeroAmount kop={BigInt(receivedKop)} size="stat" />
+        <HeroBar pct={pct} />
+        {waitingKop > 0 ? (
+          <p className="text-small text-material-ink-2 tabular">
+            {W.waiting}{" "}
+            <span className="text-small-strong text-material-ink">
+              {formatRub(BigInt(waitingKop))}
+            </span>
+          </p>
+        ) : null}
+      </MaterialCard>
+    </Link>
+  );
+}
+
+/** Быстрые действия: по правам роли и статусу магазина; первое — синее. */
+const QUICK_ACTIONS: ReadonlyArray<{
+  action: OrgAction;
+  /** Путь раздела или формы; «Сегодня» — из списка разделов (маршрут строится из него). */
+  to: string;
+  icon: LucideIcon;
+  label: string;
+}> = [
+  {
+    action: "contracts.create",
+    to: "/contracts/new",
+    icon: FilePlus,
+    label: t.shell.nav.quick.newContract,
+  },
+  // Оплата принимается по договору: «Сегодня» — очередь, у каждой строки «Принять».
+  {
+    action: "payments.accept",
+    to: sectionById("today").path,
+    icon: Wallet,
+    label: t.shell.nav.quick.acceptPayment,
+  },
+  {
+    action: "clients.create",
+    to: "/clients/new",
+    icon: UserPlus,
+    label: t.shell.nav.quick.newClient,
+  },
+];
+
+function QuickActions({ onNavigate }: { onNavigate: () => void }) {
+  const me = useMe();
+  const actions = QUICK_ACTIONS.filter((a) => can(me, a.action));
+  if (actions.length === 0) return null;
+  return (
+    <ul
+      aria-label={t.shell.nav.quick.label}
+      className="grid grid-cols-[repeat(auto-fit,minmax(var(--spacing-quick-cell),1fr))] gap-sm"
+    >
+      {actions.map(({ action, to, icon: Icon, label }, i) => (
+        <li key={action} className="min-w-0">
+          <Link
+            to={to}
+            onClick={onNavigate}
+            className="flex h-full flex-col items-center gap-sm rounded-lg bg-surface px-xxs py-md text-center text-small-strong text-ink shadow-raised outline-none focus-visible:ring-2 focus-visible:ring-brand transition-transform duration-(--duration-press) ease-premium active:scale-[0.97]"
+          >
+            <span
+              className={cn(
+                "grid size-touch place-items-center rounded-full",
+                i === 0 ? "glyph-tile-hero" : "bg-brand-soft text-brand-soft-ink",
+              )}
+            >
+              <Icon className="size-icon-md" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 wrap-break-word">{label}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Разделы в листе: круглый значок и название под ним; текущий — brand-soft.
+ * Колонка не уже --spacing-section-cell (rem): на телефоне 4 в ряд, на крупном
+ * шрифте и узком окне — 3 или 2, слова не рвутся.
+ */
 function TileGroup({
   label,
   sections,
@@ -212,23 +345,21 @@ function TileGroup({
   onNavigate: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-sm">
+    <div className="flex flex-col gap-md">
       {label ? <p className="px-xxs text-label text-mute">{label}</p> : null}
-      <ul className="grid grid-cols-2 gap-sm">
-        {ready(sections).map(({ id, path, title, featured }) => (
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(var(--spacing-section-cell),1fr))] gap-x-xxs gap-y-lg">
+        {ready(sections).map(({ id, path, title }) => (
           <li key={id} className="min-w-0">
             <Link
               to={path}
               activeOptions={{ exact: path === "/admin" }}
               onClick={onNavigate}
-              className="group flex min-h-touch flex-col items-start gap-sm rounded-lg bg-surface-2 p-md text-small-strong text-ink outline-none transition-transform duration-(--duration-press) ease-premium hover:bg-surface-pressed focus-visible:ring-2 focus-visible:ring-brand active:scale-[0.97] aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand-soft-ink"
+              className="flex flex-col items-center gap-xs rounded-md text-center text-caption text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand transition-transform duration-(--duration-press) ease-premium active:scale-[0.97]"
             >
-              <span
-                className={cn("size-section-tile", featured ? "glyph-tile-hero" : "glyph-tile")}
-              >
+              <span className="glyph-tile size-section-tile">
                 <SectionGlyph id={id} className="size-section-glyph" />
               </span>
-              <span className="min-w-0 wrap-break-word">{title}</span>
+              <span className="min-w-0 max-w-full wrap-break-word">{title}</span>
             </Link>
           </li>
         ))}
@@ -333,6 +464,8 @@ function MobileBars() {
       </nav>
       {open ? (
         <MoreSheet onClose={close}>
+          {cabinet.length > 0 && can(me, "today.view") ? <SheetToday onNavigate={close} /> : null}
+          {cabinet.length > 0 ? <QuickActions onNavigate={close} /> : null}
           {cabinet.length > 0 ? (
             <TileGroup
               label={both ? t.shell.nav.groupOrg : undefined}
