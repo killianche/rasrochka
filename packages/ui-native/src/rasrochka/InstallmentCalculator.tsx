@@ -27,6 +27,13 @@ export interface CalculatorPlan {
 export interface InstallmentCalculatorProps {
   /** Сроки по возрастанию; пусто — калькулятор не рисуется. */
   plans: readonly CalculatorPlan[];
+  /**
+   * Варианты без первого взноса (условия магазина это разрешают); есть —
+   * переключатель «Без первого взноса» над сроками.
+   */
+  zeroDownPlans?: readonly CalculatorPlan[];
+  /** Сначала — без взноса (человек пришёл из ленты с этим фильтром). */
+  initialZeroDown?: boolean;
   /** Срок, выбранный сначала (у «от X ₽/мес»); нет в списке — первый. */
   initialTerm?: number;
 }
@@ -48,14 +55,33 @@ function Row({ label, value, spoken }: { label: string; value: string; spoken?: 
   );
 }
 
-export function InstallmentCalculator({ plans, initialTerm }: InstallmentCalculatorProps) {
+export function InstallmentCalculator({
+  plans: all,
+  zeroDownPlans = [],
+  initialZeroDown = false,
+  initialTerm,
+}: InstallmentCalculatorProps) {
   const { colors } = useTheme();
-  const first = plans.find((p) => p.termMonths === initialTerm) ?? plans[0];
-  const [term, setTerm] = useState(first?.termMonths ?? 0);
-  const plan = plans.find((p) => p.termMonths === term) ?? first;
+  const [zero, setZero] = useState(initialZeroDown && zeroDownPlans.length > 0);
+  const plans = zero ? zeroDownPlans : all;
+  const [term, setTerm] = useState(initialTerm ?? 0);
+  const plan =
+    plans.find((p) => p.termMonths === term) ??
+    plans.find((p) => p.termMonths === initialTerm) ??
+    plans[0];
   if (!plan) return null;
   return (
     <Card style={{ gap: space.md }} testID="installment-calculator">
+      {zeroDownPlans.length > 0 ? (
+        <Chip
+          label={P.zeroDown}
+          variant="outline"
+          toggle
+          selected={zero}
+          style={{ alignSelf: "flex-start" }}
+          onPress={() => setZero((v) => !v)}
+        />
+      ) : null}
       {plans.length > 1 ? (
         <ScrollView
           horizontal
@@ -66,6 +92,7 @@ export function InstallmentCalculator({ plans, initialTerm }: InstallmentCalcula
             <Chip
               key={p.termMonths}
               label={P.termChip(p.termMonths)}
+              variant="outline"
               accessibilityLabel={P.termChipLabel(p.termMonths)}
               selected={p.termMonths === plan.termMonths}
               onPress={() => setTerm(p.termMonths)}

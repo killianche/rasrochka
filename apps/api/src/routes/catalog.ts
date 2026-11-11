@@ -179,11 +179,15 @@ interface Filters {
   cashToo: boolean;
 }
 
-/** Фильтры — параметрами по порядку app_catalog_shown (0053). */
+/**
+ * Фильтры — параметрами по порядку app_catalog_shown (0053). Товары без
+ * рассрочки — только на витрине магазина (D-055): cashToo без store не действует.
+ */
 const filterArgs = (f: Filters) =>
   sql`${f.q === undefined || f.q === "" ? null : f.q}, ${PATTERNS}, ${sectionIndex(f.section)}::int,
       ${f.store ?? null}::uuid, ${f.priceFrom ?? null}::bigint, ${f.priceTo ?? null}::bigint,
-      ${f.inStock}::boolean, ${f.zeroDown}::boolean, ${!f.cashToo}::boolean`;
+      ${f.inStock}::boolean, ${f.zeroDown}::boolean,
+      ${!(f.cashToo && f.store !== undefined)}::boolean`;
 
 export const catalogRoutes: FastifyPluginAsyncZod<{
   authenticate: onRequestHookHandler;
@@ -335,6 +339,9 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
         })
         .catch(rethrow);
       if (p === null) throw notFound();
+      const plans = p.installmentsAllowed
+        ? catalogPlans(p.tariffs, Number(p.priceKop), p.tariffIds)
+        : [];
       return {
         id: p.id,
         title: p.title,
@@ -345,9 +352,11 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
         installment: p.installmentsAllowed
           ? fromMonthly(p.tariffs, Number(p.priceKop), p.tariffIds)
           : null,
-        plans: p.installmentsAllowed
-          ? catalogPlans(p.tariffs, Number(p.priceKop), p.tariffIds)
-          : [],
+        plans,
+        zeroDownPlans:
+          p.installmentsAllowed && plans.some((x) => x.downKop > 0)
+            ? catalogPlans(p.tariffs, Number(p.priceKop), p.tariffIds, true)
+            : [],
         section: sectionKey(p.section),
         attributes: attributesOf(p.attributes),
         photos: p.photos.map((f) => ({

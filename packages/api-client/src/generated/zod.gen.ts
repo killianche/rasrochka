@@ -1149,6 +1149,13 @@ export const zGetCatalogProductResponse = z.object({
         downKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         totalKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     })),
+    zeroDownPlans: z.array(z.object({
+        termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        monthlyKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        lastKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        downKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        totalKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    })),
     section: z.nullable(z.enum([
         'furniture',
         'phones',

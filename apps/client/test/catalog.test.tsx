@@ -246,6 +246,9 @@ describe("товар витрины", () => {
         totalKop: 6_265_000,
       },
     ],
+    zeroDownPlans: [
+      { termMonths: 6, monthlyKop: 860_000, lastKop: 860_000, downKop: 0, totalKop: 5_160_000 },
+    ],
     section: "phones",
     attributes: [
       { name: "Память", value: "256 ГБ" },
@@ -295,6 +298,10 @@ describe("товар витрины", () => {
     expect(within(calc).getByText("7 100 ₽")).toBeTruthy();
     expect(within(calc).getByText("51 800 ₽")).toBeTruthy();
     expect(within(calc).getByText("9 200 ₽")).toBeTruthy();
+    // «Без первого взноса» — варианты по условиям с нулевым взносом.
+    fireEvent.click(within(calc).getByRole("switch", { name: P.zeroDown }));
+    expect(within(calc).getByText("8 600 ₽")).toBeTruthy();
+    expect(within(calc).getByText(P.noDown)).toBeTruthy();
 
     // Характеристики: первые пять, остальное — по кнопке.
     expect(screen.queryByText("Гарантия")).toBeNull();
@@ -306,7 +313,7 @@ describe("товар витрины", () => {
     expect(screen.getByText(product.store.hours)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: P.openMapLabel(product.store.address) }));
     expect(open).toHaveBeenCalledWith(expect.stringContaining("yandex.ru/maps/?text="));
-    fireEvent.click(screen.getByRole("button", { name: P.allGoods(C.goods(24)) }));
+    fireEvent.click(screen.getByRole("button", { name: `${P.allGoods}, ${C.goods(24)}` }));
     expect(router.push).toHaveBeenCalledWith(`/store/${phone.storeId}`);
 
     // «Похожие» — тот же раздел, сам товар не показываем.
@@ -340,6 +347,7 @@ describe("товар витрины", () => {
         installmentsAllowed: false,
         installment: null,
         plans: [],
+        zeroDownPlans: [],
         section: null,
         attributes: [],
         photos: [],

@@ -368,6 +368,10 @@ describe("итерация 2: фильтры, счётчики, калькуля
     const res = (
       await get(`/v1/buyer/catalog?store=${electro.orgId}&cashToo=true&limit=50`)
     ).json();
+    // Без магазина «и без рассрочки» не действует: общая лента — только с рассрочкой.
+    expect(ids2((await get("/v1/buyer/catalog?cashToo=true&limit=50")).json())).not.toContain(
+      ids.noInstallment,
+    );
     const cable = res.items.find((i: { id: string }) => i.id === ids.noInstallment);
     expect(cable).toMatchObject({ installmentsAllowed: false, installment: null });
     // Скрытые, без наличия и архивные — не видны и здесь.
@@ -386,6 +390,11 @@ describe("итерация 2: фильтры, счётчики, калькуля
     });
     expect(zero.statusCode, zero.body).toBe(201);
     try {
+      // В товаре — и обычные варианты, и отдельно без взноса.
+      const prod = (await get(`/v1/buyer/catalog/${ids.phone}`)).json();
+      expect(prod.zeroDownPlans).toHaveLength(1);
+      expect(prod.zeroDownPlans[0]).toMatchObject({ termMonths: 6, downKop: 0 });
+      expect(prod.plans.every((x: { downKop: number }) => x.downKop > 0)).toBe(true);
       const body = (await get("/v1/buyer/catalog?zeroDown=true")).json();
       expect(ids2(body).sort()).toEqual([ids.phone, ids.tv].sort());
       for (const item of body.items)
@@ -437,6 +446,12 @@ describe("итерация 2: фильтры, счётчики, калькуля
     expect(one.stores.map((s: { id: string }) => s.id)).toContain(electro.orgId);
     // Магазин не в работе — нигде.
     expect(JSON.stringify(all)).not.toContain(pending.orgId);
+    // Выбранный магазин — в списке и с нулём под другими фильтрами (иначе его не снять).
+    const zero = (
+      await get(`/v1/buyer/catalog/facets?store=${furniture.orgId}&inStock=true`)
+    ).json();
+    expect(zero.total).toBe(0);
+    expect(zero.stores).toContainEqual({ id: furniture.orgId, name: "Мебель Карабулак", count: 0 });
   });
 
   it("товар: калькулятор по срокам ядром, раздел, число товаров магазина", async () => {
@@ -471,6 +486,15 @@ describe("итерация 2: фильтры, счётчики, калькуля
     });
     expect(res.json().since).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect((await get(`/v1/buyer/catalog/stores/${pending.orgId}`)).statusCode).toBe(404);
+    // Рассрочечная компания — не магазин: витрины магазина у неё нет.
+    await t.adminPool.query(`update orgs set kind = 'installment_company' where id = $1`, [
+      furniture.orgId,
+    ]);
+    try {
+      expect((await get(`/v1/buyer/catalog/stores/${furniture.orgId}`)).statusCode).toBe(404);
+    } finally {
+      await t.adminPool.query(`update orgs set kind = 'store' where id = $1`, [furniture.orgId]);
+    }
   });
 
   it("характеристики: магазин пишет, покупатель видит; без поля при замене — прежние", async () => {
@@ -502,6 +526,15 @@ describe("итерация 2: фильтры, счётчики, калькуля
       attributes: Array.from({ length: 31 }, (_, i) => ({ name: `П${i}`, value: "x" })),
     });
     expect(tooMany.statusCode).toBe(400);
+    const twice = await flow.call(electro.orgToken, "POST", "/v1/org/products", {
+      title: "Повтор",
+      priceKop: 100_000,
+      attributes: [
+        { name: "Цвет", value: "синий" },
+        { name: " цвет ", value: "красный" },
+      ],
+    });
+    expect(twice.statusCode).toBe(400);
     // Проверенный площадкой товар после правки характеристик — снова на проверку.
     await t.adminPool.query(`update products set listing = 'listed' where id = $1`, [id]);
     const edit = await flow.call(electro.orgToken, "PUT", `/v1/org/products/${id}`, {

@@ -15,7 +15,16 @@ import { photoSource } from "@/photo";
 const C = t.buyer.catalog;
 
 /** Плитка товара по строке ленты. */
-export function ItemCard({ item, style }: { item: CatalogItem; style?: object }) {
+export function ItemCard({
+  item,
+  style,
+  zeroDown = false,
+}: {
+  item: CatalogItem;
+  style?: object;
+  /** Лента под «Без взноса» — товар откроется с вариантами без взноса. */
+  zeroDown?: boolean;
+}) {
   const router = useRouter();
   const photos = item.photoUrls
     .slice(0, MARKETPLACE.cardPhotos)
@@ -36,7 +45,7 @@ export function ItemCard({ item, style }: { item: CatalogItem; style?: object })
       onOrder={item.stockStatus === "on_order"}
       store={item.storeName}
       photos={photos}
-      onPress={() => router.push(`/product/${item.id}`)}
+      onPress={() => router.push(`/product/${item.id}${zeroDown ? "?zeroDown=1" : ""}`)}
     />
   );
 }
@@ -46,7 +55,15 @@ function useColumns() {
   return useLargeTextLayout() ? 1 : 2;
 }
 
-export function ProductGrid({ items, label }: { items: readonly CatalogItem[]; label: string }) {
+export function ProductGrid({
+  items,
+  label,
+  zeroDown = false,
+}: {
+  items: readonly CatalogItem[];
+  label: string;
+  zeroDown?: boolean;
+}) {
   const columns = useColumns();
   const rows: CatalogItem[][] = [];
   for (let i = 0; i < items.length; i += columns) rows.push(items.slice(i, i + columns));
@@ -55,7 +72,7 @@ export function ProductGrid({ items, label }: { items: readonly CatalogItem[]; l
       {rows.map((row) => (
         <View key={row.map((i) => i.id).join()} style={{ flexDirection: "row", gap: space.sm }}>
           {row.map((item) => (
-            <ItemCard key={item.id} item={item} style={{ flex: 1 }} />
+            <ItemCard key={item.id} item={item} style={{ flex: 1 }} zeroDown={zeroDown} />
           ))}
           {/* Последний ряд из одной карточки — та же ширина, что у остальных. */}
           {row.length < columns ? <View style={{ flex: 1 }} /> : null}

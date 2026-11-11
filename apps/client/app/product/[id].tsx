@@ -45,11 +45,13 @@ const C = t.buyer.catalog;
 const P = C.product;
 /** Высота закреплённой панели снизу — столько же отступа у содержимого. */
 const BAR = size.button + space.lg * 2;
+/** Описание длиннее — точно больше пяти строк на телефоне: сворачиваем. */
+const DESCRIPTION_CHARS = 280;
 /** Ширина плитки в «Похожих». */
 const SIMILAR_WIDTH = size.phoneColumn / 3.4;
 
 export default function ProductScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, zeroDown } = useLocalSearchParams<{ id: string; zeroDown?: string }>();
   const router = useRouter();
   const query = useQuery(catalogProductQuery(id));
   const insets = useSafeAreaInsets();
@@ -57,14 +59,14 @@ export default function ProductScreen() {
     <View style={{ flex: 1 }}>
       <Screen testID="product" contentStyle={{ paddingBottom: insets.bottom + BAR + space.xl }}>
         <ScreenHeader variant="detail" backLabel={P.back} onBack={() => router.back()} />
-        <QueryView query={query}>{(p) => <Product p={p} />}</QueryView>
+        <QueryView query={query}>{(p) => <Product p={p} zeroDown={zeroDown === "1"} />}</QueryView>
       </Screen>
       {query.data ? <BottomBar p={query.data} /> : null}
     </View>
   );
 }
 
-function Product({ p }: { p: CatalogProduct }) {
+function Product({ p, zeroDown }: { p: CatalogProduct; zeroDown: boolean }) {
   const router = useRouter();
   const photos = p.photos
     .map((f) => photoSource(f.url))
@@ -73,13 +75,14 @@ function Product({ p }: { p: CatalogProduct }) {
     .map((f) => photoSource(f.thumbUrl))
     .filter((s): s is ImageSource => s !== null);
   const openStore = () => router.push(`/store/${p.store.id}`);
-  const plans = p.plans.map((x) => ({
+  const toPlan = (x: CatalogProduct["plans"][number]) => ({
     termMonths: x.termMonths,
     monthlyKop: BigInt(x.monthlyKop),
     lastKop: BigInt(x.lastKop),
     downKop: BigInt(x.downKop),
     totalKop: BigInt(x.totalKop),
-  }));
+  });
+  const plans = p.plans.map(toPlan);
   return (
     <View style={{ gap: space.xl, marginTop: space.sm }}>
       <PhotoGallery photos={photos} thumbs={thumbs} title={p.title} />
@@ -109,7 +112,7 @@ function Product({ p }: { p: CatalogProduct }) {
           <Icon icon={icons.ChevronRight} tone="mute" size={size.iconSmall} />
         </Pressable>
         <View style={{ gap: space.xs, marginTop: space.xs }}>
-          <AppText variant="display" numeric aria-label={rubSpoken(p.priceKop)}>
+          <AppText variant="stat" numeric aria-label={rubSpoken(p.priceKop)}>
             {rub(p.priceKop)}
           </AppText>
           {p.installment ? (
@@ -124,7 +127,12 @@ function Product({ p }: { p: CatalogProduct }) {
       <View style={{ gap: space.md }}>
         <SectionTitle title={P.calculator} />
         {plans.length > 0 ? (
-          <InstallmentCalculator plans={plans} initialTerm={p.installment?.termMonths} />
+          <InstallmentCalculator
+            plans={plans}
+            zeroDownPlans={p.zeroDownPlans.map(toPlan)}
+            initialZeroDown={zeroDown}
+            initialTerm={p.installment?.termMonths}
+          />
         ) : (
           <Card>
             <AppText variant="small" tone="mute">
@@ -181,10 +189,18 @@ function Product({ p }: { p: CatalogProduct }) {
             />
           ) : null}
           <ListRow
-            title={P.allGoods(C.goods(p.store.productsCount))}
+            title={P.allGoods}
+            accessibilityLabel={`${P.allGoods}, ${C.goods(p.store.productsCount)}`}
             leading={<IconTile icon={icons.ShoppingBag} />}
             leadingWidth={size.avatar}
-            trailing={<Icon icon={icons.ChevronRight} tone="mute" />}
+            trailing={
+              <View style={{ flexDirection: "row", alignItems: "center", gap: space.xxs }}>
+                <AppText variant="small" tone="mute" numeric>
+                  {String(p.store.productsCount)}
+                </AppText>
+                <Icon icon={icons.ChevronRight} tone="mute" />
+              </View>
+            }
             onPress={openStore}
             separator
           />
@@ -223,21 +239,29 @@ function StockTag({ onOrder }: { onOrder: boolean }) {
   );
 }
 
-/** Описание: свёрнуто до MARKETPLACE.descriptionLines строк — «Читать полностью». */
+/**
+ * Описание: свёрнуто до MARKETPLACE.descriptionLines строк — «Читать
+ * полностью». Длинное — по числу строк в тексте и длине (на вебе нет
+ * onTextLayout), на телефоне — ещё и по раскладке.
+ */
 function Description({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
-  const [long, setLong] = useState(false);
+  const [laidOut, setLaidOut] = useState(false);
+  const long =
+    laidOut ||
+    text.length > DESCRIPTION_CHARS ||
+    text.split("\n").length > MARKETPLACE.descriptionLines;
   return (
     <Card style={{ gap: space.sm }}>
       <AppText
-        {...(open ? {} : { numberOfLines: MARKETPLACE.descriptionLines })}
+        {...(open || !long ? {} : { numberOfLines: MARKETPLACE.descriptionLines })}
         onTextLayout={(e) => {
-          if (!open && e.nativeEvent.lines.length >= MARKETPLACE.descriptionLines) setLong(true);
+          if (!open && e.nativeEvent.lines.length > MARKETPLACE.descriptionLines) setLaidOut(true);
         }}
       >
         {text}
       </AppText>
-      {long || text.length > 280 ? (
+      {long ? (
         <LinkButton
           title={open ? P.collapse : P.readMore}
           tone="brand"

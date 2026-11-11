@@ -74,7 +74,11 @@ function FilterBody({
   const [allStores, setAllStores] = useState(false);
   const priceFrom = kopOf(from);
   const priceTo = kopOf(to);
-  const badOrder = priceFrom !== undefined && priceTo !== undefined && priceFrom > priceTo;
+  // Что-то ввели, но это не сумма (буквы, больше 9 цифр) — не молча без фильтра.
+  const badFrom = from.trim() !== "" && priceFrom === undefined;
+  const badTo = to.trim() !== "" && priceTo === undefined;
+  const badOrder =
+    badFrom || badTo || (priceFrom !== undefined && priceTo !== undefined && priceFrom > priceTo);
   const draft: Draft = {
     ...(value.section ? { section: value.section } : {}),
     ...(store ? { store } : {}),
@@ -108,6 +112,7 @@ function FilterBody({
               keyboardType="number-pad"
               placeholder={price ? rubInputText(BigInt(price.minKop)) : ""}
               style={{ flex: 1 }}
+              {...(badFrom ? { error: F.priceInvalid } : {})}
             />
             <Input
               label={F.to}
@@ -117,7 +122,7 @@ function FilterBody({
               keyboardType="number-pad"
               placeholder={price ? rubInputText(BigInt(price.maxKop)) : ""}
               style={{ flex: 1 }}
-              {...(badOrder ? { error: F.priceOrder } : {})}
+              {...(badTo ? { error: F.priceInvalid } : badOrder ? { error: F.priceOrder } : {})}
             />
           </View>
           {price ? (
@@ -128,9 +133,16 @@ function FilterBody({
         </View>
 
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.xs }}>
-          <Chip label={F.inStock} toggle selected={inStock} onPress={() => setInStock((v) => !v)} />
+          <Chip
+            label={F.inStock}
+            variant="outline"
+            toggle
+            selected={inStock}
+            onPress={() => setInStock((v) => !v)}
+          />
           <Chip
             label={F.zeroDownLong}
+            variant="outline"
             toggle
             selected={zeroDown}
             accessibilityLabel={`${F.zeroDownLong}. ${F.zeroDownHint}`}

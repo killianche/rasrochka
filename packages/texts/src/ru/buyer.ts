@@ -215,6 +215,7 @@ export const buyer = {
       /** «Есть от 690 до 239 990 ₽» */
       priceRange: (min: string, max: string) => `Есть от ${min} до ${max}`,
       priceOrder: "«Цена от» больше, чем «до»",
+      priceInvalid: "Проверьте сумму",
       sections: "Раздел",
       stores: "Магазины",
       more: "Ещё",
@@ -283,6 +284,8 @@ export const buyer = {
       perMonth: "в месяц",
       down: "Первый взнос",
       noDown: "Без взноса",
+      /** Переключатель калькулятора: варианты без первого взноса. */
+      zeroDown: "Без первого взноса",
       total: "Всего за товар",
       /** «Последний платёж — 2 950 ₽» */
       last: (amount: string) => `Последний платёж — ${amount}`,
@@ -292,7 +295,7 @@ export const buyer = {
       collapse: "Свернуть",
       readMore: "Читать полностью",
       verified: "Магазин проверен",
-      allGoods: (n: string) => `Все товары магазина · ${n}`,
+      allGoods: "Все товары магазина",
       openMap: "Открыть на карте",
       openMapLabel: (address: string) => `Открыть на карте: ${address}`,
       similar: "Похожие",

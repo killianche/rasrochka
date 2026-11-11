@@ -1167,12 +1167,14 @@
   (+ раздел, характеристики, число товаров магазина), `client_catalog_store`
   (витрина магазина). `products.attributes` — массив `[{name, value}]`, не
   больше 30; правка характеристик проверенного товара — снова на проверку
-  (`products_guard`).
+  (`products_guard`); повтор названий — 400. Витрина магазина — только `kind = 'store'`;
+  выбранный магазин в счётчиках всегда в списке (с нулём); `cashToo` — только со `store`.
 - **API:** `GET /v1/buyer/catalog` (+ `store`, `priceFrom`, `priceTo`,
   `inStock`, `zeroDown`, `cashToo`; курсор привязан к фильтрам — чужой 400),
   `GET /v1/buyer/catalog/facets`, `GET /v1/buyer/catalog/stores/:id`; товар —
   `plans` (калькулятор: `catalogPlans` в `tariffs/from-payment.ts`, ядро
-  `quoteAllTerms`; «от X» = самый маленький платёж калькулятора), `section`,
+  `quoteAllTerms`; «от X» = самый маленький платёж калькулятора; `zeroDownPlans` —
+  то же по условиям без первого взноса, переключатель в калькуляторе), `section`,
   `attributes`, `store.id`, `store.productsCount`. Кабинет: `attributes` в
   создании и замене товара (`packages/contracts/src/products.ts`).
 - **Правила и тексты:** `MARKETPLACE.cardPhotos`, `attributesPreview`,

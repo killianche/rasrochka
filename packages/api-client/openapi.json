@@ -10464,6 +10464,47 @@
                         "additionalProperties": false
                       }
                     },
+                    "zeroDownPlans": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "termMonths": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "monthlyKop": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "lastKop": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "downKop": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "totalKop": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "termMonths",
+                          "monthlyKop",
+                          "lastKop",
+                          "downKop",
+                          "totalKop"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "section": {
                       "anyOf": [
                         {
@@ -10580,6 +10621,7 @@
                     "installmentsAllowed",
                     "installment",
                     "plans",
+                    "zeroDownPlans",
                     "section",
                     "attributes",
                     "photos",

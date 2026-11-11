@@ -29,8 +29,10 @@ export function AttributeList({ attributes, preview }: AttributeListProps) {
       <View role="list">
         {shown.map((a, i) => (
           <View
-            // Название в одном товаре не повторяется (кабинет проверяет) — ключ по нему.
-            key={a.name}
+            // Названия в товаре не повторяются (проверяет API), но строка из старых
+            // данных могла повториться — ключ по месту и названию.
+            // biome-ignore lint/suspicious/noArrayIndexKey: порядок строк постоянный
+            key={`${i}-${a.name}`}
             role="listitem"
             accessible
             aria-label={`${a.name}: ${a.value}`}

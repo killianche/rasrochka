@@ -67,7 +67,22 @@ const productFields = {
           .refine(visible, { message: t.common.validation.hiddenChars }),
       }),
     )
-    .max(PRODUCTS.attributesMax),
+    .max(PRODUCTS.attributesMax)
+    .superRefine((rows, ctx) => {
+      // Название в товаре одно: «Цвет» дважды — путаница у покупателя.
+      const seen = new Set<string>();
+      rows.forEach((row, i) => {
+        const key = row.name.trim().toLowerCase();
+        if (seen.has(key)) {
+          ctx.addIssue({
+            code: "custom",
+            path: [i, "name"],
+            message: t.products.attributes.duplicate,
+          });
+        }
+        seen.add(key);
+      });
+    }),
 };
 
 /** Замена: без attributes — характеристики прежние (старые клиенты кабинета). */

@@ -3079,6 +3079,13 @@ export type GetCatalogProductResponses = {
             downKop: number;
             totalKop: number;
         }>;
+        zeroDownPlans: Array<{
+            termMonths: number;
+            monthlyKop: number;
+            lastKop: number;
+            downKop: number;
+            totalKop: number;
+        }>;
         section: 'furniture' | 'phones' | 'electronics' | 'appliances' | null;
         attributes: Array<{
             name: string;

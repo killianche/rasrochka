@@ -122,7 +122,14 @@ export function useCatalogBrowser({
             <SearchField value={text} onChangeText={setText} placeholder={C.search} />
           ) : null}
           <SectionTiles
-            tiles={TILES}
+            tiles={TILES.filter(
+              (tile) =>
+                tile.key === ALL ||
+                tile.key === filter.section ||
+                // Пока счётчиков нет — все разделы; потом — только где есть товары.
+                !facets.data ||
+                facets.data.sections.some((x) => x.section === tile.key && x.count > 0),
+            )}
             value={filter.section ?? ALL}
             onChange={(key) =>
               set({ section: key === ALL || key === filter.section ? undefined : key })
@@ -214,7 +221,11 @@ export function useCatalogBrowser({
             }
             return (
               <View style={{ gap: space.lg }}>
-                <ProductGrid items={items} label={storeName ?? C.title} />
+                <ProductGrid
+                  items={items}
+                  label={storeName ?? C.title}
+                  zeroDown={filter.zeroDown === true}
+                />
                 <FeedFooter
                   loadingMore={feed.isFetchingNextPage}
                   moreFailed={feed.isFetchNextPageError}

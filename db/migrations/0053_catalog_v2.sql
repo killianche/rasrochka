@@ -206,14 +206,24 @@ begin
                 from public.app_catalog_shown(
                   p_query, p_patterns, p_section, p_org, null, null, p_in_stock, p_zero_down,
                   p_installment_only) s),
+    -- Выбранный магазин — всегда в списке, даже с нулём под другими фильтрами:
+    -- иначе его не снять.
     'stores', (select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
                         'id', x.org_id, 'name', x.store_name, 'count', x.n) order by x.n desc, x.store_name, x.org_id), '[]'::jsonb)
-                 from (select s.org_id, s.store_name, count(*) as n
-                         from public.app_catalog_shown(
-                           p_query, p_patterns, p_section, null, p_price_from, p_price_to, p_in_stock, p_zero_down,
-                           p_installment_only) s
-                        group by s.org_id, s.store_name
-                        order by s.org_id = p_org desc nulls last, n desc, s.store_name, s.org_id limit 50) x),
+                 from (select y.org_id, y.store_name, y.n from (
+                         select s.org_id, s.store_name, count(*) as n
+                           from public.app_catalog_shown(
+                             p_query, p_patterns, p_section, null, p_price_from, p_price_to, p_in_stock, p_zero_down,
+                             p_installment_only) s
+                          group by s.org_id, s.store_name
+                         union all
+                         select o.id, o.name, 0
+                           from public.orgs o
+                          where o.id = p_org and o.status = 'active'
+                            and not exists (select 1 from public.app_catalog_shown(
+                                  p_query, p_patterns, p_section, p_org, p_price_from, p_price_to, p_in_stock,
+                                  p_zero_down, p_installment_only))) y
+                        order by y.org_id = p_org desc nulls last, y.n desc, y.store_name, y.org_id limit 50) x),
     'sections', (select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
                           'index', x.section, 'count', x.n) order by x.section), '[]'::jsonb)
                    from (select public.app_catalog_section(s.title, p_patterns) as section, count(*) as n
@@ -307,7 +317,7 @@ begin
                                null, array[]::text[], null, o.id, null, null, false, false, false)))
     into v
     from public.orgs o
-   where o.id = p_id and o.status = 'active';
+   where o.id = p_id and o.status = 'active' and o.kind = 'store';
   return v;
 end
 $$;
