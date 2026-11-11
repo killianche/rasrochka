@@ -55,10 +55,10 @@ export const products = {
   list: {
     searchLabel: common.productSearch.label,
     searchPlaceholder: common.productSearch.placeholder,
-    noTariffs: "Платёж в месяц появится, когда будут условия рассрочки.",
+    noTariffs: "Платёж в месяц появится, когда будут варианты рассрочки.",
     empty: {
       title: sections.products.empty.title,
-      text: "Добавьте товары, чтобы быстрее оформлять рассрочки: платёж в месяц по вашим условиям посчитается сам. Рассрочку можно оформить и на товар, которого здесь нет.",
+      text: "Добавьте товары, чтобы быстрее оформлять рассрочки: платёж в месяц по вашим вариантам рассрочки посчитается сам. Рассрочку можно оформить и на товар, которого здесь нет.",
     },
     notFound: {
       showAll: "Показать все товары",
@@ -102,8 +102,8 @@ export const products = {
   payment: {
     cashOnly: domain.product.cashOnly,
     counting: "Считаем платёж…",
-    tariffsFailed: "Условия не загрузились",
-    noTariff: "Нет условий для этой цены",
+    tariffsFailed: "Варианты рассрочки не загрузились",
+    noTariff: "Нет варианта для этой цены",
     /** «от 4 990 ₽ в месяц · 12 мес.» */
     main: (monthly: string, months: number) => `от ${monthly} в месяц · ${months} мес.`,
     /** «взнос 5 000 ₽, наценка 9 000 ₽» */
@@ -247,9 +247,9 @@ export const products = {
   mini: {
     off: "Рассрочка для этого товара выключена — только оплата сразу.",
     noPrice: "Укажите цену — здесь появится платёж в месяц.",
-    tariffsFailed: "Не удалось загрузить условия рассрочки.",
-    noTariff: "Для такой цены нет условий рассрочки.",
-    /** «По условиям «…», при наименьшем взносе» */
+    tariffsFailed: "Не удалось загрузить варианты рассрочки.",
+    noTariff: "Для такой цены нет вариантов рассрочки.",
+    /** «Вариант «…», при наименьшем взносе» */
     byTariff: (name: string) => `${domain.installment.byTariff(name)}, при наименьшем взносе`,
     tableCaption: domain.installment.byTermCaption,
     monthly: domain.installment.monthlyShort,

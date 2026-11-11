@@ -324,7 +324,7 @@ type TariffInput = Record<string, unknown> & { name: string };
 
 const ELECTRONICS_TARIFFS: Record<string, TariffInput> = {
   main: {
-    name: "Основные",
+    name: "Основной",
     description: "Для всей техники: от 3 до 12 месяцев",
     terms: [3, 6, 10, 12],
     markup: { mode: "table", table: { 3: 600, 6: 1200, 10: 1900, 12: 2300 } },
@@ -388,7 +388,7 @@ const FURNITURE_TARIFFS: Record<string, TariffInput> = {
 
 const HOME_TARIFFS: Record<string, TariffInput> = {
   main: {
-    name: "Основные",
+    name: "Основной",
     description: "Наценка — твёрдой суммой, зависит от цены",
     terms: [3, 6],
     markup: {

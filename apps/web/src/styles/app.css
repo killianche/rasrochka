@@ -48,6 +48,8 @@
      растёт с крупным шрифтом, и сетка сама переходит с 4 (3) колонок на меньше. */
   --spacing-section-cell: 5rem;
   --spacing-quick-cell: 5.5rem;
+  /* Плитка срока в карточке варианта рассрочки (11.11.2026). */
+  --spacing-term-tile: 6.5rem;
   --spacing-import-drop: 200px;
   --spacing-import-column: 200px;
   --spacing-import-submit: 220px;

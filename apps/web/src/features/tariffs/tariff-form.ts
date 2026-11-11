@@ -60,7 +60,7 @@ export interface TariffDraft {
   appliesTo: "all" | "selected";
 }
 
-/** Готовые «Основные условия»: магазину остаётся проверить и сохранить. */
+/** Готовый вариант «Основной»: магазину остаётся проверить и сохранить. */
 export const PRESET: TariffDraft = {
   name: t.tariffs.form.presetName,
   terms: [3, 6, 10, 12],

@@ -25,7 +25,7 @@ const savedTariff = {
 const SLOW = { timeout: 3000 };
 /** «← Условия рассрочки» над заголовком (в меню — ссылка с тем же названием). */
 const backLink = () =>
-  within(screen.getByRole("main")).getByRole("link", { name: "Условия рассрочки" });
+  within(screen.getByRole("main")).getByRole("link", { name: "Варианты рассрочки" });
 
 /** Подсказка или ошибка, связанная с полем через aria-describedby. */
 function messageOf(field: HTMLElement): HTMLElement {
@@ -46,7 +46,7 @@ describe("условия рассрочки", () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
   });
 
-  it("пусто → «Создать условия» → готовые условия и пример → сохранить → список", async () => {
+  it("пусто → «Создать вариант» → готовые условия и пример → сохранить → список", async () => {
     vi.mocked(api.listTariffs)
       .mockReturnValueOnce(sdkOk({ items: [] }))
       .mockReturnValue(sdkOk({ items: [savedTariff] }));
@@ -54,12 +54,12 @@ describe("условия рассрочки", () => {
 
     const { user } = renderApp("/tariffs");
     expect(
-      await screen.findByRole("heading", { name: "Условий пока нет" }, SLOW),
+      await screen.findByRole("heading", { name: "Вариантов пока нет" }, SLOW),
     ).toBeInTheDocument();
-    await user.click(screen.getByRole("link", { name: "Создать условия" }));
+    await user.click(screen.getByRole("link", { name: "Создать вариант" }));
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Основные условия" }, SLOW),
+      await screen.findByRole("heading", { level: 1, name: "Основной" }, SLOW),
     ).toBeInTheDocument();
     // Пример сразу: 45 990 ₽ при минимальном взносе 9 198 ₽, на 6 мес — 7 250 ₽ в месяц.
     const preview = screen.getByRole("complementary", { name: "Как увидит клиент" });
@@ -73,12 +73,12 @@ describe("условия рассрочки", () => {
 
     await user.click(screen.getByRole("button", { name: "Сохранить" }));
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Условия рассрочки" }, SLOW),
+      await screen.findByRole("heading", { level: 1, name: "Варианты рассрочки" }, SLOW),
     ).toBeInTheDocument();
     expect(api.createTariff).toHaveBeenCalledWith(
       expect.objectContaining({
         body: expect.objectContaining({
-          name: "Основные условия",
+          name: "Основной",
           terms: [3, 6, 10, 12],
           markup: { mode: "table", table: { "3": 1000, "6": 2000, "10": 2600, "12": 3000 } },
         }),
@@ -92,7 +92,7 @@ describe("условия рассрочки", () => {
     ).toBeInTheDocument();
   });
 
-  it("список: «Выключены» и «для N товаров» — тихие метки Tag (цикл 15)", async () => {
+  it("список: «Выключен» и «для N товаров» — тихие метки Tag (цикл 15)", async () => {
     vi.mocked(api.listTariffs).mockReturnValue(
       sdkOk({
         items: [
@@ -108,7 +108,7 @@ describe("условия рассрочки", () => {
     );
     renderApp("/tariffs");
     const row = await screen.findByRole("link", { name: /Для телефонов/ }, SLOW);
-    // Общая метка Tag: «Выключены» — тихая (surface-pressed на строке bg-surface, ревью цикла 15),
+    // Общая метка Tag: «Выключен» — тихая (surface-pressed на строке bg-surface, ревью цикла 15),
     // «для N товаров» — мягкий бренд (редизайн 10.11.2026).
     expect(within(row).getByText(t.tariffs.list.off)).toHaveClass(
       "rounded-full",
@@ -150,7 +150,7 @@ describe("условия рассрочки", () => {
       }),
     );
     const { user } = renderApp("/tariffs/new");
-    const name = await screen.findByLabelText("Как назвать эти условия", {}, SLOW);
+    const name = await screen.findByLabelText("Как назвать этот вариант", {}, SLOW);
     // «Другой способ…» — общий «Подробнее» (цикл 15): кнопка с aria-expanded, сначала свёрнут.
     const advanced = screen.getByRole("button", { name: /Другой способ расчёта/ });
     expect(advanced).toHaveAttribute("aria-expanded", "false");
@@ -172,7 +172,7 @@ describe("условия рассрочки", () => {
       }),
     );
     const { user } = renderApp("/tariffs/new");
-    const name = await screen.findByLabelText("Как назвать эти условия", {}, SLOW);
+    const name = await screen.findByLabelText("Как назвать этот вариант", {}, SLOW);
     await user.click(screen.getByRole("button", { name: "Сохранить" }));
     await vi.waitFor(() => expect(name).toHaveAttribute("aria-invalid", "true"));
     expect(messageOf(name)).toHaveTextContent("без служебных символов");
@@ -251,7 +251,7 @@ describe("условия рассрочки", () => {
     vi.mocked(api.listTariffs).mockReturnValue(sdkOk({ items: [] }));
     await user.click(backLink());
     expect(
-      await screen.findByRole("heading", { name: "Условий пока нет" }, SLOW),
+      await screen.findByRole("heading", { name: "Вариантов пока нет" }, SLOW),
     ).toBeInTheDocument();
     confirm.mockRestore();
   });
@@ -265,7 +265,7 @@ describe("условия рассрочки", () => {
       await screen.findByRole("heading", { level: 1, name: "Экспресс" }, SLOW),
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Сохранить" }));
-    await screen.findByRole("heading", { level: 1, name: "Условия рассрочки" }, SLOW);
+    await screen.findByRole("heading", { level: 1, name: "Варианты рассрочки" }, SLOW);
     expect(api.updateTariff).toHaveBeenCalledWith(
       expect.objectContaining({
         path: { id: TARIFF_ID },

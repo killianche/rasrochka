@@ -43,7 +43,7 @@ export const core = {
     minMarkupNegative: "Минимальная наценка не может быть отрицательной",
     markupRoundPositive: "Кратность наценки должна быть больше нуля",
     noMarkupForTerm: (months: number) => `В тарифе нет наценки для срока ${months} мес.`,
-    priceOutsideTariff: (price: string) => `Цена ${price} вне условий тарифа`,
+    priceOutsideTariff: (price: string) => `Цена ${price} вне границ варианта рассрочки`,
     unknownMarkupMode: (mode: string) => `Неизвестный режим наценки: ${mode}`,
     downNegative: "Первый взнос не может быть отрицательным",
     downBounds: "Границы первого взноса — от 0 до 10 000 bp, минимум не больше максимума",
@@ -64,8 +64,8 @@ export const core = {
   /** Проверка условий рассрочки (validateTariff, quoteTariff). */
   tariff: {
     priceOutside: (price: string, min: string, max: string) =>
-      `Цена ${price} вне условий: от ${min} до ${max}`,
-    termMissing: (months: number) => `Срока ${months} мес. нет в условиях`,
+      `Цена ${price} вне варианта: от ${min} до ${max}`,
+    termMissing: (months: number) => `Срока ${months} мес. нет в этом варианте`,
     termsEmpty: "Добавьте хотя бы один срок",
     termInteger: "Срок — целое число месяцев",
     termMin: (n: number) => `Срок — не меньше ${n} месяцев`,

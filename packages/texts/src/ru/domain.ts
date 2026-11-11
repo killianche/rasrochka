@@ -43,8 +43,8 @@ const actionPhrase = {
   "products.export": "выгружать товары",
   "products.import": "загружать товары файлом",
   "products.photoByPhone": "добавлять фото с телефона",
-  "tariffs.view": "смотреть условия рассрочки",
-  "tariffs.manage": "менять условия рассрочки",
+  "tariffs.view": "смотреть варианты рассрочки",
+  "tariffs.manage": "менять варианты рассрочки",
   "persons.lookup": "искать людей по телефону",
   "clients.view": "смотреть клиентов",
   "clients.create": "добавлять клиентов",
@@ -98,7 +98,7 @@ export const domain = {
   platformRole,
   /** Кому открыт раздел: «владельцу и продавцу». */
   rolesDative: (roles: readonly OrgRole[]) => list(roles.map((r) => roleDative[r])),
-  /** Отказ по матрице прав: «Менять условия рассрочки может только владелец». */
+  /** Отказ по матрице прав: «Менять варианты рассрочки может только владелец». */
   deniedBy: (action: OrgAction | PlatformAction) => {
     const { names, many } = whoCan(action);
     return `${capitalize(actionPhrase[action])} ${many ? "могут" : "может только"} ${names}`;
@@ -116,9 +116,10 @@ export const domain = {
     term: "Срок",
     downPayment: "Первый взнос",
     monthly: "Платёж в месяц",
-    tariffs: "Условия рассрочки",
-    tariffsShort: "Условия",
-    setupTariffs: "Настроить условия",
+    /** Раздел и понятие (11.11.2026, владелец: «варианты», а не «условия»). */
+    tariffs: "Варианты рассрочки",
+    tariffsShort: "Варианты",
+    setupTariffs: "Настроить варианты",
     /** «Их настраивает владелец магазина.» — из матрицы прав. */
     whoSetsTariffs: () => {
       const { names, many } = whoCan("tariffs.manage");
@@ -126,8 +127,8 @@ export const domain = {
     },
     payments: (n: number) => plural(n, "платёж", "платежа", "платежей"),
     months: (n: number) => count(n, "месяц", "месяца", "месяцев"),
-    /** «По условиям «Стандарт»» */
-    byTariff: (name: string) => `По условиям «${name}»`,
+    /** «Вариант «Стандарт»» */
+    byTariff: (name: string) => `Вариант «${name}»`,
     /** Таблица «срок → платёж» под ценой. */
     byTermCaption: "Платёж по каждому сроку",
     monthlyShort: "В месяц",

@@ -90,7 +90,7 @@ export const admin = {
       kind: "Тип",
       owner: domain.role.owner,
       submitted: "Заявка подана",
-      counts: "Сотрудников · товаров · условий",
+      counts: "Сотрудников · товаров · вариантов",
     },
     notSpecified: "не указан",
     noName: "Без имени",

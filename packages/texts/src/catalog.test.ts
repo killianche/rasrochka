@@ -5,7 +5,7 @@ import { t } from "./index";
 describe("каталог", () => {
   it("отказ по матрице прав следует за матрицей", () => {
     expect(t.domain.deniedBy("tariffs.manage")).toBe(
-      "Менять условия рассрочки может только владелец",
+      "Менять варианты рассрочки может только владелец",
     );
     expect(t.domain.deniedBy("products.edit")).toBe("Менять товары могут владелец и продавец");
     expect(t.domain.installment.whoSetsTariffs()).toBe("Их настраивает владелец магазина.");

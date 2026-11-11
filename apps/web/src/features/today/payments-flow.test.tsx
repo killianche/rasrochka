@@ -156,7 +156,7 @@ describe("«Сегодня» и приём", () => {
     const steps = await screen.findByRole("region", { name: "Первые шаги" });
     expect(within(steps).getByText(/До первой рассрочки — 1 шаг/)).toBeInTheDocument();
     expect(
-      within(steps).getByRole("link", { name: "Задайте условия рассрочки. Сделано" }),
+      within(steps).getByRole("link", { name: "Задайте варианты рассрочки. Сделано" }),
     ).toHaveAttribute("href", "/tariffs");
     // Реквизитов для оплаты больше нет (D-097) — и шага о них тоже.
     expect(within(steps).queryByRole("link", { name: /как вам платят/ })).toBeNull();

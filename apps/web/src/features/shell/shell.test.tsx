@@ -45,7 +45,7 @@ describe("раскладка по ролям", () => {
     expect(within(nav).queryByRole("link", { name: "Клиенты" })).toBeNull();
     // Редизайн 10.11.2026: неготовые разделы («скоро») в меню не показываем.
     expect(within(nav).queryByRole("link", { name: /Отчёты/ })).toBeNull();
-    for (const name of ["Условия рассрочки", "Сотрудники", "Магазины на проверке", "Аудит"]) {
+    for (const name of ["Варианты рассрочки", "Сотрудники", "Магазины на проверке", "Аудит"]) {
       expect(within(nav).queryByRole("link", { name })).toBeNull();
     }
   });
@@ -54,7 +54,7 @@ describe("раскладка по ролям", () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     renderApp("/today");
     const nav = await menu();
-    expect(within(nav).getByRole("link", { name: "Условия рассрочки" })).toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: "Варианты рассрочки" })).toBeInTheDocument();
     expect(within(nav).getByRole("link", { name: "Сотрудники" })).toBeInTheDocument();
   });
 

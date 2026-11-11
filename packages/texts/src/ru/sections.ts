@@ -13,7 +13,10 @@ export const sections = {
   },
   calculator: {
     title: "Калькулятор",
-    empty: { title: "Калькулятор", text: "Цена товара → платёж в месяц по условиям магазина." },
+    empty: {
+      title: "Калькулятор",
+      text: "Цена товара → платёж в месяц по вариантам рассрочки магазина.",
+    },
   },
   cash: {
     title: "Касса",
@@ -49,7 +52,7 @@ export const sections = {
     title: domain.installment.tariffs,
     shortTitle: domain.installment.tariffsShort,
     empty: {
-      title: "Условий пока нет",
+      title: "Вариантов пока нет",
       text: "Задайте сроки и наценку один раз — платёж в месяц для любого товара посчитается сам.",
     },
   },

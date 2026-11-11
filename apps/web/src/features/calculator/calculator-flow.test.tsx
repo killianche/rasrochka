@@ -150,7 +150,7 @@ describe("калькулятор у прилавка", () => {
     const { user } = renderApp("/calculator");
     const price = await screen.findByLabelText("Цена товара, ₽", {}, SLOW);
     await user.type(price, "5");
-    expect(screen.getByText(/нет условий рассрочки/)).toBeInTheDocument();
+    expect(screen.getByText(/нет вариантов рассрочки/)).toBeInTheDocument();
     await user.clear(price);
     await user.type(price, "45990");
     await user.type(screen.getByLabelText("Первый взнос, ₽"), "45990");
@@ -171,14 +171,14 @@ describe("калькулятор у прилавка", () => {
     );
   });
 
-  it("без условий рассрочки — объясняем; владельцу — ссылка «Настроить условия»", async () => {
+  it("без условий рассрочки — объясняем; владельцу — ссылка «Настроить варианты»", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.listTariffs).mockReturnValue(sdkOk({ items: [] }));
     renderApp("/calculator");
     expect(
-      await screen.findByRole("heading", { name: "Условий рассрочки пока нет" }, SLOW),
+      await screen.findByRole("heading", { name: "Вариантов рассрочки пока нет" }, SLOW),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Настроить условия" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Настроить варианты" })).toHaveAttribute(
       "href",
       "/tariffs",
     );
