@@ -7,6 +7,7 @@ import { lowestMonthly, tariffFromKop } from "@rasrochka/core";
 import { MARKETPLACE } from "@rasrochka/rules";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { App } from "../src/app";
+import { fromMonthly } from "../src/tariffs/from-payment";
 import {
   bearer,
   type CapturedCodes,
@@ -147,12 +148,10 @@ async function all(query = ""): Promise<{ id: string; title: string; priceKop: n
 }
 
 describe("витрина: что видно покупателю", () => {
-  it("товары работающих магазинов; скрытых, архивных, без наличия и магазина на проверке — нет", async () => {
+  it("товары работающих магазинов; скрытых, архивных, без наличия, без рассрочки (D-055) и магазина на проверке — нет", async () => {
     const items = await all();
     const seen = items.map((i) => i.id).sort();
-    expect(seen).toEqual(
-      [ids.phone, ids.tv, ids.noInstallment, ids.gold, ids.onOrder].sort() as string[],
-    );
+    expect(seen).toEqual([ids.phone, ids.tv, ids.onOrder].sort() as string[]);
     // Страницы не повторяются.
     expect(new Set(seen).size).toBe(seen.length);
   });
@@ -170,7 +169,7 @@ describe("витрина: что видно покупателю", () => {
     expect(phone.storeName).toBe("Электроника Сунжа");
   });
 
-  it("«от X ₽/мес» — ядро по условиям магазина; без условий, выключенной рассрочки и золота — нет", async () => {
+  it("«от X ₽/мес» — ядро по условиям магазина; без условий — нет", async () => {
     const items = (await get("/v1/buyer/catalog")).json().items as {
       id: string;
       installment: unknown;
@@ -182,8 +181,9 @@ describe("витрина: что видно покупателю", () => {
       termMonths: low?.termMonths,
       downKop: Number(low?.down),
     });
-    expect(by(ids.noInstallment as string)?.installment).toBeNull();
-    expect(by(ids.gold as string)?.installment).toBeNull();
+    // Выключенная рассрочка и золото — не в общей ленте (D-055), только по ссылке.
+    expect(by(ids.noInstallment as string)).toBeUndefined();
+    expect(by(ids.gold as string)).toBeUndefined();
     // У мебельного магазина условий нет — «от» не показываем.
     expect(by(ids.onOrder as string)?.installment).toBeNull();
   });
@@ -198,7 +198,6 @@ describe("витрина: что видно покупателю", () => {
     const file = await app.inject({ method: "GET", url });
     expect(file.statusCode).toBe(200);
     expect(file.headers["content-type"]).toBe("image/png");
-    expect(items.find((i) => i.id === ids.gold)?.photoUrl).toBeNull();
   });
 });
 
@@ -212,9 +211,7 @@ describe("витрина: поиск, разделы, порядок, курсо
 
   it("раздел — по словам названия из packages/rules", async () => {
     expect((await all("section=phones")).map((i) => i.id)).toEqual([ids.phone]);
-    expect((await all("section=electronics")).map((i) => i.id).sort()).toEqual(
-      [ids.tv, ids.noInstallment].sort() as string[],
-    );
+    expect((await all("section=electronics")).map((i) => i.id)).toEqual([ids.tv]);
     expect((await all("section=furniture")).map((i) => i.id)).toEqual([ids.onOrder]);
     expect((await get("/v1/buyer/catalog?section=nope")).statusCode).toBe(400);
   });
@@ -264,7 +261,7 @@ describe("товар витрины", () => {
     expect(res.body).not.toContain(electro.orgId);
   });
 
-  it("золото — показываем, но без рассрочки; под заказ — так и пишем", async () => {
+  it("золото — по ссылке показываем, но без рассрочки; под заказ — так и пишем", async () => {
     const gold = (await get(`/v1/buyer/catalog/${ids.gold}`)).json();
     expect(gold).toMatchObject({ installmentsAllowed: false, installment: null, photos: [] });
     const sofa = (await get(`/v1/buyer/catalog/${ids.onOrder}`)).json();
@@ -324,5 +321,14 @@ describe("фото товара в договоре покупателя", () =>
     const card = (await get(`/v1/me/contracts/${id}`, token)).json();
     expect(card.photoUrl).toBe(url);
     expect(card).not.toHaveProperty("photoFileId");
+  });
+});
+
+describe("«от X ₽/мес»: особые условия (D-068)", () => {
+  const general = { ...TARIFF, id: "general", orgId: "org", appliesTo: "all" as const };
+  it("товар без особых условий — по общим; в особых, но только с фиксированной наценкой — null", () => {
+    expect(fromMonthly([general], 4_599_000, [])).not.toBeNull();
+    // Особые условия есть (включены), но витрина их не считает — общие не подставляем.
+    expect(fromMonthly([general], 4_599_000, ["fixed-special"])).toBeNull();
   });
 });

@@ -27,6 +27,10 @@ export function fromMonthly(
   const special = tariffs.filter(
     (t) => t.appliesTo === "selected" && productTariffIds.includes(t.id),
   );
+  // Товар в особых условиях (только включённые, 0051), но все они — с наценкой
+  // фиксированной суммой: витрина их не считает, а общие к товару не применяются
+  // (D-068) — честнее «уточните в магазине», чем чужая цифра.
+  if (productTariffIds.length > 0 && special.length === 0) return null;
   const pool = special.length > 0 ? special : tariffs.filter((t) => t.appliesTo !== "selected");
   const price = BigInt(priceKop);
   let best: FromMonthly | null = null;
