@@ -52,9 +52,18 @@ const GLYPHS: Record<SectionId, React.ReactNode> = {
         {...line}
       />
       <path d="M14 2.5V6.5A1.5 1.5 0 0 0 15.5 8h4M8 11.5h5" {...line} />
-      <rect x="7.75" y="15" width="2.6" height="2.5" rx="1.25" {...accent} />
+      <rect x="7.5" y="15" width="2.6" height="2.5" rx="1.25" {...accent} />
       <rect x="11.2" y="15" width="2.6" height="2.5" rx="1.25" {...accent} />
-      <rect x="14.65" y="15" width="1.6" height="2.5" rx="0.8" {...line} />
+      <rect
+        x="14.9"
+        y="15"
+        width="2.6"
+        height="2.5"
+        rx="1.25"
+        fill="currentColor"
+        stroke="none"
+        opacity="0.35"
+      />
     </>
   ),
   // Клиенты: двое, ближний — с подложкой.
@@ -172,7 +181,7 @@ const GLYPHS: Record<SectionId, React.ReactNode> = {
         {...line}
       />
       <path d="M10 20.75a2.25 2.25 0 0 0 4 0" {...line} />
-      <circle cx="18.25" cy="4.75" r="2.4" {...accent} />
+      <circle cx="19.25" cy="4" r="1.9" {...accent} />
     </>
   ),
   // Журнал: лист со строками и галочкой проверки.

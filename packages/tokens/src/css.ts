@@ -29,6 +29,15 @@ export function toCssVariables(theme: ThemeName): string {
   lines.push(`--sheet-depth: ${material.sheetDepth[theme]};`);
   lines.push(`--shadow-card: ${depth.card[theme]};`);
   lines.push(`--shadow-raised: ${depth.raised[theme]};`);
+  // Синяя плитка главного раздела в «Все разделы»: в светлой — градиент бренда
+  // (белый значок 5,6:1), в тёмной бренд светлый — там материал героя (7,75:1).
+  lines.push(
+    `--glyph-hero-bg: ${
+      theme === "light"
+        ? `linear-gradient(150deg, ${palette.brand} 0%, ${palette.brandPressed} 100%)`
+        : "var(--material-bg)"
+    };`,
+  );
   return lines.join("\n");
 }
 
