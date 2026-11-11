@@ -471,7 +471,7 @@ function TodayGlance({
                   <span className="text-body-strong text-material-ink">
                     {formatRub(BigInt(waiting))}
                   </span>{" "}
-                  {W.waitingFrom(clients)}
+                  <span className="whitespace-nowrap">{W.waitingFrom(clients)}</span>
                 </>
               ) : data.total.count > 0 ? (
                 V.allIn
