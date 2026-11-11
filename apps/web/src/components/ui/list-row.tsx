@@ -88,7 +88,7 @@ export function ListRow({
         ) : null}
       </span>
       {meter ? (
-        <span className="order-last min-w-0 basis-full pl-[calc(var(--row-inset)+var(--space-md))] sm:order-none sm:basis-44 sm:shrink-0 sm:pl-0">
+        <span className="order-last min-w-0 basis-full pl-[calc(var(--row-inset)+var(--space-md))] sm:order-none sm:w-48 sm:flex-none sm:basis-auto sm:pl-0">
           {meter}
         </span>
       ) : null}
