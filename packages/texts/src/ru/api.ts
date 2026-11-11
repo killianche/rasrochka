@@ -221,6 +221,9 @@ export const api = {
     skuTaken: "Такой артикул уже есть у другого товара",
     skuTakenField: "артикул занят",
   },
+  catalog: {
+    storeNotFound: "Такого магазина на витрине нет",
+  },
   photos: {
     notFound: "Такого фото нет",
     notImage: "Это не фото. Подойдут JPEG, PNG или WebP",

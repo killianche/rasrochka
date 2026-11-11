@@ -151,6 +151,11 @@
   **Права:** `products.view`, `products.edit`. **Правила:** `PRODUCTS`, `MONEY`.
 - **Строка списка (редизайн 10.11.2026):** на телефоне — только «от X ₽ в месяц ·
   N мес.»; взнос и наценка — в колонке на ПК и в карточке товара.
+- **Характеристики (11.11.2026):** блок «Характеристики» в `product-editor.tsx`
+  (`Attributes`; строки «название — значение», подсказки названий по разделу —
+  `marketplaceSectionOf`, `t.products.attributes`), проверка и тело —
+  `product-form.ts` (`attributes` уходят всегда, пустые строки выбрасываются);
+  лимиты — `PRODUCTS.attributes*`; тесты — `products-flow.test.tsx`.
 
 ## Фото товаров: с компьютера, архивом, по ссылкам, с телефона (QR)
 
@@ -1148,6 +1153,53 @@
   «от» ядром, фото, поиск, разделы, порядок, курсор, 404, блокировка магазина,
   сотрудник — 403), `apps/client/test/catalog.test.tsx` (сетка, поиск и раздел
   в запросе, догрузка, пусто / ничего не нашли / нет сети, товар).
+
+### Итерация 2 — «как Ozon / Wildberries» (11.11.2026, D-102)
+
+План — `docs/superpowers/plans/2026-11-11-marketplace-v2.md`.
+
+- **База:** `db/migrations/0053_catalog_v2.sql` — `app_catalog_shown` (одно
+  место «что видно + фильтры»: поиск, раздел, магазин, цена от/до, «в наличии»,
+  «без взноса», только с рассрочкой или все), `app_catalog_zero_down` (правило
+  D-068 + `allow_zero_down` / `down_min_bp = 0`), `client_catalog` (+ фильтры,
+  магазин, наличие, до 4 малых фото), `client_catalog_facets` («найдено»,
+  цены, магазины, разделы — каждый без своего фильтра), `client_catalog_product`
+  (+ раздел, характеристики, число товаров магазина), `client_catalog_store`
+  (витрина магазина). `products.attributes` — массив `[{name, value}]`, не
+  больше 30; правка характеристик проверенного товара — снова на проверку
+  (`products_guard`).
+- **API:** `GET /v1/buyer/catalog` (+ `store`, `priceFrom`, `priceTo`,
+  `inStock`, `zeroDown`, `cashToo`; курсор привязан к фильтрам — чужой 400),
+  `GET /v1/buyer/catalog/facets`, `GET /v1/buyer/catalog/stores/:id`; товар —
+  `plans` (калькулятор: `catalogPlans` в `tariffs/from-payment.ts`, ядро
+  `quoteAllTerms`; «от X» = самый маленький платёж калькулятора), `section`,
+  `attributes`, `store.id`, `store.productsCount`. Кабинет: `attributes` в
+  создании и замене товара (`packages/contracts/src/products.ts`).
+- **Правила и тексты:** `MARKETPLACE.cardPhotos`, `attributesPreview`,
+  `descriptionLines`, `similarCount`; `PRODUCTS.attributesMax / attributeNameMax /
+  attributeValueMax`; `mapUrl` (Яндекс Карты по адресу); тексты —
+  `t.buyer.catalog.filters / card / store / product.*`, подсказки названий
+  характеристик — `t.products.attributes.hints`.
+- **Приложение:** `src/catalog/browser.tsx` (`useCatalogBrowser`: поиск,
+  разделы `SectionTiles`, ряд «Фильтры · N», «Сортировка», «В наличии», «Без
+  взноса», чипы магазина и цены, «Найдено N», сетка), `src/catalog/filter-sheet.tsx`
+  (шторки фильтров и сортировки; «Показать N» — счётчики по черновику),
+  `src/catalog/grid.tsx` (сетка, заглушка-сетка, подвал ленты);
+  `app/product/[id].tsx` (галерея со счётчиком и миниатюрами, калькулятор,
+  характеристики, описание «Читать полностью», магазин с картой, «Похожие»,
+  панель снизу «Позвонить» / WhatsApp); `app/store/[id].tsx` (витрина магазина:
+  шапка + лента с фильтрами, и товары «Только оплата сразу»).
+- **Компоненты** (`packages/ui-native`): `ProductCard` (фото 3:4 листаются,
+  «Под заказ», `PerMonthPill` «X ₽ × N мес», «Только оплата сразу», магазин с
+  галочкой), `PhotoGallery` (счётчик, миниатюры), `InstallmentCalculator`,
+  `AttributeList`, `SectionTiles`; `QueryView.skeleton`; иконки `ArrowDownUp`,
+  `LayoutGrid`, `Refrigerator`, `SlidersHorizontal`, `Sofa`, `Tv`.
+- **Демо:** характеристики у демо-товаров (`ATTRS` в `apps/api/scripts/demo-seed.ts`).
+- **Тесты:** `apps/api/test/catalog.test.ts` (блок «итерация 2»: фильтры,
+  витрина магазина и D-055, «без взноса», курсор, счётчики, калькулятор,
+  характеристики и повторная проверка), матрица изоляции (`facets`,
+  `stores/{id}`), `apps/client/test/catalog.test.tsx` (фильтры и шторки,
+  сортировка, товар целиком, витрина магазина).
 
 ## Подтверждение договора покупателем (E1.6г, D-081)
 

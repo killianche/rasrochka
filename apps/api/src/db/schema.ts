@@ -42,6 +42,11 @@ const businessDate = (name: string) => date(name, { mode: "string" });
 const createdAt = () => tstz("created_at").notNull().defaultNow();
 
 type Json = Record<string, unknown>;
+/** Строка характеристик товара (0053). */
+export interface ProductAttribute {
+  name: string;
+  value: string;
+}
 
 // ---------------------------------------------------------------- вход
 
@@ -331,7 +336,8 @@ export const products = pgTable("products", {
     .notNull()
     .default("in_stock"),
   installmentEnabled: boolean("installment_enabled").notNull().default(true),
-  attributes: jsonb("attributes").$type<Json>().notNull().default({}),
+  /** Характеристики: [{ name, value }], до PRODUCTS.attributesMax (0053). */
+  attributes: jsonb("attributes").$type<ProductAttribute[]>().notNull().default([]),
   /** Вычисляет база (0000): название — вес A, описание — C. Не пишем. */
   search: tsvector("search").generatedAlwaysAs(
     sql`setweight(to_tsvector('russian', coalesce(title,'')), 'A') || setweight(to_tsvector('russian', coalesce(description,'')), 'C')`,

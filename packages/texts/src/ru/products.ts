@@ -1,6 +1,6 @@
 // Тексты: products — список товаров, карточка, цена пачкой, проверка полей.
 // Кто может менять товары — из матрицы прав (@rasrochka/rules), а не словами.
-import { ORG_ACTIONS } from "@rasrochka/rules";
+import { type MarketplaceSection, ORG_ACTIONS } from "@rasrochka/rules";
 import { list, plural } from "../format";
 import { common } from "./common";
 import { domain } from "./domain";
@@ -257,6 +257,33 @@ export const products = {
     restore: domain.product.restore,
     archive: "Убрать в архив",
     archivedNote: "Товар в архиве: в продаже его нет, договоры и история остались.",
+  },
+  /** Характеристики товара в кабинете (витрина, 0053). */
+  attributes: {
+    title: "Характеристики",
+    hint: "Покупатель увидит их в карточке товара. Например «Память — 256 ГБ».",
+    name: "Название",
+    value: "Значение",
+    namePlaceholder: "Память",
+    valuePlaceholder: "256 ГБ",
+    add: "Добавить строку",
+    /** «Убрать «Память»» */
+    remove: (name: string) => (name ? `Убрать «${name}»` : "Убрать строку"),
+    suggest: "Часто указывают:",
+    max: (n: number) => `Не больше ${n} строк`,
+    duplicate: "Такое название уже есть",
+    needBoth: "Заполните название и значение — или уберите строку",
+    /** Подписи полей строки для диктора: «Название, строка 2». */
+    rowName: (n: number) => `Название, строка ${n}`,
+    rowValue: (n: number) => `Значение, строка ${n}`,
+    /** Подсказки названий по разделу товара (MARKETPLACE.sections) и без раздела. */
+    hints: {
+      phones: ["Память", "Оперативная память", "Экран", "Камера", "Цвет", "Гарантия"],
+      electronics: ["Диагональ", "Разрешение", "Процессор", "Память", "Цвет", "Гарантия"],
+      appliances: ["Мощность", "Объём", "Размеры", "Класс энергопотребления", "Цвет", "Гарантия"],
+      furniture: ["Материал", "Размеры", "Цвет", "Спальное место", "Производитель", "Гарантия"],
+      other: ["Производитель", "Страна", "Цвет", "Размеры", "Гарантия"],
+    } satisfies Record<MarketplaceSection | "other", readonly string[]>,
   },
   /** Фото в карточке товара. */
   editorPhotos: {

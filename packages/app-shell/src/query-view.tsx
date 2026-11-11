@@ -76,10 +76,13 @@ function useSlow(loading: boolean): boolean {
 export function QueryView<T>({
   query,
   rows = 4,
+  skeleton,
   children,
 }: {
   query: UseQueryResult<T>;
   rows?: number;
+  /** Заглушка в форме экрана (сетка витрины) вместо строк. */
+  skeleton?: ReactNode;
   children: (data: T) => ReactNode;
 }) {
   const { net, back, online } = useQueryNetwork(query);
@@ -109,7 +112,7 @@ export function QueryView<T>({
             {t.network.slow}
           </AppText>
         ) : null}
-        <SkeletonList rows={rows} />
+        {skeleton ?? <SkeletonList rows={rows} />}
       </View>
     );
   }

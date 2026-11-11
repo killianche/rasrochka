@@ -6,11 +6,15 @@ import {
   confirmMyContract,
   deleteMyAccount,
   disputeMyContract,
+  type GetCatalogFacetsResponse,
   type GetCatalogProductResponse,
+  type GetCatalogStoreResponse,
   type GetIdentityResponse,
   type GetMyContractResponse,
   getAccountDeletion,
+  getCatalogFacets,
   getCatalogProduct,
+  getCatalogStore,
   getIdentity,
   getMyContract,
   getMyContractDocumentLink,
@@ -29,6 +33,7 @@ import {
   unwrap,
   verifyIdentity,
 } from "@rasrochka/api-client";
+import type { MarketplaceSection } from "@rasrochka/rules";
 import { infiniteQueryOptions, QueryClient, queryOptions } from "@tanstack/react-query";
 
 export type Identity = GetIdentityResponse;
@@ -82,17 +87,52 @@ export const paymentsQuery = () =>
 export type CatalogPage = ListCatalogResponse;
 export type CatalogItem = CatalogPage["items"][number];
 export type CatalogProduct = GetCatalogProductResponse;
-export type CatalogFilter = Pick<NonNullable<ListCatalogData["query"]>, "q" | "section">;
+export type CatalogFacets = GetCatalogFacetsResponse;
+export type CatalogStore = GetCatalogStoreResponse;
+export type CatalogSort = NonNullable<NonNullable<ListCatalogData["query"]>["sort"]>;
 
-/** Лента витрины страницами (курсор сервера): поиск и раздел — часть ключа. */
-export const catalogQuery = (filter: CatalogFilter) =>
+/** Фильтры ленты в виде экрана: флаги — булевы, цены — копейки. */
+export interface CatalogFilter {
+  q?: string;
+  section?: MarketplaceSection;
+  store?: string;
+  priceFrom?: number;
+  priceTo?: number;
+  inStock?: boolean;
+  zeroDown?: boolean;
+  /** И товары без рассрочки — витрина магазина (D-055). */
+  cashToo?: boolean;
+  sort?: CatalogSort;
+}
+
+/** Фильтры → строка запроса: пустое не отправляем, флаги — "true". */
+function filterQuery(f: CatalogFilter) {
+  return {
+    ...(f.q ? { q: f.q } : {}),
+    ...(f.section ? { section: f.section } : {}),
+    ...(f.store ? { store: f.store } : {}),
+    ...(f.priceFrom !== undefined ? { priceFrom: f.priceFrom } : {}),
+    ...(f.priceTo !== undefined ? { priceTo: f.priceTo } : {}),
+    ...(f.inStock ? { inStock: "true" as const } : {}),
+    ...(f.zeroDown ? { zeroDown: "true" as const } : {}),
+    ...(f.cashToo ? { cashToo: "true" as const } : {}),
+  };
+}
+
+/** Лента витрины страницами (курсор сервера): фильтры и порядок — часть ключа. */
+export const catalogQuery = (filter: CatalogFilter, limit?: number) =>
   infiniteQueryOptions({
-    queryKey: ["catalog", filter] as const,
+    queryKey: ["catalog", "feed", filter, limit ?? null] as const,
     initialPageParam: null as string | null,
     queryFn: ({ signal, pageParam }) =>
       unwrap(
         listCatalog({
-          query: { ...filter, ...(pageParam ? { cursor: pageParam } : {}) },
+          query: {
+            ...filterQuery(filter),
+            ...(filter.sort ? { sort: filter.sort } : {}),
+            ...(limit ? { limit } : {}),
+            ...(pageParam ? { cursor: pageParam } : {}),
+          },
           signal,
           throwOnError: false,
         }),
@@ -100,11 +140,25 @@ export const catalogQuery = (filter: CatalogFilter) =>
     getNextPageParam: (last) => last.nextCursor,
   });
 
+/** «Найдено N», цены, магазины и разделы с числами — для ряда фильтров и шторки. */
+export const catalogFacetsQuery = (filter: CatalogFilter) =>
+  queryOptions({
+    queryKey: ["catalog", "facets", { ...filter, sort: undefined }] as const,
+    queryFn: ({ signal }) =>
+      unwrap(getCatalogFacets({ query: filterQuery(filter), signal, throwOnError: false })),
+  });
+
 export const catalogProductQuery = (id: string) =>
   queryOptions({
     queryKey: ["catalog", "product", id] as const,
     queryFn: ({ signal }) =>
       unwrap(getCatalogProduct({ path: { id }, signal, throwOnError: false })),
+  });
+
+export const catalogStoreQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["catalog", "store", id] as const,
+    queryFn: ({ signal }) => unwrap(getCatalogStore({ path: { id }, signal, throwOnError: false })),
   });
 
 export function confirmIdentity(body: { passportTail: string } | { birthDate: string }) {

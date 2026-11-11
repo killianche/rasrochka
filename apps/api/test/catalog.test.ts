@@ -156,16 +156,28 @@ describe("витрина: что видно покупателю", () => {
     expect(new Set(seen).size).toBe(seen.length);
   });
 
-  it("только публичные поля: ни артикула, ни штрихкода, ни id магазина и условий", async () => {
+  it("только публичные поля: ни артикула, ни штрихкода, ни условий магазина", async () => {
     const res = await get("/v1/buyer/catalog");
     expect(res.body).not.toContain("SECRET-SKU-1");
     expect(res.body).not.toContain("4601234567890");
-    expect(res.body).not.toContain(electro.orgId);
     expect(res.body).not.toContain(ids.tariff);
     const phone = res.json().items.find((i: { id: string }) => i.id === ids.phone);
     expect(Object.keys(phone).sort()).toEqual(
-      ["id", "installment", "photoUrl", "priceKop", "storeName", "title"].sort(),
+      [
+        "id",
+        "installment",
+        "installmentsAllowed",
+        "photoUrl",
+        "photoUrls",
+        "priceKop",
+        "stockStatus",
+        "storeId",
+        "storeName",
+        "title",
+      ].sort(),
     );
+    // id магазина — публичный (витрина магазина, фильтр «Магазины», 0053).
+    expect(phone.storeId).toBe(electro.orgId);
     expect(phone.storeName).toBe("Электроника Сунжа");
   });
 
@@ -258,7 +270,7 @@ describe("товар витрины", () => {
     expect(body.photos).toHaveLength(1);
     expect((await app.inject({ method: "GET", url: body.photos[0].url })).statusCode).toBe(200);
     expect(res.body).not.toContain("SECRET-SKU-1");
-    expect(res.body).not.toContain(electro.orgId);
+    expect(body.store.id).toBe(electro.orgId);
   });
 
   it("золото — по ссылке показываем, но без рассрочки; под заказ — так и пишем", async () => {
@@ -330,5 +342,176 @@ describe("«от X ₽/мес»: особые условия (D-068)", () => {
     expect(fromMonthly([general], 4_599_000, [])).not.toBeNull();
     // Особые условия есть (включены), но витрина их не считает — общие не подставляем.
     expect(fromMonthly([general], 4_599_000, ["fixed-special"])).toBeNull();
+  });
+});
+
+describe("итерация 2: фильтры, счётчики, калькулятор, витрина магазина (0053)", () => {
+  const ids2 = (body: { items: { id: string }[] }) => body.items.map((i) => i.id);
+
+  it("цена от/до, «в наличии», магазин; «от» больше «до» — 400", async () => {
+    const cheap = (await get("/v1/buyer/catalog?priceTo=5000000")).json();
+    expect(ids2(cheap)).toContain(ids.phone);
+    expect(ids2(cheap)).not.toContain(ids.tv);
+    const range = (await get("/v1/buyer/catalog?priceFrom=5000000&priceTo=7000000")).json();
+    expect(ids2(range)).toEqual([ids.tv]);
+    const inStock = ids2((await get("/v1/buyer/catalog?inStock=true")).json());
+    expect(inStock).not.toContain(ids.onOrder);
+    expect(inStock).toContain(ids.phone);
+    const store = ids2((await get(`/v1/buyer/catalog?store=${furniture.orgId}`)).json());
+    expect(store).toEqual([ids.onOrder]);
+    expect((await get("/v1/buyer/catalog?priceFrom=10&priceTo=5")).statusCode).toBe(400);
+  });
+
+  it("витрина магазина: и товары без рассрочки — с пометкой, без «от X»; общая лента — без них", async () => {
+    const feed = ids2((await get("/v1/buyer/catalog")).json());
+    expect(feed).not.toContain(ids.noInstallment);
+    const res = (
+      await get(`/v1/buyer/catalog?store=${electro.orgId}&cashToo=true&limit=50`)
+    ).json();
+    const cable = res.items.find((i: { id: string }) => i.id === ids.noInstallment);
+    expect(cable).toMatchObject({ installmentsAllowed: false, installment: null });
+    // Скрытые, без наличия и архивные — не видны и здесь.
+    expect(ids2(res)).not.toContain(ids.hidden);
+    expect(ids2(res)).not.toContain(ids.out);
+  });
+
+  it("«без взноса»: только товары, где условия магазина разрешают нулевой взнос, и «от X» — без взноса", async () => {
+    expect(ids2((await get("/v1/buyer/catalog?zeroDown=true")).json())).toEqual([]);
+    const zero = await flow.call(electro.orgToken, "POST", "/v1/org/tariffs", {
+      ...TARIFF,
+      name: "Без взноса",
+      terms: [6],
+      markup: { mode: "table" as const, table: { "6": 1800 } },
+      allowZeroDown: true,
+    });
+    expect(zero.statusCode, zero.body).toBe(201);
+    try {
+      const body = (await get("/v1/buyer/catalog?zeroDown=true")).json();
+      expect(ids2(body).sort()).toEqual([ids.phone, ids.tv].sort());
+      for (const item of body.items)
+        expect(item.installment).toMatchObject({ downKop: 0, termMonths: 6 });
+      // Без фильтра «от X» — самый маленький платёж (12 мес со взносом).
+      const plain = (await get("/v1/buyer/catalog")).json();
+      const phone = plain.items.find((i: { id: string }) => i.id === ids.phone);
+      expect(phone.installment.termMonths).toBe(12);
+    } finally {
+      await t.adminPool.query(`update tariffs set is_active = false where id = $1`, [
+        zero.json().id,
+      ]);
+    }
+  });
+
+  it("курсор от другой ленты (другие фильтры) — 400", async () => {
+    const first = (await get("/v1/buyer/catalog?limit=1")).json();
+    expect(first.nextCursor).not.toBeNull();
+    const ok = await get(`/v1/buyer/catalog?limit=1&cursor=${first.nextCursor}`);
+    expect(ok.statusCode).toBe(200);
+    const other = await get(`/v1/buyer/catalog?limit=1&inStock=true&cursor=${first.nextCursor}`);
+    expect(other.statusCode).toBe(400);
+  });
+
+  it("счётчики: найдено, цены без фильтра цены, магазины без фильтра магазина, разделы", async () => {
+    const all = (await get("/v1/buyer/catalog/facets")).json();
+    // Другие тесты файла заводят свои магазины: «найдено» = сумма по магазинам.
+    expect(all.total).toBe(all.stores.reduce((n: number, s: { count: number }) => n + s.count, 0));
+    expect(all.price).toEqual({ minKop: 4_599_000, maxKop: 8_999_000 });
+    expect(all.stores).toEqual(
+      expect.arrayContaining([
+        { id: electro.orgId, name: "Электроника Сунжа", count: 2 },
+        { id: furniture.orgId, name: "Мебель Карабулак", count: 1 },
+      ]),
+    );
+    expect(all.sections).toEqual(
+      expect.arrayContaining([
+        { section: "phones", count: expect.any(Number) },
+        { section: "electronics", count: 1 },
+        { section: "furniture", count: 1 },
+      ]),
+    );
+    const one = (
+      await get(`/v1/buyer/catalog/facets?store=${furniture.orgId}&priceTo=5000000`)
+    ).json();
+    expect(one.total).toBe(0);
+    // Цена — без своего фильтра, магазины — без своего: есть из чего выбрать.
+    expect(one.price).toEqual({ minKop: 8_999_000, maxKop: 8_999_000 });
+    expect(one.stores.map((s: { id: string }) => s.id)).toContain(electro.orgId);
+    // Магазин не в работе — нигде.
+    expect(JSON.stringify(all)).not.toContain(pending.orgId);
+  });
+
+  it("товар: калькулятор по срокам ядром, раздел, число товаров магазина", async () => {
+    const body = (await get(`/v1/buyer/catalog/${ids.phone}`)).json();
+    expect(body.section).toBe("phones");
+    // Телефон, ТВ и — на витрине магазина — кабель и золото без рассрочки (D-055).
+    expect(body.store.productsCount).toBe(4);
+    expect(body.plans.map((p: { termMonths: number }) => p.termMonths)).toEqual([3, 6, 12]);
+    const tariff = tariffFromKop({ ...TARIFF, id: "x", orgId: "o", appliesTo: "all" } as never);
+    const low = lowestMonthly(tariff, 4_599_000n);
+    const twelve = body.plans.find((p: { termMonths: number }) => p.termMonths === 12);
+    expect(twelve.monthlyKop).toBe(Number(low?.regular));
+    expect(twelve.downKop).toBe(Number(low?.down));
+    expect(twelve.totalKop).toBeGreaterThan(4_599_000);
+    // «от X» = самый маленький платёж калькулятора.
+    expect(body.installment.monthlyKop).toBe(
+      Math.min(...body.plans.map((p: { monthlyKop: number }) => p.monthlyKop)),
+    );
+    const gold = (await get(`/v1/buyer/catalog/${ids.gold}`)).json();
+    expect(gold.plans).toEqual([]);
+  });
+
+  it("витрина магазина: профиль и число товаров; магазин не в работе — 404", async () => {
+    const res = await get(`/v1/buyer/catalog/stores/${electro.orgId}`);
+    expect(res.statusCode, res.body).toBe(200);
+    expect(res.json()).toMatchObject({
+      id: electro.orgId,
+      name: "Электроника Сунжа",
+      address: "Назрань, ул. Придуманная, 1",
+      hours: "Пн–Сб 9:00–19:00",
+      productsCount: 4,
+    });
+    expect(res.json().since).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect((await get(`/v1/buyer/catalog/stores/${pending.orgId}`)).statusCode).toBe(404);
+  });
+
+  it("характеристики: магазин пишет, покупатель видит; без поля при замене — прежние", async () => {
+    const attributes = [
+      { name: "Память", value: "256 ГБ" },
+      { name: "Цвет", value: "тёмно-синий" },
+    ];
+    const id = await product(
+      electro,
+      { title: "Смартфон с характеристиками", priceKop: 3_000_000, attributes },
+      false,
+    );
+    expect((await get(`/v1/buyer/catalog/${id}`)).json().attributes).toEqual(attributes);
+    const put = await flow.call(electro.orgToken, "PUT", `/v1/org/products/${id}`, {
+      title: "Смартфон с характеристиками",
+      priceKop: 3_100_000,
+      sku: null,
+      barcode: null,
+      description: null,
+      stockStatus: "in_stock",
+      status: "active",
+      installmentEnabled: true,
+    });
+    expect(put.statusCode, put.body).toBe(200);
+    expect(put.json().attributes).toEqual(attributes);
+    const tooMany = await flow.call(electro.orgToken, "POST", "/v1/org/products", {
+      title: "Слишком много",
+      priceKop: 100_000,
+      attributes: Array.from({ length: 31 }, (_, i) => ({ name: `П${i}`, value: "x" })),
+    });
+    expect(tooMany.statusCode).toBe(400);
+    // Проверенный площадкой товар после правки характеристик — снова на проверку.
+    await t.adminPool.query(`update products set listing = 'listed' where id = $1`, [id]);
+    const edit = await flow.call(electro.orgToken, "PUT", `/v1/org/products/${id}`, {
+      ...put.json(),
+      sku: null,
+      attributes: [{ name: "Память", value: "512 ГБ" }],
+    });
+    expect(edit.statusCode, edit.body).toBe(200);
+    const { rows } = await t.adminPool.query(`select listing from products where id = $1`, [id]);
+    expect(rows[0].listing).toBe("pending");
+    await flow.call(electro.orgToken, "POST", `/v1/org/products/${id}/archive`);
   });
 });

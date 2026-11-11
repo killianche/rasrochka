@@ -1025,6 +1025,12 @@ export const zListCatalogQuery = z.object({
         'electronics',
         'appliances'
     ])),
+    store: z.optional(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+    priceFrom: z.optional(z.int().check(z.gte(0), z.lte(100000000000))),
+    priceTo: z.optional(z.int().check(z.gte(0), z.lte(100000000000))),
+    inStock: z.optional(z.enum(['true', 'false'])),
+    zeroDown: z.optional(z.enum(['true', 'false'])),
+    cashToo: z.optional(z.enum(['true', 'false'])),
     sort: z._default(z.optional(z.enum([
         'new',
         'price_asc',
@@ -1043,6 +1049,10 @@ export const zListCatalogResponse = z.object({
         title: z.string(),
         priceKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         photoUrl: z.nullable(z.string()),
+        photoUrls: z.array(z.string()),
+        stockStatus: z.enum(['in_stock', 'on_order']),
+        installmentsAllowed: z.boolean(),
+        storeId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
         storeName: z.string(),
         installment: z.nullable(z.object({
             monthlyKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
@@ -1051,6 +1061,66 @@ export const zListCatalogResponse = z.object({
         }))
     })),
     nextCursor: z.nullable(z.string())
+});
+
+export const zGetCatalogFacetsQuery = z.object({
+    q: z.optional(z.string().check(z.maxLength(100))),
+    section: z.optional(z.enum([
+        'furniture',
+        'phones',
+        'electronics',
+        'appliances'
+    ])),
+    store: z.optional(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+    priceFrom: z.optional(z.int().check(z.gte(0), z.lte(100000000000))),
+    priceTo: z.optional(z.int().check(z.gte(0), z.lte(100000000000))),
+    inStock: z.optional(z.enum(['true', 'false'])),
+    zeroDown: z.optional(z.enum(['true', 'false'])),
+    cashToo: z.optional(z.enum(['true', 'false']))
+});
+
+/**
+ * Default Response
+ */
+export const zGetCatalogFacetsResponse = z.object({
+    total: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+    price: z.nullable(z.object({
+        minKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        maxKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    })),
+    stores: z.array(z.object({
+        id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        name: z.string(),
+        count: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    })),
+    sections: z.array(z.object({
+        section: z.enum([
+            'furniture',
+            'phones',
+            'electronics',
+            'appliances'
+        ]),
+        count: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    }))
+});
+
+export const zGetCatalogStorePath = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zGetCatalogStoreResponse = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    name: z.string(),
+    description: z.nullable(z.string()),
+    address: z.nullable(z.string()),
+    phone: z.nullable(z.string()),
+    whatsapp: z.nullable(z.string()),
+    hours: z.nullable(z.string()),
+    since: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+    productsCount: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
 });
 
 export const zGetCatalogProductPath = z.object({
@@ -1072,11 +1142,30 @@ export const zGetCatalogProductResponse = z.object({
         termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         downKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     })),
+    plans: z.array(z.object({
+        termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        monthlyKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        lastKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        downKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        totalKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    })),
+    section: z.nullable(z.enum([
+        'furniture',
+        'phones',
+        'electronics',
+        'appliances'
+    ])),
+    attributes: z.array(z.object({
+        name: z.string(),
+        value: z.string()
+    })),
     photos: z.array(z.object({
         url: z.string(),
         thumbUrl: z.string()
     })),
     store: z.object({
+        id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        productsCount: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         name: z.string(),
         address: z.nullable(z.string()),
         phone: z.nullable(z.string()),
@@ -5968,6 +6057,10 @@ export const zListProductsResponse = z.object({
         ]),
         status: z.enum(['active', 'hidden']),
         installmentEnabled: z.boolean(),
+        attributes: z.array(z.object({
+            name: z.string(),
+            value: z.string()
+        })),
         archived: z.boolean(),
         photos: z.array(z.object({
             fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -5993,7 +6086,11 @@ export const zCreateProductBody = z.object({
         'out'
     ])), 'in_stock'),
     status: z._default(z.optional(z.enum(['active', 'hidden'])), 'active'),
-    installmentEnabled: z._default(z.optional(z.boolean()), true)
+    installmentEnabled: z._default(z.optional(z.boolean()), true),
+    attributes: z._default(z.optional(z.array(z.object({
+        name: z.string().check(z.minLength(1), z.maxLength(40)),
+        value: z.string().check(z.minLength(1), z.maxLength(120))
+    })).check(z.maxLength(30))), [])
 });
 
 /**
@@ -6013,6 +6110,10 @@ export const zCreateProductResponse = z.object({
     ]),
     status: z.enum(['active', 'hidden']),
     installmentEnabled: z.boolean(),
+    attributes: z.array(z.object({
+        name: z.string(),
+        value: z.string()
+    })),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6045,6 +6146,10 @@ export const zGetProductResponse = z.object({
     ]),
     status: z.enum(['active', 'hidden']),
     installmentEnabled: z.boolean(),
+    attributes: z.array(z.object({
+        name: z.string(),
+        value: z.string()
+    })),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6068,7 +6173,11 @@ export const zUpdateProductBody = z.object({
         'out'
     ]),
     status: z.enum(['active', 'hidden']),
-    installmentEnabled: z.boolean()
+    installmentEnabled: z.boolean(),
+    attributes: z.optional(z.array(z.object({
+        name: z.string().check(z.minLength(1), z.maxLength(40)),
+        value: z.string().check(z.minLength(1), z.maxLength(120))
+    })).check(z.maxLength(30)))
 });
 
 export const zUpdateProductPath = z.object({
@@ -6092,6 +6201,10 @@ export const zUpdateProductResponse = z.object({
     ]),
     status: z.enum(['active', 'hidden']),
     installmentEnabled: z.boolean(),
+    attributes: z.array(z.object({
+        name: z.string(),
+        value: z.string()
+    })),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6124,6 +6237,10 @@ export const zArchiveProductResponse = z.object({
     ]),
     status: z.enum(['active', 'hidden']),
     installmentEnabled: z.boolean(),
+    attributes: z.array(z.object({
+        name: z.string(),
+        value: z.string()
+    })),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6156,6 +6273,10 @@ export const zRestoreProductResponse = z.object({
     ]),
     status: z.enum(['active', 'hidden']),
     installmentEnabled: z.boolean(),
+    attributes: z.array(z.object({
+        name: z.string(),
+        value: z.string()
+    })),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6243,6 +6364,10 @@ export const zAddProductPhotoResponse = z.object({
     ]),
     status: z.enum(['active', 'hidden']),
     installmentEnabled: z.boolean(),
+    attributes: z.array(z.object({
+        name: z.string(),
+        value: z.string()
+    })),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6276,6 +6401,10 @@ export const zDeleteProductPhotoResponse = z.object({
     ]),
     status: z.enum(['active', 'hidden']),
     installmentEnabled: z.boolean(),
+    attributes: z.array(z.object({
+        name: z.string(),
+        value: z.string()
+    })),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6312,6 +6441,10 @@ export const zOrderProductPhotosResponse = z.object({
     ]),
     status: z.enum(['active', 'hidden']),
     installmentEnabled: z.boolean(),
+    attributes: z.array(z.object({
+        name: z.string(),
+        value: z.string()
+    })),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),

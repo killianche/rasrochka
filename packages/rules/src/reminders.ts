@@ -25,3 +25,8 @@ export function waPhone(phoneE164: string): string {
 export function whatsappUrl(phoneE164: string): string {
   return `https://wa.me/${waPhone(phoneE164)}`;
 }
+
+/** Адрес магазина на карте (Яндекс Карты поиском по адресу, docs/07 §2). */
+export function mapUrl(address: string): string {
+  return `https://yandex.ru/maps/?text=${encodeURIComponent(address)}`;
+}

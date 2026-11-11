@@ -5,8 +5,8 @@
 // t.contracts.status, причины отмены — t.payments.reverse.reasons, график и
 // состояния экранов — t.native. Своё здесь — только то, что покупатель
 // видит иначе, чем продавец: «Сторно» у прилавка — «Отменён» у покупателя.
-import { CLIENT, type MarketplaceSection } from "@rasrochka/rules";
-import { count } from "../format";
+import { CLIENT, type MarketplaceSection, type MarketplaceSort } from "@rasrochka/rules";
+import { count, plural } from "../format";
 import { common } from "./common";
 import { domain } from "./domain";
 import { native } from "./native";
@@ -194,6 +194,67 @@ export const buyer = {
     retry: common.retry,
     /** Подсказка карточки для диктора. */
     openHint: "Открыть товар",
+    /** «Найдено 47 товаров» */
+    found: (n: number) =>
+      `${plural(n, "Найден", "Найдено", "Найдено")} ${count(n, "товар", "товара", "товаров")}`,
+    goods: (n: number) => count(n, "товар", "товара", "товаров"),
+    /** Лента и шторка фильтров (итерация 2, «как Ozon / Wildberries»). */
+    filters: {
+      title: "Фильтры",
+      /** Кнопка с числом включённых фильтров — для диктора. */
+      openLabel: (n: number) => (n === 0 ? "Фильтры" : `Фильтры, включено ${n}`),
+      sort: "Сортировка",
+      sorts: {
+        new: "Сначала новые",
+        price_asc: "Сначала дешевле",
+        price_desc: "Сначала дороже",
+      } satisfies Record<MarketplaceSort, string>,
+      price: "Цена, ₽",
+      from: "от",
+      to: "до",
+      /** «Есть от 690 до 239 990 ₽» */
+      priceRange: (min: string, max: string) => `Есть от ${min} до ${max}`,
+      priceOrder: "«Цена от» больше, чем «до»",
+      sections: "Раздел",
+      stores: "Магазины",
+      more: "Ещё",
+      inStock: "В наличии",
+      zeroDown: "Без взноса",
+      zeroDownLong: "Без первого взноса",
+      zeroDownHint: "Магазин разрешает начать рассрочку без первого взноса",
+      reset: "Сбросить",
+      /** «Показать 24 товара» */
+      show: (n: number) =>
+        n === 0 ? "Ничего не нашли" : `Показать ${count(n, "товар", "товара", "товаров")}`,
+      counting: "Считаем…",
+      notFoundTitle: "Под эти фильтры товаров нет",
+      notFoundText: "Уберите часть фильтров или поищите другое слово.",
+      resetAll: "Сбросить фильтры",
+      /** Чип выбранного магазина в ряду — «Магазин: Электроника» */
+      storeChip: (name: string) => name,
+      /** Чип цены: «до 50 000 ₽», «от 10 000 ₽», «10 000 – 50 000 ₽» */
+      priceChip: (from: string | null, to: string | null) =>
+        from && to ? `${from} – ${to}` : from ? `от ${from}` : `до ${to ?? ""}`,
+      clearChip: (label: string) => `Убрать фильтр «${label}»`,
+    },
+    card: {
+      /** «3 100 ₽ × 12 мес» */
+      perMonth: (amount: string, months: number) => `${amount} × ${months} мес`,
+      perMonthLabel: (amount: string, months: number) =>
+        `${amount} в месяц, ${count(months, "месяц", "месяца", "месяцев")}`,
+      onOrder: "Под заказ",
+      cashOnly: "Только оплата сразу",
+      verified: "Магазин проверен",
+    },
+    store: {
+      back: "Назад",
+      verified: "Проверен площадкой",
+      /** «На площадке с 2026 года» */
+      since: (year: string) => `На площадке с ${year} года`,
+      goods: "Товары магазина",
+      notFoundTitle: "Магазин не найден",
+      notFoundText: "Возможно, он больше не продаёт на площадке.",
+    },
     product: {
       back: "Товары",
       /** «на 6 месяцев, первый взнос 9 200 ₽» */
@@ -212,6 +273,30 @@ export const buyer = {
       whatsappLabel: (store: string) => `WhatsApp магазина ${store}`,
       /** Галерея: «Фото 2 из 5». */
       photoOf: (n: number, total: number) => `Фото ${n} из ${total}`,
+      /** Счётчик на фото: «2 / 5». */
+      photoCounter: (n: number, total: number) => `${n} / ${total}`,
+      showPhoto: (n: number) => `Показать фото ${n}`,
+      calculator: "Рассрочка",
+      /** Чип срока: «6 мес» */
+      termChip: (months: number) => `${months} мес`,
+      termChipLabel: (months: number) => `На ${count(months, "месяц", "месяца", "месяцев")}`,
+      perMonth: "в месяц",
+      down: "Первый взнос",
+      noDown: "Без взноса",
+      total: "Всего за товар",
+      /** «Последний платёж — 2 950 ₽» */
+      last: (amount: string) => `Последний платёж — ${amount}`,
+      calcNote: "Точные условия магазин подтвердит при оформлении",
+      specs: "Характеристики",
+      allSpecs: (n: number) => `Все характеристики · ${n}`,
+      collapse: "Свернуть",
+      readMore: "Читать полностью",
+      verified: "Магазин проверен",
+      allGoods: (n: string) => `Все товары магазина · ${n}`,
+      openMap: "Открыть на карте",
+      openMapLabel: (address: string) => `Открыть на карте: ${address}`,
+      similar: "Похожие",
+      cashOnly: "Только оплата сразу",
     },
   },
 

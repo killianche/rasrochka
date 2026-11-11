@@ -372,6 +372,13 @@
       "when": 1794501974593,
       "tag": "0052_whatsapp",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1794502074593,
+      "tag": "0053_catalog_v2",
+      "breakpoints": true
     }
   ]
 }

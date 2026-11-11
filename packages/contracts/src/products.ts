@@ -49,9 +49,32 @@ const productFields = {
   stockStatus: z.enum(STOCK_STATUSES),
   status: z.enum(PRODUCT_STATUSES).meta({ description: "hidden — скрыт в магазине" }),
   installmentEnabled: z.boolean(),
+  /** Характеристики «название — значение» по порядку магазина (0053). */
+  attributes: z
+    .array(
+      z.object({
+        name: z
+          .string()
+          .trim()
+          .min(1)
+          .max(PRODUCTS.attributeNameMax)
+          .refine(visible, { message: t.common.validation.hiddenChars }),
+        value: z
+          .string()
+          .trim()
+          .min(1)
+          .max(PRODUCTS.attributeValueMax)
+          .refine(visible, { message: t.common.validation.hiddenChars }),
+      }),
+    )
+    .max(PRODUCTS.attributesMax),
 };
 
-export const productReplaceBodySchema = z.object(productFields);
+/** Замена: без attributes — характеристики прежние (старые клиенты кабинета). */
+export const productReplaceBodySchema = z.object({
+  ...productFields,
+  attributes: productFields.attributes.optional(),
+});
 
 /** Создание: необязательное — обычное значение. */
 export const productBodySchema = z.object({
@@ -62,6 +85,7 @@ export const productBodySchema = z.object({
   stockStatus: productFields.stockStatus.default("in_stock"),
   status: productFields.status.default("active"),
   installmentEnabled: productFields.installmentEnabled.default(true),
+  attributes: productFields.attributes.default([]),
 });
 
 export const productPhotoSchema = z.object({
@@ -103,6 +127,7 @@ export const productSchema = z.object({
   stockStatus: z.enum(STOCK_STATUSES),
   status: z.enum(PRODUCT_STATUSES),
   installmentEnabled: z.boolean(),
+  attributes: z.array(z.object({ name: z.string(), value: z.string() })),
   archived: z.boolean(),
   photos: z.array(productPhotoSchema),
   /** Особые условия, куда выбран товар: у него считаются только они (D-068). */

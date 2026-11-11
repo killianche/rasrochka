@@ -9,7 +9,30 @@ import { z } from "zod";
 
 const HIDDEN_CHARS = /[\p{Cc}\p{Cf}]/u;
 
-export const catalogQuerySchema = z.object({
+/** «Да» в строке запроса: ?inStock=true; нет или false — фильтра нет. */
+const flag = z
+  .enum(["true", "false"])
+  .optional()
+  .transform((value) => value === "true");
+
+const kop = z.coerce.number().int().min(0).max(100_000_000_000);
+
+/** Фильтры ленты кроме поиска и раздела — общие у ленты и счётчиков. */
+const catalogFilterFields = {
+  /** Только товары этого магазина (витрина магазина, фильтр «Магазины»). */
+  store: z.uuid().optional(),
+  /** Цена от и до включительно, копейки. */
+  priceFrom: kop.optional(),
+  priceTo: kop.optional(),
+  /** Только «в наличии» (без «под заказ»). */
+  inStock: flag,
+  /** Только товары, где по условиям магазина можно без первого взноса. */
+  zeroDown: flag,
+  /** И товары без рассрочки («Только оплата сразу», D-055) — витрина магазина. */
+  cashToo: flag,
+};
+
+const catalogQueryObject = z.object({
   q: z
     .string()
     .trim()
@@ -17,10 +40,19 @@ export const catalogQuerySchema = z.object({
     .refine((value) => !HIDDEN_CHARS.test(value), { message: t.common.validation.hiddenChars })
     .optional(),
   section: z.enum(MARKETPLACE_SECTIONS).optional(),
+  ...catalogFilterFields,
   sort: z.enum(MARKETPLACE.sorts).default("new"),
   cursor: z.string().max(200).optional(),
   limit: z.coerce.number().int().min(1).max(MARKETPLACE.pageMax).default(MARKETPLACE.pageSize),
 });
+
+/** «Цена от» не больше «до» — иначе 400, а не молча пусто. */
+const priceOrder = <T extends { priceFrom?: number | undefined; priceTo?: number | undefined }>(
+  v: T,
+) => v.priceFrom === undefined || v.priceTo === undefined || v.priceFrom <= v.priceTo;
+const priceOrderError = { message: t.buyer.catalog.filters.priceOrder, path: ["priceTo"] };
+
+export const catalogQuerySchema = catalogQueryObject.refine(priceOrder, priceOrderError);
 
 /** «от X ₽/мес»: наименьший платёж при минимальном взносе по лучшему условию магазина. */
 export const catalogInstallmentSchema = z.object({
@@ -29,16 +61,51 @@ export const catalogInstallmentSchema = z.object({
   downKop: z.int(),
 });
 
+/** Счётчики ленты: те же фильтры, без порядка и страниц. */
+export const catalogFacetsQuerySchema = catalogQueryObject
+  .omit({ sort: true, cursor: true, limit: true })
+  .refine(priceOrder, priceOrderError);
+
+export const catalogFacetsSchema = z.object({
+  /** Сколько товаров подходит под все фильтры. */
+  total: z.int(),
+  /** Цены подходящих товаров без фильтра цены; товаров нет — null. */
+  price: z.object({ minKop: z.int(), maxKop: z.int() }).nullable(),
+  /** Магазины с числом товаров (без фильтра магазина), больше товаров — выше. */
+  stores: z.array(z.object({ id: z.uuid(), name: z.string(), count: z.int() })),
+  /** Разделы с числом товаров (без фильтра раздела). */
+  sections: z.array(z.object({ section: z.enum(MARKETPLACE_SECTIONS), count: z.int() })),
+});
+
 export const catalogItemSchema = z.object({
   id: z.uuid(),
   title: z.string(),
   priceKop: z.int(),
   /** Малое фото (подписанная ссылка от корня API); нет — null. */
   photoUrl: z.string().nullable(),
+  /** До MARKETPLACE.cardPhotos малых фото по порядку магазина (первое = photoUrl). */
+  photoUrls: z.array(z.string()),
+  stockStatus: z.enum(["in_stock", "on_order"]),
+  /** false — «Только оплата сразу» (бывает только в витрине магазина, D-055). */
+  installmentsAllowed: z.boolean(),
+  storeId: z.uuid(),
   storeName: z.string(),
   /** null — рассрочки на товар нет (выключена, запрещена или цена вне условий). */
   installment: catalogInstallmentSchema.nullable(),
 });
+
+/** Вариант калькулятора: срок, платёж в месяц, первый взнос, всего за товар. */
+export const catalogPlanSchema = z.object({
+  termMonths: z.int(),
+  monthlyKop: z.int(),
+  /** Последний платёж; без «равных платежей» бывает меньше обычного. */
+  lastKop: z.int(),
+  downKop: z.int(),
+  /** Взнос и все платежи — сколько человек заплатит за товар целиком. */
+  totalKop: z.int(),
+});
+
+export const catalogAttributeSchema = z.object({ name: z.string(), value: z.string() });
 
 export const catalogListSchema = z.object({
   items: z.array(catalogItemSchema),
@@ -56,9 +123,21 @@ export const catalogProductSchema = z.object({
   /** Рассрочку на товар можно оформить (магазин не выключил, не золото и т. п.). */
   installmentsAllowed: z.boolean(),
   installment: catalogInstallmentSchema.nullable(),
+  /**
+   * Калькулятор: для каждого срока — лучший вариант при наименьшем взносе по
+   * тем же условиям магазина, что «от X ₽/мес» (D-068). Короче срок — выше.
+   */
+  plans: z.array(catalogPlanSchema),
+  /** Раздел ленты по названию («Похожие»); не подошёл ни один — null. */
+  section: z.enum(MARKETPLACE_SECTIONS).nullable(),
+  /** Характеристики, как их ввёл магазин. */
+  attributes: z.array(catalogAttributeSchema),
   photos: z.array(z.object({ url: z.string(), thumbUrl: z.string() })),
   /** Публичный профиль магазина: только то, что магазин показывает покупателям. */
   store: z.object({
+    id: z.uuid(),
+    /** Сколько товаров магазина видно на витрине. */
+    productsCount: z.int(),
     name: z.string(),
     address: z.string().nullable(),
     phone: z.string().nullable(),
@@ -68,6 +147,25 @@ export const catalogProductSchema = z.object({
   }),
 });
 
+export const catalogStoreParamsSchema = z.object({ id: z.uuid() });
+
+/** Витрина магазина: публичный профиль и число товаров. */
+export const catalogStoreSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  description: z.string().nullable(),
+  address: z.string().nullable(),
+  phone: z.string().nullable(),
+  whatsapp: z.string().nullable(),
+  hours: z.string().nullable(),
+  /** На площадке с (проверен), дата YYYY-MM-DD. */
+  since: z.iso.date(),
+  productsCount: z.int(),
+});
+
 export type CatalogQuery = z.infer<typeof catalogQuerySchema>;
 export type CatalogItem = z.infer<typeof catalogItemSchema>;
 export type CatalogProduct = z.infer<typeof catalogProductSchema>;
+export type CatalogFacets = z.infer<typeof catalogFacetsSchema>;
+export type CatalogPlan = z.infer<typeof catalogPlanSchema>;
+export type CatalogStore = z.infer<typeof catalogStoreSchema>;

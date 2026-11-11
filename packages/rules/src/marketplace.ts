@@ -45,6 +45,14 @@ export const MARKETPLACE = {
   ],
   /** Порядок ленты: новые сверху, дешевле, дороже. */
   sorts: ["new", "price_asc", "price_desc"],
+  /** Фото в карточке ленты — листать, не открывая товар. */
+  cardPhotos: 4,
+  /** В карточке товара — первые характеристики, остальные — «Все характеристики». */
+  attributesPreview: 5,
+  /** Описание свёрнуто до строк — дальше «Читать полностью». */
+  descriptionLines: 5,
+  /** «Похожие» в карточке товара. */
+  similarCount: 10,
 } as const;
 
 export type MarketplaceSection = (typeof MARKETPLACE.sections)[number]["key"];

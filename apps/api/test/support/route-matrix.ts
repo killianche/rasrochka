@@ -195,8 +195,20 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "GET /v1/buyer/catalog": {
     guard: "client",
     beforeIdentity: true,
-    shows: ["Смартфон", "Электроника Назрань", "@productA", "@fileA"],
-    note: "витрина: название, цена, малое фото (подписанная ссылка) и название магазина — публичны",
+    shows: ["Смартфон", "Электроника Назрань", "@productA", "@fileA", "@orgA"],
+    note: "витрина: название, цена, малые фото (подписанные ссылки), магазин (id и название) — публичны",
+  },
+  // Итерация 2 (0053): счётчики ленты и витрина магазина — тоже общие.
+  "GET /v1/buyer/catalog/facets": {
+    guard: "client",
+    beforeIdentity: true,
+    shows: ["Электроника Назрань", "@orgA"],
+    note: "счётчики витрины: сколько найдено, цены, магазины (id, название, число товаров)",
+  },
+  "GET /v1/buyer/catalog/stores/{id}": {
+    guard: "client",
+    beforeIdentity: true,
+    note: "витрина магазина по id: публичный профиль работающего магазина; служебных полей нет",
   },
   "GET /v1/buyer/catalog/{id}": {
     guard: "client",

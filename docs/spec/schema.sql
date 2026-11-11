@@ -668,7 +668,7 @@ create table products (
   status               text not null default 'draft' check (status in ('draft','moderation','active','hidden','rejected')),
   stock_status         text not null default 'in_stock' check (stock_status in ('in_stock','on_order','out')),
   installment_enabled  boolean not null default true,
-  attributes           jsonb not null default '{}',
+  attributes           jsonb not null default '[]' check (jsonb_typeof(attributes) = 'array' and jsonb_array_length(attributes) <= 30), -- характеристики [{name, value}] (0053)
   search               tsvector generated always as (
                          setweight(to_tsvector('russian', coalesce(title,'')), 'A') ||
                          setweight(to_tsvector('russian', coalesce(description,'')), 'C')) stored,

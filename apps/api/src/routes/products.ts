@@ -73,6 +73,7 @@ function toDto(
     stockStatus: row.stockStatus,
     status: row.status,
     installmentEnabled: row.installmentEnabled,
+    attributes: Array.isArray(row.attributes) ? row.attributes : [],
     archived: row.archivedAt !== null,
     photos: photos
       .filter((p) => p.productId === row.id)
@@ -267,6 +268,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
               stockStatus: body.stockStatus,
               status: body.status,
               installmentEnabled: body.installmentEnabled,
+              attributes: body.attributes,
               createdBy: staff.userId,
               source: "manual",
             })
@@ -346,6 +348,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
               stockStatus: body.stockStatus,
               status: body.status,
               installmentEnabled: body.installmentEnabled,
+              ...(body.attributes === undefined ? {} : { attributes: body.attributes }),
               updatedAt: sql`now()`,
             })
             .where(and(eq(products.id, request.params.id), eq(products.orgId, orgId)))

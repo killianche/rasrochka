@@ -96,6 +96,7 @@ export { EASE } from "./motion/easing";
 export { Float, type FloatProps } from "./motion/Float";
 export { PressableScale, type PressableScaleProps } from "./motion/PressableScale";
 export { PulseDot } from "./motion/PulseDot";
+export { AttributeList, type AttributeListProps } from "./rasrochka/AttributeList";
 export { Bars, type BarsItem, type BarsProps } from "./rasrochka/Bars";
 export { ClientMark, type ClientMarkProps } from "./rasrochka/ClientMark";
 export { ContractRow, type ContractRowProps } from "./rasrochka/ContractRow";
@@ -118,6 +119,11 @@ export {
   HeroFacts,
   HeroLine,
 } from "./rasrochka/HeroParts";
+export {
+  type CalculatorPlan,
+  InstallmentCalculator,
+  type InstallmentCalculatorProps,
+} from "./rasrochka/InstallmentCalculator";
 export { InstallmentCard, type InstallmentCardProps } from "./rasrochka/InstallmentCard";
 export { HeroUnitText, Money, type MoneyProps, type MoneyVariant } from "./rasrochka/Money";
 export { MoneyHero, type MoneyHeroProps } from "./rasrochka/MoneyHero";
@@ -137,6 +143,7 @@ export { PaymentRibbon, type PaymentRibbonProps } from "./rasrochka/PaymentRibbo
 export { PaymentRing, type PaymentRingProps } from "./rasrochka/PaymentRing";
 export {
   MonthlyPill,
+  PerMonthPill,
   ProductCard,
   type ProductCardProps,
   ProductSquare,
@@ -150,6 +157,7 @@ export {
   type ScheduleStatus,
   scheduleItemsFrom,
 } from "./rasrochka/ScheduleList";
+export { type SectionTile, SectionTiles, type SectionTilesProps } from "./rasrochka/SectionTiles";
 export {
   Count,
   type CountProps,

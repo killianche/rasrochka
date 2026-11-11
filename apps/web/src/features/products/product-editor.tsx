@@ -5,10 +5,11 @@
 // по цене (D-053, D-054). Одно главное действие — «Сохранить». Введённое не
 // теряется: ошибка оставляет форму, черновик нового товара хранится на этом
 // компьютере, уход с несохранённым — после вопроса. Кассир и наблюдатель
-// видят карточку без правки.
+// видят карточку без правки. Характеристики — строки «название — значение»
+// с подсказками названий по разделу товара.
 
 import { formatRub, quoteAllTerms, tariffFromKop } from "@rasrochka/core";
-import { PRODUCTS } from "@rasrochka/rules";
+import { marketplaceSectionOf, PRODUCTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
@@ -35,7 +36,8 @@ import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { Button } from "@/components/ui/button";
 import { Checkbox, FileInput, FormFooter, Input, Radio, Textarea } from "@/components/ui/field";
-import { ArrowLeft, ArrowRight, ImagePlus, Trash2 } from "@/components/ui/icons";
+import { IconButton } from "@/components/ui/icon-button";
+import { ArrowLeft, ArrowRight, ImagePlus, Plus, Trash2 } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { NoAccess } from "@/features/sections/no-access";
@@ -44,6 +46,10 @@ import { applicableTariffs, fromPayment } from "./from-payment";
 import { PhoneQrButton } from "./phone-qr";
 import { PhotoError, type ResizedPhoto, resizePhoto } from "./photos";
 import {
+  type AttributeErrors,
+  type AttributeRow,
+  attributeKey,
+  attributeRow,
   draftFromDto,
   draftKey,
   EMPTY_PRODUCT,
@@ -205,6 +211,22 @@ function ProductView({ product }: { product: ProductDto }) {
           {product.description ? (
             <p className="text-body whitespace-pre-line">{product.description}</p>
           ) : null}
+          {product.attributes.length > 0 ? (
+            <div className="flex flex-col gap-xs">
+              <h3 className="text-body-strong">{t.products.attributes.title}</h3>
+              <dl className="flex flex-col">
+                {product.attributes.map((a, i) => (
+                  <div
+                    key={i}
+                    className="flex items-baseline justify-between gap-lg border-t border-hairline py-sm first:border-t-0"
+                  >
+                    <dt className="text-small text-mute">{a.name}</dt>
+                    <dd className="text-body">{a.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ) : null}
           <p className="text-small text-mute">{t.products.editor.whoEdits}</p>
         </Card>
       </div>
@@ -275,6 +297,7 @@ function ProductEditor({
 
   const parsed = useMemo(() => productBody(draft), [draft]);
   const errors: ProductErrors = attempted ? { ...parsed.errors, ...server } : server;
+  const attributeErrors: AttributeErrors = attempted ? parsed.attributeErrors : {};
   const update = (patch: Partial<ProductDraft>) => {
     setDraft((current) => ({ ...current, ...patch }));
     setServer({});
@@ -329,7 +352,12 @@ function ProductEditor({
     setAttempted(true);
     if (parsed.body === null) {
       const first = Object.keys(parsed.errors)[0];
-      if (first) requestAnimationFrame(() => document.getElementById(`product-${first}`)?.focus());
+      const [badRow, bad] = Object.entries(parsed.attributeErrors)[0] ?? [];
+      const target =
+        first === "attributes" && badRow
+          ? `product-attr-${badRow}-${bad?.name ? "name" : "value"}`
+          : `product-${first}`;
+      if (first) requestAnimationFrame(() => document.getElementById(target)?.focus());
       return;
     }
     save.mutate(parsed.body);
@@ -501,6 +529,15 @@ function ProductEditor({
               {t.products.editor.showInSale}
             </Check>
           </Card>
+          <Card title={t.products.attributes.title} text={t.products.attributes.hint}>
+            <Attributes
+              rows={draft.attributes}
+              productTitle={draft.title}
+              error={errors.attributes}
+              rowErrors={attributeErrors}
+              onChange={(attributes) => update({ attributes })}
+            />
+          </Card>
           <Card title={t.products.editor.details} text={t.products.editor.detailsText}>
             <div className="grid gap-md sm:grid-cols-2">
               <Field
@@ -640,6 +677,135 @@ function Check({
       />
       <span>{children}</span>
     </label>
+  );
+}
+
+/**
+ * Характеристики: строки «название — значение», «Добавить строку» и подсказки
+ * названий по разделу товара (по названию товара). Подсказка добавляет строку
+ * с этим названием и ставит курсор в значение.
+ */
+function Attributes({
+  rows,
+  productTitle,
+  error,
+  rowErrors,
+  onChange,
+}: {
+  rows: AttributeRow[];
+  productTitle: string;
+  error: string | undefined;
+  rowErrors: AttributeErrors;
+  onChange: (rows: AttributeRow[]) => void;
+}) {
+  const text = t.products.attributes;
+  // Куда поставить курсор после следующей отрисовки (новая строка).
+  const focusNext = useRef<string | null>(null);
+  useEffect(() => {
+    if (focusNext.current === null) return;
+    document.getElementById(focusNext.current)?.focus();
+    focusNext.current = null;
+  }, [rows]);
+
+  const full = rows.length >= PRODUCTS.attributesMax;
+  const used = new Set(rows.map((row) => attributeKey(row.name)));
+  const suggestions = text.hints[marketplaceSectionOf(productTitle) ?? "other"].filter(
+    (name) => !used.has(attributeKey(name)),
+  );
+  const add = (name = "") => {
+    if (full) return;
+    const row = attributeRow(name);
+    focusNext.current = `product-attr-${row.id}-${name ? "value" : "name"}`;
+    onChange([...rows, row]);
+  };
+  const edit = (id: string, patch: Partial<AttributeRow>) =>
+    onChange(rows.map((row) => (row.id === id ? { ...row, ...patch } : row)));
+
+  return (
+    <div className="flex flex-col gap-md">
+      {rows.length > 0 ? (
+        <ul className="flex flex-col gap-sm" aria-label={text.title}>
+          {rows.map((row, index) => {
+            const problem = rowErrors[row.id];
+            const messages = [...new Set([problem?.name, problem?.value])].filter(
+              (m): m is string => !!m,
+            );
+            const messageId = `product-attr-${row.id}-message`;
+            return (
+              <li key={row.id} className="flex flex-col gap-xs">
+                <div className="flex items-start gap-sm">
+                  <div className="grid min-w-0 flex-1 gap-sm sm:grid-cols-2">
+                    <Input
+                      id={`product-attr-${row.id}-name`}
+                      aria-label={text.rowName(index + 1)}
+                      placeholder={index === 0 ? text.namePlaceholder : undefined}
+                      value={row.name}
+                      maxLength={PRODUCTS.attributeNameMax}
+                      onChange={(e) => edit(row.id, { name: e.target.value })}
+                      aria-invalid={problem?.name ? true : undefined}
+                      aria-describedby={messages.length > 0 ? messageId : undefined}
+                    />
+                    <Input
+                      id={`product-attr-${row.id}-value`}
+                      aria-label={text.rowValue(index + 1)}
+                      placeholder={index === 0 ? text.valuePlaceholder : undefined}
+                      value={row.value}
+                      maxLength={PRODUCTS.attributeValueMax}
+                      onChange={(e) => edit(row.id, { value: e.target.value })}
+                      aria-invalid={problem?.value ? true : undefined}
+                      aria-describedby={messages.length > 0 ? messageId : undefined}
+                    />
+                  </div>
+                  <IconButton
+                    tone="ghost"
+                    label={text.remove(row.name.trim())}
+                    onClick={() => onChange(rows.filter((r) => r.id !== row.id))}
+                  >
+                    <Trash2 aria-hidden="true" />
+                  </IconButton>
+                </div>
+                {messages.length > 0 ? (
+                  <div id={messageId} className="flex flex-col gap-xs">
+                    {messages.map((message) => (
+                      <FormAlert key={message} live={false}>
+                        {message}
+                      </FormAlert>
+                    ))}
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      {error && Object.keys(rowErrors).length === 0 ? (
+        <FormAlert live={false}>{error}</FormAlert>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-md">
+        <Button type="button" variant="ghost" size="sm" disabled={full} onClick={() => add()}>
+          <Plus aria-hidden="true" />
+          {text.add}
+        </Button>
+        {full ? <p className="text-small text-mute">{text.max(PRODUCTS.attributesMax)}</p> : null}
+      </div>
+      {!full && suggestions.length > 0 ? (
+        <div className="flex flex-col gap-xs">
+          <p className="text-small text-mute" id="product-attr-suggest">
+            {text.suggest}
+          </p>
+          <ul className="flex flex-wrap gap-sm" aria-labelledby="product-attr-suggest">
+            {suggestions.map((name) => (
+              <li key={name}>
+                <Button type="button" variant="outline" size="sm" onClick={() => add(name)}>
+                  <Plus aria-hidden="true" />
+                  {name}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
   );
 }
 

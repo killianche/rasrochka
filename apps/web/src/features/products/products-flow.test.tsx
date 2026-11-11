@@ -36,6 +36,7 @@ const product = (over: Record<string, unknown> = {}) => ({
   archived: false,
   photos: [],
   tariffIds: [],
+  attributes: [],
   updatedAt: "2026-11-03T10:00:00.000Z",
   ...over,
 });
@@ -267,13 +268,97 @@ describe("товары", () => {
   it("черновик нового товара хранится на компьютере; «Начать заново» очищает", async () => {
     const first = renderApp("/products/new");
     await first.user.type(await screen.findByLabelText("Название", {}, SLOW), "Чайник Bosch");
-    await vi.waitFor(() => expect(window.localStorage.length).toBeGreaterThan(0));
+    await first.user.click(screen.getByRole("button", { name: "Гарантия" }));
+    await first.user.type(screen.getByLabelText("Значение, строка 1"), "1 год");
+    await vi.waitFor(() => expect(Object.values(window.localStorage).join("")).toContain("1 год"));
     first.unmount();
     renderApp("/products/new");
     expect(await screen.findByLabelText("Название", {}, SLOW)).toHaveValue("Чайник Bosch");
+    expect(screen.getByLabelText("Название, строка 1")).toHaveValue("Гарантия");
+    expect(screen.getByLabelText("Значение, строка 1")).toHaveValue("1 год");
     expect(
       screen.getByText("Вернули то, что вы начали вводить в прошлый раз."),
     ).toBeInTheDocument();
+  });
+
+  it("характеристики: подсказка добавляет строку, одно поле и повтор — ошибки, пустая строка не уходит", async () => {
+    vi.mocked(api.createProduct).mockReturnValue(sdkOk(product(), 201));
+    vi.mocked(api.listProducts).mockReturnValue(page([product()]));
+    const { user } = renderApp("/products/new");
+    await user.type(await screen.findByLabelText("Название", {}, SLOW), "Samsung Galaxy A55");
+    await user.type(screen.getByLabelText("Цена при оплате сразу, ₽"), "45990");
+    // Телефон — подсказки раздела «Телефоны»; нажатая уходит из списка.
+    await user.click(screen.getByRole("button", { name: "Память" }));
+    expect(screen.getByLabelText("Название, строка 1")).toHaveValue("Память");
+    await vi.waitFor(() => expect(screen.getByLabelText("Значение, строка 1")).toHaveFocus());
+    expect(screen.queryByRole("button", { name: "Память" })).toBeNull();
+    await user.keyboard("256 ГБ");
+
+    // Заполнено одно поле из двух — просим второе, запроса нет.
+    await user.click(screen.getByRole("button", { name: "Добавить строку" }));
+    await vi.waitFor(() => expect(screen.getByLabelText("Название, строка 2")).toHaveFocus());
+    await user.keyboard("Цвет");
+    await user.click(screen.getByRole("button", { name: "Сохранить" }));
+    expect(
+      screen.getByText("Заполните название и значение — или уберите строку"),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Значение, строка 2")).toHaveAttribute("aria-invalid", "true");
+    await vi.waitFor(() => expect(screen.getByLabelText("Значение, строка 2")).toHaveFocus());
+    await user.keyboard("Чёрный");
+
+    // Название уже есть (без учёта регистра и пробелов) — повтор.
+    const name2 = screen.getByLabelText("Название, строка 2");
+    await user.clear(name2);
+    await user.type(name2, " память ");
+    await user.click(screen.getByRole("button", { name: "Сохранить" }));
+    expect(screen.getByText("Такое название уже есть")).toBeInTheDocument();
+    expect(name2).toHaveAttribute("aria-invalid", "true");
+    expect(api.createProduct).not.toHaveBeenCalled();
+
+    await user.clear(name2);
+    await user.type(name2, "Цвет");
+    // Пустая строка при сохранении выбрасывается.
+    await user.click(screen.getByRole("button", { name: "Добавить строку" }));
+    await user.click(screen.getByRole("button", { name: "Сохранить" }));
+    await screen.findByRole("heading", { level: 1, name: "Товары" }, SLOW);
+    expect(api.createProduct).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          attributes: [
+            { name: "Память", value: "256 ГБ" },
+            { name: "Цвет", value: "Чёрный" },
+          ],
+        }),
+      }),
+    );
+  });
+
+  it("характеристики товара видны в форме и уходят в замене целиком", async () => {
+    const saved = product({ attributes: [{ name: "Память", value: "128 ГБ" }] });
+    vi.mocked(api.getProduct).mockReturnValue(sdkOk(saved));
+    vi.mocked(api.updateProduct).mockReturnValue(sdkOk(saved));
+    vi.mocked(api.listProducts).mockReturnValue(page([saved]));
+    const { user } = renderApp(`/products/${saved.id}`);
+    expect(await screen.findByLabelText("Название, строка 1", {}, SLOW)).toHaveValue("Память");
+    const value = screen.getByLabelText("Значение, строка 1");
+    expect(value).toHaveValue("128 ГБ");
+    await user.clear(value);
+    await user.type(value, "256 ГБ");
+    await user.click(screen.getByRole("button", { name: "Цвет" }));
+    await user.keyboard("Синий");
+    await user.click(screen.getByRole("button", { name: "Сохранить" }));
+    await screen.findByRole("heading", { level: 1, name: "Товары" }, SLOW);
+    expect(api.updateProduct).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: { id: saved.id },
+        body: expect.objectContaining({
+          attributes: [
+            { name: "Память", value: "256 ГБ" },
+            { name: "Цвет", value: "Синий" },
+          ],
+        }),
+      }),
+    );
   });
 
   it("фото нового товара ждут сохранения и загружаются сразу после него", async () => {

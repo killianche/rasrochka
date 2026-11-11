@@ -21,7 +21,7 @@ const PULSE_MIN = 0.55;
 
 export interface SkeletonProps {
   width: DimensionValue;
-  height: number;
+  height: DimensionValue;
   rounded?: number;
   style?: StyleProp<ViewStyle>;
   testID?: string;

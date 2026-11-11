@@ -2759,6 +2759,12 @@ export type ListCatalogData = {
     query?: {
         q?: string;
         section?: 'furniture' | 'phones' | 'electronics' | 'appliances';
+        store?: string;
+        priceFrom?: number;
+        priceTo?: number;
+        inStock?: 'true' | 'false';
+        zeroDown?: 'true' | 'false';
+        cashToo?: 'true' | 'false';
         sort?: 'new' | 'price_asc' | 'price_desc';
         cursor?: string;
         limit?: number;
@@ -2821,6 +2827,10 @@ export type ListCatalogResponses = {
             title: string;
             priceKop: number;
             photoUrl: string | null;
+            photoUrls: Array<string>;
+            stockStatus: 'in_stock' | 'on_order';
+            installmentsAllowed: boolean;
+            storeId: string;
             storeName: string;
             installment: {
                 monthlyKop: number;
@@ -2833,6 +2843,164 @@ export type ListCatalogResponses = {
 };
 
 export type ListCatalogResponse = ListCatalogResponses[keyof ListCatalogResponses];
+
+export type GetCatalogFacetsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        q?: string;
+        section?: 'furniture' | 'phones' | 'electronics' | 'appliances';
+        store?: string;
+        priceFrom?: number;
+        priceTo?: number;
+        inStock?: 'true' | 'false';
+        zeroDown?: 'true' | 'false';
+        cashToo?: 'true' | 'false';
+    };
+    url: '/v1/buyer/catalog/facets';
+};
+
+export type GetCatalogFacetsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetCatalogFacetsError = GetCatalogFacetsErrors[keyof GetCatalogFacetsErrors];
+
+export type GetCatalogFacetsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        total: number;
+        price: {
+            minKop: number;
+            maxKop: number;
+        } | null;
+        stores: Array<{
+            id: string;
+            name: string;
+            count: number;
+        }>;
+        sections: Array<{
+            section: 'furniture' | 'phones' | 'electronics' | 'appliances';
+            count: number;
+        }>;
+    };
+};
+
+export type GetCatalogFacetsResponse = GetCatalogFacetsResponses[keyof GetCatalogFacetsResponses];
+
+export type GetCatalogStoreData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/buyer/catalog/stores/{id}';
+};
+
+export type GetCatalogStoreErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetCatalogStoreError = GetCatalogStoreErrors[keyof GetCatalogStoreErrors];
+
+export type GetCatalogStoreResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        name: string;
+        description: string | null;
+        address: string | null;
+        phone: string | null;
+        whatsapp: string | null;
+        hours: string | null;
+        since: string;
+        productsCount: number;
+    };
+};
+
+export type GetCatalogStoreResponse = GetCatalogStoreResponses[keyof GetCatalogStoreResponses];
 
 export type GetCatalogProductData = {
     body?: never;
@@ -2904,11 +3072,25 @@ export type GetCatalogProductResponses = {
             termMonths: number;
             downKop: number;
         } | null;
+        plans: Array<{
+            termMonths: number;
+            monthlyKop: number;
+            lastKop: number;
+            downKop: number;
+            totalKop: number;
+        }>;
+        section: 'furniture' | 'phones' | 'electronics' | 'appliances' | null;
+        attributes: Array<{
+            name: string;
+            value: string;
+        }>;
         photos: Array<{
             url: string;
             thumbUrl: string;
         }>;
         store: {
+            id: string;
+            productsCount: number;
             name: string;
             address: string | null;
             phone: string | null;
@@ -12874,6 +13056,10 @@ export type ListProductsResponses = {
             stockStatus: 'in_stock' | 'on_order' | 'out';
             status: 'active' | 'hidden';
             installmentEnabled: boolean;
+            attributes: Array<{
+                name: string;
+                value: string;
+            }>;
             archived: boolean;
             photos: Array<{
                 fileId: string;
@@ -12909,6 +13095,10 @@ export type CreateProductData = {
          */
         status?: 'active' | 'hidden';
         installmentEnabled?: boolean;
+        attributes?: Array<{
+            name: string;
+            value: string;
+        }>;
     };
     path?: never;
     query?: never;
@@ -12984,6 +13174,10 @@ export type CreateProductResponses = {
         stockStatus: 'in_stock' | 'on_order' | 'out';
         status: 'active' | 'hidden';
         installmentEnabled: boolean;
+        attributes: Array<{
+            name: string;
+            value: string;
+        }>;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13066,6 +13260,10 @@ export type GetProductResponses = {
         stockStatus: 'in_stock' | 'on_order' | 'out';
         status: 'active' | 'hidden';
         installmentEnabled: boolean;
+        attributes: Array<{
+            name: string;
+            value: string;
+        }>;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13099,6 +13297,10 @@ export type UpdateProductData = {
          */
         status: 'active' | 'hidden';
         installmentEnabled: boolean;
+        attributes?: Array<{
+            name: string;
+            value: string;
+        }>;
     };
     path: {
         id: string;
@@ -13176,6 +13378,10 @@ export type UpdateProductResponses = {
         stockStatus: 'in_stock' | 'on_order' | 'out';
         status: 'active' | 'hidden';
         installmentEnabled: boolean;
+        attributes: Array<{
+            name: string;
+            value: string;
+        }>;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13258,6 +13464,10 @@ export type ArchiveProductResponses = {
         stockStatus: 'in_stock' | 'on_order' | 'out';
         status: 'active' | 'hidden';
         installmentEnabled: boolean;
+        attributes: Array<{
+            name: string;
+            value: string;
+        }>;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13340,6 +13550,10 @@ export type RestoreProductResponses = {
         stockStatus: 'in_stock' | 'on_order' | 'out';
         status: 'active' | 'hidden';
         installmentEnabled: boolean;
+        attributes: Array<{
+            name: string;
+            value: string;
+        }>;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13528,6 +13742,10 @@ export type AddProductPhotoResponses = {
         stockStatus: 'in_stock' | 'on_order' | 'out';
         status: 'active' | 'hidden';
         installmentEnabled: boolean;
+        attributes: Array<{
+            name: string;
+            value: string;
+        }>;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13611,6 +13829,10 @@ export type DeleteProductPhotoResponses = {
         stockStatus: 'in_stock' | 'on_order' | 'out';
         status: 'active' | 'hidden';
         installmentEnabled: boolean;
+        attributes: Array<{
+            name: string;
+            value: string;
+        }>;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13695,6 +13917,10 @@ export type OrderProductPhotosResponses = {
         stockStatus: 'in_stock' | 'on_order' | 'out';
         status: 'active' | 'hidden';
         installmentEnabled: boolean;
+        attributes: Array<{
+            name: string;
+            value: string;
+        }>;
         archived: boolean;
         photos: Array<{
             fileId: string;

@@ -37,6 +37,7 @@ const product = {
   stockStatus: "in_stock",
   status: "active",
   installmentEnabled: true,
+  attributes: [],
   archived: false,
   photos: [],
   tariffIds: [],

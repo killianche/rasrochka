@@ -82,6 +82,10 @@ export const PRODUCTS = {
   bulkDownMaxBp: 9_000,
   bulkUpMaxBp: 100_000,
   photosPerProduct: 10,
+  /** Характеристики товара (0053): строк, длина названия и значения. */
+  attributesMax: 30,
+  attributeNameMax: 40,
+  attributeValueMax: 120,
   /** «Снять телефоном»: ссылка живёт минут и принимает снимков (D-059). */
   photoLinkLifetimeMin: 15,
   photoLinkUploads: 10,
