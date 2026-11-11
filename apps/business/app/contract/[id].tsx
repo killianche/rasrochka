@@ -90,7 +90,13 @@ function heroFacts(c: Contract, today: string) {
   const next = c.schedule.find((r) => r.openKop > 0 && r.dueDate >= today) ?? null;
   let last: Contract["payments"][number] | null = null;
   for (const p of c.payments) {
-    if (p.status === "confirmed" && (!last || p.paidOn > last.paidOn)) last = p;
+    if (p.status !== "confirmed") continue;
+    // В один день с первым взносом последним считаем обычный платёж: взнос — всегда первый.
+    const later =
+      !last ||
+      p.paidOn > last.paidOn ||
+      (p.paidOn === last.paidOn && last.kind === "down_payment" && p.kind !== "down_payment");
+    if (later) last = p;
   }
   return { next, last };
 }
