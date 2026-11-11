@@ -12,6 +12,7 @@ const T = t.buyer.tabs;
 
 const TABS: readonly { name: string; title: string; icon: LucideIcon }[] = [
   { name: "index", title: T.installments, icon: icons.CreditCard },
+  { name: "catalog", title: T.catalog, icon: icons.ShoppingBag },
   { name: "payments", title: T.payments, icon: icons.CalendarDays },
   { name: "profile", title: T.profile, icon: icons.UserRound },
 ];

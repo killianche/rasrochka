@@ -42,6 +42,7 @@ import { markupShareBp } from "../contracts/pricing";
 import { NO_FACTS, scheduleFacts } from "../contracts/visual-rows";
 import { sqlState } from "../db/sql-state";
 import { DocumentUrls } from "../files/document-url";
+import type { SignedFileUrls } from "../files/signed-url";
 import type { FileStorage } from "../files/storage";
 import { clientContractNotFound, requireClient, requireIdentity } from "../http/client";
 import { ApiError, errorResponseSchema } from "../http/errors";
@@ -106,8 +107,18 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
   authenticate: onRequestHookHandler;
   config: Config;
   storage: FileStorage;
-}> = async (app, { authenticate, config, storage }) => {
+  /** Подписанные ссылки на фото товара (те же, что у кабинета). */
+  photos: SignedFileUrls;
+}> = async (app, { authenticate, config, storage, photos }) => {
   const urls = new DocumentUrls(config.JWT_SECRET);
+  /**
+   * Фото товара в строке договора: база отдаёт id файла (только своего
+   * договора — app_client_contract_row, 0050), покупателю — подписанная ссылка.
+   */
+  const withPhoto = ({ photoFileId, ...row }: Json) => ({
+    ...row,
+    photoUrl: typeof photoFileId === "string" ? photos.url(photoFileId) : null,
+  });
 
   await app.register(async (scope) => {
     const me = scope.withTypeProvider<ZodTypeProvider>();
@@ -196,7 +207,11 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
               const { rows } = await tx.execute<{ r: Json }>(
                 sql`select public.client_contracts() as r`,
               );
-              return utc(rows[0]?.r) as never;
+              const r = rows[0]?.r ?? {};
+              return utc({
+                ...r,
+                contracts: ((r.contracts as Json[] | undefined) ?? []).map(withPhoto),
+              }) as never;
             })
             .catch(rethrow),
       );
@@ -290,7 +305,7 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
               // Реквизиты магазина (store.payment) база ещё отдаёт — в ответ не идут.
               const { payment: _details, ...store } = (card.store as Json | undefined) ?? {};
               return utc({
-                ...card,
+                ...withPhoto(card),
                 store,
                 payments: accepted(card.payments),
                 schedule,

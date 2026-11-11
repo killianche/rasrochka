@@ -38,7 +38,6 @@ import {
   Money,
   NextDueCard,
   OverduePlate,
-  ProductArt,
   Screen,
   ScreenHeader,
   SectionTitle,
@@ -51,6 +50,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { contractsQuery, type MyContractRow, type MyContracts } from "@/api/queries";
 import { businessToday, day, rub } from "@/format";
+import { GoodsPicture } from "@/ui/goods-picture";
 import { Installment } from "@/ui/installment";
 import { useNobody } from "@/use-mine";
 
@@ -136,7 +136,7 @@ function Installments({ data }: { data: MyContracts }) {
         <Money kop={BigInt(awaiting.remainingKop)} variant="strong" />
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
-        <ProductArt title={awaiting.title} size="card" />
+        <GoodsPicture title={awaiting.title} photoUrl={awaiting.photoUrl} size="card" />
         <View style={{ flex: 1, gap: space.xxs / 2 }}>
           <AppText variant="bodyStrong">{awaiting.title ?? awaiting.number}</AppText>
           <AppText variant="small" tone="mute">

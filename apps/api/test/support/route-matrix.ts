@@ -58,8 +58,9 @@ export interface RouteRow {
   /** Запрос с чужими id в фильтрах (списки): ответ без чужих данных. */
   query?: Record<string, string>;
   /**
-   * Что маршрут показывает чужому магазину сознательно (по решению): эти
-   * строки из MARKERS в его ответе — не утечка. С причиной в note.
+   * Что маршрут показывает чужому магазину (или чужому покупателю — витрина)
+   * сознательно (по решению): эти строки из MARKERS в его ответе — не утечка.
+   * «@productA» — id чужого объекта. С причиной в note.
    */
   shows?: string[];
   /** Маршрут покупателя без подтверждения личности (D-079): сам вход в проверку. */
@@ -186,6 +187,19 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     body: { documentSha256: "0".repeat(64) },
   },
   "POST /v1/me/contracts/{id}/payoff-certificate": { guard: "client", params: { id: "contractA" } },
+  // Витрина площадки (фаза 3, 0050): товары всех работающих магазинов видны
+  // любому покупателю — и без подтверждённой личности (витрина не о нём).
+  "GET /v1/buyer/catalog": {
+    guard: "client",
+    beforeIdentity: true,
+    shows: ["Смартфон", "Электроника Назрань", "@productA", "@fileA"],
+    note: "витрина: название, цена, малое фото (подписанная ссылка) и название магазина — публичны",
+  },
+  "GET /v1/buyer/catalog/{id}": {
+    guard: "client",
+    beforeIdentity: true,
+    note: "товар витрины по id; чужой магазин здесь — не чужой: витрина общая; служебных полей нет",
+  },
   "POST /v1/me/contracts/{id}/dispute": {
     guard: "client",
     params: { id: "contractA" },

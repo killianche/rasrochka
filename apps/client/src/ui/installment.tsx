@@ -1,12 +1,13 @@
 // Рассрочка из списка API — в общей карточке InstallmentCard (ui-native):
 // одна на «Мои рассрочки» и «Закрытые». Суммы и счётчики — из API (выводимые
-// поля договора), срок — dueState (packages/rules). Фото товара API покупателю
-// пока не отдаёт — карточка рисует объёмную картинку вида товара по названию.
+// поля договора), срок — dueState (packages/rules). Фото главного товара — из
+// API (photoUrl, 11.11.2026); нет фото — объёмная картинка вида товара.
 import { CLIENT, dueState } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { InstallmentCard, StatusText } from "@rasrochka/ui-native";
 import type { MyContractRow } from "@/api/queries";
 import { day } from "@/format";
+import { photoSource } from "@/photo";
 
 const CLOSED: readonly string[] = CLIENT.closedStatuses;
 
@@ -36,6 +37,7 @@ export function Installment({
     <InstallmentCard
       title={c.title ?? c.number}
       store={c.store.name}
+      photo={photoSource(c.photoUrl)}
       {...(active
         ? {}
         : {

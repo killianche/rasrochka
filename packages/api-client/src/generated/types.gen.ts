@@ -2049,6 +2049,7 @@ export type ListMyContractsResponses = {
                 name: string;
             };
             title: string | null;
+            photoUrl: string | null;
             itemsCount: number;
             installmentsTotalKop: number;
             paidKop: number;
@@ -2229,6 +2230,7 @@ export type GetMyContractResponses = {
             phone: string | null;
         };
         title: string | null;
+        photoUrl: string | null;
         itemsCount: number;
         installmentsTotalKop: number;
         paidKop: number;
@@ -2749,6 +2751,172 @@ export type ListMyPaymentsResponses = {
 };
 
 export type ListMyPaymentsResponse = ListMyPaymentsResponses[keyof ListMyPaymentsResponses];
+
+export type ListCatalogData = {
+    body?: never;
+    path?: never;
+    query?: {
+        q?: string;
+        section?: 'furniture' | 'phones' | 'electronics' | 'appliances';
+        sort?: 'new' | 'price_asc' | 'price_desc';
+        cursor?: string;
+        limit?: number;
+    };
+    url: '/v1/buyer/catalog';
+};
+
+export type ListCatalogErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListCatalogError = ListCatalogErrors[keyof ListCatalogErrors];
+
+export type ListCatalogResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: string;
+            title: string;
+            priceKop: number;
+            photoUrl: string | null;
+            storeName: string;
+            installment: {
+                monthlyKop: number;
+                termMonths: number;
+                downKop: number;
+            } | null;
+        }>;
+        nextCursor: string | null;
+    };
+};
+
+export type ListCatalogResponse = ListCatalogResponses[keyof ListCatalogResponses];
+
+export type GetCatalogProductData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/buyer/catalog/{id}';
+};
+
+export type GetCatalogProductErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetCatalogProductError = GetCatalogProductErrors[keyof GetCatalogProductErrors];
+
+export type GetCatalogProductResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        title: string;
+        description: string | null;
+        priceKop: number;
+        stockStatus: 'in_stock' | 'on_order';
+        installmentsAllowed: boolean;
+        installment: {
+            monthlyKop: number;
+            termMonths: number;
+            downKop: number;
+        } | null;
+        photos: Array<{
+            url: string;
+            thumbUrl: string;
+        }>;
+        store: {
+            name: string;
+            address: string | null;
+            phone: string | null;
+            hours: string | null;
+        };
+    };
+};
+
+export type GetCatalogProductResponse = GetCatalogProductResponses[keyof GetCatalogProductResponses];
 
 export type ListStaffData = {
     body?: never;

@@ -612,9 +612,11 @@ describe("матрица изоляции", () => {
       const params = Object.fromEntries(
         Object.entries(row.params ?? {}).map(([k, f]) => [k, foreign[f]]),
       );
+      // Витрина показывает товары всех магазинов сознательно (shows, с причиной в note).
+      const shown = (row.shows ?? []).map((s) => String(resolve(s)));
       for (const name of ["buyerB", "guarantorA", "nobody"]) {
         const res = await call(byName(name), key, { params, body: resolve(row.body ?? {}) });
-        const leaked = leaks(res.body);
+        const leaked = leaks(res.body).filter((m) => !shown.includes(m));
         // По чужому id: без подтверждённой личности — 403 до любого чтения,
         // с ней — 404. Списки (без id) — только своё: без чужих данных.
         const want = row.params === undefined ? null : byName(name).verified ? [404] : [403, 404];

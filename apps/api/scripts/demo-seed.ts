@@ -1694,6 +1694,13 @@ try {
   for (const orgId of [electro, furniture, big]) {
     await call("POST", `/admin/orgs/${orgId}/review`, { action: "approve" }, adminToken);
   }
+  // Витрина в приложении покупателя (фаза 3): товары с фото трёх проверенных
+  // магазинов уже есть; часы работы — в карточке магазина у товара. Поля в
+  // кабинете ещё нет — пишем SQL, как сотрудников.
+  await db.query(`update orgs set hours = $2::jsonb where id = any($1::uuid[])`, [
+    [electro, furniture, big],
+    JSON.stringify("Пн–Сб 9:00–19:00"),
+  ]);
   console.log(
     `== админ ${PEOPLE.admin.phone}; проверены: Электроника Назрань, Мебель Магас; на проверке — ${home ? "Дом и уют Карабулак" : ""}`,
   );

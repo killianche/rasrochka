@@ -3,6 +3,7 @@
 export * from "./account";
 export * from "./admin";
 export * from "./auth";
+export * from "./catalog";
 export * from "./client";
 export * from "./client-mark";
 export * from "./clients";

@@ -9,6 +9,7 @@ export * from "./delinquency";
 export * from "./icons";
 export * from "./limits";
 export * from "./live";
+export * from "./marketplace";
 export * from "./offline";
 export * from "./operations";
 export * from "./org-status";

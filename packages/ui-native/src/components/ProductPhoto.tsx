@@ -18,13 +18,15 @@ export interface ProductPhotoProps {
   source?: ImageSource | number | null;
   /** Название товара: без фото по нему выбирается объёмная картинка. */
   title?: string | null;
-  size?: "row" | "header";
+  /** row 48, header 64, hero 88 — как картинка вида товара в шапке договора. */
+  size?: "row" | "header" | "hero";
   style?: StyleProp<ViewStyle>;
 }
 
 export function ProductPhoto({ source, title, size: kind = "row", style }: ProductPhotoProps) {
   const { colors } = useTheme();
-  const side = kind === "header" ? size.photoLarge : size.photo;
+  const side = kind === "hero" ? size.productArt : kind === "header" ? size.photoLarge : size.photo;
+  const corner = kind === "hero" ? radius.xl : radius.md;
   return (
     <View
       aria-hidden
@@ -32,7 +34,7 @@ export function ProductPhoto({ source, title, size: kind = "row", style }: Produ
         {
           width: side,
           height: side,
-          borderRadius: radius.md,
+          borderRadius: corner,
           borderCurve: "continuous",
           overflow: "hidden",
           backgroundColor: colors.thumb,
@@ -63,7 +65,7 @@ export function ProductPhoto({ source, title, size: kind = "row", style }: Produ
           StyleSheet.absoluteFill,
           {
             pointerEvents: "none",
-            borderRadius: radius.md,
+            borderRadius: corner,
             borderCurve: "continuous",
             borderWidth: size.hairline,
             borderColor: colors.photoEdge,

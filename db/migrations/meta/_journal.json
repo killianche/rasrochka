@@ -351,6 +351,13 @@
       "when": 1794501674593,
       "tag": "0049_passport_search",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1794501774593,
+      "tag": "0050_buyer_catalog",
+      "breakpoints": true
     }
   ]
 }

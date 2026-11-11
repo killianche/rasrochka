@@ -41,6 +41,7 @@ import { accountRoutes } from "./routes/account";
 import { adminRoutes } from "./routes/admin";
 import { authRoutes } from "./routes/auth";
 import { buyerRoutes } from "./routes/buyer";
+import { catalogRoutes } from "./routes/catalog";
 import { clientDocumentRoutes } from "./routes/client-documents";
 import { clientRoutes } from "./routes/clients";
 import { contractRoutes } from "./routes/contracts";
@@ -175,7 +176,13 @@ export function buildApp({
       await v1.register(meRoutes, { authenticate: requireAuth });
       await v1.register(accountRoutes, { authenticate: requireAuth, db, config, provider });
       await v1.register(legalRoutes, { authenticate: requireAuth });
-      await v1.register(buyerRoutes, { authenticate: requireAuth, config, storage: files });
+      await v1.register(buyerRoutes, {
+        authenticate: requireAuth,
+        config,
+        storage: files,
+        photos: urls,
+      });
+      await v1.register(catalogRoutes, { authenticate: requireAuth, urls });
       await v1.register(staffRoutes, { authenticate: requireAuth });
       await v1.register(orgRoutes, { authenticate: requireAuth });
       await v1.register(personRoutes, { authenticate: requireAuth });
