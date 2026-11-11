@@ -1,0 +1,43 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex">
+<title>Меню · А · Живой список</title><link rel="stylesheet" href="base.css">
+<style>
+.search{display:flex;align-items:center;gap:10px;height:44px;border-radius:14px;background:#F0F1F3;padding:0 14px;color:#7F8A96;font-size:16px;margin-bottom:22px}
+.search .ico{width:20px;height:20px}
+.cap{font-size:13px;font-weight:600;color:#7F8A96;text-transform:uppercase;letter-spacing:.04em;padding:0 6px 8px}
+.group{background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(16,28,40,.04),0 10px 28px -14px rgba(16,28,40,.18);margin-bottom:22px;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:62px;position:relative}
+.row+.row:before{content:"";position:absolute;left:66px;right:0;top:0;height:1px;background:#EEEFF1}
+.sq{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.sq .ico{width:21px;height:21px}
+.t{flex:1;min-width:0}
+.t b{display:block;font-size:17px;font-weight:600}
+.t small{display:block;font-size:13px;color:#566270;margin-top:1px}
+.v{font-size:15px;font-weight:600;color:#1B2128}
+.v.alert{color:#B3261E}
+.ch{color:#B8BEC6}.ch .ico{width:18px;height:18px}
+.c1{background:linear-gradient(160deg,#2A8AD0,#0F5A88)}.c2{background:linear-gradient(160deg,#4AA8E8,#1570A8)}
+.c3{background:linear-gradient(160deg,#1E9BA8,#0E6E7A)}.c4{background:linear-gradient(160deg,#6A7BE0,#3D4FB8)}
+.c5{background:linear-gradient(160deg,#8C9AAB,#566270)}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:#E5484D;color:#fff;font-size:13px;font-weight:700}
+.me{display:flex;align-items:center;gap:12px;padding:6px}
+.av{width:40px;height:40px;border-radius:50%;background:#DCEBF7;color:#0F5A88;display:grid;place-items:center;font-weight:700}
+</style>
+<div class="phone">
+ <div class="top"><h1>Все разделы</h1><span class="x" data-i="x"></span></div>
+ <div class="search"><span data-i="search"></span>Клиент, договор или товар</div>
+ <p class="cap">Каждый день</p>
+ <div class="group">
+  <div class="row"><span class="sq c1" data-i="today"></span><div class="t"><b>Сегодня</b><small>12 платежей ждём</small></div><span class="v num">84 300 ₽</span><span class="ch" data-i="chev"></span></div>
+  <div class="row"><span class="sq c2" data-i="contracts"></span><div class="t"><b>Рассрочки</b><small>148 открытых</small></div><span class="pill num">3</span><span class="ch" data-i="chev"></span></div>
+  <div class="row"><span class="sq c3" data-i="cash"></span><div class="t"><b>Касса</b><small>Принято сегодня</small></div><span class="v num">41 500 ₽</span><span class="ch" data-i="chev"></span></div>
+  <div class="row"><span class="sq c4" data-i="calculator"></span><div class="t"><b>Калькулятор</b><small>Посчитать для покупателя</small></div><span class="ch" data-i="chev"></span></div>
+ </div>
+ <p class="cap">Магазин</p>
+ <div class="group">
+  <div class="row"><span class="sq c2" data-i="clients"></span><div class="t"><b>Клиенты</b></div><span class="v mute num">96</span><span class="ch" data-i="chev"></span></div>
+  <div class="row"><span class="sq c3" data-i="products"></span><div class="t"><b>Товары</b></div><span class="v mute num">214</span><span class="ch" data-i="chev"></span></div>
+  <div class="row"><span class="sq c4" data-i="tariffs"></span><div class="t"><b>Условия рассрочки</b></div><span class="v mute num">3</span><span class="ch" data-i="chev"></span></div>
+  <div class="row"><span class="sq c5" data-i="staff"></span><div class="t"><b>Сотрудники</b></div><span class="v mute num">4</span><span class="ch" data-i="chev"></span></div>
+ </div>
+ <div class="me"><span class="av">ИМ</span><div class="t"><b style="font-size:16px">Ислам Мальсагов</b><small>Владелец · Электроника Назрань</small></div></div>
+</div><script src="icons.js"></script></html>

@@ -1,0 +1,12 @@
+@font-face{font-family:Inter;src:url(img/inter-cyr.woff2) format("woff2");font-weight:100 900;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Inter;src:url(img/inter-lat.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;color:#1B2128;background:#FBFBFB;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+.phone{width:390px;min-height:844px;margin:0 auto;padding:16px 16px 40px;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 16px}
+.top h1{font-size:28px;font-weight:700;letter-spacing:-.03em}
+.x{width:36px;height:36px;border-radius:50%;background:#F2F2F3;display:grid;place-items:center}
+.x svg{width:18px;height:18px;stroke:#566270;stroke-width:2.2;fill:none;stroke-linecap:round}
+.ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mute{color:#566270}
+.num{font-variant-numeric:tabular-nums}
