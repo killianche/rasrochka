@@ -44,6 +44,9 @@
   --spacing-editor-side-min: 320px;
   --spacing-editor-side-max: 380px;
   --spacing-photo-tile: 148px;
+  /* Карточка товара в сетке (11.11.2026): самая узкая колонка на ПК — в rem,
+     растёт с крупным шрифтом; при 1216 px — 5 колонок, при ~700 — 3. */
+  --spacing-product-card: 13rem;
   /* Лист «Все разделы»: самая узкая колонка разделов и быстрых действий — в rem,
      растёт с крупным шрифтом, и сетка сама переходит с 4 (3) колонок на меньше. */
   --spacing-section-cell: 5rem;
@@ -474,6 +477,20 @@
 @utility row-rise {
   animation: rise var(--duration-rise) var(--ease) both;
   animation-delay: calc(var(--row, 0) * var(--duration-row-step));
+}
+
+/* Карточка товара (11.11.2026): на ПК при наведении — лёгкий подъём и тень
+   выше. Только у устройств с наведением; движение — по токенам нажатия. */
+@utility lift {
+  transition:
+    transform var(--duration-press) var(--ease),
+    box-shadow var(--duration-press) var(--ease);
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(calc(var(--space-xxs) * -1));
+      box-shadow: var(--shadow-raised);
+    }
+  }
 }
 
 /* Кольцо оплаты вокруг аватара: дуга дорисовывается от 0 до своей длины (--arc). */

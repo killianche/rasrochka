@@ -28,6 +28,9 @@ export const EMPTY_PRODUCT: ProductDraft = {
   installmentEnabled: true,
 };
 
+/** Черновик нового товара на этом компьютере — свой у каждого магазина. */
+export const draftKey = (orgId: string) => `rasrochka:product-draft:${orgId}`;
+
 export type ProductErrors = Partial<Record<keyof ProductDraft | "_general", string>>;
 
 /** Невидимые символы (вставка из Word, Excel) человек не видит — убираем. */

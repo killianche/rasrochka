@@ -49,17 +49,86 @@ describe("товары", () => {
     vi.mocked(api.listTariffs).mockReturnValue(sdkOk({ items: [tariff] }));
   });
 
-  it("пусто → «Добавить товар» → калькулятор по условиям → сохранить → в списке «от X ₽»", async () => {
+  it("пусто → «Добавить товар» → быстрое окно: фото, название, цена → карточка «от X ₽/мес»", async () => {
     vi.mocked(api.listProducts)
       .mockReturnValueOnce(page([]))
       .mockReturnValue(page([product()]));
     vi.mocked(api.createProduct).mockReturnValue(sdkOk(product(), 201));
+    vi.mocked(api.addProductPhoto).mockReturnValue(sdkOk(product(), 201));
     const { user } = renderApp("/products");
     expect(
       await screen.findByRole("heading", { name: "Товаров пока нет" }, SLOW),
     ).toBeInTheDocument();
-    await user.click(screen.getAllByRole("link", { name: "Добавить товар" })[0] as HTMLElement);
+    await user.click(screen.getByRole("button", { name: "Добавить товар" }));
 
+    const dialog = await screen.findByRole("dialog", { name: "Новый товар" }, SLOW);
+    await user.upload(
+      within(dialog).getByLabelText(/Добавить фото/),
+      new File(["x"], "a55.jpg", { type: "image/jpeg" }),
+    );
+    expect(await within(dialog).findByAltText("Фото 1")).toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText("Название"), "Samsung Galaxy A55");
+    await user.type(within(dialog).getByLabelText("Цена при оплате сразу, ₽"), "45990");
+    // Под ценой сразу платёж по условиям магазина, как в полной форме.
+    expect(within(dialog).getByText(rub("от 4 000 ₽ в месяц, 12 месяцев"))).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Сохранить" }));
+
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), SLOW);
+    expect(api.createProduct).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          title: "Samsung Galaxy A55",
+          priceKop: 4_599_000,
+          sku: null,
+          status: "active",
+          installmentEnabled: true,
+        }),
+      }),
+    );
+    expect(api.addProductPhoto).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: { id: product().id },
+        body: { image: "aW1hZ2U=", thumb: "dGh1bWI=" },
+      }),
+    );
+    expect(await screen.findByText("Добавили «Samsung Galaxy A55»", {}, SLOW)).toBeInTheDocument();
+    // Карточка: крупно платёж, рядом срок, взнос и наценка того же варианта (D-054).
+    const grid = screen.getByRole("list", { name: "Товары" });
+    expect(within(grid).getByText(rub("от 4 000 ₽/мес"))).toBeInTheDocument();
+    expect(
+      within(grid).getByText(rub("12 мес. · взнос 9 198 ₽ · наценка 11 038 ₽")),
+    ).toBeInTheDocument();
+    // Первая карточка сетки — «Добавить товар».
+    expect(within(grid).getByRole("button", { name: "Добавить товар" })).toBeInTheDocument();
+  });
+
+  it("быстрое окно: «Сохранить и добавить ещё» — окно пустое для следующего; пустое — ошибки", async () => {
+    vi.mocked(api.listProducts).mockReturnValue(page([product()]));
+    vi.mocked(api.createProduct).mockReturnValue(sdkOk(product({ title: "Чайник" }), 201));
+    const { user } = renderApp("/products");
+    await user.click(await screen.findByRole("button", { name: "Добавить товар" }, SLOW));
+    const dialog = await screen.findByRole("dialog", { name: "Новый товар" }, SLOW);
+    await user.click(within(dialog).getByRole("button", { name: "Сохранить" }));
+    expect(within(dialog).getByLabelText("Название")).toHaveAttribute("aria-invalid", "true");
+    expect(within(dialog).getByLabelText("Цена при оплате сразу, ₽")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    expect(api.createProduct).not.toHaveBeenCalled();
+
+    await user.type(within(dialog).getByLabelText("Название"), "Чайник");
+    await user.type(within(dialog).getByLabelText("Цена при оплате сразу, ₽"), "2990");
+    await user.click(within(dialog).getByRole("button", { name: "Сохранить и добавить ещё" }));
+    expect(await within(dialog).findByText("Добавили «Чайник»", {}, SLOW)).toBeInTheDocument();
+    expect(within(dialog).getByLabelText("Название")).toHaveValue("");
+    expect(within(dialog).getByLabelText("Цена при оплате сразу, ₽")).toHaveValue("");
+    expect(api.createProduct).toHaveBeenCalledTimes(1);
+  });
+
+  it("полная форма: калькулятор по условиям → сохранить → в списке", async () => {
+    vi.mocked(api.listProducts).mockReturnValue(page([product()]));
+    vi.mocked(api.createProduct).mockReturnValue(sdkOk(product(), 201));
+    const { user } = renderApp("/products/new");
     await user.type(await screen.findByLabelText("Название", {}, SLOW), "Samsung Galaxy A55");
     await user.type(screen.getByLabelText("Цена при оплате сразу, ₽"), "45990");
     const calc = screen.getByRole("complementary", { name: "Платёж в месяц" });
@@ -80,6 +149,12 @@ describe("товары", () => {
         }),
       }),
     );
+  });
+
+  it("вид «Список» запоминается: строки с «от X ₽ в месяц · 12 мес.», взносом и наценкой", async () => {
+    vi.mocked(api.listProducts).mockReturnValue(page([product()]));
+    const first = renderApp("/products");
+    await first.user.click(await screen.findByLabelText("Список", {}, SLOW));
     // Широкий экран — колонка, узкий — строка под товаром: в разметке обе.
     expect(
       (await screen.findAllByText(rub("от 4 000 ₽ в месяц · 12 мес."), {}, SLOW))[0],
@@ -87,6 +162,50 @@ describe("товары", () => {
     expect(
       screen.getAllByText(rub("взнос 9 198 ₽, наценка 11 038 ₽"), { exact: false })[0],
     ).toBeInTheDocument();
+    expect(screen.getByLabelText("Выбрать все загруженные (1)")).toBeInTheDocument();
+    first.unmount();
+
+    renderApp("/products");
+    expect(await screen.findByLabelText("Список", {}, SLOW)).toBeChecked();
+    expect(screen.queryByText(rub("от 4 000 ₽/мес"))).toBeNull();
+    expect(
+      (await screen.findAllByText(rub("от 4 000 ₽ в месяц · 12 мес."), {}, SLOW))[0],
+    ).toBeInTheDocument();
+  });
+
+  it("карточки: «Выбрать» — нажатие на карточку выбирает, «Готово» снимает выбор", async () => {
+    const a = product();
+    const b = product({ id: "0190a000-0000-7000-8000-0000000000e2", title: "Холодильник Atlant" });
+    vi.mocked(api.listProducts).mockReturnValue(page([a, b]));
+    const { user, router } = renderApp("/products");
+    await user.click(await screen.findByRole("button", { name: "Выбрать" }, SLOW));
+    await user.click(screen.getByText("Холодильник Atlant"));
+    // Карточка не открылась — выбралась.
+    expect(router.state.location.pathname).toBe("/products");
+    expect(screen.getByLabelText("Выбрать «Холодильник Atlant»")).toBeChecked();
+    expect(screen.getByText("Выбрано: 1")).toBeInTheDocument();
+    await user.click(screen.getByLabelText("Выбрать все загруженные (2)"));
+    expect(screen.getByText("Выбрано: 2")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Готово" }));
+    expect(screen.queryByText(/Выбрано/)).toBeNull();
+    // Вне режима выбора нажатие открывает товар.
+    vi.mocked(api.getProduct).mockReturnValue(sdkOk(b));
+    await user.click(screen.getByRole("link", { name: "Холодильник Atlant" }));
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/products/${b.id}`));
+  });
+
+  it("«Загрузить» — одно меню: Excel, фото папкой, выгрузка, образец", async () => {
+    vi.mocked(api.listProducts).mockReturnValue(page([product()]));
+    const { user } = renderApp("/products");
+    await user.click(await screen.findByRole("button", { name: "Загрузить" }, SLOW));
+    for (const name of [
+      "Загрузить из Excel",
+      "Фото папкой или архивом",
+      "Выгрузить товары в Excel",
+      "Скачать образец Excel",
+    ]) {
+      expect(await screen.findByRole("menuitem", { name })).toBeInTheDocument();
+    }
   });
 
   it("пустые название и цена — ошибки у полей и фокус, запроса нет", async () => {
@@ -353,7 +472,9 @@ describe("товары", () => {
     vi.mocked(api.listProducts)
       .mockReturnValueOnce(sdkOk({ items: many, nextCursor: "next" }))
       .mockReturnValue(sdkOffline());
-    renderApp("/products");
+    const { user } = renderApp("/products");
+    // В браузере сетка подгружает сама у конца; без IntersectionObserver — по кнопке.
+    await user.click(await screen.findByRole("button", { name: "Показать ещё" }, SLOW));
     expect(
       await screen.findByText("Не все товары загрузились.", { exact: false }, SLOW),
     ).toBeInTheDocument();
@@ -394,8 +515,15 @@ describe("товары", () => {
     vi.mocked(api.listProducts).mockReturnValue(page([product()]));
     renderApp("/products");
     expect(await screen.findByText("Samsung Galaxy A55", {}, SLOW)).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Добавить товар" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Добавить товар" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Загрузить" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Выбрать" })).toBeNull();
     expect(screen.queryByLabelText("Выбрать «Samsung Galaxy A55»")).toBeNull();
+    // Нет фото — заглушка без призыва: добавить фото кассир не может.
+    expect(
+      within(screen.getByRole("list", { name: "Товары" })).getByText("Без фото"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Добавить фото")).toBeNull();
   });
 
   it("кассир открывает карточку только для просмотра", async () => {

@@ -45,6 +45,7 @@ import { PhoneQrButton } from "./phone-qr";
 import { PhotoError, type ResizedPhoto, resizePhoto } from "./photos";
 import {
   draftFromDto,
+  draftKey,
   EMPTY_PRODUCT,
   type ProductDraft,
   type ProductErrors,
@@ -75,8 +76,6 @@ export function ProductEditorPage({ id }: { id?: string }) {
 }
 
 // ------------------------------------------------------------------ черновик
-
-const draftKey = (orgId: string) => `rasrochka:product-draft:${orgId}`;
 
 function readDraft(key: string): ProductDraft | null {
   try {

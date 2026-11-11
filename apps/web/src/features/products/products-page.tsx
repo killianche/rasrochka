@@ -1,18 +1,26 @@
-// «Товары» (этап 2 плана каталога, раскадровка prototype/catalog/products):
+// «Товары» (этап 2 плана каталога; 11.11.2026 — карточки, как витрина Ozon):
 // поиск (в фокусе сразу; точный артикул или штрихкод + Enter открывает товар —
-// так работает и сканер), простые фильтры, длинный список без тормозов
-// (рисуются только видимые строки), «от X ₽ в месяц» по условиям магазина,
-// правка цены прямо в строке с «Отменить», выбор нескольких → одно действие.
-// Одно главное действие — «Добавить товар». Кассир и наблюдатель — только
-// смотрят.
+// так работает и сканер), простые фильтры, «от X ₽/мес» по условиям магазина,
+// правка цены прямо на карточке или в строке с «Отменить», выбор нескольких →
+// одно действие. Вид — карточками (по умолчанию) или списком (рисуются только
+// видимые строки), выбор запоминается на этом компьютере. Первая карточка
+// сетки — «+ Добавить товар»: быстрое окно (фото, название, цена). Excel и
+// фото — в одном меню «Загрузить». Кассир и наблюдатель — только смотрят.
 import { formatRub, groupDigits } from "@rasrochka/core";
-import { goodsArt } from "@rasrochka/illustrations";
 import { MONEY } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
-import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type FormEvent,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useCan, useRoleCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
 import {
@@ -20,7 +28,6 @@ import {
   bulkUpdateProducts,
   downloadExport,
   downloadTemplate,
-  fileUrl,
   importsQueryOptions,
   invalidateProductCards,
   invalidateProducts,
@@ -32,7 +39,6 @@ import {
   type TariffDto,
   tariffsQueryOptions,
 } from "@/api/adapter";
-import { Illustration } from "@/components/illustration";
 import { Page } from "@/components/page";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
@@ -47,11 +53,25 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Checkbox, Input, Radio, SearchInput } from "@/components/ui/field";
-import { ChevronDown, Package, Plus, Search, X } from "@/components/ui/icons";
+import {
+  ChevronDown,
+  LayoutGrid,
+  LayoutList,
+  ListChecks,
+  Package,
+  Plus,
+  Search,
+  Upload,
+  X,
+} from "@/components/ui/icons";
+import { ProductCard, ProductLine } from "@/components/ui/product-tile";
+import { Segmented } from "@/components/ui/segmented";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
+import { cn } from "@/lib/utils";
 import { BulkPriceDialog } from "./bulk-price-dialog";
 import { type FromPayment, fromPayment } from "./from-payment";
 import { parsePrice, rubles } from "./product-form";
+import { QuickAddDialog } from "./quick-add-dialog";
 
 const FILTERS: Array<{ value: ProductFilter; label: string }> = [
   { value: "all", label: t.products.filter.all },
@@ -75,11 +95,35 @@ export const STOCK_OPTIONS: Array<{ value: ProductDto["stockStatus"]; label: str
   { value: "out", label: t.products.stock.out },
 ];
 
-const STOCK_BADGE: Record<ProductDto["stockStatus"], string | null> = {
-  in_stock: null,
-  on_order: t.products.stock.onOrder,
-  out: t.products.stock.out,
-};
+type View = "cards" | "list";
+/** Вид списка запоминается на этом компьютере. */
+const VIEW_KEY = "rasrochka:products-view";
+
+function readView(): View {
+  try {
+    return window.localStorage.getItem(VIEW_KEY) === "list" ? "list" : "cards";
+  } catch {
+    return "cards";
+  }
+}
+
+function useView(): [View, (next: View) => void] {
+  const [view, setView] = useState<View>(readView);
+  return [
+    view,
+    (next) => {
+      setView(next);
+      try {
+        window.localStorage.setItem(VIEW_KEY, next);
+      } catch {
+        // Хранилище недоступно (частный режим) — вид держится до ухода со страницы.
+      }
+    },
+  ];
+}
+
+/** Карточки появляются ступенькой; дальше двенадцатой — без задержки длиннее. */
+const STEP_MAX = 12;
 
 /** Оценка высоты строки; настоящая меряется (крупный шрифт, узкий экран). */
 const ROW_ESTIMATE = 80;
@@ -124,10 +168,14 @@ export function ProductsPage() {
   const canImport = useRoleCan("products.import");
   const canSetupTariffs = useRoleCan("tariffs.manage");
   const navigate = useNavigate();
+  const [view, setView] = useView();
   const [search, setSearch] = useState("");
   const q = useDebounced(search.trim(), 150);
   const [filter, setFilter] = useState<ProductFilter>("all");
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  /** Режим выбора на карточках: флажки видны всегда, нажатие на карточку выбирает. */
+  const [selecting, setSelecting] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [openWhenFound, setOpenWhenFound] = useState<string | null>(null);
   const list = useInfiniteQuery(productsQueryOptions(q, filter));
@@ -139,6 +187,7 @@ export function ProductsPage() {
       ? { state: "error" }
       : { state: "loading" };
   const noTariffs = tariffs.data !== undefined && !tariffs.data.some((tariff) => tariff.isActive);
+  const selectMode = canEdit && (selecting || selected.size > 0);
 
   // Выбор — только среди видимых: сменили поиск или фильтр — выбор сбрасывается.
   const scope = `${q}|${filter}`;
@@ -159,29 +208,32 @@ export function ProductsPage() {
 
   const first = list.data === undefined;
   const nothingAtAll = !first && items.length === 0 && q === "" && filter === "all";
+  const stopSelecting = () => {
+    setSelecting(false);
+    setSelected(new Set());
+  };
+  const more = {
+    hasMore: list.hasNextPage,
+    loadMore: () => void list.fetchNextPage(),
+    loadingMore: list.isFetchingNextPage,
+    loadMoreError: list.isFetchNextPageError ? list.error : null,
+  };
 
   return (
     <Page title={t.sections.products.title}>
       <div className="flex flex-col gap-lg">
         {/* Действия — строкой сверху, поиск — во всю ширину: поле не сжимается кнопками. */}
-        {canEdit ? (
-          <div className="flex flex-wrap gap-sm">
-            <Link to="/products/new" className={buttonVariants({ variant: "primary" })}>
+        <div className="flex flex-wrap items-center gap-sm">
+          {/* В карточках «Добавить товар» — первая карточка сетки; в списке — кнопка здесь. */}
+          {canEdit && view === "list" ? (
+            <Button onClick={() => setAdding(true)}>
               <Plus aria-hidden="true" />
               {t.products.addProduct}
-            </Link>
-            {/* На телефоне — в меню «Excel»: три кнопки строкой не помещаются и отодвигают список. */}
-            {canImport ? (
-              <Link
-                to="/products/import"
-                className={buttonVariants({ variant: "soft", className: "max-sm:hidden" })}
-              >
-                {t.products.importExcel}
-              </Link>
-            ) : null}
-            <MoreMenu />
-          </div>
-        ) : null}
+            </Button>
+          ) : null}
+          {canEdit ? <UploadMenu /> : null}
+          <ViewSwitch value={view} onChange={setView} />
+        </div>
         <SearchInput
           autoFocus
           aria-label={t.products.list.searchLabel}
@@ -196,7 +248,20 @@ export function ProductsPage() {
           }}
         />
         {canImport ? <LastImport /> : null}
-        <FilterChips value={filter} onChange={setFilter} />
+        <div className="flex flex-wrap items-center justify-between gap-sm">
+          <FilterChips value={filter} onChange={setFilter} />
+          {canEdit && view === "cards" && items.length > 0 ? (
+            <Button
+              variant={selectMode ? "soft" : "ghost"}
+              size="sm"
+              aria-pressed={selectMode}
+              onClick={() => (selectMode ? stopSelecting() : setSelecting(true))}
+            >
+              <ListChecks aria-hidden="true" />
+              {selectMode ? t.products.card.selectDone : t.products.card.select}
+            </Button>
+          ) : null}
+        </div>
         {noTariffs && items.length > 0 ? (
           <FormAlert tone="info">
             {t.products.list.noTariffs}{" "}
@@ -231,9 +296,7 @@ export function ProductsPage() {
             action={
               canEdit ? (
                 <div className="flex flex-wrap justify-center gap-sm">
-                  <Link to="/products/new" className={buttonVariants({ variant: "primary" })}>
-                    {t.products.addProduct}
-                  </Link>
+                  <Button onClick={() => setAdding(true)}>{t.products.addProduct}</Button>
                   {canImport ? (
                     <Link to="/products/import" className={buttonVariants({ variant: "soft" })}>
                       {t.products.importExcel}
@@ -269,17 +332,26 @@ export function ProductsPage() {
               <p>{t.products.list.notFound.text}</p>
             </StateCard>
           )
-        ) : (
+        ) : view === "list" ? (
           <ProductRows
             items={items}
             pricing={pricing}
             canEdit={canEdit}
             selected={selected}
             onSelected={setSelected}
-            hasMore={list.hasNextPage}
-            loadMore={() => void list.fetchNextPage()}
-            loadingMore={list.isFetchingNextPage}
-            loadMoreError={list.isFetchNextPageError ? list.error : null}
+            {...more}
+            onNotice={setNotice}
+          />
+        ) : (
+          <ProductGrid
+            items={items}
+            pricing={pricing}
+            canEdit={canEdit}
+            selectMode={selectMode}
+            selected={selected}
+            onSelected={setSelected}
+            onAdd={() => setAdding(true)}
+            {...more}
             onNotice={setNotice}
           />
         )}
@@ -289,48 +361,78 @@ export function ProductsPage() {
           ids={[...selected]}
           sample={items.find((p) => selected.has(p.id))}
           archived={filter === "archived"}
-          onClear={() => setSelected(new Set())}
+          onClear={stopSelecting}
           onDone={(next) => {
-            setSelected(new Set());
+            stopSelecting();
             setNotice(next);
           }}
         />
       ) : notice ? (
         <NoticeBar notice={notice} onNotice={setNotice} />
       ) : null}
+      {adding ? (
+        <QuickAddDialog
+          onClose={() => setAdding(false)}
+          onAdded={(product) => setNotice({ text: t.products.quickAdd.added(product.title) })}
+        />
+      ) : null}
     </Page>
   );
 }
 
-/** Реже нужное — в одном меню: выгрузка, фото папкой, образец Excel. */
-function MoreMenu() {
+/** Карточки или список — значок с подписью; на телефоне подпись только для диктора. */
+function ViewSwitch({ value, onChange }: { value: View; onChange: (view: View) => void }) {
+  const option = (key: View, Icon: typeof LayoutGrid, label: string) => ({
+    key,
+    label: (
+      <span className="flex items-center gap-xs">
+        <Icon className="size-icon-md" aria-hidden="true" />
+        <span className="max-sm:sr-only">{label}</span>
+      </span>
+    ),
+  });
+  return (
+    <Segmented
+      legend={t.products.view.legend}
+      value={value}
+      onChange={onChange}
+      className="ml-auto w-auto flex-nowrap"
+      options={[
+        option("cards", LayoutGrid, t.products.view.cards),
+        option("list", LayoutList, t.products.view.list),
+      ]}
+    />
+  );
+}
+
+/** Файлы — в одном меню «Загрузить»: Excel и фото папкой; ниже — выгрузка и образец. */
+function UploadMenu() {
   const navigate = useNavigate();
   const canImport = useRoleCan("products.import");
   const download = useMutation({ mutationFn: (run: () => Promise<void>) => run() });
   return (
-    <div className="flex flex-col items-end gap-xxs">
+    <div className="flex flex-col items-start gap-xxs">
       <Menu
         label={
           <>
-            <span className="sm:hidden">{t.products.more.excel}</span>
-            <span className="max-sm:hidden">{t.products.more.excelAndPhotos}</span>
+            <Upload aria-hidden="true" />
+            {t.products.more.upload}
           </>
         }
         disabled={download.isPending}
+        align="start"
       >
         {canImport ? (
-          <DropdownMenuItem
-            className="sm:hidden"
-            onSelect={() => void navigate({ to: "/products/import" })}
-          >
+          <DropdownMenuItem onSelect={() => void navigate({ to: "/products/import" })}>
             {t.products.importExcel}
           </DropdownMenuItem>
         ) : null}
-        <DropdownMenuItem onSelect={() => download.mutate(downloadExport)}>
-          {t.products.more.export}
-        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => void navigate({ to: "/products/photos" })}>
           {t.products.more.photos}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => download.mutate(downloadExport)}>
+          {t.products.more.export}
         </DropdownMenuItem>
         {canImport ? (
           <DropdownMenuItem onSelect={() => download.mutate(downloadTemplate)}>
@@ -475,7 +577,6 @@ function ProductRows({
     if (hasMore && !blocked && lastIndex >= items.length - 10) loadMoreRef.current();
   }, [hasMore, blocked, lastIndex, items.length]);
 
-  const allSelected = items.length > 0 && items.every((p) => selected.has(p.id));
   const toggle = (id: string) => {
     const next = new Set(selected);
     if (next.has(id)) next.delete(id);
@@ -485,16 +586,7 @@ function ProductRows({
 
   return (
     <div className="flex flex-col gap-sm">
-      {canEdit ? (
-        <label className="flex min-h-touch w-fit cursor-pointer items-center gap-md text-small text-mute">
-          <Checkbox
-            checked={allSelected}
-            onChange={() => onSelected(allSelected ? new Set() : new Set(items.map((p) => p.id)))}
-            className="size-icon-md accent-brand"
-          />
-          {t.products.list.selectAll(items.length)}
-        </label>
-      ) : null}
+      {canEdit ? <SelectAll items={items} selected={selected} onSelected={onSelected} /> : null}
       <ul
         ref={listRef}
         aria-label={t.products.list.label}
@@ -525,39 +617,315 @@ function ProductRows({
           );
         })}
       </ul>
-      {loadingMore ? <p className="text-small text-mute">{t.products.list.loadingMore}</p> : null}
-      {loadMoreError ? (
-        <div className="flex flex-wrap items-center gap-md">
-          <FormAlert>{t.products.list.loadMoreFailed(failureText(loadMoreError, 0))}</FormAlert>
-          <Button variant="soft" onClick={loadMore}>
-            {t.common.retry}
-          </Button>
-        </div>
-      ) : null}
+      <MoreState
+        hasMore={hasMore}
+        loadMore={loadMore}
+        loadingMore={loadingMore}
+        loadMoreError={loadMoreError}
+      />
     </div>
   );
+}
+
+/** Подгрузка у конца сетки (за экран до конца); после ошибки — только по «Повторить». */
+function useLoadNearEnd(
+  sentinel: React.RefObject<HTMLElement | null>,
+  {
+    hasMore,
+    blocked,
+    loadMore,
+    count,
+  }: {
+    hasMore: boolean;
+    blocked: boolean;
+    loadMore: () => void;
+    count: number;
+  },
+) {
+  const loadMoreRef = useRef(loadMore);
+  loadMoreRef.current = loadMore;
+  useEffect(() => {
+    const element = sentinel.current;
+    if (!element || !hasMore || blocked || typeof IntersectionObserver === "undefined") return;
+    // Пересоздаётся на каждой новой странице: конец всё ещё виден — грузим дальше.
+    void count;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) loadMoreRef.current();
+      },
+      { rootMargin: "100% 0%" },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [sentinel, hasMore, blocked, count]);
+}
+
+/**
+ * Сетка карточек: на телефоне 2 колонки, шире — сколько помещается (на ПК 3–5).
+ * Первая карточка — «+ Добавить товар». Карточки появляются ступенькой. Флажок
+ * выбора — при наведении или в режиме выбора; в режиме выбора нажатие на
+ * карточку выбирает её, а не открывает.
+ */
+function ProductGrid({
+  items,
+  pricing,
+  canEdit,
+  selectMode,
+  selected,
+  onSelected,
+  onAdd,
+  hasMore,
+  loadMore,
+  loadingMore,
+  loadMoreError,
+  onNotice,
+}: {
+  items: ProductDto[];
+  pricing: Pricing;
+  canEdit: boolean;
+  selectMode: boolean;
+  selected: Set<string>;
+  onSelected: (next: Set<string>) => void;
+  onAdd: () => void;
+  hasMore: boolean;
+  loadMore: () => void;
+  loadingMore: boolean;
+  loadMoreError: Error | null;
+  onNotice: (notice: Notice) => void;
+}) {
+  const sentinel = useRef<HTMLDivElement>(null);
+  useLoadNearEnd(sentinel, {
+    hasMore,
+    blocked: loadingMore || loadMoreError !== null,
+    loadMore,
+    count: items.length,
+  });
+  const toggle = (id: string) => {
+    const next = new Set(selected);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    onSelected(next);
+  };
+  return (
+    <div className="flex flex-col gap-md">
+      {selectMode ? <SelectAll items={items} selected={selected} onSelected={onSelected} /> : null}
+      <ul
+        aria-label={t.products.list.label}
+        className="grid grid-cols-2 gap-md sm:grid-cols-[repeat(auto-fill,minmax(var(--spacing-product-card),1fr))]"
+      >
+        {canEdit ? (
+          <li className="row-rise">
+            <AddTile onClick={onAdd} />
+          </li>
+        ) : null}
+        {items.map((product, index) => (
+          <li
+            key={product.id}
+            className="row-rise"
+            style={{ "--row": Math.min(index + 1, STEP_MAX) } as CSSProperties}
+          >
+            <GridCard
+              product={product}
+              pricing={pricing}
+              canEdit={canEdit}
+              selectMode={selectMode}
+              checked={selected.has(product.id)}
+              onCheck={() => toggle(product.id)}
+              onNotice={onNotice}
+            />
+          </li>
+        ))}
+      </ul>
+      <div ref={sentinel} />
+      <MoreState
+        hasMore={hasMore}
+        loadMore={loadMore}
+        loadingMore={loadingMore}
+        loadMoreError={loadMoreError}
+        button
+      />
+    </div>
+  );
+}
+
+/** Первая карточка сетки: большая цель «+ Добавить товар» — быстрое окно. */
+function AddTile({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={t.products.addProduct}
+      aria-describedby="products-add-hint"
+      className="lift flex size-full min-h-product-card cursor-pointer flex-col items-center justify-center gap-md rounded-lg border-2 border-dashed border-brand bg-brand-soft p-lg text-center text-brand-soft-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+    >
+      <span className="glyph-tile size-section-tile">
+        <Plus className="size-icon" aria-hidden="true" />
+      </span>
+      <span className="text-body-strong">{t.products.addProduct}</span>
+      <span id="products-add-hint" className="text-small">
+        {t.products.card.addHint}
+      </span>
+    </button>
+  );
+}
+
+/** «Выбрать все загруженные (N)» — над сеткой в режиме выбора и над списком. */
+function SelectAll({
+  items,
+  selected,
+  onSelected,
+}: {
+  items: ProductDto[];
+  selected: Set<string>;
+  onSelected: (next: Set<string>) => void;
+}) {
+  const allSelected = items.length > 0 && items.every((p) => selected.has(p.id));
+  return (
+    <label className="flex min-h-touch w-fit cursor-pointer items-center gap-md text-small text-mute">
+      <Checkbox
+        checked={allSelected}
+        onChange={() => onSelected(allSelected ? new Set() : new Set(items.map((p) => p.id)))}
+        className="size-icon-md accent-brand"
+      />
+      {t.products.list.selectAll(items.length)}
+    </label>
+  );
+}
+
+/** Под списком: «Загружаем ещё…», ошибка с «Повторить» или «Показать ещё». */
+function MoreState({
+  hasMore,
+  loadMore,
+  loadingMore,
+  loadMoreError,
+  button = false,
+}: {
+  hasMore: boolean;
+  loadMore: () => void;
+  loadingMore: boolean;
+  loadMoreError: Error | null;
+  /** Кнопка «Показать ещё» — если сама подгрузка не сработала (старый браузер). */
+  button?: boolean;
+}) {
+  if (loadingMore) return <p className="text-small text-mute">{t.products.list.loadingMore}</p>;
+  if (loadMoreError) {
+    return (
+      <div className="flex flex-wrap items-center gap-md">
+        <FormAlert>{t.products.list.loadMoreFailed(failureText(loadMoreError, 0))}</FormAlert>
+        <Button variant="soft" onClick={loadMore}>
+          {t.common.retry}
+        </Button>
+      </div>
+    );
+  }
+  if (button && hasMore) {
+    return (
+      <Button variant="soft" className="self-center" onClick={loadMore}>
+        {t.products.card.showMore}
+      </Button>
+    );
+  }
+  return null;
 }
 
 /** «От X ₽ в месяц» и рядом срок, взнос и наценка того же варианта (D-054). */
 function paymentLines(
   pricing: Pricing,
   product: ProductDto,
-): { main: string; detail: string | null; from: FromPayment | null } {
-  if (!product.installmentEnabled)
-    return { main: t.products.payment.cashOnly, detail: null, from: null };
-  if (pricing.state === "loading")
-    return { main: t.products.payment.counting, detail: null, from: null };
-  if (pricing.state === "error")
-    return { main: t.products.payment.tariffsFailed, detail: null, from: null };
+): {
+  main: string;
+  detail: string | null;
+  /** Карточка: крупно «от X ₽/мес», под ним срок, взнос и наценка. */
+  card: string;
+  terms: string | null;
+  from: FromPayment | null;
+} {
+  const none = (text: string) => ({
+    main: text,
+    detail: null,
+    card: text,
+    terms: null,
+    from: null,
+  });
+  if (!product.installmentEnabled) return none(t.products.payment.cashOnly);
+  if (pricing.state === "loading") return none(t.products.payment.counting);
+  if (pricing.state === "error") return none(t.products.payment.tariffsFailed);
   const from = fromPayment(pricing.tariffs, product.priceKop, product.tariffIds);
-  if (from === null) return { main: t.products.payment.noTariff, detail: null, from: null };
+  if (from === null) return none(t.products.payment.noTariff);
   const { regular, termMonths, down, markup } = from.quote;
   // Две короткие строки: платёж и срок, затем взнос и наценка (в карточке — все сроки).
   return {
     main: t.products.payment.main(formatRub(regular), termMonths),
     detail: t.products.payment.detail(formatRub(down), formatRub(markup)),
+    card: t.products.card.monthly(formatRub(regular)),
+    terms: t.products.card.terms(termMonths, formatRub(down), formatRub(markup)),
     from,
   };
+}
+
+/** Карточка сетки: общий вид (ProductCard) + выбор, ссылка и правка цены этой страницы. */
+function GridCard({
+  product,
+  pricing,
+  canEdit,
+  selectMode,
+  checked,
+  onCheck,
+  onNotice,
+}: {
+  product: ProductDto;
+  pricing: Pricing;
+  canEdit: boolean;
+  selectMode: boolean;
+  checked: boolean;
+  onCheck: () => void;
+  onNotice: (notice: Notice) => void;
+}) {
+  const payment = paymentLines(pricing, product);
+  const checkId = `product-select-${product.id}`;
+  return (
+    <ProductCard
+      product={product}
+      selected={checked}
+      canAddPhoto={canEdit}
+      main={(className) =>
+        selectMode ? (
+          // Режим выбора: вся карточка — подпись флажка.
+          <label htmlFor={checkId} className={cn(className, "cursor-pointer")}>
+            {product.title}
+          </label>
+        ) : (
+          <Link to="/products/$productId" params={{ productId: product.id }} className={className}>
+            {product.title}
+          </Link>
+        )
+      }
+      monthly={{ text: payment.card, strong: payment.from !== null }}
+      terms={payment.terms}
+      price={<PriceCell product={product} canEdit={canEdit} onNotice={onNotice} variant="card" />}
+      select={
+        canEdit ? (
+          <label
+            className={cn(
+              "grid size-touch cursor-pointer place-items-center rounded-full bg-surface shadow-raised transition-opacity duration-(--duration-press) ease-premium has-focus-visible:opacity-100 has-focus-visible:ring-2 has-focus-visible:ring-brand",
+              // Вне режима выбора флажок виден только при наведении (на ПК) и с клавиатуры.
+              selectMode || checked
+                ? "opacity-100"
+                : "pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100",
+            )}
+          >
+            <Checkbox
+              id={checkId}
+              aria-label={t.products.list.select(product.title)}
+              checked={checked}
+              onChange={onCheck}
+              className="size-icon-md accent-brand"
+            />
+          </label>
+        ) : undefined
+      }
+    />
+  );
 }
 
 function ProductRow({
@@ -576,9 +944,7 @@ function ProductRow({
   onNotice: (notice: Notice) => void;
 }) {
   const navigate = useNavigate();
-  const photo = product.photos[0];
   const payment = paymentLines(pricing, product);
-  const stock = STOCK_BADGE[product.stockStatus];
   return (
     <div className="flex min-h-product-row items-center gap-md px-lg py-sm">
       {canEdit ? (
@@ -596,35 +962,9 @@ function ProductRow({
             onClick={() =>
               void navigate({ to: "/products/$productId", params: { productId: product.id } })
             }
-            className="flex min-h-touch min-w-0 flex-1 cursor-pointer items-center gap-md rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="flex min-h-touch min-w-0 flex-1 cursor-pointer items-center rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            <span className="grid size-product-thumb shrink-0 place-items-center overflow-hidden rounded-md bg-surface-2">
-              {photo ? (
-                <img
-                  src={fileUrl(photo.thumbUrl)}
-                  alt=""
-                  width={48}
-                  height={48}
-                  loading="lazy"
-                  decoding="async"
-                  className="size-full object-cover"
-                />
-              ) : (
-                <Illustration name={goodsArt(product.title)} size="sm" className="scale-80" />
-              )}
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              {/* Две строки, а не одна: на телефоне «Наушники Ар…» не узнать. */}
-              <span className="line-clamp-2 text-body-strong">{product.title}</span>
-              <span className="flex min-w-0 items-center gap-x-sm overflow-hidden whitespace-nowrap text-small text-mute">
-                <span className="truncate tabular">
-                  {t.common.fields.skuShort} {product.sku}
-                </span>
-                {product.status === "hidden" ? <Badge>{t.products.list.hiddenBadge}</Badge> : null}
-                {product.archived ? <Badge>{t.products.list.archivedBadge}</Badge> : null}
-                {stock ? <Badge>{stock}</Badge> : null}
-              </span>
-            </span>
+            <ProductLine product={product} />
           </button>
           <span className="hidden w-product-payment shrink-0 text-right text-small tabular lg:block">
             <span className={payment.from ? "text-ink" : "text-mute"}>{payment.main}</span>
@@ -641,28 +981,23 @@ function ProductRow({
   );
 }
 
-function Badge({ children }: { children: string }) {
-  return (
-    <span className="shrink-0 rounded-full bg-surface-2 px-sm py-xxs text-caption text-mute">
-      {children}
-    </span>
-  );
-}
-
 /**
  * Цена: нажать — поле в строке. Enter или уход из поля — сохранить, Esc —
  * отменить. Сохраняется только цена, строка остаётся на месте; ошибка —
- * откат; после — «Сохранено · Отменить».
+ * откат; после — «Сохранено · Отменить». В карточке сетки — тише и слева.
  */
 function PriceCell({
   product,
   canEdit,
   onNotice,
+  variant = "row",
 }: {
   product: ProductDto;
   canEdit: boolean;
   onNotice: (notice: Notice) => void;
+  variant?: "row" | "card";
 }) {
+  const card = variant === "card";
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState("");
@@ -704,7 +1039,13 @@ function PriceCell({
 
   if (!canEdit) {
     return (
-      <span className="shrink-0 text-right text-body-strong tabular lg:w-product-price">
+      <span
+        className={
+          card
+            ? "text-body text-mute tabular"
+            : "shrink-0 text-right text-body-strong tabular lg:w-product-price"
+        }
+      >
         {formatRub(BigInt(product.priceKop))}
       </span>
     );
@@ -729,7 +1070,13 @@ function PriceCell({
 
   if (!editing) {
     return (
-      <span className="flex shrink-0 flex-col items-end lg:w-product-price-edit">
+      <span
+        className={
+          card
+            ? "-ml-sm flex flex-col items-start"
+            : "flex shrink-0 flex-col items-end lg:w-product-price-edit"
+        }
+      >
         <button
           ref={button}
           type="button"
@@ -742,7 +1089,10 @@ function PriceCell({
             save.reset();
           }}
           aria-label={t.products.price.editLabel(formatRub(BigInt(product.priceKop)))}
-          className="min-h-touch cursor-pointer rounded-md px-sm text-right text-body-strong tabular underline-offset-4 hover:bg-surface-pressed hover:underline aria-disabled:cursor-wait aria-disabled:text-mute"
+          className={cn(
+            "min-h-touch cursor-pointer rounded-md px-sm tabular underline-offset-4 hover:bg-surface-pressed hover:underline aria-disabled:cursor-wait aria-disabled:text-mute",
+            card ? "text-left text-body text-mute hover:text-ink" : "text-right text-body-strong",
+          )}
         >
           {formatRub(BigInt(product.priceKop))}
         </button>
@@ -760,7 +1110,11 @@ function PriceCell({
   return (
     <form
       onSubmit={submit}
-      className="flex w-product-price-field shrink-0 flex-col items-end gap-xxs lg:w-product-price-edit"
+      className={
+        card
+          ? "flex w-full flex-col items-stretch gap-xxs"
+          : "flex w-product-price-field shrink-0 flex-col items-end gap-xxs lg:w-product-price-edit"
+      }
     >
       <Input
         autoFocus
@@ -785,7 +1139,7 @@ function PriceCell({
         aria-invalid={invalid ? true : undefined}
         className="h-touch text-right tabular"
       />
-      <span id={hintId} className="text-right text-caption text-mute">
+      <span id={hintId} className={cn("text-caption text-mute", !card && "text-right")}>
         {invalid ? (
           <span className="text-danger-ink">{t.products.price.invalid}</span>
         ) : (
@@ -1011,10 +1365,12 @@ function BulkBar({
 function Menu({
   label,
   disabled,
+  align = "end",
   children,
 }: {
   label: ReactNode;
   disabled: boolean;
+  align?: "start" | "end";
   children: ReactNode;
 }) {
   return (
@@ -1025,7 +1381,7 @@ function Menu({
           <ChevronDown aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">{children}</DropdownMenuContent>
+      <DropdownMenuContent align={align}>{children}</DropdownMenuContent>
     </DropdownMenu>
   );
 }
