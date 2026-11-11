@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { describe, expect, it, vi } from "vitest";
-import { scheduleItems } from "@/ui/schedule";
+import { scheduleLines } from "@/ui/schedule";
 
 vi.mock("expo-router", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
@@ -43,55 +43,51 @@ describe("хранилище токенов", () => {
   });
 });
 
-describe("строки графика", () => {
-  it("оплаченные, ближайший, просрочка, частичная, будущие — из статусов базы", () => {
-    const items = scheduleItems({
-      schedule: [
-        {
-          seq: 1,
-          dueDate: "2026-10-05",
-          amountKop: 100,
-          paidKop: 100,
-          waivedKop: 0,
-          status: "paid",
-        },
-        {
-          seq: 2,
-          dueDate: "2026-11-01",
-          amountKop: 100,
-          paidKop: 30,
-          waivedKop: 0,
-          status: "overdue",
-        },
-        {
-          seq: 3,
-          dueDate: "2026-12-05",
-          amountKop: 100,
-          paidKop: 0,
-          waivedKop: 0,
-          status: "upcoming",
-        },
-      ],
-    } as never);
-    expect(items.map((i) => i.status)).toEqual(["paid", "overdue", "future"]);
-    expect(items[1]?.paidKop).toBe(30n);
+describe("строки графика (11.11.2026)", () => {
+  const row = (r: object) => ({
+    amountKop: 100,
+    paidKop: 0,
+    waivedKop: 0,
+    status: "upcoming",
+    lateDays: null,
+    ...r,
+  });
+
+  it("оплачен, просрочка с днями из базы, частичная, сегодня, скоро, позже", () => {
+    const lines = scheduleLines(
+      {
+        schedule: [
+          row({ seq: 1, dueDate: "2026-10-05", paidKop: 100, status: "paid", lateDays: 2 }),
+          row({ seq: 2, dueDate: "2026-11-01", paidKop: 30, status: "overdue" }),
+          row({ seq: 3, dueDate: "2026-11-11", status: "due" }),
+          row({ seq: 4, dueDate: "2026-11-13" }),
+          row({ seq: 5, dueDate: "2026-12-05" }),
+        ],
+      } as never,
+      "2026-11-11",
+    );
+    expect(lines.map((l) => (l.due === "paid" ? "paid" : l.due.kind))).toEqual([
+      "paid",
+      "overdue",
+      "today",
+      "soon",
+      "later",
+    ]);
+    expect(lines[1]?.due).toEqual({ kind: "overdue", days: 10 });
+    expect(lines[0]?.title).toBe(t.buyer.feed.installment(1, 5));
+    expect(lines[0]?.subtitle).toBe(t.native.schedule.paidLate(2));
+    expect(lines[1]?.subtitle?.replace(/\s/g, " ")).toBe("Оплачено 0,30 ₽ из 1 ₽");
   });
 
   it("списанное магазином не входит в сумму строки и видно отдельно", () => {
-    const items = scheduleItems({
-      schedule: [
-        {
-          seq: 1,
-          dueDate: "2026-12-05",
-          amountKop: 893_000,
-          paidKop: 0,
-          waivedKop: 200_000,
-          status: "upcoming",
-        },
-      ],
-    } as never);
-    expect(items[0]?.amountKop).toBe(693_000n);
-    expect(items[0]?.waivedKop).toBe(200_000n);
+    const [line] = scheduleLines(
+      {
+        schedule: [row({ seq: 1, dueDate: "2026-12-05", amountKop: 893_000, waivedKop: 200_000 })],
+      } as never,
+      "2026-11-11",
+    );
+    expect(line?.amountKop).toBe(693_000n);
+    expect(line?.subtitle?.replace(/\s/g, " ")).toBe("списано 2 000 ₽");
   });
 });
 

@@ -1,32 +1,36 @@
-// «Платежи» (08 §1.2): по всем магазинам — просроченные сверху, сегодня,
-// ближайшие, история платежей, которые принял магазин (принятые и отменённые).
-// Оплат в приложении нет (D-097): строка графика ведёт в договор.
-// Вид (редизайн 10.11.2026, §5.3): сегмент «Ближайшие / История» вместо
-// длинных разделов подряд; внутри — группы строк в карточках, у строки слева
-// значок-плитка, справа один знак статуса; под суммой — товар, а не «магазин · номер».
+// «Платежи» (08 §1.2): по всем магазинам — неоплаченные строки графика и
+// история платежей, которые принял магазин (принятые и отменённые). Оплат в
+// приложении нет (D-097): строка графика ведёт в договор.
+//
+// 11.11.2026 (владелец: «надо переделать, улучшить»): календарь платежей —
+// сегмент «Ближайшие / История», внутри — месяцы с итогом справа («Декабрь ·
+// К оплате 14 200 ₽», «Ноябрь · Внесено 7 100 ₽»). Строка — общая PaymentLine:
+// плитка даты (красная — просрочка, фирменная — сегодня и скоро), товар и
+// магазин, сумма и срок словом: «Просрочка · 3 дня», «Сегодня», «Через 2 дня»,
+// «Принято». В истории — чем и как внесено: «Наличные · в магазине».
 
 import { QueryView } from "@rasrochka/app-shell";
+import { sumKop } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
-import { size, space } from "@rasrochka/tokens";
+import { space } from "@rasrochka/tokens";
 import {
-  Card,
   EmptyState,
-  IconTile,
+  groupByMonth,
   icons,
-  ListRow,
+  MonthGroup,
+  monthTitle,
   Screen,
   ScreenHeader,
   SectionTitle,
   SegmentedControl,
-  StatusText,
 } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { contractsQuery, type MyPayments, paymentsQuery } from "@/api/queries";
-import { businessToday, day, rub, rubSpoken } from "@/format";
-import { PaymentRow } from "@/ui/payment-row";
+import { businessToday } from "@/format";
+import { DueRow, monthDueTotal, monthPaidTotal, PaymentRow } from "@/ui/payment-row";
 import { useNobody } from "@/use-mine";
 
 const F = t.buyer.feed;
@@ -47,7 +51,6 @@ export default function PaymentsScreen() {
 }
 
 function Feed({ data }: { data: MyPayments }) {
-  const today = businessToday();
   if (data.due.length === 0 && data.history.length === 0) {
     return (
       <View style={{ marginTop: space.xl }}>
@@ -55,27 +58,22 @@ function Feed({ data }: { data: MyPayments }) {
       </View>
     );
   }
-  const groups = [
-    { title: F.overdue, rows: data.due.filter((r) => r.dueDate < today) },
-    { title: F.today, rows: data.due.filter((r) => r.dueDate === today) },
-    { title: F.soon, rows: data.due.filter((r) => r.dueDate > today) },
-  ].filter((g) => g.rows.length > 0);
-  return <FeedTabs data={data} groups={groups} today={today} />;
+  return <Calendar data={data} />;
 }
 
-type Group = { title: string; rows: MyPayments["due"] };
-
-function FeedTabs({ data, groups, today }: { data: MyPayments; groups: Group[]; today: string }) {
+function Calendar({ data }: { data: MyPayments }) {
   const router = useRouter();
-  // Под суммой — товар, а не «магазин · номер» (§5.3): названия берём из списка
-  // рассрочек (он уже в кэше с главной); нет названия — магазин и номер, как раньше.
+  const today = businessToday();
+  // Товар — из списка рассрочек (он уже в кэше с главной); нет названия — магазин и номер.
   const contracts = useQuery(contractsQuery());
   const titles = new Map(
     (contracts.data?.contracts ?? []).flatMap((c) => (c.title ? [[c.id, c.title] as const] : [])),
   );
-  const what = (r: { contractId: string; store: string; number: string }) =>
-    titles.get(r.contractId) ?? F.where(r.store, r.number);
   const [tab, setTab] = useState<"due" | "history">(data.due.length > 0 ? "due" : "history");
+  // API отдаёт историю по времени записи; календарь — по дню оплаты, новые сверху.
+  const history = [...data.history].sort((a, b) =>
+    a.paidOn < b.paidOn ? 1 : a.paidOn > b.paidOn ? -1 : 0,
+  );
   return (
     <View style={{ gap: space.xl, marginTop: space.sm }}>
       {data.due.length > 0 && data.history.length > 0 ? (
@@ -88,59 +86,57 @@ function FeedTabs({ data, groups, today }: { data: MyPayments; groups: Group[]; 
           value={tab}
           onChange={setTab}
         />
-      ) : null}
+      ) : (
+        <SectionTitle
+          title={data.due.length > 0 ? F.soon : F.history}
+          count={data.due.length > 0 ? data.due.length : data.history.length}
+        />
+      )}
       {tab === "due"
-        ? groups.map((g) => (
-            <View key={g.title} style={{ gap: space.md }}>
-              {/* Одна группа «Ближайшие» под сегментом «Ближайшие» — без повтора заголовка. */}
-              {groups.length > 1 || g.title !== F.soon ? (
-                <SectionTitle
-                  title={g.title}
-                  count={g.rows.length}
-                  {...(g.title === F.overdue ? { countTone: "danger" as const } : {})}
+        ? groupByMonth(data.due, (r) => r.dueDate).map((g, i) => (
+            <MonthGroup
+              key={g.month}
+              index={i}
+              title={monthTitle(g.month, today)}
+              total={monthDueTotal(sumKop(g.items.map((r) => r.amountKop)))}
+            >
+              {g.items.map((r, j) => (
+                <DueRow
+                  key={`${r.contractId}-${r.seq}`}
+                  r={r}
+                  title={titles.get(r.contractId) ?? null}
+                  today={today}
+                  separator={j > 0}
+                  onPress={() => router.push(`/contract/${r.contractId}`)}
                 />
-              ) : null}
-              <Card variant="list">
-                {g.rows.map((r, i) => (
-                  <ListRow
-                    key={`${r.contractId}-${r.seq}`}
-                    title={rub(r.amountKop)}
-                    titleVariant="bodyStrong"
-                    subtitle={`${day(r.dueDate)} · ${what(r)}`}
-                    leading={
-                      <IconTile
-                        icon={r.dueDate < today ? icons.TriangleAlert : icons.CalendarDays}
-                        {...(r.dueDate < today ? { tone: "danger" as const } : {})}
-                      />
-                    }
-                    leadingWidth={size.avatar}
-                    trailing={
-                      r.dueDate < today ? (
-                        <StatusText status="overdue" label={t.native.status.overdue} />
-                      ) : undefined
-                    }
-                    trailingLabel={r.dueDate < today ? t.native.status.overdue : undefined}
-                    accessibilityLabel={`${rubSpoken(r.amountKop)}, ${day(r.dueDate)}, ${F.where(r.store, r.number)}`}
-                    separator={i > 0}
-                    onPress={() => router.push(`/contract/${r.contractId}`)}
-                  />
-                ))}
-              </Card>
-            </View>
+              ))}
+            </MonthGroup>
           ))
-        : null}
-      {tab === "history" && data.history.length > 0 ? (
-        <View style={{ gap: space.md }}>
-          {data.due.length === 0 ? (
-            <SectionTitle title={F.history} count={data.history.length} />
-          ) : null}
-          <Card variant="list">
-            {data.history.map((p, i) => (
-              <PaymentRow key={p.id} p={p} separator={i > 0} where={what(p)} />
-            ))}
-          </Card>
-        </View>
-      ) : null}
+        : groupByMonth(history, (p) => p.paidOn).map((g, i) => (
+            <MonthGroup
+              key={g.month}
+              index={i}
+              title={monthTitle(g.month, today)}
+              // Итог месяца — только принятые: отменённый платёж денег не принёс.
+              total={monthPaidTotal(
+                sumKop(g.items.filter((p) => p.status === "confirmed").map((p) => p.amountKop)),
+              )}
+            >
+              {g.items.map((p, j) => {
+                const title = titles.get(p.contractId);
+                return (
+                  <PaymentRow
+                    key={p.id}
+                    p={p}
+                    separator={j > 0}
+                    {...(title
+                      ? { where: title, store: p.store }
+                      : { where: F.where(p.store, p.number) })}
+                  />
+                );
+              })}
+            </MonthGroup>
+          ))}
     </View>
   );
 }

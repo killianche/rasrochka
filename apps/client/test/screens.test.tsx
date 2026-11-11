@@ -2,6 +2,7 @@
 // (здесь подменён), состояния — загрузка, пусто, ошибка, нет сети; главное
 // действие ведёт куда надо; тексты — из каталога. Оплат в приложении нет
 // (D-097): ни «Как оплатить», ни «Мне сейчас трудно платить».
+import { addDays, businessToday } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { ThemeProvider } from "@rasrochka/ui-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -183,7 +184,7 @@ describe("«Рассрочки»", () => {
     store: row.store.name,
   };
 
-  it("осталось, ближайший платёж ведёт в договор", async () => {
+  it("герой — ближайший платёж (11.11.2026), ведёт в договор; остаток по всем — в подвале", async () => {
     const { default: Home } = await import("../app/(tabs)/index");
     sdk.listMyContracts.mockReturnValue(
       ok({
@@ -197,8 +198,30 @@ describe("«Рассрочки»", () => {
       }),
     );
     renderScreen(<Home />);
-    expect(await screen.findByText(t.buyer.home.remaining)).toBeTruthy();
+    expect(await screen.findByText(t.buyer.home.remainingAllLabel)).toBeTruthy();
+    expect(screen.getByText(t.buyer.home.activeCount(1))).toBeTruthy();
+    expect(screen.getByText(t.buyer.home.nextWhere("5 декабря", row.store.name))).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /^Ближайший платёж: 5 декабря/ }));
+    expect(router.push).toHaveBeenCalledWith("/contract/c1");
+  });
+
+  it("карточка рассрочки: товар, магазин, ближайший платёж со сроком, полоса «Оплачено 1 из 6»", async () => {
+    const { default: Home } = await import("../app/(tabs)/index");
+    sdk.listMyContracts.mockReturnValue(
+      ok({
+        summary: { remainingKop: 3_536_800, overdueKop: 0, overdueDays: 0, next },
+        contracts: [row],
+      }),
+    );
+    const r = renderScreen(<Home />);
+    const card = await screen.findByRole("button", { name: /^Samsung Galaxy A55, Электроника/ });
+    const label = card.getAttribute("aria-label") ?? "";
+    expect(label).toContain(t.buyer.card.paidCount(1, 6));
+    expect(label).toMatch(/Через \d+ д/);
+    expect(screen.getByTestId("installment-next")).toBeTruthy();
+    expect(r.container.textContent?.replace(/\s/g, " ")).toContain("осталось 35 368 ₽");
+    expect(screen.getByRole("progressbar")).toBeTruthy();
+    fireEvent.click(card);
     expect(router.push).toHaveBeenCalledWith("/contract/c1");
   });
 
@@ -216,7 +239,9 @@ describe("«Рассрочки»", () => {
       }),
     );
     renderScreen(<Home />);
-    expect(await screen.findByText(t.buyer.home.dueNow)).toBeTruthy();
+    // «К оплате сейчас» — на герое и на красной плитке карточки рассрочки.
+    expect((await screen.findAllByText(t.buyer.home.dueNow)).length).toBe(2);
+    expect(screen.getByTestId("installment-overdue")).toBeTruthy();
     // Редизайн 10.11.2026: главное — сумма к оплате на герое с чипом дней
     // (диктору — «Просрочка · 3 дня»); спокойная строка «Сумма не вырастет»;
     // «Осталось всего» — в подвале героя.
@@ -255,6 +280,97 @@ describe("«Рассрочки»", () => {
     renderScreen(<Home />);
     expect(await screen.findByText(t.network.offline)).toBeTruthy();
     expect(screen.getByRole("button", { name: t.common.retry })).toBeTruthy();
+  });
+});
+
+describe("«Платежи» (11.11.2026): календарь по месяцам", () => {
+  const today = businessToday();
+  const due = (seq: number, dueDate: string, status: string, amountKop = 710_000) => ({
+    contractId: "c1",
+    number: row.number,
+    store: row.store.name,
+    seq,
+    dueDate,
+    amountKop,
+    status,
+  });
+
+  it("ближайшие: месяц с итогом, товар и магазин, срок словом — просрочка, сегодня, скоро", async () => {
+    const { default: Payments } = await import("../app/(tabs)/payments");
+    sdk.listMyContracts.mockReturnValue(
+      ok({
+        summary: { remainingKop: 0, overdueKop: 0, overdueDays: 0, next: null },
+        contracts: [row],
+      }),
+    );
+    sdk.listMyPayments.mockReturnValue(
+      ok({
+        due: [
+          due(1, addDays(today, -3), "overdue"),
+          due(2, today, "due"),
+          due(3, addDays(today, 2), "upcoming", 100_000),
+        ],
+        history: [],
+      }),
+    );
+    const r = renderScreen(<Payments />);
+    expect((await screen.findAllByText(row.title)).length).toBe(3);
+    expect(screen.getAllByText(row.store.name).length).toBe(3);
+    expect(screen.getByText(t.buyer.due.overdue(3))).toBeTruthy();
+    expect(screen.getByText(t.buyer.due.today)).toBeTruthy();
+    expect(screen.getByText(t.buyer.due.inDays(2))).toBeTruthy();
+    expect(screen.getAllByRole("heading").length).toBeGreaterThan(0);
+    // Итог месяца — сумма строк этого месяца.
+    expect(r.container.textContent?.replace(/\s/g, " ")).toMatch(/К оплате \d[\d ]* ₽/);
+    fireEvent.click(
+      screen.getAllByRole("button", { name: new RegExp(row.title) })[0] as HTMLElement,
+    );
+    expect(router.push).toHaveBeenCalledWith("/contract/c1");
+  });
+
+  it("история: чем и как внесено, «Принято», отменённый — с причиной и не в итоге месяца", async () => {
+    const { default: Payments } = await import("../app/(tabs)/payments");
+    sdk.listMyContracts.mockReturnValue(
+      ok({
+        summary: { remainingKop: 0, overdueKop: 0, overdueDays: 0, next: null },
+        contracts: [row],
+      }),
+    );
+    const paid = {
+      id: "p1",
+      contractId: "c1",
+      number: row.number,
+      store: row.store.name,
+      amountKop: 710_000,
+      paidOn: "2026-11-05",
+      method: "cash",
+      source: "merchant",
+      status: "confirmed",
+      kind: "regular",
+      reversalCode: null,
+      createdAt: "2026-11-05T10:00:00Z",
+    };
+    sdk.listMyPayments.mockReturnValue(
+      ok({
+        due: [],
+        history: [
+          paid,
+          {
+            ...paid,
+            id: "p2",
+            amountKop: 100_000,
+            status: "reversed",
+            reversalCode: "wrong_amount",
+          },
+        ],
+      }),
+    );
+    const r = renderScreen(<Payments />);
+    expect(await screen.findByText(t.buyer.paymentStatus.confirmed)).toBeTruthy();
+    const text = r.container.textContent?.replace(/\s/g, " ") ?? "";
+    expect(text).toContain(t.buyer.feed.how(t.payments.method.cash, t.buyer.feed.source.merchant));
+    expect(text).toContain(t.buyer.reversedBecause(t.payments.reverse.reasons.wrong_amount));
+    expect(text).toContain("Внесено 7 100 ₽");
   });
 });
 

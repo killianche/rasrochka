@@ -12,10 +12,17 @@
 // «К оплате сейчас» с чипом «⚠ 40 дней» и строкой «🔒 Сумма не вырастет»,
 // в подвале — магазин и «Осталось всего» (нажатие на героя — договор);
 // «Ждёт подтверждения» — карточкой с картинкой товара и единственной залитой
-// кнопкой; «Мои рассрочки» — строками в карточке со счётчиком.
+// кнопкой.
+//
+// 11.11.2026 (владелец: «скучно и непонятно»): без просрочки герой — ближайший
+// платёж крупно (NextDueCard): сумма, чип «Через 5 дней» / «Сегодня», дата и
+// магазин, в подвале — остаток по всем рассрочкам. «Мои рассрочки» — каждая
+// своей карточкой InstallmentCard: товар, магазин, ближайший платёж со сроком
+// (просрочка — красной плиткой), полоса «Оплачено 2 из 6 платежей». Карточки
+// появляются по очереди, полосы заливаются за ними.
 
 import { QueryView } from "@rasrochka/app-shell";
-import { CLIENT } from "@rasrochka/rules";
+import { CLIENT, dueState } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import {
@@ -23,20 +30,19 @@ import {
   AppText,
   Button,
   Card,
-  ContractRow,
   DueNowCard,
   EmptyState,
   HeroChip,
   icons,
   LinkButton,
   Money,
+  NextDueCard,
   OverduePlate,
   ProductArt,
   Screen,
   ScreenHeader,
   SectionTitle,
   StatusPill,
-  StatusText,
   SummaryCard,
 } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
@@ -44,7 +50,8 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { contractsQuery, type MyContractRow, type MyContracts } from "@/api/queries";
-import { day, rub } from "@/format";
+import { businessToday, day, rub } from "@/format";
+import { Installment } from "@/ui/installment";
 import { useNobody } from "@/use-mine";
 
 const H = t.buyer.home;
@@ -75,6 +82,7 @@ function Installments({ data }: { data: MyContracts }) {
   const [showClosed, setShowClosed] = useState(false);
   const [howOpen, setHowOpen] = useState(false);
   const { summary, contracts } = data;
+  const today = businessToday();
 
   if (contracts.length === 0) {
     return (
@@ -189,26 +197,34 @@ function Installments({ data }: { data: MyContracts }) {
   const started = contracts.some((c) => c.status !== "awaiting_signature");
   return (
     <View style={{ marginTop: space.sm, gap: space.md }}>
-      {started ? (
-        <SummaryCard
-          label={H.remaining}
-          remainingKop={BigInt(summary.remainingKop)}
-          {...(summary.next
-            ? {
-                next: {
-                  label: H.next,
-                  text: (summary.next.late ? H.lateAt : H.nextAt)(
-                    day(summary.next.date),
-                    rub(summary.next.amountKop),
-                  ),
-                  store: summary.next.store,
-                  onPress: () => openContract(summary.next?.contractId as string),
-                },
-              }
-            : { note: H.allPaid })}
-        />
+      {/* Герой (11.11.2026): главное — сколько и когда платить в ближайший раз,
+          крупно и со сроком словом; остаток по всем — в подвале. */}
+      {started && summary.next ? (
+        <Appear index={0}>
+          <NextDueCard
+            label={H.next}
+            amountKop={BigInt(summary.next.amountKop)}
+            due={dueState(summary.next.date, today)}
+            when={H.nextWhere(day(summary.next.date), summary.next.store)}
+            footer={{
+              label: H.remainingAllLabel,
+              remainingKop: BigInt(summary.remainingKop),
+              note: H.activeCount(open.filter((c) => c.status === "active").length),
+            }}
+            onPress={() => openContract(summary.next?.contractId as string)}
+            pressHint={H.openContract}
+          />
+        </Appear>
+      ) : started ? (
+        <Appear index={0}>
+          <SummaryCard
+            label={H.remaining}
+            remainingKop={BigInt(summary.remainingKop)}
+            note={H.allPaid}
+          />
+        </Appear>
       ) : null}
-      {awaitingPlate}
+      {awaitingPlate ? <Appear index={1}>{awaitingPlate}</Appear> : null}
       {renderLists()}
     </View>
   );
@@ -217,21 +233,23 @@ function Installments({ data }: { data: MyContracts }) {
     return (
       <>
         {listed.length > 0 ? (
-          <Appear index={2} style={{ marginTop: space.lg, gap: space.md }}>
-            <SectionTitle title={H.mine} count={listed.length} />
-            <Card variant="list">
-              {listed.map((c, i) => (
-                <Row
-                  key={c.id}
-                  c={c}
-                  first={i === 0}
-                  onPress={() =>
-                    router.push(c.awaitsMe ? `/contract/${c.id}/confirm` : `/contract/${c.id}`)
-                  }
-                />
-              ))}
-            </Card>
-          </Appear>
+          <View style={{ marginTop: space.lg, gap: space.md }}>
+            <Appear index={2}>
+              <SectionTitle title={H.mine} count={listed.length} />
+            </Appear>
+            {/* Каждая рассрочка — карточкой (11.11.2026): товар, срок, полоса оплаты. */}
+            {listed.map((c, i) => (
+              <Installment
+                key={c.id}
+                c={c}
+                today={today}
+                index={3 + i}
+                onPress={() =>
+                  router.push(c.awaitsMe ? `/contract/${c.id}/confirm` : `/contract/${c.id}`)
+                }
+              />
+            ))}
+          </View>
         ) : null}
 
         {closed.length > 0 ? (
@@ -241,52 +259,20 @@ function Installments({ data }: { data: MyContracts }) {
               onPress={() => setShowClosed((v) => !v)}
               expanded={showClosed}
             />
-            {showClosed ? (
-              <Card variant="list">
-                {closed.map((c, i) => (
-                  <Row
+            {showClosed
+              ? closed.map((c, i) => (
+                  <Installment
                     key={c.id}
                     c={c}
-                    first={i === 0}
+                    today={today}
+                    index={i}
                     onPress={() => router.push(`/contract/${c.id}`)}
                   />
-                ))}
-              </Card>
-            ) : null}
+                ))
+              : null}
           </View>
         ) : null}
       </>
     );
   }
-}
-
-/** «Ждёт подтверждения» — только пока ждут этого человека; подтвердил — оформляет магазин. */
-function statusLabel(c: MyContractRow): string {
-  return c.status === "awaiting_signature" && !c.awaitsMe
-    ? t.buyer.contract.awaitingStore
-    : t.contracts.status[c.status];
-}
-
-function Row({ c, first, onPress }: { c: MyContractRow; first: boolean; onPress: () => void }) {
-  return (
-    <ContractRow
-      title={c.title ?? c.number}
-      store={c.store.name}
-      // Не действующий (ждёт подтверждения, закрыт) — пилюлей статуса (цикл 12).
-      {...(c.status === "active"
-        ? {}
-        : {
-            pill: <StatusText kind="contract" status={c.status} label={statusLabel(c)} />,
-            pillLabel: statusLabel(c),
-          })}
-      // У отменённого долга нет: сервер отдаёт 0 (0035, Р-16) — своей формулы здесь нет.
-      remainingKop={BigInt(c.remainingKop)}
-      {...(c.nextDueDate && c.nextDueKop !== null
-        ? { next: { date: day(c.nextDueDate), amountKop: BigInt(c.nextDueKop) } }
-        : {})}
-      overdue={c.overdueKop > 0}
-      separator={!first}
-      onPress={onPress}
-    />
-  );
 }

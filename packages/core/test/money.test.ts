@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { CoreError } from "../src/errors";
-import { bpToBigInt, divCeil, divFloor, divRound, RUB } from "../src/money";
+import { bpToBigInt, divCeil, divFloor, divRound, RUB, sumKop } from "../src/money";
+
+describe("sumKop", () => {
+  it("складывает копейки числом и bigint, пустой список — 0", () => {
+    expect(sumKop([710_000, 210_000n, 1])).toBe(920_001n);
+    expect(sumKop([])).toBe(0n);
+  });
+});
 
 describe("RUB", () => {
   it("рубль — 100 копеек", () => {

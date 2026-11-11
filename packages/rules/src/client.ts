@@ -3,6 +3,9 @@
 //
 //   «Пусть поручитель видит договор»        → CLIENT_ACTIONS["client.contracts.view"]: добавить "guarantor"
 //   «Больше попыток ввести 4 цифры»          → CLIENT.identity.maxFailsDay / maxFailsPerPerson
+//   «Скоро» в «Платежах» — за 5 дней, а не 3  → BUYER_DUE.soonDays
+
+import { daysBetween } from "./business-time";
 
 /** Кем человек приходится договору. */
 export const CLIENT_PARTIES = ["buyer", "guarantor"] as const;
@@ -62,3 +65,33 @@ export const CLIENT = {
   disputeReasons: ["not_me", "wrong_terms", "other"],
   disputeCommentMax: 500,
 } as const;
+
+/**
+ * Срок платежа глазами покупателя (11.11.2026, «Рассрочки» и «Платежи»):
+ * «скоро» — платёж в ближайшие soonDays дней. Только для показа: просрочку
+ * решает база (status = overdue после льготных дней), здесь её не считаем.
+ * Не в CLIENT: база эти числа не читает.
+ */
+export const BUYER_DUE = { soonDays: 3 } as const;
+
+/** Где срок относительно сегодня: просрочен (по базе), срок прошёл, сегодня, скоро, позже. */
+export type DueKind = "overdue" | "late" | "today" | "soon" | "later";
+
+export interface DueState {
+  kind: DueKind;
+  /** overdue — дней просрочки, late — дней после срока, soon и later — дней до срока. */
+  days: number;
+}
+
+/**
+ * Состояние срока. `overdueDays` — просрочка по базе (overdueDays договора или
+ * дни от срока у строки со статусом overdue); без неё прошедший срок — «late»:
+ * льготные дни ещё идут (К-1), это ещё не просрочка.
+ */
+export function dueState(dueDate: string, today: string, overdueDays?: number | null): DueState {
+  if (overdueDays != null) return { kind: "overdue", days: Math.max(overdueDays, 0) };
+  const ahead = daysBetween(today, dueDate);
+  if (ahead < 0) return { kind: "late", days: -ahead };
+  if (ahead === 0) return { kind: "today", days: 0 };
+  return { kind: ahead <= BUYER_DUE.soonDays ? "soon" : "later", days: ahead };
+}

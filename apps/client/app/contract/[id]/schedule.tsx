@@ -1,14 +1,16 @@
-// График платежей договора (09 §7.2): оплаченные приглушены, ближайший
-// выделен, просрочка — знак и текст, частичная оплата — суммой.
+// График платежей договора — те же строки платежа, что в договоре и «Платежах»
+// (ScheduleRows → PaymentLine): плитка даты, «Платёж 2 из 6», сумма и срок словом.
 
 import { QueryView } from "@rasrochka/app-shell";
 import { t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
-import { ScheduleList, Screen, ScreenHeader } from "@rasrochka/ui-native";
+import { Screen, ScreenHeader } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { View } from "react-native";
 import { contractQuery } from "@/api/queries";
-import { scheduleItems } from "@/ui/schedule";
+import { businessToday } from "@/format";
+import { ScheduleRows } from "@/ui/payment-row";
 
 export default function ScheduleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -18,7 +20,11 @@ export default function ScheduleScreen() {
     <Screen testID="schedule">
       <ScreenHeader variant="detail" title={t.native.schedule.title} onBack={() => router.back()} />
       <QueryView query={query}>
-        {(c) => <ScheduleList items={scheduleItems(c)} style={{ marginTop: space.lg }} />}
+        {(c) => (
+          <View style={{ marginTop: space.lg }}>
+            <ScheduleRows c={c} today={businessToday()} />
+          </View>
+        )}
       </QueryView>
     </Screen>
   );

@@ -16,7 +16,7 @@
 // карточке магазина; условия — в «Подробнее».
 
 import { QueryView } from "@rasrochka/app-shell";
-import { PAYOFF_CERTIFICATE } from "@rasrochka/rules";
+import { dueState, PAYOFF_CERTIFICATE } from "@rasrochka/rules";
 import { formatDateNear, formatDateTime, t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import {
@@ -24,6 +24,7 @@ import {
   Button,
   Card,
   Details,
+  dueStatus,
   HeroChip,
   HeroFact,
   HeroFacts,
@@ -33,8 +34,8 @@ import {
   ListRow,
   MoneyHero,
   NoticePlate,
+  PaidProgress,
   ProductArt,
-  ScheduleList,
   Screen,
   ScreenHeader,
   SectionTitle,
@@ -47,8 +48,8 @@ import { Linking, View } from "react-native";
 import { contractQuery, documentLink, type MyContract, payoffCertificate } from "@/api/queries";
 import { apiBaseUrl } from "@/api/session";
 import { businessToday, day, rub } from "@/format";
-import { PaymentRow } from "@/ui/payment-row";
-import { heroFacts, scheduleItems } from "@/ui/schedule";
+import { PaymentRow, ScheduleRows } from "@/ui/payment-row";
+import { heroFacts } from "@/ui/schedule";
 
 const C = t.buyer.contract;
 const K = t.contracts.card;
@@ -128,28 +129,46 @@ function Contract({ c }: { c: MyContract }) {
                   />
                 ),
               }
-            : {})}
-          // Полоса — закрытая часть графика: оплачено и списано магазином.
-          progress={{
-            paidKop: BigInt(c.paidKop) + BigInt(c.waivedKop),
-            totalKop: BigInt(c.installmentsTotalKop),
-          }}
-          // Под полосой — сколько уже внесено; списанное магазином платить не нужно —
-          // как в кабинете: оплачено + остаток.
+            : facts.next && c.status === "active"
+              ? // Срок ближайшего — тем же словом, что на «Рассрочках» и в «Платежах».
+                {
+                  chip: (
+                    <HeroChip
+                      icon={icons.Clock}
+                      label={dueStatus(dueState(facts.next.dueDate, today)).label}
+                    />
+                  ),
+                }
+              : {})}
+          // Полоса оплаты — общая с карточкой на «Рассрочках» (PaidProgress): закрытая
+          // часть графика (оплачено и списано магазином); под ней — сколько уже
+          // внесено (списанное платить не нужно — как в кабинете) и сколько платежей осталось.
           sub={
-            <View style={{ gap: space.xxs / 2, flexShrink: 1 }}>
-              <AppText variant="small" tone="onMaterialSecondary" numeric>
-                {t.native.schedule.paidOf(
-                  rub(c.paidKop),
-                  rub(c.installmentsTotalKop - c.waivedKop),
-                )}
-              </AppText>
-              {c.waivedKop > 0 ? (
-                <AppText variant="small" tone="onMaterialSecondary" numeric>
-                  {C.waived(rub(c.waivedKop))}
-                </AppText>
-              ) : null}
-            </View>
+            <PaidProgress
+              tone="material"
+              paidKop={BigInt(c.paidKop) + BigInt(c.waivedKop)}
+              totalKop={BigInt(c.installmentsTotalKop)}
+              delay={300}
+              style={{ flex: 1, marginTop: space.sm }}
+              label={
+                <View style={{ gap: space.xxs / 2, flexShrink: 1 }}>
+                  <AppText variant="small" tone="onMaterialSecondary" numeric>
+                    {t.native.schedule.paidOf(
+                      rub(c.paidKop),
+                      rub(c.installmentsTotalKop - c.waivedKop),
+                    )}
+                  </AppText>
+                  {c.waivedKop > 0 ? (
+                    <AppText variant="small" tone="onMaterialSecondary" numeric>
+                      {C.waived(rub(c.waivedKop))}
+                    </AppText>
+                  ) : null}
+                </View>
+              }
+              {...(c.installmentsCount > c.installmentsPaid
+                ? { aside: t.buyer.card.leftCount(c.installmentsCount - c.installmentsPaid) }
+                : {})}
+            />
           }
           footer={
             // Когда платить и когда платили — сразу под суммой (голос владельца 10.11.2026).
@@ -212,7 +231,7 @@ function Contract({ c }: { c: MyContract }) {
       {c.status === "cancelled" || c.schedule.length === 0 ? null : (
         <View style={{ gap: space.md, marginTop: space.sm }}>
           <SectionTitle title={t.native.schedule.title} count={c.installmentsCount} />
-          <ScheduleList items={scheduleItems(c)} />
+          <ScheduleRows c={c} today={today} />
         </View>
       )}
 
