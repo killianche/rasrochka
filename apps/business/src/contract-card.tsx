@@ -209,9 +209,16 @@ export function ContractHero({ c }: { c: Contract }) {
  * покупки («Куплено 3 октября») и значок сумки (экран «Принять»).
  */
 export function ContractGoods({ c, bought = false }: { c: Contract; bought?: boolean }) {
-  if (c.items.length === 0) return null;
   const year = businessToday().slice(0, 4);
   const day = c.signedOn ?? (c.activatedAt ?? c.createdAt).slice(0, 10);
+  if (c.items.length === 0) {
+    // Договор без строк товара — хотя бы когда купил.
+    return bought ? (
+      <AppText variant="small" tone="mute">
+        {t.business.accept.bought(formatDateNear(day, year))}
+      </AppText>
+    ) : null;
+  }
   return (
     <Card variant="list" testID="biz-contract-goods">
       {c.items.map((item, i) => {
