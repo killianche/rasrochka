@@ -71,7 +71,7 @@ function ReportBody({ data }: { data: Reports }) {
   const freshCount = data.months.reduce((s, m) => s + m.newContracts, 0);
   const freshKop = data.months.reduce((s, m) => s + m.newKop, 0);
   return (
-    <div className="flex flex-col gap-lg">
+    <div data-wide className="flex flex-col gap-lg">
       <div className="grid grid-cols-1 gap-md sm:grid-cols-2 xl:grid-cols-4">
         <StatTile
           step={0}
