@@ -1,5 +1,7 @@
 // Поля выбора условий — общие для калькулятора и мастера договора (E1.4):
 // условия и срок кнопками, первый взнос с подсказками, поиск товара в каталоге.
+// Товар в поиске и выбранный — общей строкой ProductLine (components/ui/product-tile):
+// тот же вид, что в «Товарах».
 import { formatRub } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
@@ -10,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Radio, SearchInput } from "@/components/ui/field";
 import { X } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
+import { ProductLine } from "@/components/ui/product-tile";
 import { FormAlert } from "@/features/auth/form-alert";
 import { rubles } from "@/features/products/product-form";
 
@@ -152,12 +155,14 @@ export function ProductPicker({
   if (product) {
     return (
       <div className="flex items-center gap-md rounded-md bg-surface-2 px-lg py-sm">
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-body-strong">{product.title}</span>
-          <span className="text-small text-mute tabular">
-            {t.common.fields.skuShort} {product.sku} · {formatRub(BigInt(product.priceKop))}
-          </span>
-        </div>
+        <ProductLine
+          product={product}
+          sub={
+            <span className="truncate tabular">
+              {t.common.fields.skuShort} {product.sku} · {formatRub(BigInt(product.priceKop))}
+            </span>
+          }
+        />
         <Button
           variant="ghost"
           size="icon"
@@ -201,8 +206,8 @@ export function ProductPicker({
                   onClick={() => pick(p)}
                   className="flex min-h-touch w-full cursor-pointer items-center justify-between gap-md rounded-md px-md py-xs text-left hover:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
-                  <span className="min-w-0 truncate text-body">{p.title}</span>
-                  <span className="shrink-0 text-small text-mute tabular">
+                  <ProductLine product={p} />
+                  <span className="shrink-0 text-body-strong tabular">
                     {formatRub(BigInt(p.priceKop))}
                   </span>
                 </button>
