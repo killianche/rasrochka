@@ -170,8 +170,9 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
 
   // Разделы (голос владельца 11.11.2026): сверху — что взял, когда и долг;
   // остальное — вкладками. Первая — график: где просрочил, виден сразу.
+  const hasSchedule = card.schedule.length > 0;
   const tabs: TabOption<Tab>[] = [
-    ...(card.schedule.length > 0
+    ...(hasSchedule
       ? [
           {
             key: "schedule" as const,
@@ -217,7 +218,11 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
           onCancel={() => setCancelling(true)}
           onMarkOverdue={
             delinquency.canSet && card.delinquency.status === "none"
-              ? () => setMarking("set")
+              ? () => {
+                  // Окно отметки живёт во вкладке «График» — открываем её.
+                  setPicked("schedule");
+                  setMarking("set");
+                }
               : null
           }
         />
@@ -308,7 +313,10 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
         <PaymentsGlance card={card} lastPaid={lastPaid} />
       )}
 
-      <DelinquencySection card={card} editing={marking} onEdit={setMarking} />
+      {/* Отметка просрочки — первой во вкладке «График» (не отодвигает разделы вниз). */}
+      {hasSchedule ? null : (
+        <DelinquencySection card={card} editing={marking} onEdit={setMarking} />
+      )}
       {reminder.dialog}
       {docError ? (
         <FormAlert>
@@ -320,6 +328,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
       <TabPanel base={base} value={tab}>
         {tab === "schedule" ? (
           <>
+            <DelinquencySection card={card} editing={marking} onEdit={setMarking} />
             <p className="px-xxs text-small text-mute tabular">
               {C.scheduleSum(formatRub(regular), card.schedule.length)}
             </p>
