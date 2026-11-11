@@ -12,6 +12,7 @@ import { ErrorState } from "@/components/states/error-state";
 import { NetworkBanner } from "@/components/states/network-banner";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { TotpScreen } from "@/features/auth/totp-screen";
+import { LiveEvents } from "@/features/live/live-events";
 import { InviteGate } from "@/features/staff/invites-gate";
 import { MeContext } from "./me-context";
 import { OrgPicker } from "./org-picker";
@@ -54,6 +55,7 @@ export function AppLayout() {
       <InviteGate me={data}>
         <OrgGate me={data}>
           <Frame sidebar={<Sidebar />}>
+            {data.activeOrg !== null && <LiveEvents orgId={data.activeOrg.orgId} />}
             <PendingOrgNotice />
             <Outlet />
           </Frame>

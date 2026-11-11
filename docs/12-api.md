@@ -22,7 +22,7 @@
 | Контекст магазина | Из токена (`org_id`); сменить магазин — `POST /auth/switch-org` |
 | Права | Маршрут объявляет действие из матрицы `packages/rules` (`config.action`), проверка — до чтения тела (роль по матрице, статус магазина по `ORG_ACTION_NEEDS`); отказ по роли — 403 `org.role_forbidden` / `admin.role_forbidden`, `details.action`, текст из матрицы (D-073). Тексты `message` — каталог `packages/texts` (`t.api`) |
 | Лимиты | 429 + `Retry-After`; OTP — отдельные лимиты |
-| Реальное время | `GET /v1/events` (SSE): `payment.reported`, `contract.confirmed`, `application.new`… |
+| Реальное время | `GET /v1/org/events` (SSE, право `today.view`, вход — тот же Bearer; кабинет читает через `fetch`, не `EventSource`). Кадры: `ready` {maxSec, heartbeatSec}, `changed` {} (в магазине изменилось; сигналы за 0,3 с — одним кадром), `gap` (связь API с базой рвалась — перечитать всё), `bye` (сервер закрывает поток через 80–100 % `LIVE.streamMaxSec` = 5 мин — переподключиться); пульс-комментарий раз в `heartbeatSec`. В потоке нет данных — экран перечитывает открытое обычными запросами со своими правами. Клиент, не успевающий читать, теряет поток. Лимиты `LIVE.perSession` / `perOrg` → 429 `events.too_many` + `Retry-After`. Источник — `pg_notify('org_events', <id магазина>)` из триггеров платежей и договоров на оператор (0048), D-100 |
 
 ## 2. Вход (все приложения)
 

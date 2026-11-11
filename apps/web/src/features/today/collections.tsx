@@ -20,6 +20,7 @@ import { ErrorState } from "@/components/states/error-state";
 import { Card, CardHead } from "@/components/ui/card";
 import { ChartColumn } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useLivePollMs } from "@/features/live/live-events";
 
 const T = t.today;
 const rub = (kop: number) => formatRub(BigInt(kop));
@@ -54,7 +55,7 @@ export function monthBars(data: Collections): BarItem[] {
 }
 
 export function MoneyAhead() {
-  const q = useQuery({ ...collectionsQueryOptions(), refetchInterval: 60_000 });
+  const q = useQuery({ ...collectionsQueryOptions(), refetchInterval: useLivePollMs() });
   if (q.data === undefined) {
     return q.isError ? (
       <ErrorState error={q.error} onRetry={() => void q.refetch()} retrying={q.isFetching} />

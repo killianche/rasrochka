@@ -12016,6 +12016,58 @@ export type SetContractDelinquencyResponses = {
 
 export type SetContractDelinquencyResponse = SetContractDelinquencyResponses[keyof SetContractDelinquencyResponses];
 
+export type StreamOrgEventsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/events';
+};
+
+export type StreamOrgEventsErrors = {
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type StreamOrgEventsError = StreamOrgEventsErrors[keyof StreamOrgEventsErrors];
+
 export type GetContractReminderData = {
     body?: never;
     path: {

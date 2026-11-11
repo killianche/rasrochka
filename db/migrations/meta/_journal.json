@@ -337,6 +337,13 @@
       "when": 1794328874593,
       "tag": "0047_today_fast",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1794415274593,
+      "tag": "0048_org_events",
+      "breakpoints": true
     }
   ]
 }

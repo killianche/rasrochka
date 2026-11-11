@@ -5,6 +5,7 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import swagger from "@fastify/swagger";
+import { LIVE } from "@rasrochka/rules";
 import Fastify, { type FastifyBaseLogger } from "fastify";
 import {
   jsonSchemaTransform,
@@ -27,6 +28,7 @@ import type { Config } from "./config";
 import { PassportVault } from "./crypto/passport";
 import { SecretBox } from "./crypto/secret-box";
 import { createDb } from "./db/client";
+import { OrgEventHub } from "./events/org-events";
 import { SignedFileUrls } from "./files/signed-url";
 import { DiskStorage, type FileStorage } from "./files/storage";
 import { errorHandler, notFoundHandler } from "./http/errors";
@@ -43,6 +45,7 @@ import { clientDocumentRoutes } from "./routes/client-documents";
 import { clientRoutes } from "./routes/clients";
 import { contractRoutes } from "./routes/contracts";
 import { delinquencyRoutes } from "./routes/delinquency";
+import { eventRoutes, type LiveLimits } from "./routes/events";
 import { fileRoutes } from "./routes/files";
 import { healthRoutes } from "./routes/health";
 import { importRoutes } from "./routes/imports";
@@ -74,6 +77,8 @@ export interface AppDeps {
   photoFetcher?: PhotoFetcher;
   /** SMS клиенту (чек); по умолчанию — журнал на dev, иначе нет отправителя. */
   sms?: SmsSender | null;
+  /** Лимиты потока событий (тесты укорачивают срок жизни). */
+  live?: LiveLimits;
 }
 
 export function buildApp({
@@ -86,6 +91,7 @@ export function buildApp({
   storage,
   photoFetcher,
   sms,
+  live,
 }: AppDeps) {
   const loggerInstance: FastifyBaseLogger = logger ?? createLogger(config);
   const app = Fastify({
@@ -111,6 +117,9 @@ export function buildApp({
     logger: loggerInstance,
   });
   app.decorate("photoImporter", photoImporter);
+  // Живое «Сегодня»: одно подключение LISTEN на процесс, пока есть подписчики.
+  const orgEvents = new OrgEventHub(pool, loggerInstance, LIVE.retryMs);
+  app.addHook("onClose", async () => orgEvents.stop());
   app.addHook("onClose", async () => photoImporter.stop());
   // Один провайдер на вход и на подтверждение договора клиентом (D-031, D-075).
   const provider = otpProvider ?? createOtpProvider(config, app.log);
@@ -195,6 +204,7 @@ export function buildApp({
         sms: smsSender,
       });
       await v1.register(delinquencyRoutes, { authenticate: requireAuth });
+      await v1.register(eventRoutes, { authenticate: requireAuth, hub: orgEvents, limits: live });
       await v1.register(reminderRoutes, {
         authenticate: requireAuth,
         clientAppUrl: config.CLIENT_APP_URL ?? null,

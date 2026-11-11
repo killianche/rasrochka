@@ -282,8 +282,14 @@ export const refreshAccess = (): Promise<string | null> => controller.refreshAcc
 export const accessTokenForRequest = (): Promise<string | null> =>
   controller.accessTokenForRequest();
 
+let apiBase = "";
+
+/** Полный адрес маршрута API — для запросов мимо клиента (поток событий). */
+export const apiUrl = (path: string): string => `${apiBase || location.origin}${path}`;
+
 /** Адрес API: VITE_API_URL или тот же источник (в разработке /v1 проксирует Vite). */
 export function setupApiClient(baseUrl: string = import.meta.env.VITE_API_URL ?? location.origin) {
+  apiBase = baseUrl.replace(/\/+$/, "");
   configureApiClient({
     baseUrl,
     getAccessToken: accessTokenForRequest,

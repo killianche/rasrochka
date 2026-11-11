@@ -59,6 +59,7 @@ import { MaterialCard } from "@/components/ui/material-card";
 import { HeroAmount, HeroBar } from "@/components/ui/money-hero";
 import { Tag } from "@/components/ui/tag";
 import { useReminder } from "@/features/contracts/remind";
+import { useLivePollMs } from "@/features/live/live-events";
 import type { AcceptTarget } from "@/features/payments/accept-dialog";
 import { useMe } from "@/features/shell/me-context";
 import { cn } from "@/lib/utils";
@@ -76,7 +77,9 @@ const shortName = (c: { lastName: string; firstName: string }) =>
   `${c.firstName} ${c.lastName.slice(0, 1)}.`;
 
 export function TodayPage() {
-  const today = useQuery({ ...todayQueryOptions(), refetchInterval: 60_000 });
+  // Поток событий подключён — опрос редкий; нет — каждые 20 с (useLivePollMs).
+  const pollMs = useLivePollMs();
+  const today = useQuery({ ...todayQueryOptions(), refetchInterval: pollMs });
   const canAccept = useCan("payments.accept");
   const canForecast = useCan("today.forecast");
   const canRemind = useCan("contracts.remind");
@@ -86,7 +89,7 @@ export function TodayPage() {
   const collections = useQuery({
     ...collectionsQueryOptions(),
     enabled: canForecast,
-    refetchInterval: 60_000,
+    refetchInterval: pollMs,
   });
   const [accepting, setAccepting] = useState<AcceptTarget | null>(null);
   const data = today.data;
