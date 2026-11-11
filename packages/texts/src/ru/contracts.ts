@@ -40,7 +40,7 @@ export const contracts = {
   },
   list: {
     searchLabel: "Найти рассрочку",
-    searchPlaceholder: "Номер, ФИО, телефон или паспорт",
+    searchPlaceholder: "№, ФИО, телефон, паспорт",
     total: (n: number) => count(n, "рассрочка", "рассрочки", "рассрочек"),
     more: "Показать ещё",
     allStatuses: "Все",

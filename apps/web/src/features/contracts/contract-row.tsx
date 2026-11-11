@@ -14,42 +14,30 @@ import { cn } from "@/lib/utils";
 const L = t.contracts.list;
 
 /**
- * Строка рассрочки: кольцо оплаты вокруг аватара с буквой (красное при просрочке,
- * полное — погашена), имя, товар, шкала «был платёж → следующий» и остаток
- * справа. Доля — для кольца и диктора. В карточке клиента (`withClient={false}`)
- * имя не нужно: заголовок — товар, под ним — номер договора.
+ * Квадрат с картинкой товара (11.11.2026): строка рассрочки начинается с вещи,
+ * а не с человека — «Рассрочки» и «Клиенты» больше не путаются (у клиента —
+ * круглый аватар с инициалами). Просрочка — красная подложка и край; доля
+ * оплаты — шкалой в строке (PayMeter) и для диктора.
  */
-/**
- * Квадрат с картинкой товара и полоской оплаты внизу (11.11.2026): строка
- * рассрочки начинается с вещи, а не с человека — «Рассрочки» и «Клиенты» больше
- * не путаются (у клиента — круглый аватар с инициалами). Полоска: доля
- * оплаченного, красная при просрочке.
- */
-function GoodsThumb({
-  goods,
-  ring,
-}: {
-  goods: string | undefined;
-  ring: { pct: number; tone: "good" | "danger" | "neutral" };
-}) {
+function GoodsThumb({ goods, overdue }: { goods: string | undefined; overdue: boolean }) {
   return (
-    <span className="relative grid size-avatar-ring shrink-0 place-items-center overflow-hidden rounded-lg bg-surface-2">
-      <Illustration name={goodsArt(goods)} size="sm" />
-      {ring.tone === "neutral" ? null : (
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-xxs bg-hairline">
-          <span
-            className={cn(
-              "bar-fill block h-full",
-              ring.tone === "danger" ? "bg-danger" : "bg-brand",
-            )}
-            style={{ width: `${Math.max(ring.pct, ring.tone === "danger" ? 100 : 4)}%` }}
-          />
-        </span>
+    <span
+      className={cn(
+        "grid size-avatar-ring shrink-0 place-items-center rounded-lg",
+        overdue ? "bg-danger-soft ring-1 ring-danger ring-inset" : "bg-surface-2",
       )}
+    >
+      <Illustration name={goodsArt(goods)} size="sm" />
     </span>
   );
 }
 
+/**
+ * Строка рассрочки: картинка товара (красная при просрочке), имя, товар, шкала
+ * «был платёж → следующий» и остаток справа. Доля оплаты — для диктора. В
+ * карточке клиента (`withClient={false}`) имя не нужно: заголовок — товар, под
+ * ним — номер договора.
+ */
 export function ContractRow({
   c,
   today,
@@ -74,11 +62,6 @@ export function ContractRow({
   // Без отчества (редизайн §5.1): полное ФИО — в карточке договора и клиента.
   const name = `${c.client.lastName} ${c.client.firstName}`;
   const look = statusLook("contract", c.status);
-  const ring = active
-    ? { pct, tone: overdue ? ("danger" as const) : ("good" as const) }
-    : c.status === "completed"
-      ? { pct: 100, tone: "good" as const }
-      : { pct: 0, tone: "neutral" as const };
   return (
     <ListRow
       step={step}
@@ -96,7 +79,7 @@ export function ContractRow({
               }
             : {})}
         >
-          <GoodsThumb goods={c.goods?.name} ring={ring} />
+          <GoodsThumb goods={c.goods?.name} overdue={active && overdue} />
         </span>
       }
       title={withClient ? name : (c.goods?.name ?? c.number)}
