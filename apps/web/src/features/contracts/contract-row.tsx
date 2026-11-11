@@ -1,13 +1,15 @@
 // Строка рассрочки (11.11.2026): одна на «Рассрочки» и карточку клиента —
 // правка здесь меняет обе. Товар и шкала оплаты — components/ui/contract-brief.
 import { formatRub } from "@rasrochka/core";
+import { goodsArt } from "@rasrochka/illustrations";
 import { statusLook } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import type { ContractListItem } from "@/api/adapter";
-import { Avatar } from "@/components/ui/avatar";
+import { Illustration } from "@/components/illustration";
 import { GoodsLine, PayMeter } from "@/components/ui/contract-brief";
-import { ICON_BY_NAME, Package } from "@/components/ui/icons";
+import { ICON_BY_NAME } from "@/components/ui/icons";
 import { Fact, ListRow } from "@/components/ui/list-row";
+import { cn } from "@/lib/utils";
 
 const L = t.contracts.list;
 
@@ -17,6 +19,37 @@ const L = t.contracts.list;
  * справа. Доля — для кольца и диктора. В карточке клиента (`withClient={false}`)
  * имя не нужно: заголовок — товар, под ним — номер договора.
  */
+/**
+ * Квадрат с картинкой товара и полоской оплаты внизу (11.11.2026): строка
+ * рассрочки начинается с вещи, а не с человека — «Рассрочки» и «Клиенты» больше
+ * не путаются (у клиента — круглый аватар с инициалами). Полоска: доля
+ * оплаченного, красная при просрочке.
+ */
+function GoodsThumb({
+  goods,
+  ring,
+}: {
+  goods: string | undefined;
+  ring: { pct: number; tone: "good" | "danger" | "neutral" };
+}) {
+  return (
+    <span className="relative grid size-avatar-ring shrink-0 place-items-center overflow-hidden rounded-lg bg-surface-2">
+      <Illustration name={goodsArt(goods)} size="sm" />
+      {ring.tone === "neutral" ? null : (
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-xxs bg-hairline">
+          <span
+            className={cn(
+              "bar-fill block h-full",
+              ring.tone === "danger" ? "bg-danger" : "bg-brand",
+            )}
+            style={{ width: `${Math.max(ring.pct, ring.tone === "danger" ? 100 : 4)}%` }}
+          />
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function ContractRow({
   c,
   today,
@@ -63,11 +96,7 @@ export function ContractRow({
               }
             : {})}
         >
-          {withClient ? (
-            <Avatar name={name} mark={c.client.mark} ring={ring} />
-          ) : (
-            <Avatar name={c.number} icon={Package} ring={ring} />
-          )}
+          <GoodsThumb goods={c.goods?.name} ring={ring} />
         </span>
       }
       title={withClient ? name : (c.goods?.name ?? c.number)}

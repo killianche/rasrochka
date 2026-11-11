@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/choice-chips";
 import { Field, FormGrid, Textarea } from "@/components/ui/field";
 import { Ban } from "@/components/ui/icons";
+import { StopSign } from "@/components/ui/stop-sign";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 
 const M = t.clientMark;
@@ -61,10 +62,7 @@ export function StopPlate({ client }: { client: ClientCard }) {
       className="flex flex-col gap-xs rounded-lg bg-tone-stop-soft p-lg text-tone-stop-ink"
     >
       <p className="flex items-center gap-sm text-body-strong">
-        <span
-          aria-hidden="true"
-          className="inline-block size-mark-stop rounded-none bg-tone-stop"
-        />
+        <StopSign className="size-mark-stop" />
         {M.stop.mark}: {M.stop.reasons[stop.reason]}
       </p>
       {stop.comment ? <p className="text-small">{stop.comment}</p> : null}
@@ -108,7 +106,7 @@ function useSaved(personId: string, onClose: () => void) {
   const queryClient = useQueryClient();
   return (card: ClientCard) => {
     queryClient.setQueryData(clientQueryOptions(personId).queryKey, card);
-    // Буква и ■ — во всех списках: клиенты, договоры, «Сегодня».
+    // Буква и ⊘ — во всех списках: клиенты, договоры, «Сегодня».
     void queryClient.invalidateQueries({ queryKey: ["clients"] });
     void queryClient.invalidateQueries({ queryKey: ["contracts"] });
     void queryClient.invalidateQueries({ queryKey: ["today"] });

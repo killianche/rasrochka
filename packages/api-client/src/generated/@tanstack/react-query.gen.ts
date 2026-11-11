@@ -853,7 +853,7 @@ export const lookupPersonMutation = (options?: Partial<Options<LookupPersonData>
 export const listClientsQueryKey = (options?: Options<ListClientsData>) => createQueryKey('listClients', options);
 
 /**
- * Клиенты магазина: поиск по ФИО (Ӏ = I = 1 = l) и цифрам телефона
+ * Клиенты магазина: поиск по ФИО (Ӏ = I = 1 = l), цифрам телефона и серии с номером паспорта
  */
 export const listClientsOptions = (options?: Options<ListClientsData>) => queryOptions<ListClientsResponse, ListClientsError, ListClientsResponse, ReturnType<typeof listClientsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -871,7 +871,7 @@ export const listClientsOptions = (options?: Options<ListClientsData>) => queryO
 export const listClientsInfiniteQueryKey = (options?: Options<ListClientsData>): QueryKey<Options<ListClientsData>> => createQueryKey('listClients', options, true);
 
 /**
- * Клиенты магазина: поиск по ФИО (Ӏ = I = 1 = l) и цифрам телефона
+ * Клиенты магазина: поиск по ФИО (Ӏ = I = 1 = l), цифрам телефона и серии с номером паспорта
  */
 export const listClientsInfiniteOptions = (options?: Options<ListClientsData>) => {
     const opts = infiniteQueryOptions<ListClientsResponse, ListClientsError, InfiniteData<ListClientsResponse>, QueryKey<Options<ListClientsData>>, number | Pick<QueryKey<Options<ListClientsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
@@ -1250,7 +1250,7 @@ export const getContractDocumentFileOptions = (options: Options<GetContractDocum
 export const listContractsQueryKey = (options?: Options<ListContractsData>) => createQueryKey('listContracts', options);
 
 /**
- * Договоры магазина: поиск по номеру, ФИО и цифрам телефона; фильтры — статус, просрочка, кто оформил, период
+ * Договоры магазина: поиск по номеру, ФИО, цифрам телефона и паспорту; фильтры — статус, просрочка, кто оформил, период
  */
 export const listContractsOptions = (options?: Options<ListContractsData>) => queryOptions<ListContractsResponse, ListContractsError, ListContractsResponse, ReturnType<typeof listContractsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -1268,7 +1268,7 @@ export const listContractsOptions = (options?: Options<ListContractsData>) => qu
 export const listContractsInfiniteQueryKey = (options?: Options<ListContractsData>): QueryKey<Options<ListContractsData>> => createQueryKey('listContracts', options, true);
 
 /**
- * Договоры магазина: поиск по номеру, ФИО и цифрам телефона; фильтры — статус, просрочка, кто оформил, период
+ * Договоры магазина: поиск по номеру, ФИО, цифрам телефона и паспорту; фильтры — статус, просрочка, кто оформил, период
  */
 export const listContractsInfiniteOptions = (options?: Options<ListContractsData>) => {
     const opts = infiniteQueryOptions<ListContractsResponse, ListContractsError, InfiniteData<ListContractsResponse>, QueryKey<Options<ListContractsData>>, number | Pick<QueryKey<Options<ListContractsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(

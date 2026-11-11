@@ -14,6 +14,7 @@ import { type StyleProp, View, type ViewStyle } from "react-native";
 import { PaymentRing } from "../rasrochka/PaymentRing";
 import { useTheme } from "../theme/ThemeProvider";
 import { AppText, textStyle } from "./AppText";
+import { StopSign } from "./StopSign";
 
 /** «Мурад Албаков» → «МА»; одно слово — одна буква. */
 export function initialsOf(name: string): string {
@@ -127,14 +128,7 @@ function LetterBadge({ letter, stop }: { letter: ClientLetter | undefined; stop?
         }}
       >
         {stop ? (
-          <View
-            style={{
-              width: size.dotLegend,
-              height: size.dotLegend,
-              borderRadius: size.selectedEdge,
-              backgroundColor: colors.ink,
-            }}
-          />
+          <StopSign size={size.markStop} />
         ) : letter ? (
           <AppText
             variant="caption"

@@ -1,5 +1,5 @@
 // Аватар человека (редизайн 10.11.2026, §2.5): инициалы в круге тона буквы
-// клиента и сама буква-знак (А / Б / В / Н, ■ — «Не оформлять») в маленьком
+// клиента и сама буква-знак (А / Б / В / Н, ⊘ — «Не оформлять») в маленьком
 // круге справа внизу. Буква заменяет пилюли «Платит вовремя / Бывают задержки…»
 // в списках; полное слово — в подсказке (title) и для диктора (aria-label), в
 // карточке клиента — пилюлей ClientMark. Вариант с кольцом оплаты — в списке
@@ -10,6 +10,7 @@ import { LETTER_TONE } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
 import type { ClientMark } from "@/api/adapter";
 import { markLabel } from "@/components/client-mark";
+import { StopSign } from "@/components/ui/stop-sign";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "./icons";
 
@@ -138,11 +139,7 @@ function LetterBadge({ mark }: { mark: ClientMark }) {
       aria-hidden="true"
       className="avatar-badge absolute -right-xxs -bottom-xxs grid h-avatar-badge min-w-avatar-badge place-items-center rounded-full bg-surface px-xxs"
     >
-      {mark.stop ? (
-        <span className="inline-block size-mark-stop-sm rounded-none bg-ink" />
-      ) : (
-        t.clientMark.letter[mark.letter]
-      )}
+      {mark.stop ? <StopSign className="size-mark-stop" /> : t.clientMark.letter[mark.letter]}
     </span>
   );
 }

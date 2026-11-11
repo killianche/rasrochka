@@ -21,6 +21,6 @@ export const toneColors: Readonly<
   neutral: { mark: "mute", soft: "surface2", ink: "mute" },
   /** Сегодня, ждёт подтверждения: контур фирменного цвета. */
   pending: { mark: "brand", soft: "badge", ink: "badgeInk" },
-  /** «Не оформлять» — чёрный квадрат (в тёмной теме — белый). */
-  stop: { mark: "ink", soft: "ink", ink: "canvas" },
+  /** «Не оформлять» — перечёркнутый круг ⊘ цветом опасности (11.11.2026; был квадрат). */
+  stop: { mark: "danger", soft: "dangerSoft", ink: "dangerInk" },
 };

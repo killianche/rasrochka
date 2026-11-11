@@ -86,6 +86,7 @@ export {
   StatusText,
   statusAppearance,
 } from "./components/StatusPill";
+export { StopSign } from "./components/StopSign";
 export { SuccessScreen, type SuccessScreenProps } from "./components/SuccessScreen";
 export { TabBar, type TabBarItem } from "./components/TabBar";
 export { type GalleryApp, UiGallery, type UiGalleryProps } from "./gallery/UiGallery";

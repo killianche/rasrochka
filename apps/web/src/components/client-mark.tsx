@@ -1,6 +1,6 @@
 // «Метка клиента» (цикл 10, D-090, D-091): с 10.11.2026 — не буква в кружке,
 // а слово в пилюле цветом тона («Платит вовремя», «Бывают задержки»…) и
-// пилюля «■ Не оформлять» рядом: буквы владельцу приходилось расшифровывать.
+// пилюля «⊘ Не оформлять» рядом: буквы владельцу приходилось расшифровывать.
 // Не только цвет — слово (WCAG 1.4.1). Касание, клик или наведение — короткое пояснение: что значит буква,
 // почему она такая, кто и почему отметил «Не оформлять». Один компонент на все
 // экраны кабинета: списки клиентов и договоров, «Сегодня», поиск, карточки,
@@ -11,6 +11,7 @@ import { formatDate, t } from "@rasrochka/texts";
 import { Popover } from "radix-ui";
 import { useRef, useState } from "react";
 import type { ClientMark as Mark } from "@/api/adapter";
+import { StopSign } from "@/components/ui/stop-sign";
 import { cn } from "@/lib/utils";
 
 const M = t.clientMark;
@@ -120,10 +121,7 @@ export function ClientMark({
           {mark.stop ? (
             <div className="mt-xxs flex flex-col gap-xxs border-t border-hairline pt-xs">
               <p className="flex items-center gap-xs text-small-strong">
-                <span
-                  aria-hidden="true"
-                  className="inline-block size-mark-stop-sm rounded-none bg-tone-stop"
-                />
+                <StopSign />
                 {M.stop.mark}: {M.stop.reasons[mark.stop.reason]}
               </p>
               {mark.stop.comment ? <p className="text-mute">{mark.stop.comment}</p> : null}
@@ -138,7 +136,7 @@ export function ClientMark({
   );
 }
 
-/** Сам знак: слово в пилюле цветом тона и «■ Не оформлять», если отмечено. */
+/** Сам знак: слово в пилюле цветом тона и «⊘ Не оформлять», если отмечено. */
 function MarkGlyph({ mark, size }: { mark: Mark; size: "sm" | "md" }) {
   return (
     <>
@@ -151,7 +149,7 @@ function MarkGlyph({ mark, size }: { mark: Mark; size: "sm" | "md" }) {
             size === "sm" ? "min-h-mark-sm text-caption" : "min-h-mark text-small-strong",
           )}
         >
-          <span className="inline-block size-mark-stop-sm shrink-0 rounded-none bg-tone-stop" />
+          <StopSign />
           {M.stop.mark}
         </span>
       ) : null}

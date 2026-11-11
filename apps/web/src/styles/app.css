@@ -562,6 +562,41 @@
   }
 }
 
+/* «Возраст долга» (11.11.2026): заливки строк разливаются слева по очереди,
+   сверху вниз, с мягким дотягом; край строки проявляется следом. */
+@utility aging-pour {
+  transform-origin: left;
+  animation: aging-pour var(--duration-ring-draw) var(--ease) both;
+  animation-delay: calc(var(--row, 0) * var(--duration-row-step) * 3 + var(--duration-step) * 2);
+}
+@keyframes aging-pour {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  80% {
+    transform: scaleX(1.03);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+@utility aging-row {
+  animation: rise var(--duration-rise) var(--ease) both;
+  animation-delay: calc(var(--row, 0) * var(--duration-row-step) * 3);
+}
+/* Самая давняя группа: штрих поверх заливки — отличается не только цветом. */
+@utility aging-hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--color-aging-2) 35%, transparent) 0 var(--size-hairline),
+    transparent var(--size-hairline) calc(var(--size-hairline) * 6)
+  );
+}
+
 /* Картинки (цикл 10, components/charts): полоса и кольцо заполняются, точки
    появляются, линия мини-графика рисуется — 150–300 мс, один раз при открытии. */
 @utility fill-grow {

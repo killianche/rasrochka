@@ -1,8 +1,8 @@
 // ClientMark — «Метка клиента» в приложениях (цикл 10, D-090, D-091): с
 // 10.11.2026 — не буква в кружке, а слово в пилюле цветом тона («Платит
-// вовремя», «Бывают задержки»…) и пилюля «■ Не оформлять» рядом — тот же вид,
+// вовремя», «Бывают задержки»…) и пилюля «⊘ Не оформлять» рядом — тот же вид,
 // что в кабинете (apps/web/src/components/client-mark.tsx). Не только цвет:
-// слово и квадрат (WCAG 1.4.1). Покупателю ■ не приходит никогда (его нет в
+// слово и ⊘ (WCAG 1.4.1). Покупателю ⊘ не приходит никогда (его нет в
 // ответах API); здесь — для бизнес-приложения.
 
 import { LETTER_TONE } from "@rasrochka/core";
@@ -11,6 +11,7 @@ import { t } from "@rasrochka/texts";
 import { radius, size, space, toneColors } from "@rasrochka/tokens";
 import { View } from "react-native";
 import { AppText } from "../components/AppText";
+import { StopSign } from "../components/StopSign";
 import { useTheme } from "../theme/ThemeProvider";
 
 const M = t.clientMark;
@@ -90,14 +91,7 @@ export function ClientMark({
         </View>
         {stop ? (
           <View aria-hidden style={{ flexDirection: "row", alignItems: "center", gap: space.xs }}>
-            <View
-              style={{
-                width: size.markStopSmall,
-                height: size.markStopSmall,
-                borderRadius: size.hairline,
-                backgroundColor: colors[toneColors.stop.mark],
-              }}
-            />
+            <StopSign />
             <AppText variant="smallStrong">{M.stop.mark}</AppText>
           </View>
         ) : null}
@@ -135,15 +129,8 @@ export function ClientMark({
       </View>
       {stop ? (
         <View aria-hidden style={{ ...pill, backgroundColor: colors[stopTone.soft] }}>
-          <View
-            style={{
-              width: size.markStopSmall,
-              height: size.markStopSmall,
-              // Квадрат, а не кружок: ■ отличается от точки формой (WCAG 1.4.1).
-              borderRadius: size.hairline,
-              backgroundColor: colors[toneColors.stop.mark],
-            }}
-          />
+          {/* ⊘, а не точка: знак отличается формой (WCAG 1.4.1). */}
+          <StopSign />
           <AppText variant={variant} style={{ color: colors[stopTone.ink], flexShrink: 1 }}>
             {M.stop.mark}
           </AppText>

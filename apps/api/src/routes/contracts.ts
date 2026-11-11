@@ -68,7 +68,7 @@ import { issuePayoffCertificate, parseVerifyCode } from "../contracts/payoff";
 import { type ContractPdfInput, renderContractPdf } from "../contracts/pdf";
 import { CoreError, draftPayload, markupShareBp, priceContract } from "../contracts/pricing";
 import { NO_FACTS, scheduleFacts } from "../contracts/visual-rows";
-import type { PassportVault } from "../crypto/passport";
+import { type PassportVault, passportQuery } from "../crypto/passport";
 import type { Db, DbTx } from "../db/client";
 import { withRlsContext } from "../db/rls";
 import { otpCodes, tariffs } from "../db/schema";
@@ -468,7 +468,7 @@ export const contractRoutes: FastifyPluginAsyncZod<{
           operationId: "listContracts",
           tags: ["contracts"],
           summary:
-            "Договоры магазина: поиск по номеру, ФИО и цифрам телефона; фильтры — статус, просрочка, кто оформил, период",
+            "Договоры магазина: поиск по номеру, ФИО, цифрам телефона и паспорту; фильтры — статус, просрочка, кто оформил, период",
           security: BEARER,
           querystring: contractListQuerySchema,
           response: { 200: contractListResponseSchema, ...errors },
@@ -476,12 +476,17 @@ export const contractRoutes: FastifyPluginAsyncZod<{
       },
       async (request) => {
         const { status, q, personId, overdue, seller, from, to, offset } = request.query;
+        // Серия и номер паспорта целиком — ещё и по хэшу (11.11.2026, 0049).
+        const passport = vault ? passportQuery(q) : null;
+        const passportHash =
+          passport && vault ? vault.hash(passport.series, passport.number) : null;
         const rows = await request
           .withRls(async (tx) => {
             const res = await tx.execute<Json>(
               sql`select * from public.org_contract_list(${status ?? null}, ${q ?? null},
                     ${personId ?? null}::uuid, ${overdue === "1"}, ${seller ?? null}::uuid,
-                    ${from ?? null}::date, ${to ?? null}::date, ${CLIENTS.pageSize}, ${offset})`,
+                    ${from ?? null}::date, ${to ?? null}::date, ${CLIENTS.pageSize}, ${offset},
+                    ${passportHash}::bytea)`,
             );
             const marks = await loadMarks(
               tx,

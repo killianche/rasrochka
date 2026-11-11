@@ -28,6 +28,19 @@ export function normalizePassport(p: Passport): PassportData {
   };
 }
 
+/**
+ * Строка поиска — паспорт целиком (11.11.2026): ровно 10 цифр — серия и номер;
+ * пробелы, «№» и дефисы между ними допустимы. Иначе null: по части номера не
+ * ищем — в базе только HMAC серии и номера (D-074).
+ */
+export function passportQuery(
+  q: string | null | undefined,
+): { series: string; number: string } | null {
+  if (!q || !/^[\d\s№-]+$/.test(q)) return null;
+  const digits = q.replace(/\D/g, "");
+  return digits.length === 10 ? { series: digits.slice(0, 4), number: digits.slice(4) } : null;
+}
+
 export class PassportVault {
   private readonly box: SecretBox;
   private readonly hmacKey: Buffer;

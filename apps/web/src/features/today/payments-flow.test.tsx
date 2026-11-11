@@ -328,7 +328,7 @@ describe("«Сегодня» и приём", () => {
     const aging = screen.getByRole("region", { name: t.visual.today.overdueTitle });
     expect(within(aging).getByText("Больше 90 дней")).toBeInTheDocument();
     expect(within(aging).queryByText("8–30 дней")).toBeNull();
-    expect(aging.querySelector("dl")?.getAttribute("aria-label")).toMatch(
+    expect(aging.querySelector("ul")?.getAttribute("aria-label")).toMatch(
       /^Просрочено 21\s300\s₽: .*Больше 90 дней/,
     );
     expect(screen.getByText("Тимур Арчаков")).toBeInTheDocument();
@@ -608,17 +608,55 @@ describe("разделы карточки договора (голос влад�
         ],
       }),
     );
+    // Другая рассрочка того же клиента — карточкой под шапкой (11.11.2026).
+    vi.mocked(api.listContracts).mockReturnValue(
+      sdkOk({
+        items: [
+          {
+            id: "0190a000-0000-7000-8000-0000000000e9",
+            number: "А-000077",
+            status: "active",
+            client: { ...card.client },
+            totalKop: 2_000_000,
+            downKop: 0,
+            remainingKop: 1_500_000,
+            waivedKop: 0,
+            termMonths: 6,
+            nextDueDate: "2026-12-05",
+            overdueKop: 0,
+            overdueDays: 0,
+            nextDueKop: 250_000,
+            sellerId: null,
+            sellerName: null,
+            createdAt: "2026-06-01T10:00:00.000Z",
+            goods: { name: "Телевизор LG", count: 1 },
+            lastPaidOn: null,
+          },
+        ],
+        total: 1,
+        pageSize: 50,
+      } as never),
+    );
     const { user } = renderApp(`/contracts/${CONTRACT}`);
     const C = t.contracts.card;
     expect(await screen.findByText("Холодильник Atlant")).toBeInTheDocument();
-    expect(screen.getByText(/Аушев Мурад.*Взял 1\sноября/)).toBeInTheDocument();
+    const others = await screen.findByRole("region", { name: new RegExp(`^${C.others.title}`) });
+    expect(
+      within(others).getByRole("link", { name: /^Телевизор LG: осталось 15\s000/ }),
+    ).toHaveAttribute("href", "/contracts/0190a000-0000-7000-8000-0000000000e9");
+    // Редизайн 11.11.2026: имя клиента — заголовком и ссылкой на карточку клиента.
+    expect(screen.getByRole("link", { name: C.clientLink("Аушев Мурад") })).toBeInTheDocument();
+    expect(screen.getByText(/^Взял 1\sноября/)).toBeInTheDocument();
     expect(screen.getByText(C.heroRemaining)).toBeInTheDocument();
-    // График — выбран, в бейдже — число просроченных платежей.
-    const scheduleTab = screen.getByRole("tab", { name: /^График/ });
+    // «Платежи» — выбраны, в бейдже — число просроченных платежей.
+    const scheduleTab = screen.getByRole("tab", { name: /^Платежи/ });
     expect(scheduleTab).toHaveAttribute("aria-selected", "true");
-    const panel = screen.getByRole("tabpanel", { name: /^График/ });
+    const panel = screen.getByRole("tabpanel", { name: /^Платежи/ });
     expect(within(panel).getByText(/^Просрочка \d+ дн\.$/)).toBeInTheDocument();
     expect(within(panel).getByText(C.paidLate(7))).toBeInTheDocument();
+    // Платежи по порядку: номер для диктора, принятые деньги — под графиком.
+    expect(within(panel).getByText(/^Платёж 2 из 3/)).toBeInTheDocument();
+    expect(within(panel).getByRole("region", { name: C.received })).toBeInTheDocument();
     // Личные данные — не на первом экране.
     expect(screen.queryByText("26 •• ••••12")).toBeNull();
 
@@ -628,13 +666,13 @@ describe("разделы карточки договора (голос влад�
     expect(await within(client).findByText("Платит после 10-го, зарплата")).toBeInTheDocument();
     expect(within(client).getByText(C.noGuarantors)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("tab", { name: C.tab.goods }));
-    expect(screen.getByRole("tabpanel", { name: C.tab.goods })).toHaveTextContent("SN-77");
+    await user.click(screen.getByRole("tab", { name: C.tab.contract }));
+    expect(screen.getByRole("tabpanel", { name: C.tab.contract })).toHaveTextContent("SN-77");
 
     // Стрелка вправо — следующая вкладка, фокус на ней.
     await user.keyboard("{ArrowRight}");
-    expect(screen.getByRole("tab", { name: C.tab.terms })).toHaveFocus();
-    expect(screen.getByRole("tabpanel", { name: C.tab.terms })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: C.tab.client })).toHaveFocus();
+    expect(screen.getByRole("tabpanel", { name: C.tab.client })).toBeInTheDocument();
   });
 });
 

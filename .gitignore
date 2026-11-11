@@ -33,3 +33,6 @@ GoogleService-Info.plist
 # временные задания и журналы запусков агентов
 .tmp-task/
 .venv-e2e/
+
+# рабочие копии агентов Claude Code
+.claude/worktrees/

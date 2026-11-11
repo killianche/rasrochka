@@ -89,16 +89,17 @@ async function shop() {
 }
 
 async function newClient(token: string, withPassport = true) {
+  const passport = { series: "0000", number: String(passportSeq++) };
   const res = await call(token, "POST", "/v1/org/clients", {
     lastName: "Барахоев",
     firstName: "Тимур",
     middleName: "Ахмедович",
     birthDate: "1990-05-12",
     phone: mobile(),
-    ...(withPassport ? { passport: { series: "0000", number: String(passportSeq++) } } : {}),
+    ...(withPassport ? { passport } : {}),
   });
   expect(res.statusCode, res.body).toBe(201);
-  return res.json().client as { id: string; phone: string };
+  return { ...(res.json().client as { id: string; phone: string }), passport };
 }
 
 async function member(orgId: string, role: "manager" | "cashier" | "viewer") {
@@ -570,6 +571,18 @@ describe("права и изоляция", () => {
         })
       ).statusCode,
     ).toBe(404);
+  });
+
+  it("поиск договора по серии и номеру паспорта клиента — только целиком и только в своём магазине", async () => {
+    const a = await shop();
+    const b = await shop();
+    const c = await draft(a.owner.orgToken, a.client.id, a.tariffId);
+    const q = encodeURIComponent(`${a.client.passport.series} ${a.client.passport.number}`);
+    const found = await call(a.owner.orgToken, "GET", `/v1/org/contracts?q=${q}`);
+    expect(found.json().items.map((i: { id: string }) => i.id)).toEqual([c.id]);
+    expect((await call(b.owner.orgToken, "GET", `/v1/org/contracts?q=${q}`)).json().items).toEqual(
+      [],
+    );
   });
 
   it("кассир и наблюдатель видят, но не оформляют; кассир не подтверждает; продавец отменяет только свой", async () => {

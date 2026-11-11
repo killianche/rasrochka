@@ -335,7 +335,8 @@ function DueRow({
       leading={<Avatar name={who} mark={row.client.mark} />}
       title={who}
       sub={<GoodsLine goods={row.goods} />}
-      // Просрочка — днями со знаком (цвет + знак + слово для диктора); в «Ждём сегодня» — сумма.
+      // Просрочка — днями со знаком (цвет + знак + слово для диктора), когда платил и весь
+      // долг; справа — сколько именно просрочено, с подписью. В «Ждём сегодня» — сумма.
       fact={
         overdue ? (
           <>
@@ -343,6 +344,13 @@ function DueRow({
               <span className="sr-only">{t.status.schedule.overdue} · </span>
               {T.overdueDays(row.overdueDays)}
             </Fact>
+            <Fact>
+              {row.lastPaidOn ? T.paidSince(formatDayMonth(row.lastPaidOn)) : T.neverPaid}
+            </Fact>
+            {/* Весь долг — если он больше просроченного, иначе повтор суммы справа. */}
+            {row.remainingKop > row.overdueKop ? (
+              <Fact>{T.debtTotal(formatRub(BigInt(row.remainingKop)))}</Fact>
+            ) : null}
             {/* Уже напоминали сегодня — второй раз звонить не надо (E1.11). */}
             {row.remindedToday > 0 ? (
               <Fact icon={Bell}>
@@ -358,7 +366,23 @@ function DueRow({
           </>
         )
       }
-      {...(overdue ? { amount } : {})}
+      {...(overdue
+        ? {
+            amount: (
+              <span className="flex flex-col items-end">
+                <span className="sr-only">
+                  {T.overdueSpoken(amount, formatRub(BigInt(row.remainingKop)))}
+                </span>
+                <span aria-hidden="true" className="text-tone-danger-ink">
+                  {amount}
+                </span>
+                <span aria-hidden="true" className="text-caption text-mute">
+                  {T.overdueAmount}
+                </span>
+              </span>
+            ),
+          }
+        : {})}
       action={
         <>
           {callFirst ? (

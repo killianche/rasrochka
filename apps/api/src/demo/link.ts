@@ -81,7 +81,7 @@ export async function resolveDemoTarget(
     } else if (scope.surface === "business") {
       // Персоны роль API читает только функциями базы (0014): поиск клиента магазина.
       const { rows } = await tx.execute<{ person_id: string; last_name: string }>(
-        sql`select person_id, last_name from public.org_client_list(${value}, 20, 0)`,
+        sql`select person_id, last_name from public.org_client_list(${value}, 20, 0, null)`,
       );
       id = rows.find((r) => r.last_name === value)?.person_id;
     }

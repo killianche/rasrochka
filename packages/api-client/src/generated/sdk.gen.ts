@@ -735,7 +735,7 @@ export const lookupPerson = <ThrowOnError extends boolean = false>(options: Opti
 });
 
 /**
- * Клиенты магазина: поиск по ФИО (Ӏ = I = 1 = l) и цифрам телефона
+ * Клиенты магазина: поиск по ФИО (Ӏ = I = 1 = l), цифрам телефона и серии с номером паспорта
  */
 export const listClients = <ThrowOnError extends boolean = false>(options?: Options<ListClientsData, ThrowOnError>): RequestResult<ListClientsResponses, ListClientsErrors, ThrowOnError> => (options?.client ?? client).get<ListClientsResponses, ListClientsErrors, ThrowOnError>({
     requestValidator: async (data) => await z.object({
@@ -1084,7 +1084,7 @@ export const getContractDocumentFile = <ThrowOnError extends boolean = false>(op
 });
 
 /**
- * Договоры магазина: поиск по номеру, ФИО и цифрам телефона; фильтры — статус, просрочка, кто оформил, период
+ * Договоры магазина: поиск по номеру, ФИО, цифрам телефона и паспорту; фильтры — статус, просрочка, кто оформил, период
  */
 export const listContracts = <ThrowOnError extends boolean = false>(options?: Options<ListContractsData, ThrowOnError>): RequestResult<ListContractsResponses, ListContractsErrors, ThrowOnError> => (options?.client ?? client).get<ListContractsResponses, ListContractsErrors, ThrowOnError>({
     requestValidator: async (data) => await z.object({

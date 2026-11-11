@@ -41,7 +41,7 @@ export const clientMark = {
   filter: {
     legend: "Как платит",
     all: "Все",
-    stop: "■ Не оформлять",
+    stop: "⊘ Не оформлять",
     sort: "Сначала трудные",
     count: (n: number) => ` · ${n}`,
   },

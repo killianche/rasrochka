@@ -24,7 +24,7 @@ import { z } from "zod";
 import { normalizePhone } from "../auth/phone";
 import { loadDebts, NO_DEBT } from "../clients/debts";
 import { historyOf, loadMarks, markOf, NO_MARK } from "../clients/marks";
-import { normalizePassport, type PassportVault } from "../crypto/passport";
+import { normalizePassport, type PassportVault, passportQuery } from "../crypto/passport";
 import type { DbTx } from "../db/client";
 import { sqlState } from "../db/sql-state";
 import { ApiError, errorResponseSchema } from "../http/errors";
@@ -155,7 +155,8 @@ export const clientRoutes: FastifyPluginAsyncZod<{
       schema: {
         operationId: "listClients",
         tags: ["clients"],
-        summary: "Клиенты магазина: поиск по ФИО (Ӏ = I = 1 = l) и цифрам телефона",
+        summary:
+          "Клиенты магазина: поиск по ФИО (Ӏ = I = 1 = l), цифрам телефона и серии с номером паспорта",
         security: BEARER,
         querystring: clientListQuerySchema,
         response: { 200: clientListResponseSchema, ...errors },
@@ -163,13 +164,16 @@ export const clientRoutes: FastifyPluginAsyncZod<{
     },
     async (request) => {
       const { q, offset, letter, sort } = request.query;
+      // Серия и номер паспорта целиком — ещё и по хэшу (11.11.2026, 0049).
+      const passport = vault ? passportQuery(q) : null;
+      const passportHash = passport && vault ? vault.hash(passport.series, passport.number) : null;
       const rows = await request.withRls(async (tx) => {
         // Все клиенты поиска (страницами функции базы) — буква считается одним
         // запросом фактов на весь список: фильтр, сортировка и счётчики честные.
         const all: ListRow[] = [];
         for (let from = 0; from < CLIENTS.markScanMax; from += LIST_CHUNK) {
           const res = await tx.execute<ListRow>(
-            sql`select * from public.org_client_list(${q ?? null}, ${LIST_CHUNK}, ${from})`,
+            sql`select * from public.org_client_list(${q ?? null}, ${LIST_CHUNK}, ${from}, ${passportHash}::bytea)`,
           );
           all.push(...res.rows);
           if (res.rows.length < LIST_CHUNK) break;

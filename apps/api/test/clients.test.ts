@@ -322,6 +322,34 @@ describe("права и изоляция", () => {
     expect(noted.json().note).toBe("брат — поручитель");
   });
 
+  it("поиск по серии и номеру паспорта целиком; по части номера и в чужом магазине — нет", async () => {
+    const a = await store();
+    const b = await store();
+    const p = passport();
+    const made = await create(a.orgToken, {
+      lastName: "Долаков",
+      firstName: "Тимур",
+      phone: mobile(),
+      passport: p,
+    });
+    const id = made.json().client.id;
+    for (const q of [
+      `${p.series} ${p.number}`,
+      `${p.series}${p.number}`,
+      `${p.series} № ${p.number}`,
+    ]) {
+      const list = await call(a.orgToken, "GET", `/v1/org/clients?q=${encodeURIComponent(q)}`);
+      expect(
+        list.json().items.map((c: { id: string }) => c.id),
+        q,
+      ).toEqual([id]);
+    }
+    const part = await call(a.orgToken, "GET", `/v1/org/clients?q=${p.number.slice(0, 5)}`);
+    expect(part.json().items.map((c: { id: string }) => c.id)).not.toContain(id);
+    const other = await call(b.orgToken, "GET", `/v1/org/clients?q=${p.series}${p.number}`);
+    expect(other.json().items).toEqual([]);
+  });
+
   it("чужой магазин не видит клиента ни в списке, ни в карточке, ни паспорт", async () => {
     const a = await store();
     const b = await store();

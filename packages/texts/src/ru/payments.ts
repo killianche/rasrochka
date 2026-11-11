@@ -184,6 +184,15 @@ export const today = {
   /** Пилюля в строке очереди (цикл 12): «Просрочка · 40 дней». */
   overduePill: (days: number) =>
     `${status.schedule.overdue} · ${count(days, "день", "дня", "дней")}`,
+  /**
+   * Строка очереди должников (11.11.2026): сумма справа — именно просроченное,
+   * с подписью; весь долг и когда платил — фактами под именем.
+   */
+  overdueAmount: "просрочено",
+  overdueSpoken: (amount: string, debt: string) => `Просрочено ${amount} из долга ${debt}`,
+  debtTotal: (amount: string) => `долг ${amount}`,
+  paidSince: (date: string) => `платил ${date}`,
+  neverPaid: "ни разу не платил",
   /** Короткая пилюля в строке «Сегодня» приложения магазина: «40 дн.»; полное — overduePill. */
   overdueShort: (days: number) => `${days} дн.`,
   call: "Позвонить",
@@ -240,6 +249,8 @@ export const today = {
         : `${from}–${count(to, "день", "дня", "дней")}`,
     contracts: (n: number) => count(n, "договор", "договора", "договоров"),
     empty: "Просрочек нет",
+    /** Под лесенкой (11.11.2026): «Больше 90 дней — 38 % долга». */
+    oldShare: (bucket: string, pct: number) => `${bucket} — ${pct} % долга`,
     /** «8–30 дней: 9 900 ₽, 2 договора» — часть полосы для диктора и легенды. */
     part: (bucket: string, amount: string, contracts: string) =>
       `${bucket}: ${amount}, ${contracts}`,

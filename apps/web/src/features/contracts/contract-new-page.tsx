@@ -58,6 +58,7 @@ import {
 } from "@/components/ui/field";
 import { Check, CircleAlert, FileText, Phone, Plus, Printer, Trash2 } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
+import { StopSign } from "@/components/ui/stop-sign";
 import { SuccessScreen } from "@/components/ui/success-screen";
 import { FormAlert } from "@/features/auth/form-alert";
 import { Chips, DownField, ProductPicker, parseDown } from "@/features/calculator/fields";
@@ -546,7 +547,7 @@ function ClientStep({
   onPick: (id: string | null) => void;
   onNext: () => void;
   /**
-   * Только предупреждения (■ «Не оформлять», просрочка) над другими шагами:
+   * Только предупреждения (⊘ «Не оформлять», просрочка) над другими шагами:
    * клиент пришёл в адресе (из калькулятора, по ссылке) — шаг «Клиент» пропущен,
    * а предупреждение и причина владельца должны быть видны (снимки цикла 10).
    */
@@ -661,14 +662,11 @@ function ClientStep({
       {stop ? (
         // «Не оформлять» (D-091): заметно, с причиной; продолжить — только владелец с причиной.
         <div
-          className="flex flex-col gap-sm rounded-md bg-tone-stop px-lg py-md text-tone-stop-ink"
+          className="flex flex-col gap-sm rounded-md bg-tone-stop-soft px-lg py-md text-tone-stop-ink"
           role="alert"
         >
           <p className="flex items-center gap-sm text-body-strong">
-            <span
-              aria-hidden="true"
-              className="inline-block size-mark-stop rounded-none bg-tone-stop-ink"
-            />
+            <StopSign className="size-mark-stop" />
             {t.clientMark.contract.title}
           </p>
           <p className="text-small">

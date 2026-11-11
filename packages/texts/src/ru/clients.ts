@@ -10,7 +10,7 @@ export const clients = {
   add: "Добавить клиента",
   list: {
     searchLabel: "Найти клиента",
-    searchPlaceholder: "ФИО или телефон",
+    searchPlaceholder: "ФИО, телефон или паспорт",
     total: (n: number) => count(n, "клиент", "клиента", "клиентов"),
     more: "Показать ещё",
     noPassport: "паспорта нет",
