@@ -1483,3 +1483,32 @@
 - **Выкладка без падений:** куски сборки прошлого выпуска демо хранит двое суток
   (`deploy/demo/build.sh`), веб при пропавшем куске один раз перезагружает страницу
   (`apps/web/src/lib/stale-build.ts`).
+
+### Приложение покупателя: «Рассрочки» и «Платежи» заново (11.11.2026, просьба владельца)
+
+- **«Рассрочки»** (`apps/client/app/(tabs)/index.tsx`): без просрочки герой — ближайший
+  платёж крупно (`NextDueCard`): сумма, чип срока «Через 5 дней» / «Сегодня» / «Срок был …»,
+  дата и магазин, в подвале — «Осталось по всем рассрочкам» и сколько рассрочек действует.
+  При просрочке — прежний `DueNowCard`. «Мои рассрочки» и «Закрытые» — каждая своей
+  карточкой `InstallmentCard`: фото товара (пока нет в API — объёмная картинка вида товара),
+  магазин, плитка ближайшего платежа со сроком (просрочка — красная плитка «К оплате
+  сейчас»), полоса «Оплачено 2 из 6 платежей · осталось …». Карточки появляются по очереди,
+  полосы заливаются за ними.
+- **«Платежи»** (`apps/client/app/(tabs)/payments.tsx`): календарь — сегмент «Ближайшие /
+  История», внутри месяцы (`MonthGroup`) с итогом справа («К оплате …», «Внесено …» — только
+  принятые). Строка — `PaymentLine`: плитка даты в тоне статуса, товар и магазин, сумма и
+  срок словом («Просрочка · 3 дня», «Сегодня», «Через 2 дня», «Принято», «Отменён»). В
+  истории — чем и как внесено: «Наличные · в магазине».
+- **Одно место:** общие куски — в `packages/ui-native/src/rasrochka/`: `Due.tsx`
+  (`dueStatus`, `DueText`, `DateTile`), `PaymentCalendar.tsx` (`PaymentLine`, `MonthGroup`,
+  `groupByMonth`, `monthTitle`), `PaidProgress.tsx`, `InstallmentCard.tsx`,
+  `NextDueCard.tsx`. Перевод ответа API — `apps/client/src/ui/installment.tsx`
+  (`Installment`), `apps/client/src/ui/payment-row.tsx` (`PaymentRow`, `DueRow`,
+  `ScheduleRows`), `apps/client/src/ui/schedule.ts` (`scheduleLines`, `rowDue`). Та же
+  строка платежа — в договоре (график и принятые платежи), на подтверждении договора и в
+  «Графике платежей»; та же полоса `PaidProgress` — на герое договора, там же чип срока.
+- **Правила и тексты:** срок — `dueState` и `BUYER_DUE.soonDays` (3 дня) в
+  `packages/rules/src/client.ts` (просрочку по-прежнему решает база); итог месяца —
+  `sumKop` в `packages/core/src/money.ts`; слова — `t.buyer.due`, `t.buyer.card`,
+  `t.buyer.feed` (`monthDue`, `monthPaid`, `installment`, `source`, `how`),
+  `t.buyer.home` (`remainingAllLabel`, `activeCount`, `nextWhere`). API не менялся.

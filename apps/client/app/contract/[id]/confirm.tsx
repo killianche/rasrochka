@@ -26,7 +26,6 @@ import {
   MoneyHero,
   NoticePlate,
   ProductArt,
-  ScheduleList,
   Screen,
   ScreenHeader,
   SectionTitle,
@@ -46,8 +45,8 @@ import {
   type MyContract,
 } from "@/api/queries";
 import { apiBaseUrl } from "@/api/session";
-import { rub } from "@/format";
-import { scheduleItems } from "@/ui/schedule";
+import { businessToday, rub } from "@/format";
+import { ScheduleRows } from "@/ui/payment-row";
 
 const F = t.buyer.confirm;
 const I = t.domain.installment;
@@ -165,7 +164,7 @@ function Confirm({ c }: { c: MyContract }) {
       </Section>
 
       <Section title={F.schedule} plain>
-        <ScheduleList items={scheduleItems(c)} />
+        <ScheduleRows c={c} today={businessToday()} />
       </Section>
 
       <Section title={F.guarantors}>

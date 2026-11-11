@@ -79,7 +79,7 @@ export {
   validateTariff,
 } from "./installments/tariff";
 export type { Allocation, AllocationOrder, InstallmentRow } from "./installments/types";
-export { divCeil, divFloor, divRound, RUB } from "./money";
+export { divCeil, divFloor, divRound, RUB, sumKop } from "./money";
 export { clientLetter, LETTER_RANK, LETTER_TONE, type LetterResult } from "./rating/letter";
 export {
   FORMULA_VERSION,

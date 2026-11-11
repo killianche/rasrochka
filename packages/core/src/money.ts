@@ -35,3 +35,8 @@ export function bpToBigInt(bp: number): bigint {
   }
   return BigInt(bp);
 }
+
+/** Сумма копеек списка (итог месяца в «Платежах»): API отдаёт числа — складываем в bigint. */
+export function sumKop(values: readonly (number | bigint)[]): bigint {
+  return values.reduce<bigint>((s, v) => s + BigInt(v), 0n);
+}

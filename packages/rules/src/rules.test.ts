@@ -16,6 +16,7 @@ import {
   collectionOrder,
   daysBetween,
   defaultFirstDue,
+  dueState,
   findForbiddenWords,
   firstDueValid,
   OPERATION_ACTION,
@@ -72,6 +73,15 @@ describe("покупатель (E1.6)", () => {
     expect(canClient("buyer", "client.contracts.view")).toBe(true);
     expect(canClient("guarantor", "client.contracts.view")).toBe(false);
     expect(canClient(null, "client.contracts.view")).toBe(false);
+  });
+
+  it("срок глазами покупателя: просрочку решает база, прошедший срок без неё — «late»", () => {
+    const today = "2026-11-11";
+    expect(dueState("2026-11-01", today, 3)).toEqual({ kind: "overdue", days: 3 });
+    expect(dueState("2026-11-09", today)).toEqual({ kind: "late", days: 2 });
+    expect(dueState("2026-11-11", today)).toEqual({ kind: "today", days: 0 });
+    expect(dueState("2026-11-14", today)).toEqual({ kind: "soon", days: 3 });
+    expect(dueState("2026-11-15", today, null)).toEqual({ kind: "later", days: 4 });
   });
 });
 
