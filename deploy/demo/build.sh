@@ -68,6 +68,16 @@ if [[ -f deploy/demo/photos/SOURCES.md ]]; then
   node deploy/demo/credits.mjs deploy/demo/photos/SOURCES.md deploy/demo/landing/credits.html
 fi
 
+# Куски сборки прошлого выпуска — рядом с новыми (11.11.2026): вкладка, открытая
+# до выкладки, догружает разделы по старым именам и не падает в «Не удалось
+# загрузить». Имена с хешем — новые файлы старые не перезаписывают.
+PREV="$(readlink -f "$ROOT/current" 2>/dev/null || true)"
+if [[ -n "$PREV" && -d "$PREV/apps/web/dist/assets" ]]; then
+  # -p сохраняет время файла: куски старше двух суток уходят, папка не растёт.
+  cp -rnp "$PREV/apps/web/dist/assets/." apps/web/dist/assets/
+  find apps/web/dist/assets -type f -mtime +2 -delete
+fi
+
 log "6. переключение, миграции и правила базы, перезапуск API"
 ln -sfn "$REL" "$ROOT/current.next"
 mv -T "$ROOT/current.next" "$ROOT/current"

@@ -6,10 +6,12 @@ import { createRoot } from "react-dom/client";
 import { meQueryOptions, setupApiClient, todayQueryOptions } from "@/api/adapter";
 import { session } from "@/api/session";
 import { App } from "@/app";
+import { watchStaleBuild } from "@/lib/stale-build";
 import { createAppQueryClient } from "@/query-client";
 import { createAppRouter } from "@/router";
 
 setupApiClient();
+watchStaleBuild();
 const queryClient = createAppQueryClient();
 const router = createAppRouter({ queryClient });
 // Вход и магазин — сразу, параллельно с отрисовкой: на слабом телефоне React

@@ -2,6 +2,7 @@
 // Ошибка загрузки куска (нет сети, новая выкладка) — до границы ошибок роутера.
 import { type ComponentType, type JSX, lazy, Suspense } from "react";
 import { PageSkeleton } from "@/components/states/page-skeleton";
+import { reloadIfStaleBuild } from "@/lib/stale-build";
 
 type PropsOf<C> = C extends ComponentType<infer P> ? P : never;
 
@@ -17,6 +18,8 @@ export function lazyPage<M, K extends keyof M>(
         return { default: (await load())[name] as ComponentType<PropsOf<M[K]>> };
       } catch (error) {
         Page = make();
+        // Сеть есть, а куска нет — вкладка открыта до новой выкладки.
+        if (reloadIfStaleBuild()) return new Promise<never>(() => {});
         throw error;
       }
     }) as unknown as ComponentType<PropsOf<M[K]>>;
@@ -38,9 +41,14 @@ export function lazyPart<M, K extends keyof M>(
   load: () => Promise<M>,
   name: K,
 ): (props: PropsOf<M[K]>) => JSX.Element {
-  const Part = lazy(async () => ({
-    default: (await load())[name] as ComponentType<PropsOf<M[K]>>,
-  }));
+  const Part = lazy(async () => {
+    try {
+      return { default: (await load())[name] as ComponentType<PropsOf<M[K]>> };
+    } catch (error) {
+      if (reloadIfStaleBuild()) return new Promise<never>(() => {});
+      throw error;
+    }
+  });
   return function LazyPart(props: PropsOf<M[K]>) {
     return (
       <Suspense fallback={null}>
