@@ -121,3 +121,29 @@ export const fullName = (c: { lastName: string; firstName: string; middleName: s
 /** Инициалы вместо фото (D-049): «КМ». */
 export const initials = (c: { lastName: string; firstName: string }) =>
   `${c.lastName.charAt(0)}${c.firstName.charAt(0)}`.toUpperCase();
+
+/**
+ * Что набрали в поиске договора — в новую карточку: цифры — номер (как в поле
+ * телефона), слова — фамилия, имя, отчество. Нажатий у прилавка меньше.
+ */
+export function prefillFromQuery(query: string): { phone: string; values: ClientValues } {
+  const phoneDigits = digits(query);
+  // Дефис внутри слова — часть фамилии (Абдул-Керимов), остатки номера — мусор.
+  const words = query
+    .replace(/[\d+()]/g, " ")
+    .split(/\s+/)
+    .map((w) => w.replace(/^-+|-+$/g, ""))
+    .filter(Boolean);
+  const [lastName = "", firstName = "", middleName = ""] = words;
+  let phone = phoneDigits.length >= 10 ? phoneDigits : "";
+  if (phone.length === 11 && /^[78]/.test(phone)) phone = phone.slice(1);
+  return {
+    phone: phone.slice(0, 10),
+    values: {
+      ...EMPTY_CLIENT,
+      lastName: lastName.slice(0, CLIENTS.nameMax),
+      firstName: firstName.slice(0, CLIENTS.nameMax),
+      middleName: middleName.slice(0, CLIENTS.nameMax),
+    },
+  };
+}

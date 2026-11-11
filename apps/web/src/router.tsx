@@ -11,6 +11,7 @@ import {
   Outlet,
   type RouterHistory,
   redirect,
+  useNavigate,
   useSearch,
 } from "@tanstack/react-router";
 import { SECTIONS, type SectionId } from "@/access/sections";
@@ -276,7 +277,28 @@ const editProductRoute = createRoute({
 const newClientRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/clients/new",
-  component: () => <ClientNewPage />,
+  component: function NewClient() {
+    // Из мастера договора (?for=contract): набранное в поиске — в форму, после
+    // сохранения — обратно в договор с этим клиентом и прежним выбором товара.
+    const raw = useSearch({ strict: false }) as Record<string, unknown>;
+    const navigate = useNavigate();
+    if (raw.for !== "contract") return <ClientNewPage />;
+    const { draft: _d, step: _s, method: _m, client: _c, ...wizard } = validateWizardSearch(raw);
+    // Назад — на шаг «Клиент»: там видно, если паспорт ещё не вписан.
+    const back = (client?: string) =>
+      void navigate({
+        to: "/contracts/new",
+        search: { ...wizard, ...(client ? { client } : {}), step: "client" },
+        replace: true,
+      });
+    return (
+      <ClientNewPage
+        query={typeof raw.q === "string" ? raw.q.slice(0, 100) : ""}
+        onChosen={(id) => back(id)}
+        onBack={() => back()}
+      />
+    );
+  },
 });
 
 const clientRoute = createRoute({

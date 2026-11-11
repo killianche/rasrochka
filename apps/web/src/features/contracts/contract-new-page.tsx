@@ -327,6 +327,8 @@ function Wizard({
           {step === "client" ? (
             <ClientStep
               personId={state.personId}
+              // Новый клиент из поиска — с возвратом сюда же; у черновика выбор уже сохранён.
+              createSearch={card ? undefined : searchFromState({ ...state, personId: null })}
               override={override}
               onOverride={setOverride}
               onPick={(id) => update({ personId: id })}
@@ -534,8 +536,11 @@ function ClientStep({
   onPick,
   onNext,
   compact = false,
+  createSearch,
 }: {
   personId: string | null;
+  /** Выбор мастера для возврата из «Нового клиента»; нет — обычная страница клиента. */
+  createSearch?: WizardSearch | undefined;
   override: string;
   onOverride: (text: string) => void;
   onPick: (id: string | null) => void;
@@ -554,6 +559,7 @@ function ClientStep({
   });
   const canOverride = useCan("contracts.overrideOverdue");
   const canOverrideStop = useCan("contracts.overrideStop");
+  const canCreate = useCan("clients.create");
   const overdue = (contracts.data?.pages ?? [])
     .flatMap((p) => p.items)
     .reduce((s, c) => s + c.overdueKop, 0);
@@ -564,14 +570,35 @@ function ClientStep({
     return (
       <div className="flex flex-col gap-md">
         <p className="text-body text-mute">{W.clientLead}</p>
-        <PersonSearch label={W.clientSearch} onPick={(p) => onPick(p)} />
-        <Link
-          to="/clients/new"
-          className={buttonVariants({ variant: "link", className: "self-start" })}
-        >
-          <Plus className="size-icon-md" aria-hidden="true" />
-          {W.clientAddNew}
-        </Link>
+        <PersonSearch
+          label={W.clientSearch}
+          onPick={(p) => onPick(p)}
+          create={
+            canCreate
+              ? (q, none) => {
+                  // У черновика возврата нет — обычная кнопка, без «Добавить «…»».
+                  const from = none && createSearch !== undefined;
+                  return (
+                    <Link
+                      to="/clients/new"
+                      search={
+                        createSearch
+                          ? { ...createSearch, for: "contract", ...(from ? { q } : {}) }
+                          : {}
+                      }
+                      className={buttonVariants({
+                        variant: from ? "outline" : "link",
+                        className: "self-start",
+                      })}
+                    >
+                      <Plus className="size-icon-md" aria-hidden="true" />
+                      {from ? W.clientCreateFrom(q) : W.clientAddNew}
+                    </Link>
+                  );
+                }
+              : undefined
+          }
+        />
       </div>
     );
   }
@@ -713,10 +740,13 @@ function PersonSearch({
   label,
   exclude = [],
   onPick,
+  create,
 }: {
   label: string;
   exclude?: string[];
   onPick: (id: string) => void;
+  /** Кнопка нового клиента под списком; `none` — по набранному никого нет. */
+  create?: (query: string, none: boolean) => ReactNode;
 }) {
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
@@ -772,6 +802,7 @@ function PersonSearch({
           ))}
         </ul>
       )}
+      {create ? create(q, q !== "" && found.isSuccess && items.length === 0) : null}
     </div>
   );
 }

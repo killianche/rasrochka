@@ -232,6 +232,51 @@ describe("мастер договора", () => {
     expect(screen.getAllByText(rub(quote.total)).length).toBeGreaterThan(0);
   });
 
+  it("никого не нашли: «Добавить «…»» → номер и ФИО уже вписаны → сохранить → снова в договоре", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.listClients).mockReturnValue(sdkOk({ items: [], total: 0, pageSize: 50 }));
+    vi.mocked(api.lookupPerson).mockReturnValue(
+      sdkOk({ found: false, person: null, leftToday: 49 }),
+    );
+    vi.mocked(api.createClient).mockReturnValue(sdkOk({ client: CLIENT }, 201));
+    const items = encodeItems([
+      { productId: null, name: "Samsung Galaxy A55", serial: null, qty: 1, unitPriceKop: PRICE },
+    ]);
+    const { user } = renderApp(
+      `/contracts/new?items=${encodeURIComponent(items ?? "")}&tariff=${tariff.id}&term=${TERM}&step=client`,
+    );
+    await user.type(
+      await screen.findByRole("searchbox", { name: "Найти среди ваших клиентов" }, SLOW),
+      "Котиев Ислам 8 938 123-45-67",
+    );
+    await user.click(
+      await screen.findByRole("link", { name: "Добавить «Котиев Ислам 8 938 123-45-67»" }, SLOW),
+    );
+    expect(await screen.findByLabelText("Телефон клиента", undefined, SLOW)).toHaveValue(
+      "+7 (938) 123-45-67",
+    );
+    await user.click(screen.getByRole("button", { name: "Найти" }));
+    expect(await screen.findByLabelText("Фамилия", undefined, SLOW)).toHaveValue("Котиев");
+    expect(screen.getByLabelText("Имя")).toHaveValue("Ислам");
+    await user.click(screen.getByRole("button", { name: "Сохранить клиента" }));
+    expect(api.createClient).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          lastName: "Котиев",
+          firstName: "Ислам",
+          phone: "+79381234567",
+        }),
+      }),
+    );
+    // Снова мастер на шаге «Клиент» (виден паспорт), товар и срок на месте.
+    await user.click(await screen.findByRole("button", { name: "Дальше" }, SLOW));
+    expect(
+      await screen.findByRole("heading", { level: 2, name: t.contracts.steps.terms }, SLOW),
+    ).toBeInTheDocument();
+    const summary = screen.getByRole("complementary", { name: "График платежей" });
+    expect(within(summary).getByText(rub(quote.total))).toBeInTheDocument();
+  });
+
   it("клиент с просрочкой в этом магазине: плашка, продавцу дальше нельзя", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
     vi.mocked(api.listContracts).mockReturnValue(

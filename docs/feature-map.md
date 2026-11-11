@@ -235,7 +235,10 @@
   `find_person_by_phone` (0012 → 0013 → 0014).
 - **Веб:** `/clients` — `features/clients/clients-page.tsx`; `/clients/new` —
   `client-new-page.tsx`; `/clients/$personId` — `client-card-page.tsx`;
-  проверка формы — `client-form.ts`; поля — `components/form-field.tsx`
+  проверка формы — `client-form.ts`; из мастера договора
+  (`/clients/new?for=contract&q=…`, 11.11) — набранное в поиске вписано в
+  телефон и ФИО (`prefillFromQuery`), после сохранения — обратно в
+  `/contracts/new` с клиентом и прежним выбором (маршрут — `router.tsx`); поля — `components/form-field.tsx`
   (общие с регистрацией магазина).
 - **Демо:** `apps/api/scripts/demo-seed.ts` (8 клиентов, Котиев — у двух
   магазинов), сценарий — `deploy/demo/landing/index.html`.
@@ -484,6 +487,29 @@
   `apps/web/src/features/today/payments-flow.test.tsx` (необычная сумма).
 - **Тексты:** `t.payments.accept.unusual*`, `t.today.checks`, `t.api.payments.unusualAmount`,
   `deviceTime*`. Разбор — `docs/reviews/2026-11-08-oshibki-i-zloupotrebleniya.md`.
+
+## Живое «Сегодня» (спринт 1.2, D-100)
+
+- **Что:** сотрудник принял платёж, сделал сторно или операцию, покупатель
+  подтвердил договор — у остальных открытых кабинетов магазина «Сегодня»,
+  касса, списки и карточки обновляются сами (сервер склеивает сигналы за
+  0,3 с, кабинет — за 1,5 с).
+  На экране ничего не добавлено.
+- **База:** `db/migrations/0048_org_events.sql` — `app_org_event_notify()`,
+  триггеры на оператор `payments_org_event_ins/_upd`, `contracts_org_event_ins/_upd`
+  → `pg_notify('org_events', <id магазина>)`, без данных.
+- **API:** `apps/api/src/events/org-events.ts` (`OrgEventHub`: один LISTEN на
+  процесс, проверка `select 1` раз в 30 с, переподключение, `gap` подписчикам),
+  `apps/api/src/routes/events.ts` (`GET /v1/org/events`, право `today.view`,
+  лимиты на сессию и магазин с начала запроса, срок с разбросом, медленный
+  клиент — закрыть, остановка сервера — 503 и закрытие открытых потоков). Тест — `apps/api/test/org-events.test.ts`.
+- **Веб:** `apps/web/src/features/live/live-stream.ts` (fetch-поток, кадры,
+  повторы, сторож тишины 2,5 пульса, 401 → одно обновление токена, 403 → стоп), `live-events.tsx`
+  (`<LiveEvents>` в `app-layout.tsx`, `invalidateLive`, `useLivePollMs` —
+  шаг опроса «Сегодня» и прогноза). Тест — `live-stream.test.ts`.
+- **Правила:** `LIVE` в `packages/rules/src/live.ts` (срок потока, пульс,
+  лимиты, склейка, шаги опроса и повторов).
+- **Не сделано:** приложение магазина — пока опрос 60 с (D-100).
 
 ## Платежи и касса (E1.5, D-076)
 

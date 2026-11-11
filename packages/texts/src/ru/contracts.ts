@@ -101,6 +101,8 @@ export const contracts = {
     clientSearchPlaceholder: "ФИО или телефон",
     clientChange: "Другой клиент",
     clientAddNew: "Нового клиента — добавить",
+    /** Поиск ничего не нашёл — завести клиента из набранного и вернуться в договор. */
+    clientCreateFrom: (query: string) => `Добавить «${query}»`,
     clientNoPassport:
       "У клиента не вписан паспорт — без него договор не оформить. Впишите паспорт в карточке клиента.",
     clientOpenCard: "Открыть карточку",

@@ -41,19 +41,33 @@ import {
   type ClientValues,
   EMPTY_CLIENT,
   passportErrors,
+  prefillFromQuery,
 } from "./client-form";
 
 /** Адреса разделов — из списка SECTIONS, у них тип string (как в «Товарах»). */
 const CLIENTS_PATH: string = sectionById("clients").path;
 
-export function ClientNewPage() {
+/**
+ * `query` — что набрали в поиске договора (номер и/или ФИО); `onChosen` — из
+ * мастера договора: клиент сохранён или уже ваш — обратно в договор с ним.
+ */
+export function ClientNewPage({
+  query = "",
+  onChosen,
+  onBack,
+}: {
+  query?: string;
+  onChosen?: (personId: string) => void;
+  onBack?: () => void;
+} = {}) {
   const canCreate = useCan("clients.create");
   const me = useMe();
   // Свой предел поиска (М-5): у магазина на проверке он меньше.
   const pendingOrg = me.orgs.find((o) => o.orgId === me.activeOrg?.orgId)?.status === "pending";
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [national, setNational] = useState("");
+  const [prefill] = useState(() => prefillFromQuery(query));
+  const [national, setNational] = useState(prefill.phone);
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [found, setFound] = useState<{ phone: string; result: PersonLookup } | null>(null);
 
@@ -64,7 +78,8 @@ export function ClientNewPage() {
 
   const opened = async (client: ClientCard) => {
     await queryClient.invalidateQueries({ queryKey: ["clients"] });
-    await navigate({ to: "/clients/$personId", params: { personId: client.id } });
+    if (onChosen) onChosen(client.id);
+    else await navigate({ to: "/clients/$personId", params: { personId: client.id } });
   };
 
   if (!canCreate) {
@@ -74,7 +89,7 @@ export function ClientNewPage() {
         art="lock"
         title={t.clients.find.title}
         titleLevel={1}
-        action={<BackToList />}
+        action={<BackToList onBack={onBack} />}
       >
         <p>{t.clients.noAccessCreate()}</p>
       </StateCard>
@@ -104,7 +119,7 @@ export function ClientNewPage() {
   return (
     <Page title={t.clients.find.title} subtitle={found ? undefined : t.clients.find.lead}>
       <div className="flex max-w-content flex-col gap-xl">
-        <BackToList />
+        <BackToList onBack={onBack} />
         {found === null ? (
           <form onSubmit={onFind} noValidate className="flex max-w-form flex-col gap-lg">
             <div className="flex flex-col gap-sm">
@@ -151,13 +166,19 @@ export function ClientNewPage() {
                 icon={UserCheck}
                 title={t.clients.own.title(found.result.person.displayName)}
                 action={
-                  <Link
-                    to="/clients/$personId"
-                    params={{ personId: found.result.person.id }}
-                    className={buttonVariants({ variant: "primary" })}
-                  >
-                    {t.clients.own.open}
-                  </Link>
+                  onChosen ? (
+                    <Button onClick={() => onChosen(found.result.person?.id ?? "")}>
+                      {t.clients.forContract.pick}
+                    </Button>
+                  ) : (
+                    <Link
+                      to="/clients/$personId"
+                      params={{ personId: found.result.person.id }}
+                      className={buttonVariants({ variant: "primary" })}
+                    >
+                      {t.clients.own.open}
+                    </Link>
+                  )
                 }
               >
                 <p>{t.clients.find.lead}</p>
@@ -169,7 +190,7 @@ export function ClientNewPage() {
                 onDone={opened}
               />
             ) : (
-              <NewClientForm phone={found.phone} onDone={opened} />
+              <NewClientForm phone={found.phone} initial={prefill.values} onDone={opened} />
             )}
           </>
         )}
@@ -178,7 +199,15 @@ export function ClientNewPage() {
   );
 }
 
-function BackToList() {
+function BackToList({ onBack }: { onBack?: (() => void) | undefined }) {
+  if (onBack) {
+    return (
+      <Button variant="link" className="self-start" onClick={onBack}>
+        <ArrowLeft className="size-icon-md" aria-hidden="true" />
+        {t.clients.forContract.back}
+      </Button>
+    );
+  }
   return (
     <Link
       to={CLIENTS_PATH}
@@ -260,12 +289,14 @@ function LinkByPassport({
 
 function NewClientForm({
   phone,
+  initial = EMPTY_CLIENT,
   onDone,
 }: {
   phone: string;
+  initial?: ClientValues;
   onDone: (client: ClientCard) => Promise<void>;
 }) {
-  const [values, setValues] = useState<ClientValues>(EMPTY_CLIENT);
+  const [values, setValues] = useState<ClientValues>(initial);
   const [errors, setErrors] = useState<ClientErrors>({});
   const create = useMutation({ mutationFn: createNewClient, onSuccess: onDone });
   const set = (field: ClientField) => (value: string) =>
