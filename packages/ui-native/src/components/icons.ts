@@ -104,6 +104,7 @@ export { default as ScanLine } from "lucide-react-native/icons/scan-line";
 export { default as ScrollText } from "lucide-react-native/icons/scroll-text";
 export { default as Search } from "lucide-react-native/icons/search";
 export { default as Send } from "lucide-react-native/icons/send";
+export { default as ShoppingBag } from "lucide-react-native/icons/shopping-bag";
 export { default as Smartphone } from "lucide-react-native/icons/smartphone";
 export { default as Store } from "lucide-react-native/icons/store";
 export { default as SunMoon } from "lucide-react-native/icons/sun-moon";

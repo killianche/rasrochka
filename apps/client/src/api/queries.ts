@@ -6,17 +6,22 @@ import {
   confirmMyContract,
   deleteMyAccount,
   disputeMyContract,
+  type GetCatalogProductResponse,
   type GetIdentityResponse,
   type GetMyContractResponse,
   getAccountDeletion,
+  getCatalogProduct,
   getIdentity,
   getMyContract,
   getMyContractDocumentLink,
   getMyLegal,
   isQuickRetryable,
   issueMyPayoffCertificate,
+  type ListCatalogData,
+  type ListCatalogResponse,
   type ListMyContractsResponse,
   type ListMyPaymentsResponse,
+  listCatalog,
   listMyContracts,
   listMyMarks,
   listMyPayments,
@@ -24,7 +29,7 @@ import {
   unwrap,
   verifyIdentity,
 } from "@rasrochka/api-client";
-import { QueryClient, queryOptions } from "@tanstack/react-query";
+import { infiniteQueryOptions, QueryClient, queryOptions } from "@tanstack/react-query";
 
 export type Identity = GetIdentityResponse;
 export type MyContracts = ListMyContractsResponse;
@@ -70,6 +75,36 @@ export const paymentsQuery = () =>
   queryOptions({
     queryKey: keys.payments,
     queryFn: ({ signal }) => unwrap(listMyPayments({ signal, throwOnError: false })),
+  });
+
+// ---------------------------------------------------------------- витрина (фаза 3, docs/07)
+
+export type CatalogPage = ListCatalogResponse;
+export type CatalogItem = CatalogPage["items"][number];
+export type CatalogProduct = GetCatalogProductResponse;
+export type CatalogFilter = Pick<NonNullable<ListCatalogData["query"]>, "q" | "section">;
+
+/** Лента витрины страницами (курсор сервера): поиск и раздел — часть ключа. */
+export const catalogQuery = (filter: CatalogFilter) =>
+  infiniteQueryOptions({
+    queryKey: ["catalog", filter] as const,
+    initialPageParam: null as string | null,
+    queryFn: ({ signal, pageParam }) =>
+      unwrap(
+        listCatalog({
+          query: { ...filter, ...(pageParam ? { cursor: pageParam } : {}) },
+          signal,
+          throwOnError: false,
+        }),
+      ),
+    getNextPageParam: (last) => last.nextCursor,
+  });
+
+export const catalogProductQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["catalog", "product", id] as const,
+    queryFn: ({ signal }) =>
+      unwrap(getCatalogProduct({ path: { id }, signal, throwOnError: false })),
   });
 
 export function confirmIdentity(body: { passportTail: string } | { birthDate: string }) {

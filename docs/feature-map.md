@@ -1041,6 +1041,73 @@
   цикла E1.6 — исторический, шаги «Как оплатить» и «я оплатил» в нём устарели, D-097), стенд — `apps/client/scripts/stand-serve.mjs`;
   снимки — `docs/shots/phase-1/e1-6/`.
 
+## Фото товара в рассрочках покупателя (11.11.2026)
+
+- **База:** `db/migrations/0049_buyer_catalog.sql` — `app_client_contract_row`
+  отдаёт `photoFileId`: малое фото главного товара договора (позиция с самой
+  большой суммой → `contract_items.product_id` → `product_photos`, первое по
+  порядку). Только своего договора — как вся строка.
+- **API:** `apps/api/src/routes/buyer.ts` (`withPhoto`): `/v1/me/contracts` и
+  `/v1/me/contracts/:id` — `photoUrl`, подписанная ссылка `SignedFileUrls`
+  (`/v1/files/:id`, до конца следующего часа); id файла в ответ не идёт.
+  Схема — `clientContractRowSchema.photoUrl` (`packages/contracts/src/client.ts`).
+- **Приложение:** полный адрес — `apps/client/src/photo.ts` (`photoSource`);
+  карточка рассрочки — `src/ui/installment.tsx` (`InstallmentCard.photo`);
+  «Ждёт подтверждения», подтверждение и шапка договора —
+  `src/ui/goods-picture.tsx` (`GoodsPicture`: фото или, как раньше,
+  `ProductArt`); `ProductPhoto` кита — размер `hero` (88). В «Платежах» у
+  строки — плитка даты (календарь), фото там нет.
+- **Тесты:** `apps/api/test/catalog.test.ts` (блок «фото товара в договоре»),
+  `apps/client/test/catalog.test.tsx` (карточка рассрочки с фото).
+
+## Витрина площадки — «Товары» в приложении покупателя (фаза 3, первая итерация, 11.11.2026)
+
+Товары всех работающих магазинов: поиск, разделы, сетка, товар с фото,
+«от X ₽/мес» и «Позвонить». Заявок, переписки, избранного, витрин магазинов и
+модерации ещё нет (docs/07 §8).
+
+- **Правила:** `packages/rules/src/marketplace.ts` — `MARKETPLACE` (страница
+  20, предел 50, длина поиска, пауза поиска, порядки), разделы ленты по словам
+  в названии (`sections`: мебель, телефоны, ТВ и ноутбуки, для дома; первый
+  подошедший — раздел товара), `marketplaceSectionOf`; тест —
+  `marketplace.test.ts`. Слова разделов — в `ALLOW` `scripts/check-texts.mjs`.
+- **База:** `db/migrations/0049_buyer_catalog.sql` — `client_catalog` (лента,
+  курсор «ключ порядка + id», до limit + 1 строк, условия магазинов страницы),
+  `client_catalog_product` (товар; не на витрине — null → 404),
+  `app_catalog_section`, `app_catalog_tariff` (условия в виде `TariffKop`).
+  Функции `security definer` с явными полями: RLS покупателю чужие товары не
+  показывает (`products_client_read` — только модерированная витрина, её нет).
+  Видно: магазин `active`, товар `active`, не в архиве, не «нет в наличии», не
+  отклонён площадкой (`listing <> 'rejected'`), категория (если есть) включена.
+  Рассрочка у товара — `installment_enabled`, `categories.installments_allowed`
+  и не `app_goods_forbidden` (золото и т. п.).
+- **API:** `apps/api/src/routes/catalog.ts` — `GET /v1/buyer/catalog` (`q`,
+  `section`, `sort` new / price_asc / price_desc, `cursor`, `limit`),
+  `GET /v1/buyer/catalog/:id`; только приложение покупателя (`requireClient`),
+  подтверждать личность не нужно. «от X ₽/мес» — `apps/api/src/tariffs/from-payment.ts`
+  (`fromMonthly`: ядро `lowestMonthly` + правило D-068 особых условий, как
+  `apps/web/src/features/products/from-payment.ts`); сами условия, артикул,
+  штрихкод, id магазина в ответ не идут. Фото — подписанные ссылки.
+  Схемы — `packages/contracts/src/catalog.ts`. Матрица изоляции — строки
+  `GET /v1/buyer/catalog…` (`shows` — витрина показывает чужие товары по решению).
+- **Тексты:** `t.buyer.tabs.catalog`, `t.buyer.catalog` (`packages/texts/src/ru/buyer.ts`).
+- **Приложение:** вкладка «Товары» второй — `app/(tabs)/_layout.tsx`
+  (NativeTabs) и `_layout.web.tsx`; лента — `app/(tabs)/catalog.tsx` (поиск
+  `SearchField`, разделы `Chip`, сетка в две колонки — крупный шрифт в одну,
+  догрузка `Screen.onEndReached`); товар — `app/product/[id].tsx` (галерея,
+  цена, «от X ₽/мес» со сроком и взносом, наличие, описание, магазин: адрес,
+  часы, «Позвонить» — `tel:`); запросы — `catalogQuery` (бесконечный),
+  `catalogProductQuery` в `src/api/queries.ts`.
+- **Компоненты** (`packages/ui-native`): `ProductCard`, `ProductSquare`,
+  `MonthlyPill` (`rasrochka/ProductCard.tsx`), `PhotoGallery`,
+  `Screen.onEndReached`, иконка `ShoppingBag`.
+- **Демо:** товары с фото трёх проверенных магазинов (`apps/api/scripts/demo-seed.ts`,
+  фото — `deploy/demo/photos`); часы работы магазинов — SQL в сиде.
+- **Тесты:** `apps/api/test/catalog.test.ts` (что видно, служебных полей нет,
+  «от» ядром, фото, поиск, разделы, порядок, курсор, 404, блокировка магазина,
+  сотрудник — 403), `apps/client/test/catalog.test.tsx` (сетка, поиск и раздел
+  в запросе, догрузка, пусто / ничего не нашли / нет сети, товар).
+
 ## Подтверждение договора покупателем (E1.6г, D-081)
 
 - **Правила:** `CONTRACTS.confirm.app`, `CONTRACTS.appConfirmPollSec`,

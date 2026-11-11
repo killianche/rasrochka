@@ -59,6 +59,11 @@ export const clientContractRowSchema = z.object({
   status: clientContractStatusSchema,
   store: z.object({ id: z.uuid(), name: z.string() }),
   title: z.string().nullable(),
+  /**
+   * Малое фото главного товара договора — подписанная ссылка от корня API
+   * («/v1/files/…», до конца следующего часа); нет фото — null (картинка вида товара).
+   */
+  photoUrl: z.string().nullable(),
   itemsCount: z.int(),
   installmentsTotalKop: kop,
   /** Оплачено деньгами по графику (без взноса); списанное магазином — waivedKop. */

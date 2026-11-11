@@ -5,7 +5,7 @@
 // t.contracts.status, причины отмены — t.payments.reverse.reasons, график и
 // состояния экранов — t.native. Своё здесь — только то, что покупатель
 // видит иначе, чем продавец: «Сторно» у прилавка — «Отменён» у покупателя.
-import { CLIENT } from "@rasrochka/rules";
+import { CLIENT, type MarketplaceSection } from "@rasrochka/rules";
 import { count } from "../format";
 import { common } from "./common";
 import { domain } from "./domain";
@@ -15,7 +15,7 @@ import { status } from "./status";
 
 export const buyer = {
   appName: "Рассрочка",
-  tabs: { installments: "Рассрочки", payments: "Платежи", profile: "Профиль" },
+  tabs: { installments: "Рассрочки", catalog: "Товары", payments: "Платежи", profile: "Профиль" },
 
   login: {
     title: "Рассрочка",
@@ -161,6 +161,54 @@ export const buyer = {
     term: (n: number) => count(n, "месяц", "месяца", "месяцев"),
     termLabel: "Срок",
     notFound: "Такой рассрочки у вас нет",
+  },
+
+  /**
+   * Витрина площадки (фаза 3, docs/07; 11.11.2026): товары всех магазинов.
+   * Заявок, переписки и избранного пока нет — и кнопок для них тоже.
+   */
+  catalog: {
+    title: "Товары",
+    /** Подсказка поиска — что искать, а не «Поиск» (SearchField). */
+    search: "Телефон, диван, холодильник",
+    all: "Все",
+    sections: {
+      phones: "Телефоны",
+      electronics: "ТВ и ноутбуки",
+      appliances: "Для дома",
+      furniture: "Мебель",
+    } satisfies Record<MarketplaceSection, string>,
+    /** «от 7 100 ₽/мес» — на карточке и в товаре. */
+    fromMonthly: (amount: string) => `от ${amount}/мес`,
+    /** Для диктора: «от 7 100 рублей в месяц». */
+    fromMonthlyLabel: (amount: string) => `от ${amount} в месяц`,
+    emptyTitle: "Товаров пока нет",
+    emptyText: "Магазины скоро добавят свои товары.",
+    notFoundTitle: "Ничего не нашли",
+    notFoundText: "Попробуйте другое слово или раздел.",
+    showAll: "Показать все",
+    loadingMore: "Загружаем ещё",
+    loadMoreFailed: "Не получилось загрузить ещё",
+    retry: common.retry,
+    /** Подсказка карточки для диктора. */
+    openHint: "Открыть товар",
+    product: {
+      back: "Товары",
+      /** «на 6 месяцев, первый взнос 9 200 ₽» */
+      terms: (term: string, down: string) => `на ${term}, первый взнос ${down}`,
+      /** Золото, серебро или рассрочку выключил магазин (docs/07 §3). */
+      noInstallment: "На этот товар рассрочки нет",
+      askStore: "Условия рассрочки подскажут в магазине",
+      inStock: "В наличии",
+      onOrder: "Под заказ",
+      about: "О товаре",
+      store: "Магазин",
+      hours: "Часы работы",
+      call: "Позвонить",
+      callLabel: (store: string) => `Позвонить в магазин ${store}`,
+      /** Галерея: «Фото 2 из 5». */
+      photoOf: (n: number, total: number) => `Фото ${n} из ${total}`,
+    },
   },
 
   /** Как покупатель видит платёж (у продавца — t.payments.status). */

@@ -716,6 +716,7 @@ export const zListMyContractsResponse = z.object({
             name: z.string()
         }),
         title: z.nullable(z.string()),
+        photoUrl: z.nullable(z.string()),
         itemsCount: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         installmentsTotalKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
@@ -775,6 +776,7 @@ export const zGetMyContractResponse = z.object({
         phone: z.nullable(z.string())
     }),
     title: z.nullable(z.string()),
+    photoUrl: z.nullable(z.string()),
     itemsCount: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     installmentsTotalKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     paidKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
@@ -1012,6 +1014,73 @@ export const zListMyPaymentsResponse = z.object({
         number: z.string(),
         store: z.string()
     }))
+});
+
+export const zListCatalogQuery = z.object({
+    q: z.optional(z.string().check(z.maxLength(100))),
+    section: z.optional(z.enum([
+        'furniture',
+        'phones',
+        'electronics',
+        'appliances'
+    ])),
+    sort: z._default(z.optional(z.enum([
+        'new',
+        'price_asc',
+        'price_desc'
+    ])), 'new'),
+    cursor: z.optional(z.string().check(z.maxLength(200))),
+    limit: z._default(z.optional(z.int().check(z.gte(1), z.lte(50))), 20)
+});
+
+/**
+ * Default Response
+ */
+export const zListCatalogResponse = z.object({
+    items: z.array(z.object({
+        id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        title: z.string(),
+        priceKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        photoUrl: z.nullable(z.string()),
+        storeName: z.string(),
+        installment: z.nullable(z.object({
+            monthlyKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+            termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+            downKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+        }))
+    })),
+    nextCursor: z.nullable(z.string())
+});
+
+export const zGetCatalogProductPath = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zGetCatalogProductResponse = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    title: z.string(),
+    description: z.nullable(z.string()),
+    priceKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+    stockStatus: z.enum(['in_stock', 'on_order']),
+    installmentsAllowed: z.boolean(),
+    installment: z.nullable(z.object({
+        monthlyKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        downKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    })),
+    photos: z.array(z.object({
+        url: z.string(),
+        thumbUrl: z.string()
+    })),
+    store: z.object({
+        name: z.string(),
+        address: z.nullable(z.string()),
+        phone: z.nullable(z.string()),
+        hours: z.nullable(z.string())
+    })
 });
 
 /**

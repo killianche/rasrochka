@@ -46,6 +46,7 @@ export {
   MaterialCard,
   type MaterialCardProps,
 } from "./components/MaterialCard";
+export { PhotoGallery, type PhotoGalleryProps } from "./components/PhotoGallery";
 export { ProductArt, type ProductArtProps } from "./components/ProductArt";
 export { ProductPhoto, type ProductPhotoProps } from "./components/ProductPhoto";
 export { QuickAction, type QuickActionProps } from "./components/QuickAction";
@@ -133,6 +134,12 @@ export {
 } from "./rasrochka/PaymentCalendar";
 export { PaymentRibbon, type PaymentRibbonProps } from "./rasrochka/PaymentRibbon";
 export { PaymentRing, type PaymentRingProps } from "./rasrochka/PaymentRing";
+export {
+  MonthlyPill,
+  ProductCard,
+  type ProductCardProps,
+  ProductSquare,
+} from "./rasrochka/ProductCard";
 export { ProgressLine, type ProgressLineProps, paidFraction } from "./rasrochka/ProgressLine";
 export {
   type ScheduleItem,

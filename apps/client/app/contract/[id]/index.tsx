@@ -35,7 +35,6 @@ import {
   MoneyHero,
   NoticePlate,
   PaidProgress,
-  ProductArt,
   Screen,
   ScreenHeader,
   SectionTitle,
@@ -48,6 +47,7 @@ import { Linking, View } from "react-native";
 import { contractQuery, documentLink, type MyContract, payoffCertificate } from "@/api/queries";
 import { apiBaseUrl } from "@/api/session";
 import { businessToday, day, rub } from "@/format";
+import { GoodsPicture } from "@/ui/goods-picture";
 import { PaymentRow, ScheduleRows } from "@/ui/payment-row";
 import { heroFacts } from "@/ui/schedule";
 
@@ -94,7 +94,7 @@ function Contract({ c }: { c: MyContract }) {
   return (
     <View style={{ gap: space.lg, marginTop: space.sm }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.lg }}>
-        <ProductArt title={c.title} size="header" float />
+        <GoodsPicture title={c.title} photoUrl={c.photoUrl} size="header" />
         <View style={{ flex: 1, gap: space.xs }}>
           <AppText variant="heading" role="heading">
             {c.title ?? c.number}

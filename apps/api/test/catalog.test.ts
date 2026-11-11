@@ -1,0 +1,328 @@
+// Витрина площадки для покупателя (фаза 3, docs/07; 0049) и фото товара в
+// договоре покупателя: товары всех работающих магазинов — только публичные
+// поля; скрытые, архивные, без наличия и магазины не в работе — не видны;
+// «от X ₽/мес» — ядро по условиям магазина; курсор, поиск, разделы; фото — по
+// подписанной ссылке.
+import { lowestMonthly, tariffFromKop } from "@rasrochka/core";
+import { MARKETPLACE } from "@rasrochka/rules";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { App } from "../src/app";
+import {
+  bearer,
+  type CapturedCodes,
+  login,
+  ownerWithStore,
+  type Session,
+  startApp,
+} from "./support/business";
+import { contractFlow, TARIFF } from "./support/contract-flow";
+import { createTestDatabase, type TestDatabase } from "./support/database";
+
+const KEYS = {
+  DATA_ENCRYPTION_KEY: Buffer.alloc(32, 3).toString("base64"),
+  PASSPORT_HMAC_KEY: Buffer.alloc(32, 5).toString("base64"),
+};
+
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64",
+);
+const photo = { image: PNG.toString("base64"), thumb: PNG.toString("base64") };
+
+let t: TestDatabase;
+let app: App;
+let codes: CapturedCodes;
+let flow: ReturnType<typeof contractFlow>;
+
+type Store = Session & { orgId: string; orgToken: string };
+let electro: Store;
+let furniture: Store;
+let pending: Store;
+/** Покупатель без рассрочек и без подтверждённой личности — витрину видит. */
+let buyer: string;
+const ids: Record<string, string> = {};
+
+const get = (url: string, token = buyer) =>
+  app.inject({ method: "GET", url, headers: bearer(token) });
+
+async function product(store: Store, body: Record<string, unknown>, withPhoto = true) {
+  const res = await flow.call(store.orgToken, "POST", "/v1/org/products", body);
+  expect(res.statusCode, res.body).toBe(201);
+  const id = res.json().id as string;
+  if (withPhoto) {
+    const up = await flow.call(store.orgToken, "POST", `/v1/org/products/${id}/photos`, photo);
+    expect(up.statusCode, up.body).toBe(201);
+  }
+  return id;
+}
+
+async function activeStore(name: string): Promise<Store> {
+  const s = await ownerWithStore(app, codes, name);
+  await t.adminPool.query(
+    `update orgs set status = 'active', address = 'Назрань, ул. Придуманная, 1',
+            phone = '+79000001001', hours = '"Пн–Сб 9:00–19:00"' where id = $1`,
+    [s.orgId],
+  );
+  return s;
+}
+
+beforeAll(async () => {
+  t = await createTestDatabase();
+  ({ app, codes } = await startApp(t, { env: KEYS }));
+  flow = contractFlow(app, codes, t);
+
+  electro = await activeStore("Электроника Сунжа");
+  furniture = await activeStore("Мебель Карабулак");
+  pending = await activeStore("Дом на проверке");
+  const tariff = await flow.call(electro.orgToken, "POST", "/v1/org/tariffs", TARIFF);
+  expect(tariff.statusCode, tariff.body).toBe(201);
+  ids.tariff = tariff.json().id;
+
+  ids.phone = await product(electro, {
+    title: "Samsung Galaxy A55 8/256",
+    priceKop: 4_599_000,
+    sku: "SECRET-SKU-1",
+    barcode: "4601234567890",
+    description: "Экран 6,6″, память 256 ГБ",
+  });
+  ids.tv = await product(electro, { title: "Телевизор LG 55″", priceKop: 6_499_000 });
+  ids.noInstallment = await product(electro, {
+    title: "Кабель HDMI, 2 м",
+    priceKop: 99_000,
+    installmentEnabled: false,
+  });
+  ids.gold = await product(electro, { title: "Золотые серьги", priceKop: 2_500_000 }, false);
+  ids.hidden = await product(electro, {
+    title: "Скрытый пылесос",
+    priceKop: 1_000_000,
+    status: "hidden",
+  });
+  ids.out = await product(electro, {
+    title: "Утюг без наличия",
+    priceKop: 300_000,
+    stockStatus: "out",
+  });
+  ids.onOrder = await product(furniture, {
+    title: "Диван угловой «Мадрид»",
+    priceKop: 8_999_000,
+    stockStatus: "on_order",
+  });
+  ids.archived = await product(furniture, { title: "Шкаф в архиве", priceKop: 2_000_000 });
+  const archived = await flow.call(
+    furniture.orgToken,
+    "POST",
+    `/v1/org/products/${ids.archived}/archive`,
+  );
+  expect(archived.statusCode, archived.body).toBe(200);
+  ids.pendingProduct = await product(pending, {
+    title: "Холодильник на проверке",
+    priceKop: 3_000_000,
+  });
+  await t.adminPool.query(`update orgs set status = 'pending' where id = $1`, [pending.orgId]);
+
+  buyer = (await login(app, codes, "client")).accessToken;
+}, 120_000);
+
+afterAll(async () => {
+  await app?.close();
+  await t?.drop();
+});
+
+/** Вся лента страницами по 2 — проверка курсора заодно. */
+async function all(query = ""): Promise<{ id: string; title: string; priceKop: number }[]> {
+  const out = [];
+  let cursor: string | null = null;
+  for (let i = 0; i < 20; i++) {
+    const qs = new URLSearchParams(query);
+    qs.set("limit", "2");
+    if (cursor) qs.set("cursor", cursor);
+    const res = await get(`/v1/buyer/catalog?${qs}`);
+    expect(res.statusCode, res.body).toBe(200);
+    const body = res.json();
+    out.push(...body.items);
+    cursor = body.nextCursor;
+    if (cursor === null) return out;
+  }
+  throw new Error("курсор не кончается");
+}
+
+describe("витрина: что видно покупателю", () => {
+  it("товары работающих магазинов; скрытых, архивных, без наличия и магазина на проверке — нет", async () => {
+    const items = await all();
+    const seen = items.map((i) => i.id).sort();
+    expect(seen).toEqual(
+      [ids.phone, ids.tv, ids.noInstallment, ids.gold, ids.onOrder].sort() as string[],
+    );
+    // Страницы не повторяются.
+    expect(new Set(seen).size).toBe(seen.length);
+  });
+
+  it("только публичные поля: ни артикула, ни штрихкода, ни id магазина и условий", async () => {
+    const res = await get("/v1/buyer/catalog");
+    expect(res.body).not.toContain("SECRET-SKU-1");
+    expect(res.body).not.toContain("4601234567890");
+    expect(res.body).not.toContain(electro.orgId);
+    expect(res.body).not.toContain(ids.tariff);
+    const phone = res.json().items.find((i: { id: string }) => i.id === ids.phone);
+    expect(Object.keys(phone).sort()).toEqual(
+      ["id", "installment", "photoUrl", "priceKop", "storeName", "title"].sort(),
+    );
+    expect(phone.storeName).toBe("Электроника Сунжа");
+  });
+
+  it("«от X ₽/мес» — ядро по условиям магазина; без условий, выключенной рассрочки и золота — нет", async () => {
+    const items = (await get("/v1/buyer/catalog")).json().items as {
+      id: string;
+      installment: unknown;
+    }[];
+    const by = (id: string) => items.find((i) => i.id === id);
+    const low = lowestMonthly(tariffFromKop(TARIFF), 4_599_000n);
+    expect(by(ids.phone as string)?.installment).toEqual({
+      monthlyKop: Number(low?.regular),
+      termMonths: low?.termMonths,
+      downKop: Number(low?.down),
+    });
+    expect(by(ids.noInstallment as string)?.installment).toBeNull();
+    expect(by(ids.gold as string)?.installment).toBeNull();
+    // У мебельного магазина условий нет — «от» не показываем.
+    expect(by(ids.onOrder as string)?.installment).toBeNull();
+  });
+
+  it("фото — малое, по подписанной ссылке; без фото — null", async () => {
+    const items = (await get("/v1/buyer/catalog")).json().items as {
+      id: string;
+      photoUrl: string | null;
+    }[];
+    const url = items.find((i) => i.id === ids.phone)?.photoUrl as string;
+    expect(url).toMatch(/^\/v1\/files\/[0-9a-f-]+\?exp=\d+&sig=/);
+    const file = await app.inject({ method: "GET", url });
+    expect(file.statusCode).toBe(200);
+    expect(file.headers["content-type"]).toBe("image/png");
+    expect(items.find((i) => i.id === ids.gold)?.photoUrl).toBeNull();
+  });
+});
+
+describe("витрина: поиск, разделы, порядок, курсор", () => {
+  it("поиск — по части названия без регистра и по словам описания", async () => {
+    expect((await all("q=galaxy")).map((i) => i.id)).toEqual([ids.phone]);
+    expect((await all("q=ДИВАН")).map((i) => i.id)).toEqual([ids.onOrder]);
+    expect((await all("q=экран")).map((i) => i.id)).toEqual([ids.phone]);
+    expect(await all("q=нет такого")).toEqual([]);
+  });
+
+  it("раздел — по словам названия из packages/rules", async () => {
+    expect((await all("section=phones")).map((i) => i.id)).toEqual([ids.phone]);
+    expect((await all("section=electronics")).map((i) => i.id).sort()).toEqual(
+      [ids.tv, ids.noInstallment].sort() as string[],
+    );
+    expect((await all("section=furniture")).map((i) => i.id)).toEqual([ids.onOrder]);
+    expect((await get("/v1/buyer/catalog?section=nope")).statusCode).toBe(400);
+  });
+
+  it("дешевле и дороже — по цене; новые — сверху", async () => {
+    const asc = (await all("sort=price_asc")).map((i) => i.priceKop);
+    expect(asc).toEqual([...asc].sort((a, b) => a - b));
+    const desc = (await all("sort=price_desc")).map((i) => i.priceKop);
+    expect(desc).toEqual([...desc].sort((a, b) => b - a));
+    const fresh = (await all()).map((i) => i.id);
+    expect(fresh[0]).toBe(ids.onOrder);
+  });
+
+  it("курсор другого порядка и мусор — 400; размер страницы ограничен правилами", async () => {
+    const first = (await get("/v1/buyer/catalog?limit=1")).json();
+    expect(first.nextCursor).not.toBeNull();
+    const other = await get(`/v1/buyer/catalog?sort=price_asc&cursor=${first.nextCursor}`);
+    expect(other.statusCode).toBe(400);
+    expect((await get("/v1/buyer/catalog?cursor=bXVzb3I")).statusCode).toBe(400);
+    expect((await get(`/v1/buyer/catalog?limit=${MARKETPLACE.pageMax + 1}`)).statusCode).toBe(400);
+  });
+});
+
+describe("товар витрины", () => {
+  it("фото, описание, наличие, магазин с адресом, телефоном и часами, «от X ₽/мес»", async () => {
+    const res = await get(`/v1/buyer/catalog/${ids.phone}`);
+    expect(res.statusCode, res.body).toBe(200);
+    const body = res.json();
+    expect(body).toMatchObject({
+      id: ids.phone,
+      title: "Samsung Galaxy A55 8/256",
+      description: "Экран 6,6″, память 256 ГБ",
+      priceKop: 4_599_000,
+      stockStatus: "in_stock",
+      installmentsAllowed: true,
+      store: {
+        name: "Электроника Сунжа",
+        address: "Назрань, ул. Придуманная, 1",
+        phone: "+79000001001",
+        hours: "Пн–Сб 9:00–19:00",
+      },
+    });
+    expect(body.installment).not.toBeNull();
+    expect(body.photos).toHaveLength(1);
+    expect((await app.inject({ method: "GET", url: body.photos[0].url })).statusCode).toBe(200);
+    expect(res.body).not.toContain("SECRET-SKU-1");
+    expect(res.body).not.toContain(electro.orgId);
+  });
+
+  it("золото — показываем, но без рассрочки; под заказ — так и пишем", async () => {
+    const gold = (await get(`/v1/buyer/catalog/${ids.gold}`)).json();
+    expect(gold).toMatchObject({ installmentsAllowed: false, installment: null, photos: [] });
+    const sofa = (await get(`/v1/buyer/catalog/${ids.onOrder}`)).json();
+    expect(sofa.stockStatus).toBe("on_order");
+  });
+
+  it("скрытый, архивный, без наличия, магазин на проверке, нет такого — одинаково 404", async () => {
+    for (const id of [ids.hidden, ids.archived, ids.out, ids.pendingProduct, crypto.randomUUID()]) {
+      const res = await get(`/v1/buyer/catalog/${id}`);
+      expect(res.statusCode, String(id)).toBe(404);
+    }
+  });
+
+  it("магазин заблокировали — его товары пропали с витрины", async () => {
+    await t.adminPool.query(`update orgs set status = 'suspended' where id = $1`, [
+      furniture.orgId,
+    ]);
+    try {
+      expect((await get(`/v1/buyer/catalog/${ids.onOrder}`)).statusCode).toBe(404);
+      expect((await all()).map((i) => i.id)).not.toContain(ids.onOrder);
+    } finally {
+      await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [furniture.orgId]);
+    }
+  });
+
+  it("сотрудник магазина и без входа — нет: витрина только в приложении покупателя", async () => {
+    expect((await get("/v1/buyer/catalog", electro.orgToken)).statusCode).toBe(403);
+    expect((await get(`/v1/buyer/catalog/${ids.phone}`, electro.orgToken)).statusCode).toBe(403);
+    expect((await app.inject({ method: "GET", url: "/v1/buyer/catalog" })).statusCode).toBe(401);
+  });
+});
+
+describe("фото товара в договоре покупателя", () => {
+  it("договор с товаром каталога — малое фото в списке и в договоре; без товара — null", async () => {
+    const { id, personId, phone, owner } = await flow.activeContract();
+    const token = await flow.buyerLogin(personId, phone);
+    const before = (await get("/v1/me/contracts", token)).json();
+    expect(before.contracts[0].photoUrl).toBeNull();
+
+    // Товар того же магазина с фото — в позицию договора (как при оформлении из каталога).
+    const pid = await product(owner as Store, {
+      title: "Samsung Galaxy A55 8/256",
+      priceKop: 4_599_000,
+    });
+    const c = await t.adminPool.connect();
+    try {
+      await c.query("set session_replication_role = replica");
+      await c.query("update contract_items set product_id = $2 where contract_id = $1", [id, pid]);
+    } finally {
+      await c.query("set session_replication_role = origin");
+      c.release();
+    }
+    const list = (await get("/v1/me/contracts", token)).json();
+    const url = list.contracts[0].photoUrl as string;
+    expect(url).toMatch(/^\/v1\/files\//);
+    expect((await app.inject({ method: "GET", url })).statusCode).toBe(200);
+    const card = (await get(`/v1/me/contracts/${id}`, token)).json();
+    expect(card.photoUrl).toBe(url);
+    expect(card).not.toHaveProperty("photoFileId");
+  });
+});

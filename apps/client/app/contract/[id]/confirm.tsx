@@ -25,7 +25,6 @@ import {
   ListRow,
   MoneyHero,
   NoticePlate,
-  ProductArt,
   Screen,
   ScreenHeader,
   SectionTitle,
@@ -46,6 +45,7 @@ import {
 } from "@/api/queries";
 import { apiBaseUrl } from "@/api/session";
 import { businessToday, rub } from "@/format";
+import { GoodsPicture } from "@/ui/goods-picture";
 import { ScheduleRows } from "@/ui/payment-row";
 
 const F = t.buyer.confirm;
@@ -105,7 +105,7 @@ function Confirm({ c }: { c: MyContract }) {
   return (
     <View style={{ gap: space.xl, marginTop: space.sm }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.lg }}>
-        <ProductArt title={c.title} size="card" />
+        <GoodsPicture title={c.title} photoUrl={c.photoUrl} size="card" />
         <View style={{ flex: 1, gap: space.xxs }}>
           <AppText variant="heading" role="heading">
             {F.title}
