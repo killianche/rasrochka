@@ -69,7 +69,12 @@ export interface Section {
   soon?: string;
   /** Действие из матрицы прав, которое открывает раздел; для админки — «admin.view». */
   action?: OrgAction;
+  /** Главный раздел дня: в «Все разделы» — синяя плитка значка (glyph-tile-hero). */
+  featured?: true;
 }
+
+/** Без чего не начинается день у прилавка — выделены в «Все разделы». */
+const FEATURED: ReadonlySet<SectionId> = new Set(["today", "contracts", "cash"]);
 
 type Texts = (typeof t.sections)[SectionId];
 
@@ -88,6 +93,7 @@ function section(id: SectionId, area: Section["area"], path: string, action?: Or
     ...("shortTitle" in text ? { shortTitle: text.shortTitle } : {}),
     ...("soon" in text ? { soon: text.soon } : {}),
     ...(action ? { action } : {}),
+    ...(FEATURED.has(id) ? { featured: true as const } : {}),
   };
 }
 

@@ -8,6 +8,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { type Section, visibleSections } from "@/access/sections";
 import { signOut } from "@/api/adapter";
+import { SectionGlyph } from "@/components/section-glyph";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { Avatar } from "@/components/ui/avatar";
 import {
@@ -175,7 +176,7 @@ function NavGroup({
     <div className="flex flex-col gap-xxs">
       {label ? <p className="px-md pb-xxs text-label text-mute">{label}</p> : null}
       <ul className="flex flex-col gap-xxs">
-        {ready(sections).map(({ id, path, title, icon: Icon }) => (
+        {ready(sections).map(({ id, path, title }) => (
           <li key={id}>
             <Link
               to={path}
@@ -187,9 +188,9 @@ function NavGroup({
                 "group aria-[current=page]:bg-surface aria-[current=page]:text-body-strong aria-[current=page]:shadow-raised",
               )}
             >
-              <Icon
+              <SectionGlyph
+                id={id}
                 className="size-icon-md shrink-0 text-mute group-aria-[current=page]:text-brand"
-                aria-hidden="true"
               />
               <span className="truncate">{title}</span>
             </Link>
@@ -200,7 +201,7 @@ function NavGroup({
   );
 }
 
-/** Плитки разделов в листе «Ещё»: 2 колонки, иконка-плитка и название. */
+/** Плитки разделов в листе «Ещё»: 2 колонки, значок на плитке и название; главные — синие. */
 function TileGroup({
   label,
   sections,
@@ -214,16 +215,18 @@ function TileGroup({
     <div className="flex flex-col gap-sm">
       {label ? <p className="px-xxs text-label text-mute">{label}</p> : null}
       <ul className="grid grid-cols-2 gap-sm">
-        {ready(sections).map(({ id, path, title, icon: Icon }) => (
+        {ready(sections).map(({ id, path, title, featured }) => (
           <li key={id} className="min-w-0">
             <Link
               to={path}
               activeOptions={{ exact: path === "/admin" }}
               onClick={onNavigate}
-              className="group flex min-h-touch flex-col items-start gap-sm rounded-lg bg-surface-2 p-md text-small-strong text-ink outline-none hover:bg-surface-pressed focus-visible:ring-2 focus-visible:ring-brand aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand-soft-ink"
+              className="group flex min-h-touch flex-col items-start gap-sm rounded-lg bg-surface-2 p-md text-small-strong text-ink outline-none transition-transform duration-(--duration-press) ease-premium hover:bg-surface-pressed focus-visible:ring-2 focus-visible:ring-brand active:scale-[0.97] aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand-soft-ink"
             >
-              <span className="grid size-icon-button place-items-center rounded-md bg-surface text-ink group-aria-[current=page]:text-brand">
-                <Icon className="size-icon-md" aria-hidden="true" />
+              <span
+                className={cn("size-section-tile", featured ? "glyph-tile-hero" : "glyph-tile")}
+              >
+                <SectionGlyph id={id} className="size-section-glyph" />
               </span>
               <span className="min-w-0 wrap-break-word">{title}</span>
             </Link>
@@ -299,7 +302,7 @@ function MobileBars() {
         hidden={keyboard}
         className="fixed inset-x-0 bottom-0 z-20 flex gap-xxs [&[hidden]]:hidden bg-tabbar px-xxs pt-xs pb-[max(var(--space-xs),env(safe-area-inset-bottom))] shadow-[0_calc(var(--size-hairline)*-1)_0_var(--color-hairline)] backdrop-blur-2xl"
       >
-        {tabs.map(({ id, path, title, shortTitle, icon: Icon }) => (
+        {tabs.map(({ id, path, title, shortTitle }) => (
           <Link
             key={id}
             to={path}
@@ -308,7 +311,7 @@ function MobileBars() {
             aria-label={title}
           >
             <span className={tabPill}>
-              <Icon className="size-icon-md shrink-0" aria-hidden="true" />
+              <SectionGlyph id={id} className="size-icon-md shrink-0" />
             </span>
             {/* Очень узкое окно — только значки; название — в aria-label. */}
             <span className="max-w-full truncate max-narrow:sr-only">{shortTitle ?? title}</span>
@@ -387,12 +390,16 @@ function useBarHeight<T extends HTMLElement>(variable: string) {
 /** «Ещё» — системное модальное окно снизу: Esc и «Закрыть» закрывают, фокус возвращает родитель. */
 function MoreSheet({ onClose, children }: { onClose: () => void; children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
   useEffect(() => {
     const element = dialog.current;
     if (element === null) return;
     if (typeof element.showModal === "function") element.showModal();
     else element.setAttribute("open", "");
+    // Сам showModal ставит фокус на «Закрыть», и Safari рисует вокруг неё кольцо,
+    // хотя её не нажимали. Фокус — на заголовок: диктор читает название листа.
+    title.current?.focus();
     return () => {
       if (typeof element.close === "function" && element.open) element.close();
     };
@@ -414,7 +421,7 @@ function MoreSheet({ onClose, children }: { onClose: () => void; children: React
     >
       <div className="flex flex-col gap-lg px-lg pt-md pb-[max(var(--space-xl),env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between">
-          <h2 id={titleId} className="px-md text-heading">
+          <h2 ref={title} id={titleId} tabIndex={-1} className="px-md text-heading outline-none">
             {t.shell.nav.allSections}
           </h2>
           <button

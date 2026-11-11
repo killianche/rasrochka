@@ -173,6 +173,9 @@ export const size = {
    * Цикл 14: вид товара в строке списка — artSmall, вход — artHero.
    */
   artSmall: 48,
+  /** Плитка значка раздела в «Все разделы» и сам значок (11.11.2026). */
+  sectionTile: 52,
+  sectionGlyph: 30,
   art: 96,
   artLarge: 128,
   artHero: 160,

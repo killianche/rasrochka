@@ -388,6 +388,12 @@
   имя, роль тихо и `RowMenu` «⋯»: «Сменить роль» (лист `BottomSheet`, роли — `RoleChoice`,
   одна кнопка «Сохранить») и «Отключить доступ» (подтверждение); у приглашения —
   «Отозвать» в «⋯». Тексты — `t.staff.changeRoleAction`, `t.staff.roleSheetTitle`.
+- **Значки разделов** (11.11.2026): свой набор — `components/section-glyph.tsx`
+  (линия + подложка `--glyph-tint` + одна деталь-акцент `--glyph-accent`), в меню ПК,
+  нижней панели и листе «Все разделы» (`features/shell/sidebar.tsx`). В листе плитка
+  значка — `glyph-tile`, у главных разделов (`featured` в `access/sections.ts`:
+  «Сегодня», «Рассрочки», «Касса») — синяя `glyph-tile-hero` (`styles/app.css`).
+  При открытии листа фокус — на заголовке, без кольца у «Закрыть».
 - **Зум 200 % / узкое и низкое окно** (`styles/app.css`): `--breakpoint-narrow` →
   у вкладок нижней панели только значки (`max-narrow:sr-only`, `features/shell/sidebar.tsx`);
   `--height-short` → вариант `short:` — шапка телефона не закреплена; все `<dialog>` —
