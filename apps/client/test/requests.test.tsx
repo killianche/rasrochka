@@ -356,6 +356,25 @@ describe("заявки во вкладке «Рассрочки» (D-107, D-108,
     });
   });
 
+  it("отказ сервера — его текст, а не «Проверьте связь»; ошибка отмены — в листе", async () => {
+    sdk.listMyProductRequests.mockReturnValue(ok({ items: [request] }));
+    sdk.setMyProductRequestArchived.mockReturnValue(
+      fail(409, "request.restore_taken", Q.api.restoreTaken),
+    );
+    sdk.cancelMyProductRequest.mockReturnValue(
+      fail(409, "request.already_cancelled", Q.api.alreadyCancelled),
+    );
+    await openTab();
+    fireEvent.click(await screen.findByRole("button", { name: L.more(product.title) }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(L.toArchive) }));
+    expect(await screen.findByText(Q.api.restoreTaken)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: L.more(product.title) }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(L.cancel) }));
+    fireEvent.click(screen.getByRole("button", { name: Q.cancel.confirm }));
+    expect(await screen.findByText(Q.api.alreadyCancelled)).toBeTruthy();
+    expect(screen.getByText(Q.cancel.text(product.store.name))).toBeTruthy();
+  });
+
   it("«Отменить заявку»: кто узнает, причина по желанию", async () => {
     sdk.listMyProductRequests.mockReturnValue(ok({ items: [request] }));
     sdk.cancelMyProductRequest.mockReturnValue(ok({ ...request, cancelledAt: request.createdAt }));

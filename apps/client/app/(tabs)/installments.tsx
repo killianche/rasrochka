@@ -9,7 +9,7 @@ import { space } from "@rasrochka/tokens";
 import { Screen, ScreenHeader, SegmentedControl } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { contractsQuery, myRequestsQuery } from "@/api/queries";
 import { RequestsPart } from "@/installments/requests";
@@ -22,6 +22,11 @@ type Part = "installments" | "requests";
 export default function InstallmentsTab() {
   const params = useLocalSearchParams<{ part?: string }>();
   const [part, setPart] = useState<Part>(params.part === "requests" ? "requests" : "installments");
+  // Вкладка остаётся смонтированной под стеком: ссылка `?part=requests` после
+  // «Заявка отправлена» должна переключить её и тогда.
+  useEffect(() => {
+    if (params.part === "requests") setPart("requests");
+  }, [params.part]);
   const nobody = useNobody();
   const contracts = useQuery({ ...contractsQuery(), enabled: !nobody });
   const requests = useQuery({ ...myRequestsQuery(), enabled: !nobody });

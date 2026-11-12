@@ -8,6 +8,7 @@
 // Свайпа пока нет (D-112): в приложении нет жестов строк
 // (react-native-gesture-handler), «⋯» даёт те же действия.
 
+import { ApiFailure } from "@rasrochka/api-client";
 import { PRODUCT_REQUESTS, type RequestCancelReason, whatsappUrl } from "@rasrochka/rules";
 import { formatDayMonth, t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
@@ -25,7 +26,7 @@ import {
   ProductPhoto,
   Sheet,
 } from "@rasrochka/ui-native";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { type ReactNode, useEffect, useState } from "react";
 import { Linking, Pressable, View } from "react-native";
@@ -96,6 +97,16 @@ export function RequestCard({ r, onMore }: { r: MyRequest; onMore: () => void })
   );
 }
 
+/** Текст отказа: 409 — точный текст сервера («уже отменена», «на товар есть заявка»), иначе — про связь. */
+function failureText(error: unknown): string {
+  return error instanceof ApiFailure && error.status === 409 ? error.message : L.actionError;
+}
+
+/** Удаление после обрыва связи: первый запрос прошёл — повтор ответит 404, заявки уже нет. */
+function alreadyGone(error: unknown): void {
+  if (!(error instanceof ApiFailure && error.status === 404)) throw error;
+}
+
 type Toast = { text: string; undo?: () => void };
 
 /**
@@ -116,20 +127,46 @@ export function useRequestActions() {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const run = useMutation({
-    mutationFn: (job: () => Promise<unknown>) => job(),
-    onSettled: () => qc.invalidateQueries({ queryKey: myRequestsQuery().queryKey }),
-    onError: () => setToast({ text: L.actionError }),
-  });
+  const [busy, setBusy] = useState(false);
+  const [sheetError, setSheetError] = useState<string | null>(null);
+  const refresh = () => qc.invalidateQueries({ queryKey: myRequestsQuery().queryKey });
 
-  const archive = (r: MyRequest, archived: boolean) => {
+  // Каждое действие — со своим исходом: быстрые нажатия подряд не теряют тост.
+  const archive = async (r: MyRequest, archived: boolean) => {
     setMenu(null);
-    run.mutate(() => archiveRequest(r.id, archived), {
-      onSuccess: () =>
-        setToast(
-          archived ? { text: L.archived, undo: () => archive(r, false) } : { text: L.restored },
-        ),
-    });
+    try {
+      await archiveRequest(r.id, archived);
+      setToast(
+        archived ? { text: L.archived, undo: () => void archive(r, false) } : { text: L.restored },
+      );
+    } catch (error) {
+      setToast({ text: failureText(error) });
+    } finally {
+      void refresh();
+    }
+  };
+
+  // Подтверждение отмены или удаления: ошибка — в самом листе (лист модальный
+  // и закрывает тост), повторное нажатие во время запроса ничего не шлёт.
+  const confirm = async (job: () => Promise<unknown>, close: () => void) => {
+    if (busy) return;
+    setBusy(true);
+    setSheetError(null);
+    try {
+      await job();
+      close();
+    } catch (error) {
+      setSheetError(failureText(error));
+    } finally {
+      setBusy(false);
+      void refresh();
+    }
+  };
+
+  const openSheet = (set: () => void) => {
+    setSheetError(null);
+    set();
+    setMenu(null);
   };
 
   const element: ReactNode = (
@@ -165,17 +202,14 @@ export function useRequestActions() {
                   <ListRow
                     title={L.restore}
                     subtitle={L.restoreHint}
-                    onPress={() => archive(menu, false)}
+                    onPress={() => void archive(menu, false)}
                   />
                 )}
                 <ListRow
                   title={L.delete}
                   titleTone="dangerInk"
                   subtitle={L.deleteHint}
-                  onPress={() => {
-                    setRemoving(menu);
-                    setMenu(null);
-                  }}
+                  onPress={() => openSheet(() => setRemoving(menu))}
                 />
               </>
             ) : (
@@ -183,17 +217,18 @@ export function useRequestActions() {
                 <ListRow
                   title={L.toArchive}
                   subtitle={L.toArchiveHint}
-                  onPress={() => archive(menu, true)}
+                  onPress={() => void archive(menu, true)}
                 />
                 <ListRow
                   title={L.cancel}
                   titleTone="dangerInk"
                   subtitle={L.cancelHint}
-                  onPress={() => {
-                    setReason(null);
-                    setCancelling(menu);
-                    setMenu(null);
-                  }}
+                  onPress={() =>
+                    openSheet(() => {
+                      setReason(null);
+                      setCancelling(menu);
+                    })
+                  }
                 />
               </>
             )}
@@ -223,14 +258,19 @@ export function useRequestActions() {
             <Button
               title={C.confirm}
               variant="alert"
-              loading={run.isPending}
-              onPress={() => {
-                const r = cancelling;
-                run.mutate(() => cancelRequest(r.id, reason), {
-                  onSuccess: () => setCancelling(null),
-                });
-              }}
+              loading={busy}
+              onPress={() =>
+                void confirm(
+                  () => cancelRequest(cancelling.id, reason),
+                  () => setCancelling(null),
+                )
+              }
             />
+            {sheetError ? (
+              <AppText variant="small" tone="dangerInk">
+                {sheetError}
+              </AppText>
+            ) : null}
             <Button title={C.keep} variant="soft" onPress={() => setCancelling(null)} />
           </View>
         ) : null}
@@ -243,12 +283,19 @@ export function useRequestActions() {
             <Button
               title={D.confirm}
               variant="alert"
-              loading={run.isPending}
-              onPress={() => {
-                const r = removing;
-                run.mutate(() => deleteRequest(r.id), { onSuccess: () => setRemoving(null) });
-              }}
+              loading={busy}
+              onPress={() =>
+                void confirm(
+                  () => deleteRequest(removing.id).catch(alreadyGone),
+                  () => setRemoving(null),
+                )
+              }
             />
+            {sheetError ? (
+              <AppText variant="small" tone="dangerInk">
+                {sheetError}
+              </AppText>
+            ) : null}
             <Button title={D.keep} variant="soft" onPress={() => setRemoving(null)} />
           </View>
         ) : null}
