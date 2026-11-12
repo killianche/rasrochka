@@ -31,7 +31,10 @@ export interface PaymentLineProps {
   subtitle?: string;
   /** Знак и слово под суммой: dueStatus(...) или статус принятого платежа. */
   status: { status: PaymentStatus; label: string };
-  /** Оплаченная строка графика: сумма тише. */
+  /**
+   * Платёж графика ещё впереди (12.11.2026, голос владельца «оплаченные выделяй,
+   * предстоящие — серые»): название и сумма серым, оплаченные — обычным цветом.
+   */
   muted?: boolean;
   /**
    * Следующий к оплате (12.11.2026, голос владельца «выделить, что ждём оплаты»):
@@ -59,6 +62,7 @@ export function PaymentLine({
     <ListRow
       title={title}
       titleVariant="bodyStrong"
+      titleTone={muted ? "mute" : "ink"}
       {...(next
         ? {
             subtitle: (

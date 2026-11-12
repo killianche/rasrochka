@@ -26,7 +26,7 @@ import {
 import { PressableScale } from "../motion/PressableScale";
 import { speakable } from "../rasrochka/speech";
 import { useLargeTextLayout, useTheme } from "../theme/ThemeProvider";
-import { AppText } from "./AppText";
+import { AppText, type TextTone } from "./AppText";
 import { DownMark } from "./DownMark";
 
 export interface ListRowProps {
@@ -35,6 +35,8 @@ export interface ListRowProps {
   down?: boolean;
   /** Начертание названия: в списках людей имя — жирным (по умолчанию body). */
   titleVariant?: TypeToken;
+  /** Цвет названия: впереди в графике — `mute` (по умолчанию ink). */
+  titleTone?: TextTone;
   /** Вторая строка слева: магазин, дата, телефон. */
   subtitle?: ReactNode;
   /** Справа в первой строке: обычно сумма. */
@@ -77,6 +79,7 @@ export function ListRow({
   title,
   down = false,
   titleVariant = "body",
+  titleTone = "ink",
   subtitle,
   trailing,
   trailingSub,
@@ -160,7 +163,7 @@ export function ListRow({
               </AppText>
             </View>
           ) : (
-            <AppText variant={titleVariant} style={{ flexShrink: 1, flexGrow: 1 }}>
+            <AppText variant={titleVariant} tone={titleTone} style={{ flexShrink: 1, flexGrow: 1 }}>
               {title}
             </AppText>
           )}

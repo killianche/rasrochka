@@ -111,7 +111,11 @@ export function ScheduleRows({
             title={l.title}
             {...(l.subtitle ? { subtitle: l.subtitle } : {})}
             status={dueStatus(l.due)}
-            muted={l.due === "paid"}
+            muted={
+              l.due !== "paid" &&
+              l.key !== nextKey &&
+              (l.due.kind === "later" || l.due.kind === "soon")
+            }
             {...(l.key === nextKey ? { next: t.contracts.card.awaitingPay } : {})}
             {...((i > 0 ? lines[i - 1]?.key !== nextKey : Boolean(down))
               ? { separator: true }

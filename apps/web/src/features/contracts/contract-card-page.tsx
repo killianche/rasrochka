@@ -896,7 +896,7 @@ function ScheduleTimeline({
               </span>
             ) : null}
           </span>
-          <span className="ml-auto whitespace-nowrap text-body text-mute tabular">
+          <span className="ml-auto whitespace-nowrap text-body tabular">
             {formatRub(BigInt(card.downKop))}
           </span>
         </TimelineRow>
@@ -953,7 +953,9 @@ function ScheduleTimeline({
             <span
               className={cn(
                 "ml-auto whitespace-nowrap tabular",
-                overdue || isNext ? "text-body-strong" : "text-body text-mute",
+                overdue || isNext ? "text-body-strong" : "text-body",
+                // Впереди — серым, оплаченные — обычным цветом (12.11.2026).
+                !overdue && !isNext && !done && "text-mute",
               )}
             >
               {formatRub(BigInt(r.amountKop))}

@@ -1,5 +1,5 @@
-// ScheduleList — график платежей (09 §7.2, §2.4): оплаченные приглушены,
-// ближайший выделен и с бейджем, просрочка — знак и текст, частичная оплата
+// ScheduleList — график платежей (09 §7.2, §2.4): оплаченные — голубая галочка
+// и обычный цвет, предстоящие — серым (12.11.2026), ближайший выделен и с бейджем, просрочка — знак и текст, частичная оплата
 // видна суммой. Каждая строка для читалки — «дата, сумма, статус».
 // При крупном шрифте дата и бейдж переносятся, сумма остаётся целой справа.
 // Первый взнос (D-103) — первой строкой: сиреневый кошелёк и пилюля «Взнос».
@@ -124,10 +124,11 @@ function extraLabel(item: ScheduleItem): string {
 function Row({ item, large }: { item: ScheduleItem; large: boolean }) {
   const { colors } = useTheme();
   const isNext = item.status === "next";
-  const paid = item.status === "paid" || item.status === "down";
+  // Впереди — серым, оплаченные — обычным цветом (12.11.2026: «оплаченные выделяй, предстоящие серые»).
+  const ahead = item.status === "future";
   const strong = item.status === "next" || item.status === "overdue";
   const icon = {
-    paid: <Icon icon={CircleCheck} tone="mute" size={size.iconMedium} />,
+    paid: <Icon icon={CircleCheck} color={colors.brand} size={size.iconMedium} />,
     next: <Icon icon={Clock} color={colors.brand} size={size.iconMedium} />,
     future: <Icon icon={Circle} tone="mute" size={size.iconMedium} />,
     overdue: <Icon icon={TriangleAlert} tone="danger" size={size.iconMedium} />,
@@ -193,7 +194,7 @@ function Row({ item, large }: { item: ScheduleItem; large: boolean }) {
           {icon}
           <AppText
             variant={strong ? "bodyStrong" : "body"}
-            tone={paid ? "mute" : item.status === "overdue" ? "dangerInk" : "ink"}
+            tone={ahead ? "mute" : item.status === "overdue" ? "dangerInk" : "ink"}
             style={{ flexShrink: 1 }}
           >
             {item.date}
@@ -219,7 +220,7 @@ function Row({ item, large }: { item: ScheduleItem; large: boolean }) {
       <Money
         kop={item.amountKop}
         variant={strong ? "strong" : "body"}
-        tone={paid ? "mute" : "ink"}
+        tone={ahead ? "mute" : "ink"}
         aria-hidden
         style={{ marginLeft: "auto" }}
       />
