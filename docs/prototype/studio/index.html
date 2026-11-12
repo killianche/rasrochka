@@ -34,14 +34,15 @@
 <div class="bar">
   <b>Дизайн-студия</b>
   <div class="grp" id="concepts"><span>Концепт</span></div>
+  <div class="grp" id="ills"><span>Иллюстрации</span></div>
   <div class="grp"><span>Тема</span><button data-t="light">Светлая</button><button data-t="dark">Тёмная</button></div>
-  <div class="grp"><span>Вид</span><button data-view="all">Все экраны</button><button data-view="compare">Сравнить концепты</button><select id="screen"></select></div>
+  <div class="grp"><span>Вид</span><button data-view="all">Все экраны</button><button data-view="compare">Сравнить концепты</button><button data-view="ill">Сравнить иллюстрации</button><select id="screen"></select></div>
   <div class="grp"><span>Масштаб</span><button data-z=".5">50</button><button data-z=".75">75</button><button data-z="1">100</button></div>
 </div>
 <p class="note" id="note"></p>
 <main class="board" id="board"></main>
 <script>
-  const { concepts, screens } = window.STUDIO;
+  const { concepts, screens, ills } = window.STUDIO;
   const q = new URLSearchParams(location.search);
   const st = {
     c: q.get("c") || "strogiy",
@@ -49,15 +50,17 @@
     view: q.get("view") || "all",
     s: q.get("s") || screens[0].id,
     z: q.get("z") || ".75",
+    ill: q.get("ill") || "line",
   };
   if (q.get("shot")) document.body.classList.add("shot");
   const $ = (s) => document.querySelector(s);
   const box = $("#concepts");
   for (const c of concepts) box.insertAdjacentHTML("beforeend", `<button data-c="${c.id}" title="${c.note}">${c.name}</button>`);
+  for (const x of ills) $("#ills").insertAdjacentHTML("beforeend", `<button data-ill="${x.id}" title="${x.note}">${x.name}</button>`);
   $("#screen").innerHTML = screens.map((s) => `<option value="${s.id}">${s.group} · ${s.name}</option>`).join("");
 
-  const frame = (s, c, t, caption) =>
-    `<figure><figcaption>${caption}</figcaption><iframe loading="eager" src="screens/${s.file}?c=${c}&t=${t}" title="${s.name}"></iframe></figure>`;
+  const frame = (s, c, t, caption, ill = st.ill) =>
+    `<figure><figcaption>${caption}</figcaption><iframe loading="eager" src="screens/${s.file}?c=${c}&t=${t}&ill=${ill}" title="${s.name}"></iframe></figure>`;
 
   function render() {
     const board = $("#board");
@@ -65,10 +68,14 @@
     document.body.style.setProperty("--z", st.z);
     if (st.view === "all") {
       board.innerHTML = screens
-        .map((s) => frame(s, st.c, st.t, `<a href="screens/${s.file}?c=${st.c}&t=${st.t}" target="_blank">${s.name}</a> <small>${s.group}</small>`))
+        .map((s) => frame(s, st.c, st.t, `<a href="screens/${s.file}?c=${st.c}&t=${st.t}&ill=${st.ill}" target="_blank">${s.name}</a> <small>${s.group}</small>`))
         .join("");
       const c = concepts.find((x) => x.id === st.c);
       $("#note").textContent = `${c?.name}: ${c?.note}`;
+    } else if (st.view === "ill") {
+      const s = screens.find((x) => x.id === st.s) ?? screens[0];
+      board.innerHTML = ills.map((x) => frame(s, st.c, st.t, `${x.name} <small>${s.name}</small>`, x.id)).join("");
+      $("#note").textContent = "Один экран в трёх стилях иллюстраций.";
     } else {
       const s = screens.find((x) => x.id === st.s) ?? screens[0];
       board.innerHTML = concepts.map((c) => frame(s, c.id, st.t, `${c.name} <small>${s.name}</small>`)).join("");
@@ -81,8 +88,10 @@
   function live() {
     document.body.classList.toggle("dark", st.t === "dark");
     for (const f of document.querySelectorAll("iframe")) {
-      const c = st.view === "all" ? st.c : new URL(f.src).searchParams.get("c");
-      f.contentWindow?.postMessage({ c, t: st.t }, "*");
+      const u = new URL(f.src).searchParams;
+      const c = st.view === "all" ? st.c : u.get("c");
+      const ill = st.view === "ill" ? u.get("ill") : st.ill;
+      f.contentWindow?.postMessage({ c, t: st.t, ill }, "*");
     }
     if (st.view === "all") {
       const c = concepts.find((x) => x.id === st.c);
@@ -93,11 +102,12 @@
 
   function sync() {
     for (const b of document.querySelectorAll("[data-c]")) b.classList.toggle("on", b.dataset.c === st.c && st.view === "all");
+    for (const b of document.querySelectorAll("button[data-ill]")) b.classList.toggle("on", b.dataset.ill === st.ill && st.view !== "ill");
     for (const b of document.querySelectorAll("[data-t]")) b.classList.toggle("on", b.dataset.t === st.t);
     for (const b of document.querySelectorAll("[data-view]")) b.classList.toggle("on", b.dataset.view === st.view);
     for (const b of document.querySelectorAll("[data-z]")) b.classList.toggle("on", b.dataset.z === st.z);
     $("#screen").value = st.s;
-    $("#screen").style.display = st.view === "compare" ? "" : "none";
+    $("#screen").style.display = st.view === "all" ? "none" : "";
     history.replaceState(null, "", "?" + new URLSearchParams(st));
   }
 
@@ -106,6 +116,7 @@
     if (!b) return;
     if (b.dataset.c) { const was = st.view; st.c = b.dataset.c; st.view = "all"; was === "all" ? live() : render(); }
     if (b.dataset.t) { st.t = b.dataset.t; live(); }
+    if (b.dataset.ill) { const was = st.view; st.ill = b.dataset.ill; if (was === "ill") st.view = "all"; was === "ill" ? render() : live(); }
     if (b.dataset.view) { st.view = b.dataset.view; render(); }
     if (b.dataset.z) { st.z = b.dataset.z; document.body.style.setProperty("--z", st.z); sync(); }
   });

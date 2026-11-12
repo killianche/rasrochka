@@ -1,5 +1,6 @@
 // Дизайн-студия: подключает концепт и тему к экрану, рисует иконки.
-// Концепт берётся из ?c=<id> (файл concepts/<id>.css), тема — из ?t=light|dark.
+// Концепт берётся из ?c=<id> (файл concepts/<id>.css), тема — из ?t=light|dark,
+// стиль иллюстраций — из ?ill=line|flat|soft (рисунки в core/ill.js).
 // Доска (index.html) переключает их на лету через postMessage, без перезагрузки.
 (() => {
   const base = document.currentScript.src.replace(/core\/studio\.js.*$/, "");
@@ -7,7 +8,9 @@
   const root = document.documentElement;
   root.dataset.theme = q.get("t") || "light";
   root.dataset.concept = q.get("c") || "premium";
+  root.dataset.ill = q.get("ill") || "line";
   document.write(`<link id="concept" rel="stylesheet" href="${base}concepts/${root.dataset.concept}.css">`);
+  document.write(`<script src="${base}core/ill.js"><\/script>`);
 
   const ICONS = {
     home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -44,10 +47,11 @@
   };
   document.addEventListener("DOMContentLoaded", draw);
 
-  // Доска шлёт {c, t}: меняем концепт и тему без перезагрузки.
+  // Доска шлёт {c, t, ill}: меняем концепт, тему и иллюстрации без перезагрузки.
   addEventListener("message", (e) => {
-    const { c, t } = e.data || {};
+    const { c, t, ill } = e.data || {};
     if (t) root.dataset.theme = t;
+    if (ill) root.dataset.ill = ill;
     if (c && c !== root.dataset.concept) {
       root.dataset.concept = c;
       document.getElementById("concept").href = `${base}concepts/${c}.css?${Date.now()}`;
