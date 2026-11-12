@@ -1336,7 +1336,7 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   `cancelRequest`, `deleteRequest`). Тексты — `t.requests`.
 - **Архив и отмена у покупателя (D-112):** база — `0057_product_request_actions.sql`
   (`restored_at`, `app_product_request_archived`, `client_product_request_archive`
-  / `_cancel` / `_delete`; RSQ11, RSQ12), API — `PUT /v1/buyer/requests/:id/archived`,
+  / `_cancel` / `_delete`; RSQ11, RSQ12) «Вернуть» под замком покупателя — `0058_product_request_restore_lock.sql`, API — `PUT /v1/buyer/requests/:id/archived`,
   `POST …/:id/cancel`, `DELETE …/:id`; правила — `PRODUCT_REQUESTS.autoArchiveDays`,
   `cancelReasons`, `undoMs`; тесты — `apps/api/test/requests-actions.test.ts`,
   `apps/client/test/requests.test.tsx`.

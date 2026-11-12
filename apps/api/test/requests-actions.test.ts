@@ -1,4 +1,4 @@
-// Действия покупателя с заявкой (0057, D-108, D-109, D-112): архив и «Вернуть»,
+// Действия покупателя с заявкой (0057, 0058, D-108, D-109, D-112): архив и «Вернуть»,
 // отмена с причиной (магазин видит «отменена покупателем» и не отмечает её),
 // удаление только из архива (у магазина заявка остаётся), автоархив через
 // PRODUCT_REQUESTS.autoArchiveDays; чужая заявка — 404, сотрудник — 403.
@@ -142,6 +142,22 @@ describe("архив и «Вернуть»", () => {
     const back = await archive(b.accessToken, old, false);
     expect(back.statusCode, back.body).toBe(200);
     expect(back.json()).toMatchObject({ archived: false });
+  });
+
+  it("два «Вернуть» разом на две заявки одного товара — живая одна (0058)", async () => {
+    const b = await login(app, codes, "client");
+    const tv = await product("Пылесос Dyson V15");
+    const first = await request(b.accessToken, tv);
+    await archive(b.accessToken, first, true);
+    const second = await request(b.accessToken, tv);
+    await archive(b.accessToken, second, true);
+    const both = await Promise.all([
+      archive(b.accessToken, first, false),
+      archive(b.accessToken, second, false),
+    ]);
+    expect(both.map((r) => r.statusCode).sort()).toEqual([200, 409]);
+    const live = (await mine(b.accessToken)).filter((r) => r.archived === false);
+    expect(live.filter((r) => r.id === first || r.id === second)).toHaveLength(1);
   });
 });
 
