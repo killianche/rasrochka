@@ -1,6 +1,6 @@
 // Общая карточка состояний экрана (пусто, ошибка, нет доступа): плоская
 // поверхность surface без теней и рамок, знак в круге 56 на canvas или —
-// у пустых состояний (цикл 12) — объёмная картинка из общего набора.
+// у пустых состояний (цикл 12) — рисунок из общего набора.
 
 import type { IllustrationName } from "@rasrochka/illustrations";
 import type { ReactNode } from "react";
@@ -18,7 +18,7 @@ export function StateCard({
   className,
 }: {
   icon: LucideIcon;
-  /** Объёмная картинка вместо знака в круге (пустые состояния). */
+  /** Рисунок вместо знака в круге (пустые состояния). */
   art?: IllustrationName;
   title: string;
   titleLevel?: 1 | 2;

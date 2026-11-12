@@ -254,7 +254,7 @@ function Done({ result, onClose }: { result: PaymentResult; onClose: () => void 
     <ModalDialog title={A.doneTitle} hideTitle onClose={onClose}>
       {() => (
         <SuccessScreen
-          art={result.completed ? "key" : "receipt"}
+          art={result.completed ? "gift" : "receipt"}
           title={A.doneHeading}
           text={
             <>

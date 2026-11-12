@@ -1,12 +1,21 @@
-// Объёмная картинка из общего набора (@rasrochka/illustrations) — та же, что у
-// веба. Декоративная: скрыта от диктора, смысл несёт текст рядом. Размер —
-// токен size.art* («small» — строка, «hero» — вход), задан заранее — вёрстка
-// не прыгает. float — картинка мягко парит (цикл 14), кроме «уменьшить движение».
-import type { IllustrationName } from "@rasrochka/illustrations";
-import { ILLUSTRATION_SOURCE } from "@rasrochka/illustrations/native";
+// Иллюстрация «Рисунок» из общего набора (@rasrochka/illustrations) — та же, что у
+// веба: тонкий графитовый контур, сдвинутая заливка бренда. Цвета — из токенов текущей
+// темы («Небо», «Тетрадь»). Декоративная: скрыта от диктора, смысл несёт текст рядом.
+// Размер — токен size.art* («small» — строка, «hero» — вход) или side, задан заранее —
+// вёрстка не прыгает. float — рисунок мягко парит (цикл 14), кроме «уменьшить движение».
+import {
+  type IllustrationName,
+  INK,
+  type InkLayer,
+  inkLayers,
+  inkPalette,
+} from "@rasrochka/illustrations";
 import { size } from "@rasrochka/tokens";
-import { Image, type ImageStyle, type StyleProp } from "react-native";
+import { type ReactNode, useMemo } from "react";
+import { type DimensionValue, type StyleProp, View, type ViewStyle } from "react-native";
+import Svg, { Circle, G, Path, Rect } from "react-native-svg";
 import { Float } from "../motion/Float";
+import { useTheme } from "../theme/ThemeProvider";
 
 const SIDE = {
   small: size.artSmall,
@@ -15,31 +24,91 @@ const SIDE = {
   hero: size.artHero,
 } as const;
 
+/** Один слой рисунка: заливка без контура или линия без заливки. */
+function layer(l: InkLayer, color: string, key: number): ReactNode {
+  // Заливка — без контура (у SVG его нет по умолчанию); линия — с прозрачной заливкой.
+  const paint =
+    l.mode === "fill"
+      ? { fill: color }
+      : {
+          fill: color,
+          fillOpacity: 0,
+          stroke: color,
+          strokeWidth: l.bold ? INK.boldStroke : INK.stroke,
+          strokeLinecap: "round" as const,
+          strokeLinejoin: "round" as const,
+          vectorEffect: "non-scaling-stroke" as const,
+        };
+  const extra = l.transform ? { transform: l.transform } : {};
+  const g = l.geometry;
+  const shape =
+    g.kind === "path" ? (
+      <Path key={key} d={g.d} {...paint} {...extra} />
+    ) : g.kind === "rect" ? (
+      <Rect
+        key={key}
+        x={g.x}
+        y={g.y}
+        width={g.width}
+        height={g.height}
+        rx={g.rx}
+        {...paint}
+        {...extra}
+      />
+    ) : (
+      <Circle key={key} cx={g.cx} cy={g.cy} r={g.r} {...paint} {...extra} />
+    );
+  return l.shifted ? (
+    <G key={key} transform={`translate(${INK.shift} ${INK.shift})`}>
+      {shape}
+    </G>
+  ) : (
+    shape
+  );
+}
+
+/** Сам рисунок на всю ширину и высоту рамки. */
+export function InkDrawing({ name }: { name: IllustrationName }) {
+  const { colors } = useTheme();
+  const palette = useMemo(() => inkPalette(colors), [colors]);
+  const layers = useMemo(() => inkLayers(name), [name]);
+  return (
+    <Svg width="100%" height="100%" viewBox={`0 0 ${INK.viewBox} ${INK.viewBox}`}>
+      {layers.map((l, i) => layer(l, palette[l.paint], i))}
+    </Svg>
+  );
+}
+
 export interface IllustrationProps {
   name: IllustrationName;
   /** Экран успеха — то же, что size="large". */
   large?: boolean;
   size?: keyof typeof SIDE;
+  /** Своя сторона (pt или доля рамки) вместо токена size. */
+  side?: DimensionValue;
   float?: boolean;
-  style?: StyleProp<ImageStyle>;
+  style?: StyleProp<ViewStyle>;
 }
 
 export function Illustration({
   name,
   large = false,
   size: kind = large ? "large" : "md",
+  side,
   float = false,
   style,
 }: IllustrationProps) {
-  const side = SIDE[kind];
-  const image = (
-    <Image
-      source={ILLUSTRATION_SOURCE[name]}
+  const edge = side ?? SIDE[kind];
+  const art = (
+    <View
       aria-hidden
       accessible={false}
+      importantForAccessibility="no-hide-descendants"
       testID={`art-${name}`}
-      style={[{ width: side, height: side }, style]}
-    />
+      style={[{ width: edge, height: edge, aspectRatio: 1 }, style]}
+    >
+      <InkDrawing name={name} />
+    </View>
   );
-  return float ? <Float>{image}</Float> : image;
+  return float ? <Float>{art}</Float> : art;
 }

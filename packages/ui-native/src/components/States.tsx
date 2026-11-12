@@ -1,5 +1,5 @@
-// Состояния экрана (09 §1.4): пусто, ошибка, нет сети. Спокойный тон: иконка
-// в круге, короткий заголовок, одно действие.
+// Состояния экрана (09 §1.4): пусто, ошибка, нет сети. Спокойный тон: рисунок
+// «Рисунок» (или иконка в круге), короткий заголовок, одно действие.
 
 import type { IllustrationName } from "@rasrochka/illustrations";
 import { t } from "@rasrochka/texts";
@@ -33,7 +33,7 @@ function StateIcon({ icon }: { icon: LucideIcon }) {
 
 export interface EmptyStateProps {
   icon: LucideIcon;
-  /** Объёмная картинка вместо знака в круге (цикл 12). */
+  /** Рисунок вместо знака в круге (цикл 12). */
   art?: IllustrationName;
   title: string;
   message?: string;
@@ -85,7 +85,7 @@ export function ErrorState({
       role="alert"
       style={[{ alignItems: "center", gap: space.sm, paddingVertical: space.xl }, style]}
     >
-      <StateIcon icon={CloudOff} />
+      <Illustration name="offline" />
       <AppText variant="heading" align="center" style={{ marginTop: space.xs }}>
         {title}
       </AppText>

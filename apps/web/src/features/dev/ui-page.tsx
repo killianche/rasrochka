@@ -1,7 +1,7 @@
 // /dev/ui — витрина компонентов лёгкости веба (цикл 12), только в демо-сборке:
 // пилюли всех статусов из STATUS_LOOK, иконки разделов и действий из общей
 // карты, главная сумма, «Подробнее», лист снизу, пустое состояние и экран
-// успеха с объёмной картинкой, весь набор картинок. Пара к /dev/ui
+// успеха с рисунком, весь набор картинок. Пара к /dev/ui
 // приложения (packages/ui-native UiGallery). Примеры выдуманные.
 import { ILLUSTRATION_NAMES, ILLUSTRATIONS } from "@rasrochka/illustrations";
 import { ACTION_ICON, SECTION_ICON, STATUS_LISTS, type StatusKind } from "@rasrochka/rules";
@@ -98,7 +98,7 @@ export function DevUiPage() {
         ) : null}
       </Block>
 
-      <Block title="Объёмные картинки">
+      <Block title="Рисунки">
         <ul className="flex flex-wrap gap-lg">
           {ILLUSTRATION_NAMES.map((name) => (
             <li

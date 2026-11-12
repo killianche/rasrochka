@@ -2,12 +2,11 @@
 // Wildberries», 11.11.2026): фото 3:4 во всю ширину листаются вбок прямо в
 // плитке (точки снизу), метка «Под заказ» на фото, цена крупно, «3 100 ₽ ×
 // 12 мес» фирменной пилюлей (или «Только оплата сразу»), название в две
-// строки и магазин с галочкой «проверен». Нет фото — объёмная картинка вида
+// строки и магазин с галочкой «проверен». Нет фото — рисунок вида
 // товара по названию. Две в ряд — ширину задаёт сетка экрана.
 
 import { formatRub, rubAccessibilityLabel } from "@rasrochka/core";
 import { goodsArt } from "@rasrochka/illustrations";
-import { ILLUSTRATION_SOURCE } from "@rasrochka/illustrations/native";
 import { t } from "@rasrochka/texts";
 import { radius, size, space } from "@rasrochka/tokens";
 import { Image, type ImageSource } from "expo-image";
@@ -15,6 +14,7 @@ import { useState } from "react";
 import { ScrollView, type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 import { AppText } from "../components/AppText";
 import { Icon } from "../components/Icon";
+import { Illustration } from "../components/Illustration";
 import { BadgeCheck } from "../components/icons";
 import { PressableScale } from "../motion/PressableScale";
 import { useTheme } from "../theme/ThemeProvider";
@@ -43,7 +43,7 @@ export interface ProductCardProps {
 /** Фото в плитке: 3:4, как на маркетплейсах — товар крупнее. */
 const CARD_PHOTO_RATIO = 3 / 4;
 
-/** Квадрат фото: снимок или объёмная картинка вида товара. */
+/** Квадрат фото: снимок или рисунок вида товара. */
 export function ProductSquare({
   photo,
   title,
@@ -77,13 +77,7 @@ export function ProductSquare({
           style={{ width: "100%", height: "100%" }}
         />
       ) : (
-        <Image
-          source={ILLUSTRATION_SOURCE[art]}
-          contentFit="contain"
-          accessible={false}
-          testID={`art-${art}`}
-          style={{ width: ART_SHARE, height: ART_SHARE }}
-        />
+        <Illustration name={art} side={ART_SHARE} />
       )}
       <View
         style={[
@@ -166,13 +160,7 @@ function CardPhotos({ photos, title }: { photos: readonly ImageSource[]; title: 
     const art = goodsArt(title);
     return (
       <View aria-hidden style={[frame, { alignItems: "center", justifyContent: "center" }]}>
-        <Image
-          source={ILLUSTRATION_SOURCE[art]}
-          contentFit="contain"
-          accessible={false}
-          testID={`art-${art}`}
-          style={{ width: ART_SHARE, height: ART_SHARE }}
-        />
+        <Illustration name={art} side={ART_SHARE} />
         <PhotoEdge />
       </View>
     );

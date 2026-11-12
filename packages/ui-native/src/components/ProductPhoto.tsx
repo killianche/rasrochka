@@ -1,14 +1,15 @@
 // ProductPhoto — фото товара (09 §5): плитка 48 в строках и 64 в шапке
 // договора, радиус 12, cover. Фон thumb и внутренний край 1 px photo-edge,
-// чтобы светлый фон снимка не сливался с карточкой. Нет фото — объёмная
-// картинка вида товара по названию (цикл 14, goodsArt; не узнали — коробка).
+// чтобы светлый фон снимка не сливался с карточкой. Нет фото — рисунок
+// вида товара по названию (цикл 14, goodsArt; не узнали — коробка).
 // Только товары: у людей — Initials (D-049).
 
-import { goodsArt, ILLUSTRATION_SOURCE } from "@rasrochka/illustrations/native";
+import { goodsArt } from "@rasrochka/illustrations";
 import { radius, size } from "@rasrochka/tokens";
 import { Image, type ImageSource } from "expo-image";
 import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 import { useTheme } from "../theme/ThemeProvider";
+import { Illustration } from "./Illustration";
 
 /** Картинка без фото — с отступом внутри плитки, как предмет на полке. */
 const ART_SHARE = 0.8;
@@ -16,7 +17,7 @@ const ART_SHARE = 0.8;
 export interface ProductPhotoProps {
   /** `require("…jpg")` или `{ uri }` превью 96/192 px с сервера. */
   source?: ImageSource | number | null;
-  /** Название товара: без фото по нему выбирается объёмная картинка. */
+  /** Название товара: без фото по нему выбирается рисунок. */
   title?: string | null;
   /** row 48, header 64, hero 88 — как картинка вида товара в шапке договора. */
   size?: "row" | "header" | "hero";
@@ -52,13 +53,7 @@ export function ProductPhoto({ source, title, size: kind = "row", style }: Produ
           style={{ width: side, height: side }}
         />
       ) : (
-        <Image
-          source={ILLUSTRATION_SOURCE[goodsArt(title)]}
-          contentFit="contain"
-          accessible={false}
-          testID={`art-${goodsArt(title)}`}
-          style={{ width: side * ART_SHARE, height: side * ART_SHARE }}
-        />
+        <Illustration name={goodsArt(title)} side={side * ART_SHARE} />
       )}
       <View
         style={[

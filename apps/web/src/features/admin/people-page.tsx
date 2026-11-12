@@ -63,7 +63,7 @@ export function AdminPeoplePage() {
             <PageSkeleton />
           )
         ) : people.data.items.length === 0 ? (
-          <StateCard icon={UserSearch} title={P.emptyTitle} art="inbox">
+          <StateCard icon={UserSearch} title={P.emptyTitle} art="search">
             <p>{P.emptyText}</p>
           </StateCard>
         ) : (

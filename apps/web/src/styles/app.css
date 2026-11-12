@@ -718,7 +718,7 @@
       color-mix(in srgb, var(--color-brand-pressed) 60%, transparent);
 }
 
-/* Объёмная картинка парит (цикл 14): мягко вверх-вниз, бесконечно; при
+/* Рисунок парит (цикл 14): мягко вверх-вниз, бесконечно; при
    «уменьшить движение» стоит — общее правило ниже. */
 @utility float {
   animation: float var(--duration-float) ease-in-out infinite alternate;

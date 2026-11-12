@@ -114,14 +114,17 @@ describe("SuccessScreen", () => {
     expect(screen.getAllByRole("button")).toHaveLength(1);
     // Объявляется только фраза: кнопки в области статуса нет.
     expect(within(screen.getByRole("status")).queryByRole("button")).toBeNull();
-    expect(document.querySelector("img")?.getAttribute("alt")).toBe("");
+    // Рисунок «Рисунок» — svg, скрытый от диктора.
+    expect(document.querySelector("svg[data-art='receipt']")?.getAttribute("aria-hidden")).toBe(
+      "true",
+    );
     await userEvent.click(screen.getByRole("button", { name: t.common.done }));
     expect(done).toHaveBeenCalledOnce();
   });
 });
 
 describe("EmptyState с картинкой", () => {
-  it("картинка с размерами и ленивой загрузкой, одно действие", () => {
+  it("рисунок с размером из токена, скрыт от диктора, одно действие", () => {
     render(
       <EmptyState
         icon={Inbox}
@@ -131,10 +134,12 @@ describe("EmptyState с картинкой", () => {
         action={<button type="button">Добавить клиента</button>}
       />,
     );
-    const img = document.querySelector("img");
-    expect(img?.getAttribute("loading")).toBe("lazy");
-    expect(img?.getAttribute("width")).toBe("128");
-    expect(img?.getAttribute("alt")).toBe("");
+    const art = document.querySelector("svg[data-art='bags']");
+    expect(art?.getAttribute("class")).toContain("size-art-md");
+    expect(art?.getAttribute("aria-hidden")).toBe("true");
+    // Цвета — переменные темы: «Небо» и «Тетрадь» перекрашивают без перерисовки.
+    expect(art?.innerHTML).toContain("var(--color-outline)");
+    expect(document.querySelector("img")).toBeNull();
     expect(screen.getAllByRole("button")).toHaveLength(1);
   });
 });

@@ -43,6 +43,7 @@ export function ErrorState({
   return (
     <StateCard
       icon={icon}
+      art={offline ? "offline" : undefined}
       title={offline ? t.network.offline : t.states.error.loadFailed}
       action={
         <Button onClick={onRetry} disabled={retrying}>

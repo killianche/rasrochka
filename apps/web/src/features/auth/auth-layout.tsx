@@ -30,7 +30,7 @@ export function StepHeader({
   children,
 }: {
   title: string;
-  /** Объёмная картинка над заголовком (цикл 14) — только на первом шаге входа. */
+  /** Рисунок над заголовком (цикл 14) — только на первом шаге входа. */
   art?: IllustrationName;
   children?: ReactNode;
 }) {

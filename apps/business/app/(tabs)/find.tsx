@@ -57,7 +57,9 @@ function Results({ list, q }: { list: readonly DeviceContract[]; q: string }) {
   const canAccept = useCan("payments.accept");
   const found = searchContracts(list, q);
   if (found.length === 0) {
-    return <EmptyState icon={icons.Search} art="inbox" title={F.nothing} message={F.nothingText} />;
+    return (
+      <EmptyState icon={icons.Search} art="search" title={F.nothing} message={F.nothingText} />
+    );
   }
   return (
     <View style={{ gap: space.md }}>

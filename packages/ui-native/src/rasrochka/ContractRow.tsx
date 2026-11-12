@@ -18,7 +18,7 @@ import { Money } from "./Money";
 export interface ContractRowProps {
   title: string;
   store: string;
-  /** Фото товара; без него — объёмная картинка вида товара по названию. */
+  /** Фото товара; без него — рисунок вида товара по названию. */
   photo?: ImageSource | number | null;
   /** Сколько осталось заплатить, копейки. */
   remainingKop: bigint;

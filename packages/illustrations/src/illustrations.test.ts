@@ -1,36 +1,93 @@
-// Картинки: список и папка совпадают, каждая лёгкая, всего не больше тридцати,
-// лицензия лежит рядом (цикл 12).
-import fs from "node:fs";
-import path from "node:path";
+// Рисунки «Рисунок»: список, фигуры и описание совпадают, фигуры в поле, у каждого рисунка
+// есть контур и одна заливка бренда, цвета — из токенов темы.
 import { describe, expect, it } from "vitest";
-import { goodsArt, ILLUSTRATION_NAMES, ILLUSTRATIONS } from "./index";
+import { DRAWINGS } from "./drawings";
+import {
+  goodsArt,
+  ILLUSTRATION_NAMES,
+  ILLUSTRATIONS,
+  INK,
+  INK_CSS,
+  inkLayers,
+  inkPalette,
+  mixColor,
+} from "./index";
 
-const FILES = path.join(import.meta.dirname, "..", "files");
+/** Крайние точки фигуры (для пути — все числа абсолютных команд и сумма относительных). */
+function bounds(name: (typeof ILLUSTRATION_NAMES)[number]) {
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (const { geometry: g } of DRAWINGS[name]) {
+    if (g.kind === "rect") {
+      xs.push(g.x, g.x + g.width);
+      ys.push(g.y, g.y + g.height);
+    } else if (g.kind === "circle") {
+      xs.push(g.cx - g.r, g.cx + g.r);
+      ys.push(g.cy - g.r, g.cy + g.r);
+    } else {
+      // Только начальные точки M: грубая, но честная проверка, что рисунок не уехал.
+      for (const m of g.d.matchAll(/M\s*(-?[\d.]+)[\s,]+(-?[\d.]+)/g)) {
+        xs.push(Number(m[1]));
+        ys.push(Number(m[2]));
+      }
+    }
+  }
+  return { xs, ys };
+}
 
-describe("объёмные картинки", () => {
-  const webp = fs.readdirSync(FILES).filter((f) => f.endsWith(".webp"));
-
-  it("в папке — ровно картинки из списка", () => {
-    expect(webp.map((f) => f.replace(/\.webp$/, "")).sort()).toEqual(
-      [...ILLUSTRATION_NAMES].sort(),
-    );
-    expect(Object.keys(ILLUSTRATIONS).sort()).toEqual([...ILLUSTRATION_NAMES].sort());
+describe("рисунки «Рисунок»", () => {
+  it("список, фигуры и описание — одни и те же имена", () => {
+    const names = [...ILLUSTRATION_NAMES].sort();
+    expect(Object.keys(DRAWINGS).sort()).toEqual(names);
+    expect(Object.keys(ILLUSTRATIONS).sort()).toEqual(names);
+    expect(ILLUSTRATION_NAMES.length).toBeLessThanOrEqual(30);
   });
 
-  it("не больше 30 штук, каждая ≤ 30 КБ", () => {
-    expect(webp.length).toBeLessThanOrEqual(30);
-    for (const f of webp)
-      expect(fs.statSync(path.join(FILES, f)).size).toBeLessThanOrEqual(30 * 1024);
-  });
-
-  it("у каждой записано, где она используется", () => {
+  it("у каждого записано, где он используется", () => {
     for (const name of ILLUSTRATION_NAMES)
       expect(ILLUSTRATIONS[name].usedIn.length).toBeGreaterThan(0);
   });
 
-  it("лицензия MIT и источник лежат рядом", () => {
-    expect(fs.readFileSync(path.join(FILES, "LICENSE"), "utf8")).toMatch(/MIT License/);
-    expect(fs.readFileSync(path.join(FILES, "SOURCES.md"), "utf8")).toMatch(/fluentui-emoji/);
+  it("фигуры внутри поля 120×120 (с учётом сдвига заливки)", () => {
+    const max = INK.viewBox - INK.shift;
+    for (const name of ILLUSTRATION_NAMES) {
+      const { xs, ys } = bounds(name);
+      for (const v of [...xs, ...ys]) expect([name, v >= 0 && v <= max]).toEqual([name, true]);
+    }
+  });
+
+  it("в каждом рисунке — тело, акцент бренда и контур", () => {
+    for (const name of ILLUSTRATION_NAMES) {
+      const layers = inkLayers(name);
+      const paints = new Set(layers.map((l) => l.paint));
+      expect([name, paints.has("accent"), paints.has("line")]).toEqual([name, true, true]);
+      // Заливка всегда сдвинута и без контура, линия — без сдвига.
+      for (const l of layers) expect(l.shifted).toBe(l.mode === "fill");
+    }
+  });
+
+  it("заливка фигуры идёт перед её контуром (как в студии)", () => {
+    const layers = inkLayers("contract");
+    expect(layers.slice(0, 2).map((l) => [l.mode, l.paint])).toEqual([
+      ["fill", "soft"],
+      ["stroke", "line"],
+    ]);
+    expect(layers.slice(0, 2).every((l) => l.transform === "rotate(8 67 52)")).toBe(true);
+  });
+
+  it("цвета — из токенов: смесь бренда с поверхностью, как color-mix в студии", () => {
+    expect(mixColor("#1570A8", "#FFFFFF", 0.22)).toBe("#CCE0EC");
+    expect(mixColor("#000000", "#FFFFFF", 0)).toBe("#FFFFFF");
+    const palette = inkPalette({ outline: "#2B3542", brand: "#1570A8", surface: "#FFFFFF" });
+    expect(palette).toEqual({
+      line: "#2B3542",
+      body: "#CCE0EC",
+      soft: "#ECF4F8",
+      accent: "#1570A8",
+      spark: "#1570A8",
+    });
+    expect(INK_CSS.body).toBe("color-mix(in srgb, var(--color-brand) 22%, var(--color-surface))");
+    expect(() => mixColor("red", "#FFFFFF", 0.5)).toThrow(/#RRGGBB/);
   });
 
   it("вид товара по названию; не узнали — коробка", () => {

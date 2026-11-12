@@ -259,7 +259,7 @@ export function useCatalogBrowser({
             return count > 0 ? (
               <EmptyState
                 icon={icons.SlidersHorizontal}
-                art="inbox"
+                art="search"
                 title={F.notFoundTitle}
                 message={F.notFoundText}
                 action={{ title: F.resetAll, onPress: reset }}
@@ -267,7 +267,7 @@ export function useCatalogBrowser({
             ) : filtered ? (
               <EmptyState
                 icon={icons.Search}
-                art="inbox"
+                art="search"
                 title={C.notFoundTitle}
                 message={C.notFoundText}
                 action={{ title: C.showAll, onPress: reset }}
@@ -365,7 +365,7 @@ export function useCatalogBrowser({
                 return filtered ? (
                   <EmptyState
                     icon={icons.LayoutGrid}
-                    art="inbox"
+                    art="search"
                     title={C.tree.emptyTitle}
                     message={C.tree.emptyText}
                     action={{ title: C.tree.resetSearch, onPress: reset }}
