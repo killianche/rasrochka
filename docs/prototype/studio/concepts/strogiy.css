@@ -1,12 +1,6 @@
 /* Концепт «Строгий»: банковская ведомость. Тонкие линии вместо теней, малые
- * скругления, подписи капителью, цифры моноширинным IBM Plex Mono. */
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
-
+ * скругления, подписи капителью. Шрифт — Inter, как в «Премиуме» (выбор владельца 12.11). */
 :root {
-  --font-sans: "IBM Plex Sans", Inter, system-ui, sans-serif;
-  --studio-font-display: "IBM Plex Mono", ui-monospace, monospace;
-  --studio-display-weight: 600;
-  --studio-display-tracking: -0.04em;
   --studio-title-size: 24px;
   --studio-num-xl: 38px;
   --studio-num-l: 26px;
