@@ -21,7 +21,7 @@ import {
   nextDueRow,
   paymentRibbon,
 } from "@rasrochka/core";
-import { businessToday, type ClientLetter, whatsappUrl } from "@rasrochka/rules";
+import { businessToday, type ClientLetter, daysBetween, whatsappUrl } from "@rasrochka/rules";
 import { formatDateNear, formatDayMonth, formatPhoneE164, t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import {
@@ -136,7 +136,10 @@ function heroFacts(c: Contract, today: string) {
       (p.paidOn === last.paidOn && last.kind === "down_payment" && p.kind !== "down_payment");
     if (later) last = p;
   }
-  return { next, last, monthlyKop: monthlyKop(c.schedule) };
+  // Просрочено — с самого раннего просроченного платежа (статус базы, после льготных дней).
+  const firstOverdue =
+    c.overdueKop > 0 ? c.schedule.find((r) => r.status === "overdue") : undefined;
+  return { next, last, firstOverdue, monthlyKop: monthlyKop(c.schedule) };
 }
 
 /** Тело договора без шапки клиента; `onAccept` — что делает «Принять». */
@@ -217,7 +220,17 @@ export function ContractHero({ c }: { c: Contract }) {
       footer={
         // Когда платить и когда платили (голос владельца 10.11.2026) — двумя строками:
         // дата слева, сумма справа; следующий не как в месяц — под суммой «в месяц …».
+        // Первой — «Просрочено»: сколько и с какого дня (12.11.2026).
         <View style={{ gap: space.md }}>
+          {facts.firstOverdue ? (
+            <HeroDue
+              icon={icons.TriangleAlert}
+              label={K.heroOverdue(formatDateNear(facts.firstOverdue.dueDate, year))}
+              value={K.heroOverdueDays(daysBetween(facts.firstOverdue.dueDate, today))}
+              amount={rub(c.overdueKop)}
+              testID="hero-overdue"
+            />
+          ) : null}
           {facts.next ? (
             <HeroDue
               icon={icons.CalendarClock}

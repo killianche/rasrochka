@@ -2,8 +2,8 @@
 // причиной из карточки договора, фильтры списка договоров в адресе, касса.
 import * as api from "@rasrochka/api-client";
 import { formatRub } from "@rasrochka/core";
-import { COLLECTIONS } from "@rasrochka/rules";
-import { t } from "@rasrochka/texts";
+import { businessToday, COLLECTIONS, daysBetween } from "@rasrochka/rules";
+import { formatDateNear, t } from "@rasrochka/texts";
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { session } from "@/api/session";
@@ -405,6 +405,42 @@ describe("сторно", () => {
     expect(await within(last).findByText(/^7\s100\s₽$/)).toBeInTheDocument();
     expect(within(last).getByText(/^4 ноября/)).toBeInTheDocument();
     expect(screen.getByText(t.contracts.card.heroNext)).toBeInTheDocument();
+    expect(screen.queryByText(/^Просрочено с/)).not.toBeInTheDocument();
+  });
+
+  it("герой договора с просрочкой: первой строкой «Просрочено» — сумма и с какого дня (12.11.2026)", async () => {
+    const card = cardOf();
+    const overdueRow = {
+      seq: 1,
+      dueDate: "2026-10-05",
+      amountKop: 710_000,
+      paidKop: 0,
+      waivedKop: 0,
+      openKop: 710_000,
+      status: "overdue",
+    };
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.getContract).mockReturnValue(
+      sdkOk({
+        ...card,
+        overdueKop: 710_000,
+        schedule: [overdueRow, ...card.schedule.map((r) => ({ ...r, seq: 2 }))],
+      }),
+    );
+    vi.mocked(api.listContractPayments).mockReturnValue(sdkOk({ items: [] }));
+    renderApp(`/contracts/${CONTRACT}`);
+    const label = t.contracts.card.heroOverdue(
+      formatDateNear("2026-10-05", businessToday().slice(0, 4)),
+    );
+    // Поиск сводит неразрывный пробел в дате к обычному — так же и в образце.
+    const row = (await screen.findByText(label.replace(/\s+/g, " "))).parentElement
+      ?.parentElement as HTMLElement;
+    const days = daysBetween("2026-10-05", businessToday());
+    expect(within(row).getByText(t.contracts.card.heroOverdueDays(days))).toBeInTheDocument();
+    expect(within(row).getByText(/^7\s100\s₽$/)).toBeInTheDocument();
+    // «Принять платёж» — в потоке под героем, не закреплённой панелью внизу.
+    const accept = screen.getByRole("button", { name: t.payments.accept.openFull });
+    expect(accept.parentElement?.className).not.toMatch(/sticky|fixed/);
   });
 
   it("«другое» без текста — ошибка и фокус; с причиной из списка — уходит", async () => {

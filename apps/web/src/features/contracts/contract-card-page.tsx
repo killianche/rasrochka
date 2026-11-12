@@ -68,7 +68,6 @@ import { RowMenu } from "@/components/row-menu";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
-import { ActionDock } from "@/components/ui/action-dock";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { SectionTitle, Card as Surface } from "@/components/ui/card";
@@ -168,6 +167,8 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const next = card.schedule.find((r) => r.openKop > 0);
   // «Следующий платёж» — только впереди: просроченный уже в пилюле «Просрочка» (снимки цикла 12).
   const upcoming = nextDueRow(card.schedule);
+  // Просрочено — с самого раннего просроченного платежа (статус базы, после льготных дней).
+  const firstOverdue = card.schedule.find((r) => r.status === "overdue");
   const pdf = card.documents.findLast((d) => d.kind === "contract_pdf");
   const inProgress = card.status === "draft" || card.status === "awaiting_signature";
   const reminder = useReminder(card.id);
@@ -361,7 +362,17 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
           footer={
             // Когда платить и когда платили (голос владельца 10.11.2026) — строками: дата
             // слева, сумма справа; следующий не как в месяц — под суммой «в месяц …» (12.11.2026).
+            // Первой — «Просрочено»: сколько и с какого дня (12.11.2026).
             <dl className="flex flex-col gap-md">
+              {card.overdueKop > 0 && firstOverdue ? (
+                <HeroDue
+                  icon={<TriangleAlert className="size-icon-md" aria-hidden="true" />}
+                  label={C.heroOverdue(formatDateNear(firstOverdue.dueDate, year))}
+                  value={C.heroOverdueDays(daysBetween(firstOverdue.dueDate, businessToday()))}
+                  amount={formatRub(BigInt(card.overdueKop))}
+                  note={null}
+                />
+              ) : null}
               {upcoming ? (
                 <HeroDue
                   icon={<CalendarClock className="size-icon-md" aria-hidden="true" />}
@@ -394,6 +405,42 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
       ) : (
         <PaymentsGlance card={card} lastPaid={lastPaid} />
       )}
+
+      {/* Одна главная кнопка — сразу под героем, в потоке: не закреплена внизу (голос владельца 12.11.2026). */}
+      {(canAccept && card.status === "active") ||
+      (inProgress && canCreate) ||
+      (canPayoff && PAYOFF_CERTIFICATE.contractStatuses.includes(card.status)) ? (
+        <div className="flex flex-col gap-sm sm:flex-row max-sm:[&>*]:w-full">
+          {canAccept && card.status === "active" ? (
+            <Button onClick={() => setAccepting(true)}>
+              <Wallet aria-hidden="true" />
+              {P.accept.openFull}
+            </Button>
+          ) : null}
+          {inProgress && canCreate ? (
+            <Link
+              to="/contracts/new"
+              search={{ draft: card.id }}
+              className={buttonVariants({ variant: "primary" })}
+            >
+              {card.status === "draft" ? C.continueDraft : C.continueSign}
+            </Link>
+          ) : null}
+          {canPayoff && PAYOFF_CERTIFICATE.contractStatuses.includes(card.status) ? (
+            // Справка «Долга нет» (цикл 11): закрытый договор — главное, что о нём спросят.
+            <Button
+              aria-label={t.contracts.payoff.openLabel(card.number)}
+              onClick={() => {
+                setDocError(null);
+                openPayoffCertificate(card.id).catch(setDocError);
+              }}
+            >
+              <FileCheck aria-hidden="true" />
+              {t.contracts.payoff.open}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
 
       {/* Отметка просрочки — первой во вкладке «Платежи» (не отодвигает разделы вниз). */}
       {hasSchedule ? null : (
@@ -442,41 +489,6 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
 
       {cancelling ? <CancelDialog card={card} onClose={() => setCancelling(false)} /> : null}
 
-      {/* Одна главная кнопка — в доке (на ПК — в потоке). */}
-      {(canAccept && card.status === "active") ||
-      (inProgress && canCreate) ||
-      (canPayoff && PAYOFF_CERTIFICATE.contractStatuses.includes(card.status)) ? (
-        <ActionDock>
-          {canAccept && card.status === "active" ? (
-            <Button onClick={() => setAccepting(true)}>
-              <Wallet aria-hidden="true" />
-              {P.accept.openFull}
-            </Button>
-          ) : null}
-          {inProgress && canCreate ? (
-            <Link
-              to="/contracts/new"
-              search={{ draft: card.id }}
-              className={buttonVariants({ variant: "primary" })}
-            >
-              {card.status === "draft" ? C.continueDraft : C.continueSign}
-            </Link>
-          ) : null}
-          {canPayoff && PAYOFF_CERTIFICATE.contractStatuses.includes(card.status) ? (
-            // Справка «Долга нет» (цикл 11): закрытый договор — главное, что о нём спросят.
-            <Button
-              aria-label={t.contracts.payoff.openLabel(card.number)}
-              onClick={() => {
-                setDocError(null);
-                openPayoffCertificate(card.id).catch(setDocError);
-              }}
-            >
-              <FileCheck aria-hidden="true" />
-              {t.contracts.payoff.open}
-            </Button>
-          ) : null}
-        </ActionDock>
-      ) : null}
       {accepting ? (
         <AcceptDialog
           target={{
