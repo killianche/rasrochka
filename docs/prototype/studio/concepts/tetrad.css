@@ -1,0 +1,76 @@
+/* Концепт «Премиум · Тетрадь» (12.11): как Wise, Monzo и рисунки Claude. Интерфейс говорит
+ * тем же языком, что иллюстрации «Рисунок»: графитовый контур (не чёрный) и сдвинутая
+ * голубая тень, как печать в два цвета; иконки «от руки»; суммы жирные и крупные. */
+:root {
+  --studio-display-weight: 800;
+  --studio-title-size: 32px;
+  --studio-num-xl: 54px;
+  --studio-num-l: 32px;
+  --studio-card-radius: 18px;
+  --radius-hero: 20px;
+  --studio-btn-radius: 14px;
+  --studio-gap: 12px;
+
+  --st-line: #2B3542;
+  --st-offset: #CFE4F3;
+  --color-canvas: #FFFFFF;
+  --studio-card-edge: inset 0 0 0 1.5px var(--st-line);
+  --shadow-card: 3px 3px 0 0 var(--st-offset);
+
+  --material-bg: #DCEDF8;
+  --material-ink: #10324D;
+  --material-ink-secondary: rgba(16,50,77,0.66);
+  --material-track: #FFFFFF;
+  --material-fill: #1570A8;
+  --studio-hero-shadow: inset 0 0 0 1.5px var(--st-line), 5px 5px 0 0 var(--color-brand);
+  --studio-hero-ill: block;
+  --color-tabbar: #FFFFFF;
+
+  --color-danger: #C2523C;
+  --color-danger-ink: #A3402C;
+  --color-danger-soft: #F9ECE8;
+  --studio-age-1: #EDB8A9;
+  --studio-age-2: #C2523C;
+  --studio-age-3: #7E2E1F;
+}
+:root[data-theme="dark"] {
+  --st-line: #AEB9C5;
+  --st-offset: #1E3A52;
+  --color-canvas: #12161B;
+  --color-surface: #181D24;
+  --material-bg: #17344C;
+  --material-ink: #E6F2FB;
+  --material-ink-secondary: rgba(230,242,251,0.66);
+  --material-track: rgba(255,255,255,0.14);
+  --material-fill: #4AA8E8;
+  --color-tabbar: #12161B;
+  --color-danger: #E08A72;
+  --color-danger-ink: #F2A48D;
+  --color-danger-soft: #3A2620;
+  --studio-age-1: #6E3A2C;
+  --studio-age-2: #C2523C;
+  --studio-age-3: #F2A48D;
+}
+
+.ic { filter: url(#ill-rough); }
+.btn { box-shadow: inset 0 0 0 1.5px var(--st-line), 3px 3px 0 0 var(--st-line); }
+.btn.sec { background: var(--color-surface); color: var(--st-line); box-shadow: inset 0 0 0 1.5px var(--st-line), 3px 3px 0 0 var(--st-offset); }
+.btn.ghost { box-shadow: inset 0 0 0 1.5px var(--st-line); color: var(--st-line); }
+.hero .btn { background: var(--color-brand); color: #FFFFFF; }
+.round, .av, .pic, .logo { box-shadow: inset 0 0 0 1.5px var(--st-line); }
+.chip { box-shadow: inset 0 0 0 1.5px var(--color-hairline); background: var(--color-surface); }
+.chip.on { background: var(--color-brand); color: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--st-line), 2px 2px 0 0 var(--st-line); }
+.tag { box-shadow: inset 0 0 0 1px currentColor; }
+.prog { height: 12px; box-shadow: inset 0 0 0 1.5px var(--st-line); background: var(--color-surface); }
+.months i { height: 10px; box-shadow: inset 0 0 0 1.5px var(--st-line); background: transparent; }
+.hero .months i { background: #FFFFFF; }
+.hero .months i.paid, .months i.paid { background: var(--color-brand); }
+.item + .item { border-top: 1.5px dashed var(--color-hairline); }
+.field .box { box-shadow: inset 0 0 0 1.5px var(--st-line); }
+.field .box.on { box-shadow: inset 0 0 0 2px var(--color-brand), 3px 3px 0 0 var(--st-offset); }
+.note { box-shadow: inset 0 0 0 1.5px currentColor; }
+.sec h2 { font-weight: 800; }
+.tabbar { border-top: 1.5px solid var(--st-line); }
+.tabbar a.on { color: var(--st-line); }
+.tabbar a.on .ic { fill: var(--st-offset); }
+:root[data-theme="dark"] .hero .months i { background: transparent; }

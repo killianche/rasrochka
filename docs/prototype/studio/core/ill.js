@@ -77,6 +77,34 @@
       <path class="b" d="M60 22c-16 0-26 12-26 28v18l-8 12h68l-8-12V50c0-16-10-28-26-28z"/>
       <path class="d" d="M60 14v8"/>
       <path class="p" d="M22 40c-4 6-4 14 0 20M98 40c4 6 4 14 0 20M13 34c-7 10-7 22 0 32M107 34c7 10 7 22 0 32"/>`,
+    // Кошелёк: первый вход, «покупайте частями».
+    wallet: `${BACK}
+      <rect class="s" x="30" y="20" width="46" height="30" rx="4" transform="rotate(-10 53 35)"/>
+      <path class="d" d="M42 30l20-4"/>
+      <rect class="b" x="16" y="38" width="82" height="58" rx="10"/>
+      <rect class="a" x="72" y="56" width="34" height="22" rx="7"/>
+      <circle class="w" cx="83" cy="67" r="3"/>
+      <path class="p" d="M100 22l5-5M106 34h6"/>`,
+    // Подарок: рассрочка закрыта.
+    gift: `${BACK}
+      <rect class="b" x="26" y="52" width="68" height="44" rx="5"/>
+      <rect class="s" x="20" y="38" width="80" height="16" rx="4"/>
+      <rect class="a" x="54" y="38" width="12" height="58"/>
+      <path class="d" d="M60 38c-6-12-22-14-22-4 0 6 12 4 22 4zM60 38c6-12 22-14 22-4 0 6-12 4-22 4z"/>
+      <path class="p" d="M16 22l4 4M106 20l-4 4M108 46h7"/>`,
+    // Нет связи: облако зачёркнуто.
+    offline: `${BACK}
+      <path class="b" d="M36 84h48a18 18 0 0 0 3-35.8A24 24 0 0 0 42 50a17 17 0 0 0-6 34z"/>
+      <path class="d x" d="M32 34l56 56"/>
+      <circle class="a" cx="90" cy="88" r="12"/><path class="w x" d="M90 82v6M90 94v.5"/>
+      <path class="p" d="M20 40l-4-4M102 28l4-4"/>`,
+    // Ничего не нашли: лупа.
+    search: `${BACK}
+      <path class="b" d="M70 72l8-8 22 22a5.66 5.66 0 0 1-8 8z"/>
+      <circle class="s" cx="50" cy="50" r="27"/>
+      <path class="d" d="M37 46a14 14 0 0 1 12-11"/>
+      <circle class="a" cx="96" cy="30" r="7"/>
+      <path class="p" d="M14 28l5 3M20 86l-5 3"/>`,
   };
   window.STUDIO_ILL = Object.keys(ILL);
 
@@ -99,6 +127,8 @@
     t.innerHTML = `<svg class="ill ${el.className}" viewBox="0 0 120 120" aria-hidden="true">${ILL[el.dataset.ill] ?? ""}</svg>`;
     const svg = t.content.firstElementChild;
     if (el.getAttribute("style")) svg.setAttribute("style", el.getAttribute("style"));
+    // Длина контура = 100: анимация «рисуем линию» (kit.css, data-motion) одинакова для всех фигур.
+    for (const sh of svg.querySelectorAll(".b, .s, .a, .d, .w, .p")) sh.setAttribute("pathLength", "100");
     for (const sh of svg.querySelectorAll(".b, .s, .a")) {
       const zg = document.createElementNS(NS, "g");
       zg.setAttribute("class", "zg");
@@ -114,9 +144,9 @@
   };
 
   document.addEventListener("DOMContentLoaded", () => {
-    const list = document.querySelectorAll("i[data-ill]");
-    if (!list.length) return;
+    // Набор фильтров нужен и без рисунков: концепт может «нарисовать от руки» иконки (#ill-rough).
     document.body.insertAdjacentHTML("afterbegin", DEFS);
+    const list = document.querySelectorAll("i[data-ill]");
     for (const el of list) el.replaceWith(build(el));
   });
 })();

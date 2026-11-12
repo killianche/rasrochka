@@ -1,0 +1,46 @@
+/* Концепт «Премиум · Небо» (12.11): как Revolut и Apple Wallet. Тот же Inter и сине-голубой
+ * бренд, но главная плашка — яркое «небо» с рисунком, суммы крупнее, нижнее меню — плавающая
+ * стеклянная пилюля, у выбранного пункта — подложка. */
+:root {
+  --studio-num-xl: 52px;
+  --studio-num-l: 32px;
+  --studio-card-radius: 26px;
+  --radius-hero: 32px;
+  --studio-gap: 12px;
+
+  --color-canvas: #F6F7F9;
+  --shadow-card: 0 1px 1px rgba(16,28,40,0.03), 0 14px 34px -20px rgba(16,28,40,0.2);
+  --color-danger: #E25C5C;
+  --color-danger-ink: #B8342F;
+
+  --material-bg:
+    radial-gradient(120% 90% at 100% 0%, rgba(110,200,248,0.95) 0%, rgba(110,200,248,0) 55%),
+    radial-gradient(90% 80% at 0% 100%, rgba(11,44,72,0.9) 0%, rgba(11,44,72,0) 70%),
+    linear-gradient(160deg, #1E86C8 0%, #135F94 55%, #0D3A5E 100%);
+  --material-fill: #C6EBFF;
+  --material-track: rgba(255,255,255,0.22);
+  --studio-hero-shadow: 0 24px 48px -24px rgba(21,112,168,0.65);
+  --studio-hero-ill: block;
+
+  --studio-tabbar-inset: 14px;
+  --studio-tabbar-radius: 30px;
+  --color-tabbar: rgba(255,255,255,0.8);
+}
+:root[data-theme="dark"] {
+  --color-canvas: #0E1116;
+  --material-bg:
+    radial-gradient(120% 90% at 100% 0%, rgba(74,168,232,0.55) 0%, rgba(74,168,232,0) 55%),
+    linear-gradient(160deg, #17496F 0%, #123552 60%, #0F2539 100%);
+  --material-fill: #8FD3FA;
+  --studio-hero-shadow: none;
+  --color-tabbar: rgba(32,37,45,0.82);
+}
+
+.hero .btn { background: #FFFFFF; color: #0D3A5E; }
+.hero .ill { --color-ink: #FFFFFF; --color-surface: #0F4A75; --color-brand: #8FD3FA; }
+.hero .tag.good { background: rgba(255,255,255,0.18); color: #FFFFFF; }
+
+.tabbar { height: 66px; padding-bottom: 0; bottom: 18px; border: 0; box-shadow: 0 12px 30px -10px rgba(16,28,40,0.3), inset 0 0 0 1px rgba(255,255,255,0.7); }
+:root[data-theme="dark"] .tabbar { box-shadow: 0 12px 30px -10px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.08); }
+.tabbar a { font-size: 10.5px; }
+.tabbar a.on .ic { box-sizing: content-box; padding: 3px 16px; margin: -3px 0; border-radius: 99px; background: var(--color-brand-soft); }

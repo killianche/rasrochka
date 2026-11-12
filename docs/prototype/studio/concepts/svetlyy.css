@@ -1,0 +1,48 @@
+/* Концепт «Премиум · Светлый» (12.11): как Яндекс Сплит и Klarna. Главная плашка светлая,
+ * голубая, с рисунком; отрезки платежей толстые, как «4 части» у Сплита; статусы мягкие:
+ * долг — тёплая терракота вместо тревожного красного. Меню — с подложкой у выбранного пункта. */
+:root {
+  --studio-card-radius: 24px;
+  --radius-hero: 28px;
+  --shadow-card: 0 0 0 1px #EEF0F2, 0 8px 24px -18px rgba(16,28,40,0.18);
+
+  --material-bg: linear-gradient(160deg, #EDF6FC 0%, #D5E9F7 100%);
+  --material-ink: #0F2C44;
+  --material-ink-secondary: rgba(15,44,68,0.66);
+  --material-track: rgba(21,112,168,0.14);
+  --material-fill: #1570A8;
+  --studio-hero-shadow: none;
+  --studio-hero-ill: block;
+
+  --color-danger: #D0694F;
+  --color-danger-ink: #A8482F;
+  --color-danger-soft: #FBEEE9;
+  --color-warning-ink: #8A5A00;
+  --color-warning-soft: #FFF3D6;
+  --studio-chart-3: #D0694F;
+  --studio-age-1: #F0C2B3;
+  --studio-age-2: #D0694F;
+  --studio-age-3: #8F3A25;
+}
+:root[data-theme="dark"] {
+  --material-bg: linear-gradient(160deg, #1A3A55 0%, #132A3E 100%);
+  --material-ink: #E6F2FB;
+  --material-ink-secondary: rgba(230,242,251,0.66);
+  --material-track: rgba(255,255,255,0.12);
+  --material-fill: #4AA8E8;
+  --color-danger: #E08A72;
+  --color-danger-ink: #F2A48D;
+  --color-danger-soft: #3A2620;
+  --studio-age-1: #6E3A2C;
+  --studio-age-2: #D0694F;
+  --studio-age-3: #F2A48D;
+}
+
+.months { gap: 6px; }
+.months i { height: 12px; }
+.prog { height: 12px; }
+.hero .btn { background: var(--color-brand); color: var(--color-on-brand); }
+.hero .months i.paid { background: var(--material-fill); }
+.hero .tag.good { background: var(--color-surface); }
+.chip.on { background: var(--color-brand); color: var(--color-on-brand); }
+.tabbar a.on .ic { box-sizing: content-box; padding: 4px 18px; margin: -4px 0; border-radius: 99px; background: var(--color-brand-soft); color: var(--color-brand-soft-ink); }

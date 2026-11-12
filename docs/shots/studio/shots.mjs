@@ -27,7 +27,7 @@ async function sheet(name, query, width) {
   await page.goto(`${studio}index.html?shot=1&z=1&${query}`, { waitUntil: "networkidle0" });
   // Ждём шрифты и иконки внутри каждого экрана.
   for (const f of page.frames()) await f.evaluate(() => document.fonts.ready).catch(() => {});
-  await new Promise((r) => setTimeout(r, 400));
+  await new Promise((r) => setTimeout(r, 2500));
   const file = `${out}${name}.png`;
   await page.screenshot({ path: file, fullPage: true });
   await page.close();
