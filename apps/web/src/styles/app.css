@@ -217,6 +217,7 @@
   --spacing-dot-icon: var(--size-dot-icon);
   --spacing-dot-legend: var(--size-dot-legend);
   --spacing-progress-bar: var(--size-progress-bar);
+  --spacing-ribbon: var(--size-ribbon);
   --spacing-spark: var(--size-spark);
   --spacing-ring: var(--size-ring);
   --spacing-history: var(--size-history-width);

@@ -3,7 +3,7 @@
 // (списанное магазином в неё не входит, как в кабинете), срок словом —
 // «Оплачен», «Сегодня», «Через 5 дней», «Просрочка · 3 дня» (статус — из базы).
 // Ниже — факты героя договора.
-import { downPaid as downPaidOf, formatRub, monthlyKop, scheduleSegments } from "@rasrochka/core";
+import { downPaid as downPaidOf, formatRub, monthlyKop, nextDueRow } from "@rasrochka/core";
 import { type DueState, daysBetween, dueState } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import type { MyContract } from "@/api/queries";
@@ -77,7 +77,7 @@ export function heroFacts(
   last: { paidOn: string; amountKop: number } | null;
   monthlyKop: number | null;
 } {
-  const row = c.schedule.find((r) => r.paidKop + r.waivedKop < r.amountKop && r.dueDate >= today);
+  const row = nextDueRow(c.schedule);
   let last: MyContract["payments"][number] | null = null;
   for (const p of c.payments) {
     if (p.status !== "confirmed" || p.kind === "down_payment") continue;
@@ -99,11 +99,6 @@ export function heroFacts(
     last: last ? { paidOn: last.paidOn, amountKop: last.amountKop } : null,
     monthlyKop: monthlyKop(c.schedule),
   };
-}
-
-/** Части полосы героя договора — взнос и строки графика (`scheduleSegments`, 12.11.2026). */
-export function paymentSegments(c: Pick<MyContract, "schedule">, downKop: number) {
-  return scheduleSegments(c.schedule, downKop);
 }
 
 export { monthlyKop };

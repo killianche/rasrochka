@@ -125,6 +125,67 @@ export function HeroFacts({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Строка подвала героя под лентой месяцев (12.11.2026): значок, подпись и дата
+ * слева («Следующий платёж / 12 декабря»), сумма справа жирно и пометка под ней
+ * («в месяц 20 200 ₽»). При крупном шрифте сумма — строкой ниже.
+ */
+export function HeroDue({
+  icon,
+  label,
+  value,
+  amount,
+  note,
+  testID,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  amount: string | null;
+  note?: string | null;
+  testID?: string;
+}) {
+  const large = useLargeTextLayout();
+  return (
+    <View
+      accessible
+      aria-label={[label, value, amount ?? "", note ?? ""].filter(Boolean).join(", ")}
+      testID={testID}
+      style={{
+        flexDirection: large ? "column" : "row",
+        alignItems: large ? "flex-start" : "center",
+        gap: large ? space.xxs : space.md,
+      }}
+    >
+      <View
+        style={{ flex: large ? 0 : 1, flexDirection: "row", alignItems: "center", gap: space.sm }}
+      >
+        <Icon icon={icon} size={size.icon} color={material.ink} />
+        <View style={{ flexShrink: 1 }}>
+          <AppText variant="small" tone="onMaterialSecondary">
+            {label}
+          </AppText>
+          <AppText variant="bodyStrong" tone="onMaterial" numeric>
+            {value}
+          </AppText>
+        </View>
+      </View>
+      {amount ? (
+        <View style={{ alignItems: large ? "flex-start" : "flex-end" }}>
+          <AppText variant="heading" tone="onMaterial" numeric>
+            {amount}
+          </AppText>
+          {note ? (
+            <AppText variant="small" tone="onMaterialSecondary" numeric>
+              {note}
+            </AppText>
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 /** Разделитель подвала героя: дорожка material.track. */
 export function HeroDivider() {
   return (

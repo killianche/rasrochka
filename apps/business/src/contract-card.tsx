@@ -14,7 +14,13 @@
 // Только то, что даёт contracts.view всем ролям: паспорта, документов, PDF,
 // поручителей и журнала здесь нет — они в кабинете (clients.passportReveal,
 // contracts.documents).
-import { downPaid as downPaidOf, formatRub, monthlyKop, scheduleSegments } from "@rasrochka/core";
+import {
+  downPaid as downPaidOf,
+  formatRub,
+  monthlyKop,
+  nextDueRow,
+  paymentRibbon,
+} from "@rasrochka/core";
 import { businessToday, type ClientLetter, whatsappUrl } from "@rasrochka/rules";
 import { formatDateNear, formatDayMonth, formatPhoneE164, t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
@@ -23,8 +29,7 @@ import {
   Button,
   Card,
   HeroChip,
-  HeroFact,
-  HeroFacts,
+  HeroDue,
   IconButton,
   IconTile,
   Initials,
@@ -32,6 +37,7 @@ import {
   ListRow,
   type LucideIcon,
   MoneyHero,
+  MonthRibbon,
   ScheduleList,
   SectionTitle,
   StatusPill,
@@ -119,7 +125,7 @@ function downPaid(c: Contract) {
 
 /** Ближайший платёж с сегодняшнего дня и последний принятый — под «Осталось». */
 function heroFacts(c: Contract, today: string) {
-  const next = c.schedule.find((r) => r.openKop > 0 && r.dueDate >= today) ?? null;
+  const next = nextDueRow(c.schedule);
   let last: Contract["payments"][number] | null = null;
   for (const p of c.payments) {
     if (p.status !== "confirmed") continue;
@@ -167,8 +173,10 @@ export function ContractHero({ c }: { c: Contract }) {
   const totalKop = c.schedule.reduce((s, r) => s + r.amountKop, 0);
   const paidKop = c.schedule.reduce((s, r) => s + r.paidKop, 0);
   const waivedKop = c.schedule.reduce((s, r) => s + r.waivedKop, 0);
-  // Взнос — своей частью полосы и в «Оплачено», как у покупателя и в кабинете (D-103).
-  const downKop = downPaid(c)?.amountKop ?? 0;
+  // Взнос — своей частью ленты и в «Оплачено», как у покупателя и в кабинете (D-103).
+  const down = downPaid(c);
+  const downKop = down?.amountKop ?? 0;
+  const paidLine = K.heroPaid(rub(downKop + paidKop), rub(downKop + totalKop - waivedKop));
   return (
     <MoneyHero
       label={K.heroRemaining}
@@ -185,44 +193,53 @@ export function ContractHero({ c }: { c: Contract }) {
             ),
           }
         : {})}
-      {...(totalKop > 0
-        ? {
-            progress: {
-              paidKop: BigInt(paidKop + waivedKop),
-              downKop: BigInt(downKop),
-              totalKop: BigInt(downKop + totalKop),
-              segments: scheduleSegments(c.schedule, downKop),
-            },
-          }
-        : {})}
+      // Под суммой — «Оплачено … из …» и лента месяцев: по части на взнос и платёж,
+      // следующий выделен (12.11.2026, голос владельца) — как у покупателя и в кабинете.
       sub={
-        <AppText variant="small" tone="onMaterialSecondary" numeric>
-          {K.heroPaid(rub(downKop + paidKop), rub(downKop + totalKop - waivedKop))}
-        </AppText>
+        <View style={{ flex: 1, gap: space.md }}>
+          <AppText variant="small" tone="onMaterialSecondary" numeric>
+            {paidLine}
+          </AppText>
+          {totalKop > 0 ? (
+            <MonthRibbon
+              parts={paymentRibbon(c.schedule, down)}
+              accessibilityLabel={[
+                paidLine,
+                facts.next ? `${K.heroNext} ${formatDateNear(facts.next.dueDate, year)}` : null,
+              ]
+                .filter(Boolean)
+                .join(", ")}
+              delay={300}
+            />
+          ) : null}
+        </View>
       }
       footer={
-        // 12.11.2026 (голос владельца): «Платёж в месяц» отдельно, у следующего —
-        // дата; сумма под ней — если строка не такая, как в месяц, или часть внесена.
-        <HeroFacts>
-          {facts.monthlyKop !== null ? (
-            <HeroFact label={K.heroMonthly} value={rub(facts.monthlyKop)} />
+        // Когда платить и когда платили (голос владельца 10.11.2026) — двумя строками:
+        // дата слева, сумма справа; следующий не как в месяц — под суммой «в месяц …».
+        <View style={{ gap: space.md }}>
+          {facts.next ? (
+            <HeroDue
+              icon={icons.CalendarClock}
+              label={K.heroNext}
+              value={formatDateNear(facts.next.dueDate, year)}
+              amount={rub(facts.next.openKop)}
+              note={
+                facts.monthlyKop !== null && facts.next.openKop !== facts.monthlyKop
+                  ? K.heroNextMonthly(rub(facts.monthlyKop))
+                  : null
+              }
+              testID="hero-next"
+            />
           ) : null}
-          <HeroFact
-            label={K.heroNext}
-            value={facts.next ? formatDateNear(facts.next.dueDate, year) : null}
-            note={
-              facts.next &&
-              (facts.next.openKop !== facts.monthlyKop || facts.next.amountKop !== facts.monthlyKop)
-                ? K.heroNextDue(rub(facts.next.openKop))
-                : null
-            }
-          />
-          <HeroFact
+          <HeroDue
+            icon={icons.CircleCheck}
             label={K.heroLast}
-            value={facts.last ? rub(facts.last.amountKop) : null}
-            note={facts.last ? formatDateNear(facts.last.paidOn, year) : K.heroNoPayments}
+            value={facts.last ? formatDateNear(facts.last.paidOn, year) : K.heroNoPayments}
+            amount={facts.last ? rub(facts.last.amountKop) : null}
+            testID="hero-last"
           />
-        </HeroFacts>
+        </View>
       }
     />
   );

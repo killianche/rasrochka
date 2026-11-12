@@ -435,7 +435,7 @@ describe("договор", () => {
     );
   });
 
-  it("герой (10.11.2026): «Осталось» крупно, «Платёж в месяц», «Следующий платёж» датой, «Последний платёж»", async () => {
+  it("герой (12.11.2026): «Осталось», лента месяцев со следующим, «Следующий платёж» с суммой; следующий выделен в графике", async () => {
     params = { id: "c1" };
     const { default: Contract } = await import("../app/contract/[id]/index");
     sdk.getMyContract.mockReturnValue(
@@ -461,20 +461,20 @@ describe("договор", () => {
     );
     const r = renderScreen(<Contract />);
     expect(await screen.findByText(t.contracts.card.heroNext)).toBeTruthy();
-    expect(screen.getByText(t.contracts.card.heroLast)).toBeTruthy();
     expect(screen.getByText(t.buyer.home.remaining)).toBeTruthy();
-    const text = r.container.textContent?.replace(/\s/g, " ") ?? "";
-    // Следующий — дата и остаток строки графика (7 100 − 2 100): к оплате меньше, чем в месяц
-    // (12.11.2026); последний — принятый, не отменённый.
-    expect(screen.getByText(t.contracts.card.heroMonthly)).toBeTruthy();
-    expect(text).toContain("Платёж в месяц7 100 ₽");
-    expect(text).toContain("5 декабря 2099 г.к оплате 5 000 ₽");
-    // Полоса — частями: по части на строку графика.
-    expect(r.getAllByTestId("progress-segment")).toHaveLength(2);
-    expect(text).toContain("5 ноября");
-    expect(text).not.toContain(t.contracts.card.heroNoPayments);
-    // Легенды кружков нет: ни ленты, ни подписей точек.
-    expect(screen.queryByRole("img", { name: /оплачен.*впереди|впереди/i })).toBeNull();
+    // «Последнего платежа» у покупателя больше нет — когда платил, видно в ленте и графике.
+    expect(screen.queryByText(t.contracts.card.heroLast)).toBeNull();
+    // Следующий — дата и остаток строки (7 100 − 2 100); не как в месяц — «в месяц 7 100 ₽».
+    const next = screen.getByTestId("hero-next");
+    expect(next.textContent?.replace(/\s/g, " ")).toBe(
+      "Следующий платёж5 декабря 2099 г.5 000 ₽в месяц 7 100 ₽",
+    );
+    // Лента: по части на строку графика, следующий — своей частью.
+    expect(r.getAllByTestId("ribbon-part")).toHaveLength(1);
+    expect(r.getByTestId("ribbon-next")).toBeTruthy();
+    expect(screen.getByRole("img", { name: /Следующий платёж 5\s+декабря\s+2099/ })).toBeTruthy();
+    // В графике следующий — выделенной строкой «Ждём оплату».
+    expect(r.getByTestId("payment-line-next").textContent).toContain(t.contracts.card.awaitingPay);
   });
 
   it("первый взнос (11.11.2026): в «Оплачено» героя и первой строкой графика, «Последний платёж» без него не нужен", async () => {

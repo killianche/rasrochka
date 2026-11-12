@@ -1720,19 +1720,26 @@
   `ScheduleRows`), `apps/client/src/ui/schedule.ts` (`scheduleLines`, `rowDue`). Та же
   строка платежа — в договоре (график и принятые платежи), на подтверждении договора и в
   «Графике платежей»; та же полоса `PaidProgress` — на герое договора, там же чип срока.
-- **Герой договора — покупатель, приложение магазина, кабинет (12.11.2026, голос
-  владельца):** полоса — частями, по части на платёж (взнос и строки графика;
-  `ProgressLine` проп `segments`, через `PaidProgress`/`MoneyHero` `progress.segments`,
-  больше 24 частей — сплошная; части — `scheduleSegments` в
-  `packages/core/src/visual/payments.ts`; в кабинете — своя `ScheduleBar`). Под ней факты
-  (`HeroFact` `value`/`note`, по два в ряд): «Платёж в месяц» — `monthlyKop` там же (сумма,
-  что чаще в графике; при равенстве — раньшая; кабинет берёт её же и для условий),
-  «Следующий платёж» — дата, под ней «к оплате …» только если строка или её остаток не
-  равны платежу в месяц (в кабинете ещё «N-й из M»), «Последний платёж». Тексты —
-  `t.contracts.card.heroMonthly/heroNextDue`. Экраны — `apps/client/app/contract/[id]/index.tsx`,
+- **Герой договора — лента месяцев (12.11.2026, голос владельца; макет выбран из трёх
+  вариантов дизайн-ревью):** покупатель, приложение магазина, кабинет. Под «Осталось» —
+  «Оплачено … из …» и лента: по части на взнос и строку графика, подпись месяца под
+  частью (больше 8 частей — у взноса, следующего и последнего; больше 24 — сплошная
+  полоса). Взнос сиреневый, оплачено голубым (частично — долей), просрочка красная,
+  следующий — белой рамкой. Расчёт частей — `paymentRibbon` в
+  `packages/core/src/visual/payments.ts` (там же `monthlyKop` и `nextDueRow` — одно правило
+  «следующего»: первая незакрытая строка, которую база не считает просроченной, в льготные
+  дни — ещё следующая); рисуют `MonthRibbon`
+  (`packages/ui-native/src/rasrochka/MonthRibbon.tsx`) и `ScheduleBar` в кабинете. Подвал —
+  `HeroDue` (ui-native и кабинет): «Следующий платёж» дата слева, сумма к оплате справа,
+  не как в месяц — «в месяц …»; у магазина и в кабинете ещё «Последний платёж». Чипа
+  срока («Сегодня») у покупателя больше нет — только чип просрочки. В графике следующий
+  выделен: строка на `brand-soft` в рамке `brand`, плитка даты/кружок залиты `brand`,
+  пометка «Ждём оплату» (`PaymentLine` проп `next`, `ScheduleList` статус `next`,
+  `TimelineRow` в кабинете). Тексты — `t.contracts.card.ribbonDown/heroNextMonthly/awaitingPay`,
+  токен — `size.ribbon`. Экраны — `apps/client/app/contract/[id]/index.tsx`,
   `apps/business/src/contract-card.tsx` (`ContractHero`),
-  `apps/web/src/features/contracts/contract-card-page.tsx`. Тесты — `packages/core/test/visual.test.ts`,
-  `units.test.tsx`, `screens.test.tsx` «герой», `ProgressLine.test.tsx` «частями».
+  `apps/web/src/features/contracts/contract-card-page.tsx`. Тесты —
+  `packages/core/test/visual.test.ts` «лента месяцев», `apps/client/test/screens.test.tsx` «герой».
 - **Правила и тексты:** срок — `dueState` и `BUYER_DUE.soonDays` (3 дня) в
   `packages/rules/src/client.ts` (просрочку по-прежнему решает база); итог месяца —
   `sumKop` в `packages/core/src/money.ts`; слова — `t.buyer.due`, `t.buyer.card`,

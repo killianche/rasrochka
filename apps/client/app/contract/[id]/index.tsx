@@ -20,8 +20,9 @@
 // магазина; условия — в «Подробнее».
 
 import { QueryView } from "@rasrochka/app-shell";
+import { paymentRibbon } from "@rasrochka/core";
 import { dueState, PAYOFF_CERTIFICATE, whatsappUrl } from "@rasrochka/rules";
-import { formatDateNear, formatDateTime, t } from "@rasrochka/texts";
+import { capitalize, formatDateNear, formatDateTime, t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import {
   AppText,
@@ -30,15 +31,14 @@ import {
   Details,
   dueStatus,
   HeroChip,
-  HeroFact,
-  HeroFacts,
+  HeroDue,
   IconButton,
   IconTile,
   icons,
   ListRow,
   MoneyHero,
+  MonthRibbon,
   NoticePlate,
-  PaidProgress,
   Screen,
   ScreenHeader,
   SectionTitle,
@@ -53,7 +53,7 @@ import { apiBaseUrl } from "@/api/session";
 import { businessToday, day, rub } from "@/format";
 import { GoodsPicture } from "@/ui/goods-picture";
 import { PaymentRow, ScheduleRows } from "@/ui/payment-row";
-import { downPaid, heroFacts, paymentSegments } from "@/ui/schedule";
+import { downPaid, heroFacts } from "@/ui/schedule";
 
 const C = t.buyer.contract;
 const K = t.contracts.card;
@@ -101,6 +101,10 @@ function Contract({ c }: { c: MyContract }) {
   const downKop = down?.amountKop ?? 0;
   // Закрытый договор: последний платёж, а если по графику не платили (всё списано) — взнос.
   const lastPaid = facts.last ?? down;
+  const paidLine = t.native.schedule.paidOf(
+    rub(downKop + c.paidKop),
+    rub(downKop + c.installmentsTotalKop - c.waivedKop),
+  );
   return (
     <View style={{ gap: space.lg, marginTop: space.sm }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.lg }}>
@@ -139,76 +143,59 @@ function Contract({ c }: { c: MyContract }) {
                   />
                 ),
               }
-            : facts.next && c.status === "active"
-              ? // Срок ближайшего — тем же словом, что на «Рассрочках» и в «Платежах».
-                {
-                  chip: (
-                    <HeroChip
-                      icon={icons.Clock}
-                      label={dueStatus(dueState(facts.next.dueDate, today)).label}
-                    />
-                  ),
-                }
-              : {})}
-          // Полоса оплаты — тот же PaidProgress, что на «Рассрочках», но со взносом: внесённый
-          // взнос и закрытая часть графика (оплачено и списано магазином). Под ней одна
-          // строка «Оплачено 7 499 ₽ из 83 089 ₽» — со взносом, как в кабинете; списанное
-          // платить не нужно — в «из» не входит. Остальное — в графике ниже
-          // (11.11.2026, «слишком много текста»).
+            : {})}
+          // Под суммой — «Оплачено 7 499 ₽ из 83 089 ₽» (со взносом, как в кабинете; списанное
+          // платить не нужно — в «из» не входит) и лента месяцев: по части на взнос и платёж,
+          // следующий выделен (12.11.2026, голос владельца). Срок словом («Сегодня») — в
+          // строке подвала и графике, отдельного чипа больше нет.
           sub={
-            <PaidProgress
-              tone="material"
-              paidKop={BigInt(c.paidKop + c.waivedKop)}
-              downKop={BigInt(downKop)}
-              totalKop={BigInt(downKop + c.installmentsTotalKop)}
-              segments={paymentSegments(c, downKop)}
-              delay={300}
-              style={{ flex: 1, marginTop: space.sm }}
-              label={
-                <View style={{ gap: space.xxs / 2, flexShrink: 1 }}>
+            <View style={{ flex: 1, gap: space.md, marginTop: space.xs }}>
+              <View style={{ gap: space.xxs / 2 }}>
+                <AppText variant="small" tone="onMaterialSecondary" numeric>
+                  {paidLine}
+                </AppText>
+                {c.waivedKop > 0 ? (
                   <AppText variant="small" tone="onMaterialSecondary" numeric>
-                    {t.native.schedule.paidOf(
-                      rub(downKop + c.paidKop),
-                      rub(downKop + c.installmentsTotalKop - c.waivedKop),
-                    )}
+                    {C.waived(rub(c.waivedKop))}
                   </AppText>
-                  {c.waivedKop > 0 ? (
-                    <AppText variant="small" tone="onMaterialSecondary" numeric>
-                      {C.waived(rub(c.waivedKop))}
-                    </AppText>
-                  ) : null}
-                </View>
-              }
-            />
-          }
-          footer={
-            // Когда платить — сразу под суммой (голос владельца 10.11.2026); когда платили —
-            // только если был платёж по графику: взнос уже виден в «Оплачено».
-            <HeroFacts>
-              {facts.monthlyKop !== null ? (
-                <HeroFact label={K.heroMonthly} value={rub(facts.monthlyKop)} />
-              ) : null}
-              <HeroFact
-                label={K.heroNext}
-                value={facts.next ? formatDateNear(facts.next.dueDate, year) : null}
-                note={
-                  // Строка не такая, как в месяц, или часть уже внесена — сумма видна.
-                  facts.next &&
-                  (facts.next.openKop !== facts.monthlyKop ||
-                    facts.next.rowKop !== facts.monthlyKop)
-                    ? K.heroNextDue(rub(facts.next.openKop))
-                    : null
-                }
+                ) : null}
+              </View>
+              <MonthRibbon
+                parts={paymentRibbon(c.schedule, down)}
+                accessibilityLabel={[
+                  paidLine,
+                  facts.next ? `${K.heroNext} ${formatDateNear(facts.next.dueDate, year)}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+                delay={300}
               />
-              {facts.last ? (
-                <HeroFact
-                  label={K.heroLast}
-                  value={rub(facts.last.amountKop)}
-                  note={formatDateNear(facts.last.paidOn, year)}
-                />
-              ) : null}
-            </HeroFacts>
+            </View>
           }
+          {...(facts.next
+            ? {
+                footer: (
+                  // Когда и сколько платить — одной строкой; сумма не как в месяц (часть
+                  // внесена, последняя строка меньше) — под ней «в месяц …».
+                  <HeroDue
+                    icon={icons.CalendarClock}
+                    label={K.heroNext}
+                    value={
+                      facts.next.dueDate === today
+                        ? capitalize(dueStatus(dueState(facts.next.dueDate, today)).label)
+                        : formatDateNear(facts.next.dueDate, year)
+                    }
+                    amount={rub(facts.next.openKop)}
+                    note={
+                      facts.monthlyKop !== null && facts.next.openKop !== facts.monthlyKop
+                        ? K.heroNextMonthly(rub(facts.monthlyKop))
+                        : null
+                    }
+                    testID="hero-next"
+                  />
+                ),
+              }
+            : {})}
         />
       ) : c.status === "cancelled" ? null : (
         <AppText variant="small" tone="mute" numeric style={{ paddingHorizontal: space.xxs }}>

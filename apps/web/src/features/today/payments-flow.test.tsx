@@ -398,7 +398,9 @@ describe("сторно", () => {
       sdkOk({ items: [payment(), payment({ id: "p-old", paidOn: "2026-10-04", amountKop: 100 })] }),
     );
     renderApp(`/contracts/${CONTRACT}`);
-    const last = (await screen.findByText(t.contracts.card.heroLast)).parentElement as HTMLElement;
+    // Строка подвала (12.11.2026): подпись и дата слева, сумма справа.
+    const last = (await screen.findByText(t.contracts.card.heroLast)).parentElement
+      ?.parentElement as HTMLElement;
     // Список платежей — от новых к старым: последний — первый подтверждённый.
     expect(await within(last).findByText(/^7\s100\s₽$/)).toBeInTheDocument();
     expect(within(last).getByText(/^4 ноября/)).toBeInTheDocument();

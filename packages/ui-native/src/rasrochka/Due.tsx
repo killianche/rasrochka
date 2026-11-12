@@ -62,10 +62,12 @@ export interface DateTileProps {
   date: string;
   /** Статус строки: подложка плитки — его тон (просрочен — красная, сегодня — фирменная). */
   status?: PaymentStatus;
+  /** Следующий к оплате (12.11.2026): плитка залита фирменным цветом. */
+  strong?: boolean;
 }
 
 /** Плитка даты слева в строке платежа: «5» крупно, «дек.» под ним. */
-export function DateTile({ date, status = "future" }: DateTileProps) {
+export function DateTile({ date, status = "future", strong = false }: DateTileProps) {
   const { colors } = useTheme();
   const tone = toneColors[statusLook("schedule", status).tone];
   return (
@@ -79,13 +81,13 @@ export function DateTile({ date, status = "future" }: DateTileProps) {
         borderCurve: "continuous",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: colors[tone.soft],
+        backgroundColor: strong ? colors.brand : colors[tone.soft],
       }}
     >
-      <AppText variant="bodyStrong" tone={tone.ink} numeric>
+      <AppText variant="bodyStrong" tone={strong ? "onBrand" : tone.ink} numeric>
         {String(Number(date.slice(8, 10)))}
       </AppText>
-      <AppText variant="caption" tone={tone.ink}>
+      <AppText variant="caption" tone={strong ? "onBrand" : tone.ink}>
         {formatMonthShort(date.slice(0, 7))}
       </AppText>
     </View>

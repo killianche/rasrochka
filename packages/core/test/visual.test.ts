@@ -9,10 +9,11 @@ import {
   dayProgress,
   downPaid,
   monthlyKop,
+  nextDueRow,
   paymentDots,
   paymentProgress,
+  paymentRibbon,
   type ScheduleRowInput,
-  scheduleSegments,
   sparkline,
 } from "../src/index";
 
@@ -237,7 +238,7 @@ describe("downPaid — принятый первый взнос (D-103)", () => 
   });
 });
 
-describe("платёж в месяц и части полосы героя (12.11.2026)", () => {
+describe("платёж в месяц (12.11.2026)", () => {
   it("в месяц — сумма, что чаще в графике; при равенстве — раньшая; пусто — null", () => {
     expect(
       monthlyKop([{ amountKop: 1_260_000 }, { amountKop: 1_260_000 }, { amountKop: 1_259_000 }]),
@@ -245,13 +246,71 @@ describe("платёж в месяц и части полосы героя (12.1
     expect(monthlyKop([{ amountKop: 700 }, { amountKop: 690 }])).toBe(700);
     expect(monthlyKop([])).toBeNull();
   });
+});
 
-  it("части: взнос первой, дальше строки — оплачено и списано", () => {
-    const r = row({ amountKop: 1000, paidKop: 300, waivedKop: 200 });
-    expect(scheduleSegments([r], 500)).toEqual([
-      { paidKop: 500n, totalKop: 500n, down: true },
-      { paidKop: 500n, totalKop: 1000n },
+describe("лента месяцев героя (12.11.2026)", () => {
+  const r = (
+    dueDate: string,
+    paidKop = 0,
+    waivedKop = 0,
+    amountKop = 1000,
+    status = "upcoming",
+  ) => ({
+    dueDate,
+    amountKop,
+    paidKop,
+    waivedKop,
+    status,
+  });
+
+  it("взнос, оплачен, просрочен, следующий, частично, впереди — с подписями месяцев", () => {
+    const parts = paymentRibbon(
+      [
+        r("2026-10-05", 1000),
+        r("2026-11-05", 400, 0, 1000, "overdue"),
+        r("2026-12-05", 0, 250),
+        r("2027-01-05", 500),
+        r("2027-02-05"),
+        r("2027-03-05", 0, 0, 0),
+      ],
+      { paidOn: "2026-09-20", amountKop: 3000 },
+    );
+    expect(parts.map((p) => p.kind)).toEqual([
+      "down",
+      "paid",
+      "overdue",
+      "next",
+      "partial",
+      "future",
+      "paid",
     ]);
-    expect(scheduleSegments([r], 0)).toHaveLength(1);
+    expect(parts.map((p) => p.label)).toEqual([
+      "взнос",
+      "окт.",
+      "нояб.",
+      "дек.",
+      "янв.",
+      "февр.",
+      "март",
+    ]);
+    expect(parts[2]?.fraction).toBe(0.4);
+    expect(parts[3]?.fraction).toBe(0.25);
+  });
+
+  it("без взноса; частей больше восьми — подписи у следующего и последнего", () => {
+    const rows = Array.from({ length: 10 }, (_, i) =>
+      r(`2027-${String(i + 1).padStart(2, "0")}-10`, i < 2 ? 1000 : 0),
+    );
+    const parts = paymentRibbon(rows, { paidOn: "2026-12-01", amountKop: 0 });
+    expect(parts).toHaveLength(10);
+    expect(parts.filter((p) => p.label !== null).map((p) => p.label)).toEqual(["март", "окт."]);
+    expect(paymentRibbon(rows, null)[2]?.kind).toBe("next");
+  });
+
+  it("льготные дни: срок прошёл, база ещё не считает просрочкой — строка следующая, не красная", () => {
+    const rows = [r("2026-11-05", 0, 0, 1000, "due"), r("2026-12-05")];
+    expect(paymentRibbon(rows, null).map((p) => p.kind)).toEqual(["next", "future"]);
+    expect(nextDueRow(rows)?.dueDate).toBe("2026-11-05");
+    expect(nextDueRow([r("2026-11-05", 1000)])).toBeNull();
   });
 });

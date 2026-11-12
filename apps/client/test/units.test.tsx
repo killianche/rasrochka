@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { describe, expect, it, vi } from "vitest";
-import { monthlyKop, paymentSegments, scheduleLines } from "@/ui/schedule";
+import { scheduleLines } from "@/ui/schedule";
 
 vi.mock("expo-router", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
@@ -88,32 +88,6 @@ describe("строки графика (11.11.2026)", () => {
     );
     expect(line?.amountKop).toBe(693_000n);
     expect(line?.subtitle?.replace(/\s/g, " ")).toBe("списано 2 000 ₽");
-  });
-});
-
-describe("платёж в месяц и части полосы (12.11.2026)", () => {
-  it("в месяц — сумма, что чаще в графике: меньшая последняя строка не сбивает", () => {
-    expect(
-      monthlyKop([{ amountKop: 1_260_000 }, { amountKop: 1_260_000 }, { amountKop: 1_259_000 }]),
-    ).toBe(1_260_000);
-    expect(monthlyKop([{ amountKop: 700 }, { amountKop: 690 }])).toBe(700);
-    expect(monthlyKop([])).toBeNull();
-  });
-
-  it("части: взнос первой, дальше строки — оплачено и списано", () => {
-    const row = {
-      seq: 1,
-      dueDate: "2099-01-01",
-      status: "upcoming",
-      amountKop: 1000,
-      paidKop: 300,
-      waivedKop: 200,
-    };
-    expect(paymentSegments({ schedule: [row] } as never, 500)).toEqual([
-      { paidKop: 500n, totalKop: 500n, down: true },
-      { paidKop: 500n, totalKop: 1000n },
-    ]);
-    expect(paymentSegments({ schedule: [row] } as never, 0)).toHaveLength(1);
   });
 });
 

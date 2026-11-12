@@ -6,7 +6,7 @@
 // «Отменён» — не «Сторно») и почему отменён; как и чем внесён — «Наличные ·
 // в магазине». Строка графика: срок словом — «Сегодня», «Через 2 дня»,
 // «Просрочка · 3 дня» (dueState из packages/rules).
-import { formatRub } from "@rasrochka/core";
+import { formatRub, nextDueRow } from "@rasrochka/core";
 import { capitalize, t } from "@rasrochka/texts";
 import { Card, dueStatus, PaymentLine, type PaymentStatus } from "@rasrochka/ui-native";
 import { View } from "react-native";
@@ -88,6 +88,10 @@ export function ScheduleRows({
   today: string;
   down?: { paidOn: string; amountKop: number } | null;
 }) {
+  const lines = scheduleLines(c, today);
+  // Следующий к оплате — как на ленте и в подвале героя (`nextDueRow`).
+  const nextSeq = nextDueRow(c.schedule)?.seq;
+  const nextKey = nextSeq === undefined ? undefined : String(nextSeq);
   return (
     <Card variant="list">
       <View role="list" aria-label={t.native.schedule.title}>
@@ -99,7 +103,7 @@ export function ScheduleRows({
             status={{ status: "down", label: t.buyer.downPaid }}
           />
         ) : null}
-        {scheduleLines(c, today).map((l, i) => (
+        {lines.map((l, i) => (
           <PaymentLine
             key={l.key}
             date={l.date}
@@ -108,7 +112,10 @@ export function ScheduleRows({
             {...(l.subtitle ? { subtitle: l.subtitle } : {})}
             status={dueStatus(l.due)}
             muted={l.due === "paid"}
-            {...(i > 0 || down ? { separator: true } : {})}
+            {...(l.key === nextKey ? { next: t.contracts.card.awaitingPay } : {})}
+            {...((i > 0 ? lines[i - 1]?.key !== nextKey : Boolean(down))
+              ? { separator: true }
+              : {})}
           />
         ))}
       </View>

@@ -7,14 +7,17 @@
 
 import { rubAccessibilityLabel } from "@rasrochka/core";
 import { capitalize, formatDayMonth, formatMonth } from "@rasrochka/texts";
-import { size, space } from "@rasrochka/tokens";
+import { radius, size, space } from "@rasrochka/tokens";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { AppText } from "../components/AppText";
+import { Badge } from "../components/Badge";
 import { Card } from "../components/Card";
+import { CalendarClock } from "../components/icons";
 import { ListRow } from "../components/ListRow";
 import { type PaymentStatus, StatusText } from "../components/StatusPill";
 import { Appear } from "../motion/Appear";
+import { useTheme } from "../theme/ThemeProvider";
 import { DateTile } from "./Due";
 import { Money } from "./Money";
 
@@ -30,6 +33,12 @@ export interface PaymentLineProps {
   status: { status: PaymentStatus; label: string };
   /** Оплаченная строка графика: сумма тише. */
   muted?: boolean;
+  /**
+   * Следующий к оплате (12.11.2026, голос владельца «выделить, что ждём оплаты»):
+   * строка на brand-soft в рамке brand, плитка даты залита, под названием — эта
+   * пометка («Ждём оплату»).
+   */
+  next?: string;
   separator?: boolean;
   onPress?: () => void;
 }
@@ -41,15 +50,32 @@ export function PaymentLine({
   subtitle,
   status,
   muted = false,
+  next,
   separator,
   onPress,
 }: PaymentLineProps) {
-  return (
+  const { colors } = useTheme();
+  const row = (
     <ListRow
       title={title}
       titleVariant="bodyStrong"
-      {...(subtitle ? { subtitle } : {})}
-      leading={<DateTile date={date} status={status.status} />}
+      {...(next
+        ? {
+            subtitle: (
+              <View style={{ alignItems: "flex-start", gap: space.xxs }}>
+                {subtitle ? (
+                  <AppText variant="small" tone="mute">
+                    {subtitle}
+                  </AppText>
+                ) : null}
+                <Badge label={next} icon={CalendarClock} />
+              </View>
+            ),
+          }
+        : subtitle
+          ? { subtitle }
+          : {})}
+      leading={<DateTile date={date} status={status.status} strong={Boolean(next)} />}
       leadingWidth={size.avatar}
       trailing={<Money kop={amountKop} variant="strong" tone={muted ? "mute" : "ink"} />}
       trailingSub={<StatusText status={status.status} label={status.label} />}
@@ -59,12 +85,31 @@ export function PaymentLine({
         rubAccessibilityLabel(amountKop),
         status.label,
         subtitle,
+        next,
       ]
         .filter(Boolean)
         .join(", ")}
-      {...(separator ? { separator } : {})}
+      {...(separator && !next ? { separator } : {})}
       {...(onPress ? { onPress } : {})}
     />
+  );
+  if (!next) return row;
+  return (
+    <View
+      testID="payment-line-next"
+      style={{
+        marginHorizontal: space.xs,
+        marginVertical: space.xxs,
+        borderRadius: radius.lg - space.xs,
+        borderCurve: "continuous",
+        borderWidth: size.selectedEdge,
+        borderColor: colors.brand,
+        backgroundColor: colors.brandSoft,
+        overflow: "hidden",
+      }}
+    >
+      {row}
+    </View>
   );
 }
 

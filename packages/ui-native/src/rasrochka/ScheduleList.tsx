@@ -4,10 +4,10 @@
 // При крупном шрифте дата и бейдж переносятся, сумма остаётся целой справа.
 // Первый взнос (D-103) — первой строкой: сиреневый кошелёк и пилюля «Взнос».
 
-import { formatRub, rubAccessibilityLabel } from "@rasrochka/core";
+import { formatRub, nextDueRow, rubAccessibilityLabel } from "@rasrochka/core";
 import { daysBetween } from "@rasrochka/rules";
 import { formatDayMonth, t } from "@rasrochka/texts";
-import { size, space } from "@rasrochka/tokens";
+import { radius, size, space } from "@rasrochka/tokens";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import { AppText } from "../components/AppText";
 import { Badge } from "../components/Badge";
@@ -22,7 +22,7 @@ import {
   Wallet,
 } from "../components/icons";
 import { StatusPill } from "../components/StatusPill";
-import { useLargeTextLayout } from "../theme/ThemeProvider";
+import { useLargeTextLayout, useTheme } from "../theme/ThemeProvider";
 import { Money } from "./Money";
 import { speakable } from "./speech";
 
@@ -67,7 +67,8 @@ export function scheduleItemsFrom(
   rows: readonly ScheduleRowLike[],
   { late }: { late?: { today: string } } = {},
 ): ScheduleItem[] {
-  const next = rows.find((r) => r.paidKop + r.waivedKop < r.amountKop);
+  // Следующий к оплате — как на ленте и в подвале героя (`nextDueRow`, 12.11.2026).
+  const next = nextDueRow(rows);
   return rows.map((r) => {
     const closed = r.paidKop + r.waivedKop >= r.amountKop;
     const status: ScheduleStatus = closed
@@ -121,11 +122,13 @@ function extraLabel(item: ScheduleItem): string {
 }
 
 function Row({ item, large }: { item: ScheduleItem; large: boolean }) {
+  const { colors } = useTheme();
+  const isNext = item.status === "next";
   const paid = item.status === "paid" || item.status === "down";
   const strong = item.status === "next" || item.status === "overdue";
   const icon = {
     paid: <Icon icon={CircleCheck} tone="mute" size={size.iconMedium} />,
-    next: <Icon icon={Clock} tone="ink" size={size.iconMedium} />,
+    next: <Icon icon={Clock} color={colors.brand} size={size.iconMedium} />,
     future: <Icon icon={Circle} tone="mute" size={size.iconMedium} />,
     overdue: <Icon icon={TriangleAlert} tone="danger" size={size.iconMedium} />,
     partial: <Icon icon={CircleDashed} tone="warningInk" size={size.iconMedium} />,
@@ -147,10 +150,25 @@ function Row({ item, large }: { item: ScheduleItem; large: boolean }) {
   return (
     <View
       accessible
-      aria-label={label}
+      aria-label={isNext ? `${label}, ${t.contracts.card.awaitingPay}` : label}
+      testID={isNext ? "schedule-next" : undefined}
       style={{
         minHeight: size.touch,
         paddingVertical: space.xxs,
+        // Следующий к оплате (12.11.2026, «выделить, что ждём оплаты»): на brand-soft в рамке.
+        ...(isNext
+          ? {
+              marginHorizontal: -space.sm,
+              marginVertical: space.xxs,
+              paddingHorizontal: space.sm - size.selectedEdge,
+              paddingVertical: space.xs,
+              borderRadius: radius.md,
+              borderCurve: "continuous" as const,
+              borderWidth: size.selectedEdge,
+              borderColor: colors.brand,
+              backgroundColor: colors.brandSoft,
+            }
+          : {}),
         flexDirection: "row",
         // При крупном шрифте сумма целиком уходит на строку ниже, а не наезжает на дату.
         flexWrap: large ? "wrap" : "nowrap",
@@ -181,7 +199,7 @@ function Row({ item, large }: { item: ScheduleItem; large: boolean }) {
             {item.date}
           </AppText>
         </View>
-        {item.status === "next" && item.note ? <Badge label={item.note} /> : null}
+        {isNext ? <Badge label={item.note ?? t.contracts.card.awaitingPay} /> : null}
         {item.status === "overdue" ? <StatusPill status="overdue" label={item.note} /> : null}
         {item.status === "partial" ? (
           <StatusPill status="partial" label={partialLabel(item)} />

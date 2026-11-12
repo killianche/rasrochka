@@ -116,6 +116,7 @@ export {
   HeroChip,
   type HeroChipProps,
   HeroDivider,
+  HeroDue,
   HeroFact,
   HeroFacts,
   HeroLine,
@@ -128,6 +129,7 @@ export {
 export { InstallmentCard, type InstallmentCardProps } from "./rasrochka/InstallmentCard";
 export { HeroUnitText, Money, type MoneyProps, type MoneyVariant } from "./rasrochka/Money";
 export { MoneyHero, type MoneyHeroProps } from "./rasrochka/MoneyHero";
+export { MonthRibbon, type MonthRibbonProps } from "./rasrochka/MonthRibbon";
 export { NextDueCard, type NextDueCardProps } from "./rasrochka/NextDueCard";
 export { NoticePlate, type NoticePlateProps } from "./rasrochka/NoticePlate";
 export { OverduePlate, type OverduePlateProps } from "./rasrochka/OverduePlate";
@@ -149,12 +151,7 @@ export {
   type ProductCardProps,
   ProductSquare,
 } from "./rasrochka/ProductCard";
-export {
-  ProgressLine,
-  type ProgressLineProps,
-  type ProgressSegment,
-  paidFraction,
-} from "./rasrochka/ProgressLine";
+export { ProgressLine, type ProgressLineProps, paidFraction } from "./rasrochka/ProgressLine";
 export {
   type ScheduleItem,
   ScheduleList,

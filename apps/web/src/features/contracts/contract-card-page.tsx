@@ -12,9 +12,13 @@ import {
   type ContractVisualState,
   formatRub,
   monthlyKop,
+  nextDueRow,
   type PaymentDot,
   paymentDots,
   paymentProgress,
+  paymentRibbon,
+  RIBBON_MAX,
+  type RibbonPart,
 } from "@rasrochka/core";
 import { goodsArt } from "@rasrochka/illustrations";
 import {
@@ -82,8 +86,10 @@ import { IconButton } from "@/components/ui/icon-button";
 import {
   ArrowLeft,
   Banknote,
+  CalendarClock,
   Check,
   ChevronRight,
+  CircleCheck,
   CreditCard,
   Ellipsis,
   FileCheck,
@@ -161,7 +167,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const [marking, setMarking] = useState<DelinquencyEdit>(null);
   const next = card.schedule.find((r) => r.openKop > 0);
   // «Следующий платёж» — только впереди: просроченный уже в пилюле «Просрочка» (снимки цикла 12).
-  const upcoming = card.schedule.find((r) => r.openKop > 0 && r.dueDate >= businessToday());
+  const upcoming = nextDueRow(card.schedule);
   const pdf = card.documents.findLast((d) => d.kind === "contract_pdf");
   const inProgress = card.status === "draft" || card.status === "awaiting_signature";
   const reminder = useReminder(card.id);
@@ -329,56 +335,58 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
                 ),
               }
             : {})}
-          bar={
-            <ScheduleBar
-              dots={dots}
-              down={card.downKop > 0}
-              label={`${progress.countText}. ${C.heroPaid(formatRub(BigInt(paidAll)), formatRub(BigInt(dueAll)))}`}
-            />
-          }
           sub={
-            <>
-              {C.heroPaidLead}{" "}
-              <span className="text-body-strong text-material-ink">
-                {formatRub(BigInt(paidAll))}
-              </span>{" "}
-              {C.heroPaidOf(formatRub(BigInt(dueAll)))}
-            </>
+            <span className="flex flex-col gap-md">
+              <span>
+                {C.heroPaidLead}{" "}
+                <span className="text-body-strong text-material-ink">
+                  {formatRub(BigInt(paidAll))}
+                </span>{" "}
+                {C.heroPaidOf(formatRub(BigInt(dueAll)))}
+              </span>
+              <ScheduleBar
+                parts={paymentRibbon(
+                  card.schedule,
+                  card.downKop > 0 ? { paidOn: taken ?? "", amountKop: card.downKop } : null,
+                )}
+                label={[
+                  `${progress.countText}. ${C.heroPaid(formatRub(BigInt(paidAll)), formatRub(BigInt(dueAll)))}`,
+                  upcoming ? `${C.heroNext} ${formatDateNear(upcoming.dueDate, year)}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(". ")}
+              />
+            </span>
           }
           footer={
-            // Ответ «когда платить и когда платили» — сразу под суммой (голос владельца 10.11.2026).
-            // 12.11.2026: «Платёж в месяц» отдельно, у следующего — дата; сумма под ней —
-            // если строка не такая, как в месяц, или часть уже внесена.
-            <dl className="grid grid-cols-2 gap-md">
-              {monthly !== null ? (
-                <HeroFact label={C.heroMonthly} value={formatRub(BigInt(monthly))} note={null} />
+            // Когда платить и когда платили (голос владельца 10.11.2026) — строками: дата
+            // слева, сумма справа; следующий не как в месяц — под суммой «в месяц …» (12.11.2026).
+            <dl className="flex flex-col gap-md">
+              {upcoming ? (
+                <HeroDue
+                  icon={<CalendarClock className="size-icon-md" aria-hidden="true" />}
+                  label={C.heroNext}
+                  value={`${formatDateNear(upcoming.dueDate, year)} · ${C.seqOf(upcomingSeq, card.schedule.length)}`}
+                  amount={formatRub(BigInt(upcoming.openKop))}
+                  note={
+                    monthly !== null && upcoming.openKop !== monthly
+                      ? C.heroNextMonthly(formatRub(BigInt(monthly)))
+                      : null
+                  }
+                />
               ) : null}
-              <HeroFact
-                label={C.heroNext}
-                value={upcoming ? formatDateNear(upcoming.dueDate, year) : null}
-                note={
-                  upcoming
-                    ? [
-                        C.seqOf(upcomingSeq, card.schedule.length),
-                        upcoming.openKop !== monthly || upcoming.amountKop !== monthly
-                          ? C.heroNextDue(formatRub(BigInt(upcoming.openKop)))
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")
-                    : null
-                }
-              />
-              <HeroFact
+              <HeroDue
+                icon={<CircleCheck className="size-icon-md" aria-hidden="true" />}
                 label={C.heroLast}
-                value={lastPaid ? formatRub(BigInt(lastPaid.amountKop)) : null}
-                note={
+                value={
                   lastPaid
                     ? lastPaid.kind === "down_payment"
                       ? C.lastWasDown(formatDateNear(lastPaid.paidOn, year))
                       : formatDateNear(lastPaid.paidOn, year)
                     : C.heroNoPayments
                 }
+                amount={lastPaid ? formatRub(BigInt(lastPaid.amountKop)) : null}
+                note={null}
               />
             </dl>
           }
@@ -781,42 +789,71 @@ function HistoryTab({ card }: { card: ContractCard }) {
 }
 
 /**
- * Сегментная полоса графика на герое: часть на платёж — оплачен (мятная),
- * частично (мятная доля), просрочен (красная), впереди — дорожка. Для диктора —
- * «Оплачено 1 из 6 платежей. 3 000 ₽ из 53 414 ₽».
+ * Лента месяцев на герое (12.11.2026, голос владельца «следующий выделить»): по
+ * части на взнос и платёж (`paymentRibbon` в @rasrochka/core — тот же расчёт, что в
+ * приложениях): взнос сиреневый, оплачено голубым (частично — долей), просрочка
+ * красная, следующий — белой рамкой на светлой подложке и жирной подписью. Под
+ * частью — месяц. Частей больше RIBBON_MAX — сплошная полоса без подписей.
  */
-function ScheduleBar({
-  dots,
-  down,
-  label,
-}: {
-  dots: readonly PaymentDot[];
-  /** Был взнос — первая часть полосы, всегда залитая своим цветом (D-103). */
-  down: boolean;
-  label: string;
-}) {
+function ScheduleBar({ parts, label }: { parts: readonly RibbonPart[]; label: string }) {
+  if (parts.length > RIBBON_MAX) {
+    const share = parts.reduce((s, p) => s + p.fraction, 0) / parts.length;
+    return (
+      <div
+        role="img"
+        aria-label={label}
+        className="relative h-progress-bar overflow-hidden rounded-full bg-material-track"
+      >
+        <span
+          className="bar-fill absolute inset-y-0 left-0 rounded-full bg-material-fill"
+          style={{ width: `${share * 100}%` }}
+        />
+      </div>
+    );
+  }
+  const labels = parts.some((p) => p.label !== null);
   return (
-    <div role="img" aria-label={label} className="flex h-progress-bar gap-xxs">
-      {down ? (
-        <span className="relative h-full flex-1 overflow-hidden rounded-full bg-material-track">
-          <span className="bar-fill absolute inset-0 rounded-full bg-material-down" />
-        </span>
-      ) : null}
-      {dots.map((d) => {
-        const done = d.kind === "paid" || d.kind === "paidLate" || d.kind === "forgiven";
+    <div role="img" aria-label={label} className="flex gap-xxs">
+      {parts.map((p, i) => {
+        const next = p.kind === "next";
+        const fraction = p.kind === "overdue" ? 1 : p.fraction;
         return (
           <span
-            key={d.seq}
-            className={cn(
-              "relative h-full flex-1 overflow-hidden rounded-full",
-              d.kind === "overdue" ? "bg-danger" : "bg-material-track",
-            )}
+            // biome-ignore lint/suspicious/noArrayIndexKey: части — по порядку графика, не переставляются
+            key={i}
+            className="flex min-w-0 flex-1 flex-col items-center gap-xxs"
+            data-testid={next ? "ribbon-next" : "ribbon-part"}
           >
-            {done || d.kind === "partial" ? (
+            <span
+              className={cn(
+                "relative w-full overflow-hidden",
+                labels ? "h-ribbon rounded-sm" : "h-progress-bar rounded-full",
+                next ? "bg-material-chip ring-2 ring-material-ink ring-inset" : "bg-material-track",
+              )}
+            >
+              {fraction > 0 ? (
+                <span
+                  className={cn(
+                    "bar-fill absolute inset-y-0 left-0 min-w-progress-bar",
+                    p.kind === "down"
+                      ? "bg-material-down"
+                      : p.kind === "overdue"
+                        ? "bg-danger"
+                        : "bg-material-fill",
+                  )}
+                  style={{ width: `${fraction * 100}%` }}
+                />
+              ) : null}
+            </span>
+            {labels ? (
               <span
-                className="bar-fill absolute inset-y-0 left-0 rounded-full bg-material-fill"
-                style={{ width: done ? "100%" : "50%" }}
-              />
+                className={cn(
+                  "max-w-full truncate text-caption",
+                  next ? "font-semibold text-material-ink" : "text-material-ink-2",
+                )}
+              >
+                {p.label ?? "\u00a0"}
+              </span>
             ) : null}
           </span>
         );
@@ -844,7 +881,7 @@ function ScheduleTimeline({
 }) {
   const today = businessToday();
   const year = today.slice(0, 4);
-  const nextSeq = card.schedule.find((r) => r.openKop > 0 && r.dueDate >= today)?.seq;
+  const nextSeq = nextDueRow(card.schedule)?.seq;
   const kinds = new Map(dots.map((d) => [d.seq, d]));
   const total = card.schedule.length;
   return (
@@ -896,7 +933,7 @@ function ScheduleTimeline({
                 >
                   {formatDateNear(r.dueDate, year)}
                 </span>
-                {isNext ? <Tag tone="brand">{C.next}</Tag> : null}
+                {isNext ? <Tag tone="brand">{C.awaitingPay}</Tag> : null}
                 {overdue ? (
                   <Tag tone="danger">{C.overdueDays(daysBetween(r.dueDate, today))}</Tag>
                 ) : null}
@@ -945,7 +982,13 @@ function TimelineRow({
 }) {
   return (
     <li
-      className="row-rise relative flex min-h-row-lg items-start gap-md py-xs"
+      className={cn(
+        "row-rise relative flex min-h-row-lg items-start gap-md py-xs",
+        // Следующий к оплате (12.11.2026, «выделить, что ждём оплаты»): на brand-soft в рамке.
+        mark === "next" &&
+          "-mx-sm my-xxs rounded-md bg-brand-soft px-sm ring-2 ring-brand ring-inset",
+      )}
+      data-testid={mark === "next" ? "timeline-next" : undefined}
       style={{ ["--row" as string]: Math.min(step, 10) }}
     >
       {last ? null : (
@@ -961,7 +1004,7 @@ function TimelineRow({
           mark === "overdue" && "bg-danger-soft text-danger",
           mark === "done" && "bg-brand-soft text-brand-soft-ink",
           mark === "down" && "bg-down-soft text-down-ink",
-          mark === "next" && "bg-surface text-brand ring-2 ring-brand ring-inset",
+          mark === "next" && "bg-brand text-on-brand",
           mark === "ahead" && "bg-surface text-mute ring-1 ring-hairline ring-inset",
         )}
       >
@@ -1315,23 +1358,35 @@ function PaymentsGlance({ card, lastPaid }: { card: ContractCard; lastPaid?: Pay
 }
 
 /**
- * Факт в подвале героя: подпись, значение крупно (сумма или дата), пометка тише.
- * Тот же вид в приложениях — HeroFact в packages/ui-native.
+ * Строка подвала героя (12.11.2026): значок, подпись и дата слева, сумма справа
+ * жирно, пометка под ней. Тот же вид в приложениях — HeroDue в packages/ui-native.
  */
-function HeroFact({
+function HeroDue({
+  icon,
   label,
   value,
+  amount,
   note,
 }: {
+  icon: React.ReactNode;
   label: string;
-  value: string | null;
+  value: string;
+  amount: string | null;
   note: string | null;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-xxs">
-      <dt className="text-small text-material-ink-2">{label}</dt>
-      <dd className="text-body-strong text-material-ink tabular">{value ?? "—"}</dd>
-      {note ? <dd className="text-small text-material-ink-2 tabular">{note}</dd> : null}
+    <div className="flex flex-wrap items-center gap-x-md gap-y-xxs">
+      <span className="text-material-ink">{icon}</span>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <dt className="text-small text-material-ink-2">{label}</dt>
+        <dd className="text-body-strong text-material-ink tabular">{value}</dd>
+      </div>
+      {amount ? (
+        <dd className="ml-auto flex flex-col items-end">
+          <span className="text-heading text-material-ink tabular">{amount}</span>
+          {note ? <span className="text-small text-material-ink-2 tabular">{note}</span> : null}
+        </dd>
+      ) : null}
     </div>
   );
 }

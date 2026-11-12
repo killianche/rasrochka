@@ -6,7 +6,7 @@
 //
 // Деньги — как в сверке цикла 9 (Р-14…Р-16): «оплачено» — только деньгами (без
 // прощённого), отменённый и возвращённый договор не «должен».
-import { formatDate, t } from "@rasrochka/texts";
+import { formatDate, formatMonthShort, t } from "@rasrochka/texts";
 import { formatRub } from "../format";
 
 /** Строка графика — как её отдаёт API (кабинет и приложение покупателя). */
@@ -230,19 +230,91 @@ export function monthlyKop(schedule: readonly { amountKop: number }[]): number |
 }
 
 /**
- * Части полосы героя — по платежу на часть (12.11.2026, «полосу разбить на
- * количество платежей»): принятый взнос первой частью, дальше строки графика —
- * закрытая доля строки (оплачено и списано магазином). Покупатель и магазин.
+ * Вид части ленты месяцев: взнос, оплачен (оплачено и списано магазином),
+ * частично, просрочен, следующий к оплате, впереди.
  */
-export function scheduleSegments(
-  schedule: readonly { amountKop: number; paidKop: number; waivedKop: number }[],
-  downKop: number,
-): { paidKop: bigint; totalKop: bigint; down?: boolean }[] {
-  return [
-    ...(downKop > 0 ? [{ paidKop: BigInt(downKop), totalKop: BigInt(downKop), down: true }] : []),
-    ...schedule.map((r) => ({
-      paidKop: BigInt(r.paidKop + r.waivedKop),
-      totalKop: BigInt(r.amountKop),
-    })),
+export type RibbonKind = "down" | "paid" | "partial" | "overdue" | "next" | "future";
+
+export interface RibbonPart {
+  kind: RibbonKind;
+  /** Закрытая доля части 0–1 (у взноса и оплаченной — 1). */
+  fraction: number;
+  /** Подпись под частью: «взнос», «дек.»; null — без подписи (частей много). */
+  label: string | null;
+  /** День срока (у взноса — день оплаты). */
+  date: string;
+}
+
+/** Больше частей не читается в ширине телефона — тогда сплошная полоса. */
+export const RIBBON_MAX = 24;
+/** До стольких частей подписан каждый месяц; больше — взнос, следующий и последний. */
+export const RIBBON_LABELS_MAX = 8;
+
+/**
+ * Следующий к оплате (12.11.2026): первая незакрытая строка, которую база ещё не
+ * считает просроченной — в льготные дни строка остаётся «следующей», а не красной.
+ * Одно правило на подвал героя, ленту и выделение в графике во всех трёх местах.
+ */
+export function nextDueRow<
+  R extends { amountKop: number; paidKop: number; waivedKop: number; status: string },
+>(schedule: readonly R[]): R | null {
+  return (
+    schedule.find((r) => r.paidKop + r.waivedKop < r.amountKop && r.status !== "overdue") ?? null
+  );
+}
+
+/**
+ * Лента месяцев героя договора (12.11.2026, голос владельца «следующий выделить»):
+ * по части на взнос и строку графика. Следующий — `nextDueRow` (как «Следующий
+ * платёж» под лентой и выделенная строка графика); просроченная — по статусу базы
+ * (после льготных дней). Подписи — коротким месяцем. Покупатель, приложение
+ * магазина и кабинет рисуют одно и то же.
+ */
+export function paymentRibbon(
+  schedule: readonly {
+    dueDate: string;
+    amountKop: number;
+    paidKop: number;
+    waivedKop: number;
+    status: string;
+  }[],
+  down: { paidOn: string; amountKop: number } | null,
+): RibbonPart[] {
+  const next = nextDueRow(schedule);
+  const rows = schedule.map((r): RibbonPart => {
+    const closed = r.paidKop + r.waivedKop;
+    // Доля — отношение, не деньги: считаем в целых десятитысячных.
+    const fraction =
+      r.amountKop <= 0 || closed >= r.amountKop
+        ? 1
+        : Math.floor((Math.max(closed, 0) * 10_000) / r.amountKop) / 10_000;
+    const kind: RibbonKind =
+      fraction >= 1
+        ? "paid"
+        : r.status === "overdue"
+          ? "overdue"
+          : r === next
+            ? "next"
+            : fraction > 0
+              ? "partial"
+              : "future";
+    return { kind, fraction, label: formatMonthShort(r.dueDate.slice(0, 7)), date: r.dueDate };
+  });
+  const parts: RibbonPart[] = [
+    ...(down && down.amountKop > 0
+      ? [
+          {
+            kind: "down" as const,
+            fraction: 1,
+            label: t.contracts.card.ribbonDown,
+            date: down.paidOn,
+          },
+        ]
+      : []),
+    ...rows,
   ];
+  if (parts.length <= RIBBON_LABELS_MAX) return parts;
+  return parts.map((p, i) =>
+    p.kind === "down" || p.kind === "next" || i === parts.length - 1 ? p : { ...p, label: null },
+  );
 }

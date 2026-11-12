@@ -12,6 +12,7 @@ import { Skeleton } from "../components/Skeleton";
 import { StatusPill } from "../components/StatusPill";
 import { SuccessScreen } from "../components/SuccessScreen";
 import { CountUpMoney } from "../rasrochka/CountUpMoney";
+import { MonthRibbon } from "../rasrochka/MonthRibbon";
 import { PaymentRing } from "../rasrochka/PaymentRing";
 import { ProgressLine } from "../rasrochka/ProgressLine";
 import { renderWithTheme } from "../testing/renderWithTheme";
@@ -99,6 +100,24 @@ describe("уменьшение движения: сразу конечный в�
     calmBar.unmount();
     const moving = renderWithTheme(<ProgressLine paidKop={1n} totalKop={3n} delay={5000} />);
     expect(moving.getByTestId("progress-fill").style.transform).toContain("scaleX(0)");
+    moving.unmount();
+  });
+
+  it("MonthRibbon: части сразу залиты; без уменьшения — заливаются из 0 по очереди", () => {
+    const parts = [
+      { kind: "paid" as const, fraction: 1, label: "нояб.", date: "2026-11-05" },
+      { kind: "next" as const, fraction: 0, label: "дек.", date: "2026-12-05" },
+    ];
+    const calmRibbon = renderWithTheme(
+      <MonthRibbon parts={parts} accessibilityLabel="лента" />,
+      calm,
+    );
+    expect(calmRibbon.getAllByTestId("ribbon-fill")[0]?.style.transform).toContain("scaleX(1)");
+    calmRibbon.unmount();
+    const moving = renderWithTheme(
+      <MonthRibbon parts={parts} accessibilityLabel="лента" delay={5000} />,
+    );
+    expect(moving.getAllByTestId("ribbon-fill")[0]?.style.transform).toContain("scaleX(0)");
     moving.unmount();
   });
 
