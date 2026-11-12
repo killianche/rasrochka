@@ -391,24 +391,21 @@ describe("«Сегодня» и приём", () => {
 });
 
 describe("сторно", () => {
-  it("герой договора: под «Осталось» — следующий и последний платёж (10.11.2026)", async () => {
+  it("герой договора: «Осталось», «из …» справа и следующий платёж; без долга — без красной карточки", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.getContract).mockReturnValue(sdkOk(cardOf()));
-    vi.mocked(api.listContractPayments).mockReturnValue(
-      sdkOk({ items: [payment(), payment({ id: "p-old", paidOn: "2026-10-04", amountKop: 100 })] }),
-    );
+    vi.mocked(api.listContractPayments).mockReturnValue(sdkOk({ items: [payment()] }));
     renderApp(`/contracts/${CONTRACT}`);
-    // Строка подвала (12.11.2026): подпись и дата слева, сумма справа.
-    const last = (await screen.findByText(t.contracts.card.heroLast)).parentElement
-      ?.parentElement as HTMLElement;
-    // Список платежей — от новых к старым: последний — первый подтверждённый.
-    expect(await within(last).findByText(/^7\s100\s₽$/)).toBeInTheDocument();
-    expect(within(last).getByText(/^4 ноября/)).toBeInTheDocument();
-    expect(screen.getByText(t.contracts.card.heroNext)).toBeInTheDocument();
-    expect(screen.queryByText(/^Просрочено с/)).not.toBeInTheDocument();
+    expect(await screen.findByText(t.contracts.card.heroNext)).toBeInTheDocument();
+    expect(screen.getByText(/^из\s/)).toBeInTheDocument();
+    expect(screen.queryByTestId("contract-overdue")).not.toBeInTheDocument();
+    // Без долга «Принять платёж» — синей кнопкой под героем, в потоке.
+    const accept = screen.getByRole("button", { name: t.payments.accept.openFull });
+    expect(accept.dataset.variant).toBe("primary");
+    expect(accept.parentElement?.className).not.toMatch(/sticky|fixed/);
   });
 
-  it("герой договора с просрочкой: первой строкой «Просрочено» — сумма и с какого дня (12.11.2026)", async () => {
+  it("договор с просрочкой: красная карточка над героем — дни, с какого числа, сумма и кнопка (макет «А1», 12.11.2026)", async () => {
     const card = cardOf();
     const overdueRow = {
       seq: 1,
@@ -429,18 +426,21 @@ describe("сторно", () => {
     );
     vi.mocked(api.listContractPayments).mockReturnValue(sdkOk({ items: [] }));
     renderApp(`/contracts/${CONTRACT}`);
-    const label = t.contracts.card.heroOverdue(
-      formatDateNear("2026-10-05", businessToday().slice(0, 4)),
-    );
-    // Поиск сводит неразрывный пробел в дате к обычному — так же и в образце.
-    const row = (await screen.findByText(label.replace(/\s+/g, " "))).parentElement
-      ?.parentElement as HTMLElement;
+    const box = await screen.findByTestId("contract-overdue");
     const days = daysBetween("2026-10-05", businessToday());
-    expect(within(row).getByText(t.contracts.card.heroOverdueDays(days))).toBeInTheDocument();
-    expect(within(row).getByText(/^7\s100\s₽$/)).toBeInTheDocument();
-    // «Принять платёж» — в потоке под героем, не закреплённой панелью внизу.
-    const accept = screen.getByRole("button", { name: t.payments.accept.openFull });
-    expect(accept.parentElement?.className).not.toMatch(/sticky|fixed/);
+    // toHaveTextContent сводит пробелы (и неразрывные) к обычному — так же и в образце.
+    const flat = (x: string) => x.replace(/\s+/g, " ");
+    expect(box).toHaveTextContent(flat(t.contracts.card.overdueTitle(days)));
+    expect(box).toHaveTextContent(
+      flat(
+        t.contracts.card.overdueSince(formatDateNear("2026-10-05", businessToday().slice(0, 4))),
+      ),
+    );
+    expect(box).toHaveTextContent(/7\s100\s?₽/);
+    // Кнопка одна — внутри карточки долга, красная.
+    const accept = within(box).getByRole("button", { name: t.payments.accept.openFull });
+    expect(accept.dataset.variant).toBe("alert");
+    expect(screen.getAllByRole("button", { name: t.payments.accept.openFull })).toHaveLength(1);
   });
 
   it("«другое» без текста — ошибка и фокус; с причиной из списка — уходит", async () => {

@@ -30,6 +30,8 @@ const buttonVariants = cva(
         ghost: "bg-transparent text-ink hover:bg-surface-2 active:bg-surface-pressed",
         /** Необратимое для другого человека (заблокировать магазин): пара danger-soft / danger-ink. */
         danger: "bg-danger-soft text-danger-ink hover:opacity-90 active:opacity-80",
+        /** Главное действие на карточке долга (danger-soft): «Принять платёж» красным. */
+        alert: "bg-danger-ink text-on-brand hover:opacity-90 active:opacity-80",
         link: "h-auto rounded-sm px-0 text-brand underline-offset-4 hover:underline active:scale-100",
       },
       size: {

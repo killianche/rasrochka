@@ -11,7 +11,7 @@ import { AppText } from "./AppText";
 import { Icon } from "./Icon";
 import type { LucideIcon } from "./icons";
 
-export type ButtonVariant = "primary" | "outline" | "soft";
+export type ButtonVariant = "primary" | "outline" | "soft" | "alert";
 
 const FACE: Record<
   ButtonVariant,
@@ -22,6 +22,8 @@ const FACE: Record<
   // мягкая — тон бренда (brand-soft), а не серая плашка, которая терялась на белом.
   outline: { background: "surface", pressed: "surfacePressed", ink: "ink", edge: "outline" },
   soft: { background: "brandSoft", pressed: "badge", ink: "brandSoftInk" },
+  // Главное действие на карточке долга (danger-soft, макет «А1» 12.11.2026).
+  alert: { background: "dangerInk", pressed: "danger", ink: "onBrand", edge: "dangerInk" },
 };
 
 export interface ButtonProps {

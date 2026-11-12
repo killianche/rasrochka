@@ -416,6 +416,7 @@ describe("Договор у прилавка: всё на экране «При�
       await screen.findByRole("button", { name: t.payments.accept.submit(formatRub(500_000n)) }),
     ).toBeTruthy();
     expect(screen.queryByRole("button", { name: t.payments.accept.open })).toBeNull();
+    expect(screen.getByTestId("contract-overdue")).toBeTruthy();
     expect(router.push).not.toHaveBeenCalled();
   });
 
@@ -429,13 +430,15 @@ describe("Договор у прилавка: всё на экране «При�
     // Дни просрочки строки — от срока до сегодня, как overdueDays в «Сегодня».
     const days = daysBetween("2026-10-05", businessToday());
     expect(screen.getByText(t.native.schedule.overdueDays(days))).toBeTruthy();
-    // Герой: первой строкой «Просрочено» — сколько и с какого дня (12.11.2026).
-    const overdueRow = screen.getByTestId("hero-overdue");
-    expect(overdueRow.textContent).toContain(
-      t.contracts.card.heroOverdue(formatDateNear("2026-10-05", businessToday().slice(0, 4))),
+    // Долг — красной карточкой над героем, «Принять» внутри (макет «А1», 12.11.2026).
+    const box = screen.getByTestId("contract-overdue");
+    expect(box.textContent).toContain(t.contracts.card.overdueTitle(days));
+    expect(box.textContent).toContain(
+      t.contracts.card.overdueSince(formatDateNear("2026-10-05", businessToday().slice(0, 4))),
     );
-    expect(overdueRow.textContent).toContain(t.contracts.card.heroOverdueDays(days));
-    expect(overdueRow.textContent).toContain(formatRub(500_000n));
+    expect(box.textContent).toContain(formatRub(500_000n));
+    expect(within(box).getByRole("button", { name: t.payments.accept.open })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: t.payments.accept.open })).toHaveLength(1);
     expect(screen.getByTestId("status-reversed")).toBeTruthy();
     expect(screen.queryByText(/••/)).toBeNull();
     expect(screen.queryByText(t.contracts.card.documents)).toBeNull();

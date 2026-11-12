@@ -23,12 +23,11 @@ import {
 } from "@rasrochka/core";
 import { businessToday, type ClientLetter, daysBetween, whatsappUrl } from "@rasrochka/rules";
 import { formatDateNear, formatDayMonth, formatPhoneE164, t } from "@rasrochka/texts";
-import { size, space } from "@rasrochka/tokens";
+import { radius, size, space } from "@rasrochka/tokens";
 import {
   AppText,
   Button,
   Card,
-  HeroChip,
   HeroDue,
   IconButton,
   IconTile,
@@ -43,6 +42,7 @@ import {
   StatusPill,
   StatusText,
   scheduleItemsFrom,
+  useTheme,
 } from "@rasrochka/ui-native";
 import { Linking, View } from "react-native";
 import { useCan } from "@/gate";
@@ -147,8 +147,8 @@ export function ContractBody({ c, onAccept }: { c: Contract; onAccept: () => voi
   const canAccept = useCan("payments.accept");
   return (
     <View style={{ gap: space.lg }}>
-      <ContractHero c={c} />
-      {canAccept && c.status === "active" && c.remainingKop > 0 ? (
+      <ContractHero c={c} {...(canAccept ? { onAccept } : {})} />
+      {canAccept && c.status === "active" && c.remainingKop > 0 && c.overdueKop === 0 ? (
         <Button title={P.accept.open} icon={icons.Wallet} onPress={onAccept} />
       ) : null}
       {c.items.length > 0 ? (
@@ -163,14 +163,15 @@ export function ContractBody({ c, onAccept }: { c: Contract; onAccept: () => voi
 }
 
 /**
- * Герой «Осталось» с просрочкой, полосой и фактами «Следующий / Последний
- * платёж»; у закрытого договора — ничего.
+ * Долг — красной карточкой над героем (макет «А1», выбор владельца 12.11.2026):
+ * «Просрочено 20 дней», «с 23 октября», сумма справа; с `onAccept` — кнопка внутри.
+ * Герой «Осталось»: «из …» справа, лента месяцев, следующий платёж. У закрытого — ничего.
  */
-export function ContractHero({ c }: { c: Contract }) {
+export function ContractHero({ c, onAccept }: { c: Contract; onAccept?: () => void }) {
+  const { colors } = useTheme();
   if (c.status !== "active") return null;
   const today = businessToday();
   const year = today.slice(0, 4);
-  const overdue = c.overdueKop > 0;
   const facts = heroFacts(c, today);
   // Полоса — закрытая часть графика: оплачено и списано магазином (как у покупателя).
   const totalKop = c.schedule.reduce((s, r) => s + r.amountKop, 0);
@@ -179,59 +180,84 @@ export function ContractHero({ c }: { c: Contract }) {
   // Взнос — своей частью ленты и в «Оплачено», как у покупателя и в кабинете (D-103).
   const down = downPaid(c);
   const downKop = down?.amountKop ?? 0;
-  const paidLine = K.heroPaid(rub(downKop + paidKop), rub(downKop + totalKop - waivedKop));
+  const dueAll = rub(downKop + totalKop - waivedKop);
+  const paidLine = K.heroPaid(rub(downKop + paidKop), dueAll);
+  const overdue = facts.firstOverdue;
   return (
-    <MoneyHero
-      label={K.heroRemaining}
-      kop={BigInt(c.remainingKop)}
-      {...(overdue
-        ? {
-            chip: (
-              <HeroChip
-                tone="danger"
-                icon={icons.TriangleAlert}
-                label={K.overduePill(rub(c.overdueKop))}
-                accessibilityLabel={`${K.overduePill(rub(c.overdueKop))}, ${t.today.overduePill(c.delinquency.overdueDays)}`}
-              />
-            ),
-          }
-        : {})}
-      // Под суммой — «Оплачено … из …» и лента месяцев: по части на взнос и платёж,
-      // следующий выделен (12.11.2026, голос владельца) — как у покупателя и в кабинете.
-      sub={
-        <View style={{ flex: 1, gap: space.md }}>
-          <AppText variant="small" tone="onMaterialSecondary" numeric>
-            {paidLine}
-          </AppText>
-          {totalKop > 0 ? (
-            <MonthRibbon
-              parts={paymentRibbon(c.schedule, down)}
-              accessibilityLabel={[
-                paidLine,
-                facts.next ? `${K.heroNext} ${formatDateNear(facts.next.dueDate, year)}` : null,
-              ]
-                .filter(Boolean)
-                .join(", ")}
-              delay={300}
-            />
+    <View style={{ gap: space.lg }}>
+      {overdue ? (
+        <View
+          testID="contract-overdue"
+          style={{
+            backgroundColor: colors.dangerSoft,
+            borderRadius: radius.lg,
+            borderCurve: "continuous",
+            padding: space.lg,
+            gap: space.md,
+          }}
+        >
+          <View
+            accessible
+            aria-label={[
+              K.overdueTitle(daysBetween(overdue.dueDate, today)),
+              K.overdueSince(formatDateNear(overdue.dueDate, year)),
+              rub(c.overdueKop),
+            ].join(", ")}
+            style={{
+              flexDirection: "row",
+              flexWrap: "wrap",
+              alignItems: "flex-end",
+              justifyContent: "space-between",
+              gap: space.md,
+            }}
+          >
+            <View style={{ flexShrink: 1, gap: space.xxs }}>
+              <AppText variant="label" tone="dangerInk">
+                {K.overdueTitle(daysBetween(overdue.dueDate, today))}
+              </AppText>
+              <AppText variant="body" tone="dangerInk" numeric>
+                {K.overdueSince(formatDateNear(overdue.dueDate, year))}
+              </AppText>
+            </View>
+            <AppText variant="stat" tone="dangerInk" numeric>
+              {rub(c.overdueKop)}
+            </AppText>
+          </View>
+          {onAccept && c.remainingKop > 0 ? (
+            <Button title={P.accept.open} icon={icons.Wallet} variant="alert" onPress={onAccept} />
           ) : null}
         </View>
-      }
-      footer={
-        // Когда платить и когда платили (голос владельца 10.11.2026) — двумя строками:
-        // дата слева, сумма справа; следующий не как в месяц — под суммой «в месяц …».
-        // Первой — «Просрочено»: сколько и с какого дня (12.11.2026).
-        <View style={{ gap: space.md }}>
-          {facts.firstOverdue ? (
-            <HeroDue
-              icon={icons.TriangleAlert}
-              label={K.heroOverdue(formatDateNear(facts.firstOverdue.dueDate, year))}
-              value={K.heroOverdueDays(daysBetween(facts.firstOverdue.dueDate, today))}
-              amount={rub(c.overdueKop)}
-              testID="hero-overdue"
-            />
-          ) : null}
-          {facts.next ? (
+      ) : null}
+      <MoneyHero
+        label={K.heroRemaining}
+        kop={BigInt(c.remainingKop)}
+        chip={
+          <AppText variant="body" tone="onMaterialSecondary" numeric>
+            {K.heroPaidOf(dueAll)}
+          </AppText>
+        }
+        // Под суммой — лента месяцев: по части на взнос и платёж, следующий выделен
+        // (12.11.2026, голос владельца) — как у покупателя и в кабинете.
+        sub={
+          totalKop > 0 ? (
+            <View style={{ flex: 1 }}>
+              <MonthRibbon
+                parts={paymentRibbon(c.schedule, down)}
+                accessibilityLabel={[
+                  paidLine,
+                  facts.next ? `${K.heroNext} ${formatDateNear(facts.next.dueDate, year)}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+                delay={300}
+              />
+            </View>
+          ) : undefined
+        }
+        footer={
+          // Когда платить (голос владельца 10.11.2026): дата слева, сумма справа;
+          // не как в месяц — под суммой «в месяц …».
+          facts.next ? (
             <HeroDue
               icon={icons.CalendarClock}
               label={K.heroNext}
@@ -244,17 +270,10 @@ export function ContractHero({ c }: { c: Contract }) {
               }
               testID="hero-next"
             />
-          ) : null}
-          <HeroDue
-            icon={icons.CircleCheck}
-            label={K.heroLast}
-            value={facts.last ? formatDateNear(facts.last.paidOn, year) : K.heroNoPayments}
-            amount={facts.last ? rub(facts.last.amountKop) : null}
-            testID="hero-last"
-          />
-        </View>
-      }
-    />
+          ) : undefined
+        }
+      />
+    </View>
   );
 }
 

@@ -88,7 +88,6 @@ import {
   CalendarClock,
   Check,
   ChevronRight,
-  CircleCheck,
   CreditCard,
   Ellipsis,
   FileCheck,
@@ -102,7 +101,7 @@ import {
 } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { Fact, List, ListRow } from "@/components/ui/list-row";
-import { HeroChip, MoneyHero } from "@/components/ui/money-hero";
+import { HeroAmount, MoneyHero } from "@/components/ui/money-hero";
 import { StatusPill } from "@/components/ui/status-pill";
 import { type TabOption, TabPanel, TabStrip } from "@/components/ui/tabs";
 import { Tag } from "@/components/ui/tag";
@@ -169,6 +168,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const upcoming = nextDueRow(card.schedule);
   // Просрочено — с самого раннего просроченного платежа (статус базы, после льготных дней).
   const firstOverdue = card.schedule.find((r) => r.status === "overdue");
+  const overdue = card.status === "active" && card.overdueKop > 0 ? firstOverdue : undefined;
   const pdf = card.documents.findLast((d) => d.kind === "contract_pdf");
   const inProgress = card.status === "draft" || card.status === "awaiting_signature";
   const reminder = useReminder(card.id);
@@ -249,8 +249,8 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
         />
       </div>
 
-      {/* Кто взял и что (голос владельца 11.11.2026): имя клиента — главное, крупно,
-          со звонком; товар со статусом и датой — под ним; номер — тихо в шапке. */}
+      {/* Кто взял (голос владельца 11.11.2026): имя клиента — главное, крупно, со
+          звонком; номер — тихо в шапке. Товар — ниже героя (макет «А1», 12.11.2026). */}
       <header className="rise flex flex-col gap-md">
         <div className="flex items-center gap-md">
           <Avatar name={name} mark={card.client.mark} size="lg" />
@@ -279,32 +279,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
           ) : null}
           <WhatsAppButton phone={card.client.whatsapp} label={t.today.whatsappLabel(name)} />
         </div>
-        <div className="flex items-center gap-md card rounded-lg p-md">
-          <span className="grid size-product-art shrink-0 place-items-center rounded-md bg-surface-2">
-            <Illustration name={goodsArt(firstItem?.name)} size="sm" className="float" />
-          </span>
-          <div className="flex min-w-0 flex-col items-start gap-xs">
-            <p className="text-body-strong wrap-break-word">
-              {firstItem ? firstItem.name : C.goods}
-              {card.items.length > 1 ? (
-                <span className="block text-small text-mute">
-                  {C.moreGoods(card.items.length - 1)}
-                </span>
-              ) : null}
-            </p>
-            <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs">
-              <StatusPill kind="contract" status={card.status} />
-              {taken ? (
-                <span className="text-small text-mute">
-                  {C.takenOn(formatDateNear(taken, year))}
-                </span>
-              ) : null}
-            </span>
-          </div>
-        </div>
       </header>
-
-      <OtherContracts card={card} />
 
       {card.clientDispute && !card.confirmedByClient ? (
         <FormAlert live={false}>
@@ -318,100 +293,82 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
         </FormAlert>
       ) : null}
 
-      {card.status === "active" && progress ? (
-        // Главное: сколько осталось; просрочка — чипом справа сверху; полоса — части графика.
-        <MoneyHero
+      {/* Долг — своей красной карточкой над героем, с главной кнопкой внутри
+          (макет «А1», выбор владельца 12.11.2026). */}
+      {overdue ? (
+        <OverdueCard
           className="rise [--rise-step:1]"
+          title={C.overdueTitle(daysBetween(overdue.dueDate, businessToday()))}
+          since={C.overdueSince(formatDateNear(overdue.dueDate, year))}
+          kop={BigInt(card.overdueKop)}
+          action={
+            canAccept ? (
+              <Button variant="alert" onClick={() => setAccepting(true)}>
+                <Wallet aria-hidden="true" />
+                {P.accept.openFull}
+              </Button>
+            ) : null
+          }
+        />
+      ) : null}
+
+      {card.status === "active" && progress ? (
+        // Главное: сколько осталось и из скольких; лента — части графика; внизу — следующий.
+        <MoneyHero
+          className="rise [--rise-step:2]"
           label={C.heroRemaining}
           kop={BigInt(card.remainingKop)}
-          {...(card.overdueKop > 0
+          pill={
+            <span className="pt-xs text-body text-material-ink-2 tabular">
+              {C.heroPaidOf(formatRub(BigInt(dueAll)))}
+            </span>
+          }
+          bar={
+            <ScheduleBar
+              parts={paymentRibbon(
+                card.schedule,
+                card.downKop > 0 ? { paidOn: taken ?? "", amountKop: card.downKop } : null,
+              )}
+              label={[
+                `${progress.countText}. ${C.heroPaid(formatRub(BigInt(paidAll)), formatRub(BigInt(dueAll)))}`,
+                upcoming ? `${C.heroNext} ${formatDateNear(upcoming.dueDate, year)}` : null,
+              ]
+                .filter(Boolean)
+                .join(". ")}
+            />
+          }
+          {...(upcoming
             ? {
-                pill: (
-                  <HeroChip
-                    tone="danger"
-                    icon={<TriangleAlert className="size-icon-sm text-danger" aria-hidden="true" />}
-                  >
-                    {C.overduePill(formatRub(BigInt(card.overdueKop)))}
-                  </HeroChip>
+                footer: (
+                  // Когда платить (голос владельца 10.11.2026): дата слева, сумма справа;
+                  // не как в месяц — под суммой «в месяц …» (12.11.2026).
+                  <dl>
+                    <HeroDue
+                      icon={<CalendarClock className="size-icon-md" aria-hidden="true" />}
+                      label={C.heroNext}
+                      value={`${formatDateNear(upcoming.dueDate, year)} · ${C.seqOf(upcomingSeq, card.schedule.length)}`}
+                      amount={formatRub(BigInt(upcoming.openKop))}
+                      note={
+                        monthly !== null && upcoming.openKop !== monthly
+                          ? C.heroNextMonthly(formatRub(BigInt(monthly)))
+                          : null
+                      }
+                    />
+                  </dl>
                 ),
               }
             : {})}
-          sub={
-            <span className="flex flex-col gap-md">
-              <span>
-                {C.heroPaidLead}{" "}
-                <span className="text-body-strong text-material-ink">
-                  {formatRub(BigInt(paidAll))}
-                </span>{" "}
-                {C.heroPaidOf(formatRub(BigInt(dueAll)))}
-              </span>
-              <ScheduleBar
-                parts={paymentRibbon(
-                  card.schedule,
-                  card.downKop > 0 ? { paidOn: taken ?? "", amountKop: card.downKop } : null,
-                )}
-                label={[
-                  `${progress.countText}. ${C.heroPaid(formatRub(BigInt(paidAll)), formatRub(BigInt(dueAll)))}`,
-                  upcoming ? `${C.heroNext} ${formatDateNear(upcoming.dueDate, year)}` : null,
-                ]
-                  .filter(Boolean)
-                  .join(". ")}
-              />
-            </span>
-          }
-          footer={
-            // Когда платить и когда платили (голос владельца 10.11.2026) — строками: дата
-            // слева, сумма справа; следующий не как в месяц — под суммой «в месяц …» (12.11.2026).
-            // Первой — «Просрочено»: сколько и с какого дня (12.11.2026).
-            <dl className="flex flex-col gap-md">
-              {card.overdueKop > 0 && firstOverdue ? (
-                <HeroDue
-                  icon={<TriangleAlert className="size-icon-md" aria-hidden="true" />}
-                  label={C.heroOverdue(formatDateNear(firstOverdue.dueDate, year))}
-                  value={C.heroOverdueDays(daysBetween(firstOverdue.dueDate, businessToday()))}
-                  amount={formatRub(BigInt(card.overdueKop))}
-                  note={null}
-                />
-              ) : null}
-              {upcoming ? (
-                <HeroDue
-                  icon={<CalendarClock className="size-icon-md" aria-hidden="true" />}
-                  label={C.heroNext}
-                  value={`${formatDateNear(upcoming.dueDate, year)} · ${C.seqOf(upcomingSeq, card.schedule.length)}`}
-                  amount={formatRub(BigInt(upcoming.openKop))}
-                  note={
-                    monthly !== null && upcoming.openKop !== monthly
-                      ? C.heroNextMonthly(formatRub(BigInt(monthly)))
-                      : null
-                  }
-                />
-              ) : null}
-              <HeroDue
-                icon={<CircleCheck className="size-icon-md" aria-hidden="true" />}
-                label={C.heroLast}
-                value={
-                  lastPaid
-                    ? lastPaid.kind === "down_payment"
-                      ? C.lastWasDown(formatDateNear(lastPaid.paidOn, year))
-                      : formatDateNear(lastPaid.paidOn, year)
-                    : C.heroNoPayments
-                }
-                amount={lastPaid ? formatRub(BigInt(lastPaid.amountKop)) : null}
-                note={null}
-              />
-            </dl>
-          }
         />
       ) : (
         <PaymentsGlance card={card} lastPaid={lastPaid} />
       )}
 
       {/* Одна главная кнопка — сразу под героем, в потоке: не закреплена внизу (голос владельца 12.11.2026). */}
-      {(canAccept && card.status === "active") ||
+      {(canAccept && card.status === "active" && !overdue) ||
       (inProgress && canCreate) ||
       (canPayoff && PAYOFF_CERTIFICATE.contractStatuses.includes(card.status)) ? (
         <div className="flex flex-col gap-sm sm:flex-row max-sm:[&>*]:w-full">
-          {canAccept && card.status === "active" ? (
+          {canAccept && card.status === "active" && !overdue ? (
             <Button onClick={() => setAccepting(true)}>
               <Wallet aria-hidden="true" />
               {P.accept.openFull}
@@ -441,6 +398,31 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
           ) : null}
         </div>
       ) : null}
+
+      {/* Что взял: товар со статусом и датой. */}
+      <div className="rise flex items-center gap-md card rounded-lg p-md [--rise-step:3]">
+        <span className="grid size-product-art shrink-0 place-items-center rounded-md bg-surface-2">
+          <Illustration name={goodsArt(firstItem?.name)} size="sm" className="float" />
+        </span>
+        <div className="flex min-w-0 flex-col items-start gap-xs">
+          <p className="text-body-strong wrap-break-word">
+            {firstItem ? firstItem.name : C.goods}
+            {card.items.length > 1 ? (
+              <span className="block text-small text-mute">
+                {C.moreGoods(card.items.length - 1)}
+              </span>
+            ) : null}
+          </p>
+          <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs">
+            <StatusPill kind="contract" status={card.status} />
+            {taken ? (
+              <span className="text-small text-mute">{C.takenOn(formatDateNear(taken, year))}</span>
+            ) : null}
+          </span>
+        </div>
+      </div>
+
+      <OtherContracts card={card} />
 
       {/* Отметка просрочки — первой во вкладке «Платежи» (не отодвигает разделы вниз). */}
       {hasSchedule ? null : (
@@ -1381,6 +1363,46 @@ function PaymentsGlance({ card, lastPaid }: { card: ContractCard; lastPaid?: Pay
  * Строка подвала героя (12.11.2026): значок, подпись и дата слева, сумма справа
  * жирно, пометка под ней. Тот же вид в приложениях — HeroDue в packages/ui-native.
  */
+/**
+ * Карточка долга над героем (макет «А1», 12.11.2026): danger-soft, слева «Просрочено
+ * 20 дней» и «с 23 октября», справа сумма; ниже — главная кнопка, если можно принять.
+ */
+function OverdueCard({
+  title,
+  since,
+  kop,
+  action,
+  className,
+}: {
+  title: string;
+  since: string;
+  kop: bigint;
+  action: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section
+      aria-label={title}
+      data-testid="contract-overdue"
+      className={cn(
+        "flex flex-col gap-md rounded-lg bg-danger-soft p-lg text-danger-ink",
+        className,
+      )}
+    >
+      <div className="flex flex-wrap items-end justify-between gap-x-md gap-y-xs">
+        <div className="flex min-w-0 flex-col gap-xxs">
+          <p className="text-label">{title}</p>
+          <p className="text-body tabular">{since}</p>
+        </div>
+        <HeroAmount kop={kop} size="stat" />
+      </div>
+      {action ? (
+        <div className="flex flex-col max-sm:[&>*]:w-full sm:flex-row">{action}</div>
+      ) : null}
+    </section>
+  );
+}
+
 function HeroDue({
   icon,
   label,
