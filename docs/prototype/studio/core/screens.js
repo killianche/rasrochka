@@ -22,6 +22,10 @@ window.STUDIO = {
     { id: "contract", file: "contract.html", name: "Договор", group: "Магазин" },
     // Карточка договора: 3 раскладки на выбор (голос владельца 12.11.2026, «странно выглядит»)
     { id: "contract-a", file: "contract-a.html", name: "Договор А · Сначала просрочка", group: "Договор" },
+    // Выбор владельца — «А»; три доработки на выбор (12.11.2026)
+    { id: "contract-a1", file: "contract-a1.html", name: "Договор А1 · Долг и синий итог", group: "Договор" },
+    { id: "contract-a2", file: "contract-a2.html", name: "Договор А2 · Долг и платежи", group: "Договор" },
+    { id: "contract-a3", file: "contract-a3.html", name: "Договор А3 · Спокойный", group: "Договор" },
     { id: "contract-b", file: "contract-b.html", name: "Договор Б · Лента платежей", group: "Договор" },
     { id: "contract-c", file: "contract-c.html", name: "Договор В · Табло", group: "Договор" },
     { id: "contracts", file: "contracts.html", name: "Рассрочки", group: "Магазин" },

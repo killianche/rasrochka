@@ -677,3 +677,9 @@ body > .title:first-child { padding-top: 58px; }
 .tl .late::before { left: calc(var(--studio-card-pad) - 6px + 13px); }
 .tl .late small, .tl .late .sum { color: var(--color-danger-ink); }
 .tl .fut b, .tl .fut .sum { color: var(--color-mute); font-weight: 500; }
+/* Доработки варианта А (12.11.2026): А1 — долг + синий итог, А2 — долг с действиями и
+ * платежи сразу на экране, А3 — белая карточка долга с красным знаком и голая сумма. */
+.card.alert .round { background: rgba(255,255,255,0.7); box-shadow: none; color: var(--color-danger-ink); }
+.card.alert .btn.sec { background: rgba(255,255,255,0.7); color: var(--color-danger-ink); }
+.badge-bad { width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--color-danger-soft); color: var(--color-danger-ink); display: grid; place-items: center; flex: none; }
+.bare { padding: 6px 4px 0; display: grid; gap: 12px; }
