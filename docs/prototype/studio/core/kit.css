@@ -613,3 +613,8 @@ body > .title:first-child { padding-top: 58px; }
 .dock .row-x .btn { width: auto; flex: 1; }
 .dock .sum { display: grid; font-size: 13px; color: var(--color-mute); }
 .dock .sum b { font-size: 18px; font-weight: 700; color: var(--color-ink); }
+/* Заявка вместо «Оформить» (владелец, 12.11.2026): срок задаёт магазин, связь — WhatsApp и звонок */
+.dock .round.wa { background: #E7F7EE; color: #128C4A; box-shadow: none; width: 54px; height: 54px; }
+.dock .round.call { background: var(--color-brand-soft); color: var(--color-brand-soft-ink); box-shadow: none; width: 54px; height: 54px; }
+.terms { display: flex; gap: 6px; flex-wrap: wrap; }
+.terms .chip { height: 32px; font-size: 13.5px; }
