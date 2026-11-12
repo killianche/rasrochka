@@ -46,6 +46,7 @@ const list = () => ({
     }),
   ],
   unhandled: 1,
+  nextCursor: null,
 });
 
 beforeEach(() => {
@@ -55,6 +56,23 @@ beforeEach(() => {
 });
 
 describe("«Заявки» магазина", () => {
+  it("«Показать ещё» — следующая страница по курсору сервера", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
+    vi.mocked(api.listOrgProductRequests)
+      .mockReturnValueOnce(sdkOk({ ...list(), items: [row()], nextCursor: "c2" }))
+      .mockReturnValueOnce(
+        sdkOk({ ...list(), items: [row({ id: "r3", title: "Пылесос Dyson" })], nextCursor: null }),
+      );
+    const { user } = renderApp("/requests");
+    await user.click(await screen.findByRole("button", { name: R.more }, { timeout: 5000 }));
+    expect(await screen.findByText("Пылесос Dyson")).toBeInTheDocument();
+    expect(api.listOrgProductRequests).toHaveBeenLastCalledWith(
+      expect.objectContaining({ query: { filter: "new", cursor: "c2" } }),
+    );
+    expect(screen.getByText("Холодильник LG GA-B509")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: R.more })).toBeNull();
+  });
+
   it("строки: товар, покупатель и телефон, срок и взнос, комментарий; звонок и WhatsApp; отменённая — пометка", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
     renderApp("/requests");
@@ -108,7 +126,11 @@ describe("«Заявки» магазина", () => {
     );
     // После отметки список перечитан; сервер отдаёт уже обработанную.
     vi.mocked(api.listOrgProductRequests).mockReturnValue(
-      sdkOk({ items: [row({ handledAt: "2026-11-12T12:00:00.000Z" })], unhandled: 0 }),
+      sdkOk({
+        items: [row({ handledAt: "2026-11-12T12:00:00.000Z" })],
+        unhandled: 0,
+        nextCursor: null,
+      }),
     );
     await user.click(screen.getByRole("radio", { name: R.filterAll }));
     await waitFor(() =>
@@ -126,7 +148,9 @@ describe("«Заявки» магазина", () => {
 
   it("наблюдатель видит заявки, но без «Обработана»; новых нет — пустое состояние", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "viewer" })));
-    vi.mocked(api.listOrgProductRequests).mockReturnValue(sdkOk({ items: [], unhandled: 0 }));
+    vi.mocked(api.listOrgProductRequests).mockReturnValue(
+      sdkOk({ items: [], unhandled: 0, nextCursor: null }),
+    );
     vi.mocked(api.getOrgProductRequestsSummary).mockReturnValue(sdkOk({ unhandled: 0 }));
     renderApp("/requests");
     expect(await screen.findByText(R.emptyNewTitle, {}, { timeout: 5000 })).toBeInTheDocument();

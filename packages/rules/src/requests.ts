@@ -25,7 +25,9 @@ export const PRODUCT_REQUESTS = {
   autoArchiveDays: 30,
   /** Свои заявки покупателя — последних столько. */
   buyerListMax: 100,
-  /** Входящие магазина — последних столько (новые сверху). */
-  orgListMax: 200,
+  /** Входящие магазина: страница (новые сверху, дальше — «Показать ещё»). */
+  orgPageSize: 50,
+  /** Больше за раз не отдаём, даже если попросили. */
+  pageMax: 100,
   downKinds: REQUEST_DOWN_KINDS,
 } as const;

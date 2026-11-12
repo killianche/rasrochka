@@ -838,7 +838,9 @@ export const createProductRequestMutation = (options?: Partial<Options<CreatePro
 export const listOrgProductRequestsQueryKey = (options?: Options<ListOrgProductRequestsData>) => createQueryKey('listOrgProductRequests', options);
 
 /**
- * Заявки покупателей с витрины: новые сверху, телефон, удобный срок и взнос
+ * Заявки покупателей с витрины страницами: новые сверху, телефон, удобный срок и взнос
+ *
+ * Страница — limit (по умолчанию PRODUCT_REQUESTS.orgPageSize); следующая — cursor из nextCursor.
  */
 export const listOrgProductRequestsOptions = (options?: Options<ListOrgProductRequestsData>) => queryOptions<ListOrgProductRequestsResponse, ListOrgProductRequestsError, ListOrgProductRequestsResponse, ReturnType<typeof listOrgProductRequestsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -852,6 +854,38 @@ export const listOrgProductRequestsOptions = (options?: Options<ListOrgProductRe
     },
     queryKey: listOrgProductRequestsQueryKey(options)
 });
+
+export const listOrgProductRequestsInfiniteQueryKey = (options?: Options<ListOrgProductRequestsData>): QueryKey<Options<ListOrgProductRequestsData>> => createQueryKey('listOrgProductRequests', options, true);
+
+/**
+ * Заявки покупателей с витрины страницами: новые сверху, телефон, удобный срок и взнос
+ *
+ * Страница — limit (по умолчанию PRODUCT_REQUESTS.orgPageSize); следующая — cursor из nextCursor.
+ */
+export const listOrgProductRequestsInfiniteOptions = (options?: Options<ListOrgProductRequestsData>) => {
+    const opts = infiniteQueryOptions<ListOrgProductRequestsResponse, ListOrgProductRequestsError, InfiniteData<ListOrgProductRequestsResponse>, QueryKey<Options<ListOrgProductRequestsData>>, string | Pick<QueryKey<Options<ListOrgProductRequestsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListOrgProductRequestsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    cursor: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listOrgProductRequests({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listOrgProductRequestsInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
 
 export const getOrgProductRequestsSummaryQueryKey = (options?: Options<GetOrgProductRequestsSummaryData>) => createQueryKey('getOrgProductRequestsSummary', options);
 

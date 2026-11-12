@@ -5,7 +5,7 @@
 //
 //   POST /v1/buyer/requests                 подать заявку (Idempotency-Key)
 //   GET  /v1/buyer/requests                 свои заявки, новые сверху
-//   GET  /v1/org/requests                   входящие магазина (?filter=new|all)
+//   GET  /v1/org/requests                   входящие магазина страницами (?filter=new|all&cursor=)
 //   GET  /v1/org/requests/summary           сколько необработанных (счётчик меню)
 //   PUT  /v1/org/requests/:id/handled       «обработана» / снять отметку
 
@@ -54,15 +54,28 @@ const BUYER_ERRORS: Record<string, () => ApiError> = {
   RSQ01: () => new ApiError(409, "request.already", R.already),
   RSQ02: () => new ApiError(429, "request.too_many", R.tooMany(PRODUCT_REQUESTS.perBuyerDay)),
   RSQ03: () => new ApiError(409, "request.key_other", R.keyOther),
+  RSQ04: () => invalidField("request.term_invalid", R.termInvalid, "body.termMonths"),
+  RSQ06: () => invalidField("request.down_invalid", R.downInvalid, "body.downKop"),
   "42501": () => new ApiError(403, "auth.client_only", t.api.client.only),
   "22023": () => new ApiError(400, "request.invalid", t.api.request.invalid),
 };
 
-const ORG_ERRORS: Record<string, () => ApiError> = {
+/**
+ * Отказы кабинета — своя причина на маршрут: роли нельзя (42501) — по действию
+ * маршрута; статус магазина (база проверяет его сама, если он сменился после
+ * входа) — те же тексты, что у общей проверки прав (http/permissions.ts).
+ */
+const orgErrors = (
+  action: "requests.view" | "requests.handle",
+): Record<string, () => ApiError> => ({
   RS404: () => new ApiError(404, "request.not_found", R.requestNotFound),
-  "42501": () => new ApiError(403, "request.not_allowed", t.domain.deniedBy("requests.handle")),
+  RSQ07: () => new ApiError(403, "org.read_only", t.api.org.readOnlyRejected, { action }),
+  RSQ08: () => new ApiError(403, "org.blocked", t.api.auth.orgBlocked, { action }),
+  RSQ09: () => new ApiError(403, "org.read_only", t.api.org.readOnlySuspended, { action }),
+  RSQ10: () => new ApiError(409, "request.cancelled", R.cancelled),
+  "42501": () => new ApiError(403, "org.role_forbidden", t.domain.deniedBy(action), { action }),
   "22023": () => new ApiError(400, "request.invalid", t.api.request.invalid),
-};
+});
 
 const rethrowWith =
   (map: Record<string, () => ApiError>) =>
@@ -139,21 +152,45 @@ interface DbProduct {
 
 /**
  * Сроки магазина для товара — те же, что чипами в карточке (catalogPlans, как
- * GET /v1/buyer/catalog/:id). Товара нет на витрине или без рассрочки — 404.
+ * GET /v1/buyer/catalog/:id). Товара на витрине нет — пусто: решает база после
+ * поиска заявки по ключу (повтор отвечает и по скрытому товару).
  */
-async function storeTerms(tx: DbTx, productId: string): Promise<Set<number>> {
+async function storeTerms(tx: DbTx, productId: string): Promise<number[]> {
   const { rows } = await tx.execute<{ r: DbProduct | null }>(
     sql`select public.client_catalog_product(${productId}::uuid) as r`,
   );
   const p = rows[0]?.r ?? null;
-  if (p === null || !p.installmentsAllowed) throw productNotFound();
+  if (p === null || !p.installmentsAllowed) return [];
   const price = Number(p.priceKop);
-  return new Set(
-    [
-      ...catalogPlans(p.tariffs, price, p.tariffIds),
-      ...catalogPlans(p.tariffs, price, p.tariffIds, true),
-    ].map((x) => x.termMonths),
-  );
+  return [
+    ...new Set(
+      [
+        ...catalogPlans(p.tariffs, price, p.tariffIds),
+        ...catalogPlans(p.tariffs, price, p.tariffIds, true),
+      ].map((x) => x.termMonths),
+    ),
+  ];
+}
+
+// ------------------------------------------------------------------ курсор входящих
+
+/** Курсор: время заявки из базы как есть (микросекунды) и id; base64url. */
+const encodeCursor = (at: string, id: string) => Buffer.from(`${at}|${id}`).toString("base64url");
+
+const CURSOR_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?([+-]\d{2}:\d{2}|Z)$/;
+
+function decodeCursor(cursor: string): { at: string; id: string } {
+  const [at, id, extra] = Buffer.from(cursor, "base64url").toString("utf8").split("|");
+  if (
+    at === undefined ||
+    id === undefined ||
+    extra !== undefined ||
+    !CURSOR_AT.test(at) ||
+    !UUID.test(id)
+  ) {
+    throw new ApiError(400, "request.invalid", t.api.request.badCursor);
+  }
+  return { at, id };
 }
 
 export const requestRoutes: FastifyPluginAsyncZod<{
@@ -192,16 +229,12 @@ export const requestRoutes: FastifyPluginAsyncZod<{
         }
         return request
           .withRls(async (tx) => {
+            // Сроки магазина — в базу: она сверит срок после поиска заявки по ключу.
             const terms = await storeTerms(tx, body.productId);
-            // Сроки есть — выбрать один из них; сроков нет — срок обсуждают с магазином.
-            const termOk =
-              terms.size === 0 ? body.termMonths === null : terms.has(body.termMonths ?? -1);
-            if (!termOk)
-              throw invalidField("request.term_invalid", R.termInvalid, "body.termMonths");
             const { rows } = await tx.execute<{ r: Json }>(
               sql`select public.client_product_request_create(${body.productId}::uuid, ${key}::uuid,
                     ${phone}, ${body.termMonths}::int, ${body.downKind}, ${body.downKop}::bigint,
-                    ${body.comment}) as r`,
+                    ${body.comment}, ${`{${terms.join(",")}}`}::int[]) as r`,
             );
             const r = rows[0]?.r as Json;
             return { ...toMine(r, urls), replay: r.replay === true };
@@ -239,7 +272,8 @@ export const requestRoutes: FastifyPluginAsyncZod<{
   await app.register(async (scope) => {
     const org = scope.withTypeProvider<ZodTypeProvider>();
     org.addHook("onRequest", authenticate);
-    const rethrow = rethrowWith(ORG_ERRORS);
+    const viewFailed = rethrowWith(orgErrors("requests.view"));
+    const handleFailed = rethrowWith(orgErrors("requests.handle"));
 
     org.get(
       "/org/requests",
@@ -248,22 +282,37 @@ export const requestRoutes: FastifyPluginAsyncZod<{
         schema: {
           operationId: "listOrgProductRequests",
           tags: ["requests"],
-          summary: "Заявки покупателей с витрины: новые сверху, телефон, удобный срок и взнос",
+          summary:
+            "Заявки покупателей с витрины страницами: новые сверху, телефон, удобный срок и взнос",
+          description:
+            "Страница — limit (по умолчанию PRODUCT_REQUESTS.orgPageSize); следующая — cursor из nextCursor.",
           security: BEARER,
           querystring: orgProductRequestsQuerySchema,
           response: { 200: orgProductRequestsSchema, ...errors },
         },
       },
       async (request) => {
+        const { filter, cursor, limit } = request.query;
+        const after = cursor === undefined ? null : decodeCursor(cursor);
         const out = await request
           .withRls(async (tx) => {
             const { rows } = await tx.execute<{ r: { items: Json[]; unhandled: number } }>(
-              sql`select public.org_product_requests(${request.query.filter === "new"}::boolean) as r`,
+              sql`select public.org_product_requests(${filter === "new"}::boolean,
+                    ${after?.at ?? null}::timestamptz, ${after?.id ?? null}::uuid, ${limit}::int) as r`,
             );
             return rows[0]?.r ?? { items: [], unhandled: 0 };
           })
-          .catch(rethrow);
-        return { items: out.items.map(toOrg), unhandled: Number(out.unhandled) };
+          .catch(viewFailed);
+        const page = out.items.slice(0, limit);
+        const last = page[page.length - 1];
+        return {
+          items: page.map(toOrg),
+          unhandled: Number(out.unhandled),
+          nextCursor:
+            out.items.length > limit && last
+              ? encodeCursor(String(last.createdAt), String(last.id))
+              : null,
+        };
       },
     );
 
@@ -287,7 +336,7 @@ export const requestRoutes: FastifyPluginAsyncZod<{
             );
             return Number(rows[0]?.n ?? 0);
           })
-          .catch(rethrow);
+          .catch(viewFailed);
         return { unhandled };
       },
     );
@@ -316,7 +365,7 @@ export const requestRoutes: FastifyPluginAsyncZod<{
             );
             return toOrg(rows[0]?.r as Json);
           })
-          .catch(rethrow),
+          .catch(handleFailed),
     );
   });
 };

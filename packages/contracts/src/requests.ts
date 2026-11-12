@@ -80,14 +80,24 @@ export const orgProductRequestSchema = z.object({
 });
 
 export const orgProductRequestsQuerySchema = z.object({
-  /** new — необработанные и не отменённые; all — все последние. */
+  /** new — необработанные и не отменённые; all — все. */
   filter: z.enum(["new", "all"]).default("new"),
+  /** Курсор следующей страницы из nextCursor прошлого ответа. */
+  cursor: z.string().max(200).optional(),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(PRODUCT_REQUESTS.pageMax)
+    .default(PRODUCT_REQUESTS.orgPageSize),
 });
 
 export const orgProductRequestsSchema = z.object({
   items: z.array(orgProductRequestSchema),
   /** Необработанных (и не отменённых) — счётчик у пункта меню. */
   unhandled: z.int(),
+  /** Есть ещё — курсор следующей страницы («Показать ещё»), иначе null. */
+  nextCursor: z.string().nullable(),
 });
 
 export const orgProductRequestsSummarySchema = z.object({ unhandled: z.int() });

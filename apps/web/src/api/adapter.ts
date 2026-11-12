@@ -1547,11 +1547,20 @@ export type RequestsFilter = "new" | "all";
 /** Ключи «Заявок»: живой поток магазина (0048) перечитывает их сам. */
 export const requestsKey = ["requests"] as const;
 
+/** Входящие страницами (курсор сервера): «Показать ещё» догружает следующую. */
 export function requestsQueryOptions(filter: RequestsFilter) {
-  return queryOptions({
+  return infiniteQueryOptions({
     queryKey: [...requestsKey, "list", filter] as const,
-    queryFn: ({ signal }) =>
-      unwrap(listOrgProductRequests({ query: { filter }, signal, throwOnError: false })),
+    initialPageParam: null as string | null,
+    queryFn: ({ signal, pageParam }) =>
+      unwrap(
+        listOrgProductRequests({
+          query: { filter, ...(pageParam ? { cursor: pageParam } : {}) },
+          signal,
+          throwOnError: false,
+        }),
+      ),
+    getNextPageParam: (last) => last.nextCursor,
   });
 }
 

@@ -3,11 +3,12 @@
 // срок и взнос, комментарий, когда; справа — «Позвонить», WhatsApp и
 // «Обработана». Отметку видит только магазин — покупателю статусов не
 // показываем. Отменённую покупателем (этап 3, D-109) — пометка, без отметки.
-// По умолчанию — необработанные; «Все» — последние PRODUCT_REQUESTS.orgListMax.
+// По умолчанию — необработанные; «Все» — все. Страницами по
+// PRODUCT_REQUESTS.orgPageSize, дальше — «Показать ещё».
 import { formatRub } from "@rasrochka/core";
 import { ACTION_ICON, whatsappUrl } from "@rasrochka/rules";
 import { formatDateTime, formatPhoneE164, t } from "@rasrochka/texts";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useCan } from "@/access/can";
 import {
@@ -47,8 +48,11 @@ function wishText(r: OrgRequest): string {
 export function RequestsPage() {
   const [filter, setFilter] = useState<RequestsFilter>("new");
   const poll = useLivePollMs();
-  const list = useQuery({ ...requestsQueryOptions(filter), refetchInterval: poll });
-  const data = list.data;
+  const list = useInfiniteQuery({ ...requestsQueryOptions(filter), refetchInterval: poll });
+  const first = list.data?.pages[0];
+  const data = first
+    ? { unhandled: first.unhandled, items: list.data?.pages.flatMap((p) => p.items) ?? [] }
+    : undefined;
   return (
     <Page title={t.sections.requests.title}>
       <div className="flex flex-col gap-lg">
@@ -85,6 +89,22 @@ export function RequestsPage() {
             ))}
           </List>
         )}
+        {data && list.isFetchNextPageError ? (
+          <ErrorState
+            error={list.error}
+            onRetry={() => void list.fetchNextPage()}
+            retrying={list.isFetchingNextPage}
+          />
+        ) : data && list.hasNextPage ? (
+          <Button
+            variant="soft"
+            className="self-start"
+            onClick={() => void list.fetchNextPage()}
+            disabled={list.isFetchingNextPage}
+          >
+            {list.isFetchingNextPage ? t.common.loading : R.more}
+          </Button>
+        ) : null}
       </div>
     </Page>
   );

@@ -11822,10 +11822,11 @@
     "/v1/org/requests": {
       "get": {
         "operationId": "listOrgProductRequests",
-        "summary": "Заявки покупателей с витрины: новые сверху, телефон, удобный срок и взнос",
+        "summary": "Заявки покупателей с витрины страницами: новые сверху, телефон, удобный срок и взнос",
         "tags": [
           "requests"
         ],
+        "description": "Страница — limit (по умолчанию PRODUCT_REQUESTS.orgPageSize); следующая — cursor из nextCursor.",
         "parameters": [
           {
             "schema": {
@@ -11838,6 +11839,26 @@
             },
             "in": "query",
             "name": "filter",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "in": "query",
+            "name": "cursor",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "limit",
             "required": false
           }
         ],
@@ -11978,11 +11999,18 @@
                       "type": "integer",
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
                     "items",
-                    "unhandled"
+                    "unhandled",
+                    "nextCursor"
                   ],
                   "additionalProperties": false
                 }

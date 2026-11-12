@@ -10,7 +10,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import type { ReactElement } from "react";
 import { Linking } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const router = { push: vi.fn(), back: vi.fn(), replace: vi.fn(), dismissTo: vi.fn() };
 let params: Record<string, string> = {};
@@ -112,6 +112,14 @@ const request = {
   photoUrl: null,
   store: { id: STORE, name: product.store.name, phone: "+79000001001", whatsapp: "+79000001002" },
 };
+
+// Экраны грузятся заранее: первая загрузка под нагрузкой полного прогона дольше
+// 5 с и съедала бы время первого теста.
+beforeAll(async () => {
+  await import("../app/product/[id]");
+  await import("../app/apply/[id]");
+  await import("../app/requests");
+}, 60_000);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -245,6 +253,37 @@ describe("заявка в магазин", () => {
   });
 });
 
+describe("заявка: взнос и ключ повтора", () => {
+  it("взнос не меньше цены — ошибка у поля, отправить нельзя", async () => {
+    const { default: Apply } = await import("../app/apply/[id]");
+    renderScreen(<Apply />);
+    await screen.findByDisplayValue(/928/);
+    fireEvent.click(screen.getByRole("radio", { name: Q.apply.downPart }));
+    fireEvent.change(screen.getByLabelText(Q.apply.downAmount), { target: { value: "62990" } });
+    expect(screen.getByText(Q.apply.downTooBig)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: Q.apply.send }));
+    expect(sdk.createProductRequest).not.toHaveBeenCalled();
+  });
+
+  it("после отказа сервера правка формы — новый ключ; без правки — тот же", async () => {
+    const { default: Apply } = await import("../app/apply/[id]");
+    sdk.createProductRequest.mockReturnValue(fail(409, "request.already", Q.api.already));
+    renderScreen(<Apply />);
+    await screen.findByDisplayValue(/928/);
+    const keyOf = (i: number) =>
+      sdk.createProductRequest.mock.calls[i]?.[0].headers["idempotency-key"] as string;
+    fireEvent.click(screen.getByRole("button", { name: Q.apply.send }));
+    await screen.findByText(Q.api.already);
+    fireEvent.click(screen.getByRole("button", { name: Q.apply.send }));
+    await waitFor(() => expect(sdk.createProductRequest).toHaveBeenCalledTimes(2));
+    expect(keyOf(1)).toBe(keyOf(0));
+    fireEvent.change(screen.getByLabelText(Q.apply.comment), { target: { value: "Позже" } });
+    fireEvent.click(screen.getByRole("button", { name: Q.apply.send }));
+    await waitFor(() => expect(sdk.createProductRequest).toHaveBeenCalledTimes(3));
+    expect(keyOf(2)).not.toBe(keyOf(0));
+  });
+});
+
 describe("«Мои заявки»", () => {
   it("товар, магазин, дата, срок и взнос; без статуса магазина; WhatsApp и звонок", async () => {
     const { default: Mine } = await import("../app/requests");
@@ -267,7 +306,11 @@ describe("«Мои заявки»", () => {
       })[0] as HTMLElement,
     );
     expect(open).toHaveBeenCalledWith("tel:+79000001001");
-    fireEvent.click(screen.getByRole("link", { name: product.title }));
+    // Подпись строки — все её строки: товар, магазин, дата, срок и взнос.
+    const link = screen.getAllByRole("link")[0] as HTMLElement;
+    expect(link.textContent).toContain(Q.mine.meta(product.store.name, "12 ноября"));
+    expect(link.getAttribute("aria-label")).toBeNull();
+    fireEvent.click(link);
     expect(router.push).toHaveBeenCalledWith("/product/p1");
     open.mockRestore();
   });

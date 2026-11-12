@@ -1244,7 +1244,9 @@ export const zCreateProductRequestResponse = z.object({
 });
 
 export const zListOrgProductRequestsQuery = z.object({
-    filter: z._default(z.optional(z.enum(['new', 'all'])), 'new')
+    filter: z._default(z.optional(z.enum(['new', 'all'])), 'new'),
+    cursor: z.optional(z.string().check(z.maxLength(200))),
+    limit: z._default(z.optional(z.int().check(z.gte(1), z.lte(100))), 50)
 });
 
 /**
@@ -1266,7 +1268,8 @@ export const zListOrgProductRequestsResponse = z.object({
         buyerName: z.nullable(z.string()),
         handledAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)))
     })),
-    unhandled: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    unhandled: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+    nextCursor: z.nullable(z.string())
 });
 
 /**

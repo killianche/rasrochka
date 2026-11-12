@@ -3405,6 +3405,8 @@ export type ListOrgProductRequestsData = {
     path?: never;
     query?: {
         filter?: 'new' | 'all';
+        cursor?: string;
+        limit?: number;
     };
     url: '/v1/org/requests';
 };
@@ -3495,6 +3497,7 @@ export type ListOrgProductRequestsResponses = {
             handledAt: string | null;
         }>;
         unhandled: number;
+        nextCursor: string | null;
     };
 };
 

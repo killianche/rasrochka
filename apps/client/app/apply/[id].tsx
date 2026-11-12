@@ -6,7 +6,7 @@
 // статуса «ждём ответа» нет (D-107). Нижнего меню нет. Ключ повтора — один на
 // экран: обрыв связи после отправки не создаст вторую заявку.
 
-import { ApiFailure } from "@rasrochka/api-client";
+import { ApiFailure, isUnknownOutcome } from "@rasrochka/api-client";
 import { QueryView } from "@rasrochka/app-shell";
 import { PRODUCT_REQUESTS, type RequestDownKind, whatsappUrl } from "@rasrochka/rules";
 import { formatPhoneE164, t } from "@rasrochka/texts";
@@ -28,7 +28,7 @@ import {
 } from "@rasrochka/ui-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useRef, useState } from "react";
 import { Linking, View } from "react-native";
 import {
   type CatalogProduct,
@@ -74,7 +74,20 @@ function kopOf(raw: string): number | null {
 function ApplyForm({ p, onSent }: { p: CatalogProduct; onSent: (r: MyRequest) => void }) {
   const queryClient = useQueryClient();
   const profile = useQuery(profileQuery());
-  const key = useMemo(() => globalThis.crypto.randomUUID(), []);
+  // Ключ повтора — один на тело заявки: обрыв связи и повтор того же — та же
+  // заявка. Сервер ответил окончательно (отказ), а человек правит форму —
+  // это уже другая заявка, ключ новый (иначе сервер ответит «другой ключ»).
+  const [key, setKey] = useState(() => globalThis.crypto.randomUUID());
+  const answered = useRef(false);
+  const touched =
+    <A extends unknown[]>(set: (...args: A) => void) =>
+    (...args: A) => {
+      if (answered.current) {
+        answered.current = false;
+        setKey(globalThis.crypto.randomUUID());
+      }
+      set(...args);
+    };
   const terms = storeTerms(p);
   // По умолчанию — самый долгий срок: платёж в месяц меньше (как «от X» в карточке).
   const [term, setTerm] = useState<number | null>(
@@ -93,7 +106,7 @@ function ApplyForm({ p, onSent }: { p: CatalogProduct; onSent: (r: MyRequest) =>
         productId: p.id,
         termMonths: terms.length > 0 ? term : null,
         downKind: down,
-        downKop: down === "part" ? kopOf(downRub) : null,
+        downKop,
         phone: shownPhone,
         comment: comment.trim() === "" ? null : comment.trim(),
       }),
@@ -101,11 +114,18 @@ function ApplyForm({ p, onSent }: { p: CatalogProduct; onSent: (r: MyRequest) =>
       void queryClient.invalidateQueries({ queryKey: ["me", "requests"] });
       onSent(r);
     },
+    onError: (error) => {
+      if (!isUnknownOutcome(error)) answered.current = true;
+    },
   });
   const failure = send.error;
-  const phoneError =
-    failure instanceof ApiFailure && failure.code === "request.phone_invalid"
-      ? A.phoneInvalid
+  const code = failure instanceof ApiFailure ? failure.code : null;
+  const phoneError = code === "request.phone_invalid" ? A.phoneInvalid : undefined;
+  // Взнос не меньше цены — сразу у поля, до отправки.
+  const downKop = down === "part" ? kopOf(downRub) : null;
+  const downError =
+    (downKop !== null && downKop >= p.priceKop) || code === "request.down_invalid"
+      ? A.downTooBig
       : undefined;
 
   return (
@@ -129,7 +149,7 @@ function ApplyForm({ p, onSent }: { p: CatalogProduct; onSent: (r: MyRequest) =>
             label={A.term}
             items={terms.map((m) => ({ value: String(m), label: A.termChip(m) }))}
             value={String(term)}
-            onChange={(v) => setTerm(Number(v))}
+            onChange={touched((v: string) => setTerm(Number(v)))}
           />
         </View>
       ) : null}
@@ -145,14 +165,15 @@ function ApplyForm({ p, onSent }: { p: CatalogProduct; onSent: (r: MyRequest) =>
             { value: "part", label: A.downPart },
           ]}
           value={down}
-          onChange={(v) => setDown(v as RequestDownKind)}
+          onChange={touched((v: string) => setDown(v as RequestDownKind))}
         />
         {down === "part" ? (
           <Input
             label={A.downAmount}
             hint={A.downAmountHint}
             value={downRub}
-            onChangeText={(v) => setDownRub(v.replace(/\D/g, "").slice(0, 9))}
+            onChangeText={touched((v: string) => setDownRub(v.replace(/\D/g, "").slice(0, 9)))}
+            {...(downError ? { error: downError } : {})}
             keyboardType="number-pad"
           />
         ) : null}
@@ -161,7 +182,7 @@ function ApplyForm({ p, onSent }: { p: CatalogProduct; onSent: (r: MyRequest) =>
       <Input
         label={A.phone}
         value={shownPhone}
-        onChangeText={setPhone}
+        onChangeText={touched(setPhone)}
         keyboardType="phone-pad"
         textContentType="telephoneNumber"
         autoComplete="tel"
@@ -171,7 +192,7 @@ function ApplyForm({ p, onSent }: { p: CatalogProduct; onSent: (r: MyRequest) =>
         label={A.comment}
         placeholder={A.commentPlaceholder}
         value={comment}
-        onChangeText={setComment}
+        onChangeText={touched(setComment)}
         maxLength={PRODUCT_REQUESTS.commentMax}
       />
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.xs }}>
@@ -180,7 +201,7 @@ function ApplyForm({ p, onSent }: { p: CatalogProduct; onSent: (r: MyRequest) =>
           {A.note}
         </AppText>
       </View>
-      {failure && !phoneError ? (
+      {failure && !phoneError && code !== "request.down_invalid" ? (
         <AppText tone="dangerInk" role="alert">
           {failure.message}
         </AppText>
@@ -188,7 +209,7 @@ function ApplyForm({ p, onSent }: { p: CatalogProduct; onSent: (r: MyRequest) =>
       <Button
         title={send.isPending ? A.sending : A.send}
         loading={send.isPending}
-        disabled={shownPhone.trim() === ""}
+        disabled={shownPhone.trim() === "" || downError !== undefined}
         onPress={() => send.mutate()}
       />
     </View>

@@ -16,6 +16,7 @@ export const requests = {
     phoneInvalid: "Нужен мобильный номер России: +7 9XX XXX-XX-XX",
     termInvalid: "Такого срока у магазина нет",
     downInvalid: "Взнос должен быть меньше цены товара",
+    cancelled: "Покупатель отменил заявку — отмечать её не нужно",
     idempotencyRequired: "Нужен заголовок Idempotency-Key (UUID)",
   },
 
@@ -44,6 +45,7 @@ export const requests = {
     downPart: "Внесу часть",
     downAmount: "Сколько готовы внести, ₽",
     downAmountHint: "Можно не указывать",
+    downTooBig: "Взнос должен быть меньше цены товара",
     phone: "Телефон для связи",
     phoneInvalid: "Нужен мобильный номер: +7 9XX XXX-XX-XX",
     comment: "Комментарий, если нужно",
@@ -118,5 +120,6 @@ export const requests = {
     /** Счётчик у пункта меню: «3 новые заявки» для диктора. */
     badge: (n: number) => count(n, "новая заявка", "новые заявки", "новых заявок"),
     handleError: "Не удалось сохранить отметку. Попробуйте ещё раз.",
+    more: "Показать ещё",
   },
 } as const;

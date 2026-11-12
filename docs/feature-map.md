@@ -1294,7 +1294,7 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
 
 - **Правила:** `packages/rules/src/requests.ts` — `PRODUCT_REQUESTS`
   (`perBuyerDay` за скользящие сутки, `commentMax`, `autoArchiveDays` — архив
-  и окно «одна живая заявка на товар», `buyerListMax`, `orgListMax`,
+  и окно «одна живая заявка на товар», `buyerListMax`, `orgPageSize`, `pageMax`,
   `downKinds`); в базе — `app_rule('productRequests.…')` (`sql.ts`). Права —
   `requests.view` (все роли, «read»), `requests.handle` (владелец, продавец,
   кассир; «write») в `permissions.ts`; фразы — `t.domain.actionPhrase`.
@@ -1308,11 +1308,18 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   `org_product_requests_unhandled`, `org_product_request_handle`; страж
   «только функцией», заявка не удаляется. Сигнал в живой поток магазина
   (0048). Удалён аккаунт — номер и комментарий стираются, заявка отменяется
-  (`users_product_requests_erase`). Коды: RS404, RSQ01 (уже у магазина),
-  RSQ02 (много за сутки), RSQ03 (чужой ключ), RSQ05 (мимо функций).
+  (`users_product_requests_erase`). Повтор по ключу ищется первым и сверяет
+  всё тело (номер, срок, взнос, комментарий); срок сверяется с массивом сроков
+  магазина в базе после поиска по ключу. Кабинет — своя проверка
+  `app_product_request_guard` (статус магазина своим кодом, потом роль).
+  Входящие — страницами, курсор (created_at, id). Коды: RS404, RSQ01 (уже у
+  магазина), RSQ02 (много за сутки), RSQ03 (ключ другой заявки), RSQ04 (срок),
+  RSQ05 (мимо функций), RSQ06 (взнос), RSQ07/08/09 (отклонён / заблокирован /
+  приостановлен), RSQ10 (отменённую не отмечают).
 - **API:** `apps/api/src/routes/requests.ts` — `POST /v1/buyer/requests`
-  (Idempotency-Key; срок сверяется со сроками магазина `catalogPlans`, номер —
-  `normalizePhone`), `GET /v1/buyer/requests`, `GET /v1/org/requests?filter=new|all`,
+  (Idempotency-Key; сроки магазина `catalogPlans` уходят в базу, номер —
+  `normalizePhone`; ошибки срока и взноса — у поля), `GET /v1/buyer/requests`,
+  `GET /v1/org/requests?filter=new|all&cursor=&limit=` (`nextCursor`),
   `GET /v1/org/requests/summary`, `PUT /v1/org/requests/:id/handled`.
   Схемы — `packages/contracts/src/requests.ts`; тексты ошибок — `t.requests.api`.
 - **Приложение покупателя:** `apps/client/app/product/[id].tsx` (карточка),
@@ -1324,12 +1331,16 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
 - **Кабинет:** раздел «Заявки» (`/requests`, `apps/web/src/access/sections.ts`,
   значок — `section-glyph.tsx`), экран —
   `apps/web/src/features/requests/requests-page.tsx`, счётчик у пункта меню —
-  `section-badge.tsx`; данные — `apps/web/src/api/adapter.ts`
+  `section-badge.tsx`, «Показать ещё» — следующая страница; данные —
+  `apps/web/src/api/adapter.ts`
   (`requestsQueryOptions`, `requestsSummaryQueryOptions`, `setRequestHandled`);
   живой поток перечитывает ключ `["requests"]` (`live-events.tsx`).
 - **Тесты:** `apps/api/test/requests.test.ts` (ключ повтора, одна живая на
   товар, предел за сутки, сроки магазина, свои/чужие у покупателя и магазина,
-  права ролей, имя только клиента, удаление аккаунта, страж),
+  права ролей, имя только клиента, удаление аккаунта через
+  `client_account_delete`, тот же ключ — другое тело, повтор по скрытому товару,
+  страницы, отказы по статусу магазина, вызов функции в обход API, параллельный
+  предел, страж),
   матрица изоляции (`route-matrix.ts`, `requestA`), `rls-coverage`
   (`API_CANNOT_READ`); `apps/client/test/requests.test.tsx`;
   `apps/web/src/features/requests/requests-flow.test.tsx`.

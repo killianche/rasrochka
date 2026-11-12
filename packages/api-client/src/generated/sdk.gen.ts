@@ -680,7 +680,9 @@ export const createProductRequest = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * Заявки покупателей с витрины: новые сверху, телефон, удобный срок и взнос
+ * Заявки покупателей с витрины страницами: новые сверху, телефон, удобный срок и взнос
+ *
+ * Страница — limit (по умолчанию PRODUCT_REQUESTS.orgPageSize); следующая — cursor из nextCursor.
  */
 export const listOrgProductRequests = <ThrowOnError extends boolean = false>(options?: Options<ListOrgProductRequestsData, ThrowOnError>): RequestResult<ListOrgProductRequestsResponses, ListOrgProductRequestsErrors, ThrowOnError> => (options?.client ?? client).get<ListOrgProductRequestsResponses, ListOrgProductRequestsErrors, ThrowOnError>({
     requestValidator: async (data) => await z.object({

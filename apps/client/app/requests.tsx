@@ -69,9 +69,9 @@ function RequestCard({ r }: { r: MyRequest }) {
   const mark = r.cancelledAt ? M.cancelled : r.archived ? M.archived : null;
   return (
     <Card style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+      {/* Подписи нет: диктор читает все строки — товар, магазин, дату, срок, взнос и пометку. */}
       <Pressable
         role="link"
-        aria-label={r.title}
         onPress={() => router.push(`/product/${r.productId}`)}
         style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: space.md }}
       >
