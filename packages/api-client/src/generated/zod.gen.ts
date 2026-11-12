@@ -6070,6 +6070,8 @@ export const zListProductsResponse = z.object({
         })),
         categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
         categoryAuto: z.boolean(),
+        categoryName: z.nullable(z.string()),
+        categoryLocked: z.boolean(),
         archived: z.boolean(),
         photos: z.array(z.object({
             fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6126,6 +6128,8 @@ export const zCreateProductResponse = z.object({
     })),
     categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     categoryAuto: z.boolean(),
+    categoryName: z.nullable(z.string()),
+    categoryLocked: z.boolean(),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6177,6 +6181,8 @@ export const zGetProductResponse = z.object({
     })),
     categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     categoryAuto: z.boolean(),
+    categoryName: z.nullable(z.string()),
+    categoryLocked: z.boolean(),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6235,6 +6241,8 @@ export const zUpdateProductResponse = z.object({
     })),
     categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     categoryAuto: z.boolean(),
+    categoryName: z.nullable(z.string()),
+    categoryLocked: z.boolean(),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6273,6 +6281,8 @@ export const zArchiveProductResponse = z.object({
     })),
     categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     categoryAuto: z.boolean(),
+    categoryName: z.nullable(z.string()),
+    categoryLocked: z.boolean(),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6311,6 +6321,8 @@ export const zRestoreProductResponse = z.object({
     })),
     categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     categoryAuto: z.boolean(),
+    categoryName: z.nullable(z.string()),
+    categoryLocked: z.boolean(),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6404,6 +6416,8 @@ export const zAddProductPhotoResponse = z.object({
     })),
     categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     categoryAuto: z.boolean(),
+    categoryName: z.nullable(z.string()),
+    categoryLocked: z.boolean(),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6443,6 +6457,8 @@ export const zDeleteProductPhotoResponse = z.object({
     })),
     categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     categoryAuto: z.boolean(),
+    categoryName: z.nullable(z.string()),
+    categoryLocked: z.boolean(),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6485,6 +6501,8 @@ export const zOrderProductPhotosResponse = z.object({
     })),
     categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     categoryAuto: z.boolean(),
+    categoryName: z.nullable(z.string()),
+    categoryLocked: z.boolean(),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),

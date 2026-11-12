@@ -21,6 +21,10 @@
 --  6. client_catalog_product — category {id, name, parentId, parentName}
 --     вместо номера раздела.
 --  7. app_catalog_section и параметр p_patterns удалены.
+--  8. categories_guard: слова match — правильное регулярное выражение (иначе
+--     подбор уронил бы запись товаров у всех магазинов), parent_id без циклов.
+--  9. Товар в запрещённой категории HAL-06 (installments_allowed = false)
+--     магазин из неё не выводит — это отметка площадки (products_guard).
 -- =============================================================================
 
 alter table public.products add column category_auto boolean not null default true;
@@ -29,6 +33,47 @@ alter table public.products add column category_auto boolean not null default tr
 update public.products set category_auto = false where category_id is not null;
 --> statement-breakpoint
 alter table public.categories add column match text;
+--> statement-breakpoint
+
+-- Разделы правит площадка (админка, миграции). Неверное выражение в match
+-- уронило бы подбор, а с ним — запись любого товара любого магазина; цикл в
+-- parent_id — обход дерева. Оба — понятный отказ при записи раздела.
+create or replace function public.categories_guard() returns trigger
+language plpgsql
+set search_path = pg_catalog, pg_temp
+as $$
+declare
+  v_cycle boolean;
+begin
+  if new.match is not null then
+    begin
+      perform '' ~ new.match;
+    exception when others then
+      raise exception 'categories: слова раздела «%» — неверное регулярное выражение: %', new.slug, sqlerrm
+        using errcode = '22023';
+    end;
+  end if;
+  if new.parent_id is not null then
+    with recursive up(id) as (
+      select new.parent_id
+      union
+      select c.parent_id from public.categories c join up on c.id = up.id
+       where c.parent_id is not null
+    )
+    select exists (select 1 from up where up.id = new.id) into v_cycle;
+    if v_cycle then
+      raise exception 'categories: раздел «%» не может быть внутри самого себя', new.slug
+        using errcode = '22023';
+    end if;
+  end if;
+  return new;
+end
+$$;
+--> statement-breakpoint
+revoke all on function public.categories_guard() from public;
+--> statement-breakpoint
+create trigger categories_guard before insert or update of match, parent_id on public.categories
+  for each row execute function public.categories_guard();
 --> statement-breakpoint
 
 -- ---------------------------------------------------------------- дерево разделов
@@ -113,12 +158,16 @@ on conflict (slug) do update
 --> statement-breakpoint
 
 -- Лист для товара по названию: первый по sort, чьи слова подошли; нет — null.
+-- Только раздел дерева покупателя: работает, разрешён, родитель — тоже.
 create or replace function public.app_catalog_pick(p_title text) returns int
 language sql stable
 set search_path = pg_catalog, pg_temp
 as $$
   select c.id from public.categories c
    where c.match is not null and c.is_active and c.installments_allowed
+     and (c.parent_id is null
+          or exists (select 1 from public.categories p
+                      where p.id = c.parent_id and p.is_active and p.installments_allowed))
      and not exists (select 1 from public.categories k where k.parent_id = c.id)
      and pg_catalog.lower(p_title collate "pg_c_utf8") ~ c.match
    order by c.sort, c.id
@@ -167,6 +216,8 @@ create trigger products_category_auto before insert or update of title, category
 
 -- Раздел — не то, что покупатель читает в карточке как слова магазина: его
 -- смена не возвращает показанный товар на проверку (0053 — возвращала).
+-- Но запрещённая категория HAL-06 — отметка площадки: магазин из неё товар
+-- не выводит (иначе запрет рассрочки пропал бы без проверки), D-110.
 create or replace function public.products_guard() returns trigger
 language plpgsql
 set search_path = pg_catalog, pg_temp
@@ -184,6 +235,11 @@ begin
   end if;
   new.created_by := old.created_by;
   new.source := old.source;
+  if new.category_id is distinct from old.category_id
+     and exists (select 1 from public.categories k
+                  where k.id = old.category_id and not k.installments_allowed) then
+    raise exception 'products: запрещённую категорию товара меняет только площадка' using errcode = '42501';
+  end if;
   if new.listing_note is distinct from old.listing_note
      or (new.listing is distinct from old.listing and new.listing not in ('off', 'pending')) then
     raise exception 'products: показ на витрине меняет только проверка площадки' using errcode = '42501';
@@ -331,7 +387,8 @@ grant execute on function public.client_catalog(text, int, uuid, bigint, bigint,
 
 -- Счётчики (0053). Разделы — без фильтра раздела, число с учётом потомков:
 -- товар листа считается и в листе, и в его корне. Только разделы дерева
--- покупателя и только с товарами.
+-- покупателя и только с товарами. На витрине магазина (p_org) дерева нет —
+-- разделы не считаем.
 create or replace function public.client_catalog_facets(
   p_query text, p_category int, p_org uuid,
   p_price_from bigint, p_price_to bigint, p_in_stock boolean, p_zero_down boolean,
@@ -367,10 +424,10 @@ begin
                                   p_query, p_category, p_org, p_price_from, p_price_to, p_in_stock,
                                   p_zero_down, p_installment_only))) y
                         order by y.org_id = p_org desc nulls last, y.n desc, y.store_name, y.org_id limit 50) x),
-    'categories', (
+    'categories', case when p_org is not null then '[]'::jsonb else (
       with recursive up(leaf, id) as (
         select c.id, c.id from public.categories c
-        union all
+        union
         select up.leaf, c.parent_id from up join public.categories c on c.id = up.id
          where c.parent_id is not null
       ), per as (
@@ -386,7 +443,7 @@ begin
         from (select up.id, sum(per.n)::bigint as n
                 from per join up on up.leaf = per.category_id
                 join public.categories c on c.id = up.id and c.is_active and c.installments_allowed
-               group by up.id) x));
+               group by up.id) x) end);
 end
 $$;
 --> statement-breakpoint

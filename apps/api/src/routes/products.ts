@@ -70,9 +70,25 @@ const VISIBLE_CATEGORY = sql`c.is_active and c.installments_allowed
   and (c.parent_id is null or exists (select 1 from categories p
         where p.id = c.parent_id and p.is_active and p.installments_allowed))`;
 
-/** Выбрать можно только лист дерева покупателя; иначе — 400 у поля. */
-async function checkCategory(tx: DbTx, id: number | null | undefined): Promise<void> {
-  if (id === null || id === undefined) return;
+const categoryLocked = () =>
+  new ApiError(400, "product.category_locked", t.api.products.categoryLocked, [
+    { field: "body.categoryId", message: t.api.products.categoryLocked },
+  ]);
+
+/**
+ * Выбрать можно только лист дерева покупателя; иначе — 400 у поля. Раздел,
+ * который у товара уже стоит (даже отключённый или запрещённый HAL-06), —
+ * не выбор, а «как было»: форма шлёт его обратно при любой правке.
+ */
+async function checkCategory(
+  tx: DbTx,
+  id: number | null | undefined,
+  current?: { categoryId: number | null; locked: boolean },
+): Promise<void> {
+  if (id === undefined || (current !== undefined && id === current.categoryId)) return;
+  // Запрещённая категория HAL-06 — отметка площадки: магазин её не снимает (D-110).
+  if (current?.locked) throw categoryLocked();
+  if (id === null) return;
   const { rows } = await tx.execute<{ ok: boolean }>(
     sql`select exists (select 1 from categories c
           where c.id = ${id} and ${VISIBLE_CATEGORY}
@@ -95,11 +111,18 @@ function categoryValues(id: number | null | undefined) {
 type ProductRow = typeof products.$inferSelect;
 type PhotoRow = typeof productPhotos.$inferSelect;
 
+interface CategoryInfo {
+  name: string;
+  /** Запрещённая категория HAL-06: раздел меняет только площадка. */
+  locked: boolean;
+}
+
 function toDto(
   row: ProductRow,
   photos: PhotoRow[],
   urls: SignedFileUrls,
   tariffIds: string[] = [],
+  category?: CategoryInfo,
 ): ProductDto {
   return {
     id: row.id,
@@ -114,6 +137,8 @@ function toDto(
     attributes: Array.isArray(row.attributes) ? row.attributes : [],
     categoryId: row.categoryId,
     categoryAuto: row.categoryAuto,
+    categoryName: category?.name ?? null,
+    categoryLocked: category?.locked ?? false,
     archived: row.archivedAt !== null,
     photos: photos
       .filter((p) => p.productId === row.id)
@@ -145,7 +170,30 @@ async function withPhotos(
   const byProduct = new Map<string, string[]>();
   for (const l of links)
     byProduct.set(l.productId, [...(byProduct.get(l.productId) ?? []), l.tariffId]);
-  return rows.map((row) => toDto(row, photos, urls, byProduct.get(row.id) ?? []));
+  // Название раздела — и отключённого: редактор показывает, что стоит сейчас.
+  const categoryIds = [
+    ...new Set(rows.flatMap((r) => (r.categoryId === null ? [] : [r.categoryId]))),
+  ];
+  const categories = new Map<number, CategoryInfo>();
+  if (categoryIds.length > 0) {
+    const { rows: found } = await tx.execute<{ id: number; name: string; locked: boolean }>(
+      sql`select id, name, not installments_allowed as locked from categories
+           where id in (${sql.join(
+             categoryIds.map((id) => sql`${id}`),
+             sql`, `,
+           )})`,
+    );
+    for (const c of found) categories.set(c.id, { name: c.name, locked: c.locked });
+  }
+  return rows.map((row) =>
+    toDto(
+      row,
+      photos,
+      urls,
+      byProduct.get(row.id) ?? [],
+      row.categoryId === null ? undefined : categories.get(row.categoryId),
+    ),
+  );
 }
 
 /** SQLSTATE ошибки PostgreSQL сквозь обёртки Drizzle. */
@@ -316,7 +364,8 @@ export const productRoutes: FastifyPluginAsyncZod<{
             })
             .returning();
           if (row === undefined) throw new Error("товар не записан");
-          return toDto(row, [], urls);
+          const [dto] = await withPhotos(tx, [row], urls);
+          return dto as ProductDto;
         });
       // Артикул присваивала база, а такой же одновременно ввели вручную — номер
       // уже занят: следующая попытка возьмёт следующий номер счётчика.
@@ -404,7 +453,15 @@ export const productRoutes: FastifyPluginAsyncZod<{
       const body = request.body;
       return request
         .withRls(async (tx) => {
-          await checkCategory(tx, body.categoryId);
+          const { rows: now } = await tx.execute<{ categoryId: number | null; locked: boolean }>(
+            sql`select p.category_id as "categoryId",
+                       coalesce((select not k.installments_allowed from categories k
+                                  where k.id = p.category_id), false) as locked
+                  from products p where p.id = ${request.params.id} and p.org_id = ${orgId}`,
+          );
+          const current = now[0];
+          if (current === undefined) throw notFound();
+          await checkCategory(tx, body.categoryId, current);
           const [row] = await tx
             .update(products)
             .set({

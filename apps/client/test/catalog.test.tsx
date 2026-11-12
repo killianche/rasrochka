@@ -182,6 +182,18 @@ describe("«Товары»: витрина", () => {
     fireEvent.click(within(again).getByRole("button", row("Смартфоны")));
     await waitFor(() => expect(lastQuery()).toEqual({ category: 2 }));
     expect(screen.getByRole("button", { name: F.clearChip("Смартфоны") })).toBeTruthy();
+    // Снова открыли — корень выбранного уже раскрыт, выбранный лист отмечен.
+    fireEvent.click(screen.getByRole("button", { name: C.tree.open }));
+    const marked = await screen.findByTestId("catalog-tree");
+    expect(within(marked).getByRole("button", row("Смартфоны")).getAttribute("aria-selected")).toBe(
+      "true",
+    );
+    expect(
+      within(marked)
+        .getByRole("button", { name: C.tree.all("1") })
+        .getAttribute("aria-selected"),
+    ).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: C.tree.close }));
     fireEvent.change(screen.getByLabelText(C.search), { target: { value: " galaxy " } });
     await waitFor(() => expect(lastQuery()).toEqual({ q: "galaxy", category: 2 }), {
       timeout: MARKETPLACE.searchDelayMs + 1_000,
@@ -258,6 +270,25 @@ describe("«Товары»: витрина", () => {
     expect(await screen.findByText(F.notFoundTitle)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: F.resetAll }));
     expect(await screen.findByText(C.emptyTitle)).toBeTruthy();
+  });
+
+  it("каталог: под поиск разделов нет — «пусто» и «Сбросить поиск»", async () => {
+    const { default: Catalog } = await import("../app/(tabs)/catalog");
+    sdk.listCatalog.mockReturnValue(ok({ items: [], nextCursor: null }));
+    sdk.getCatalogFacets.mockImplementation(({ query }: { query: Record<string, unknown> }) =>
+      ok(query.q ? { ...facets, total: 0, categories: [] } : facets),
+    );
+    renderScreen(<Catalog />);
+    fireEvent.change(await screen.findByLabelText(C.search), { target: { value: "нет такого" } });
+    await waitFor(() => expect(lastQuery()).toEqual({ q: "нет такого" }), {
+      timeout: MARKETPLACE.searchDelayMs + 1_000,
+    });
+    fireEvent.click(screen.getByRole("button", { name: C.tree.open }));
+    expect(await screen.findByText(C.tree.emptyTitle)).toBeTruthy();
+    expect(screen.queryByTestId("catalog-tree")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: C.tree.resetSearch }));
+    expect(await screen.findByTestId("catalog-tree")).toBeTruthy();
+    expect(screen.getByLabelText(C.search)).toHaveProperty("value", "");
   });
 
   it("нет сети — «Нет сети» и «Повторить»", async () => {

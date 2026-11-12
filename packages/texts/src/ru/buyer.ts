@@ -187,6 +187,9 @@ export const buyer = {
       /** Для диктора: «Мебель, 930 товаров». */
       rowLabel: (name: string, n: number) =>
         n > 0 ? `${name}, ${count(n, "товар", "товара", "товаров")}` : name,
+      emptyTitle: "Под этот поиск разделов нет",
+      emptyText: "Уберите слово поиска или фильтры — разделы появятся.",
+      resetSearch: "Сбросить поиск",
     },
     /** «от 7 100 ₽/мес» — на карточке и в товаре. */
     fromMonthly: (amount: string) => `от ${amount}/мес`,

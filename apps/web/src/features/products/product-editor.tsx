@@ -474,7 +474,19 @@ function ProductEditor({
             <CategoryField
               value={draft.categoryId}
               items={categories.data ?? []}
+              loading={categories.isPending}
+              failed={categories.isError}
+              onRetry={() => void categories.refetch()}
               picked={product?.categoryAuto ? product.categoryId : null}
+              saved={
+                product && !product.categoryAuto && product.categoryId !== null
+                  ? {
+                      id: product.categoryId,
+                      name: product.categoryName ?? "",
+                      locked: product.categoryLocked,
+                    }
+                  : null
+              }
               error={errors.categoryId}
               onChange={(categoryId) => update({ categoryId })}
             />
@@ -710,45 +722,68 @@ function rootSlug(items: ProductCategory[], id: number | null): string {
 
 /**
  * Раздел витрины: «Подобрать сам» или лист дерева (группы — корни; корень без
- * листьев — сам пункт). Под выбором «сам» — что подобрано сейчас.
+ * листьев — сам пункт). Под выбором «сам» — что подобрано сейчас. Раздел
+ * товара, которого нет в списке (закрыт площадкой), — отдельным выключенным
+ * пунктом; запрещённую категорию HAL-06 меняет только площадка — поле
+ * выключено. Пока список грузится — поле выключено, не загрузился — «Повторить».
  */
 function CategoryField({
   value,
   items,
+  loading,
+  failed,
+  onRetry,
   picked,
+  saved,
   error,
   onChange,
 }: {
   value: number | null;
   items: ProductCategory[];
+  loading: boolean;
+  failed: boolean;
+  onRetry: () => void;
   /** Подобранный базой раздел сохранённого товара. */
   picked: number | null;
+  /** Раздел, выбранный у сохранённого товара. */
+  saved: { id: number; name: string; locked: boolean } | null;
   error: string | undefined;
   onChange: (id: number | null) => void;
 }) {
   const roots = items.filter((c) => c.parentId === null);
   const pickedName = items.find((c) => c.id === picked)?.name;
+  const locked = saved !== null && saved.locked && value === saved.id;
+  const closed =
+    value !== null && !items.some((c) => c.id === value) && saved?.id === value ? saved : null;
+  const hint = locked
+    ? t.products.editor.categoryLocked
+    : value === null
+      ? pickedName
+        ? t.products.editor.categoryNow(pickedName)
+        : t.products.editor.categoryAutoHint
+      : undefined;
   return (
     <Field
       id="category"
       label={t.products.editor.category}
-      error={error}
-      {...(value === null
-        ? {
-            hint: pickedName
-              ? t.products.editor.categoryNow(pickedName)
-              : t.products.editor.categoryAutoHint,
-          }
-        : {})}
+      error={error ?? (failed ? t.products.editor.categoriesFailed : undefined)}
+      {...(hint ? { hint } : {})}
     >
       <Select
         id="product-category"
         value={value === null ? "" : String(value)}
+        disabled={loading || locked}
         onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
         aria-invalid={error ? true : undefined}
         aria-describedby="product-category-message"
       >
         <option value="">{t.products.editor.categoryAuto}</option>
+        {closed ? (
+          <option value={closed.id} disabled>
+            {/* Пока список грузится — просто имя: закрыт ли раздел, ещё не знаем. */}
+            {closed.locked || loading ? closed.name : t.products.editor.categoryClosed(closed.name)}
+          </option>
+        ) : null}
         {roots.map((root) => {
           const leaves = items.filter((c) => c.parentId === root.id);
           return leaves.length === 0 ? (
@@ -766,6 +801,11 @@ function CategoryField({
           );
         })}
       </Select>
+      {failed ? (
+        <Button type="button" variant="ghost" className="w-fit" onClick={onRetry}>
+          {t.common.retry}
+        </Button>
+      ) : null}
     </Field>
   );
 }

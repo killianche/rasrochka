@@ -2,8 +2,11 @@
 // названия, явный выбор магазина держится при смене названия, фильтр корня
 // берёт товары листьев, счётчики по дереву, запрещённые категории HAL-06 в
 // дерево покупателя не попадают, смена раздела не возвращает на проверку.
+import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { App } from "../src/app";
+import { withRlsContext } from "../src/db/rls";
+import { sqlState } from "../src/db/sql-state";
 import { bearer, type CapturedCodes, login, ownerWithStore, startApp } from "./support/business";
 import { contractFlow, TARIFF } from "./support/contract-flow";
 import { createTestDatabase, type TestDatabase } from "./support/database";
@@ -136,6 +139,89 @@ describe("автоподбор раздела по названию", () => {
   });
 });
 
+describe("запрещённый и отключённый раздел у товара", () => {
+  it("HAL-06: правка без смены раздела проходит, уйти из запрещённой категории магазин не может", async () => {
+    const p = await create({ title: "Серьги 585" });
+    await t.adminPool.query("update products set category_id = $2 where id = $1", [
+      p.id,
+      cat["jewelry-gold"],
+    ]);
+    const got = await flow.call(store.orgToken, "GET", `/v1/org/products/${p.id}`);
+    expect(got.json()).toMatchObject({
+      categoryId: cat["jewelry-gold"],
+      categoryAuto: false,
+      categoryLocked: true,
+      categoryName: "Ювелирные изделия из золота",
+    });
+    // Форма шлёт прежний раздел обратно — это не выбор.
+    const same = await replace(p.id, {
+      title: "Серьги 585, пара",
+      categoryId: cat["jewelry-gold"],
+    });
+    expect(same.statusCode, same.body).toBe(200);
+    for (const categoryId of [cat.watches, null]) {
+      const res = await replace(p.id, { title: "Серьги 585, пара", categoryId });
+      expect(res.statusCode, res.body).toBe(400);
+      expect(res.json().error.code).toBe("product.category_locked");
+    }
+    // Мимо API (под ролью API) — отказ базы.
+    await expect(
+      withRlsContext(
+        t.appDb,
+        { surface: "business", userId: store.userId, orgId: store.orgId },
+        (tx) =>
+          tx.execute(sql`update products set category_id = ${cat.watches} where id = ${p.id}`),
+      ),
+    ).rejects.toSatisfy((e: unknown) => sqlState(e) === "42501");
+    const { rows } = await t.adminPool.query("select category_id from products where id = $1", [
+      p.id,
+    ]);
+    expect(rows[0]?.category_id).toBe(cat["jewelry-gold"]);
+  });
+
+  it("отключённый раздел: правка с ним проходит, автоподбор его не выбирает", async () => {
+    const p = await create({ title: "Монитор Samsung 27″" });
+    expect(p.categoryId).toBe(cat.monitors);
+    await t.adminPool.query("update products set category_auto = false where id = $1", [p.id]);
+    await t.adminPool.query("update categories set is_active = false where slug = 'monitors'");
+    try {
+      const got = await flow.call(store.orgToken, "GET", `/v1/org/products/${p.id}`);
+      expect(got.json()).toMatchObject({ categoryId: cat.monitors, categoryName: "Мониторы" });
+      const same = await replace(p.id, { title: "Монитор Samsung 32″", categoryId: cat.monitors });
+      expect(same.statusCode, same.body).toBe(200);
+      // Выбрать отключённый заново нельзя, подобрать — тоже.
+      const fresh = await create({ title: "Монитор LG 24″" });
+      expect(fresh.categoryId).toBeNull();
+      const bad = await replace(fresh.id, { title: "Монитор LG 24″", categoryId: cat.monitors });
+      expect(bad.statusCode).toBe(400);
+      // Отключён корень — листья под ним тоже не подбираются.
+      await t.adminPool.query("update categories set is_active = false where slug = 'computers'");
+      expect((await create({ title: "Ноутбук ASUS VivoBook" })).categoryId).toBeNull();
+    } finally {
+      await t.adminPool.query(
+        "update categories set is_active = true where slug in ('monitors', 'computers')",
+      );
+    }
+  });
+});
+
+describe("разделы правит площадка: защита дерева", () => {
+  it("неверное выражение слов и цикл в дереве — понятный отказ; товары пишутся дальше", async () => {
+    await expect(
+      t.adminPool.query("update categories set match = '(' where slug = 'tablets'"),
+    ).rejects.toMatchObject({ code: "22023", message: expect.stringContaining("tablets") });
+    await expect(
+      t.adminPool.query("update categories set parent_id = $1 where slug = 'phones'", [
+        cat.smartphones,
+      ]),
+    ).rejects.toMatchObject({ code: "22023" });
+    await expect(
+      t.adminPool.query("update categories set parent_id = id where slug = 'other'"),
+    ).rejects.toMatchObject({ code: "22023" });
+    expect((await create({ title: "Планшет Apple iPad 10" })).categoryId).toBe(cat.tablets);
+  });
+});
+
 describe("дерево для кабинета и покупателя", () => {
   it("кабинет: корни и листья по порядку, без запрещённых HAL-06", async () => {
     const res = await flow.call(store.orgToken, "GET", "/v1/categories");
@@ -194,5 +280,9 @@ describe("дерево для кабинета и покупателя", () => {
     // Фильтр раздела счётчикам разделов не мешает — есть из чего выбрать.
     const narrowed = (await buyerGet(`/v1/buyer/catalog/facets?category=${cat.sofas}`)).json();
     expect(narrowed.categories).toEqual(facets.categories);
+    // Витрина магазина дерева не показывает — разделы не считаем.
+    const own = (await buyerGet(`/v1/buyer/catalog/facets?store=${store.orgId}`)).json();
+    expect(own.total).toBeGreaterThan(0);
+    expect(own.categories).toEqual([]);
   });
 });

@@ -155,6 +155,10 @@ export const productSchema = z.object({
   categoryId: z.int().nullable(),
   /** true — раздел подбирает база по названию; false — выбрал магазин. */
   categoryAuto: z.boolean(),
+  /** Название раздела сейчас — и отключённого, которого нет в списке выбора. */
+  categoryName: z.string().nullable(),
+  /** Запрещённая категория HAL-06: раздел меняет только площадка (D-110). */
+  categoryLocked: z.boolean(),
   archived: z.boolean(),
   photos: z.array(productPhotoSchema),
   /** Особые условия, куда выбран товар: у него считаются только они (D-068). */

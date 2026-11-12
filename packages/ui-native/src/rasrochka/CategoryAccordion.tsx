@@ -3,6 +3,8 @@
 // Нажатие раскрывает корень (открыт один — какой, решает экран): первой —
 // «Все товары раздела · N», дальше листья плитками в три колонки с числами.
 // Корень без листьев выбирается сразу. Подписи и числа приходят готовыми.
+// Выбранный раздел (фильтр ленты) — фирменный мягкий фон и aria-selected:
+// у корня — строка и «Все товары раздела», у листа — плитка.
 
 import { radius, size, space } from "@rasrochka/tokens";
 import { View } from "react-native";
@@ -37,6 +39,8 @@ export interface CategoryAccordionProps {
   onToggle: (key: string) => void;
   /** Выбран раздел — корень целиком («Все товары раздела») или лист. */
   onPick: (key: string) => void;
+  /** Раздел, выбранный сейчас фильтром ленты (корень или лист). */
+  selected?: string | null;
   testID?: string;
 }
 
@@ -45,6 +49,7 @@ export function CategoryAccordion({
   open,
   onToggle,
   onPick,
+  selected = null,
   testID,
 }: CategoryAccordionProps) {
   const { colors } = useTheme();
@@ -52,6 +57,7 @@ export function CategoryAccordion({
     <Card variant="list" testID={testID}>
       {roots.map((root, index) => {
         const expanded = root.key === open && root.leaves.length > 0;
+        const rootOn = root.key === selected;
         return (
           <View
             key={root.key}
@@ -62,6 +68,7 @@ export function CategoryAccordion({
             <PressableScale
               role="button"
               aria-label={root.accessibilityLabel}
+              aria-selected={rootOn}
               {...(root.leaves.length > 0 ? { "aria-expanded": expanded } : {})}
               onPress={() => (root.leaves.length > 0 ? onToggle(root.key) : onPick(root.key))}
               faceStyle={() => ({
@@ -80,13 +87,18 @@ export function CategoryAccordion({
                   borderRadius: radius.md,
                   alignItems: "center",
                   justifyContent: "center",
-                  backgroundColor: colors.surface2,
+                  backgroundColor: rootOn ? colors.brandSoft : colors.surface2,
                 }}
               >
-                <Icon icon={root.icon} size={size.iconMedium} />
+                <Icon
+                  icon={root.icon}
+                  size={size.iconMedium}
+                  tone={rootOn ? "brandSoftInk" : "ink"}
+                />
               </View>
               <AppText
-                variant={expanded ? "bodyStrong" : "body"}
+                variant={expanded || rootOn ? "bodyStrong" : "body"}
+                tone={rootOn ? "brandSoftInk" : "ink"}
                 style={{ flex: 1, minWidth: 0 }}
                 numberOfLines={2}
               >
@@ -111,6 +123,7 @@ export function CategoryAccordion({
               <View style={{ gap: space.md, paddingBottom: space.lg, paddingTop: space.xxs }}>
                 <Chip
                   label={root.allLabel}
+                  selected={rootOn}
                   onPress={() => onPick(root.key)}
                   style={{ alignSelf: "flex-start" }}
                 />
@@ -122,38 +135,56 @@ export function CategoryAccordion({
                     marginHorizontal: -space.xxs,
                   }}
                 >
-                  {root.leaves.map((leaf) => (
-                    <View key={leaf.key} style={{ width: "33.333%", paddingHorizontal: space.xxs }}>
-                      <PressableScale
-                        role="button"
-                        aria-label={leaf.accessibilityLabel}
-                        onPress={() => onPick(leaf.key)}
-                        faceStyle={() => ({ alignItems: "center", gap: space.xxs })}
+                  {root.leaves.map((leaf) => {
+                    const on = leaf.key === selected;
+                    return (
+                      <View
+                        key={leaf.key}
+                        style={{ width: "33.333%", paddingHorizontal: space.xxs }}
                       >
-                        <View
-                          aria-hidden
-                          style={{
-                            width: "100%",
-                            aspectRatio: 1,
-                            borderRadius: radius.lg,
-                            alignItems: "center",
-                            justifyContent: "center",
-                            backgroundColor: colors.surface2,
-                          }}
+                        <PressableScale
+                          role="button"
+                          aria-label={leaf.accessibilityLabel}
+                          aria-selected={on}
+                          onPress={() => onPick(leaf.key)}
+                          faceStyle={() => ({ alignItems: "center", gap: space.xxs })}
                         >
-                          <Icon icon={leaf.icon} size={size.sectionGlyph} />
-                        </View>
-                        <AppText variant="caption" align="center" numberOfLines={2}>
-                          {leaf.label}
-                        </AppText>
-                        {leaf.count ? (
-                          <AppText variant="caption" tone="mute" align="center" numeric>
-                            {leaf.count}
+                          <View
+                            aria-hidden
+                            style={{
+                              width: "100%",
+                              aspectRatio: 1,
+                              borderRadius: radius.lg,
+                              alignItems: "center",
+                              justifyContent: "center",
+                              backgroundColor: on ? colors.brandSoft : colors.surface2,
+                              borderWidth: on ? size.selectedEdge : 0,
+                              borderColor: colors.brand,
+                            }}
+                          >
+                            <Icon
+                              icon={leaf.icon}
+                              size={size.sectionGlyph}
+                              tone={on ? "brandSoftInk" : "ink"}
+                            />
+                          </View>
+                          <AppText
+                            variant="caption"
+                            tone={on ? "brandSoftInk" : "ink"}
+                            align="center"
+                            numberOfLines={2}
+                          >
+                            {leaf.label}
                           </AppText>
-                        ) : null}
-                      </PressableScale>
-                    </View>
-                  ))}
+                          {leaf.count ? (
+                            <AppText variant="caption" tone="mute" align="center" numeric>
+                              {leaf.count}
+                            </AppText>
+                          ) : null}
+                        </PressableScale>
+                      </View>
+                    );
+                  })}
                 </View>
               </View>
             ) : null}

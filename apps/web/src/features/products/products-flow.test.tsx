@@ -39,6 +39,8 @@ const product = (over: Record<string, unknown> = {}) => ({
   attributes: [],
   categoryId: 2,
   categoryAuto: true,
+  categoryName: "Смартфоны",
+  categoryLocked: false,
   updatedAt: "2026-11-03T10:00:00.000Z",
   ...over,
 });
@@ -654,6 +656,56 @@ describe("товары", () => {
         expect.objectContaining({ body: expect.objectContaining({ categoryId: 2 }) }),
       ),
     );
+  });
+
+  it("раздел закрыт площадкой — выключенным пунктом и уходит как был", async () => {
+    const closed = product({ categoryId: 77, categoryAuto: false, categoryName: "Часы" });
+    vi.mocked(api.getProduct).mockReturnValue(sdkOk(closed));
+    vi.mocked(api.updateProduct).mockReturnValue(sdkOk(closed));
+    vi.mocked(api.listProducts).mockReturnValue(page([closed]));
+    const { user } = renderApp(`/products/${closed.id}`);
+    const section = await screen.findByLabelText("Раздел на витрине", {}, SLOW);
+    expect(section).toHaveValue("77");
+    await vi.waitFor(() => expect(section).toBeEnabled());
+    expect(within(section).getByRole("option", { name: "Часы (раздел закрыт)" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Сохранить" }));
+    await vi.waitFor(() =>
+      expect(api.updateProduct).toHaveBeenCalledWith(
+        expect.objectContaining({ body: expect.objectContaining({ categoryId: 77 }) }),
+      ),
+    );
+  });
+
+  it("запрещённая категория HAL-06: раздел меняет только площадка", async () => {
+    const gold = product({
+      categoryId: 90,
+      categoryAuto: false,
+      categoryName: "Ювелирные изделия из золота",
+      categoryLocked: true,
+    });
+    vi.mocked(api.getProduct).mockReturnValue(sdkOk(gold));
+    renderApp(`/products/${gold.id}`);
+    const section = await screen.findByLabelText("Раздел на витрине", {}, SLOW);
+    expect(section).toBeDisabled();
+    expect(section).toHaveValue("90");
+    expect(
+      screen.getByText("Раздел поставила площадка — поменять его может только она"),
+    ).toBeInTheDocument();
+  });
+
+  it("список разделов не загрузился — сообщение у поля и «Повторить»", async () => {
+    vi.mocked(api.listProductCategories)
+      .mockReturnValueOnce(sdkOffline())
+      .mockReturnValue(sdkOk({ items: categories }));
+    const { user } = renderApp("/products/new");
+    expect(await screen.findByText("Разделы не загрузились", {}, SLOW)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Повторить" }));
+    const section = screen.getByLabelText("Раздел на витрине");
+    await vi.waitFor(() =>
+      expect(within(section).getByRole("option", { name: "Смартфоны" })).toBeInTheDocument(),
+    );
+    expect(screen.queryByText("Разделы не загрузились")).toBeNull();
+    expect(section).toBeEnabled();
   });
 
   it("кассир открывает карточку только для просмотра", async () => {

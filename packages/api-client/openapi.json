@@ -51736,6 +51736,15 @@
                           "categoryAuto": {
                             "type": "boolean"
                           },
+                          "categoryName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "categoryLocked": {
+                            "type": "boolean"
+                          },
                           "archived": {
                             "type": "boolean"
                           },
@@ -51797,6 +51806,8 @@
                           "attributes",
                           "categoryId",
                           "categoryAuto",
+                          "categoryName",
+                          "categoryLocked",
                           "archived",
                           "photos",
                           "tariffIds",
@@ -52176,6 +52187,15 @@
                     "categoryAuto": {
                       "type": "boolean"
                     },
+                    "categoryName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "categoryLocked": {
+                      "type": "boolean"
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -52237,6 +52257,8 @@
                     "attributes",
                     "categoryId",
                     "categoryAuto",
+                    "categoryName",
+                    "categoryLocked",
                     "archived",
                     "photos",
                     "tariffIds",
@@ -52735,6 +52757,15 @@
                     "categoryAuto": {
                       "type": "boolean"
                     },
+                    "categoryName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "categoryLocked": {
+                      "type": "boolean"
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -52796,6 +52827,8 @@
                     "attributes",
                     "categoryId",
                     "categoryAuto",
+                    "categoryName",
+                    "categoryLocked",
                     "archived",
                     "photos",
                     "tariffIds",
@@ -53172,6 +53205,15 @@
                     "categoryAuto": {
                       "type": "boolean"
                     },
+                    "categoryName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "categoryLocked": {
+                      "type": "boolean"
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -53233,6 +53275,8 @@
                     "attributes",
                     "categoryId",
                     "categoryAuto",
+                    "categoryName",
+                    "categoryLocked",
                     "archived",
                     "photos",
                     "tariffIds",
@@ -53523,6 +53567,15 @@
                     "categoryAuto": {
                       "type": "boolean"
                     },
+                    "categoryName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "categoryLocked": {
+                      "type": "boolean"
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -53584,6 +53637,8 @@
                     "attributes",
                     "categoryId",
                     "categoryAuto",
+                    "categoryName",
+                    "categoryLocked",
                     "archived",
                     "photos",
                     "tariffIds",
@@ -53841,6 +53896,15 @@
                     "categoryAuto": {
                       "type": "boolean"
                     },
+                    "categoryName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "categoryLocked": {
+                      "type": "boolean"
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -53902,6 +53966,8 @@
                     "attributes",
                     "categoryId",
                     "categoryAuto",
+                    "categoryName",
+                    "categoryLocked",
                     "archived",
                     "photos",
                     "tariffIds",
@@ -54548,6 +54614,15 @@
                     "categoryAuto": {
                       "type": "boolean"
                     },
+                    "categoryName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "categoryLocked": {
+                      "type": "boolean"
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -54609,6 +54684,8 @@
                     "attributes",
                     "categoryId",
                     "categoryAuto",
+                    "categoryName",
+                    "categoryLocked",
                     "archived",
                     "photos",
                     "tariffIds",
@@ -54909,6 +54986,15 @@
                     "categoryAuto": {
                       "type": "boolean"
                     },
+                    "categoryName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "categoryLocked": {
+                      "type": "boolean"
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -54970,6 +55056,8 @@
                     "attributes",
                     "categoryId",
                     "categoryAuto",
+                    "categoryName",
+                    "categoryLocked",
                     "archived",
                     "photos",
                     "tariffIds",
@@ -55252,6 +55340,15 @@
                     "categoryAuto": {
                       "type": "boolean"
                     },
+                    "categoryName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "categoryLocked": {
+                      "type": "boolean"
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -55313,6 +55410,8 @@
                     "attributes",
                     "categoryId",
                     "categoryAuto",
+                    "categoryName",
+                    "categoryLocked",
                     "archived",
                     "photos",
                     "tariffIds",

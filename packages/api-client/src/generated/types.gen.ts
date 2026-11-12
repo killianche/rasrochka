@@ -13145,6 +13145,8 @@ export type ListProductsResponses = {
             }>;
             categoryId: number | null;
             categoryAuto: boolean;
+            categoryName: string | null;
+            categoryLocked: boolean;
             archived: boolean;
             photos: Array<{
                 fileId: string;
@@ -13266,6 +13268,8 @@ export type CreateProductResponses = {
         }>;
         categoryId: number | null;
         categoryAuto: boolean;
+        categoryName: string | null;
+        categoryLocked: boolean;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13423,6 +13427,8 @@ export type GetProductResponses = {
         }>;
         categoryId: number | null;
         categoryAuto: boolean;
+        categoryName: string | null;
+        categoryLocked: boolean;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13544,6 +13550,8 @@ export type UpdateProductResponses = {
         }>;
         categoryId: number | null;
         categoryAuto: boolean;
+        categoryName: string | null;
+        categoryLocked: boolean;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13632,6 +13640,8 @@ export type ArchiveProductResponses = {
         }>;
         categoryId: number | null;
         categoryAuto: boolean;
+        categoryName: string | null;
+        categoryLocked: boolean;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13720,6 +13730,8 @@ export type RestoreProductResponses = {
         }>;
         categoryId: number | null;
         categoryAuto: boolean;
+        categoryName: string | null;
+        categoryLocked: boolean;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13914,6 +13926,8 @@ export type AddProductPhotoResponses = {
         }>;
         categoryId: number | null;
         categoryAuto: boolean;
+        categoryName: string | null;
+        categoryLocked: boolean;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -14003,6 +14017,8 @@ export type DeleteProductPhotoResponses = {
         }>;
         categoryId: number | null;
         categoryAuto: boolean;
+        categoryName: string | null;
+        categoryLocked: boolean;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -14093,6 +14109,8 @@ export type OrderProductPhotosResponses = {
         }>;
         categoryId: number | null;
         categoryAuto: boolean;
+        categoryName: string | null;
+        categoryLocked: boolean;
         archived: boolean;
         photos: Array<{
             fileId: string;

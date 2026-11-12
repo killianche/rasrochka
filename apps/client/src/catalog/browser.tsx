@@ -335,7 +335,12 @@ export function useCatalogBrowser({
                 label={C.tree.open}
                 closeLabel={C.tree.close}
                 open={tree}
-                onPress={() => setTree((v) => !v)}
+                onPress={() => {
+                  // Открываем там, где выбран раздел: его корень уже раскрыт.
+                  const on = categories.data?.find((c) => c.id === filter.category);
+                  setRoot(on ? String(on.parentId ?? on.id) : null);
+                  setTree((v) => !v);
+                }}
               />
               {withSearch ? (
                 <SearchField
@@ -353,15 +358,38 @@ export function useCatalogBrowser({
         </View>
         {tree ? (
           <QueryView query={categories}>
-            {(data) => (
-              <CategoryAccordion
-                testID="catalog-tree"
-                roots={categoryRoots(data, facets.data, filter.category)}
-                open={root}
-                onToggle={(key) => setRoot((open) => (open === key ? null : key))}
-                onPick={pick}
-              />
-            )}
+            {(data) => {
+              const roots = categoryRoots(data, facets.data, filter.category);
+              if (roots.length === 0) {
+                // Под поиск и фильтры товаров нет ни в одном разделе.
+                return filtered ? (
+                  <EmptyState
+                    icon={icons.LayoutGrid}
+                    art="inbox"
+                    title={C.tree.emptyTitle}
+                    message={C.tree.emptyText}
+                    action={{ title: C.tree.resetSearch, onPress: reset }}
+                  />
+                ) : (
+                  <EmptyState
+                    icon={icons.Store}
+                    art="bags"
+                    title={C.emptyTitle}
+                    message={C.emptyText}
+                  />
+                );
+              }
+              return (
+                <CategoryAccordion
+                  testID="catalog-tree"
+                  roots={roots}
+                  open={root}
+                  selected={filter.category === undefined ? null : String(filter.category)}
+                  onToggle={(key) => setRoot((open) => (open === key ? null : key))}
+                  onPick={pick}
+                />
+              );
+            }}
           </QueryView>
         ) : (
           feedView

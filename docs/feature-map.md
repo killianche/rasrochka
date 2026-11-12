@@ -1229,15 +1229,22 @@
   раздела), `client_catalog_categories` (дерево покупателя без HAL-06),
   `client_catalog_product` (`category`), `client_catalog_store`. Догрузка
   раздела всем товарам без раздела. Запрещённые HAL-06 — корни без детей,
-  `installments_allowed = false`, в дерево покупателя не попадают.
+  `installments_allowed = false`, в дерево покупателя не попадают; из такой
+  категории магазин товар не выводит (`products_guard`, 42501). Подбор берёт
+  только раздел дерева покупателя (работает, разрешён, родитель тоже).
+  `categories_guard` — `match` проверяется как регулярное выражение, цикл в
+  `parent_id` — отказ (22023). На витрине магазина (`p_org`) facets разделы не
+  считают.
 - **API:** `GET /v1/buyer/catalog` и `/facets` — `category` (id, с потомками)
   вместо `section`, в facets — `categories: [{id, count}]`;
   `GET /v1/buyer/catalog/categories` (дерево, `listCatalogCategories`);
   `GET /v1/buyer/catalog/:id` — `category {id, name, parentId, parentName}`.
   Кабинет (`apps/api/src/routes/products.ts`): `categoryId` в создании и замене
   (число — выбор магазина, только лист дерева, иначе 400
-  `product.category_invalid`; `null` — «Подобрать сам»; нет — прежний), в
-  ответе `categoryId` и `categoryAuto`; `GET /v1/categories`
+  `product.category_invalid`; тот же, что стоит, — «как было», даже закрытый;
+  из HAL-06 — 400 `product.category_locked`; `null` — «Подобрать сам»; нет —
+  прежний), в ответе `categoryId`, `categoryAuto`, `categoryName`,
+  `categoryLocked`; `GET /v1/categories`
   (`listProductCategories`, `products.view`). Схемы —
   `packages/contracts/src/catalog.ts`, `products.ts`.
 - **Правила и тексты:** `MARKETPLACE.categoriesCacheMs` (дерево на клиенте
@@ -1248,26 +1255,31 @@
   `t.api.products.categoryInvalid`. Названия разделов — данные базы.
 - **Приложение:** `src/catalog/browser.tsx` — кнопка «Каталог» слева от поиска
   открывает гармошку вместо ленты (один корень открыт, «Все товары раздела»,
-  листья плитками; разделы без товаров скрыты), выбор — фильтр `category` и
+  листья плитками; разделы без товаров скрыты; под поиск разделов нет — «пусто»
+  и «Сбросить поиск»; выбранный раздел отмечен, его корень раскрыт), выбор — фильтр `category` и
   чип первым в ряду (нажал — снял); иконки — `categoryIcon` (имя Lucide из
   базы, незнакомое — сетка); `catalogCategoriesQuery` в `src/api/queries.ts`;
   «Похожие» в `app/product/[id].tsx` — по `category.id`. Витрина магазина —
   без каталога.
 - **Веб-кабинет:** `apps/web/src/features/products/product-editor.tsx` —
   поле «Раздел на витрине» (`CategoryField`: «Подобрать сам» и листья группами
-  по корням, под «сам» — «Сейчас: …»), подсказки характеристик по корню;
+  по корням, под «сам» — «Сейчас: …»; закрытый раздел товара — выключенным
+  пунктом; HAL-06 — поле выключено; список грузится — поле выключено, не
+  загрузился — «Повторить»), подсказки характеристик по корню;
   `product-form.ts` (`categoryId` в черновике), `productCategoriesQueryOptions`
   в `src/api/adapter.ts`. В списке товаров раздела нет (лёгкий интерфейс).
 - **Компоненты** (`packages/ui-native`): `CatalogButton`, `CategoryAccordion`
-  (`rasrochka/`), иконки разделов (`AirVent`, `Archive`, `Armchair`,
+  (`rasrochka/`; `selected` — фирменный фон и `aria-selected`), иконки разделов (`AirVent`, `Archive`, `Armchair`,
   `BedDouble`, `Car`, `ChefHat`, `CookingPot`, `Disc3`, `Fan`, `Gamepad2`,
   `Headphones`, `Heater`, `Laptop`, `Microwave`, `Monitor`, `PcCase`,
   `Speaker`, `Tablet`, `WashingMachine`, `Watch`). `SectionTiles` удалён.
 - **Тесты:** `apps/api/test/catalog-tree.test.ts` (автоподбор: диван и «тумба
   под телевизор» — мебель, iPhone — смартфоны; явный выбор держится,
   «Подобрать сам»; только лист — 400; правка в базе — выбор; раздел не
-  возвращает на проверку; дерево кабинета и покупателя без HAL-06; фильтр
-  корня и счётчики по дереву), `apps/api/test/catalog.test.ts` (раздел-дерево,
+  возвращает на проверку; HAL-06 — правка «как было» проходит, уход — 400 и
+  42501; закрытый раздел остаётся и не подбирается; неверное `match` и цикл —
+  отказ; дерево кабинета и покупателя без HAL-06; фильтр корня и счётчики по
+  дереву, у витрины магазина разделов нет), `apps/api/test/catalog.test.ts` (раздел-дерево,
   facets, `category` товара), `apps/client/test/catalog.test.tsx` (гармошка,
   «Все товары раздела», чип, плиток нет), `apps/web/src/features/products/products-flow.test.tsx`
   (выбор раздела в редакторе, «Сейчас: …», подсказки по корню).
