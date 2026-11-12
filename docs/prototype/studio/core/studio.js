@@ -8,7 +8,7 @@
   const root = document.documentElement;
   root.dataset.theme = q.get("t") || "light";
   root.dataset.concept = q.get("c") || "premium";
-  root.dataset.ill = q.get("ill") || "clay";
+  root.dataset.ill = q.get("ill") || "ink";
   document.write(`<link id="concept" rel="stylesheet" href="${base}concepts/${root.dataset.concept}.css">`);
   document.write(`<script src="${base}core/ill.js"><\/script>`);
 

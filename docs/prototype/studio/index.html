@@ -45,12 +45,12 @@
   const { concepts, screens, ills } = window.STUDIO;
   const q = new URLSearchParams(location.search);
   const st = {
-    c: q.get("c") || "strogiy",
+    c: q.get("c") || "premium",
     t: q.get("t") || "light",
     view: q.get("view") || "all",
     s: q.get("s") || screens[0].id,
     z: q.get("z") || ".75",
-    ill: q.get("ill") || "clay",
+    ill: q.get("ill") || "ink",
   };
   if (q.get("shot")) document.body.classList.add("shot");
   const $ = (s) => document.querySelector(s);
