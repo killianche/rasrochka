@@ -1287,10 +1287,27 @@ async function shiftSchedule(db: pg.Client, contractId: string, days: number) {
     contractId,
     days,
   ]);
-  await db.query("update contracts set first_due_date = first_due_date + $2::int where id = $1", [
-    contractId,
-    days,
-  ]);
+  // Вместе с графиком сдвигаем покупку, подпись и взнос: иначе «Взял сегодня»,
+  // а первый платёж уже месяц как просрочен. Журнал договора (цепочка хэшей) не трогаем.
+  await db.query(
+    `update contracts set first_due_date = first_due_date + $2::int,
+       signed_on = signed_on + $2::int,
+       activated_at = activated_at + make_interval(days => $2::int),
+       created_at = created_at + make_interval(days => $2::int)
+     where id = $1`,
+    [contractId, days],
+  );
+  await db.query(
+    "update contract_signatures set signed_at = signed_at + make_interval(days => $2::int) where contract_id = $1",
+    [contractId, days],
+  );
+  await db.query(
+    `update payments set paid_on = paid_on + $2::int,
+       confirmed_at = confirmed_at + make_interval(days => $2::int),
+       created_at = created_at + make_interval(days => $2::int)
+     where contract_id = $1 and kind = 'down_payment'`,
+    [contractId, days],
+  );
   await db.query("commit");
 }
 
