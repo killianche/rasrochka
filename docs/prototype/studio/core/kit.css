@@ -618,3 +618,33 @@ body > .title:first-child { padding-top: 58px; }
 .dock .round.call { background: var(--color-brand-soft); color: var(--color-brand-soft-ink); box-shadow: none; width: 54px; height: 54px; }
 .terms { display: flex; gap: 6px; flex-wrap: wrap; }
 .terms .chip { height: 32px; font-size: 13.5px; }
+
+/* Действия над заявкой (D-109): «⋯», свайп, нижнее меню, подтверждение, тост с отменой */
+.more-btn { width: 32px; height: 32px; margin: -4px -6px 0 0; border-radius: 50%; display: grid; place-items: center; color: var(--color-mute); flex: none; }
+.swipe { position: relative; border-radius: var(--studio-card-radius); overflow: hidden; background: #6B7785; }
+.swipe > .card { transform: translateX(-104px); box-shadow: none; }
+.swipe-acts { position: absolute; top: 0; right: 0; bottom: 0; display: flex; }
+.swipe-acts a, .srow-acts a { width: 104px; display: grid; place-content: center; justify-items: center; gap: 6px; color: #fff; font-size: 13.5px; font-weight: 600; }
+.swipe-acts a { background: #6B7785; }
+.srow { position: relative; overflow: hidden; }
+.srow-acts { position: absolute; top: 0; right: 0; bottom: 0; display: flex; }
+.srow-acts a { width: 84px; }
+.srow-acts a.ok { background: var(--color-brand); }
+.srow-acts a.bad { background: var(--color-danger); }
+.srow > .item { transform: translateX(-168px); background: var(--color-surface); }
+.scrim { position: fixed; inset: 0; background: rgba(10,16,24,0.42); z-index: 30; }
+.sheet { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 31; background: var(--color-surface); border-radius: 28px; padding: 8px 18px 18px; display: flex; flex-direction: column; gap: 4px; }
+.sheet .grab { width: 38px; height: 5px; border-radius: 3px; background: var(--color-hairline); margin: 0 auto 10px; }
+.sheet .s-head { display: flex; gap: 12px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--color-hairline); margin-bottom: 4px; }
+.sheet .s-head img { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; }
+.sheet .s-head b { display: block; font-size: 16px; }
+.sheet .s-head small { color: var(--color-mute); font-size: 13.5px; }
+.s-item { display: flex; gap: 14px; align-items: center; min-height: 62px; }
+.s-item > .s-ic { width: 40px; height: 40px; border-radius: 50%; background: var(--color-surface-2); display: grid; place-items: center; flex: none; }
+.s-item b { display: block; font-size: 16px; font-weight: 600; }
+.s-item small { display: block; color: var(--color-mute); font-size: 13px; margin-top: 2px; }
+.s-item.bad b { color: var(--color-danger-ink); }
+.s-item.bad > .s-ic { background: var(--color-danger-soft); color: var(--color-danger-ink); }
+.btn.danger { background: var(--color-danger); color: #fff; }
+.snack { position: fixed; left: 16px; right: 16px; bottom: 112px; z-index: 20; background: #1B2128; color: #fff; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-size: 15px; box-shadow: 0 12px 30px -12px rgba(0,0,0,0.5); }
+.snack a { margin-left: auto; color: #8CCBF2; font-weight: 650; display: flex; gap: 6px; align-items: center; }
