@@ -29,7 +29,8 @@ export function toCssVariables(theme: ThemeName): string {
   lines.push(`--sheet-depth: ${material.sheetDepth[theme]};`);
   lines.push(`--shadow-card: ${depth.card[theme]};`);
   lines.push(`--shadow-raised: ${depth.raised[theme]};`);
-  lines.push(`--shadow-button: ${depth.button[theme] || "none"};`);
+  // Пустая тень — «0 0 #0000», а не none: none в составном box-shadow Tailwind сбрасывает всё объявление.
+  lines.push(`--shadow-button: ${depth.button[theme] || "0 0 #0000"};`);
   lines.push(`--edge-width: ${edge[theme]}px;`);
   lines.push(`--material-edge-width: ${material.edgeWidth[theme]}px;`);
   // Материал героя — ссылки на палитру темы.

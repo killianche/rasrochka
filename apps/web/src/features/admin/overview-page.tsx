@@ -127,7 +127,7 @@ function Decisions({ data }: { data: AdminOverview }) {
               to={ORGS_PATH}
               search={{ filter: "pending" } as never}
               aria-label={`${O.review}: ${O.pendingRow(data.orgs.pending)}`}
-              className="press-round inline-flex min-h-button items-center gap-sm rounded-full bg-material-ink px-xl text-body-strong text-brand-pressed"
+              className="press-round inline-flex min-h-button items-center gap-sm rounded-full bg-surface px-xl text-body-strong text-brand-pressed"
             >
               {O.review}
               <ChevronRight className="size-icon-md" aria-hidden="true" />

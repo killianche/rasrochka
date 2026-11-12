@@ -6,7 +6,7 @@
 // `variant="tiles"` — плитки с иконкой (способ оплаты: «Наличные», «Перевод»,
 // «Терминал»): по две в ряд, выбранная — brand-soft с краем 2 px brand.
 
-import { radius, size, space } from "@rasrochka/tokens";
+import { edge, radius, size, space } from "@rasrochka/tokens";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import { PressableScale } from "../motion/PressableScale";
 import { useDepth } from "../theme/depth";
@@ -46,7 +46,9 @@ export function SegmentedControl<T extends string>({
   variant = "segments",
   style,
 }: SegmentedControlProps<T>) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
+  // «Тетрадь» (D-104): контур есть у всех вариантов одинаковой толщины — выбор не сдвигает подписи.
+  const drawn = edge[scheme] > 0;
   const raised = useDepth("raised");
   const large = useLargeTextLayout();
   if (variant === "tiles") {
@@ -67,6 +69,8 @@ export function SegmentedControl<T extends string>({
               onPress={() => onChange(item.value)}
               style={{ flexGrow: 1, flexBasis: large ? "100%" : "40%" }}
               faceStyle={(pressed) => [
+                // Тень и контур темы — первыми: свой край выбранного (brand) их перекрывает.
+                selected ? null : raised,
                 {
                   minHeight: size.input + space.xl,
                   padding: space.md,
@@ -74,14 +78,13 @@ export function SegmentedControl<T extends string>({
                   borderRadius: radius.lg,
                   borderCurve: "continuous",
                   borderWidth: size.selectedEdge,
-                  borderColor: selected ? colors.brand : "transparent",
+                  borderColor: selected ? colors.brand : drawn ? colors.line : "transparent",
                   backgroundColor: selected
                     ? colors.brandSoft
                     : pressed
                       ? colors.surfacePressed
                       : colors.surface,
                 },
-                selected ? null : raised,
               ]}
             >
               {item.icon ? (
@@ -131,11 +134,14 @@ export function SegmentedControl<T extends string>({
                   : { flex: 1 }
             }
             faceStyle={(pressed) => [
+              selected ? raised : null,
               {
                 minHeight: size.touch,
                 paddingHorizontal: space.sm,
                 paddingVertical: space.xs,
                 borderRadius: radius.full,
+                borderWidth: edge[scheme],
+                borderColor: selected && drawn ? colors.line : "transparent",
                 flexDirection: "row",
                 gap: space.xs,
                 alignItems: "center",
@@ -146,7 +152,6 @@ export function SegmentedControl<T extends string>({
                     ? colors.surfacePressed
                     : "transparent",
               },
-              selected ? raised : null,
             ]}
           >
             {item.icon ? (

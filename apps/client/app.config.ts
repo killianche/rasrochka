@@ -14,7 +14,8 @@ const config: ExpoConfig = {
   version: "0.0.0",
   orientation: "portrait",
   // Обе темы обязательны (09 §1): система решает, ручной режим — в приложении.
-  userInterfaceStyle: "automatic",
+  // Обе темы светлые (D-104): системные шторки, выбор даты и меню — тоже светлые.
+  userInterfaceStyle: "light",
   ios: {
     bundleIdentifier: "app.rasrochka.client.dev",
     supportsTablet: false,

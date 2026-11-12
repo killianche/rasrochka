@@ -5,7 +5,7 @@
 // hairline, тень raised; активная вкладка — таблетка brand-soft. Подпись не
 // больше 16 pt даже при крупном шрифте — как у системной панели.
 
-import { radius, size, space, typography } from "@rasrochka/tokens";
+import { edge, radius, size, space, typography } from "@rasrochka/tokens";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PressableScale } from "../motion/PressableScale";
@@ -27,7 +27,7 @@ export interface TabBarItem {
 const LABEL_CAP = size.iconSmall / typography.caption.fontSize;
 
 export function TabBar({ items }: { items: readonly TabBarItem[] }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const raised = useDepth("raised");
   const labelScale = Math.min(useTextScale(), LABEL_CAP);
@@ -53,7 +53,8 @@ export function TabBar({ items }: { items: readonly TabBarItem[] }) {
             alignSelf: "center",
           },
           raised,
-          { borderWidth: size.hairline, borderColor: colors.hairline },
+          // Свой волосок — только без контура темы: в «Тетради» край даёт raised (line).
+          edge[scheme] ? null : { borderWidth: size.hairline, borderColor: colors.hairline },
         ]}
       >
         {items.map((item) => (

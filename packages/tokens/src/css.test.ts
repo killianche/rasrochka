@@ -19,7 +19,7 @@ describe("toCssVariables", () => {
 
   it("контур и сдвинутая тень — только в «Тетради»", () => {
     expect(toCssVariables("nebo")).toContain("--edge-width: 0px;");
-    expect(toCssVariables("nebo")).toContain("--shadow-button: none;");
+    expect(toCssVariables("nebo")).toContain("--shadow-button: 0 0 #0000;");
     expect(toCssVariables("tetrad")).toContain("--edge-width: 1.5px;");
     expect(toCssVariables("tetrad")).toContain("--shadow-button: 3px 3px 0px 0px #2B3542;");
     expect(toCssVariables("tetrad")).toContain("--shadow-card: 3px 3px 0px 0px #CFE4F3;");
