@@ -7,7 +7,7 @@ import { space } from "@rasrochka/tokens";
 import type { ReactNode } from "react";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import { AppText } from "../components/AppText";
-import { ProgressLine } from "./ProgressLine";
+import { ProgressLine, type ProgressSegment } from "./ProgressLine";
 
 export interface PaidProgressProps {
   /** Закрытая часть графика: оплачено и списано магазином (без взноса). */
@@ -20,6 +20,8 @@ export interface PaidProgressProps {
   label: ReactNode;
   /** Справа под полосой: «осталось 35 368 ₽». */
   aside?: string;
+  /** Полоса частями — по платежу на часть (герой договора, 12.11.2026). */
+  segments?: readonly ProgressSegment[];
   /** `material` — на героях (материальная карточка). */
   tone?: "brand" | "material";
   /** Задержка заливки, мс: карточки ниже по экрану заливаются позже. */
@@ -35,6 +37,7 @@ export function PaidProgress({
   aside,
   tone = "brand",
   delay = 0,
+  segments,
   style,
 }: PaidProgressProps) {
   const quiet = tone === "material" ? "onMaterialSecondary" : "mute";
@@ -46,6 +49,7 @@ export function PaidProgress({
         downKop={downKop}
         tone={tone}
         delay={delay}
+        {...(segments ? { segments } : {})}
       />
       <View
         style={{

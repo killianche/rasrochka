@@ -13,6 +13,9 @@
 // «Осталось», при просрочке — чип «Просрочка 15 000 ₽», под суммой два факта:
 // «Следующий платёж» и «Последний платёж» (если был платёж по графику) —
 // как в кабинете. 11.11.2026: первый взнос — в «Оплачено» и строкой графика.
+// 12.11.2026 (голос владельца): полоса — частями по платежам; «Платёж в месяц»
+// отдельным фактом, у «Следующего платежа» — дата, сумма — только если к
+// оплате не столько, сколько в месяц, или строка уже частично оплачена.
 // График — строками без легенды кружков; «Позвонить» — одно, в карточке
 // магазина; условия — в «Подробнее».
 
@@ -50,7 +53,7 @@ import { apiBaseUrl } from "@/api/session";
 import { businessToday, day, rub } from "@/format";
 import { GoodsPicture } from "@/ui/goods-picture";
 import { PaymentRow, ScheduleRows } from "@/ui/payment-row";
-import { downPaid, heroFacts } from "@/ui/schedule";
+import { downPaid, heroFacts, paymentSegments } from "@/ui/schedule";
 
 const C = t.buyer.contract;
 const K = t.contracts.card;
@@ -158,6 +161,7 @@ function Contract({ c }: { c: MyContract }) {
               paidKop={BigInt(c.paidKop + c.waivedKop)}
               downKop={BigInt(downKop)}
               totalKop={BigInt(downKop + c.installmentsTotalKop)}
+              segments={paymentSegments(c, downKop)}
               delay={300}
               style={{ flex: 1, marginTop: space.sm }}
               label={
@@ -181,16 +185,26 @@ function Contract({ c }: { c: MyContract }) {
             // Когда платить — сразу под суммой (голос владельца 10.11.2026); когда платили —
             // только если был платёж по графику: взнос уже виден в «Оплачено».
             <HeroFacts>
+              {facts.monthlyKop !== null ? (
+                <HeroFact label={K.heroMonthly} value={rub(facts.monthlyKop)} />
+              ) : null}
               <HeroFact
                 label={K.heroNext}
-                amount={facts.next ? rub(facts.next.openKop) : null}
-                date={facts.next ? formatDateNear(facts.next.dueDate, year) : null}
+                value={facts.next ? formatDateNear(facts.next.dueDate, year) : null}
+                note={
+                  // Строка не такая, как в месяц, или часть уже внесена — сумма видна.
+                  facts.next &&
+                  (facts.next.openKop !== facts.monthlyKop ||
+                    facts.next.rowKop !== facts.monthlyKop)
+                    ? K.heroNextDue(rub(facts.next.openKop))
+                    : null
+                }
               />
               {facts.last ? (
                 <HeroFact
                   label={K.heroLast}
-                  amount={rub(facts.last.amountKop)}
-                  date={formatDateNear(facts.last.paidOn, year)}
+                  value={rub(facts.last.amountKop)}
+                  note={formatDateNear(facts.last.paidOn, year)}
                 />
               ) : null}
             </HeroFacts>

@@ -42,4 +42,30 @@ describe("ProgressLine", () => {
     expect(r.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("9");
     expect(r.queryByTestId("progress-down")).toBeNull();
   });
+
+  it("частями (12.11.2026): по части на платёж, каждая — своей долей", () => {
+    const parts = [
+      { paidKop: 749900n, totalKop: 749900n, down: true },
+      { paidKop: 630000n, totalKop: 1260000n },
+      { paidKop: 0n, totalKop: 1260000n },
+    ];
+    const r = renderWithTheme(
+      <ProgressLine paidKop={630000n} downKop={749900n} totalKop={3269900n} segments={parts} />,
+      { initialReduceMotion: true },
+    );
+    const fills = r.getAllByTestId("progress-segment");
+    expect(fills).toHaveLength(3);
+    expect(fills.map((f) => f.style.width)).toEqual(["100%", "50%", "0%"]);
+    expect(r.queryByTestId("progress-fill")).toBeNull();
+    expect(r.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("42");
+  });
+
+  it("частей больше, чем влезает, — сплошная полоса", () => {
+    const many = Array.from({ length: 25 }, () => ({ paidKop: 0n, totalKop: 100n }));
+    const long = renderWithTheme(<ProgressLine paidKop={0n} totalKop={2500n} segments={many} />, {
+      initialReduceMotion: true,
+    });
+    expect(long.queryByTestId("progress-segment")).toBeNull();
+    expect(long.getByTestId("progress-fill")).toBeTruthy();
+  });
 });

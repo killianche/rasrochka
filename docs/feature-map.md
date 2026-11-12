@@ -1720,6 +1720,15 @@
   `ScheduleRows`), `apps/client/src/ui/schedule.ts` (`scheduleLines`, `rowDue`). Та же
   строка платежа — в договоре (график и принятые платежи), на подтверждении договора и в
   «Графике платежей»; та же полоса `PaidProgress` — на герое договора, там же чип срока.
+- **Герой договора покупателя (12.11.2026, голос владельца):** полоса — частями, по
+  части на платёж (взнос и строки графика; `ProgressLine` проп `segments`, больше
+  24 частей — сплошная; части собирает `paymentSegments` в `apps/client/src/ui/schedule.ts`).
+  Под ней факты (`HeroFact` `value`/`note`, по два в ряд): «Платёж в месяц» —
+  `monthlyKop` (сумма, что чаще в графике; при равенстве — раньшая), «Следующий платёж» —
+  дата, под ней «к оплате …» только если строка или её остаток не равны платежу в месяц,
+  «Последний платёж».
+  Тексты — `t.contracts.card.heroMonthly/heroNextDue`. Тесты — `units.test.tsx`,
+  `screens.test.tsx` «герой», `ProgressLine.test.tsx` «частями».
 - **Правила и тексты:** срок — `dueState` и `BUYER_DUE.soonDays` (3 дня) в
   `packages/rules/src/client.ts` (просрочку по-прежнему решает база); итог месяца —
   `sumKop` в `packages/core/src/money.ts`; слова — `t.buyer.due`, `t.buyer.card`,

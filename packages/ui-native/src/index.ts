@@ -149,7 +149,12 @@ export {
   type ProductCardProps,
   ProductSquare,
 } from "./rasrochka/ProductCard";
-export { ProgressLine, type ProgressLineProps, paidFraction } from "./rasrochka/ProgressLine";
+export {
+  ProgressLine,
+  type ProgressLineProps,
+  type ProgressSegment,
+  paidFraction,
+} from "./rasrochka/ProgressLine";
 export {
   type ScheduleItem,
   ScheduleList,

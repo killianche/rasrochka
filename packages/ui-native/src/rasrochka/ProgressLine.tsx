@@ -3,14 +3,19 @@
 // за 380 мс (после счёта суммы). При уменьшении движения — сразу итог.
 // Первый взнос (D-103) — своя первая часть полосы цветом `down` (на герое —
 // `material.down`), отделена от оплаты по графику щелью.
+// Части (12.11.2026, голос владельца «полосу разбить на количество платежей»):
+// с `segments` полоса — ряд равных частей, по платежу на часть; каждая
+// заливается своей долей, части заливаются по очереди одним движением.
+// Больше SEGMENTS_MAX частей не влезут в ширину — тогда сплошная полоса.
 
 import { rubAccessibilityLabel } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
-import { material, motion, radius, size } from "@rasrochka/tokens";
+import { material, motion, radius, size, space } from "@rasrochka/tokens";
 import { useEffect } from "react";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import Animated, {
   cancelAnimation,
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -34,8 +39,22 @@ export interface ProgressLineProps {
    * (motion.ringDraw), как кольца и полосы героя.
    */
   tone?: "brand" | "material";
+  /** Платежи по одному на часть: взнос (`down`) и строки графика. */
+  segments?: readonly ProgressSegment[];
   style?: StyleProp<ViewStyle>;
 }
+
+export interface ProgressSegment {
+  /** Закрыто по платежу. */
+  paidKop: bigint;
+  /** Сумма платежа. */
+  totalKop: bigint;
+  /** Первый взнос — цветом взноса. */
+  down?: boolean;
+}
+
+/** Сколько частей ещё читается в ширине телефона (24 мес. — две части на 1 см). */
+const SEGMENTS_MAX = 24;
 
 /** Доля оплаченного 0–1 без float в деньгах: отношение считается в bigint. */
 export function paidFraction(paidKop: bigint, totalKop: bigint): number {
@@ -50,6 +69,7 @@ export function ProgressLine({
   downKop = 0n,
   delay = 0,
   tone = "brand",
+  segments,
   style,
 }: ProgressLineProps) {
   const onMaterial = tone === "material";
@@ -79,6 +99,9 @@ export function ProgressLine({
   }, [reduceMotion, fill]);
 
   const animated = useAnimatedStyle(() => ({ transform: [{ scaleX: fill.value }] }), [fill]);
+  const parts =
+    segments && segments.length > 1 && segments.length <= SEGMENTS_MAX ? segments : null;
+  const height = onMaterial ? size.progressBar : size.progress;
 
   return (
     <View
@@ -98,50 +121,116 @@ export function ProgressLine({
       aria-valuemax={100}
       aria-valuenow={Math.round(fraction * 100)}
       style={[
-        {
-          height: onMaterial ? size.progressBar : size.progress,
-          borderRadius: radius.full,
-          backgroundColor: onMaterial ? material.track : colors.hairline,
-          overflow: "hidden",
-        },
+        parts
+          ? { height, flexDirection: "row", gap: space.xxs }
+          : {
+              height,
+              borderRadius: radius.full,
+              backgroundColor: onMaterial ? material.track : colors.hairline,
+              overflow: "hidden",
+            },
         style,
       ]}
     >
+      {parts ? (
+        parts.map((p, i) => (
+          <Segment
+            // biome-ignore lint/suspicious/noArrayIndexKey: части — по порядку графика, не переставляются
+            key={i}
+            index={i}
+            count={parts.length}
+            fraction={paidFraction(p.paidKop, p.totalKop)}
+            color={p.down ? downColor : paidColor}
+            track={onMaterial ? material.track : colors.hairline}
+            fill={fill}
+          />
+        ))
+      ) : (
+        <Animated.View
+          testID="progress-fill"
+          style={[
+            {
+              width: `${fraction * 100}%`,
+              height: "100%",
+              borderRadius: radius.full,
+              // Доля меньше толщины полосы видна точкой, а не исчезает.
+              minWidth: fraction > 0 && onMaterial ? size.progressBar * 2 : 0,
+              // Взнос и оплата — две части; между ними щель, в которую видна дорожка.
+              backgroundColor: split ? "transparent" : downShare >= 1 ? downColor : paidColor,
+              transformOrigin: "left",
+              flexDirection: "row",
+              gap: split ? size.hairline * 2 : 0,
+              overflow: "hidden",
+            },
+            animated,
+          ]}
+        >
+          {split ? (
+            <>
+              <View
+                testID="progress-down"
+                style={{
+                  width: `${downShare * 100}%`,
+                  // Маленький взнос всё равно виден штрихом.
+                  minWidth: size.hairline * 2,
+                  height: "100%",
+                  backgroundColor: downColor,
+                }}
+              />
+              <View style={{ flex: 1, height: "100%", backgroundColor: paidColor }} />
+            </>
+          ) : null}
+        </Animated.View>
+      )}
+    </View>
+  );
+}
+
+/** Часть полосы: дорожка и заливка своей доли; заливается, когда до неё дошла общая волна. */
+function Segment({
+  index,
+  count,
+  fraction,
+  color,
+  track,
+  fill,
+}: {
+  index: number;
+  count: number;
+  fraction: number;
+  color: string;
+  track: string;
+  fill: SharedValue<number>;
+}) {
+  const animated = useAnimatedStyle(
+    () => ({ transform: [{ scaleX: Math.min(Math.max(fill.value * count - index, 0), 1) }] }),
+    [fill, count, index],
+  );
+  return (
+    <View
+      style={{
+        flex: 1,
+        height: "100%",
+        borderRadius: radius.full,
+        backgroundColor: track,
+        overflow: "hidden",
+      }}
+    >
       <Animated.View
-        testID="progress-fill"
+        testID="progress-segment"
         style={[
           {
             width: `${fraction * 100}%`,
+            // Малая доля платежа видна точкой, а не исчезает.
+            minWidth: fraction > 0 ? size.progressBar : 0,
             height: "100%",
             borderRadius: radius.full,
-            // Доля меньше толщины полосы видна точкой, а не исчезает.
-            minWidth: fraction > 0 && onMaterial ? size.progressBar * 2 : 0,
-            // Взнос и оплата — две части; между ними щель, в которую видна дорожка.
-            backgroundColor: split ? "transparent" : downShare >= 1 ? downColor : paidColor,
+            backgroundColor: color,
             transformOrigin: "left",
-            flexDirection: "row",
-            gap: split ? size.hairline * 2 : 0,
-            overflow: "hidden",
           },
           animated,
         ]}
-      >
-        {split ? (
-          <>
-            <View
-              testID="progress-down"
-              style={{
-                width: `${downShare * 100}%`,
-                // Маленький взнос всё равно виден штрихом.
-                minWidth: size.hairline * 2,
-                height: "100%",
-                backgroundColor: downColor,
-              }}
-            />
-            <View style={{ flex: 1, height: "100%", backgroundColor: paidColor }} />
-          </>
-        ) : null}
-      </Animated.View>
+      />
     </View>
   );
 }

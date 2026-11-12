@@ -71,47 +71,53 @@ export function HeroLine({ icon, children }: { icon?: LucideIcon; children: Reac
 
 /**
  * Факт в подвале героя (10.11.2026, голос владельца «когда платил, сколько
- * осталось»): подпись тише, сумма жирно, дата тише. Нет суммы — прочерк.
- * Два факта рядом — `HeroFacts`. Тот же вид на вебе — HeroFact в карточке договора.
+ * осталось»): подпись тише, значение жирно, пометка тише. Нет значения — прочерк.
+ * Факты рядом — `HeroFacts`. Тот же вид на вебе — HeroFact в карточке договора.
+ * 12.11.2026: значение — сумма («Платёж в месяц 12 600 ₽») или дата
+ * («Следующий платёж 12 декабря»), пометка — дата или «к оплате 5 000 ₽».
  */
 export function HeroFact({
   label,
-  amount,
-  date,
+  value,
+  note,
 }: {
   label: string;
-  amount: string | null;
-  date: string | null;
+  value: string | null;
+  note?: string | null;
 }) {
+  // В столбик (крупный шрифт) основа 40 % стала бы высотой — там по содержимому.
+  const large = useLargeTextLayout();
   return (
     <View
       accessible
-      aria-label={[label, amount ?? "", date ?? ""].filter(Boolean).join(", ")}
-      style={{ flex: 1, minWidth: 0, gap: space.xxs / 2 }}
+      aria-label={[label, value ?? "", note ?? ""].filter(Boolean).join(", ")}
+      style={{ flexGrow: 1, flexBasis: large ? "auto" : "40%", minWidth: 0, gap: space.xxs / 2 }}
     >
       <AppText variant="small" tone="onMaterialSecondary">
         {label}
       </AppText>
       <AppText variant="bodyStrong" tone="onMaterial" numeric>
-        {amount ?? "—"}
+        {value ?? "—"}
       </AppText>
-      {date ? (
+      {note ? (
         <AppText variant="small" tone="onMaterialSecondary" numeric>
-          {date}
+          {note}
         </AppText>
       ) : null}
     </View>
   );
 }
 
-/** Два факта рядом; при крупном шрифте — друг под другом. */
+/** Факты по два в ряд (третий — строкой ниже); при крупном шрифте — друг под другом. */
 export function HeroFacts({ children }: { children: ReactNode }) {
   const large = useLargeTextLayout();
   return (
     <View
       style={{
         flexDirection: large ? "column" : "row",
-        gap: large ? space.md : space.lg,
+        flexWrap: "wrap",
+        columnGap: space.lg,
+        rowGap: space.md,
       }}
     >
       {children}

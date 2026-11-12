@@ -203,13 +203,13 @@ export function ContractHero({ c }: { c: Contract }) {
         <HeroFacts>
           <HeroFact
             label={K.heroNext}
-            amount={facts.next ? rub(facts.next.openKop) : null}
-            date={facts.next ? formatDateNear(facts.next.dueDate, year) : null}
+            value={facts.next ? rub(facts.next.openKop) : null}
+            note={facts.next ? formatDateNear(facts.next.dueDate, year) : null}
           />
           <HeroFact
             label={K.heroLast}
-            amount={facts.last ? rub(facts.last.amountKop) : null}
-            date={facts.last ? formatDateNear(facts.last.paidOn, year) : K.heroNoPayments}
+            value={facts.last ? rub(facts.last.amountKop) : null}
+            note={facts.last ? formatDateNear(facts.last.paidOn, year) : K.heroNoPayments}
           />
         </HeroFacts>
       }

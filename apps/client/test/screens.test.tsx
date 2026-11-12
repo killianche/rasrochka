@@ -435,7 +435,7 @@ describe("договор", () => {
     );
   });
 
-  it("герой (10.11.2026): «Осталось» крупно, «Следующий платёж» и «Последний платёж» с суммой и датой", async () => {
+  it("герой (10.11.2026): «Осталось» крупно, «Платёж в месяц», «Следующий платёж» датой, «Последний платёж»", async () => {
     params = { id: "c1" };
     const { default: Contract } = await import("../app/contract/[id]/index");
     sdk.getMyContract.mockReturnValue(
@@ -464,9 +464,13 @@ describe("договор", () => {
     expect(screen.getByText(t.contracts.card.heroLast)).toBeTruthy();
     expect(screen.getByText(t.buyer.home.remaining)).toBeTruthy();
     const text = r.container.textContent?.replace(/\s/g, " ") ?? "";
-    // Следующий — остаток строки графика (7 100 − 2 100), последний — принятый, не отменённый.
-    expect(text).toContain("5 000 ₽");
-    expect(text).toContain("5 декабря 2099 г.");
+    // Следующий — дата и остаток строки графика (7 100 − 2 100): к оплате меньше, чем в месяц
+    // (12.11.2026); последний — принятый, не отменённый.
+    expect(screen.getByText(t.contracts.card.heroMonthly)).toBeTruthy();
+    expect(text).toContain("Платёж в месяц7 100 ₽");
+    expect(text).toContain("5 декабря 2099 г.к оплате 5 000 ₽");
+    // Полоса — частями: по части на строку графика.
+    expect(r.getAllByTestId("progress-segment")).toHaveLength(2);
     expect(text).toContain("5 ноября");
     expect(text).not.toContain(t.contracts.card.heroNoPayments);
     // Легенды кружков нет: ни ленты, ни подписей точек.
