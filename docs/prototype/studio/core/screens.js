@@ -29,6 +29,7 @@ window.STUDIO = {
     { id: "client-offline", file: "client-offline.html", name: "Нет связи", group: "Клиент" },
     // Витрина покупателя: 4 варианта на выбор (12.11.2026)
     // Итог витрины: «А» + поиск «Б», разделы за кнопкой «Каталог» (выбор владельца 12.11.2026)
+    { id: "cat-x-main", file: "cat-x-main.html", name: "Итог · Главная (с платежами)", group: "Витрина" },
     { id: "cat-x-home", file: "cat-x-home.html", name: "Итог · Товары", group: "Витрина" },
     { id: "cat-x-open", file: "cat-x-open.html", name: "Итог · Каталог открыт", group: "Витрина" },
     { id: "cat-x-product", file: "cat-x-product.html", name: "Итог · Товар (без меню)", group: "Витрина" },
