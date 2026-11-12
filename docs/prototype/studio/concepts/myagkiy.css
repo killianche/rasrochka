@@ -1,0 +1,93 @@
+/* Концепт «Мягкий»: тёплый фон, пастельные плитки, крупные скругления,
+ * заголовки и цифры шрифтом Unbounded, меню — плавающая капсула. */
+@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&display=swap");
+
+:root {
+  --studio-font-display: Unbounded, var(--font-sans);
+  --studio-display-weight: 600;
+  --studio-display-tracking: -0.02em;
+  --studio-title-size: 26px;
+  --studio-num-xl: 40px;
+  --studio-num-l: 27px;
+  --studio-num-m: 20px;
+
+  --studio-card-radius: 32px;
+  --radius-hero: 36px;
+  --radius-md: 18px;
+  --studio-card-pad: 18px;
+  --studio-gap: 12px;
+  --studio-btn-height: 56px;
+  --studio-avatar-radius: 16px;
+  --studio-tabbar-inset: 14px;
+  --studio-tabbar-radius: 30px;
+
+  --color-canvas: #F5F1EB;
+  --color-surface: #FFFDF9;
+  --color-surface-2: #EFE9E1;
+  --color-ink: #2A2622;
+  --color-mute: #7A7068;
+  --studio-faint: #A39A91;
+  --color-hairline: #ECE5DC;
+  --color-brand: #2F86C4;
+  --color-brand-soft: #DDEEFA;
+  --color-brand-soft-ink: #1D5E8E;
+  --color-danger-soft: #FBE3DD;
+  --color-danger-ink: #A8402F;
+  --color-warning-soft: #FCEBCF;
+  --color-tabbar: rgba(42,38,34,0.92);
+  --shadow-card: none;
+
+  --material-bg: linear-gradient(160deg, #BFE2FA 0%, #DCEFFC 55%, #F3E6D6 100%);
+  --material-ink: #1E2A33;
+  --material-ink-secondary: rgba(30,42,51,0.65);
+  --material-track: rgba(30,42,51,0.12);
+  --material-fill: #2F86C4;
+  --studio-hero-shadow: none;
+  --studio-chart-2: #F2B66B;
+  --studio-chart-3: #E8836B;
+
+  /* Пастель для плиток по порядку */
+  --studio-tint-1: #DDEEFA;
+  --studio-tint-2: #FBE3DD;
+  --studio-tint-3: #E4F1DF;
+  --studio-tint-4: #F1E6FA;
+}
+:root[data-theme="dark"] {
+  --color-canvas: #1A1714;
+  --color-surface: #24201C;
+  --color-surface-2: #2F2A25;
+  --color-ink: #F3EDE6;
+  --color-mute: #B5AAA0;
+  --studio-faint: #857A70;
+  --color-hairline: rgba(255,240,220,0.08);
+  --color-brand: #6BB8EE;
+  --color-on-brand: #14110E;
+  --color-brand-soft: #1F3445;
+  --color-brand-soft-ink: #9ACFF3;
+  --color-danger-soft: #3D2620;
+  --color-danger-ink: #F2A190;
+  --color-warning-soft: #3A2E1D;
+  --color-tabbar: rgba(47,42,37,0.94);
+  --material-bg: linear-gradient(160deg, #234A66 0%, #2A3540 60%, #3A2F26 100%);
+  --material-ink: #F3EDE6;
+  --material-ink-secondary: rgba(243,237,230,0.7);
+  --material-track: rgba(255,255,255,0.14);
+  --material-fill: #9ACFF3;
+  --studio-tint-1: #1F3445;
+  --studio-tint-2: #3D2620;
+  --studio-tint-3: #233323;
+  --studio-tint-4: #31263D;
+}
+
+/* Плитки — пастельные, без белых карточек */
+.tiles > .card:nth-of-type(4n+1) { background: var(--studio-tint-1); }
+.tiles > .card:nth-of-type(4n+2) { background: var(--studio-tint-2); }
+.tiles > .card:nth-of-type(4n+3) { background: var(--studio-tint-3); }
+.tiles > .card:nth-of-type(4n+4) { background: var(--studio-tint-4); }
+.tiles > .card .prog, .tiles > .card .track, .tiles > .card .ring { --color-surface-2: rgba(0,0,0,0.07); }
+.hero .btn { background: var(--color-ink); color: var(--color-canvas); }
+:root[data-theme="dark"] .hero .btn { background: var(--material-ink); color: #14110E; }
+.tabbar { border-top: 0; height: 68px; padding-bottom: 0; }
+.tabbar a { color: rgba(255,250,240,0.55); }
+.tabbar a.on { color: #FFFFFF; }
+.chip.on { background: var(--color-brand); color: var(--color-on-brand); }

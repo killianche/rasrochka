@@ -84,6 +84,8 @@ pnpm --filter @rasrochka/api db:migrate && pnpm --filter @rasrochka/api dev
 Только на нашем сервере (Caddy), **никогда не на claude.ai** (ни Artifact, ни
 Claude Docs). Макеты экранов: `bash docs/prototype/publish.sh` →
 https://rasrochka.217-177-75-68.sslip.io/ (noindex).
+Дизайн-студия (концепты на всех экранах сразу, потом перенос в код) —
+[`docs/prototype/studio/README.md`](docs/prototype/studio/README.md), https://rasrochka.217-177-75-68.sslip.io/studio/.
 
 ## Код
 
