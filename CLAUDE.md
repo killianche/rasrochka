@@ -83,6 +83,11 @@ pnpm --filter @rasrochka/api db:migrate && pnpm --filter @rasrochka/api dev
 
 Где работает демо, как выкладывать и журнал выкладок — [`DEPLOY.md`](DEPLOY.md).
 
+Скилы агента для этого проекта — `.claude/settings.json` (`skillOverrides`):
+лишние (видео, офисные файлы, браузер на Mac, дубли процессов) выключены,
+чтобы не тратить контекст. Действует, когда Claude запущен в этой папке
+(в боте — `/cd /root/projects/rasrochka`).
+
 Только на нашем сервере (Caddy), **никогда не на claude.ai** (ни Artifact, ни
 Claude Docs). Макеты экранов: `bash docs/prototype/publish.sh` →
 https://rasrochka.217-177-75-68.sslip.io/ (noindex).

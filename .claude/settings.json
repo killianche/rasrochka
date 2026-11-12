@@ -1,0 +1,43 @@
+{
+  "skillOverrides": {
+    "hyperframes": "off",
+    "hyperframes-cli": "off",
+    "hyperframes-registry": "off",
+    "media-use": "off",
+    "dataviz": "off",
+    "claude-api": "off",
+    "schedule": "off",
+    "loop": "off",
+    "keybindings-help": "off",
+    "plugin-authoring": "off",
+    "workflow-authoring": "off",
+    "init": "off",
+    "fewer-permission-prompts": "off",
+    "anthropic-skills:built-in-browser": "off",
+    "anthropic-skills:chrome-browser": "off",
+    "anthropic-skills:computer-use": "off",
+    "anthropic-skills:deep-research": "off",
+    "anthropic-skills:docs": "off",
+    "anthropic-skills:docx": "off",
+    "anthropic-skills:import-memory": "off",
+    "anthropic-skills:morning": "off",
+    "anthropic-skills:pdf": "off",
+    "anthropic-skills:pptx": "off",
+    "anthropic-skills:setup-writing-style": "off",
+    "anthropic-skills:skill-creator": "off",
+    "anthropic-skills:xlsx": "off",
+    "expo-project-structure": "off",
+    "frontend-design": "off",
+    "hallmark": "off",
+    "property-based-testing": "off",
+    "test-driven-development": "off",
+    "verification-before-completion": "off",
+    "writing-plans": "off",
+    "vercel-react-best-practices": "off",
+    "differential-review": "off",
+    "agent-browser": "off"
+  },
+  "enabledPlugins": {
+    "agent-sdk-dev@claude-plugins-official": false
+  }
+}
