@@ -54,9 +54,27 @@ export function rowDue(r: { dueDate: string; status: string }, today: string): D
 }
 
 /**
+ * Первый взнос, принятый магазином при оформлении (голос владельца 11.11.2026:
+ * «первый взнос должен быть показан» — в «Оплачено» героя и первой строкой графика).
+ * Сумма — все принятые взносы, дата — самого раннего; не принят — null.
+ */
+export function downPaid(
+  c: Pick<MyContract, "payments">,
+): { paidOn: string; amountKop: number } | null {
+  const down = c.payments.filter((p) => p.status === "confirmed" && p.kind === "down_payment");
+  if (down.length === 0) return null;
+  return {
+    paidOn: down.reduce((min, p) => (p.paidOn < min ? p.paidOn : min), down[0]?.paidOn ?? ""),
+    amountKop: down.reduce((sum, p) => sum + p.amountKop, 0),
+  };
+}
+
+/**
  * Два факта под «Осталось» (10.11.2026, как в кабинете): ближайший платёж с
  * сегодняшнего дня (просроченное — в чипе «Просрочка») и последний принятый
- * магазином платёж. Остаток строки — та же разница, что в графике выше.
+ * магазином платёж по графику — взнос уже виден в «Оплачено» и первой строкой
+ * графика, второй раз его не повторяем (11.11.2026, «слишком много текста»).
+ * Остаток строки — та же разница, что в графике выше.
  */
 export function heroFacts(
   c: Pick<MyContract, "schedule" | "payments">,
@@ -68,7 +86,7 @@ export function heroFacts(
   const row = c.schedule.find((r) => r.paidKop + r.waivedKop < r.amountKop && r.dueDate >= today);
   let last: MyContract["payments"][number] | null = null;
   for (const p of c.payments) {
-    if (p.status !== "confirmed") continue;
+    if (p.status !== "confirmed" || p.kind === "down_payment") continue;
     if (
       !last ||
       p.paidOn > last.paidOn ||

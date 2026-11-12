@@ -73,11 +73,31 @@ export function PaymentRow({
   );
 }
 
-/** График договора строками платежа (договор, подтверждение, «График платежей»). */
-export function ScheduleRows({ c, today }: { c: Pick<MyContract, "schedule">; today: string }) {
+/**
+ * График договора строками платежа (договор, подтверждение, «График платежей»).
+ * `down` — принятый первый взнос: первой строкой, «Оплачен».
+ */
+export function ScheduleRows({
+  c,
+  today,
+  down,
+}: {
+  c: Pick<MyContract, "schedule">;
+  today: string;
+  down?: { paidOn: string; amountKop: number } | null;
+}) {
   return (
     <Card variant="list">
       <View role="list" aria-label={t.native.schedule.title}>
+        {down ? (
+          <PaymentLine
+            date={down.paidOn}
+            amountKop={BigInt(down.amountKop)}
+            title={t.buyer.downPayment}
+            status={dueStatus("paid")}
+            muted
+          />
+        ) : null}
         {scheduleLines(c, today).map((l, i) => (
           <PaymentLine
             key={l.key}
@@ -87,7 +107,7 @@ export function ScheduleRows({ c, today }: { c: Pick<MyContract, "schedule">; to
             {...(l.subtitle ? { subtitle: l.subtitle } : {})}
             status={dueStatus(l.due)}
             muted={l.due === "paid"}
-            {...(i > 0 ? { separator: true } : {})}
+            {...(i > 0 || down ? { separator: true } : {})}
           />
         ))}
       </View>

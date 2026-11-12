@@ -11,9 +11,10 @@
 // пилюля статуса, номер договора — тихо справа вверху. Герой (голос владельца
 // 10.11.2026 «непонятно, когда последний раз платил, сколько осталось»): крупно
 // «Осталось», при просрочке — чип «Просрочка 15 000 ₽», под суммой два факта:
-// «Следующий платёж» и «Последний платёж» (сумма и дата, иначе «ещё не было») —
-// как в кабинете. График — строками без легенды кружков; «Позвонить» — одно, в
-// карточке магазина; условия — в «Подробнее».
+// «Следующий платёж» и «Последний платёж» (если был платёж по графику) —
+// как в кабинете. 11.11.2026: первый взнос — в «Оплачено» и строкой графика.
+// График — строками без легенды кружков; «Позвонить» — одно, в карточке
+// магазина; условия — в «Подробнее».
 
 import { QueryView } from "@rasrochka/app-shell";
 import { dueState, PAYOFF_CERTIFICATE, whatsappUrl } from "@rasrochka/rules";
@@ -49,7 +50,7 @@ import { apiBaseUrl } from "@/api/session";
 import { businessToday, day, rub } from "@/format";
 import { GoodsPicture } from "@/ui/goods-picture";
 import { PaymentRow, ScheduleRows } from "@/ui/payment-row";
-import { heroFacts } from "@/ui/schedule";
+import { downPaid, heroFacts } from "@/ui/schedule";
 
 const C = t.buyer.contract;
 const K = t.contracts.card;
@@ -92,6 +93,11 @@ function Contract({ c }: { c: MyContract }) {
   const today = businessToday();
   const year = today.slice(0, 4);
   const facts = heroFacts(c, today);
+  // Первый взнос — в «Оплачено» и полосе героя и первой строкой графика (11.11.2026).
+  const down = downPaid(c);
+  const downKop = down?.amountKop ?? 0;
+  // Закрытый договор: последний платёж, а если по графику не платили (всё списано) — взнос.
+  const lastPaid = facts.last ?? down;
   return (
     <View style={{ gap: space.lg, marginTop: space.sm }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.lg }}>
@@ -141,22 +147,24 @@ function Contract({ c }: { c: MyContract }) {
                   ),
                 }
               : {})}
-          // Полоса оплаты — общая с карточкой на «Рассрочках» (PaidProgress): закрытая
-          // часть графика (оплачено и списано магазином); под ней — сколько уже
-          // внесено (списанное платить не нужно — как в кабинете) и сколько платежей осталось.
+          // Полоса оплаты — тот же PaidProgress, что на «Рассрочках», но со взносом: внесённый
+          // взнос и закрытая часть графика (оплачено и списано магазином). Под ней одна
+          // строка «Оплачено 7 499 ₽ из 83 089 ₽» — со взносом, как в кабинете; списанное
+          // платить не нужно — в «из» не входит. Остальное — в графике ниже
+          // (11.11.2026, «слишком много текста»).
           sub={
             <PaidProgress
               tone="material"
-              paidKop={BigInt(c.paidKop) + BigInt(c.waivedKop)}
-              totalKop={BigInt(c.installmentsTotalKop)}
+              paidKop={BigInt(downKop + c.paidKop + c.waivedKop)}
+              totalKop={BigInt(downKop + c.installmentsTotalKop)}
               delay={300}
               style={{ flex: 1, marginTop: space.sm }}
               label={
                 <View style={{ gap: space.xxs / 2, flexShrink: 1 }}>
                   <AppText variant="small" tone="onMaterialSecondary" numeric>
                     {t.native.schedule.paidOf(
-                      rub(c.paidKop),
-                      rub(c.installmentsTotalKop - c.waivedKop),
+                      rub(downKop + c.paidKop),
+                      rub(downKop + c.installmentsTotalKop - c.waivedKop),
                     )}
                   </AppText>
                   {c.waivedKop > 0 ? (
@@ -166,31 +174,31 @@ function Contract({ c }: { c: MyContract }) {
                   ) : null}
                 </View>
               }
-              {...(c.installmentsCount > c.installmentsPaid
-                ? { aside: t.buyer.card.leftCount(c.installmentsCount - c.installmentsPaid) }
-                : {})}
             />
           }
           footer={
-            // Когда платить и когда платили — сразу под суммой (голос владельца 10.11.2026).
+            // Когда платить — сразу под суммой (голос владельца 10.11.2026); когда платили —
+            // только если был платёж по графику: взнос уже виден в «Оплачено».
             <HeroFacts>
               <HeroFact
                 label={K.heroNext}
                 amount={facts.next ? rub(facts.next.openKop) : null}
                 date={facts.next ? formatDateNear(facts.next.dueDate, year) : null}
               />
-              <HeroFact
-                label={K.heroLast}
-                amount={facts.last ? rub(facts.last.amountKop) : null}
-                date={facts.last ? formatDateNear(facts.last.paidOn, year) : K.heroNoPayments}
-              />
+              {facts.last ? (
+                <HeroFact
+                  label={K.heroLast}
+                  amount={rub(facts.last.amountKop)}
+                  date={formatDateNear(facts.last.paidOn, year)}
+                />
+              ) : null}
             </HeroFacts>
           }
         />
       ) : c.status === "cancelled" ? null : (
         <AppText variant="small" tone="mute" numeric style={{ paddingHorizontal: space.xxs }}>
-          {facts.last
-            ? K.lastPaidLine(formatDateNear(facts.last.paidOn, year), rub(facts.last.amountKop))
+          {lastPaid
+            ? K.lastPaidLine(formatDateNear(lastPaid.paidOn, year), rub(lastPaid.amountKop))
             : K.noPaymentsYet}
         </AppText>
       )}
@@ -231,8 +239,11 @@ function Contract({ c }: { c: MyContract }) {
           убрана (владелец не понял её, 10.11.2026) — график строками: дата, сумма, знак. */}
       {c.status === "cancelled" || c.schedule.length === 0 ? null : (
         <View style={{ gap: space.md, marginTop: space.sm }}>
-          <SectionTitle title={t.native.schedule.title} count={c.installmentsCount} />
-          <ScheduleRows c={c} today={today} />
+          <SectionTitle
+            title={t.native.schedule.title}
+            count={c.installmentsCount + (down ? 1 : 0)}
+          />
+          <ScheduleRows c={c} today={today} down={down} />
         </View>
       )}
 

@@ -472,12 +472,40 @@ describe("договор", () => {
     expect(screen.queryByRole("img", { name: /оплачен.*впереди|впереди/i })).toBeNull();
   });
 
-  it("платежей ещё не было — «ещё не было» под «Последний платёж»", async () => {
+  it("первый взнос (11.11.2026): в «Оплачено» героя и первой строкой графика, «Последний платёж» без него не нужен", async () => {
     params = { id: "c1" };
     const { default: Contract } = await import("../app/contract/[id]/index");
-    sdk.getMyContract.mockReturnValue(ok(card));
-    renderScreen(<Contract />);
-    expect(await screen.findByText(t.contracts.card.heroNoPayments)).toBeTruthy();
+    sdk.getMyContract.mockReturnValue(
+      ok({
+        ...card,
+        paidKop: 0,
+        installmentsPaid: 0,
+        remainingKop: 4_246_800,
+        schedule: [{ ...card.schedule[0], paidKop: 0, status: "upcoming", dueDate: "2099-11-05" }],
+        payments: [
+          {
+            ...card.payments[0],
+            id: "down",
+            amountKop: 1_000_000,
+            paidOn: "2026-11-04",
+            status: "confirmed",
+            kind: "down_payment",
+            reversalCode: null,
+            reversedAt: null,
+          },
+        ],
+      }),
+    );
+    const r = renderScreen(<Contract />);
+    expect(await screen.findByText(t.contracts.card.heroNext)).toBeTruthy();
+    const text = r.container.textContent?.replace(/\s/g, " ") ?? "";
+    // Взнос 10 000 + график 42 468 = 52 468.
+    expect(text).toContain("Оплачено 10 000 ₽ из 52 468 ₽");
+    expect(screen.getAllByText(t.buyer.downPayment).length).toBeGreaterThan(0);
+    // Лишнего нет: ни «Последний платёж», ни «ещё не было», ни «Осталось N платежей».
+    expect(screen.queryByText(t.contracts.card.heroLast)).toBeNull();
+    expect(text).not.toContain(t.contracts.card.heroNoPayments);
+    expect(text).not.toMatch(/Осталось \d+ плат/);
   });
 
   it("отменённый договор: ни «Осталось», ни «Оплачено 0 ₽ из …»", async () => {

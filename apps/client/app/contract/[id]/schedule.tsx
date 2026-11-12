@@ -1,5 +1,6 @@
 // График платежей договора — те же строки платежа, что в договоре и «Платежах»
-// (ScheduleRows → PaymentLine): плитка даты, «Платёж 2 из 6», сумма и срок словом.
+// (ScheduleRows → PaymentLine): плитка даты, «Платёж 2 из 6», сумма и срок словом;
+// принятый первый взнос — первой строкой.
 
 import { QueryView } from "@rasrochka/app-shell";
 import { t } from "@rasrochka/texts";
@@ -11,6 +12,7 @@ import { View } from "react-native";
 import { contractQuery } from "@/api/queries";
 import { businessToday } from "@/format";
 import { ScheduleRows } from "@/ui/payment-row";
+import { downPaid } from "@/ui/schedule";
 
 export default function ScheduleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -22,7 +24,7 @@ export default function ScheduleScreen() {
       <QueryView query={query}>
         {(c) => (
           <View style={{ marginTop: space.lg }}>
-            <ScheduleRows c={c} today={businessToday()} />
+            <ScheduleRows c={c} today={businessToday()} down={downPaid(c)} />
           </View>
         )}
       </QueryView>
