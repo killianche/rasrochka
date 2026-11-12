@@ -208,3 +208,41 @@ export function downPaid(
     amountKop: down.reduce((sum, p) => sum + p.amountKop, 0),
   };
 }
+
+/**
+ * Платёж в месяц (голос владельца 12.11.2026: «отдельно ежемесячный платёж»):
+ * сумма, которая чаще всего стоит в графике — последняя строка бывает меньше
+ * из-за округления. При равенстве — та, что раньше в графике (обычно первая
+ * строка — обычный платёж, округление — в последней). Графика нет — null.
+ */
+export function monthlyKop(schedule: readonly { amountKop: number }[]): number | null {
+  const counts = new Map<number, number>();
+  for (const r of schedule) counts.set(r.amountKop, (counts.get(r.amountKop) ?? 0) + 1);
+  let best: number | null = null;
+  let bestCount = 0;
+  for (const [amount, count] of counts) {
+    if (count > bestCount) {
+      best = amount;
+      bestCount = count;
+    }
+  }
+  return best;
+}
+
+/**
+ * Части полосы героя — по платежу на часть (12.11.2026, «полосу разбить на
+ * количество платежей»): принятый взнос первой частью, дальше строки графика —
+ * закрытая доля строки (оплачено и списано магазином). Покупатель и магазин.
+ */
+export function scheduleSegments(
+  schedule: readonly { amountKop: number; paidKop: number; waivedKop: number }[],
+  downKop: number,
+): { paidKop: bigint; totalKop: bigint; down?: boolean }[] {
+  return [
+    ...(downKop > 0 ? [{ paidKop: BigInt(downKop), totalKop: BigInt(downKop), down: true }] : []),
+    ...schedule.map((r) => ({
+      paidKop: BigInt(r.paidKop + r.waivedKop),
+      totalKop: BigInt(r.amountKop),
+    })),
+  ];
+}

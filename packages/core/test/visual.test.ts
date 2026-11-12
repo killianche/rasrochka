@@ -8,9 +8,11 @@ import {
   DOT_TONE,
   dayProgress,
   downPaid,
+  monthlyKop,
   paymentDots,
   paymentProgress,
   type ScheduleRowInput,
+  scheduleSegments,
   sparkline,
 } from "../src/index";
 
@@ -232,5 +234,24 @@ describe("downPaid — принятый первый взнос (D-103)", () => 
   });
   it("взноса не было — null", () => {
     expect(downPaid([p("confirmed", "regular", "2026-11-08", 1_260_000)])).toBeNull();
+  });
+});
+
+describe("платёж в месяц и части полосы героя (12.11.2026)", () => {
+  it("в месяц — сумма, что чаще в графике; при равенстве — раньшая; пусто — null", () => {
+    expect(
+      monthlyKop([{ amountKop: 1_260_000 }, { amountKop: 1_260_000 }, { amountKop: 1_259_000 }]),
+    ).toBe(1_260_000);
+    expect(monthlyKop([{ amountKop: 700 }, { amountKop: 690 }])).toBe(700);
+    expect(monthlyKop([])).toBeNull();
+  });
+
+  it("части: взнос первой, дальше строки — оплачено и списано", () => {
+    const r = row({ amountKop: 1000, paidKop: 300, waivedKop: 200 });
+    expect(scheduleSegments([r], 500)).toEqual([
+      { paidKop: 500n, totalKop: 500n, down: true },
+      { paidKop: 500n, totalKop: 1000n },
+    ]);
+    expect(scheduleSegments([r], 0)).toHaveLength(1);
   });
 });

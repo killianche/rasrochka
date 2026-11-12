@@ -11,6 +11,7 @@
 import {
   type ContractVisualState,
   formatRub,
+  monthlyKop,
   type PaymentDot,
   paymentDots,
   paymentProgress,
@@ -168,7 +169,8 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const payments = useQuery(paymentsQueryOptions(card.id));
   const lastPaid = payments.data?.items.find((p) => p.status === "confirmed");
   const P = t.payments;
-  const regular = typicalAmount(card.schedule.map((r) => r.amountKop));
+  const monthly = monthlyKop(card.schedule);
+  const regular = BigInt(monthly ?? 0);
   const firstItem = card.items[0];
   const visual = card.status as ContractVisualState;
   const shown = card.schedule.length > 0 && !inProgress;
@@ -345,20 +347,32 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
           }
           footer={
             // Ответ «когда платить и когда платили» — сразу под суммой (голос владельца 10.11.2026).
+            // 12.11.2026: «Платёж в месяц» отдельно, у следующего — дата; сумма под ней —
+            // если строка не такая, как в месяц, или часть уже внесена.
             <dl className="grid grid-cols-2 gap-md">
+              {monthly !== null ? (
+                <HeroFact label={C.heroMonthly} value={formatRub(BigInt(monthly))} note={null} />
+              ) : null}
               <HeroFact
                 label={C.heroNext}
-                amount={upcoming ? formatRub(BigInt(upcoming.openKop)) : null}
-                date={
+                value={upcoming ? formatDateNear(upcoming.dueDate, year) : null}
+                note={
                   upcoming
-                    ? `${formatDateNear(upcoming.dueDate, year)} · ${C.seqOf(upcomingSeq, card.schedule.length)}`
+                    ? [
+                        C.seqOf(upcomingSeq, card.schedule.length),
+                        upcoming.openKop !== monthly || upcoming.amountKop !== monthly
+                          ? C.heroNextDue(formatRub(BigInt(upcoming.openKop)))
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
                     : null
                 }
               />
               <HeroFact
                 label={C.heroLast}
-                amount={lastPaid ? formatRub(BigInt(lastPaid.amountKop)) : null}
-                date={
+                value={lastPaid ? formatRub(BigInt(lastPaid.amountKop)) : null}
+                note={
                   lastPaid
                     ? lastPaid.kind === "down_payment"
                       ? C.lastWasDown(formatDateNear(lastPaid.paidOn, year))
@@ -1300,21 +1314,24 @@ function PaymentsGlance({ card, lastPaid }: { card: ContractCard; lastPaid?: Pay
   );
 }
 
-/** Факт в подвале героя: подпись, сумма крупно, дата тише. */
+/**
+ * Факт в подвале героя: подпись, значение крупно (сумма или дата), пометка тише.
+ * Тот же вид в приложениях — HeroFact в packages/ui-native.
+ */
 function HeroFact({
   label,
-  amount,
-  date,
+  value,
+  note,
 }: {
   label: string;
-  amount: string | null;
-  date: string | null;
+  value: string | null;
+  note: string | null;
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-xxs">
       <dt className="text-small text-material-ink-2">{label}</dt>
-      <dd className="text-body-strong text-material-ink tabular">{amount ?? "—"}</dd>
-      {date ? <dd className="text-small text-material-ink-2 tabular">{date}</dd> : null}
+      <dd className="text-body-strong text-material-ink tabular">{value ?? "—"}</dd>
+      {note ? <dd className="text-small text-material-ink-2 tabular">{note}</dd> : null}
     </div>
   );
 }
@@ -1331,14 +1348,4 @@ const METHOD_ICON = {
 function shortPerson(name: string): string {
   const [first, last] = name.trim().split(/\s+/);
   return last ? `${first} ${last.charAt(0)}.` : (first ?? name);
-}
-
-/** Обычный платёж графика: сумма, что встречается чаще всех (последний не в счёт). */
-function typicalAmount(amounts: readonly number[]): bigint {
-  const body = amounts.length > 1 ? amounts.slice(0, -1) : amounts;
-  const seen = new Map<number, number>();
-  for (const a of body) seen.set(a, (seen.get(a) ?? 0) + 1);
-  let best = body[0] ?? 0;
-  for (const [a, n] of seen) if (n > (seen.get(best) ?? 0)) best = a;
-  return BigInt(best);
 }

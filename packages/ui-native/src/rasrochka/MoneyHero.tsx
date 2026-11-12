@@ -13,16 +13,23 @@ import { MaterialCard } from "../components/MaterialCard";
 import { PressableScale } from "../motion/PressableScale";
 import { CountUpMoney } from "./CountUpMoney";
 import { HeroDivider } from "./HeroParts";
-import { ProgressLine } from "./ProgressLine";
+import { ProgressLine, type ProgressSegment } from "./ProgressLine";
 
 export interface MoneyHeroProps {
   label: string;
   kop: bigint;
   /** Один чип справа сверху: HeroChip «⚠ 40 дней». */
   chip?: ReactNode;
-  /** Голубая полоса: какая часть уже пришла / оплачена. */
-  /** Полоса; `downKop` — принятый взнос своей частью (D-103). */
-  progress?: { paidKop: bigint; totalKop: bigint; downKop?: bigint };
+  /**
+   * Полоса; `downKop` — принятый взнос своей частью (D-103); `segments` — частями
+   * по платежам (герой договора, 12.11.2026).
+   */
+  progress?: {
+    paidKop: bigint;
+    totalKop: bigint;
+    downKop?: bigint;
+    segments?: readonly ProgressSegment[];
+  };
   /** Одна строка под суммой (или под полосой). */
   sub?: ReactNode;
   /** Справа в строке `sub`: стеклянный чип «6 клиентов». */
@@ -80,6 +87,7 @@ export function MoneyHero({
           paidKop={progress.paidKop}
           totalKop={progress.totalKop}
           {...(progress.downKop ? { downKop: progress.downKop } : {})}
+          {...(progress.segments ? { segments: progress.segments } : {})}
           delay={(delay ?? 0) + 300}
           style={{ marginTop: space.sm }}
         />

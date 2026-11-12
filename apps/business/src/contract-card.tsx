@@ -14,7 +14,7 @@
 // Только то, что даёт contracts.view всем ролям: паспорта, документов, PDF,
 // поручителей и журнала здесь нет — они в кабинете (clients.passportReveal,
 // contracts.documents).
-import { downPaid as downPaidOf, formatRub } from "@rasrochka/core";
+import { downPaid as downPaidOf, formatRub, monthlyKop, scheduleSegments } from "@rasrochka/core";
 import { businessToday, type ClientLetter, whatsappUrl } from "@rasrochka/rules";
 import { formatDateNear, formatDayMonth, formatPhoneE164, t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
@@ -130,7 +130,7 @@ function heroFacts(c: Contract, today: string) {
       (p.paidOn === last.paidOn && last.kind === "down_payment" && p.kind !== "down_payment");
     if (later) last = p;
   }
-  return { next, last };
+  return { next, last, monthlyKop: monthlyKop(c.schedule) };
 }
 
 /** Тело договора без шапки клиента; `onAccept` — что делает «Принять». */
@@ -191,6 +191,7 @@ export function ContractHero({ c }: { c: Contract }) {
               paidKop: BigInt(paidKop + waivedKop),
               downKop: BigInt(downKop),
               totalKop: BigInt(downKop + totalKop),
+              segments: scheduleSegments(c.schedule, downKop),
             },
           }
         : {})}
@@ -200,11 +201,21 @@ export function ContractHero({ c }: { c: Contract }) {
         </AppText>
       }
       footer={
+        // 12.11.2026 (голос владельца): «Платёж в месяц» отдельно, у следующего —
+        // дата; сумма под ней — если строка не такая, как в месяц, или часть внесена.
         <HeroFacts>
+          {facts.monthlyKop !== null ? (
+            <HeroFact label={K.heroMonthly} value={rub(facts.monthlyKop)} />
+          ) : null}
           <HeroFact
             label={K.heroNext}
-            value={facts.next ? rub(facts.next.openKop) : null}
-            note={facts.next ? formatDateNear(facts.next.dueDate, year) : null}
+            value={facts.next ? formatDateNear(facts.next.dueDate, year) : null}
+            note={
+              facts.next &&
+              (facts.next.openKop !== facts.monthlyKop || facts.next.amountKop !== facts.monthlyKop)
+                ? K.heroNextDue(rub(facts.next.openKop))
+                : null
+            }
           />
           <HeroFact
             label={K.heroLast}

@@ -3,7 +3,7 @@
 // (списанное магазином в неё не входит, как в кабинете), срок словом —
 // «Оплачен», «Сегодня», «Через 5 дней», «Просрочка · 3 дня» (статус — из базы).
 // Ниже — факты героя договора.
-import { downPaid as downPaidOf, formatRub } from "@rasrochka/core";
+import { downPaid as downPaidOf, formatRub, monthlyKop, scheduleSegments } from "@rasrochka/core";
 import { type DueState, daysBetween, dueState } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import type { MyContract } from "@/api/queries";
@@ -101,40 +101,9 @@ export function heroFacts(
   };
 }
 
-/**
- * Платёж в месяц (голос владельца 12.11.2026: «отдельно ежемесячный платёж»):
- * сумма, которая чаще всего стоит в графике — последняя строка бывает меньше
- * из-за округления. При равенстве — та, что раньше в графике (обычно первая
- * строка — обычный платёж, округление — в последней). Графика нет — null.
- */
-export function monthlyKop(schedule: readonly { amountKop: number }[]): number | null {
-  const counts = new Map<number, number>();
-  for (const r of schedule) counts.set(r.amountKop, (counts.get(r.amountKop) ?? 0) + 1);
-  let best: number | null = null;
-  let bestCount = 0;
-  for (const [amount, count] of counts) {
-    if (count > bestCount) {
-      best = amount;
-      bestCount = count;
-    }
-  }
-  return best;
+/** Части полосы героя договора — взнос и строки графика (`scheduleSegments`, 12.11.2026). */
+export function paymentSegments(c: Pick<MyContract, "schedule">, downKop: number) {
+  return scheduleSegments(c.schedule, downKop);
 }
 
-/**
- * Части полосы героя — по платежу на часть (12.11.2026, «полосу разбить на
- * количество платежей»): принятый взнос первой частью, дальше строки графика —
- * закрытая доля строки (оплачено и списано магазином).
- */
-export function paymentSegments(
-  c: Pick<MyContract, "schedule">,
-  downKop: number,
-): { paidKop: bigint; totalKop: bigint; down?: boolean }[] {
-  return [
-    ...(downKop > 0 ? [{ paidKop: BigInt(downKop), totalKop: BigInt(downKop), down: true }] : []),
-    ...c.schedule.map((r) => ({
-      paidKop: BigInt(r.paidKop + r.waivedKop),
-      totalKop: BigInt(r.amountKop),
-    })),
-  ];
-}
+export { monthlyKop };
