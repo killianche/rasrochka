@@ -599,3 +599,17 @@ body > .title:first-child { padding-top: 58px; }
 .acc-row.on .ic:last-child { color: var(--color-brand); transform: rotate(180deg); }
 .acc-body { display: grid; gap: 12px; padding: 2px 0 16px; }
 .acc-body .subs { grid-template-columns: repeat(3, 1fr); }
+
+/* Карточка товара: без нижнего меню (владелец, 12.11.2026) — внизу только кнопка оформления */
+.pcard-ph { height: 390px; background: var(--color-surface-2); position: relative; display: grid; place-items: center; overflow: hidden; }
+.pcard-ph img { width: 100%; height: 100%; object-fit: cover; }
+.pcard-ph .navs { position: absolute; top: 50px; left: var(--studio-page-pad); right: var(--studio-page-pad); display: flex; gap: 10px; }
+.pcard-ph .navs .round { background: rgba(255,255,255,0.92); box-shadow: none; color: #0B1520; }
+.pcard-ph .dots { position: absolute; bottom: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; }
+.pcard-ph .dots i { width: 6px; height: 6px; border-radius: 50%; background: #FFFFFF; opacity: 0.5; }
+.pcard-ph .dots i:first-child { opacity: 1; }
+.pcard-pay { font-family: var(--studio-font-display); font-weight: var(--studio-display-weight); letter-spacing: var(--studio-display-tracking); font-size: 30px; color: var(--color-brand); }
+.pcard-pay small { font-family: var(--font-sans); font-size: 16px; font-weight: 500; letter-spacing: 0; opacity: 0.8; }
+.dock .row-x .btn { width: auto; flex: 1; }
+.dock .sum { display: grid; font-size: 13px; color: var(--color-mute); }
+.dock .sum b { font-size: 18px; font-weight: 700; color: var(--color-ink); }

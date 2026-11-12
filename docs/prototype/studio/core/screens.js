@@ -31,6 +31,7 @@ window.STUDIO = {
     // Итог витрины: «А» + поиск «Б», разделы за кнопкой «Каталог» (выбор владельца 12.11.2026)
     { id: "cat-x-home", file: "cat-x-home.html", name: "Итог · Товары", group: "Витрина" },
     { id: "cat-x-open", file: "cat-x-open.html", name: "Итог · Каталог открыт", group: "Витрина" },
+    { id: "cat-x-product", file: "cat-x-product.html", name: "Итог · Товар (без меню)", group: "Витрина" },
     { id: "cat-a-tree", file: "cat-a-tree.html", name: "А · Каталог-дерево", group: "Витрина" },
     { id: "cat-a-list", file: "cat-a-list.html", name: "А · Выдача", group: "Витрина" },
     { id: "cat-filters", file: "cat-filters.html", name: "Фильтры (общие)", group: "Витрина" },
