@@ -10,7 +10,7 @@ import { t } from "@rasrochka/texts";
 import { cn } from "@/lib/utils";
 
 /** Знак группы: точка легенды и край строки (≥ 3:1 к surface, WCAG 1.4.11). */
-const MARK = ["bg-tone-warning", "bg-aging-1", "bg-aging-2", "bg-aging-2"];
+export const AGING_MARK = ["bg-tone-warning", "bg-aging-1", "bg-aging-2", "bg-aging-2"];
 /** Заливка строки — тот же цвет, но мягко: текст поверх читается. */
 const FILL = ["bg-tone-warning/20", "bg-aging-1/20", "bg-aging-2/25", "bg-aging-2/30 aging-hatch"];
 
@@ -57,7 +57,10 @@ export function AgingBar({
             {/* Край — знак группы; заливка — доля долга (не меньше заметной полоски). */}
             <span
               aria-hidden="true"
-              className={cn("absolute inset-y-0 left-0 w-xxs", MARK[s.level] ?? MARK.at(-1))}
+              className={cn(
+                "absolute inset-y-0 left-0 w-xxs",
+                AGING_MARK[s.level] ?? AGING_MARK.at(-1),
+              )}
             />
             <span
               aria-hidden="true"

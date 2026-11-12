@@ -316,22 +316,17 @@ describe("«Сегодня» и приём", () => {
     ).toEqual(overdue.map((r) => `${r.client.firstName} А.`));
     await user.click(within(queue).getByRole("button", { name: t.common.collapse }));
     expect(within(queue).getAllByText(/^Имя\d+ А\.$/)).toHaveLength(COLLECTIONS.queueSize);
-    // Прогноз — столбики ближайших недель и «Подробнее»; возраст долга — полоса без пустых частей.
-    const forecast = await screen.findByRole("region", { name: "Придёт по графику" });
-    expect(within(forecast).getByRole("link", { name: /Подробнее/ })).toHaveAttribute(
-      "href",
-      "/today/forecast",
-    );
-    expect(within(forecast).getAllByRole("button")).toHaveLength(COLLECTIONS.forecastGlanceWeeks);
-    // Редизайн 10.11.2026: возраст долга — в плитке «Просрочено» наверху (группа и сумма);
-    // для диктора — итог и группы с числом договоров.
-    const aging = screen.getByRole("region", { name: t.visual.today.overdueTitle });
+    // «Табло» (12.11.2026): прогноз — плитка-ссылка на экран прогноза с графиком недель.
+    const forecast = await screen.findByRole("link", { name: /^Придёт по графику: / });
+    expect(forecast).toHaveAttribute("href", "/today/forecast");
+    // Возраст долга — в плитке «Просрочено» (только непустые группы); плитка — ссылка на просрочки.
+    const aging = screen.getByRole("link", {
+      name: new RegExp(`^${t.visual.today.overdueTitle}: 28\\s000\\s₽`),
+    });
     expect(within(aging).getByText("Больше 90 дней")).toBeInTheDocument();
     expect(within(aging).queryByText("8–30 дней")).toBeNull();
-    expect(aging.querySelector("ul")?.getAttribute("aria-label")).toMatch(
-      /^Просрочено 21\s300\s₽: .*Больше 90 дней/,
-    );
-    expect(screen.getByText("Тимур Арчаков")).toBeInTheDocument();
+    // Касса — кто сколько принял: имя без фамилии, без имени — «Без имени».
+    expect(screen.getByText("Тимур")).toBeInTheDocument();
     expect(screen.getByText(t.today.staffNoName)).toBeInTheDocument();
     // В меню строки нового графика нет (D-097).
     const more = within(queue).getByRole("button", { name: t.common.moreActions("Имя0 А.") });
@@ -382,10 +377,15 @@ describe("«Сегодня» и приём", () => {
       ),
     );
     renderApp("/today");
-    // Редизайн 10.11.2026: карточка — «Касса за день», итог ниже нуля и «принято · сторно» — в ней.
-    const total = (await screen.findByRole("region", { name: t.today.dayTotal })).textContent ?? "";
+    // «Табло» (12.11.2026): плитка «Касса» — итог ниже нуля на виду, «принято · сторно» — в подписи.
+    const tile = await screen.findByRole("link", { name: new RegExp(`^${t.today.toCash}: `) });
+    const total = tile.textContent ?? "";
     expect(total).toContain(formatRub(-710_000n));
-    expect(total).toContain(t.cash.reversed(1, formatRub(710_000n)));
+    expect(tile.getAttribute("aria-label")).toContain(t.cash.reversed(1, formatRub(710_000n)));
+    // Итог ниже нуля слышит и диктор: подпись ссылки заменяет её содержимое.
+    expect(tile.getAttribute("aria-label")).toContain(
+      `${t.today.dayTotal} ${formatRub(-710_000n)}`,
+    );
     expect(total).not.toContain(t.today.dayTotalText(formatRub(-710_000n), 0));
   });
 });

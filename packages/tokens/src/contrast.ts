@@ -163,6 +163,7 @@ export const contrastPairs: readonly ContrastPair[] = [
   { fg: "brandSoftInk", bg: "surface2", min: TEXT, use: "выбранное в сегменте на плитке" },
   { fg: "brandSoftInk", bg: "brandSoft", min: TEXT, use: "аватар «А», выбранная строка" },
   { fg: "fieldEdge", bg: "surface", min: NON_TEXT, use: "край поля в карточке" },
+  { fg: "heat", bg: "surface", min: NON_TEXT, use: "полоса дней просрочки на «Сегодня»: начало" },
   { fg: "aging1", bg: "surface", min: NON_TEXT, use: "полоса возраста долга: 8–30 дней" },
   { fg: "aging2", bg: "surface", min: NON_TEXT, use: "полоса возраста долга: 31–90 дней" },
   {

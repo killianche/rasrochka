@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сегодня — вариант 3 «Люди»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Вариант 3 «Люди»: светлый и воздушный. Сначала люди — кружками, как истории;
+     день — одной крупной фразой; касса — чеком; что придёт — календарём. */
+  :root {
+    --canvas: #F4F3EF; --surface: #FFFFFF; --surface2: #ECEBE6; --line: #E4E2DC;
+    --ink: #1B2128; --mute: #6B7280; --faint: #9CA3AF;
+    --brand: #1570A8; --brand-soft: #E3EFF8; --brand-ink: #0F5A88;
+    --danger: #E5484D; --danger-ink: #B3261E; --warn: #E8890C;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 390px; background: var(--canvas); color: var(--ink); font-family: Onest, system-ui, sans-serif;
+    font-feature-settings: "tnum" 1; -webkit-font-smoothing: antialiased; padding-bottom: 110px; }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 56px 22px 0; font-size: 15px; color: var(--mute); }
+  .top em { font-style: normal; width: 38px; height: 38px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+
+  /* День одной фразой */
+  .hero { padding: 18px 22px 8px; font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -0.025em; }
+  .hero span { white-space: nowrap; }
+  .hero .g { color: var(--brand); }
+  .hero .w { color: var(--faint); }
+  .hero .x { color: var(--danger); }
+
+  h2 { padding: 28px 22px 14px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); display: flex; justify-content: space-between; }
+  h2 a { color: var(--brand); text-transform: none; letter-spacing: 0; font-size: 15px; }
+
+  /* Должники — кружки: дуга = сколько дней из 40, цифра — дни */
+  .stories { display: flex; gap: 14px; padding: 0 22px; overflow: hidden; }
+  .st { width: 66px; flex: none; text-align: center; }
+  .st .o { width: 66px; height: 66px; position: relative; }
+  .st svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .st .a { position: absolute; inset: 7px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 17px; }
+  .st .dd { position: absolute; right: -2px; bottom: -2px; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--danger); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--canvas); }
+  .st b { display: block; margin-top: 8px; font-size: 13px; font-weight: 600; }
+  .st span { font-size: 12px; color: var(--mute); }
+
+  /* Открытый человек — карточка под кружками */
+  .card { margin: 18px 14px 0; background: var(--surface); border-radius: 28px; padding: 20px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(27,33,40,.06); }
+  .card .h { display: flex; justify-content: space-between; align-items: flex-start; }
+  .card .h b { font-size: 20px; font-weight: 700; }
+  .card .h p { margin-top: 2px; font-size: 14px; color: var(--mute); }
+  .card .tag { padding: 5px 10px; border-radius: 999px; background: #FDEDED; color: var(--danger-ink); font-size: 13px; font-weight: 600; }
+  /* Платежи договора точками: оплачен, просрочен, впереди */
+  .dots { margin-top: 18px; display: flex; gap: 6px; }
+  .dots i { flex: 1; height: 30px; border-radius: 9px; background: var(--surface2); }
+  .dots i.p { background: var(--brand-soft); }
+  .dots i.p::after { content: ""; }
+  .dots i.x { background: #FBD5D6; border: 2px solid var(--danger); }
+  .dcap { margin-top: 8px; display: flex; justify-content: space-between; font-size: 13px; color: var(--mute); }
+  .card .sum { margin-top: 18px; display: flex; align-items: baseline; gap: 8px; }
+  .card .sum strong { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; color: var(--danger-ink); }
+  .card .sum span { font-size: 15px; color: var(--mute); }
+  .acts { margin-top: 16px; display: flex; gap: 8px; }
+  .acts div { flex: 1; height: 50px; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 16px; }
+  .acts .m { background: var(--ink); color: #fff; }
+  .acts .s { background: var(--surface2); color: var(--ink); flex: .7; }
+  svg.i { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Ждём сегодня */
+  .wait { margin: 0 14px; background: var(--brand); color: #fff; border-radius: 28px; padding: 18px 18px 18px 20px; display: flex; align-items: center; gap: 14px; }
+  .wait .n { flex: 1; }
+  .wait .n span { font-size: 14px; opacity: .8; }
+  .wait .n b { display: block; font-size: 24px; font-weight: 700; margin-top: 2px; letter-spacing: -0.02em; }
+  .wait .go { height: 46px; padding: 0 20px; border-radius: 23px; background: #fff; color: var(--brand-ink); font-weight: 700; display: flex; align-items: center; }
+
+  /* Календарь «придёт» — недели плитками */
+  .weeks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 14px; }
+  .wk { background: var(--surface); border-radius: 20px; padding: 12px 10px 12px; text-align: center; }
+  .wk small { display: block; font-size: 12px; color: var(--mute); }
+  .wk b { display: block; margin-top: 2px; font-size: 22px; font-weight: 700; }
+  .wk i { display: block; margin: 10px auto 0; width: 34px; height: 34px; border-radius: 50%; background: conic-gradient(var(--brand) var(--p), var(--surface2) 0); -webkit-mask: radial-gradient(circle 11px, transparent 98%, #000 100%); }
+  .wk span { display: block; margin-top: 8px; font-size: 13px; font-weight: 600; }
+
+  /* Касса — чек */
+  .receipt { margin: 0 22px; background: var(--surface); padding: 20px 20px 26px; font-family: "JetBrains Mono", monospace; font-size: 14px; position: relative;
+    -webkit-mask: radial-gradient(circle 7px at 50% 100%, transparent 98%, #000) 0 0 / 18px 100% repeat-x; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .receipt .c { text-align: center; font-size: 12px; color: var(--mute); letter-spacing: .1em; }
+  .receipt .l { display: flex; gap: 6px; margin-top: 10px; color: var(--ink); }
+  .receipt .l span:nth-child(2) { flex: 1; border-bottom: 2px dotted var(--line); margin-bottom: 4px; }
+  .receipt .t { margin-top: 16px; padding-top: 12px; border-top: 2px dashed var(--line); display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; }
+  .receipt .m { margin-top: 6px; font-size: 12px; color: var(--mute); }
+
+  .tabbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; height: 58px; border-radius: 29px; background: var(--ink); display: flex; align-items: center; gap: 4px; padding: 0 6px; box-shadow: 0 10px 30px rgba(27,33,40,.25); }
+  .tabbar a { height: 46px; padding: 0 14px; border-radius: 23px; display: flex; align-items: center; gap: 8px; color: #9CA3AF; font-size: 14px; font-weight: 600; }
+  .tabbar a.on { background: #fff; color: var(--ink); }
+</style>
+</head>
+<body>
+  <div class="top"><span>Электроника Назрань · 12 ноября</span><em>ИМ</em></div>
+
+  <div class="hero">Сегодня пришло <span class="g">158 995 ₽</span>, ждём <span class="w">20 200 ₽</span>, должны <span class="x">47 300 ₽</span></div>
+
+  <h2>Позвонить <a>Все 5</a></h2>
+  <div class="stories">
+    <div class="st"><div class="o"><svg viewBox="0 0 66 66"><circle cx="33" cy="33" r="31" stroke="#E4E2DC" stroke-width="3" fill="none"/><circle cx="33" cy="33" r="31" stroke="#E5484D" stroke-width="3" fill="none" stroke-dasharray="195" stroke-dashoffset="0" stroke-linecap="round"/></svg><div class="a" style="background:#FDEDED;color:#B3261E">ЗЕ</div><div class="dd">40</div></div><b>Зарема</b><span>15 000</span></div>
+    <div class="st"><div class="o"><svg viewBox="0 0 66 66"><circle cx="33" cy="33" r="31" stroke="#E4E2DC" stroke-width="3" fill="none"/><circle cx="33" cy="33" r="31" stroke="#E5484D" stroke-width="3" fill="none" stroke-dasharray="195" stroke-dashoffset="97" stroke-linecap="round"/></svg><div class="a" style="background:#FFF1DE;color:#9A5200">МБ</div><div class="dd">20</div></div><b>Магомед</b><span>20 200</span></div>
+    <div class="st"><div class="o"><svg viewBox="0 0 66 66"><circle cx="33" cy="33" r="31" stroke="#E4E2DC" stroke-width="3" fill="none"/><circle cx="33" cy="33" r="31" stroke="#E5484D" stroke-width="3" fill="none" stroke-dasharray="195" stroke-dashoffset="122" stroke-linecap="round"/></svg><div class="a" style="background:#FFF1DE;color:#9A5200">ХМ</div><div class="dd">15</div></div><b>Хадижат</b><span>3 900</span></div>
+    <div class="st"><div class="o"><svg viewBox="0 0 66 66"><circle cx="33" cy="33" r="31" stroke="#E4E2DC" stroke-width="3" fill="none"/><circle cx="33" cy="33" r="31" stroke="#E5484D" stroke-width="3" fill="none" stroke-dasharray="195" stroke-dashoffset="146" stroke-linecap="round"/></svg><div class="a" style="background:#FDEDED;color:#B3261E">БЦ</div><div class="dd">10</div></div><b>Беслан</b><span>6 000</span></div>
+    <div class="st"><div class="o"><svg viewBox="0 0 66 66"><circle cx="33" cy="33" r="31" stroke="#E4E2DC" stroke-width="3" fill="none"/><circle cx="33" cy="33" r="31" stroke="#E5484D" stroke-width="3" fill="none" stroke-dasharray="195" stroke-dashoffset="146" stroke-linecap="round"/></svg><div class="a" style="background:#FFF1DE;color:#9A5200">ФП</div><div class="dd">10</div></div><b>Фатима</b><span>2 200</span></div>
+  </div>
+
+  <div class="card">
+    <div class="h"><div><b>Зарема Е.</b><p>Apple iPhone 13 · платила 12 ноября</p></div><span class="tag">40 дней</span></div>
+    <div class="dots"><i class="p"></i><i class="p"></i><i class="p"></i><i class="x"></i><i class="x"></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="dcap"><span>3 из 10 оплачено</span><span>долг 50 414 ₽</span></div>
+    <div class="sum"><strong>15 000 ₽</strong><span>просрочено</span></div>
+    <div class="acts">
+      <div class="m"><svg class="i" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Позвонить</div>
+      <div class="s"><svg class="i" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.9-.9L3 21l1.9-5.1a8.4 8.4 0 0 1-.9-3.9 8.4 8.4 0 0 1 8.4-8.5A8.4 8.4 0 0 1 21 11.5z"/></svg>Написать</div>
+    </div>
+  </div>
+
+  <h2>Принять сегодня</h2>
+  <div class="wait"><div class="n"><span>Ислам К. · холодильник</span><b>20 200 ₽</b></div><div class="go">Принять</div></div>
+
+  <h2>Придёт по графику</h2>
+  <div class="weeks">
+    <div class="wk"><small>ноя</small><b>12</b><i style="--p:100%"></i><span>20 тыс</span></div>
+    <div class="wk"><small>ноя</small><b>19</b><i style="--p:100%"></i><span>20 тыс</span></div>
+    <div class="wk"><small>ноя</small><b>26</b><i style="--p:49%"></i><span>9,9 тыс</span></div>
+    <div class="wk"><small>дек</small><b>3</b><i style="--p:55%"></i><span>11 тыс</span></div>
+  </div>
+
+  <h2>Касса за день</h2>
+  <div class="receipt">
+    <div class="c">— 12.11.2026 · 24 ПЛАТЕЖА —</div>
+    <div class="l"><span>Ибрагим М.</span><span></span><span>174 595</span></div>
+    <div class="l"><span>Хадижат Б.</span><span></span><span>3 000</span></div>
+    <div class="t"><span>ИТОГО</span><span>177 595 ₽</span></div>
+    <div class="m">1 сторно</div>
+  </div>
+
+  <nav class="tabbar">
+    <a class="on"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Сегодня</a>
+    <a><svg class="i" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01"/></svg></a>
+    <a><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></a>
+    <a><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></a>
+  </nav>
+</body>
+</html>

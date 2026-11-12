@@ -137,6 +137,7 @@
   --color-grabber: var(--color-grabber);
   --color-photo-edge: var(--color-photo-edge);
   /* Редизайн 10.11.2026: возраст долга, стекло нижней панели и шапки. */
+  --color-heat: var(--color-heat);
   --color-aging-1: var(--color-aging-1);
   --color-aging-2: var(--color-aging-2);
   --color-tabbar: var(--color-tabbar);
@@ -218,6 +219,8 @@
   --spacing-dot-legend: var(--size-dot-legend);
   --spacing-progress-bar: var(--size-progress-bar);
   --spacing-ribbon: var(--size-ribbon);
+  --spacing-board-ring: var(--size-board-ring);
+  --spacing-days-bar: var(--size-days-bar);
   --spacing-spark: var(--size-spark);
   --spacing-ring: var(--size-ring);
   --spacing-history: var(--size-history-width);

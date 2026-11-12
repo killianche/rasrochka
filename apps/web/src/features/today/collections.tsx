@@ -1,10 +1,3 @@
-// «Придёт по графику» и «Возраст долга» (E1.9б, D-084; картинки — цикл 11) —
-// правая колонка «Сегодня» у тех, кому положено (`today.forecast`). Суммы
-// считает база (org_collections), границы групп и глубина — правило
-// COLLECTIONS; экран только показывает: столбики ближайших недель со ссылкой
-// «Подробнее» на экран прогноза и полоса возраста долга.
-import { formatRub } from "@rasrochka/core";
-import { COLLECTIONS } from "@rasrochka/rules";
 import {
   formatDayMonth,
   formatDayMonthShort,
@@ -12,18 +5,10 @@ import {
   formatMonthShort,
   t,
 } from "@rasrochka/texts";
-import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import { type Collections, collectionsQueryOptions } from "@/api/adapter";
-import { type BarItem, Bars } from "@/components/charts/bars";
-import { ErrorState } from "@/components/states/error-state";
-import { Card, CardHead } from "@/components/ui/card";
-import { ChartColumn } from "@/components/ui/icons";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useLivePollMs } from "@/features/live/live-events";
+import type { Collections } from "@/api/adapter";
+import type { BarItem } from "@/components/charts/bars";
 
 const T = t.today;
-const rub = (kop: number) => formatRub(BigInt(kop));
 
 /** Экран прогноза (forecast-page.tsx). */
 export const FORECAST_PATH = "/today/forecast";
@@ -52,53 +37,4 @@ export function monthBars(data: Collections): BarItem[] {
     amountKop: m.amountKop,
     count: m.payments,
   }));
-}
-
-export function MoneyAhead() {
-  const q = useQuery({ ...collectionsQueryOptions(), refetchInterval: useLivePollMs() });
-  if (q.data === undefined) {
-    return q.isError ? (
-      <ErrorState error={q.error} onRetry={() => void q.refetch()} retrying={q.isFetching} />
-    ) : (
-      <div
-        role="status"
-        aria-label={t.states.loading}
-        aria-busy="true"
-        className="flex flex-col gap-md"
-      >
-        <Skeleton className="h-(--line-height-title) w-56 rounded-md" />
-        <Skeleton className="h-bars rounded-lg" />
-        <Skeleton className="h-row" />
-      </div>
-    );
-  }
-  // Возраст долга — в плитке «Просрочено» наверху «Сегодня» (редизайн 10.11.2026).
-  return <ForecastGlance data={q.data} />;
-}
-
-/** Ближайшие недели столбиками; касание столбика — экран прогноза с этим периодом. */
-function ForecastGlance({ data }: { data: Collections }) {
-  const F = T.forecast;
-  const navigate = useNavigate();
-  const items = weekBars(data).slice(0, COLLECTIONS.forecastGlanceWeeks);
-  const total = items.reduce((s, i) => s + i.amountKop, 0);
-  return (
-    <Card aria-label={F.title} className="flex flex-col gap-md">
-      {/* Вся шапка — ссылка на экран прогноза (как заголовок раздела в iOS). */}
-      <CardHead
-        icon={ChartColumn}
-        title={F.title}
-        to={FORECAST_PATH}
-        sub={T.web.forecastSub(rub(total), items.length)}
-      />
-      <Bars
-        title={F.title}
-        items={items}
-        onPick={(key) => {
-          const [from, to] = key.split("_");
-          void navigate({ to: FORECAST_PATH, search: { view: "weeks", from, to } as never });
-        }}
-      />
-    </Card>
-  );
 }
