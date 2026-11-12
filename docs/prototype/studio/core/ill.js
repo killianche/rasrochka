@@ -1,6 +1,6 @@
 // Иллюстрации студии: минималистичные картинки для заголовков, пустых экранов и «готово».
 // В разметке: <i data-ill="done" class="l"></i> (размеры xs, s, m, l, xl — в kit.css).
-// Каждый рисунок собран из фигур с ролями, а стиль (линия, плоские, объём) задаёт kit.css
+// Каждый рисунок собран из фигур с ролями, а вид (объём, стекло, рисунок…) задаёт kit.css
 // по атрибуту data-ill на <html>. Поэтому один рисунок существует сразу во всех стилях.
 //   k — круг-подложка      g — тень на земле     b — основное тело    s — вторая поверхность
 //   a — акцент (бренд)     d — линии на теле     w — линии на акценте p — искры, росчерк
@@ -80,21 +80,43 @@
   };
   window.STUDIO_ILL = Object.keys(ILL);
 
-  // Градиенты для стиля «Объём»: один набор на страницу, цвета задаёт kit.css.
+  // Градиенты, блик и «дрожание руки» — один набор на страницу, цвета задаёт kit.css.
   const DEFS = `<svg id="ill-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
     <linearGradient id="ill-gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="b1"/><stop offset="1" class="b2"/></linearGradient>
     <linearGradient id="ill-gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient>
     <linearGradient id="ill-ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="a1"/><stop offset="1" class="a2"/></linearGradient>
     <radialGradient id="ill-gk" cx=".5" cy=".45" r=".5"><stop offset="0" class="k1"/><stop offset="1" class="k2"/></radialGradient>
+    <linearGradient id="ill-gq" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="q1"/><stop offset="1" class="q2"/></linearGradient>
+    <linearGradient id="ill-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <filter id="ill-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter>
   </defs></svg>`;
+
+  // У каждой фигуры b, s, a — две копии: «толщина» (.zg > .z, под фигурой) и блик (.h, поверх).
+  // Нужны только объёмным видам; в остальных kit.css их прячет.
+  const NS = "http://www.w3.org/2000/svg";
+  const build = (el) => {
+    const t = document.createElement("template");
+    t.innerHTML = `<svg class="ill ${el.className}" viewBox="0 0 120 120" aria-hidden="true">${ILL[el.dataset.ill] ?? ""}</svg>`;
+    const svg = t.content.firstElementChild;
+    if (el.getAttribute("style")) svg.setAttribute("style", el.getAttribute("style"));
+    for (const sh of svg.querySelectorAll(".b, .s, .a")) {
+      const zg = document.createElementNS(NS, "g");
+      zg.setAttribute("class", "zg");
+      const z = sh.cloneNode();
+      z.classList.add("z");
+      zg.append(z);
+      sh.before(zg);
+      const h = sh.cloneNode();
+      h.setAttribute("class", "h");
+      sh.after(h);
+    }
+    return svg;
+  };
 
   document.addEventListener("DOMContentLoaded", () => {
     const list = document.querySelectorAll("i[data-ill]");
     if (!list.length) return;
     document.body.insertAdjacentHTML("afterbegin", DEFS);
-    for (const el of list) {
-      const style = el.getAttribute("style") ? ` style="${el.getAttribute("style")}"` : "";
-      el.outerHTML = `<svg class="ill ${el.className}"${style} viewBox="0 0 120 120" aria-hidden="true">${ILL[el.dataset.ill] ?? ""}</svg>`;
-    }
+    for (const el of list) el.replaceWith(build(el));
   });
 })();

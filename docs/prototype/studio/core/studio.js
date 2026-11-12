@@ -1,6 +1,6 @@
 // Дизайн-студия: подключает концепт и тему к экрану, рисует иконки.
 // Концепт берётся из ?c=<id> (файл concepts/<id>.css), тема — из ?t=light|dark,
-// стиль иллюстраций — из ?ill=line|flat|soft (рисунки в core/ill.js).
+// стиль иллюстраций — из ?ill=soft|clay|glass|ink (рисунки в core/ill.js).
 // Доска (index.html) переключает их на лету через postMessage, без перезагрузки.
 (() => {
   const base = document.currentScript.src.replace(/core\/studio\.js.*$/, "");
@@ -8,7 +8,7 @@
   const root = document.documentElement;
   root.dataset.theme = q.get("t") || "light";
   root.dataset.concept = q.get("c") || "premium";
-  root.dataset.ill = q.get("ill") || "line";
+  root.dataset.ill = q.get("ill") || "clay";
   document.write(`<link id="concept" rel="stylesheet" href="${base}concepts/${root.dataset.concept}.css">`);
   document.write(`<script src="${base}core/ill.js"><\/script>`);
 

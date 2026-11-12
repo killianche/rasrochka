@@ -50,7 +50,7 @@
     view: q.get("view") || "all",
     s: q.get("s") || screens[0].id,
     z: q.get("z") || ".75",
-    ill: q.get("ill") || "line",
+    ill: q.get("ill") || "clay",
   };
   if (q.get("shot")) document.body.classList.add("shot");
   const $ = (s) => document.querySelector(s);
@@ -75,7 +75,7 @@
     } else if (st.view === "ill") {
       const s = screens.find((x) => x.id === st.s) ?? screens[0];
       board.innerHTML = ills.map((x) => frame(s, st.c, st.t, `${x.name} <small>${s.name}</small>`, x.id)).join("");
-      $("#note").textContent = "Один экран в трёх стилях иллюстраций.";
+      $("#note").textContent = "Один экран во всех видах иллюстраций.";
     } else {
       const s = screens.find((x) => x.id === st.s) ?? screens[0];
       board.innerHTML = concepts.map((c) => frame(s, c.id, st.t, `${c.name} <small>${s.name}</small>`)).join("");

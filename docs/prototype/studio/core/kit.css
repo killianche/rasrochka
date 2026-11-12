@@ -300,43 +300,25 @@ body > .title:first-child { padding-top: 58px; }
 .step small { color: var(--color-mute); font-size: 14px; }
 
 /* ---------- Иллюстрации (core/ill.js) ----------
- * Один рисунок — три стиля, выбор по <html data-ill="line|flat|soft">:
- * «Линия» — тонкий контур и одно пятно бренда; «Плоские» — заливки без контура;
- * «Объём» — градиенты и мягкая тень. Цвета берутся из переменных темы. */
+ * Один рисунок — несколько видов, выбор по <html data-ill="…">:
+ * soft «Объём» — градиенты и мягкая тень (первый вариант, 12.11);
+ * clay «Объём 2» — у предметов толщина, блик сверху и тень, как 3D у Сбера и Альфы;
+ * glass «Стекло» — матовые полупрозрачные предметы на яркой подложке;
+ * ink «Рисунок» — линия от руки и смещённая заливка, как иллюстрации Claude.
+ * Цвета берутся из переменных темы. */
 .ill { display: block; width: var(--ill-size, 120px); height: var(--ill-size, 120px); flex: none; overflow: visible; margin-inline: auto; }
 .ill.xs { --ill-size: 48px; }
 .ill.s { --ill-size: 72px; }
 .ill.m { --ill-size: 104px; }
 .ill.l { --ill-size: 160px; }
 .ill.xl { --ill-size: 210px; }
-.ill * { stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-width: var(--ill-sw, 1.75px); }
+.ill * { stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-width: var(--ill-sw, 2px); }
 .ill .d, .ill .w, .ill .p { fill: none; }
-.ill .x { stroke-width: calc(var(--ill-sw, 1.75px) * 1.8); }
-.ill.xs * { --ill-sw: 1.5px; }
+.ill .x { stroke-width: calc(var(--ill-sw, 2px) * 1.8); }
+.ill .zg, .ill .h { display: none; }
+.ill .h { fill: url(#ill-gloss); stroke: none; pointer-events: none; }
 
-/* Линия */
-:root[data-ill="line"] .ill .k { fill: var(--color-brand-soft); }
-:root[data-ill="line"] .ill .g { display: none; }
-:root[data-ill="line"] .ill :is(.b, .s, .a) { stroke: var(--color-ink); }
-:root[data-ill="line"] .ill .b { fill: var(--color-surface); }
-:root[data-ill="line"] .ill .s { fill: var(--color-surface-2); }
-:root[data-ill="line"] .ill .a { fill: var(--color-brand); }
-:root[data-ill="line"] .ill .d { stroke: var(--color-ink); }
-:root[data-ill="line"] .ill .w { stroke: var(--color-on-brand); }
-:root[data-ill="line"] .ill .p { stroke: var(--color-brand); }
-
-/* Плоские */
-:root[data-ill="flat"] .ill { --ill-sw: 2.5px; }
-:root[data-ill="flat"] .ill .k { fill: none; }
-:root[data-ill="flat"] .ill .g { fill: var(--color-hairline); }
-:root[data-ill="flat"] .ill .b { fill: color-mix(in srgb, var(--color-brand) 32%, var(--color-surface)); }
-:root[data-ill="flat"] .ill .s { fill: color-mix(in srgb, var(--color-brand) 10%, var(--color-surface)); }
-:root[data-ill="flat"] .ill .a { fill: var(--color-brand); }
-:root[data-ill="flat"] .ill .d { stroke: color-mix(in srgb, var(--color-brand) 70%, var(--color-ink)); }
-:root[data-ill="flat"] .ill .w { stroke: var(--color-surface); }
-:root[data-ill="flat"] .ill .p { stroke: var(--color-brand); }
-
-/* Объём */
+/* Объём (первый вариант) */
 :root[data-ill="soft"] .ill { --ill-sw: 2.25px; filter: drop-shadow(0 6px 10px rgba(15,40,70,0.16)); }
 :root[data-ill="soft"] .ill .k { fill: url(#ill-gk); }
 :root[data-ill="soft"] .ill .g { fill: rgba(15,40,70,0.14); filter: blur(3px); }
@@ -354,13 +336,62 @@ body > .title:first-child { padding-top: 58px; }
 #ill-defs .a2 { stop-color: color-mix(in srgb, var(--color-brand) 80%, #062038); }
 #ill-defs .k1 { stop-color: color-mix(in srgb, var(--color-brand) 16%, transparent); }
 #ill-defs .k2 { stop-color: color-mix(in srgb, var(--color-brand) 0%, transparent); }
-:root[data-theme="dark"][data-ill="soft"] .ill { filter: drop-shadow(0 6px 12px rgba(0,0,0,0.5)); }
+#ill-defs .q1 { stop-color: #8FD6FF; }
+#ill-defs .q2 { stop-color: var(--color-brand); }
 :root[data-theme="dark"] #ill-defs .b1 { stop-color: #3A4452; }
 :root[data-theme="dark"] #ill-defs .b2 { stop-color: #1E252E; }
 :root[data-theme="dark"] #ill-defs .s1 { stop-color: #4A5462; }
 :root[data-theme="dark"] #ill-defs .s2 { stop-color: #2A323C; }
+:root[data-theme="dark"][data-ill="soft"] .ill { filter: drop-shadow(0 6px 12px rgba(0,0,0,0.5)); }
 :root[data-theme="dark"] .ill .g { fill: rgba(0,0,0,0.5); }
-:root[data-theme="dark"][data-ill="flat"] .ill .g { fill: var(--color-hairline); }
+
+/* Объём 2: толщина + блик + контактная тень */
+:root[data-ill="clay"] .ill { --ill-sw: 2.5px; filter: drop-shadow(0 10px 14px rgba(12,48,84,0.22)); }
+:root[data-ill="clay"] .ill .k { fill: url(#ill-gk); }
+:root[data-ill="clay"] .ill .g { fill: rgba(12,48,84,0.22); filter: blur(4px); }
+:root[data-ill="clay"] .ill :is(.zg, .h) { display: inline; }
+:root[data-ill="clay"] .ill .zg { transform: translate(0, 5px); }
+:root[data-ill="clay"] .ill .b { fill: url(#ill-gb); }
+:root[data-ill="clay"] .ill .s { fill: url(#ill-gs); }
+:root[data-ill="clay"] .ill .a { fill: url(#ill-ga); }
+:root[data-ill="clay"] .ill .z.b { fill: color-mix(in srgb, var(--color-brand) 55%, #9BB3C7); }
+:root[data-ill="clay"] .ill .z.s { fill: color-mix(in srgb, var(--color-brand) 25%, #AFC0CF); }
+:root[data-ill="clay"] .ill .z.a { fill: color-mix(in srgb, var(--color-brand) 70%, #031424); }
+:root[data-ill="clay"] .ill .d { stroke: color-mix(in srgb, var(--color-brand) 85%, #062038); }
+:root[data-ill="clay"] .ill .w { stroke: #FFFFFF; }
+:root[data-ill="clay"] .ill .p { stroke: #4DB6F2; }
+:root[data-theme="dark"][data-ill="clay"] .ill { filter: drop-shadow(0 10px 16px rgba(0,0,0,0.6)); }
+:root[data-theme="dark"][data-ill="clay"] .ill .z.b { fill: #12171D; }
+:root[data-theme="dark"][data-ill="clay"] .ill .z.s { fill: #1A2028; }
+:root[data-theme="dark"][data-ill="clay"] .ill .h { opacity: 0.35; }
+
+/* Стекло: матовые предметы на яркой подложке */
+:root[data-ill="glass"] .ill { --ill-sw: 1.5px; }
+:root[data-ill="glass"] .ill .k { fill: url(#ill-gq); transform-box: view-box; transform-origin: 60px 60px; transform: translate(18px, 14px) scale(0.6); }
+:root[data-ill="glass"] .ill .g { display: none; }
+:root[data-ill="glass"] .ill .h { display: inline; }
+:root[data-ill="glass"] .ill :is(.b, .s) { fill: rgba(214,233,247,0.5); stroke: color-mix(in srgb, var(--color-brand) 35%, #FFFFFF); }
+:root[data-ill="glass"] .ill .s { fill: rgba(255,255,255,0.7); }
+:root[data-ill="glass"] .ill .a { fill: url(#ill-ga); stroke: rgba(255,255,255,0.9); fill-opacity: 0.92; }
+:root[data-ill="glass"] .ill .d { stroke: color-mix(in srgb, var(--color-brand) 85%, #062038); }
+:root[data-ill="glass"] .ill .w { stroke: #FFFFFF; }
+:root[data-ill="glass"] .ill .p { stroke: var(--color-brand); }
+:root[data-ill="glass"] .ill { filter: drop-shadow(0 8px 16px color-mix(in srgb, var(--color-brand) 30%, transparent)); }
+:root[data-theme="dark"][data-ill="glass"] .ill :is(.b, .s) { fill: rgba(255,255,255,0.14); stroke: rgba(255,255,255,0.45); }
+:root[data-theme="dark"][data-ill="glass"] .ill .d { stroke: #FFFFFF; }
+:root[data-theme="dark"][data-ill="glass"] .ill .h { opacity: 0.3; }
+
+/* Рисунок: линия от руки, заливка сдвинута, как печать в два цвета */
+:root[data-ill="ink"] .ill { --ill-sw: 2px; filter: url(#ill-rough); }
+:root[data-ill="ink"] .ill :is(.k, .g) { display: none; }
+:root[data-ill="ink"] .ill .zg { display: inline; transform: translate(3.5px, 3.5px); }
+:root[data-ill="ink"] .ill :is(.b, .s, .a) { fill: none; stroke: var(--color-ink); }
+:root[data-ill="ink"] .ill .z { stroke: none; }
+:root[data-ill="ink"] .ill .z.b { fill: color-mix(in srgb, var(--color-brand) 22%, var(--color-surface)); }
+:root[data-ill="ink"] .ill .z.s { fill: color-mix(in srgb, var(--color-brand) 8%, var(--color-surface)); }
+:root[data-ill="ink"] .ill .z.a { fill: var(--color-brand); }
+:root[data-ill="ink"] .ill :is(.d, .w) { stroke: var(--color-ink); }
+:root[data-ill="ink"] .ill .p { stroke: var(--color-brand); }
 
 /* Экран-состояние: картинка, заголовок, пояснение по центру. */
 .state { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 8px 12px 6px; }
