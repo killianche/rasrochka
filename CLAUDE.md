@@ -81,6 +81,8 @@ pnpm --filter @rasrochka/api db:migrate && pnpm --filter @rasrochka/api dev
 
 ## Страницы и макеты
 
+Где работает демо, как выкладывать и журнал выкладок — [`DEPLOY.md`](DEPLOY.md).
+
 Только на нашем сервере (Caddy), **никогда не на claude.ai** (ни Artifact, ни
 Claude Docs). Макеты экранов: `bash docs/prototype/publish.sh` →
 https://rasrochka.217-177-75-68.sslip.io/ (noindex).
