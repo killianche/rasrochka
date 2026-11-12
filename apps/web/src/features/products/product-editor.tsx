@@ -6,10 +6,11 @@
 // теряется: ошибка оставляет форму, черновик нового товара хранится на этом
 // компьютере, уход с несохранённым — после вопроса. Кассир и наблюдатель
 // видят карточку без правки. Характеристики — строки «название — значение»
-// с подсказками названий по разделу товара.
+// с подсказками названий по разделу товара. Раздел витрины (D-110) — выбор
+// листа дерева или «Подобрать сам» (база подбирает по названию).
 
 import { formatRub, quoteAllTerms, tariffFromKop } from "@rasrochka/core";
-import { marketplaceSectionOf, PRODUCTS } from "@rasrochka/rules";
+import { PRODUCTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
@@ -19,7 +20,9 @@ import { sectionById } from "@/access/sections";
 import {
   fileUrl,
   invalidateProducts,
+  type ProductCategory,
   type ProductDto,
+  productCategoriesQueryOptions,
   productQueryOptions,
   rememberProduct,
   removeProductPhoto,
@@ -35,7 +38,15 @@ import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { Button } from "@/components/ui/button";
-import { Checkbox, FileInput, FormFooter, Input, Radio, Textarea } from "@/components/ui/field";
+import {
+  Checkbox,
+  FileInput,
+  FormFooter,
+  Input,
+  Radio,
+  Select,
+  Textarea,
+} from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
 import { ArrowLeft, ArrowRight, ImagePlus, Plus, Trash2 } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
@@ -259,6 +270,9 @@ function ProductEditor({
   const [attempted, setAttempted] = useState(false);
   const [server, setServer] = useState<ProductErrors>({});
   const tariffs = useQuery(tariffsQueryOptions());
+  const categories = useQuery(productCategoriesQueryOptions());
+  // Раздел для подсказок: выбранный магазином, иначе подобранный сервером.
+  const categoryNow = draft.categoryId ?? (product?.categoryAuto ? product.categoryId : null);
 
   const changed = JSON.stringify(draft) !== JSON.stringify(base);
   const unsaved = useRef(false);
@@ -457,6 +471,13 @@ function ProductEditor({
                 className="tabular"
               />
             </Field>
+            <CategoryField
+              value={draft.categoryId}
+              items={categories.data ?? []}
+              picked={product?.categoryAuto ? product.categoryId : null}
+              error={errors.categoryId}
+              onChange={(categoryId) => update({ categoryId })}
+            />
           </Card>
           <Card
             title={t.products.editor.photosLabel}
@@ -532,7 +553,7 @@ function ProductEditor({
           <Card title={t.products.attributes.title} text={t.products.attributes.hint}>
             <Attributes
               rows={draft.attributes}
-              productTitle={draft.title}
+              hintsKey={rootSlug(categories.data ?? [], categoryNow)}
               error={errors.attributes}
               rowErrors={attributeErrors}
               onChange={(attributes) => update({ attributes })}
@@ -680,20 +701,90 @@ function Check({
   );
 }
 
+/** slug корня раздела — ключ подсказок характеристик; раздела нет — other. */
+function rootSlug(items: ProductCategory[], id: number | null): string {
+  const node = items.find((c) => c.id === id);
+  const root = node?.parentId == null ? node : items.find((c) => c.id === node.parentId);
+  return root?.slug ?? "other";
+}
+
+/**
+ * Раздел витрины: «Подобрать сам» или лист дерева (группы — корни; корень без
+ * листьев — сам пункт). Под выбором «сам» — что подобрано сейчас.
+ */
+function CategoryField({
+  value,
+  items,
+  picked,
+  error,
+  onChange,
+}: {
+  value: number | null;
+  items: ProductCategory[];
+  /** Подобранный базой раздел сохранённого товара. */
+  picked: number | null;
+  error: string | undefined;
+  onChange: (id: number | null) => void;
+}) {
+  const roots = items.filter((c) => c.parentId === null);
+  const pickedName = items.find((c) => c.id === picked)?.name;
+  return (
+    <Field
+      id="category"
+      label={t.products.editor.category}
+      error={error}
+      {...(value === null
+        ? {
+            hint: pickedName
+              ? t.products.editor.categoryNow(pickedName)
+              : t.products.editor.categoryAutoHint,
+          }
+        : {})}
+    >
+      <Select
+        id="product-category"
+        value={value === null ? "" : String(value)}
+        onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
+        aria-invalid={error ? true : undefined}
+        aria-describedby="product-category-message"
+      >
+        <option value="">{t.products.editor.categoryAuto}</option>
+        {roots.map((root) => {
+          const leaves = items.filter((c) => c.parentId === root.id);
+          return leaves.length === 0 ? (
+            <option key={root.id} value={root.id}>
+              {root.name}
+            </option>
+          ) : (
+            <optgroup key={root.id} label={root.name}>
+              {leaves.map((leaf) => (
+                <option key={leaf.id} value={leaf.id}>
+                  {leaf.name}
+                </option>
+              ))}
+            </optgroup>
+          );
+        })}
+      </Select>
+    </Field>
+  );
+}
+
 /**
  * Характеристики: строки «название — значение», «Добавить строку» и подсказки
- * названий по разделу товара (по названию товара). Подсказка добавляет строку
- * с этим названием и ставит курсор в значение.
+ * названий по корню раздела товара. Подсказка добавляет строку с этим
+ * названием и ставит курсор в значение.
  */
 function Attributes({
   rows,
-  productTitle,
+  hintsKey,
   error,
   rowErrors,
   onChange,
 }: {
   rows: AttributeRow[];
-  productTitle: string;
+  /** slug корня раздела (t.products.attributes.hints); незнакомый — other. */
+  hintsKey: string;
   error: string | undefined;
   rowErrors: AttributeErrors;
   onChange: (rows: AttributeRow[]) => void;
@@ -709,7 +800,7 @@ function Attributes({
 
   const full = rows.length >= PRODUCTS.attributesMax;
   const used = new Set(rows.map((row) => attributeKey(row.name)));
-  const suggestions = text.hints[marketplaceSectionOf(productTitle) ?? "other"].filter(
+  const suggestions = (text.hints[hintsKey] ?? text.hints.other).filter(
     (name) => !used.has(attributeKey(name)),
   );
   const add = (name = "") => {

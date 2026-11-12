@@ -1,28 +1,37 @@
-// Лента витрины с фильтрами (итерация 2, «как Ozon / Wildberries»): поиск,
-// разделы круглыми плитками, ряд управления — «Фильтры» с числом включённых,
-// «Сортировка», быстрые «В наличии» и «Без взноса», чипы выбранных магазина и
-// цены (нажал — убрал); «Найдено N товаров»; сетка с догрузкой. Общая у вкладки
-// «Товары» и витрины магазина (store — магазин закреплён, фильтра магазина нет).
+// Лента витрины с фильтрами (итерация 2, «как Ozon / Wildberries»; витрина
+// «итог», D-110): кнопка «Каталог» слева от поиска — разделы гармошкой
+// (корень → «Все товары раздела» и листья, cat-x-open) вместо ленты; ряд
+// управления — чип выбранного раздела, «Фильтры» с числом включённых,
+// «Сортировка», быстрые «В наличии» и «Без взноса», чипы магазина и цены
+// (нажал — убрал); «Найдено N товаров»; сетка с догрузкой. Общая у вкладки
+// «Товары» и витрины магазина (store — магазин закреплён, фильтра магазина и
+// каталога нет).
 
 import { QueryView } from "@rasrochka/app-shell";
-import { MARKETPLACE, type MarketplaceSection } from "@rasrochka/rules";
-import { t } from "@rasrochka/texts";
+import { MARKETPLACE } from "@rasrochka/rules";
+import { groupNumber, t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import {
   AppText,
+  CatalogButton,
+  CategoryAccordion,
+  type CategoryNode,
+  type CategoryRoot,
   Chip,
   EmptyState,
   icons,
+  type LucideIcon,
   SearchField,
-  type SectionTile,
-  SectionTiles,
 } from "@rasrochka/ui-native";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { ScrollView, View } from "react-native";
 import {
+  type CatalogCategory,
+  type CatalogFacets,
   type CatalogFilter,
   type CatalogSort,
+  catalogCategoriesQuery,
   catalogFacetsQuery,
   catalogQuery,
 } from "@/api/queries";
@@ -34,22 +43,71 @@ import { useSettled } from "./settled";
 const C = t.buyer.catalog;
 const F = C.filters;
 
-const SECTION_ICONS: Record<MarketplaceSection, SectionTile<string>["icon"]> = {
-  furniture: icons.Sofa,
-  phones: icons.Smartphone,
-  electronics: icons.Tv,
-  appliances: icons.Refrigerator,
+/** Иконка раздела по имени из базы (categories.icon, Lucide); незнакомое — сетка. */
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  "air-vent": icons.AirVent,
+  archive: icons.Archive,
+  armchair: icons.Armchair,
+  "bed-double": icons.BedDouble,
+  car: icons.Car,
+  "chef-hat": icons.ChefHat,
+  "cooking-pot": icons.CookingPot,
+  "disc-3": icons.Disc3,
+  fan: icons.Fan,
+  "gamepad-2": icons.Gamepad2,
+  headphones: icons.Headphones,
+  heater: icons.Heater,
+  laptop: icons.Laptop,
+  "layout-grid": icons.LayoutGrid,
+  microwave: icons.Microwave,
+  monitor: icons.Monitor,
+  "pc-case": icons.PcCase,
+  refrigerator: icons.Refrigerator,
+  smartphone: icons.Smartphone,
+  sofa: icons.Sofa,
+  speaker: icons.Speaker,
+  tablet: icons.Tablet,
+  tv: icons.Tv,
+  "washing-machine": icons.WashingMachine,
+  watch: icons.Watch,
 };
 
-const ALL = "all";
-const TILES: SectionTile<MarketplaceSection | typeof ALL>[] = [
-  { key: ALL, label: C.all, icon: icons.LayoutGrid },
-  ...MARKETPLACE.sections.map((s) => ({
-    key: s.key,
-    label: C.sections[s.key],
-    icon: SECTION_ICONS[s.key],
-  })),
-];
+export const categoryIcon = (name: string | null): LucideIcon =>
+  (name ? CATEGORY_ICONS[name] : undefined) ?? icons.LayoutGrid;
+
+/**
+ * Корни с листьями для гармошки. Пока счётчиков нет — все разделы; потом —
+ * только где есть товары (выбранный — всегда, иначе его не снять).
+ */
+export function categoryRoots(
+  tree: readonly CatalogCategory[],
+  facets: CatalogFacets | undefined,
+  selected: number | undefined,
+): CategoryRoot[] {
+  const counts = new Map(facets?.categories.map((c) => [c.id, c.count]) ?? []);
+  const shown = (c: CatalogCategory) =>
+    facets === undefined || (counts.get(c.id) ?? 0) > 0 || c.id === selected;
+  const node = (c: CatalogCategory): CategoryNode => {
+    const n = counts.get(c.id);
+    return {
+      key: String(c.id),
+      label: c.name,
+      icon: categoryIcon(c.icon),
+      count: n === undefined ? null : groupNumber(n),
+      accessibilityLabel: C.tree.rowLabel(c.name, n ?? 0),
+    };
+  };
+  return tree
+    .filter((c) => c.parentId === null && shown(c))
+    .map((root) => {
+      const n = counts.get(root.id);
+      return {
+        ...node(root),
+        leaves: tree.filter((c) => c.parentId === root.id && shown(c)).map(node),
+        allLabel: C.tree.all(groupNumber(n ?? 0)),
+      };
+    });
+}
 
 /** Сколько фильтров включено в шторке (поиск и раздел — на виду, не считаем). */
 export function activeFilters(f: CatalogFilter, fixedStore: boolean): number {
@@ -77,12 +135,17 @@ export function useCatalogBrowser({
   const [text, setText] = useState("");
   const [filter, setFilter] = useState<CatalogFilter>({});
   const [sheet, setSheet] = useState<"filters" | "sort" | null>(null);
+  /** Каталог открыт вместо ленты; раскрытый корень гармошки. */
+  const [tree, setTree] = useState(false);
+  const [root, setRoot] = useState<string | null>(null);
   const q = useSettled(text.trim(), MARKETPLACE.searchDelayMs);
   const fixed: CatalogFilter = store ? { store, cashToo: true } : {};
   const full: CatalogFilter = { ...filter, ...(q ? { q } : {}), ...fixed };
   // Пока ищем новое — прежняя лента на месте, а не заглушка на каждую букву.
   const feed = useInfiniteQuery({ ...catalogQuery(full), placeholderData: keepPreviousData });
   const facets = useQuery({ ...catalogFacetsQuery(full), placeholderData: keepPreviousData });
+  // Дерево — только в общей ленте: у витрины магазина каталога нет.
+  const categories = useQuery({ ...catalogCategoriesQuery(), enabled: !store });
   const set = (patch: Partial<CatalogFilter>) => {
     const next = { ...filter, ...patch };
     for (const key of Object.keys(next) as (keyof CatalogFilter)[]) {
@@ -111,150 +174,198 @@ export function useCatalogBrowser({
         filter.priceTo === undefined ? null : rub(filter.priceTo),
       )
     : null;
-  const filtered = Boolean(q) || count > 0 || filter.section !== undefined;
+  const categoryChip =
+    filter.category === undefined
+      ? null
+      : (categories.data?.find((c) => c.id === filter.category)?.name ?? C.tree.open);
+  const pick = (key: string) => {
+    set({ category: Number(key) });
+    setTree(false);
+    setRoot(null);
+  };
+  const filtered = Boolean(q) || count > 0 || filter.category !== undefined;
+  // Лента и её ряд управления — когда каталог закрыт.
+  const feedView = (
+    <>
+      <View style={{ gap: space.md, marginBottom: space.md }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: space.xs }}
+        >
+          {categoryChip ? (
+            <Chip
+              label={categoryChip}
+              accessibilityLabel={F.clearChip(categoryChip)}
+              icon={icons.X}
+              selected
+              onPress={() => set({ category: undefined })}
+            />
+          ) : null}
+          <Chip
+            label={count > 0 ? `${F.title} · ${count}` : F.title}
+            accessibilityLabel={F.openLabel(count)}
+            icon={icons.SlidersHorizontal}
+            selected={count > 0}
+            onPress={() => setSheet("filters")}
+          />
+          <Chip
+            label={F.sorts[filter.sort ?? "new"]}
+            accessibilityLabel={`${F.sort}: ${F.sorts[filter.sort ?? "new"]}`}
+            icon={icons.ArrowDownUp}
+            onPress={() => setSheet("sort")}
+          />
+          <Chip
+            label={F.inStock}
+            toggle
+            selected={filter.inStock === true}
+            onPress={() => set({ inStock: !filter.inStock })}
+          />
+          <Chip
+            label={F.zeroDown}
+            toggle
+            selected={filter.zeroDown === true}
+            onPress={() => set({ zeroDown: !filter.zeroDown })}
+          />
+          {storeChip ? (
+            <Chip
+              label={F.storeChip(storeChip)}
+              accessibilityLabel={F.clearChip(storeChip)}
+              icon={icons.X}
+              selected
+              onPress={() => set({ store: undefined })}
+            />
+          ) : null}
+          {priceLabel ? (
+            <Chip
+              label={priceLabel}
+              accessibilityLabel={F.clearChip(priceLabel)}
+              icon={icons.X}
+              selected
+              onPress={() => set({ priceFrom: undefined, priceTo: undefined })}
+            />
+          ) : null}
+        </ScrollView>
+        {facets.data ? (
+          <AppText variant="small" tone="mute" role="status" testID="catalog-found">
+            {C.found(facets.data.total)}
+          </AppText>
+        ) : null}
+      </View>
+      <QueryView query={feed} skeleton={<GridSkeleton />}>
+        {(data) => {
+          const items = data.pages.flatMap((p) => p.items);
+          if (items.length === 0) {
+            return count > 0 ? (
+              <EmptyState
+                icon={icons.SlidersHorizontal}
+                art="inbox"
+                title={F.notFoundTitle}
+                message={F.notFoundText}
+                action={{ title: F.resetAll, onPress: reset }}
+              />
+            ) : filtered ? (
+              <EmptyState
+                icon={icons.Search}
+                art="inbox"
+                title={C.notFoundTitle}
+                message={C.notFoundText}
+                action={{ title: C.showAll, onPress: reset }}
+              />
+            ) : (
+              <EmptyState
+                icon={icons.Store}
+                art="bags"
+                title={C.emptyTitle}
+                message={C.emptyText}
+              />
+            );
+          }
+          return (
+            <View style={{ gap: space.lg }}>
+              <ProductGrid
+                items={items}
+                label={storeName ?? C.title}
+                zeroDown={filter.zeroDown === true}
+              />
+              <FeedFooter
+                loadingMore={feed.isFetchingNextPage}
+                moreFailed={feed.isFetchNextPageError}
+                onMore={() => void feed.fetchNextPage()}
+              />
+            </View>
+          );
+        }}
+      </QueryView>
+      <FilterSheet
+        visible={sheet === "filters"}
+        onClose={() => setSheet(null)}
+        base={{ ...(q ? { q } : {}), ...fixed }}
+        value={filter}
+        fixedStore={Boolean(store)}
+        onApply={(next) => {
+          setFilter({ ...next, ...(filter.sort ? { sort: filter.sort } : {}) });
+          setSheet(null);
+        }}
+      />
+      <SortSheet
+        visible={sheet === "sort"}
+        onClose={() => setSheet(null)}
+        value={filter.sort ?? "new"}
+        onChange={(sort: CatalogSort) => {
+          set({ sort: sort === "new" ? undefined : sort });
+          setSheet(null);
+        }}
+      />
+    </>
+  );
   return {
     more,
     view: (
       <>
         {header}
         <View style={{ gap: space.md, marginTop: space.xs, marginBottom: space.md }}>
-          {withSearch ? (
-            <SearchField value={text} onChangeText={setText} placeholder={C.search} />
-          ) : null}
-          <SectionTiles
-            tiles={TILES.filter(
-              (tile) =>
-                tile.key === ALL ||
-                tile.key === filter.section ||
-                // Пока счётчиков нет — все разделы; потом — только где есть товары.
-                !facets.data ||
-                facets.data.sections.some((x) => x.section === tile.key && x.count > 0),
-            )}
-            value={filter.section ?? ALL}
-            onChange={(key) =>
-              set({ section: key === ALL || key === filter.section ? undefined : key })
-            }
-          />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: space.xs }}
-          >
-            <Chip
-              label={count > 0 ? `${F.title} · ${count}` : F.title}
-              accessibilityLabel={F.openLabel(count)}
-              icon={icons.SlidersHorizontal}
-              selected={count > 0}
-              onPress={() => setSheet("filters")}
-            />
-            <Chip
-              label={F.sorts[filter.sort ?? "new"]}
-              accessibilityLabel={`${F.sort}: ${F.sorts[filter.sort ?? "new"]}`}
-              icon={icons.ArrowDownUp}
-              onPress={() => setSheet("sort")}
-            />
-            <Chip
-              label={F.inStock}
-              toggle
-              selected={filter.inStock === true}
-              onPress={() => set({ inStock: !filter.inStock })}
-            />
-            <Chip
-              label={F.zeroDown}
-              toggle
-              selected={filter.zeroDown === true}
-              onPress={() => set({ zeroDown: !filter.zeroDown })}
-            />
-            {storeChip ? (
-              <Chip
-                label={F.storeChip(storeChip)}
-                accessibilityLabel={F.clearChip(storeChip)}
-                icon={icons.X}
-                selected
-                onPress={() => set({ store: undefined })}
+          {store ? (
+            withSearch ? (
+              <SearchField value={text} onChangeText={setText} placeholder={C.search} />
+            ) : null
+          ) : (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+              <CatalogButton
+                label={C.tree.open}
+                closeLabel={C.tree.close}
+                open={tree}
+                onPress={() => setTree((v) => !v)}
               />
-            ) : null}
-            {priceLabel ? (
-              <Chip
-                label={priceLabel}
-                accessibilityLabel={F.clearChip(priceLabel)}
-                icon={icons.X}
-                selected
-                onPress={() => set({ priceFrom: undefined, priceTo: undefined })}
-              />
-            ) : null}
-          </ScrollView>
-          {facets.data ? (
-            <AppText variant="small" tone="mute" role="status" testID="catalog-found">
-              {C.found(facets.data.total)}
-            </AppText>
-          ) : null}
+              {withSearch ? (
+                <SearchField
+                  value={text}
+                  onChangeText={(next) => {
+                    setText(next);
+                    setTree(false);
+                  }}
+                  placeholder={C.search}
+                  style={{ flex: 1, minWidth: 0 }}
+                />
+              ) : null}
+            </View>
+          )}
         </View>
-        <QueryView query={feed} skeleton={<GridSkeleton />}>
-          {(data) => {
-            const items = data.pages.flatMap((p) => p.items);
-            if (items.length === 0) {
-              return count > 0 ? (
-                <EmptyState
-                  icon={icons.SlidersHorizontal}
-                  art="inbox"
-                  title={F.notFoundTitle}
-                  message={F.notFoundText}
-                  action={{ title: F.resetAll, onPress: reset }}
-                />
-              ) : filtered ? (
-                <EmptyState
-                  icon={icons.Search}
-                  art="inbox"
-                  title={C.notFoundTitle}
-                  message={C.notFoundText}
-                  action={{ title: C.showAll, onPress: reset }}
-                />
-              ) : (
-                <EmptyState
-                  icon={icons.Store}
-                  art="bags"
-                  title={C.emptyTitle}
-                  message={C.emptyText}
-                />
-              );
-            }
-            return (
-              <View style={{ gap: space.lg }}>
-                <ProductGrid
-                  items={items}
-                  label={storeName ?? C.title}
-                  zeroDown={filter.zeroDown === true}
-                />
-                <FeedFooter
-                  loadingMore={feed.isFetchingNextPage}
-                  moreFailed={feed.isFetchNextPageError}
-                  onMore={() => void feed.fetchNextPage()}
-                />
-              </View>
-            );
-          }}
-        </QueryView>
-        <FilterSheet
-          visible={sheet === "filters"}
-          onClose={() => setSheet(null)}
-          base={{ ...(q ? { q } : {}), ...fixed }}
-          value={filter}
-          fixedStore={Boolean(store)}
-          onApply={(next) => {
-            setFilter({ ...next, ...(filter.sort ? { sort: filter.sort } : {}) });
-            setSheet(null);
-          }}
-        />
-        <SortSheet
-          visible={sheet === "sort"}
-          onClose={() => setSheet(null)}
-          value={filter.sort ?? "new"}
-          onChange={(sort: CatalogSort) => {
-            set({ sort: sort === "new" ? undefined : sort });
-            setSheet(null);
-          }}
-        />
+        {tree ? (
+          <QueryView query={categories}>
+            {(data) => (
+              <CategoryAccordion
+                testID="catalog-tree"
+                roots={categoryRoots(data, facets.data, filter.category)}
+                open={root}
+                onToggle={(key) => setRoot((open) => (open === key ? null : key))}
+                onPick={pick}
+              />
+            )}
+          </QueryView>
+        ) : (
+          feedView
+        )}
       </>
     ),
   };

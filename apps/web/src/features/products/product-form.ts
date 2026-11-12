@@ -24,6 +24,8 @@ export interface ProductDraft {
   installmentEnabled: boolean;
   /** Характеристики «название — значение» по порядку магазина. */
   attributes: AttributeRow[];
+  /** Раздел витрины (лист дерева, D-110); null — «Подобрать сам» по названию. */
+  categoryId: number | null;
 }
 
 export const EMPTY_PRODUCT: ProductDraft = {
@@ -36,6 +38,7 @@ export const EMPTY_PRODUCT: ProductDraft = {
   status: "active",
   installmentEnabled: true,
   attributes: [],
+  categoryId: null,
 };
 
 export const attributeRow = (name = "", value = ""): AttributeRow => ({
@@ -81,6 +84,7 @@ export function draftFromDto(dto: ProductDto): ProductDraft {
     status: dto.status,
     installmentEnabled: dto.installmentEnabled,
     attributes: dto.attributes.map((a) => attributeRow(a.name, a.value)),
+    categoryId: dto.categoryAuto ? null : dto.categoryId,
   };
 }
 
@@ -159,6 +163,7 @@ export function productBody(draft: ProductDraft): {
       installmentEnabled: draft.installmentEnabled,
       // Всегда целиком: при замене без поля сервер оставил бы прежние.
       attributes,
+      categoryId: draft.categoryId,
     },
     errors,
     attributeErrors,
@@ -171,6 +176,7 @@ const BODY_FIELD: Record<string, keyof ProductDraft> = {
   sku: "sku",
   barcode: "barcode",
   description: "description",
+  categoryId: "categoryId",
 };
 
 /** Ошибки сервера (400, 409) — к полям; поле не из формы — общей строкой. */
@@ -181,7 +187,9 @@ export function productServerErrors(details: unknown, message: string): ProductE
     const key = typeof item.field === "string" ? item.field.replace(/^body\./, "") : "";
     const field = key.startsWith("attributes") ? "attributes" : BODY_FIELD[key];
     if (field === undefined) errors._general ??= t.products.validation.general;
-    else errors[field] ??= field === "sku" ? message : t.products.validation.field;
+    else
+      errors[field] ??=
+        field === "sku" || field === "categoryId" ? message : t.products.validation.field;
   }
   return errors;
 }

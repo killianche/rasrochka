@@ -9391,16 +9391,12 @@
           },
           {
             "schema": {
-              "type": "string",
-              "enum": [
-                "furniture",
-                "phones",
-                "electronics",
-                "appliances"
-              ]
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 2147483647
             },
             "in": "query",
-            "name": "section",
+            "name": "category",
             "required": false
           },
           {
@@ -9784,16 +9780,12 @@
           },
           {
             "schema": {
-              "type": "string",
-              "enum": [
-                "furniture",
-                "phones",
-                "electronics",
-                "appliances"
-              ]
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 2147483647
             },
             "in": "query",
-            "name": "section",
+            "name": "category",
             "required": false
           },
           {
@@ -9935,19 +9927,15 @@
                         "additionalProperties": false
                       }
                     },
-                    "sections": {
+                    "categories": {
                       "type": "array",
                       "items": {
                         "type": "object",
                         "properties": {
-                          "section": {
-                            "type": "string",
-                            "enum": [
-                              "furniture",
-                              "phones",
-                              "electronics",
-                              "appliances"
-                            ]
+                          "id": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
                           },
                           "count": {
                             "type": "integer",
@@ -9956,7 +9944,7 @@
                           }
                         },
                         "required": [
-                          "section",
+                          "id",
                           "count"
                         ],
                         "additionalProperties": false
@@ -9967,7 +9955,218 @@
                     "total",
                     "price",
                     "stores",
-                    "sections"
+                    "categories"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/buyer/catalog/categories": {
+      "get": {
+        "operationId": "listCatalogCategories",
+        "summary": "Витрина: дерево разделов (корни и листья), без запрещённых для рассрочки",
+        "tags": [
+          "client"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "parentId": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "icon": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "sort": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "parentId",
+                          "name",
+                          "icon",
+                          "sort"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
                   ],
                   "additionalProperties": false
                 }
@@ -10517,16 +10716,45 @@
                         "additionalProperties": false
                       }
                     },
-                    "section": {
+                    "category": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "enum": [
-                            "furniture",
-                            "phones",
-                            "electronics",
-                            "appliances"
-                          ]
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "parentId": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "parentName": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "parentId",
+                            "parentName"
+                          ],
+                          "additionalProperties": false
                         },
                         {
                           "type": "null"
@@ -10634,7 +10862,7 @@
                     "installment",
                     "plans",
                     "zeroDownPlans",
-                    "section",
+                    "category",
                     "attributes",
                     "photos",
                     "store"
@@ -51493,6 +51721,21 @@
                               "additionalProperties": false
                             }
                           },
+                          "categoryId": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "categoryAuto": {
+                            "type": "boolean"
+                          },
                           "archived": {
                             "type": "boolean"
                           },
@@ -51552,6 +51795,8 @@
                           "status",
                           "installmentEnabled",
                           "attributes",
+                          "categoryId",
+                          "categoryAuto",
                           "archived",
                           "photos",
                           "tariffIds",
@@ -51815,6 +52060,19 @@
                         "value"
                       ]
                     }
+                  },
+                  "categoryId": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 2147483647
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -51903,6 +52161,21 @@
                         "additionalProperties": false
                       }
                     },
+                    "categoryId": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "categoryAuto": {
+                      "type": "boolean"
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -51962,6 +52235,8 @@
                     "status",
                     "installmentEnabled",
                     "attributes",
+                    "categoryId",
+                    "categoryAuto",
                     "archived",
                     "photos",
                     "tariffIds",
@@ -52140,6 +52415,214 @@
         }
       }
     },
+    "/v1/categories": {
+      "get": {
+        "operationId": "listProductCategories",
+        "summary": "Разделы витрины для карточки товара: корни и листья, выбрать можно лист",
+        "tags": [
+          "products"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "parentId": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "sort": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "parentId",
+                          "name",
+                          "slug",
+                          "sort"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/org/products/{id}": {
       "get": {
         "operationId": "getProduct",
@@ -52237,6 +52720,21 @@
                         "additionalProperties": false
                       }
                     },
+                    "categoryId": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "categoryAuto": {
+                      "type": "boolean"
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -52296,6 +52794,8 @@
                     "status",
                     "installmentEnabled",
                     "attributes",
+                    "categoryId",
+                    "categoryAuto",
                     "archived",
                     "photos",
                     "tariffIds",
@@ -52539,6 +53039,18 @@
                         "value"
                       ]
                     }
+                  },
+                  "categoryId": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 2147483647
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -52645,6 +53157,21 @@
                         "additionalProperties": false
                       }
                     },
+                    "categoryId": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "categoryAuto": {
+                      "type": "boolean"
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -52704,6 +53231,8 @@
                     "status",
                     "installmentEnabled",
                     "attributes",
+                    "categoryId",
+                    "categoryAuto",
                     "archived",
                     "photos",
                     "tariffIds",
@@ -52979,6 +53508,21 @@
                         "additionalProperties": false
                       }
                     },
+                    "categoryId": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "categoryAuto": {
+                      "type": "boolean"
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -53038,6 +53582,8 @@
                     "status",
                     "installmentEnabled",
                     "attributes",
+                    "categoryId",
+                    "categoryAuto",
                     "archived",
                     "photos",
                     "tariffIds",
@@ -53280,6 +53826,21 @@
                         "additionalProperties": false
                       }
                     },
+                    "categoryId": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "categoryAuto": {
+                      "type": "boolean"
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -53339,6 +53900,8 @@
                     "status",
                     "installmentEnabled",
                     "attributes",
+                    "categoryId",
+                    "categoryAuto",
                     "archived",
                     "photos",
                     "tariffIds",
@@ -53970,6 +54533,21 @@
                         "additionalProperties": false
                       }
                     },
+                    "categoryId": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "categoryAuto": {
+                      "type": "boolean"
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -54029,6 +54607,8 @@
                     "status",
                     "installmentEnabled",
                     "attributes",
+                    "categoryId",
+                    "categoryAuto",
                     "archived",
                     "photos",
                     "tariffIds",
@@ -54314,6 +54894,21 @@
                         "additionalProperties": false
                       }
                     },
+                    "categoryId": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "categoryAuto": {
+                      "type": "boolean"
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -54373,6 +54968,8 @@
                     "status",
                     "installmentEnabled",
                     "attributes",
+                    "categoryId",
+                    "categoryAuto",
                     "archived",
                     "photos",
                     "tariffIds",
@@ -54640,6 +55237,21 @@
                         "additionalProperties": false
                       }
                     },
+                    "categoryId": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "categoryAuto": {
+                      "type": "boolean"
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -54699,6 +55311,8 @@
                     "status",
                     "installmentEnabled",
                     "attributes",
+                    "categoryId",
+                    "categoryAuto",
                     "archived",
                     "photos",
                     "tariffIds",

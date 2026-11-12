@@ -1121,14 +1121,13 @@
 модерации ещё нет (docs/07 §8).
 
 - **Правила:** `packages/rules/src/marketplace.ts` — `MARKETPLACE` (страница
-  20, предел 50, длина поиска, пауза поиска, порядки), разделы ленты по словам
-  в названии (`sections`: мебель, телефоны, ТВ и ноутбуки, для дома; первый
-  подошедший — раздел товара), `marketplaceSectionOf`; тест —
-  `marketplace.test.ts`. Слова разделов — в `ALLOW` `scripts/check-texts.mjs`.
+  20, предел 50, длина поиска, пауза поиска, порядки, `categoriesCacheMs`);
+  тест — `marketplace.test.ts`. Разделы — дерево в базе (D-110, см. «Каталог-дерево»
+  ниже); регулярки `sections` и `marketplaceSectionOf` убраны 12.11.2026.
 - **База:** `db/migrations/0050_buyer_catalog.sql` — `client_catalog` (лента,
   курсор «ключ порядка + id», до limit + 1 строк, условия магазинов страницы),
   `client_catalog_product` (товар; не на витрине — null → 404),
-  `app_catalog_section`, `app_catalog_tariff` (условия в виде `TariffKop`).
+  `app_catalog_tariff` (условия в виде `TariffKop`; `app_catalog_section` убрана в 0055).
   Функции `security definer` с явными полями: RLS покупателю чужие товары не
   показывает (`products_client_read` — только модерированная витрина, её нет).
   Видно: магазин `active`, товар `active`, не в архиве, не «нет в наличии», не
@@ -1191,7 +1190,7 @@
   `t.buyer.catalog.filters / card / store / product.*`, подсказки названий
   характеристик — `t.products.attributes.hints`.
 - **Приложение:** `src/catalog/browser.tsx` (`useCatalogBrowser`: поиск,
-  разделы `SectionTiles`, ряд «Фильтры · N», «Сортировка», «В наличии», «Без
+  разделы — кнопка «Каталог» с 12.11.2026 (D-110), ряд «Фильтры · N», «Сортировка», «В наличии», «Без
   взноса», чипы магазина и цены, «Найдено N», сетка), `src/catalog/filter-sheet.tsx`
   (шторки фильтров и сортировки; «Показать N» — счётчики по черновику),
   `src/catalog/grid.tsx` (сетка, заглушка-сетка, подвал ленты);
@@ -1202,7 +1201,7 @@
 - **Компоненты** (`packages/ui-native`): `ProductCard` (фото 3:4 листаются,
   «Под заказ», `PerMonthPill` «X ₽ × N мес», «Только оплата сразу», магазин с
   галочкой), `PhotoGallery` (счётчик, миниатюры), `InstallmentCalculator`,
-  `AttributeList`, `SectionTiles`; `QueryView.skeleton`; иконки `ArrowDownUp`,
+  `AttributeList` (`SectionTiles` убраны 12.11.2026, D-110); `QueryView.skeleton`; иконки `ArrowDownUp`,
   `LayoutGrid`, `Refrigerator`, `SlidersHorizontal`, `Sofa`, `Tv`.
 - **Демо:** характеристики у демо-товаров (`ATTRS` в `apps/api/scripts/demo-seed.ts`).
 - **Тесты:** `apps/api/test/catalog.test.ts` (блок «итерация 2»: фильтры,
@@ -1210,6 +1209,68 @@
   характеристики и повторная проверка), матрица изоляции (`facets`,
   `stores/{id}`), `apps/client/test/catalog.test.tsx` (фильтры и шторки,
   сортировка, товар целиком, витрина магазина).
+
+### Каталог-дерево и поиск (12.11.2026, D-110; витрина «итог», этап 1)
+
+План — `docs/superpowers/plans/2026-11-12-vitrina-x.md`, макеты
+`docs/prototype/studio/screens/cat-x-home.html`, `cat-x-open.html`.
+
+- **База:** `db/migrations/0055_catalog_tree.sql` — дерево `categories` на 2
+  уровня (сид по `slug`, `on conflict do update`): корни `phones`, `tv-audio`,
+  `computers`, `appliances`, `furniture`, `auto`, `other` и листья;
+  `categories.match` — слова автоподбора (регулярка по названию в нижнем
+  регистре, только у листьев; порядок `sort` листьев — порядок подбора, мебель
+  первой). `products.category_auto` + триггер `products_category_auto`
+  (`app_catalog_pick`): явный выбор магазина держится, «подобрать сам» —
+  заново при смене названия; смена раздела больше не возвращает товар на
+  проверку (`products_guard`). `app_catalog_subtree` (раздел + потомки),
+  `app_catalog_shown(p_category)` (+ `category_id`), `client_catalog`,
+  `client_catalog_facets` (`categories` с учётом потомков, без фильтра
+  раздела), `client_catalog_categories` (дерево покупателя без HAL-06),
+  `client_catalog_product` (`category`), `client_catalog_store`. Догрузка
+  раздела всем товарам без раздела. Запрещённые HAL-06 — корни без детей,
+  `installments_allowed = false`, в дерево покупателя не попадают.
+- **API:** `GET /v1/buyer/catalog` и `/facets` — `category` (id, с потомками)
+  вместо `section`, в facets — `categories: [{id, count}]`;
+  `GET /v1/buyer/catalog/categories` (дерево, `listCatalogCategories`);
+  `GET /v1/buyer/catalog/:id` — `category {id, name, parentId, parentName}`.
+  Кабинет (`apps/api/src/routes/products.ts`): `categoryId` в создании и замене
+  (число — выбор магазина, только лист дерева, иначе 400
+  `product.category_invalid`; `null` — «Подобрать сам»; нет — прежний), в
+  ответе `categoryId` и `categoryAuto`; `GET /v1/categories`
+  (`listProductCategories`, `products.view`). Схемы —
+  `packages/contracts/src/catalog.ts`, `products.ts`.
+- **Правила и тексты:** `MARKETPLACE.categoriesCacheMs` (дерево на клиенте
+  держится долго); `t.buyer.catalog.search` («Найти товар»),
+  `t.buyer.catalog.tree.*` («Каталог», «Все товары раздела · N»);
+  `t.products.editor.category*`; подсказки характеристик
+  `t.products.attributes.hints` — по `slug` корня, запасной `other`;
+  `t.api.products.categoryInvalid`. Названия разделов — данные базы.
+- **Приложение:** `src/catalog/browser.tsx` — кнопка «Каталог» слева от поиска
+  открывает гармошку вместо ленты (один корень открыт, «Все товары раздела»,
+  листья плитками; разделы без товаров скрыты), выбор — фильтр `category` и
+  чип первым в ряду (нажал — снял); иконки — `categoryIcon` (имя Lucide из
+  базы, незнакомое — сетка); `catalogCategoriesQuery` в `src/api/queries.ts`;
+  «Похожие» в `app/product/[id].tsx` — по `category.id`. Витрина магазина —
+  без каталога.
+- **Веб-кабинет:** `apps/web/src/features/products/product-editor.tsx` —
+  поле «Раздел на витрине» (`CategoryField`: «Подобрать сам» и листья группами
+  по корням, под «сам» — «Сейчас: …»), подсказки характеристик по корню;
+  `product-form.ts` (`categoryId` в черновике), `productCategoriesQueryOptions`
+  в `src/api/adapter.ts`. В списке товаров раздела нет (лёгкий интерфейс).
+- **Компоненты** (`packages/ui-native`): `CatalogButton`, `CategoryAccordion`
+  (`rasrochka/`), иконки разделов (`AirVent`, `Archive`, `Armchair`,
+  `BedDouble`, `Car`, `ChefHat`, `CookingPot`, `Disc3`, `Fan`, `Gamepad2`,
+  `Headphones`, `Heater`, `Laptop`, `Microwave`, `Monitor`, `PcCase`,
+  `Speaker`, `Tablet`, `WashingMachine`, `Watch`). `SectionTiles` удалён.
+- **Тесты:** `apps/api/test/catalog-tree.test.ts` (автоподбор: диван и «тумба
+  под телевизор» — мебель, iPhone — смартфоны; явный выбор держится,
+  «Подобрать сам»; только лист — 400; правка в базе — выбор; раздел не
+  возвращает на проверку; дерево кабинета и покупателя без HAL-06; фильтр
+  корня и счётчики по дереву), `apps/api/test/catalog.test.ts` (раздел-дерево,
+  facets, `category` товара), `apps/client/test/catalog.test.tsx` (гармошка,
+  «Все товары раздела», чип, плиток нет), `apps/web/src/features/products/products-flow.test.tsx`
+  (выбор раздела в редакторе, «Сейчас: …», подсказки по корню).
 
 ## Подтверждение договора покупателем (E1.6г, D-081)
 

@@ -14,7 +14,7 @@ beforeAll(async () => {
   t = await createTestDatabase();
   await seedBase(t.adminDb);
   await t.adminPool.query(
-    "insert into categories (id, slug, name) values (101, 'phones', 'Телефоны'), (102, 'old', 'Старое')",
+    "insert into categories (id, slug, name) values (101, 'test-phones', 'Телефоны'), (102, 'old', 'Старое')",
   );
   await t.adminPool.query("update categories set is_active = false where id = 102");
 });

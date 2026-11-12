@@ -3,6 +3,7 @@
 //
 //   GET /v1/buyer/catalog                лента: поиск, раздел, фильтры, порядок, курсор
 //   GET /v1/buyer/catalog/facets         «Найдено N», цены, магазины и разделы с числами
+//   GET /v1/buyer/catalog/categories     дерево разделов (D-110, 0055)
 //   GET /v1/buyer/catalog/stores/:id     витрина магазина: профиль и число товаров
 //   GET /v1/buyer/catalog/:id            товар: фото, характеристики, описание, магазин,
 //                                        «от X ₽/мес» и калькулятор по срокам
@@ -19,10 +20,12 @@
 
 import { createHash } from "node:crypto";
 import {
+  type CatalogCategory,
   type CatalogFacets,
   type CatalogItem,
   type CatalogProduct,
   type CatalogStore,
+  catalogCategoriesSchema,
   catalogFacetsQuerySchema,
   catalogFacetsSchema,
   catalogListSchema,
@@ -32,12 +35,7 @@ import {
   catalogStoreParamsSchema,
   catalogStoreSchema,
 } from "@rasrochka/contracts";
-import {
-  MARKETPLACE,
-  MARKETPLACE_SECTIONS,
-  type MarketplaceSection,
-  type MarketplaceSort,
-} from "@rasrochka/rules";
+import type { MarketplaceSort } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
@@ -82,7 +80,7 @@ function feedMark(sort: MarketplaceSort, f: Filters): string {
   const parts = [
     sort,
     f.q ?? "",
-    f.section ?? "",
+    f.category ?? "",
     f.store ?? "",
     f.priceFrom ?? "",
     f.priceTo ?? "",
@@ -130,7 +128,7 @@ interface DbProduct {
   priceKop: number;
   stockStatus: "in_stock" | "on_order";
   installmentsAllowed: boolean;
-  section: number | null;
+  category: CatalogProduct["category"];
   attributes: unknown;
   photos: { fileId: string; thumbFileId: string }[];
   tariffIds: string[];
@@ -142,14 +140,8 @@ interface DbFacets {
   total: number | string;
   price: { minKop: number | string | null; maxKop: number | string | null };
   stores: { id: string; name: string; count: number | string }[];
-  sections: { index: number; count: number | string }[];
+  categories: { id: number; count: number | string }[];
 }
-
-/** Номер раздела в базе — с 1, по порядку MARKETPLACE.sections. */
-const sectionIndex = (section: MarketplaceSection | undefined) =>
-  section === undefined ? null : MARKETPLACE.sections.findIndex((s) => s.key === section) + 1;
-const sectionKey = (index: number | null): MarketplaceSection | null =>
-  index === null ? null : (MARKETPLACE_SECTIONS[index - 1] ?? null);
 
 /** Характеристики из базы — только строки «название — значение» (форму пишет API). */
 function attributesOf(value: unknown): CatalogProduct["attributes"] {
@@ -164,13 +156,9 @@ function attributesOf(value: unknown): CatalogProduct["attributes"] {
   );
 }
 
-/** Слова разделов — в базу одним параметром (массив в sql`` Drizzle разворачивает в список). */
-const SECTION_PATTERNS_JSON = JSON.stringify(MARKETPLACE.sections.map((s) => s.pattern));
-const PATTERNS = sql`array(select jsonb_array_elements_text(${SECTION_PATTERNS_JSON}::jsonb))`;
-
 interface Filters {
   q?: string | undefined;
-  section?: MarketplaceSection | undefined;
+  category?: number | undefined;
   store?: string | undefined;
   priceFrom?: number | undefined;
   priceTo?: number | undefined;
@@ -180,11 +168,11 @@ interface Filters {
 }
 
 /**
- * Фильтры — параметрами по порядку app_catalog_shown (0053). Товары без
+ * Фильтры — параметрами по порядку app_catalog_shown (0055). Товары без
  * рассрочки — только на витрине магазина (D-055): cashToo без store не действует.
  */
 const filterArgs = (f: Filters) =>
-  sql`${f.q === undefined || f.q === "" ? null : f.q}, ${PATTERNS}, ${sectionIndex(f.section)}::int,
+  sql`${f.q === undefined || f.q === "" ? null : f.q}, ${f.category ?? null}::int,
       ${f.store ?? null}::uuid, ${f.priceFrom ?? null}::bigint, ${f.priceTo ?? null}::bigint,
       ${f.inStock}::boolean, ${f.zeroDown}::boolean,
       ${!(f.cashToo && f.store !== undefined)}::boolean`;
@@ -275,7 +263,7 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
           return rows[0]?.r ?? null;
         })
         .catch(rethrow);
-      if (f === null) return { total: 0, price: null, stores: [], sections: [] };
+      if (f === null) return { total: 0, price: null, stores: [], categories: [] };
       return {
         total: Number(f.total),
         price:
@@ -283,11 +271,32 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
             ? null
             : { minKop: Number(f.price.minKop), maxKop: Number(f.price.maxKop) },
         stores: f.stores.map((x) => ({ id: x.id, name: x.name, count: Number(x.count) })),
-        sections: f.sections.flatMap((x) => {
-          const section = sectionKey(x.index);
-          return section === null ? [] : [{ section, count: Number(x.count) }];
-        }),
+        categories: f.categories.map((x) => ({ id: x.id, count: Number(x.count) })),
       };
+    },
+  );
+
+  app.get(
+    "/buyer/catalog/categories",
+    {
+      schema: {
+        operationId: "listCatalogCategories",
+        tags: ["client"],
+        summary: "Витрина: дерево разделов (корни и листья), без запрещённых для рассрочки",
+        security: BEARER,
+        response: { 200: catalogCategoriesSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const items = await request
+        .withRls(async (tx) => {
+          const { rows } = await tx.execute<{ r: CatalogCategory[] }>(
+            sql`select public.client_catalog_categories() as r`,
+          );
+          return rows[0]?.r ?? [];
+        })
+        .catch(rethrow);
+      return { items };
     },
   );
 
@@ -333,7 +342,7 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
       const p = await request
         .withRls(async (tx) => {
           const { rows } = await tx.execute<{ r: DbProduct | null }>(
-            sql`select public.client_catalog_product(${request.params.id}::uuid, ${PATTERNS}) as r`,
+            sql`select public.client_catalog_product(${request.params.id}::uuid) as r`,
           );
           return rows[0]?.r ?? null;
         })
@@ -357,7 +366,7 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
           p.installmentsAllowed && plans.some((x) => x.downKop > 0)
             ? catalogPlans(p.tariffs, Number(p.priceKop), p.tariffIds, true)
             : [],
-        section: sectionKey(p.section),
+        category: p.category,
         attributes: attributesOf(p.attributes),
         photos: p.photos.map((f) => ({
           url: urls.url(f.fileId),

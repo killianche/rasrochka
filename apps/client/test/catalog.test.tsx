@@ -1,7 +1,7 @@
 // Витрина площадки (фаза 3, docs/07; итерация 2 «как Ozon / Wildberries»,
 // 11.11.2026) и фото товара в рассрочках: данные — через сгенерированный
 // клиент (здесь подменён), состояния — загрузка, пусто, ничего не нашли, нет
-// сети; поиск, разделы, фильтры и сортировка уходят в запрос; «Найдено N»;
+// сети; поиск, каталог-гармошка (D-110), фильтры и сортировка уходят в запрос; «Найдено N»;
 // лента догружается; товар — калькулятор, характеристики, описание, магазин,
 // «Похожие», панель «Позвонить»; витрина магазина. Заявок, избранного и
 // переписки нет — и кнопок для них тоже.
@@ -28,6 +28,7 @@ const sdk = vi.hoisted(() => ({
   getCatalogFacets: vi.fn(),
   getCatalogProduct: vi.fn(),
   getCatalogStore: vi.fn(),
+  listCatalogCategories: vi.fn(),
   listMyContracts: vi.fn(),
   getMyContract: vi.fn(),
 }));
@@ -91,11 +92,23 @@ const facets = {
     { id: phone.storeId, name: phone.storeName, count: 1 },
     { id: sofa.storeId, name: sofa.storeName, count: 1 },
   ],
-  sections: [
-    { section: "phones", count: 1 },
-    { section: "furniture", count: 1 },
+  categories: [
+    { id: 1, count: 1 },
+    { id: 2, count: 1 },
+    { id: 4, count: 1 },
+    { id: 5, count: 1 },
   ],
 };
+/** Дерево разделов: «Планшеты» и «Прочее» без товаров — их не видно. */
+const tree = [
+  { id: 1, parentId: null, name: "Смартфоны и гаджеты", icon: "smartphone", sort: 10 },
+  { id: 4, parentId: null, name: "Мебель", icon: "sofa", sort: 50 },
+  { id: 6, parentId: null, name: "Прочее", icon: "layout-grid", sort: 70 },
+  { id: 5, parentId: 4, name: "Диваны и кресла", icon: "sofa", sort: 110 },
+  { id: 2, parentId: 1, name: "Смартфоны", icon: "smartphone", sort: 120 },
+  { id: 3, parentId: 1, name: "Планшеты", icon: "tablet", sort: 121 },
+];
+const row = (name: string) => ({ name: C.tree.rowLabel(name, 1) });
 
 /** Последний запрос ленты — его строка запроса. */
 const lastQuery = () => sdk.listCatalog.mock.lastCall?.[0]?.query as Record<string, unknown>;
@@ -104,6 +117,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   params = {};
   sdk.getCatalogFacets.mockReturnValue(ok(facets));
+  sdk.listCatalogCategories.mockReturnValue(ok({ items: tree }));
 });
 
 describe("«Товары»: витрина", () => {
@@ -130,19 +144,50 @@ describe("«Товары»: витрина", () => {
     expect(screen.queryByRole("button", { name: /Оформить|Избранн|Корзин/ })).toBeNull();
   });
 
-  it("поиск (после паузы) и раздел уходят в запрос; «Все» снимает раздел", async () => {
+  it("«Каталог»: гармошка — один корень открыт, «Все товары раздела», лист — фильтр и чип; плиток нет", async () => {
     const { default: Catalog } = await import("../app/(tabs)/catalog");
     sdk.listCatalog.mockReturnValue(ok({ items: [phone], nextCursor: null }));
     renderScreen(<Catalog />);
     await screen.findByRole("button", { name: /^Samsung/ });
-    fireEvent.click(screen.getByRole("tab", { name: C.sections.phones }));
-    await waitFor(() => expect(lastQuery()).toEqual({ section: "phones" }));
+    // Круглых плиток разделов больше нет.
+    expect(screen.queryByRole("tab")).toBeNull();
+    expect(screen.queryByTestId("catalog-tree")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: C.tree.open }));
+    const box = await screen.findByTestId("catalog-tree");
+    // Лента спрятана, пока открыт каталог; разделы без товаров не видны.
+    expect(screen.queryByRole("button", { name: /^Samsung/ })).toBeNull();
+    expect(within(box).queryByRole("button", { name: /Прочее/ })).toBeNull();
+
+    fireEvent.click(within(box).getByRole("button", row("Смартфоны и гаджеты")));
+    expect(within(box).getByRole("button", { name: C.tree.all("1") })).toBeTruthy();
+    expect(within(box).getByRole("button", row("Смартфоны"))).toBeTruthy();
+    expect(within(box).queryByRole("button", { name: /Планшеты/ })).toBeNull();
+    // Открыт один корень: «Мебель» сворачивает «Смартфоны и гаджеты».
+    fireEvent.click(within(box).getByRole("button", row("Мебель")));
+    expect(within(box).queryByRole("button", row("Смартфоны"))).toBeNull();
+    expect(within(box).getByRole("button", row("Диваны и кресла"))).toBeTruthy();
+
+    // «Все товары раздела» — фильтр корнем, каталог закрывается, раздел — чип.
+    fireEvent.click(within(box).getByRole("button", { name: C.tree.all("1") }));
+    await waitFor(() => expect(lastQuery()).toEqual({ category: 4 }));
+    expect(screen.queryByTestId("catalog-tree")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: F.clearChip("Мебель") }));
+    await waitFor(() => expect(lastQuery()).toEqual({}));
+
+    // Лист и поиск (после паузы) — вместе в запросе.
+    fireEvent.click(screen.getByRole("button", { name: C.tree.open }));
+    const again = await screen.findByTestId("catalog-tree");
+    fireEvent.click(within(again).getByRole("button", row("Смартфоны и гаджеты")));
+    fireEvent.click(within(again).getByRole("button", row("Смартфоны")));
+    await waitFor(() => expect(lastQuery()).toEqual({ category: 2 }));
+    expect(screen.getByRole("button", { name: F.clearChip("Смартфоны") })).toBeTruthy();
     fireEvent.change(screen.getByLabelText(C.search), { target: { value: " galaxy " } });
-    await waitFor(() => expect(lastQuery()).toEqual({ q: "galaxy", section: "phones" }), {
+    await waitFor(() => expect(lastQuery()).toEqual({ q: "galaxy", category: 2 }), {
       timeout: MARKETPLACE.searchDelayMs + 1_000,
     });
-    fireEvent.click(screen.getByRole("tab", { name: C.all }));
-    await waitFor(() => expect(lastQuery()).toEqual({ q: "galaxy" }));
+    // Дерево спрошено один раз: держим его долго.
+    expect(sdk.listCatalogCategories).toHaveBeenCalledTimes(1);
   });
 
   it("быстрые фильтры, шторка фильтров (цена, магазин) и сортировка; чип убирает фильтр", async () => {
@@ -202,7 +247,10 @@ describe("«Товары»: витрина", () => {
     sdk.listCatalog.mockReturnValue(ok({ items: [], nextCursor: null }));
     renderScreen(<Catalog />);
     expect(await screen.findByText(C.emptyTitle)).toBeTruthy();
-    fireEvent.click(screen.getByRole("tab", { name: C.sections.furniture }));
+    fireEvent.click(screen.getByRole("button", { name: C.tree.open }));
+    const box = await screen.findByTestId("catalog-tree");
+    fireEvent.click(within(box).getByRole("button", row("Мебель")));
+    fireEvent.click(within(box).getByRole("button", { name: C.tree.all("1") }));
     expect(await screen.findByText(C.notFoundTitle)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: C.showAll }));
     expect(await screen.findByText(C.emptyTitle)).toBeTruthy();
@@ -249,7 +297,7 @@ describe("товар витрины", () => {
     zeroDownPlans: [
       { termMonths: 6, monthlyKop: 860_000, lastKop: 860_000, downKop: 0, totalKop: 5_160_000 },
     ],
-    section: "phones",
+    category: { id: 2, name: "Смартфоны", parentId: 1, parentName: "Смартфоны и гаджеты" },
     attributes: [
       { name: "Память", value: "256 ГБ" },
       { name: "Оперативная память", value: "8 ГБ" },
@@ -322,7 +370,7 @@ describe("товар витрины", () => {
     expect(within(similar).queryByRole("button", { name: /^Samsung/ })).toBeNull();
     expect(sdk.listCatalog).toHaveBeenCalledWith(
       expect.objectContaining({
-        query: { section: "phones", limit: MARKETPLACE.similarCount + 1 },
+        query: { category: 2, limit: MARKETPLACE.similarCount + 1 },
       }),
     );
 
@@ -348,7 +396,7 @@ describe("товар витрины", () => {
         installment: null,
         plans: [],
         zeroDownPlans: [],
-        section: null,
+        category: null,
         attributes: [],
         photos: [],
         store: { ...product.store, phone: null, whatsapp: null, hours: null },

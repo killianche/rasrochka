@@ -99,6 +99,13 @@ export { PressableScale, type PressableScaleProps } from "./motion/PressableScal
 export { PulseDot } from "./motion/PulseDot";
 export { AttributeList, type AttributeListProps } from "./rasrochka/AttributeList";
 export { Bars, type BarsItem, type BarsProps } from "./rasrochka/Bars";
+export { CatalogButton, type CatalogButtonProps } from "./rasrochka/CatalogButton";
+export {
+  CategoryAccordion,
+  type CategoryAccordionProps,
+  type CategoryNode,
+  type CategoryRoot,
+} from "./rasrochka/CategoryAccordion";
 export { ClientMark, type ClientMarkProps } from "./rasrochka/ClientMark";
 export { ContractRow, type ContractRowProps } from "./rasrochka/ContractRow";
 export { CopyField, type CopyFieldProps } from "./rasrochka/CopyField";
@@ -160,7 +167,6 @@ export {
   type ScheduleStatus,
   scheduleItemsFrom,
 } from "./rasrochka/ScheduleList";
-export { type SectionTile, SectionTiles, type SectionTilesProps } from "./rasrochka/SectionTiles";
 export {
   Count,
   type CountProps,

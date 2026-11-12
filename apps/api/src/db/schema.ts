@@ -324,7 +324,10 @@ export const files = pgTable(
 export const products = pgTable("products", {
   id: uuid("id").primaryKey().defaultRandom(),
   orgId: uuid("org_id").notNull(),
+  /** Раздел витрины (дерево categories, 0055): подобран по названию или выбран магазином. */
   categoryId: integer("category_id"),
+  /** true — раздел подбирает база по словам названия; false — выбрал магазин (0055). */
+  categoryAuto: boolean("category_auto").notNull().default(true),
   title: text("title").notNull(),
   description: text("description"),
   price: money("price").notNull(),

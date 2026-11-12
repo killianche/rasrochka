@@ -42,6 +42,8 @@ let pending: Store;
 /** Покупатель без рассрочек и без подтверждённой личности — витрину видит. */
 let buyer: string;
 const ids: Record<string, string> = {};
+/** Разделы дерева (0055) по slug. */
+const cat: Record<string, number> = {};
 
 const get = (url: string, token = buyer) =>
   app.inject({ method: "GET", url, headers: bearer(token) });
@@ -122,6 +124,10 @@ beforeAll(async () => {
   await t.adminPool.query(`update orgs set status = 'pending' where id = $1`, [pending.orgId]);
 
   buyer = (await login(app, codes, "client")).accessToken;
+  const { rows } = await t.adminPool.query<{ id: number; slug: string }>(
+    "select id, slug from categories",
+  );
+  for (const r of rows) cat[r.slug] = r.id;
 }, 120_000);
 
 afterAll(async () => {
@@ -221,11 +227,15 @@ describe("витрина: поиск, разделы, порядок, курсо
     expect(await all("q=нет такого")).toEqual([]);
   });
 
-  it("раздел — по словам названия из packages/rules", async () => {
-    expect((await all("section=phones")).map((i) => i.id)).toEqual([ids.phone]);
-    expect((await all("section=electronics")).map((i) => i.id)).toEqual([ids.tv]);
-    expect((await all("section=furniture")).map((i) => i.id)).toEqual([ids.onOrder]);
-    expect((await get("/v1/buyer/catalog?section=nope")).statusCode).toBe(400);
+  it("раздел — дерево: лист и корень (корень — вместе с листьями)", async () => {
+    expect((await all(`category=${cat.smartphones}`)).map((i) => i.id)).toEqual([ids.phone]);
+    expect((await all(`category=${cat.phones}`)).map((i) => i.id)).toEqual([ids.phone]);
+    // Кабель HDMI — тоже «ТВ и аудио», но без рассрочки: в общей ленте его нет (D-055).
+    expect((await all(`category=${cat["tv-audio"]}`)).map((i) => i.id)).toEqual([ids.tv]);
+    expect((await all(`category=${cat.furniture}`)).map((i) => i.id)).toEqual([ids.onOrder]);
+    expect(await all(`category=${cat.tablets}`)).toEqual([]);
+    expect((await get("/v1/buyer/catalog?category=nope")).statusCode).toBe(400);
+    expect((await get("/v1/buyer/catalog?category=0")).statusCode).toBe(400);
   });
 
   it("дешевле и дороже — по цене; новые — сверху", async () => {
@@ -430,13 +440,19 @@ describe("итерация 2: фильтры, счётчики, калькуля
         { id: furniture.orgId, name: "Мебель Карабулак", count: 1 },
       ]),
     );
-    expect(all.sections).toEqual(
+    // Разделы — с потомками: корень = сумма листьев; пустых разделов нет.
+    expect(all.categories).toEqual(
       expect.arrayContaining([
-        { section: "phones", count: expect.any(Number) },
-        { section: "electronics", count: 1 },
-        { section: "furniture", count: 1 },
+        { id: cat.phones, count: expect.any(Number) },
+        { id: cat.smartphones, count: expect.any(Number) },
+        { id: cat["tv-audio"], count: 1 },
+        { id: cat.tvs, count: 1 },
+        { id: cat.furniture, count: 1 },
+        { id: cat.sofas, count: 1 },
       ]),
     );
+    expect(all.categories.map((c: { id: number }) => c.id)).not.toContain(cat.tablets);
+    expect(all.categories.every((c: { count: number }) => c.count > 0)).toBe(true);
     const one = (
       await get(`/v1/buyer/catalog/facets?store=${furniture.orgId}&priceTo=5000000`)
     ).json();
@@ -456,7 +472,12 @@ describe("итерация 2: фильтры, счётчики, калькуля
 
   it("товар: калькулятор по срокам ядром, раздел, число товаров магазина", async () => {
     const body = (await get(`/v1/buyer/catalog/${ids.phone}`)).json();
-    expect(body.section).toBe("phones");
+    expect(body.category).toEqual({
+      id: cat.smartphones,
+      name: "Смартфоны",
+      parentId: cat.phones,
+      parentName: "Смартфоны и гаджеты",
+    });
     // Телефон, ТВ и — на витрине магазина — кабель и золото без рассрочки (D-055).
     expect(body.store.productsCount).toBe(4);
     expect(body.plans.map((p: { termMonths: number }) => p.termMonths)).toEqual([3, 6, 12]);

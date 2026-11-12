@@ -21,11 +21,13 @@ import {
   getMyLegal,
   isQuickRetryable,
   issueMyPayoffCertificate,
+  type ListCatalogCategoriesResponse,
   type ListCatalogData,
   type ListCatalogResponse,
   type ListMyContractsResponse,
   type ListMyPaymentsResponse,
   listCatalog,
+  listCatalogCategories,
   listMyContracts,
   listMyMarks,
   listMyPayments,
@@ -33,7 +35,7 @@ import {
   unwrap,
   verifyIdentity,
 } from "@rasrochka/api-client";
-import type { MarketplaceSection } from "@rasrochka/rules";
+import { MARKETPLACE } from "@rasrochka/rules";
 import { infiniteQueryOptions, QueryClient, queryOptions } from "@tanstack/react-query";
 
 export type Identity = GetIdentityResponse;
@@ -89,12 +91,14 @@ export type CatalogItem = CatalogPage["items"][number];
 export type CatalogProduct = GetCatalogProductResponse;
 export type CatalogFacets = GetCatalogFacetsResponse;
 export type CatalogStore = GetCatalogStoreResponse;
+export type CatalogCategory = ListCatalogCategoriesResponse["items"][number];
 export type CatalogSort = NonNullable<NonNullable<ListCatalogData["query"]>["sort"]>;
 
 /** Фильтры ленты в виде экрана: флаги — булевы, цены — копейки. */
 export interface CatalogFilter {
   q?: string;
-  section?: MarketplaceSection;
+  /** Раздел дерева (D-110): с потомками. */
+  category?: number;
   store?: string;
   priceFrom?: number;
   priceTo?: number;
@@ -109,7 +113,7 @@ export interface CatalogFilter {
 function filterQuery(f: CatalogFilter) {
   return {
     ...(f.q ? { q: f.q } : {}),
-    ...(f.section ? { section: f.section } : {}),
+    ...(f.category !== undefined ? { category: f.category } : {}),
     ...(f.store ? { store: f.store } : {}),
     ...(f.priceFrom !== undefined ? { priceFrom: f.priceFrom } : {}),
     ...(f.priceTo !== undefined ? { priceTo: f.priceTo } : {}),
@@ -146,6 +150,16 @@ export const catalogFacetsQuery = (filter: CatalogFilter) =>
     queryKey: ["catalog", "facets", { ...filter, sort: undefined }] as const,
     queryFn: ({ signal }) =>
       unwrap(getCatalogFacets({ query: filterQuery(filter), signal, throwOnError: false })),
+  });
+
+/** Дерево разделов: меняется миграцией — держим долго (MARKETPLACE.categoriesCacheMs). */
+export const catalogCategoriesQuery = () =>
+  queryOptions({
+    queryKey: ["catalog", "categories"] as const,
+    queryFn: ({ signal }) =>
+      unwrap(listCatalogCategories({ signal, throwOnError: false })).then((r) => r.items),
+    staleTime: MARKETPLACE.categoriesCacheMs,
+    gcTime: MARKETPLACE.categoriesCacheMs,
   });
 
 export const catalogProductQuery = (id: string) =>

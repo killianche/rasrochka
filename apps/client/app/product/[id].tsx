@@ -207,7 +207,7 @@ function Product({ p, zeroDown }: { p: CatalogProduct; zeroDown: boolean }) {
         </Card>
       </View>
 
-      {p.section ? <Similar p={p} /> : null}
+      {p.category ? <Similar p={p} /> : null}
     </View>
   );
 }
@@ -276,7 +276,7 @@ function Description({ text }: { text: string }) {
 /** «Похожие» — тот же раздел, лентой вбок; сам товар не показываем. */
 function Similar({ p }: { p: CatalogProduct }) {
   const query = useInfiniteQuery(
-    catalogQuery(p.section ? { section: p.section } : {}, MARKETPLACE.similarCount + 1),
+    catalogQuery(p.category ? { category: p.category.id } : {}, MARKETPLACE.similarCount + 1),
   );
   const items = (query.data?.pages[0]?.items ?? [])
     .filter((i) => i.id !== p.id)

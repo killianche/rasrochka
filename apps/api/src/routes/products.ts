@@ -6,14 +6,17 @@
 //   POST /v1/org/products/:id/archive  убрать в архив (договоры ссылаются на товар)
 //   POST /v1/org/products/:id/restore  вернуть из архива («Отменить»)
 //   POST /v1/org/products/bulk         одно действие сразу для многих (≤ 500)
+//   GET  /v1/categories                разделы витрины для выбора в карточке (D-110)
 // Видимость — RLS (кабинет видит только свои товары, Б-6), права ролей — здесь.
 
 import {
   PHOTO_MAX_BYTES,
+  type ProductCategory,
   type ProductDto,
   productBodySchema,
   productBulkBodySchema,
   productBulkResultSchema,
+  productCategoriesSchema,
   productIdParamsSchema,
   productListQuerySchema,
   productListSchema,
@@ -54,6 +57,41 @@ const skuTaken = () =>
     { field: "body.sku", message: t.api.products.skuTakenField },
   ]);
 
+const categoryInvalid = () =>
+  new ApiError(400, "product.category_invalid", t.api.products.categoryInvalid, [
+    { field: "body.categoryId", message: t.api.products.categoryInvalid },
+  ]);
+
+/**
+ * Раздел, видный покупателю (работает, разрешён для рассрочки, родитель
+ * тоже) — то же дерево, что client_catalog_categories (0055).
+ */
+const VISIBLE_CATEGORY = sql`c.is_active and c.installments_allowed
+  and (c.parent_id is null or exists (select 1 from categories p
+        where p.id = c.parent_id and p.is_active and p.installments_allowed))`;
+
+/** Выбрать можно только лист дерева покупателя; иначе — 400 у поля. */
+async function checkCategory(tx: DbTx, id: number | null | undefined): Promise<void> {
+  if (id === null || id === undefined) return;
+  const { rows } = await tx.execute<{ ok: boolean }>(
+    sql`select exists (select 1 from categories c
+          where c.id = ${id} and ${VISIBLE_CATEGORY}
+            and not exists (select 1 from categories k where k.parent_id = c.id)) as ok`,
+  );
+  if (rows[0]?.ok !== true) throw categoryInvalid();
+}
+
+/**
+ * Раздел в записи: число — выбор магазина, null — «Подобрать сам» (база
+ * подберёт по названию, триггер products_category_auto), нет — прежний.
+ */
+function categoryValues(id: number | null | undefined) {
+  if (id === undefined) return {};
+  return id === null
+    ? { categoryId: null, categoryAuto: true }
+    : { categoryId: id, categoryAuto: false };
+}
+
 type ProductRow = typeof products.$inferSelect;
 type PhotoRow = typeof productPhotos.$inferSelect;
 
@@ -74,6 +112,8 @@ function toDto(
     status: row.status,
     installmentEnabled: row.installmentEnabled,
     attributes: Array.isArray(row.attributes) ? row.attributes : [],
+    categoryId: row.categoryId,
+    categoryAuto: row.categoryAuto,
     archived: row.archivedAt !== null,
     photos: photos
       .filter((p) => p.productId === row.id)
@@ -256,6 +296,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
       const body = request.body;
       const insert = () =>
         request.withRls(async (tx) => {
+          await checkCategory(tx, body.categoryId);
           const [row] = await tx
             .insert(products)
             .values({
@@ -269,6 +310,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
               status: body.status,
               installmentEnabled: body.installmentEnabled,
               attributes: body.attributes,
+              ...categoryValues(body.categoryId),
               createdBy: staff.userId,
               source: "manual",
             })
@@ -287,6 +329,32 @@ export const productRoutes: FastifyPluginAsyncZod<{
         .catch(rethrowSku);
       reply.code(201);
       return dto;
+    },
+  );
+
+  app.get(
+    "/categories",
+    {
+      config: { action: "products.view" },
+      schema: {
+        operationId: "listProductCategories",
+        tags: ["products"],
+        summary: "Разделы витрины для карточки товара: корни и листья, выбрать можно лист",
+        security: BEARER,
+        response: { 200: productCategoriesSchema, ...errors },
+      },
+    },
+    async (request) => {
+      staffOf(authOf(request));
+      return request.withRls(async (tx) => {
+        const { rows } = await tx.execute<ProductCategory>(
+          sql`select c.id, c.parent_id as "parentId", c.name, c.slug, c.sort
+                from categories c
+               where ${VISIBLE_CATEGORY}
+               order by c.sort, c.id`,
+        );
+        return { items: rows };
+      });
     },
   );
 
@@ -336,6 +404,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
       const body = request.body;
       return request
         .withRls(async (tx) => {
+          await checkCategory(tx, body.categoryId);
           const [row] = await tx
             .update(products)
             .set({
@@ -349,6 +418,7 @@ export const productRoutes: FastifyPluginAsyncZod<{
               status: body.status,
               installmentEnabled: body.installmentEnabled,
               ...(body.attributes === undefined ? {} : { attributes: body.attributes }),
+              ...categoryValues(body.categoryId),
               updatedAt: sql`now()`,
             })
             .where(and(eq(products.id, request.params.id), eq(products.orgId, orgId)))

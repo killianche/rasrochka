@@ -220,6 +220,7 @@ export const api = {
     notFound: "Такого товара нет",
     skuTaken: "Такой артикул уже есть у другого товара",
     skuTakenField: "артикул занят",
+    categoryInvalid: "Такого раздела нет — выберите из списка",
   },
   catalog: {
     storeNotFound: "Такого магазина на витрине нет",

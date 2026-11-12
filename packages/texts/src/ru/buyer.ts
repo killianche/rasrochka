@@ -5,7 +5,7 @@
 // t.contracts.status, причины отмены — t.payments.reverse.reasons, график и
 // состояния экранов — t.native. Своё здесь — только то, что покупатель
 // видит иначе, чем продавец: «Сторно» у прилавка — «Отменён» у покупателя.
-import { CLIENT, type MarketplaceSection, type MarketplaceSort } from "@rasrochka/rules";
+import { CLIENT, type MarketplaceSort } from "@rasrochka/rules";
 import { count, plural } from "../format";
 import { common } from "./common";
 import { domain } from "./domain";
@@ -173,14 +173,21 @@ export const buyer = {
   catalog: {
     title: "Товары",
     /** Подсказка поиска — что искать, а не «Поиск» (SearchField). */
-    search: "Телефон, диван, холодильник",
-    all: "Все",
-    sections: {
-      phones: "Телефоны",
-      electronics: "ТВ и ноутбуки",
-      appliances: "Для дома",
-      furniture: "Мебель",
-    } satisfies Record<MarketplaceSection, string>,
+    search: "Найти товар",
+    /**
+     * Кнопка «Каталог» слева от поиска и гармошка разделов (D-110). Названия
+     * разделов — данные из базы (categories), не тексты.
+     */
+    tree: {
+      open: "Каталог",
+      /** Для диктора, когда каталог открыт: кнопка его закрывает. */
+      close: "Закрыть каталог",
+      /** «Все товары раздела · 1 240» */
+      all: (n: string) => `Все товары раздела · ${n}`,
+      /** Для диктора: «Мебель, 930 товаров». */
+      rowLabel: (name: string, n: number) =>
+        n > 0 ? `${name}, ${count(n, "товар", "товара", "товаров")}` : name,
+    },
     /** «от 7 100 ₽/мес» — на карточке и в товаре. */
     fromMonthly: (amount: string) => `от ${amount}/мес`,
     /** Для диктора: «от 7 100 рублей в месяц». */

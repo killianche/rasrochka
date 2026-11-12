@@ -80,7 +80,7 @@ function FilterBody({
   const badOrder =
     badFrom || badTo || (priceFrom !== undefined && priceTo !== undefined && priceFrom > priceTo);
   const draft: Draft = {
-    ...(value.section ? { section: value.section } : {}),
+    ...(value.category !== undefined ? { category: value.category } : {}),
     ...(store ? { store } : {}),
     ...(priceFrom !== undefined ? { priceFrom } : {}),
     ...(priceTo !== undefined ? { priceTo } : {}),

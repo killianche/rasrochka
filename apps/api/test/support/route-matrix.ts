@@ -205,6 +205,14 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     shows: ["Электроника Назрань", "@orgA"],
     note: "счётчики витрины: сколько найдено, цены, магазины (id, название, число товаров)",
   },
+  // Дерево разделов (0055, D-110): общее для всех, данных магазинов в нём нет.
+  "GET /v1/buyer/catalog/categories": {
+    guard: "client",
+    beforeIdentity: true,
+    // «Смартфон» — метка товара магазина A и часть названия раздела «Смартфоны и гаджеты».
+    shows: ["Смартфон"],
+    note: "дерево разделов витрины: id, родитель, название, иконка — общие для площадки",
+  },
   "GET /v1/buyer/catalog/stores/{id}": {
     guard: "client",
     beforeIdentity: true,
@@ -436,6 +444,12 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
 
   // ------------------------------------------------------------ магазин: товары и фото
   "GET /v1/org/products": { guard: "org", query: { q: "Смартфон" } },
+  // Разделы витрины для карточки товара (D-110): общий справочник площадки.
+  "GET /v1/categories": {
+    guard: "org",
+    shows: ["Смартфон"],
+    note: "справочник разделов площадки; «Смартфон» — из названия раздела, а не товар магазина A",
+  },
   "POST /v1/org/products": { guard: "org" },
   "GET /v1/org/products/{id}": { guard: "org", params: { id: "productA" } },
   "PUT /v1/org/products/{id}": { guard: "org", params: { id: "productA" }, body: productBody },

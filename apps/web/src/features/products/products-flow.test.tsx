@@ -37,10 +37,20 @@ const product = (over: Record<string, unknown> = {}) => ({
   photos: [],
   tariffIds: [],
   attributes: [],
+  categoryId: 2,
+  categoryAuto: true,
   updatedAt: "2026-11-03T10:00:00.000Z",
   ...over,
 });
 const page = (items: unknown[]) => sdkOk({ items, nextCursor: null });
+/** Разделы витрины (D-110): корни и листья; «Прочее» — корень без листьев. */
+const categories = [
+  { id: 1, parentId: null, name: "Смартфоны и гаджеты", slug: "phones", sort: 10 },
+  { id: 4, parentId: null, name: "Мебель", slug: "furniture", sort: 50 },
+  { id: 6, parentId: null, name: "Прочее", slug: "other", sort: 70 },
+  { id: 5, parentId: 4, name: "Диваны и кресла", slug: "sofas", sort: 110 },
+  { id: 2, parentId: 1, name: "Смартфоны", slug: "smartphones", sort: 120 },
+];
 
 describe("товары", () => {
   beforeEach(() => {
@@ -48,6 +58,7 @@ describe("товары", () => {
     session.signIn(TOKENS);
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.listTariffs).mockReturnValue(sdkOk({ items: [tariff] }));
+    vi.mocked(api.listProductCategories).mockReturnValue(sdkOk({ items: categories }));
   });
 
   it("пусто → «Добавить товар» → быстрое окно: фото, название, цена → карточка «от X ₽/мес»", async () => {
@@ -287,7 +298,18 @@ describe("товары", () => {
     const { user } = renderApp("/products/new");
     await user.type(await screen.findByLabelText("Название", {}, SLOW), "Samsung Galaxy A55");
     await user.type(screen.getByLabelText("Цена при оплате сразу, ₽"), "45990");
-    // Телефон — подсказки раздела «Телефоны»; нажатая уходит из списка.
+    // Раздел: сначала «Подобрать сам» и подсказки «для всех»; выбрали лист —
+    // подсказки его корня, «Прочее» (корень без листьев) — тоже пункт.
+    const section = screen.getByLabelText("Раздел на витрине");
+    expect(section).toHaveValue("");
+    expect(screen.getByText("Подберём по названию товара")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Память" })).toBeNull();
+    expect(within(section).getByRole("option", { name: "Прочее" })).toBeInTheDocument();
+    expect(within(section).getByRole("group", { name: "Мебель" })).toBeInTheDocument();
+    await user.selectOptions(section, "Смартфоны");
+    expect(section).toHaveValue("2");
+    expect(screen.queryByText("Подберём по названию товара")).toBeNull();
+    // Телефон — подсказки раздела «Смартфоны и гаджеты»; нажатая уходит из списка.
     await user.click(screen.getByRole("button", { name: "Память" }));
     expect(screen.getByLabelText("Название, строка 1")).toHaveValue("Память");
     await vi.waitFor(() => expect(screen.getByLabelText("Значение, строка 1")).toHaveFocus());
@@ -328,6 +350,7 @@ describe("товары", () => {
             { name: "Память", value: "256 ГБ" },
             { name: "Цвет", value: "Чёрный" },
           ],
+          categoryId: 2,
         }),
       }),
     );
@@ -609,6 +632,28 @@ describe("товары", () => {
       within(screen.getByRole("list", { name: "Товары" })).getByText("Без фото"),
     ).toBeInTheDocument();
     expect(screen.queryByText("Добавить фото")).toBeNull();
+  });
+
+  it("раздел сохранённого товара: подобранный — «Сейчас: …», подсказки по нему, выбор уходит числом", async () => {
+    const saved = product({ categoryId: 5, categoryAuto: true, title: "Диван «Мальта»" });
+    vi.mocked(api.getProduct).mockReturnValue(sdkOk(saved));
+    vi.mocked(api.updateProduct).mockReturnValue(
+      sdkOk({ ...saved, categoryId: 2, categoryAuto: false }),
+    );
+    vi.mocked(api.listProducts).mockReturnValue(page([saved]));
+    const { user } = renderApp(`/products/${saved.id}`);
+    const section = await screen.findByLabelText("Раздел на витрине", {}, SLOW);
+    expect(section).toHaveValue("");
+    expect(await screen.findByText("Сейчас: Диваны и кресла")).toBeInTheDocument();
+    // Подсказки характеристик — по подобранному разделу (мебель).
+    expect(screen.getByRole("button", { name: "Спальное место" })).toBeInTheDocument();
+    await user.selectOptions(section, "Смартфоны");
+    await user.click(screen.getByRole("button", { name: "Сохранить" }));
+    await vi.waitFor(() =>
+      expect(api.updateProduct).toHaveBeenCalledWith(
+        expect.objectContaining({ body: expect.objectContaining({ categoryId: 2 }) }),
+      ),
+    );
   });
 
   it("кассир открывает карточку только для просмотра", async () => {

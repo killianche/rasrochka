@@ -101,6 +101,7 @@ import {
   type ListContractsData,
   type ListContractsResponse,
   type ListMyInvitesResponse,
+  type ListProductCategoriesResponse,
   type ListProductsData,
   type ListStaffResponse,
   type LookupPersonResponse,
@@ -113,6 +114,8 @@ import {
   listImportsQueryKey,
   listMyInvites,
   listOrgMembers,
+  listProductCategories,
+  listProductCategoriesQueryKey,
   listProducts,
   listStaff,
   listTariffProducts,
@@ -177,6 +180,7 @@ import {
   verifySecondStep,
   viewClientDocument,
 } from "@rasrochka/api-client";
+import { MARKETPLACE } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import {
   type InfiniteData,
@@ -650,6 +654,18 @@ export function productsQueryOptions(q: string, filter: ProductFilter) {
         }),
       ),
     getNextPageParam: (last) => last.nextCursor,
+  });
+}
+
+/** Разделы витрины для карточки товара (D-110); дерево меняется миграцией — держим долго. */
+export type ProductCategory = ListProductCategoriesResponse["items"][number];
+
+export function productCategoriesQueryOptions() {
+  return queryOptions({
+    queryKey: listProductCategoriesQueryKey(),
+    queryFn: async ({ signal }) =>
+      (await unwrap(listProductCategories({ signal, throwOnError: false }))).items,
+    staleTime: MARKETPLACE.categoriesCacheMs,
   });
 }
 

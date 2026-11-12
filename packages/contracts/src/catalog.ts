@@ -3,7 +3,7 @@
 // публичные поля: ни артикула, ни штрихкода, ни служебного. «от X ₽/мес»
 // считает сервер ядром (lowestMonthly) по условиям магазина — сами условия
 // покупателю не уходят. Цены — копейки.
-import { MARKETPLACE, MARKETPLACE_SECTIONS } from "@rasrochka/rules";
+import { MARKETPLACE } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { z } from "zod";
 
@@ -39,7 +39,8 @@ const catalogQueryObject = z.object({
     .max(MARKETPLACE.queryMax)
     .refine((value) => !HIDDEN_CHARS.test(value), { message: t.common.validation.hiddenChars })
     .optional(),
-  section: z.enum(MARKETPLACE_SECTIONS).optional(),
+  /** Раздел дерева (D-110): товары его и всех его потомков. */
+  category: z.coerce.number().int().positive().max(2_147_483_647).optional(),
   ...catalogFilterFields,
   sort: z.enum(MARKETPLACE.sorts).default("new"),
   cursor: z.string().max(200).optional(),
@@ -73,8 +74,26 @@ export const catalogFacetsSchema = z.object({
   price: z.object({ minKop: z.int(), maxKop: z.int() }).nullable(),
   /** Магазины с числом товаров (без фильтра магазина), больше товаров — выше. */
   stores: z.array(z.object({ id: z.uuid(), name: z.string(), count: z.int() })),
-  /** Разделы с числом товаров (без фильтра раздела). */
-  sections: z.array(z.object({ section: z.enum(MARKETPLACE_SECTIONS), count: z.int() })),
+  /**
+   * Разделы дерева с числом товаров (без фильтра раздела): у корня — вместе с
+   * листьями. Разделов без товаров нет.
+   */
+  categories: z.array(z.object({ id: z.int(), count: z.int() })),
+});
+
+/** Раздел дерева для покупателя (D-110): корень — parentId null. */
+export const catalogCategorySchema = z.object({
+  id: z.int(),
+  parentId: z.int().nullable(),
+  name: z.string(),
+  /** Имя иконки (Lucide, «smartphone»); приложение рисует знакомые, иначе сетку. */
+  icon: z.string().nullable(),
+  sort: z.int(),
+});
+
+export const catalogCategoriesSchema = z.object({
+  /** Корни и листья по порядку sort; запрещённых для рассрочки (HAL-06) нет. */
+  items: z.array(catalogCategorySchema),
 });
 
 export const catalogItemSchema = z.object({
@@ -133,8 +152,15 @@ export const catalogProductSchema = z.object({
    * взноса»); пусто — таких нет или все варианты plans и так без взноса.
    */
   zeroDownPlans: z.array(catalogPlanSchema),
-  /** Раздел ленты по названию («Похожие»); не подошёл ни один — null. */
-  section: z.enum(MARKETPLACE_SECTIONS).nullable(),
+  /** Раздел дерева («Похожие»): подобран по названию или выбран магазином; нет — null. */
+  category: z
+    .object({
+      id: z.int(),
+      name: z.string(),
+      parentId: z.int().nullable(),
+      parentName: z.string().nullable(),
+    })
+    .nullable(),
   /** Характеристики, как их ввёл магазин. */
   attributes: z.array(catalogAttributeSchema),
   photos: z.array(z.object({ url: z.string(), thumbUrl: z.string() })),
@@ -174,3 +200,4 @@ export type CatalogProduct = z.infer<typeof catalogProductSchema>;
 export type CatalogFacets = z.infer<typeof catalogFacetsSchema>;
 export type CatalogPlan = z.infer<typeof catalogPlanSchema>;
 export type CatalogStore = z.infer<typeof catalogStoreSchema>;
+export type CatalogCategory = z.infer<typeof catalogCategorySchema>;

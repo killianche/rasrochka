@@ -1021,12 +1021,7 @@ export const zListMyPaymentsResponse = z.object({
 
 export const zListCatalogQuery = z.object({
     q: z.optional(z.string().check(z.maxLength(100))),
-    section: z.optional(z.enum([
-        'furniture',
-        'phones',
-        'electronics',
-        'appliances'
-    ])),
+    category: z.optional(z.int().check(z.gt(0), z.lte(2147483647))),
     store: z.optional(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
     priceFrom: z.optional(z.int().check(z.gte(0), z.lte(100000000000))),
     priceTo: z.optional(z.int().check(z.gte(0), z.lte(100000000000))),
@@ -1067,12 +1062,7 @@ export const zListCatalogResponse = z.object({
 
 export const zGetCatalogFacetsQuery = z.object({
     q: z.optional(z.string().check(z.maxLength(100))),
-    section: z.optional(z.enum([
-        'furniture',
-        'phones',
-        'electronics',
-        'appliances'
-    ])),
+    category: z.optional(z.int().check(z.gt(0), z.lte(2147483647))),
     store: z.optional(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
     priceFrom: z.optional(z.int().check(z.gte(0), z.lte(100000000000))),
     priceTo: z.optional(z.int().check(z.gte(0), z.lte(100000000000))),
@@ -1095,14 +1085,22 @@ export const zGetCatalogFacetsResponse = z.object({
         name: z.string(),
         count: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     })),
-    sections: z.array(z.object({
-        section: z.enum([
-            'furniture',
-            'phones',
-            'electronics',
-            'appliances'
-        ]),
+    categories: z.array(z.object({
+        id: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         count: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    }))
+});
+
+/**
+ * Default Response
+ */
+export const zListCatalogCategoriesResponse = z.object({
+    items: z.array(z.object({
+        id: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        parentId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+        name: z.string(),
+        icon: z.nullable(z.string()),
+        sort: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     }))
 });
 
@@ -1158,12 +1156,12 @@ export const zGetCatalogProductResponse = z.object({
         downKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         totalKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     })),
-    section: z.nullable(z.enum([
-        'furniture',
-        'phones',
-        'electronics',
-        'appliances'
-    ])),
+    category: z.nullable(z.object({
+        id: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        name: z.string(),
+        parentId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+        parentName: z.nullable(z.string())
+    })),
     attributes: z.array(z.object({
         name: z.string(),
         value: z.string()
@@ -6070,6 +6068,8 @@ export const zListProductsResponse = z.object({
             name: z.string(),
             value: z.string()
         })),
+        categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+        categoryAuto: z.boolean(),
         archived: z.boolean(),
         photos: z.array(z.object({
             fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6099,7 +6099,8 @@ export const zCreateProductBody = z.object({
     attributes: z._default(z.optional(z.array(z.object({
         name: z.string().check(z.minLength(1), z.maxLength(40)),
         value: z.string().check(z.minLength(1), z.maxLength(120))
-    })).check(z.maxLength(30))), [])
+    })).check(z.maxLength(30))), []),
+    categoryId: z._default(z.nullish(z.int().check(z.gt(0), z.lte(2147483647))), null)
 });
 
 /**
@@ -6123,6 +6124,8 @@ export const zCreateProductResponse = z.object({
         name: z.string(),
         value: z.string()
     })),
+    categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+    categoryAuto: z.boolean(),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6132,6 +6135,19 @@ export const zCreateProductResponse = z.object({
     })),
     tariffIds: z.array(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
     updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))
+});
+
+/**
+ * Default Response
+ */
+export const zListProductCategoriesResponse = z.object({
+    items: z.array(z.object({
+        id: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        parentId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+        name: z.string(),
+        slug: z.string(),
+        sort: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    }))
 });
 
 export const zGetProductPath = z.object({
@@ -6159,6 +6175,8 @@ export const zGetProductResponse = z.object({
         name: z.string(),
         value: z.string()
     })),
+    categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+    categoryAuto: z.boolean(),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6186,7 +6204,8 @@ export const zUpdateProductBody = z.object({
     attributes: z.optional(z.array(z.object({
         name: z.string().check(z.minLength(1), z.maxLength(40)),
         value: z.string().check(z.minLength(1), z.maxLength(120))
-    })).check(z.maxLength(30)))
+    })).check(z.maxLength(30))),
+    categoryId: z.nullish(z.int().check(z.gt(0), z.lte(2147483647)))
 });
 
 export const zUpdateProductPath = z.object({
@@ -6214,6 +6233,8 @@ export const zUpdateProductResponse = z.object({
         name: z.string(),
         value: z.string()
     })),
+    categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+    categoryAuto: z.boolean(),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6250,6 +6271,8 @@ export const zArchiveProductResponse = z.object({
         name: z.string(),
         value: z.string()
     })),
+    categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+    categoryAuto: z.boolean(),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6286,6 +6309,8 @@ export const zRestoreProductResponse = z.object({
         name: z.string(),
         value: z.string()
     })),
+    categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+    categoryAuto: z.boolean(),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6377,6 +6402,8 @@ export const zAddProductPhotoResponse = z.object({
         name: z.string(),
         value: z.string()
     })),
+    categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+    categoryAuto: z.boolean(),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6414,6 +6441,8 @@ export const zDeleteProductPhotoResponse = z.object({
         name: z.string(),
         value: z.string()
     })),
+    categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+    categoryAuto: z.boolean(),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6454,6 +6483,8 @@ export const zOrderProductPhotosResponse = z.object({
         name: z.string(),
         value: z.string()
     })),
+    categoryId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+    categoryAuto: z.boolean(),
     archived: z.boolean(),
     photos: z.array(z.object({
         fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),

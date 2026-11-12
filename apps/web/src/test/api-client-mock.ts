@@ -32,6 +32,10 @@ export const getTariffQueryKey = (options: { path: { id: string } }) => [
   { _id: "getTariff", baseUrl: "http://localhost", path: options.path },
 ];
 export const listProducts = vi.fn();
+export const listProductCategories = vi.fn();
+export const listProductCategoriesQueryKey = () => [
+  { _id: "listProductCategories", baseUrl: "http://localhost" },
+];
 export const getProduct = vi.fn();
 export const createProduct = vi.fn();
 export const updateProduct = vi.fn();

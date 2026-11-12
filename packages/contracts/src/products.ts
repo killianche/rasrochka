@@ -83,12 +83,19 @@ const productFields = {
         seen.add(key);
       });
     }),
+  /**
+   * Раздел витрины (лист дерева, D-110): число — выбрал магазин, null —
+   * «Подобрать сам» (база подбирает по названию).
+   */
+  categoryId: z.int().positive().max(2_147_483_647).nullable(),
 };
 
 /** Замена: без attributes — характеристики прежние (старые клиенты кабинета). */
 export const productReplaceBodySchema = z.object({
   ...productFields,
   attributes: productFields.attributes.optional(),
+  /** Без categoryId — раздел прежний. */
+  categoryId: productFields.categoryId.optional(),
 });
 
 /** Создание: необязательное — обычное значение. */
@@ -101,6 +108,7 @@ export const productBodySchema = z.object({
   status: productFields.status.default("active"),
   installmentEnabled: productFields.installmentEnabled.default(true),
   attributes: productFields.attributes.default([]),
+  categoryId: productFields.categoryId.default(null),
 });
 
 export const productPhotoSchema = z.object({
@@ -143,6 +151,10 @@ export const productSchema = z.object({
   status: z.enum(PRODUCT_STATUSES),
   installmentEnabled: z.boolean(),
   attributes: z.array(z.object({ name: z.string(), value: z.string() })),
+  /** Раздел витрины сейчас (подобранный или выбранный); null — не подобрался. */
+  categoryId: z.int().nullable(),
+  /** true — раздел подбирает база по названию; false — выбрал магазин. */
+  categoryAuto: z.boolean(),
   archived: z.boolean(),
   photos: z.array(productPhotoSchema),
   /** Особые условия, куда выбран товар: у него считаются только они (D-068). */
@@ -187,6 +199,21 @@ export const productListSchema = z.object({
   nextCursor: z.string().nullable(),
 });
 
+/**
+ * Раздел для выбора в кабинете — то же дерево, что видит покупатель (корень —
+ * parentId null). Выбрать можно только лист — раздел без детей.
+ */
+export const productCategorySchema = z.object({
+  id: z.int(),
+  parentId: z.int().nullable(),
+  name: z.string(),
+  /** Ключ раздела; slug корня — ключ подсказок характеристик в редакторе. */
+  slug: z.string(),
+  sort: z.int(),
+});
+
+export const productCategoriesSchema = z.object({ items: z.array(productCategorySchema) });
+
 export const productIdParamsSchema = z.object({ id: z.uuid() });
 
 export const productBulkBodySchema = z.object({
@@ -223,3 +250,4 @@ export type ProductReplaceBody = z.infer<typeof productReplaceBodySchema>;
 export type ProductDto = z.infer<typeof productSchema>;
 export type ProductListQuery = z.infer<typeof productListQuerySchema>;
 export type ProductBulkBody = z.infer<typeof productBulkBodySchema>;
+export type ProductCategory = z.infer<typeof productCategorySchema>;

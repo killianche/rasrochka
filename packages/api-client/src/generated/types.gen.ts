@@ -2760,7 +2760,7 @@ export type ListCatalogData = {
     path?: never;
     query?: {
         q?: string;
-        section?: 'furniture' | 'phones' | 'electronics' | 'appliances';
+        category?: number;
         store?: string;
         priceFrom?: number;
         priceTo?: number;
@@ -2851,7 +2851,7 @@ export type GetCatalogFacetsData = {
     path?: never;
     query?: {
         q?: string;
-        section?: 'furniture' | 'phones' | 'electronics' | 'appliances';
+        category?: number;
         store?: string;
         priceFrom?: number;
         priceTo?: number;
@@ -2922,14 +2922,83 @@ export type GetCatalogFacetsResponses = {
             name: string;
             count: number;
         }>;
-        sections: Array<{
-            section: 'furniture' | 'phones' | 'electronics' | 'appliances';
+        categories: Array<{
+            id: number;
             count: number;
         }>;
     };
 };
 
 export type GetCatalogFacetsResponse = GetCatalogFacetsResponses[keyof GetCatalogFacetsResponses];
+
+export type ListCatalogCategoriesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/buyer/catalog/categories';
+};
+
+export type ListCatalogCategoriesErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListCatalogCategoriesError = ListCatalogCategoriesErrors[keyof ListCatalogCategoriesErrors];
+
+export type ListCatalogCategoriesResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: number;
+            parentId: number | null;
+            name: string;
+            icon: string | null;
+            sort: number;
+        }>;
+    };
+};
+
+export type ListCatalogCategoriesResponse = ListCatalogCategoriesResponses[keyof ListCatalogCategoriesResponses];
 
 export type GetCatalogStoreData = {
     body?: never;
@@ -3088,7 +3157,12 @@ export type GetCatalogProductResponses = {
             downKop: number;
             totalKop: number;
         }>;
-        section: 'furniture' | 'phones' | 'electronics' | 'appliances' | null;
+        category: {
+            id: number;
+            name: string;
+            parentId: number | null;
+            parentName: string | null;
+        } | null;
         attributes: Array<{
             name: string;
             value: string;
@@ -13069,6 +13143,8 @@ export type ListProductsResponses = {
                 name: string;
                 value: string;
             }>;
+            categoryId: number | null;
+            categoryAuto: boolean;
             archived: boolean;
             photos: Array<{
                 fileId: string;
@@ -13108,6 +13184,7 @@ export type CreateProductData = {
             name: string;
             value: string;
         }>;
+        categoryId?: number | null;
     };
     path?: never;
     query?: never;
@@ -13187,6 +13264,8 @@ export type CreateProductResponses = {
             name: string;
             value: string;
         }>;
+        categoryId: number | null;
+        categoryAuto: boolean;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13200,6 +13279,75 @@ export type CreateProductResponses = {
 };
 
 export type CreateProductResponse = CreateProductResponses[keyof CreateProductResponses];
+
+export type ListProductCategoriesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/categories';
+};
+
+export type ListProductCategoriesErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListProductCategoriesError = ListProductCategoriesErrors[keyof ListProductCategoriesErrors];
+
+export type ListProductCategoriesResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: number;
+            parentId: number | null;
+            name: string;
+            slug: string;
+            sort: number;
+        }>;
+    };
+};
+
+export type ListProductCategoriesResponse = ListProductCategoriesResponses[keyof ListProductCategoriesResponses];
 
 export type GetProductData = {
     body?: never;
@@ -13273,6 +13421,8 @@ export type GetProductResponses = {
             name: string;
             value: string;
         }>;
+        categoryId: number | null;
+        categoryAuto: boolean;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13310,6 +13460,7 @@ export type UpdateProductData = {
             name: string;
             value: string;
         }>;
+        categoryId?: number | null;
     };
     path: {
         id: string;
@@ -13391,6 +13542,8 @@ export type UpdateProductResponses = {
             name: string;
             value: string;
         }>;
+        categoryId: number | null;
+        categoryAuto: boolean;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13477,6 +13630,8 @@ export type ArchiveProductResponses = {
             name: string;
             value: string;
         }>;
+        categoryId: number | null;
+        categoryAuto: boolean;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13563,6 +13718,8 @@ export type RestoreProductResponses = {
             name: string;
             value: string;
         }>;
+        categoryId: number | null;
+        categoryAuto: boolean;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13755,6 +13912,8 @@ export type AddProductPhotoResponses = {
             name: string;
             value: string;
         }>;
+        categoryId: number | null;
+        categoryAuto: boolean;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13842,6 +14001,8 @@ export type DeleteProductPhotoResponses = {
             name: string;
             value: string;
         }>;
+        categoryId: number | null;
+        categoryAuto: boolean;
         archived: boolean;
         photos: Array<{
             fileId: string;
@@ -13930,6 +14091,8 @@ export type OrderProductPhotosResponses = {
             name: string;
             value: string;
         }>;
+        categoryId: number | null;
+        categoryAuto: boolean;
         archived: boolean;
         photos: Array<{
             fileId: string;
