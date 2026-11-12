@@ -55,17 +55,18 @@
   --color-brand-soft: #10263A;
   --color-brand-soft-ink: #7FC0EE;
   --color-tabbar: #0B0D10;
-  --material-bg: #E8EBEE;
-  --material-ink: #0B0D10;
-  --material-ink-secondary: rgba(11,13,16,0.6);
-  --material-track: rgba(11,13,16,0.14);
-  --material-fill: #0F66A3;
+  /* Главная плашка в тёмной теме — серая, на тон светлее фона (владелец 12.11: белая резала глаз). */
+  --material-bg: #1C2129;
+  --material-ink: #E8EBEE;
+  --material-ink-secondary: rgba(232,235,238,0.6);
+  --material-track: rgba(255,255,255,0.12);
+  --material-fill: #4AA8E8;
   --studio-chart-2: #3A4048;
   --studio-chart-3: #E8EBEE;
 }
 
 .hero .btn { background: var(--color-brand); color: #FFFFFF; }
-:root[data-theme="dark"] .hero .btn { background: #0B0D10; color: #E8EBEE; }
+:root[data-theme="dark"] .hero .btn { background: var(--color-brand); color: #0B0D10; }
 .sec h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-mute); font-weight: 600; }
 .title { font-family: var(--font-sans); font-weight: 700; letter-spacing: -0.02em; }
 .site-hero h1 { font-family: var(--font-sans); font-weight: 700; letter-spacing: -0.03em; }
