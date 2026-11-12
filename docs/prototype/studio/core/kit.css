@@ -648,3 +648,32 @@ body > .title:first-child { padding-top: 58px; }
 .btn.danger { background: var(--color-danger); color: #fff; }
 .snack { position: fixed; left: 16px; right: 16px; bottom: 112px; z-index: 20; background: #1B2128; color: #fff; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-size: 15px; box-shadow: 0 12px 30px -12px rgba(0,0,0,0.5); }
 .snack a { margin-left: auto; color: #8CCBF2; font-weight: 650; display: flex; gap: 6px; align-items: center; }
+
+/* ───────── карточка договора: варианты раскладки (12.11.2026) ─────────
+ * А — тревожная карточка сверху, Б — лента платежей по датам, В — плитки-табло. */
+.card.alert { background: var(--color-danger-soft); color: var(--color-danger-ink); box-shadow: none; display: grid; gap: 12px; }
+.card.alert .lbl { color: var(--color-danger-ink); opacity: 0.8; }
+.card.alert .btn { background: var(--color-danger-ink); color: #fff; }
+.card.alert-tile { background: var(--color-danger-soft); color: var(--color-danger-ink); box-shadow: none; }
+.card.alert-tile .lbl, .card.alert-tile small { color: var(--color-danger-ink); opacity: 0.8; }
+.mnames { display: grid; grid-template-columns: repeat(var(--n, 6), 1fr); gap: 4px; font-size: 11px; color: var(--studio-faint); text-align: center; margin-top: -6px; }
+.hero .mnames { color: var(--material-ink-secondary); }
+.mnames .bad { color: var(--color-danger-ink); font-weight: 600; }
+.hero .mnames .bad { color: #FFC9C4; }
+.tl { display: grid; }
+.tl .st { display: grid; grid-template-columns: 28px 1fr auto; gap: 0 12px; align-items: center; padding: 12px 0; position: relative; }
+.tl .st::before { content: ""; position: absolute; left: 13px; top: 0; bottom: 0; width: 2px; background: var(--color-hairline); }
+.tl .st:first-child::before { top: 50%; }
+.tl .st:last-child::before { bottom: 50%; }
+.tl .dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--color-surface); box-shadow: inset 0 0 0 2px var(--color-hairline); position: relative; color: var(--studio-faint); }
+.tl .dot .ic { width: 16px; height: 16px; stroke-width: 2.4; }
+.tl .paid .dot { background: var(--color-brand); color: #fff; box-shadow: none; }
+.tl .late .dot { background: var(--color-danger); color: #fff; box-shadow: none; }
+.tl .next .dot { box-shadow: inset 0 0 0 2.5px var(--color-brand); color: var(--color-brand); }
+.tl .st b { display: block; font-weight: 600; font-size: 16px; }
+.tl .st small { display: block; font-size: 13px; color: var(--color-mute); margin-top: 1px; }
+.tl .st > .sum { font-weight: 600; white-space: nowrap; }
+.tl .late { background: var(--color-danger-soft); margin: 4px calc(var(--studio-card-pad) * -1 + 6px); padding-inline: calc(var(--studio-card-pad) - 6px); border-radius: var(--radius-md); }
+.tl .late::before { left: calc(var(--studio-card-pad) - 6px + 13px); }
+.tl .late small, .tl .late .sum { color: var(--color-danger-ink); }
+.tl .fut b, .tl .fut .sum { color: var(--color-mute); font-weight: 500; }

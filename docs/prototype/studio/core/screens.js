@@ -20,6 +20,10 @@ window.STUDIO = {
     { id: "today", file: "today.html", name: "Сегодня", group: "Магазин" },
     { id: "calc", file: "calc.html", name: "Калькулятор", group: "Магазин" },
     { id: "contract", file: "contract.html", name: "Договор", group: "Магазин" },
+    // Карточка договора: 3 раскладки на выбор (голос владельца 12.11.2026, «странно выглядит»)
+    { id: "contract-a", file: "contract-a.html", name: "Договор А · Сначала просрочка", group: "Договор" },
+    { id: "contract-b", file: "contract-b.html", name: "Договор Б · Лента платежей", group: "Договор" },
+    { id: "contract-c", file: "contract-c.html", name: "Договор В · Табло", group: "Договор" },
     { id: "contracts", file: "contracts.html", name: "Рассрочки", group: "Магазин" },
     { id: "client-home", file: "client-home.html", name: "Мои рассрочки", group: "Клиент" },
     { id: "client-pay", file: "client-pay.html", name: "Оплата", group: "Клиент" },
