@@ -33,6 +33,7 @@ import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { DownLabel } from "@/components/ui/down-label";
 import { Input } from "@/components/ui/field";
 import { Calculator, FileSignature, Maximize2, SlidersHorizontal } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
@@ -422,7 +423,7 @@ function Result({
       {controls}
       <dl className="flex flex-col divide-y divide-hairline text-body tabular">
         <Row label={t.domain.installment.price} value={formatRub(quote.price)} />
-        <Row label={t.domain.installment.downPayment} value={formatRub(quote.down)} />
+        <Row label={t.domain.installment.downPayment} value={formatRub(quote.down)} down />
         <Row label={t.domain.installment.markupTotal} value={formatRub(quote.markup)} />
         <Row label={t.calculator.result.total} value={formatRub(quote.total)} strong />
       </dl>
@@ -453,10 +454,21 @@ function LiveSummary({ quote }: { quote: Quote | null }) {
   );
 }
 
-function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
+function Row({
+  label,
+  value,
+  strong = false,
+  down = false,
+}: {
+  label: string;
+  value: string;
+  strong?: boolean;
+  /** Строка первого взноса — своим видом (D-103). */
+  down?: boolean;
+}) {
   return (
     <div className="flex items-baseline justify-between gap-md py-sm">
-      <dt className="text-mute">{label}</dt>
+      <dt className="text-mute">{down ? <DownLabel>{label}</DownLabel> : label}</dt>
       <dd className={strong ? "text-body-strong" : ""}>{value}</dd>
     </div>
   );
@@ -571,9 +583,9 @@ function ClientView({
       opener?.focus();
     };
   }, []);
-  const line = (label: string, value: string): ReactNode => (
+  const line = (label: string, value: string, down = false): ReactNode => (
     <div className="flex items-baseline justify-between gap-lg border-t border-hairline py-md">
-      <dt className="text-mute">{label}</dt>
+      <dt className="text-mute">{down ? <DownLabel>{label}</DownLabel> : label}</dt>
       <dd className="tabular">{value}</dd>
     </div>
   );
@@ -617,7 +629,7 @@ function ClientView({
         </div>
         <dl className="flex flex-col text-heading">
           {line(t.domain.installment.price, formatRub(quote.price))}
-          {line(t.domain.installment.downPayment, formatRub(quote.down))}
+          {line(t.domain.installment.downPayment, formatRub(quote.down), true)}
           {line(t.domain.installment.markupTotal, formatRub(quote.markup))}
           {line(t.calculator.result.total, formatRub(quote.total))}
         </dl>

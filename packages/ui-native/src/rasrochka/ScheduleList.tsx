@@ -2,6 +2,7 @@
 // ближайший выделен и с бейджем, просрочка — знак и текст, частичная оплата
 // видна суммой. Каждая строка для читалки — «дата, сумма, статус».
 // При крупном шрифте дата и бейдж переносятся, сумма остаётся целой справа.
+// Первый взнос (D-103) — первой строкой: сиреневый кошелёк и пилюля «Взнос».
 
 import { formatRub, rubAccessibilityLabel } from "@rasrochka/core";
 import { daysBetween } from "@rasrochka/rules";
@@ -12,13 +13,20 @@ import { AppText } from "../components/AppText";
 import { Badge } from "../components/Badge";
 import { Card } from "../components/Card";
 import { Icon } from "../components/Icon";
-import { Circle, CircleCheck, CircleDashed, Clock, TriangleAlert } from "../components/icons";
+import {
+  Circle,
+  CircleCheck,
+  CircleDashed,
+  Clock,
+  TriangleAlert,
+  Wallet,
+} from "../components/icons";
 import { StatusPill } from "../components/StatusPill";
 import { useLargeTextLayout } from "../theme/ThemeProvider";
 import { Money } from "./Money";
 import { speakable } from "./speech";
 
-export type ScheduleStatus = "paid" | "next" | "future" | "overdue" | "partial";
+export type ScheduleStatus = "paid" | "next" | "future" | "overdue" | "partial" | "down";
 
 export interface ScheduleItem {
   key: string;
@@ -95,6 +103,7 @@ const STATUS_WORDS: Record<ScheduleStatus, string> = {
   future: t.native.scheduleStatus.future,
   overdue: t.native.scheduleStatus.overdue,
   partial: t.native.scheduleStatus.partial,
+  down: t.native.scheduleStatus.down,
 };
 
 function partialLabel(item: ScheduleItem): string {
@@ -112,7 +121,7 @@ function extraLabel(item: ScheduleItem): string {
 }
 
 function Row({ item, large }: { item: ScheduleItem; large: boolean }) {
-  const paid = item.status === "paid";
+  const paid = item.status === "paid" || item.status === "down";
   const strong = item.status === "next" || item.status === "overdue";
   const icon = {
     paid: <Icon icon={CircleCheck} tone="mute" size={size.iconMedium} />,
@@ -120,6 +129,7 @@ function Row({ item, large }: { item: ScheduleItem; large: boolean }) {
     future: <Icon icon={Circle} tone="mute" size={size.iconMedium} />,
     overdue: <Icon icon={TriangleAlert} tone="danger" size={size.iconMedium} />,
     partial: <Icon icon={CircleDashed} tone="warningInk" size={size.iconMedium} />,
+    down: <Icon icon={Wallet} tone="down" size={size.iconMedium} />,
   }[item.status];
 
   const label = speakable(
@@ -176,6 +186,7 @@ function Row({ item, large }: { item: ScheduleItem; large: boolean }) {
         {item.status === "partial" ? (
           <StatusPill status="partial" label={partialLabel(item)} />
         ) : null}
+        {item.status === "down" ? <StatusPill status="down" /> : null}
         {item.lateDays ? (
           <AppText variant="small" tone="warningInk" numeric>
             {t.native.schedule.paidLate(item.lateDays)}

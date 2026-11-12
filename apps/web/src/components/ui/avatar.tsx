@@ -14,7 +14,7 @@ import { StopSign } from "@/components/ui/stop-sign";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "./icons";
 
-export type AvatarTone = "good" | "warning" | "danger" | "neutral" | "brand";
+export type AvatarTone = "good" | "warning" | "danger" | "neutral" | "brand" | "down";
 
 const TONE: Record<AvatarTone, string> = {
   good: "bg-tone-good-soft text-tone-good-ink [--mark:var(--tone-good-mark)]",
@@ -22,6 +22,8 @@ const TONE: Record<AvatarTone, string> = {
   danger: "bg-tone-danger-soft text-tone-danger-ink [--mark:var(--tone-danger-mark)]",
   neutral: "bg-surface-2 text-mute [--mark:var(--color-mute)]",
   brand: "bg-brand text-on-brand [--mark:var(--color-brand)]",
+  /** Первый взнос (D-103). */
+  down: "bg-tone-down-soft text-tone-down-ink [--mark:var(--tone-down-mark)]",
 };
 
 const RING: Record<"good" | "danger" | "neutral", string> = {

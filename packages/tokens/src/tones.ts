@@ -4,7 +4,7 @@
 // Знак (✓, !, буква) рисуется всегда — цвет не единственный носитель смысла.
 import type { ColorToken } from "./colors";
 
-export const TONES = ["good", "warning", "danger", "neutral", "pending", "stop"] as const;
+export const TONES = ["good", "warning", "danger", "neutral", "pending", "stop", "down"] as const;
 export type Tone = (typeof TONES)[number];
 
 /** Знак (точка, буква, полоса), его подложка и текст на подложке. */
@@ -23,4 +23,9 @@ export const toneColors: Readonly<
   pending: { mark: "brand", soft: "badge", ink: "badgeInk" },
   /** «Не оформлять» — перечёркнутый круг ⊘ цветом опасности (11.11.2026; был квадрат). */
   stop: { mark: "danger", soft: "dangerSoft", ink: "dangerInk" },
+  /**
+   * Первый взнос (D-103, голос владельца 12.11.2026 «у первого взноса должен быть
+   * отдельный дизайн… везде»): свой сиреневый — в полосах, плитках и строках.
+   */
+  down: { mark: "down", soft: "downSoft", ink: "downInk" },
 };

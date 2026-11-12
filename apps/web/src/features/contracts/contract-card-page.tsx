@@ -777,7 +777,7 @@ function ScheduleBar({
   label,
 }: {
   dots: readonly PaymentDot[];
-  /** Был взнос — первая часть полосы, всегда залитая. */
+  /** Был взнос — первая часть полосы, всегда залитая своим цветом (D-103). */
   down: boolean;
   label: string;
 }) {
@@ -785,7 +785,7 @@ function ScheduleBar({
     <div role="img" aria-label={label} className="flex h-progress-bar gap-xxs">
       {down ? (
         <span className="relative h-full flex-1 overflow-hidden rounded-full bg-material-track">
-          <span className="bar-fill absolute inset-0 rounded-full bg-material-fill" />
+          <span className="bar-fill absolute inset-0 rounded-full bg-material-down" />
         </span>
       ) : null}
       {dots.map((d) => {
@@ -836,9 +836,9 @@ function ScheduleTimeline({
   return (
     <ol className="card flex flex-col px-lg py-md">
       {card.downKop > 0 ? (
-        <TimelineRow step={0} last={total === 0} mark="done">
+        <TimelineRow step={0} last={total === 0} mark="down">
           <span className="flex min-w-0 grow basis-24 flex-col">
-            <span className="text-body">{C.downPayment}</span>
+            <span className="text-body text-down-ink">{C.downPayment}</span>
             {taken ? (
               <span className="text-small text-mute tabular">
                 {C.downPaidOn(formatDateNear(taken, year))}
@@ -924,7 +924,7 @@ function TimelineRow({
 }: {
   step: number;
   last: boolean;
-  mark: "done" | "overdue" | "next" | "ahead";
+  mark: "done" | "overdue" | "next" | "ahead" | "down";
   /** Номер платежа в кружке у будущих; у взноса номера нет. */
   number?: number;
   children: React.ReactNode;
@@ -946,12 +946,14 @@ function TimelineRow({
           "relative grid size-touch max-w-avatar-cap max-h-avatar-cap shrink-0 place-items-center rounded-full text-small-strong tabular",
           mark === "overdue" && "bg-danger-soft text-danger",
           mark === "done" && "bg-brand-soft text-brand-soft-ink",
+          mark === "down" && "bg-down-soft text-down-ink",
           mark === "next" && "bg-surface text-brand ring-2 ring-brand ring-inset",
           mark === "ahead" && "bg-surface text-mute ring-1 ring-hairline ring-inset",
         )}
       >
         {mark === "overdue" ? <TriangleAlert className="size-icon-md" /> : null}
         {mark === "done" ? <Check className="size-icon-md" /> : null}
+        {mark === "down" ? <Wallet className="size-icon-md" /> : null}
         {mark === "next" || mark === "ahead" ? number : null}
       </span>
       <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-md gap-y-xxs pt-xs">
@@ -993,12 +995,17 @@ function PaymentsList({ payments }: { payments: UseQueryResult<{ items: Payment[
                 key={p.id}
                 step={i}
                 leading={
-                  <Avatar
-                    name=""
-                    square
-                    tone="good"
-                    icon={METHOD_ICON[p.method as keyof typeof METHOD_ICON] ?? Wallet}
-                  />
+                  // Принятый взнос — сиреневым кошельком (D-103).
+                  p.kind === "down_payment" && p.status === "confirmed" ? (
+                    <Avatar name="" square tone="down" icon={Wallet} />
+                  ) : (
+                    <Avatar
+                      name=""
+                      square
+                      tone="good"
+                      icon={METHOD_ICON[p.method as keyof typeof METHOD_ICON] ?? Wallet}
+                    />
+                  )
                 }
                 title={
                   p.kind === "down_payment"

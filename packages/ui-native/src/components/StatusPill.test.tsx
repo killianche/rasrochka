@@ -57,6 +57,8 @@ describe("StatusPill: статус никогда не передаётся то
       moved: ["calendar-sync", "mute", "mute", "surface2"],
       closed: ["badge-check", "brand", "brandSoftInk", "brandSoft"],
       refunded: ["undo-2", "mute", "mute", "surface2"],
+      // Первый взнос (D-103) — свой сиреневый тон и кошелёк.
+      down: ["wallet", "down", "downInk", "downSoft"],
     });
   });
 

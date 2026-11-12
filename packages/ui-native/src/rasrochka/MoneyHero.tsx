@@ -21,7 +21,8 @@ export interface MoneyHeroProps {
   /** Один чип справа сверху: HeroChip «⚠ 40 дней». */
   chip?: ReactNode;
   /** Голубая полоса: какая часть уже пришла / оплачена. */
-  progress?: { paidKop: bigint; totalKop: bigint };
+  /** Полоса; `downKop` — принятый взнос своей частью (D-103). */
+  progress?: { paidKop: bigint; totalKop: bigint; downKop?: bigint };
   /** Одна строка под суммой (или под полосой). */
   sub?: ReactNode;
   /** Справа в строке `sub`: стеклянный чип «6 клиентов». */
@@ -78,6 +79,7 @@ export function MoneyHero({
           tone="material"
           paidKop={progress.paidKop}
           totalKop={progress.totalKop}
+          {...(progress.downKop ? { downKop: progress.downKop } : {})}
           delay={(delay ?? 0) + 300}
           style={{ marginTop: space.sm }}
         />

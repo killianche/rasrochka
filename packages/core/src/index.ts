@@ -113,6 +113,7 @@ export {
   DOT_TONE,
   type DotKind,
   dotsSummary,
+  downPaid,
   HISTORY_TONE,
   type HistoryItemInput,
   type HistoryKind,

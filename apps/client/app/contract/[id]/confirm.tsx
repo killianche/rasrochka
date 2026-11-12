@@ -144,7 +144,7 @@ function Confirm({ c }: { c: MyContract }) {
 
       <Section title={F.howMuch}>
         <ListRow title={I.price} trailing={rub(c.prices.cashPriceKop)} />
-        <ListRow title={I.downPayment} trailing={rub(c.prices.downPaymentKop)} separator />
+        <ListRow title={I.downPayment} down trailing={rub(c.prices.downPaymentKop)} separator />
         <ListRow
           title={I.markupTotal}
           subtitle={

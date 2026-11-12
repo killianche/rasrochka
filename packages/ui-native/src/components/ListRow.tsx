@@ -27,9 +27,12 @@ import { PressableScale } from "../motion/PressableScale";
 import { speakable } from "../rasrochka/speech";
 import { useLargeTextLayout, useTheme } from "../theme/ThemeProvider";
 import { AppText } from "./AppText";
+import { DownMark } from "./DownMark";
 
 export interface ListRowProps {
   title: string;
+  /** Строка первого взноса (D-103): сиреневый кошелёк перед названием и название цветом `downInk`. */
+  down?: boolean;
   /** Начертание названия: в списках людей имя — жирным (по умолчанию body). */
   titleVariant?: TypeToken;
   /** Вторая строка слева: магазин, дата, телефон. */
@@ -72,6 +75,7 @@ function part(node: ReactNode, label: string | undefined): string | null {
 
 export function ListRow({
   title,
+  down = false,
   titleVariant = "body",
   subtitle,
   trailing,
@@ -140,9 +144,26 @@ export function ListRow({
       {leading}
       <View style={{ flex: 1, minWidth: large && action ? "60%" : 0 }}>
         <Line wrap={large}>
-          <AppText variant={titleVariant} style={{ flexShrink: 1, flexGrow: 1 }}>
-            {title}
-          </AppText>
+          {down ? (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: space.xxs,
+                flexShrink: 1,
+                flexGrow: 1,
+              }}
+            >
+              <DownMark />
+              <AppText variant={titleVariant} tone="downInk" style={{ flexShrink: 1 }}>
+                {title}
+              </AppText>
+            </View>
+          ) : (
+            <AppText variant={titleVariant} style={{ flexShrink: 1, flexGrow: 1 }}>
+              {title}
+            </AppText>
+          )}
           {trailing ? (
             <View style={styles.trailing}>
               {/* Строка — текстом кита (шрифт, тема, крупный шрифт), а не голым Text. */}

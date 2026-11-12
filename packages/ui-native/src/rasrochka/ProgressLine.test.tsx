@@ -21,4 +21,25 @@ describe("ProgressLine", () => {
     });
     expect(r.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("100");
   });
+
+  it("первый взнос (D-103) — своя первая часть полосы; доля и слова — вместе с ним", () => {
+    const r = renderWithTheme(
+      <ProgressLine paidKop={1260000n} downKop={749900n} totalKop={8308900n} />,
+      { initialReduceMotion: true },
+    );
+    const bar = r.getByRole("progressbar");
+    expect(bar.getAttribute("aria-label")).toBe(
+      "Оплачено 20099 рублей из 83089 рублей, в том числе взнос 7499 рублей",
+    );
+    expect(bar.getAttribute("aria-valuenow")).toBe("24");
+    expect(r.getByTestId("progress-down")).toBeTruthy();
+  });
+
+  it("внесён только взнос — вся заливка цветом взноса, без второй части", () => {
+    const r = renderWithTheme(<ProgressLine paidKop={0n} downKop={749900n} totalKop={8308900n} />, {
+      initialReduceMotion: true,
+    });
+    expect(r.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("9");
+    expect(r.queryByTestId("progress-down")).toBeNull();
+  });
 });

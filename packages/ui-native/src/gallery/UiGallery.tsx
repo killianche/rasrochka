@@ -559,7 +559,8 @@ function ContractDetail() {
         </AppText>
         <ProgressLine
           paidKop={PRICE.paidKop}
-          totalKop={PRICE.financedKop}
+          downKop={PRICE.downKop}
+          totalKop={PRICE.financedKop + PRICE.downKop}
           style={{ marginTop: space.md }}
         />
       </View>

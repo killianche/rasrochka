@@ -14,9 +14,9 @@
 // Только то, что даёт contracts.view всем ролям: паспорта, документов, PDF,
 // поручителей и журнала здесь нет — они в кабинете (clients.passportReveal,
 // contracts.documents).
-import { formatRub } from "@rasrochka/core";
+import { downPaid as downPaidOf, formatRub } from "@rasrochka/core";
 import { businessToday, type ClientLetter, whatsappUrl } from "@rasrochka/rules";
-import { formatDateNear, formatPhoneE164, t } from "@rasrochka/texts";
+import { formatDateNear, formatDayMonth, formatPhoneE164, t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import {
   AppText,
@@ -112,6 +112,11 @@ export function ClientHead({
   );
 }
 
+/** Принятый первый взнос (D-103): сумма и день — своей частью полосы и строкой графика. */
+function downPaid(c: Contract) {
+  return downPaidOf(c.payments);
+}
+
 /** Ближайший платёж с сегодняшнего дня и последний принятый — под «Осталось». */
 function heroFacts(c: Contract, today: string) {
   const next = c.schedule.find((r) => r.openKop > 0 && r.dueDate >= today) ?? null;
@@ -162,6 +167,8 @@ export function ContractHero({ c }: { c: Contract }) {
   const totalKop = c.schedule.reduce((s, r) => s + r.amountKop, 0);
   const paidKop = c.schedule.reduce((s, r) => s + r.paidKop, 0);
   const waivedKop = c.schedule.reduce((s, r) => s + r.waivedKop, 0);
+  // Взнос — своей частью полосы и в «Оплачено», как у покупателя и в кабинете (D-103).
+  const downKop = downPaid(c)?.amountKop ?? 0;
   return (
     <MoneyHero
       label={K.heroRemaining}
@@ -179,11 +186,17 @@ export function ContractHero({ c }: { c: Contract }) {
           }
         : {})}
       {...(totalKop > 0
-        ? { progress: { paidKop: BigInt(paidKop + waivedKop), totalKop: BigInt(totalKop) } }
+        ? {
+            progress: {
+              paidKop: BigInt(paidKop + waivedKop),
+              downKop: BigInt(downKop),
+              totalKop: BigInt(downKop + totalKop),
+            },
+          }
         : {})}
       sub={
         <AppText variant="small" tone="onMaterialSecondary" numeric>
-          {K.heroPaid(rub(paidKop), rub(totalKop - waivedKop))}
+          {K.heroPaid(rub(downKop + paidKop), rub(downKop + totalKop - waivedKop))}
         </AppText>
       }
       footer={
@@ -249,12 +262,27 @@ export function ContractGoods({ c, bought = false }: { c: Contract; bought?: boo
 export function ContractHistory({ c }: { c: Contract }) {
   const today = businessToday();
   const year = today.slice(0, 4);
+  const down = downPaid(c);
+  // Первый взнос — первой строкой графика своим видом (D-103).
+  const items = [
+    ...(down
+      ? [
+          {
+            key: "down",
+            date: formatDayMonth(down.paidOn),
+            amountKop: BigInt(down.amountKop),
+            status: "down" as const,
+          },
+        ]
+      : []),
+    ...scheduleItemsFrom(c.schedule, { late: { today } }),
+  ];
   return (
     <View style={{ gap: space.lg }}>
       {c.status === "cancelled" || c.schedule.length === 0 ? null : (
         <View style={{ gap: space.md }}>
-          <SectionTitle title={t.native.schedule.title} count={c.schedule.length} />
-          <ScheduleList items={scheduleItemsFrom(c.schedule, { late: { today } })} />
+          <SectionTitle title={t.native.schedule.title} count={items.length} />
+          <ScheduleList items={items} />
         </View>
       )}
 
@@ -292,6 +320,7 @@ function PaymentRow({
       : (P.method[p.method as keyof typeof P.method] ?? p.method);
   const date = formatDateNear(p.paidOn, year);
   const confirmed = p.status === "confirmed";
+  const down = confirmed && p.kind === "down_payment";
   const status = P.status[p.status as keyof typeof P.status] ?? p.status;
   return (
     <ListRow
@@ -299,9 +328,14 @@ function PaymentRow({
       titleVariant="bodyStrong"
       subtitle={`${method} · ${date}`}
       leading={
-        <IconTile
-          icon={p.status === "reversed" ? icons.Undo2 : (METHOD_ICON[p.method] ?? icons.Wallet)}
-        />
+        // Принятый взнос — сиреневым кошельком (D-103).
+        down ? (
+          <IconTile icon={icons.Wallet} tone="down" />
+        ) : (
+          <IconTile
+            icon={p.status === "reversed" ? icons.Undo2 : (METHOD_ICON[p.method] ?? icons.Wallet)}
+          />
+        )
       }
       leadingWidth={size.avatar}
       {...(confirmed

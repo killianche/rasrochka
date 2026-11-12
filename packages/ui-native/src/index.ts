@@ -19,6 +19,7 @@ export {
   type ChoiceListProps,
 } from "./components/ChoiceList";
 export { Details, type DetailsProps } from "./components/Details";
+export { DownMark } from "./components/DownMark";
 export {
   DateField,
   type DateFieldProps,

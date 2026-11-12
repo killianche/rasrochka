@@ -3,7 +3,7 @@
 // (списанное магазином в неё не входит, как в кабинете), срок словом —
 // «Оплачен», «Сегодня», «Через 5 дней», «Просрочка · 3 дня» (статус — из базы).
 // Ниже — факты героя договора.
-import { formatRub } from "@rasrochka/core";
+import { downPaid as downPaidOf, formatRub } from "@rasrochka/core";
 import { type DueState, daysBetween, dueState } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import type { MyContract } from "@/api/queries";
@@ -58,15 +58,8 @@ export function rowDue(r: { dueDate: string; status: string }, today: string): D
  * «первый взнос должен быть показан» — в «Оплачено» героя и первой строкой графика).
  * Сумма — все принятые взносы, дата — самого раннего; не принят — null.
  */
-export function downPaid(
-  c: Pick<MyContract, "payments">,
-): { paidOn: string; amountKop: number } | null {
-  const down = c.payments.filter((p) => p.status === "confirmed" && p.kind === "down_payment");
-  if (down.length === 0) return null;
-  return {
-    paidOn: down.reduce((min, p) => (p.paidOn < min ? p.paidOn : min), down[0]?.paidOn ?? ""),
-    amountKop: down.reduce((sum, p) => sum + p.amountKop, 0),
-  };
+export function downPaid(c: Pick<MyContract, "payments">) {
+  return downPaidOf(c.payments);
 }
 
 /**

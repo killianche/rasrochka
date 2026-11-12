@@ -146,6 +146,7 @@
   --color-material-ink-2: var(--material-ink-secondary);
   --color-material-track: var(--material-track);
   --color-material-fill: var(--material-fill);
+  --color-material-down: var(--material-down);
   --color-material-line: var(--material-line);
   --color-material-chip: var(--material-chip);
   --color-material-edge: var(--material-edge);
@@ -169,6 +170,10 @@
   --color-danger-soft: var(--color-danger-soft);
   --color-warning-ink: var(--color-warning-ink);
   --color-warning-soft: var(--color-warning-soft);
+  /* Первый взнос (D-103). */
+  --color-down: var(--color-down);
+  --color-down-soft: var(--color-down-soft);
+  --color-down-ink: var(--color-down-ink);
   --color-scrim: var(--color-scrim);
   --color-transparent: transparent;
   --color-current: currentColor;
@@ -330,6 +335,9 @@
   --color-tone-stop: var(--tone-stop-mark);
   --color-tone-stop-soft: var(--tone-stop-soft);
   --color-tone-stop-ink: var(--tone-stop-ink);
+  --color-tone-down: var(--tone-down-mark);
+  --color-tone-down-soft: var(--tone-down-soft);
+  --color-tone-down-ink: var(--tone-down-ink);
 }
 
 /* Низкое окно — по токену --height-short (в @media переменные не работают,

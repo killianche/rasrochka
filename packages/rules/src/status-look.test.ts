@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { ACTION_ICON, APP_TAB_ICON, SECTION_ICON } from "./icons";
 import { STATUS_LISTS, STATUS_LOOK, type StatusKind, statusLook } from "./status-look";
 
-const TONES = ["good", "warning", "danger", "neutral", "pending"];
+const TONES = ["good", "warning", "danger", "neutral", "pending", "down"];
 const KINDS = Object.keys(STATUS_LOOK) as StatusKind[];
 const LUCIDE_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 

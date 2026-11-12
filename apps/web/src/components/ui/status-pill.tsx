@@ -17,6 +17,7 @@ const TONE: Record<StatusTone, { pill: string; mark: string }> = {
   danger: { pill: "bg-tone-danger-soft text-tone-danger-ink", mark: "text-tone-danger" },
   neutral: { pill: "bg-tone-neutral-soft text-tone-neutral-ink", mark: "text-tone-neutral" },
   pending: { pill: "bg-tone-pending-soft text-tone-pending-ink", mark: "text-tone-pending" },
+  down: { pill: "bg-tone-down-soft text-tone-down-ink", mark: "text-tone-down" },
 };
 
 const LABELS: { [K in StatusKind]: Record<StatusOf<K>, string> } = {

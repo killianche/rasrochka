@@ -36,9 +36,13 @@ export interface InstallmentCardProps {
   pill?: ReactNode;
   /** Подпись пилюли для диктора. */
   pillLabel?: string;
-  /** Полоса: закрыто (оплачено и списано) из всего по графику, платежей, остаток. */
+  /**
+   * Полоса: закрыто по графику (оплачено и списано) и принятый взнос (своей частью,
+   * D-103) из всего вместе со взносом; платежей, остаток.
+   */
   progress?: {
     paidKop: bigint;
+    downKop?: bigint;
     totalKop: bigint;
     paidCount: number;
     totalCount: number;
@@ -137,6 +141,7 @@ export function InstallmentCard({
         <PaidProgress
           paidKop={progress.paidKop}
           totalKop={progress.totalKop}
+          {...(progress.downKop ? { downKop: progress.downKop } : {})}
           label={paidText ?? ""}
           {...(progress.remainingKop > 0n
             ? { aside: C.leftMoney(formatRub(progress.remainingKop)) }

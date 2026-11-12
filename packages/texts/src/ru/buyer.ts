@@ -308,6 +308,8 @@ export const buyer = {
   /** «Отменён магазином: Ошибка в сумме» */
   reversedBecause: (reason: string) => `Отменён магазином: ${reason}`,
   downPayment: payments.kind.down_payment,
+  /** Знак строки взноса в графике (D-103): сиреневый кошелёк и слово. */
+  downPaid: "Внесён",
   /** «Наличные · 5 ноября» */
   paymentMeta: (method: string, date: string) => `${method} · ${date}`,
 

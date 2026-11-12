@@ -191,3 +191,20 @@ export function historyDots(items: readonly HistoryItemInput[]) {
         : t.visual.history.label(n("onTime"), n("late"), n("overdue")),
   };
 }
+
+/**
+ * Принятый первый взнос (D-103): сумма подтверждённых платежей `down_payment`
+ * и день самого раннего; не принят — null. Одна функция на приложения
+ * покупателя и магазина: своя часть полосы и первая строка графика.
+ */
+export function downPaid(
+  payments: readonly { status: string; kind: string; paidOn: string; amountKop: number }[],
+): { paidOn: string; amountKop: number } | null {
+  const down = payments.filter((p) => p.status === "confirmed" && p.kind === "down_payment");
+  const first = down[0];
+  if (!first) return null;
+  return {
+    paidOn: down.reduce((min, p) => (p.paidOn < min ? p.paidOn : min), first.paidOn),
+    amountKop: down.reduce((sum, p) => sum + p.amountKop, 0),
+  };
+}

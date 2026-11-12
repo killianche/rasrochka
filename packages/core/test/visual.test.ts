@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   DOT_TONE,
   dayProgress,
+  downPaid,
   paymentDots,
   paymentProgress,
   type ScheduleRowInput,
@@ -209,5 +210,27 @@ describe("история платежей клиента", () => {
     expect(h.dots.map((d) => d.tone)).toEqual(["good", "warning", "danger"]);
     expect(h.label).toBe("Вовремя 1, с опозданием 1, просрочено 1");
     expect(historyDots([]).label).toBe("Наступивших платежей ещё не было");
+  });
+});
+
+describe("downPaid — принятый первый взнос (D-103)", () => {
+  const p = (status: string, kind: string, paidOn: string, amountKop: number) => ({
+    status,
+    kind,
+    paidOn,
+    amountKop,
+  });
+  it("сумма подтверждённых взносов и самый ранний день; отменённые и обычные не считаются", () => {
+    expect(
+      downPaid([
+        p("confirmed", "down_payment", "2026-11-12", 500_000),
+        p("confirmed", "down_payment", "2026-11-10", 249_900),
+        p("reversed", "down_payment", "2026-11-09", 100_000),
+        p("confirmed", "regular", "2026-11-08", 1_260_000),
+      ]),
+    ).toEqual({ paidOn: "2026-11-10", amountKop: 749_900 });
+  });
+  it("взноса не было — null", () => {
+    expect(downPaid([p("confirmed", "regular", "2026-11-08", 1_260_000)])).toBeNull();
   });
 });

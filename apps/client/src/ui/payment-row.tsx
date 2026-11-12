@@ -58,6 +58,8 @@ export function PaymentRow({
   const method = methodOf(p);
   const source = F.source[p.source];
   const note = paymentNote(p);
+  // Принятый взнос — своим видом (D-103): сиреневая плитка и кошелёк.
+  const down = p.kind === "down_payment" && p.status === "confirmed";
   const subtitle = [store, where ? F.how(method, source) : capitalize(source), note]
     .filter(Boolean)
     .join("\n");
@@ -67,7 +69,7 @@ export function PaymentRow({
       amountKop={BigInt(p.amountKop)}
       title={where ?? method}
       subtitle={subtitle}
-      status={{ status: LOOK[p.status], label: t.buyer.paymentStatus[p.status] }}
+      status={{ status: down ? "down" : LOOK[p.status], label: t.buyer.paymentStatus[p.status] }}
       {...(separator ? { separator } : {})}
     />
   );
@@ -75,7 +77,7 @@ export function PaymentRow({
 
 /**
  * График договора строками платежа (договор, подтверждение, «График платежей»).
- * `down` — принятый первый взнос: первой строкой, «Оплачен».
+ * `down` — принятый первый взнос: первой строкой, своим видом (D-103) — «Внесён».
  */
 export function ScheduleRows({
   c,
@@ -94,8 +96,7 @@ export function ScheduleRows({
             date={down.paidOn}
             amountKop={BigInt(down.amountKop)}
             title={t.buyer.downPayment}
-            status={dueStatus("paid")}
-            muted
+            status={{ status: "down", label: t.buyer.downPaid }}
           />
         ) : null}
         {scheduleLines(c, today).map((l, i) => (

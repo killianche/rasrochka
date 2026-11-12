@@ -5,6 +5,7 @@ import { businessToday } from "@rasrochka/rules";
 import { formatDateNear, t } from "@rasrochka/texts";
 import type { ContractStatus } from "@/api/adapter";
 import { contractDocumentUrl } from "@/api/adapter";
+import { DownLabel } from "@/components/ui/down-label";
 import { StatusPill } from "@/components/ui/status-pill";
 import { cn } from "@/lib/utils";
 
@@ -26,10 +27,23 @@ export interface Totals {
   markupShareBp: number | null;
 }
 
-function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
+function Row({
+  label,
+  value,
+  strong = false,
+  down = false,
+}: {
+  label: string;
+  value: string;
+  strong?: boolean;
+  /** Строка первого взноса — своим видом (D-103). */
+  down?: boolean;
+}) {
   return (
     <div className="flex items-baseline justify-between gap-md">
-      <dt className={strong ? "text-body-strong" : "text-body text-mute"}>{label}</dt>
+      <dt className={strong ? "text-body-strong" : "text-body text-mute"}>
+        {down ? <DownLabel>{label}</DownLabel> : label}
+      </dt>
       <dd className={cn("text-right tabular", strong ? "text-body-strong" : "text-body")}>
         {value}
       </dd>
@@ -53,7 +67,7 @@ export function TotalsBlock({ totals }: { totals: Totals }) {
       </div>
       <dl className="flex flex-col gap-xs">
         <Row label={s.price} value={formatRub(totals.priceKop)} />
-        <Row label={s.down} value={formatRub(totals.downKop)} />
+        <Row label={s.down} value={formatRub(totals.downKop)} down />
         <Row label={s.markup} value={formatRub(totals.markupKop)} />
         {totals.markupShareBp !== null ? (
           <p className="text-right text-small text-mute tabular">

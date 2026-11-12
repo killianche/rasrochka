@@ -57,5 +57,6 @@ export const status = {
     moved: "Перенесён",
     closed: "Закрыта",
     refunded: "Возврат",
+    down: "Взнос",
   },
 } as const;

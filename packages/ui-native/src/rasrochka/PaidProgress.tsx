@@ -10,9 +10,12 @@ import { AppText } from "../components/AppText";
 import { ProgressLine } from "./ProgressLine";
 
 export interface PaidProgressProps {
-  /** Закрытая часть графика: оплачено и списано магазином. */
+  /** Закрытая часть графика: оплачено и списано магазином (без взноса). */
   paidKop: bigint;
+  /** Всё вместе со взносом. */
   totalKop: bigint;
+  /** Принятый первый взнос — своей частью полосы (D-103). */
+  downKop?: bigint;
   /** Слева под полосой: «Оплачено 2 из 6 платежей» или строки по сумме. */
   label: ReactNode;
   /** Справа под полосой: «осталось 35 368 ₽». */
@@ -27,6 +30,7 @@ export interface PaidProgressProps {
 export function PaidProgress({
   paidKop,
   totalKop,
+  downKop = 0n,
   label,
   aside,
   tone = "brand",
@@ -36,7 +40,13 @@ export function PaidProgress({
   const quiet = tone === "material" ? "onMaterialSecondary" : "mute";
   return (
     <View style={[{ gap: space.xs }, style]}>
-      <ProgressLine paidKop={paidKop} totalKop={totalKop} tone={tone} delay={delay} />
+      <ProgressLine
+        paidKop={paidKop}
+        totalKop={totalKop}
+        downKop={downKop}
+        tone={tone}
+        delay={delay}
+      />
       <View
         style={{
           flexDirection: "row",

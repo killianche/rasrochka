@@ -12,6 +12,7 @@ import { ScrollView, View } from "react-native";
 import { AppText } from "../components/AppText";
 import { Card } from "../components/Card";
 import { Chip } from "../components/Chip";
+import { DownMark } from "../components/DownMark";
 import { useTheme } from "../theme/ThemeProvider";
 
 const P = t.buyer.catalog.product;
@@ -38,16 +39,30 @@ export interface InstallmentCalculatorProps {
   initialTerm?: number;
 }
 
-function Row({ label, value, spoken }: { label: string; value: string; spoken?: string }) {
+function Row({
+  label,
+  value,
+  spoken,
+  down = false,
+}: {
+  label: string;
+  value: string;
+  spoken?: string;
+  /** Строка первого взноса — своим видом (D-103). */
+  down?: boolean;
+}) {
   return (
     <View
       style={{ flexDirection: "row", justifyContent: "space-between", gap: space.sm }}
       accessible
       aria-label={`${label}: ${spoken ?? value}`}
     >
-      <AppText variant="small" tone="mute" style={{ flexShrink: 1 }}>
-        {label}
-      </AppText>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space.xxs, flexShrink: 1 }}>
+        {down ? <DownMark /> : null}
+        <AppText variant="small" tone={down ? "downInk" : "mute"} style={{ flexShrink: 1 }}>
+          {label}
+        </AppText>
+      </View>
       <AppText variant="smallStrong" numeric>
         {value}
       </AppText>
@@ -118,6 +133,7 @@ export function InstallmentCalculator({
           label={P.down}
           value={plan.downKop === 0n ? P.noDown : formatRub(plan.downKop)}
           spoken={plan.downKop === 0n ? P.noDown : rubAccessibilityLabel(plan.downKop)}
+          down
         />
         <Row
           label={P.total}

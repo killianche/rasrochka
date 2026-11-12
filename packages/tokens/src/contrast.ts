@@ -171,6 +171,11 @@ export const contrastPairs: readonly ContrastPair[] = [
     min: NON_TEXT,
     use: "мятная полоса оплаты на герое",
   },
+  // Первый взнос (D-103): часть полосы, плитка даты и подпись.
+  { fg: "down", bg: "surface", min: NON_TEXT, use: "взнос на полосе" },
+  { fg: "downInk", bg: "downSoft", min: TEXT, use: "дата и знак на плитке взноса" },
+  { fg: "downInk", bg: "surface", min: TEXT, use: "подпись «Взнос» в строке" },
+  { fg: material.down, bg: material.gradient.from, min: NON_TEXT, use: "взнос на полосе героя" },
 ];
 
 function resolve(ref: ColorRef, theme: ThemeName): string {

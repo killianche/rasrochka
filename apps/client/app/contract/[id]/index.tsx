@@ -155,7 +155,8 @@ function Contract({ c }: { c: MyContract }) {
           sub={
             <PaidProgress
               tone="material"
-              paidKop={BigInt(downKop + c.paidKop + c.waivedKop)}
+              paidKop={BigInt(c.paidKop + c.waivedKop)}
+              downKop={BigInt(downKop)}
               totalKop={BigInt(downKop + c.installmentsTotalKop)}
               delay={300}
               style={{ flex: 1, marginTop: space.sm }}
@@ -315,7 +316,7 @@ function Contract({ c }: { c: MyContract }) {
             />
           ))}
           <ListRow title={C.cashPrice} trailing={rub(c.prices.cashPriceKop)} separator />
-          <ListRow title={C.downPayment} trailing={rub(c.prices.downPaymentKop)} separator />
+          <ListRow title={C.downPayment} down trailing={rub(c.prices.downPaymentKop)} separator />
           <ListRow title={C.markup} trailing={rub(c.prices.markupKop)} separator />
           <ListRow title={C.totalPrice} trailing={rub(c.prices.totalPriceKop)} separator />
           <ListRow title={C.termLabel} trailing={C.term(c.prices.termMonths)} separator />

@@ -1455,6 +1455,20 @@
   отдаёт `downPaidKop` (принятые `down_payment`, миграция `0054_client_down_paid`,
   `app_client_contract_row`), считает `apps/client/src/ui/installment.tsx`. Тест —
   `apps/api/test/buyer.test.ts` «ждёт меня — первым».
+- **Свой вид первого взноса везде (D-103, голос владельца 12.11.2026):** сиреневый.
+  Цвет — токены `down` / `downSoft` / `downInk` и `material.down`
+  (`packages/tokens`, таблица 09 §2.2), тон `down` (`tones.ts`), статус графика
+  `down` — кошелёк и «Взнос» (`packages/rules` `STATUS_LOOK`, `t.status.schedule`).
+  Где виден: полоса оплаты — первая часть своим цветом (`ProgressLine` /
+  `PaidProgress` / `MoneyHero` проп `downKop`; веб — `ScheduleBar`
+  `bg-material-down`); строки графика и платежей — сиреневая плитка даты или
+  кошелёк (`PaymentLine` со статусом `down`, `ScheduleList` статус `down`, веб —
+  `TimelineRow mark="down"`, `Avatar tone="down"`); строка «Первый взнос» в
+  калькуляторе и итогах — сиреневый кошелёк перед словом (`ListRow down`,
+  `DownMark`, `InstallmentCalculator`; веб — `DownLabel`
+  `apps/web/src/components/ui/down-label.tsx`). Приложения: покупатель (договор,
+  «Рассрочки», «Платежи», подтверждение, товар), магазин (`apps/business/src/contract-card.tsx`:
+  герой, график, платежи), кабинет (карточка договора, калькулятор, итог мастера).
 - **Вторая очередь:** сделана в цикле 11 — см. «Столбики и сравнение с прошлым
   периодом».
 

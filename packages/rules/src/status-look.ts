@@ -18,7 +18,7 @@ import { CONTRACT_STATUSES } from "./contracts";
 import { ORG_STATUSES } from "./roles";
 
 /** Тона статусов — подмножество TONES из packages/tokens (без «stop»). */
-export type StatusTone = "good" | "warning" | "danger" | "neutral" | "pending";
+export type StatusTone = "good" | "warning" | "danger" | "neutral" | "pending" | "down";
 
 export interface StatusLook {
   tone: StatusTone;
@@ -56,6 +56,7 @@ export const SCHEDULE_STATUSES = [
   "moved",
   "closed",
   "refunded",
+  "down",
 ] as const;
 export type ScheduleStatus = (typeof SCHEDULE_STATUSES)[number];
 
@@ -102,6 +103,8 @@ export const STATUS_LOOK = {
     moved: { tone: "neutral", icon: "calendar-sync" },
     closed: { tone: "good", icon: "badge-check" },
     refunded: { tone: "neutral", icon: "undo-2" },
+    /** Первый взнос (D-103): свой тон и кошелёк — везде, где он виден. */
+    down: { tone: "down", icon: "wallet" },
   },
 } as const satisfies {
   contract: Record<(typeof CONTRACT_STATUSES)[number], StatusLook>;

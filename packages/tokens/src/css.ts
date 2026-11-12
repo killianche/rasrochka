@@ -88,6 +88,7 @@ function sharedVariables(): string[] {
     `--material-glow: ${material.glow};`,
     `--material-track: ${material.track};`,
     `--material-fill: ${material.fill};`,
+    `--material-down: ${material.down};`,
     `--material-line: ${material.line};`,
     `--material-chip: ${material.chip};`,
     `--material-edge: ${material.edge};`,

@@ -1,6 +1,8 @@
 // ProgressLine — полоса оплаты (09 §7.2): 4 pt, доля оплаченного цветом brand
 // на hairline. Ширина заливки задана сразу, анимируется только scaleX 0 → 1
 // за 380 мс (после счёта суммы). При уменьшении движения — сразу итог.
+// Первый взнос (D-103) — своя первая часть полосы цветом `down` (на герое —
+// `material.down`), отделена от оплаты по графику щелью.
 
 import { rubAccessibilityLabel } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
@@ -18,8 +20,12 @@ import { EASE } from "../motion/easing";
 import { useTheme } from "../theme/ThemeProvider";
 
 export interface ProgressLineProps {
+  /** Закрыто по графику (без взноса). */
   paidKop: bigint;
+  /** Всё вместе со взносом. */
   totalKop: bigint;
+  /** Принятый первый взнос — первой частью полосы своим цветом. */
+  downKop?: bigint;
   /** Задержка заливки, мс: обычно после счёта главной суммы. */
   delay?: number;
   /**
@@ -41,13 +47,20 @@ export function paidFraction(paidKop: bigint, totalKop: bigint): number {
 export function ProgressLine({
   paidKop,
   totalKop,
+  downKop = 0n,
   delay = 0,
   tone = "brand",
   style,
 }: ProgressLineProps) {
   const onMaterial = tone === "material";
   const { colors, reduceMotion } = useTheme();
-  const fraction = paidFraction(paidKop, totalKop);
+  const down = downKop > 0n ? downKop : 0n;
+  const fraction = paidFraction(paidKop + down, totalKop);
+  // Доля взноса внутри залитой части — чтобы взнос и оплата заливались одним движением.
+  const downShare = down > 0n ? paidFraction(down, paidKop + down) : 0;
+  const split = downShare > 0 && downShare < 1;
+  const paidColor = onMaterial ? material.fill : colors.brand;
+  const downColor = onMaterial ? material.down : colors.down;
   const fill = useSharedValue(reduceMotion ? 1 : 0);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: заливка один раз при первом показе
@@ -72,10 +85,15 @@ export function ProgressLine({
       // Без accessible на iOS View с ролью не становится элементом доступности.
       accessible
       role="progressbar"
-      aria-label={t.native.schedule.paidOf(
-        rubAccessibilityLabel(paidKop),
-        rubAccessibilityLabel(totalKop),
-      )}
+      aria-label={[
+        t.native.schedule.paidOf(
+          rubAccessibilityLabel(paidKop + down),
+          rubAccessibilityLabel(totalKop),
+        ),
+        down > 0n ? t.native.schedule.downIncluded(rubAccessibilityLabel(down)) : null,
+      ]
+        .filter(Boolean)
+        .join(", ")}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(fraction * 100)}
@@ -98,12 +116,32 @@ export function ProgressLine({
             borderRadius: radius.full,
             // Доля меньше толщины полосы видна точкой, а не исчезает.
             minWidth: fraction > 0 && onMaterial ? size.progressBar * 2 : 0,
-            backgroundColor: onMaterial ? material.fill : colors.brand,
+            // Взнос и оплата — две части; между ними щель, в которую видна дорожка.
+            backgroundColor: split ? "transparent" : downShare >= 1 ? downColor : paidColor,
             transformOrigin: "left",
+            flexDirection: "row",
+            gap: split ? size.hairline * 2 : 0,
+            overflow: "hidden",
           },
           animated,
         ]}
-      />
+      >
+        {split ? (
+          <>
+            <View
+              testID="progress-down"
+              style={{
+                width: `${downShare * 100}%`,
+                // Маленький взнос всё равно виден штрихом.
+                minWidth: size.hairline * 2,
+                height: "100%",
+                backgroundColor: downColor,
+              }}
+            />
+            <View style={{ flex: 1, height: "100%", backgroundColor: paidColor }} />
+          </>
+        ) : null}
+      </Animated.View>
     </View>
   );
 }
