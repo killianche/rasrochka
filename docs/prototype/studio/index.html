@@ -44,7 +44,7 @@
   const { concepts, screens } = window.STUDIO;
   const q = new URLSearchParams(location.search);
   const st = {
-    c: q.get("c") || concepts[0].id,
+    c: q.get("c") || "strogiy",
     t: q.get("t") || "light",
     view: q.get("view") || "all",
     s: q.get("s") || screens[0].id,

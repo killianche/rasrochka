@@ -66,7 +66,6 @@
 
 .hero .btn { background: var(--color-brand); color: #FFFFFF; }
 :root[data-theme="dark"] .hero .btn { background: #0B0D10; color: #E8EBEE; }
-.bars .track i { color: var(--color-canvas); }
 .sec h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-mute); font-weight: 600; }
 .title { font-family: var(--font-sans); font-weight: 700; letter-spacing: -0.02em; }
 .site-hero h1 { font-family: var(--font-sans); font-weight: 700; letter-spacing: -0.03em; }

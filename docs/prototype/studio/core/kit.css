@@ -89,6 +89,10 @@
   --studio-chart-1: var(--color-brand);
   --studio-chart-2: #FFB340;
   --studio-chart-3: var(--color-danger);
+  /* Просрочка по срокам: 1–7, 8–30, 31+ дней (светлее = свежее) */
+  --studio-age-1: #EE8E8A;
+  --studio-age-2: #D93A40;
+  --studio-age-3: #8E1A1F;
 }
 
 :root[data-theme="dark"] {
@@ -111,6 +115,9 @@
   --color-tabbar: rgba(23,27,33,0.86);
   --shadow-card: inset 0 0 0 1px rgba(255,255,255,0.06);
   --studio-hero-shadow: none;
+  --studio-age-1: #8A3A3E;
+  --studio-age-2: #E5484D;
+  --studio-age-3: #FFA3A3;
   color-scheme: dark;
 }
 
@@ -232,37 +239,41 @@ body > .title:first-child { padding-top: 58px; }
 .prog.bad i { background: var(--color-danger); }
 .prog.warn i { background: var(--studio-chart-2); }
 
-.ring { --p: 60; --size: 92px; --w: 10px; width: var(--size); height: var(--size); border-radius: 50%; flex: none; display: grid; place-items: center;
-  background: conic-gradient(var(--color-brand) calc(var(--p) * 1%), var(--color-surface-2) 0);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--w)), #000 calc(100% - var(--w) + 1px));
-          mask: radial-gradient(farthest-side, transparent calc(100% - var(--w)), #000 calc(100% - var(--w) + 1px)); }
-.ring-wrap { position: relative; width: var(--size, 92px); height: var(--size, 92px); flex: none; }
-.ring-wrap span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--studio-font-display); font-weight: var(--studio-display-weight); font-size: 20px; }
-
-/* Лента месяцев: оплачено / следующий / впереди */
-.months { display: grid; grid-template-columns: repeat(var(--n, 6), 1fr); gap: 6px; }
+/* Лента платежей: один отрезок = один платёж. Время идёт слева направо.
+ * paid — внесён, late — срок прошёл, не внесён, next — ближайший, пусто — впереди. */
+.months { display: grid; grid-template-columns: repeat(var(--n, 6), 1fr); gap: 4px; }
 .months i { height: 6px; border-radius: var(--radius-full); background: var(--color-surface-2); }
 .months i.paid { background: var(--color-brand); }
-.months i.next { background: var(--color-brand); opacity: 0.4; }
+.months i.late { background: var(--color-danger); }
+.months i.next { box-shadow: inset 0 0 0 1.5px var(--color-brand); background: transparent; }
 .hero .months i { background: var(--material-track); }
 .hero .months i.paid { background: var(--material-fill); }
-.hero .months i.next { background: var(--material-fill); opacity: 0.45; }
+.hero .months i.late { background: var(--color-danger); }
+.hero .months i.next { box-shadow: inset 0 0 0 1.5px var(--material-fill); background: transparent; }
 
-/* Столбики-полосы (рейтинг) */
-.bars { display: grid; }
-.bars .bar-row { display: grid; grid-template-columns: 92px 1fr 64px; align-items: center; gap: 8px; height: 46px; }
-.bars .bar-row + .bar-row { border-top: 1px solid var(--color-hairline); }
-.bars .who { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bars .who small { display: block; font-size: 12px; font-weight: 500; color: var(--studio-faint); }
-.bars .track { height: 22px; border-radius: var(--radius-sm); background: var(--color-surface-2); position: relative; overflow: hidden; }
-.bars .track i { position: absolute; inset: 0 auto 0 0; width: var(--p); border-radius: inherit; background: linear-gradient(90deg, var(--studio-chart-2), var(--studio-chart-3)); display: flex; align-items: center; justify-content: flex-end; padding-right: 7px; font-size: 11px; font-weight: 700; color: #1B1B1B; font-style: normal; }
-.bars .sum { text-align: right; font-weight: 600; font-size: 15px; }
+/* Долг по срокам просрочки: одна полоса = весь долг, отрезок = сумма в группе.
+ * Группы упорядочены, цвет — одна шкала красного от светлого к тёмному. */
+.aging { display: flex; gap: 2px; height: 10px; }
+.aging i { flex: var(--v) 0 0; border-radius: 2px; background: var(--studio-age-1); }
+.aging i:first-child { border-radius: var(--radius-full) 2px 2px var(--radius-full); }
+.aging i:last-child { border-radius: 2px var(--radius-full) var(--radius-full) 2px; }
+.aging i.a2 { background: var(--studio-age-2); }
+.aging i.a3 { background: var(--studio-age-3); }
+.legend { display: grid; gap: 6px; font-size: 13px; }
+.legend > div { display: flex; align-items: center; gap: 8px; }
+.legend > div > span { flex: 1; color: var(--color-mute); }
+.legend > div > b { font-weight: 600; }
+.legend s { width: 10px; height: 10px; border-radius: 3px; background: var(--studio-age-1); flex: none; }
+.legend s.a2 { background: var(--studio-age-2); }
+.legend s.a3 { background: var(--studio-age-3); }
 
-/* Площадной график: <svg class="area"> с path.fill и path.line */
-.area { display: block; width: 100%; height: 88px; color: var(--studio-chart-1); overflow: visible; }
-.area .fill { fill: currentColor; opacity: 0.16; }
-.area .line { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--studio-faint); }
+/* Столбцы по периодам: деньги за неделю / месяц. Время — по горизонтали,
+ * высота — сумма от нуля. Подпись суммы — только у выделенного столбца. */
+.cols { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 6px; align-items: end; height: 72px; margin-top: 16px; border-bottom: 1px solid var(--color-hairline); }
+.cols i { height: var(--h); background: var(--color-brand); opacity: 0.35; border-radius: 4px 4px 0 0; position: relative; }
+.cols i.on { opacity: 1; }
+.cols i b { position: absolute; bottom: calc(100% + 3px); left: 50%; transform: translateX(-50%); font: 600 11px/1 var(--font-sans); color: var(--color-ink); white-space: nowrap; font-style: normal; }
+.ticks { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 6px; text-align: center; font-size: 11px; color: var(--studio-faint); }
 
 /* Картинка товара */
 .pic { width: 56px; height: 56px; border-radius: var(--radius-md); background: var(--color-surface-2); display: grid; place-items: center; color: var(--color-mute); flex: none; }
