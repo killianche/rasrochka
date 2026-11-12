@@ -98,9 +98,11 @@ export function PaymentLine({
     <View
       testID="payment-line-next"
       style={{
-        marginHorizontal: space.xs,
+        // Рамка выходит в отступ карточки: плитка и сумма стоят там же, где у соседних строк.
+        marginHorizontal: -space.md,
+        paddingHorizontal: space.md - size.selectedEdge,
         marginVertical: space.xxs,
-        borderRadius: radius.lg - space.xs,
+        borderRadius: radius.md,
         borderCurve: "continuous",
         borderWidth: size.selectedEdge,
         borderColor: colors.brand,

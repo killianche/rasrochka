@@ -994,7 +994,13 @@ function TimelineRow({
       {last ? null : (
         <span
           aria-hidden="true"
-          className="absolute top-[calc(var(--space-xs)+var(--size-touch))] bottom-0 left-[calc(var(--size-touch)/2)] w-px -translate-x-1/2 bg-hairline"
+          className={cn(
+            "absolute top-[calc(var(--space-xs)+var(--size-touch))] bottom-0 w-px -translate-x-1/2 bg-hairline",
+            // У выделенной строки знак сдвинут на её отступ — линия вместе с ним.
+            mark === "next"
+              ? "left-[calc(var(--space-sm)+var(--size-touch)/2)]"
+              : "left-[calc(var(--size-touch)/2)]",
+          )}
         />
       )}
       <span
