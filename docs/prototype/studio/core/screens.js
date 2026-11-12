@@ -37,6 +37,7 @@ window.STUDIO = {
     { id: "cat-x-sent", file: "cat-x-sent.html", name: "Итог · Заявка отправлена", group: "Витрина" },
     { id: "cat-x-installs", file: "cat-x-installs.html", name: "Итог · Рассрочки", group: "Витрина" },
     { id: "cat-x-requests", file: "cat-x-requests.html", name: "Итог · Рассрочки → Заявки", group: "Витрина" },
+    { id: "cat-x-archive", file: "cat-x-archive.html", name: "Итог · Архив заявок", group: "Витрина" },
     { id: "cat-a-tree", file: "cat-a-tree.html", name: "А · Каталог-дерево", group: "Витрина" },
     { id: "cat-a-list", file: "cat-a-list.html", name: "А · Выдача", group: "Витрина" },
     { id: "cat-filters", file: "cat-filters.html", name: "Фильтры (общие)", group: "Витрина" },
