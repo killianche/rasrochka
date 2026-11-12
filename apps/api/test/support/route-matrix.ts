@@ -36,7 +36,8 @@ export type Foreign =
   | "clientDocA"
   | "rejectionA"
   | "staffUserA"
-  | "inviteA";
+  | "inviteA"
+  | "requestA";
 
 /** Свои объекты магазина B — для проверки «свой в пути, чужой в теле». */
 export type Own = "draftB" | "productB" | "tariffB" | "photoB";
@@ -223,6 +224,14 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     beforeIdentity: true,
     note: "товар витрины по id; чужой магазин здесь — не чужой: витрина общая; служебных полей нет",
   },
+  // Заявка в магазин (0056, D-105): подать можно и без подтверждённой личности
+  // (как витрина); список — только свои заявки входа (user_id).
+  "POST /v1/buyer/requests": {
+    guard: "client",
+    beforeIdentity: true,
+    note: "товар — в теле; запись — своя заявка покупателя; без ключа и тела — 400",
+  },
+  "GET /v1/buyer/requests": { guard: "client", beforeIdentity: true },
   "POST /v1/me/contracts/{id}/dispute": {
     guard: "client",
     params: { id: "contractA" },
@@ -243,6 +252,14 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   },
 
   // ------------------------------------------------------------ сотрудники (E1.8)
+  // Заявки покупателей (0056, D-107): только своего магазина.
+  "GET /v1/org/requests": { guard: "org" },
+  "GET /v1/org/requests/summary": { guard: "org" },
+  "PUT /v1/org/requests/{id}/handled": {
+    guard: "org",
+    params: { id: "requestA" },
+    body: { handled: true },
+  },
   "GET /v1/org/staff": { guard: "org" },
   "POST /v1/org/staff/invites": { guard: "org", body: { phone: "+79280007777", role: "cashier" } },
   "DELETE /v1/org/staff/invites/{id}": { guard: "org", params: { id: "inviteA" } },

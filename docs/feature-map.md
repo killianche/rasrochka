@@ -1284,6 +1284,56 @@
   «Все товары раздела», чип, плиток нет), `apps/web/src/features/products/products-flow.test.tsx`
   (выбор раздела в редакторе, «Сейчас: …», подсказки по корню).
 
+### Карточка товара и заявка в магазин (12.11.2026, D-105, D-107, D-111; витрина «итог», этап 2)
+
+Карточка товара — «от X ₽/мес», «можно без взноса», сроки магазина чипами и
+«Точный платёж магазин назовёт…», без калькулятора и «Оформить»; внизу
+WhatsApp, «Позвонить», «Подать заявку». Заявка — сигнал магазину: удобный
+срок, взнос «Без взноса / Внесу часть», телефон, комментарий. Статусов
+покупателю нет; отметку «обработана» видит только магазин.
+
+- **Правила:** `packages/rules/src/requests.ts` — `PRODUCT_REQUESTS`
+  (`perBuyerDay` за скользящие сутки, `commentMax`, `autoArchiveDays` — архив
+  и окно «одна живая заявка на товар», `buyerListMax`, `orgListMax`,
+  `downKinds`); в базе — `app_rule('productRequests.…')` (`sql.ts`). Права —
+  `requests.view` (все роли, «read»), `requests.handle` (владелец, продавец,
+  кассир; «write») в `permissions.ts`; фразы — `t.domain.actionPhrase`.
+- **База:** `db/migrations/0056_product_requests.sql` — таблица
+  `product_requests` (вход `user_id`, человек `person_id` если привязан, снимок
+  товара, телефон, срок, взнос, комментарий, ключ повтора, `handled_at/by`,
+  поля этапа 3: `archived_at`, `cancelled_at`, `cancel_reason`,
+  `buyer_deleted_at`). RLS: покупатель — свои, магазин — свои по org, Б-1;
+  роль API таблицу не читает — только функции `client_product_request_create`,
+  `client_product_requests`, `org_product_requests`,
+  `org_product_requests_unhandled`, `org_product_request_handle`; страж
+  «только функцией», заявка не удаляется. Сигнал в живой поток магазина
+  (0048). Удалён аккаунт — номер и комментарий стираются, заявка отменяется
+  (`users_product_requests_erase`). Коды: RS404, RSQ01 (уже у магазина),
+  RSQ02 (много за сутки), RSQ03 (чужой ключ), RSQ05 (мимо функций).
+- **API:** `apps/api/src/routes/requests.ts` — `POST /v1/buyer/requests`
+  (Idempotency-Key; срок сверяется со сроками магазина `catalogPlans`, номер —
+  `normalizePhone`), `GET /v1/buyer/requests`, `GET /v1/org/requests?filter=new|all`,
+  `GET /v1/org/requests/summary`, `PUT /v1/org/requests/:id/handled`.
+  Схемы — `packages/contracts/src/requests.ts`; тексты ошибок — `t.requests.api`.
+- **Приложение покупателя:** `apps/client/app/product/[id].tsx` (карточка),
+  `apps/client/app/apply/[id].tsx` (заявка и «Заявка отправлена»),
+  `apps/client/app/requests.tsx` («Мои заявки», вход — строка в «Профиле»;
+  этап 3 перенесёт во вкладку «Рассрочки»), помощники —
+  `apps/client/src/requests.ts`, запросы — `src/api/queries.ts`
+  (`myRequestsQuery`, `sendRequest`, `profileQuery`). Тексты — `t.requests`.
+- **Кабинет:** раздел «Заявки» (`/requests`, `apps/web/src/access/sections.ts`,
+  значок — `section-glyph.tsx`), экран —
+  `apps/web/src/features/requests/requests-page.tsx`, счётчик у пункта меню —
+  `section-badge.tsx`; данные — `apps/web/src/api/adapter.ts`
+  (`requestsQueryOptions`, `requestsSummaryQueryOptions`, `setRequestHandled`);
+  живой поток перечитывает ключ `["requests"]` (`live-events.tsx`).
+- **Тесты:** `apps/api/test/requests.test.ts` (ключ повтора, одна живая на
+  товар, предел за сутки, сроки магазина, свои/чужие у покупателя и магазина,
+  права ролей, имя только клиента, удаление аккаунта, страж),
+  матрица изоляции (`route-matrix.ts`, `requestA`), `rls-coverage`
+  (`API_CANNOT_READ`); `apps/client/test/requests.test.tsx`;
+  `apps/web/src/features/requests/requests-flow.test.tsx`.
+
 ## Подтверждение договора покупателем (E1.6г, D-081)
 
 - **Правила:** `CONTRACTS.confirm.app`, `CONTRACTS.appConfirmPollSec`,
@@ -1667,20 +1717,25 @@
   Разделы меню берут иконку из `SECTION_ICON` (`apps/web/src/access/sections.ts`).
   **Проверка:** прямой импорт `lucide-react` / `lucide-react-native` вне реестров —
   `scripts/check-sources.mjs` (`pnpm check`).
-- **Объёмные картинки:** пакет `packages/illustrations` (`ILLUSTRATIONS` — где
-  какая используется; файлы `files/*.webp`, `LICENSE`, `SOURCES.md`), веб —
-  `@rasrochka/illustrations/web` + `apps/web/src/components/illustration.tsx`,
-  приложения — `@rasrochka/illustrations/native` + ui-native `Illustration`.
+- **Иллюстрации «Рисунок»** (12.11.2026, вместо объёмных 3D; docs/09 §9.1): пакет
+  `packages/illustrations` — `ILLUSTRATIONS` (где какой используется), фигуры
+  `src/drawings.ts` (перенос из студии `core/ill.js`, `?ill=ink`), слои и цвета
+  `src/ink.ts` (`inkLayers`, `inkPalette` из токенов темы, `INK_CSS` для веба). Рисуют:
+  веб — `apps/web/src/components/illustration.tsx` (`<svg>`, CSS-переменные «Неба» и
+  «Тетради»), приложения — ui-native `Illustration` / `InkDrawing` (react-native-svg,
+  `useTheme().colors`). Где стоят: пустые состояния (`EmptyState`, `StateCard`), экраны
+  успеха, вход (кошелёк — покупатель, магазин — кабинет и приложение магазина), «Нет
+  связи» (`ErrorState` приложений; в вебе — `ErrorState` без сети), «ничего не нашли»
+  (лупа: витрина покупателя, поиск магазина, люди в админке), долг закрыт (подарок).
   Размеры — токены `size.artSmall` / `art` / `artLarge` / `artHero`; «парение» —
   `motion.float` (веб — утилита `float` в `app.css`, приложения — `Float` из
   ui-native; при «уменьшить движение» стоит). Вид товара по названию —
   `goodsArt()` (телефон, ноутбук, ТВ, диван, кровать, наушники, часы,
   фотоаппарат, приставка, авто; не узнали — коробка): товар без фото в
-  `ProductPhoto` (строка договора покупателя) и в «Товарах» кабинета, шапка
-  договора покупателя. **Тест:**
-  `packages/illustrations/src/illustrations.test.ts` (список = папка, ≤ 30 КБ,
-  ≤ 30 штук, лицензия рядом, подбор по названию); файл мимо пакета ловит
-  `check-sources.mjs`.
+  `ProductPhoto`, `ProductArt`, `ProductCard` и в «Товарах» кабинета. **Тест:**
+  `packages/illustrations/src/illustrations.test.ts` (имена = фигуры = описание,
+  ≤ 30 штук, фигуры в поле, у каждого контур и акцент, цвета из токенов, подбор по
+  названию). Фото до/после — `docs/shots/2026-11-12-ink/`.
 - **Компоненты лёгкости** (пары веб / приложения, docs/09 §7.0):
   «Подробнее» — `components/ui/details.tsx` / `Details`; лист снизу —
   `components/ui/bottom-sheet.tsx` / `Sheet`; главная сумма —
@@ -1792,7 +1847,7 @@
   платёж крупно (`NextDueCard`): сумма, чип срока «Через 5 дней» / «Сегодня» / «Срок был …»,
   дата и магазин, в подвале — «Осталось по всем рассрочкам» и сколько рассрочек действует.
   При просрочке — прежний `DueNowCard`. «Мои рассрочки» и «Закрытые» — каждая своей
-  карточкой `InstallmentCard`: фото товара (пока нет в API — объёмная картинка вида товара),
+  карточкой `InstallmentCard`: фото товара (пока нет в API — рисунок вида товара),
   магазин, плитка ближайшего платежа со сроком (просрочка — красная плитка «К оплате
   сейчас»), полоса «Оплачено 2 из 6 платежей · осталось …». Карточки появляются по очереди,
   полосы заливаются за ними.

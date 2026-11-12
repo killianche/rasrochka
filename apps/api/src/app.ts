@@ -60,6 +60,7 @@ import { photoLinkRoutes } from "./routes/photo-links";
 import { productRoutes } from "./routes/products";
 import { reminderRoutes } from "./routes/reminders";
 import { reportRoutes } from "./routes/reports";
+import { requestRoutes } from "./routes/requests";
 import { staffRoutes } from "./routes/staff";
 import { tariffRoutes } from "./routes/tariffs";
 
@@ -183,6 +184,7 @@ export function buildApp({
         photos: urls,
       });
       await v1.register(catalogRoutes, { authenticate: requireAuth, urls });
+      await v1.register(requestRoutes, { authenticate: requireAuth, urls });
       await v1.register(staffRoutes, { authenticate: requireAuth });
       await v1.register(orgRoutes, { authenticate: requireAuth });
       await v1.register(personRoutes, { authenticate: requireAuth });

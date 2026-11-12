@@ -234,6 +234,7 @@ export const ICON_BY_NAME: Record<IconName, LucideIcon> = {
   "file-text": FileText,
   hourglass: Hourglass,
   "id-card": IdCard,
+  inbox: Inbox,
   "layout-dashboard": LayoutDashboard,
   "log-out": LogOut,
   "message-circle": MessageCircle,

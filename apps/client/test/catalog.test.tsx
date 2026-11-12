@@ -2,16 +2,14 @@
 // 11.11.2026) и фото товара в рассрочках: данные — через сгенерированный
 // клиент (здесь подменён), состояния — загрузка, пусто, ничего не нашли, нет
 // сети; поиск, каталог-гармошка (D-110), фильтры и сортировка уходят в запрос; «Найдено N»;
-// лента догружается; товар — калькулятор, характеристики, описание, магазин,
-// «Похожие», панель «Позвонить»; витрина магазина. Заявок, избранного и
-// переписки нет — и кнопок для них тоже.
+// лента догружается; витрина магазина. Карточка товара и заявка в магазин —
+// requests.test.tsx.
 import { MARKETPLACE } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { ThemeProvider } from "@rasrochka/ui-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactElement } from "react";
-import { Linking } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -59,7 +57,6 @@ function renderScreen(ui: ReactElement) {
 
 const C = t.buyer.catalog;
 const F = C.filters;
-const P = C.product;
 
 const phone = {
   id: "p1",
@@ -300,157 +297,7 @@ describe("«Товары»: витрина", () => {
   });
 });
 
-describe("товар витрины", () => {
-  const product = {
-    id: "p1",
-    title: "Samsung Galaxy A55",
-    description: "Экран 6,6″, память 256 ГБ",
-    priceKop: 4_599_000,
-    stockStatus: "in_stock",
-    installmentsAllowed: true,
-    installment: { monthlyKop: 450_000, termMonths: 12, downKop: 920_000 },
-    plans: [
-      {
-        termMonths: 6,
-        monthlyKop: 710_000,
-        lastKop: 710_000,
-        downKop: 920_000,
-        totalKop: 5_180_000,
-      },
-      {
-        termMonths: 12,
-        monthlyKop: 450_000,
-        lastKop: 395_000,
-        downKop: 920_000,
-        totalKop: 6_265_000,
-      },
-    ],
-    zeroDownPlans: [
-      { termMonths: 6, monthlyKop: 860_000, lastKop: 860_000, downKop: 0, totalKop: 5_160_000 },
-    ],
-    category: { id: 2, name: "Смартфоны", parentId: 1, parentName: "Смартфоны и гаджеты" },
-    attributes: [
-      { name: "Память", value: "256 ГБ" },
-      { name: "Оперативная память", value: "8 ГБ" },
-      { name: "Экран", value: "6,6″" },
-      { name: "Камера", value: "50 Мп" },
-      { name: "Цвет", value: "тёмно-синий" },
-      { name: "Гарантия", value: "1 год" },
-    ],
-    photos: [
-      { url: "/v1/files/a?exp=1&sig=s", thumbUrl: "/v1/files/a2?exp=1&sig=s" },
-      { url: "/v1/files/b?exp=1&sig=s", thumbUrl: "/v1/files/b2?exp=1&sig=s" },
-    ],
-    store: {
-      id: phone.storeId,
-      productsCount: 24,
-      name: "Электроника Назрань",
-      address: "Назрань, пр. Базоркина, 12",
-      phone: "+79000001001",
-      whatsapp: "+79000001002",
-      hours: "Пн–Сб 9:00–19:00",
-    },
-  };
-
-  it("галерея, цена, калькулятор по срокам, характеристики, описание, магазин, «Похожие», «Позвонить»", async () => {
-    const { default: Product } = await import("../app/product/[id]");
-    params = { id: "p1" };
-    sdk.getCatalogProduct.mockReturnValue(ok(product));
-    sdk.listCatalog.mockReturnValue(
-      ok({ items: [phone, { ...phone, id: "p9", title: "Redmi Note 13" }], nextCursor: null }),
-    );
-    const open = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
-    const r = renderScreen(<Product />);
-    expect(await screen.findByRole("heading", { name: product.title })).toBeTruthy();
-    expect(screen.getByRole("img", { name: P.photoOf(1, 2) })).toBeTruthy();
-    expect(screen.getByRole("button", { name: P.showPhoto(2) })).toBeTruthy();
-    expect(screen.getByText(P.photoCounter(1, 2))).toBeTruthy();
-    const text = () => r.container.textContent?.replace(/\s/g, " ") ?? "";
-    expect(text()).toContain("45 990 ₽");
-    expect(text()).toContain("4 500 ₽ × 12 мес");
-
-    // Калькулятор: сначала срок «от X», чип другого срока — его числа.
-    const calc = screen.getByTestId("installment-calculator");
-    expect(within(calc).getByText("4 500 ₽")).toBeTruthy();
-    expect(within(calc).getByText(P.last("3 950 ₽"))).toBeTruthy();
-    fireEvent.click(within(calc).getByRole("button", { name: P.termChipLabel(6) }));
-    expect(within(calc).getByText("7 100 ₽")).toBeTruthy();
-    expect(within(calc).getByText("51 800 ₽")).toBeTruthy();
-    expect(within(calc).getByText("9 200 ₽")).toBeTruthy();
-    // «Без первого взноса» — варианты по условиям с нулевым взносом.
-    fireEvent.click(within(calc).getByRole("switch", { name: P.zeroDown }));
-    expect(within(calc).getByText("8 600 ₽")).toBeTruthy();
-    expect(within(calc).getByText(P.noDown)).toBeTruthy();
-
-    // Характеристики: первые пять, остальное — по кнопке.
-    expect(screen.queryByText("Гарантия")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: P.allSpecs(6) }));
-    expect(screen.getByText("Гарантия")).toBeTruthy();
-
-    expect(screen.getByText(product.description)).toBeTruthy();
-    expect(screen.getByText(P.inStock)).toBeTruthy();
-    expect(screen.getByText(product.store.hours)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: P.openMapLabel(product.store.address) }));
-    expect(open).toHaveBeenCalledWith(expect.stringContaining("yandex.ru/maps/?text="));
-    fireEvent.click(screen.getByRole("button", { name: `${P.allGoods}, ${C.goods(24)}` }));
-    expect(router.push).toHaveBeenCalledWith(`/store/${phone.storeId}`);
-
-    // «Похожие» — тот же раздел, сам товар не показываем.
-    const similar = await screen.findByTestId("similar");
-    expect(within(similar).getByRole("button", { name: /^Redmi Note 13/ })).toBeTruthy();
-    expect(within(similar).queryByRole("button", { name: /^Samsung/ })).toBeNull();
-    expect(sdk.listCatalog).toHaveBeenCalledWith(
-      expect.objectContaining({
-        query: { category: 2, limit: MARKETPLACE.similarCount + 1 },
-      }),
-    );
-
-    const bar = screen.getByTestId("product-bar");
-    fireEvent.click(within(bar).getByRole("button", { name: P.call }));
-    expect(open).toHaveBeenCalledWith("tel:+79000001001");
-    fireEvent.click(within(bar).getByRole("button", { name: P.whatsappLabel(product.store.name) }));
-    expect(open).toHaveBeenCalledWith("https://wa.me/79000001002");
-    open.mockRestore();
-  });
-
-  it("золото — без рассрочки и калькулятора; под заказ; без телефона и WhatsApp — без панели", async () => {
-    const { default: Product } = await import("../app/product/[id]");
-    params = { id: "p3" };
-    sdk.getCatalogProduct.mockReturnValue(
-      ok({
-        ...product,
-        id: "p3",
-        title: "Золотые серьги",
-        description: null,
-        stockStatus: "on_order",
-        installmentsAllowed: false,
-        installment: null,
-        plans: [],
-        zeroDownPlans: [],
-        category: null,
-        attributes: [],
-        photos: [],
-        store: { ...product.store, phone: null, whatsapp: null, hours: null },
-      }),
-    );
-    renderScreen(<Product />);
-    expect(await screen.findByText(P.noInstallment)).toBeTruthy();
-    expect(screen.getByText(P.onOrder)).toBeTruthy();
-    expect(screen.queryByTestId("installment-calculator")).toBeNull();
-    expect(screen.queryByTestId("product-bar")).toBeNull();
-    expect(screen.queryByText(P.about)).toBeNull();
-    expect(screen.queryByText(P.specs)).toBeNull();
-    expect(screen.queryByTestId("similar")).toBeNull();
-  });
-
-  it("нет сети — «Нет сети» и «Повторить»", async () => {
-    const { default: Product } = await import("../app/product/[id]");
-    params = { id: "p1" };
-    sdk.getCatalogProduct.mockImplementation(offline);
-    renderScreen(<Product />);
-    expect(await screen.findByText(t.network.offline)).toBeTruthy();
-  });
-});
+// Карточка товара, заявка и «Мои заявки» — test/requests.test.tsx (D-105).
 
 describe("витрина магазина", () => {
   it("шапка магазина и его товары — и без рассрочки, с пометкой", async () => {

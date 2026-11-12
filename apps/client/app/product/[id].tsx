@@ -1,29 +1,27 @@
-// Товар витрины (фаза 3, docs/07; итерация 2 «как Ozon / Wildberries»,
-// 11.11.2026): фото листаются, счётчик и миниатюры; название, магазин
-// ссылкой, наличие, цена; калькулятор рассрочки по срокам (считает сервер
-// ядром по условиям магазина); характеристики; описание с «Читать полностью»;
-// магазин — проверен, адрес с картой, часы, «Все товары магазина»; «Похожие»
-// лентой вбок. Снизу закреплены цена и «Позвонить» / WhatsApp. Рассрочку на
-// золото и т. п. не предлагаем (docs/07 §3). Заявки, переписки и избранного
-// пока нет — и кнопок для них тоже.
+// Товар витрины (витрина «итог», макет cat-x-product; D-105): фото листаются,
+// сверху крупно «от X ₽/мес», цена и «можно без взноса», название; сроки
+// магазина чипами и «Точный платёж магазин назовёт…» — конкретного срока и
+// «Оформить» нет; магазин одной строкой; характеристики, описание, «Похожие».
+// Нижнего меню нет: внизу WhatsApp, «Позвонить» и «Подать заявку» (экран
+// /apply/[id]). Рассрочку на золото и т. п. не предлагаем (docs/07 §3) — там
+// только звонок и WhatsApp.
 
 import { QueryView } from "@rasrochka/app-shell";
-import { MARKETPLACE, mapUrl, whatsappUrl } from "@rasrochka/rules";
+import { MARKETPLACE, whatsappUrl } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
-import { radius, size, space } from "@rasrochka/tokens";
+import { radius, size, space, toneColors } from "@rasrochka/tokens";
 import {
   AppText,
   AttributeList,
   Button,
   Card,
+  Chip,
   Icon,
   IconButton,
-  IconTile,
-  InstallmentCalculator,
+  Initials,
   icons,
   LinkButton,
   ListRow,
-  PerMonthPill,
   PhotoGallery,
   Screen,
   ScreenHeader,
@@ -34,15 +32,17 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import type { ImageSource } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Linking, Pressable, ScrollView, View } from "react-native";
+import { Linking, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type CatalogProduct, catalogProductQuery, catalogQuery } from "@/api/queries";
 import { ItemCard } from "@/catalog/grid";
 import { rub, rubSpoken } from "@/format";
 import { photoSource } from "@/photo";
+import { storeTerms, zeroDownAllowed } from "@/requests";
 
 const C = t.buyer.catalog;
 const P = C.product;
+const Q = t.requests.product;
 /** Высота закреплённой панели снизу — столько же отступа у содержимого. */
 const BAR = size.button + space.lg * 2;
 /** Описание длиннее — точно больше пяти строк на телефоне: сворачиваем. */
@@ -51,7 +51,7 @@ const DESCRIPTION_CHARS = 280;
 const SIMILAR_WIDTH = size.phoneColumn / 3.4;
 
 export default function ProductScreen() {
-  const { id, zeroDown } = useLocalSearchParams<{ id: string; zeroDown?: string }>();
+  const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const query = useQuery(catalogProductQuery(id));
   const insets = useSafeAreaInsets();
@@ -59,14 +59,14 @@ export default function ProductScreen() {
     <View style={{ flex: 1 }}>
       <Screen testID="product" contentStyle={{ paddingBottom: insets.bottom + BAR + space.xl }}>
         <ScreenHeader variant="detail" backLabel={P.back} onBack={() => router.back()} />
-        <QueryView query={query}>{(p) => <Product p={p} zeroDown={zeroDown === "1"} />}</QueryView>
+        <QueryView query={query}>{(p) => <Product p={p} />}</QueryView>
       </Screen>
       {query.data ? <BottomBar p={query.data} /> : null}
     </View>
   );
 }
 
-function Product({ p, zeroDown }: { p: CatalogProduct; zeroDown: boolean }) {
+function Product({ p }: { p: CatalogProduct }) {
   const router = useRouter();
   const photos = p.photos
     .map((f) => photoSource(f.url))
@@ -74,79 +74,81 @@ function Product({ p, zeroDown }: { p: CatalogProduct; zeroDown: boolean }) {
   const thumbs = p.photos
     .map((f) => photoSource(f.thumbUrl))
     .filter((s): s is ImageSource => s !== null);
-  const openStore = () => router.push(`/store/${p.store.id}`);
-  const toPlan = (x: CatalogProduct["plans"][number]) => ({
-    termMonths: x.termMonths,
-    monthlyKop: BigInt(x.monthlyKop),
-    lastKop: BigInt(x.lastKop),
-    downKop: BigInt(x.downKop),
-    totalKop: BigInt(x.totalKop),
-  });
-  const plans = p.plans.map(toPlan);
+  const terms = storeTerms(p);
   return (
     <View style={{ gap: space.xl, marginTop: space.sm }}>
       <PhotoGallery photos={photos} thumbs={thumbs} title={p.title} />
 
       <View style={{ gap: space.xs }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: space.xs }}>
-          <StockTag onOrder={p.stockStatus === "on_order"} />
+        {p.installment ? (
+          <AppText
+            variant="stat"
+            numeric
+            aria-label={`${Q.from} ${rubSpoken(p.installment.monthlyKop)}${Q.perMonth}`}
+          >
+            <AppText variant="body" tone="mute">{`${Q.from} `}</AppText>
+            {rub(p.installment.monthlyKop)}
+            <AppText variant="body" tone="mute">
+              {Q.perMonth}
+            </AppText>
+          </AppText>
+        ) : null}
+        <View
+          style={{ flexDirection: "row", alignItems: "center", gap: space.xs, flexWrap: "wrap" }}
+        >
+          <AppText
+            variant={p.installment ? "body" : "stat"}
+            tone={p.installment ? "mute" : "ink"}
+            numeric
+            aria-label={rubSpoken(p.priceKop)}
+          >
+            {rub(p.priceKop)}
+          </AppText>
+          {p.installmentsAllowed && zeroDownAllowed(p) ? <SoftTag text={Q.zeroDown} /> : null}
+          {p.stockStatus === "on_order" ? <SoftTag text={P.onOrder} warn /> : null}
         </View>
         <AppText variant="heading" role="heading">
           {p.title}
         </AppText>
-        <Pressable
-          role="link"
-          aria-label={`${p.store.name}. ${P.verified}`}
-          onPress={openStore}
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: space.xxs,
-            alignSelf: "flex-start",
-          }}
-        >
-          <Icon icon={icons.BadgeCheck} tone="brand" size={size.iconSmall} />
-          <AppText variant="small" tone="brandSoftInk">
-            {p.store.name}
-          </AppText>
-          <Icon icon={icons.ChevronRight} tone="mute" size={size.iconSmall} />
-        </Pressable>
-        <View style={{ gap: space.xs, marginTop: space.xs }}>
-          <AppText variant="stat" numeric aria-label={rubSpoken(p.priceKop)}>
-            {rub(p.priceKop)}
-          </AppText>
-          {p.installment ? (
-            <PerMonthPill
-              kop={BigInt(p.installment.monthlyKop)}
-              months={p.installment.termMonths}
-            />
-          ) : null}
-        </View>
       </View>
 
-      <View style={{ gap: space.md }}>
-        <SectionTitle title={P.calculator} />
-        {plans.length > 0 ? (
-          <InstallmentCalculator
-            plans={plans}
-            zeroDownPlans={p.zeroDownPlans.map(toPlan)}
-            initialZeroDown={zeroDown}
-            initialTerm={p.installment?.termMonths}
-          />
-        ) : (
-          <Card>
-            <AppText variant="small" tone="mute">
-              {p.installmentsAllowed ? P.askStore : P.noInstallment}
+      <Card style={{ gap: space.sm }}>
+        {p.installmentsAllowed && terms.length > 0 ? (
+          <>
+            <AppText variant="label" tone="mute">
+              {Q.terms}
             </AppText>
-          </Card>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.xs }}>
+              {terms.map((m) => (
+                <Chip key={m} label={P.termChip(m)} accessibilityLabel={P.termChipLabel(m)} />
+              ))}
+            </View>
+            <AppText variant="small" tone="mute">
+              {Q.exactLater}
+            </AppText>
+          </>
+        ) : (
+          <AppText variant="small" tone="mute">
+            {p.installmentsAllowed ? P.askStore : P.noInstallment}
+          </AppText>
         )}
-      </View>
+      </Card>
+
+      <Card variant="list">
+        <ListRow
+          title={p.store.name}
+          titleVariant="bodyStrong"
+          subtitle={p.store.address ?? P.verified}
+          leading={<Initials name={p.store.name} small />}
+          leadingWidth={size.avatar}
+          trailing={<Icon icon={icons.ChevronRight} tone="mute" />}
+          accessibilityLabel={`${p.store.name}, ${P.allGoods}`}
+          onPress={() => router.push(`/store/${p.store.id}`)}
+        />
+      </Card>
 
       {p.attributes.length > 0 ? (
-        <View style={{ gap: space.md }}>
-          <SectionTitle title={P.specs} />
-          <AttributeList attributes={p.attributes} preview={MARKETPLACE.attributesPreview} />
-        </View>
+        <AttributeList attributes={p.attributes} preview={MARKETPLACE.attributesPreview} />
       ) : null}
 
       {p.description ? (
@@ -156,84 +158,26 @@ function Product({ p, zeroDown }: { p: CatalogProduct; zeroDown: boolean }) {
         </View>
       ) : null}
 
-      <View style={{ gap: space.md }}>
-        <SectionTitle title={P.store} />
-        <Card variant="list">
-          <ListRow
-            title={p.store.name}
-            titleVariant="bodyStrong"
-            subtitle={P.verified}
-            leading={<IconTile icon={icons.Store} />}
-            leadingWidth={size.avatar}
-            trailing={<Icon icon={icons.BadgeCheck} tone="brand" />}
-            onPress={openStore}
-          />
-          {p.store.address ? (
-            <ListRow
-              title={p.store.address}
-              subtitle={P.openMap}
-              accessibilityLabel={P.openMapLabel(p.store.address)}
-              leading={<IconTile icon={icons.MapPin} />}
-              leadingWidth={size.avatar}
-              onPress={() => void Linking.openURL(mapUrl(p.store.address ?? ""))}
-              separator
-            />
-          ) : null}
-          {p.store.hours ? (
-            <ListRow
-              title={P.hours}
-              subtitle={p.store.hours}
-              leading={<IconTile icon={icons.Clock} />}
-              leadingWidth={size.avatar}
-              separator
-            />
-          ) : null}
-          <ListRow
-            title={P.allGoods}
-            accessibilityLabel={`${P.allGoods}, ${C.goods(p.store.productsCount)}`}
-            leading={<IconTile icon={icons.ShoppingBag} />}
-            leadingWidth={size.avatar}
-            trailing={
-              <View style={{ flexDirection: "row", alignItems: "center", gap: space.xxs }}>
-                <AppText variant="small" tone="mute" numeric>
-                  {String(p.store.productsCount)}
-                </AppText>
-                <Icon icon={icons.ChevronRight} tone="mute" />
-              </View>
-            }
-            onPress={openStore}
-            separator
-          />
-        </Card>
-      </View>
-
       {p.category ? <Similar p={p} /> : null}
     </View>
   );
 }
 
-/** «В наличии» / «Под заказ» — тихая плашка над названием. */
-function StockTag({ onOrder }: { onOrder: boolean }) {
+/** Тихая метка рядом с ценой: «можно без взноса», «Под заказ». */
+function SoftTag({ text, warn = false }: { text: string; warn?: boolean }) {
   const { colors } = useTheme();
+  const tone = toneColors[warn ? "warning" : "good"];
   return (
     <View
       style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: space.xxs,
         paddingHorizontal: space.xs,
         paddingVertical: space.xxs / 2,
         borderRadius: radius.sm,
-        backgroundColor: onOrder ? colors.warningSoft : colors.brandSoft,
+        backgroundColor: colors[tone.soft],
       }}
     >
-      <Icon
-        icon={onOrder ? icons.Clock : icons.Check}
-        tone={onOrder ? "warningInk" : "brandSoftInk"}
-        size={size.iconSmall}
-      />
-      <AppText variant="caption" tone={onOrder ? "warningInk" : "brandSoftInk"}>
-        {onOrder ? P.onOrder : P.inStock}
+      <AppText variant="caption" style={{ color: colors[tone.ink] }}>
+        {text}
       </AppText>
     </View>
   );
@@ -298,13 +242,18 @@ function Similar({ p }: { p: CatalogProduct }) {
   );
 }
 
-/** Закреплено снизу: цена и «от X ₽/мес» слева, «Позвонить» и WhatsApp справа. */
+/**
+ * Закреплено снизу (нижнего меню нет): WhatsApp и «Позвонить» кругами,
+ * «Подать заявку» — главная кнопка. Без рассрочки — только связь с магазином.
+ */
 function BottomBar({ p }: { p: CatalogProduct }) {
   const { colors } = useTheme();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const phone = p.store.phone;
   const whatsapp = p.store.whatsapp;
-  if (!phone && !whatsapp) return null;
+  const apply = p.installmentsAllowed;
+  if (!phone && !whatsapp && !apply) return null;
   return (
     <View
       testID="product-bar"
@@ -331,16 +280,6 @@ function BottomBar({ p }: { p: CatalogProduct }) {
           gap: space.sm,
         }}
       >
-        <View style={{ flex: 1 }}>
-          <AppText variant="bodyStrong" numeric numberOfLines={1}>
-            {rub(p.priceKop)}
-          </AppText>
-          {p.installment ? (
-            <AppText variant="caption" tone="brandSoftInk" numeric numberOfLines={1}>
-              {C.fromMonthly(rub(p.installment.monthlyKop))}
-            </AppText>
-          ) : null}
-        </View>
         {whatsapp ? (
           <IconButton
             icon={icons.MessageCircle}
@@ -349,10 +288,25 @@ function BottomBar({ p }: { p: CatalogProduct }) {
             onPress={() => void Linking.openURL(whatsappUrl(whatsapp))}
           />
         ) : null}
-        {phone ? (
+        {phone && apply ? (
+          <IconButton
+            icon={icons.Phone}
+            label={P.callLabel(p.store.name)}
+            tone="soft"
+            onPress={() => void Linking.openURL(`tel:${phone}`)}
+          />
+        ) : null}
+        {apply ? (
+          <Button
+            title={Q.apply}
+            style={{ flex: 1 }}
+            onPress={() => router.push(`/apply/${p.id}`)}
+          />
+        ) : phone ? (
           <Button
             title={P.call}
             icon={icons.Phone}
+            style={{ flex: 1 }}
             accessibilityHint={P.callLabel(p.store.name)}
             onPress={() => void Linking.openURL(`tel:${phone}`)}
           />

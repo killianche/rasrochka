@@ -40,6 +40,7 @@ export type SectionId =
   | "calculator"
   | "contracts"
   | "cash"
+  | "requests"
   | "products"
   | "clients"
   | "tariffs"
@@ -112,6 +113,8 @@ export const SECTIONS: readonly Section[] = [
   // бывает несколько рассрочек, а раздел в меню один.
   section("clients", "cabinet", "/clients", "clients.view", "contracts"),
   section("cash", "cabinet", "/cash", "cash.view"),
+  // Заявки покупателей с витрины (D-105, D-107): счётчик необработанных у пункта.
+  section("requests", "cabinet", "/requests", "requests.view"),
   section("products", "cabinet", "/products", "products.view"),
   section("tariffs", "cabinet", "/tariffs", "tariffs.manage"),
   section("staff", "cabinet", "/staff", "staff.manage"),

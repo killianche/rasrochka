@@ -15,6 +15,7 @@ export const SECTION_ICON = {
   contracts: "file-text",
   clients: "users",
   cash: "wallet",
+  requests: "inbox",
   products: "package",
   tariffs: "tags",
   staff: "id-card",

@@ -41,6 +41,7 @@ import { MaterialCard } from "@/components/ui/material-card";
 import { HeroAmount, HeroBar } from "@/components/ui/money-hero";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Wordmark } from "@/components/wordmark";
+import { SectionBadge } from "@/features/requests/section-badge";
 import { dayMoney } from "@/features/today/day-money";
 import { useKeyboardInset } from "@/lib/keyboard";
 import { formatPhone, parsePhoneInput } from "@/lib/phone";
@@ -226,6 +227,7 @@ function NavGroup({
                 className="size-icon-md shrink-0 text-mute group-aria-[current=page]:text-brand group-data-[active=true]:text-brand"
               />
               <span className="truncate">{title}</span>
+              <SectionBadge id={id} className="ml-auto" />
             </Link>
           </li>
         ))}
@@ -373,8 +375,9 @@ function TileGroup({
               onClick={onNavigate}
               className="flex flex-col items-center gap-xs rounded-md text-center text-caption text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand transition-transform duration-(--duration-press) ease-premium active:scale-[0.97]"
             >
-              <span className="glyph-tile size-section-tile">
+              <span className="glyph-tile relative size-section-tile">
                 <SectionGlyph id={id} className="size-section-glyph" />
+                <SectionBadge id={id} className="absolute -top-xxs -right-xxs" />
               </span>
               <span className="min-w-0 max-w-full wrap-break-word">{title}</span>
             </Link>

@@ -3,7 +3,9 @@
 // их не пересчитываем.
 import {
   acceptMyLegal,
+  type CreateProductRequestData,
   confirmMyContract,
+  createProductRequest,
   deleteMyAccount,
   disputeMyContract,
   type GetCatalogFacetsResponse,
@@ -16,6 +18,7 @@ import {
   getCatalogProduct,
   getCatalogStore,
   getIdentity,
+  getMe,
   getMyContract,
   getMyContractDocumentLink,
   getMyLegal,
@@ -26,11 +29,13 @@ import {
   type ListCatalogResponse,
   type ListMyContractsResponse,
   type ListMyPaymentsResponse,
+  type ListMyProductRequestsResponse,
   listCatalog,
   listCatalogCategories,
   listMyContracts,
   listMyMarks,
   listMyPayments,
+  listMyProductRequests,
   startAccountDeletion,
   unwrap,
   verifyIdentity,
@@ -174,6 +179,32 @@ export const catalogStoreQuery = (id: string) =>
     queryKey: ["catalog", "store", id] as const,
     queryFn: ({ signal }) => unwrap(getCatalogStore({ path: { id }, signal, throwOnError: false })),
   });
+
+// ---------------------------------------------------------------- заявки в магазин (D-105, D-107)
+
+export type MyRequest = ListMyProductRequestsResponse["items"][number];
+export type RequestBody = CreateProductRequestData["body"];
+
+/** Профиль входа: номер — телефон для связи в заявке по умолчанию. */
+export const profileQuery = () =>
+  queryOptions({
+    queryKey: ["me", "profile"] as const,
+    queryFn: ({ signal }) => unwrap(getMe({ signal, throwOnError: false })),
+  });
+
+/** Свои заявки (без статуса — магазин звонит сам, D-107). */
+export const myRequestsQuery = () =>
+  queryOptions({
+    queryKey: ["me", "requests"] as const,
+    queryFn: ({ signal }) => unwrap(listMyProductRequests({ signal, throwOnError: false })),
+  });
+
+/** Заявка в магазин; ключ повтора — один на экран: обрыв связи не создаст вторую. */
+export function sendRequest(key: string, body: RequestBody) {
+  return unwrap(
+    createProductRequest({ headers: { "idempotency-key": key }, body, throwOnError: false }),
+  );
+}
 
 export function confirmIdentity(body: { passportTail: string } | { birthDate: string }) {
   return unwrap(verifyIdentity({ body, throwOnError: false }));

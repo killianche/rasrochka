@@ -84,6 +84,7 @@ import {
   getMeQueryKey,
   getOrgContacts,
   getOrgContactsQueryKey,
+  getOrgProductRequestsSummary,
   getProduct,
   getProductQueryKey,
   getReports,
@@ -101,6 +102,7 @@ import {
   type ListContractsData,
   type ListContractsResponse,
   type ListMyInvitesResponse,
+  type ListOrgProductRequestsResponse,
   type ListProductCategoriesResponse,
   type ListProductsData,
   type ListStaffResponse,
@@ -114,6 +116,7 @@ import {
   listImportsQueryKey,
   listMyInvites,
   listOrgMembers,
+  listOrgProductRequests,
   listProductCategories,
   listProductCategoriesQueryKey,
   listProducts,
@@ -159,6 +162,7 @@ import {
   setClientWhatsapp,
   setContractDelinquency,
   setContractGuarantor,
+  setOrgProductRequestHandled,
   setOrgWhatsapp,
   setStaffRole,
   setTariffProducts,
@@ -1531,5 +1535,37 @@ export function answerInvite(id: string, accept: boolean) {
     accept
       ? acceptInvite({ path: { id }, throwOnError: false })
       : declineInvite({ path: { id }, throwOnError: false }),
+  );
+}
+
+// ---------------------------------------------------------------- заявки покупателей (D-105, D-107)
+
+export type OrgRequests = ListOrgProductRequestsResponse;
+export type OrgRequest = OrgRequests["items"][number];
+export type RequestsFilter = "new" | "all";
+
+/** Ключи «Заявок»: живой поток магазина (0048) перечитывает их сам. */
+export const requestsKey = ["requests"] as const;
+
+export function requestsQueryOptions(filter: RequestsFilter) {
+  return queryOptions({
+    queryKey: [...requestsKey, "list", filter] as const,
+    queryFn: ({ signal }) =>
+      unwrap(listOrgProductRequests({ query: { filter }, signal, throwOnError: false })),
+  });
+}
+
+/** Счётчик необработанных — у пункта меню «Заявки». */
+export function requestsSummaryQueryOptions() {
+  return queryOptions({
+    queryKey: [...requestsKey, "summary"] as const,
+    queryFn: ({ signal }) => unwrap(getOrgProductRequestsSummary({ signal, throwOnError: false })),
+  });
+}
+
+/** «Обработана» / снять отметку: повтор того же — тот же ответ (идемпотентно). */
+export function setRequestHandled(id: string, handled: boolean) {
+  return unwrap(
+    setOrgProductRequestHandled({ path: { id }, body: { handled }, throwOnError: false }),
   );
 }

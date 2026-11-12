@@ -82,6 +82,7 @@ const TariffEditorPage = lazyPage(
   "TariffEditorPage",
 );
 const CashPage = lazyPage(() => import("@/features/today/cash-page"), "CashPage");
+const RequestsPage = lazyPage(() => import("@/features/requests/requests-page"), "RequestsPage");
 const ForecastPage = lazyPage(() => import("@/features/today/forecast-page"), "ForecastPage");
 const StaffPage = lazyPage(() => import("@/features/staff/staff-page"), "StaffPage");
 const TariffsPage = lazyPage(() => import("@/features/tariffs/tariffs-page"), "TariffsPage");
@@ -208,6 +209,7 @@ const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
   contracts: () => <ContractsPage />,
   today: () => <TodayPage />,
   cash: () => <CashPage />,
+  requests: () => <RequestsPage />,
   staff: () => <StaffPage />,
 };
 

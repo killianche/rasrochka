@@ -78,6 +78,8 @@ const actionPhrase = {
   "staff.manage": "управлять сотрудниками",
   "org.reviewNote": "видеть причину решения по магазину",
   "org.contacts": "менять WhatsApp магазина",
+  "requests.view": "смотреть заявки покупателей",
+  "requests.handle": "отмечать заявки обработанными",
   "admin.view": "смотреть админку",
   "orgs.review": "принимать решения по магазинам",
 } as const satisfies Record<OrgAction | PlatformAction, string>;

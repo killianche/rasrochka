@@ -16,6 +16,7 @@ export const extraIds = {
   clientDocFile: "b0000000-0000-4000-8000-00000000000b",
   clientDocPreview: "b0000000-0000-4000-8000-00000000000c",
   rejection: "c0000000-0000-4000-8000-00000000000a",
+  request: "d0000000-0000-4000-8000-00000000000a",
 } as const;
 
 export async function seedEveryTable(admin: pg.Pool): Promise<void> {
@@ -77,6 +78,13 @@ export async function seedEveryTable(admin: pg.Pool): Promise<void> {
      insert into notification_prefs (user_id, code, enabled) values ('${clientUser}', 'due.today', true);
      insert into products (id, org_id, title, price, status) values ('${product}', '${orgA}', 'Смартфон', 4599000, 'active');
      insert into product_photos (product_id, file_id) values ('${product}', '${file}');
+     -- Заявку пишут только функции базы (0056): здесь — флагом их транзакции.
+     select set_config('app.product_request_fn', 'on', false);
+     insert into product_requests (id, org_id, product_id, user_id, person_id, product_title, price_kop, phone,
+         term_months, down_kind, comment, idempotency_key)
+       values ('${extraIds.request}', '${orgA}', '${product}', '${clientUser}', '${clientPerson}', 'Смартфон', 4599000,
+         '+79280000003', 6, 'none', 'Перевёл со своей карты', gen_random_uuid());
+     select set_config('app.product_request_fn', '', false);
      insert into favorites (user_id, product_id) values ('${clientUser}', '${product}');
      insert into applications (org_id, user_id, items, cash_price) values ('${orgA}', '${clientUser}', '[]', 4599000);
      insert into subscriptions (org_id, plan_code, status, current_period_end) values ('${orgA}', 'start', 'trial', '2026-12-31');

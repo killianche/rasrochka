@@ -32,6 +32,7 @@ import { default as FilePlus } from "lucide-react-native/icons/file-plus";
 import { default as FileText } from "lucide-react-native/icons/file-text";
 import { default as Hourglass } from "lucide-react-native/icons/hourglass";
 import { default as IdCard } from "lucide-react-native/icons/id-card";
+import { default as Inbox } from "lucide-react-native/icons/inbox";
 import { default as LayoutDashboard } from "lucide-react-native/icons/layout-dashboard";
 import { default as LogOut } from "lucide-react-native/icons/log-out";
 import { default as MessageCircle } from "lucide-react-native/icons/message-circle";
@@ -178,6 +179,7 @@ export const ICON_BY_NAME: Record<IconName, LucideIcon> = {
   "file-text": FileText,
   hourglass: Hourglass,
   "id-card": IdCard,
+  inbox: Inbox,
   "layout-dashboard": LayoutDashboard,
   "log-out": LogOut,
   "message-circle": MessageCircle,

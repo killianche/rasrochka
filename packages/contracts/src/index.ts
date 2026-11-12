@@ -19,5 +19,6 @@ export * from "./payments";
 export * from "./persons";
 export * from "./products";
 export * from "./reports";
+export * from "./requests";
 export * from "./staff";
 export * from "./tariffs";

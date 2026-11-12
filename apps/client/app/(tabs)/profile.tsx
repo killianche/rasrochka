@@ -1,4 +1,4 @@
-// «Профиль» (фаза 1 — минимум, план E1.6): номер, тема, поддержка, правила на
+// «Профиль» (фаза 1 — минимум, план E1.6): номер, «Мои заявки» (D-105), тема, поддержка, правила на
 // сайте (1.21), выход, «Удалить аккаунт» (1.22, D-089) — тихой строкой внизу.
 // Рейтинг, «Я поручитель», уведомления — следующие эпики (08 §1.2).
 // Вид (редизайн 10.11.2026, §5.3): номер — строкой с иконкой; «Как вы платите»
@@ -62,6 +62,17 @@ export default function ProfileScreen() {
             subtitle={P.phone}
             leading={<IconTile icon={icons.Smartphone} />}
             leadingWidth={size.avatar}
+          />
+        </Card>
+        {/* «Мои заявки» (D-105) — до этапа 3 витрины, потом — вкладка «Рассрочки». */}
+        <Card variant="list">
+          <ListRow
+            title={t.requests.mine.entry}
+            leading={<IconTile icon={icons.Inbox} />}
+            leadingWidth={size.avatar}
+            trailing={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
+            accessibilityLabel={t.requests.mine.entry}
+            onPress={() => router.push("/requests")}
           />
         </Card>
         {marks.data && marks.data.items.length > 0 ? (

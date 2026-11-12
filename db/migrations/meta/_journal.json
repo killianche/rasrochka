@@ -393,6 +393,13 @@
       "when": 1794502274593,
       "tag": "0055_catalog_tree",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1794502374593,
+      "tag": "0056_product_requests",
+      "breakpoints": true
     }
   ]
 }

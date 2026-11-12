@@ -3185,6 +3185,503 @@ export type GetCatalogProductResponses = {
 
 export type GetCatalogProductResponse = GetCatalogProductResponses[keyof GetCatalogProductResponses];
 
+export type ListMyProductRequestsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/buyer/requests';
+};
+
+export type ListMyProductRequestsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListMyProductRequestsError = ListMyProductRequestsErrors[keyof ListMyProductRequestsErrors];
+
+export type ListMyProductRequestsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: string;
+            productId: string;
+            title: string;
+            priceKop: number;
+            phone: string | null;
+            termMonths: number | null;
+            downKind: 'none' | 'part';
+            downKop: number | null;
+            comment: string | null;
+            createdAt: string;
+            cancelledAt: string | null;
+            archived: boolean;
+            photoUrl: string | null;
+            store: {
+                id: string;
+                name: string;
+                phone: string | null;
+                whatsapp: string | null;
+            };
+        }>;
+    };
+};
+
+export type ListMyProductRequestsResponse = ListMyProductRequestsResponses[keyof ListMyProductRequestsResponses];
+
+export type CreateProductRequestData = {
+    body: {
+        productId: string;
+        termMonths: number | null;
+        downKind: 'none' | 'part';
+        downKop: number | null;
+        /**
+         * Мобильный номер РФ в любой записи: +7 928 …, 8 928 …
+         */
+        phone: string;
+        comment: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/buyer/requests';
+};
+
+export type CreateProductRequestErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type CreateProductRequestError = CreateProductRequestErrors[keyof CreateProductRequestErrors];
+
+export type CreateProductRequestResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        productId: string;
+        title: string;
+        priceKop: number;
+        phone: string | null;
+        termMonths: number | null;
+        downKind: 'none' | 'part';
+        downKop: number | null;
+        comment: string | null;
+        createdAt: string;
+        cancelledAt: string | null;
+        archived: boolean;
+        photoUrl: string | null;
+        store: {
+            id: string;
+            name: string;
+            phone: string | null;
+            whatsapp: string | null;
+        };
+        replay: boolean;
+    };
+};
+
+export type CreateProductRequestResponse = CreateProductRequestResponses[keyof CreateProductRequestResponses];
+
+export type ListOrgProductRequestsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        filter?: 'new' | 'all';
+    };
+    url: '/v1/org/requests';
+};
+
+export type ListOrgProductRequestsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListOrgProductRequestsError = ListOrgProductRequestsErrors[keyof ListOrgProductRequestsErrors];
+
+export type ListOrgProductRequestsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: string;
+            productId: string;
+            title: string;
+            priceKop: number;
+            phone: string | null;
+            termMonths: number | null;
+            downKind: 'none' | 'part';
+            downKop: number | null;
+            comment: string | null;
+            createdAt: string;
+            cancelledAt: string | null;
+            buyerName: string | null;
+            handledAt: string | null;
+        }>;
+        unhandled: number;
+    };
+};
+
+export type ListOrgProductRequestsResponse = ListOrgProductRequestsResponses[keyof ListOrgProductRequestsResponses];
+
+export type GetOrgProductRequestsSummaryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/requests/summary';
+};
+
+export type GetOrgProductRequestsSummaryErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetOrgProductRequestsSummaryError = GetOrgProductRequestsSummaryErrors[keyof GetOrgProductRequestsSummaryErrors];
+
+export type GetOrgProductRequestsSummaryResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        unhandled: number;
+    };
+};
+
+export type GetOrgProductRequestsSummaryResponse = GetOrgProductRequestsSummaryResponses[keyof GetOrgProductRequestsSummaryResponses];
+
+export type SetOrgProductRequestHandledData = {
+    body: {
+        handled: boolean;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/requests/{id}/handled';
+};
+
+export type SetOrgProductRequestHandledErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SetOrgProductRequestHandledError = SetOrgProductRequestHandledErrors[keyof SetOrgProductRequestHandledErrors];
+
+export type SetOrgProductRequestHandledResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        productId: string;
+        title: string;
+        priceKop: number;
+        phone: string | null;
+        termMonths: number | null;
+        downKind: 'none' | 'part';
+        downKop: number | null;
+        comment: string | null;
+        createdAt: string;
+        cancelledAt: string | null;
+        buyerName: string | null;
+        handledAt: string | null;
+    };
+};
+
+export type SetOrgProductRequestHandledResponse = SetOrgProductRequestHandledResponses[keyof SetOrgProductRequestHandledResponses];
+
 export type ListStaffData = {
     body?: never;
     path?: never;

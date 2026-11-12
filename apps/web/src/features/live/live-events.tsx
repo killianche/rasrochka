@@ -36,9 +36,9 @@ export function useLivePollMs(): number {
 /** Ключи клиента API (Hey API) с объектом { _id } первым элементом. */
 const GENERATED = new Set(["getContract", "getClient", "listContractPayments"]);
 
-/** Деньги и договоры магазина — заново; перечитываются только открытые экраны. */
+/** Деньги, договоры и заявки магазина — заново; перечитываются только открытые экраны. */
 export function invalidateLive(queryClient: QueryClient): void {
-  for (const key of [["today"], ["cash"], ["contracts"], ["clients"], ["payments"]]) {
+  for (const key of [["today"], ["cash"], ["contracts"], ["clients"], ["payments"], ["requests"]]) {
     void queryClient.invalidateQueries({ queryKey: key });
   }
   void queryClient.invalidateQueries({

@@ -114,6 +114,10 @@ export const ORG_ACTIONS = {
   "org.reviewNote": OWNER,
   /** WhatsApp магазина для покупателей (11.11.2026, D-101): кнопка рядом со звонком. */
   "org.contacts": OWNER,
+  /** Заявки покупателей с витрины (D-105, D-107): список с телефонами. */
+  "requests.view": EVERY,
+  /** Отметить заявку «обработана» и снять отметку — кто звонит покупателям. */
+  "requests.handle": TILL,
 } as const satisfies Record<string, readonly OrgRole[]>;
 
 export type OrgAction = keyof typeof ORG_ACTIONS;
@@ -167,6 +171,8 @@ export const ORG_ACTION_NEEDS = {
   "staff.manage": "write",
   "org.reviewNote": "read",
   "org.contacts": "write",
+  "requests.view": "read",
+  "requests.handle": "write",
 } as const satisfies Record<OrgAction, OrgCapability>;
 
 /** Действия в админке платформы (после второго шага, D-071). */

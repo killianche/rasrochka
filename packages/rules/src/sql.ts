@@ -16,6 +16,7 @@ import { ORG_STATUS_RULES } from "./org-status";
 import { CASH, PAYMENTS, PAYOFF_CERTIFICATE } from "./payments";
 import { ORG_ACTION_NEEDS, ORG_ACTIONS, PLATFORM_ACTIONS } from "./permissions";
 import { REMINDER_CHANNELS, REMINDERS } from "./reminders";
+import { PRODUCT_REQUESTS } from "./requests";
 import { STAFF } from "./staff";
 
 export function sqlRules() {
@@ -57,6 +58,7 @@ export function sqlRules() {
     // список выключает эту проверку в contract_delinquency_set (0033).
     delinquency: { ...DELINQUENCY, marks: DELINQUENCY_MARKS, blockedByOpenHardship: [] },
     reminders: { ...REMINDERS, channels: REMINDER_CHANNELS },
+    productRequests: PRODUCT_REQUESTS,
     accountDeletion: ACCOUNT_DELETION,
     clientMark: { letter: CLIENT_LETTER, stop: CLIENT_STOP },
   };
