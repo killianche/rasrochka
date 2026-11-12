@@ -8,7 +8,7 @@
 import { getMe, unwrap } from "@rasrochka/api-client";
 import { LETTER_TONE } from "@rasrochka/core";
 import { formatPhoneE164, t } from "@rasrochka/texts";
-import { radius, size, space, toneColors } from "@rasrochka/tokens";
+import { radius, size, space, THEMES, toneColors } from "@rasrochka/tokens";
 import {
   AppText,
   Button,
@@ -36,7 +36,7 @@ import { marksQuery } from "@/api/queries";
 import { signOut, siteUrl } from "@/api/session";
 
 const P = t.buyer.profile;
-const MODES: readonly ThemeMode[] = ["system", "light", "dark"];
+const MODES: readonly ThemeMode[] = THEMES;
 
 export default function ProfileScreen() {
   const { mode, setMode } = useTheme();

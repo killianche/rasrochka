@@ -1,9 +1,9 @@
 // MaterialCard — «металлическая карта» (редизайн 10.11.2026, §2.3): одна на
-// экран и только под главной суммой. Линейный градиент 145° (material.gradient),
-// мягкий голубой блик из правого верхнего угла (material.glow) и тонкий
-// гильош — волны, как на банкноте (material.line, белый 7 %). Глубина: тень в
-// светлой теме, край 1 px material.edge в обеих (на тёмном холсте он и есть
-// граница). Текст внутри — тон onMaterial / onMaterialSecondary.
+// экран и только под главной суммой. Цвета — из палитры темы (D-104):
+// «Небо» — градиент 145° materialFrom → materialTo, голубой блик materialGlow
+// из правого верхнего угла и тонкий гильош (materialLine), мягкая тень;
+// «Тетрадь» — ровная светлая плашка, графитовый контур materialEdge 1,5 pt и
+// сдвинутая тень цвета бренда, узора нет. Текст — тон onMaterial / onMaterialSecondary.
 
 import { material, size, space } from "@rasrochka/tokens";
 import { LinearGradient } from "expo-linear-gradient";
@@ -20,7 +20,7 @@ export function gradientPoints(angle: number) {
   return { start: { x: 0.5 - dx, y: 0.5 - dy }, end: { x: 0.5 + dx, y: 0.5 + dy } };
 }
 
-const POINTS = gradientPoints(material.gradient.angle);
+const POINTS = gradientPoints(material.angle);
 
 /** Поле узора гильоша (в единицах viewBox): узор растягивается на свой блок. */
 const GUILLOCHE_W = 360;
@@ -68,7 +68,7 @@ export function MaterialCard({
   padding = MATERIAL_PADDING,
   testID,
 }: MaterialCardProps) {
-  const { scheme } = useTheme();
+  const { scheme, colors } = useTheme();
   const glowId = `glow${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
   return (
@@ -76,12 +76,12 @@ export function MaterialCard({
       testID={testID}
       style={[
         { borderRadius: material.radius, borderCurve: "continuous" },
-        scheme === "light" ? { boxShadow: material.depth.light } : null,
+        { boxShadow: material.depth[scheme] },
         style,
       ]}
     >
       <LinearGradient
-        colors={[material.gradient.from, material.gradient.to]}
+        colors={[colors.materialFrom, colors.materialTo]}
         start={POINTS.start}
         end={POINTS.end}
         style={{
@@ -100,8 +100,8 @@ export function MaterialCard({
         >
           <Defs>
             <RadialGradient id={glowId} cx="100%" cy="0%" rx="110%" ry="80%" fx="100%" fy="0%">
-              <Stop offset="0" stopColor={material.glow} stopOpacity={1} />
-              <Stop offset="0.6" stopColor={material.glow} stopOpacity={0} />
+              <Stop offset="0" stopColor={colors.materialGlow} stopOpacity={1} />
+              <Stop offset={material.glowStop} stopColor={colors.materialGlow} stopOpacity={0} />
             </RadialGradient>
           </Defs>
           <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${glowId})`} />
@@ -120,14 +120,14 @@ export function MaterialCard({
               key={points.slice(0, 24)}
               points={points}
               fill="transparent"
-              stroke={material.line}
+              stroke={colors.materialLine}
               strokeWidth={size.hairline}
             />
           ))}
         </Svg>
         {children}
       </LinearGradient>
-      {/* Край — поверх градиента, в обеих темах: на чёрном холсте это граница карты. */}
+      {/* Край — поверх градиента: волосок в «Небе», контур в «Тетради». */}
       <View
         aria-hidden
         style={[
@@ -136,8 +136,8 @@ export function MaterialCard({
             pointerEvents: "none",
             borderRadius: material.radius,
             borderCurve: "continuous",
-            borderWidth: size.hairline,
-            borderColor: material.edge,
+            borderWidth: material.edgeWidth[scheme],
+            borderColor: colors.materialEdge,
           },
         ]}
       />

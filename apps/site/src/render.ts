@@ -55,7 +55,7 @@ function layout(
 <link rel="icon" href="data:,">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(S.description)}">
-${config.demo ? '<meta name="robots" content="noindex, nofollow">\n' : ""}<meta name="color-scheme" content="light dark">
+${config.demo ? '<meta name="robots" content="noindex, nofollow">\n' : ""}<meta name="color-scheme" content="light">
 <style>${css}</style>
 </head>
 <body>

@@ -4,7 +4,7 @@
 // Отступ от чёлки шапка не ставит — его держит Screen (контракт в тестах).
 
 import { t } from "@rasrochka/texts";
-import { fontFamily, material, radius, size, space } from "@rasrochka/tokens";
+import { fontFamily, radius, size, space } from "@rasrochka/tokens";
 import { Pressable, type StyleProp, View, type ViewStyle } from "react-native";
 import { PressableScale } from "../motion/PressableScale";
 import { useLargeTextLayout, useTheme } from "../theme/ThemeProvider";
@@ -39,7 +39,11 @@ export function iconButtonLook(
     case "brand":
       return { background: colors.brandSoft, pressed: colors.badge, ink: colors.brandSoftInk };
     case "glass":
-      return { background: material.chip, pressed: material.track, ink: material.ink };
+      return {
+        background: colors.materialChip,
+        pressed: colors.materialTrack,
+        ink: colors.materialInk,
+      };
     default:
       return { background: "transparent", pressed: colors.surfacePressed, ink: colors.ink };
   }

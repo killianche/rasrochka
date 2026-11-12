@@ -1,9 +1,10 @@
-// Тема до первой отрисовки, чтобы не мигала: выбор человека или система.
+// Тема до первой отрисовки, чтобы не мигала: «Тетрадь», если её выбрали; иначе «Небо» (D-104).
 // Отдельным файлом, а не в index.html: строгий CSP (script-src 'self')
 // не пускает встроенные скрипты.
 try {
-  const theme = localStorage.getItem("rasrochka.theme");
-  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+  if (localStorage.getItem("rasrochka.theme") === "tetrad") {
+    document.documentElement.dataset.theme = "tetrad";
+  }
 } catch {
-  // Хранилище запрещено настройками браузера — тема как в системе.
+  // Хранилище запрещено настройками браузера — «Небо».
 }

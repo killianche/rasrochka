@@ -6,13 +6,14 @@
 
 import { rubAccessibilityLabel } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
-import { material, size, space } from "@rasrochka/tokens";
+import { size, space } from "@rasrochka/tokens";
 import type { StyleProp, ViewStyle } from "react-native";
 import { Pressable, View } from "react-native";
 import { AppText } from "../components/AppText";
 import { Icon } from "../components/Icon";
 import { ChevronRight } from "../components/icons";
 import { MaterialCard } from "../components/MaterialCard";
+import { useTheme } from "../theme/ThemeProvider";
 import { CountUpMoney } from "./CountUpMoney";
 import { HeroDivider } from "./HeroParts";
 
@@ -35,6 +36,7 @@ export interface SummaryCardProps {
 }
 
 export function SummaryCard({ label, remainingKop, next, pending, note, style }: SummaryCardProps) {
+  const { colors } = useTheme();
   return (
     <MaterialCard style={style}>
       <View
@@ -71,7 +73,7 @@ export function SummaryCard({ label, remainingKop, next, pending, note, style }:
               {next.text}
             </AppText>
           </View>
-          {next.onPress ? <Icon icon={ChevronRight} color={material.ink} /> : null}
+          {next.onPress ? <Icon icon={ChevronRight} color={colors.materialInk} /> : null}
         </Pressable>
       ) : note ? (
         <AppText tone="onMaterial">{note}</AppText>

@@ -16,7 +16,7 @@ describe("Input", () => {
       </Card>,
     );
     expect(getComputedStyle(r.getByTestId("input-field")).backgroundColor).toBe(
-      rgb(colors.light.surface),
+      rgb(colors.nebo.surface),
     );
   });
 

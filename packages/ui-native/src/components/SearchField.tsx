@@ -44,7 +44,7 @@ export function SearchField({
   ref,
   ...props
 }: SearchFieldProps) {
-  const { colors, scheme, textScale } = useTheme();
+  const { colors, textScale } = useTheme();
 
   const fieldText: TextStyle = {
     flex: 1,
@@ -83,7 +83,7 @@ export function SearchField({
         placeholderTextColor={colors.mute}
         selectionColor={colors.brand}
         cursorColor={colors.brand}
-        keyboardAppearance={scheme}
+        keyboardAppearance="light"
         clearButtonMode={IOS_CLEAR ? "while-editing" : "never"}
         returnKeyType="search"
         autoCapitalize="none"

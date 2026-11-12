@@ -1,8 +1,7 @@
 // Контраст по WCAG 2.x и список пар, которые обязаны его держать (09 §2.2).
-// Изменили токен — тест пройдётся по всем парам в обеих темах.
+// Изменили токен — тест пройдётся по всем парам в обеих темах («Небо» и «Тетрадь»).
 
 import { type ColorToken, colors, type ThemeName } from "./colors";
-import { material } from "./material";
 
 export interface Rgba {
   r: number;
@@ -58,11 +57,13 @@ export function composite(fg: string, bg: string): string {
   return `#${hex(r)}${hex(g)}${hex(b)}`;
 }
 
-/** Самая светлая точка материальной карточки: блик в правом верхнем углу. */
-export const GLINT_PEAK = composite(
-  `rgba(255,255,255,${material.glint.opacity})`,
-  material.gradient.from,
-);
+/** Самая светлая точка материальной карточки: блик `materialGlow` поверх начала градиента. */
+export function glowPeak(theme: ThemeName): string {
+  return composite(colors[theme].materialGlow, colors[theme].materialFrom);
+}
+
+/** Ссылка на самую светлую точку материала: подставляется по теме в resolvePair. */
+export const GLOW_PEAK = "glowPeak";
 
 function channel(c: number): number {
   const s = c / 255;
@@ -85,7 +86,7 @@ export function contrast(fg: string, bg: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** Токен темы или литерал цвета, одинаковый в обеих темах. */
+/** Токен темы, `glowPeak` или литерал цвета, одинаковый в обеих темах. */
 export type ColorRef = ColorToken | (string & {});
 
 export interface ContrastPair {
@@ -95,6 +96,8 @@ export interface ContrastPair {
   min: 4.5 | 3;
   /** Где пара встречается в интерфейсе. */
   use: string;
+  /** Пара есть только в этой теме (например, контур «Тетради»). */
+  only?: ThemeName;
 }
 
 const TEXT = 4.5;
@@ -124,17 +127,18 @@ export const contrastPairs: readonly ContrastPair[] = [
   { fg: "warningInk", bg: "warningSoft", min: TEXT, use: "«Проверяется магазином»" },
   { fg: "warningInk", bg: "canvas", min: TEXT, use: "«Оплачено 3 000 из 7 100» на фоне экрана" },
   { fg: "warningInk", bg: "surface", min: TEXT, use: "частичная оплата в карточке" },
-  { fg: material.ink, bg: material.gradient.from, min: TEXT, use: "текст материальной карточки" },
+  { fg: "materialInk", bg: "materialFrom", min: TEXT, use: "текст материальной карточки" },
+  { fg: "materialInk", bg: "materialTo", min: TEXT, use: "текст в конце градиента" },
   {
-    fg: material.inkSecondary,
-    bg: material.gradient.from,
+    fg: "materialInkSecondary",
+    bg: "materialFrom",
     min: TEXT,
     use: "вторичный текст материальной карточки",
   },
-  { fg: material.ink, bg: GLINT_PEAK, min: TEXT, use: "текст материала под бликом" },
+  { fg: "materialInk", bg: GLOW_PEAK, min: TEXT, use: "текст материала под бликом" },
   {
-    fg: material.inkSecondary,
-    bg: GLINT_PEAK,
+    fg: "materialInkSecondary",
+    bg: GLOW_PEAK,
     min: TEXT,
     use: "вторичный текст материала под бликом",
   },
@@ -166,20 +170,24 @@ export const contrastPairs: readonly ContrastPair[] = [
   { fg: "heat", bg: "surface", min: NON_TEXT, use: "полоса дней просрочки на «Сегодня»: начало" },
   { fg: "aging1", bg: "surface", min: NON_TEXT, use: "полоса возраста долга: 8–30 дней" },
   { fg: "aging2", bg: "surface", min: NON_TEXT, use: "полоса возраста долга: 31–90 дней" },
-  {
-    fg: material.fill,
-    bg: material.gradient.from,
-    min: NON_TEXT,
-    use: "мятная полоса оплаты на герое",
-  },
+  { fg: "materialFill", bg: "materialFrom", min: NON_TEXT, use: "полоса оплаты на герое" },
   // Первый взнос (D-103): часть полосы, плитка даты и подпись.
   { fg: "down", bg: "surface", min: NON_TEXT, use: "взнос на полосе" },
   { fg: "downInk", bg: "downSoft", min: TEXT, use: "дата и знак на плитке взноса" },
   { fg: "downInk", bg: "surface", min: TEXT, use: "подпись «Взнос» в строке" },
-  { fg: material.down, bg: material.gradient.from, min: NON_TEXT, use: "взнос на полосе героя" },
+  { fg: "materialDown", bg: "materialFrom", min: NON_TEXT, use: "взнос на полосе героя" },
+  // «Тетрадь» (D-104): контур карточек и кнопок различим на холсте и на карточке.
+  {
+    fg: "line",
+    bg: "canvas",
+    min: NON_TEXT,
+    use: "контур карточки и кнопки",
+    only: "tetrad",
+  },
 ];
 
 function resolve(ref: ColorRef, theme: ThemeName): string {
+  if (ref === GLOW_PEAK) return glowPeak(theme);
   return ref in colors[theme] ? colors[theme][ref as ColorToken] : ref;
 }
 

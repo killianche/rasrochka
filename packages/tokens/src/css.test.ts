@@ -3,33 +3,49 @@ import { colors } from "./colors";
 import { buildTokensCss, toCssVariables } from "./css";
 
 describe("toCssVariables", () => {
-  it("каждый цвет темы — переменная --color-<kebab>", () => {
-    const light = toCssVariables("light");
-    expect(light).toContain("--color-canvas: #FBFBFB;");
-    expect(light).toContain("--color-surface-pressed: #E9E9EB;");
-    expect(light).toContain("--color-brand-soft-ink: #0F5A88;");
-    expect(light).toContain("color-scheme: light;");
-    const dark = toCssVariables("dark");
-    expect(dark).toContain("--color-canvas: #0E1116;");
-    expect(dark).toContain("--color-hairline: rgba(255,255,255,0.08);");
-    expect(dark).toContain("color-scheme: dark;");
-    expect(light.match(/--color-/g)).toHaveLength(Object.keys(colors.light).length);
+  it("каждый цвет темы — переменная --color-<kebab>, обе темы светлые", () => {
+    const nebo = toCssVariables("nebo");
+    expect(nebo).toContain("--color-canvas: #F6F7F9;");
+    expect(nebo).toContain("--color-surface-pressed: #E9E9EB;");
+    expect(nebo).toContain("--color-brand-soft-ink: #0F5A88;");
+    expect(nebo).toContain("--color-material-from: #125A8E;");
+    expect(nebo).toContain("color-scheme: light;");
+    const tetrad = toCssVariables("tetrad");
+    expect(tetrad).toContain("--color-canvas: #FFFFFF;");
+    expect(tetrad).toContain("--color-line: #2B3542;");
+    expect(tetrad).toContain("color-scheme: light;");
+    expect(nebo.match(/^--color-/gm)).toHaveLength(Object.keys(colors.nebo).length);
+  });
+
+  it("контур и сдвинутая тень — только в «Тетради»", () => {
+    expect(toCssVariables("nebo")).toContain("--edge-width: 0px;");
+    expect(toCssVariables("nebo")).toContain("--shadow-button: none;");
+    expect(toCssVariables("tetrad")).toContain("--edge-width: 1.5px;");
+    expect(toCssVariables("tetrad")).toContain("--shadow-button: 3px 3px 0px 0px #2B3542;");
+    expect(toCssVariables("tetrad")).toContain("--shadow-card: 3px 3px 0px 0px #CFE4F3;");
+  });
+
+  it("материал героя — ссылки на палитру темы", () => {
+    const nebo = toCssVariables("nebo");
+    expect(nebo).toContain("--material-ink: var(--color-material-ink);");
+    expect(nebo).toContain(
+      "--material-bg: radial-gradient(110% 80% at 100% 0%, rgba(110,200,248,0.2) 0%, transparent 60%), linear-gradient(145deg, #125A8E 0%, #0D3A5E 100%);",
+    );
+    expect(toCssVariables("tetrad")).toContain("--material-edge-width: 1.5px;");
   });
 });
 
 describe("buildTokensCss", () => {
   const css = buildTokensCss();
 
-  it("светлая — в :root, тёмная — по системе и по data-theme", () => {
-    expect(css).toMatch(/:root \{[^}]*--color-canvas: #FBFBFB;/);
-    expect(css).toMatch(
-      /@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \{[^}]*--color-canvas: #0E1116;/,
-    );
-    expect(css).toMatch(/:root\[data-theme="dark"\] \{[^}]*--color-canvas: #0E1116;/);
-    expect(css).toMatch(/:root\[data-theme="light"\] \{[^}]*--color-canvas: #FBFBFB;/);
+  it("«Небо» — в :root, «Тетрадь» — по data-theme, тёмной темы нет", () => {
+    expect(css).toMatch(/:root \{[^}]*--color-canvas: #F6F7F9;/);
+    expect(css).toMatch(/:root\[data-theme="tetrad"\] \{[^}]*--color-canvas: #FFFFFF;/);
+    expect(css).not.toContain("prefers-color-scheme");
+    expect(css).not.toContain("color-scheme: dark");
   });
 
-  it("общие шкалы: отступы, радиусы, шрифт, движение, материал", () => {
+  it("общие шкалы: отступы, радиусы, шрифт, движение", () => {
     expect(css).toContain("--space-md: 14px;");
     expect(css).toContain("--radius-full: 9999px;");
     // Шрифт — в rem: растёт с размером шрифта в настройках браузера.
@@ -40,12 +56,11 @@ describe("buildTokensCss", () => {
     expect(css).toContain('--font-sans: "Inter"');
     expect(css).toContain("--ease: cubic-bezier(0.16, 1, 0.3, 1);");
     expect(css).toContain("--duration-rise: 420ms;");
-    expect(css).toContain("--material-bg: linear-gradient(145deg, #185E92 0%, #0B2C48 100%);");
   });
 
-  it("тень материала только в светлой теме, край — в тёмной", () => {
-    expect(css).toContain("--material-depth: 0px 22px 44px -20px rgba(15,90,136,0.4);");
-    expect(css).toContain("--material-depth: inset 0px 0px 0px 1px rgba(255,255,255,0.08);");
+  it("глубина материала и шторки по темам", () => {
+    expect(css).toContain("--material-depth: 0px 24px 48px -24px rgba(18,90,142,0.55);");
+    expect(css).toContain("--material-depth: 5px 5px 0px 0px #1570A8;");
     expect(css).toContain("--sheet-depth: 0px -16px 40px -16px rgba(15,90,136,0.3);");
   });
 

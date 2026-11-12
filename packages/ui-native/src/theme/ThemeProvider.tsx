@@ -1,21 +1,23 @@
-// Тема «Revolut Премиум»: системная схема + ручной режим «Светлая / Тёмная»,
-// и два dev-переключателя для галереи /dev/ui: крупный шрифт ×2 и
-// «Уменьшить движение». Значения — только из @rasrochka/tokens.
+// Тема «Revolut Премиум»: две светлые темы на выбор человека (D-104) — «Небо» и
+// «Тетрадь», и два dev-переключателя для галереи /dev/ui: крупный шрифт ×2 и
+// «Уменьшить движение». Системная тёмная схема вид не меняет. Значения — только
+// из @rasrochka/tokens.
 
 import { type ColorTokens, colors, type ThemeName } from "@rasrochka/tokens";
 import { createContext, type ReactNode, useContext, useMemo, useState } from "react";
-import { useColorScheme, useWindowDimensions } from "react-native";
+import { useWindowDimensions } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
-export type ThemeMode = "system" | "light" | "dark";
+/** Выбор человека: «Небо» или «Тетрадь». */
+export type ThemeMode = ThemeName;
 
 /** Во сколько раз крупнее текст в режиме «Крупный шрифт» галереи. */
 export const LARGE_TEXT_SCALE = 2;
 
 export interface Theme {
-  /** Выбор человека: как в системе или вручную. */
+  /** Выбранная тема. */
   mode: ThemeMode;
-  /** Итоговая схема. */
+  /** Итоговая тема (то же, что mode; имя оставлено для компонентов). */
   scheme: ThemeName;
   colors: ColorTokens;
   /** Множитель шрифта поверх системного Dynamic Type (dev-переключатель). */
@@ -40,17 +42,16 @@ export interface ThemeProviderProps {
 
 export function ThemeProvider({
   children,
-  initialMode = "system",
+  initialMode = "nebo",
   initialLargeText = false,
   initialReduceMotion = false,
 }: ThemeProviderProps) {
-  const system = useColorScheme();
   const systemReduceMotion = useReducedMotion();
   const [mode, setMode] = useState<ThemeMode>(initialMode);
   const [largeText, setLargeText] = useState(initialLargeText);
   const [forceReduceMotion, setForceReduceMotion] = useState(initialReduceMotion);
 
-  const scheme: ThemeName = mode === "system" ? (system === "dark" ? "dark" : "light") : mode;
+  const scheme: ThemeName = mode;
 
   const theme = useMemo<Theme>(
     () => ({

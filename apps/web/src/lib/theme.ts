@@ -1,31 +1,31 @@
-// Тема (09 §10): по prefers-color-scheme или по переключателю. tokens.css
-// читает атрибут data-theme на <html>; без него — системная тема.
-// Тот же ключ читает встроенный скрипт в index.html до первой отрисовки.
+// Тема (09 §10, D-104): две светлые — «Небо» (по умолчанию, без атрибута) и
+// «Тетрадь» (data-theme="tetrad" на <html>, его читает tokens.css). Тот же ключ
+// читает public/theme-init.js до первой отрисовки.
+import type { ThemeName } from "@rasrochka/tokens";
 import { useSyncExternalStore } from "react";
 
-export type ThemePreference = "system" | "light" | "dark";
+export type ThemePreference = ThemeName;
 
 const KEY = "rasrochka.theme";
 const listeners = new Set<() => void>();
 
 export function readThemePreference(): ThemePreference {
   try {
-    const value = localStorage.getItem(KEY);
-    return value === "light" || value === "dark" ? value : "system";
+    return localStorage.getItem(KEY) === "tetrad" ? "tetrad" : "nebo";
   } catch {
-    return "system";
+    return "nebo";
   }
 }
 
 export function setThemePreference(preference: ThemePreference): void {
   const root = document.documentElement;
   try {
-    if (preference === "system") localStorage.removeItem(KEY);
+    if (preference === "nebo") localStorage.removeItem(KEY);
     else localStorage.setItem(KEY, preference);
   } catch {
     // Хранилище запрещено — тема действует до перезагрузки.
   }
-  if (preference === "system") delete root.dataset.theme;
+  if (preference === "nebo") delete root.dataset.theme;
   else root.dataset.theme = preference;
   for (const listener of listeners) listener();
 }
@@ -38,5 +38,5 @@ function subscribe(listener: () => void) {
 }
 
 export function useThemePreference(): ThemePreference {
-  return useSyncExternalStore(subscribe, readThemePreference, () => "system");
+  return useSyncExternalStore(subscribe, readThemePreference, () => "nebo");
 }

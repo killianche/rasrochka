@@ -12,9 +12,8 @@ function Probe() {
       <Text testID="probe">
         {[t.mode, t.scheme, t.colors.canvas, t.colors.brand, t.textScale, t.reduceMotion].join("|")}
       </Text>
-      <Pressable testID="dark" onPress={() => t.setMode("dark")} />
-      <Pressable testID="light" onPress={() => t.setMode("light")} />
-      <Pressable testID="system" onPress={() => t.setMode("system")} />
+      <Pressable testID="tetrad" onPress={() => t.setMode("tetrad")} />
+      <Pressable testID="nebo" onPress={() => t.setMode("nebo")} />
       <Pressable testID="large" onPress={() => t.setLargeText(!t.largeText)} />
       <Pressable testID="calm" onPress={() => t.setForceReduceMotion(!t.forceReduceMotion)} />
     </View>
@@ -22,7 +21,7 @@ function Probe() {
 }
 
 /** Ожидаемая строка пробы: значения — из токенов, а не литералы (D-098 сменил палитру). */
-const probe = (mode: string, scheme: "light" | "dark", scale = 1, calm = false) =>
+const probe = (mode: string, scheme: "nebo" | "tetrad", scale = 1, calm = false) =>
   [mode, scheme, colors[scheme].canvas, colors[scheme].brand, scale, calm].join("|");
 
 function Layout() {
@@ -30,31 +29,29 @@ function Layout() {
 }
 
 describe("ThemeProvider", () => {
-  it("по умолчанию как в системе (в jsdom система светлая)", () => {
+  it("по умолчанию — «Небо»", () => {
     const r = renderWithTheme(<Probe />);
-    expect(r.getByTestId("probe").textContent).toBe(probe("system", "light"));
+    expect(r.getByTestId("probe").textContent).toBe(probe("nebo", "nebo"));
   });
 
-  it("ручной режим переключает значения токенов", () => {
+  it("переключатель меняет «Небо» на «Тетрадь» и обратно", () => {
     const r = renderWithTheme(<Probe />);
-    fireEvent.click(r.getByTestId("dark"));
-    expect(r.getByTestId("probe").textContent).toBe(probe("dark", "dark"));
-    fireEvent.click(r.getByTestId("light"));
-    expect(r.getByTestId("probe").textContent).toBe(probe("light", "light"));
-    fireEvent.click(r.getByTestId("system"));
-    expect(r.getByTestId("probe").textContent).toBe(probe("system", "light"));
+    fireEvent.click(r.getByTestId("tetrad"));
+    expect(r.getByTestId("probe").textContent).toBe(probe("tetrad", "tetrad"));
+    fireEvent.click(r.getByTestId("nebo"));
+    expect(r.getByTestId("probe").textContent).toBe(probe("nebo", "nebo"));
   });
 
-  it("начальный режим задаётся снаружи", () => {
-    const r = renderWithTheme(<Probe />, { initialMode: "dark" });
-    expect(r.getByTestId("probe").textContent).toBe(probe("dark", "dark"));
+  it("начальная тема задаётся снаружи", () => {
+    const r = renderWithTheme(<Probe />, { initialMode: "tetrad" });
+    expect(r.getByTestId("probe").textContent).toBe(probe("tetrad", "tetrad"));
   });
 
   it("dev-переключатели: крупный шрифт ×2 и уменьшение движения", () => {
     const r = renderWithTheme(<Probe />);
     fireEvent.click(r.getByTestId("large"));
     fireEvent.click(r.getByTestId("calm"));
-    expect(r.getByTestId("probe").textContent).toBe(probe("system", "light", 2, true));
+    expect(r.getByTestId("probe").textContent).toBe(probe("nebo", "nebo", 2, true));
   });
 
   it("раскладка для крупного шрифта включается от множителя 1,3", () => {

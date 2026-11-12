@@ -6,7 +6,7 @@
 // `display` при ×2 не влезает в ширину телефона, поэтому её множитель — не
 // больше 1,5 (как у крупных заголовков iOS).
 
-import { fontFamily, material, type TypeToken, typography } from "@rasrochka/tokens";
+import { fontFamily, type TypeToken, typography } from "@rasrochka/tokens";
 import { Text, type TextProps, type TextStyle } from "react-native";
 import { type Theme, useTheme } from "../theme/ThemeProvider";
 
@@ -36,8 +36,8 @@ export function textStyle(variant: TypeToken, textScale = 1, fit = 1): TextStyle
 }
 
 export function toneColor(tone: TextTone, colors: Theme["colors"]): string {
-  if (tone === "onMaterial") return material.ink;
-  if (tone === "onMaterialSecondary") return material.inkSecondary;
+  if (tone === "onMaterial") return colors.materialInk;
+  if (tone === "onMaterialSecondary") return colors.materialInkSecondary;
   return colors[tone];
 }
 

@@ -7,7 +7,8 @@
 import { formatRub } from "@rasrochka/core";
 import { ILLUSTRATION_NAMES } from "@rasrochka/illustrations";
 import { STATUS_LISTS } from "@rasrochka/rules";
-import { radius, size, space } from "@rasrochka/tokens";
+import { t } from "@rasrochka/texts";
+import { radius, size, space, THEMES } from "@rasrochka/tokens";
 import { type ReactNode, useState } from "react";
 import { View } from "react-native";
 import { AppErrorBoundary } from "../components/AppErrorBoundary";
@@ -169,11 +170,10 @@ function KeyValue({
   );
 }
 
-const THEME_ITEMS: { value: ThemeMode; label: string }[] = [
-  { value: "system", label: "Как в системе" },
-  { value: "light", label: "Светлая" },
-  { value: "dark", label: "Тёмная" },
-];
+const THEME_ITEMS: { value: ThemeMode; label: string }[] = THEMES.map((value) => ({
+  value,
+  label: t.states.theme[value],
+}));
 
 function DevPanel({ app }: { app: GalleryApp }) {
   const theme = useTheme();

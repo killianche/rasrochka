@@ -1,14 +1,14 @@
 // MonthRibbon — лента месяцев на герое договора (12.11.2026, голос владельца:
 // «лента месяцев… следующий, который нужно оплатить, как-то выделить»). По части
 // на взнос и строку графика (части и их вид — `paymentRibbon` в @rasrochka/core):
-// взнос — material.down, оплачено — material.fill (частично — своей долей),
-// просрочка — danger, следующий — рамкой material.ink на светлее подложке и
+// взнос — colors.materialDown, оплачено — colors.materialFill (частично — своей долей),
+// просрочка — danger, следующий — рамкой colors.materialInk на светлее подложке и
 // белой подписью. Под частью — месяц; при крупном шрифте подписей нет (не влезут),
 // диктор читает одну фразу. Части заливаются по очереди одним движением, при
 // уменьшении движения — сразу итог. Больше RIBBON_MAX частей — сплошная полоса.
 
 import { RIBBON_MAX, type RibbonPart } from "@rasrochka/core";
-import { fontFamily, material, motion, radius, size, space } from "@rasrochka/tokens";
+import { fontFamily, motion, radius, size, space } from "@rasrochka/tokens";
 import { useEffect } from "react";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import Animated, {
@@ -53,7 +53,11 @@ export function MonthRibbon({ parts, accessibilityLabel, delay = 0, style }: Mon
   const many = parts.length > RIBBON_MAX;
   const labels = !large && !many && parts.some((p) => p.label !== null);
   const color = (p: RibbonPart) =>
-    p.kind === "down" ? material.down : p.kind === "overdue" ? colors.danger : material.fill;
+    p.kind === "down"
+      ? colors.materialDown
+      : p.kind === "overdue"
+        ? colors.danger
+        : colors.materialFill;
 
   return (
     <View
@@ -68,7 +72,7 @@ export function MonthRibbon({ parts, accessibilityLabel, delay = 0, style }: Mon
           part={{ kind: "partial", fraction: closedShare(parts), label: null, date: "" }}
           index={0}
           count={1}
-          color={material.fill}
+          color={colors.materialFill}
           height={size.progressBar}
           label={false}
           fill={fill}
@@ -115,6 +119,7 @@ function Cell({
   label: boolean;
   fill: SharedValue<number>;
 }) {
+  const { colors } = useTheme();
   const next = part.kind === "next";
   const overdue = part.kind === "overdue";
   const animated = useAnimatedStyle(
@@ -132,9 +137,9 @@ function Cell({
           height,
           borderRadius: label ? radius.sm : radius.full,
           borderCurve: "continuous",
-          backgroundColor: next ? material.chip : material.track,
+          backgroundColor: next ? colors.materialChip : colors.materialTrack,
           borderWidth: next ? size.selectedEdge : 0,
-          borderColor: material.ink,
+          borderColor: colors.materialInk,
           overflow: "hidden",
         }}
       >

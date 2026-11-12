@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { colors } from "./colors";
 import { fontFamily, material, motion, radius, size, space, typography } from "./index";
 
 describe("типографика 09 §3", () => {
@@ -58,23 +59,18 @@ describe("форма 09 §4", () => {
 });
 
 describe("материальная карточка 09 §2.3", () => {
-  it("градиент 145°, текст белый, вторичный белый 90 %, радиус 28, отступ 16", () => {
-    expect(material.gradient).toEqual({ from: "#185E92", to: "#0B2C48", angle: 145 });
-    expect(material.ink).toBe("#FFFFFF");
-    expect(material.inkSecondary).toBe("rgba(255,255,255,0.9)");
+  it("градиент 145°, радиус 28, отступ 16, блик гаснет к 60 %", () => {
+    expect(material.angle).toBe(145);
+    expect(material.glowStop).toBe(0.6);
     expect(material.radius).toBe(radius.hero);
     expect(material.padding).toBe(space.lg);
   });
-  it("блик: белый 12 % → 0 к 60 % из правого верхнего угла", () => {
-    expect(material.glint).toEqual({ color: "#FFFFFF", opacity: 0.12, stop: 0.6 });
-  });
-  it("глубина: тень в светлой теме, край 1 px в тёмной", () => {
-    expect(material.edge).toBe("rgba(255,255,255,0.08)");
-    expect(material.depth.light).toBe("0px 22px 44px -20px rgba(15,90,136,0.4)");
-    expect(material.depth.dark).toBe("inset 0px 0px 0px 1px rgba(255,255,255,0.08)");
-    // Шторка снизу экрана: та же тень, но вверх.
-    expect(material.sheetDepth.light).toBe("0px -16px 40px -16px rgba(15,90,136,0.3)");
-    expect(material.sheetDepth.dark).toBe(material.depth.dark);
+  it("«Небо»: белый текст на синем; «Тетрадь»: тёмный текст на светлой плашке с контуром", () => {
+    expect(colors.nebo.materialInk).toBe("#FFFFFF");
+    expect(colors.tetrad.materialInk).toBe("#10324D");
+    expect(colors.tetrad.materialFrom).toBe(colors.tetrad.materialTo);
+    expect(material.edgeWidth).toEqual({ nebo: 1, tetrad: 1.5 });
+    expect(material.depth.tetrad).toBe("5px 5px 0px 0px #1570A8");
   });
 });
 

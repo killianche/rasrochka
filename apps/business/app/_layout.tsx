@@ -7,6 +7,7 @@ import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
 import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
 import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
 import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
+import { THEMES } from "@rasrochka/tokens";
 import { type ThemeMode, ThemeProvider, useTheme } from "@rasrochka/ui-native";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
@@ -20,7 +21,7 @@ import { app, prefs, setupApi } from "@/session";
 
 setupApi();
 const queryClient = createQueryClient();
-const THEME_MODES: readonly ThemeMode[] = ["system", "light", "dark"];
+const THEME_MODES: readonly ThemeMode[] = THEMES;
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -35,7 +36,7 @@ export default function RootLayout() {
   useEffect(() => {
     void Promise.all([
       app.hydrate(),
-      prefs.get("theme").then((v) => setMode(THEME_MODES.find((m) => m === v) ?? "system")),
+      prefs.get("theme").then((v) => setMode(THEME_MODES.find((m) => m === v) ?? "nebo")),
       prefs.get("largeText").then((v) => setLargeText(v === "1")),
       syncClock(),
     ]).finally(() => setReady(true));
@@ -53,10 +54,10 @@ export default function RootLayout() {
 }
 
 function ThemedStack() {
-  const { scheme, colors } = useTheme();
+  const { colors } = useTheme();
   return (
     <>
-      <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+      <StatusBar style="dark" />
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}
       >

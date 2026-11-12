@@ -13,12 +13,12 @@ describe("AppText", () => {
     expect(s.fontSize).toBe("16px");
     expect(s.lineHeight).toBe("24px");
     expect(s.fontFamily).toContain("Inter_400Regular");
-    expect(s.color).toBe(rgb(colors.light.ink));
+    expect(s.color).toBe(rgb(colors.nebo.ink));
   });
 
   it("тон берётся из токенов текущей темы", () => {
-    const r = renderWithTheme(<AppText tone="mute">Вторичный</AppText>, { initialMode: "dark" });
-    expect(style(r.getByText("Вторичный")).color).toBe(rgb(colors.dark.mute));
+    const r = renderWithTheme(<AppText tone="mute">Вторичный</AppText>, { initialMode: "tetrad" });
+    expect(style(r.getByText("Вторичный")).color).toBe(rgb(colors.tetrad.mute));
   });
 
   it("крупный шрифт ×2 увеличивает размер и строку", () => {

@@ -3,7 +3,7 @@
 // сжатие 0,97 и цвет нажатия. Высота — minHeight: при крупном шрифте кнопка
 // растёт вместе с подписью и не режет её.
 
-import { type ColorToken, radius, size, space } from "@rasrochka/tokens";
+import { type ColorToken, depth, edge, radius, size, space } from "@rasrochka/tokens";
 import { ActivityIndicator, type StyleProp, View, type ViewStyle } from "react-native";
 import { PressableScale } from "../motion/PressableScale";
 import { useTheme } from "../theme/ThemeProvider";
@@ -50,8 +50,10 @@ export function Button({
   style,
 }: ButtonProps) {
   const small = kind === "small";
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const face = FACE[variant];
+  // «Тетрадь» (D-104): у главной и мягкой кнопки — контур line и сдвинутая графитовая тень.
+  const drawn = edge[scheme] > 0 && !face.edge;
   const inactive = disabled || loading;
 
   return (
@@ -76,8 +78,9 @@ export function Button({
         justifyContent: "center",
         gap: space.sm,
         backgroundColor: colors[pressed && !inactive ? face.pressed : face.background],
-        borderWidth: face.edge ? size.hairline : 0,
-        borderColor: face.edge ? colors[face.edge] : undefined,
+        borderWidth: face.edge ? size.hairline : drawn ? edge[scheme] : 0,
+        borderColor: face.edge ? colors[face.edge] : drawn ? colors.line : undefined,
+        ...(drawn && !inactive ? { boxShadow: depth.button[scheme] } : null),
         opacity: disabled ? 0.4 : 1,
       })}
     >

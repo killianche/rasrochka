@@ -1825,3 +1825,22 @@
   функции `org_client_list` / `org_contract_list` принимают `p_passport_hash` (миграция 0049).
   По части номера не ищем: в базе только хэш. Тесты — `apps/api/test/clients.test.ts`,
   `contracts.test.ts`.
+
+## Тема оформления «Небо» / «Тетрадь» (D-104, 12.11.2026)
+
+- **Что:** две светлые темы на выбор человека вместо светлой и тёмной; по умолчанию «Небо».
+  Тёмный режим телефона и браузера вид не меняет.
+- **Токены:** `packages/tokens/src/colors.ts` (`colors.nebo`, `colors.tetrad`, `THEMES`;
+  цвета героя — `material*`, контур — `line`, сдвинутая тень — `offset`),
+  `depth.ts` (`depth.card/raised/button`, `edge` — толщина контура), `material.ts`
+  (геометрия и глубина героя). Таблица — 09 §2.2–2.3, тест контраста — обе темы.
+- **Приложения:** `ThemeProvider` (`mode` = тема), `useDepth` (тень и контур),
+  `MaterialCard`, `Button` (контур и тень в «Тетради»), `Sheet`. Переключатель — профиль
+  клиента (`apps/client/app/(tabs)/profile.tsx`) и «Ещё» магазина
+  (`apps/business/app/(tabs)/more.tsx`), выбор хранится в `prefs` под ключом `theme`.
+- **Кабинет:** `apps/web/src/lib/theme.ts` (`data-theme="tetrad"` на `<html>`, ключ
+  `rasrochka.theme`), `public/theme-init.js` (до первой отрисовки), переключатель —
+  `components/theme-switch.tsx` и меню пользователя в `features/shell/sidebar.tsx`;
+  карточки, кнопки и герой — `styles/app.css` (`--edge-width`, `--shadow-button`).
+- **Сайт:** только «Небо» (`color-scheme: light`).
+- **Тексты:** `t.states.theme.nebo/tetrad`.

@@ -1,8 +1,8 @@
-// CSS-переменные для веба (09 §10): светлая тема в :root, тёмная — по системе
-// и по атрибуту data-theme; [data-theme="light"] принудительно светлая.
+// CSS-переменные для веба (09 §10, D-104): «Небо» в :root, «Тетрадь» — по атрибуту
+// data-theme="tetrad" на <html>. Обе темы светлые; системная тёмная схема не меняет вид.
 
 import { type ColorToken, colors, type ThemeName } from "./colors";
-import { depth } from "./depth";
+import { depth, edge } from "./depth";
 import { field, fieldColors } from "./field";
 import { material } from "./material";
 import { heroUnit, motion, radius, space, typography, webFontStack } from "./scales";
@@ -21,7 +21,7 @@ function block(selector: string, lines: string[], indent = ""): string {
 /** Цвета и глубина одной темы: строки `--color-<токен>: <значение>;`. */
 export function toCssVariables(theme: ThemeName): string {
   const palette = colors[theme];
-  const lines = [`color-scheme: ${theme};`];
+  const lines = ["color-scheme: light;"];
   for (const token of Object.keys(palette) as ColorToken[]) {
     lines.push(`--color-${kebab(token)}: ${palette[token]};`);
   }
@@ -29,14 +29,29 @@ export function toCssVariables(theme: ThemeName): string {
   lines.push(`--sheet-depth: ${material.sheetDepth[theme]};`);
   lines.push(`--shadow-card: ${depth.card[theme]};`);
   lines.push(`--shadow-raised: ${depth.raised[theme]};`);
-  // Синяя плитка главного раздела в «Все разделы»: в светлой — градиент бренда
-  // (белый значок 5,6:1), в тёмной бренд светлый — там материал героя (7,75:1).
+  lines.push(`--shadow-button: ${depth.button[theme] || "none"};`);
+  lines.push(`--edge-width: ${edge[theme]}px;`);
+  lines.push(`--material-edge-width: ${material.edgeWidth[theme]}px;`);
+  // Материал героя — ссылки на палитру темы.
   lines.push(
-    `--glyph-hero-bg: ${
-      theme === "light"
-        ? `linear-gradient(150deg, ${palette.brand} 0%, ${palette.brandPressed} 100%)`
-        : "var(--material-bg)"
-    };`,
+    `--material-bg: radial-gradient(110% 80% at 100% 0%, ${palette.materialGlow} 0%, transparent ${material.glowStop * 100}%), linear-gradient(${material.angle}deg, ${palette.materialFrom} 0%, ${palette.materialTo} 100%);`,
+  );
+  for (const name of [
+    "ink",
+    "inkSecondary",
+    "glow",
+    "track",
+    "fill",
+    "down",
+    "line",
+    "chip",
+    "edge",
+  ]) {
+    lines.push(`--material-${kebab(name)}: var(--color-material-${kebab(name)});`);
+  }
+  // Синяя плитка главного раздела в «Все разделы»: градиент бренда (белый значок 5,6:1).
+  lines.push(
+    `--glyph-hero-bg: linear-gradient(150deg, ${palette.brand} 0%, ${palette.brandPressed} 100%);`,
   );
   return lines.join("\n");
 }
@@ -82,16 +97,6 @@ function sharedVariables(): string[] {
     `--rise-offset: ${motion.riseOffset}px;`,
     `--float-offset: ${motion.floatOffset}px;`,
     `--press-scale: ${motion.pressScale};`,
-    `--material-bg: linear-gradient(${material.gradient.angle}deg, ${material.gradient.from} 0%, ${material.gradient.to} 100%);`,
-    `--material-ink: ${material.ink};`,
-    `--material-ink-secondary: ${material.inkSecondary};`,
-    `--material-glow: ${material.glow};`,
-    `--material-track: ${material.track};`,
-    `--material-fill: ${material.fill};`,
-    `--material-down: ${material.down};`,
-    `--material-line: ${material.line};`,
-    `--material-chip: ${material.chip};`,
-    `--material-edge: ${material.edge};`,
     `--hero-unit-scale: ${heroUnit.scale}em;`,
     `--hero-unit-opacity: ${heroUnit.opacity};`,
   );
@@ -124,14 +129,12 @@ function sharedVariables(): string[] {
 
 /** Полный файл `dist/tokens.css`. */
 export function buildTokensCss(): string {
-  const light = toCssVariables("light").split("\n");
-  const dark = toCssVariables("dark").split("\n");
+  const nebo = toCssVariables("nebo").split("\n");
+  const tetrad = toCssVariables("tetrad").split("\n");
   return [
     "/* Сгенерировано из @rasrochka/tokens (pnpm --filter @rasrochka/tokens build:css). Не править руками. */",
-    block(":root", [...sharedVariables(), ...light]),
-    `@media (prefers-color-scheme: dark) {\n${block(':root:not([data-theme="light"])', dark, "  ")}\n}`,
-    block(':root[data-theme="dark"]', dark),
-    block(':root[data-theme="light"]', light),
+    block(":root", [...sharedVariables(), ...nebo]),
+    block(':root[data-theme="tetrad"]', tetrad),
     "",
   ].join("\n\n");
 }

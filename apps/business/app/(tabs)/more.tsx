@@ -91,9 +91,8 @@ export default function MoreScreen() {
           <SegmentedControl<ThemeMode>
             label={M.theme}
             items={[
-              { value: "system", label: t.states.theme.system },
-              { value: "light", label: t.states.theme.light },
-              { value: "dark", label: t.states.theme.dark },
+              { value: "nebo", label: t.states.theme.nebo },
+              { value: "tetrad", label: t.states.theme.tetrad },
             ]}
             value={mode}
             onChange={(v) => {

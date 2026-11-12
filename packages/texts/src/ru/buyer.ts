@@ -11,6 +11,7 @@ import { common } from "./common";
 import { domain } from "./domain";
 import { native } from "./native";
 import { payments } from "./payments";
+import { states } from "./states";
 import { status } from "./status";
 
 export const buyer = {
@@ -383,7 +384,7 @@ export const buyer = {
     help: "Помощь",
     phone: "Номер телефона",
     theme: "Тема",
-    themes: { system: "Как в системе", light: "Светлая", dark: "Тёмная" },
+    themes: { nebo: states.theme.nebo, tetrad: states.theme.tetrad },
     support: "Поддержка",
     supportText:
       "Вопрос по рассрочке — в магазин, где оформляли. Не получается войти или что-то не работает — напишите нам.",

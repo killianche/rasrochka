@@ -1,9 +1,9 @@
 // Детали героя на материальной карточке (редизайн 10.11.2026, §4): чип статуса
 // справа сверху, строка «иконка + факт», тонкий разделитель подвала.
 // Чип «danger» — своя подложка danger-soft (текст на блике читается только
-// на подложке, §7 «Контраст»); «glass» — стекло material.chip.
+// на подложке, §7 «Контраст»); «glass» — стекло colors.materialChip.
 
-import { material, radius, size, space } from "@rasrochka/tokens";
+import { radius, size, space } from "@rasrochka/tokens";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { AppText } from "../components/AppText";
@@ -34,12 +34,16 @@ export function HeroChip({ label, tone = "glass", icon, accessibilityLabel }: He
         minHeight: size.touch - space.md,
         paddingHorizontal: space.md - space.xxs,
         borderRadius: radius.full,
-        backgroundColor: danger ? colors.dangerSoft : material.chip,
+        backgroundColor: danger ? colors.dangerSoft : colors.materialChip,
         flexShrink: 1,
       }}
     >
       {icon ? (
-        <Icon icon={icon} size={size.iconSmall} color={danger ? colors.danger : material.ink} />
+        <Icon
+          icon={icon}
+          size={size.iconSmall}
+          color={danger ? colors.danger : colors.materialInk}
+        />
       ) : null}
       <AppText
         variant="smallStrong"
@@ -55,9 +59,10 @@ export function HeroChip({ label, tone = "glass", icon, accessibilityLabel }: He
 
 /** Строка на герое: значок и один факт («🔒 Сумма не вырастет»). */
 export function HeroLine({ icon, children }: { icon?: LucideIcon; children: ReactNode }) {
+  const { colors } = useTheme();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: space.xs, flexShrink: 1 }}>
-      {icon ? <Icon icon={icon} size={size.iconSmall} color={material.inkSecondary} /> : null}
+      {icon ? <Icon icon={icon} size={size.iconSmall} color={colors.materialInkSecondary} /> : null}
       {typeof children === "string" ? (
         <AppText variant="small" tone="onMaterialSecondary" numeric style={{ flexShrink: 1 }}>
           {children}
@@ -145,6 +150,7 @@ export function HeroDue({
   note?: string | null;
   testID?: string;
 }) {
+  const { colors } = useTheme();
   const large = useLargeTextLayout();
   return (
     <View
@@ -160,7 +166,7 @@ export function HeroDue({
       <View
         style={{ flex: large ? 0 : 1, flexDirection: "row", alignItems: "center", gap: space.sm }}
       >
-        <Icon icon={icon} size={size.icon} color={material.ink} />
+        <Icon icon={icon} size={size.icon} color={colors.materialInk} />
         <View style={{ flexShrink: 1 }}>
           <AppText variant="small" tone="onMaterialSecondary">
             {label}
@@ -186,14 +192,15 @@ export function HeroDue({
   );
 }
 
-/** Разделитель подвала героя: дорожка material.track. */
+/** Разделитель подвала героя: дорожка colors.materialTrack. */
 export function HeroDivider() {
+  const { colors } = useTheme();
   return (
     <View
       aria-hidden
       style={{
         height: size.hairline,
-        backgroundColor: material.track,
+        backgroundColor: colors.materialTrack,
         marginTop: space.lg,
         marginBottom: space.md,
       }}

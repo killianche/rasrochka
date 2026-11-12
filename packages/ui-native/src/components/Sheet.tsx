@@ -1,14 +1,14 @@
 // Sheet — шторка (09 §4, §6): sheet, верхние углы 28, ручка grabber, под ней
 // scrim. Выезжает снизу за 420 мс, затемнение — за 320 мс; при уменьшении
-// движения появляется сразу. Глубина как у материальной карточки: тень в
-// светлой теме, край 1 px в тёмной.
+// движения появляется сразу. Глубина — тень вверх; в «Тетради» ещё контур
+// `line` (D-104).
 //
 // Для выбора способа оплаты и фильтров в приложениях берём системный
 // `formSheet` Expo Router (09 §8) и красим его SheetSurface; Sheet — для
 // случаев, где системной шторки нет.
 
 import { t } from "@rasrochka/texts";
-import { material, motion, radius, size, space } from "@rasrochka/tokens";
+import { edge, material, motion, radius, size, space } from "@rasrochka/tokens";
 import { type ReactNode, useEffect } from "react";
 import {
   Modal,
@@ -62,7 +62,7 @@ export function SheetSurface({
           paddingHorizontal: space.lg,
           paddingBottom: space.xxl + bottomInset,
         },
-        scheme === "light" ? { boxShadow: material.sheetDepth.light } : null,
+        { boxShadow: material.sheetDepth[scheme] },
         style,
       ]}
     >
@@ -92,7 +92,7 @@ export function SheetSurface({
         {onClose ? <IconButton icon={X} label={t.common.close} onPress={onClose} /> : null}
       </View>
       {children}
-      {scheme === "dark" ? (
+      {edge[scheme] ? (
         <View
           aria-hidden
           style={[
@@ -100,9 +100,9 @@ export function SheetSurface({
             corners,
             {
               pointerEvents: "none",
-              borderWidth: size.hairline,
+              borderWidth: edge[scheme],
               borderBottomWidth: 0,
-              borderColor: material.edge,
+              borderColor: colors.line,
             },
           ]}
         />

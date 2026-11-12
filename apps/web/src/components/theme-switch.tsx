@@ -1,16 +1,14 @@
-// Переключатель темы: как в системе / светлая / тёмная (09 §10). Настоящие
+// Переключатель темы: «Небо» / «Тетрадь» (09 §10, D-104). Настоящие
 // радиокнопки (стрелки и Tab работают сами), вид — сегменты по токенам:
 // выбранный — фон brand-soft, текст brand-soft-ink, край 2 px brand.
 import { t } from "@rasrochka/texts";
 import { Radio } from "@/components/ui/field";
-import { Monitor, Moon, Sun } from "@/components/ui/icons";
 import { setThemePreference, type ThemePreference, useThemePreference } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-const OPTIONS: Array<{ value: ThemePreference; label: string; icon: typeof Sun }> = [
-  { value: "system", label: t.states.theme.system, icon: Monitor },
-  { value: "light", label: t.states.theme.light, icon: Sun },
-  { value: "dark", label: t.states.theme.dark, icon: Moon },
+const OPTIONS: Array<{ value: ThemePreference; label: string }> = [
+  { value: "nebo", label: t.states.theme.nebo },
+  { value: "tetrad", label: t.states.theme.tetrad },
 ];
 
 export function ThemeSwitch({ className }: { className?: string }) {
@@ -20,10 +18,9 @@ export function ThemeSwitch({ className }: { className?: string }) {
       className={cn("m-0 flex min-w-0 gap-xxs rounded-full border-0 bg-surface-2 p-xxs", className)}
     >
       <legend className="sr-only">{t.common.theme}</legend>
-      {OPTIONS.map(({ value, label, icon: Icon }) => (
+      {OPTIONS.map(({ value, label }) => (
         <label
           key={value}
-          title={label}
           className={cn(
             "flex h-touch min-w-touch flex-1 cursor-pointer items-center justify-center rounded-full text-mute",
             "transition-[background-color,color] duration-(--duration-press) ease-premium hover:text-ink",
@@ -38,8 +35,7 @@ export function ThemeSwitch({ className }: { className?: string }) {
             onChange={() => setThemePreference(value)}
             className="sr-only"
           />
-          <Icon className="size-icon-md" aria-hidden="true" />
-          <span className="sr-only">{label}</span>
+          <span className="text-small-strong">{label}</span>
         </label>
       ))}
     </fieldset>

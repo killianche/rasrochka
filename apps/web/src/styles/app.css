@@ -166,6 +166,7 @@
   --color-badge: var(--color-badge);
   --color-badge-ink: var(--color-badge-ink);
   --color-outline: var(--color-outline);
+  --color-line: var(--color-line);
   --color-danger: var(--color-danger);
   --color-danger-ink: var(--color-danger-ink);
   --color-danger-soft: var(--color-danger-soft);
@@ -186,9 +187,10 @@
   --radius-full: var(--radius-full);
   --radius-hero: var(--radius-hero);
 
-  /* Глубина (редизайн 10.11.2026): светлая — одна мягкая тень, тёмная — край 1 px. */
+  /* Глубина (D-104): «Небо» — мягкая тень, «Тетрадь» — контур line и сдвинутая тень. */
   --shadow-card: var(--shadow-card);
   --shadow-raised: var(--shadow-raised);
+  --shadow-button: var(--shadow-button);
   --shadow-hero: var(--material-depth);
 
   --spacing-xxs: var(--space-xxs);
@@ -424,19 +426,22 @@
 }
 
 /*
- * Карточка (редизайн 10.11.2026, §2.3): белая на сером холсте с одной мягкой
- * тенью; в тёмной — карточка на графитовом холсте с краем 1 px (тот же --shadow-card).
+ * Карточка (редизайн 10.11.2026, §2.3, D-104): белая на холсте; в «Небе» — одна
+ * мягкая тень, в «Тетради» — контур line (--edge-width) и сдвинутая тень.
  * Вложенных карточек нет: внутренние плашки — bg-surface-2.
  */
 @utility card {
   background-color: var(--color-surface);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  box-shadow:
+    var(--shadow-card),
+    inset 0 0 0 var(--edge-width) var(--color-line);
 }
 
 /*
- * Материальная карточка — герой корневого экрана (не больше одной на экран):
- * изумрудный градиент, блик справа сверху, тень в светлой / край в тёмной.
+ * Материальная карточка — герой корневого экрана (не больше одной на экран).
+ * Фон, текст, край и глубина — по теме (D-104): «Небо» — синий градиент с бликом
+ * и мягкой тенью, «Тетрадь» — светлая плашка, контур и сдвинутая тень бренда.
  * Гильош рисует компонент MaterialCard (svg), здесь — только поверхность.
  */
 @utility material {
@@ -445,12 +450,10 @@
   overflow: hidden;
   border-radius: var(--radius-hero);
   color: var(--material-ink);
-  background:
-    radial-gradient(110% 80% at 100% 0%, var(--material-glow) 0%, transparent 60%),
-    var(--material-bg);
+  background: var(--material-bg);
   box-shadow:
     var(--material-depth),
-    inset 0 0 0 var(--size-hairline) var(--material-edge);
+    inset 0 0 0 var(--material-edge-width) var(--material-edge);
 }
 
 /* Знак ₽ в герое и в плитке: 0,58 размера, вес 500, прозрачность 78 %. */
@@ -698,11 +701,12 @@
 
 @utility glyph-tile-hero {
   --glyph-tint: 0.26;
-  --glyph-accent: var(--material-fill);
+  /* Круг всегда цвета бренда (--glyph-hero-bg), поэтому значок — on-brand в обеих темах (D-104). */
+  --glyph-accent: var(--color-badge);
   display: grid;
   place-items: center;
   border-radius: var(--radius-full);
-  color: var(--material-ink);
+  color: var(--color-on-brand);
   background:
     linear-gradient(180deg, var(--material-track) 0%, transparent 50%),
     radial-gradient(120% 100% at 0% 0%, var(--material-glow) 0%, transparent 70%),

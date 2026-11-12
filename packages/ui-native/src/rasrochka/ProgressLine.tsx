@@ -2,11 +2,11 @@
 // на hairline. Ширина заливки задана сразу, анимируется только scaleX 0 → 1
 // за 380 мс (после счёта суммы). При уменьшении движения — сразу итог.
 // Первый взнос (D-103) — своя первая часть полосы цветом `down` (на герое —
-// `material.down`), отделена от оплаты по графику щелью.
+// `colors.materialDown`), отделена от оплаты по графику щелью.
 
 import { rubAccessibilityLabel } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
-import { material, motion, radius, size } from "@rasrochka/tokens";
+import { motion, radius, size } from "@rasrochka/tokens";
 import { useEffect } from "react";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import Animated, {
@@ -30,7 +30,7 @@ export interface ProgressLineProps {
   delay?: number;
   /**
    * `material` — на материальной карточке (редизайн 10.11.2026): толще (8 pt),
-   * дорожка material.track, голубая заливка material.fill; заливается дольше
+   * дорожка colors.materialTrack, голубая заливка colors.materialFill; заливается дольше
    * (motion.ringDraw), как кольца и полосы героя.
    */
   tone?: "brand" | "material";
@@ -59,8 +59,8 @@ export function ProgressLine({
   // Доля взноса внутри залитой части — чтобы взнос и оплата заливались одним движением.
   const downShare = down > 0n ? paidFraction(down, paidKop + down) : 0;
   const split = downShare > 0 && downShare < 1;
-  const paidColor = onMaterial ? material.fill : colors.brand;
-  const downColor = onMaterial ? material.down : colors.down;
+  const paidColor = onMaterial ? colors.materialFill : colors.brand;
+  const downColor = onMaterial ? colors.materialDown : colors.down;
   const fill = useSharedValue(reduceMotion ? 1 : 0);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: заливка один раз при первом показе
@@ -101,7 +101,7 @@ export function ProgressLine({
         {
           height: onMaterial ? size.progressBar : size.progress,
           borderRadius: radius.full,
-          backgroundColor: onMaterial ? material.track : colors.hairline,
+          backgroundColor: onMaterial ? colors.materialTrack : colors.hairline,
           overflow: "hidden",
         },
         style,

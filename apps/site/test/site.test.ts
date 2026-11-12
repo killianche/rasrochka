@@ -87,11 +87,11 @@ describe("сайт", () => {
     expect(js).not.toMatch(/[А-Яа-яЁё]/);
   });
 
-  it("стили: цвета только переменными токенов, тёмная тема — из tokens.css", () => {
+  it("стили: цвета только переменными токенов, тёмной темы нет (D-104)", () => {
     const css = siteCss();
     const own = css.slice(css.indexOf("box-sizing"));
     expect(own).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(/);
-    expect(css).toContain("@media (prefers-color-scheme: dark)");
+    expect(css).not.toContain("prefers-color-scheme");
   });
 
   it("удаление: что стирается и что остаётся — из ACCOUNT_DELETION, долг — словами экрана", () => {

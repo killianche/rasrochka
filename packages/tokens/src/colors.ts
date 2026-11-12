@@ -1,6 +1,8 @@
 // Цвета «Revolut Премиум»: бренд сине-голубой (просьба владельца 10.11.2026,
-// вместо изумруда D-050), мягкие контрасты: не чистый чёрный, графитовая тёмная тема. Источник истины для кода; таблица в
-// docs/09-design-system.md §2.2 обязана совпадать — это проверяет тест.
+// вместо изумруда D-050), мягкие контрасты, не чистый чёрный. Две светлые темы на выбор
+// человека (D-104, 12.11.2026): «Небо» — мягкие тени и синяя плашка, «Тетрадь» —
+// графитовый контур, сдвинутая тень и светлая плашка. Тёмной темы нет.
+// Источник истины для кода; таблица в docs/09-design-system.md §2.2 обязана совпадать — это проверяет тест.
 // Значения записаны ровно как в таблице, чтобы сравнение было посимвольным.
 
 export const COLOR_TOKENS = [
@@ -38,14 +40,30 @@ export const COLOR_TOKENS = [
   "aging2",
   "tabbar",
   "chrome",
+  "line",
+  "offset",
+  "materialFrom",
+  "materialTo",
+  "materialGlow",
+  "materialInk",
+  "materialInkSecondary",
+  "materialTrack",
+  "materialFill",
+  "materialDown",
+  "materialLine",
+  "materialChip",
+  "materialEdge",
 ] as const;
 
 export type ColorToken = (typeof COLOR_TOKENS)[number];
 export type ColorTokens = Readonly<Record<ColorToken, string>>;
-export type ThemeName = "light" | "dark";
+export type ThemeName = "nebo" | "tetrad";
 
-const light: ColorTokens = {
-  canvas: "#FBFBFB",
+/** Темы в порядке переключателя; первая — по умолчанию. */
+export const THEMES: readonly ThemeName[] = ["nebo", "tetrad"];
+
+const nebo: ColorTokens = {
+  canvas: "#F6F7F9",
   surface: "#FFFFFF",
   surfacePressed: "#E9E9EB",
   surface2: "#F2F2F3",
@@ -63,8 +81,8 @@ const light: ColorTokens = {
   badge: "#DCEBF7",
   badgeInk: "#0F5A88",
   outline: "#1B2128",
-  danger: "#E5484D",
-  dangerInk: "#B3261E",
+  danger: "#E25C5C",
+  dangerInk: "#B8342F",
   dangerSoft: "#FDEDED",
   warningInk: "#9A5200",
   warningSoft: "#FFF1DE",
@@ -77,45 +95,71 @@ const light: ColorTokens = {
   heat: "#D97706",
   aging1: "#E5484D",
   aging2: "#B3261E",
-  tabbar: "rgba(255,255,255,0.86)",
-  chrome: "rgba(251,251,251,0.86)",
+  tabbar: "rgba(255,255,255,0.8)",
+  chrome: "rgba(246,247,249,0.86)",
+  line: "#E9E9EB",
+  offset: "rgba(0,0,0,0)",
+  materialFrom: "#125A8E",
+  materialTo: "#0D3A5E",
+  materialGlow: "rgba(110,200,248,0.2)",
+  materialInk: "#FFFFFF",
+  materialInkSecondary: "rgba(255,255,255,0.92)",
+  materialTrack: "rgba(255,255,255,0.22)",
+  materialFill: "#C6EBFF",
+  materialDown: "#D3C7FF",
+  materialLine: "rgba(255,255,255,0.07)",
+  materialChip: "rgba(255,255,255,0.16)",
+  materialEdge: "rgba(255,255,255,0.08)",
 };
 
-const dark: ColorTokens = {
-  canvas: "#0E1116",
-  surface: "#171B21",
-  surfacePressed: "#262C34",
-  surface2: "#20252D",
-  sheet: "#171B21",
-  thumb: "#0E1116",
-  ink: "#EEF2F6",
-  mute: "#A9B2BD",
-  hairline: "rgba(255,255,255,0.08)",
-  fieldEdge: "#8D969E",
-  brand: "#4AA8E8",
-  onBrand: "#0E1116",
-  brandPressed: "#3A95D4",
-  brandSoft: "#12304A",
-  brandSoftInk: "#6BB8EE",
-  badge: "#15324A",
-  badgeInk: "#6BB8EE",
-  outline: "#EEF2F6",
-  danger: "#E5484D",
-  dangerInk: "#FF8A8A",
-  dangerSoft: "#36202A",
-  warningInk: "#FFB340",
-  warningSoft: "#3B3120",
-  down: "#9E8CFC",
-  downSoft: "#2A2547",
-  downInk: "#BAA7FF",
-  scrim: "rgba(0,0,0,0.6)",
-  grabber: "rgba(255,255,255,0.14)",
-  photoEdge: "rgba(255,255,255,0.08)",
-  heat: "#FFB340",
-  aging1: "#FF8A8A",
-  aging2: "#E5484D",
-  tabbar: "rgba(23,27,33,0.82)",
-  chrome: "rgba(14,17,22,0.82)",
+const tetrad: ColorTokens = {
+  canvas: "#FFFFFF",
+  surface: "#FFFFFF",
+  surfacePressed: "#E9E9EB",
+  surface2: "#F2F2F3",
+  sheet: "#FFFFFF",
+  thumb: "#F4F4F5",
+  ink: "#1B2128",
+  mute: "#566270",
+  hairline: "#E9E9EB",
+  fieldEdge: "#7F8A96",
+  brand: "#1570A8",
+  onBrand: "#FFFFFF",
+  brandPressed: "#0F5A88",
+  brandSoft: "#E6F1F9",
+  brandSoftInk: "#0F5A88",
+  badge: "#DCEBF7",
+  badgeInk: "#0F5A88",
+  outline: "#2B3542",
+  danger: "#C2523C",
+  dangerInk: "#A3402C",
+  dangerSoft: "#F9ECE8",
+  warningInk: "#9A5200",
+  warningSoft: "#FFF1DE",
+  down: "#6E56CF",
+  downSoft: "#F1EEFC",
+  downInk: "#5746AF",
+  scrim: "rgba(0,0,0,0.4)",
+  grabber: "#CBCBCF",
+  photoEdge: "rgba(27,33,40,0.06)",
+  heat: "#D97706",
+  aging1: "#C2523C",
+  aging2: "#7E2E1F",
+  tabbar: "rgba(255,255,255,0.94)",
+  chrome: "rgba(255,255,255,0.9)",
+  line: "#2B3542",
+  offset: "#CFE4F3",
+  materialFrom: "#DCEDF8",
+  materialTo: "#DCEDF8",
+  materialGlow: "rgba(255,255,255,0)",
+  materialInk: "#10324D",
+  materialInkSecondary: "rgba(16,50,77,0.75)",
+  materialTrack: "#FFFFFF",
+  materialFill: "#1570A8",
+  materialDown: "#6E56CF",
+  materialLine: "rgba(16,50,77,0)",
+  materialChip: "rgba(255,255,255,0.7)",
+  materialEdge: "#2B3542",
 };
 
-export const colors: Readonly<Record<ThemeName, ColorTokens>> = { light, dark };
+export const colors: Readonly<Record<ThemeName, ColorTokens>> = { nebo, tetrad };

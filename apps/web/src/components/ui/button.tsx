@@ -21,7 +21,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-brand text-on-brand hover:bg-brand-pressed active:bg-brand-pressed",
+        // «Тетрадь» (D-104): контур line и сдвинутая тень; в «Небе» обе нулевые.
+        primary:
+          "bg-brand text-on-brand shadow-button ring-(length:--edge-width) ring-line ring-inset hover:bg-brand-pressed active:bg-brand-pressed",
         outline:
           "border border-outline bg-surface text-ink hover:bg-surface-2 active:bg-surface-pressed",
         soft: "bg-surface text-ink shadow-raised hover:bg-surface-pressed active:bg-surface-pressed",

@@ -7,7 +7,7 @@
 //     maximumLineHeight UITextField, и текст съезжает вниз
 //     (facebook/react-native#39145). По центру ставит контейнер. На вебе
 //     lineHeight безвреден и нужен.
-//  2. Клавиатура в тёмной теме тёмная (`keyboardAppearance`).
+//  2. Клавиатура светлая в обеих темах (`keyboardAppearance`, D-104).
 //  3. Высота — minHeight: при крупном шрифте поле растёт, а не режет текст;
 //     ширина — minWidth 0: в узком ряду поле сжимается, а не вылезает за экран.
 //  4. Заливка — fieldColors.fill (surface, редизайн 10.11.2026): белое поле и на
@@ -56,7 +56,7 @@ export function Input({
   ref,
   ...props
 }: InputProps) {
-  const { colors, scheme, textScale } = useTheme();
+  const { colors, textScale } = useTheme();
   const [focused, setFocused] = useState(false);
   const edge = focused || error ? size.selectedEdge : size.hairline;
   const fontSize = typography.body.fontSize * textScale;
@@ -114,7 +114,7 @@ export function Input({
           placeholderTextColor={colors.mute}
           selectionColor={colors.brand}
           cursorColor={colors.brand}
-          keyboardAppearance={scheme}
+          keyboardAppearance="light"
           clearButtonMode={props.secureTextEntry ? "never" : "while-editing"}
           {...props}
           onFocus={(e) => {

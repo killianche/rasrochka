@@ -9,10 +9,10 @@ export const states = {
     offline: network.offline,
     loadFailed: common.loadFailed,
   },
+  /** Две светлые темы на выбор (D-104). */
   theme: {
-    system: "Как в системе",
-    light: "Светлая",
-    dark: "Тёмная",
+    nebo: "Небо",
+    tetrad: "Тетрадь",
   },
   wait: {
     /** «1 ч 05 мин» */

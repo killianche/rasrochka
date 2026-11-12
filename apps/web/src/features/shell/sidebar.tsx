@@ -88,9 +88,8 @@ function SignOutButton() {
 }
 
 const THEMES: ReadonlyArray<{ value: ThemePreference; label: string }> = [
-  { value: "system", label: t.states.theme.system },
-  { value: "light", label: t.states.theme.light },
-  { value: "dark", label: t.states.theme.dark },
+  { value: "nebo", label: t.states.theme.nebo },
+  { value: "tetrad", label: t.states.theme.tetrad },
 ];
 
 /** Меню пользователя: тема и выход (вместо переключателя на виду). */

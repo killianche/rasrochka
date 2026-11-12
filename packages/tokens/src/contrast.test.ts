@@ -4,11 +4,11 @@ import {
   composite,
   contrast,
   contrastPairs,
-  GLINT_PEAK,
+  GLOW_PEAK,
+  glowPeak,
   parseColor,
   resolvePair,
 } from "./contrast";
-import { material } from "./material";
 
 describe("contrast по WCAG 2.x", () => {
   it("белый на чёрном — 21, одинаковые цвета — 1", () => {
@@ -39,9 +39,12 @@ describe("contrast по WCAG 2.x", () => {
     expect(composite("#007A5C", "#FFFFFF")).toBe("#007A5C");
   });
 
-  it("самая светлая точка блика материала — белый 12 % на #185E92", () => {
-    expect(GLINT_PEAK).toBe("#34719F");
-    expect(contrast(material.inkSecondary, GLINT_PEAK)).toBeGreaterThanOrEqual(4.5);
+  it("самая светлая точка материала: голубой блик «Неба» на начале градиента, в «Тетради» блика нет", () => {
+    expect(glowPeak("nebo")).toBe(composite(colors.nebo.materialGlow, colors.nebo.materialFrom));
+    expect(contrast(colors.nebo.materialInkSecondary, glowPeak("nebo"))).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    expect(glowPeak("tetrad")).toBe(colors.tetrad.materialFrom);
   });
 
   it("подложка обязана быть непрозрачной", () => {
@@ -56,9 +59,9 @@ describe("contrast по WCAG 2.x", () => {
   });
 });
 
-describe("contrastPairs: все пары проходят в обеих темах", () => {
-  for (const theme of ["light", "dark"] as const) {
-    for (const pair of contrastPairs) {
+describe("contrastPairs: все пары проходят в «Небе» и «Тетради»", () => {
+  for (const theme of ["nebo", "tetrad"] as const) {
+    for (const pair of contrastPairs.filter((p) => !p.only || p.only === theme)) {
       const { fg, bg } = resolvePair(pair, theme);
       it(`${theme}: ${pair.fg} на ${pair.bg} ≥ ${pair.min} (${pair.use})`, () => {
         expect(contrast(fg, bg)).toBeGreaterThanOrEqual(pair.min);
@@ -85,7 +88,7 @@ describe("contrastPairs: состав списка", () => {
       expect(has("dangerInk", bg, 4.5)).toBe(true);
     for (const bg of ["warningSoft", "canvas", "surface"])
       expect(has("warningInk", bg, 4.5)).toBe(true);
-    expect(has(material.ink, material.gradient.from, 4.5)).toBe(true);
+    expect(has("materialInk", "materialFrom", 4.5)).toBe(true);
   });
 
   it("текст там, где он реально встречается: нажатая строка, бейдж, выбранный сегмент, блик", () => {
@@ -93,8 +96,8 @@ describe("contrastPairs: состав списка", () => {
     expect(has("mute", "surfacePressed", 4.5)).toBe(true);
     expect(has("mute", "badge", 4.5)).toBe(true);
     expect(has("brand", "brandSoft", 4.5)).toBe(true);
-    expect(has(material.ink, GLINT_PEAK, 4.5)).toBe(true);
-    expect(has(material.inkSecondary, GLINT_PEAK, 4.5)).toBe(true);
+    expect(has("materialInk", GLOW_PEAK, 4.5)).toBe(true);
+    expect(has("materialInkSecondary", GLOW_PEAK, 4.5)).toBe(true);
   });
 
   it("не-текст ≥ 3: край поля, знак просрочки, полоса оплаты", () => {
@@ -114,7 +117,7 @@ describe("contrastPairs: состав списка", () => {
   it("ссылается только на существующие токены или литералы цвета", () => {
     for (const pair of contrastPairs) {
       for (const ref of [pair.fg, pair.bg]) {
-        const isToken = ref in colors.light;
+        const isToken = ref in colors.nebo || ref === GLOW_PEAK;
         const isLiteral = /^(#|rgba?\()/.test(ref);
         expect({ ref, ok: isToken || isLiteral }).toEqual({ ref, ok: true });
       }
