@@ -2054,6 +2054,7 @@ export type ListMyContractsResponses = {
             installmentsTotalKop: number;
             paidKop: number;
             waivedKop: number;
+            downPaidKop: number;
             remainingKop: number;
             installmentsCount: number;
             installmentsPaid: number;
@@ -2236,6 +2237,7 @@ export type GetMyContractResponses = {
         installmentsTotalKop: number;
         paidKop: number;
         waivedKop: number;
+        downPaidKop: number;
         remainingKop: number;
         installmentsCount: number;
         installmentsPaid: number;

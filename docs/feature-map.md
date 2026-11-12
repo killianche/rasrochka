@@ -1451,7 +1451,10 @@
   Взнос — принятые платежи `kind = down_payment` (`downPaid` в
   `apps/client/src/ui/schedule.ts`), строка — проп `down` у `ScheduleRows`
   (`apps/client/src/ui/payment-row.tsx`). Тест — `apps/client/test/screens.test.tsx`
-  «первый взнос».
+  «первый взнос». Полоса карточки на «Рассрочках» — тоже со взносом: строка договора
+  отдаёт `downPaidKop` (принятые `down_payment`, миграция `0054_client_down_paid`,
+  `app_client_contract_row`), считает `apps/client/src/ui/installment.tsx`. Тест —
+  `apps/api/test/buyer.test.ts` «ждёт меня — первым».
 - **Вторая очередь:** сделана в цикле 11 — см. «Столбики и сравнение с прошлым
   периодом».
 

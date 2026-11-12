@@ -70,6 +70,8 @@ export const clientContractRowSchema = z.object({
   paidKop: kop,
   /** Списал магазин: скидка, прощение, возврат (E1.9). Не входит в «оплачено». */
   waivedKop: kop,
+  /** Принятый первый взнос (0 — без взноса или ещё не принят): полоса — вместе с ним. */
+  downPaidKop: kop,
   remainingKop: kop,
   installmentsCount: z.int(),
   installmentsPaid: z.int(),

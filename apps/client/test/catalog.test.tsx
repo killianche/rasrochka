@@ -423,6 +423,7 @@ describe("фото товара в рассрочках", () => {
     installmentsTotalKop: 4_246_800,
     paidKop: 710_000,
     waivedKop: 0,
+    downPaidKop: 0,
     remainingKop: 3_536_800,
     installmentsCount: 6,
     installmentsPaid: 1,

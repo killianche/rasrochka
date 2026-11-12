@@ -545,7 +545,12 @@ describe("подтверждение договора в приложении (E
     expect(act.statusCode, act.body).toBe(200);
     expect(act.json().status).toBe("active");
     const later = (await flow.call(token, "GET", "/v1/me/contracts")).json();
-    expect(later.contracts.find((c: { id: string }) => c.id === id).awaitsMe).toBe(false);
+    const row = later.contracts.find((c: { id: string }) => c.id === id);
+    expect(row.awaitsMe).toBe(false);
+    // Принятый взнос — в строке «Рассрочек» (полоса со взносом, 11.11.2026).
+    const mine = (await flow.call(token, "GET", `/v1/me/contracts/${id}`)).json();
+    expect(row.downPaidKop).toBe(mine.prices.downPaymentKop);
+    expect(mine.downPaidKop).toBe(mine.prices.downPaymentKop);
   });
 
   it("«Это не я»: не подтверждает, магазин видит в «Сегодня» и карточке; подтвердить потом нельзя", async () => {

@@ -47,9 +47,10 @@ export function Installment({
       {...(withProgress
         ? {
             progress: {
-              // Полоса — закрытая часть графика: оплачено и списано магазином.
-              paidKop: BigInt(c.paidKop) + BigInt(c.waivedKop),
-              totalKop: BigInt(c.installmentsTotalKop),
+              // Полоса — принятый взнос и закрытая часть графика (оплачено и списано
+              // магазином), как в герое договора (11.11.2026).
+              paidKop: BigInt(c.downPaidKop) + BigInt(c.paidKop) + BigInt(c.waivedKop),
+              totalKop: BigInt(c.downPaidKop) + BigInt(c.installmentsTotalKop),
               paidCount: c.installmentsPaid,
               totalCount: c.installmentsCount,
               remainingKop: BigInt(c.remainingKop),

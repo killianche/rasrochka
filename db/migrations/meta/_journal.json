@@ -379,6 +379,13 @@
       "when": 1794502074593,
       "tag": "0053_catalog_v2",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1794502174593,
+      "tag": "0054_client_down_paid",
+      "breakpoints": true
     }
   ]
 }
