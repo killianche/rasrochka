@@ -266,7 +266,7 @@ function Sent({ request: r }: { request: MyRequest }) {
         title={S.mine}
         variant="outline"
         style={{ marginTop: space.lg }}
-        onPress={() => router.replace("/requests")}
+        onPress={() => router.replace("/installments?part=requests")}
       />
     </Screen>
   );

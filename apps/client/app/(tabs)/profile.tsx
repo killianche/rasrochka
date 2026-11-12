@@ -64,17 +64,6 @@ export default function ProfileScreen() {
             leadingWidth={size.avatar}
           />
         </Card>
-        {/* «Мои заявки» (D-105) — до этапа 3 витрины, потом — вкладка «Рассрочки». */}
-        <Card variant="list">
-          <ListRow
-            title={t.requests.mine.entry}
-            leading={<IconTile icon={icons.Inbox} />}
-            leadingWidth={size.avatar}
-            trailing={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
-            accessibilityLabel={t.requests.mine.entry}
-            onPress={() => router.push("/requests")}
-          />
-        </Card>
         {marks.data && marks.data.items.length > 0 ? (
           <View style={{ gap: space.md, marginTop: space.sm }}>
             <SectionTitle title={M.buyer.title} />

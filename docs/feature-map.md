@@ -1055,8 +1055,11 @@
   `0021_client_next.sql` (ближайший платёж — только будущий).
 - **Приложение** (`apps/client`, Expo Router): экраны — `app/`:
   вход `login.tsx`, D-079 `identity.tsx`, вкладки `(tabs)/_layout.tsx`
-  (NativeTabs; веб-демо — `_layout.web.tsx`), «Рассрочки» `(tabs)/index.tsx`,
-  «Платежи» `(tabs)/payments.tsx`, «Профиль» `(tabs)/profile.tsx`, договор
+  (NativeTabs; веб-демо — `_layout.web.tsx`; меню D-107 — Главная · Рассрочки ·
+  Товары · Профиль, значки — `APP_TAB_ICON`), «Главная» `(tabs)/index.tsx`
+  (герой и платежи — `src/ui/payments-feed.tsx`), «Рассрочки»
+  `(tabs)/installments.tsx` (переключатель «Рассрочки / Заявки»; список —
+  `src/installments/views.tsx`), «Профиль» `(tabs)/profile.tsx`, договор
   `contract/[id]/index.tsx`, график `…/schedule.tsx`. Код — `src/`: сессия и вход
   `api/session.ts` (хранилище — `api/persist.ts` SecureStore / `persist.web.ts`
   localStorage, `api/memory-store.ts`), запросы — `api/queries.ts`,
@@ -1324,10 +1327,19 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   Схемы — `packages/contracts/src/requests.ts`; тексты ошибок — `t.requests.api`.
 - **Приложение покупателя:** `apps/client/app/product/[id].tsx` (карточка),
   `apps/client/app/apply/[id].tsx` (заявка и «Заявка отправлена»),
-  `apps/client/app/requests.tsx` («Мои заявки», вход — строка в «Профиле»;
-  этап 3 перенесёт во вкладку «Рассрочки»), помощники —
+  заявки — во вкладке «Рассрочки» (`?part=requests`), архив —
+  `apps/client/app/requests.tsx`; карточка, «⋯», отмена с причиной, удаление
+  и тост «Вернуть» — `src/installments/requests.tsx` (D-108, D-109, D-112;
+  свайпа нет), помощники —
   `apps/client/src/requests.ts`, запросы — `src/api/queries.ts`
-  (`myRequestsQuery`, `sendRequest`, `profileQuery`). Тексты — `t.requests`.
+  (`myRequestsQuery`, `sendRequest`, `profileQuery`, `archiveRequest`,
+  `cancelRequest`, `deleteRequest`). Тексты — `t.requests`.
+- **Архив и отмена у покупателя (D-112):** база — `0057_product_request_actions.sql`
+  (`restored_at`, `app_product_request_archived`, `client_product_request_archive`
+  / `_cancel` / `_delete`; RSQ11, RSQ12), API — `PUT /v1/buyer/requests/:id/archived`,
+  `POST …/:id/cancel`, `DELETE …/:id`; правила — `PRODUCT_REQUESTS.autoArchiveDays`,
+  `cancelReasons`, `undoMs`; тесты — `apps/api/test/requests-actions.test.ts`,
+  `apps/client/test/requests.test.tsx`.
 - **Кабинет:** раздел «Заявки» (`/requests`, `apps/web/src/access/sections.ts`,
   значок — `section-glyph.tsx`), экран —
   `apps/web/src/features/requests/requests-page.tsx`, счётчик у пункта меню —

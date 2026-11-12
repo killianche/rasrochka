@@ -232,6 +232,24 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     note: "товар — в теле; запись — своя заявка покупателя; без ключа и тела — 400",
   },
   "GET /v1/buyer/requests": { guard: "client", beforeIdentity: true },
+  // Действия со своей заявкой (0057, D-108, D-109): чужая — 404, как нет.
+  "PUT /v1/buyer/requests/{id}/archived": {
+    guard: "client",
+    beforeIdentity: true,
+    params: { id: "requestA" },
+    body: { archived: true },
+  },
+  "POST /v1/buyer/requests/{id}/cancel": {
+    guard: "client",
+    beforeIdentity: true,
+    params: { id: "requestA" },
+    body: { reason: null },
+  },
+  "DELETE /v1/buyer/requests/{id}": {
+    guard: "client",
+    beforeIdentity: true,
+    params: { id: "requestA" },
+  },
   "POST /v1/me/contracts/{id}/dispute": {
     guard: "client",
     params: { id: "contractA" },

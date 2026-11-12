@@ -8,6 +8,14 @@
 //   «Комментарий длиннее»                          → PRODUCT_REQUESTS.commentMax
 //   «Архив сам — через 2 недели, а не 30 дней»     → PRODUCT_REQUESTS.autoArchiveDays
 //   «Отмечать „обработана“ может и наблюдатель»    → requests.handle в permissions.ts
+//   «Ещё причина отмены „Нашёл дешевле“»           → REQUEST_CANCEL_REASONS + t.requests.cancel.reasons
+
+/**
+ * Почему покупатель отменяет заявку (D-109): чипы в подтверждении, по желанию.
+ * Магазину — «отменена покупателем»; причина — для статистики площадки.
+ */
+export const REQUEST_CANCEL_REASONS = ["bought_elsewhere", "changed_mind", "expensive"] as const;
+export type RequestCancelReason = (typeof REQUEST_CANCEL_REASONS)[number];
 
 /** Первый взнос в заявке: «Без взноса» или «Внесу часть» (сумму можно не указывать). */
 export const REQUEST_DOWN_KINDS = ["none", "part"] as const;
@@ -30,4 +38,7 @@ export const PRODUCT_REQUESTS = {
   /** Больше за раз не отдаём, даже если попросили. */
   pageMax: 100,
   downKinds: REQUEST_DOWN_KINDS,
+  cancelReasons: REQUEST_CANCEL_REASONS,
+  /** Тост «Заявка в архиве · Вернуть» висит столько, мс (D-109). */
+  undoMs: 5_000,
 } as const;

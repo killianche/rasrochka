@@ -4,21 +4,28 @@
 // Таблицу роль API не читает: всё — функциями базы 0056 с явными полями.
 //
 //   POST /v1/buyer/requests                 подать заявку (Idempotency-Key)
-//   GET  /v1/buyer/requests                 свои заявки, новые сверху
+//   GET  /v1/buyer/requests                 свои заявки, новые сверху (и архив)
+//   PUT  /v1/buyer/requests/:id/archived    «Убрать в архив» / «Вернуть» (0057)
+//   POST /v1/buyer/requests/:id/cancel      «Отменить заявку» с причиной по желанию
+//   DELETE /v1/buyer/requests/:id           «Удалить» из архива
 //   GET  /v1/org/requests                   входящие магазина страницами (?filter=new|all&cursor=)
 //   GET  /v1/org/requests/summary           сколько необработанных (счётчик меню)
 //   PUT  /v1/org/requests/:id/handled       «обработана» / снять отметку
 
 import {
   type MyProductRequest,
+  myProductRequestSchema,
   myProductRequestsSchema,
   type OrgProductRequest,
   orgProductRequestSchema,
   orgProductRequestsQuerySchema,
   orgProductRequestsSchema,
   orgProductRequestsSummarySchema,
+  productRequestArchiveBodySchema,
   productRequestBodySchema,
+  productRequestCancelBodySchema,
   productRequestCreatedSchema,
+  productRequestDeletedSchema,
   productRequestHandleBodySchema,
   productRequestParamsSchema,
 } from "@rasrochka/contracts";
@@ -49,6 +56,9 @@ const errors = {
 
 const productNotFound = () => new ApiError(404, "product.not_found", R.notFound);
 
+/** Действия со своей заявкой (0057): нет заявки — 404 про заявку, а не про товар. */
+const requestNotFound = () => new ApiError(404, "request.not_found", R.requestNotFound);
+
 const BUYER_ERRORS: Record<string, () => ApiError> = {
   RS404: productNotFound,
   RSQ01: () => new ApiError(409, "request.already", R.already),
@@ -56,6 +66,8 @@ const BUYER_ERRORS: Record<string, () => ApiError> = {
   RSQ03: () => new ApiError(409, "request.key_other", R.keyOther),
   RSQ04: () => invalidField("request.term_invalid", R.termInvalid, "body.termMonths"),
   RSQ06: () => invalidField("request.down_invalid", R.downInvalid, "body.downKop"),
+  RSQ11: () => new ApiError(409, "request.not_archived", R.deleteNotArchived),
+  RSQ12: () => new ApiError(409, "request.cancelled", R.restoreCancelled),
   "42501": () => new ApiError(403, "auth.client_only", t.api.client.only),
   "22023": () => new ApiError(400, "request.invalid", t.api.request.invalid),
 };
@@ -117,6 +129,7 @@ function common(r: Json) {
     comment: (r.comment as string | null) ?? null,
     createdAt: iso(r.createdAt) as string,
     cancelledAt: iso(r.cancelledAt),
+    cancelReason: (r.cancelReason as string | null) ?? null,
   };
 }
 
@@ -264,6 +277,98 @@ export const requestRoutes: FastifyPluginAsyncZod<{
           })
           .catch(rethrow);
         return { items: items.map((r) => toMine(r, urls)) };
+      },
+    );
+
+    // Действия со своей заявкой (D-108, D-109): по состоянию, повтор — тот же ответ.
+    const mine = rethrowWith({
+      ...BUYER_ERRORS,
+      RS404: requestNotFound,
+      RSQ01: () => new ApiError(409, "request.already", R.restoreTaken),
+    });
+    const cancelFailed = rethrowWith({
+      ...BUYER_ERRORS,
+      RS404: requestNotFound,
+      RSQ12: () => new ApiError(409, "request.cancelled", R.alreadyCancelled),
+    });
+
+    buyer.put(
+      "/buyer/requests/:id/archived",
+      {
+        schema: {
+          operationId: "setMyProductRequestArchived",
+          tags: ["client"],
+          summary: "«Убрать в архив» или «Вернуть» свою заявку (D-108)",
+          description:
+            "Обратимо, без подтверждения. Отменённую не вернуть (409); вернуть, когда на товар уже есть живая заявка, — 409.",
+          security: BEARER,
+          params: productRequestParamsSchema,
+          body: productRequestArchiveBodySchema,
+          response: { 200: myProductRequestSchema, ...errors },
+        },
+      },
+      async (request) =>
+        request
+          .withRls(async (tx) => {
+            const { rows } = await tx.execute<{ r: Json }>(
+              sql`select public.client_product_request_archive(${request.params.id}::uuid,
+                    ${request.body.archived}::boolean) as r`,
+            );
+            return toMine(rows[0]?.r as Json, urls);
+          })
+          .catch(mine),
+    );
+
+    buyer.post(
+      "/buyer/requests/:id/cancel",
+      {
+        schema: {
+          operationId: "cancelMyProductRequest",
+          tags: ["client"],
+          summary:
+            "«Отменить заявку»: магазин видит «отменена покупателем», заявка — в архив (D-109)",
+          description: "Необратимо. Повтор с той же причиной — тот же ответ, с другой — 409.",
+          security: BEARER,
+          params: productRequestParamsSchema,
+          body: productRequestCancelBodySchema,
+          response: { 200: myProductRequestSchema, ...errors },
+        },
+      },
+      async (request) =>
+        request
+          .withRls(async (tx) => {
+            const { rows } = await tx.execute<{ r: Json }>(
+              sql`select public.client_product_request_cancel(${request.params.id}::uuid,
+                    ${request.body.reason}) as r`,
+            );
+            return toMine(rows[0]?.r as Json, urls);
+          })
+          .catch(cancelFailed),
+    );
+
+    buyer.delete(
+      "/buyer/requests/:id",
+      {
+        schema: {
+          operationId: "deleteMyProductRequest",
+          tags: ["client"],
+          summary:
+            "«Удалить» заявку из архива: у покупателя пропадает, у магазина остаётся (D-109)",
+          description: "Только из архива (иначе 409). Удалённая — 404, как чужая.",
+          security: BEARER,
+          params: productRequestParamsSchema,
+          response: { 200: productRequestDeletedSchema, ...errors },
+        },
+      },
+      async (request) => {
+        await request
+          .withRls(async (tx) => {
+            await tx.execute(
+              sql`select public.client_product_request_delete(${request.params.id}::uuid)`,
+            );
+          })
+          .catch(mine);
+        return { id: request.params.id, deleted: true as const };
       },
     );
   });

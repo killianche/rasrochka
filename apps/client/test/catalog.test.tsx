@@ -11,7 +11,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const router = { push: vi.fn(), back: vi.fn(), replace: vi.fn(), dismissTo: vi.fn() };
 let params: Record<string, string> = {};
@@ -109,6 +109,13 @@ const row = (name: string) => ({ name: C.tree.rowLabel(name, 1) });
 
 /** Последний запрос ленты — его строка запроса. */
 const lastQuery = () => sdk.listCatalog.mock.lastCall?.[0]?.query as Record<string, unknown>;
+
+// Экраны грузятся заранее: первая загрузка под нагрузкой полного прогона дольше
+// 5 с и съедала бы время первого теста.
+beforeAll(async () => {
+  await import("../app/(tabs)/catalog");
+  await import("../app/(tabs)/installments");
+}, 60_000);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -363,7 +370,7 @@ describe("фото товара в рассрочках", () => {
   };
 
   it("карточка рассрочки — фото товара из магазина вместо картинки вида товара", async () => {
-    const { default: Home } = await import("../app/(tabs)/index");
+    const { default: Home } = await import("../app/(tabs)/installments");
     sdk.listMyContracts.mockReturnValue(
       ok({
         summary: { remainingKop: 3_536_800, overdueKop: 0, overdueDays: 0, next: null },

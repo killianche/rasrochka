@@ -26,6 +26,10 @@ const sdk = vi.hoisted(() => ({
   getMe: vi.fn(),
   createProductRequest: vi.fn(),
   listMyProductRequests: vi.fn(),
+  listMyContracts: vi.fn(),
+  setMyProductRequestArchived: vi.fn(),
+  cancelMyProductRequest: vi.fn(),
+  deleteMyProductRequest: vi.fn(),
 }));
 vi.mock("@rasrochka/api-client", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -119,6 +123,7 @@ beforeAll(async () => {
   await import("../app/product/[id]");
   await import("../app/apply/[id]");
   await import("../app/requests");
+  await import("../app/(tabs)/installments");
 }, 60_000);
 
 beforeEach(() => {
@@ -226,7 +231,7 @@ describe("заявка в магазин", () => {
     // Статуса «ждём ответа» нет (D-107).
     expect(screen.queryByText(/ждём/i)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: Q.sent.mine }));
-    expect(router.replace).toHaveBeenCalledWith("/requests");
+    expect(router.replace).toHaveBeenCalledWith("/installments?part=requests");
   });
 
   it("повтор после ошибки — тот же ключ; заявка уже у магазина — текст сервера; плохой номер — у поля", async () => {
@@ -284,42 +289,123 @@ describe("заявка: взнос и ключ повтора", () => {
   });
 });
 
-describe("«Мои заявки»", () => {
-  it("товар, магазин, дата, срок и взнос; без статуса магазина; WhatsApp и звонок", async () => {
-    const { default: Mine } = await import("../app/requests");
+describe("заявки во вкладке «Рассрочки» (D-107, D-108, D-109)", () => {
+  const L = Q.list;
+  const openTab = async () => {
+    params = { part: "requests" };
+    sdk.listMyContracts.mockReturnValue(
+      ok({
+        summary: { remainingKop: 0, overdueKop: 0, overdueDays: 0, next: null },
+        contracts: [],
+      }),
+    );
+    const { default: Tab } = await import("../app/(tabs)/installments");
+    return renderScreen(<Tab />);
+  };
+
+  it("товар, магазин, дата, срок и взнос; без статуса магазина; WhatsApp и звонок; архив — строкой", async () => {
     sdk.listMyProductRequests.mockReturnValue(
       ok({
-        items: [request, { ...request, id: "r2", title: "Диван", cancelledAt: request.createdAt }],
+        items: [
+          request,
+          { ...request, id: "r2", title: "Диван", archived: true },
+          { ...request, id: "r3", title: "Шкаф", archived: true, cancelledAt: request.createdAt },
+        ],
       }),
     );
     const open = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
-    renderScreen(<Mine />);
+    await openTab();
     expect(await screen.findByText(product.title)).toBeTruthy();
-    expect(screen.getAllByText(Q.mine.meta(product.store.name, "12 ноября"))).toHaveLength(2);
+    expect(screen.queryByText("Диван")).toBeNull();
+    expect(screen.getByText(Q.mine.meta(product.store.name, "12 ноября"))).toBeTruthy();
     expect(screen.getByText(t.requests.wish.join("12 мес", "без взноса"))).toBeTruthy();
-    expect(
-      screen.getByText(`${t.requests.wish.join("12 мес", "без взноса")} · ${Q.mine.cancelled}`),
-    ).toBeTruthy();
-    fireEvent.click(
-      screen.getAllByRole("button", {
-        name: Q.mine.callLabel(product.store.name),
-      })[0] as HTMLElement,
-    );
+    fireEvent.click(screen.getByRole("button", { name: Q.mine.callLabel(product.store.name) }));
     expect(open).toHaveBeenCalledWith("tel:+79000001001");
     // Подпись строки — все её строки: товар, магазин, дата, срок и взнос.
     const link = screen.getAllByRole("link")[0] as HTMLElement;
-    expect(link.textContent).toContain(Q.mine.meta(product.store.name, "12 ноября"));
     expect(link.getAttribute("aria-label")).toBeNull();
     fireEvent.click(link);
     expect(router.push).toHaveBeenCalledWith("/product/p1");
+    expect(screen.getByText(L.archiveCount(2))).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(L.archiveRow) }));
+    expect(router.push).toHaveBeenCalledWith("/requests");
     open.mockRestore();
   });
 
   it("пусто — «Заявок пока нет»", async () => {
-    const { default: Mine } = await import("../app/requests");
     sdk.listMyProductRequests.mockReturnValue(ok({ items: [] }));
-    renderScreen(<Mine />);
+    await openTab();
     expect(await screen.findByText(Q.mine.emptyTitle)).toBeTruthy();
-    await waitFor(() => expect(sdk.listMyProductRequests).toHaveBeenCalledTimes(1));
+  });
+
+  it("«⋯» → «Убрать в архив»: тост «Вернуть» возвращает заявку", async () => {
+    sdk.listMyProductRequests.mockReturnValue(ok({ items: [request] }));
+    sdk.setMyProductRequestArchived.mockReturnValue(ok({ ...request, archived: true }));
+    await openTab();
+    fireEvent.click(await screen.findByRole("button", { name: L.more(product.title) }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(L.toArchive) }));
+    expect(await screen.findByText(L.archived)).toBeTruthy();
+    expect(sdk.setMyProductRequestArchived.mock.calls[0]?.[0]).toMatchObject({
+      path: { id: "r1" },
+      body: { archived: true },
+    });
+    fireEvent.click(screen.getByRole("button", { name: L.undo }));
+    await waitFor(() => expect(sdk.setMyProductRequestArchived).toHaveBeenCalledTimes(2));
+    expect(sdk.setMyProductRequestArchived.mock.calls[1]?.[0]).toMatchObject({
+      body: { archived: false },
+    });
+  });
+
+  it("«Отменить заявку»: кто узнает, причина по желанию", async () => {
+    sdk.listMyProductRequests.mockReturnValue(ok({ items: [request] }));
+    sdk.cancelMyProductRequest.mockReturnValue(ok({ ...request, cancelledAt: request.createdAt }));
+    await openTab();
+    fireEvent.click(await screen.findByRole("button", { name: L.more(product.title) }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(L.cancel) }));
+    expect(screen.getByText(Q.cancel.text(product.store.name))).toBeTruthy();
+    fireEvent.click(screen.getByRole("switch", { name: Q.cancel.reasons.expensive }));
+    fireEvent.click(screen.getByRole("button", { name: Q.cancel.confirm }));
+    await waitFor(() => expect(sdk.cancelMyProductRequest).toHaveBeenCalledTimes(1));
+    expect(sdk.cancelMyProductRequest.mock.calls[0]?.[0]).toMatchObject({
+      path: { id: "r1" },
+      body: { reason: "expensive" },
+    });
+  });
+});
+
+describe("архив заявок", () => {
+  const L = Q.list;
+
+  it("только архивные; отменённую не вернуть; «Удалить» — с подтверждением", async () => {
+    const { default: Archive } = await import("../app/requests");
+    sdk.listMyProductRequests.mockReturnValue(
+      ok({
+        items: [
+          request,
+          { ...request, id: "r2", title: "Диван", archived: true, cancelledAt: request.createdAt },
+        ],
+      }),
+    );
+    sdk.deleteMyProductRequest.mockReturnValue(ok({ id: "r2", deleted: true }));
+    renderScreen(<Archive />);
+    expect(await screen.findByText("Диван")).toBeTruthy();
+    expect(screen.queryByText(product.title)).toBeNull();
+    expect(
+      screen.getByText(`${t.requests.wish.join("12 мес", "без взноса")} · ${Q.mine.cancelled}`),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: L.more("Диван") }));
+    expect(screen.queryByRole("button", { name: new RegExp(L.restore) })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(L.delete) }));
+    expect(screen.getByText(Q.remove.text)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: Q.remove.confirm }));
+    await waitFor(() => expect(sdk.deleteMyProductRequest).toHaveBeenCalledTimes(1));
+  });
+
+  it("пусто — «В архиве пусто» и когда заявки попадают сюда сами", async () => {
+    const { default: Archive } = await import("../app/requests");
+    sdk.listMyProductRequests.mockReturnValue(ok({ items: [request] }));
+    renderScreen(<Archive />);
+    expect(await screen.findByText(L.archiveEmpty)).toBeTruthy();
+    expect(screen.getByText(L.archiveNote(30))).toBeTruthy();
   });
 });

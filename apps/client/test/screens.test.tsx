@@ -9,7 +9,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const router = { push: vi.fn(), back: vi.fn(), replace: vi.fn(), dismissTo: vi.fn() };
 let params: Record<string, string> = {};
@@ -171,6 +171,13 @@ const awaiting = {
   },
 };
 
+// Экраны грузятся заранее: первая загрузка под нагрузкой полного прогона дольше
+// 5 с и съедала бы время первого теста.
+beforeAll(async () => {
+  await import("../app/(tabs)/index");
+  await import("../app/(tabs)/installments");
+}, 60_000);
+
 beforeEach(() => {
   vi.clearAllMocks();
   params = {};
@@ -207,7 +214,7 @@ describe("«Рассрочки»", () => {
   });
 
   it("карточка рассрочки: товар, магазин, ближайший платёж со сроком, полоса «Оплачено 1 из 6»", async () => {
-    const { default: Home } = await import("../app/(tabs)/index");
+    const { default: Home } = await import("../app/(tabs)/installments");
     sdk.listMyContracts.mockReturnValue(
       ok({
         summary: { remainingKop: 3_536_800, overdueKop: 0, overdueDays: 0, next },
@@ -226,6 +233,19 @@ describe("«Рассрочки»", () => {
     expect(router.push).toHaveBeenCalledWith("/contract/c1");
   });
 
+  it("просрочка во вкладке «Рассрочки»: красная плитка «К оплате сейчас» в карточке", async () => {
+    const { default: Tab } = await import("../app/(tabs)/installments");
+    sdk.listMyContracts.mockReturnValue(
+      ok({
+        summary: { remainingKop: 3_536_800, overdueKop: 710_000, overdueDays: 3, next },
+        contracts: [{ ...row, overdueKop: 710_000, overdueDays: 3 }],
+      }),
+    );
+    renderScreen(<Tab />);
+    expect(await screen.findByTestId("installment-overdue")).toBeTruthy();
+    expect(screen.getByText(t.buyer.home.dueNow)).toBeTruthy();
+  });
+
   it("просрочка (Х-8): в карточке «К оплате сейчас» с суммой просрочки, а не срок через месяц", async () => {
     const { default: Home } = await import("../app/(tabs)/index");
     sdk.listMyContracts.mockReturnValue(
@@ -240,9 +260,8 @@ describe("«Рассрочки»", () => {
       }),
     );
     renderScreen(<Home />);
-    // «К оплате сейчас» — на герое и на красной плитке карточки рассрочки.
-    expect((await screen.findAllByText(t.buyer.home.dueNow)).length).toBe(2);
-    expect(screen.getByTestId("installment-overdue")).toBeTruthy();
+    // «К оплате сейчас» — на герое «Главной»; карточки рассрочек — во вкладке (D-107).
+    expect((await screen.findAllByText(t.buyer.home.dueNow)).length).toBe(1);
     // Редизайн 10.11.2026: главное — сумма к оплате на герое с чипом дней
     // (диктору — «Просрочка · 3 дня»); спокойная строка «Сумма не вырастет»;
     // «Осталось всего» — в подвале героя.
@@ -297,7 +316,7 @@ describe("«Платежи» (11.11.2026): календарь по месяца�
   });
 
   it("ближайшие: месяц с итогом, товар и магазин, срок словом — просрочка, сегодня, скоро", async () => {
-    const { default: Payments } = await import("../app/(tabs)/payments");
+    const { default: Payments } = await import("../app/(tabs)/index");
     sdk.listMyContracts.mockReturnValue(
       ok({
         summary: { remainingKop: 0, overdueKop: 0, overdueDays: 0, next: null },
@@ -330,7 +349,7 @@ describe("«Платежи» (11.11.2026): календарь по месяца�
   });
 
   it("история: чем и как внесено, «Принято», отменённый — с причиной и не в итоге месяца", async () => {
-    const { default: Payments } = await import("../app/(tabs)/payments");
+    const { default: Payments } = await import("../app/(tabs)/index");
     sdk.listMyContracts.mockReturnValue(
       ok({
         summary: { remainingKop: 0, overdueKop: 0, overdueDays: 0, next: null },
@@ -561,7 +580,7 @@ describe("подтверждение договора (E1.6г, D-081)", () => {
   });
 
   it("подтвердил — «Оформляется в магазине», без сводки «Все рассрочки оплачены»", async () => {
-    const { default: Home } = await import("../app/(tabs)/index");
+    const { default: Home } = await import("../app/(tabs)/installments");
     sdk.listMyContracts.mockReturnValue(
       ok({
         summary: { remainingKop: 0, overdueKop: 0, overdueDays: 0, next: null },

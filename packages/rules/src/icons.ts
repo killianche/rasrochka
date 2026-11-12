@@ -32,8 +32,10 @@ export const SECTION_ICON = {
  * вкладки iOS (SF Symbols) и Android (Material) в NativeTabs.
  */
 export const APP_TAB_ICON = {
+  // Меню покупателя (D-107): Главная · Рассрочки · Товары · Профиль.
+  home: { icon: "house", sf: "house", md: "home" },
   installments: { icon: "credit-card", sf: "creditcard", md: "credit_card" },
-  payments: { icon: "calendar-days", sf: "calendar", md: "calendar_month" },
+  catalog: { icon: "shopping-bag", sf: "bag", md: "shopping_bag" },
   profile: { icon: "user-round", sf: "person.crop.circle", md: "account_circle" },
 } as const;
 

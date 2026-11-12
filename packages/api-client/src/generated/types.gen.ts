@@ -3274,6 +3274,7 @@ export type ListMyProductRequestsResponses = {
             comment: string | null;
             createdAt: string;
             cancelledAt: string | null;
+            cancelReason: string | null;
             archived: boolean;
             photoUrl: string | null;
             store: {
@@ -3386,6 +3387,7 @@ export type CreateProductRequestResponses = {
         comment: string | null;
         createdAt: string;
         cancelledAt: string | null;
+        cancelReason: string | null;
         archived: boolean;
         photoUrl: string | null;
         store: {
@@ -3399,6 +3401,304 @@ export type CreateProductRequestResponses = {
 };
 
 export type CreateProductRequestResponse = CreateProductRequestResponses[keyof CreateProductRequestResponses];
+
+export type SetMyProductRequestArchivedData = {
+    body: {
+        archived: boolean;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/buyer/requests/{id}/archived';
+};
+
+export type SetMyProductRequestArchivedErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SetMyProductRequestArchivedError = SetMyProductRequestArchivedErrors[keyof SetMyProductRequestArchivedErrors];
+
+export type SetMyProductRequestArchivedResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        productId: string;
+        title: string;
+        priceKop: number;
+        phone: string | null;
+        termMonths: number | null;
+        downKind: 'none' | 'part';
+        downKop: number | null;
+        comment: string | null;
+        createdAt: string;
+        cancelledAt: string | null;
+        cancelReason: string | null;
+        archived: boolean;
+        photoUrl: string | null;
+        store: {
+            id: string;
+            name: string;
+            phone: string | null;
+            whatsapp: string | null;
+        };
+    };
+};
+
+export type SetMyProductRequestArchivedResponse = SetMyProductRequestArchivedResponses[keyof SetMyProductRequestArchivedResponses];
+
+export type CancelMyProductRequestData = {
+    body: {
+        reason: 'bought_elsewhere' | 'changed_mind' | 'expensive' | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/buyer/requests/{id}/cancel';
+};
+
+export type CancelMyProductRequestErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type CancelMyProductRequestError = CancelMyProductRequestErrors[keyof CancelMyProductRequestErrors];
+
+export type CancelMyProductRequestResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        productId: string;
+        title: string;
+        priceKop: number;
+        phone: string | null;
+        termMonths: number | null;
+        downKind: 'none' | 'part';
+        downKop: number | null;
+        comment: string | null;
+        createdAt: string;
+        cancelledAt: string | null;
+        cancelReason: string | null;
+        archived: boolean;
+        photoUrl: string | null;
+        store: {
+            id: string;
+            name: string;
+            phone: string | null;
+            whatsapp: string | null;
+        };
+    };
+};
+
+export type CancelMyProductRequestResponse = CancelMyProductRequestResponses[keyof CancelMyProductRequestResponses];
+
+export type DeleteMyProductRequestData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/buyer/requests/{id}';
+};
+
+export type DeleteMyProductRequestErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type DeleteMyProductRequestError = DeleteMyProductRequestErrors[keyof DeleteMyProductRequestErrors];
+
+export type DeleteMyProductRequestResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        deleted: true;
+    };
+};
+
+export type DeleteMyProductRequestResponse = DeleteMyProductRequestResponses[keyof DeleteMyProductRequestResponses];
 
 export type ListOrgProductRequestsData = {
     body?: never;
@@ -3493,6 +3793,7 @@ export type ListOrgProductRequestsResponses = {
             comment: string | null;
             createdAt: string;
             cancelledAt: string | null;
+            cancelReason: string | null;
             buyerName: string | null;
             handledAt: string | null;
         }>;
@@ -3678,6 +3979,7 @@ export type SetOrgProductRequestHandledResponses = {
         comment: string | null;
         createdAt: string;
         cancelledAt: string | null;
+        cancelReason: string | null;
         buyerName: string | null;
         handledAt: string | null;
     };

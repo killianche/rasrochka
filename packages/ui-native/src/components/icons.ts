@@ -31,6 +31,7 @@ import { default as FilePen } from "lucide-react-native/icons/file-pen";
 import { default as FilePlus } from "lucide-react-native/icons/file-plus";
 import { default as FileText } from "lucide-react-native/icons/file-text";
 import { default as Hourglass } from "lucide-react-native/icons/hourglass";
+import { default as House } from "lucide-react-native/icons/house";
 import { default as IdCard } from "lucide-react-native/icons/id-card";
 import { default as Inbox } from "lucide-react-native/icons/inbox";
 import { default as LayoutDashboard } from "lucide-react-native/icons/layout-dashboard";
@@ -42,6 +43,7 @@ import { default as Plus } from "lucide-react-native/icons/plus";
 import { default as Printer } from "lucide-react-native/icons/printer";
 import { default as ScrollText } from "lucide-react-native/icons/scroll-text";
 import { default as Search } from "lucide-react-native/icons/search";
+import { default as ShoppingBag } from "lucide-react-native/icons/shopping-bag";
 import { default as Store } from "lucide-react-native/icons/store";
 import { default as Tags } from "lucide-react-native/icons/tags";
 import { default as TriangleAlert } from "lucide-react-native/icons/triangle-alert";
@@ -98,6 +100,7 @@ export { default as Gamepad2 } from "lucide-react-native/icons/gamepad-2";
 export { default as Headphones } from "lucide-react-native/icons/headphones";
 export { default as Heater } from "lucide-react-native/icons/heater";
 export { default as Hourglass } from "lucide-react-native/icons/hourglass";
+export { default as House } from "lucide-react-native/icons/house";
 export { default as IdCard } from "lucide-react-native/icons/id-card";
 export { default as ImagePlus } from "lucide-react-native/icons/image-plus";
 export { default as Inbox } from "lucide-react-native/icons/inbox";
@@ -179,6 +182,7 @@ export const ICON_BY_NAME: Record<IconName, LucideIcon> = {
   "file-text": FileText,
   hourglass: Hourglass,
   "id-card": IdCard,
+  house: House,
   inbox: Inbox,
   "layout-dashboard": LayoutDashboard,
   "log-out": LogOut,
@@ -193,6 +197,7 @@ export const ICON_BY_NAME: Record<IconName, LucideIcon> = {
   tags: Tags,
   "triangle-alert": TriangleAlert,
   "undo-2": Undo2,
+  "shopping-bag": ShoppingBag,
   "user-round": UserRound,
   "user-search": UserSearch,
   users: Users,

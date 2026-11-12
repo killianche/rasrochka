@@ -16,7 +16,8 @@ import { status } from "./status";
 
 export const buyer = {
   appName: "Рассрочка",
-  tabs: { installments: "Рассрочки", catalog: "Товары", payments: "Платежи", profile: "Профиль" },
+  /** Меню (D-107): Главная · Рассрочки · Товары · Профиль; «Платежи» — на главной. */
+  tabs: { home: "Главная", installments: "Рассрочки", catalog: "Товары", profile: "Профиль" },
 
   login: {
     title: "Рассрочка",

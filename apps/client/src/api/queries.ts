@@ -4,9 +4,11 @@
 import {
   acceptMyLegal,
   type CreateProductRequestData,
+  cancelMyProductRequest,
   confirmMyContract,
   createProductRequest,
   deleteMyAccount,
+  deleteMyProductRequest,
   disputeMyContract,
   type GetCatalogFacetsResponse,
   type GetCatalogProductResponse,
@@ -36,6 +38,7 @@ import {
   listMyMarks,
   listMyPayments,
   listMyProductRequests,
+  setMyProductRequestArchived,
   startAccountDeletion,
   unwrap,
   verifyIdentity,
@@ -204,6 +207,27 @@ export function sendRequest(key: string, body: RequestBody) {
   return unwrap(
     createProductRequest({ headers: { "idempotency-key": key }, body, throwOnError: false }),
   );
+}
+
+export type CancelReason = NonNullable<
+  Parameters<typeof cancelMyProductRequest>[0]["body"]
+>["reason"];
+
+/** «Убрать в архив» / «Вернуть» (D-108): обратимо, по состоянию. */
+export function archiveRequest(id: string, archived: boolean) {
+  return unwrap(
+    setMyProductRequestArchived({ path: { id }, body: { archived }, throwOnError: false }),
+  );
+}
+
+/** «Отменить заявку» (D-109): магазин видит «отменена покупателем». */
+export function cancelRequest(id: string, reason: CancelReason) {
+  return unwrap(cancelMyProductRequest({ path: { id }, body: { reason }, throwOnError: false }));
+}
+
+/** «Удалить» — только из архива. */
+export function deleteRequest(id: string) {
+  return unwrap(deleteMyProductRequest({ path: { id }, throwOnError: false }));
 }
 
 export function confirmIdentity(body: { passportTail: string } | { birthDate: string }) {

@@ -1,7 +1,7 @@
 // Заявка в магазин из карточки товара (витрина «итог», этап 2; D-105, D-107,
 // D-111). Покупатель: POST/GET /v1/buyer/requests; магазин: /v1/org/requests.
 // Деньги — копейки. Отметку «обработана» покупателю не отдаём (D-107).
-import { PRODUCT_REQUESTS, REQUEST_DOWN_KINDS } from "@rasrochka/rules";
+import { PRODUCT_REQUESTS, REQUEST_CANCEL_REASONS, REQUEST_DOWN_KINDS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { z } from "zod";
 
@@ -46,6 +46,8 @@ const requestFields = {
   createdAt: z.iso.datetime(),
   /** Покупатель отменил заявку (этап 3, D-109) или удалил аккаунт. */
   cancelledAt: z.iso.datetime().nullable(),
+  /** Причина отмены покупателем (REQUEST_CANCEL_REASONS); account_deleted — аккаунт удалён. */
+  cancelReason: z.string().nullable(),
 };
 
 /** Заявка глазами покупателя: магазин с контактами, без отметки магазина (D-107). */
@@ -105,6 +107,16 @@ export const orgProductRequestsSummarySchema = z.object({ unhandled: z.int() });
 export const productRequestParamsSchema = z.object({ id: z.uuid() });
 
 export const productRequestHandleBodySchema = z.object({ handled: z.boolean() });
+
+/** «Убрать в архив» (true) и «Вернуть» (false) — покупатель (D-108). */
+export const productRequestArchiveBodySchema = z.object({ archived: z.boolean() });
+
+/** «Отменить заявку» — причина по желанию (D-109). */
+export const productRequestCancelBodySchema = z.object({
+  reason: z.enum(REQUEST_CANCEL_REASONS).nullable(),
+});
+
+export const productRequestDeletedSchema = z.object({ id: z.uuid(), deleted: z.literal(true) });
 
 export type ProductRequestBody = z.infer<typeof productRequestBodySchema>;
 export type MyProductRequest = z.infer<typeof myProductRequestSchema>;
