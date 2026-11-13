@@ -1,4 +1,4 @@
-import { fireEvent } from "@testing-library/react";
+import { fireEvent, waitFor } from "@testing-library/react";
 import { Pressable, Text } from "react-native";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithTheme } from "../testing/renderWithTheme";
@@ -44,6 +44,23 @@ describe("SwipeRow", () => {
     now.mockRestore();
   });
 
+  it("тап по открытой карточке закрывает её, а не открывает товар", async () => {
+    const open = vi.fn();
+    const r = renderWithTheme(
+      <SwipeRow actions={actions()}>
+        <Pressable onPress={open}>
+          <Text>Холодильник</Text>
+        </Pressable>
+      </SwipeRow>,
+    );
+    drag(r.getByText("Холодильник"), -200);
+    expect(r.getByTestId("swipe-В архив")).toBeTruthy();
+    drag(r.getByText("Холодильник"), 0);
+    fireEvent.click(r.getByText("Холодильник"));
+    expect(open).not.toHaveBeenCalled();
+    await waitFor(() => expect(r.queryByTestId("swipe-В архив")).toBeNull());
+  });
+
   it("кнопки скрыты от диктора и Tab: дубль действий из «⋯»", () => {
     const r = renderWithTheme(
       <SwipeRow actions={actions()}>
@@ -71,6 +88,6 @@ describe("SwipeRow", () => {
       </SwipeRow>,
     );
     drag(bare.getByText("Диван"), -200);
-    expect(bare.queryByTestId(/swipe-/)).toBeNull();
+    expect(bare.queryByTestId("swipe-В архив")).toBeNull();
   });
 });

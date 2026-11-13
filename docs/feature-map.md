@@ -1337,7 +1337,8 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   сразу после протяжки мышью не открывает товар; ширина кнопки —
   `size.swipeAction`, доезд — `motion.swipe`; в тестах — `drag()` из
   `@rasrochka/ui-native/testing/swipe`; демо — 4 заявки Газикова в сиде
-  (`seedBuyerRequests`), помощники —
+  (`seedBuyerRequests`, даты — прошлые дни: не занимают дневной лимит заявок),
+  тап по открытой карточке закрывает её, помощники —
   `apps/client/src/requests.ts`, запросы — `src/api/queries.ts`
   (`myRequestsQuery`, `sendRequest`, `profileQuery`, `archiveRequest`,
   `cancelRequest`, `deleteRequest`). Тексты — `t.requests`.

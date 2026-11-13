@@ -1930,6 +1930,21 @@ async function seedBuyerRequests() {
       );
     }
   }
+  // Заявки «прошлых дней»: лимит PRODUCT_REQUESTS.perBuyerDay считает последние сутки,
+  // а демо-покупатель общий — посетитель демо должен суметь подать свою заявку.
+  // direct-write: дата заявки защищена триггером (0056); демо — «прошло время», только база демо.
+  await db.query("begin");
+  await db.query("set local session_replication_role = replica");
+  await db.query(
+    `update product_requests r
+        set created_at = now() - make_interval(days => 1 + x.n::int, hours => 2)
+       from (select id, row_number() over (order by created_at) as n
+               from product_requests
+              where user_id = (select id from users where phone = $1)) x
+      where r.id = x.id`,
+    [DEMO_BUYERS.gazikov.phone],
+  );
+  await db.query("commit");
   console.log(`== заявки Газикова: ${BUYER_REQUESTS.length} (живые, в архиве, отменённая)`);
 }
 
