@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  type BlockIdOf,
   BUSINESS_SCREENS,
   BUSINESS_TABS,
+  blockIds,
   businessHref,
   CLIENT_SCREENS,
   CLIENT_TABS,
@@ -10,6 +12,7 @@ import {
   fillPath,
   menuOf,
   modalScreens,
+  renderBlocks,
   SCREENS,
   WEB_SCREENS,
   webDevHref,
@@ -113,5 +116,72 @@ describe("реестр окон: адреса", () => {
     expect(path).toBe("/contracts/$contractId");
     expect(CLIENT_SCREENS.home.path).toBe("/");
     expect(BUSINESS_SCREENS.accept.presentation).toBe("modal");
+  });
+});
+
+describe("реестр окон: блоки главных окон (фаза 2)", () => {
+  it("у трёх главных окон — список блоков по порядку", () => {
+    expect(CLIENT_SCREENS.home.blocks).toEqual([
+      { id: "summary", blocks: ["hero", "overdue-stores", "awaiting"] },
+      "payments",
+    ]);
+    expect(BUSINESS_SCREENS.today.blocks).toEqual(["hero", "empty", "overdue", "due-today"]);
+    expect(WEB_SCREENS.today.blocks).toEqual([
+      "first-steps",
+      { id: "glance", blocks: ["received", "debt", "wait"] },
+      "empty",
+      "checks",
+      "disputes",
+      { id: "board", blocks: ["queue", "due-today", "forecast", "cash"] },
+    ]);
+  });
+
+  it("id блоков окна не повторяются (и в группах)", () => {
+    for (const screens of Object.values(SCREENS)) {
+      for (const [key, screen] of Object.entries(screens)) {
+        const ids = blockIds(screen.blocks);
+        expect(new Set(ids).size, key).toBe(ids.length);
+      }
+    }
+  });
+
+  it("id блоков — тип из реестра: опечатка не соберётся", () => {
+    const group: BlockIdOf<typeof CLIENT_SCREENS.home> = "summary";
+    const inner: BlockIdOf<typeof WEB_SCREENS.today> = "cash";
+    // @ts-expect-error — такого блока нет
+    const missing: BlockIdOf<typeof BUSINESS_SCREENS.today> = "nope";
+    expect([group, inner, missing]).toHaveLength(3);
+  });
+
+  it("blockIds: группа, затем её блоки; без блоков — пусто", () => {
+    expect(blockIds(["a", { id: "g", blocks: ["b", "c"] }, "d"])).toEqual([
+      "a",
+      "g",
+      "b",
+      "c",
+      "d",
+    ]);
+    expect(blockIds(undefined)).toEqual([]);
+  });
+
+  it("renderBlocks: порядок из списка, группа получает свои блоки, ступенька — среди поднимающихся", () => {
+    const out = renderBlocks(
+      ["a", { id: "g", blocks: ["b", "c", "d"] }, "e"],
+      {
+        a: { rises: true, render: (_ctx: string, { step }) => `a${step}` },
+        g: { render: (ctx, { inner }) => `${ctx}[${inner.join(",")}]` },
+        b: { rises: true, render: (_ctx, { step }) => `b${step}` },
+        c: { render: (_ctx, { step }) => `c${step}` },
+        d: { rises: true, render: (_ctx, { step }) => `d${step}` },
+        e: { rises: true, render: (_ctx, { step }) => `e${step}` },
+      },
+      "x",
+      (id, node) => `${id}:${node}`,
+    );
+    expect(out).toEqual(["a:a0", "g:x[b:b0,c:c1,d:d1]", "e:e1"]);
+  });
+
+  it("renderBlocks: блок без кода — ошибка", () => {
+    expect(() => renderBlocks(["a"], {} as never, null, (_id, node) => node)).toThrow(/block a/);
   });
 });

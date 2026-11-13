@@ -12,6 +12,8 @@ export const CLIENT_SCREENS = defineScreens({
     title: "buyer.tabs.home",
     menu: { area: "tabs", order: 1 },
     links: ["contract", "contract-confirm", ...GATE],
+    // Блоки «Главной» сверху вниз (код — apps/client/src/home/blocks.tsx).
+    blocks: [{ id: "summary", blocks: ["hero", "overdue-stores", "awaiting"] }, "payments"],
   },
   installments: {
     path: "/installments",

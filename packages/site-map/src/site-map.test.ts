@@ -3,7 +3,15 @@
 // карта не отстала. Маршруты веба сверяет apps/web/src/access/screen-map.test.ts.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { menuOf, SCREENS, type ScreenDef, WEB_DEV_SCREENS, WEB_SCREENS } from "@rasrochka/rules";
+import {
+  blockIds,
+  menuOf,
+  SCREENS,
+  type ScreenDef,
+  WEB_DEV_SCREENS,
+  WEB_SCREENS,
+} from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { describe, expect, it } from "vitest";
 import {
   closure,
@@ -16,6 +24,7 @@ import {
   routePath,
 } from "./expo";
 import { ROOT, SITE_MAP_HTML, SITE_MAP_MD } from "./files";
+import { blockTitle } from "./model";
 import { renderHtml, renderMarkdown } from "./render";
 import { WEB_COMPUTED_LINKS, webRoutes } from "./web";
 
@@ -152,6 +161,32 @@ describe("web: реестр окон = код", () => {
 
   it("переходов строкой нет — только webPath", () => {
     expect(rawNavigation(web.root, ["src"])).toEqual([]);
+  });
+});
+
+describe("блоки окон на карте (фаза 2)", () => {
+  it("у каждого блока — название в каталоге текстов", () => {
+    for (const app of ["client", "business", "web"] as const) {
+      for (const [key, screen] of Object.entries(SCREENS[app]) as [string, ScreenDef][]) {
+        for (const id of blockIds(screen.blocks)) {
+          expect(() => blockTitle(app, key, id), `${app}.${key}.${id}`).not.toThrow();
+        }
+      }
+    }
+  });
+
+  it("карта показывает блоки окна по порядку, группы — с их блоками", () => {
+    // Строка блоков идёт сразу под окном «Сегодня» кабинета (`/today`).
+    const lines = renderMarkdown().split("\n");
+    const line = lines[lines.findIndex((l) => l.includes("`/today`")) + 1] ?? "";
+    expect(line).toContain(t.screens.map.blocks);
+    const titles = blockIds(SCREENS.web.today.blocks).map((id) => blockTitle("web", "today", id));
+    const at = titles.map((title) => line.indexOf(title));
+    expect(at.every((i) => i > 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    const html = renderHtml();
+    expect(html).toContain(`<ol class="blocks">`);
+    expect(html).toContain(blockTitle("client", "home", "payments"));
   });
 });
 

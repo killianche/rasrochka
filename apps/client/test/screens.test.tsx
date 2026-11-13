@@ -2,7 +2,7 @@
 // (здесь подменён), состояния — загрузка, пусто, ошибка, нет сети; главное
 // действие ведёт куда надо; тексты — из каталога. Оплат в приложении нет
 // (D-097): ни «Как оплатить», ни «Мне сейчас трудно платить».
-import { addDays, businessToday } from "@rasrochka/rules";
+import { addDays, blockIds, businessToday, CLIENT_SCREENS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { ThemeProvider } from "@rasrochka/ui-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -800,5 +800,47 @@ describe("«Правила и обработка данных» (цикл 9)", (
     await waitFor(() => expect(sdk.acceptMyLegal).toHaveBeenCalledTimes(1));
     expect(sdk.acceptMyLegal.mock.calls[0]?.[0].body).toEqual(current);
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
+  });
+});
+
+describe("«Главная»: блоки по реестру окон (D-115, фаза 2)", () => {
+  it("код блоков — ровно блоки окна в реестре", async () => {
+    const { HOME_BLOCKS } = await import("@/home/blocks");
+    expect(Object.keys(HOME_BLOCKS).sort()).toEqual(blockIds(CLIENT_SCREENS.home.blocks).sort());
+  });
+
+  it("порядок на экране: главный платёж, просрочка по магазинам, договор на подтверждение, платежи", async () => {
+    const { default: Home } = await import("../app/(tabs)/index");
+    const late = (id: string, store: string) => ({
+      ...row,
+      id,
+      store: { id: `s-${id}`, name: store },
+      overdueKop: 710_000,
+      overdueDays: 3,
+    });
+    sdk.listMyContracts.mockReturnValue(
+      ok({
+        summary: { remainingKop: 7_073_600, overdueKop: 1_420_000, overdueDays: 3, next: null },
+        contracts: [
+          late("c1", "Электроника Назрань"),
+          late("c2", "Мебель Магас"),
+          { ...row, id: "c3", status: "awaiting_signature", awaitsMe: true },
+        ],
+      }),
+    );
+    sdk.listMyPayments.mockReturnValue(ok({ due: [], history: [] }));
+    const r = renderScreen(<Home />);
+    await screen.findByText(t.buyer.home.dueNow);
+    const text = r.container.textContent ?? "";
+    // Тот же порядок, что был до списка блоков в реестре (снято до переделки).
+    const at = [
+      t.buyer.home.dueNow,
+      t.buyer.overdue.inStore("Электроника Назрань"),
+      t.buyer.overdue.inStore("Мебель Магас"),
+      t.buyer.confirm.awaitingTitle,
+      t.buyer.feed.title,
+    ].map((marker) => text.indexOf(marker));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
   });
 });

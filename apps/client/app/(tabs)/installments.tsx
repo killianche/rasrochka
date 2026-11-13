@@ -47,11 +47,9 @@ export default function InstallmentsTab() {
       </View>
       {part === "installments" ? (
         nobody ? (
-          <Installments data={NOTHING} part="list" />
+          <Installments data={NOTHING} />
         ) : (
-          <QueryView query={contracts}>
-            {(data) => <Installments data={data} part="list" />}
-          </QueryView>
+          <QueryView query={contracts}>{(data) => <Installments data={data} />}</QueryView>
         )
       ) : nobody ? (
         <RequestsPart items={[]} />

@@ -31,6 +31,16 @@ export const WEB_SCREENS = defineScreens({
       "staff",
       "tariffs",
     ],
+    // Блоки «Сегодня» сверху вниз; группа — сетка плиток со своими блоками
+    // (код — apps/web/src/features/today/today-page.tsx, TODAY_BLOCKS).
+    blocks: [
+      "first-steps",
+      { id: "glance", blocks: ["received", "debt", "wait"] },
+      "empty",
+      "checks",
+      "disputes",
+      { id: "board", blocks: ["queue", "due-today", "forecast", "cash"] },
+    ],
   },
   calculator: {
     path: "/calculator",

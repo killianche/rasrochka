@@ -11,6 +11,14 @@ import type { OrgAction } from "../permissions";
 
 export type AppId = "client" | "business" | "web";
 
+/**
+ * Блок окна (фаза 2): id — или группа (сетка, общая рамка) со своими блоками
+ * по порядку. Реестр хранит порядок и наличие; когда блок виден (есть
+ * просрочка, есть право) — решает код блока рядом с ним, по id. Название для
+ * карты — t.screens.blocks.<приложение>.<окно>.<id>.
+ */
+export type ScreenBlock = string | { readonly id: string; readonly blocks: readonly string[] };
+
 /** Где пункт окна: вкладки приложения, меню кабинета магазина или админки. */
 export type MenuArea = "tabs" | "cabinet" | "admin";
 
@@ -30,6 +38,11 @@ export interface ScreenDef<K extends string = string> {
   action?: OrgAction;
   /** Куда из окна можно перейти (ключи окон того же приложения). */
   links: readonly K[];
+  /**
+   * Блоки окна сверху вниз. Переставить, убрать или вернуть блок — одна
+   * строка здесь; код окна рисует блоки по этому списку (renderBlocks).
+   */
+  blocks?: readonly ScreenBlock[];
   /** Окно открывается поверх (шторка, модальное). */
   presentation?: "modal";
   /** Служебное окно: витрина компонентов, вход по ссылке — только демо-сборка. */
@@ -122,4 +135,53 @@ export function modalScreens(screens: ScreenMap): string[] {
   return Object.values(screens)
     .filter((s) => s.presentation === "modal")
     .map((s) => expoStackName(s.path));
+}
+
+/** Все id блоков: группа, затем её блоки — по порядку. */
+export function blockIds(blocks: readonly ScreenBlock[] | undefined): string[] {
+  return (blocks ?? []).flatMap((b) => (typeof b === "string" ? [b] : [b.id, ...b.blocks]));
+}
+
+type FlatBlock<B> = B extends string
+  ? B
+  : B extends { id: infer I extends string; blocks: readonly (infer C extends string)[] }
+    ? I | C
+    : never;
+
+/** id блоков окна типом: BlockIdOf<typeof CLIENT_SCREENS.home> — "hero" | … */
+export type BlockIdOf<S> = S extends { blocks: readonly (infer B)[] } ? FlatBlock<B> : never;
+
+/** Код блока: как нарисовать; rises — поднимается ступенькой при появлении. */
+export interface BlockImpl<C, R> {
+  rises?: true;
+  /**
+   * step — место среди поднимающихся блоков своего списка (0, 1, …: Appear
+   * index, --rise-step); inner — блоки группы, уже нарисованные по порядку.
+   */
+  render(ctx: C, place: { step: number; inner: R[] }): R;
+}
+
+/** Код всех блоков окна — ровно по id из реестра (лишний или пропущенный не соберётся). */
+export type BlockImpls<B extends string, C, R> = { readonly [K in B]: BlockImpl<C, R> };
+
+/**
+ * Нарисовать блоки окна по списку реестра. keyed — обернуть с ключом
+ * (React: <Fragment key={id}>). Ступенька считается по списку, а не по тому,
+ * что блок сейчас виден: скрытый блок место не освобождает.
+ */
+export function renderBlocks<B extends string, C, R>(
+  blocks: readonly ScreenBlock[],
+  impl: BlockImpls<B, C, R>,
+  ctx: C,
+  keyed: (id: B, node: R) => R,
+): R[] {
+  let step = 0;
+  return blocks.map((b) => {
+    const id = (typeof b === "string" ? b : b.id) as B;
+    const block = impl[id] as BlockImpl<C, R> | undefined;
+    if (block === undefined) throw new Error(`block ${id}: no implementation`);
+    const inner = typeof b === "string" ? [] : renderBlocks(b.blocks, impl, ctx, keyed);
+    const node = block.render(ctx, { step: block.rises ? step++ : step, inner });
+    return keyed(id, node);
+  });
 }

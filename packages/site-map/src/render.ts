@@ -4,7 +4,7 @@
 
 import { t } from "@rasrochka/texts";
 import { colors, radius, space, webFontStack } from "@rasrochka/tokens";
-import { APPS, type AppMap, buildMap, type Node } from "./model";
+import { APPS, type AppMap, type BlockNode, buildMap, type Node } from "./model";
 
 const M = t.screens.map;
 
@@ -14,12 +14,21 @@ const titleOf = (map: AppMap, key: string) => map.byKey.get(key)?.title ?? key;
 
 // ——— Markdown ———
 
+/** «Первые шаги → Плитки дня (Пришло сегодня, Просрочено, Ждём) → …» */
+const mdBlocks = (blocks: BlockNode[]): string =>
+  blocks
+    .map((b) =>
+      b.inner.length ? `${b.title} (${b.inner.map((i) => i.title).join(", ")})` : b.title,
+    )
+    .join(" → ");
+
 function mdNode(map: AppMap, node: Node, depth: number): string[] {
   const pad = "  ".repeat(depth);
   const marks = node.marks.length ? ` _(${node.marks.join(", ")})_` : "";
   const links = node.links.length ? node.links.map((k) => titleOf(map, k)).join(", ") : M.noLinks;
   return [
     `${pad}- **${node.title}** \`${node.path}\`${marks} — ${M.links.toLowerCase()}: ${links}`,
+    ...(node.blocks.length ? [`${pad}  - ${M.blocks}: ${mdBlocks(node.blocks)}`] : []),
     ...node.children.flatMap((child) => mdNode(map, child, depth + 1)),
   ];
 }
@@ -67,6 +76,12 @@ function chip(map: AppMap, key: string): string {
   return `<a class="chip" href="#${anchor(map, key)}">${esc(titleOf(map, key))}</a>`;
 }
 
+function htmlBlocks(blocks: BlockNode[]): string {
+  return `<ol class="blocks">${blocks
+    .map((b) => `<li>${esc(b.title)}${b.inner.length ? htmlBlocks(b.inner) : ""}</li>`)
+    .join("")}</ol>`;
+}
+
 function htmlNode(map: AppMap, node: Node): string {
   const marks = node.marks.map((m) => `<span class="mark">${esc(m)}</span>`).join("");
   const links = node.links.length
@@ -83,6 +98,7 @@ function htmlNode(map: AppMap, node: Node): string {
 <p class="path">${esc(node.path)}</p>
 <p class="row"><span class="label">${esc(M.links)}:</span>${links}</p>
 ${incoming}
+${node.blocks.length ? `<p class="label">${esc(M.blocks)}:</p>${htmlBlocks(node.blocks)}` : ""}
 </section>${children}`;
 }
 
@@ -132,6 +148,8 @@ p{margin:${space.xxs}px 0}
 .nav{position:sticky;top:0;background:${c.canvas};padding:${space.sm}px 0;display:flex;flex-wrap:wrap;gap:${space.xs}px}
 .menu{background:${c.surface};border-radius:${radius.lg}px;padding:${space.md}px ${space.md}px ${space.md}px ${space.xxl}px;margin:0}
 .menu li{padding:${space.xxs}px 0}
+.blocks{margin:${space.xxs}px 0;padding-left:${space.xl}px}
+.blocks .blocks{color:${c.mute};font-size:14px}
 a{color:${c.brand}}
 .card{background:${c.surface};border:1px solid ${c.hairline};border-radius:${radius.md}px;padding:${space.md}px;margin:${space.sm}px 0}
 .card:target{border-color:${c.brand}}

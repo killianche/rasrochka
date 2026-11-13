@@ -9,6 +9,9 @@
 // главное действие; без права приёма — карточка договора). Пока платёж в очереди отправки — вместо дней «ждёт
 // отправки» или «не отправлено».
 //
+// Блоки (итог дня, пусто, очереди) и их порядок — реестр окон
+// packages/rules/src/screens/business.ts, today.blocks; код — TODAY_BLOCKS.
+//
 // Движение (§2.7): блоки поднимаются ступенькой, строки — своей ступенькой
 // motion.rowStep; у «Ждём сегодня» пульсирует точка; принятая строка тает,
 // остальные плавно встают на её место. При уменьшении движения — сразу итог.
@@ -16,11 +19,15 @@ import { QueryView } from "@rasrochka/app-shell";
 import { formatRub, rubAccessibilityLabel } from "@rasrochka/core";
 import type { DeviceRow, DeviceToday } from "@rasrochka/offline";
 import {
+  type BlockIdOf,
+  type BlockImpls,
+  BUSINESS_SCREENS,
   businessHref,
   type ClientLetter,
   COLLECTIONS,
   clockSkewTooBig,
   LISTS,
+  renderBlocks,
 } from "@rasrochka/rules";
 import { formatDayMonth, t } from "@rasrochka/texts";
 import { motion, size, space } from "@rasrochka/tokens";
@@ -47,7 +54,7 @@ import {
 } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { useState, useSyncExternalStore } from "react";
+import { Fragment, type ReactNode, useState, useSyncExternalStore } from "react";
 import { View } from "react-native";
 import Animated, { Easing, FadeOut, LinearTransition } from "react-native-reanimated";
 import { clock } from "@/device";
@@ -59,6 +66,7 @@ import { loadSaved, todayQuery } from "@/queries";
 import { useSeedFromDevice } from "@/saved";
 
 const T = t.today;
+type TodayBlock = BlockIdOf<typeof BUSINESS_SCREENS.today>;
 const shortName = (c: DeviceRow["client"]) => `${c.firstName} ${c.lastName.slice(0, 1)}.`;
 
 export default function TodayScreen() {
@@ -98,43 +106,65 @@ const [e1, e2, e3, e4] = motion.ease;
 const SETTLE = LinearTransition.duration(motion.rise).easing(Easing.bezier(e1, e2, e3, e4));
 const MELT = FadeOut.duration(motion.rise / 2);
 
-function Queues({ data }: { data: DeviceToday }) {
-  const rows = data.overdue.length + data.dueToday.length;
-  return (
-    <View style={{ gap: space.xxl - space.xxs }}>
-      <Appear index={0}>
+/** Блоки «Сегодня» — порядок и наличие в реестре окон (business.ts, today.blocks). */
+export const TODAY_BLOCKS: BlockImpls<TodayBlock, DeviceToday, ReactNode> = {
+  hero: {
+    rises: true,
+    render: (data, { step }) => (
+      <Appear index={step}>
         <DayHero data={data} />
       </Appear>
-      {rows === 0 ? (
+    ),
+  },
+  empty: {
+    render: (data) =>
+      data.overdue.length + data.dueToday.length === 0 ? (
         <EmptyState
           icon={icons.CalendarClock}
           art="calendar"
           title={t.business.today.emptyTitle}
           message={t.business.today.emptyText}
         />
-      ) : null}
-      {data.overdue.length > 0 ? (
+      ) : null,
+  },
+  overdue: {
+    rises: true,
+    render: (data, { step }) =>
+      data.overdue.length > 0 ? (
         <Queue
           title={T.queue.title}
           hint={T.queue.why[COLLECTIONS.priority]}
           rows={data.overdue}
           limit={COLLECTIONS.queueSize}
           overdue
-          first={1}
+          first={step}
           firstAccept={data.dueToday.length === 0}
         />
-      ) : null}
-      {data.dueToday.length > 0 ? (
+      ) : null,
+  },
+  "due-today": {
+    rises: true,
+    render: (data, { step }) =>
+      data.dueToday.length > 0 ? (
         <Queue
           title={T.dueToday}
           rows={data.dueToday}
           limit={LISTS.previewRows}
           overdue={false}
           live
-          first={2}
+          first={step}
           firstAccept
         />
-      ) : null}
+      ) : null,
+  },
+};
+
+function Queues({ data }: { data: DeviceToday }) {
+  return (
+    <View style={{ gap: space.xxl - space.xxs }}>
+      {renderBlocks(BUSINESS_SCREENS.today.blocks, TODAY_BLOCKS, data, (id, node: ReactNode) => (
+        <Fragment key={id}>{node}</Fragment>
+      ))}
     </View>
   );
 }

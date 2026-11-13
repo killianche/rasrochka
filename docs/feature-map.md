@@ -20,6 +20,13 @@
 >   `navigationLiterals`, и на несколько строк, и в тернарном операторе;
 >   `links` веба — по страницам `router.tsx` и `webPath` в их импортах,
 >   `packages/site-map/src/web.ts`);
+>   блоки главных окон — `blocks` в той же карте (фаза 2): «Главная»
+>   покупателя (`client.ts` → `apps/client/src/home/blocks.tsx`, `HOME_BLOCKS`),
+>   «Сегодня» магазина (`business.ts` → `apps/business/app/(tabs)/index.tsx`,
+>   `TODAY_BLOCKS`), «Сегодня» кабинета (`web.ts` →
+>   `apps/web/src/features/today/today-page.tsx`, `TODAY_BLOCKS`); порядок и
+>   наличие — строкой в реестре, когда блок виден — код блока; названия блоков
+>   для карты — `t.screens.blocks`; тесты экранов сверяют порядок;
 >   тексты разделов — `t.sections`;
 > - проверка «нет текста вне каталога, нет значений мимо токенов» —
 >   `scripts/check-texts.mjs` (в `pnpm check`).

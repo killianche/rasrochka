@@ -7,6 +7,7 @@ import {
   type OrgAction,
   rolesFor,
   SCREENS,
+  type ScreenBlock,
   type ScreenDef,
 } from "@rasrochka/rules";
 import { screenTitle, t } from "@rasrochka/texts";
@@ -25,7 +26,35 @@ export interface Node {
   rights: string | null;
   links: string[];
   incoming: string[];
+  /** Блоки окна сверху вниз (фаза 2); у группы — свои блоки. */
+  blocks: BlockNode[];
   children: Node[];
+}
+
+export interface BlockNode {
+  id: string;
+  title: string;
+  inner: BlockNode[];
+}
+
+/** Название блока: t.screens.blocks.<приложение>.<окно>.<id>; нет строки — ошибка. */
+export function blockTitle(app: AppId, screen: string, id: string): string {
+  const all = t.screens.blocks as Record<string, Record<string, Record<string, unknown>>>;
+  const title = all[app]?.[screen]?.[id];
+  if (typeof title !== "string") throw new Error(`block title ${app}.${screen}.${id}: no text`);
+  return title;
+}
+
+function blockNodes(app: AppId, screen: string, blocks: readonly ScreenBlock[]): BlockNode[] {
+  return blocks.map((b) =>
+    typeof b === "string"
+      ? { id: b, title: blockTitle(app, screen, b), inner: [] }
+      : {
+          id: b.id,
+          title: blockTitle(app, screen, b.id),
+          inner: blockNodes(app, screen, b.blocks),
+        },
+  );
 }
 
 export interface MenuItem {
@@ -76,6 +105,7 @@ export function buildMap(app: AppId): AppMap {
       rights: screen.menu ? rights(app, screen) : null,
       links: screen.links.filter((to) => to !== key),
       incoming: entries.filter(([k, s]) => k !== key && s.links.includes(key)).map(([k]) => k),
+      blocks: blockNodes(app, key, screen.blocks ?? []),
       children: [],
     });
   }

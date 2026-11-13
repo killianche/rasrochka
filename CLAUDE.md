@@ -40,7 +40,7 @@ PostgreSQL 17). Сейчас стадия — **фаза 1 «веб-первый
 - Клиент API не пишется руками — генерируется из OpenAPI (Hey API).
 - Правки — в одном месте (D-073): тексты — только `packages/texts`, права,
   статусы и лимиты — только `packages/rules`, цвета и размеры — токены;
-  окна, вкладки, меню, адреса и переходы — карта окон
+  окна, вкладки, меню, адреса, переходы и порядок блоков главных окон (`blocks`) — карта окон
   `packages/rules/src/screens` (D-115; ссылки — `clientHref`/`businessHref`/
   `webPath`, после правки — `pnpm --filter @rasrochka/site-map generate` →
   [`docs/site-map.md`](docs/site-map.md) и `/karta/`);

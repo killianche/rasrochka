@@ -14,7 +14,7 @@ import {
   type Outbox,
   type OutboxEntry,
 } from "@rasrochka/offline";
-import { businessToday, daysBetween } from "@rasrochka/rules";
+import { BUSINESS_SCREENS, blockIds, businessToday, daysBetween } from "@rasrochka/rules";
 import { formatDateNear, t } from "@rasrochka/texts";
 import { ThemeProvider } from "@rasrochka/ui-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -477,5 +477,40 @@ describe("Договор у прилавка: всё на экране «При�
     } finally {
       Object.assign(contractCard.client, { whatsapp: null });
     }
+  });
+});
+
+describe("«Сегодня»: блоки по реестру окон (D-115, фаза 2)", () => {
+  const T = t.today;
+  it("код блоков — ровно блоки окна в реестре", async () => {
+    const { TODAY_BLOCKS } = await import("../app/(tabs)/index");
+    expect(Object.keys(TODAY_BLOCKS).sort()).toEqual(
+      blockIds(BUSINESS_SCREENS.today.blocks).sort(),
+    );
+  });
+
+  it("порядок на экране: итог дня, «С кого начинать», «Ждём сегодня»; пусто — под итогом", async () => {
+    const markers = (text: string, list: string[]) => list.map((m) => text.indexOf(m));
+    const sorted = (at: number[]) => [...at].sort((a, b) => a - b);
+    await useBox([]);
+    const full = renderScreen(
+      <TodayScreen />,
+      today({ dueToday: [row({ contractId: "c2", overdueKop: 0, overdueDays: 0 })] }),
+    );
+    await screen.findByText(T.queue.title);
+    // Тот же порядок, что был до списка блоков в реестре (снято до переделки).
+    const at = markers(full.container.textContent ?? "", [T.hero.label, T.queue.title, T.dueToday]);
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect(sorted(at)).toEqual(at);
+    full.unmount();
+
+    const empty = renderScreen(<TodayScreen />, today({ overdue: [] }));
+    await screen.findByText(t.business.today.emptyTitle);
+    const none = markers(empty.container.textContent ?? "", [
+      T.hero.label,
+      t.business.today.emptyTitle,
+    ]);
+    expect(none.every((i) => i >= 0)).toBe(true);
+    expect(sorted(none)).toEqual(none);
   });
 });

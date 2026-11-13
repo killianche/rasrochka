@@ -7,14 +7,24 @@
 // сегодня» списком (если ждём больше одного), «Придёт» графиком и «Касса».
 // Плитки — board.tsx. ПК: 6 / 3 / 3 сверху, очередь 8 / правая колонка 4.
 // «Сообщили об оплате» и «Просят отсрочку» убраны (D-097).
+// Блоки и их порядок — реестр окон (packages/rules/src/screens/web.ts,
+// today.blocks): переставить блок — одна строка там; код блоков — TODAY_BLOCKS.
 import { formatRub } from "@rasrochka/core";
-import { LISTS, webPath } from "@rasrochka/rules";
+import {
+  type BlockIdOf,
+  type BlockImpls,
+  LISTS,
+  renderBlocks,
+  WEB_SCREENS,
+  webPath,
+} from "@rasrochka/rules";
 import { formatDayMonth, formatPhoneE164, t } from "@rasrochka/texts";
-import { useQuery } from "@tanstack/react-query";
+import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { Fragment, type ReactNode, useState } from "react";
 import { useCan } from "@/access/can";
 import {
+  type Collections,
   collectionsQueryOptions,
   type Today,
   type TodayRow,
@@ -107,103 +117,171 @@ export function TodayPage() {
       ) : (
         // data-wide — на компьютере шире обычной колонки (как мастер договора).
         <div data-wide className="flex flex-col gap-xl">
-          {firstSteps ? <FirstSteps setup={data.setup} /> : null}
-          {!firstSteps && hasGlance(data) ? (
-            <section
-              aria-label={t.visual.today.title}
-              className="grid grid-cols-2 gap-md lg:grid-cols-12 lg:gap-lg"
-            >
-              <ReceivedTile data={data} className="rise col-span-2 lg:col-span-6" />
-              <DebtTile
-                data={data}
-                aging={collections.data?.aging}
-                className="rise [--rise-step:1] lg:col-span-3"
-              />
-              <WaitTile
-                data={data}
-                onAccept={accept}
-                className="rise [--rise-step:2] lg:col-span-3"
-              />
-            </section>
-          ) : null}
-          {!firstSteps &&
-          !hasGlance(data) &&
-          data.overdue.length + data.dueToday.length + data.disputes.length + data.checks.length ===
-            0 ? (
-            <StateCard
-              icon={CalendarCheck}
-              art="calendar"
-              title={T.emptyTitle}
-              action={
-                <Link
-                  to={webPath("contracts") as string}
-                  className={buttonVariants({ variant: "soft" })}
-                >
-                  {T.toContracts}
-                </Link>
-              }
-            >
-              <p>{T.emptyText}</p>
-            </StateCard>
-          ) : null}
-          {/* Деньги могли прийти дважды (D-092) — выше очереди. */}
-          <ChecksBlock checks={data.checks} />
-          {data.disputes.length > 0 ? (
-            <Block title={T.disputes} count={data.disputes.length} limit={LISTS.previewRows}>
-              {data.disputes.map((d, i) => (
-                <DisputeRow key={d.contractId} dispute={d} step={i} />
-              ))}
-            </Block>
-          ) : null}
-          <div className="grid grid-cols-2 gap-md lg:grid-cols-12 lg:items-start lg:gap-lg">
-            {data.overdue.length > 0 ? (
-              <QueueTile
-                rows={data.overdue}
-                canRemind={canRemind}
-                onAccept={accept}
-                className="col-span-2 lg:col-span-8 lg:row-span-3"
-              />
-            ) : null}
-            {/* Один, кого ждём, — в плитке «Ждём» с кнопкой; несколько — списком. */}
-            {data.dueToday.length > 1 ? (
-              <div className="col-span-2 lg:col-span-4">
-                <Block
-                  title={T.dueToday}
-                  count={data.dueToday.length}
-                  live
-                  limit={LISTS.previewRows}
-                >
-                  {data.dueToday.map((r, i) => (
-                    <DueRow
-                      key={r.contractId}
-                      row={r}
-                      step={i}
-                      today={data.date}
-                      onAccept={accept ? () => accept(r) : null}
-                    />
-                  ))}
-                </Block>
-              </div>
-            ) : null}
-            {canForecast ? (
-              <ForecastTile
-                data={collections.data}
-                failed={collections.isError}
-                onRetry={() => void collections.refetch()}
-                className="lg:col-span-4"
-              />
-            ) : null}
-            <CashTile
-              total={data.total}
-              className={cn(canForecast ? "col-span-1" : "col-span-2", "lg:col-span-4")}
-            />
-          </div>
+          {renderBlocks(
+            WEB_SCREENS.today.blocks,
+            TODAY_BLOCKS,
+            { data, collections, accept, firstSteps, canForecast, canRemind },
+            (id, node: ReactNode) => (
+              <Fragment key={id}>{node}</Fragment>
+            ),
+          )}
         </div>
       )}
       {accepting ? <AcceptDialog target={accepting} onClose={() => setAccepting(null)} /> : null}
     </Page>
   );
 }
+
+type TodayBlock = BlockIdOf<typeof WEB_SCREENS.today>;
+
+/** Что нужно блокам «Сегодня»: ответ дня, прогноз, приём и права. */
+interface TodayContext {
+  data: Today;
+  collections: UseQueryResult<Collections>;
+  /** «Принять» по строке; null — нет права приёма. */
+  accept: ((r: TodayRow) => void) | null;
+  firstSteps: boolean;
+  canForecast: boolean;
+  canRemind: boolean;
+}
+
+/** Ступенька появления плитки: классы — литералами, чтобы их видел Tailwind. */
+const RISE = ["rise", "rise [--rise-step:1]", "rise [--rise-step:2]", "rise [--rise-step:3]"];
+const rise = (step: number) => RISE[Math.min(step, RISE.length - 1)];
+
+/**
+ * Блоки «Сегодня» — порядок и наличие в реестре окон (packages/rules/src/
+ * screens/web.ts, today.blocks); группы glance и board — сетки плиток.
+ */
+export const TODAY_BLOCKS: BlockImpls<TodayBlock, TodayContext, ReactNode> = {
+  "first-steps": {
+    render: ({ data, firstSteps }) => (firstSteps ? <FirstSteps setup={data.setup} /> : null),
+  },
+  glance: {
+    render: ({ data, firstSteps }, { inner }) =>
+      !firstSteps && hasGlance(data) ? (
+        <section
+          aria-label={t.visual.today.title}
+          className="grid grid-cols-2 gap-md lg:grid-cols-12 lg:gap-lg"
+        >
+          {inner}
+        </section>
+      ) : null,
+  },
+  received: {
+    rises: true,
+    render: ({ data }, { step }) => (
+      <ReceivedTile data={data} className={cn(rise(step), "col-span-2 lg:col-span-6")} />
+    ),
+  },
+  debt: {
+    rises: true,
+    render: ({ data, collections }, { step }) => (
+      <DebtTile
+        data={data}
+        aging={collections.data?.aging}
+        className={cn(rise(step), "lg:col-span-3")}
+      />
+    ),
+  },
+  wait: {
+    rises: true,
+    render: ({ data, accept }, { step }) => (
+      <WaitTile data={data} onAccept={accept} className={cn(rise(step), "lg:col-span-3")} />
+    ),
+  },
+  empty: {
+    render: ({ data, firstSteps }) =>
+      !firstSteps &&
+      !hasGlance(data) &&
+      data.overdue.length + data.dueToday.length + data.disputes.length + data.checks.length ===
+        0 ? (
+        <StateCard
+          icon={CalendarCheck}
+          art="calendar"
+          title={T.emptyTitle}
+          action={
+            <Link
+              to={webPath("contracts") as string}
+              className={buttonVariants({ variant: "soft" })}
+            >
+              {T.toContracts}
+            </Link>
+          }
+        >
+          <p>{T.emptyText}</p>
+        </StateCard>
+      ) : null,
+  },
+  // Деньги могли прийти дважды (D-092) — выше очереди.
+  checks: { render: ({ data }) => <ChecksBlock checks={data.checks} /> },
+  disputes: {
+    render: ({ data }) =>
+      data.disputes.length > 0 ? (
+        <Block title={T.disputes} count={data.disputes.length} limit={LISTS.previewRows}>
+          {data.disputes.map((d, i) => (
+            <DisputeRow key={d.contractId} dispute={d} step={i} />
+          ))}
+        </Block>
+      ) : null,
+  },
+  board: {
+    render: (_ctx, { inner }) => (
+      <div className="grid grid-cols-2 gap-md lg:grid-cols-12 lg:items-start lg:gap-lg">
+        {inner}
+      </div>
+    ),
+  },
+  queue: {
+    render: ({ data, canRemind, accept }) =>
+      data.overdue.length > 0 ? (
+        <QueueTile
+          rows={data.overdue}
+          canRemind={canRemind}
+          onAccept={accept}
+          className="col-span-2 lg:col-span-8 lg:row-span-3"
+        />
+      ) : null,
+  },
+  // Один, кого ждём, — в плитке «Ждём» с кнопкой; несколько — списком.
+  "due-today": {
+    render: ({ data, accept }) =>
+      data.dueToday.length > 1 ? (
+        <div className="col-span-2 lg:col-span-4">
+          <Block title={T.dueToday} count={data.dueToday.length} live limit={LISTS.previewRows}>
+            {data.dueToday.map((r, i) => (
+              <DueRow
+                key={r.contractId}
+                row={r}
+                step={i}
+                today={data.date}
+                onAccept={accept ? () => accept(r) : null}
+              />
+            ))}
+          </Block>
+        </div>
+      ) : null,
+  },
+  forecast: {
+    render: ({ collections, canForecast }) =>
+      canForecast ? (
+        <ForecastTile
+          data={collections.data}
+          failed={collections.isError}
+          onRetry={() => void collections.refetch()}
+          className="lg:col-span-4"
+        />
+      ) : null,
+  },
+  cash: {
+    render: ({ data, canForecast }) => (
+      <CashTile
+        total={data.total}
+        className={cn(canForecast ? "col-span-1" : "col-span-2", "lg:col-span-4")}
+      />
+    ),
+  },
+};
 
 /** «Клиент не подтвердил» (D-081): кто, почему, договор; позвонить — первым делом. */
 function DisputeRow({ dispute, step }: { dispute: Today["disputes"][number]; step: number }) {
