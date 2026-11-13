@@ -14175,6 +14175,7 @@ export type GetClientHistorySummaryResponses = {
         fresh: number;
         overdueNow: boolean;
         seriousLate: boolean;
+        ratingTier: 'new' | 'excellent' | 'good' | 'fair' | 'weak' | 'risky';
         watermark: {
             store: string;
             staff: string;
@@ -14482,6 +14483,58 @@ export type DenyMyLookupResponses = {
 };
 
 export type DenyMyLookupResponse = DenyMyLookupResponses[keyof DenyMyLookupResponses];
+
+export type GetMyTrustData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/trust';
+};
+
+export type GetMyTrustErrors = {
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetMyTrustError = GetMyTrustErrors[keyof GetMyTrustErrors];
+
+export type GetMyTrustResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        tier: 'new' | 'excellent' | 'good' | 'fair' | 'weak' | 'risky';
+        score: number | null;
+        reasons: Array<string>;
+        formulaVersion: number;
+        computedAt: string;
+        history: Array<{
+            at: string;
+            tier: 'new' | 'excellent' | 'good' | 'fair' | 'weak' | 'risky';
+            score: number | null;
+        }>;
+    };
+};
+
+export type GetMyTrustResponse = GetMyTrustResponses[keyof GetMyTrustResponses];
 
 export type GetReportsData = {
     body?: never;

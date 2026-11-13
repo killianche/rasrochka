@@ -181,6 +181,8 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "GET /v1/me/lookups": { guard: "client" },
   "POST /v1/me/lookups/{id}/approve": { guard: "client", params: { id: "lookupA" } },
   "POST /v1/me/lookups/{id}/deny": { guard: "client", params: { id: "lookupA" } },
+  // Рейтинг (0062, D-117): только свой.
+  "GET /v1/me/trust": { guard: "client" },
   "GET /v1/me/contracts/{id}": { guard: "client", params: { id: "contractA" } },
   "GET /v1/me/contracts/{id}/documents/{docId}": {
     guard: "client",

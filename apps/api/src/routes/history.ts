@@ -17,7 +17,7 @@ import {
   myLookupAnswerSchema,
   myLookupsSchema,
 } from "@rasrochka/contracts";
-import { OTP } from "@rasrochka/rules";
+import { OTP, type RatingTierId } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
@@ -243,6 +243,7 @@ export const historyRoutes: FastifyPluginAsyncZod<{
               fresh: Number(r.fresh),
               overdueNow: Boolean(r.overdueNow),
               seriousLate: Boolean(r.seriousLate),
+              ratingTier: String(r.ratingTier) as RatingTierId,
               watermark: {
                 store: String(w.store ?? ""),
                 staff: String(w.staff ?? ""),

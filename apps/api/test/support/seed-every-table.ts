@@ -74,7 +74,8 @@ export async function seedEveryTable(admin: pg.Pool): Promise<void> {
      select set_config('app.hardship_fn', '', false);
      insert into charity_ledger (org_id, kind, amount) values ('${orgA}', 'received', 50000);
      insert into delinquency_disputes (contract_id, opened_by_user_id, reason) values ('${contractA}', '${clientUser}', 'Синтетика');
-     insert into person_scores (person_id, tier, formula_version) values ('${clientPerson}', 'new', 2);
+     insert into person_scores (person_id, tier, formula_version) values ('${clientPerson}', 'new', 3);
+     insert into person_score_history (person_id, tier, formula_version, cause) values ('${clientPerson}', 'new', 3, 'seed');
      insert into reviews (id, contract_id, direction, org_id, person_id, author_user_id, stars)
        values ('${review}', '${contractA}', 'person_to_org', '${orgA}', '${clientPerson}', '${clientUser}', 5);
      insert into review_disputes (review_id, opened_by_user_id, reason) values ('${review}', '${ownerA}', 'Синтетика');

@@ -435,6 +435,13 @@
       "when": 1794583305915,
       "tag": "0061_history_consent",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1794586905915,
+      "tag": "0062_rating",
+      "breakpoints": true
     }
   ]
 }

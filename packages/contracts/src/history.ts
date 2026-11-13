@@ -4,6 +4,7 @@
 import { HISTORY_METHODS, HISTORY_STATUSES } from "@rasrochka/rules";
 import { z } from "zod";
 import { contractConfirmStartSchema } from "./contracts";
+import { ratingTierSchema } from "./rating";
 
 export const historyStateSchema = z.object({
   /** none — запросов не было; expired — не ответил в срок или согласие кончилось. */
@@ -56,6 +57,8 @@ export const historySummarySchema = z.object({
   overdueNow: z.boolean(),
   /** Было опоздание больше HISTORY.seriousLateDays дней за HISTORY.windowMonths. */
   seriousLate: z.boolean(),
+  /** Уровень рейтинга (E2.2, D-117) — без баллов и причин. */
+  ratingTier: ratingTierSchema,
   /** «Запросил: магазин, сотрудник, время» (D-047). */
   watermark: z.object({ store: z.string(), staff: z.string(), at: z.iso.datetime() }),
   viewUntil: z.iso.datetime(),
