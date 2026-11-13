@@ -84,7 +84,7 @@ async function facts(personId: string) {
 /** Первая строка графика просрочена на `days` дней (после срока), без оплаты. */
 const overdueFirst = (id: string, days: number) =>
   raw(
-    `update installments set due_date = current_date - $2::int where contract_id = $1 and seq = 1`,
+    `update installments set due_date = public.app_business_today() - $2::int where contract_id = $1 and seq = 1`,
     [id, days],
   );
 
@@ -209,6 +209,33 @@ describe("факты рейтинга (версия 3)", () => {
     expect(await facts(personId)).toMatchObject({ matured: [{ late: 17 }], activeOverdueDays: 17 });
   });
 
+  it("порог — по договору: мелкие опоздания вместе от 500 ₽ — опоздания; прощённая строка не входит", async () => {
+    const { id, personId } = await flow.activeContract();
+    const half = Math.ceil(HISTORY.minOverdueKop / 2);
+    await raw(
+      `update installments set due_date = public.app_business_today() - (60 - seq * 20),
+                               paid_amount = amount - $2
+        where contract_id = $1 and seq in (1, 2)`,
+      [id, half],
+    );
+    // Два долга по половине порога: вместе — порог, оба опоздания и текущая просрочка.
+    const f = await facts(personId);
+    expect(f.matured).toEqual([
+      { late: 37, old: false },
+      { late: 17, old: false },
+    ]);
+    expect(f.activeOverdueDays).toBe(37);
+    // Строка 1 прощена целиком — её нет; строка 2 одна ниже порога — не опоздание.
+    await raw(
+      `update installments set paid_amount = 0, waived_amount = amount where contract_id = $1 and seq = 1`,
+      [id],
+    );
+    expect(await facts(personId)).toMatchObject({
+      matured: [{ late: 0, old: false }],
+      activeOverdueDays: 0,
+    });
+  });
+
   it("в льготные дни — не опоздание", async () => {
     const { id, personId } = await flow.activeContract();
     await overdueFirst(id, 2);
@@ -277,6 +304,8 @@ describe("пересчёт и история", () => {
     // Просрочки больше нет: потолок снят, остаётся само опоздание.
     expect(after.reasons.map((r) => r.code)).not.toContain("overdueNow");
     expect(after.score).toBeGreaterThan(before.score ?? 0);
+    // Оплачено позже срока — строка закрыта с опозданием по дню платежа.
+    expect((await facts(personId)).matured).toEqual([{ late: 17, old: false }]);
     const h2 = await historyOf(personId);
     expect(h2).toHaveLength(h1.length + 1);
     expect(h2.at(-1)).toMatchObject({ cause: "event", score: after.score });
@@ -290,6 +319,26 @@ describe("пересчёт и история", () => {
     await t.adminPool.query(`select public.app_overdue_nightly()`);
     expect(await stored(personId)).toMatchObject({ formula_version: RATING.formulaVersion });
     expect((await historyOf(personId)).at(-1)).toMatchObject({ cause: "nightly" });
+  });
+});
+
+describe("ночной пересчёт и замки", () => {
+  it("ночь не копит замки до конца транзакции: после каждого человека — отпущен", async () => {
+    await flow.activeContract();
+    await flow.activeContract();
+    const c = await t.adminPool.connect();
+    try {
+      await c.query("begin");
+      await c.query("delete from app_clock");
+      await c.query("select public.app_overdue_nightly()");
+      const { rows } = await c.query<{ n: number }>(
+        `select count(*)::int as n from pg_locks where locktype = 'advisory' and pid = pg_backend_pid()`,
+      );
+      expect(rows[0]?.n).toBe(0);
+    } finally {
+      await c.query("rollback");
+      c.release();
+    }
   });
 });
 

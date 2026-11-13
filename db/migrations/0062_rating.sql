@@ -5,8 +5,9 @@
 --     активные и закрытые за history.windowMonths (как сводка 0061), без
 --     возвратов и списаний; только действующие строки графика (заменённые
 --     отсрочкой не входят — D-040); опоздание — после льготных дней и только
---     если позже срока пришло или не пришло не меньше history.minOverdueKop
---     (порог существенности D-047 — версия 3); строки старше rating.oldMonths
+--     если по договору позже срока пришло или не пришло не меньше
+--     history.minOverdueKop (порог существенности D-047 — версия 3; целиком
+--     прощённые строки не входят); строки старше rating.oldMonths
 --     — «старые»; «злостная», «не вернул долг» и отзывы — 0 до E2.3.
 --   * Счёт — app_rating_score: формула v2 (05 §4.2) тем же порядком действий,
 --     что packages/core (rating/score.ts), в double precision; округление
@@ -223,9 +224,15 @@ as $$
      where i.due_date >= params.today - pg_catalog.make_interval(months => params.win)
        and ((i.paid_amount + i.waived_amount >= i.amount and i.due_date <= params.today)
             or i.due_date + ct.grace < params.today)
+       -- Целиком прощённая строка — ни минус, ни плюс (ревью E2.2, п. 3).
+       and not (i.paid_amount = 0 and i.waived_amount >= i.amount)
   ),
+  -- Порог — по договору, как «серьёзное опоздание» сводки 0061: мелкие
+  -- опоздания одного договора вместе от порога — уже опоздания (ревью E2.2, п. 2).
   rated as (
-    select inst.*, case when inst.late_kop >= params.min_kop then greatest(inst.late_raw, 0) else 0 end as late
+    select inst.*,
+           case when sum(inst.late_kop) over (partition by inst.contract_id) >= params.min_kop
+                then greatest(inst.late_raw, 0) else 0 end as late
       from inst, params
   ),
   -- Текущая просрочка — по договору, у которого долг после льготных дней от порога.
@@ -272,8 +279,12 @@ begin
     delete from public.person_scores where person_id = p_person;
     return null;
   end if;
-  -- Платёж и ночной пересчёт одного человека — по очереди.
-  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('rating:' || p_person::text, 0));
+  -- Платёж и ночной пересчёт одного человека — по очереди. Ночь держит замок
+  -- на сессию и отпускает после каждого человека (app_rating_nightly): замки
+  -- до конца одной большой транзакции исчерпали бы общую таблицу блокировок.
+  if pg_catalog.current_setting('app.rating_nightly', true) is distinct from 'on' then
+    perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('rating:' || p_person::text, 0));
+  end if;
   v_facts := public.app_rating_facts(p_person);
   r := public.app_rating_score(v_facts);
   select * into o from public.person_scores where person_id = p_person;
@@ -354,12 +365,19 @@ begin
     select s.person_id from public.person_scores s
     order by 1
   loop
+    perform pg_catalog.pg_advisory_lock(pg_catalog.hashtextextended('rating:' || v_id::text, 0));
     begin
       perform public.app_rating_recompute(v_id, 'nightly');
       v_n := v_n + 1;
-    exception when others then
-      raise warning 'app_rating_nightly: человек %: %', v_id, sqlerrm;
+    exception
+      when query_canceled then
+        -- Замок на сессию не уходит с откатом: отпустить и прервать ночь.
+        perform pg_catalog.pg_advisory_unlock(pg_catalog.hashtextextended('rating:' || v_id::text, 0));
+        raise;
+      when others then
+        raise warning 'app_rating_nightly: человек %: %', v_id, sqlerrm;
     end;
+    perform pg_catalog.pg_advisory_unlock(pg_catalog.hashtextextended('rating:' || v_id::text, 0));
   end loop;
   delete from public.person_score_history
    where created_at < pg_catalog.now()
