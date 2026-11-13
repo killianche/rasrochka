@@ -667,6 +667,12 @@ interface Product {
   id: string;
   title: string;
   priceKop: number;
+  sku: string | null;
+  barcode: string | null;
+  description: string | null;
+  stockStatus: string;
+  status: string;
+  installmentEnabled: boolean;
 }
 
 async function createTariffs(token: string, tariffs: Record<string, TariffInput>) {
@@ -743,7 +749,30 @@ async function seedStore(store: Store, db: pg.Client) {
   const byTitle = new Map<string, string>();
   if (store.viaExcel) {
     await importExcel(token, store.items);
-    for (const p of await listProducts(token)) byTitle.set(p.title, p.id);
+    for (const p of await listProducts(token)) {
+      byTitle.set(p.title, p.id);
+      // Excel не несёт характеристик — дописываем их, иначе фильтры витрины (D-114) пустые.
+      const attributes = attributesOf(p.title);
+      if (attributes.length === 0) continue;
+      const { id, title, priceKop, sku, barcode, description, stockStatus, status } = p;
+      const { installmentEnabled } = p;
+      await call(
+        "PUT",
+        `/org/products/${id}`,
+        {
+          title,
+          priceKop,
+          sku,
+          barcode,
+          description,
+          stockStatus,
+          status,
+          installmentEnabled,
+          attributes,
+        },
+        token,
+      );
+    }
   } else {
     for (const item of store.items) {
       const created = await call<Product>(
