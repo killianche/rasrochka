@@ -48,6 +48,16 @@ const sdk = vi.hoisted(() => ({
   ),
   approveMyLookup: vi.fn(),
   denyMyLookup: vi.fn(),
+  getMyTrust: vi.fn(),
+  getMe: vi.fn(() =>
+    Promise.resolve({
+      data: { user: { phone: "+79280000000" } },
+      response: new Response("{}", { status: 200 }),
+    }),
+  ),
+  listMyMarks: vi.fn(() =>
+    Promise.resolve({ data: { items: [] }, response: new Response("{}", { status: 200 }) }),
+  ),
 }));
 vi.mock("@/api/session", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -923,5 +933,56 @@ describe("запрос истории (E2.1, D-116)", () => {
     expect((await screen.findAllByText("Электроника Назрань")).length).toBe(2);
     expect(screen.getByText(new RegExp(t.history.buyer.event.view))).toBeTruthy();
     expect(screen.getByText(new RegExp(t.history.buyer.event.approved))).toBeTruthy();
+  });
+});
+
+describe("мой рейтинг (E2.2, D-117)", () => {
+  const TRUST = {
+    tier: "good" as const,
+    score: 78,
+    reasons: ["Вовремя 19 из 20 платежей", "Закрыто рассрочек: 2"],
+    formulaVersion: 3,
+    computedAt: "2026-11-13T07:00:00.000Z",
+    history: [
+      { at: "2026-11-13T07:00:00.000Z", tier: "good" as const, score: 78 },
+      { at: "2026-08-02T07:00:00.000Z", tier: "fair" as const, score: 64 },
+    ],
+  };
+
+  it("в «Профиле» — строка с уровнем, ведёт в «Мой рейтинг»", async () => {
+    const { default: Profile } = await import("../app/(tabs)/profile");
+    sdk.getMyTrust.mockReturnValue(ok(TRUST));
+    renderScreen(<Profile />);
+    const row = await screen.findByText(t.rating.buyer.row(t.rating.tiers.good));
+    fireEvent.click(row);
+    expect(router.push).toHaveBeenCalledWith("/trust");
+  });
+
+  it("окно: уровень, баллы, причины, как менялся; что видят магазины", async () => {
+    const { default: Trust } = await import("../app/trust");
+    sdk.getMyTrust.mockReturnValue(ok(TRUST));
+    renderScreen(<Trust />);
+    expect(await screen.findAllByText(t.rating.tiers.good)).toHaveLength(2);
+    expect(screen.getByText(t.rating.buyer.score(78))).toBeTruthy();
+    expect(screen.getByText("Вовремя 19 из 20 платежей")).toBeTruthy();
+    expect(screen.getByText(t.rating.tiers.fair)).toBeTruthy();
+    expect(screen.getByText(t.rating.buyer.storesLead)).toBeTruthy();
+  });
+
+  it("новый клиент — без баллов, «это не минус»", async () => {
+    const { default: Trust } = await import("../app/trust");
+    sdk.getMyTrust.mockReturnValue(
+      ok({
+        ...TRUST,
+        tier: "new",
+        score: null,
+        reasons: ["Пока нет истории на платформе"],
+        history: [],
+      }),
+    );
+    renderScreen(<Trust />);
+    expect(await screen.findByText(t.rating.buyer.newLead)).toBeTruthy();
+    expect(screen.queryByText(/из 100/)).toBeNull();
+    expect(screen.getByText(t.rating.buyer.historyEmpty)).toBeTruthy();
   });
 });

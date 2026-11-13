@@ -17,6 +17,7 @@ import {
   type GetCatalogStoreResponse,
   type GetIdentityResponse,
   type GetMyContractResponse,
+  type GetMyTrustResponse,
   getAccountDeletion,
   getCatalogFacets,
   getCatalogProduct,
@@ -26,6 +27,7 @@ import {
   getMyContract,
   getMyContractDocumentLink,
   getMyLegal,
+  getMyTrust,
   isQuickRetryable,
   issueMyPayoffCertificate,
   type ListCatalogCategoriesResponse,
@@ -66,6 +68,7 @@ export const keys = {
   payments: ["me", "payments"] as const,
   marks: ["me", "marks"] as const,
   lookups: ["me", "lookups"] as const,
+  trust: ["me", "trust"] as const,
 };
 
 export const identityQuery = () =>
@@ -94,6 +97,15 @@ export const lookupsQuery = () =>
   });
 
 export type MyLookups = ListMyLookupsResponse;
+
+/** «Мой рейтинг» на платформе (E2.2, D-117). */
+export const trustQuery = () =>
+  queryOptions({
+    queryKey: keys.trust,
+    queryFn: ({ signal }) => unwrap(getMyTrust({ signal, throwOnError: false })),
+  });
+
+export type MyTrust = GetMyTrustResponse;
 
 /** «Разрешить» / «Отказать» на запрос истории. */
 export const answerLookup = (id: string, allow: boolean) =>

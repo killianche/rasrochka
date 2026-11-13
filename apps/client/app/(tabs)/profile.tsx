@@ -1,6 +1,7 @@
 // «Профиль» (фаза 1 — минимум, план E1.6): номер, «Мои заявки» (D-105), тема, поддержка, правила на
 // сайте (1.21), выход, «Удалить аккаунт» (1.22, D-089) — тихой строкой внизу.
-// Рейтинг, «Я поручитель», уведомления — следующие эпики (08 §1.2).
+// «Мой рейтинг» (E2.2, D-117) — строкой с уровнем; «Я поручитель», уведомления —
+// следующие эпики (08 §1.2).
 // Вид (редизайн 10.11.2026, §5.3): номер — строкой с иконкой; «Как вы платите»
 // — буква в круге тона и слово метки по каждому магазину, пояснение — в
 // «Подробнее»; поддержка и правила — строками с иконками-плитками.
@@ -28,12 +29,13 @@ import {
   type ThemeMode,
   useTheme,
 } from "@rasrochka/ui-native";
+import { ratingTierView } from "@rasrochka/views";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, View } from "react-native";
 import { prefs } from "@/api/persist";
-import { lookupsQuery, marksQuery } from "@/api/queries";
+import { lookupsQuery, marksQuery, trustQuery } from "@/api/queries";
 import { signOut, siteUrl } from "@/api/session";
 import { useFavorites } from "@/catalog/favorites";
 
@@ -59,6 +61,8 @@ export default function ProfileScreen() {
   // «Кто смотрел мою историю» (E2.1) — только подтверждённой сессии; нет — строки нет.
   const lookups = useQuery({ ...lookupsQuery(), retry: false });
   const views = lookups.data?.log.filter((e) => e.kind === "view").length ?? 0;
+  // «Мой рейтинг» (E2.2) — только подтверждённой сессии; нет — строки нет.
+  const trust = useQuery({ ...trustQuery(), retry: false });
   return (
     <Screen testID="profile">
       <ScreenHeader title={P.title} />
@@ -81,6 +85,17 @@ export default function ProfileScreen() {
             accessibilityLabel={F.title}
             onPress={() => router.push(clientHref("favorites"))}
           />
+          {trust.data ? (
+            <ListRow
+              separator
+              title={t.rating.buyer.row(ratingTierView(trust.data.tier).label)}
+              leading={<IconTile icon={icons.BadgeCheck} />}
+              leadingWidth={size.avatar}
+              trailing={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
+              accessibilityLabel={t.rating.buyer.title}
+              onPress={() => router.push(clientHref("trust"))}
+            />
+          ) : null}
           {lookups.data ? (
             <ListRow
               separator
