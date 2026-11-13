@@ -18,4 +18,12 @@ export {
   type StoreContractRowInput,
   storeContractRow,
 } from "./contract-row";
+export {
+  HISTORY_FACT_LABELS,
+  type HistoryFact,
+  type HistoryFactTone,
+  type HistorySummaryInput,
+  type HistorySummaryView,
+  historySummaryView,
+} from "./history";
 export { type PaymentInput, type PaymentView, paymentView } from "./payment";

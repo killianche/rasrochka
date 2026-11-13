@@ -100,7 +100,9 @@ function RowLink({
 
 function Decisions({ data }: { data: AdminOverview }) {
   const disputes = useShowMore(data.disputes);
-  const nothing = data.orgs.pending === 0 && data.disputes.length === 0;
+  // Запросы истории (E2.1, D-116): старые ответы без поля — пустой список.
+  const alerts = data.historyAlerts ?? [];
+  const nothing = data.orgs.pending === 0 && data.disputes.length === 0 && alerts.length === 0;
   return (
     <Section title={O.decisions}>
       {nothing ? (
@@ -172,6 +174,30 @@ function Decisions({ data }: { data: AdminOverview }) {
               ) : null}
             </li>
           ) : null}
+        </ul>
+      ) : null}
+      {alerts.length > 0 ? (
+        <ul className="flex flex-col overflow-hidden card" aria-label={t.history.admin.title}>
+          <li className="flex flex-col gap-xs px-lg py-md">
+            <span className="text-body-strong text-danger-ink">{t.history.admin.title}</span>
+            <ul className="flex flex-col">
+              {alerts.map((a) => (
+                <li key={a.orgId}>
+                  <Link
+                    to={webPath("admin-org")}
+                    params={{ orgId: a.orgId }}
+                    className="flex min-h-touch flex-col justify-center gap-xxs py-xs text-small hover:text-brand"
+                  >
+                    <span className="text-body-strong">{a.store}</span>
+                    <span className="tabular text-mute">
+                      {t.history.admin.row(a.requests, a.noContract)}
+                      {a.limited ? ` · ${t.history.admin.limited}` : ""}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </li>
         </ul>
       ) : null}
     </Section>

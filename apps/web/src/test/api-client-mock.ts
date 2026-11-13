@@ -151,3 +151,27 @@ export const inviteStaff = vi.fn();
 export const revokeStaffInvite = vi.fn();
 export const setStaffRole = vi.fn();
 export const disableStaff = vi.fn();
+// История с согласия (E2.1): по умолчанию согласия нет — блок в карточке клиента
+// показывает «Запросить историю», не мешая остальным сценариям карточки.
+const NO_HISTORY = {
+  status: "none",
+  requestId: null,
+  method: null,
+  expiresAt: null,
+  validUntil: null,
+  byContract: false,
+  hasApp: false,
+  leftToday: 30,
+};
+const ok = (data: unknown) =>
+  Promise.resolve({ data, error: undefined, response: new Response(JSON.stringify(data)) });
+export const getClientHistoryState = vi.fn(() => ok(NO_HISTORY));
+export const getClientHistorySummary = vi.fn();
+export const requestClientHistory = vi.fn();
+export const verifyClientHistory = vi.fn();
+export const getClientHistoryStateQueryKey = (options: { path: { personId: string } }) => [
+  { _id: "getClientHistoryState", baseUrl: "http://localhost", path: options.path },
+];
+export const getClientHistorySummaryQueryKey = (options: { path: { personId: string } }) => [
+  { _id: "getClientHistorySummary", baseUrl: "http://localhost", path: options.path },
+];

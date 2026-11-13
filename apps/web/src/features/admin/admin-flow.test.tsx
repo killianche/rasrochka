@@ -357,6 +357,9 @@ describe("обзор админки (цикл 11, угол Б)", () => {
             onTime: 5,
           }),
         ],
+        historyAlerts: [
+          { orgId: SHOP_ID, store: "Мебель Магас", requests: 30, noContract: 12, limited: true },
+        ],
         disputes: [
           {
             orgId: SHOP_ID,
@@ -381,6 +384,12 @@ describe("обзор админки (цикл 11, угол Б)", () => {
       "/admin/orgs?filter=pending",
     );
     expect(within(decisions).getByText("«Это не я» · 1")).toBeInTheDocument();
+    // Запросы истории (E2.1): упёрся в лимит — ссылка на магазин.
+    expect(within(decisions).getByRole("link", { name: /Мебель Магас/ })).toHaveAttribute(
+      "href",
+      `/admin/orgs/${SHOP_ID}`,
+    );
+    expect(within(decisions).getByText(/упёрся в лимит/)).toBeInTheDocument();
     expect(
       within(decisions).getByRole("link", { name: /Электроника Назрань · А-000012/ }),
     ).toHaveAttribute("href", `/admin/orgs/${SHOP_ID}`);

@@ -54,6 +54,7 @@ import { ContractRow } from "@/features/contracts/contract-row";
 import { isMobileNational, parsePhoneInput, toE164 } from "@/lib/phone";
 import { ClientDocumentsBlock } from "./client-documents";
 import { fullName } from "./client-form";
+import { ClientHistoryBlock } from "./client-history";
 import { MarkBlock, StopMenu, StopPlate } from "./client-stop";
 
 /** Адреса разделов — из списка SECTIONS, у них тип string (как в «Товарах»). */
@@ -177,6 +178,9 @@ export function ClientCardPage({ id }: { id: string }) {
       )}
 
       <MarkBlock mark={c.mark} history={<HistoryDots items={c.history} />} />
+
+      {/* История на платформе с согласия клиента (E2.1, D-116). */}
+      <ClientHistoryBlock personId={c.id} />
 
       <ClientContracts personId={c.id} today={businessToday()} />
 

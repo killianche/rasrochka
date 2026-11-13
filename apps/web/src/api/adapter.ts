@@ -59,6 +59,8 @@ import {
   type ForgiveContractDebtResponse,
   forgiveContractDebt,
   type GetCashDayResponse,
+  type GetClientHistoryStateResponse,
+  type GetClientHistorySummaryResponse,
   type GetClientResponse,
   type GetCollectionsResponse,
   type GetContractResponse,
@@ -71,6 +73,10 @@ import {
   type GetTodayResponse,
   getCashDay,
   getClient,
+  getClientHistoryState,
+  getClientHistoryStateQueryKey,
+  getClientHistorySummary,
+  getClientHistorySummaryQueryKey,
   getClientQueryKey,
   getCollections,
   getContract,
@@ -139,12 +145,14 @@ import {
   previewContractOperation,
   productsTemplate,
   type RegisterOrgData,
+  type RequestClientHistoryResponse,
   type ReturnContractGoodsData,
   type RevealClientPassportResponse,
   type ReversePaymentData,
   refreshSession,
   registerOrg,
   removeContractGuarantor,
+  requestClientHistory,
   resolvePaymentRejection,
   resolveSimilarPayment,
   restoreProduct,
@@ -179,6 +187,7 @@ import {
   updateProduct,
   updateTariff,
   uploadImport,
+  verifyClientHistory,
   verifyContractConfirm,
   verifyOtp,
   verifySecondStep,
@@ -1003,6 +1012,59 @@ export async function linkExistingClient(
 
 export function revealPassport(id: string): Promise<PassportFull> {
   return unwrap(revealClientPassport({ path: { personId: id }, throwOnError: false }));
+}
+
+// ------------------------------------------------------------------ история с согласия (E2.1, D-116)
+
+export type HistoryState = GetClientHistoryStateResponse;
+export type HistorySummary = GetClientHistorySummaryResponse;
+export type HistoryCheck = NonNullable<RequestClientHistoryResponse["check"]>;
+
+export function historyStateQueryOptions(personId: string) {
+  return queryOptions({
+    queryKey: getClientHistoryStateQueryKey({ path: { personId } }),
+    queryFn: ({ signal }) =>
+      unwrap(getClientHistoryState({ path: { personId }, signal, throwOnError: false })),
+  });
+}
+
+/** Сводка — каждый новый просмотр записывается: без повторов на фокусе окна. */
+export function historySummaryQueryOptions(personId: string) {
+  return queryOptions({
+    queryKey: getClientHistorySummaryQueryKey({ path: { personId } }),
+    queryFn: ({ signal }) =>
+      unwrap(getClientHistorySummary({ path: { personId }, signal, throwOnError: false })),
+    staleTime: Number.POSITIVE_INFINITY,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function requestHistory(
+  personId: string,
+  method: "app" | "phone",
+): Promise<RequestClientHistoryResponse> {
+  return unwrap(
+    requestClientHistory({ path: { personId }, body: { method }, throwOnError: false }),
+  );
+}
+
+/** Звонок клиента прошёл? 202 — ещё нет. У провайдера dev — код. */
+export async function verifyHistory(
+  personId: string,
+  otpId: string,
+  code?: string,
+): Promise<HistoryState | { status: "waiting"; retryInSec: number }> {
+  const body = await unwrap(
+    verifyClientHistory({
+      path: { personId },
+      body: { otpId, ...(code === undefined ? {} : { code }) },
+      throwOnError: false,
+    }),
+  );
+  if (body.status === "waiting") {
+    return { status: "waiting", retryInSec: (body as { retryInSec: number }).retryInSec };
+  }
+  return body as HistoryState;
 }
 
 // ------------------------------------------------------------------ фото документов (E1.3б, D-049)
