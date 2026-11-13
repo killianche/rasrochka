@@ -137,6 +137,7 @@ export { default as Store } from "lucide-react-native/icons/store";
 export { default as SunMoon } from "lucide-react-native/icons/sun-moon";
 export { default as Tablet } from "lucide-react-native/icons/tablet";
 export { default as Tags } from "lucide-react-native/icons/tags";
+export { default as Trash } from "lucide-react-native/icons/trash";
 export { default as TriangleAlert } from "lucide-react-native/icons/triangle-alert";
 export { default as Tv } from "lucide-react-native/icons/tv";
 export { default as Undo2 } from "lucide-react-native/icons/undo-2";

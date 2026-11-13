@@ -1329,8 +1329,13 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   `apps/client/app/apply/[id].tsx` (заявка и «Заявка отправлена»),
   заявки — во вкладке «Рассрочки» (`?part=requests`), архив —
   `apps/client/app/requests.tsx`; карточка, «⋯», отмена с причиной, удаление
-  и тост «Вернуть» — `src/installments/requests.tsx` (D-108, D-109, D-112;
-  свайпа нет), помощники —
+  и тост «Вернуть» — `src/installments/requests.tsx` (D-108, D-109, D-112);
+  свайп влево (`SwipeRow` там же, `ReanimatedSwipeable` из
+  react-native-gesture-handler, корень жестов — `app/_layout.tsx`): у живой
+  заявки «В архив», в архиве «Вернуть» (кроме отменённой) и «Удалить» с
+  подтверждением; кнопки свайпа скрыты от диктора — у него те же действия в «⋯»;
+  ширина кнопки — `size.swipeAction`; в тестах свайп — заглушка из
+  `vitest.setup.ts` (`globalThis.swipeOpen`), помощники —
   `apps/client/src/requests.ts`, запросы — `src/api/queries.ts`
   (`myRequestsQuery`, `sendRequest`, `profileQuery`, `archiveRequest`,
   `cancelRequest`, `deleteRequest`). Тексты — `t.requests`.

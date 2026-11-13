@@ -39,7 +39,14 @@ export default function RequestsArchiveScreen() {
                   <EmptyState icon={icons.Archive} title={L.archiveEmpty} />
                 </View>
               ) : (
-                archived.map((r) => <RequestCard key={r.id} r={r} onMore={() => actions.open(r)} />)
+                archived.map((r) => (
+                  <RequestCard
+                    key={r.id}
+                    r={r}
+                    onMore={() => actions.open(r)}
+                    swipe={actions.swipe(r)}
+                  />
+                ))
               )}
               <AppText variant="small" tone="mute">
                 {L.archiveNote(PRODUCT_REQUESTS.autoArchiveDays)}

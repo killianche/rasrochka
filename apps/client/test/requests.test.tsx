@@ -363,6 +363,19 @@ describe("заявки во вкладке «Рассрочки» (D-107, D-108,
     });
   });
 
+  it("свайп влево → «В архив»: сразу, с тостом «Вернуть»", async () => {
+    sdk.listMyProductRequests.mockReturnValue(ok({ items: [request] }));
+    sdk.setMyProductRequestArchived.mockReturnValue(ok({ ...request, archived: true }));
+    globalThis.swipeOpen = true;
+    await openTab();
+    fireEvent.click(await screen.findByTestId(`swipe-${L.swipeArchive}`));
+    expect(await screen.findByText(L.archived)).toBeTruthy();
+    expect(sdk.setMyProductRequestArchived.mock.calls[0]?.[0]).toMatchObject({
+      path: { id: "r1" },
+      body: { archived: true },
+    });
+  });
+
   it("отказ сервера — его текст, а не «Проверьте связь»; ошибка отмены — в листе", async () => {
     sdk.listMyProductRequests.mockReturnValue(ok({ items: [request] }));
     sdk.setMyProductRequestArchived.mockReturnValue(
@@ -425,6 +438,33 @@ describe("архив заявок", () => {
     expect(screen.getByText(Q.remove.text)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: Q.remove.confirm }));
     await waitFor(() => expect(sdk.deleteMyProductRequest).toHaveBeenCalledTimes(1));
+  });
+
+  it("свайп в архиве: «Вернуть» — сразу, у отменённой его нет; «Удалить» — с подтверждением", async () => {
+    const { default: Archive } = await import("../app/requests");
+    sdk.listMyProductRequests.mockReturnValue(
+      ok({
+        items: [
+          { ...request, id: "r2", title: "Диван", archived: true, cancelledAt: request.createdAt },
+          { ...request, id: "r3", title: "Шкаф", archived: true },
+        ],
+      }),
+    );
+    sdk.setMyProductRequestArchived.mockReturnValue(ok({ ...request, id: "r3" }));
+    globalThis.swipeOpen = true;
+    renderScreen(<Archive />);
+    expect(await screen.findByText("Шкаф")).toBeTruthy();
+    expect(screen.getAllByTestId(`swipe-${L.swipeRestore}`)).toHaveLength(1);
+    expect(screen.getAllByTestId(`swipe-${L.swipeDelete}`)).toHaveLength(2);
+    fireEvent.click(screen.getByTestId(`swipe-${L.swipeRestore}`));
+    await waitFor(() => expect(sdk.setMyProductRequestArchived).toHaveBeenCalledTimes(1));
+    expect(sdk.setMyProductRequestArchived.mock.calls[0]?.[0]).toMatchObject({
+      path: { id: "r3" },
+      body: { archived: false },
+    });
+    fireEvent.click(screen.getAllByTestId(`swipe-${L.swipeDelete}`)[0] as HTMLElement);
+    expect(screen.getByText(Q.remove.text)).toBeTruthy();
+    expect(sdk.deleteMyProductRequest).not.toHaveBeenCalled();
   });
 
   it("пусто — «В архиве пусто» и когда заявки попадают сюда сами", async () => {
