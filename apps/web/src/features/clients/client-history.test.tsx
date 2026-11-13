@@ -53,6 +53,7 @@ const SUMMARY = {
   fresh: 1,
   overdueNow: true,
   seriousLate: false,
+  ratingTier: "good" as const,
   watermark: { store: "Мебель Магас", staff: "Магомед Цороев", at: "2026-11-13T07:42:00.000Z" },
   viewUntil: "2026-11-14T07:42:00.000Z",
   consentUntil: "2026-12-13T07:42:00.000Z",
@@ -114,6 +115,8 @@ describe("история платежей в карточке клиента", (
     expect(text).toContain(norm(formatRub(1_420_000n)));
     expect(text).toContain(norm(H.facts.closedValue(3, formatRub(18_600_000n))));
     expect(text).toContain(`${H.facts.overdue}${H.facts.yes}`);
+    // Рейтинг (E2.2): только уровень, без баллов.
+    expect(text).toContain(`${t.rating.summaryLabel}${t.rating.tiers.good}`);
     expect(text).toContain("Запросил: Мебель Магас, Магомед Цороев");
   });
 

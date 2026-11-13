@@ -3,7 +3,9 @@
 // («Магазин увидит» — те же подписи, без цифр). Названий магазинов, сумм
 // долга и телефонов в сводке нет по определению — их нет и во входе.
 import { formatRub } from "@rasrochka/core";
+import type { RatingTierId } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
+import { ratingTierView } from "./rating";
 
 const F = t.history.facts;
 
@@ -15,12 +17,14 @@ export interface HistorySummaryInput {
   fresh: number;
   overdueNow: boolean;
   seriousLate: boolean;
+  /** Уровень рейтинга (E2.2) — без баллов и причин. */
+  ratingTier: RatingTierId;
 }
 
 export type HistoryFactTone = "good" | "danger" | "warning" | "neutral";
 
 export interface HistoryFact {
-  id: "closed" | "active" | "fresh" | "overdue" | "late";
+  id: "rating" | "closed" | "active" | "fresh" | "overdue" | "late";
   label: string;
   value: string;
   tone: HistoryFactTone;
@@ -35,10 +39,15 @@ export interface HistorySummaryView {
 }
 
 const rub = (kop: number) => formatRub(BigInt(kop));
+const valueTone = (v: { label: string; tone: HistoryFactTone }) => ({
+  value: v.label,
+  tone: v.tone,
+});
 
 /** Подписи строк сводки по порядку — «Магазин увидит» у покупателя. */
 export const HISTORY_FACT_LABELS: readonly string[] = [
   F.load,
+  t.rating.summaryLabel,
   F.closed,
   F.active,
   F.fresh,
@@ -50,6 +59,7 @@ export function historySummaryView(s: HistorySummaryInput): HistorySummaryView {
   return {
     hero: { label: F.load, amount: rub(s.monthlyLoadKop) },
     facts: [
+      { id: "rating", label: t.rating.summaryLabel, ...valueTone(ratingTierView(s.ratingTier)) },
       {
         id: "closed",
         label: F.closed,
