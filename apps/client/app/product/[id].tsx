@@ -7,7 +7,7 @@
 // только звонок и WhatsApp.
 
 import { QueryView } from "@rasrochka/app-shell";
-import { clientHref, MARKETPLACE, whatsappUrl } from "@rasrochka/rules";
+import { clientHref, MARKETPLACE } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { radius, size, space, toneColors } from "@rasrochka/tokens";
 import {
@@ -16,9 +16,9 @@ import {
   Button,
   Card,
   Chip,
+  ContactButtons,
   FavoriteButton,
   Icon,
-  IconButton,
   Initials,
   icons,
   LinkButton,
@@ -291,22 +291,13 @@ function BottomBar({ p }: { p: CatalogProduct }) {
           gap: space.sm,
         }}
       >
-        {whatsapp ? (
-          <IconButton
-            icon={icons.MessageCircle}
-            label={P.whatsappLabel(p.store.name)}
-            tone="brand"
-            onPress={() => void Linking.openURL(whatsappUrl(whatsapp))}
-          />
-        ) : null}
-        {phone && apply ? (
-          <IconButton
-            icon={icons.Phone}
-            label={P.callLabel(p.store.name)}
-            tone="soft"
-            onPress={() => void Linking.openURL(`tel:${phone}`)}
-          />
-        ) : null}
+        <ContactButtons
+          order="whatsapp-first"
+          phone={apply ? phone : null}
+          whatsapp={whatsapp}
+          callLabel={P.callLabel(p.store.name)}
+          whatsappLabel={P.whatsappLabel(p.store.name)}
+        />
         {apply ? (
           <Button
             title={Q.apply}

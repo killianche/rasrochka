@@ -110,6 +110,7 @@ export {
   type CategoryRoot,
 } from "./rasrochka/CategoryAccordion";
 export { ClientMark, type ClientMarkProps } from "./rasrochka/ClientMark";
+export { ContactButtons, type ContactButtonsProps } from "./rasrochka/ContactButtons";
 export { ContractRow, type ContractRowProps } from "./rasrochka/ContractRow";
 export { CopyField, type CopyFieldProps } from "./rasrochka/CopyField";
 export { CountUpMoney, type CountUpMoneyProps } from "./rasrochka/CountUpMoney";
@@ -130,6 +131,7 @@ export {
   HeroFact,
   HeroFacts,
   HeroLine,
+  HeroNextDue,
 } from "./rasrochka/HeroParts";
 export {
   type CalculatorPlan,

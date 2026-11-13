@@ -10,12 +10,7 @@
 // Диктор кнопок свайпа не видит: для него те же действия — в «⋯».
 
 import { ApiFailure } from "@rasrochka/api-client";
-import {
-  clientHref,
-  PRODUCT_REQUESTS,
-  type RequestCancelReason,
-  whatsappUrl,
-} from "@rasrochka/rules";
+import { clientHref, PRODUCT_REQUESTS, type RequestCancelReason } from "@rasrochka/rules";
 import { formatDayMonth, t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import {
@@ -23,6 +18,7 @@ import {
   Button,
   Card,
   Chip,
+  ContactButtons,
   EmptyState,
   IconButton,
   IconTile,
@@ -37,7 +33,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { type ReactNode, useEffect, useState } from "react";
-import { Linking, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import {
   archiveRequest,
   cancelRequest,
@@ -93,22 +89,15 @@ export function RequestCard({
             </AppText>
           </View>
         </Pressable>
-        {r.store.whatsapp && !r.archived ? (
-          <IconButton
-            icon={icons.MessageCircle}
-            label={M.whatsappLabel(r.store.name)}
-            tone="brand"
-            onPress={() => void Linking.openURL(whatsappUrl(r.store.whatsapp ?? ""))}
+        {r.archived ? null : (
+          <ContactButtons
+            order="whatsapp-first"
+            phone={r.store.phone}
+            whatsapp={r.store.whatsapp}
+            callLabel={M.callLabel(r.store.name)}
+            whatsappLabel={M.whatsappLabel(r.store.name)}
           />
-        ) : null}
-        {r.store.phone && !r.archived ? (
-          <IconButton
-            icon={icons.Phone}
-            label={M.callLabel(r.store.name)}
-            tone="soft"
-            onPress={() => void Linking.openURL(`tel:${r.store.phone}`)}
-          />
-        ) : null}
+        )}
         <IconButton icon={icons.Ellipsis} label={L.more(r.title)} tone="ghost" onPress={onMore} />
       </Card>
     </SwipeRow>

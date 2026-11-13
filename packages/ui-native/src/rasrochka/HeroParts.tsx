@@ -3,12 +3,13 @@
 // Чип «danger» — своя подложка danger-soft (текст на блике читается только
 // на подложке, §7 «Контраст»); «glass» — стекло colors.materialChip.
 
+import { t } from "@rasrochka/texts";
 import { radius, size, space } from "@rasrochka/tokens";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { AppText } from "../components/AppText";
 import { Icon } from "../components/Icon";
-import type { LucideIcon } from "../components/icons";
+import { CalendarClock, type LucideIcon } from "../components/icons";
 import { useLargeTextLayout, useTheme } from "../theme/ThemeProvider";
 
 export interface HeroChipProps {
@@ -189,6 +190,32 @@ export function HeroDue({
         </View>
       ) : null}
     </View>
+  );
+}
+
+/**
+ * «Следующий платёж» в подвале героя договора — один у покупателя и магазина
+ * (13.11.2026): значок календаря, подпись, когда, сколько и «в месяц …». Что
+ * показать — считает @rasrochka/views (`contractHero().next`).
+ */
+export function HeroNextDue({
+  value,
+  amount,
+  note,
+}: {
+  value: string;
+  amount: string;
+  note: string | null;
+}) {
+  return (
+    <HeroDue
+      icon={CalendarClock}
+      label={t.contracts.card.heroNext}
+      value={value}
+      amount={amount}
+      note={note}
+      testID="hero-next"
+    />
   );
 }
 

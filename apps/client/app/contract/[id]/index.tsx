@@ -21,18 +21,18 @@
 
 import { QueryView } from "@rasrochka/app-shell";
 import { paymentRibbon } from "@rasrochka/core";
-import { clientHref, dueState, PAYOFF_CERTIFICATE, whatsappUrl } from "@rasrochka/rules";
+import { clientHref, dueState, PAYOFF_CERTIFICATE } from "@rasrochka/rules";
 import { capitalize, formatDateNear, formatDateTime, t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import {
   AppText,
   Button,
   Card,
+  ContactButtons,
   Details,
   dueStatus,
   HeroChip,
-  HeroDue,
-  IconButton,
+  HeroNextDue,
   IconTile,
   icons,
   ListRow,
@@ -91,7 +91,6 @@ function Contract({ c }: { c: MyContract }) {
   };
   const overdueNow = c.status === "active" && c.overdueKop > 0;
   const days = t.buyer.overdue.days(c.overdueDays);
-  const call = c.store.phone ? () => void Linking.openURL(`tel:${c.store.phone}`) : null;
   const whatsapp = c.store.whatsapp;
   const today = businessToday();
   const year = today.slice(0, 4);
@@ -177,9 +176,7 @@ function Contract({ c }: { c: MyContract }) {
                 footer: (
                   // Когда и сколько платить — одной строкой; сумма не как в месяц (часть
                   // внесена, последняя строка меньше) — под ней «в месяц …».
-                  <HeroDue
-                    icon={icons.CalendarClock}
-                    label={K.heroNext}
+                  <HeroNextDue
                     value={
                       facts.next.dueDate === today
                         ? capitalize(dueStatus(dueState(facts.next.dueDate, today)).label)
@@ -191,7 +188,6 @@ function Contract({ c }: { c: MyContract }) {
                         ? K.heroNextMonthly(rub(facts.monthlyKop))
                         : null
                     }
-                    testID="hero-next"
                   />
                 ),
               }
@@ -273,26 +269,16 @@ function Contract({ c }: { c: MyContract }) {
             {...(c.store.address ? { subtitle: c.store.address } : {})}
             leading={<IconTile icon={icons.Store} />}
             leadingWidth={size.avatar}
-            {...(call || whatsapp
+            {...(c.store.phone || whatsapp
               ? {
                   action: (
                     <View style={{ flexDirection: "row", gap: space.xs }}>
-                      {call ? (
-                        <IconButton
-                          tone="brand"
-                          icon={icons.Phone}
-                          label={C.callLabel(c.store.name)}
-                          onPress={call}
-                        />
-                      ) : null}
-                      {whatsapp ? (
-                        <IconButton
-                          tone="brand"
-                          icon={icons.MessageCircle}
-                          label={C.whatsappLabel(c.store.name)}
-                          onPress={() => void Linking.openURL(whatsappUrl(whatsapp))}
-                        />
-                      ) : null}
+                      <ContactButtons
+                        phone={c.store.phone}
+                        whatsapp={whatsapp}
+                        callLabel={C.callLabel(c.store.name)}
+                        whatsappLabel={C.whatsappLabel(c.store.name)}
+                      />
                     </View>
                   ),
                 }

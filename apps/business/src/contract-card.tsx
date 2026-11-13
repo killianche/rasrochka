@@ -21,15 +21,15 @@ import {
   nextDueRow,
   paymentRibbon,
 } from "@rasrochka/core";
-import { businessToday, type ClientLetter, daysBetween, whatsappUrl } from "@rasrochka/rules";
+import { businessToday, type ClientLetter, daysBetween } from "@rasrochka/rules";
 import { formatDateNear, formatDayMonth, formatPhoneE164, t } from "@rasrochka/texts";
 import { radius, size, space } from "@rasrochka/tokens";
 import {
   AppText,
   Button,
   Card,
-  HeroDue,
-  IconButton,
+  ContactButtons,
+  HeroNextDue,
   IconTile,
   Initials,
   icons,
@@ -44,7 +44,7 @@ import {
   scheduleItemsFrom,
   useTheme,
 } from "@rasrochka/ui-native";
-import { Linking, View } from "react-native";
+import { View } from "react-native";
 import { useCan } from "@/gate";
 import type { Contract } from "@/queries";
 
@@ -98,22 +98,12 @@ export function ClientHead({
         ) : null}
         {c && c.status !== "active" ? <StatusPill kind="contract" status={c.status} /> : null}
       </View>
-      {phone ? (
-        <IconButton
-          tone="brand"
-          icon={icons.Phone}
-          label={t.today.callLabel(`${name} ${formatPhoneE164(phone)}`)}
-          onPress={() => void Linking.openURL(`tel:${phone}`)}
-        />
-      ) : null}
-      {whatsapp ? (
-        <IconButton
-          tone="brand"
-          icon={icons.MessageCircle}
-          label={t.today.whatsappLabel(name)}
-          onPress={() => void Linking.openURL(whatsappUrl(whatsapp))}
-        />
-      ) : null}
+      <ContactButtons
+        phone={phone}
+        whatsapp={whatsapp}
+        callLabel={phone ? t.today.callLabel(`${name} ${formatPhoneE164(phone)}`) : ""}
+        whatsappLabel={t.today.whatsappLabel(name)}
+      />
     </View>
   );
 }
@@ -258,9 +248,7 @@ export function ContractHero({ c, onAccept }: { c: Contract; onAccept?: () => vo
           // Когда платить (голос владельца 10.11.2026): дата слева, сумма справа;
           // не как в месяц — под суммой «в месяц …».
           facts.next ? (
-            <HeroDue
-              icon={icons.CalendarClock}
-              label={K.heroNext}
+            <HeroNextDue
               value={formatDateNear(facts.next.dueDate, year)}
               amount={rub(facts.next.openKop)}
               note={
@@ -268,7 +256,6 @@ export function ContractHero({ c, onAccept }: { c: Contract; onAccept?: () => vo
                   ? K.heroNextMonthly(rub(facts.monthlyKop))
                   : null
               }
-              testID="hero-next"
             />
           ) : undefined
         }
