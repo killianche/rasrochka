@@ -161,6 +161,7 @@ const NO_HISTORY = {
   validUntil: null,
   byContract: false,
   hasApp: false,
+  phoneAllowed: false,
   leftToday: 30,
 };
 const ok = (data: unknown) =>

@@ -18,6 +18,8 @@ export const historyStateSchema = z.object({
   byContract: z.boolean(),
   /** У человека есть вход в приложение покупателя: можно спросить там. */
   hasApp: z.boolean(),
+  /** Можно по телефону: нет приложения и номер подтвердил сам клиент. */
+  phoneAllowed: z.boolean(),
   leftToday: z.int().min(0),
 });
 

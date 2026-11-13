@@ -53,7 +53,8 @@ const DB_ERRORS: Record<string, () => ApiError> = {
   "22023": () => new ApiError(400, "request.invalid", t.api.request.invalid),
   RS404: () => new ApiError(404, "history.not_found", t.api.clients.notFound),
   RSH02: () => new ApiError(409, "history.no_app", H.noApp),
-  RSC08: () => new ApiError(409, "history.no_phone", H.noPhone),
+  RSH04: () => new ApiError(409, "history.app_only", H.appOnly),
+  RSH05: () => new ApiError(409, "history.no_verified_phone", H.noVerifiedPhone),
   RSH03: () => new ApiError(403, "history.no_consent", H.noConsent),
   RS412: () => new ApiError(409, "history.gone", H.gone),
 };
@@ -86,6 +87,7 @@ function stateOf(s: Json) {
     validUntil: iso(s.validUntil),
     byContract: Boolean(s.byContract),
     hasApp: Boolean(s.hasApp),
+    phoneAllowed: Boolean(s.phoneAllowed),
     leftToday: Number(s.leftToday ?? 0),
   };
 }

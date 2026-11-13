@@ -12,9 +12,12 @@
 --     client_lookups («Кто смотрел»).
 --   * Способы: 'push' — запрос в приложении покупателя (сейчас — плашка на
 --     «Главной»; push E1.7 только известит о той же записи); 'sms_code' — тот
---     же провайдер звонка или кода, что подтверждение договора (D-031).
+--     же провайдер звонка или кода, что подтверждение договора (D-031), и
+--     только на номер, который подтвердил сам покупатель (person_phones.
+--     verified_at), и только человеку без приложения: номер в карточке вписал
+--     магазин — код ушёл бы тому, кого он сам указал (ревью безопасности E2.1).
 --   * Согласие действует history.grantDays и, пока с магазином идёт договор,
---     начатый в срок согласия (05 §3).
+--     начатый в срок согласия — не раньше ответа (05 §3).
 --   * Сводка — только договоры, подтверждённые клиентом, за
 --     history.windowMonths; без названий магазинов, сумм долга и телефонов;
 --     просрочка — фактом и только от history.minOverdueKop после льготных дней.
@@ -128,10 +131,31 @@ as $$
     g.valid_until > pg_catalog.now()
     or exists (select 1 from public.contracts c
                 where c.org_id = g.org_id and c.person_id = g.person_id and c.status = 'active'
-                  and c.activated_at <= g.valid_until))
+                  and c.activated_at >= g.approved_at and c.activated_at <= g.valid_until))
 $$;
 --> statement-breakpoint
 revoke all on function public.app_history_valid(public.lookup_grants) from public;
+--> statement-breakpoint
+
+-- Номер для кода или звонка: только человеку без приложения (у него — запрос в
+-- приложении) и только если номер из карточки магазина подтвердил сам
+-- покупатель (person_phones.verified_at). Номер, подтверждённый кодом договора
+-- этого же магазина, не в счёт: его вписал магазин. Сейчас таких номеров нет —
+-- по телефону спросить нельзя, пока не появится подтверждение номера самим
+-- покупателем без приложения (D-116).
+create or replace function public.app_history_phone(p_org uuid, p_person uuid) returns text
+language sql stable security definer
+set search_path = pg_catalog, pg_temp
+as $$
+  select oc.phone
+    from public.org_clients oc
+    join public.persons p on p.id = oc.person_id and p.user_id is null
+   where oc.org_id = p_org and oc.person_id = p_person and oc.phone is not null
+     and exists (select 1 from public.person_phones ph
+                  where ph.person_id = p_person and ph.phone = oc.phone and ph.verified_at is not null)
+$$;
+--> statement-breakpoint
+revoke all on function public.app_history_phone(uuid, uuid) from public;
 --> statement-breakpoint
 
 -- Состояние для карточки клиента: действующее согласие — оно; иначе последний
@@ -166,6 +190,7 @@ begin
     'validUntil', case when v_status = 'approved' then g.valid_until end,
     'byContract', v_status = 'approved' and g.valid_until <= pg_catalog.now(),
     'hasApp', exists (select 1 from public.persons p where p.id = p_person and p.user_id is not null),
+    'phoneAllowed', public.app_history_phone(p_org, p_person) is not null,
     'leftToday', greatest(0, public.app_rule_int('history.perOrgDay') - (
        select count(*) from public.lookup_grants x
         where x.org_id = p_org and x.created_at >= v_day_start)::int));
@@ -235,10 +260,12 @@ begin
     end if;
     v_expires := pg_catalog.now() + pg_catalog.make_interval(hours => public.app_rule_int('history.requestHours'));
   else
-    select oc.phone into v_phone from public.org_clients oc
-     where oc.org_id = v_org and oc.person_id = p_person;
+    if exists (select 1 from public.persons p where p.id = p_person and p.user_id is not null) then
+      raise exception 'history: у клиента есть приложение — только запрос в нём' using errcode = 'RSH04';
+    end if;
+    v_phone := public.app_history_phone(v_org, p_person);
     if v_phone is null then
-      raise exception 'history: у клиента нет телефона' using errcode = 'RSC08';
+      raise exception 'history: нет номера, подтверждённого клиентом' using errcode = 'RSH05';
     end if;
     if p_otp is null or p_code_hash is null or p_ttl_sec is null or p_ttl_sec not between 30 and 3600 then
       raise exception 'history: нет попытки подтверждения' using errcode = '22023';
@@ -296,8 +323,7 @@ begin
   select * into o from public.otp_codes x where x.id = p_otp for update;
   if g.id is null or g.status <> 'pending' or g.method <> 'sms_code' or g.expires_at <= pg_catalog.now()
      or o.id is null or o.purpose <> 'lookup' or o.consumed_at is not null or o.expires_at <= pg_catalog.now()
-     or o.phone is distinct from (select oc.phone from public.org_clients oc
-                                   where oc.org_id = v_org and oc.person_id = p_person) then
+     or o.phone is distinct from public.app_history_phone(v_org, p_person) then
     raise exception 'history: запрос не найден или истёк' using errcode = 'RS412';
   end if;
   if p_version is null or pg_catalog.char_length(p_version) > 20 then
@@ -335,6 +361,8 @@ declare
   v public.history_views;
   v_today date := public.app_business_today();
   v_window int := public.app_rule_int('history.windowMonths');
+  v_serious int := public.app_rule_int('history.seriousLateDays');
+  v_min bigint := public.app_rule_int('history.minOverdueKop');
   v_facts jsonb;
 begin
   perform public.app_history_client(v_org, p_person);
@@ -365,7 +393,8 @@ begin
            coalesce((c.tariff_snapshot ->> 'graceDays')::int, 0) as grace
       from public.contracts c
      where c.person_id = p_person and c.confirmed_by_client
-       and c.status in ('active', 'completed', 'returned', 'written_off')
+       -- Как остальные счётчики: возврат и списание в сводку не идут.
+       and c.status in ('active', 'completed')
        and (c.status = 'active' or coalesce(c.closed_at, c.activated_at)
               >= pg_catalog.now() - pg_catalog.make_interval(months => v_window))
   ),
@@ -382,7 +411,24 @@ begin
                              where a.installment_id = i.id and p.status = 'confirmed'),
                            public.app_business_day(i.paid_at)) - i.due_date - ct.grace) end
              else v_today - i.due_date - ct.grace
-           end as late
+           end as late,
+           -- Сколько денег пришло позже history.seriousLateDays (или не пришло до сих пор):
+           -- порог существенности — тот же, что у просрочки (D-047).
+           case
+             when i.paid_amount + i.waived_amount >= i.amount then
+               coalesce(
+                 (select sum(a.amount) from public.payment_allocations a
+                    join public.payments p on p.id = a.payment_id
+                   where a.installment_id = i.id and p.status = 'confirmed'
+                     and p.paid_on - i.due_date - ct.grace > v_serious),
+                 case when not exists (select 1 from public.payment_allocations a2
+                                        where a2.installment_id = i.id)
+                           and public.app_business_day(i.paid_at) - i.due_date - ct.grace > v_serious
+                      then i.paid_amount else 0 end)
+             when v_today - i.due_date - ct.grace > v_serious
+               then i.amount - i.paid_amount - i.waived_amount
+             else 0
+           end as serious_kop
       from ct join public.installments i on i.contract_id = ct.id and i.is_active
      where i.due_date <= v_today
        and i.due_date >= v_today - pg_catalog.make_interval(months => v_window)
@@ -401,8 +447,9 @@ begin
     'overdueNow', exists (select 1 from inst
                            where inst.status = 'active' and not inst.settled and inst.late > 0
                            group by inst.contract_id
-                          having sum(inst.open_amount) >= public.app_rule_int('history.minOverdueKop')),
-    'seriousLate', exists (select 1 from inst where inst.late > public.app_rule_int('history.seriousLateDays')))
+                          having sum(inst.open_amount) >= v_min),
+    'seriousLate', exists (select 1 from inst group by inst.contract_id
+                           having sum(inst.serious_kop) >= v_min))
     into v_facts;
 
   return v_facts || pg_catalog.jsonb_build_object(

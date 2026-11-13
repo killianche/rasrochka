@@ -188,7 +188,7 @@ describe("история клиента с согласия", () => {
     expect(late.json().error.code).toBe("history.gone");
   });
 
-  it("по телефону: код клиента → согласие; неверный код — 400; без приложения «app» — 409", async () => {
+  it("по телефону: номер, который вписал магазин, — отказ; номер подтвердил сам покупатель — код → согласие", async () => {
     const { personId, phone } = await flow.activeContract();
     const other = await secondStore(personId, phone);
 
@@ -196,6 +196,24 @@ describe("история клиента с согласия", () => {
     expect(noApp.statusCode).toBe(409);
     expect(noApp.json().error.code).toBe("history.no_app");
 
+    // Номер в карточке вписал магазин (и подтвердил его кодом своего же договора) —
+    // этого мало: код ушёл бы тому, кого магазин сам указал.
+    const state = await flow.call(other.orgToken, "GET", historyUrl(personId));
+    expect(state.json()).toMatchObject({ hasApp: false, phoneAllowed: false });
+    const refused = await flow.call(other.orgToken, "POST", historyUrl(personId), {
+      method: "phone",
+    });
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json().error.code).toBe("history.no_verified_phone");
+
+    // Номер подтвердил сам покупатель (person_phones.verified_at).
+    await t.adminPool.query(
+      `update person_phones set verified_at = now() where person_id = $1 and phone = $2`,
+      [personId, phone],
+    );
+    expect((await flow.call(other.orgToken, "GET", historyUrl(personId))).json()).toMatchObject({
+      phoneAllowed: true,
+    });
     const asked = await flow.call(other.orgToken, "POST", historyUrl(personId), {
       method: "phone",
     });
@@ -227,6 +245,52 @@ describe("история клиента с согласия", () => {
     expect(reuse.statusCode).toBe(409);
   });
 
+  it("есть приложение — только запрос в приложении, по телефону нельзя", async () => {
+    const { personId, phone } = await flow.activeContract();
+    await flow.buyerLogin(personId, phone);
+    const other = await secondStore(personId, phone);
+    await t.adminPool.query(`update person_phones set verified_at = now() where person_id = $1`, [
+      personId,
+    ]);
+    expect((await flow.call(other.orgToken, "GET", historyUrl(personId))).json()).toMatchObject({
+      hasApp: true,
+      phoneAllowed: false,
+    });
+    const refused = await flow.call(other.orgToken, "POST", historyUrl(personId), {
+      method: "phone",
+    });
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json().error.code).toBe("history.app_only");
+  });
+
+  it("срок согласия: 30 дней; дальше держит только договор, начатый после согласия", async () => {
+    const { owner, id, personId, phone } = await flow.activeContract();
+    const buyer = await flow.buyerLogin(personId, phone);
+    await flow.call(owner.orgToken, "POST", historyUrl(personId), { method: "app" });
+    const lid = (await flow.call(buyer, "GET", "/v1/me/lookups")).json().pending[0].id as string;
+    await flow.call(buyer, "POST", `/v1/me/lookups/${lid}/approve`);
+    // Согласию 40 дней; договор начат до него — не продлевает.
+    await t.adminPool.query(
+      `update lookup_grants set approved_at = now() - interval '40 days',
+              valid_until = now() - interval '10 days' where id = $1`,
+      [lid],
+    );
+    await raw(`update contracts set activated_at = now() - interval '50 days' where id = $1`, [id]);
+    expect((await flow.call(owner.orgToken, "GET", historyUrl(personId))).json().status).toBe(
+      "expired",
+    );
+    expect(
+      (await flow.call(owner.orgToken, "GET", historyUrl(personId, "/summary"))).statusCode,
+    ).toBe(403);
+    // Договор начат в срок согласия — согласие держится, пока он активен.
+    await raw(`update contracts set activated_at = now() - interval '35 days' where id = $1`, [id]);
+    const kept = (await flow.call(owner.orgToken, "GET", historyUrl(personId))).json();
+    expect(kept).toMatchObject({ status: "approved", byContract: true });
+    const sum = await flow.call(owner.orgToken, "GET", historyUrl(personId, "/summary"));
+    expect(sum.statusCode, sum.body).toBe(200);
+    expect(sum.json().byContract).toBe(true);
+  });
+
   it("сводка: просрочка — фактом и от порога; закрытый договор; неподтверждённые не входят", async () => {
     const { owner, id, personId, phone } = await flow.activeContract();
     const buyer = await flow.buyerLogin(personId, phone);
@@ -248,7 +312,20 @@ describe("история клиента с согласия", () => {
     );
     await t.adminPool.query(`delete from history_views where person_id = $1`, [personId]);
     const s2 = (await flow.call(owner.orgToken, "GET", historyUrl(personId, "/summary"))).json();
-    expect(s2.overdueNow).toBe(false);
+    // Недоплата меньше порога — ни «просрочка», ни «серьёзное опоздание».
+    expect(s2).toMatchObject({ overdueNow: false, seriousLate: false });
+
+    // Договор вернули (возврат товара) — его опоздания в сводку не идут.
+    await raw(`update installments set paid_amount = 0 where contract_id = $1 and seq = 1`, [id]);
+    await raw(`update contracts set status = 'returned' where id = $1`, [id]);
+    await t.adminPool.query(`delete from history_views where person_id = $1`, [personId]);
+    const sr = (await flow.call(owner.orgToken, "GET", historyUrl(personId, "/summary"))).json();
+    expect(sr).toMatchObject({ seriousLate: false, active: 0 });
+    await raw(`update contracts set status = 'active' where id = $1`, [id]);
+    await raw(
+      `update installments set paid_amount = amount - $2 where contract_id = $1 and seq = 1`,
+      [id, HISTORY.minOverdueKop - 1],
+    );
 
     // Договор не подтверждён клиентом — в общей истории его нет.
     await raw(

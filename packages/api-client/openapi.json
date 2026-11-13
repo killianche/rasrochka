@@ -54195,6 +54195,9 @@
                     "hasApp": {
                       "type": "boolean"
                     },
+                    "phoneAllowed": {
+                      "type": "boolean"
+                    },
                     "leftToday": {
                       "type": "integer",
                       "minimum": 0,
@@ -54209,6 +54212,7 @@
                     "validUntil",
                     "byContract",
                     "hasApp",
+                    "phoneAllowed",
                     "leftToday"
                   ],
                   "additionalProperties": false
@@ -54572,6 +54576,9 @@
                         "hasApp": {
                           "type": "boolean"
                         },
+                        "phoneAllowed": {
+                          "type": "boolean"
+                        },
                         "leftToday": {
                           "type": "integer",
                           "minimum": 0,
@@ -54586,6 +54593,7 @@
                         "validUntil",
                         "byContract",
                         "hasApp",
+                        "phoneAllowed",
                         "leftToday"
                       ],
                       "additionalProperties": false
@@ -55041,6 +55049,9 @@
                     "hasApp": {
                       "type": "boolean"
                     },
+                    "phoneAllowed": {
+                      "type": "boolean"
+                    },
                     "leftToday": {
                       "type": "integer",
                       "minimum": 0,
@@ -55055,6 +55066,7 @@
                     "validUntil",
                     "byContract",
                     "hasApp",
+                    "phoneAllowed",
                     "leftToday"
                   ],
                   "additionalProperties": false

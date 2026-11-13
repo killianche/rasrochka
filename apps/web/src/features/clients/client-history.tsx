@@ -90,15 +90,16 @@ function HistoryBody({ personId }: { personId: string }) {
         {s.expiresAt ? (
           <p className="text-small text-mute">{H.waitAppHint(formatDateTime(s.expiresAt))}</p>
         ) : null}
-        <Button
-          variant="link"
-          className="self-start"
-          disabled={ask.isPending}
-          onClick={() => ask.mutate("phone")}
-        >
-          {H.byPhone}
-        </Button>
-        {ask.isError ? <FormAlert>{failureText(ask.error, 0)}</FormAlert> : null}
+      </div>
+    );
+  }
+  // По телефону — только человеку без приложения и на номер, который он
+  // подтвердил сам (D-116): иначе код ушёл бы тому, кого вписал магазин.
+  if (!s.hasApp && !s.phoneAllowed) {
+    return (
+      <div className="flex flex-col gap-sm">
+        {s.status === "denied" ? <p className="text-body-strong">{H.denied}</p> : null}
+        <p className="text-body">{H.noWay}</p>
       </div>
     );
   }
@@ -215,9 +216,24 @@ const TONE_INK: Record<HistoryFact["tone"], string> = {
   neutral: "",
 };
 
-/** Сводка: нагрузка крупно, факты строками, водяной знак и срок согласия. */
+/**
+ * Сводка: открывается только кнопкой — каждый просмотр пишется в журнал и
+ * виден клиенту в «Кто смотрел» (D-047); просто открыть карточку — не просмотр.
+ * Дальше — нагрузка крупно, факты строками, водяной знак и срок согласия.
+ */
 function Summary({ personId }: { personId: string }) {
-  const summary = useQuery(historySummaryQueryOptions(personId));
+  const [opened, setOpened] = useState(false);
+  const summary = useQuery({ ...historySummaryQueryOptions(personId), enabled: opened });
+  if (!opened) {
+    return (
+      <div className="flex flex-col gap-sm">
+        <Button className="self-start" onClick={() => setOpened(true)}>
+          {H.open}
+        </Button>
+        <p className="text-small text-mute">{H.openHint}</p>
+      </div>
+    );
+  }
   if (summary.data === undefined) {
     return summary.isError ? <FormAlert>{failureText(summary.error, 0)}</FormAlert> : <Spinner />;
   }

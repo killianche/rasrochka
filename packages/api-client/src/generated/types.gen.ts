@@ -13832,6 +13832,7 @@ export type GetClientHistoryStateResponses = {
         validUntil: string | null;
         byContract: boolean;
         hasApp: boolean;
+        phoneAllowed: boolean;
         leftToday: number;
     };
 };
@@ -13940,6 +13941,7 @@ export type RequestClientHistoryResponses = {
             validUntil: string | null;
             byContract: boolean;
             hasApp: boolean;
+            phoneAllowed: boolean;
             leftToday: number;
         };
         check: {
@@ -14063,6 +14065,7 @@ export type VerifyClientHistoryResponses = {
         validUntil: string | null;
         byContract: boolean;
         hasApp: boolean;
+        phoneAllowed: boolean;
         leftToday: number;
     };
     /**
