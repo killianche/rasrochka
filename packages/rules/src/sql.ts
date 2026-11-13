@@ -21,6 +21,7 @@ import { ORG_ACTION_NEEDS, ORG_ACTIONS, PLATFORM_ACTIONS } from "./permissions";
 import { RATING } from "./rating";
 import { REMINDER_CHANNELS, REMINDERS } from "./reminders";
 import { PRODUCT_REQUESTS } from "./requests";
+import { REVIEW_TAGS, REVIEWS } from "./reviews";
 import { STAFF } from "./staff";
 
 export function sqlRules() {
@@ -75,5 +76,6 @@ export function sqlRules() {
     clientMark: { letter: CLIENT_LETTER, stop: CLIENT_STOP },
     history: HISTORY,
     rating: RATING,
+    reviews: { ...REVIEWS, tags: REVIEW_TAGS },
   };
 }

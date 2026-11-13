@@ -81,8 +81,12 @@ const actionPhrase = {
   "org.contacts": "менять WhatsApp магазина",
   "requests.view": "смотреть заявки покупателей",
   "requests.handle": "отмечать заявки обработанными",
+  "reviews.view": "смотреть отзывы",
+  "reviews.write": "писать отзывы о клиентах и отвечать на отзывы",
+  "reviews.dispute": "оспаривать отзывы и отметки",
   "admin.view": "смотреть админку",
   "orgs.review": "принимать решения по магазинам",
+  "reviews.moderate": "решать споры и скрывать отзывы",
 } as const satisfies Record<OrgAction | PlatformAction, string>;
 
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);

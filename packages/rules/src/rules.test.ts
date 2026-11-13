@@ -224,11 +224,53 @@ describe("история клиента с согласия (E2.1, D-116)", () =
 });
 
 describe("рейтинг на платформе (E2.2, D-117)", () => {
-  it("версия 3, числа целые и уходят в базу", async () => {
+  it("версия 4 (E2.3: «злостная» и отзывы), числа целые и уходят в базу", async () => {
     const { RATING, RATING_TIERS } = await import("./rating");
-    expect(RATING.formulaVersion).toBe(3);
+    expect(RATING.formulaVersion).toBe(4);
     for (const v of Object.values(RATING)) expect(Number.isInteger(v) && v > 0).toBe(true);
     expect(sqlRules().rating).toEqual(RATING);
     expect(RATING_TIERS[0]).toBe("new");
+  });
+});
+
+describe("отзывы (E2.3, D-118)", () => {
+  it("метки сторон не пересекаются, хорошие и плохие — разные; правила уходят в базу", async () => {
+    const { REVIEW_TAGS, REVIEWS } = await import("./reviews");
+    for (const side of Object.values(REVIEW_TAGS)) {
+      const all = [...side.good, ...side.bad];
+      expect(new Set(all).size).toBe(all.length);
+    }
+    const a: string[] = [...REVIEW_TAGS.org_to_person.good, ...REVIEW_TAGS.org_to_person.bad];
+    const b: string[] = [...REVIEW_TAGS.person_to_org.good, ...REVIEW_TAGS.person_to_org.bad];
+    expect(a.filter((x) => b.includes(x))).toEqual([]);
+    expect(sqlRules().reviews).toEqual({ ...REVIEWS, tags: REVIEW_TAGS });
+  });
+
+  it("негатив — 1–2 звезды или плохая метка (D-047)", async () => {
+    const { reviewIsNegative } = await import("./reviews");
+    expect(reviewIsNegative("org_to_person", 2, [])).toBe(true);
+    expect(reviewIsNegative("org_to_person", 3, [])).toBe(false);
+    expect(reviewIsNegative("org_to_person", 5, ["late"])).toBe(true);
+    expect(reviewIsNegative("org_to_person", 5, ["onTime"])).toBe(false);
+    expect(reviewIsNegative("person_to_org", 4, ["rude"])).toBe(true);
+  });
+
+  it("текст без телефонов, почты и ссылок (D-049)", async () => {
+    const { reviewTextOk } = await import("./reviews");
+    expect(reviewTextOk("Платил вовремя, спасибо")).toBe(true);
+    expect(reviewTextOk("Взял 2 стула и 1 стол за 12 000")).toBe(true);
+    expect(reviewTextOk("звоните +7 (928) 123-45-67")).toBe(false);
+    expect(reviewTextOk("89281234567")).toBe(false);
+    expect(reviewTextOk("пишите adam@mail.ru")).toBe(false);
+    expect(reviewTextOk("смотрите https://example.ru")).toBe(false);
+    expect(reviewTextOk("WWW.example.ru")).toBe(false);
+  });
+
+  it("права: пишут владелец и продавец, оспаривает владелец, кассир не видит; модерирует админка", () => {
+    expect(ORG_ACTIONS["reviews.view"]).toEqual(["owner", "manager", "viewer"]);
+    expect(ORG_ACTIONS["reviews.write"]).toEqual(["owner", "manager"]);
+    expect(ORG_ACTIONS["reviews.dispute"]).toEqual(["owner"]);
+    expect(ORG_ACTION_NEEDS["reviews.write"]).toBe("write");
+    expect(PLATFORM_ACTIONS["reviews.moderate"]).toEqual(["superadmin", "moderator"]);
   });
 });

@@ -21,8 +21,8 @@ const base: Omit<RatingFacts, "matured"> = {
 const rep = (n: number, late: number) => Array<number>(n).fill(late);
 
 describe("FORMULA_VERSION", () => {
-  it("действует версия 3 (E2.2: порог существенности в фактах)", () => {
-    expect(FORMULA_VERSION).toBe(3);
+  it("действует версия 4 (E2.3: «злостная» и отзывы в фактах)", () => {
+    expect(FORMULA_VERSION).toBe(4);
     expect(FORMULA_VERSION).toBe(refRating.FORMULA_VERSION);
   });
 });

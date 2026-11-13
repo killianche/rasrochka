@@ -120,6 +120,12 @@ export const ORG_ACTIONS = {
   "requests.view": EVERY,
   /** Отметить заявку «обработана» и снять отметку — кто звонит покупателям. */
   "requests.handle": TILL,
+  /** Отзывы (E2.3, D-118): о клиентах и о магазине, споры по отметкам — читать. */
+  "reviews.view": ["owner", "manager", "viewer"],
+  /** Написать и поправить отзыв о покупателе, ответить на отзыв о магазине. */
+  "reviews.write": EDITORS,
+  /** Оспорить отзыв покупателя и обосновать «злостную» в споре (D-047: доказывает магазин). */
+  "reviews.dispute": OWNER,
 } as const satisfies Record<string, readonly OrgRole[]>;
 
 export type OrgAction = keyof typeof ORG_ACTIONS;
@@ -176,6 +182,9 @@ export const ORG_ACTION_NEEDS = {
   "org.contacts": "write",
   "requests.view": "read",
   "requests.handle": "write",
+  "reviews.view": "read",
+  "reviews.write": "write",
+  "reviews.dispute": "write",
 } as const satisfies Record<OrgAction, OrgCapability>;
 
 /** Действия в админке платформы (после второго шага, D-071). */
@@ -184,6 +193,8 @@ export const PLATFORM_ACTIONS = {
   "admin.view": PLATFORM_ROLES,
   /** Подтвердить, отклонить, заблокировать, вернуть магазин. */
   "orgs.review": ["superadmin", "moderator"],
+  /** Отзывы и споры (E2.3, D-118): решить спор, скрыть и вернуть отзыв. */
+  "reviews.moderate": ["superadmin", "moderator"],
 } as const satisfies Record<string, readonly PlatformRole[]>;
 
 export type PlatformAction = keyof typeof PLATFORM_ACTIONS;
