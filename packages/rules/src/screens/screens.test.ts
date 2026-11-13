@@ -12,6 +12,7 @@ import {
   modalScreens,
   SCREENS,
   WEB_SCREENS,
+  webDevHref,
   webPath,
 } from "./index";
 
@@ -100,6 +101,7 @@ describe("реестр окон: адреса", () => {
     expect(clientHref("product", { id: "p1" }, { zeroDown: undefined })).toBe("/product/p1");
     expect(clientHref("home")).toBe("/");
     expect(businessHref("accept", { id: "a b" })).toBe("/accept/a%20b");
+    expect(webDevHref("demo-login", { who: "owner" })).toBe("/demo/owner");
   });
 
   it("без параметра — ошибка, а не «/contract/$id»", () => {

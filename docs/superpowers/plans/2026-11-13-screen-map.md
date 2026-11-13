@@ -43,6 +43,20 @@ TanStack), путь к названию в каталоге текстов, ро
 
 Пересобрать карту после правки реестра: `pnpm --filter @rasrochka/site-map generate`.
 
+## Правки ревью фазы 1 (076926d)
+
+- Переходы строкой ищутся не по строкам, а деревом TypeScript
+  (`navigationLiterals` в `packages/site-map/src/expo.ts`): вызов на несколько
+  строк, тернарный оператор, `dismissTo("/")`, `href=`/`<Link href>`, `to=`,
+  `navigate({ to })`, шаблон `` `/x/${id}` ``, склейка `"/x/" + id`. Нашлись два
+  пропуска: `dismissTo("/")` в подтверждении договора → `clientHref("home")`,
+  `` `/demo/${who}` `` на входе веба → `webDevHref("demo-login", { who })`.
+  Проверка адресов веба переехала из `apps/web/src/access/screen-map.test.ts`
+  в `packages/site-map` (тот же разбор).
+- Круг импортов `texts/src/screens.ts ↔ index.ts` (Metro «Require cycle»):
+  каталог собран в `texts/src/ru/index.ts`, оба берут его оттуда; тест
+  `texts/src/imports.test.ts` не пустит новый круг.
+
 ## Что проверяет ревьюер
 
 - Поведение не изменилось: те же адреса (тесты экранов сверяют `push("/contract/c1")`).

@@ -11,7 +11,7 @@
 import { isUnknownOutcome } from "@rasrochka/api-client";
 import { QueryView } from "@rasrochka/app-shell";
 import { formatShareBp } from "@rasrochka/core";
-import { CLIENT, CONTRACTS } from "@rasrochka/rules";
+import { CLIENT, CONTRACTS, clientHref } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import {
@@ -86,7 +86,7 @@ function Confirm({ c }: { c: MyContract }) {
         title={F.confirmedTitle}
         message={F.confirmedText}
         doneTitle={F.done}
-        onDone={() => router.dismissTo("/")}
+        onDone={() => router.dismissTo(clientHref("home"))}
       />
     );
   }

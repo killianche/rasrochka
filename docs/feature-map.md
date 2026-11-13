@@ -16,7 +16,9 @@
 >   `apps/web/src/router.tsx` (`webPath`), ссылки приложений (`clientHref`,
 >   `businessHref`); названия окон — `t.screens` и подписи меню; карта для
 >   людей — `docs/site-map.md` и `/karta/` (`packages/site-map`, проверка в
->   `pnpm check`); тексты разделов — `t.sections`;
+>   `pnpm check`: адрес строкой в переходе ищется деревом TypeScript —
+>   `navigationLiterals`, и на несколько строк, и в тернарном операторе);
+>   тексты разделов — `t.sections`;
 > - проверка «нет текста вне каталога, нет значений мимо токенов» —
 >   `scripts/check-texts.mjs` (в `pnpm check`).
 >

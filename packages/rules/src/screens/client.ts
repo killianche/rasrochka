@@ -41,7 +41,7 @@ export const CLIENT_SCREENS = defineScreens({
     path: "/contract/$id/confirm",
     title: "screens.client.contractConfirm",
     parent: "contract",
-    links: [],
+    links: ["home"],
   },
   "contract-schedule": {
     path: "/contract/$id/schedule",

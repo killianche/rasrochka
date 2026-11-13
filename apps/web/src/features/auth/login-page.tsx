@@ -2,7 +2,7 @@
 // Второй фактор админов — экран TotpScreen за входом, по флагу из /v1/me.
 // Состояния: отправка, неверный код, лимит (429 + Retry-After — отсчёт),
 // нет сети, сервер недоступен — всё через ApiFailure адаптера.
-import { OTP } from "@rasrochka/rules";
+import { OTP, webDevHref } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -87,7 +87,7 @@ function DemoAgain() {
   return (
     // Длинная подпись — в две строки на 390 px, а не за край экрана (снимок цикла 8).
     <a
-      href={`/demo/${who}`}
+      href={webDevHref("demo-login", { who })}
       className={`${buttonVariants({ variant: "soft" })} h-auto min-h-touch max-w-full whitespace-normal py-sm text-center`}
     >
       {t.auth.demoLink.again}

@@ -10,6 +10,7 @@ import {
   type ExpoApp,
   hrefTargets,
   layoutsAbove,
+  navigationLiterals,
   rawNavigation,
   routeFiles,
   routePath,
@@ -31,6 +32,48 @@ describe("адрес из файла маршрута", () => {
     expect(routePath("contract/[id]/index.tsx")).toBe("/contract/$id");
     expect(routePath("contract/[id]/confirm.tsx")).toBe("/contract/$id/confirm");
     expect(routePath("account/delete.tsx")).toBe("/account/delete");
+  });
+});
+
+describe("переход строкой ловится в любом виде", () => {
+  const paths = (source: string) => navigationLiterals(source).map((h) => h.path);
+  // Вставка «${id}» внутри проверяемого кода (в строке теста — без подстановки).
+  const id = ["$", "{id}"].join("");
+
+  it("вызов на несколько строк и тернарный оператор", () => {
+    expect(paths('router.push(\n  "/x",\n);')).toEqual(["/x"]);
+    expect(paths(`router.push(c ? \`/accept/${id}\` : "/home");`)).toEqual(["/accept/", "/home"]);
+    expect(paths('router.replace(\n  { pathname:\n "/contract/[id]", params },\n);')).toEqual([
+      "/contract/[id]",
+    ]);
+  });
+
+  it("dismissTo, Redirect, Link и href", () => {
+    expect(paths('router.dismissTo("/");')).toEqual(["/"]);
+    expect(paths('<Redirect href="/login" />')).toEqual(["/login"]);
+    expect(paths('<Link\n  href={\n "/legal"}\n>')).toEqual(["/legal"]);
+    expect(paths(`<Link href={\`/store/${id}\`} />`)).toEqual(["/store/"]);
+  });
+
+  it("веб: to=, navigate({ to }), объект ссылки, склейка строк", () => {
+    expect(paths('<Link\n  to="/contracts/new"\n/>')).toEqual(["/contracts/new"]);
+    expect(paths('navigate({\n  to:\n    "/clients/$personId",\n  params,\n});')).toEqual([
+      "/clients/$personId",
+    ]);
+    expect(paths('const steps = [{ to: "/tariffs", title }];')).toEqual(["/tariffs"]);
+    expect(paths('throw redirect({ to: "/login" });')).toEqual(["/login"]);
+    expect(paths('push("/contract/" + id);')).toEqual(["/contract/"]);
+  });
+
+  it("строка находится с номером своей строки", () => {
+    expect(navigationLiterals('a();\nrouter.push(\n  "/x");')).toEqual([{ path: "/x", line: 3 }]);
+  });
+
+  it("ссылки через реестр и прочие строки — не переходы", () => {
+    expect(paths('router.push(clientHref("contract", { id }));')).toEqual([]);
+    expect(paths('<Link to={webPath("contracts")} />')).toEqual([]);
+    expect(paths('fetch("/v1/me"); const a = "/x"; label("/");')).toEqual([]);
+    expect(paths('<Link href="https://example.com" />')).toEqual([]);
   });
 });
 
@@ -65,10 +108,21 @@ for (const [name, app] of Object.entries(APPS)) {
     });
 
     it(`переходов строкой нет — только ${app.hrefFn}`, () => {
-      expect(rawNavigation(app)).toEqual([]);
+      expect(rawNavigation(app.root)).toEqual([]);
     });
   });
 }
+
+describe("web: переходы в коде — только на окна реестра", () => {
+  const registered = new Set<string>(Object.values(SCREENS.web).map((s) => s.path));
+
+  it("каждый адрес в to=, navigate(), href — окно реестра", () => {
+    const misses = rawNavigation(join(ROOT, "apps/web"), ["src"]).filter(
+      (hit) => !registered.has(hit.slice(hit.indexOf(" ") + 1)),
+    );
+    expect(misses).toEqual([]);
+  });
+});
 
 describe("сгенерированная карта не отстала от реестра", () => {
   it(`docs/site-map.md (пересобрать: ${REGENERATE})`, () => {

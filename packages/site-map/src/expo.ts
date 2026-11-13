@@ -4,6 +4,7 @@
 // окон packages/rules/src/screens — карта не может разойтись с кодом.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
+import ts from "typescript";
 
 export interface ExpoApp {
   /** Папка приложения: apps/client. */
@@ -102,20 +103,82 @@ export function hrefTargets(app: ExpoApp, files: Iterable<string>): Set<string> 
   return targets;
 }
 
-/** Переходы строкой мимо реестра: router.push("/…"), href="/…", `/contract/${id}`. */
-export function rawNavigation(app: ExpoApp): string[] {
-  const raw =
-    /(?:\b(?:push|replace|navigate|setParams)\(\s*["'`]\/)|(?:\bhref=\{?\s*["'`]\/)|(?:\bpathname:\s*["'`]\/)/;
-  const hits: string[] = [];
-  for (const dir of ["app", "src"]) {
-    for (const file of walk(join(app.root, dir))) {
-      if (!/\.tsx?$/.test(file) || /\.test\.tsx?$/.test(file)) continue;
-      readFileSync(file, "utf8")
-        .split("\n")
-        .forEach((line, i) => {
-          if (raw.test(line)) hits.push(`${relative(app.root, file)}:${i + 1}`);
-        });
+/** Вызовы, первый аргумент которых — куда идти. */
+const NAV_CALLS = new Set(["push", "replace", "navigate", "setParams", "dismissTo", "redirect"]);
+/** Атрибуты и поля объекта с адресом: href="/…", to: "/…", { pathname: "/…" }. */
+const NAV_KEYS = new Set(["href", "to", "pathname"]);
+
+function keyName(name: ts.Node): string | null {
+  return ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : null;
+}
+
+/**
+ * Адреса строкой в переходах: router.push("/…") (и на несколько строк, и в
+ * тернарном операторе), dismissTo("/"), href="/…", <Link to="/…">,
+ * navigate({ to: "/…" }), `/contract/${id}`, "/contract/" + id. Разбор — по
+ * дереву TypeScript, а не по строкам: перенос строки проверку не обходит.
+ * У шаблона со вставкой — его начало до первой вставки.
+ */
+export function navigationLiterals(source: string): { path: string; line: number }[] {
+  const file = ts.createSourceFile(
+    "x.tsx",
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  const found = new Map<number, { path: string; line: number }>();
+  const literal = (node: ts.Node): string | null => {
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+    if (ts.isTemplateExpression(node)) return node.head.text;
+    return null;
+  };
+  // Строки внутри значения; вложенные вызовы (clientHref("x"), webPath("x")) — не адреса.
+  const collect = (node: ts.Node): void => {
+    const text = literal(node);
+    if (text !== null) {
+      if (text.startsWith("/") && !found.has(node.getStart())) {
+        const line = file.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+        found.set(node.getStart(), { path: text, line });
+      }
+      if (!ts.isTemplateExpression(node)) return;
     }
-  }
-  return hits;
+    if (ts.isCallExpression(node)) return;
+    ts.forEachChild(node, collect);
+  };
+  const visit = (node: ts.Node): void => {
+    if (ts.isCallExpression(node)) {
+      const callee = node.expression;
+      const name = ts.isIdentifier(callee)
+        ? callee.text
+        : ts.isPropertyAccessExpression(callee)
+          ? callee.name.text
+          : null;
+      if (name !== null && NAV_CALLS.has(name)) for (const arg of node.arguments) collect(arg);
+    } else if (ts.isJsxAttribute(node) && node.initializer) {
+      if (NAV_KEYS.has(node.name.getText(file))) collect(node.initializer);
+    } else if (ts.isPropertyAssignment(node)) {
+      const key = keyName(node.name);
+      if (key !== null && NAV_KEYS.has(key)) collect(node.initializer);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  return [...found.values()].sort((a, b) => a.line - b.line);
+}
+
+/** Исходники приложения в папках dirs, без тестов. */
+export function sourceFiles(root: string, dirs: readonly string[]): string[] {
+  return dirs
+    .flatMap((dir) => walk(join(root, dir)))
+    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file));
+}
+
+/** Переходы строкой мимо реестра во всех исходниках приложения: «файл:строка адрес». */
+export function rawNavigation(root: string, dirs: readonly string[] = ["app", "src"]): string[] {
+  return sourceFiles(root, dirs).flatMap((file) =>
+    navigationLiterals(readFileSync(file, "utf8")).map(
+      (hit) => `${relative(root, file)}:${hit.line} ${hit.path}`,
+    ),
+  );
 }
