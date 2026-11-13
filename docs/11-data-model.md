@@ -51,7 +51,7 @@ erDiagram
 | Договоры | `contracts`, `contract_items`, `contract_guarantors`, `contract_documents`, `contract_signatures`, `installments`, `contract_adjustments`, `contract_events`, `payment_promises` | Ядро; `contracts.deal_type` — продажа своего товара или мурабаха; `delinquency_status` — трудности / форс-мажор / злостная |
 | Исламские правила | `murabaha_purchases`, `hardship_requests`, `charity_ledger` | Закупка компанией до договора; заявления «трудно платить»; садака-фонд отдельно от долга |
 | Деньги | `payments`, `payment_allocations` | Платёж не удаляется — только сторно |
-| Доверие | `person_scores`, `reviews`, `review_disputes` | — |
+| Доверие | `person_scores`, `person_score_history`, `reviews`, `review_disputes` | Рейтинг (0062, D-117): считает база (`app_rating_facts` → `app_rating_score`), причины — кодами в jsonb; пересчёт — отложенный триггер на `contracts` и ночной шаг; история — строка при изменении, 36 мес.; у роли API прав нет: покупателю — `client_trust()`, магазину — только уровень в `org_history_summary` |
 | Уведомления | `notification_templates`, `notifications`, `notification_prefs` | — |
 | Маркетплейс | `products`, `product_photos`, `favorites`, `applications`, `categories` | Фаза 3 |
 | Платформа | `plans`, `subscriptions`, `usage_counters`, `imports`, `audit_log`, `files`, `cities`, `holidays` | — |

@@ -289,6 +289,33 @@
   статус — `ORG_STATUS_RULES.*.history` (только `active`).
 - **Демо:** `seedHistoryConsent` в `apps/api/scripts/demo-seed.ts`.
 
+## Рейтинг на платформе (E2.2, D-117)
+
+Рейтинг человека по всем магазинам: считает база, пересчёт по событиям и
+ночью, история изменений. Покупатель — «Мой рейтинг» с причинами; магазин —
+только уровень строкой «Надёжность» в сводке истории (при согласии).
+- **Формула:** ядро `packages/core/src/rating/score.ts` (`rate` — причины
+  кодами, `score`, `ratingReasonText`), эталон `docs/spec/rating.reference.mjs`
+  (версия 3); правила `RATING` и `RATING_TIERS` — `packages/rules/src/rating.ts`.
+- **База:** 0062 — `app_rating_facts`, `app_rating_score` (= ядро),
+  `app_rating_recompute`, триггер `contracts_rating`, `app_rating_nightly`
+  (из `app_overdue_nightly`), `client_trust`, `org_history_summary` с
+  `ratingTier`; таблицы `person_scores` (причины jsonb),
+  `person_score_history`; у роли API прав нет.
+- **API:** `apps/api/src/routes/rating.ts` — `GET /v1/me/trust`; уровень в
+  сводке — `routes/history.ts`.
+- **Что показывает:** `packages/views/src/rating.ts` (`ratingTierView`: слово
+  и тон), строка `rating` в `historySummaryView`.
+- **Приложение покупателя:** окно `trust` (`apps/client/app/trust.tsx`),
+  строка «Мой рейтинг · …» в «Профиле».
+- **Кабинет:** строка «Надёжность» в блоке «История платежей» карточки
+  клиента (`client-history.tsx`, из `historySummaryView`).
+- **Тесты:** `apps/api/test/rating.test.ts` (база = ядро, факты, триггер,
+  ночь, доступ), `packages/core/test/rating.test.ts`,
+  `packages/views/src/rating.test.ts`, `apps/client/test/screens.test.tsx`.
+- **Тексты:** `t.rating`, причины — `t.core.rating`.
+- **Демо:** `seedRatings` в `apps/api/scripts/demo-seed.ts`.
+
 ## Клиенты магазина (E1.3, D-074)
 
 - **API:** `apps/api/src/routes/clients.ts` — `/v1/org/clients` (список, создание),

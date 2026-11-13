@@ -1926,6 +1926,43 @@ async function seedHistoryConsent(electroToken: string, furnitureToken: string) 
   console.log("== история: «Электроника» видит сводку Котиева, «Мебель Магас» ждёт ответа");
 }
 
+/**
+ * Рейтинг (E2.2, D-117): уровни посчитал ночной пересчёт по договорам сида.
+ * Строки «Как менялся», которые набежали за секунды сида, заменяем одной
+ * нынешней; у демо-покупателей с баллами — правдоподобное прошлое: полгода
+ * назад «Новый клиент», три месяца назад — на 8 баллов ниже
+ * (/demo/buyer → «Профиль» → «Мой рейтинг»).
+ */
+async function seedRatings() {
+  await db.query("select public.app_rating_nightly()");
+  await db.query("delete from public.person_score_history");
+  await db.query(
+    `insert into public.person_score_history (person_id, score, tier, reasons, formula_version, cause)
+     select s.person_id, s.score, s.tier, s.reasons, s.formula_version, 'seed' from public.person_scores s`,
+  );
+  const { rowCount } = await db.query(
+    `with demo as (
+       select s.person_id, s.formula_version, greatest(s.score - 8, 0) as was
+         from public.person_scores s join public.persons p on p.id = s.person_id
+        where s.score is not null and p.last_name = any($1::text[]))
+     insert into public.person_score_history (person_id, score, tier, reasons, formula_version, cause, created_at)
+     select d.person_id, null, 'new', '[{"code":"noHistory"}]'::jsonb, d.formula_version, 'seed',
+            now() - interval '180 days' from demo d
+     union all
+     select d.person_id, d.was,
+            case when d.was >= 85 then 'excellent' when d.was >= 70 then 'good'
+                 when d.was >= 55 then 'fair' when d.was >= 35 then 'weak' else 'risky' end,
+            '[]'::jsonb, d.formula_version, 'seed', now() - interval '90 days' from demo d`,
+    [Object.values(DEMO_BUYERS).map((b) => b.lastName)],
+  );
+  const { rows } = await db.query<{ tier: string; n: number }>(
+    "select tier, count(*)::int as n from public.person_scores group by tier order by tier",
+  );
+  console.log(
+    `== рейтинг: ${rows.map((r) => `${r.tier} ${r.n}`).join(", ")}; прошлое у демо-покупателей — ${rowCount} строк`,
+  );
+}
+
 async function seedBuyerRequests() {
   const token = await login(DEMO_BUYERS.gazikov, "client");
   for (const item of BUYER_REQUESTS) {
@@ -2149,6 +2186,7 @@ try {
   );
   console.log("== приглашение: Амина Гагиева — кассиром в «Электронику»");
   await seedBuyerRequests();
+  await seedRatings();
 } finally {
   await db.end();
 }
