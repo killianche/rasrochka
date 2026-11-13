@@ -22,6 +22,13 @@ vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn(async () => true) }));
 vi.mock("expo-image-picker", () => ({ launchImageLibraryAsync: vi.fn() }));
 
 const sdk = vi.hoisted(() => ({
+  listFavorites: vi.fn(() =>
+    Promise.resolve({
+      data: { items: [] as unknown[], nextCursor: null },
+      response: new Response("{}", { status: 200 }),
+    }),
+  ),
+  setFavorite: vi.fn(),
   listMyContracts: vi.fn(),
   getMyContract: vi.fn(),
   listMyPayments: vi.fn(),

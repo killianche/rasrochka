@@ -5,6 +5,8 @@
 //   GET /v1/buyer/catalog/facets         «Найдено N», цены, магазины и разделы с числами
 //   GET /v1/buyer/catalog/categories     дерево разделов (D-110, 0055)
 //   GET /v1/buyer/catalog/stores/:id     витрина магазина: профиль и число товаров
+//   GET /v1/buyer/favorites              избранное (D-113, 0059)
+//   PUT /v1/buyer/favorites/:id          сердечко: поставить или снять
 //   GET /v1/buyer/catalog/:id            товар: фото, характеристики, описание, магазин,
 //                                        «от X ₽/мес» и калькулятор по срокам
 //
@@ -34,6 +36,9 @@ import {
   catalogQuerySchema,
   catalogStoreParamsSchema,
   catalogStoreSchema,
+  type Favorite,
+  favoriteBodySchema,
+  favoriteSchema,
 } from "@rasrochka/contracts";
 import type { MarketplaceSort } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
@@ -118,6 +123,38 @@ interface DbItem {
   sortKey: string;
   photoFileIds: string[];
   tariffIds: string[];
+}
+
+/** Строки ленты базы → карточки: фото по подписанным ссылкам, «от X ₽/мес» по условиям магазина. */
+function toItems(
+  page: DbItem[],
+  tariffs: CatalogTariff[],
+  urls: SignedFileUrls,
+  zeroDown?: boolean,
+): CatalogItem[] {
+  return page.map((p) => {
+    const photoUrls = p.photoFileIds.map((id) => urls.url(id));
+    return {
+      id: p.id,
+      title: p.title,
+      priceKop: Number(p.priceKop),
+      photoUrl: photoUrls[0] ?? null,
+      photoUrls,
+      stockStatus: p.stockStatus,
+      installmentsAllowed: p.installmentsAllowed,
+      storeId: p.orgId,
+      storeName: p.storeName,
+      // Под «Без взноса» — «от X» тоже без взноса: по тем же условиям, что фильтр.
+      installment: p.installmentsAllowed
+        ? fromMonthly(
+            tariffs.filter((x) => x.orgId === p.orgId),
+            Number(p.priceKop),
+            p.tariffIds,
+            zeroDown,
+          )
+        : null,
+    };
+  });
 }
 
 interface DbProduct {
@@ -211,35 +248,70 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
         .catch(rethrow);
       const page = out.items.slice(0, limit);
       const last = page[page.length - 1];
-      const items: CatalogItem[] = page.map((p) => {
-        const photoUrls = p.photoFileIds.map((id) => urls.url(id));
-        return {
-          id: p.id,
-          title: p.title,
-          priceKop: Number(p.priceKop),
-          photoUrl: photoUrls[0] ?? null,
-          photoUrls,
-          stockStatus: p.stockStatus,
-          installmentsAllowed: p.installmentsAllowed,
-          storeId: p.orgId,
-          storeName: p.storeName,
-          // Под «Без взноса» — «от X» тоже без взноса: по тем же условиям, что фильтр.
-          installment: p.installmentsAllowed
-            ? fromMonthly(
-                out.tariffs.filter((x) => x.orgId === p.orgId),
-                Number(p.priceKop),
-                p.tariffIds,
-                request.query.zeroDown,
-              )
-            : null,
-        };
-      });
+      const items = toItems(page, out.tariffs, urls, request.query.zeroDown);
       return {
         items,
         nextCursor:
           out.items.length > limit && last ? encodeCursor(mark, last.sortKey, last.id) : null,
       };
     },
+  );
+
+  app.get(
+    "/buyer/favorites",
+    {
+      schema: {
+        operationId: "listFavorites",
+        tags: ["client"],
+        summary: "Избранное: товары с сердечком, которые сейчас на витрине, новые сверху (D-113)",
+        security: BEARER,
+        response: { 200: catalogListSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const out = await request
+        .withRls(async (tx) => {
+          const { rows } = await tx.execute<{ r: { items: DbItem[]; tariffs: CatalogTariff[] } }>(
+            sql`select public.client_favorites() as r`,
+          );
+          return rows[0]?.r ?? { items: [], tariffs: [] };
+        })
+        .catch(rethrow);
+      return { items: toItems(out.items, out.tariffs, urls), nextCursor: null };
+    },
+  );
+
+  app.put(
+    "/buyer/favorites/:id",
+    {
+      schema: {
+        operationId: "setFavorite",
+        tags: ["client"],
+        summary: "Сердечко на товаре: поставить или снять (D-113)",
+        description:
+          "По состоянию: повтор — тот же ответ. Поставить можно только на товар с витрины (404); больше marketplace.favoritesMax — 409.",
+        security: BEARER,
+        params: catalogProductParamsSchema,
+        body: favoriteBodySchema,
+        response: { 200: favoriteSchema, 409: errorResponseSchema, ...errors },
+      },
+    },
+    async (request) =>
+      request
+        .withRls(async (tx) => {
+          const { rows } = await tx.execute<{ r: Favorite }>(
+            sql`select public.client_favorite_set(${request.params.id}::uuid,
+                  ${request.body.favorite}::boolean) as r`,
+          );
+          return rows[0]?.r as Favorite;
+        })
+        .catch((error: unknown) => {
+          const state = sqlState(error);
+          if (state === "RS404") throw notFound();
+          if (state === "RSF01")
+            throw new ApiError(409, "favorites.full", t.api.catalog.favoritesFull);
+          return rethrow(error);
+        }),
   );
 
   app.get(

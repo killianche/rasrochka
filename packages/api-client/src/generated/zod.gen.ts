@@ -1060,6 +1060,45 @@ export const zListCatalogResponse = z.object({
     nextCursor: z.nullable(z.string())
 });
 
+/**
+ * Default Response
+ */
+export const zListFavoritesResponse = z.object({
+    items: z.array(z.object({
+        id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        title: z.string(),
+        priceKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        photoUrl: z.nullable(z.string()),
+        photoUrls: z.array(z.string()),
+        stockStatus: z.enum(['in_stock', 'on_order']),
+        installmentsAllowed: z.boolean(),
+        storeId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        storeName: z.string(),
+        installment: z.nullable(z.object({
+            monthlyKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+            termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+            downKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+        }))
+    })),
+    nextCursor: z.nullable(z.string())
+});
+
+export const zSetFavoriteBody = z.object({
+    favorite: z.boolean()
+});
+
+export const zSetFavoritePath = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zSetFavoriteResponse = z.object({
+    productId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    favorite: z.boolean()
+});
+
 export const zGetCatalogFacetsQuery = z.object({
     q: z.optional(z.string().check(z.maxLength(100))),
     category: z.optional(z.int().check(z.gt(0), z.lte(2147483647))),

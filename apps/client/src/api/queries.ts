@@ -34,10 +34,12 @@ import {
   type ListMyProductRequestsResponse,
   listCatalog,
   listCatalogCategories,
+  listFavorites,
   listMyContracts,
   listMyMarks,
   listMyPayments,
   listMyProductRequests,
+  setFavorite as putFavorite,
   setMyProductRequestArchived,
   startAccountDeletion,
   unwrap,
@@ -182,6 +184,18 @@ export const catalogStoreQuery = (id: string) =>
     queryKey: ["catalog", "store", id] as const,
     queryFn: ({ signal }) => unwrap(getCatalogStore({ path: { id }, signal, throwOnError: false })),
   });
+
+/** Избранное (D-113): товары с сердечком, которые сейчас на витрине. */
+export const favoritesQuery = () =>
+  queryOptions({
+    queryKey: ["me", "favorites"] as const,
+    queryFn: ({ signal }) => unwrap(listFavorites({ signal, throwOnError: false })),
+  });
+
+/** Сердечко: поставить или снять — по состоянию, повтор безопасен. */
+export function setFavorite(id: string, favorite: boolean) {
+  return unwrap(putFavorite({ path: { id }, body: { favorite }, throwOnError: false }));
+}
 
 // ---------------------------------------------------------------- заявки в магазин (D-105, D-107)
 

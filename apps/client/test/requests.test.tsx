@@ -21,6 +21,13 @@ vi.mock("expo-router", () => ({
 }));
 
 const sdk = vi.hoisted(() => ({
+  listFavorites: vi.fn(() =>
+    Promise.resolve({
+      data: { items: [] as unknown[], nextCursor: null },
+      response: new Response("{}", { status: 200 }),
+    }),
+  ),
+  setFavorite: vi.fn(),
   listCatalog: vi.fn(),
   getCatalogProduct: vi.fn(),
   getMe: vi.fn(),

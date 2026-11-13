@@ -2,6 +2,7 @@
 // в функцию public.app_rules() (apps/api/src/db/migrate.ts), функции и
 // политики SQL читают app_rule('путь'). Поменяли правило здесь — после
 // следующего db:migrate (выкладка делает его всегда) база следует за ним.
+
 import { ACCOUNT_DELETION } from "./account";
 import { BUSINESS_TIME } from "./business-time";
 import { CLIENT, CLIENT_ACTIONS } from "./client";
@@ -10,6 +11,7 @@ import { COLLECTIONS } from "./collections";
 import { CONTRACTS } from "./contracts";
 import { DELINQUENCY, DELINQUENCY_MARKS } from "./delinquency";
 import { ADMIN_STEP, CLIENTS, PERSON_LOOKUP, PRODUCTS, REGISTRATION, REVIEW } from "./limits";
+import { MARKETPLACE } from "./marketplace";
 import { OFFLINE } from "./offline";
 import { CONTRACT_OPS, OPERATION_ACTION, OPERATION_REASONS } from "./operations";
 import { ORG_STATUS_RULES } from "./org-status";
@@ -59,6 +61,7 @@ export function sqlRules() {
     delinquency: { ...DELINQUENCY, marks: DELINQUENCY_MARKS, blockedByOpenHardship: [] },
     reminders: { ...REMINDERS, channels: REMINDER_CHANNELS },
     productRequests: PRODUCT_REQUESTS,
+    marketplace: { favoritesMax: MARKETPLACE.favoritesMax },
     accountDeletion: ACCOUNT_DELETION,
     clientMark: { letter: CLIENT_LETTER, stop: CLIENT_STOP },
   };

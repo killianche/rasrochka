@@ -16,6 +16,7 @@ import {
   Button,
   Card,
   Chip,
+  FavoriteButton,
   Icon,
   IconButton,
   Initials,
@@ -35,6 +36,7 @@ import { useState } from "react";
 import { Linking, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type CatalogProduct, catalogProductQuery, catalogQuery } from "@/api/queries";
+import { useFavorites } from "@/catalog/favorites";
 import { ItemCard } from "@/catalog/grid";
 import { rub, rubSpoken } from "@/format";
 import { photoSource } from "@/photo";
@@ -68,6 +70,7 @@ export default function ProductScreen() {
 
 function Product({ p }: { p: CatalogProduct }) {
   const router = useRouter();
+  const fav = useFavorites();
   const photos = p.photos
     .map((f) => photoSource(f.url))
     .filter((s): s is ImageSource => s !== null);
@@ -77,7 +80,15 @@ function Product({ p }: { p: CatalogProduct }) {
   const terms = storeTerms(p);
   return (
     <View style={{ gap: space.xl, marginTop: space.sm }}>
-      <PhotoGallery photos={photos} thumbs={thumbs} title={p.title} />
+      <View>
+        <PhotoGallery photos={photos} thumbs={thumbs} title={p.title} />
+        <FavoriteButton
+          on={fav.isOn(p.id)}
+          onToggle={() => fav.toggle(p.id)}
+          title={p.title}
+          style={{ position: "absolute", top: space.sm, right: space.sm }}
+        />
+      </View>
 
       <View style={{ gap: space.xs }}>
         {p.installment ? (

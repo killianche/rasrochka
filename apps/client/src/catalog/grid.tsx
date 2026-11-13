@@ -11,6 +11,7 @@ import { useRouter } from "expo-router";
 import { View } from "react-native";
 import type { CatalogItem } from "@/api/queries";
 import { photoSource } from "@/photo";
+import { useFavorites } from "./favorites";
 
 const C = t.buyer.catalog;
 
@@ -26,6 +27,7 @@ export function ItemCard({
   zeroDown?: boolean;
 }) {
   const router = useRouter();
+  const fav = useFavorites();
   const photos = item.photoUrls
     .slice(0, MARKETPLACE.cardPhotos)
     .map((url) => photoSource(url))
@@ -45,6 +47,7 @@ export function ItemCard({
       onOrder={item.stockStatus === "on_order"}
       store={item.storeName}
       photos={photos}
+      favorite={{ on: fav.isOn(item.id), onToggle: () => fav.toggle(item.id) }}
       onPress={() => router.push(`/product/${item.id}${zeroDown ? "?zeroDown=1" : ""}`)}
     />
   );

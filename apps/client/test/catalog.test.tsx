@@ -22,6 +22,13 @@ vi.mock("expo-router", () => ({
 }));
 
 const sdk = vi.hoisted(() => ({
+  listFavorites: vi.fn(() =>
+    Promise.resolve({
+      data: { items: [] as unknown[], nextCursor: null },
+      response: new Response("{}", { status: 200 }),
+    }),
+  ),
+  setFavorite: vi.fn(),
   listCatalog: vi.fn(),
   getCatalogFacets: vi.fn(),
   getCatalogProduct: vi.fn(),
@@ -383,5 +390,40 @@ describe("фото товара в рассрочках", () => {
     // Без фото — как раньше, картинка вида товара.
     expect(screen.getByTestId("art-couch")).toBeTruthy();
     expect(screen.queryByTestId("art-phone")).toBeNull();
+  });
+});
+
+describe("избранное (D-113)", () => {
+  it("сердечко в плитке: ставит и снимает, товар не открывает; список — в «Избранном»", async () => {
+    const { default: Catalog } = await import("../app/(tabs)/catalog");
+    sdk.listCatalog.mockReturnValue(ok({ items: [phone, sofa], nextCursor: null }));
+    sdk.setFavorite.mockReturnValue(ok({ productId: "p1", favorite: true }));
+    renderScreen(<Catalog />);
+    await screen.findByRole("button", { name: /^Samsung Galaxy A55, 45990 рублей/ });
+    const heart = screen.getByRole("button", { name: `${C.favorites.add}: ${phone.title}` });
+    sdk.listFavorites.mockReturnValue(ok({ items: [phone], nextCursor: null }));
+    fireEvent.click(heart);
+    expect(router.push).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(sdk.setFavorite).toHaveBeenCalledWith(
+        expect.objectContaining({ path: { id: "p1" }, body: { favorite: true } }),
+      ),
+    );
+    const on = await screen.findByRole("button", { name: `${C.favorites.remove}: ${phone.title}` });
+    expect(on.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("«Избранное»: сетка с сердечками; пусто — подсказка", async () => {
+    const { default: Favorites } = await import("../app/favorites");
+    sdk.listFavorites.mockReturnValue(ok({ items: [sofa], nextCursor: null }));
+    const r = renderScreen(<Favorites />);
+    expect(await screen.findByRole("button", { name: /^Диван/ })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: `${C.favorites.remove}: ${sofa.title}` }),
+    ).toBeTruthy();
+    r.unmount();
+    sdk.listFavorites.mockReturnValue(ok({ items: [], nextCursor: null }));
+    renderScreen(<Favorites />);
+    expect(await screen.findByText(C.favorites.empty)).toBeTruthy();
   });
 });

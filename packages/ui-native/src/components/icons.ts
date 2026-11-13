@@ -98,6 +98,7 @@ export { default as FilePlus } from "lucide-react-native/icons/file-plus";
 export { default as FileText } from "lucide-react-native/icons/file-text";
 export { default as Gamepad2 } from "lucide-react-native/icons/gamepad-2";
 export { default as Headphones } from "lucide-react-native/icons/headphones";
+export { default as Heart } from "lucide-react-native/icons/heart";
 export { default as Heater } from "lucide-react-native/icons/heater";
 export { default as Hourglass } from "lucide-react-native/icons/hourglass";
 export { default as House } from "lucide-react-native/icons/house";

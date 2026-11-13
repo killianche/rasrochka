@@ -2846,6 +2846,163 @@ export type ListCatalogResponses = {
 
 export type ListCatalogResponse = ListCatalogResponses[keyof ListCatalogResponses];
 
+export type ListFavoritesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/buyer/favorites';
+};
+
+export type ListFavoritesErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListFavoritesError = ListFavoritesErrors[keyof ListFavoritesErrors];
+
+export type ListFavoritesResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: string;
+            title: string;
+            priceKop: number;
+            photoUrl: string | null;
+            photoUrls: Array<string>;
+            stockStatus: 'in_stock' | 'on_order';
+            installmentsAllowed: boolean;
+            storeId: string;
+            storeName: string;
+            installment: {
+                monthlyKop: number;
+                termMonths: number;
+                downKop: number;
+            } | null;
+        }>;
+        nextCursor: string | null;
+    };
+};
+
+export type ListFavoritesResponse = ListFavoritesResponses[keyof ListFavoritesResponses];
+
+export type SetFavoriteData = {
+    body: {
+        favorite: boolean;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/buyer/favorites/{id}';
+};
+
+export type SetFavoriteErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SetFavoriteError = SetFavoriteErrors[keyof SetFavoriteErrors];
+
+export type SetFavoriteResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        productId: string;
+        favorite: boolean;
+    };
+};
+
+export type SetFavoriteResponse = SetFavoriteResponses[keyof SetFavoriteResponses];
+
 export type GetCatalogFacetsData = {
     body?: never;
     path?: never;

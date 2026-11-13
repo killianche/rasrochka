@@ -225,6 +225,7 @@ export const api = {
   },
   catalog: {
     storeNotFound: "Такого магазина на витрине нет",
+    favoritesFull: "В избранном уже много товаров — уберите лишние",
   },
   photos: {
     notFound: "Такого фото нет",

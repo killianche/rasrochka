@@ -133,6 +133,10 @@ export const catalogListSchema = z.object({
 
 export const catalogProductParamsSchema = z.object({ id: z.uuid() });
 
+/** Сердечко на товаре (D-113): поставить или снять — по состоянию, повтор — тот же ответ. */
+export const favoriteBodySchema = z.object({ favorite: z.boolean() });
+export const favoriteSchema = z.object({ productId: z.uuid(), favorite: z.boolean() });
+
 export const catalogProductSchema = z.object({
   id: z.uuid(),
   title: z.string(),
@@ -200,4 +204,5 @@ export type CatalogProduct = z.infer<typeof catalogProductSchema>;
 export type CatalogFacets = z.infer<typeof catalogFacetsSchema>;
 export type CatalogPlan = z.infer<typeof catalogPlanSchema>;
 export type CatalogStore = z.infer<typeof catalogStoreSchema>;
+export type Favorite = z.infer<typeof favoriteSchema>;
 export type CatalogCategory = z.infer<typeof catalogCategorySchema>;

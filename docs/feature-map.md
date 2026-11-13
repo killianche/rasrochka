@@ -1120,8 +1120,8 @@
 ## Витрина площадки — «Товары» в приложении покупателя (фаза 3, первая итерация, 11.11.2026)
 
 Товары всех работающих магазинов: поиск, разделы, сетка, товар с фото,
-«от X ₽/мес» и «Позвонить». Заявок, переписки, избранного, витрин магазинов и
-модерации ещё нет (docs/07 §8).
+«от X ₽/мес» и «Позвонить». Переписки и модерации нет (docs/07 §8); заявки —
+D-105…D-112, избранное — D-113 (ниже).
 
 - **Правила:** `packages/rules/src/marketplace.ts` — `MARKETPLACE` (страница
   20, предел 50, длина поиска, пауза поиска, порядки, `categoriesCacheMs`);
@@ -1334,6 +1334,14 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   `apps/client/src/requests.ts`, запросы — `src/api/queries.ts`
   (`myRequestsQuery`, `sendRequest`, `profileQuery`, `archiveRequest`,
   `cancelRequest`, `deleteRequest`). Тексты — `t.requests`.
+- **Избранное (D-113):** база — `0059_favorites.sql` (`client_favorite_set`,
+  `client_favorites`; RSF01 — больше `MARKETPLACE.favoritesMax`), API —
+  `GET /v1/buyer/favorites`, `PUT /v1/buyer/favorites/:id` (`routes/catalog.ts`);
+  сердечко — `FavoriteButton` в `packages/ui-native/src/rasrochka/ProductCard.tsx`
+  (плитка и галерея товара), состояние — `apps/client/src/catalog/favorites.ts`,
+  экран — `app/favorites.tsx`, строка — `(tabs)/profile.tsx`; тексты —
+  `t.buyer.catalog.favorites`; тесты — `apps/api/test/favorites.test.ts`,
+  `apps/client/test/catalog.test.tsx` («избранное»).
 - **Архив и отмена у покупателя (D-112):** база — `0057_product_request_actions.sql`
   (`restored_at`, `app_product_request_archived`, `client_product_request_archive`
   / `_cancel` / `_delete`; RSQ11, RSQ12) «Вернуть» под замком покупателя — `0058_product_request_restore_lock.sql`, API — `PUT /v1/buyer/requests/:id/archived`,

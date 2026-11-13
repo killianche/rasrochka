@@ -224,6 +224,14 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     beforeIdentity: true,
     note: "товар витрины по id; чужой магазин здесь — не чужой: витрина общая; служебных полей нет",
   },
+  // Избранное (0059, D-113): сердечко — на товар витрины, список — свой вход.
+  "GET /v1/buyer/favorites": { guard: "client", beforeIdentity: true },
+  "PUT /v1/buyer/favorites/{id}": {
+    guard: "client",
+    beforeIdentity: true,
+    body: { favorite: true },
+    note: "товар витрины по id (витрина общая, как GET /v1/buyer/catalog/{id}); запись — своё избранное входа",
+  },
   // Заявка в магазин (0056, D-105): подать можно и без подтверждённой личности
   // (как витрина); список — только свои заявки входа (user_id).
   "POST /v1/buyer/requests": {

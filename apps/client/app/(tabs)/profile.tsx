@@ -34,9 +34,12 @@ import { Linking, View } from "react-native";
 import { prefs } from "@/api/persist";
 import { marksQuery } from "@/api/queries";
 import { signOut, siteUrl } from "@/api/session";
+import { useFavorites } from "@/catalog/favorites";
 
 const P = t.buyer.profile;
 const MODES: readonly ThemeMode[] = THEMES;
+
+const F = t.buyer.catalog.favorites;
 
 export default function ProfileScreen() {
   const { mode, setMode } = useTheme();
@@ -51,6 +54,7 @@ export default function ProfileScreen() {
   // Своя буква по магазинам — только подтверждённой сессии; нет — блока нет.
   const marks = useQuery({ ...marksQuery(), retry: false });
   const M = t.clientMark;
+  const fav = useFavorites();
   return (
     <Screen testID="profile">
       <ScreenHeader title={P.title} />
@@ -62,6 +66,16 @@ export default function ProfileScreen() {
             subtitle={P.phone}
             leading={<IconTile icon={icons.Smartphone} />}
             leadingWidth={size.avatar}
+          />
+        </Card>
+        <Card variant="list">
+          <ListRow
+            title={F.row(fav.count)}
+            leading={<IconTile icon={icons.Heart} />}
+            leadingWidth={size.avatar}
+            trailing={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
+            accessibilityLabel={F.title}
+            onPress={() => router.push("/favorites")}
           />
         </Card>
         {marks.data && marks.data.items.length > 0 ? (

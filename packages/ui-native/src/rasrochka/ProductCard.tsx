@@ -15,7 +15,7 @@ import { ScrollView, type StyleProp, StyleSheet, View, type ViewStyle } from "re
 import { AppText } from "../components/AppText";
 import { Icon } from "../components/Icon";
 import { Illustration } from "../components/Illustration";
-import { BadgeCheck } from "../components/icons";
+import { BadgeCheck, Heart } from "../components/icons";
 import { PressableScale } from "../motion/PressableScale";
 import { useTheme } from "../theme/ThemeProvider";
 
@@ -38,6 +38,8 @@ export interface ProductCardProps {
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  /** Сердечко в углу фото (D-113); нет — без сердечка. */
+  favorite?: { on: boolean; onToggle: () => void };
 }
 
 /** Фото в плитке: 3:4, как на маркетплейсах — товар крупнее. */
@@ -118,6 +120,51 @@ export function MonthlyPill({ monthlyKop }: { monthlyKop: bigint }) {
 }
 
 /** Метка поверх фото («Под заказ»): плашка на sheet, мелко. */
+/**
+ * Сердечко «В избранное» (D-113): круг на фото карточки и в шапке товара.
+ * Залито брендом — товар в избранном. Нажатие не открывает товар.
+ */
+export function FavoriteButton({
+  on,
+  onToggle,
+  title,
+  style,
+}: {
+  on: boolean;
+  onToggle: () => void;
+  title: string;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const { colors } = useTheme();
+  const F = C.favorites;
+  return (
+    <PressableScale
+      role="button"
+      aria-label={`${on ? F.remove : F.add}: ${title}`}
+      aria-pressed={on}
+      onPress={onToggle}
+      hitSlop={space.xs}
+      testID="favorite"
+      style={style}
+      faceStyle={() => ({
+        width: size.iconSmall * 2,
+        height: size.iconSmall * 2,
+        borderRadius: size.iconSmall,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: colors.sheet,
+      })}
+    >
+      <Heart
+        size={size.iconSmall}
+        color={on ? colors.brand : colors.ink}
+        fill={on ? colors.brand : "transparent"}
+        strokeWidth={size.iconStroke}
+      />
+    </PressableScale>
+  );
+}
+
 function PhotoBadge({ label }: { label: string }) {
   const { colors } = useTheme();
   return (
@@ -283,6 +330,7 @@ export function ProductCard({
   onPress,
   style,
   testID,
+  favorite,
 }: ProductCardProps) {
   const label = [
     title,
@@ -294,43 +342,54 @@ export function ProductCard({
   ]
     .filter(Boolean)
     .join(", ");
+  // Сердечко — рядом с кнопкой карточки, а не внутри: кнопка в кнопке — ошибка
+  // разметки в вебе и путаница для читалки.
   return (
-    <PressableScale
-      role="button"
-      aria-label={label}
-      accessibilityHint={C.openHint}
-      onPress={onPress}
-      style={style}
-      faceStyle={() => null}
-      testID={testID}
-    >
-      <View style={{ gap: space.xs }}>
-        <View>
-          <CardPhotos photos={photos} title={title} />
-          {onOrder ? <PhotoBadge label={C.card.onOrder} /> : null}
-        </View>
-        <View style={{ paddingHorizontal: space.xxs, gap: space.xxs }}>
-          <AppText variant="heading" numeric numberOfLines={1}>
-            {formatRub(priceKop)}
-          </AppText>
-          {monthly ? (
-            <PerMonthPill kop={monthly.kop} months={monthly.months} />
-          ) : cashOnly ? (
-            <AppText variant="caption" tone="mute">
-              {C.card.cashOnly}
+    <View style={style}>
+      <PressableScale
+        role="button"
+        aria-label={label}
+        accessibilityHint={C.openHint}
+        onPress={onPress}
+        faceStyle={() => null}
+        testID={testID}
+      >
+        <View style={{ gap: space.xs }}>
+          <View>
+            <CardPhotos photos={photos} title={title} />
+            {onOrder ? <PhotoBadge label={C.card.onOrder} /> : null}
+          </View>
+          <View style={{ paddingHorizontal: space.xxs, gap: space.xxs }}>
+            <AppText variant="heading" numeric numberOfLines={1}>
+              {formatRub(priceKop)}
             </AppText>
-          ) : null}
-          <AppText variant="small" numberOfLines={2}>
-            {title}
-          </AppText>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: space.xxs }}>
-            <Icon icon={BadgeCheck} tone="brand" size={size.iconSmall} />
-            <AppText variant="caption" tone="mute" numberOfLines={1} style={{ flexShrink: 1 }}>
-              {store}
+            {monthly ? (
+              <PerMonthPill kop={monthly.kop} months={monthly.months} />
+            ) : cashOnly ? (
+              <AppText variant="caption" tone="mute">
+                {C.card.cashOnly}
+              </AppText>
+            ) : null}
+            <AppText variant="small" numberOfLines={2}>
+              {title}
             </AppText>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space.xxs }}>
+              <Icon icon={BadgeCheck} tone="brand" size={size.iconSmall} />
+              <AppText variant="caption" tone="mute" numberOfLines={1} style={{ flexShrink: 1 }}>
+                {store}
+              </AppText>
+            </View>
           </View>
         </View>
-      </View>
-    </PressableScale>
+      </PressableScale>
+      {favorite ? (
+        <FavoriteButton
+          on={favorite.on}
+          onToggle={favorite.onToggle}
+          title={title}
+          style={{ position: "absolute", top: space.xxs, right: space.xxs }}
+        />
+      ) : null}
+    </View>
   );
 }

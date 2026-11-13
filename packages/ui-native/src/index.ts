@@ -152,6 +152,7 @@ export {
 export { PaymentRibbon, type PaymentRibbonProps } from "./rasrochka/PaymentRibbon";
 export { PaymentRing, type PaymentRingProps } from "./rasrochka/PaymentRing";
 export {
+  FavoriteButton,
   MonthlyPill,
   PerMonthPill,
   ProductCard,
