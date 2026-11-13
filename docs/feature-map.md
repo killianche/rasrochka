@@ -259,6 +259,36 @@
 - **Тексты:** `t.api.persons`. **Права:** `persons.lookup`. **Правила:**
   `PERSON_LOOKUP`, статус — `ORG_STATUS_RULES.*.lookup`.
 
+## История клиента с согласия (E2.1, D-116)
+
+Магазин запрашивает историю своего клиента → покупатель разрешает в
+приложении или подтверждает звонком / кодом → сводка по всем магазинам без их
+названий; каждый просмотр — в журнал и в «Кто смотрел».
+- **API:** `apps/api/src/routes/history.ts` — `GET/POST /v1/org/clients/:personId/history`,
+  `POST …/history/verify`, `GET …/history/summary`, `GET /v1/me/lookups`,
+  `POST /v1/me/lookups/:id/approve|deny`; алерт — поле `historyAlerts` в
+  `/v1/admin/overview` (`routes/admin.ts`). Звонок / код — общий помощник
+  `apps/api/src/auth/phone-check.ts` (им же подтверждается договор).
+- **База:** 0061 — `lookup_grants` (+ срок ответа, версия согласия; роль API
+  не пишет), `history_views` (открытые сводки, роль API не читает);
+  функции `org_history_state`, `org_history_request`,
+  `org_history_code_confirm`, `org_history_summary`, `client_lookups`,
+  `client_lookup_answer`, `admin_history_alerts`.
+- **Что в сводке:** `packages/views/src/history.ts` (`historySummaryView`,
+  `HISTORY_FACT_LABELS` — «Магазин увидит» у покупателя).
+- **Кабинет:** `apps/web/src/features/clients/client-history.tsx` (блок в
+  карточке клиента), алерт — `features/admin/overview-page.tsx`.
+- **Приложение покупателя:** блок `lookups` «Главной» (`apps/client/src/home/blocks.tsx`),
+  окна `lookup` (`apps/client/app/lookup/[id].tsx`) и `history-log`
+  (`apps/client/app/history.tsx`), строка в «Профиле».
+- **Тесты:** `apps/api/test/history.test.ts`, `packages/views/src/history.test.ts`,
+  `apps/web/src/features/clients/client-history.test.tsx`, админка —
+  `admin-flow.test.tsx`, приложение — `apps/client/test/screens.test.tsx`.
+- **Тексты:** `t.history`, `t.api.history`, согласие `t.legal.historyConsent`
+  (черновик, ждёт юриста). **Права:** `clients.history`. **Правила:** `HISTORY`,
+  статус — `ORG_STATUS_RULES.*.history` (только `active`).
+- **Демо:** `seedHistoryConsent` в `apps/api/scripts/demo-seed.ts`.
+
 ## Клиенты магазина (E1.3, D-074)
 
 - **API:** `apps/api/src/routes/clients.ts` — `/v1/org/clients` (список, создание),

@@ -1889,6 +1889,43 @@ const BUYER_REQUESTS: { store: string; title: string; after?: "archive" | "cance
   { store: DEMO_STORES.big, title: "Samsung Galaxy A55 8/256 ГБ, тёмно-синий", after: "cancel" },
 ];
 
+/**
+ * История с согласия (E2.1, D-116): Котиев — клиент двух магазинов.
+ * «Электроника» уже спросила и получила разрешение в приложении, владелец
+ * открыл сводку (/demo/owner-electronics → Клиенты → Котиев); у Котиева это
+ * видно в «Профиль → Кто смотрел». «Мебель Магас» спросила сейчас — у
+ * /demo/buyer-two-stores на «Главной» плашка «Ответить» (запрос живёт
+ * HISTORY.requestHours, ночной сброс создаёт его заново).
+ */
+async function seedHistoryConsent(electroToken: string, furnitureToken: string) {
+  const buyer = await login(DEMO_BUYERS.kotiev, "client");
+  await call(
+    "POST",
+    "/me/identity",
+    { passportTail: DEMO_BUYERS.kotiev.passport.number.slice(-4) },
+    buyer,
+  );
+  const found = await db.query<{ id: string }>(
+    "select p.id from persons p where p.last_name = $1 and p.first_name = $2",
+    [DEMO_BUYERS.kotiev.lastName, DEMO_BUYERS.kotiev.firstName],
+  );
+  const personId = found.rows[0]?.id;
+  if (!personId) throw new Error("Котиев не найден");
+  await call("POST", `/org/clients/${personId}/history`, { method: "app" }, electroToken);
+  const asked = await call<{ pending: { id: string; store: string }[] }>(
+    "GET",
+    "/me/lookups",
+    undefined,
+    buyer,
+  );
+  const fromElectro = asked.pending.find((p) => p.store === DEMO_STORES.electronics);
+  if (!fromElectro) throw new Error("запрос «Электроники» не дошёл до Котиева");
+  await call("POST", `/me/lookups/${fromElectro.id}/approve`, undefined, buyer);
+  await call("GET", `/org/clients/${personId}/history/summary`, undefined, electroToken);
+  await call("POST", `/org/clients/${personId}/history`, { method: "app" }, furnitureToken);
+  console.log("== история: «Электроника» видит сводку Котиева, «Мебель Магас» ждёт ответа");
+}
+
 async function seedBuyerRequests() {
   const token = await login(DEMO_BUYERS.gazikov, "client");
   for (const item of BUYER_REQUESTS) {
@@ -2102,6 +2139,7 @@ try {
   await seedMarks(DEMO_STORES.furniture, furnitureStore.token, db, 10);
   await seedMarks(DEMO_STORES.big, bigStore.token, db, 20);
   await seedHistory(electroStore.token, furnitureStore.token, bigStore.token, big, adminToken, db);
+  await seedHistoryConsent(electroStore.token, furnitureStore.token);
   // Приглашение, которое ждёт ответа (E1.8): /demo/invited → «Вас пригласили» → «Принять».
   await call(
     "POST",
