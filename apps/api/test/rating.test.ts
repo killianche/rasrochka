@@ -106,8 +106,17 @@ describe("счёт в базе = ядро", () => {
       fc.integer({ min: 1, max: 3 }),
     ),
     badDebts: fc.oneof({ arbitrary: fc.constant(0), weight: 5 }, fc.integer({ min: 1, max: 3 })),
-    // Отзывы в общий рейтинг — с E2.3: база их не считает.
-    reviews: fc.constant([]),
+    // Отзывы магазинов (E2.3, D-118): звёзды и вес (свежесть) 0..1.
+    reviews: fc.oneof(
+      { arbitrary: fc.constant([]), weight: 2 },
+      fc.array(
+        fc.record({
+          stars: fc.integer({ min: 1, max: 5 }),
+          weight: fc.double({ min: 0.001, max: 1, noNaN: true }),
+        }),
+        { minLength: 1, maxLength: 6 },
+      ),
+    ),
   });
 
   it("баллы, уровень и причины кодами совпадают на случайных фактах", async () => {

@@ -6,8 +6,10 @@ import { formatRub } from "@rasrochka/core";
 import type { RatingTierId } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { ratingTierView } from "./rating";
+import { formatStars, type ReviewTagView, reviewTagView } from "./reviews";
 
 const F = t.history.facts;
+const RS = t.reviews.summary;
 
 export interface HistorySummaryInput {
   closed: number;
@@ -19,12 +21,32 @@ export interface HistorySummaryInput {
   seriousLate: boolean;
   /** Уровень рейтинга (E2.2) — без баллов и причин. */
   ratingTier: RatingTierId;
+  /** Отзывы магазинов (E2.3) — без текста и названий магазинов. */
+  reviews: {
+    count: number;
+    average: number | null;
+    tags: readonly { tag: string; n: number }[];
+    debtPaid: number;
+  };
+  /** «Злостная», видимая другим, по договорам с долгом. */
+  malicious: number;
+  /** «Злостная» по оплаченному договору — «Долг погашен». */
+  maliciousRepaid: number;
 }
 
 export type HistoryFactTone = "good" | "danger" | "warning" | "neutral";
 
 export interface HistoryFact {
-  id: "rating" | "closed" | "active" | "fresh" | "overdue" | "late";
+  id:
+    | "rating"
+    | "closed"
+    | "active"
+    | "fresh"
+    | "overdue"
+    | "late"
+    | "reviews"
+    | "malicious"
+    | "debtPaid";
   label: string;
   value: string;
   tone: HistoryFactTone;
@@ -34,6 +56,8 @@ export interface HistorySummaryView {
   /** Главная цифра — нагрузка в месяц (05 §3 «главный сигнал»). */
   hero: { label: string; amount: string };
   facts: HistoryFact[];
+  /** Метки отзывов с числами — строкой под фактами. */
+  reviewTags: (ReviewTagView & { n: number })[];
   /** Подтверждённых рассрочек нет — «это не минус». */
   empty: boolean;
 }
@@ -53,6 +77,8 @@ export const HISTORY_FACT_LABELS: readonly string[] = [
   F.fresh,
   F.overdue,
   F.late,
+  RS.reviews,
+  RS.malicious,
 ];
 
 export function historySummaryView(s: HistorySummaryInput): HistorySummaryView {
@@ -80,7 +106,41 @@ export function historySummaryView(s: HistorySummaryInput): HistorySummaryView {
         value: s.seriousLate ? F.lateYes : F.lateNo,
         tone: s.seriousLate ? "warning" : "good",
       },
+      {
+        id: "reviews",
+        label: RS.reviews,
+        value:
+          s.reviews.count > 0 && s.reviews.average !== null
+            ? RS.reviewsValue(formatStars(s.reviews.average), s.reviews.count)
+            : RS.reviewsNone,
+        tone:
+          s.reviews.count === 0 || s.reviews.average === null
+            ? "neutral"
+            : s.reviews.average >= 4
+              ? "good"
+              : s.reviews.average < 3
+                ? "warning"
+                : "neutral",
+      },
+      {
+        id: "malicious",
+        label: RS.malicious,
+        value: s.malicious > 0 ? RS.maliciousValue(s.malicious) : RS.maliciousNone,
+        tone: s.malicious > 0 ? "danger" : "good",
+      },
+      // «Долг погашен» — рядом с негативом и тем же размером (D-047).
+      ...(s.maliciousRepaid + s.reviews.debtPaid > 0
+        ? [
+            {
+              id: "debtPaid" as const,
+              label: RS.debtPaid,
+              value: RS.debtPaidValue(s.maliciousRepaid + s.reviews.debtPaid),
+              tone: "good" as const,
+            },
+          ]
+        : []),
     ],
+    reviewTags: s.reviews.tags.map((x) => ({ ...reviewTagView(x.tag), n: x.n })),
     empty: s.closed === 0 && s.active === 0,
   };
 }

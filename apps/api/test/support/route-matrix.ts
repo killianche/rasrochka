@@ -38,7 +38,9 @@ export type Foreign =
   | "staffUserA"
   | "inviteA"
   | "requestA"
-  | "lookupA";
+  | "lookupA"
+  | "reviewA"
+  | "disputeA";
 
 /** Свои объекты магазина B — для проверки «свой в пути, чужой в теле». */
 export type Own = "draftB" | "productB" | "tariffB" | "photoB";
@@ -183,6 +185,28 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "POST /v1/me/lookups/{id}/deny": { guard: "client", params: { id: "lookupA" } },
   // Рейтинг (0062, D-117): только свой.
   "GET /v1/me/trust": { guard: "client" },
+  // Отзывы (0063, D-118): только свои договоры и отзывы о себе; чужое — 404.
+  "GET /v1/me/reviews": { guard: "client" },
+  "PUT /v1/me/contracts/{id}/review": {
+    guard: "client",
+    params: { id: "contractA" },
+    body: { stars: 5, tags: [] },
+  },
+  "POST /v1/me/reviews/{id}/reply": {
+    guard: "client",
+    params: { id: "reviewA" },
+    body: { body: "Чужой ответ" },
+  },
+  "POST /v1/me/reviews/{id}/dispute": {
+    guard: "client",
+    params: { id: "reviewA" },
+    body: { reason: "Чужой спор" },
+  },
+  "POST /v1/me/contracts/{id}/delinquency/dispute": {
+    guard: "client",
+    params: { id: "contractA" },
+    body: { reason: "Чужой спор" },
+  },
   "GET /v1/me/contracts/{id}": { guard: "client", params: { id: "contractA" } },
   "GET /v1/me/contracts/{id}/documents/{docId}": {
     guard: "client",
@@ -316,6 +340,20 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   // «Люди» (03 1.20, цикл 8): только админка платформы со вторым шагом.
   "GET /v1/admin/people": { guard: "platform", query: { q: "Евлоева" } },
   "GET /v1/admin/people/{id}": { guard: "platform" },
+  // Отзывы и споры (0063, D-118): смотреть — admin.view, решать — reviews.moderate.
+  "GET /v1/admin/reviews": { guard: "platform" },
+  "POST /v1/admin/review-disputes/{id}": {
+    guard: "platform",
+    body: { decision: "upheld", note: "Синтетика" },
+  },
+  "POST /v1/admin/delinquency-disputes/{id}": {
+    guard: "platform",
+    body: { decision: "upheld", note: "Синтетика" },
+  },
+  "POST /v1/admin/reviews/{id}/visibility": {
+    guard: "platform",
+    body: { hidden: true, reason: "Синтетика" },
+  },
 
   // ------------------------------------------------------------ магазин: люди и клиенты
   "POST /v1/org/persons/lookup": {
@@ -356,6 +394,29 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "GET /v1/org/clients/{personId}/history/summary": {
     guard: "org",
     params: { personId: "personA" },
+  },
+  // Отзывы (0063, D-118): только свой клиент, свой договор, отзыв о своём магазине.
+  "GET /v1/org/clients/{personId}/reviews": { guard: "org", params: { personId: "personA" } },
+  "PUT /v1/org/contracts/{id}/review": {
+    guard: "org",
+    params: { id: "contractA" },
+    body: { stars: 5, tags: [] },
+  },
+  "GET /v1/org/reviews": { guard: "org" },
+  "POST /v1/org/reviews/{id}/reply": {
+    guard: "org",
+    params: { id: "reviewA" },
+    body: { body: "Чужой ответ" },
+  },
+  "POST /v1/org/reviews/{id}/dispute": {
+    guard: "org",
+    params: { id: "reviewA" },
+    body: { reason: "Чужой спор" },
+  },
+  "POST /v1/org/delinquency-disputes/{id}/note": {
+    guard: "org",
+    params: { id: "disputeA" },
+    body: { note: "Чужое обоснование" },
   },
   // WhatsApp клиента (D-101): только свой клиент.
   "PUT /v1/org/clients/{personId}/whatsapp": {

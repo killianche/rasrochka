@@ -14176,6 +14176,17 @@ export type GetClientHistorySummaryResponses = {
         overdueNow: boolean;
         seriousLate: boolean;
         ratingTier: 'new' | 'excellent' | 'good' | 'fair' | 'weak' | 'risky';
+        reviews: {
+            count: number;
+            average: number | null;
+            tags: Array<{
+                tag: string;
+                n: number;
+            }>;
+            debtPaid: number;
+        };
+        malicious: number;
+        maliciousRepaid: number;
         watermark: {
             store: string;
             staff: string;
@@ -14535,6 +14546,1451 @@ export type GetMyTrustResponses = {
 };
 
 export type GetMyTrustResponse = GetMyTrustResponses[keyof GetMyTrustResponses];
+
+export type ListClientReviewsData = {
+    body?: never;
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/v1/org/clients/{personId}/reviews';
+};
+
+export type ListClientReviewsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListClientReviewsError = ListClientReviewsErrors[keyof ListClientReviewsErrors];
+
+export type ListClientReviewsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        contracts: Array<{
+            contractId: string;
+            number: string;
+            status: string;
+            confirmed: boolean;
+            canWrite: boolean;
+            review: {
+                id: string;
+                contractId: string;
+                direction: 'org_to_person' | 'person_to_org';
+                stars: number;
+                tags: Array<string>;
+                body: string | null;
+                createdAt: string;
+                editableUntil: string | null;
+                othersFrom: string | null;
+                hidden: boolean;
+                reply: {
+                    body: string;
+                    at: string;
+                } | null;
+                dispute: {
+                    id: string;
+                    status: 'open' | 'upheld' | 'removed';
+                    createdAt: string;
+                    dueAt: string;
+                } | null;
+                debtPaid: boolean;
+            } | null;
+        }>;
+    };
+};
+
+export type ListClientReviewsResponse = ListClientReviewsResponses[keyof ListClientReviewsResponses];
+
+export type SaveClientReviewData = {
+    body: {
+        stars: number;
+        tags: Array<string>;
+        body?: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/review';
+};
+
+export type SaveClientReviewErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SaveClientReviewError = SaveClientReviewErrors[keyof SaveClientReviewErrors];
+
+export type SaveClientReviewResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        contractId: string;
+        direction: 'org_to_person' | 'person_to_org';
+        stars: number;
+        tags: Array<string>;
+        body: string | null;
+        createdAt: string;
+        editableUntil: string | null;
+        othersFrom: string | null;
+        hidden: boolean;
+        reply: {
+            body: string;
+            at: string;
+        } | null;
+        dispute: {
+            id: string;
+            status: 'open' | 'upheld' | 'removed';
+            createdAt: string;
+            dueAt: string;
+        } | null;
+        debtPaid: boolean;
+    };
+};
+
+export type SaveClientReviewResponse = SaveClientReviewResponses[keyof SaveClientReviewResponses];
+
+export type ListStoreReviewsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/reviews';
+};
+
+export type ListStoreReviewsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListStoreReviewsError = ListStoreReviewsErrors[keyof ListStoreReviewsErrors];
+
+export type ListStoreReviewsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        count: number;
+        average: number | null;
+        reviews: Array<{
+            id: string;
+            contractId: string;
+            direction: 'org_to_person' | 'person_to_org';
+            stars: number;
+            tags: Array<string>;
+            body: string | null;
+            createdAt: string;
+            editableUntil: string | null;
+            othersFrom: string | null;
+            hidden: boolean;
+            reply: {
+                body: string;
+                at: string;
+            } | null;
+            dispute: {
+                id: string;
+                status: 'open' | 'upheld' | 'removed';
+                createdAt: string;
+                dueAt: string;
+            } | null;
+            debtPaid: boolean;
+            author: string;
+            number: string;
+        }>;
+        disputes: Array<{
+            id: string;
+            contractId: string;
+            number: string;
+            client: string;
+            reason: string;
+            createdAt: string;
+            dueAt: string;
+            storeNote: string | null;
+        }>;
+    };
+};
+
+export type ListStoreReviewsResponse = ListStoreReviewsResponses[keyof ListStoreReviewsResponses];
+
+export type ReplyStoreReviewData = {
+    body: {
+        body: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/reviews/{id}/reply';
+};
+
+export type ReplyStoreReviewErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ReplyStoreReviewError = ReplyStoreReviewErrors[keyof ReplyStoreReviewErrors];
+
+export type ReplyStoreReviewResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        contractId: string;
+        direction: 'org_to_person' | 'person_to_org';
+        stars: number;
+        tags: Array<string>;
+        body: string | null;
+        createdAt: string;
+        editableUntil: string | null;
+        othersFrom: string | null;
+        hidden: boolean;
+        reply: {
+            body: string;
+            at: string;
+        } | null;
+        dispute: {
+            id: string;
+            status: 'open' | 'upheld' | 'removed';
+            createdAt: string;
+            dueAt: string;
+        } | null;
+        debtPaid: boolean;
+        author: string;
+        number: string;
+    };
+};
+
+export type ReplyStoreReviewResponse = ReplyStoreReviewResponses[keyof ReplyStoreReviewResponses];
+
+export type DisputeStoreReviewData = {
+    body: {
+        reason: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/reviews/{id}/dispute';
+};
+
+export type DisputeStoreReviewErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type DisputeStoreReviewError = DisputeStoreReviewErrors[keyof DisputeStoreReviewErrors];
+
+export type DisputeStoreReviewResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        id: string;
+        status: 'open' | 'upheld' | 'removed';
+        dueAt: string;
+    };
+};
+
+export type DisputeStoreReviewResponse = DisputeStoreReviewResponses[keyof DisputeStoreReviewResponses];
+
+export type NoteDelinquencyDisputeData = {
+    body: {
+        note: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/delinquency-disputes/{id}/note';
+};
+
+export type NoteDelinquencyDisputeErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type NoteDelinquencyDisputeError = NoteDelinquencyDisputeErrors[keyof NoteDelinquencyDisputeErrors];
+
+export type NoteDelinquencyDisputeResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        storeNote: string;
+    };
+};
+
+export type NoteDelinquencyDisputeResponse = NoteDelinquencyDisputeResponses[keyof NoteDelinquencyDisputeResponses];
+
+export type ListMyReviewsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/reviews';
+};
+
+export type ListMyReviewsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListMyReviewsError = ListMyReviewsErrors[keyof ListMyReviewsErrors];
+
+export type ListMyReviewsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        aboutMe: Array<{
+            id: string;
+            contractId: string;
+            direction: 'org_to_person' | 'person_to_org';
+            stars: number;
+            tags: Array<string>;
+            body: string | null;
+            createdAt: string;
+            editableUntil: string | null;
+            othersFrom: string | null;
+            hidden: boolean;
+            reply: {
+                body: string;
+                at: string;
+            } | null;
+            dispute: {
+                id: string;
+                status: 'open' | 'upheld' | 'removed';
+                createdAt: string;
+                dueAt: string;
+            } | null;
+            debtPaid: boolean;
+            store: string;
+        }>;
+        mine: Array<{
+            contractId: string;
+            store: string;
+            status: string;
+            canWrite: boolean;
+            review: {
+                id: string;
+                contractId: string;
+                direction: 'org_to_person' | 'person_to_org';
+                stars: number;
+                tags: Array<string>;
+                body: string | null;
+                createdAt: string;
+                editableUntil: string | null;
+                othersFrom: string | null;
+                hidden: boolean;
+                reply: {
+                    body: string;
+                    at: string;
+                } | null;
+                dispute: {
+                    id: string;
+                    status: 'open' | 'upheld' | 'removed';
+                    createdAt: string;
+                    dueAt: string;
+                } | null;
+                debtPaid: boolean;
+            } | null;
+        }>;
+        marks: Array<{
+            contractId: string;
+            store: string;
+            setAt: string;
+            othersFrom: string;
+            contractStatus: string;
+            canDispute: boolean;
+            dispute: {
+                id: string;
+                status: 'open' | 'upheld' | 'removed';
+                createdAt: string;
+                dueAt: string;
+            } | null;
+        }>;
+        fresh: number;
+    };
+};
+
+export type ListMyReviewsResponse = ListMyReviewsResponses[keyof ListMyReviewsResponses];
+
+export type SaveMyReviewData = {
+    body: {
+        stars: number;
+        tags: Array<string>;
+        body?: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/contracts/{id}/review';
+};
+
+export type SaveMyReviewErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SaveMyReviewError = SaveMyReviewErrors[keyof SaveMyReviewErrors];
+
+export type SaveMyReviewResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        contractId: string;
+        direction: 'org_to_person' | 'person_to_org';
+        stars: number;
+        tags: Array<string>;
+        body: string | null;
+        createdAt: string;
+        editableUntil: string | null;
+        othersFrom: string | null;
+        hidden: boolean;
+        reply: {
+            body: string;
+            at: string;
+        } | null;
+        dispute: {
+            id: string;
+            status: 'open' | 'upheld' | 'removed';
+            createdAt: string;
+            dueAt: string;
+        } | null;
+        debtPaid: boolean;
+    };
+};
+
+export type SaveMyReviewResponse = SaveMyReviewResponses[keyof SaveMyReviewResponses];
+
+export type ReplyMyReviewData = {
+    body: {
+        body: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/reviews/{id}/reply';
+};
+
+export type ReplyMyReviewErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ReplyMyReviewError = ReplyMyReviewErrors[keyof ReplyMyReviewErrors];
+
+export type ReplyMyReviewResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        contractId: string;
+        direction: 'org_to_person' | 'person_to_org';
+        stars: number;
+        tags: Array<string>;
+        body: string | null;
+        createdAt: string;
+        editableUntil: string | null;
+        othersFrom: string | null;
+        hidden: boolean;
+        reply: {
+            body: string;
+            at: string;
+        } | null;
+        dispute: {
+            id: string;
+            status: 'open' | 'upheld' | 'removed';
+            createdAt: string;
+            dueAt: string;
+        } | null;
+        debtPaid: boolean;
+        store: string;
+    };
+};
+
+export type ReplyMyReviewResponse = ReplyMyReviewResponses[keyof ReplyMyReviewResponses];
+
+export type DisputeMyReviewData = {
+    body: {
+        reason: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/reviews/{id}/dispute';
+};
+
+export type DisputeMyReviewErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type DisputeMyReviewError = DisputeMyReviewErrors[keyof DisputeMyReviewErrors];
+
+export type DisputeMyReviewResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        id: string;
+        status: 'open' | 'upheld' | 'removed';
+        dueAt: string;
+    };
+};
+
+export type DisputeMyReviewResponse = DisputeMyReviewResponses[keyof DisputeMyReviewResponses];
+
+export type DisputeMyDelinquencyData = {
+    body: {
+        reason: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/contracts/{id}/delinquency/dispute';
+};
+
+export type DisputeMyDelinquencyErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type DisputeMyDelinquencyError = DisputeMyDelinquencyErrors[keyof DisputeMyDelinquencyErrors];
+
+export type DisputeMyDelinquencyResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        id: string;
+        status: 'open' | 'upheld' | 'removed';
+        dueAt: string;
+    };
+};
+
+export type DisputeMyDelinquencyResponse = DisputeMyDelinquencyResponses[keyof DisputeMyDelinquencyResponses];
+
+export type AdminReviewsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/reviews';
+};
+
+export type AdminReviewsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminReviewsError = AdminReviewsErrors[keyof AdminReviewsErrors];
+
+export type AdminReviewsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        disputes: Array<{
+            id: string;
+            kind: 'review' | 'mark';
+            side: 'org' | 'person' | null;
+            reason: string;
+            createdAt: string;
+            dueAt: string;
+            store: string;
+            orgId: string;
+            personId: string;
+            client: string;
+            number: string;
+            contractStatus: string;
+            paidKop: number;
+            totalKop: number;
+            overdueDays: number;
+            review: {
+                id: string;
+                contractId: string;
+                direction: 'org_to_person' | 'person_to_org';
+                stars: number;
+                tags: Array<string>;
+                body: string | null;
+                createdAt: string;
+                editableUntil: string | null;
+                othersFrom: string | null;
+                hidden: boolean;
+                reply: {
+                    body: string;
+                    at: string;
+                } | null;
+                dispute: {
+                    id: string;
+                    status: 'open' | 'upheld' | 'removed';
+                    createdAt: string;
+                    dueAt: string;
+                } | null;
+                debtPaid: boolean;
+            } | null;
+            storeNote: string | null;
+            mark: {
+                reason: string | null;
+                setAt: string | null;
+            } | null;
+        }>;
+        recent: Array<{
+            id: string;
+            contractId: string;
+            direction: 'org_to_person' | 'person_to_org';
+            stars: number;
+            tags: Array<string>;
+            body: string | null;
+            createdAt: string;
+            editableUntil: string | null;
+            othersFrom: string | null;
+            hidden: boolean;
+            reply: {
+                body: string;
+                at: string;
+            } | null;
+            dispute: {
+                id: string;
+                status: 'open' | 'upheld' | 'removed';
+                createdAt: string;
+                dueAt: string;
+            } | null;
+            debtPaid: boolean;
+            store: string;
+            orgId: string;
+            personId: string;
+            client: string;
+            hiddenReason: string | null;
+        }>;
+    };
+};
+
+export type AdminReviewsResponse = AdminReviewsResponses[keyof AdminReviewsResponses];
+
+export type AdminDecideReviewDisputeData = {
+    body: {
+        decision: 'upheld' | 'removed';
+        note: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/review-disputes/{id}';
+};
+
+export type AdminDecideReviewDisputeErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminDecideReviewDisputeError = AdminDecideReviewDisputeErrors[keyof AdminDecideReviewDisputeErrors];
+
+export type AdminDecideReviewDisputeResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        status: 'open' | 'upheld' | 'removed';
+    };
+};
+
+export type AdminDecideReviewDisputeResponse = AdminDecideReviewDisputeResponses[keyof AdminDecideReviewDisputeResponses];
+
+export type AdminDecideDelinquencyDisputeData = {
+    body: {
+        decision: 'upheld' | 'removed';
+        note: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/delinquency-disputes/{id}';
+};
+
+export type AdminDecideDelinquencyDisputeErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminDecideDelinquencyDisputeError = AdminDecideDelinquencyDisputeErrors[keyof AdminDecideDelinquencyDisputeErrors];
+
+export type AdminDecideDelinquencyDisputeResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        status: 'open' | 'upheld' | 'removed';
+    };
+};
+
+export type AdminDecideDelinquencyDisputeResponse = AdminDecideDelinquencyDisputeResponses[keyof AdminDecideDelinquencyDisputeResponses];
+
+export type AdminReviewVisibilityData = {
+    body: {
+        hidden: boolean;
+        reason: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/reviews/{id}/visibility';
+};
+
+export type AdminReviewVisibilityErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminReviewVisibilityError = AdminReviewVisibilityErrors[keyof AdminReviewVisibilityErrors];
+
+export type AdminReviewVisibilityResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        hidden: boolean;
+    };
+};
+
+export type AdminReviewVisibilityResponse = AdminReviewVisibilityResponses[keyof AdminReviewVisibilityResponses];
 
 export type GetReportsData = {
     body?: never;
