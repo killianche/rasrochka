@@ -5,6 +5,7 @@
 // комментарий, ключ повтора; «Заявка отправлена» без статуса; «Мои заявки».
 import { t } from "@rasrochka/texts";
 import { ThemeProvider } from "@rasrochka/ui-native";
+import { drag } from "@rasrochka/ui-native/testing/swipe";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactElement } from "react";
@@ -366,9 +367,9 @@ describe("заявки во вкладке «Рассрочки» (D-107, D-108,
   it("свайп влево → «В архив»: сразу, с тостом «Вернуть»", async () => {
     sdk.listMyProductRequests.mockReturnValue(ok({ items: [request] }));
     sdk.setMyProductRequestArchived.mockReturnValue(ok({ ...request, archived: true }));
-    globalThis.swipeOpen = true;
     await openTab();
-    fireEvent.click(await screen.findByTestId(`swipe-${L.swipeArchive}`));
+    drag(await screen.findByText(product.title), -200);
+    fireEvent.click(screen.getByTestId(`swipe-${L.swipeArchive}`));
     expect(await screen.findByText(L.archived)).toBeTruthy();
     expect(sdk.setMyProductRequestArchived.mock.calls[0]?.[0]).toMatchObject({
       path: { id: "r1" },
@@ -451,9 +452,9 @@ describe("архив заявок", () => {
       }),
     );
     sdk.setMyProductRequestArchived.mockReturnValue(ok({ ...request, id: "r3" }));
-    globalThis.swipeOpen = true;
     renderScreen(<Archive />);
-    expect(await screen.findByText("Шкаф")).toBeTruthy();
+    drag(await screen.findByText("Диван"), -200);
+    drag(screen.getByText("Шкаф"), -200);
     expect(screen.getAllByTestId(`swipe-${L.swipeRestore}`)).toHaveLength(1);
     expect(screen.getAllByTestId(`swipe-${L.swipeDelete}`)).toHaveLength(2);
     fireEvent.click(screen.getByTestId(`swipe-${L.swipeRestore}`));

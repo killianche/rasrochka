@@ -3,19 +3,23 @@
 // Новый анимированный компонент обязан быть импортирован и проверен здесь
 // (это проверяет contracts.test.ts: в jsdom у import.meta.url нет пути к файлу).
 
+import { size } from "@rasrochka/tokens";
 import { fireEvent, waitFor } from "@testing-library/react";
 import { Text } from "react-native";
 import { describe, expect, it } from "vitest";
 import { Details } from "../components/Details";
+import { Archive, Trash } from "../components/icons";
 import { Sheet } from "../components/Sheet";
 import { Skeleton } from "../components/Skeleton";
 import { StatusPill } from "../components/StatusPill";
 import { SuccessScreen } from "../components/SuccessScreen";
+import { SwipeRow } from "../components/SwipeRow";
 import { CountUpMoney } from "../rasrochka/CountUpMoney";
 import { MonthRibbon } from "../rasrochka/MonthRibbon";
 import { PaymentRing } from "../rasrochka/PaymentRing";
 import { ProgressLine } from "../rasrochka/ProgressLine";
 import { renderWithTheme } from "../testing/renderWithTheme";
+import { drag } from "../testing/swipe";
 import { Appear } from "./Appear";
 import { Float } from "./Float";
 import { PressableScale } from "./PressableScale";
@@ -202,5 +206,27 @@ describe("уменьшение движения: сразу конечный в�
       timeout: 2000,
     });
     moving.unmount();
+  });
+
+  it("SwipeRow: отпустили за половиной — карточка у края кнопок без доезда", async () => {
+    const actions = [
+      { label: "В архив", icon: Archive, color: "mute" as const, onPress: () => {} },
+      { label: "Удалить", icon: Trash, color: "dangerInk" as const, onPress: () => {} },
+    ];
+    const r = renderWithTheme(
+      <SwipeRow actions={actions}>
+        <Text>Холодильник</Text>
+      </SwipeRow>,
+      calm,
+    );
+    drag(r.getByText("Холодильник"), -200);
+    // Стиль Reanimated в вебе ложится на узел в ближайший кадр.
+    await waitFor(
+      () =>
+        expect(getComputedStyle(r.getByTestId("swipe-slide")).transform).toContain(
+          `translateX(-${2 * size.swipeAction}px)`,
+        ),
+      { timeout: 3000 },
+    );
   });
 });

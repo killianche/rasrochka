@@ -95,6 +95,7 @@ describe("движение 09 §6", () => {
       rowStep: 40,
       ringDraw: 1000,
       pulse: 2000,
+      swipe: 240,
     });
     // Парение (цикл 14): медленно и чуть-чуть — не отвлекает от суммы.
     expect(motion.float).toBeGreaterThanOrEqual(3000);

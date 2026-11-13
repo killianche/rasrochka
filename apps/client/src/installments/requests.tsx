@@ -12,7 +12,7 @@
 import { ApiFailure } from "@rasrochka/api-client";
 import { PRODUCT_REQUESTS, type RequestCancelReason, whatsappUrl } from "@rasrochka/rules";
 import { formatDayMonth, t } from "@rasrochka/texts";
-import { type ColorToken, radius, size, space } from "@rasrochka/tokens";
+import { size, space } from "@rasrochka/tokens";
 import {
   AppText,
   Button,
@@ -24,18 +24,15 @@ import {
   icons,
   LinkButton,
   ListRow,
-  type LucideIcon,
   ProductPhoto,
   Sheet,
-  useTheme,
+  type SwipeAction,
+  SwipeRow,
 } from "@rasrochka/ui-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Linking, Pressable, View } from "react-native";
-import ReanimatedSwipeable, {
-  type SwipeableMethods,
-} from "react-native-gesture-handler/ReanimatedSwipeable";
 import {
   archiveRequest,
   cancelRequest,
@@ -56,54 +53,6 @@ function dayOf(iso: string): string {
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, "0");
   return formatDayMonth(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
-}
-
-type SwipeAction = { label: string; icon: LucideIcon; color: ColorToken; run: () => void };
-
-/** Карточка со свайпом влево: под ней — кнопки действий на цветном фоне (макеты cat-x-requests, cat-x-archive). */
-function SwipeRow({ actions, children }: { actions: readonly SwipeAction[]; children: ReactNode }) {
-  const { colors } = useTheme();
-  const ref = useRef<SwipeableMethods>(null);
-  const first = actions[0];
-  if (!first) return children;
-  return (
-    <ReanimatedSwipeable
-      ref={ref}
-      friction={2}
-      overshootRight={false}
-      rightThreshold={size.swipeAction / 2}
-      containerStyle={{ borderRadius: radius.lg, backgroundColor: colors[first.color] }}
-      renderRightActions={() => (
-        <View style={{ flexDirection: "row" }} aria-hidden>
-          {actions.map((a) => (
-            <Pressable
-              key={a.label}
-              testID={`swipe-${a.label}`}
-              focusable={false}
-              onPress={() => {
-                ref.current?.close();
-                a.run();
-              }}
-              style={{
-                width: size.swipeAction,
-                backgroundColor: colors[a.color],
-                alignItems: "center",
-                justifyContent: "center",
-                gap: space.xs,
-              }}
-            >
-              <a.icon color={colors.onBrand} size={size.icon} strokeWidth={size.iconStroke} />
-              <AppText variant="small" tone="onBrand">
-                {a.label}
-              </AppText>
-            </Pressable>
-          ))}
-        </View>
-      )}
-    >
-      {children}
-    </ReanimatedSwipeable>
-  );
 }
 
 export function RequestCard({
@@ -378,14 +327,14 @@ export function useRequestActions() {
                   label: L.swipeRestore,
                   icon: icons.Undo2,
                   color: "brand" as const,
-                  run: () => void archive(r, false),
+                  onPress: () => void archive(r, false),
                 },
               ]),
           {
             label: L.swipeDelete,
             icon: icons.Trash,
             color: "dangerInk",
-            run: () => openSheet(() => setRemoving(r)),
+            onPress: () => openSheet(() => setRemoving(r)),
           },
         ]
       : [
@@ -393,7 +342,7 @@ export function useRequestActions() {
             label: L.swipeArchive,
             icon: icons.Archive,
             color: "mute",
-            run: () => void archive(r, true),
+            onPress: () => void archive(r, true),
           },
         ];
 

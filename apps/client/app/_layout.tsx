@@ -1,5 +1,5 @@
 // Корень приложения покупателя: шрифт Inter (09 §3; 700 — главная сумма `display`), тема (как в системе или
-// выбранная в «Профиле»), безопасная область, жесты (свайп заявок, D-109), react-query и вход. Пока шрифт
+// выбранная в «Профиле»), безопасная область, react-query и вход. Пока шрифт
 // и сохранённый вход грузятся — пустой экран, без вспышки системного шрифта.
 
 import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
@@ -14,7 +14,6 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { prefs } from "@/api/persist";
 import { contractsQuery, createQueryClient, identityQuery } from "@/api/queries";
@@ -56,15 +55,13 @@ export default function RootLayout() {
   }, []);
   if ((!loaded && !error) || !ready || mode === null) return null;
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
-        <ThemeProvider initialMode={mode} initialLargeText={largeText}>
-          <QueryClientProvider client={queryClient}>
-            <ThemedStack />
-          </QueryClientProvider>
-        </ThemeProvider>
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
+    <SafeAreaProvider>
+      <ThemeProvider initialMode={mode} initialLargeText={largeText}>
+        <QueryClientProvider client={queryClient}>
+          <ThemedStack />
+        </QueryClientProvider>
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }
 

@@ -1330,12 +1330,14 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   заявки — во вкладке «Рассрочки» (`?part=requests`), архив —
   `apps/client/app/requests.tsx`; карточка, «⋯», отмена с причиной, удаление
   и тост «Вернуть» — `src/installments/requests.tsx` (D-108, D-109, D-112);
-  свайп влево (`SwipeRow` там же, `ReanimatedSwipeable` из
-  react-native-gesture-handler, корень жестов — `app/_layout.tsx`): у живой
-  заявки «В архив», в архиве «Вернуть» (кроме отменённой) и «Удалить» с
-  подтверждением; кнопки свайпа скрыты от диктора — у него те же действия в «⋯»;
-  ширина кнопки — `size.swipeAction`; в тестах свайп — заглушка из
-  `vitest.setup.ts` (`globalThis.swipeOpen`), помощники —
+  свайп влево — `SwipeRow` кита (`packages/ui-native/src/components/SwipeRow.tsx`,
+  PanResponder + Reanimated, без библиотеки жестов): у живой заявки «В архив»,
+  в архиве «Вернуть» (кроме отменённой) и «Удалить» с подтверждением; кнопки
+  свайпа скрыты от диктора и Tab — у него те же действия в «⋯»; в вебе клик
+  сразу после протяжки мышью не открывает товар; ширина кнопки —
+  `size.swipeAction`, доезд — `motion.swipe`; в тестах — `drag()` из
+  `@rasrochka/ui-native/testing/swipe`; демо — 4 заявки Газикова в сиде
+  (`seedBuyerRequests`), помощники —
   `apps/client/src/requests.ts`, запросы — `src/api/queries.ts`
   (`myRequestsQuery`, `sendRequest`, `profileQuery`, `archiveRequest`,
   `cancelRequest`, `deleteRequest`). Тексты — `t.requests`.

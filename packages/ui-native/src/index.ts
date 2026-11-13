@@ -91,6 +91,7 @@ export {
 } from "./components/StatusPill";
 export { StopSign } from "./components/StopSign";
 export { SuccessScreen, type SuccessScreenProps } from "./components/SuccessScreen";
+export { type SwipeAction, SwipeRow, type SwipeRowProps } from "./components/SwipeRow";
 export { TabBar, type TabBarItem } from "./components/TabBar";
 export { ToggleRow, type ToggleRowProps } from "./components/ToggleRow";
 export { type GalleryApp, UiGallery, type UiGalleryProps } from "./gallery/UiGallery";

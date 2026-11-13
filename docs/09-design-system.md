@@ -372,6 +372,7 @@ Dynamic Type до AX5.
 | Пустое состояние с картинкой | `states/empty-state.tsx` (`art`) | `EmptyState` (`art`) |
 | Экран успеха | `success-screen.tsx` | `SuccessScreen` |
 | Объёмная картинка | `components/illustration.tsx` | `Illustration` |
+| Свайп строки (дубль «⋯», D-109) | — (на ПК — меню «⋯») | `SwipeRow` (`actions`: подпись, иконка, цвет; `size.swipeAction`, `motion.swipe`) |
 
 Витрины: веб — `/dev/ui` (только демо-сборка, `features/dev/ui-page.tsx`),
 приложения — `/dev/ui` (`UiGallery`). Анимации — 150–300 мс (`dotIn`,

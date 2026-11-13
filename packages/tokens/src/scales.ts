@@ -241,4 +241,6 @@ export const motion = {
   rowStep: 40,
   ringDraw: 1000,
   pulse: 2000,
+  /** Карточка со свайпом (заявки, D-109) доезжает до открытой или закрытой. */
+  swipe: 240,
 } as const;
