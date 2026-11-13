@@ -222,3 +222,13 @@ describe("история клиента с согласия (E2.1, D-116)", () =
     expect(sqlRules().history).toEqual(HISTORY);
   });
 });
+
+describe("рейтинг на платформе (E2.2, D-117)", () => {
+  it("версия 3, числа целые и уходят в базу", async () => {
+    const { RATING, RATING_TIERS } = await import("./rating");
+    expect(RATING.formulaVersion).toBe(3);
+    for (const v of Object.values(RATING)) expect(Number.isInteger(v) && v > 0).toBe(true);
+    expect(sqlRules().rating).toEqual(RATING);
+    expect(RATING_TIERS[0]).toBe("new");
+  });
+});

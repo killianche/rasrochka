@@ -26,6 +26,7 @@ import { cash, payments, today } from "./payments";
 import { phonePhoto } from "./phonePhoto";
 import { photos } from "./photos";
 import { products } from "./products";
+import { rating } from "./rating";
 import { reminders } from "./reminders";
 import { reports } from "./reports";
 import { requests } from "./requests";
@@ -70,6 +71,7 @@ export const ru = {
   operations,
   delinquency,
   history,
+  rating,
   reminders,
   requests,
   reports,

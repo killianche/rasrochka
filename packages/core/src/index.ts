@@ -85,9 +85,13 @@ export {
   FORMULA_VERSION,
   type MaturedPayment,
   type RatingFacts,
+  type RatingOf,
+  type RatingReason,
   type RatingResult,
   type RatingTier,
   type Review,
+  rate,
+  ratingReasonText,
   score,
 } from "./rating/score";
 export {

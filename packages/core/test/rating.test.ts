@@ -1,6 +1,13 @@
 // Рейтинг клиента v2 (05 §4.2, D-040). Ожидания — литералы из вывода эталона.
 import { describe, expect, it } from "vitest";
-import { FORMULA_VERSION, type RatingFacts, type RatingResult, score } from "../src/index";
+import {
+  FORMULA_VERSION,
+  type RatingFacts,
+  type RatingResult,
+  rate,
+  ratingReasonText,
+  score,
+} from "../src/index";
 import { refRating } from "./reference";
 
 const base: Omit<RatingFacts, "matured"> = {
@@ -14,8 +21,8 @@ const base: Omit<RatingFacts, "matured"> = {
 const rep = (n: number, late: number) => Array<number>(n).fill(late);
 
 describe("FORMULA_VERSION", () => {
-  it("действует версия 2", () => {
-    expect(FORMULA_VERSION).toBe(2);
+  it("действует версия 3 (E2.2: порог существенности в фактах)", () => {
+    expect(FORMULA_VERSION).toBe(3);
     expect(FORMULA_VERSION).toBe(refRating.FORMULA_VERSION);
   });
 });
@@ -202,5 +209,39 @@ describe("ветви формулы", () => {
     expect(fresh).toEqual(plainLate);
     const old = score({ ...base, matured: [...rep(12, 0), { late: 20, old: true }] });
     expect(old.score).toBeGreaterThan(fresh.score ?? 0);
+  });
+});
+
+describe("причины кодами (E2.2, D-117)", () => {
+  it("rate даёт те же баллы и уровень, причины — кодами; текст — ratingReasonText", () => {
+    const f: RatingFacts = {
+      ...base,
+      matured: [...rep(16, 0), 2, 15],
+      maxLate12m: 45,
+      closed: 2,
+      activeOverdueDays: 15,
+      procrastinator: 1,
+      badDebts: 1,
+      reviews: [{ stars: 5, weight: 1 }],
+    };
+    const r = rate(f);
+    const s = score(f);
+    expect(r.score).toBe(s.score);
+    expect(r.tier).toBe(s.tier);
+    expect(r.reasons).toEqual([
+      { code: "badDebts", n: 1 },
+      { code: "malicious" },
+      { code: "overdueNow", days: 15 },
+      { code: "onTime", onTime: 16, total: 18 },
+      { code: "lateYear" },
+      { code: "closed", n: 2 },
+      { code: "reviews", avg: 5, count: 1 },
+    ]);
+    expect(r.reasons.map(ratingReasonText)).toEqual(s.reasons);
+    expect(rate({ ...base, matured: [] })).toEqual({
+      tier: "new",
+      score: null,
+      reasons: [{ code: "noHistory" }],
+    });
   });
 });

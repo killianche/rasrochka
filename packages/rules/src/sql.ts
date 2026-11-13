@@ -18,6 +18,7 @@ import { CONTRACT_OPS, OPERATION_ACTION, OPERATION_REASONS } from "./operations"
 import { ORG_STATUS_RULES } from "./org-status";
 import { CASH, PAYMENTS, PAYOFF_CERTIFICATE } from "./payments";
 import { ORG_ACTION_NEEDS, ORG_ACTIONS, PLATFORM_ACTIONS } from "./permissions";
+import { RATING } from "./rating";
 import { REMINDER_CHANNELS, REMINDERS } from "./reminders";
 import { PRODUCT_REQUESTS } from "./requests";
 import { STAFF } from "./staff";
@@ -73,5 +74,6 @@ export function sqlRules() {
     accountDeletion: ACCOUNT_DELETION,
     clientMark: { letter: CLIENT_LETTER, stop: CLIENT_STOP },
     history: HISTORY,
+    rating: RATING,
   };
 }

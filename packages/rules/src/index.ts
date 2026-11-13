@@ -16,6 +16,7 @@ export * from "./operations";
 export * from "./org-status";
 export * from "./payments";
 export * from "./permissions";
+export * from "./rating";
 export * from "./reminders";
 export * from "./requests";
 export * from "./roles";

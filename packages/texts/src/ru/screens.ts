@@ -16,6 +16,7 @@ export const screens = {
     accountDelete: "Удаление аккаунта",
     lookup: "Запрос истории",
     historyLog: "Кто смотрел мою историю",
+    trust: "Мой рейтинг",
     login: "Вход",
     legal: "Правила и обработка данных",
     identity: "Подтвердите, что это вы",
