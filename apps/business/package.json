@@ -22,6 +22,7 @@
     "@rasrochka/rules": "workspace:*",
     "@rasrochka/texts": "workspace:*",
     "@rasrochka/tokens": "workspace:*",
+    "@rasrochka/views": "workspace:*",
     "@rasrochka/ui-native": "workspace:*",
     "@tanstack/react-query": "^5.105.3",
     "expo": "~58.0.22",

@@ -20,6 +20,7 @@
     "@rasrochka/rules": "workspace:*",
     "@rasrochka/texts": "workspace:*",
     "@rasrochka/tokens": "workspace:*",
+    "@rasrochka/views": "workspace:*",
     "@tanstack/react-query": "^5.105.3",
     "@tanstack/react-router": "^1.170.46",
     "@tanstack/react-virtual": "^3.14.25",

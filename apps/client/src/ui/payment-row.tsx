@@ -3,12 +3,14 @@
 // Здесь — только перевод ответа API в её подписи.
 //
 // Принятый магазином платёж (D-097): статус словами покупателя («Принято»,
-// «Отменён» — не «Сторно») и почему отменён; как и чем внесён — «Наличные ·
-// в магазине». Строка графика: срок словом — «Сегодня», «Через 2 дня»,
+// «Отменён» — не «Сторно») и почему отменён — paymentView (@rasrochka/views,
+// одна функция с приложением магазина и кабинетом); как и чем внесён —
+// «Наличные · в магазине». Строка графика: срок словом — «Сегодня», «Через 2 дня»,
 // «Просрочка · 3 дня» (dueState из packages/rules).
 import { formatRub, nextDueRow } from "@rasrochka/core";
 import { capitalize, t } from "@rasrochka/texts";
 import { Card, dueStatus, PaymentLine, type PaymentStatus } from "@rasrochka/ui-native";
+import { paymentView } from "@rasrochka/views";
 import { View } from "react-native";
 import type { MyContract, MyPayment, MyPayments } from "@/api/queries";
 import { rowDue, scheduleLines } from "./schedule";
@@ -24,20 +26,6 @@ type Row = Pick<
   MyPayment,
   "amountKop" | "paidOn" | "method" | "source" | "status" | "kind" | "reversalCode"
 >;
-
-export function paymentNote(p: Row): string | null {
-  if (p.status === "reversed" && p.reversalCode) {
-    return t.buyer.reversedBecause(t.payments.reverse.reasons[p.reversalCode]);
-  }
-  return null;
-}
-
-/** Чем внесён: «Первый взнос», «Наличные». */
-function methodOf(p: Row): string {
-  return p.kind === "down_payment"
-    ? t.buyer.downPayment
-    : (t.payments.method[p.method as keyof typeof t.payments.method] ?? "");
-}
 
 /**
  * Принятый платёж. `where` — товар («Платежи», по всем рассрочкам): тогда он
@@ -55,21 +43,20 @@ export function PaymentRow({
   /** Магазин — первой строкой под товаром («Платежи»). */
   store?: string;
 }) {
-  const method = methodOf(p);
+  // Что показать (вид взноса, способ, статус, почему отменён) — @rasrochka/views.
+  const v = paymentView(p, "buyer");
   const source = F.source[p.source];
-  const note = paymentNote(p);
-  // Принятый взнос — своим видом (D-103): сиреневая плитка и кошелёк.
-  const down = p.kind === "down_payment" && p.status === "confirmed";
-  const subtitle = [store, where ? F.how(method, source) : capitalize(source), note]
+  const subtitle = [store, where ? F.how(v.method, source) : capitalize(source), v.note]
     .filter(Boolean)
     .join("\n");
   return (
     <PaymentLine
       date={p.paidOn}
       amountKop={BigInt(p.amountKop)}
-      title={where ?? method}
+      title={where ?? v.method}
       subtitle={subtitle}
-      status={{ status: down ? "down" : LOOK[p.status], label: t.buyer.paymentStatus[p.status] }}
+      // Принятый взнос — своим видом (D-103): сиреневая плитка и кошелёк.
+      status={{ status: v.down ? "down" : LOOK[p.status], label: v.status }}
       {...(separator ? { separator } : {})}
     />
   );

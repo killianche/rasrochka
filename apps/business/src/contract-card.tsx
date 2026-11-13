@@ -14,14 +14,8 @@
 // Только то, что даёт contracts.view всем ролям: паспорта, документов, PDF,
 // поручителей и журнала здесь нет — они в кабинете (clients.passportReveal,
 // contracts.documents).
-import {
-  downPaid as downPaidOf,
-  formatRub,
-  monthlyKop,
-  nextDueRow,
-  paymentRibbon,
-} from "@rasrochka/core";
-import { businessToday, type ClientLetter, daysBetween } from "@rasrochka/rules";
+import { downPaid as downPaidOf, formatRub } from "@rasrochka/core";
+import { businessToday, type ClientLetter } from "@rasrochka/rules";
 import { formatDateNear, formatDayMonth, formatPhoneE164, t } from "@rasrochka/texts";
 import { radius, size, space } from "@rasrochka/tokens";
 import {
@@ -44,6 +38,7 @@ import {
   scheduleItemsFrom,
   useTheme,
 } from "@rasrochka/ui-native";
+import { contractHero, paymentView } from "@rasrochka/views";
 import { View } from "react-native";
 import { useCan } from "@/gate";
 import type { Contract } from "@/queries";
@@ -113,25 +108,6 @@ function downPaid(c: Contract) {
   return downPaidOf(c.payments);
 }
 
-/** Ближайший платёж с сегодняшнего дня и последний принятый — под «Осталось». */
-function heroFacts(c: Contract, today: string) {
-  const next = nextDueRow(c.schedule);
-  let last: Contract["payments"][number] | null = null;
-  for (const p of c.payments) {
-    if (p.status !== "confirmed") continue;
-    // В один день с первым взносом последним считаем обычный платёж: взнос — всегда первый.
-    const later =
-      !last ||
-      p.paidOn > last.paidOn ||
-      (p.paidOn === last.paidOn && last.kind === "down_payment" && p.kind !== "down_payment");
-    if (later) last = p;
-  }
-  // Просрочено — с самого раннего просроченного платежа (статус базы, после льготных дней).
-  const firstOverdue =
-    c.overdueKop > 0 ? c.schedule.find((r) => r.status === "overdue") : undefined;
-  return { next, last, firstOverdue, monthlyKop: monthlyKop(c.schedule) };
-}
-
 /** Тело договора без шапки клиента; `onAccept` — что делает «Принять». */
 export function ContractBody({ c, onAccept }: { c: Contract; onAccept: () => void }) {
   const canAccept = useCan("payments.accept");
@@ -160,19 +136,14 @@ export function ContractBody({ c, onAccept }: { c: Contract; onAccept: () => voi
 export function ContractHero({ c, onAccept }: { c: Contract; onAccept?: () => void }) {
   const { colors } = useTheme();
   if (c.status !== "active") return null;
-  const today = businessToday();
-  const year = today.slice(0, 4);
-  const facts = heroFacts(c, today);
-  // Полоса — закрытая часть графика: оплачено и списано магазином (как у покупателя).
-  const totalKop = c.schedule.reduce((s, r) => s + r.amountKop, 0);
-  const paidKop = c.schedule.reduce((s, r) => s + r.paidKop, 0);
-  const waivedKop = c.schedule.reduce((s, r) => s + r.waivedKop, 0);
-  // Взнос — своей частью ленты и в «Оплачено», как у покупателя и в кабинете (D-103).
-  const down = downPaid(c);
-  const downKop = down?.amountKop ?? 0;
-  const dueAll = rub(downKop + totalKop - waivedKop);
-  const paidLine = K.heroPaid(rub(downKop + paidKop), dueAll);
-  const overdue = facts.firstOverdue;
+  // Что в герое (просрочка, оплачено из, лента, следующий платёж) — одна функция
+  // с покупателем и кабинетом (@rasrochka/views). Взнос — своей частью ленты и в
+  // «Оплачено» (D-103).
+  const hero = contractHero(
+    { status: c.status, schedule: c.schedule, overdueKop: c.overdueKop, down: downPaid(c) },
+    { today: businessToday(), audience: "store" },
+  );
+  const overdue = hero.overdue;
   return (
     <View style={{ gap: space.lg }}>
       {overdue ? (
@@ -188,11 +159,7 @@ export function ContractHero({ c, onAccept }: { c: Contract; onAccept?: () => vo
         >
           <View
             accessible
-            aria-label={[
-              K.overdueTitle(daysBetween(overdue.dueDate, today)),
-              K.overdueSince(formatDateNear(overdue.dueDate, year)),
-              rub(c.overdueKop),
-            ].join(", ")}
+            aria-label={[overdue.title, overdue.since, overdue.amount].join(", ")}
             style={{
               flexDirection: "row",
               flexWrap: "wrap",
@@ -203,14 +170,14 @@ export function ContractHero({ c, onAccept }: { c: Contract; onAccept?: () => vo
           >
             <View style={{ flexShrink: 1, gap: space.xxs }}>
               <AppText variant="label" tone="dangerInk">
-                {K.overdueTitle(daysBetween(overdue.dueDate, today))}
+                {overdue.title}
               </AppText>
               <AppText variant="body" tone="dangerInk" numeric>
-                {K.overdueSince(formatDateNear(overdue.dueDate, year))}
+                {overdue.since}
               </AppText>
             </View>
             <AppText variant="stat" tone="dangerInk" numeric>
-              {rub(c.overdueKop)}
+              {overdue.amount}
             </AppText>
           </View>
           {onAccept && c.remainingKop > 0 ? (
@@ -223,40 +190,23 @@ export function ContractHero({ c, onAccept }: { c: Contract; onAccept?: () => vo
         kop={BigInt(c.remainingKop)}
         chip={
           <AppText variant="body" tone="onMaterialSecondary" numeric>
-            {K.heroPaidOf(dueAll)}
+            {hero.paidOf}
           </AppText>
         }
         // Под суммой — лента месяцев: по части на взнос и платёж, следующий выделен
         // (12.11.2026, голос владельца) — как у покупателя и в кабинете.
         sub={
-          totalKop > 0 ? (
+          hero.scheduleKop > 0 ? (
             <View style={{ flex: 1 }}>
-              <MonthRibbon
-                parts={paymentRibbon(c.schedule, down)}
-                accessibilityLabel={[
-                  paidLine,
-                  facts.next ? `${K.heroNext} ${formatDateNear(facts.next.dueDate, year)}` : null,
-                ]
-                  .filter(Boolean)
-                  .join(", ")}
-                delay={300}
-              />
+              <MonthRibbon parts={hero.ribbon} accessibilityLabel={hero.ribbonLabel} delay={300} />
             </View>
           ) : undefined
         }
         footer={
           // Когда платить (голос владельца 10.11.2026): дата слева, сумма справа;
           // не как в месяц — под суммой «в месяц …».
-          facts.next ? (
-            <HeroNextDue
-              value={formatDateNear(facts.next.dueDate, year)}
-              amount={rub(facts.next.openKop)}
-              note={
-                facts.monthlyKop !== null && facts.next.openKop !== facts.monthlyKop
-                  ? K.heroNextMonthly(rub(facts.monthlyKop))
-                  : null
-              }
-            />
+          hero.next ? (
+            <HeroNextDue value={hero.next.when} amount={hero.next.amount} note={hero.next.note} />
           ) : undefined
         }
       />
@@ -361,14 +311,13 @@ function PaymentRow({
   year: string;
   separator: boolean;
 }) {
-  const method =
-    p.kind === "down_payment"
-      ? P.kind.down_payment
-      : (P.method[p.method as keyof typeof P.method] ?? p.method);
+  // Способ (у взноса — «Первый взнос»), вид взноса и статус — @rasrochka/views.
+  const v = paymentView(p, "store");
+  const method = v.method;
   const date = formatDateNear(p.paidOn, year);
-  const confirmed = p.status === "confirmed";
-  const down = confirmed && p.kind === "down_payment";
-  const status = P.status[p.status as keyof typeof P.status] ?? p.status;
+  const confirmed = v.confirmed;
+  const down = v.down;
+  const status = v.status;
   return (
     <ListRow
       title={rub(p.amountKop)}

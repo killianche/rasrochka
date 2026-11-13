@@ -20,9 +20,8 @@
 // магазина; условия — в «Подробнее».
 
 import { QueryView } from "@rasrochka/app-shell";
-import { paymentRibbon } from "@rasrochka/core";
-import { clientHref, dueState, PAYOFF_CERTIFICATE } from "@rasrochka/rules";
-import { capitalize, formatDateNear, formatDateTime, t } from "@rasrochka/texts";
+import { clientHref, PAYOFF_CERTIFICATE } from "@rasrochka/rules";
+import { formatDateNear, formatDateTime, t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import {
   AppText,
@@ -30,7 +29,6 @@ import {
   Card,
   ContactButtons,
   Details,
-  dueStatus,
   HeroChip,
   HeroNextDue,
   IconTile,
@@ -44,6 +42,7 @@ import {
   SectionTitle,
   StatusPill,
 } from "@rasrochka/ui-native";
+import { contractHero, contractStatusView } from "@rasrochka/views";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
@@ -53,7 +52,7 @@ import { apiBaseUrl } from "@/api/session";
 import { businessToday, day, rub } from "@/format";
 import { GoodsPicture } from "@/ui/goods-picture";
 import { PaymentRow, ScheduleRows } from "@/ui/payment-row";
-import { downPaid, heroFacts } from "@/ui/schedule";
+import { downPaid, lastRegularPayment } from "@/ui/schedule";
 
 const C = t.buyer.contract;
 const K = t.contracts.card;
@@ -94,16 +93,21 @@ function Contract({ c }: { c: MyContract }) {
   const whatsapp = c.store.whatsapp;
   const today = businessToday();
   const year = today.slice(0, 4);
-  const facts = heroFacts(c, today);
   // Первый взнос — в «Оплачено» и полосе героя и первой строкой графика (11.11.2026).
   const down = downPaid(c);
-  const downKop = down?.amountKop ?? 0;
-  // Закрытый договор: последний платёж, а если по графику не платили (всё списано) — взнос.
-  const lastPaid = facts.last ?? down;
-  const paidLine = t.native.schedule.paidOf(
-    rub(downKop + c.paidKop),
-    rub(downKop + c.installmentsTotalKop - c.waivedKop),
+  // Что в герое (оплачено из, лента, следующий платёж) — одна функция с магазином и кабинетом.
+  const hero = contractHero(
+    {
+      status: c.status,
+      schedule: c.schedule,
+      overdueKop: c.overdueKop,
+      down,
+      totals: { paidKop: c.paidKop, totalKop: c.installmentsTotalKop, waivedKop: c.waivedKop },
+    },
+    { today, audience: "buyer" },
   );
+  // Закрытый договор: последний платёж, а если по графику не платили (всё списано) — взнос.
+  const lastPaid = lastRegularPayment(c) ?? down;
   return (
     <View style={{ gap: space.lg, marginTop: space.sm }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.lg }}>
@@ -118,9 +122,7 @@ function Contract({ c }: { c: MyContract }) {
           <StatusPill
             kind="contract"
             status={c.status}
-            {...(c.status === "awaiting_signature" && !c.awaitsMe
-              ? { label: t.buyer.contract.awaitingStore }
-              : {})}
+            label={contractStatusView(c.status, { audience: "buyer", awaitsMe: c.awaitsMe }).label}
           />
         </View>
       </View>
@@ -151,7 +153,7 @@ function Contract({ c }: { c: MyContract }) {
             <View style={{ flex: 1, gap: space.md, marginTop: space.xs }}>
               <View style={{ gap: space.xxs / 2 }}>
                 <AppText variant="small" tone="onMaterialSecondary" numeric>
-                  {paidLine}
+                  {hero.paidLine}
                 </AppText>
                 {c.waivedKop > 0 ? (
                   <AppText variant="small" tone="onMaterialSecondary" numeric>
@@ -159,35 +161,18 @@ function Contract({ c }: { c: MyContract }) {
                   </AppText>
                 ) : null}
               </View>
-              <MonthRibbon
-                parts={paymentRibbon(c.schedule, down)}
-                accessibilityLabel={[
-                  paidLine,
-                  facts.next ? `${K.heroNext} ${formatDateNear(facts.next.dueDate, year)}` : null,
-                ]
-                  .filter(Boolean)
-                  .join(", ")}
-                delay={300}
-              />
+              <MonthRibbon parts={hero.ribbon} accessibilityLabel={hero.ribbonLabel} delay={300} />
             </View>
           }
-          {...(facts.next
+          {...(hero.next
             ? {
                 footer: (
                   // Когда и сколько платить — одной строкой; сумма не как в месяц (часть
                   // внесена, последняя строка меньше) — под ней «в месяц …».
                   <HeroNextDue
-                    value={
-                      facts.next.dueDate === today
-                        ? capitalize(dueStatus(dueState(facts.next.dueDate, today)).label)
-                        : formatDateNear(facts.next.dueDate, year)
-                    }
-                    amount={rub(facts.next.openKop)}
-                    note={
-                      facts.monthlyKop !== null && facts.next.openKop !== facts.monthlyKop
-                        ? K.heroNextMonthly(rub(facts.monthlyKop))
-                        : null
-                    }
+                    value={hero.next.when}
+                    amount={hero.next.amount}
+                    note={hero.next.note}
                   />
                 ),
               }

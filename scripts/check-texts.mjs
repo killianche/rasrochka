@@ -30,6 +30,7 @@ const SCOPES = [
   "packages/core/src",
   "packages/contracts/src",
   "packages/rules/src",
+  "packages/views/src",
   // Сайт (1.21): страницы собираются из каталога — своих слов в коде нет.
   "apps/site/src",
 ];

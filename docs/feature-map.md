@@ -32,6 +32,16 @@
 >   `packages/ui-native/src/rasrochka`: «Связаться» (`ContactButtons`: договор
 >   покупателя, товар, заявки, шапка клиента у магазина), подвал героя
 >   «Следующий платёж» (`HeroNextDue`: договор покупателя и магазина);
+> - что показывает общий блок во всех трёх приложениях (поля, порядок, подписи,
+>   суммы, тон) — `packages/views/src` (D-115, фаза 3b), тесты рядом:
+>   герой договора `contractHero` (покупатель `apps/client/app/contract/[id]/index.tsx`,
+>   магазин `apps/business/src/contract-card.tsx`, кабинет
+>   `apps/web/src/features/contracts/contract-card-page.tsx`), принятый платёж
+>   `paymentView` (`apps/client/src/ui/payment-row.tsx`, `PaymentRow` в
+>   `contract-card.tsx`, `PaymentsList` кабинета), статус договора
+>   `contractStatusView`, строка рассрочки кабинета `storeContractRow`
+>   (`apps/web/src/features/contracts/contract-row.tsx`) и карточка рассрочки
+>   покупателя `buyerContractRow` (`apps/client/src/ui/installment.tsx`);
 > - проверка «нет текста вне каталога, нет значений мимо токенов» —
 >   `scripts/check-texts.mjs` (в `pnpm check`).
 >

@@ -16,7 +16,6 @@ import {
   type PaymentDot,
   paymentDots,
   paymentProgress,
-  paymentRibbon,
   RIBBON_MAX,
   type RibbonPart,
 } from "@rasrochka/core";
@@ -38,6 +37,7 @@ import {
   nameOrPhone,
   t,
 } from "@rasrochka/texts";
+import { contractHero, paymentView } from "@rasrochka/views";
 import {
   type UseQueryResult,
   useInfiniteQuery,
@@ -164,11 +164,6 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const [accepting, setAccepting] = useState(false);
   const [marking, setMarking] = useState<DelinquencyEdit>(null);
   const next = card.schedule.find((r) => r.openKop > 0);
-  // «Следующий платёж» — только впереди: просроченный уже в пилюле «Просрочка» (снимки цикла 12).
-  const upcoming = nextDueRow(card.schedule);
-  // Просрочено — с самого раннего просроченного платежа (статус базы, после льготных дней).
-  const firstOverdue = card.schedule.find((r) => r.status === "overdue");
-  const overdue = card.status === "active" && card.overdueKop > 0 ? firstOverdue : undefined;
   const pdf = card.documents.findLast((d) => d.kind === "contract_pdf");
   const inProgress = card.status === "draft" || card.status === "awaiting_signature";
   const reminder = useReminder(card.id);
@@ -184,6 +179,20 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const progress = shown ? paymentProgress(card.schedule, visual) : null;
   const dots = shown ? paymentDots(card.schedule, visual) : [];
   const taken = card.signedOn ?? (card.activatedAt ? businessDay(card.activatedAt) : null);
+  // Что в герое: просрочка (с самой ранней просроченной строки), «Оплачено … из …»,
+  // лента, «Следующий платёж» (только впереди: просроченный — в красной карточке) —
+  // одна функция с приложениями покупателя и магазина (@rasrochka/views).
+  const hero = contractHero(
+    {
+      status: card.status,
+      schedule: card.schedule,
+      overdueKop: card.overdueKop,
+      down: card.downKop > 0 ? { paidOn: taken ?? "", amountKop: card.downKop } : null,
+    },
+    { today: businessToday(), audience: "store" },
+  );
+  const overdue = hero.overdue;
+  const upcoming = hero.next;
 
   // Разделы (редизайн 11.11.2026): сверху — кто взял, что, другие его рассрочки
   // и долг; ниже четыре вкладки. Первая — «Платежи»: взнос, график по порядку и
@@ -206,9 +215,6 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   ];
   const name = fullName(card.client);
   // Взнос — первый платёж договора: в «оплачено» и в последнем платеже он есть.
-  const paidAll = progress ? card.downKop + progress.paidKop : 0;
-  const dueAll = progress ? card.downKop + progress.dueKop : 0;
-  const upcomingSeq = upcoming ? card.schedule.indexOf(upcoming) + 1 : 0;
   const [picked, setPicked] = useState<Tab | null>(null);
   const tab = tabs.find((o) => o.key === picked)?.key ?? (tabs[0]?.key as Tab);
   const base = useId();
@@ -298,8 +304,8 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
       {overdue ? (
         <OverdueCard
           className="rise [--rise-step:1]"
-          title={C.overdueTitle(daysBetween(overdue.dueDate, businessToday()))}
-          since={C.overdueSince(formatDateNear(overdue.dueDate, year))}
+          title={overdue.title}
+          since={overdue.since}
           kop={BigInt(card.overdueKop)}
           action={
             canAccept ? (
@@ -318,20 +324,13 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
           className="rise [--rise-step:2]"
           label={C.heroRemaining}
           kop={BigInt(card.remainingKop)}
-          pill={
-            <span className="pt-xs text-body text-material-ink-2 tabular">
-              {C.heroPaidOf(formatRub(BigInt(dueAll)))}
-            </span>
-          }
+          pill={<span className="pt-xs text-body text-material-ink-2 tabular">{hero.paidOf}</span>}
           bar={
             <ScheduleBar
-              parts={paymentRibbon(
-                card.schedule,
-                card.downKop > 0 ? { paidOn: taken ?? "", amountKop: card.downKop } : null,
-              )}
+              parts={hero.ribbon}
               label={[
-                `${progress.countText}. ${C.heroPaid(formatRub(BigInt(paidAll)), formatRub(BigInt(dueAll)))}`,
-                upcoming ? `${C.heroNext} ${formatDateNear(upcoming.dueDate, year)}` : null,
+                `${progress.countText}. ${hero.paidLine}`,
+                upcoming ? `${C.heroNext} ${upcoming.date}` : null,
               ]
                 .filter(Boolean)
                 .join(". ")}
@@ -346,13 +345,9 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
                     <HeroDue
                       icon={<CalendarClock className="size-icon-md" aria-hidden="true" />}
                       label={C.heroNext}
-                      value={`${formatDateNear(upcoming.dueDate, year)} · ${C.seqOf(upcomingSeq, card.schedule.length)}`}
-                      amount={formatRub(BigInt(upcoming.openKop))}
-                      note={
-                        monthly !== null && upcoming.openKop !== monthly
-                          ? C.heroNextMonthly(formatRub(BigInt(monthly)))
-                          : null
-                      }
+                      value={`${upcoming.date} · ${C.seqOf(upcoming.position, upcoming.count)}`}
+                      amount={upcoming.amount}
+                      note={upcoming.note}
                     />
                   </dl>
                 ),
@@ -1047,15 +1042,15 @@ function PaymentsList({ payments }: { payments: UseQueryResult<{ items: Payment[
       ) : (
         <List>
           {items.map((p, i) => {
-            const struck = p.status === "reversed" || p.status === "rejected";
-            const method = P.method[p.method as keyof typeof P.method] ?? p.method;
+            // Вид взноса, способ, статус и почему сторно — @rasrochka/views (как в приложениях).
+            const v = paymentView(p, "store");
             return (
               <ListRow
                 key={p.id}
                 step={i}
                 leading={
                   // Принятый взнос — сиреневым кошельком (D-103).
-                  p.kind === "down_payment" && p.status === "confirmed" ? (
+                  v.down ? (
                     <Avatar name="" square tone="down" icon={Wallet} />
                   ) : (
                     <Avatar
@@ -1067,36 +1062,26 @@ function PaymentsList({ payments }: { payments: UseQueryResult<{ items: Payment[
                   )
                 }
                 title={
-                  p.kind === "down_payment"
+                  v.downKind
                     ? P.kind.down_payment
                     : formatDateNear(p.paidOn, businessToday().slice(0, 4))
                 }
                 fact={
                   <>
                     <Fact>
-                      {[method, p.receivedByName ? shortPerson(p.receivedByName) : null]
+                      {[v.channel, p.receivedByName ? shortPerson(p.receivedByName) : null]
                         .filter(Boolean)
                         .join(", ")}
                       {p.receivedByName ? (
                         <span className="sr-only">. {P.receivedBy(p.receivedByName)}</span>
                       ) : null}
                     </Fact>
-                    {p.status === "confirmed" ? null : (
-                      <StatusPill kind="payment" status={p.status} />
-                    )}
-                    {p.status === "reversed" && p.reversalCode ? (
-                      <Fact>
-                        {P.reversedBecause(
-                          p.reversalCode === "other" && p.reversalReason
-                            ? p.reversalReason
-                            : P.reverse.reasons[p.reversalCode],
-                        )}
-                      </Fact>
-                    ) : null}
+                    {v.confirmed ? null : <StatusPill kind="payment" status={p.status} />}
+                    {v.note ? <Fact>{v.note}</Fact> : null}
                   </>
                 }
                 amount={
-                  <span className={struck ? "text-mute line-through" : undefined}>
+                  <span className={v.struck ? "text-mute line-through" : undefined}>
                     {formatRub(BigInt(p.amountKop))}
                   </span>
                 }

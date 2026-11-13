@@ -2,8 +2,8 @@
 // платежа PaymentLine, как в «Платежах»: «Платёж 2 из 6», сумма к оплате
 // (списанное магазином в неё не входит, как в кабинете), срок словом —
 // «Оплачен», «Сегодня», «Через 5 дней», «Просрочка · 3 дня» (статус — из базы).
-// Ниже — факты героя договора.
-import { downPaid as downPaidOf, formatRub, monthlyKop, nextDueRow } from "@rasrochka/core";
+// Ниже — первый взнос и последний платёж для договора.
+import { downPaid as downPaidOf, formatRub } from "@rasrochka/core";
 import { type DueState, daysBetween, dueState } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import type { MyContract } from "@/api/queries";
@@ -63,21 +63,14 @@ export function downPaid(c: Pick<MyContract, "payments">) {
 }
 
 /**
- * Два факта под «Осталось» (10.11.2026, как в кабинете): ближайший платёж с
- * сегодняшнего дня (просроченное — в чипе «Просрочка») и последний принятый
- * магазином платёж по графику — взнос уже виден в «Оплачено» и первой строкой
- * графика, второй раз его не повторяем (11.11.2026, «слишком много текста»).
- * Остаток строки — та же разница, что в графике выше.
+ * Последний принятый магазином платёж по графику (строка «Последний платёж» у
+ * закрытого договора): взнос уже виден в «Оплачено» и первой строкой графика,
+ * второй раз его не повторяем (11.11.2026, «слишком много текста»). Остальное в
+ * герое договора — contractHero (@rasrochka/views).
  */
-export function heroFacts(
-  c: Pick<MyContract, "schedule" | "payments">,
-  today: string,
-): {
-  next: { dueDate: string; openKop: number; rowKop: number } | null;
-  last: { paidOn: string; amountKop: number } | null;
-  monthlyKop: number | null;
-} {
-  const row = nextDueRow(c.schedule);
+export function lastRegularPayment(
+  c: Pick<MyContract, "payments">,
+): { paidOn: string; amountKop: number } | null {
   let last: MyContract["payments"][number] | null = null;
   for (const p of c.payments) {
     if (p.status !== "confirmed" || p.kind === "down_payment") continue;
@@ -88,17 +81,5 @@ export function heroFacts(
     )
       last = p;
   }
-  return {
-    next: row
-      ? {
-          dueDate: row.dueDate,
-          openKop: row.amountKop - row.paidKop - row.waivedKop,
-          rowKop: row.amountKop,
-        }
-      : null,
-    last: last ? { paidOn: last.paidOn, amountKop: last.amountKop } : null,
-    monthlyKop: monthlyKop(c.schedule),
-  };
+  return last ? { paidOn: last.paidOn, amountKop: last.amountKop } : null;
 }
-
-export { monthlyKop };
