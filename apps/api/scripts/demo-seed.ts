@@ -61,7 +61,7 @@ async function forgetOtp(otpId: string) {
   await db.query("delete from otp_codes where id = $1 and purpose = 'login'", [otpId]);
 }
 
-async function login(person: Person): Promise<string> {
+async function login(person: Person, app: "business" | "client" = "business"): Promise<string> {
   const start = await call<{ otpId: string; devCode?: string }>("POST", "/auth/otp/start", {
     phone: person.phone,
   });
@@ -69,7 +69,7 @@ async function login(person: Person): Promise<string> {
   const verified = await call<{ accessToken: string }>("POST", "/auth/otp/verify", {
     otpId: start.otpId,
     code: start.devCode,
-    app: "business",
+    app,
   });
   await forgetOtp(start.otpId);
   return verified.accessToken;
@@ -1875,6 +1875,64 @@ async function seedBigStore(token: string, orgId: string, db: pg.Client) {
   );
 }
 
+// ---------------------------------------------------------------- заявки покупателя
+
+/**
+ * Заявки Газикова (/demo/buyer) из карточек товаров (D-107…D-109): две живые,
+ * одна в архиве и одна отменённая — на демо видны вкладка «Заявки», свайп и
+ * архив, а «Электроника» и «Мебель» — входящие заявки в кабинете.
+ */
+const BUYER_REQUESTS: { store: string; title: string; after?: "archive" | "cancel" }[] = [
+  { store: DEMO_STORES.electronics, title: "Холодильник LG GA-B509, No Frost" },
+  { store: DEMO_STORES.furniture, title: "Диван угловой «Мадрид»" },
+  { store: DEMO_STORES.furniture, title: "Кресло «Честер»", after: "archive" },
+  { store: DEMO_STORES.big, title: "Samsung Galaxy A55 8/256 ГБ, тёмно-синий", after: "cancel" },
+];
+
+async function seedBuyerRequests() {
+  const token = await login(DEMO_BUYERS.gazikov, "client");
+  for (const item of BUYER_REQUESTS) {
+    const found = await db.query<{ id: string }>(
+      `select p.id from products p join orgs o on o.id = p.org_id
+        where o.name = $1 and p.title = $2`,
+      [item.store, item.title],
+    );
+    const productId = found.rows[0]?.id;
+    if (!productId) throw new Error(`товар для заявки не найден: ${item.title}`);
+    const card = await call<{ plans: { termMonths: number }[] }>(
+      "GET",
+      `/buyer/catalog/${productId}`,
+      undefined,
+      token,
+    );
+    const created = await call<{ id: string }>(
+      "POST",
+      "/buyer/requests",
+      {
+        productId,
+        termMonths: card.plans.at(-1)?.termMonths ?? null,
+        downKind: "none",
+        downKop: null,
+        phone: DEMO_BUYERS.gazikov.phone,
+        comment: null,
+      },
+      token,
+      { "idempotency-key": crypto.randomUUID() },
+    );
+    if (item.after === "archive") {
+      await call("PUT", `/buyer/requests/${created.id}/archived`, { archived: true }, token);
+    } else if (item.after === "cancel") {
+      await call(
+        "POST",
+        `/buyer/requests/${created.id}/cancel`,
+        { reason: "bought_elsewhere" },
+        token,
+      );
+    }
+  }
+  console.log(`== заявки Газикова: ${BUYER_REQUESTS.length} (живые, в архиве, отменённая)`);
+}
+
 // ---------------------------------------------------------------- запуск
 
 const db = new pg.Client({ connectionString: ADMIN_URL });
@@ -2037,6 +2095,7 @@ try {
     electroStore.token,
   );
   console.log("== приглашение: Амина Гагиева — кассиром в «Электронику»");
+  await seedBuyerRequests();
 } finally {
   await db.end();
 }
