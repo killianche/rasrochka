@@ -7,6 +7,7 @@ import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
 import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
 import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
 import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
+import { BUSINESS_SCREENS, modalScreens } from "@rasrochka/rules";
 import { THEMES } from "@rasrochka/tokens";
 import { type ThemeMode, ThemeProvider, useTheme } from "@rasrochka/ui-native";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -61,7 +62,9 @@ function ThemedStack() {
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}
       >
-        <Stack.Screen name="accept/[id]" options={{ presentation: "modal" }} />
+        {modalScreens(BUSINESS_SCREENS).map((name) => (
+          <Stack.Screen key={name} name={name} options={{ presentation: "modal" }} />
+        ))}
       </Stack>
     </>
   );

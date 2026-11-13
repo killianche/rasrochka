@@ -30,6 +30,7 @@ import { products } from "./ru/products";
 import { reminders } from "./ru/reminders";
 import { reports } from "./ru/reports";
 import { requests } from "./ru/requests";
+import { screens } from "./ru/screens";
 import { sections } from "./ru/sections";
 import { shell } from "./ru/shell";
 import { site } from "./ru/site";
@@ -78,6 +79,7 @@ export const ru = {
   native,
   buyer,
   core,
+  screens,
 } as const;
 
 /** Форма каталога: второй язык обязан повторить все ключи и параметры. */
@@ -89,3 +91,4 @@ export const t: Catalog = ru;
 export * from "./format";
 export type { LegalDoc, LegalDocName, LegalSection } from "./ru/legal";
 export type { ChangePeriod } from "./ru/visual";
+export { screenTitle } from "./screens";

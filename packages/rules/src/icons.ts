@@ -8,7 +8,7 @@
 
 import type { STATUS_LOOK } from "./status-look";
 
-/** Разделы кабинета и админки (apps/web/src/access/sections.ts). */
+/** Разделы кабинета и админки (окна веба с пунктом меню, screens/web.ts). */
 export const SECTION_ICON = {
   today: "calendar-days",
   calculator: "calculator",
@@ -28,7 +28,7 @@ export const SECTION_ICON = {
 } as const;
 
 /**
- * Вкладки приложения покупателя: Lucide — веб-версия демо, sf / md — родные
+ * Вкладки приложения покупателя (порядок — screens/client.ts): Lucide — веб-версия демо, sf / md — родные
  * вкладки iOS (SF Symbols) и Android (Material) в NativeTabs.
  */
 export const APP_TAB_ICON = {
@@ -38,6 +38,14 @@ export const APP_TAB_ICON = {
   catalog: { icon: "shopping-bag", sf: "bag", md: "shopping_bag" },
   profile: { icon: "user-round", sf: "person.crop.circle", md: "account_circle" },
 } as const;
+
+/** Вкладки приложения магазина: Lucide — веб-версия демо, sf / md — родные вкладки. */
+export const BUSINESS_TAB_ICON = {
+  today: { icon: "calendar-days", sf: "calendar", md: "calendar_month" },
+  find: { icon: "search", sf: "magnifyingglass", md: "search" },
+  cash: { icon: "wallet", sf: "banknote", md: "payments" },
+  more: { icon: "ellipsis", sf: "ellipsis.circle", md: "more_horiz" },
+} as const satisfies Record<string, { icon: IconName; sf: string; md: string }>;
 
 /** Действия: одна иконка у одного смысла на всех экранах. */
 export const ACTION_ICON = {

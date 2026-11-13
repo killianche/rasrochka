@@ -4,7 +4,9 @@
 // Демо: «Представить, что нет сети» — только в сборке демо (EXPO_PUBLIC_DEMO).
 // Вид (редизайн 10.11.2026): магазин — карточкой со знаком (инициалы на
 // brand-soft) и ролью; разделы — строками с иконками-плитками; тема — сегментом.
+
 import { formatRub } from "@rasrochka/core";
+import { businessHref } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { radius, size, space } from "@rasrochka/tokens";
 import {
@@ -51,7 +53,7 @@ export default function MoreScreen() {
     await clearCache();
     client.clear();
     await app.signOut();
-    router.replace("/login");
+    router.replace(businessHref("login"));
   };
   return (
     <Screen testID="biz-more">
@@ -74,7 +76,7 @@ export default function MoreScreen() {
               trailing={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
               accessibilityLabel={M.switchStore}
               onPress={() => {
-                if (!blocked) router.push("/store");
+                if (!blocked) router.push(businessHref("store"));
               }}
             />
           ) : null}
@@ -110,7 +112,7 @@ export default function MoreScreen() {
             leadingWidth={size.avatar}
             trailing={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
             accessibilityLabel={M.gallery}
-            onPress={() => router.push("/dev/ui")}
+            onPress={() => router.push(businessHref("dev-ui"))}
           />
         </Card>
         <Button

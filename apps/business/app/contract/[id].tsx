@@ -4,7 +4,9 @@
 // Шапка клиента и тело — apps/business/src/contract-card.tsx. Данные — только с
 // сетью: на телефон карточка не сохраняется; без сети — обычное «Нет сети»
 // (QueryView).
+
 import { QueryView } from "@rasrochka/app-shell";
+import { businessHref } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import { Screen, ScreenHeader } from "@rasrochka/ui-native";
@@ -40,7 +42,10 @@ function ContractScreen() {
         {(c) => (
           <View style={{ gap: space.lg, marginTop: space.sm }}>
             <ClientHead name={`${c.client.lastName} ${c.client.firstName}`} c={c} />
-            <ContractBody c={c} onAccept={() => router.push(`/accept/${c.id}`)} />
+            <ContractBody
+              c={c}
+              onAccept={() => router.push(businessHref("accept", { id: c.id }))}
+            />
           </View>
         )}
       </QueryView>

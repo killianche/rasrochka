@@ -10,7 +10,12 @@
 // Диктор кнопок свайпа не видит: для него те же действия — в «⋯».
 
 import { ApiFailure } from "@rasrochka/api-client";
-import { PRODUCT_REQUESTS, type RequestCancelReason, whatsappUrl } from "@rasrochka/rules";
+import {
+  clientHref,
+  PRODUCT_REQUESTS,
+  type RequestCancelReason,
+  whatsappUrl,
+} from "@rasrochka/rules";
 import { formatDayMonth, t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import {
@@ -72,7 +77,7 @@ export function RequestCard({
         {/* Подписи нет: диктор читает все строки — товар, магазин, дату, срок, взнос и пометку. */}
         <Pressable
           role="link"
-          onPress={() => router.push(`/product/${r.productId}`)}
+          onPress={() => router.push(clientHref("product", { id: r.productId }))}
           style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: space.md }}
         >
           <ProductPhoto source={photoSource(r.photoUrl)} title={r.title} />
@@ -373,7 +378,7 @@ export function RequestsPart({ items }: { items: readonly MyRequest[] }) {
           leading={<IconTile icon={icons.Archive} />}
           leadingWidth={size.avatar}
           trailing={L.archiveCount(archived)}
-          onPress={() => router.push("/requests")}
+          onPress={() => router.push(clientHref("requests"))}
         />
       ) : null}
     </View>

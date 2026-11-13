@@ -1,21 +1,20 @@
 // Веб-версия демо (D-003: Expo web — не продукт): родных вкладок в браузере
 // нет, NativeTabs рисует плавающую полосу поверх заголовка. Здесь — нижние
-// вкладки Expo Router с теми же названиями и иконками UI-кита; панель — силуэт
-// системной плавающей (TabBar кита, редизайн 10.11.2026).
+// вкладки Expo Router с тем же списком, что у родных (CLIENT_TABS — карта окон
+// packages/rules/src/screens); панель — силуэт системной плавающей (TabBar
+// кита, редизайн 10.11.2026).
 
-import { t } from "@rasrochka/texts";
-import { icons, type LucideIcon, TabBar } from "@rasrochka/ui-native";
+import { CLIENT_SCREENS, CLIENT_TABS } from "@rasrochka/rules";
+import { screenTitle } from "@rasrochka/texts";
+import { icons, TabBar } from "@rasrochka/ui-native";
 import { Tabs } from "expo-router/tabs";
 import { BuyerGate } from "@/gate";
 
-const T = t.buyer.tabs;
-
-const TABS: readonly { name: string; title: string; icon: LucideIcon }[] = [
-  { name: "index", title: T.home, icon: icons.House },
-  { name: "installments", title: T.installments, icon: icons.CreditCard },
-  { name: "catalog", title: T.catalog, icon: icons.ShoppingBag },
-  { name: "profile", title: T.profile, icon: icons.UserRound },
-];
+const TABS = CLIENT_TABS.map((tab) => ({
+  name: tab.route,
+  title: screenTitle(CLIENT_SCREENS[tab.key]),
+  icon: icons.ICON_BY_NAME[tab.icon],
+}));
 
 export default function TabsLayout() {
   return (

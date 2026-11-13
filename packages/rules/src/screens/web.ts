@@ -1,0 +1,248 @@
+// Окна веб-кабинета магазина и админки платформы (apps/web, TanStack Router).
+// Пункт меню (menu) — раздел: из него строятся боковое меню, нижняя панель
+// телефона (первые три пункта кабинета), маршруты разделов и «Нет доступа»
+// (apps/web/src/access/sections.ts). Остальные окна — подмаршруты router.tsx
+// с адресом отсюда. Переставить раздел в меню — поменять order.
+//
+// links веба (фаза 1) записаны по поиску ссылок в apps/web/src/features; код их
+// пока не сверяет — только «каждый адрес в to есть здесь» (фаза 1b, план
+// docs/superpowers/plans/2026-11-13-screen-map.md). Боковое меню (пункты
+// разделов, «Новый договор», «Новый клиент») есть на каждом окне кабинета —
+// в links не повторяется. Окна только демо-сборки — web-dev.ts (их адресов
+// не должно быть в рабочей сборке: apps/web/scripts/check-prod-build.mjs).
+import { defineScreens } from "./types";
+
+export const WEB_SCREENS = defineScreens({
+  home: { path: "/", title: "screens.web.home", links: ["today", "admin-overview", "register"] },
+  today: {
+    path: "/today",
+    title: "sections.today.title",
+    menu: { area: "cabinet", order: 1 },
+    action: "today.view",
+    links: [
+      "contract",
+      "contracts",
+      "cash",
+      "reports",
+      "today-forecast",
+      "contract-new",
+      "product-new",
+      "staff",
+      "tariffs",
+    ],
+  },
+  calculator: {
+    path: "/calculator",
+    title: "sections.calculator.title",
+    menu: { area: "cabinet", order: 2 },
+    action: "tariffs.view",
+    links: ["contract-new", "tariffs"],
+  },
+  contracts: {
+    path: "/contracts",
+    title: "sections.contracts.title",
+    menu: { area: "cabinet", order: 3 },
+    action: "contracts.view",
+    links: ["contract", "contract-new", "clients"],
+  },
+  // «Клиенты» — вкладка «Рассрочек» (просьба владельца 11.11.2026): у человека
+  // бывает несколько рассрочек, а раздел в меню один.
+  clients: {
+    path: "/clients",
+    title: "sections.clients.title",
+    menu: { area: "cabinet", order: 4, inside: "contracts" },
+    action: "clients.view",
+    links: ["client", "client-new", "contracts"],
+  },
+  cash: {
+    path: "/cash",
+    title: "sections.cash.title",
+    menu: { area: "cabinet", order: 5 },
+    action: "cash.view",
+    links: ["contract"],
+  },
+  // Заявки покупателей с витрины (D-105, D-107): счётчик необработанных у пункта.
+  requests: {
+    path: "/requests",
+    title: "sections.requests.title",
+    menu: { area: "cabinet", order: 6 },
+    action: "requests.view",
+    links: [],
+  },
+  products: {
+    path: "/products",
+    title: "sections.products.title",
+    menu: { area: "cabinet", order: 7 },
+    action: "products.view",
+    links: [
+      "product",
+      "product-new",
+      "product-import",
+      "product-import-done",
+      "product-photos",
+      "tariffs",
+    ],
+  },
+  tariffs: {
+    path: "/tariffs",
+    title: "sections.tariffs.title",
+    menu: { area: "cabinet", order: 8 },
+    action: "tariffs.manage",
+    links: ["tariff", "tariff-new"],
+  },
+  staff: {
+    path: "/staff",
+    title: "sections.staff.title",
+    menu: { area: "cabinet", order: 9 },
+    action: "staff.manage",
+    links: [],
+  },
+  reports: {
+    path: "/reports",
+    title: "sections.reports.title",
+    menu: { area: "cabinet", order: 10 },
+    action: "reports.view",
+    links: [],
+  },
+  "admin-overview": {
+    path: "/admin",
+    title: "sections.admin-overview.title",
+    menu: { area: "admin", order: 1 },
+    links: ["admin-orgs", "admin-audit", "admin-org"],
+  },
+  "admin-orgs": {
+    path: "/admin/orgs",
+    title: "sections.admin-orgs.title",
+    menu: { area: "admin", order: 2 },
+    links: ["admin-org"],
+  },
+  "admin-people": {
+    path: "/admin/people",
+    title: "sections.admin-people.title",
+    menu: { area: "admin", order: 3 },
+    links: ["admin-person", "admin-org"],
+  },
+  "admin-notifications": {
+    path: "/admin/notifications",
+    title: "sections.admin-notifications.title",
+    menu: { area: "admin", order: 4 },
+    links: [],
+  },
+  "admin-audit": {
+    path: "/admin/audit",
+    title: "sections.admin-audit.title",
+    menu: { area: "admin", order: 5 },
+    links: ["admin-org"],
+  },
+  "today-forecast": {
+    path: "/today/forecast",
+    title: "screens.web.todayForecast",
+    parent: "today",
+    links: ["today", "contract"],
+  },
+  "tariff-new": {
+    path: "/tariffs/new",
+    title: "screens.web.tariffNew",
+    parent: "tariffs",
+    links: ["tariffs"],
+  },
+  tariff: {
+    path: "/tariffs/$tariffId",
+    title: "screens.web.tariff",
+    parent: "tariffs",
+    links: ["tariffs"],
+  },
+  "product-new": {
+    path: "/products/new",
+    title: "screens.web.productNew",
+    parent: "products",
+    links: ["products", "calculator", "tariffs"],
+  },
+  "product-import": {
+    path: "/products/import",
+    title: "screens.web.productImport",
+    parent: "products",
+    links: ["products", "product-import-done", "product-photos"],
+  },
+  "product-import-done": {
+    path: "/products/import/$importId",
+    title: "screens.web.productImportDone",
+    parent: "product-import",
+    links: ["products", "product-import", "product-photos"],
+  },
+  "product-photos": {
+    path: "/products/photos",
+    title: "screens.web.productPhotos",
+    parent: "products",
+    links: ["products"],
+  },
+  product: {
+    path: "/products/$productId",
+    title: "screens.web.product",
+    parent: "products",
+    links: ["products", "calculator", "tariffs"],
+  },
+  "client-new": {
+    path: "/clients/new",
+    title: "screens.web.clientNew",
+    parent: "clients",
+    links: ["client", "clients", "contract-new"],
+  },
+  client: {
+    path: "/clients/$personId",
+    title: "screens.web.client",
+    parent: "clients",
+    links: ["clients", "contract", "contract-new"],
+  },
+  "contract-new": {
+    path: "/contracts/new",
+    title: "screens.web.contractNew",
+    parent: "contracts",
+    links: ["contracts", "contract", "client", "client-new"],
+  },
+  contract: {
+    path: "/contracts/$contractId",
+    title: "screens.web.contract",
+    parent: "contracts",
+    links: ["contracts", "client", "contract-operation", "contract-new"],
+  },
+  "contract-operation": {
+    path: "/contracts/$contractId/change/$screen",
+    title: "screens.web.contractOperation",
+    parent: "contract",
+    links: ["contract"],
+  },
+  "admin-org": {
+    path: "/admin/orgs/$orgId",
+    title: "screens.web.adminOrg",
+    parent: "admin-orgs",
+    links: ["admin-orgs", "admin-audit"],
+  },
+  "admin-person": {
+    path: "/admin/people/$personId",
+    title: "screens.web.adminPerson",
+    parent: "admin-people",
+    links: ["admin-people", "admin-org"],
+  },
+  login: { path: "/login", title: "screens.web.login", public: true, links: ["home"] },
+  register: { path: "/register", title: "screens.web.register", links: ["home"] },
+  photo: { path: "/photo", title: "screens.web.photo", public: true, links: [] },
+  "payoff-check": {
+    path: "/proverka",
+    title: "screens.web.payoffCheck",
+    public: true,
+    links: [],
+  },
+});
+
+export type WebScreen = keyof typeof WEB_SCREENS;
+
+/** Пункты меню веба: разделы кабинета и админки (SectionId). */
+export type WebSection = {
+  [K in WebScreen]: (typeof WEB_SCREENS)[K] extends { menu: object } ? K : never;
+}[WebScreen];
+
+/** Адрес-шаблон окна веба — литералом, как ждёт TanStack Router (`to`, `path`). */
+export function webPath<K extends WebScreen>(id: K): (typeof WEB_SCREENS)[K]["path"] {
+  return WEB_SCREENS[id].path;
+}

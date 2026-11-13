@@ -4,9 +4,11 @@
 // приёма — карточка договора; из «Принять» она открывается касанием по клиенту).
 // Вид (редизайн 10.11.2026): строки одной высоты в карточке — аватар, имя,
 // один факт («⚠ 12 дн.» или номер договора), сумма к оплате справа.
+
 import { QueryView } from "@rasrochka/app-shell";
 import { formatRub } from "@rasrochka/core";
 import { type DeviceContract, searchContracts } from "@rasrochka/offline";
+import { businessHref } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import {
@@ -101,7 +103,9 @@ function Results({ list, q }: { list: readonly DeviceContract[]; q: string }) {
               ]
                 .filter(Boolean)
                 .join(", ")}
-              onPress={() => router.push(canAccept ? `/accept/${c.id}` : `/contract/${c.id}`)}
+              onPress={() =>
+                router.push(businessHref(canAccept ? "accept" : "contract", { id: c.id }))
+              }
               accessibilityHint={
                 canAccept ? t.today.acceptLabel(name, due) : t.business.contract.openHint
               }

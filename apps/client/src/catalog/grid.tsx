@@ -2,7 +2,7 @@
 // заглушка той же формы при загрузке и подвал ленты («Загружаем ещё» /
 // «Не получилось» с повтором). Общая у «Товаров», витрины магазина и «Похожих».
 
-import { MARKETPLACE } from "@rasrochka/rules";
+import { clientHref, MARKETPLACE } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { radius, space } from "@rasrochka/tokens";
 import { AppText, Button, ProductCard, Skeleton, useLargeTextLayout } from "@rasrochka/ui-native";
@@ -48,7 +48,11 @@ export function ItemCard({
       store={item.storeName}
       photos={photos}
       favorite={{ on: fav.isOn(item.id), onToggle: () => fav.toggle(item.id) }}
-      onPress={() => router.push(`/product/${item.id}${zeroDown ? "?zeroDown=1" : ""}`)}
+      onPress={() =>
+        router.push(
+          clientHref("product", { id: item.id }, { zeroDown: zeroDown ? "1" : undefined }),
+        )
+      }
     />
   );
 }

@@ -7,6 +7,7 @@
 
 import { getMe, unwrap } from "@rasrochka/api-client";
 import { LETTER_TONE } from "@rasrochka/core";
+import { clientHref } from "@rasrochka/rules";
 import { formatPhoneE164, t } from "@rasrochka/texts";
 import { radius, size, space, THEMES, toneColors } from "@rasrochka/tokens";
 import {
@@ -75,7 +76,7 @@ export default function ProfileScreen() {
             leadingWidth={size.avatar}
             trailing={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
             accessibilityLabel={F.title}
-            onPress={() => router.push("/favorites")}
+            onPress={() => router.push(clientHref("favorites"))}
           />
         </Card>
         {marks.data && marks.data.items.length > 0 ? (
@@ -164,7 +165,10 @@ export default function ProfileScreen() {
             queryClient.clear();
           }}
         />
-        <LinkButton title={t.account.entry} onPress={() => router.push("/account/delete")} />
+        <LinkButton
+          title={t.account.entry}
+          onPress={() => router.push(clientHref("account-delete"))}
+        />
       </View>
     </Screen>
   );

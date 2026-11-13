@@ -1,18 +1,23 @@
 // Разделы веба и кто их видит (D-003, 03 §2, 08 §3). Один список — из него
 // строятся и боковое меню, и маршруты, и проверка «Нет доступа» по адресу.
 //
-// Роли и кто что может — @rasrochka/rules (матрица «действие → роли», та же
-// у сервера); раздел открывает действие из неё. Названия и пустые состояния —
-// каталог текстов @rasrochka/texts (t.sections).
+// Какие разделы, их порядок, адрес, право и «вкладка внутри» — карта окон
+// (D-115, WEB_SCREENS в packages/rules/src/screens/web.ts): раздел — окно с
+// пунктом меню. Роли и кто что может — @rasrochka/rules (матрица «действие →
+// роли», та же у сервера). Названия и пустые состояния — каталог текстов
+// @rasrochka/texts (t.sections).
 
 import {
   canOrg,
   canPlatform,
+  menuOf,
   type OrgAction,
   type OrgRole,
   type PlatformRole,
   rolesFor,
   SECTION_ICON,
+  WEB_SCREENS,
+  type WebSection,
 } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { ICON_BY_NAME, type LucideIcon } from "@/components/ui/icons";
@@ -35,22 +40,8 @@ export interface Viewer {
   activeOrg: ActiveOrg | null;
 }
 
-export type SectionId =
-  | "today"
-  | "calculator"
-  | "contracts"
-  | "cash"
-  | "requests"
-  | "products"
-  | "clients"
-  | "tariffs"
-  | "staff"
-  | "reports"
-  | "admin-overview"
-  | "admin-orgs"
-  | "admin-people"
-  | "admin-notifications"
-  | "admin-audit";
+/** Раздел — окно веба с пунктом меню (карта окон). */
+export type SectionId = WebSection;
 
 export interface Section {
   id: SectionId;
@@ -79,52 +70,39 @@ export interface Section {
 
 type Texts = (typeof t.sections)[SectionId];
 
-/** Раздел из каталога текстов: название, «скоро», пустое состояние. */
-function section(
-  id: SectionId,
-  area: Section["area"],
-  path: string,
-  action?: OrgAction,
-  inside?: SectionId,
-): Section {
+/** Раздел из карты окон и каталога текстов: адрес, право, название, «скоро». */
+function section(id: SectionId): Section {
+  const screen: {
+    path: string;
+    action?: OrgAction;
+    menu: { area: "tabs" | Section["area"]; inside?: string };
+  } = WEB_SCREENS[id];
+  const area = screen.menu.area;
+  if (area === "tabs") throw new Error(`section ${id}: tabs are for apps`);
   // Иконка раздела — из общей карты packages/rules (та же у приложений).
   const icon = ICON_BY_NAME[SECTION_ICON[id]];
   const text: Texts = t.sections[id];
+  const inside = screen.menu.inside as SectionId | undefined;
   return {
     id,
     area,
-    path,
+    path: screen.path,
     icon,
     title: text.title,
     empty: text.empty,
     ...("shortTitle" in text ? { shortTitle: text.shortTitle } : {}),
     ...("soon" in text ? { soon: text.soon } : {}),
-    ...(action ? { action } : {}),
+    ...(screen.action ? { action: screen.action } : {}),
     ...(inside ? { inside } : {}),
   };
 }
 
+// Порядок — order в карте окон: «Сегодня», калькулятор, договоры — первые три
+// (нижняя панель телефона); «Клиенты» — вкладка «Рассрочек» (inside).
 export const SECTIONS: readonly Section[] = [
-  section("today", "cabinet", "/today", "today.view"),
-  section("calculator", "cabinet", "/calculator", "tariffs.view"),
-  section("contracts", "cabinet", "/contracts", "contracts.view"),
-  // У прилавка: «Сегодня», калькулятор, договоры — первые три (нижняя панель телефона).
-  // «Клиенты» — вкладка «Рассрочек» (просьба владельца 11.11.2026): у человека
-  // бывает несколько рассрочек, а раздел в меню один.
-  section("clients", "cabinet", "/clients", "clients.view", "contracts"),
-  section("cash", "cabinet", "/cash", "cash.view"),
-  // Заявки покупателей с витрины (D-105, D-107): счётчик необработанных у пункта.
-  section("requests", "cabinet", "/requests", "requests.view"),
-  section("products", "cabinet", "/products", "products.view"),
-  section("tariffs", "cabinet", "/tariffs", "tariffs.manage"),
-  section("staff", "cabinet", "/staff", "staff.manage"),
-  section("reports", "cabinet", "/reports", "reports.view"),
-  section("admin-overview", "admin", "/admin"),
-  section("admin-orgs", "admin", "/admin/orgs"),
-  section("admin-people", "admin", "/admin/people"),
-  section("admin-notifications", "admin", "/admin/notifications"),
-  section("admin-audit", "admin", "/admin/audit"),
-];
+  ...menuOf(WEB_SCREENS, "cabinet"),
+  ...menuOf(WEB_SCREENS, "admin"),
+].map((id) => section(id as SectionId));
 
 /** Роли магазина, которым открыт раздел (из матрицы прав). */
 export function sectionRoles(section: Section): readonly OrgRole[] {

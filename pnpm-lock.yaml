@@ -762,6 +762,34 @@ importers:
         specifier: 'catalog:'
         version: 5.1.0(@types/node@22.20.5)(@vitest/coverage-v8@5.1.0)(jsdom@30.1.3(@noble/hashes@1.8.0))(vite@8.3.5(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/site-map:
+    dependencies:
+      '@rasrochka/rules':
+        specifier: workspace:*
+        version: link:../rules
+      '@rasrochka/texts':
+        specifier: workspace:*
+        version: link:../texts
+      '@rasrochka/tokens':
+        specifier: workspace:*
+        version: link:../tokens
+    devDependencies:
+      '@rasrochka/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.5
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@22.20.5)(@vitest/coverage-v8@5.1.0)(jsdom@30.1.3(@noble/hashes@1.8.0))(vite@8.3.5(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
+
   packages/texts:
     dependencies:
       '@rasrochka/rules':

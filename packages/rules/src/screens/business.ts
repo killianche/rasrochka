@@ -1,0 +1,55 @@
+// Окна приложения магазина (apps/business, Expo Router). Вкладки: «Сегодня»,
+// «Найти», «Касса», «Ещё» — кому какие, решает action (матрица прав);
+// «Кассиру не показывать „Найти“» — поменять action. Почти все окна за
+// BusinessGate: нет входа — «Вход», нет магазина — «Выберите магазин».
+import { defineScreens } from "./types";
+
+const GATE = ["login", "store"] as const;
+
+export const BUSINESS_SCREENS = defineScreens({
+  today: {
+    path: "/",
+    title: "business.tabs.today",
+    menu: { area: "tabs", order: 1 },
+    action: "today.view",
+    links: ["accept", "contract", ...GATE],
+  },
+  find: {
+    path: "/find",
+    title: "business.tabs.find",
+    menu: { area: "tabs", order: 2 },
+    action: "contracts.view",
+    links: ["accept", "contract", ...GATE],
+  },
+  cash: {
+    path: "/cash",
+    title: "business.tabs.cash",
+    menu: { area: "tabs", order: 3 },
+    action: "cash.view",
+    links: [...GATE],
+  },
+  more: {
+    path: "/more",
+    title: "business.tabs.more",
+    menu: { area: "tabs", order: 4 },
+    links: ["dev-ui", ...GATE],
+  },
+  contract: {
+    path: "/contract/$id",
+    title: "screens.business.contract",
+    parent: "find",
+    links: ["accept", ...GATE],
+  },
+  accept: {
+    path: "/accept/$id",
+    title: "screens.business.accept",
+    parent: "today",
+    presentation: "modal",
+    links: [...GATE],
+  },
+  store: { path: "/store", title: "screens.business.store", links: ["today", "login"] },
+  login: { path: "/login", title: "screens.business.login", public: true, links: [] },
+  "dev-ui": { path: "/dev/ui", title: "screens.devUi", dev: true, links: [] },
+});
+
+export type BusinessScreen = keyof typeof BUSINESS_SCREENS;

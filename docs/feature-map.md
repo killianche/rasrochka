@@ -9,7 +9,14 @@
 >   `ORG_STATUS_RULES`, `limits.ts`); в базе — `app_rules()` (миграция 0013);
 > - проверка прав в API — `apps/api/src/http/permissions.ts` (`config.action`
 >   маршрута), в вебе — `apps/web/src/access/can.ts` (`useCan`);
-> - разделы и меню — `apps/web/src/access/sections.ts`, тексты — `t.sections`;
+> - окна, вкладки, меню, адреса и переходы всех трёх приложений — карта окон
+>   `packages/rules/src/screens/{client,business,web}.ts` (D-115): вкладки
+>   (`CLIENT_TABS`, `BUSINESS_TABS`), разделы веба (`SECTIONS` в
+>   `apps/web/src/access/sections.ts` строится из неё), адреса подмаршрутов
+>   `apps/web/src/router.tsx` (`webPath`), ссылки приложений (`clientHref`,
+>   `businessHref`); названия окон — `t.screens` и подписи меню; карта для
+>   людей — `docs/site-map.md` и `/karta/` (`packages/site-map`, проверка в
+>   `pnpm check`); тексты разделов — `t.sections`;
 > - проверка «нет текста вне каталога, нет значений мимо токенов» —
 >   `scripts/check-texts.mjs` (в `pnpm check`).
 >

@@ -1,8 +1,12 @@
-// Маршруты веба — кодом, а не файлами: разделы строятся из одного списка
-// SECTIONS (меню, адреса и проверка «Нет доступа» не расходятся), не нужен
+// Маршруты веба — кодом, а не файлами: адреса — из карты окон (D-115,
+// WEB_SCREENS в packages/rules/src/screens/web.ts; webPath отдаёт литерал, типы
+// ссылок TanStack не слабеют), разделы строятся из одного списка SECTIONS
+// (меню, адреса и проверка «Нет доступа» не расходятся). Новый маршрут без
+// окна в карте не пропустит тест access/screen-map.test.ts. Не нужен
 // сгенерированный routeTree.gen.ts, который пришлось бы прятать от Biome и
 // собирать до typecheck. Проверка входа — в beforeLoad, прав — в разделе.
 
+import { webDevPath, webPath } from "@rasrochka/rules";
 import type { QueryClient } from "@tanstack/react-query";
 import {
   createRootRouteWithContext,
@@ -98,9 +102,9 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
 
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/login",
+  path: webPath("login"),
   beforeLoad: () => {
-    if (session.hasSession()) throw redirect({ to: "/" });
+    if (session.hasSession()) throw redirect({ to: webPath("home") });
   },
   component: LoginPage,
 });
@@ -108,14 +112,14 @@ const loginRoute = createRoute({
 /** «Снять телефоном»: страница на телефоне по QR — без входа (секрет в «#»). */
 const phonePhotoRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/photo",
+  path: webPath("photo"),
   component: PhonePhotoPage,
 });
 
 /** Проверка справки «Долга нет» по коду — без входа (цикл 11): адрес печатается на справке. */
 const payoffCheckRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/proverka",
+  path: webPath("payoff-check"),
   component: lazyPage(() => import("@/features/payoff/check-page"), "PayoffCheckPage"),
 });
 
@@ -129,7 +133,7 @@ const demoRoutes = import.meta.env.VITE_DEMO_LOGIN === "1" ? [demoLoginRoute(), 
 function devUiRoute() {
   return createRoute({
     getParentRoute: () => rootRoute,
-    path: "/dev/ui",
+    path: webDevPath("dev-ui"),
     component: lazyPage(() => import("@/features/dev/ui-page"), "DevUiPage"),
   });
 }
@@ -138,7 +142,7 @@ function demoLoginRoute() {
   const Page = lazyPage(() => import("@/features/auth/demo-login-page"), "DemoLoginPage");
   const route = createRoute({
     getParentRoute: () => rootRoute,
-    path: "/demo/$who",
+    path: webDevPath("demo-login"),
     component: function DemoLogin() {
       // ?to=… — страница после входа (цикл 10); проверяет сервер.
       const raw = useSearch({ strict: false }) as Record<string, unknown>;
@@ -152,9 +156,9 @@ function demoLoginRoute() {
 /** Регистрация магазина: за входом, но без меню — у человека ещё нет магазина. */
 const registerRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/register",
+  path: webPath("register"),
   beforeLoad: () => {
-    if (!session.hasSession()) throw redirect({ to: "/login" });
+    if (!session.hasSession()) throw redirect({ to: webPath("login") });
   },
   component: RegisterStorePage,
 });
@@ -167,7 +171,7 @@ const appRoute = createRoute({
     if (!session.hasSession()) {
       // Вернуться сюда после входа (В-11): мастер договора хранит введённое в адресе.
       rememberReturnTo(location.href);
-      throw redirect({ to: "/login" });
+      throw redirect({ to: webPath("login") });
     }
   },
   component: AppLayout,
@@ -175,7 +179,7 @@ const appRoute = createRoute({
 
 const homeRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/",
+  path: webPath("home"),
   component: HomePage,
 });
 
@@ -232,31 +236,31 @@ const sectionRoutes = SECTIONS.map((section) =>
 // (адрес разбирает сам экран, как мастер договора).
 const forecastRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/today/forecast",
+  path: webPath("today-forecast"),
   component: () => <ForecastPage />,
 });
 
 const newTariffRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/tariffs/new",
+  path: webPath("tariff-new"),
   component: () => <TariffEditorPage />,
 });
 
 const newProductRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/products/new",
+  path: webPath("product-new"),
   component: () => <ProductEditorPage />,
 });
 
 const importRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/products/import",
+  path: webPath("product-import"),
   component: () => <ImportPage />,
 });
 
 const importDoneRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/products/import/$importId",
+  path: webPath("product-import-done"),
   component: function ImportById() {
     const { importId } = importDoneRoute.useParams();
     return <ImportPage id={importId} />;
@@ -265,13 +269,13 @@ const importDoneRoute = createRoute({
 
 const photosRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/products/photos",
+  path: webPath("product-photos"),
   component: () => <PhotosPage />,
 });
 
 const editProductRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/products/$productId",
+  path: webPath("product"),
   component: function EditProduct() {
     const { productId } = editProductRoute.useParams();
     return <ProductEditorPage id={productId} />;
@@ -280,7 +284,7 @@ const editProductRoute = createRoute({
 
 const newClientRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/clients/new",
+  path: webPath("client-new"),
   component: function NewClient() {
     // Из мастера договора (?for=contract): набранное в поиске — в форму, после
     // сохранения — обратно в договор с этим клиентом и прежним выбором товара.
@@ -291,7 +295,7 @@ const newClientRoute = createRoute({
     // Назад — на шаг «Клиент»: там видно, если паспорт ещё не вписан.
     const back = (client?: string) =>
       void navigate({
-        to: "/contracts/new",
+        to: webPath("contract-new"),
         search: { ...wizard, ...(client ? { client } : {}), step: "client" },
         replace: true,
       });
@@ -307,7 +311,7 @@ const newClientRoute = createRoute({
 
 const clientRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/clients/$personId",
+  path: webPath("client"),
   component: function ClientById() {
     const { personId } = clientRoute.useParams();
     return <ClientCardPage key={personId} id={personId} />;
@@ -317,7 +321,7 @@ const clientRoute = createRoute({
 /** Мастер договора: выбор до черновика — в адресе, черновик — ?draft=… (D-075). */
 const newContractRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/contracts/new",
+  path: webPath("contract-new"),
   component: function NewContract() {
     // Адрес разбирается здесь, а не validateSearch: схема поиска одного маршрута
     // поменяла бы типы ссылок всего приложения.
@@ -328,7 +332,7 @@ const newContractRoute = createRoute({
 
 const contractRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/contracts/$contractId",
+  path: webPath("contract"),
   component: function ContractById() {
     const { contractId } = contractRoute.useParams();
     return <ContractCardPage key={contractId} id={contractId} />;
@@ -338,7 +342,7 @@ const contractRoute = createRoute({
 // Операция над договором (E1.9): /contracts/:id/change/forgive и т. д.
 const operationRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/contracts/$contractId/change/$screen",
+  path: webPath("contract-operation"),
   component: function ContractOperation() {
     const { contractId, screen } = operationRoute.useParams();
     const known = (OPERATION_SCREENS as readonly string[]).includes(screen);
@@ -356,7 +360,7 @@ const operationRoute = createRoute({
 
 const adminOrgRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/admin/orgs/$orgId",
+  path: webPath("admin-org"),
   component: function AdminOrg() {
     const { orgId } = adminOrgRoute.useParams();
     return (
@@ -369,7 +373,7 @@ const adminOrgRoute = createRoute({
 
 const adminPersonRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/admin/people/$personId",
+  path: webPath("admin-person"),
   component: function AdminPerson() {
     const { personId } = adminPersonRoute.useParams();
     return (
@@ -382,7 +386,7 @@ const adminPersonRoute = createRoute({
 
 const editTariffRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/tariffs/$tariffId",
+  path: webPath("tariff"),
   component: function EditTariff() {
     const { tariffId } = editTariffRoute.useParams();
     return <TariffEditorPage id={tariffId} />;

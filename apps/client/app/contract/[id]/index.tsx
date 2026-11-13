@@ -21,7 +21,7 @@
 
 import { QueryView } from "@rasrochka/app-shell";
 import { paymentRibbon } from "@rasrochka/core";
-import { dueState, PAYOFF_CERTIFICATE, whatsappUrl } from "@rasrochka/rules";
+import { clientHref, dueState, PAYOFF_CERTIFICATE, whatsappUrl } from "@rasrochka/rules";
 import { capitalize, formatDateNear, formatDateTime, t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import {
@@ -224,7 +224,7 @@ function Contract({ c }: { c: MyContract }) {
           >
             <Button
               title={t.buyer.confirm.open}
-              onPress={() => router.push(`/contract/${c.id}/confirm`)}
+              onPress={() => router.push(clientHref("contract-confirm", { id: c.id }))}
             />
           </NoticePlate>
         )

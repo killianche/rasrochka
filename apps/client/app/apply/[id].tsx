@@ -8,7 +8,7 @@
 
 import { ApiFailure, isUnknownOutcome } from "@rasrochka/api-client";
 import { QueryView } from "@rasrochka/app-shell";
-import { PRODUCT_REQUESTS, type RequestDownKind, whatsappUrl } from "@rasrochka/rules";
+import { clientHref, PRODUCT_REQUESTS, type RequestDownKind, whatsappUrl } from "@rasrochka/rules";
 import { formatPhoneE164, t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import {
@@ -266,7 +266,7 @@ function Sent({ request: r }: { request: MyRequest }) {
         title={S.mine}
         variant="outline"
         style={{ marginTop: space.lg }}
-        onPress={() => router.replace("/installments?part=requests")}
+        onPress={() => router.replace(clientHref("installments", { part: "requests" }))}
       />
     </Screen>
   );

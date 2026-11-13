@@ -40,6 +40,10 @@ PostgreSQL 17). Сейчас стадия — **фаза 1 «веб-первый
 - Клиент API не пишется руками — генерируется из OpenAPI (Hey API).
 - Правки — в одном месте (D-073): тексты — только `packages/texts`, права,
   статусы и лимиты — только `packages/rules`, цвета и размеры — токены;
+  окна, вкладки, меню, адреса и переходы — карта окон
+  `packages/rules/src/screens` (D-115; ссылки — `clientHref`/`businessHref`/
+  `webPath`, после правки — `pnpm --filter @rasrochka/site-map generate` →
+  [`docs/site-map.md`](docs/site-map.md) и `/karta/`);
   `pnpm check` ловит нарушения. **При каждом изменении функции обновляй карту
   [`docs/feature-map.md`](docs/feature-map.md).**
 - Готово = команда проверки + её вывод. Ревью — отдельным агентом.
@@ -91,6 +95,7 @@ pnpm --filter @rasrochka/api db:migrate && pnpm --filter @rasrochka/api dev
 Только на нашем сервере (Caddy), **никогда не на claude.ai** (ни Artifact, ни
 Claude Docs). Макеты экранов: `bash docs/prototype/publish.sh` →
 https://rasrochka.217-177-75-68.sslip.io/ (noindex).
+Карта окон для владельца — https://rasrochka.217-177-75-68.sslip.io/karta/.
 Дизайн-студия (концепты на всех экранах сразу, потом перенос в код) —
 [`docs/prototype/studio/README.md`](docs/prototype/studio/README.md), https://rasrochka.217-177-75-68.sslip.io/studio/.
 

@@ -8,6 +8,7 @@
 // сумма и срок словом. В истории — чем и как внесено.
 
 import { sumKop } from "@rasrochka/core";
+import { clientHref } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import {
@@ -86,7 +87,7 @@ function Calendar({ data }: { data: MyPayments }) {
                   title={titles.get(r.contractId) ?? null}
                   today={today}
                   separator={j > 0}
-                  onPress={() => router.push(`/contract/${r.contractId}`)}
+                  onPress={() => router.push(clientHref("contract", { id: r.contractId }))}
                 />
               ))}
             </MonthGroup>

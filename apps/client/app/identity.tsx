@@ -4,7 +4,7 @@
 // У номера нет рассрочек — сразу пустые «Рассрочки».
 
 import { QueryView } from "@rasrochka/app-shell";
-import { CLIENT } from "@rasrochka/rules";
+import { CLIENT, clientHref } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import {
@@ -36,13 +36,17 @@ const isoDate = (text: string) => {
 export default function IdentityScreen() {
   const signedIn = useSignedIn();
   const query = useQuery({ ...identityQuery(), enabled: signedIn });
-  if (!signedIn) return <Redirect href="/login" />;
+  if (!signedIn) return <Redirect href={clientHref("login")} />;
   return (
     <Screen testID="identity">
       <View style={{ marginTop: space.xxl }}>
         <QueryView query={query}>
           {(state) =>
-            state.verified || !state.found ? <Redirect href="/" /> : <VerifyForm state={state} />
+            state.verified || !state.found ? (
+              <Redirect href={clientHref("home")} />
+            ) : (
+              <VerifyForm state={state} />
+            )
           }
         </QueryView>
       </View>
@@ -63,7 +67,7 @@ function VerifyForm({ state }: { state: Identity }) {
     onSuccess: async (out) => {
       if (out.ok) {
         await queryClient.invalidateQueries({ queryKey: ["me"] });
-        router.replace("/");
+        router.replace(clientHref("home"));
       } else {
         setValue("");
         await queryClient.invalidateQueries({ queryKey: keys.identity });

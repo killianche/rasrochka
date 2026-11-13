@@ -4,7 +4,7 @@
 // Дальше — очередь отправки этого человека в этом магазине и поток событий
 // магазина (живое «Сегодня», D-100).
 import { deviceStorage, QueryView } from "@rasrochka/app-shell";
-import { canOrg, type OrgAction } from "@rasrochka/rules";
+import { businessHref, canOrg, type OrgAction } from "@rasrochka/rules";
 import { space } from "@rasrochka/tokens";
 import { Screen, SkeletonList } from "@rasrochka/ui-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -47,7 +47,7 @@ function useSavedMe(enabled: boolean) {
 export function BusinessGate({ children }: { children: ReactNode }) {
   const signedIn = useSignedIn();
   const saved = useSavedMe(signedIn);
-  if (!signedIn) return <Redirect href="/login" />;
+  if (!signedIn) return <Redirect href={businessHref("login")} />;
   if (saved === undefined) return <Loading />;
   return <WithMe saved={saved}>{children}</WithMe>;
 }
@@ -77,7 +77,7 @@ function WithMe({
     if (only) void chooseStore(client, only.id);
   }, [only, client]);
   if (data === undefined) return <QueryView query={me}>{() => null}</QueryView>;
-  if (!data.org) return only ? <Loading /> : <Redirect href="/store" />;
+  if (!data.org) return only ? <Loading /> : <Redirect href={businessHref("store")} />;
   return (
     <MeContext.Provider value={data}>
       <OutboxProvider userId={data.user.id} orgId={data.org.id}>

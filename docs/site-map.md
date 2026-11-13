@@ -1,0 +1,329 @@
+# Карта окон
+
+> Файл собран из реестра окон packages/rules/src/screens — руками не править. Пересобрать: pnpm --filter @rasrochka/site-map generate.
+
+Все окна трёх приложений, их место в меню и куда из какого окна можно перейти. Собрано из кода — карта всегда совпадает с приложениями.
+
+## Приложение покупателя
+
+**Вкладки внизу:**
+
+1. Главная — кому: всем
+2. Рассрочки — кому: всем
+3. Товары — кому: всем
+4. Профиль — кому: всем
+
+### Окна
+
+- **Главная** `/` — куда ведёт: Рассрочка, Подтверждение договора, Вход, Правила и обработка данных, Подтвердите, что это вы
+- **Рассрочки** `/installments` — куда ведёт: Рассрочка, Подтверждение договора, Товар, Заявки, Вход, Правила и обработка данных, Подтвердите, что это вы
+  - **Рассрочка** `/contract/$id` — куда ведёт: Подтверждение договора
+    - **Подтверждение договора** `/contract/$id/confirm` — куда ведёт: нет переходов
+    - **График платежей** `/contract/$id/schedule` _(сюда не ведёт ни одно окно)_ — куда ведёт: нет переходов
+  - **Заявки** `/requests` — куда ведёт: Товар
+- **Товары** `/catalog` — куда ведёт: Товар, Вход, Правила и обработка данных, Подтвердите, что это вы
+  - **Товар** `/product/$id` — куда ведёт: Магазин, Заявка на товар
+    - **Магазин** `/store/$id` — куда ведёт: Товар
+    - **Заявка на товар** `/apply/$id` — куда ведёт: Рассрочки
+- **Профиль** `/profile` — куда ведёт: Избранное, Удаление аккаунта, Вход, Правила и обработка данных, Подтвердите, что это вы
+  - **Избранное** `/favorites` — куда ведёт: Товар
+  - **Удаление аккаунта** `/account/delete` — куда ведёт: нет переходов
+- **Вход** `/login` _(без входа)_ — куда ведёт: нет переходов
+- **Правила и обработка данных** `/legal` — куда ведёт: Главная
+- **Подтвердите, что это вы** `/identity` — куда ведёт: Главная, Вход
+- **Витрина компонентов** `/dev/ui` _(только демо)_ — куда ведёт: нет переходов
+
+### Переходы
+
+```mermaid
+flowchart LR
+  n_home["Главная"]
+  n_installments["Рассрочки"]
+  n_catalog["Товары"]
+  n_profile["Профиль"]
+  n_contract["Рассрочка"]
+  n_contract_confirm["Подтверждение договора"]
+  n_contract_schedule["График платежей"]
+  n_product["Товар"]
+  n_store["Магазин"]
+  n_apply["Заявка на товар"]
+  n_requests["Заявки"]
+  n_favorites["Избранное"]
+  n_account_delete["Удаление аккаунта"]
+  n_login["Вход"]
+  n_legal["Правила и обработка данных"]
+  n_identity["Подтвердите, что это вы"]
+  n_dev_ui["Витрина компонентов"]
+  n_home --> n_contract
+  n_home --> n_contract_confirm
+  n_home --> n_login
+  n_home --> n_legal
+  n_home --> n_identity
+  n_installments --> n_contract
+  n_installments --> n_contract_confirm
+  n_installments --> n_product
+  n_installments --> n_requests
+  n_installments --> n_login
+  n_installments --> n_legal
+  n_installments --> n_identity
+  n_catalog --> n_product
+  n_catalog --> n_login
+  n_catalog --> n_legal
+  n_catalog --> n_identity
+  n_profile --> n_favorites
+  n_profile --> n_account_delete
+  n_profile --> n_login
+  n_profile --> n_legal
+  n_profile --> n_identity
+  n_contract --> n_contract_confirm
+  n_product --> n_store
+  n_product --> n_apply
+  n_store --> n_product
+  n_apply --> n_installments
+  n_requests --> n_product
+  n_favorites --> n_product
+  n_legal --> n_home
+  n_identity --> n_home
+  n_identity --> n_login
+```
+
+## Приложение магазина
+
+**Вкладки внизу:**
+
+1. Сегодня — кому: владельцу, продавцу, кассиру и наблюдателю
+2. Найти — кому: владельцу, продавцу, кассиру и наблюдателю
+3. Касса — кому: владельцу, продавцу, кассиру и наблюдателю
+4. Ещё — кому: всем
+
+### Окна
+
+- **Сегодня** `/` — куда ведёт: Принять платёж, Договор, Вход, Выбор магазина
+  - **Принять платёж** `/accept/$id` _(поверх)_ — куда ведёт: Вход, Выбор магазина
+- **Найти** `/find` — куда ведёт: Принять платёж, Договор, Вход, Выбор магазина
+  - **Договор** `/contract/$id` — куда ведёт: Принять платёж, Вход, Выбор магазина
+- **Касса** `/cash` — куда ведёт: Вход, Выбор магазина
+- **Ещё** `/more` — куда ведёт: Витрина компонентов, Вход, Выбор магазина
+- **Выбор магазина** `/store` — куда ведёт: Сегодня, Вход
+- **Вход** `/login` _(без входа)_ — куда ведёт: нет переходов
+- **Витрина компонентов** `/dev/ui` _(только демо)_ — куда ведёт: нет переходов
+
+### Переходы
+
+```mermaid
+flowchart LR
+  n_today["Сегодня"]
+  n_find["Найти"]
+  n_cash["Касса"]
+  n_more["Ещё"]
+  n_contract["Договор"]
+  n_accept["Принять платёж"]
+  n_store["Выбор магазина"]
+  n_login["Вход"]
+  n_dev_ui["Витрина компонентов"]
+  n_today --> n_accept
+  n_today --> n_contract
+  n_today --> n_login
+  n_today --> n_store
+  n_find --> n_accept
+  n_find --> n_contract
+  n_find --> n_login
+  n_find --> n_store
+  n_cash --> n_login
+  n_cash --> n_store
+  n_more --> n_dev_ui
+  n_more --> n_login
+  n_more --> n_store
+  n_contract --> n_accept
+  n_contract --> n_login
+  n_contract --> n_store
+  n_accept --> n_login
+  n_accept --> n_store
+  n_store --> n_today
+  n_store --> n_login
+```
+
+## Веб-кабинет и админка
+
+**Меню кабинета:**
+
+1. Сегодня — кому: владельцу, продавцу, кассиру и наблюдателю
+2. Калькулятор — кому: владельцу, продавцу, кассиру и наблюдателю
+3. Рассрочки — кому: владельцу, продавцу, кассиру и наблюдателю
+4. Клиенты (вкладка внутри «Рассрочки») — кому: владельцу, продавцу, кассиру и наблюдателю
+5. Касса — кому: владельцу, продавцу, кассиру и наблюдателю
+6. Заявки — кому: владельцу, продавцу, кассиру и наблюдателю
+7. Товары — кому: владельцу, продавцу, кассиру и наблюдателю
+8. Варианты рассрочки — кому: владельцу
+9. Сотрудники — кому: владельцу
+10. Отчёты — кому: владельцу, продавцу и наблюдателю
+
+**Меню админки:**
+
+1. Обзор — кому: админам платформы
+2. Магазины — кому: админам платформы
+3. Люди — кому: админам платформы
+4. Журнал уведомлений — кому: админам платформы
+5. Аудит — кому: админам платформы
+
+### Окна
+
+- **Сегодня** `/today` — куда ведёт: Карточка договора, Рассрочки, Касса, Отчёты, Придёт по графику, Новый договор, Новый товар, Сотрудники, Варианты рассрочки
+  - **Придёт по графику** `/today/forecast` — куда ведёт: Сегодня, Карточка договора
+- **Калькулятор** `/calculator` — куда ведёт: Новый договор, Варианты рассрочки
+- **Рассрочки** `/contracts` — куда ведёт: Карточка договора, Новый договор, Клиенты
+  - **Новый договор** `/contracts/new` — куда ведёт: Рассрочки, Карточка договора, Карточка клиента, Новый клиент
+  - **Карточка договора** `/contracts/$contractId` — куда ведёт: Рассрочки, Карточка клиента, Изменение договора, Новый договор
+    - **Изменение договора** `/contracts/$contractId/change/$screen` — куда ведёт: Карточка договора
+- **Клиенты** `/clients` — куда ведёт: Карточка клиента, Новый клиент, Рассрочки
+  - **Новый клиент** `/clients/new` — куда ведёт: Карточка клиента, Клиенты, Новый договор
+  - **Карточка клиента** `/clients/$personId` — куда ведёт: Клиенты, Карточка договора, Новый договор
+- **Касса** `/cash` — куда ведёт: Карточка договора
+- **Заявки** `/requests` — куда ведёт: нет переходов
+- **Товары** `/products` — куда ведёт: Товар, Новый товар, Загрузка из Excel, Итог загрузки, Фото товаров, Варианты рассрочки
+  - **Новый товар** `/products/new` — куда ведёт: Товары, Калькулятор, Варианты рассрочки
+  - **Загрузка из Excel** `/products/import` — куда ведёт: Товары, Итог загрузки, Фото товаров
+    - **Итог загрузки** `/products/import/$importId` — куда ведёт: Товары, Загрузка из Excel, Фото товаров
+  - **Фото товаров** `/products/photos` — куда ведёт: Товары
+  - **Товар** `/products/$productId` — куда ведёт: Товары, Калькулятор, Варианты рассрочки
+- **Варианты рассрочки** `/tariffs` — куда ведёт: Вариант рассрочки, Новый вариант рассрочки
+  - **Новый вариант рассрочки** `/tariffs/new` — куда ведёт: Варианты рассрочки
+  - **Вариант рассрочки** `/tariffs/$tariffId` — куда ведёт: Варианты рассрочки
+- **Сотрудники** `/staff` — куда ведёт: нет переходов
+- **Отчёты** `/reports` — куда ведёт: нет переходов
+- **Обзор** `/admin` — куда ведёт: Магазины, Аудит, Магазин (админка)
+- **Магазины** `/admin/orgs` — куда ведёт: Магазин (админка)
+  - **Магазин (админка)** `/admin/orgs/$orgId` — куда ведёт: Магазины, Аудит
+- **Люди** `/admin/people` — куда ведёт: Человек (админка), Магазин (админка)
+  - **Человек (админка)** `/admin/people/$personId` — куда ведёт: Люди, Магазин (админка)
+- **Журнал уведомлений** `/admin/notifications` — куда ведёт: нет переходов
+- **Аудит** `/admin/audit` — куда ведёт: Магазин (админка)
+- **Начало (переход в первый доступный раздел)** `/` — куда ведёт: Сегодня, Обзор, Регистрация магазина
+- **Вход** `/login` _(без входа)_ — куда ведёт: Начало (переход в первый доступный раздел)
+- **Регистрация магазина** `/register` — куда ведёт: Начало (переход в первый доступный раздел)
+- **Снять телефоном** `/photo` _(без входа)_ — куда ведёт: нет переходов
+- **Проверка справки «Долга нет»** `/proverka` _(без входа)_ — куда ведёт: нет переходов
+- **Вход в демо по ссылке** `/demo/$who` _(без входа, только демо)_ — куда ведёт: Начало (переход в первый доступный раздел), Вход, Регистрация магазина
+- **Витрина компонентов** `/dev/ui` _(только демо)_ — куда ведёт: нет переходов
+
+### Переходы
+
+> Переходы веба пока записаны вручную (проверка по коду — фаза 1b). Боковое меню есть на каждом окне кабинета и в переходах не повторяется.
+
+```mermaid
+flowchart LR
+  n_home["Начало (переход в первый доступный раздел)"]
+  n_today["Сегодня"]
+  n_calculator["Калькулятор"]
+  n_contracts["Рассрочки"]
+  n_clients["Клиенты"]
+  n_cash["Касса"]
+  n_requests["Заявки"]
+  n_products["Товары"]
+  n_tariffs["Варианты рассрочки"]
+  n_staff["Сотрудники"]
+  n_reports["Отчёты"]
+  n_admin_overview["Обзор"]
+  n_admin_orgs["Магазины"]
+  n_admin_people["Люди"]
+  n_admin_notifications["Журнал уведомлений"]
+  n_admin_audit["Аудит"]
+  n_today_forecast["Придёт по графику"]
+  n_tariff_new["Новый вариант рассрочки"]
+  n_tariff["Вариант рассрочки"]
+  n_product_new["Новый товар"]
+  n_product_import["Загрузка из Excel"]
+  n_product_import_done["Итог загрузки"]
+  n_product_photos["Фото товаров"]
+  n_product["Товар"]
+  n_client_new["Новый клиент"]
+  n_client["Карточка клиента"]
+  n_contract_new["Новый договор"]
+  n_contract["Карточка договора"]
+  n_contract_operation["Изменение договора"]
+  n_admin_org["Магазин (админка)"]
+  n_admin_person["Человек (админка)"]
+  n_login["Вход"]
+  n_register["Регистрация магазина"]
+  n_photo["Снять телефоном"]
+  n_payoff_check["Проверка справки «Долга нет»"]
+  n_demo_login["Вход в демо по ссылке"]
+  n_dev_ui["Витрина компонентов"]
+  n_home --> n_today
+  n_home --> n_admin_overview
+  n_home --> n_register
+  n_today --> n_contract
+  n_today --> n_contracts
+  n_today --> n_cash
+  n_today --> n_reports
+  n_today --> n_today_forecast
+  n_today --> n_contract_new
+  n_today --> n_product_new
+  n_today --> n_staff
+  n_today --> n_tariffs
+  n_calculator --> n_contract_new
+  n_calculator --> n_tariffs
+  n_contracts --> n_contract
+  n_contracts --> n_contract_new
+  n_contracts --> n_clients
+  n_clients --> n_client
+  n_clients --> n_client_new
+  n_clients --> n_contracts
+  n_cash --> n_contract
+  n_products --> n_product
+  n_products --> n_product_new
+  n_products --> n_product_import
+  n_products --> n_product_import_done
+  n_products --> n_product_photos
+  n_products --> n_tariffs
+  n_tariffs --> n_tariff
+  n_tariffs --> n_tariff_new
+  n_admin_overview --> n_admin_orgs
+  n_admin_overview --> n_admin_audit
+  n_admin_overview --> n_admin_org
+  n_admin_orgs --> n_admin_org
+  n_admin_people --> n_admin_person
+  n_admin_people --> n_admin_org
+  n_admin_audit --> n_admin_org
+  n_today_forecast --> n_today
+  n_today_forecast --> n_contract
+  n_tariff_new --> n_tariffs
+  n_tariff --> n_tariffs
+  n_product_new --> n_products
+  n_product_new --> n_calculator
+  n_product_new --> n_tariffs
+  n_product_import --> n_products
+  n_product_import --> n_product_import_done
+  n_product_import --> n_product_photos
+  n_product_import_done --> n_products
+  n_product_import_done --> n_product_import
+  n_product_import_done --> n_product_photos
+  n_product_photos --> n_products
+  n_product --> n_products
+  n_product --> n_calculator
+  n_product --> n_tariffs
+  n_client_new --> n_client
+  n_client_new --> n_clients
+  n_client_new --> n_contract_new
+  n_client --> n_clients
+  n_client --> n_contract
+  n_client --> n_contract_new
+  n_contract_new --> n_contracts
+  n_contract_new --> n_contract
+  n_contract_new --> n_client
+  n_contract_new --> n_client_new
+  n_contract --> n_contracts
+  n_contract --> n_client
+  n_contract --> n_contract_operation
+  n_contract --> n_contract_new
+  n_contract_operation --> n_contract
+  n_admin_org --> n_admin_orgs
+  n_admin_org --> n_admin_audit
+  n_admin_person --> n_admin_people
+  n_admin_person --> n_admin_org
+  n_login --> n_home
+  n_register --> n_home
+  n_demo_login --> n_home
+  n_demo_login --> n_login
+  n_demo_login --> n_register
+```

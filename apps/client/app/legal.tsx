@@ -3,6 +3,7 @@
 // «Принимаю». Версии — t.legal (packages/texts), запись — функцией базы.
 
 import { QueryView } from "@rasrochka/app-shell";
+import { clientHref } from "@rasrochka/rules";
 import { formatDate, t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import { AppText, Button, Card, LinkButton, Screen, ScreenHeader } from "@rasrochka/ui-native";
@@ -27,7 +28,7 @@ export default function LegalScreen() {
     },
     onSuccess: (state) => {
       queryClient.setQueryData(legalQuery().queryKey, state);
-      router.replace("/");
+      router.replace(clientHref("home"));
     },
   });
   return (

@@ -1,0 +1,25 @@
+{
+  "name": "@rasrochka/site-map",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Карта окон (D-115): сверка реестра окон с кодом приложений и сборка docs/site-map.md и /karta/",
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "generate": "tsx src/generate.ts"
+  },
+  "dependencies": {
+    "@rasrochka/rules": "workspace:*",
+    "@rasrochka/texts": "workspace:*",
+    "@rasrochka/tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "@rasrochka/config": "workspace:*",
+    "@types/node": "catalog:",
+    "tsx": "^4.23.15",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

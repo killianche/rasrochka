@@ -15,7 +15,13 @@
 import { QueryView } from "@rasrochka/app-shell";
 import { formatRub, rubAccessibilityLabel } from "@rasrochka/core";
 import type { DeviceRow, DeviceToday } from "@rasrochka/offline";
-import { type ClientLetter, COLLECTIONS, clockSkewTooBig, LISTS } from "@rasrochka/rules";
+import {
+  businessHref,
+  type ClientLetter,
+  COLLECTIONS,
+  clockSkewTooBig,
+  LISTS,
+} from "@rasrochka/rules";
 import { formatDayMonth, t } from "@rasrochka/texts";
 import { motion, size, space } from "@rasrochka/tokens";
 import {
@@ -327,11 +333,11 @@ function Row({
             ...(primary
               ? { action: <IconBadge icon={icons.Wallet} label={t.payments.accept.open} /> }
               : {}),
-            onPress: () => router.push(`/accept/${row.contractId}`),
+            onPress: () => router.push(businessHref("accept", { id: row.contractId })),
             accessibilityHint: T.acceptLabel(name, amount),
           }
         : {
-            onPress: () => router.push(`/contract/${row.contractId}`),
+            onPress: () => router.push(businessHref("contract", { id: row.contractId })),
             accessibilityHint: t.business.contract.openHint,
           })}
     />

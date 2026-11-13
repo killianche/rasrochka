@@ -7,7 +7,7 @@
 // только звонок и WhatsApp.
 
 import { QueryView } from "@rasrochka/app-shell";
-import { MARKETPLACE, whatsappUrl } from "@rasrochka/rules";
+import { clientHref, MARKETPLACE, whatsappUrl } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { radius, size, space, toneColors } from "@rasrochka/tokens";
 import {
@@ -154,7 +154,7 @@ function Product({ p }: { p: CatalogProduct }) {
           leadingWidth={size.avatar}
           trailing={<Icon icon={icons.ChevronRight} tone="mute" />}
           accessibilityLabel={`${p.store.name}, ${P.allGoods}`}
-          onPress={() => router.push(`/store/${p.store.id}`)}
+          onPress={() => router.push(clientHref("store", { id: p.store.id }))}
         />
       </Card>
 
@@ -311,7 +311,7 @@ function BottomBar({ p }: { p: CatalogProduct }) {
           <Button
             title={Q.apply}
             style={{ flex: 1 }}
-            onPress={() => router.push(`/apply/${p.id}`)}
+            onPress={() => router.push(clientHref("apply", { id: p.id }))}
           />
         ) : phone ? (
           <Button

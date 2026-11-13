@@ -1,7 +1,9 @@
 // «Выберите магазин» (E0.7): сотрудник нескольких магазинов выбирает, где он
 // сейчас. Смена магазина стирает кэш телефона — данные одного магазина не
 // видны в другом (ключи кэша и очереди тоже свои у каждого магазина).
+
 import { QueryView } from "@rasrochka/app-shell";
+import { businessHref } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import { AppText, EmptyState, icons, ListRow, Screen } from "@rasrochka/ui-native";
@@ -28,10 +30,10 @@ export default function StorePicker() {
       client.removeQueries({
         predicate: (q) => q.queryKey[0] === "business" && q.queryKey[1] !== "me",
       });
-      router.replace("/");
+      router.replace(businessHref("today"));
     },
   });
-  if (!signedIn) return <Redirect href="/login" />;
+  if (!signedIn) return <Redirect href={businessHref("login")} />;
   return (
     <Screen testID="store-picker">
       <View style={{ gap: space.lg, marginTop: space.xxl }}>

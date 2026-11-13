@@ -14,7 +14,7 @@
 // 12.11.2026 (этап 3 витрины, D-107): меню «Главная · Рассрочки · Товары ·
 // Профиль» — герой остался на «Главной», список переехал во вкладку.
 
-import { CLIENT, dueState } from "@rasrochka/rules";
+import { CLIENT, clientHref, dueState } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
 import {
@@ -84,7 +84,7 @@ export function Installments({ data, part }: { data: MyContracts; part: "home" |
   const overdue = open.filter((c) => c.overdueKop > 0);
   // Договор ждёт подтверждения этого человека (D-081) — первым, плашкой над итогом.
   const awaiting = contracts.find((c) => c.awaitsMe);
-  const openContract = (id: string) => router.push(`/contract/${id}`);
+  const openContract = (id: string) => router.push(clientHref("contract", { id }));
 
   // Хотя бы один договор подписан: до этого итога «Осталось» нет.
   const started = contracts.some((c) => c.status !== "awaiting_signature");
@@ -143,7 +143,7 @@ export function Installments({ data, part }: { data: MyContracts; part: "home" |
       </View>
       <Button
         title={t.buyer.confirm.open}
-        onPress={() => router.push(`/contract/${awaiting.id}/confirm`)}
+        onPress={() => router.push(clientHref("contract-confirm", { id: awaiting.id }))}
       />
     </Card>
   ) : null;
@@ -239,7 +239,9 @@ export function Installments({ data, part }: { data: MyContracts; part: "home" |
                 today={today}
                 index={3 + i}
                 onPress={() =>
-                  router.push(c.awaitsMe ? `/contract/${c.id}/confirm` : `/contract/${c.id}`)
+                  router.push(
+                    clientHref(c.awaitsMe ? "contract-confirm" : "contract", { id: c.id }),
+                  )
                 }
               />
             ))}
@@ -260,7 +262,7 @@ export function Installments({ data, part }: { data: MyContracts; part: "home" |
                     c={c}
                     today={today}
                     index={i}
-                    onPress={() => router.push(`/contract/${c.id}`)}
+                    onPress={() => router.push(clientHref("contract", { id: c.id }))}
                   />
                 ))
               : null}

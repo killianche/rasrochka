@@ -11,6 +11,8 @@
   данные к исходным (после новых миграций обязательно): `bash deploy/demo/reset.sh`,
   ночью — таймер `rasrochka-demo-reset.timer`. Caddy — `deploy/demo/Caddyfile.demo`.
 - **Макеты и студия** — https://rasrochka.217-177-75-68.sslip.io/ (`bash docs/prototype/publish.sh`).
+  Карта окон для владельца — https://rasrochka.217-177-75-68.sslip.io/karta/
+  (`docs/prototype/karta/`, собирается из реестра окон: `pnpm --filter @rasrochka/site-map generate`).
 
 ## Журнал
 
@@ -27,4 +29,5 @@
 - 13.11.2026 — демо: выпуск `20261113-050302-361f579` (свайп заявок покупателя, D-109: «В архив»,
   в архиве «Вернуть» / «Удалить»; `SwipeRow` кита; у Газикова в сиде 4 заявки прошлых дней);
   данные сброшены.
+- 13.11.2026 — макеты: карта окон `/karta/` (D-115), `bash docs/prototype/publish.sh`.
 - 13.11.2026 — демо: страница `/glavnoe/` (только главные окна), скопирована в текущий выпуск.

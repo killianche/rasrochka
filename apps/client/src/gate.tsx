@@ -2,6 +2,7 @@
 // политика текущей версии не приняты (цикл 9) — на «Правила и обработка
 // данных»; личность на этом входе не подтверждена (D-079) — на «Подтвердите,
 // что это вы».
+import { clientHref } from "@rasrochka/rules";
 import { space } from "@rasrochka/tokens";
 import { Screen, SkeletonList } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
@@ -15,7 +16,7 @@ export function BuyerGate({ children }: { children: ReactNode }) {
   const signedIn = useSignedIn();
   const identity = useQuery({ ...identityQuery(), enabled: signedIn });
   const legal = useQuery({ ...legalQuery(), enabled: signedIn });
-  if (!signedIn) return <Redirect href="/login" />;
+  if (!signedIn) return <Redirect href={clientHref("login")} />;
   // Пока проверяем — скелетон, а не пустой экран (разбор цикла 13: на медленной
   // связи и при молчащем сервере главная была пустой). Ошибка — не держим:
   // вкладки покажут «Нет сети» или «Сервер не отвечает» с «Повторить».
@@ -29,9 +30,10 @@ export function BuyerGate({ children }: { children: ReactNode }) {
     );
   }
   // Нет связи — не держим у дверей: спросим при следующем запуске.
-  if (legal.data?.needed) return <Redirect href="/legal" />;
+  if (legal.data?.needed) return <Redirect href={clientHref("legal")} />;
   // Нет связи на запуске — не выкидываем: вкладки покажут «Нет сети». По
   // номеру никого нет — подтверждать нечего: вкладки покажут «пусто».
-  if (identity.data?.found && !identity.data.verified) return <Redirect href="/identity" />;
+  if (identity.data?.found && !identity.data.verified)
+    return <Redirect href={clientHref("identity")} />;
   return <>{children}</>;
 }
