@@ -8,13 +8,12 @@
 // заметка есть). Главное действие — «Новый договор». Фото документов (E1.3б,
 // D-049) — там же, рядом с паспортом: размытые превью, целиком — с журналом.
 import { formatRub } from "@rasrochka/core";
-import { businessToday } from "@rasrochka/rules";
+import { businessToday, webPath } from "@rasrochka/rules";
 import { formatDate, formatDateNear, formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useState } from "react";
 import { useCan, useRoleCan } from "@/access/can";
-import { sectionById } from "@/access/sections";
 import {
   clientQueryOptions,
   contractsQueryOptions,
@@ -58,7 +57,7 @@ import { fullName } from "./client-form";
 import { MarkBlock, StopMenu, StopPlate } from "./client-stop";
 
 /** Адреса разделов — из списка SECTIONS, у них тип string (как в «Товарах»). */
-const CLIENTS_PATH: string = sectionById("clients").path;
+const CLIENTS_PATH: string = webPath("clients");
 
 export function ClientCardPage({ id }: { id: string }) {
   const client = useQuery(clientQueryOptions(id));
@@ -417,7 +416,7 @@ function ClientContracts({ personId, today }: { personId: string; today: string 
         after={
           canCreate ? (
             <Link
-              to="/contracts/new"
+              to={webPath("contract-new")}
               search={{ client: personId, step: "goods" }}
               className={buttonVariants({ variant: "soft", size: "sm" })}
             >

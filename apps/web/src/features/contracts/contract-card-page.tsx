@@ -28,6 +28,7 @@ import {
   CONTRACTS,
   daysBetween,
   PAYOFF_CERTIFICATE,
+  webPath,
 } from "@rasrochka/rules";
 import {
   formatDate,
@@ -47,7 +48,6 @@ import {
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { can, useCan } from "@/access/can";
-import { sectionById } from "@/access/sections";
 import {
   type ContractCard,
   cancelContractWithReason,
@@ -117,7 +117,7 @@ import { OPERATION_SCREENS, SCREEN_ACTION } from "./operations/screens";
 import { openDocument, TotalsBlock } from "./parts";
 import { useReminder } from "./remind";
 
-const CONTRACTS_PATH: string = sectionById("contracts").path;
+const CONTRACTS_PATH: string = webPath("contracts");
 const C = t.contracts.card;
 
 export function ContractCardPage({ id }: { id: string }) {
@@ -257,7 +257,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
           <div className="flex min-w-0 flex-1 flex-col items-start gap-xxs">
             <h2 className="text-heading wrap-break-word">
               <Link
-                to="/clients/$personId"
+                to={webPath("client")}
                 params={{ personId: card.client.id }}
                 aria-label={C.clientLink(name)}
                 className="rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
@@ -376,7 +376,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
           ) : null}
           {inProgress && canCreate ? (
             <Link
-              to="/contracts/new"
+              to={webPath("contract-new")}
               search={{ draft: card.id }}
               className={buttonVariants({ variant: "primary" })}
             >
@@ -511,7 +511,7 @@ function OtherContracts({ card }: { card: ContractCard }) {
           <Count value={others.length} tone={late ? "danger" : "neutral"} />
         </h2>
         <Link
-          to="/clients/$personId"
+          to={webPath("client")}
           params={{ personId: card.client.id }}
           className="flex min-h-touch items-center gap-xxs rounded-sm text-small-strong text-brand outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
@@ -532,7 +532,7 @@ function OtherContracts({ card }: { card: ContractCard }) {
           return (
             <li key={c.id} className="w-64 shrink-0 snap-start">
               <Link
-                to="/contracts/$contractId"
+                to={webPath("contract")}
                 params={{ contractId: c.id }}
                 aria-label={O.spoken(
                   goods,
@@ -708,7 +708,7 @@ function ClientTab({ card }: { card: ContractCard }) {
           </div>
         ) : null}
         <Link
-          to="/clients/$personId"
+          to={webPath("client")}
           params={{ personId: card.client.id }}
           className={buttonVariants({ variant: "outline", className: "self-start" })}
         >
@@ -1227,7 +1227,7 @@ function MoreMenu({
             key={s}
             onSelect={() =>
               void navigate({
-                to: "/contracts/$contractId/change/$screen",
+                to: webPath("contract-operation"),
                 params: { contractId: card.id, screen: s },
               })
             }
@@ -1305,7 +1305,7 @@ function CancelDialog({ card, onClose }: { card: ContractCard; onClose: () => vo
           cancel.error.code === "contract.cancel_too_late" &&
           can(me, "contracts.return") ? (
             <Link
-              to="/contracts/$contractId/change/$screen"
+              to={webPath("contract-operation")}
               params={{ contractId: card.id, screen: "return" }}
               className={buttonVariants({ variant: "outline", className: "self-start" })}
             >

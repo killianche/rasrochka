@@ -4,7 +4,7 @@
 // что сумма столбика). Состояние — в адресе: ?view=&from=&to=. Право —
 // today.forecast (владелец, управляющий, наблюдатель).
 import { formatRub } from "@rasrochka/core";
-import { rolesFor } from "@rasrochka/rules";
+import { rolesFor, webPath } from "@rasrochka/rules";
 import { formatDayMonth, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
@@ -72,7 +72,7 @@ function Forecast() {
   const go = (next: ForecastSearch) => void navigate({ to: FORECAST_PATH, search: next as never });
   const back = (
     <IconButton asChild tone="raised" label={t.today.title}>
-      <Link to={sectionById("today").path as string}>
+      <Link to={webPath("today") as string}>
         <ArrowLeft aria-hidden="true" />
       </Link>
     </IconButton>
@@ -198,7 +198,7 @@ function PeriodRows({ from, to, label }: { from: string; to: string; label: stri
             <ListRow
               key={`${r.contractId}-${r.dueDate}`}
               step={i}
-              link={{ to: "/contracts/$contractId", params: { contractId: r.contractId } }}
+              link={{ to: webPath("contract"), params: { contractId: r.contractId } }}
               leading={<Avatar name={who} mark={r.client.mark} />}
               title={who}
               fact={<Fact>{formatDayMonth(r.dueDate)}</Fact>}

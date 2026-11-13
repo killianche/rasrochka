@@ -4,7 +4,7 @@
 // «Разные платежи» (в журнал договора) или «Ошибка — сторно» (обычное сторно с
 // причиной «дубль»); по непринятому — «Разобрался» и что сделали с деньгами.
 import { formatRub } from "@rasrochka/core";
-import { LISTS, PAYMENTS } from "@rasrochka/rules";
+import { LISTS, PAYMENTS, webPath } from "@rasrochka/rules";
 import { formatTime, t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -52,7 +52,7 @@ export function ChecksBlock({ checks }: { checks: TodayCheck[] }) {
                 <span className="flex flex-wrap items-center gap-sm">
                   {c.contractId ? (
                     <Link
-                      to="/contracts/$contractId"
+                      to={webPath("contract")}
                       params={{ contractId: c.contractId }}
                       className="text-body-strong underline-offset-4 hover:underline"
                     >

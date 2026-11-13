@@ -3,12 +3,12 @@
 // «что исправить» → готово с «Отменить загрузку» на 24 часа. Ничего не пишется
 // в каталог до «Загрузить N товаров»; загрузка идёт на сервере — вкладку
 // можно закрыть. Одно главное действие на каждом шаге.
+import { webPath } from "@rasrochka/rules";
 import { formatDateTime, groupNumber, t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useOrgWritable, useRoleCan } from "@/access/can";
-import { sectionById } from "@/access/sections";
 import {
   cancelImport,
   downloadExport,
@@ -63,7 +63,7 @@ const FIELDS = Object.keys(FIELD_LABEL) as ImportField[];
 /** Номеров строк в замечании — дальше «и ещё N». */
 const ROWS_SHOWN = 8;
 const FILE_MAX_MB = IMPORT_FILE_MAX_BYTES / 1024 / 1024;
-const PRODUCTS_PATH: string = sectionById("products").path;
+const PRODUCTS_PATH: string = webPath("products");
 
 export function ImportPage({ id }: { id?: string }) {
   const canImport = useRoleCan("products.import");
@@ -128,14 +128,14 @@ function ImportFlow({ initial }: { initial?: ImportDto }) {
   const restart = () => {
     setCurrent(null);
     setEditColumns(false);
-    void navigate({ to: "/products/import" });
+    void navigate({ to: webPath("product-import") });
   };
   // Проверку видно и после перезагрузки страницы: адрес — с номером загрузки.
   const loaded = (next: ImportDto) => {
     queryClient.setQueryData(importQueryOptions(next.id).queryKey, next);
     setCurrent(next);
     void navigate({
-      to: "/products/import/$importId",
+      to: webPath("product-import-done"),
       params: { importId: next.id },
       replace: true,
     });
@@ -687,7 +687,10 @@ function DoneStep({ value: start }: { value: ImportDto }) {
       {!value.undoneAt ? (
         <p className="text-small text-mute">
           {t.imports.done.photosOnComputer}{" "}
-          <Link to="/products/photos" className="text-brand underline-offset-4 hover:underline">
+          <Link
+            to={webPath("product-photos")}
+            className="text-brand underline-offset-4 hover:underline"
+          >
             {t.imports.done.photosLink}
           </Link>
           {t.imports.done.photosTail}

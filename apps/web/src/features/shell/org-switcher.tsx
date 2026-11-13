@@ -1,5 +1,6 @@
 // Магазин и роль в меню. Несколько магазинов — переключатель (POST
 // /v1/auth/switch-org): новый access с магазином и ролью, профиль перечитывается.
+import { webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -82,7 +83,7 @@ export function OrgSwitcher({ compact = false }: { compact?: boolean }) {
     mutationFn: selectOrg,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: meQueryOptions().queryKey });
-      await navigate({ to: "/" });
+      await navigate({ to: webPath("home") });
     },
   });
 

@@ -1,6 +1,7 @@
 // Регистрация магазина (E1.1, 03 US-02, D-051): тип, название и по желанию
 // ИНН, адрес, телефон. После отправки магазин «на проверке», вы — владелец,
 // кабинет сразу открывает его. Ошибки — у поля; сеть, 409 и прочее — под формой.
+import { webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -44,7 +45,7 @@ export function RegisterStorePage() {
     mutationFn: registerStore,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: meQueryOptions().queryKey });
-      await navigate({ to: "/" });
+      await navigate({ to: webPath("home") });
     },
     onError: (error) => showErrors(serverFieldErrors(error)),
   });
@@ -81,7 +82,7 @@ export function RegisterStorePage() {
     <AuthLayout>
       <form className="flex flex-col gap-xl" onSubmit={submit} noValidate>
         <Link
-          to="/"
+          to={webPath("home")}
           className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-md self-start")}
         >
           <ArrowLeft aria-hidden="true" />

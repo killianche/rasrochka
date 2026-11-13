@@ -4,11 +4,12 @@
 // (apps/web/src/access/sections.ts). Остальные окна — подмаршруты router.tsx
 // с адресом отсюда. Переставить раздел в меню — поменять order.
 //
-// links веба (фаза 1) записаны по поиску ссылок в apps/web/src/features; код их
-// пока не сверяет — только «каждый адрес в to есть здесь» (фаза 1b, план
-// docs/superpowers/plans/2026-11-13-screen-map.md). Боковое меню (пункты
-// разделов, «Новый договор», «Новый клиент») есть на каждом окне кабинета —
-// в links не повторяется. Окна только демо-сборки — web-dev.ts (их адресов
+// links веба сверяет с кодом packages/site-map (фаза 1b): страница окна по
+// apps/web/src/router.tsx, её импорты, ссылки webPath(…) в них. Боковое меню
+// (пункты разделов, «Новый договор», «Новый клиент») и «Нет доступа» есть на
+// каждом окне кабинета — в links не повторяются; переходы по правам («/» → первый
+// доступный раздел) — WEB_COMPUTED_LINKS в packages/site-map/src/web.ts.
+// Окна только демо-сборки — web-dev.ts (их адресов
 // не должно быть в рабочей сборке: apps/web/scripts/check-prod-build.mjs).
 import { defineScreens } from "./types";
 
@@ -198,7 +199,7 @@ export const WEB_SCREENS = defineScreens({
     path: "/contracts/new",
     title: "screens.web.contractNew",
     parent: "contracts",
-    links: ["contracts", "contract", "client", "client-new"],
+    links: ["contract", "client", "client-new"],
   },
   contract: {
     path: "/contracts/$contractId",
@@ -210,7 +211,8 @@ export const WEB_SCREENS = defineScreens({
     path: "/contracts/$contractId/change/$screen",
     title: "screens.web.contractOperation",
     parent: "contract",
-    links: ["contract"],
+    // Неизвестная операция в адресе — карточка договора с её переходами.
+    links: ["contract", "contracts", "client", "contract-new"],
   },
   "admin-org": {
     path: "/admin/orgs/$orgId",
@@ -225,7 +227,7 @@ export const WEB_SCREENS = defineScreens({
     links: ["admin-people", "admin-org"],
   },
   login: { path: "/login", title: "screens.web.login", public: true, links: ["home"] },
-  register: { path: "/register", title: "screens.web.register", links: ["home"] },
+  register: { path: "/register", title: "screens.web.register", links: ["home", "login"] },
   photo: { path: "/photo", title: "screens.web.photo", public: true, links: [] },
   "payoff-check": {
     path: "/proverka",

@@ -2,7 +2,7 @@
 // владелец (звонок — главная проверка), решения и их история. Решают
 // superadmin и moderator; поддержка и финансы только смотрят (D-071).
 // Отказ и блокировка — с причиной: её увидит владелец магазина.
-import { ACTION_ICON, REVIEW } from "@rasrochka/rules";
+import { ACTION_ICON, REVIEW, webPath } from "@rasrochka/rules";
 import { formatDate, formatDateTime, formatPhoneE164, t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -19,7 +19,7 @@ import { ArrowLeft, ICON_BY_NAME } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
 import { StatusPill } from "@/components/ui/status-pill";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
-import { AUDIT_PATH, actionLabel, ORGS_PATH } from "./words";
+import { actionLabel } from "./words";
 
 const ORG_STATUS_LABEL = t.domain.orgStatus;
 const prettyPhone = formatPhoneE164;
@@ -126,7 +126,7 @@ function OrgCard({ org }: { org: AdminOrg }) {
     <div className="flex flex-col gap-xl">
       <div className="flex flex-col gap-xs">
         <Link
-          to={ORGS_PATH}
+          to={webPath("admin-orgs") as string}
           className="flex min-h-touch w-fit items-center gap-xs text-small text-mute hover:text-ink"
         >
           <ArrowLeft className="size-icon-sm" aria-hidden="true" />
@@ -200,7 +200,7 @@ function OrgCard({ org }: { org: AdminOrg }) {
                 <span key={m.id}>
                   {index > 0 ? ", " : ""}
                   <Link
-                    to="/admin/orgs/$orgId"
+                    to={webPath("admin-org")}
                     params={{ orgId: m.id }}
                     className="underline underline-offset-4"
                   >
@@ -271,7 +271,7 @@ function OrgCard({ org }: { org: AdminOrg }) {
         <div className="flex flex-wrap items-baseline justify-between gap-md">
           <h2 className="text-heading">{t.admin.org.history}</h2>
           <Link
-            to={AUDIT_PATH}
+            to={webPath("admin-audit") as string}
             search={{ orgId: org.id }}
             className="flex min-h-touch items-center text-small text-brand underline-offset-4 hover:underline"
           >

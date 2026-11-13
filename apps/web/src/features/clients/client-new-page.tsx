@@ -2,12 +2,12 @@
 // платформе. Уже ваш клиент — открыть карточку; человек платформы — добавить
 // по паспорту (доказательство, что документ в руках); нет — короткая форма с
 // подставленным номером. Нажатий до заведённого клиента — четыре.
+import { webPath } from "@rasrochka/rules";
 import { formatPhoneE164, t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useCan } from "@/access/can";
-import { sectionById } from "@/access/sections";
 import {
   type ClientCard,
   createNewClient,
@@ -45,7 +45,7 @@ import {
 } from "./client-form";
 
 /** Адреса разделов — из списка SECTIONS, у них тип string (как в «Товарах»). */
-const CLIENTS_PATH: string = sectionById("clients").path;
+const CLIENTS_PATH: string = webPath("clients");
 
 /**
  * `query` — что набрали в поиске договора (номер и/или ФИО); `onChosen` — из
@@ -79,7 +79,7 @@ export function ClientNewPage({
   const opened = async (client: ClientCard) => {
     await queryClient.invalidateQueries({ queryKey: ["clients"] });
     if (onChosen) onChosen(client.id);
-    else await navigate({ to: "/clients/$personId", params: { personId: client.id } });
+    else await navigate({ to: webPath("client"), params: { personId: client.id } });
   };
 
   if (!canCreate) {
@@ -172,7 +172,7 @@ export function ClientNewPage({
                     </Button>
                   ) : (
                     <Link
-                      to="/clients/$personId"
+                      to={webPath("client")}
                       params={{ personId: found.result.person.id }}
                       className={buttonVariants({ variant: "primary" })}
                     >

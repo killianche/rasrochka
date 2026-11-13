@@ -3,7 +3,7 @@
 // карта не отстала. Маршруты веба сверяет apps/web/src/access/screen-map.test.ts.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { SCREENS, type ScreenDef } from "@rasrochka/rules";
+import { menuOf, SCREENS, type ScreenDef, WEB_DEV_SCREENS, WEB_SCREENS } from "@rasrochka/rules";
 import { describe, expect, it } from "vitest";
 import {
   closure,
@@ -17,6 +17,7 @@ import {
 } from "./expo";
 import { ROOT, SITE_MAP_HTML, SITE_MAP_MD } from "./files";
 import { renderHtml, renderMarkdown } from "./render";
+import { WEB_COMPUTED_LINKS, webRoutes } from "./web";
 
 const APPS = {
   client: { root: join(ROOT, "apps/client"), hrefFn: "clientHref" },
@@ -63,6 +64,12 @@ describe("переход строкой ловится в любом виде", 
     expect(paths('const steps = [{ to: "/tariffs", title }];')).toEqual(["/tariffs"]);
     expect(paths('throw redirect({ to: "/login" });')).toEqual(["/login"]);
     expect(paths('push("/contract/" + id);')).toEqual(["/contract/"]);
+  });
+
+  it('адрес в константе: FORECAST_PATH = "/today/forecast"', () => {
+    expect(paths('export const FORECAST_PATH = "/today/forecast";')).toEqual(["/today/forecast"]);
+    expect(paths('const backPath: string = "/clients";')).toEqual(["/clients"]);
+    expect(paths('const apiUrl = "/v1/me";')).toEqual([]);
   });
 
   it("строка находится с номером своей строки", () => {
@@ -113,14 +120,38 @@ for (const [name, app] of Object.entries(APPS)) {
   });
 }
 
-describe("web: переходы в коде — только на окна реестра", () => {
-  const registered = new Set<string>(Object.values(SCREENS.web).map((s) => s.path));
+describe("web: реестр окон = код", () => {
+  const web: ExpoApp = { root: join(ROOT, "apps/web"), hrefFn: "webPath" };
+  const sections = [...menuOf(WEB_SCREENS, "cabinet"), ...menuOf(WEB_SCREENS, "admin")];
+  const routes = webRoutes(web, join(web.root, "src/router.tsx"), sections);
+  const dev = new Set<string>(Object.keys(WEB_DEV_SCREENS));
 
-  it("каждый адрес в to=, navigate(), href — окно реестра", () => {
-    const misses = rawNavigation(join(ROOT, "apps/web"), ["src"]).filter(
-      (hit) => !registered.has(hit.slice(hit.indexOf(" ") + 1)),
-    );
-    expect(misses).toEqual([]);
+  it("у каждого окна есть маршрут в router.tsx", () => {
+    expect([...routes.keys()].sort()).toEqual(Object.keys(SCREENS.web).sort());
+  });
+
+  it("переходы в коде окна (страница, её импорты, маршрут) = links окна", () => {
+    const mismatches: string[] = [];
+    for (const [key, screen] of Object.entries(SCREENS.web) as [string, ScreenDef][]) {
+      const found = new Set([
+        ...(routes.get(key)?.targets ?? []),
+        ...(WEB_COMPUTED_LINKS[key] ?? []),
+      ]);
+      found.delete(key);
+      // Окна демо-сборки — не переходы рабочих окон (их нет в рабочей сборке).
+      if (!dev.has(key)) for (const k of dev) found.delete(k);
+      const declared = new Set(screen.links);
+      const extra = [...found].filter((k) => !declared.has(k));
+      const missing = [...declared].filter((k) => !found.has(k));
+      if (extra.length || missing.length) {
+        mismatches.push(`${key}: в коде без links [${extra}], в links без кода [${missing}]`);
+      }
+    }
+    expect(mismatches).toEqual([]);
+  });
+
+  it("переходов строкой нет — только webPath", () => {
+    expect(rawNavigation(web.root, ["src"])).toEqual([]);
   });
 });
 

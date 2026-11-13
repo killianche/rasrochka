@@ -16,12 +16,12 @@ import {
   suggestOptions,
   tariffFromKop,
 } from "@rasrochka/core";
+import { webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useCan, useRoleCan } from "@/access/can";
-import { sectionById } from "@/access/sections";
 import {
   type ProductDto,
   productQueryOptions,
@@ -47,7 +47,7 @@ import { monthsWord } from "@/features/tariffs/words";
 import { Chips, ProductPicker, parseDown } from "./fields";
 import { DownSlider, TermSlider } from "./sliders";
 
-const TARIFFS_PATH: string = sectionById("tariffs").path;
+const TARIFFS_PATH: string = webPath("tariffs");
 
 /** «45 990» → копейки; пусто или не число — null. */
 const money = (text: string) => parsePrice(text);
@@ -294,7 +294,7 @@ function CalculatorForm({ tariffs, productId }: { tariffs: TariffDto[]; productI
         ) : null}
         {quote && tariff && canIssue ? (
           <Link
-            to="/contracts/new"
+            to={webPath("contract-new")}
             search={{
               ...(product
                 ? {

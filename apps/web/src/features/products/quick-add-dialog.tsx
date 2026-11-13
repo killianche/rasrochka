@@ -7,7 +7,7 @@
 // а не создаёт второй товар. «Заполнить подробно» переносит введённое в
 // полную форму (черновик на этом компьютере).
 import { formatRub } from "@rasrochka/core";
-import { PRODUCTS } from "@rasrochka/rules";
+import { PRODUCTS, webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -350,7 +350,7 @@ export function QuickAddDialog({
             {/* Фото в черновик не переносятся — ссылка только без них. */}
             {photos.length === 0 && created.current === null ? (
               <Link
-                to="/products/new"
+                to={webPath("product-new")}
                 onClick={toFullForm}
                 className="flex min-h-touch w-fit items-center text-small text-brand underline-offset-4 hover:underline"
               >

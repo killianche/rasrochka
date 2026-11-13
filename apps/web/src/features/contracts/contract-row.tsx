@@ -2,7 +2,7 @@
 // правка здесь меняет обе. Товар и шкала оплаты — components/ui/contract-brief.
 import { formatRub } from "@rasrochka/core";
 import { goodsArt } from "@rasrochka/illustrations";
-import { statusLook } from "@rasrochka/rules";
+import { statusLook, webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import type { ContractListItem } from "@/api/adapter";
 import { Illustration } from "@/components/illustration";
@@ -65,7 +65,7 @@ export function ContractRow({
   return (
     <ListRow
       step={step}
-      link={{ to: "/contracts/$contractId", params: { contractId: c.id } }}
+      link={{ to: webPath("contract"), params: { contractId: c.id } }}
       leading={
         <span
           className="contents"

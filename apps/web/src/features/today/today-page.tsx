@@ -8,13 +8,12 @@
 // Плитки — board.tsx. ПК: 6 / 3 / 3 сверху, очередь 8 / правая колонка 4.
 // «Сообщили об оплате» и «Просят отсрочку» убраны (D-097).
 import { formatRub } from "@rasrochka/core";
-import { LISTS } from "@rasrochka/rules";
+import { LISTS, webPath } from "@rasrochka/rules";
 import { formatDayMonth, formatPhoneE164, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useCan } from "@/access/can";
-import { sectionById } from "@/access/sections";
 import {
   collectionsQueryOptions,
   type Today,
@@ -86,7 +85,7 @@ export function TodayPage() {
       action={
         canReports ? (
           <Link
-            to={sectionById("reports").path as string}
+            to={webPath("reports") as string}
             className={buttonVariants({ variant: "soft", size: "sm" })}
           >
             <ChartColumn className="size-icon-md" aria-hidden="true" />
@@ -137,7 +136,7 @@ export function TodayPage() {
               title={T.emptyTitle}
               action={
                 <Link
-                  to={sectionById("contracts").path as string}
+                  to={webPath("contracts") as string}
                   className={buttonVariants({ variant: "soft" })}
                 >
                   {T.toContracts}
@@ -215,7 +214,7 @@ function DisputeRow({ dispute, step }: { dispute: Today["disputes"][number]; ste
   return (
     <ListRow
       step={step}
-      link={{ to: "/contracts/$contractId", params: { contractId: dispute.contractId } }}
+      link={{ to: webPath("contract"), params: { contractId: dispute.contractId } }}
       leading={<Avatar name={who} />}
       title={who}
       fact={
@@ -275,7 +274,7 @@ function DueRow({
   return (
     <ListRow
       step={step}
-      link={{ to: "/contracts/$contractId", params: { contractId: row.contractId } }}
+      link={{ to: webPath("contract"), params: { contractId: row.contractId } }}
       leading={<Avatar name={who} mark={row.client.mark} />}
       title={who}
       sub={<GoodsLine goods={row.goods} />}

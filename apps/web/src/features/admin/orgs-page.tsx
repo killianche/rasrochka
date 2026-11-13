@@ -1,5 +1,6 @@
 // Админка → «Магазины» (08 §3, 12 §5): заявки на проверку (старые сверху) или
 // все магазины, поиск по названию и ИНН. Строка открывает карточку магазина.
+import { webPath } from "@rasrochka/rules";
 import { formatDate, formatPhoneE164, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
@@ -12,7 +13,6 @@ import { StateCard } from "@/components/states/state-card";
 import { Radio, SearchInput } from "@/components/ui/field";
 import { ChevronRight, Store } from "@/components/ui/icons";
 import { OrgStatusBadge } from "@/features/shell/org-status-badge";
-import { ORGS_PATH } from "./words";
 
 const FILTERS: Array<{ value: AdminOrgFilter; label: string }> = [
   { value: "pending", label: t.admin.orgs.filter.pending },
@@ -54,7 +54,9 @@ export function AdminOrgsPage() {
                 name="admin-orgs-filter"
                 className="sr-only"
                 checked={filter === value}
-                onChange={() => void navigate({ to: ORGS_PATH, search: { filter: value } })}
+                onChange={() =>
+                  void navigate({ to: webPath("admin-orgs") as string, search: { filter: value } })
+                }
               />
               {label}
             </label>
@@ -95,7 +97,7 @@ export function AdminOrgsPage() {
             {orgs.data.map((org) => (
               <li key={org.id} className="border-b border-hairline last:border-b-0">
                 <Link
-                  to="/admin/orgs/$orgId"
+                  to={webPath("admin-org")}
                   params={{ orgId: org.id }}
                   className="flex min-h-row items-center gap-md px-lg py-md hover:bg-surface-pressed"
                 >

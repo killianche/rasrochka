@@ -4,6 +4,7 @@
 // Одно главное действие — «Сохранить» внизу. Введённое не теряется: ошибка
 // сохранения оставляет форму как есть, уход со страницы спрашивает.
 import { formatRub, TERM_MIN, type TermOption } from "@rasrochka/core";
+import { webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
@@ -56,7 +57,7 @@ import {
 import { TariffProducts } from "./tariff-products";
 import { monthsWord } from "./words";
 
-const TARIFFS_PATH: string = sectionById("tariffs").path;
+const TARIFFS_PATH: string = webPath("tariffs");
 
 /** /tariffs/new и /tariffs/$id — с загрузкой, ошибкой и «нет доступа». */
 export function TariffEditorPage({ id }: { id?: string }) {

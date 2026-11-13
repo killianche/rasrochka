@@ -5,12 +5,11 @@
 // фото, добавленное руками (проверка на сервере, предел 10 фото). Вкладка
 // должна оставаться открытой — об этом сказано, уход спрашивается (и закрытие
 // вкладки, и переход внутри кабинета).
-import { PRODUCTS } from "@rasrochka/rules";
+import { PRODUCTS, webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useBlocker } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { sectionById } from "@/access/sections";
 import { findProductsBySku, invalidateProducts, uploadProductPhoto } from "@/api/adapter";
 import { Spinner } from "@/components/spinner";
 import { StateCard } from "@/components/states/state-card";
@@ -20,11 +19,11 @@ import { ArrowLeft, FolderOpen, Images, Lock } from "@/components/ui/icons";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { isPhotoName, lookupKeys, matchPhotos, type PhotoMatch } from "./photo-names";
 import { PhotoError, resizePhoto } from "./photos";
-import { useCanEditProducts } from "./products-page";
+import { useCanEditProducts } from "./shared";
 import { productsWord } from "./words";
 import { readZipEntry, type ZipEntry, zipEntries } from "./zip";
 
-const PRODUCTS_PATH: string = sectionById("products").path;
+const PRODUCTS_PATH: string = webPath("products");
 const PARALLEL = 3;
 
 /** Снимок из папки или архива; байты читаются, только когда до него дошла очередь. */

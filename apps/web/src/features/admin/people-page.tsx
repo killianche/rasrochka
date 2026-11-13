@@ -4,6 +4,7 @@
 // коды подтверждения из журнала без самих кодов. Каждый поиск и просмотр
 // сервер пишет в аудит.
 import { formatRub } from "@rasrochka/core";
+import { webPath } from "@rasrochka/rules";
 import { formatDate, formatDateTime, formatPhoneE164, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
@@ -16,7 +17,6 @@ import { StateCard } from "@/components/states/state-card";
 import { SearchInput } from "@/components/ui/field";
 import { ArrowLeft, ChevronRight, UserSearch } from "@/components/ui/icons";
 import { Tag } from "@/components/ui/tag";
-import { PEOPLE_PATH } from "./words";
 
 const P = t.admin.people;
 const name = (p: { lastName: string; firstName: string; middleName: string | null }) =>
@@ -32,7 +32,11 @@ export function AdminPeoplePage() {
     const id = setTimeout(() => {
       const next = text.trim();
       if (next !== q)
-        void navigate({ to: PEOPLE_PATH, search: next ? { q: next } : {}, replace: true });
+        void navigate({
+          to: webPath("admin-people") as string,
+          search: next ? { q: next } : {},
+          replace: true,
+        });
     }, 400);
     return () => clearTimeout(id);
   }, [text, q, navigate]);
@@ -71,7 +75,7 @@ export function AdminPeoplePage() {
             {people.data.items.map((p) => (
               <li key={p.id} className="border-b border-hairline last:border-b-0">
                 <Link
-                  to="/admin/people/$personId"
+                  to={webPath("admin-person")}
                   params={{ personId: p.id }}
                   className="flex min-h-row items-center gap-md px-lg py-md hover:bg-surface-pressed"
                 >
@@ -102,7 +106,7 @@ export function AdminPersonPage({ id }: { id: string }) {
   const person = useQuery(adminPersonOptions(id));
   const back = (
     <Link
-      to={PEOPLE_PATH}
+      to={webPath("admin-people") as string}
       className="flex min-h-touch items-center gap-xs self-start text-small text-mute hover:text-ink"
     >
       <ArrowLeft className="size-icon-sm" aria-hidden="true" />
@@ -246,7 +250,7 @@ function PersonCard({ p, back }: { p: AdminPerson; back: React.ReactNode }) {
               {p.stores.map((s) => (
                 <li key={s.orgId}>
                   <Link
-                    to="/admin/orgs/$orgId"
+                    to={webPath("admin-org")}
                     params={{ orgId: s.orgId }}
                     className="text-body text-brand hover:underline"
                   >

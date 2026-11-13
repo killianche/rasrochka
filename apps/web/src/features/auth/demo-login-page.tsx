@@ -2,6 +2,7 @@
 // /demo/<кто> — без номера и кода, сразу в нужную роль. Кто есть кто и проверку
 // роли держит сервер (/v1/auth/demo-login есть только в демо); в рабочей
 // сборке этой страницы нет — маршрут не регистрируется (router.tsx).
+import { webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -38,7 +39,10 @@ export function DemoLoginPage({ who, to }: { who: string; to?: string }) {
           await navigate({ href: own.pathname + own.search + own.hash, replace: true });
           return;
         }
-        await navigate({ to: next === "register" ? "/register" : "/", replace: true });
+        await navigate({
+          to: next === "register" ? webPath("register") : webPath("home"),
+          replace: true,
+        });
       })
       .catch(setError);
   }, [attempt, who, to, queryClient, navigate]);
@@ -54,7 +58,7 @@ export function DemoLoginPage({ who, to }: { who: string; to?: string }) {
         <>
           <StepHeader title={t.auth.demoLink.failedTitle} />
           <ErrorState error={error} onRetry={() => setAttempt((n) => n + 1)} />
-          <Link to="/login" className="text-body text-brand underline">
+          <Link to={webPath("login")} className="text-body text-brand underline">
             {t.auth.demoLink.byPhone}
           </Link>
         </>

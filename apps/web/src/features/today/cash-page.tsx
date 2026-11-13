@@ -5,11 +5,10 @@
 // будущей кассы нет. Владелец и наблюдатель видят всех (CASH.allStaffRoles),
 // остальные — свою строку.
 import { formatRub } from "@rasrochka/core";
-import { businessToday } from "@rasrochka/rules";
+import { businessToday, webPath } from "@rasrochka/rules";
 import { capitalize, formatDayMonth, formatTime, formatWeekdayDay, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { sectionById } from "@/access/sections";
 import { cashQueryOptions } from "@/api/adapter";
 import { StaffBars } from "@/components/charts/staff-bars";
 import { Page } from "@/components/page";
@@ -40,7 +39,7 @@ export function CashPage() {
   const cash = useQuery(cashQueryOptions(search.date ?? null));
   const data = cash.data;
   const go = (date: string) =>
-    void navigate({ to: sectionById("cash").path as string, search: { date } as never });
+    void navigate({ to: webPath("cash") as string, search: { date } as never });
 
   return (
     <Page title={K.short}>
@@ -135,7 +134,7 @@ export function CashPage() {
                           {/* Номер — без табличных цифр (у Inter они раздвигают дефис), сумма и время — справа. */}
                           <span className="flex flex-wrap items-baseline justify-between gap-x-md">
                             <Link
-                              to="/contracts/$contractId"
+                              to={webPath("contract")}
                               params={{ contractId: r.contractId }}
                               className="text-body-strong underline-offset-4 hover:underline"
                             >

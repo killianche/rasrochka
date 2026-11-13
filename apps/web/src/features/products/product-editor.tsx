@@ -10,7 +10,7 @@
 // листа дерева или «Подобрать сам» (база подбирает по названию).
 
 import { formatRub, quoteAllTerms, tariffFromKop } from "@rasrochka/core";
-import { PRODUCTS } from "@rasrochka/rules";
+import { PRODUCTS, webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
@@ -70,10 +70,10 @@ import {
   productBody,
   productServerErrors,
 } from "./product-form";
-import { STOCK_OPTIONS, useCanEditProducts } from "./products-page";
+import { STOCK_OPTIONS, useCanEditProducts } from "./shared";
 
-const PRODUCTS_PATH: string = sectionById("products").path;
-const CALCULATOR_PATH: string = sectionById("calculator").path;
+const PRODUCTS_PATH: string = webPath("products");
+const CALCULATOR_PATH: string = webPath("calculator");
 
 /** Товар сохранён, а часть фото — нет: повторное «Сохранить» догрузит их. */
 class PhotosLeft extends Error {
@@ -166,7 +166,7 @@ function ProductView({ product }: { product: ProductDto }) {
     <div className="flex flex-col gap-xl">
       <div className="flex flex-col gap-xxs">
         <Link
-          to={sectionById("products").path}
+          to={webPath("products") as string}
           className="flex min-h-touch w-fit items-center gap-xs text-small text-mute hover:text-ink"
         >
           <ArrowLeft className="size-icon-sm" aria-hidden="true" />
@@ -1264,7 +1264,7 @@ function MiniCalculator({
         {t.products.mini.noTariff}{" "}
         {canSetupTariffs ? (
           <Link
-            to={sectionById("tariffs").path as string}
+            to={webPath("tariffs") as string}
             className="text-brand underline-offset-4 hover:underline"
           >
             {t.domain.installment.setupTariffs}

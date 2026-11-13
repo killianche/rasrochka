@@ -7,7 +7,7 @@
 // сетки — «+ Добавить товар»: быстрое окно (фото, название, цена). Excel и
 // фото — в одном меню «Загрузить». Кассир и наблюдатель — только смотрят.
 import { formatRub, groupDigits } from "@rasrochka/core";
-import { MONEY } from "@rasrochka/rules";
+import { MONEY, webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -21,8 +21,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useCan, useRoleCan } from "@/access/can";
-import { sectionById } from "@/access/sections";
+import { useRoleCan } from "@/access/can";
 import {
   type BulkAction,
   bulkUpdateProducts,
@@ -72,6 +71,7 @@ import { BulkPriceDialog } from "./bulk-price-dialog";
 import { type FromPayment, fromPayment } from "./from-payment";
 import { parsePrice, rubles } from "./product-form";
 import { QuickAddDialog } from "./quick-add-dialog";
+import { STOCK_OPTIONS, useCanEditProducts } from "./shared";
 
 const FILTERS: Array<{ value: ProductFilter; label: string }> = [
   { value: "all", label: t.products.filter.all },
@@ -88,12 +88,6 @@ const EMPTY_FILTER: Record<Exclude<ProductFilter, "all">, { title: string; text:
   no_photo: t.products.emptyFilter.noPhoto,
   archived: t.products.emptyFilter.archived,
 };
-
-export const STOCK_OPTIONS: Array<{ value: ProductDto["stockStatus"]; label: string }> = [
-  { value: "in_stock", label: t.products.stock.inStock },
-  { value: "on_order", label: t.products.stock.onOrder },
-  { value: "out", label: t.products.stock.out },
-];
 
 type View = "cards" | "list";
 /** Вид списка запоминается на этом компьютере. */
@@ -129,12 +123,6 @@ const STEP_MAX = 12;
 const ROW_ESTIMATE = 80;
 /** Сколько держится «Сохранено · Отменить». */
 const NOTICE_MS = 10_000;
-
-/** Владелец и продавец меняют товары; остальные — смотрят. */
-/** Менять товары: владелец и продавец, и магазин не «только для чтения» (D-070). */
-export function useCanEditProducts(): boolean {
-  return useCan("products.edit");
-}
 
 function useDebounced<T>(value: T, ms: number): T {
   const [debounced, setDebounced] = useState(value);
@@ -203,7 +191,7 @@ export function ProductsPage() {
     if (openWhenFound === null || q !== openWhenFound || list.isFetching) return;
     setOpenWhenFound(null);
     const hit = exactMatch(items, openWhenFound);
-    if (hit) void navigate({ to: "/products/$productId", params: { productId: hit.id } });
+    if (hit) void navigate({ to: webPath("product"), params: { productId: hit.id } });
   }, [openWhenFound, q, list.isFetching, items, navigate]);
 
   const first = list.data === undefined;
@@ -267,7 +255,7 @@ export function ProductsPage() {
             {t.products.list.noTariffs}{" "}
             {canSetupTariffs ? (
               <Link
-                to={sectionById("tariffs").path as string}
+                to={webPath("tariffs") as string}
                 className="text-brand underline-offset-4 hover:underline"
               >
                 {t.domain.installment.setupTariffs}
@@ -298,7 +286,10 @@ export function ProductsPage() {
                 <div className="flex flex-wrap justify-center gap-sm">
                   <Button onClick={() => setAdding(true)}>{t.products.addProduct}</Button>
                   {canImport ? (
-                    <Link to="/products/import" className={buttonVariants({ variant: "soft" })}>
+                    <Link
+                      to={webPath("product-import")}
+                      className={buttonVariants({ variant: "soft" })}
+                    >
                       {t.products.importExcel}
                     </Link>
                   ) : null}
@@ -423,11 +414,11 @@ function UploadMenu() {
         align="start"
       >
         {canImport ? (
-          <DropdownMenuItem onSelect={() => void navigate({ to: "/products/import" })}>
+          <DropdownMenuItem onSelect={() => void navigate({ to: webPath("product-import") })}>
             {t.products.importExcel}
           </DropdownMenuItem>
         ) : null}
-        <DropdownMenuItem onSelect={() => void navigate({ to: "/products/photos" })}>
+        <DropdownMenuItem onSelect={() => void navigate({ to: webPath("product-photos") })}>
           {t.products.more.photos}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
@@ -489,7 +480,7 @@ function LastImport() {
           : ""}
       </p>
       <Link
-        to="/products/import/$importId"
+        to={webPath("product-import-done")}
         params={{ importId: last.id }}
         className="flex min-h-touch items-center text-small text-brand underline-offset-4 hover:underline"
       >
@@ -895,7 +886,7 @@ function GridCard({
             {product.title}
           </label>
         ) : (
-          <Link to="/products/$productId" params={{ productId: product.id }} className={className}>
+          <Link to={webPath("product")} params={{ productId: product.id }} className={className}>
             {product.title}
           </Link>
         )
@@ -960,7 +951,7 @@ function ProductRow({
           <button
             type="button"
             onClick={() =>
-              void navigate({ to: "/products/$productId", params: { productId: product.id } })
+              void navigate({ to: webPath("product"), params: { productId: product.id } })
             }
             className="flex min-h-touch min-w-0 flex-1 cursor-pointer items-center rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >

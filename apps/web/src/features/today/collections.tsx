@@ -1,3 +1,4 @@
+import { webPath } from "@rasrochka/rules";
 import {
   formatDayMonth,
   formatDayMonthShort,
@@ -11,7 +12,7 @@ import type { BarItem } from "@/components/charts/bars";
 const T = t.today;
 
 /** Экран прогноза (forecast-page.tsx). */
-export const FORECAST_PATH = "/today/forecast";
+export const FORECAST_PATH = webPath("today-forecast");
 
 export type ForecastView = "weeks" | "months";
 

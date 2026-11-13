@@ -1,10 +1,9 @@
-import { businessToday, CONTRACT_STATUSES, LISTS } from "@rasrochka/rules";
+import { businessToday, CONTRACT_STATUSES, LISTS, webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useId, useState } from "react";
 import { useCan } from "@/access/can";
-import { sectionById } from "@/access/sections";
 import {
   type ContractStatusFilter,
   contractsQueryOptions,
@@ -41,7 +40,7 @@ export function ContractsPage() {
   const navigate = useNavigate();
   const set = (patch: Partial<ContractsSearch>) =>
     void navigate({
-      to: sectionById("contracts").path as string,
+      to: webPath("contracts") as string,
       search: ((prev: ContractsSearch) => {
         const next: Record<string, unknown> = { ...prev, ...patch };
         for (const k of Object.keys(next)) {
@@ -83,7 +82,7 @@ export function ContractsPage() {
       action={
         canCreate ? (
           <Link
-            to="/contracts/new"
+            to={webPath("contract-new")}
             search={{}}
             aria-label={t.contracts.newContract}
             className={buttonVariants({ variant: "primary" })}

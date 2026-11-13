@@ -4,13 +4,13 @@
 // сверху одна строка с магазином, разделы — нижней панелью (три готовых +
 // «Ещё»), тема и выход — в «Ещё». Заголовок раздела виден сразу под шапкой.
 import { formatRub } from "@rasrochka/core";
-import { ACTION_ICON, type OrgAction } from "@rasrochka/rules";
+import { ACTION_ICON, type OrgAction, webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { can, useCan } from "@/access/can";
-import { isInSection, type Section, sectionById, visibleSections } from "@/access/sections";
+import { isInSection, type Section, visibleSections } from "@/access/sections";
 import { signOut, todayQueryOptions } from "@/api/adapter";
 import { SectionGlyph } from "@/components/section-glyph";
 import { ThemeSwitch } from "@/components/theme-switch";
@@ -267,7 +267,7 @@ function SheetToday({ onNavigate }: { onNavigate: () => void }) {
   // Имя ссылки — видимый текст карточки (сумма — словами для диктора, HeroAmount).
   return (
     <Link
-      to={sectionById("today").path}
+      to={webPath("today") as string}
       onClick={onNavigate}
       className="block rounded-xl outline-none transition-transform duration-(--duration-press) ease-premium active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-brand"
     >
@@ -298,20 +298,20 @@ const QUICK_ACTIONS: ReadonlyArray<{
 }> = [
   {
     action: "contracts.create",
-    to: "/contracts/new",
+    to: webPath("contract-new"),
     icon: FilePlus,
     label: t.shell.nav.quick.newContract,
   },
   // Оплата принимается по договору: «Сегодня» — очередь, у каждой строки «Принять».
   {
     action: "payments.accept",
-    to: sectionById("today").path,
+    to: webPath("today") as string,
     icon: Wallet,
     label: t.shell.nav.quick.acceptPayment,
   },
   {
     action: "clients.create",
-    to: "/clients/new",
+    to: webPath("client-new"),
     icon: UserPlus,
     label: t.shell.nav.quick.newClient,
   },

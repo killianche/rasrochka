@@ -3,7 +3,7 @@
 // клиент и договор. Галочки — по данным магазина (`setup` из /v1/org/today),
 // шаги — только те, что этому сотруднику можно сделать (права из rules).
 // Пропадает сам после первого оформленного договора.
-import type { OrgAction } from "@rasrochka/rules";
+import { type OrgAction, webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { Link } from "@tanstack/react-router";
 import { useId } from "react";
@@ -31,14 +31,14 @@ export function firstStepsFor(me: Me, setup: Today["setup"]): Step[] {
       done: setup.tariffs,
       title: S.tariffs,
       hint: S.tariffsHint,
-      to: "/tariffs",
+      to: webPath("tariffs"),
       action: "tariffs.manage",
     },
     {
       done: setup.products,
       title: S.products,
       hint: S.productsHint,
-      to: "/products/new",
+      to: webPath("product-new"),
       action: "products.edit",
       optional: true,
     },
@@ -46,7 +46,7 @@ export function firstStepsFor(me: Me, setup: Today["setup"]): Step[] {
       done: setup.staff,
       title: S.staff,
       hint: S.staffHint,
-      to: "/staff",
+      to: webPath("staff"),
       action: "staff.manage",
       optional: true,
     },
@@ -54,7 +54,7 @@ export function firstStepsFor(me: Me, setup: Today["setup"]): Step[] {
       done: setup.contracts,
       title: S.contract,
       hint: S.contractHint,
-      to: "/contracts/new",
+      to: webPath("contract-new"),
       action: "contracts.create",
     },
   ];

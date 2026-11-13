@@ -9,7 +9,7 @@ import ts from "typescript";
 export interface ExpoApp {
   /** Папка приложения: apps/client. */
   root: string;
-  /** Имя функции ссылок: clientHref. */
+  /** Имя функции ссылок: clientHref (или несколько через «|»). */
   hrefFn: string;
 }
 
@@ -48,7 +48,7 @@ export function routeFiles(app: ExpoApp): Map<string, string> {
 const EXTENSIONS = [".tsx", ".ts", "/index.tsx", "/index.ts"];
 
 /** Импорт своего приложения («@/x», «./x») → файл; пакеты — null. */
-function resolveImport(app: ExpoApp, from: string, spec: string): string | null {
+export function resolveImport(app: ExpoApp, from: string, spec: string): string | null {
   let base: string;
   if (spec.startsWith("@/")) base = join(app.root, "src", spec.slice(2));
   else if (spec.startsWith(".")) base = resolve(dirname(from), spec);
@@ -61,9 +61,13 @@ function resolveImport(app: ExpoApp, from: string, spec: string): string | null 
 const IMPORT_RE =
   /\b(?:import|export)\b[^"'`;]*?\bfrom\s*["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']\s*\)/g;
 
-/** Файл и всё, что он импортирует из своего приложения (вглубь). */
-export function closure(app: ExpoApp, entries: readonly string[]): Set<string> {
-  const seen = new Set<string>();
+/** Файл и всё, что он импортирует из своего приложения (вглубь), кроме skip. */
+export function closure(
+  app: ExpoApp,
+  entries: readonly string[],
+  skip: ReadonlySet<string> = new Set(),
+): Set<string> {
+  const seen = new Set<string>(skip);
   const queue = [...entries];
   while (queue.length > 0) {
     const file = queue.pop() as string;
@@ -74,6 +78,7 @@ export function closure(app: ExpoApp, entries: readonly string[]): Set<string> {
       if (target && !seen.has(target)) queue.push(target);
     }
   }
+  for (const file of skip) seen.delete(file);
   return seen;
 }
 
@@ -93,7 +98,7 @@ export function layoutsAbove(app: ExpoApp, routeFile: string): string[] {
 
 /** Окна, на которые ссылается код: clientHref("contract", …), clientHref(x ? "a" : "b", …). */
 export function hrefTargets(app: ExpoApp, files: Iterable<string>): Set<string> {
-  const call = new RegExp(`\\b${app.hrefFn}\\(([^,)]*)`, "g");
+  const call = new RegExp(`\\b(?:${app.hrefFn})\\(([^,)]*)`, "g");
   const targets = new Set<string>();
   for (const file of files) {
     for (const m of readFileSync(file, "utf8").matchAll(call)) {
@@ -115,7 +120,8 @@ function keyName(name: ts.Node): string | null {
 /**
  * Адреса строкой в переходах: router.push("/…") (и на несколько строк, и в
  * тернарном операторе), dismissTo("/"), href="/…", <Link to="/…">,
- * navigate({ to: "/…" }), `/contract/${id}`, "/contract/" + id. Разбор — по
+ * navigate({ to: "/…" }), `/contract/${id}`, "/contract/" + id, константа
+ * FORECAST_PATH = "/…". Разбор — по
  * дереву TypeScript, а не по строкам: перенос строки проверку не обходит.
  * У шаблона со вставкой — его начало до первой вставки.
  */
@@ -160,6 +166,9 @@ export function navigationLiterals(source: string): { path: string; line: number
     } else if (ts.isPropertyAssignment(node)) {
       const key = keyName(node.name);
       if (key !== null && NAV_KEYS.has(key)) collect(node.initializer);
+    } else if (ts.isVariableDeclaration(node) && node.initializer) {
+      // Адрес в константе: const FORECAST_PATH = "/today/forecast".
+      if (/path$/i.test(node.name.getText(file))) collect(node.initializer);
     }
     ts.forEachChild(node, visit);
   };

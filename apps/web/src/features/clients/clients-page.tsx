@@ -7,7 +7,7 @@
 // хвост паспорта — только в карточке. Первые LISTS.clientsPreview строк,
 // остальное — общий «Показать все · N» (дозагружает страницы сервера).
 import { formatRub } from "@rasrochka/core";
-import { businessToday, LISTS } from "@rasrochka/rules";
+import { businessToday, LISTS, webPath } from "@rasrochka/rules";
 import { formatDayMonthShort, t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -52,7 +52,7 @@ export function ClientsPage() {
   const listId = useId();
 
   const add = canCreate ? (
-    <Link to="/clients/new" className={buttonVariants({ variant: "primary" })}>
+    <Link to={webPath("client-new")} className={buttonVariants({ variant: "primary" })}>
       <Plus className="size-icon-md" aria-hidden="true" />
       {t.clients.add}
     </Link>
@@ -174,7 +174,7 @@ function ClientRow({ c, step }: { c: ClientListItem; step: number }) {
   return (
     <ListRow
       step={step}
-      link={{ to: "/clients/$personId", params: { personId: c.id } }}
+      link={{ to: webPath("client"), params: { personId: c.id } }}
       leading={<Avatar name={fullName(c)} mark={c.mark} />}
       title={fullName(c)}
       fact={

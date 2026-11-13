@@ -9,6 +9,7 @@ import {
   PAYMENTS,
   type PaymentMethod,
   reasonNeedsText,
+  webPath,
 } from "@rasrochka/rules";
 import { formatDate, t } from "@rasrochka/texts";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -50,7 +51,7 @@ export function OperationPage({ id, screen }: { id: string; screen: OperationScr
   const contract = useQuery(contractQueryOptions(id));
   const back = (
     <Link
-      to="/contracts/$contractId"
+      to={webPath("contract")}
       params={{ contractId: id }}
       className={buttonVariants({ variant: "link", className: "self-start" })}
     >
@@ -547,7 +548,7 @@ function Done({
           </Button>
         ) : null}
         <Link
-          to="/contracts/$contractId"
+          to={webPath("contract")}
           params={{ contractId: card.id }}
           className={buttonVariants({ variant: r.documentId ? "outline" : "primary" })}
         >

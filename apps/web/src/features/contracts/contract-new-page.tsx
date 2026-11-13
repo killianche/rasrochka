@@ -14,6 +14,7 @@ import {
   type ContractClause,
   type ContractConfirmMethod,
   rolesFor,
+  webPath,
 } from "@rasrochka/rules";
 import { formatDate, formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -179,7 +180,7 @@ function Wizard({
 
   const go = (next: Step, extra: Partial<WizardSearch> = {}) =>
     void navigate({
-      to: "/contracts/new",
+      to: webPath("contract-new"),
       search: card
         ? {
             draft: card.id,
@@ -196,7 +197,7 @@ function Wizard({
     if (card) setLocal(next);
     else
       void navigate({
-        to: "/contracts/new",
+        to: webPath("contract-new"),
         search: { ...searchFromState(next), step },
         replace: true,
       });
@@ -241,7 +242,7 @@ function Wizard({
       queryClient.setQueryData(contractKey(saved.id), saved);
       void queryClient.invalidateQueries({ queryKey: ["contracts"] });
       void navigate({
-        to: "/contracts/new",
+        to: webPath("contract-new"),
         search: { draft: saved.id, step: "guarantors" },
         replace: true,
       });
@@ -581,7 +582,7 @@ function ClientStep({
                   const from = none && createSearch !== undefined;
                   return (
                     <Link
-                      to="/clients/new"
+                      to={webPath("client-new")}
                       search={
                         createSearch
                           ? { ...createSearch, for: "contract", ...(from ? { q } : {}) }
@@ -648,7 +649,7 @@ function ClientStep({
         >
           <p className="text-small">{W.clientNoPassport}</p>
           <Link
-            to="/clients/$personId"
+            to={webPath("client")}
             params={{ personId: c.id }}
             className={buttonVariants({
               variant: "link",
@@ -1617,7 +1618,7 @@ function AppConfirm({
           </Button>
         ) : null}
         <Link
-          to="/contracts/$contractId"
+          to={webPath("contract")}
           params={{ contractId: card.id }}
           className={buttonVariants({ variant: "ghost" })}
         >
@@ -1732,9 +1733,7 @@ function DoneStep({ card }: { card: ContractCard }) {
       art="contract"
       title={W.doneTitle}
       text={W.doneLead(card.number)}
-      onDone={() =>
-        void navigate({ to: "/contracts/$contractId", params: { contractId: card.id } })
-      }
+      onDone={() => void navigate({ to: webPath("contract"), params: { contractId: card.id } })}
       next={<PrintButton card={card} variant="link" />}
     />
   );

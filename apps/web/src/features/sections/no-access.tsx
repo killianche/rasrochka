@@ -1,4 +1,5 @@
 // Нет прав — объясняем, чей это раздел и куда идти, а не пустая страница (08 §5).
+import { webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { Link } from "@tanstack/react-router";
 import { homePath, rolesText, SECTIONS, type Section, sectionRoles } from "@/access/sections";
@@ -43,7 +44,7 @@ export function NoAccess({ section, reason }: { section?: Section; reason?: stri
       titleLevel={1}
       action={
         canRegister ? (
-          <Link to="/register" className={buttonVariants({ variant: "primary" })}>
+          <Link to={webPath("register")} className={buttonVariants({ variant: "primary" })}>
             {t.shell.noAccess.register}
           </Link>
         ) : homeSection && homeSection.id !== section?.id ? (

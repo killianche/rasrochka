@@ -6,7 +6,7 @@
 // сюда не попадает (тест API admin-overview). Мало данных — текст, а не график
 // из нулей. Просьбы о помощи — нет канала поддержки (1.21), строки нет.
 import { formatRub } from "@rasrochka/core";
-import { ADMIN_OVERVIEW, ADMIN_TILE_ICON } from "@rasrochka/rules";
+import { ADMIN_OVERVIEW, ADMIN_TILE_ICON, webPath } from "@rasrochka/rules";
 import { formatDateTime, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -20,7 +20,6 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { ChevronRight, CircleCheck } from "@/components/ui/icons";
 import { MaterialCard } from "@/components/ui/material-card";
 import { cn } from "@/lib/utils";
-import { AUDIT_PATH, ORGS_PATH } from "./words";
 
 const O = t.admin.overview;
 
@@ -124,7 +123,7 @@ function Decisions({ data }: { data: AdminOverview }) {
               ) : null}
             </div>
             <Link
-              to={ORGS_PATH}
+              to={webPath("admin-orgs") as string}
               search={{ filter: "pending" } as never}
               aria-label={`${O.review}: ${O.pendingRow(data.orgs.pending)}`}
               className="press-round inline-flex min-h-button items-center gap-sm rounded-full bg-surface px-xl text-body-strong text-brand-pressed"
@@ -147,7 +146,7 @@ function Decisions({ data }: { data: AdminOverview }) {
                 {disputes.visible.map((d) => (
                   <li key={`${d.orgId}-${d.number}`}>
                     <Link
-                      to="/admin/orgs/$orgId"
+                      to={webPath("admin-org")}
                       params={{ orgId: d.orgId }}
                       className="flex min-h-touch flex-col justify-center gap-xxs py-xs text-small hover:text-brand"
                     >
@@ -198,7 +197,7 @@ function Numbers({ data }: { data: AdminOverview }) {
           icon={ADMIN_TILE_ICON.newOrgs}
           series={weeks.map((w) => w.newOrgs)}
           format={String}
-          to={ORGS_PATH}
+          to={webPath("admin-orgs") as string}
           search={{ filter: "all" }}
           note={O.activeNow(data.orgs.active)}
         />
@@ -263,7 +262,7 @@ function Broken({ data }: { data: AdminOverview }) {
           {rows.map((r) => (
             <RowLink
               key={r.key}
-              to={AUDIT_PATH}
+              to={webPath("admin-audit") as string}
               title={r.title}
               tone="danger"
               {...(r.search ? { search: r.search } : {})}
@@ -283,17 +282,17 @@ function Statuses({ data }: { data: AdminOverview }) {
     <Section title={O.statuses}>
       <ul className="flex flex-col overflow-hidden card">
         <RowLink
-          to={ORGS_PATH}
+          to={webPath("admin-orgs") as string}
           search={{ filter: "active" }}
           title={`${O.active} · ${data.orgs.active}`}
         />
         <RowLink
-          to={ORGS_PATH}
+          to={webPath("admin-orgs") as string}
           search={{ filter: "blocked" }}
           title={`${O.blocked} · ${data.orgs.blocked}`}
         />
         <RowLink
-          to={ORGS_PATH}
+          to={webPath("admin-orgs") as string}
           search={{ filter: "rejected" }}
           title={`${O.rejected} · ${data.orgs.rejected}`}
         />

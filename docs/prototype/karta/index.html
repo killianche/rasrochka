@@ -196,7 +196,7 @@ footer{color:#566270;font-size:13px;margin:32px 0}
 <h3>Меню админки</h3>
 <ol class="menu"><li><a href="#web-admin-overview">Обзор</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-orgs">Магазины</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-people">Люди</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-notifications">Журнал уведомлений</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-audit">Аудит</a><br><span class="who">Кому: админам платформы</span></li></ol>
 <h3>Окна</h3>
-<p class="note">Переходы веба пока записаны вручную (проверка по коду — фаза 1b). Боковое меню есть на каждом окне кабинета и в переходах не повторяется.</p>
+<p class="note">Переходы веба сверены с кодом, как у приложений. Боковое меню и окно «Нет доступа» (с регистрацией магазина) есть на каждом окне кабинета и в переходах не повторяются.</p>
 <section class="card" id="web-today">
 <h4>Сегодня </h4>
 <p class="path">/today</p>
@@ -218,12 +218,12 @@ footer{color:#566270;font-size:13px;margin:32px 0}
 <h4>Рассрочки </h4>
 <p class="path">/contracts</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-clients">Клиенты</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a><a class="chip" href="#web-clients">Клиенты</a><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-contract">Карточка договора</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a><a class="chip" href="#web-clients">Клиенты</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-operation">Изменение договора</a></p>
 </section><div class="children"><section class="card" id="web-contract-new">
 <h4>Новый договор </h4>
 <p class="path">/contracts/new</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contracts">Рассрочки</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-client-new">Новый клиент</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a><a class="chip" href="#web-calculator">Калькулятор</a><a class="chip" href="#web-contracts">Рассрочки</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-contract">Карточка договора</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-client-new">Новый клиент</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a><a class="chip" href="#web-calculator">Калькулятор</a><a class="chip" href="#web-contracts">Рассрочки</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-operation">Изменение договора</a></p>
 </section><section class="card" id="web-contract">
 <h4>Карточка договора </h4>
 <p class="path">/contracts/$contractId</p>
@@ -232,7 +232,7 @@ footer{color:#566270;font-size:13px;margin:32px 0}
 </section><div class="children"><section class="card" id="web-contract-operation">
 <h4>Изменение договора </h4>
 <p class="path">/contracts/$contractId/change/$screen</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contracts">Рассрочки</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-contract-new">Новый договор</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-contract">Карточка договора</a></p>
 </section></div></div>
 <section class="card" id="web-clients">
@@ -249,7 +249,7 @@ footer{color:#566270;font-size:13px;margin:32px 0}
 <h4>Карточка клиента </h4>
 <p class="path">/clients/$personId</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-clients">Клиенты</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-new">Новый договор</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-clients">Клиенты</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-contract">Карточка договора</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-clients">Клиенты</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-operation">Изменение договора</a></p>
 </section></div>
 <section class="card" id="web-cash">
 <h4>Касса </h4>
@@ -372,12 +372,12 @@ footer{color:#566270;font-size:13px;margin:32px 0}
 <h4>Вход <span class="mark">без входа</span></h4>
 <p class="path">/login</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-home">Начало (переход в первый доступный раздел)</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-demo-login">Вход в демо по ссылке</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-register">Регистрация магазина</a><a class="chip" href="#web-demo-login">Вход в демо по ссылке</a></p>
 </section>
 <section class="card" id="web-register">
 <h4>Регистрация магазина </h4>
 <p class="path">/register</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-home">Начало (переход в первый доступный раздел)</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-home">Начало (переход в первый доступный раздел)</a><a class="chip" href="#web-login">Вход</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-home">Начало (переход в первый доступный раздел)</a><a class="chip" href="#web-demo-login">Вход в демо по ссылке</a></p>
 </section>
 <section class="card" id="web-photo">

@@ -14,10 +14,12 @@
 >   (`CLIENT_TABS`, `BUSINESS_TABS`), разделы веба (`SECTIONS` в
 >   `apps/web/src/access/sections.ts` строится из неё), адреса подмаршрутов
 >   `apps/web/src/router.tsx` (`webPath`), ссылки приложений (`clientHref`,
->   `businessHref`); названия окон — `t.screens` и подписи меню; карта для
+>   `businessHref`) и веба (`webPath`); названия окон — `t.screens` и подписи меню; карта для
 >   людей — `docs/site-map.md` и `/karta/` (`packages/site-map`, проверка в
 >   `pnpm check`: адрес строкой в переходе ищется деревом TypeScript —
->   `navigationLiterals`, и на несколько строк, и в тернарном операторе);
+>   `navigationLiterals`, и на несколько строк, и в тернарном операторе;
+>   `links` веба — по страницам `router.tsx` и `webPath` в их импортах,
+>   `packages/site-map/src/web.ts`);
 >   тексты разделов — `t.sections`;
 > - проверка «нет текста вне каталога, нет значений мимо токенов» —
 >   `scripts/check-texts.mjs` (в `pnpm check`).

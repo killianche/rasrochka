@@ -2,7 +2,7 @@
 // Второй фактор админов — экран TotpScreen за входом, по флагу из /v1/me.
 // Состояния: отправка, неверный код, лимит (429 + Retry-After — отсчёт),
 // нет сети, сервер недоступен — всё через ApiFailure адаптера.
-import { OTP, webDevHref } from "@rasrochka/rules";
+import { OTP, webDevHref, webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -176,7 +176,7 @@ function useSignedIn() {
   const navigate = useNavigate();
   return () => {
     const back = takeReturnTo();
-    return back ? navigate({ href: back }) : navigate({ to: "/" });
+    return back ? navigate({ href: back }) : navigate({ to: webPath("home") });
   };
 }
 

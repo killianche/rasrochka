@@ -1,4 +1,5 @@
 // Неизвестный адрес.
+import { webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { Link } from "@tanstack/react-router";
 import { StateCard } from "@/components/states/state-card";
@@ -14,7 +15,7 @@ export function NotFoundPage() {
         titleLevel={1}
         className="w-full max-w-form"
         action={
-          <Link to="/" className={buttonVariants({ variant: "primary" })}>
+          <Link to={webPath("home")} className={buttonVariants({ variant: "primary" })}>
             {t.shell.notFound.home}
           </Link>
         }

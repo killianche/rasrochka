@@ -5,6 +5,7 @@
 // Добавить — плиткой «+ Новый вариант» в той же сетке. Пусто — одно действие
 // «Создать вариант» с готовым «Основным».
 import { formatRub, quoteAllTerms, quoteTariff, tariffFromKop } from "@rasrochka/core";
+import { webPath } from "@rasrochka/rules";
 import { list, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -62,7 +63,7 @@ export function TariffsPage() {
           title={t.sections.tariffs.empty.title}
           action={
             writable ? (
-              <Link to="/tariffs/new" className={buttonVariants({ variant: "primary" })}>
+              <Link to={webPath("tariff-new")} className={buttonVariants({ variant: "primary" })}>
                 {L.create}
               </Link>
             ) : null
@@ -107,7 +108,7 @@ export function TariffsPage() {
                 style={{ ["--row" as string]: Math.min(items.length, 8) }}
               >
                 <Link
-                  to="/tariffs/new"
+                  to={webPath("tariff-new")}
                   className="flex h-full min-h-row-lg flex-col items-center justify-center gap-sm rounded-xl border-2 border-dashed border-hairline p-lg text-center text-mute outline-none transition-colors duration-(--duration-press) ease-premium hover:border-brand hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   <span className="grid size-icon-button place-items-center rounded-full bg-brand-soft text-brand-soft-ink">
@@ -141,7 +142,7 @@ function TariffCard({ tariff, price }: { tariff: TariffDto; price: bigint }) {
       : L.forAll;
   return (
     <Link
-      to="/tariffs/$tariffId"
+      to={webPath("tariff")}
       params={{ tariffId: tariff.id }}
       title={`${summary(tariff)}. ${example(tariff, price)}`}
       className={cn(

@@ -7,11 +7,10 @@
 // графиком недель, «Касса» — числом платежей и кто сколько принял.
 // Цифры не повторяются: «пришло» — только в первой плитке.
 import { type AgingBucket, agingBar, barList, formatRub, formatRubCompact } from "@rasrochka/core";
-import { COLLECTIONS } from "@rasrochka/rules";
+import { COLLECTIONS, webPath } from "@rasrochka/rules";
 import { formatDayMonth, formatPhoneE164, t } from "@rasrochka/texts";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useId } from "react";
-import { sectionById } from "@/access/sections";
 import type { Collections, Today, TodayRow } from "@/api/adapter";
 import { AGING_MARK } from "@/components/charts/aging-bar";
 import { type RowAction, RowMenu } from "@/components/row-menu";
@@ -162,7 +161,7 @@ export function DebtTile({
       : null;
   return (
     <Link
-      to={sectionById("contracts").path as string}
+      to={webPath("contracts") as string}
       search={{ overdue: "1" } as never}
       aria-label={[
         `${V.overdueTitle}: ${formatRub(BigInt(overdueKop))}`,
@@ -234,7 +233,7 @@ export function WaitTile({
           {/* Единственный, кого ждём: товар и «срок был …» (льготные дни) — ссылкой на договор. */}
           {one ? (
             <Link
-              to="/contracts/$contractId"
+              to={webPath("contract")}
               params={{ contractId: one.contractId }}
               className="flex min-h-touch min-w-0 items-center gap-xxs rounded-md text-small text-mute outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
             >
@@ -376,7 +375,7 @@ function QueueRow({
   return (
     <li className="flex items-center gap-sm py-xs">
       <Link
-        to="/contracts/$contractId"
+        to={webPath("contract")}
         params={{ contractId: row.contractId }}
         className="grid min-h-touch min-w-0 flex-1 grid-cols-[minmax(0,var(--size-queue-name))_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,var(--size-queue-name-wide))_minmax(0,1fr)_auto] items-center gap-sm rounded-md outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
@@ -557,11 +556,7 @@ export function CashTile({ total, className }: { total: Today["total"]; classNam
     .filter(Boolean)
     .join(". ");
   return (
-    <Link
-      to={sectionById("cash").path as string}
-      aria-label={spoken}
-      className={cn(TILE_LINK, className)}
-    >
+    <Link to={webPath("cash") as string} aria-label={spoken} className={cn(TILE_LINK, className)}>
       <TileLabel link>{B.cash}</TileLabel>
       <span className="flex items-baseline gap-xs" aria-hidden="true">
         <span className="text-stat tabular">{total.count}</span>

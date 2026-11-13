@@ -2,6 +2,7 @@
 // сверху, фильтр по магазину (из карточки магазина — ?orgId=…). Подряд
 // одинаковые события одного человека — одной строкой «· 12 раз» с раскрытием
 // (цикл 11, Б-4); коды — словами (t.domain.auditAction, тест API audit-words).
+import { webPath } from "@rasrochka/rules";
 import { formatDateTime, formatPhoneE164, t } from "@rasrochka/texts";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
@@ -15,7 +16,7 @@ import { StateCard } from "@/components/states/state-card";
 import { Button } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/choice-chips";
 import { ScrollText, X } from "@/components/ui/icons";
-import { AUDIT_PATH, actionLabel, groupAudit } from "./words";
+import { actionLabel, groupAudit } from "./words";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -38,7 +39,7 @@ export function AdminAuditPage() {
           value={action ?? "all"}
           onChange={(v) =>
             void navigate({
-              to: AUDIT_PATH,
+              to: webPath("admin-audit") as string,
               search: { ...(orgId ? { orgId } : {}), ...(v === "all" ? {} : { action: v }) },
             })
           }
@@ -50,7 +51,7 @@ export function AdminAuditPage() {
               {t.admin.audit.orgFilter(orgName)}
             </span>
             <Link
-              to={AUDIT_PATH}
+              to={webPath("admin-audit") as string}
               className="flex min-h-touch items-center gap-xs text-small text-mute hover:text-ink"
             >
               <X className="size-icon-sm" aria-hidden="true" />
@@ -114,7 +115,7 @@ function AuditRow({ item, showOrg, times }: { item: AuditItem; showOrg: boolean;
           <>
             {" · "}
             <Link
-              to="/admin/orgs/$orgId"
+              to={webPath("admin-org")}
               params={{ orgId: item.org.id }}
               className="text-brand underline-offset-4 hover:underline"
             >
