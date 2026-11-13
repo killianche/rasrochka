@@ -259,28 +259,33 @@
 - **Тексты:** `t.api.persons`. **Права:** `persons.lookup`. **Правила:**
   `PERSON_LOOKUP`, статус — `ORG_STATUS_RULES.*.lookup`.
 
-## История клиента с согласия (E2.1, D-116)
+## История клиента с согласия (E2.1, D-116; D-119)
 
-Магазин запрашивает историю своего клиента → покупатель разрешает в
-приложении или подтверждает звонком / кодом → сводка по всем магазинам без их
-названий; каждый просмотр — в журнал и в «Кто смотрел».
-- **API:** `apps/api/src/routes/history.ts` — `GET/POST /v1/org/clients/:personId/history`,
-  `POST …/history/verify`, `GET …/history/summary`, `GET /v1/me/lookups`,
-  `POST /v1/me/lookups/:id/approve|deny`; алерт — поле `historyAlerts` в
-  `/v1/admin/overview` (`routes/admin.ts`). Звонок / код — общий помощник
-  `apps/api/src/auth/phone-check.ts` (им же подтверждается договор).
+Магазин ввёл паспорт клиента (`create_client` с паспортом или `link_client`)
+→ покупателю на «Главной» вопрос «Магазин X ввёл ваш паспорт — это вы дали?»
+→ «Да, я дал» — бессрочный доступ этого магазина к сводке по всем магазинам без
+их названий, пока покупатель не нажмёт «Закрыть доступ» в «Кто смотрел»;
+«Нет, не давал» — отказ и алерт админки. Звонка и кода нет: нет приложения —
+нет истории. Каждый просмотр — в журнал и в «Кто смотрел».
+- **API:** `apps/api/src/routes/history.ts` — `GET/POST /v1/org/clients/:personId/history`
+  (состояние; «Спросить снова» — только если вопрос истёк),
+  `GET …/history/summary`, `GET /v1/me/lookups` (вопросы, у кого доступ, журнал),
+  `POST /v1/me/lookups/:id/approve|deny|revoke`; алерт — поле `historyAlerts` в
+  `/v1/admin/overview` (`routes/admin.ts`, в т. ч. «не давал паспорт»).
 - **База:** 0061 — `lookup_grants` (+ срок ответа, версия согласия; роль API
   не пишет), `history_views` (открытые сводки, роль API не читает);
-  функции `org_history_state`, `org_history_request`,
-  `org_history_code_confirm`, `org_history_summary`, `client_lookups`,
-  `client_lookup_answer`, `admin_history_alerts`.
+  0063 — `org_passport_entries` (пишет триггер на `org_clients`), способ
+  `passport`, статус `revoked`; функции `org_history_state`, `org_history_request`,
+  `org_history_summary`, `client_lookups`, `client_lookup_answer`,
+  `client_lookup_revoke`, `admin_history_alerts`.
 - **Что в сводке:** `packages/views/src/history.ts` (`historySummaryView`,
   `HISTORY_FACT_LABELS` — «Магазин увидит» у покупателя).
 - **Кабинет:** `apps/web/src/features/clients/client-history.tsx` (блок в
   карточке клиента), алерт — `features/admin/overview-page.tsx`.
 - **Приложение покупателя:** блок `lookups` «Главной» (`apps/client/src/home/blocks.tsx`),
-  окна `lookup` (`apps/client/app/lookup/[id].tsx`) и `history-log`
-  (`apps/client/app/history.tsx`), строка в «Профиле».
+  окна `lookup` (`apps/client/app/lookup/[id].tsx`, «Да, я дал» / «Нет, не давал»)
+  и `history-log` (`apps/client/app/history.tsx`, «Видят вашу историю» с
+  «Закрыть доступ» и журнал), строка в «Профиле».
 - **Тесты:** `apps/api/test/history.test.ts`, `packages/views/src/history.test.ts`,
   `apps/web/src/features/clients/client-history.test.tsx`, админка —
   `admin-flow.test.tsx`, приложение — `apps/client/test/screens.test.tsx`.
@@ -292,22 +297,19 @@
 ## Рейтинг на платформе (E2.2, D-117)
 
 Рейтинг человека по всем магазинам: считает база, пересчёт по событиям и
-ночью, история изменений. Покупатель — «Мой рейтинг» с причинами; магазин —
-только уровень строкой «Надёжность» в сводке истории (при согласии).
+ночью, история изменений. Самому покупателю рейтинг не показываем (D-119);
+магазин — только уровень строкой «Надёжность» в сводке истории (при согласии).
 - **Формула:** ядро `packages/core/src/rating/score.ts` (`rate` — причины
   кодами, `score`, `ratingReasonText`), эталон `docs/spec/rating.reference.mjs`
   (версия 3); правила `RATING` и `RATING_TIERS` — `packages/rules/src/rating.ts`.
 - **База:** 0062 — `app_rating_facts`, `app_rating_score` (= ядро),
   `app_rating_recompute`, триггер `contracts_rating`, `app_rating_nightly`
-  (из `app_overdue_nightly`), `client_trust`, `org_history_summary` с
-  `ratingTier`; таблицы `person_scores` (причины jsonb),
-  `person_score_history`; у роли API прав нет.
-- **API:** `apps/api/src/routes/rating.ts` — `GET /v1/me/trust`; уровень в
-  сводке — `routes/history.ts`.
+  (из `app_overdue_nightly`), `org_history_summary` с `ratingTier`; таблицы
+  `person_scores` (причины jsonb), `person_score_history`; у роли API прав
+  нет; `client_trust` и чтение покупателем сняты в 0063 (D-119).
+- **API:** своего маршрута нет — уровень только в сводке (`routes/history.ts`).
 - **Что показывает:** `packages/views/src/rating.ts` (`ratingTierView`: слово
   и тон), строка `rating` в `historySummaryView`.
-- **Приложение покупателя:** окно `trust` (`apps/client/app/trust.tsx`),
-  строка «Мой рейтинг · …» в «Профиле».
 - **Кабинет:** строка «Надёжность» в блоке «История платежей» карточки
   клиента (`client-history.tsx`, из `historySummaryView`).
 - **Тесты:** `apps/api/test/rating.test.ts` (база = ядро, факты, триггер,
