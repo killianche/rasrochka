@@ -45,10 +45,16 @@ footer{color:#566270;font-size:13px;margin:32px 0}
 <section class="card" id="client-home">
 <h4>Главная </h4>
 <p class="path">/</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#client-contract">Рассрочка</a><a class="chip" href="#client-contract-confirm">Подтверждение договора</a><a class="chip" href="#client-login">Вход</a><a class="chip" href="#client-legal">Правила и обработка данных</a><a class="chip" href="#client-identity">Подтвердите, что это вы</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#client-contract">Рассрочка</a><a class="chip" href="#client-contract-confirm">Подтверждение договора</a><a class="chip" href="#client-lookup">Запрос истории</a><a class="chip" href="#client-login">Вход</a><a class="chip" href="#client-legal">Правила и обработка данных</a><a class="chip" href="#client-identity">Подтвердите, что это вы</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#client-contract-confirm">Подтверждение договора</a><a class="chip" href="#client-legal">Правила и обработка данных</a><a class="chip" href="#client-identity">Подтвердите, что это вы</a></p>
-<p class="label">Блоки сверху вниз:</p><ol class="blocks"><li>Сводка сверху<ol class="blocks"><li>Главный платёж: ближайший или «К оплате сейчас»</li><li>Просрочка по каждому магазину</li><li>Договор ждёт подтверждения</li></ol></li><li>Платежи</li></ol>
-</section>
+<p class="label">Блоки сверху вниз:</p><ol class="blocks"><li>Сводка сверху<ol class="blocks"><li>Главный платёж: ближайший или «К оплате сейчас»</li><li>Просрочка по каждому магазину</li><li>Договор ждёт подтверждения</li><li>Магазин просит историю</li></ol></li><li>Платежи</li></ol>
+</section><div class="children"><section class="card" id="client-lookup">
+<h4>Запрос истории </h4>
+<p class="path">/lookup/$id</p>
+<p class="row"><span class="label">Куда ведёт:</span><span class="none">нет переходов</span></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#client-home">Главная</a></p>
+
+</section></div>
 <section class="card" id="client-installments">
 <h4>Рассрочки </h4>
 <p class="path">/installments</p>
@@ -108,13 +114,19 @@ footer{color:#566270;font-size:13px;margin:32px 0}
 <section class="card" id="client-profile">
 <h4>Профиль </h4>
 <p class="path">/profile</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#client-favorites">Избранное</a><a class="chip" href="#client-account-delete">Удаление аккаунта</a><a class="chip" href="#client-login">Вход</a><a class="chip" href="#client-legal">Правила и обработка данных</a><a class="chip" href="#client-identity">Подтвердите, что это вы</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#client-favorites">Избранное</a><a class="chip" href="#client-history-log">Кто смотрел мою историю</a><a class="chip" href="#client-account-delete">Удаление аккаунта</a><a class="chip" href="#client-login">Вход</a><a class="chip" href="#client-legal">Правила и обработка данных</a><a class="chip" href="#client-identity">Подтвердите, что это вы</a></p>
 
 
 </section><div class="children"><section class="card" id="client-favorites">
 <h4>Избранное </h4>
 <p class="path">/favorites</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#client-product">Товар</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#client-profile">Профиль</a></p>
+
+</section><section class="card" id="client-history-log">
+<h4>Кто смотрел мою историю </h4>
+<p class="path">/history</p>
+<p class="row"><span class="label">Куда ведёт:</span><span class="none">нет переходов</span></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#client-profile">Профиль</a></p>
 
 </section><section class="card" id="client-account-delete">

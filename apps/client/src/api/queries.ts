@@ -3,12 +3,14 @@
 // их не пересчитываем.
 import {
   acceptMyLegal,
+  approveMyLookup,
   type CreateProductRequestData,
   cancelMyProductRequest,
   confirmMyContract,
   createProductRequest,
   deleteMyAccount,
   deleteMyProductRequest,
+  denyMyLookup,
   disputeMyContract,
   type GetCatalogFacetsResponse,
   type GetCatalogProductResponse,
@@ -30,12 +32,14 @@ import {
   type ListCatalogData,
   type ListCatalogResponse,
   type ListMyContractsResponse,
+  type ListMyLookupsResponse,
   type ListMyPaymentsResponse,
   type ListMyProductRequestsResponse,
   listCatalog,
   listCatalogCategories,
   listFavorites,
   listMyContracts,
+  listMyLookups,
   listMyMarks,
   listMyPayments,
   listMyProductRequests,
@@ -61,6 +65,7 @@ export const keys = {
   contract: (id: string) => ["me", "contracts", id] as const,
   payments: ["me", "payments"] as const,
   marks: ["me", "marks"] as const,
+  lookups: ["me", "lookups"] as const,
 };
 
 export const identityQuery = () =>
@@ -80,6 +85,23 @@ export const contractQuery = (id: string) =>
     queryKey: keys.contract(id),
     queryFn: ({ signal }) => unwrap(getMyContract({ path: { id }, signal, throwOnError: false })),
   });
+
+/** Запросы истории, которые ждут ответа, и «Кто смотрел» (E2.1, D-116). */
+export const lookupsQuery = () =>
+  queryOptions({
+    queryKey: keys.lookups,
+    queryFn: ({ signal }) => unwrap(listMyLookups({ signal, throwOnError: false })),
+  });
+
+export type MyLookups = ListMyLookupsResponse;
+
+/** «Разрешить» / «Отказать» на запрос истории. */
+export const answerLookup = (id: string, allow: boolean) =>
+  unwrap(
+    allow
+      ? approveMyLookup({ path: { id }, throwOnError: false })
+      : denyMyLookup({ path: { id }, throwOnError: false }),
+  );
 
 /** «Как вы платите» (цикл 10, 05 §4.1): своя буква по каждому магазину. */
 export const marksQuery = () =>

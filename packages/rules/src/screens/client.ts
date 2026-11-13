@@ -11,9 +11,12 @@ export const CLIENT_SCREENS = defineScreens({
     path: "/",
     title: "buyer.tabs.home",
     menu: { area: "tabs", order: 1 },
-    links: ["contract", "contract-confirm", ...GATE],
+    links: ["contract", "contract-confirm", "lookup", ...GATE],
     // Блоки «Главной» сверху вниз (код — apps/client/src/home/blocks.tsx).
-    blocks: [{ id: "summary", blocks: ["hero", "overdue-stores", "awaiting"] }, "payments"],
+    blocks: [
+      { id: "summary", blocks: ["hero", "overdue-stores", "awaiting", "lookups"] },
+      "payments",
+    ],
   },
   installments: {
     path: "/installments",
@@ -31,7 +34,7 @@ export const CLIENT_SCREENS = defineScreens({
     path: "/profile",
     title: "buyer.tabs.profile",
     menu: { area: "tabs", order: 4 },
-    links: ["favorites", "account-delete", ...GATE],
+    links: ["favorites", "history-log", "account-delete", ...GATE],
   },
   contract: {
     path: "/contract/$id",
@@ -80,6 +83,19 @@ export const CLIENT_SCREENS = defineScreens({
     title: "screens.client.favorites",
     parent: "profile",
     links: ["product"],
+  },
+  // История с согласия (E2.1, D-116): запрос магазина и «Кто смотрел».
+  lookup: {
+    path: "/lookup/$id",
+    title: "screens.client.lookup",
+    parent: "home",
+    links: [],
+  },
+  "history-log": {
+    path: "/history",
+    title: "screens.client.historyLog",
+    parent: "profile",
+    links: [],
   },
   "account-delete": {
     path: "/account/delete",

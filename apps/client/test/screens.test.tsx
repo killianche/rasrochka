@@ -39,6 +39,15 @@ const sdk = vi.hoisted(() => ({
   deleteMyAccount: vi.fn(),
   getMyLegal: vi.fn(),
   acceptMyLegal: vi.fn(),
+  // Запросов истории по умолчанию нет (E2.1): плашки на «Главной» нет.
+  listMyLookups: vi.fn(() =>
+    Promise.resolve({
+      data: { pending: [] as unknown[], log: [] as unknown[] },
+      response: new Response("{}", { status: 200 }),
+    }),
+  ),
+  approveMyLookup: vi.fn(),
+  denyMyLookup: vi.fn(),
 }));
 vi.mock("@/api/session", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -849,5 +858,70 @@ describe("«Главная»: блоки по реестру окон (D-115, ф
     expect(at).toHaveLength(5);
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+});
+
+describe("запрос истории (E2.1, D-116)", () => {
+  const LOOKUP = {
+    id: "l1",
+    store: "Мебель Магас",
+    createdAt: "2026-11-13T07:00:00.000Z",
+    expiresAt: "2026-11-14T07:00:00.000Z",
+  };
+
+  it("на «Главной» — плашка «Магазин хочет посмотреть историю», «Ответить» ведёт в запрос", async () => {
+    const { default: Home } = await import("../app/(tabs)/index");
+    sdk.listMyContracts.mockReturnValue(
+      ok({
+        summary: { remainingKop: 0, overdueKop: 0, overdueDays: 0, next: null },
+        contracts: [row],
+      }),
+    );
+    sdk.listMyLookups.mockReturnValue(ok({ pending: [LOOKUP], log: [] }));
+    renderScreen(<Home />);
+    expect(await screen.findByText(t.history.buyer.plate("Мебель Магас"))).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t.history.buyer.open }));
+    expect(router.push).toHaveBeenCalledWith("/lookup/l1");
+  });
+
+  it("окно запроса: что увидит магазин; «Разрешить» — главной кнопкой, потом назад", async () => {
+    const { default: Lookup } = await import("../app/lookup/[id]");
+    params = { id: "l1" };
+    sdk.listMyLookups.mockReturnValue(ok({ pending: [LOOKUP], log: [] }));
+    sdk.approveMyLookup.mockReturnValue(ok({ id: "l1", status: "approved" }));
+    renderScreen(<Lookup />);
+    expect(await screen.findByText(t.history.buyer.lead("Мебель Магас"))).toBeTruthy();
+    expect(screen.getByText(t.history.facts.load)).toBeTruthy();
+    expect(screen.getByText(t.history.buyer.notSees)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t.history.buyer.allow }));
+    await waitFor(() => expect(router.back).toHaveBeenCalled());
+    expect(sdk.approveMyLookup.mock.calls[0]?.[0]).toMatchObject({ path: { id: "l1" } });
+    expect(sdk.denyMyLookup).not.toHaveBeenCalled();
+  });
+
+  it("запрос уже не действует — так и сказано, кнопок нет", async () => {
+    const { default: Lookup } = await import("../app/lookup/[id]");
+    params = { id: "gone" };
+    sdk.listMyLookups.mockReturnValue(ok({ pending: [], log: [] }));
+    renderScreen(<Lookup />);
+    expect(await screen.findByText(t.history.buyer.gone)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t.history.buyer.allow })).toBeNull();
+  });
+
+  it("«Кто смотрел»: магазин, что было и когда; пусто — объяснение", async () => {
+    const { default: Log } = await import("../app/history");
+    sdk.listMyLookups.mockReturnValue(
+      ok({
+        pending: [],
+        log: [
+          { kind: "view", store: "Электроника Назрань", at: "2026-11-13T07:40:00.000Z" },
+          { kind: "approved", store: "Электроника Назрань", at: "2026-11-13T07:39:00.000Z" },
+        ],
+      }),
+    );
+    renderScreen(<Log />);
+    expect((await screen.findAllByText("Электроника Назрань")).length).toBe(2);
+    expect(screen.getByText(new RegExp(t.history.buyer.event.view))).toBeTruthy();
+    expect(screen.getByText(new RegExp(t.history.buyer.event.approved))).toBeTruthy();
   });
 });

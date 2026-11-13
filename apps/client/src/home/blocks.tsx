@@ -26,6 +26,7 @@ import {
   Card,
   DueNowCard,
   HeroChip,
+  IconTile,
   icons,
   Money,
   NextDueCard,
@@ -38,7 +39,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { type MyContractRow, type MyContracts, paymentsQuery } from "@/api/queries";
+import { lookupsQuery, type MyContractRow, type MyContracts, paymentsQuery } from "@/api/queries";
 import { businessToday, day, rub } from "@/format";
 import { GoodsPicture } from "@/ui/goods-picture";
 import { PaymentsFeed } from "@/ui/payments-feed";
@@ -106,6 +107,11 @@ export const HOME_BLOCKS: BlockImpls<HomeBlock, HomeContext, ReactNode> = {
         </Appear>
       ) : null;
     },
+  },
+  // Магазин просит показать историю (E2.1, D-116): ответ — в окне «Запрос истории».
+  lookups: {
+    rises: true,
+    render: (ctx, { step }) => <LookupsPlate router={ctx.router} step={step} />,
   },
   // Платежи — только когда есть рассрочки: иначе пустое состояние всё объясняет.
   payments: { render: (ctx) => (ctx.data.contracts.length > 0 ? <Payments /> : null) },
@@ -219,6 +225,29 @@ function AwaitingPlate({
         onPress={() => router.push(clientHref("contract-confirm", { id: awaiting.id }))}
       />
     </Card>
+  );
+}
+
+/** Запрос истории, который ждёт ответа: магазин и одна кнопка «Ответить». */
+function LookupsPlate({ router, step }: { router: HomeContext["router"]; step: number }) {
+  const query = useQuery({ ...lookupsQuery(), retry: false });
+  const first = query.data?.pending[0];
+  if (!first) return null;
+  return (
+    <Appear index={step}>
+      <Card style={{ gap: space.md }} testID="lookup-plate">
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+          <IconTile icon={icons.UserSearch} />
+          <AppText variant="bodyStrong" style={{ flex: 1 }}>
+            {t.history.buyer.plate(first.store)}
+          </AppText>
+        </View>
+        <Button
+          title={t.history.buyer.open}
+          onPress={() => router.push(clientHref("lookup", { id: first.id }))}
+        />
+      </Card>
+    </Appear>
   );
 }
 

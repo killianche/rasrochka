@@ -33,7 +33,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, View } from "react-native";
 import { prefs } from "@/api/persist";
-import { marksQuery } from "@/api/queries";
+import { lookupsQuery, marksQuery } from "@/api/queries";
 import { signOut, siteUrl } from "@/api/session";
 import { useFavorites } from "@/catalog/favorites";
 
@@ -56,6 +56,9 @@ export default function ProfileScreen() {
   const marks = useQuery({ ...marksQuery(), retry: false });
   const M = t.clientMark;
   const fav = useFavorites();
+  // «Кто смотрел мою историю» (E2.1) — только подтверждённой сессии; нет — строки нет.
+  const lookups = useQuery({ ...lookupsQuery(), retry: false });
+  const views = lookups.data?.log.filter((e) => e.kind === "view").length ?? 0;
   return (
     <Screen testID="profile">
       <ScreenHeader title={P.title} />
@@ -78,6 +81,17 @@ export default function ProfileScreen() {
             accessibilityLabel={F.title}
             onPress={() => router.push(clientHref("favorites"))}
           />
+          {lookups.data ? (
+            <ListRow
+              separator
+              title={t.history.buyer.logRow(views)}
+              leading={<IconTile icon={icons.UserSearch} />}
+              leadingWidth={size.avatar}
+              trailing={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
+              accessibilityLabel={t.history.buyer.log}
+              onPress={() => router.push(clientHref("history-log"))}
+            />
+          ) : null}
         </Card>
         {marks.data && marks.data.items.length > 0 ? (
           <View style={{ gap: space.md, marginTop: space.sm }}>
