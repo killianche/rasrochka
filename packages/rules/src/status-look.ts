@@ -45,6 +45,10 @@ export type PaymentRecordStatus = (typeof PAYMENT_RECORD_STATUSES)[number];
  * Статус платежа так, как его видит человек в графике (не из базы, а из строки
  * графика и даты): «Оплачен», «Сегодня», «Скоро», «Просрочка», «Перенесён».
  */
+/** Поручитель договора — contract_guarantors.status (0000, 0064; D-120). */
+export const GUARANTOR_STATUSES = ["invited", "confirmed", "declined", "paper"] as const;
+export type GuarantorStatus = (typeof GUARANTOR_STATUSES)[number];
+
 export const SCHEDULE_STATUSES = [
   "paid",
   "today",
@@ -106,12 +110,20 @@ export const STATUS_LOOK = {
     /** Первый взнос (D-103): свой тон и кошелёк — везде, где он виден. */
     down: { tone: "down", icon: "wallet" },
   },
+  // Отказ поручителя — мягко (warning): договор ещё можно спасти, это не просрочка.
+  guarantor: {
+    invited: { tone: "pending", icon: "hourglass" },
+    confirmed: { tone: "good", icon: "circle-check" },
+    declined: { tone: "warning", icon: "circle-x" },
+    paper: { tone: "neutral", icon: "file-text" },
+  },
 } as const satisfies {
   contract: Record<(typeof CONTRACT_STATUSES)[number], StatusLook>;
   installment: Record<InstallmentStatus, StatusLook>;
   payment: Record<PaymentRecordStatus, StatusLook>;
   org: Record<(typeof ORG_STATUSES)[number], StatusLook>;
   schedule: Record<ScheduleStatus, StatusLook>;
+  guarantor: Record<GuarantorStatus, StatusLook>;
 };
 
 export type StatusKind = keyof typeof STATUS_LOOK;
@@ -124,6 +136,7 @@ export const STATUS_LISTS = {
   payment: PAYMENT_RECORD_STATUSES,
   org: ORG_STATUSES,
   schedule: SCHEDULE_STATUSES,
+  guarantor: GUARANTOR_STATUSES,
 } as const satisfies { [K in StatusKind]: readonly StatusOf<K>[] };
 
 export function statusLook<K extends StatusKind>(kind: K, status: StatusOf<K>): StatusLook {

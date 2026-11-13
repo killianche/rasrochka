@@ -49,6 +49,7 @@ import {
   CONTRACTS,
   type ContractClause,
   cancelDeadline,
+  type GuarantorStatus,
   OTP,
   PAYOFF_CERTIFICATE,
 } from "@rasrochka/rules";
@@ -276,7 +277,7 @@ function toCard(j: Json): ContractCard {
       phone: str(g.phone),
       whatsapp: null,
       relation: str(g.relation),
-      status: String(g.status),
+      status: String(g.status) as GuarantorStatus,
     })),
     signatures: (j.signatures as Json[]).map((s) => ({
       role: String(s.role),

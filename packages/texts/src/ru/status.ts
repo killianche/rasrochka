@@ -45,6 +45,13 @@ export const status = {
     blocked: "Заблокирован",
     rejected: "Заявка отклонена",
   },
+  /** Поручитель договора (GUARANTOR_STATUSES, D-120). */
+  guarantor: {
+    invited: "Ждёт согласия",
+    confirmed: "Согласился",
+    declined: "Отказался",
+    paper: "На бумаге",
+  },
   /** Платёж в графике так, как его видит человек (SCHEDULE_STATUSES). */
   schedule: {
     paid: "Оплачен",

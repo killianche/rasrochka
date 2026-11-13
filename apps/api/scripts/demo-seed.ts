@@ -1573,14 +1573,9 @@ async function seedHistory(
     reasonText: "Полосы на экране, сервис подтвердил брак",
   });
 
-  // Подпись на бумаге и поручитель; часть товара не привезли — цену уменьшили.
+  // Подпись на бумаге; часть товара не привезли — цену уменьшили. Поручитель на
+  // бумаге больше не бывает (D-120) — поручители в seedGuarantors.
   const paper = await draft(byName(H.paper.lastName), goods("Стиральная машина"));
-  await call(
-    "PUT",
-    `/org/contracts/${paper.id}/guarantors/${byName(H.payoff.lastName)}`,
-    { relation: "Сестра" },
-    token,
-  );
   await freeze(paper.id);
   await call(
     "POST",
@@ -1928,6 +1923,68 @@ async function seedHistoryConsent(electroToken: string) {
 }
 
 /**
+ * Поручители (E2.4, D-120): Котиев (/demo/buyer-two-stores) — поручитель в
+ * «Электронике». Договор Яндиева: Котиев согласился в приложении, договор
+ * идёт — у Котиева в «Профиль → Я поручитель». Договор Аушевой: условия
+ * зафиксированы, Котиев ещё не ответил — у него на «Главной» плашка
+ * «…просит вас стать поручителем», в кабинете — «Ждём согласия поручителя».
+ */
+async function seedGuarantors(token: string) {
+  const { draft, freeze, byName, goods } = await contractTools(token);
+  const guarantor = await login(DEMO_BUYERS.kotiev, "client");
+  await call(
+    "POST",
+    "/me/identity",
+    { passportTail: DEMO_BUYERS.kotiev.passport.number.slice(-4) },
+    guarantor,
+  );
+  const kotiev = byName(DEMO_BUYERS.kotiev.lastName);
+  const H = HISTORY_CLIENTS;
+
+  const done = await draft(byName(H.paper.lastName), goods("Samsung"));
+  await call("PUT", `/org/contracts/${done.id}/guarantors/${kotiev}`, { relation: "Друг" }, token);
+  await freeze(done.id);
+  const terms = await call<{ documentSha256: string | null }>(
+    "GET",
+    `/me/guarantees/${done.id}`,
+    undefined,
+    guarantor,
+  );
+  if (!terms.documentSha256) throw new Error("приглашение поручителя не дошло до Котиева");
+  await call(
+    "POST",
+    `/me/guarantees/${done.id}/confirm`,
+    { documentSha256: terms.documentSha256 },
+    guarantor,
+  );
+  const start = await call<{ otpId: string; devCode?: string }>(
+    "POST",
+    `/org/contracts/${done.id}/confirm/start`,
+    undefined,
+    token,
+  );
+  await call(
+    "POST",
+    `/org/contracts/${done.id}/confirm/verify`,
+    { otpId: start.otpId, code: start.devCode },
+    token,
+  );
+  await call("POST", `/org/contracts/${done.id}/activate`, { downPaymentMethod: "cash" }, token, {
+    "idempotency-key": crypto.randomUUID(),
+  });
+
+  const waiting = await draft(byName(H.payoff.lastName), goods("Холодильник"));
+  await call(
+    "PUT",
+    `/org/contracts/${waiting.id}/guarantors/${kotiev}`,
+    { relation: "Сосед" },
+    token,
+  );
+  await freeze(waiting.id);
+  console.log("== поручители: Котиев согласился за Яндиева, договор Аушевой ждёт его ответа");
+}
+
+/**
  * Рейтинг (E2.2, D-117): уровни посчитал ночной пересчёт по договорам сида.
  * Строки «Как менялся», которые набежали за секунды сида, заменяем одной
  * нынешней; у демо-покупателей с баллами — правдоподобное прошлое: полгода
@@ -2178,6 +2235,7 @@ try {
   await seedMarks(DEMO_STORES.big, bigStore.token, db, 20);
   await seedHistory(electroStore.token, furnitureStore.token, bigStore.token, big, adminToken, db);
   await seedHistoryConsent(electroStore.token);
+  await seedGuarantors(electroStore.token);
   // Приглашение, которое ждёт ответа (E1.8): /demo/invited → «Вас пригласили» → «Принять».
   await call(
     "POST",

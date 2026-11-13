@@ -7,7 +7,9 @@ import {
   type CreateProductRequestData,
   cancelMyProductRequest,
   confirmMyContract,
+  confirmMyGuarantee,
   createProductRequest,
+  declineMyGuarantee,
   deleteMyAccount,
   deleteMyProductRequest,
   denyMyLookup,
@@ -17,6 +19,7 @@ import {
   type GetCatalogStoreResponse,
   type GetIdentityResponse,
   type GetMyContractResponse,
+  type GetMyGuaranteeResponse,
   getAccountDeletion,
   getCatalogFacets,
   getCatalogProduct,
@@ -25,6 +28,7 @@ import {
   getMe,
   getMyContract,
   getMyContractDocumentLink,
+  getMyGuarantee,
   getMyLegal,
   isQuickRetryable,
   issueMyPayoffCertificate,
@@ -32,6 +36,7 @@ import {
   type ListCatalogData,
   type ListCatalogResponse,
   type ListMyContractsResponse,
+  type ListMyGuaranteesResponse,
   type ListMyLookupsResponse,
   type ListMyPaymentsResponse,
   type ListMyProductRequestsResponse,
@@ -39,6 +44,7 @@ import {
   listCatalogCategories,
   listFavorites,
   listMyContracts,
+  listMyGuarantees,
   listMyLookups,
   listMyMarks,
   listMyPayments,
@@ -67,6 +73,8 @@ export const keys = {
   payments: ["me", "payments"] as const,
   marks: ["me", "marks"] as const,
   lookups: ["me", "lookups"] as const,
+  guarantees: ["me", "guarantees"] as const,
+  guarantee: (id: string) => ["me", "guarantees", id] as const,
 };
 
 export const identityQuery = () =>
@@ -107,6 +115,37 @@ export const answerLookup = (id: string, allow: boolean) =>
 /** «Закрыть доступ» (D-119): магазин сразу перестаёт видеть историю. */
 export const revokeLookup = (id: string) =>
   unwrap(revokeMyLookup({ path: { id }, throwOnError: false }));
+
+/** «Я поручитель» (E2.4, D-120): договоры, где человек поручитель, со статусом. */
+export const guaranteesQuery = () =>
+  queryOptions({
+    queryKey: keys.guarantees,
+    queryFn: ({ signal }) => unwrap(listMyGuarantees({ signal, throwOnError: false })),
+  });
+
+export type MyGuarantees = ListMyGuaranteesResponse;
+export type MyGuaranteeRow = MyGuarantees["items"][number];
+export type MyGuarantee = GetMyGuaranteeResponse;
+
+/** Окно «Вы поручитель»: условия, график, статус этого договора. */
+export const guaranteeQuery = (id: string) =>
+  queryOptions({
+    queryKey: keys.guarantee(id),
+    queryFn: ({ signal }) =>
+      unwrap(getMyGuarantee({ path: { contractId: id }, signal, throwOnError: false })),
+  });
+
+/** «Я поручитель» — под хэшем PDF условий, которые человек видел; «Не согласен». */
+export const answerGuarantee = (id: string, sha: string | null) =>
+  unwrap(
+    sha
+      ? confirmMyGuarantee({
+          path: { contractId: id },
+          body: { documentSha256: sha },
+          throwOnError: false,
+        })
+      : declineMyGuarantee({ path: { contractId: id }, throwOnError: false }),
+  );
 
 /** «Как вы платите» (цикл 10, 05 §4.1): своя буква по каждому магазину. */
 export const marksQuery = () =>

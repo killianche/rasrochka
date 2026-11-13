@@ -14,7 +14,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { Fragment, type ReactNode } from "react";
 import { contractsQuery, type MyContracts } from "@/api/queries";
-import { HOME_BLOCKS } from "@/home/blocks";
+import { HOME_BLOCKS, NoContractsPlates } from "@/home/blocks";
 import { NoInstallments } from "@/installments/views";
 import { useNobody } from "@/use-mine";
 
@@ -35,7 +35,14 @@ export default function HomeScreen() {
 
 function Home({ data }: { data: MyContracts }) {
   const router = useRouter();
-  if (data.contracts.length === 0) return <NoInstallments />;
+  if (data.contracts.length === 0) {
+    return (
+      <>
+        <NoContractsPlates router={router} />
+        <NoInstallments />
+      </>
+    );
+  }
   return (
     <>
       {renderBlocks(

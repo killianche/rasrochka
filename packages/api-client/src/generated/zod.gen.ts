@@ -2928,7 +2928,12 @@ export const zCreateContractDraftResponse = z.object({
         phone: z.nullable(z.string()),
         whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
-        status: z.string()
+        status: z.enum([
+            'invited',
+            'confirmed',
+            'declined',
+            'paper'
+        ])
     })),
     signatures: z.array(z.object({
         role: z.string(),
@@ -3110,7 +3115,12 @@ export const zGetContractResponse = z.object({
         phone: z.nullable(z.string()),
         whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
-        status: z.string()
+        status: z.enum([
+            'invited',
+            'confirmed',
+            'declined',
+            'paper'
+        ])
     })),
     signatures: z.array(z.object({
         role: z.string(),
@@ -3309,7 +3319,12 @@ export const zUpdateContractDraftResponse = z.object({
         phone: z.nullable(z.string()),
         whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
-        status: z.string()
+        status: z.enum([
+            'invited',
+            'confirmed',
+            'declined',
+            'paper'
+        ])
     })),
     signatures: z.array(z.object({
         role: z.string(),
@@ -3492,7 +3507,12 @@ export const zRemoveContractGuarantorResponse = z.object({
         phone: z.nullable(z.string()),
         whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
-        status: z.string()
+        status: z.enum([
+            'invited',
+            'confirmed',
+            'declined',
+            'paper'
+        ])
     })),
     signatures: z.array(z.object({
         role: z.string(),
@@ -3679,7 +3699,12 @@ export const zSetContractGuarantorResponse = z.object({
         phone: z.nullable(z.string()),
         whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
-        status: z.string()
+        status: z.enum([
+            'invited',
+            'confirmed',
+            'declined',
+            'paper'
+        ])
     })),
     signatures: z.array(z.object({
         role: z.string(),
@@ -3861,7 +3886,12 @@ export const zMarkContractGoodsInspectedResponse = z.object({
         phone: z.nullable(z.string()),
         whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
-        status: z.string()
+        status: z.enum([
+            'invited',
+            'confirmed',
+            'declined',
+            'paper'
+        ])
     })),
     signatures: z.array(z.object({
         role: z.string(),
@@ -4043,7 +4073,12 @@ export const zStartContractSigningResponse = z.object({
         phone: z.nullable(z.string()),
         whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
-        status: z.string()
+        status: z.enum([
+            'invited',
+            'confirmed',
+            'declined',
+            'paper'
+        ])
     })),
     signatures: z.array(z.object({
         role: z.string(),
@@ -4253,7 +4288,12 @@ export const zVerifyContractConfirmResponse = z.union([
             phone: z.nullable(z.string()),
             whatsapp: z.nullable(z.string()),
             relation: z.nullable(z.string()),
-            status: z.string()
+            status: z.enum([
+                'invited',
+                'confirmed',
+                'declined',
+                'paper'
+            ])
         })),
         signatures: z.array(z.object({
             role: z.string(),
@@ -4444,7 +4484,12 @@ export const zSignContractOnPaperResponse = z.object({
         phone: z.nullable(z.string()),
         whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
-        status: z.string()
+        status: z.enum([
+            'invited',
+            'confirmed',
+            'declined',
+            'paper'
+        ])
     })),
     signatures: z.array(z.object({
         role: z.string(),
@@ -4630,7 +4675,12 @@ export const zActivateContractResponse = z.object({
         phone: z.nullable(z.string()),
         whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
-        status: z.string()
+        status: z.enum([
+            'invited',
+            'confirmed',
+            'declined',
+            'paper'
+        ])
     })),
     signatures: z.array(z.object({
         role: z.string(),
@@ -4816,7 +4866,12 @@ export const zCancelContractResponse = z.object({
         phone: z.nullable(z.string()),
         whatsapp: z.nullable(z.string()),
         relation: z.nullable(z.string()),
-        status: z.string()
+        status: z.enum([
+            'invited',
+            'confirmed',
+            'declined',
+            'paper'
+        ])
     })),
     signatures: z.array(z.object({
         role: z.string(),
@@ -5691,7 +5746,12 @@ export const zEarlyPayoffContractResponse = z.object({
             phone: z.nullable(z.string()),
             whatsapp: z.nullable(z.string()),
             relation: z.nullable(z.string()),
-            status: z.string()
+            status: z.enum([
+                'invited',
+                'confirmed',
+                'declined',
+                'paper'
+            ])
         })),
         signatures: z.array(z.object({
             role: z.string(),
@@ -5905,7 +5965,12 @@ export const zForgiveContractDebtResponse = z.object({
             phone: z.nullable(z.string()),
             whatsapp: z.nullable(z.string()),
             relation: z.nullable(z.string()),
-            status: z.string()
+            status: z.enum([
+                'invited',
+                'confirmed',
+                'declined',
+                'paper'
+            ])
         })),
         signatures: z.array(z.object({
             role: z.string(),
@@ -6130,7 +6195,12 @@ export const zReturnContractGoodsResponse = z.object({
             phone: z.nullable(z.string()),
             whatsapp: z.nullable(z.string()),
             relation: z.nullable(z.string()),
-            status: z.string()
+            status: z.enum([
+                'invited',
+                'confirmed',
+                'declined',
+                'paper'
+            ])
         })),
         signatures: z.array(z.object({
             role: z.string(),

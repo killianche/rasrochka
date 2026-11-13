@@ -6,6 +6,7 @@ import {
   CONTRACT_STATUSES,
   CONTRACTS,
   DOWN_PAYMENT_METHODS,
+  GUARANTOR_STATUSES,
 } from "@rasrochka/rules";
 import { z } from "zod";
 import { clientMarkSchema } from "./client-mark";
@@ -213,7 +214,8 @@ export const contractCardSchema = z.object({
       phone: z.string().nullable(),
       whatsapp: z.string().nullable(),
       relation: z.string().nullable(),
-      status: z.string(),
+      /** invited — ждёт согласия в приложении; paper — старая запись фазы 1 (D-120). */
+      status: z.enum(GUARANTOR_STATUSES),
     }),
   ),
   signatures: z.array(z.object({ role: z.string(), method: z.string(), signedAt: isoDateTime })),

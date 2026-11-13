@@ -1,7 +1,7 @@
 // «Профиль» (фаза 1 — минимум, план E1.6): номер, «Мои заявки» (D-105), тема, поддержка, правила на
 // сайте (1.21), выход, «Удалить аккаунт» (1.22, D-089) — тихой строкой внизу.
-// «Мой рейтинг» (E2.2, D-117) — строкой с уровнем; «Я поручитель», уведомления —
-// следующие эпики (08 §1.2).
+// «Я поручитель» (E2.4, D-120) — строкой, когда есть хоть один договор;
+// уведомления — следующие эпики (08 §1.2).
 // Вид (редизайн 10.11.2026, §5.3): номер — строкой с иконкой; «Как вы платите»
 // — буква в круге тона и слово метки по каждому магазину, пояснение — в
 // «Подробнее»; поддержка и правила — строками с иконками-плитками.
@@ -34,7 +34,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, View } from "react-native";
 import { prefs } from "@/api/persist";
-import { lookupsQuery, marksQuery } from "@/api/queries";
+import { guaranteesQuery, lookupsQuery, marksQuery } from "@/api/queries";
 import { signOut, siteUrl } from "@/api/session";
 import { useFavorites } from "@/catalog/favorites";
 
@@ -60,7 +60,9 @@ export default function ProfileScreen() {
   // «Кто смотрел мою историю» (E2.1) — только подтверждённой сессии; нет — строки нет.
   const lookups = useQuery({ ...lookupsQuery(), retry: false });
   const views = lookups.data?.log.filter((e) => e.kind === "view").length ?? 0;
-  // «Мой рейтинг» (E2.2) — только подтверждённой сессии; нет — строки нет.
+  // «Я поручитель» (E2.4) — только подтверждённой сессии и если есть договоры.
+  const guarantees = useQuery({ ...guaranteesQuery(), retry: false });
+  const guaranteeCount = guarantees.data?.items.length ?? 0;
   return (
     <Screen testID="profile">
       <ScreenHeader title={P.title} />
@@ -92,6 +94,17 @@ export default function ProfileScreen() {
               trailing={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
               accessibilityLabel={t.history.buyer.log}
               onPress={() => router.push(clientHref("history-log"))}
+            />
+          ) : null}
+          {guaranteeCount > 0 ? (
+            <ListRow
+              separator
+              title={t.guarantees.buyer.listRow(guaranteeCount)}
+              leading={<IconTile icon={icons.Users} />}
+              leadingWidth={size.avatar}
+              trailing={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
+              accessibilityLabel={t.guarantees.buyer.listTitle}
+              onPress={() => router.push(clientHref("guarantees"))}
             />
           ) : null}
         </Card>

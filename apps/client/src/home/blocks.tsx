@@ -39,7 +39,13 @@ import { useQuery } from "@tanstack/react-query";
 import type { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { lookupsQuery, type MyContractRow, type MyContracts, paymentsQuery } from "@/api/queries";
+import {
+  guaranteesQuery,
+  lookupsQuery,
+  type MyContractRow,
+  type MyContracts,
+  paymentsQuery,
+} from "@/api/queries";
 import { businessToday, day, rub } from "@/format";
 import { GoodsPicture } from "@/ui/goods-picture";
 import { PaymentsFeed } from "@/ui/payments-feed";
@@ -112,6 +118,11 @@ export const HOME_BLOCKS: BlockImpls<HomeBlock, HomeContext, ReactNode> = {
   lookups: {
     rises: true,
     render: (ctx, { step }) => <LookupsPlate router={ctx.router} step={step} />,
+  },
+  // Поручитель (E2.4, D-120): приглашение ждёт ответа; просрочка у того, за кого поручился.
+  guarantees: {
+    rises: true,
+    render: (ctx, { step }) => <GuaranteesPlates router={ctx.router} step={step} />,
   },
   // Платежи — только когда есть рассрочки: иначе пустое состояние всё объясняет.
   payments: { render: (ctx) => (ctx.data.contracts.length > 0 ? <Payments /> : null) },
@@ -247,6 +258,60 @@ function LookupsPlate({ router, step }: { router: HomeContext["router"]; step: n
           onPress={() => router.push(clientHref("lookup", { id: first.id }))}
         />
       </Card>
+    </Appear>
+  );
+}
+
+/**
+ * Своих рассрочек нет, а вопрос магазина или приглашение поручителем есть
+ * (поручитель часто сам без рассрочек, D-120): плашки — над пустым состоянием.
+ */
+export function NoContractsPlates({ router }: { router: HomeContext["router"] }) {
+  return (
+    <View style={{ marginTop: space.sm, gap: space.md }}>
+      <LookupsPlate router={router} step={0} />
+      <GuaranteesPlates router={router} step={1} />
+    </View>
+  );
+}
+
+/**
+ * Приглашение стать поручителем — одна карточка с «Посмотреть»; просрочка от
+ * CONTRACTS.guarantorNotifyDays у того, за кого поручился, — по плашке на договор.
+ */
+function GuaranteesPlates({ router, step }: { router: HomeContext["router"]; step: number }) {
+  const query = useQuery({ ...guaranteesQuery(), retry: false });
+  const items = query.data?.items ?? [];
+  const invite = items.find((g) => g.status === "invited");
+  const alerts = items.filter((g) => g.alert);
+  if (!invite && alerts.length === 0) return null;
+  const G = t.guarantees.buyer;
+  const open = (id: string) => router.push(clientHref("guarantee", { id }));
+  return (
+    <Appear index={step}>
+      <View style={{ gap: space.md }}>
+        {alerts.map((g) => (
+          <OverduePlate
+            key={g.contractId}
+            title={G.alert(g.overdueDays)}
+            calm={g.buyer}
+            text={G.alertText(g.store)}
+          >
+            <Button title={G.alertOpen} variant="soft" onPress={() => open(g.contractId)} />
+          </OverduePlate>
+        ))}
+        {invite ? (
+          <Card style={{ gap: space.md }} testID="guarantee-plate">
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+              <IconTile icon={icons.Users} />
+              <AppText variant="bodyStrong" style={{ flex: 1 }}>
+                {G.plate(invite.buyer, invite.store)}
+              </AppText>
+            </View>
+            <Button title={G.plateOpen} onPress={() => open(invite.contractId)} />
+          </Card>
+        ) : null}
+      </View>
     </Appear>
   );
 }

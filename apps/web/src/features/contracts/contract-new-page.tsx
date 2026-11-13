@@ -59,6 +59,7 @@ import {
 } from "@/components/ui/field";
 import { Check, CircleAlert, FileText, Phone, Plus, Printer, Trash2 } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
+import { StatusPill } from "@/components/ui/status-pill";
 import { StopSign } from "@/components/ui/stop-sign";
 import { SuccessScreen } from "@/components/ui/success-screen";
 import { FormAlert } from "@/features/auth/form-alert";
@@ -1173,7 +1174,11 @@ function GuarantorsStep({
             >
               <span className="flex min-w-0 flex-1 flex-col gap-xxs">
                 <span className="text-body-strong">{fullName(g)}</span>
-                {g.relation ? <span className="text-small text-mute">{g.relation}</span> : null}
+                <span className="text-small text-mute">
+                  {[g.relation, g.status === "invited" ? t.guarantees.web.beforeFix : null]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
               </span>
               <Button
                 variant="ghost"
@@ -1681,14 +1686,29 @@ function PaperConfirm({
 
 // ------------------------------------------------------------------ 7. Взнос
 
+/** Поручитель согласился в приложении (или старая запись «на бумаге», D-120). */
+const guarantorReady = (g: ContractCard["guarantors"][number]) =>
+  g.status === "confirmed" || g.status === "paper";
+
 function DownStep({ card, onDone }: { card: ContractCard; onDone: (c: ContractCard) => void }) {
+  // Ждём согласия поручителя в его приложении: карточка опрашивается, взнос — после.
+  const live = useQuery({
+    ...contractQueryOptions(card.id),
+    refetchInterval: (q) =>
+      (q.state.data ?? card).guarantors.every(guarantorReady)
+        ? false
+        : CONTRACTS.appConfirmPollSec * 1000,
+  });
+  const now = live.data ?? card;
+  const waiting = !now.guarantors.every(guarantorReady);
   const go = useMutation({
     mutationFn: (method: DownPaymentMethod | null) => activate(card.id, method),
     onSuccess: onDone,
   });
-  const canTake = useCan("payments.accept");
+  const canTake = useCan("payments.accept") && !waiting;
   return (
     <div className="flex flex-col gap-lg">
+      {waiting ? <GuarantorsWait card={now} /> : null}
       {card.downKop > 0 ? (
         <>
           <p className="text-body">{W.downLead(formatRub(BigInt(card.downKop)))}</p>
@@ -1708,13 +1728,42 @@ function DownStep({ card, onDone }: { card: ContractCard; onDone: (c: ContractCa
       ) : (
         <>
           <p className="text-body">{W.downNone}</p>
-          <Button className="self-start" onClick={() => go.mutate(null)} disabled={go.isPending}>
+          <Button
+            className="self-start"
+            onClick={() => go.mutate(null)}
+            disabled={go.isPending || waiting}
+          >
             {W.downStart}
           </Button>
         </>
       )}
       {go.isPending ? <p className="text-small text-mute">{W.downSaving}</p> : null}
       {go.error ? <FormAlert>{errorText(go.error)}</FormAlert> : null}
+    </div>
+  );
+}
+
+/** Поручители, которые ещё не согласились: имя и статус; отказ — что делать. */
+function GuarantorsWait({ card }: { card: ContractCard }) {
+  const G = t.guarantees.web;
+  const declined = card.guarantors.some((g) => g.status === "declined");
+  return (
+    <div className="flex flex-col gap-md rounded-md bg-surface-2 p-lg" role="status">
+      <div className="flex items-start gap-md">
+        {declined ? null : <Spinner />}
+        <div className="flex flex-col gap-xxs">
+          <p className="text-body-strong">{G.waitTitle}</p>
+          <p className="text-small text-mute">{declined ? G.declinedHint : G.waitHint}</p>
+        </div>
+      </div>
+      <ul className="flex flex-col gap-xs">
+        {card.guarantors.map((g) => (
+          <li key={g.personId} className="flex items-center justify-between gap-md">
+            <span className="text-body">{fullName(g)}</span>
+            <StatusPill kind="guarantor" status={g.status} />
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

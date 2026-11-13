@@ -6,19 +6,11 @@ import { CONTRACTS } from "@rasrochka/rules";
 import { count } from "../format";
 
 export const guarantees = {
-  /** Статус поручителя — одинаково в кабинете, приложении магазина и покупателя. */
-  status: {
-    invited: "Ждёт согласия",
-    confirmed: "Согласился",
-    declined: "Отказался",
-    paper: "На бумаге",
-  } as Record<string, string>,
   /** Приложение покупателя. */
   buyer: {
-    plate: (buyer: string, store: string) => `${buyer} указал вас поручителем в «${store}»`,
+    plate: (buyer: string, store: string) => `${buyer} просит вас стать поручителем в «${store}»`,
     plateOpen: "Посмотреть",
-    alert: (buyer: string, days: number) =>
-      `Платёж ${buyer} просрочен на ${count(days, "день", "дня", "дней")}`,
+    alert: (days: number) => `Платёж просрочен на ${count(days, "день", "дня", "дней")}`,
     alertText: (store: string) => `Вы поручитель в «${store}». Поговорите с покупателем`,
     alertOpen: "Открыть",
     listTitle: "Я поручитель",
@@ -40,7 +32,7 @@ export const guarantees = {
     ifLate: "Если покупатель не заплатит",
     ifLateText:
       "Магазин может попросить оплату у вас — не больше остатка по этому договору. Цена не растёт.",
-    notify: `Если платёж просрочен на ${CONTRACTS.guarantorNotifyDays} дней, мы вам сообщим.`,
+    notify: `Если платёж просрочен на ${count(CONTRACTS.guarantorNotifyDays, "день", "дня", "дней")}, мы вам сообщим.`,
     privacy: "Других рассрочек покупателя вы не видите, он — ваших.",
     consent: "Текст согласия",
     confirm: "Я поручитель",

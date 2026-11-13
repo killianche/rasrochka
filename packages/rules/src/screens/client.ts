@@ -11,10 +11,13 @@ export const CLIENT_SCREENS = defineScreens({
     path: "/",
     title: "buyer.tabs.home",
     menu: { area: "tabs", order: 1 },
-    links: ["contract", "contract-confirm", "lookup", ...GATE],
+    links: ["contract", "contract-confirm", "lookup", "guarantee", ...GATE],
     // Блоки «Главной» сверху вниз (код — apps/client/src/home/blocks.tsx).
     blocks: [
-      { id: "summary", blocks: ["hero", "overdue-stores", "awaiting", "lookups"] },
+      {
+        id: "summary",
+        blocks: ["hero", "overdue-stores", "awaiting", "lookups", "guarantees"],
+      },
       "payments",
     ],
   },
@@ -34,7 +37,7 @@ export const CLIENT_SCREENS = defineScreens({
     path: "/profile",
     title: "buyer.tabs.profile",
     menu: { area: "tabs", order: 4 },
-    links: ["favorites", "history-log", "account-delete", ...GATE],
+    links: ["favorites", "history-log", "guarantees", "account-delete", ...GATE],
   },
   contract: {
     path: "/contract/$id",
@@ -95,6 +98,19 @@ export const CLIENT_SCREENS = defineScreens({
     path: "/history",
     title: "screens.client.historyLog",
     parent: "profile",
+    links: [],
+  },
+  // Поручитель (E2.4, D-120): «Я поручитель» из «Профиля», приглашение — с «Главной».
+  guarantees: {
+    path: "/guarantees",
+    title: "screens.client.guarantees",
+    parent: "profile",
+    links: ["guarantee"],
+  },
+  guarantee: {
+    path: "/guarantee/$id",
+    title: "screens.client.guarantee",
+    parent: "guarantees",
     links: [],
   },
   "account-delete": {

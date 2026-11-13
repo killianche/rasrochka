@@ -728,6 +728,7 @@ function ClientTab({ card }: { card: ContractCard }) {
                       .join(" · ")}
                   </Fact>
                 }
+                sub={<StatusPill kind="guarantor" status={g.status} />}
                 action={
                   g.phone || g.whatsapp ? (
                     <>

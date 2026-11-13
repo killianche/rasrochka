@@ -28908,7 +28908,13 @@
                             ]
                           },
                           "status": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                              "invited",
+                              "confirmed",
+                              "declined",
+                              "paper"
+                            ]
                           }
                         },
                         "required": [
@@ -30158,7 +30164,13 @@
                             ]
                           },
                           "status": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                              "invited",
+                              "confirmed",
+                              "declined",
+                              "paper"
+                            ]
                           }
                         },
                         "required": [
@@ -31529,7 +31541,13 @@
                             ]
                           },
                           "status": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                              "invited",
+                              "confirmed",
+                              "declined",
+                              "paper"
+                            ]
                           }
                         },
                         "required": [
@@ -32812,7 +32830,13 @@
                             ]
                           },
                           "status": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                              "invited",
+                              "confirmed",
+                              "declined",
+                              "paper"
+                            ]
                           }
                         },
                         "required": [
@@ -34070,7 +34094,13 @@
                             ]
                           },
                           "status": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                              "invited",
+                              "confirmed",
+                              "declined",
+                              "paper"
+                            ]
                           }
                         },
                         "required": [
@@ -35320,7 +35350,13 @@
                             ]
                           },
                           "status": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                              "invited",
+                              "confirmed",
+                              "declined",
+                              "paper"
+                            ]
                           }
                         },
                         "required": [
@@ -36570,7 +36606,13 @@
                             ]
                           },
                           "status": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                              "invited",
+                              "confirmed",
+                              "declined",
+                              "paper"
+                            ]
                           }
                         },
                         "required": [
@@ -38287,7 +38329,13 @@
                             ]
                           },
                           "status": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                              "invited",
+                              "confirmed",
+                              "declined",
+                              "paper"
+                            ]
                           }
                         },
                         "required": [
@@ -39586,7 +39634,13 @@
                             ]
                           },
                           "status": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                              "invited",
+                              "confirmed",
+                              "declined",
+                              "paper"
+                            ]
                           }
                         },
                         "required": [
@@ -40863,7 +40917,13 @@
                             ]
                           },
                           "status": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                              "invited",
+                              "confirmed",
+                              "declined",
+                              "paper"
+                            ]
                           }
                         },
                         "required": [
@@ -42133,7 +42193,13 @@
                             ]
                           },
                           "status": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                              "invited",
+                              "confirmed",
+                              "declined",
+                              "paper"
+                            ]
                           }
                         },
                         "required": [
@@ -50546,7 +50612,13 @@
                                 ]
                               },
                               "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                  "invited",
+                                  "confirmed",
+                                  "declined",
+                                  "paper"
+                                ]
                               }
                             },
                             "required": [
@@ -51849,7 +51921,13 @@
                                 ]
                               },
                               "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                  "invited",
+                                  "confirmed",
+                                  "declined",
+                                  "paper"
+                                ]
                               }
                             },
                             "required": [
@@ -53195,7 +53273,13 @@
                                 ]
                               },
                               "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                  "invited",
+                                  "confirmed",
+                                  "declined",
+                                  "paper"
+                                ]
                               }
                             },
                             "required": [

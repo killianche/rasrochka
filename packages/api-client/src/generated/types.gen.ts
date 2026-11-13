@@ -8253,7 +8253,7 @@ export type CreateContractDraftResponses = {
             phone: string | null;
             whatsapp: string | null;
             relation: string | null;
-            status: string;
+            status: 'invited' | 'confirmed' | 'declined' | 'paper';
         }>;
         signatures: Array<{
             role: string;
@@ -8507,7 +8507,7 @@ export type GetContractResponses = {
             phone: string | null;
             whatsapp: string | null;
             relation: string | null;
-            status: string;
+            status: 'invited' | 'confirmed' | 'declined' | 'paper';
         }>;
         signatures: Array<{
             role: string;
@@ -8782,7 +8782,7 @@ export type UpdateContractDraftResponses = {
             phone: string | null;
             whatsapp: string | null;
             relation: string | null;
-            status: string;
+            status: 'invited' | 'confirmed' | 'declined' | 'paper';
         }>;
         signatures: Array<{
             role: string;
@@ -9037,7 +9037,7 @@ export type RemoveContractGuarantorResponses = {
             phone: string | null;
             whatsapp: string | null;
             relation: string | null;
-            status: string;
+            status: 'invited' | 'confirmed' | 'declined' | 'paper';
         }>;
         signatures: Array<{
             role: string;
@@ -9294,7 +9294,7 @@ export type SetContractGuarantorResponses = {
             phone: string | null;
             whatsapp: string | null;
             relation: string | null;
-            status: string;
+            status: 'invited' | 'confirmed' | 'declined' | 'paper';
         }>;
         signatures: Array<{
             role: string;
@@ -9548,7 +9548,7 @@ export type MarkContractGoodsInspectedResponses = {
             phone: string | null;
             whatsapp: string | null;
             relation: string | null;
-            status: string;
+            status: 'invited' | 'confirmed' | 'declined' | 'paper';
         }>;
         signatures: Array<{
             role: string;
@@ -9802,7 +9802,7 @@ export type StartContractSigningResponses = {
             phone: string | null;
             whatsapp: string | null;
             relation: string | null;
-            status: string;
+            status: 'invited' | 'confirmed' | 'declined' | 'paper';
         }>;
         signatures: Array<{
             role: string;
@@ -10198,7 +10198,7 @@ export type VerifyContractConfirmResponses = {
             phone: string | null;
             whatsapp: string | null;
             relation: string | null;
-            status: string;
+            status: 'invited' | 'confirmed' | 'declined' | 'paper';
         }>;
         signatures: Array<{
             role: string;
@@ -10461,7 +10461,7 @@ export type SignContractOnPaperResponses = {
             phone: string | null;
             whatsapp: string | null;
             relation: string | null;
-            status: string;
+            status: 'invited' | 'confirmed' | 'declined' | 'paper';
         }>;
         signatures: Array<{
             role: string;
@@ -10717,7 +10717,7 @@ export type ActivateContractResponses = {
             phone: string | null;
             whatsapp: string | null;
             relation: string | null;
-            status: string;
+            status: 'invited' | 'confirmed' | 'declined' | 'paper';
         }>;
         signatures: Array<{
             role: string;
@@ -10973,7 +10973,7 @@ export type CancelContractResponses = {
             phone: string | null;
             whatsapp: string | null;
             relation: string | null;
-            status: string;
+            status: 'invited' | 'confirmed' | 'declined' | 'paper';
         }>;
         signatures: Array<{
             role: string;
@@ -13095,7 +13095,7 @@ export type EarlyPayoffContractResponses = {
                 phone: string | null;
                 whatsapp: string | null;
                 relation: string | null;
-                status: string;
+                status: 'invited' | 'confirmed' | 'declined' | 'paper';
             }>;
             signatures: Array<{
                 role: string;
@@ -13339,7 +13339,7 @@ export type ForgiveContractDebtResponses = {
                 phone: string | null;
                 whatsapp: string | null;
                 relation: string | null;
-                status: string;
+                status: 'invited' | 'confirmed' | 'declined' | 'paper';
             }>;
             signatures: Array<{
                 role: string;
@@ -13588,7 +13588,7 @@ export type ReturnContractGoodsResponses = {
                 phone: string | null;
                 whatsapp: string | null;
                 relation: string | null;
-                status: string;
+                status: 'invited' | 'confirmed' | 'declined' | 'paper';
             }>;
             signatures: Array<{
                 role: string;

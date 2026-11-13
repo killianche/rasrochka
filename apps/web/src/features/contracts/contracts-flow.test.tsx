@@ -5,8 +5,9 @@
 // продавцу дальше нельзя.
 import * as api from "@rasrochka/api-client";
 import { formatRub, quoteTariff, schedule, tariffFromKop } from "@rasrochka/core";
+import { CONTRACTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { session } from "@/api/session";
 import { PRESET, toBody } from "@/features/tariffs/tariff-form";
@@ -231,6 +232,39 @@ describe("мастер договора", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Проверка" })).toBeInTheDocument();
     expect(screen.getAllByText(rub(quote.total)).length).toBeGreaterThan(0);
   });
+
+  it("поручитель ещё не согласился в приложении — взнос не принять; согласился — можно (D-120)", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    const G = {
+      personId: "0190a000-0000-7000-8000-0000000000d2",
+      lastName: "Евлоев",
+      firstName: "Руслан",
+      middleName: null,
+      phone: "+79381234500",
+      whatsapp: null,
+      relation: "Брат",
+      status: "invited",
+    };
+    const waiting = card({
+      status: "awaiting_signature",
+      confirmedByClient: true,
+      guarantors: [G],
+    });
+    vi.mocked(api.getContract)
+      .mockReturnValueOnce(sdkOk(waiting))
+      .mockReturnValueOnce(sdkOk(waiting))
+      .mockReturnValue(sdkOk({ ...waiting, guarantors: [{ ...G, status: "confirmed" }] }));
+    renderApp(`/contracts/new?draft=${CONTRACT}`);
+    expect(await screen.findByText(t.guarantees.web.waitTitle, {}, SLOW)).toBeInTheDocument();
+    expect(screen.getByText(t.status.guarantor.invited)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: t.contracts.wizard.downCash })).toBeDisabled();
+    // Опрос карточки: поручитель согласился — плашка ушла, взнос можно принять.
+    await waitFor(
+      () => expect(screen.getByRole("button", { name: t.contracts.wizard.downCash })).toBeEnabled(),
+      { timeout: CONTRACTS.appConfirmPollSec * 1000 * 3 },
+    );
+    expect(screen.queryByText(t.guarantees.web.waitTitle)).toBeNull();
+  }, 30_000);
 
   it("никого не нашли: «Добавить «…»» → номер и ФИО уже вписаны → сохранить → снова в договоре", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));

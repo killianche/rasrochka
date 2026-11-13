@@ -48,6 +48,16 @@ const sdk = vi.hoisted(() => ({
   ),
   approveMyLookup: vi.fn(),
   denyMyLookup: vi.fn(),
+  // Поручительств по умолчанию нет (E2.4): плашки на «Главной» и строки в «Профиле» нет.
+  listMyGuarantees: vi.fn(() =>
+    Promise.resolve({
+      data: { items: [] as unknown[] },
+      response: new Response("{}", { status: 200 }),
+    }),
+  ),
+  getMyGuarantee: vi.fn(),
+  confirmMyGuarantee: vi.fn(),
+  declineMyGuarantee: vi.fn(),
   revokeMyLookup: vi.fn(),
   getMe: vi.fn(() =>
     Promise.resolve({
@@ -991,5 +1001,153 @@ describe("рейтинг самому человеку не показываем
     expect(screen.queryByText(/Мой рейтинг/)).toBeNull();
     const { CLIENT_SCREENS } = await import("@rasrochka/rules");
     expect("trust" in CLIENT_SCREENS).toBe(false);
+  });
+});
+
+describe("«Я поручитель» (E2.4, D-120)", () => {
+  const SHA = "a".repeat(64);
+  const INVITE = {
+    contractId: "c9",
+    number: "А-000009",
+    store: "Электроника Назрань",
+    buyer: "Мурад А.",
+    relation: "Брат",
+    status: "invited",
+    contractStatus: "awaiting_signature",
+    installmentsTotalKop: 3_600_000,
+    remainingKop: null,
+    overdueKop: 0,
+    overdueDays: 0,
+    alert: false,
+  };
+  const DETAIL = {
+    ...INVITE,
+    totalPriceKop: 4_600_000,
+    downKop: 1_000_000,
+    termMonths: 6,
+    liability: "joint",
+    limitKop: null,
+    items: [{ name: "Samsung Galaxy A55", qty: 1 }],
+    schedule: [
+      { dueDate: "2026-12-05", amountKop: 600_000 },
+      { dueDate: "2027-01-05", amountKop: 600_000 },
+    ],
+    nextDueDate: null,
+    nextDueKop: null,
+    documentSha256: SHA,
+  };
+  const empty = () => ok({ items: [] });
+
+  it("на «Главной» — приглашение «просит вас стать поручителем», «Посмотреть» ведёт в окно", async () => {
+    const { default: Home } = await import("../app/(tabs)/index");
+    sdk.listMyContracts.mockReturnValue(
+      ok({
+        summary: { remainingKop: 0, overdueKop: 0, overdueDays: 0, next: null },
+        contracts: [],
+      }),
+    );
+    sdk.listMyGuarantees.mockReturnValue(ok({ items: [INVITE] }));
+    renderScreen(<Home />);
+    expect(
+      await screen.findByText(t.guarantees.buyer.plate("Мурад А.", "Электроника Назрань")),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t.guarantees.buyer.plateOpen }));
+    expect(router.push).toHaveBeenCalledWith("/guarantee/c9");
+    sdk.listMyGuarantees.mockImplementation(empty);
+  });
+
+  it("просрочка от порога — плашка поручителю на «Главной»", async () => {
+    const { default: Home } = await import("../app/(tabs)/index");
+    sdk.listMyContracts.mockReturnValue(
+      ok({
+        summary: { remainingKop: 0, overdueKop: 0, overdueDays: 0, next: null },
+        contracts: [],
+      }),
+    );
+    sdk.listMyGuarantees.mockReturnValue(
+      ok({
+        items: [
+          {
+            ...INVITE,
+            status: "confirmed",
+            contractStatus: "active",
+            overdueKop: 600_000,
+            overdueDays: 9,
+            alert: true,
+          },
+        ],
+      }),
+    );
+    renderScreen(<Home />);
+    expect(await screen.findByText(t.guarantees.buyer.alert(9))).toBeTruthy();
+    expect(
+      screen.queryByText(t.guarantees.buyer.plate("Мурад А.", "Электроника Назрань")),
+    ).toBeNull();
+    sdk.listMyGuarantees.mockImplementation(empty);
+  });
+
+  it("окно: условия, график, что будет при просрочке; «Я поручитель» отправляет хэш PDF", async () => {
+    const { default: Guarantee } = await import("../app/guarantee/[id]");
+    params = { id: "c9" };
+    sdk.getMyGuarantee.mockReturnValue(ok(DETAIL));
+    sdk.confirmMyGuarantee.mockReturnValue(ok({ contractId: "c9", status: "confirmed" }));
+    renderScreen(<Guarantee />);
+    expect(
+      await screen.findByText(t.guarantees.buyer.lead("Мурад А.", "Электроника Назрань")),
+    ).toBeTruthy();
+    expect(screen.getByText("Samsung Galaxy A55")).toBeTruthy();
+    expect(screen.getByText(t.guarantees.buyer.ifLateText)).toBeTruthy();
+    expect(screen.getByText(t.guarantees.buyer.privacy)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t.guarantees.buyer.confirm }));
+    await waitFor(() => expect(sdk.confirmMyGuarantee).toHaveBeenCalled());
+    expect(sdk.confirmMyGuarantee.mock.calls[0]?.[0]).toMatchObject({
+      path: { contractId: "c9" },
+      body: { documentSha256: SHA },
+    });
+    expect(sdk.declineMyGuarantee).not.toHaveBeenCalled();
+  });
+
+  it("«Не согласен» — тихой кнопкой; после согласия кнопок нет, виден остаток", async () => {
+    const { default: Guarantee } = await import("../app/guarantee/[id]");
+    params = { id: "c9" };
+    sdk.getMyGuarantee.mockReturnValue(ok(DETAIL));
+    sdk.declineMyGuarantee.mockReturnValue(ok({ contractId: "c9", status: "declined" }));
+    const first = renderScreen(<Guarantee />);
+    fireEvent.click(await screen.findByRole("button", { name: t.guarantees.buyer.decline }));
+    await waitFor(() => expect(sdk.declineMyGuarantee).toHaveBeenCalled());
+    expect(sdk.confirmMyGuarantee).not.toHaveBeenCalled();
+    first.unmount();
+
+    sdk.getMyGuarantee.mockReturnValue(
+      ok({
+        ...DETAIL,
+        status: "confirmed",
+        contractStatus: "active",
+        remainingKop: 3_000_000,
+        documentSha256: null,
+      }),
+    );
+    renderScreen(<Guarantee />);
+    expect(await screen.findByText(t.guarantees.buyer.confirmed)).toBeTruthy();
+    expect(screen.getByText(t.guarantees.buyer.remaining)).toBeTruthy();
+    // Просрочка до порога (alert: false) — строкой в суммах, без красной плашки.
+    expect(screen.queryByText(t.guarantees.buyer.alertText("Электроника Назрань"))).toBeNull();
+    expect(screen.queryByRole("button", { name: t.guarantees.buyer.confirm })).toBeNull();
+  });
+
+  it("«Я поручитель» в «Профиле» — только когда есть договоры; список со статусом", async () => {
+    const { default: Profile } = await import("../app/(tabs)/profile");
+    sdk.listMyGuarantees.mockReturnValue(ok({ items: [INVITE] }));
+    const p = renderScreen(<Profile />);
+    fireEvent.click(await screen.findByText(t.guarantees.buyer.listRow(1)));
+    expect(router.push).toHaveBeenCalledWith("/guarantees");
+    p.unmount();
+    const { default: List } = await import("../app/guarantees");
+    renderScreen(<List />);
+    expect(await screen.findByText("Мурад А.")).toBeTruthy();
+    expect(screen.getByText(t.status.guarantor.invited)).toBeTruthy();
+    sdk.listMyGuarantees.mockImplementation(empty);
+    renderScreen(<List />);
+    expect(await screen.findByText(t.guarantees.buyer.listEmpty)).toBeTruthy();
   });
 });
