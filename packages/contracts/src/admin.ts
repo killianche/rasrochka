@@ -4,6 +4,7 @@
 import { REVIEW } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { z } from "zod";
+import { historyAlertSchema } from "./history";
 import { orgKindSchema, orgStatusSchema } from "./orgs";
 
 const isoDateTime = z.iso.datetime();
@@ -37,6 +38,8 @@ export const adminOverviewSchema = z.object({
       onTime: z.int().min(0),
     }),
   ),
+  /** Запросы истории за сутки (E2.1, D-116): отказ по лимиту или много людей без договора. */
+  historyAlerts: z.array(historyAlertSchema),
   /** «Это не я» (D-081) на договорах, ждущих подтверждения, — по всем магазинам. */
   disputes: z.array(
     z.object({

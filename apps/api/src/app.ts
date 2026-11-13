@@ -49,6 +49,7 @@ import { delinquencyRoutes } from "./routes/delinquency";
 import { eventRoutes, type LiveLimits } from "./routes/events";
 import { fileRoutes } from "./routes/files";
 import { healthRoutes } from "./routes/health";
+import { historyRoutes } from "./routes/history";
 import { importRoutes } from "./routes/imports";
 import { legalRoutes } from "./routes/legal";
 import { meRoutes } from "./routes/me";
@@ -214,6 +215,7 @@ export function buildApp({
         sms: smsSender,
       });
       await v1.register(delinquencyRoutes, { authenticate: requireAuth });
+      await v1.register(historyRoutes, { authenticate: requireAuth, db, config, provider });
       await v1.register(reportRoutes, { authenticate: requireAuth });
       await v1.register(eventRoutes, { authenticate: requireAuth, hub: orgEvents, limits: live });
       await v1.register(reminderRoutes, {

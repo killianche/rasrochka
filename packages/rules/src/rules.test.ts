@@ -19,8 +19,10 @@ import {
   dueState,
   findForbiddenWords,
   firstDueValid,
+  HISTORY,
   OPERATION_ACTION,
   OPERATION_REASONS,
+  ORG_ACTION_NEEDS,
   ORG_ACTIONS,
   ORG_ROLES,
   ORG_STATUS_RULES,
@@ -29,6 +31,7 @@ import {
   PLATFORM_ROLES,
   reasonNeedsText,
   sqlRules,
+  statusesWith,
 } from "./index";
 
 describe("матрица прав", () => {
@@ -205,5 +208,17 @@ describe("сверка часов (цикл 13)", () => {
     const { clockSkewTooBig } = await import("./offline");
     expect(clockSkewTooBig(4 * 60_000)).toBe(false);
     expect(clockSkewTooBig(-6 * 60_000)).toBe(true);
+  });
+});
+
+describe("история клиента с согласия (E2.1, D-116)", () => {
+  it("запрашивает только работающий магазин, владелец и продавец", () => {
+    expect(statusesWith("history")).toEqual(["active"]);
+    expect(ORG_ACTIONS["clients.history"]).toEqual(["owner", "manager"]);
+    expect(ORG_ACTION_NEEDS["clients.history"]).toBe("history");
+  });
+  it("числа — целые и уходят в базу", () => {
+    for (const v of Object.values(HISTORY)) expect(Number.isInteger(v) && v > 0).toBe(true);
+    expect(sqlRules().history).toEqual(HISTORY);
   });
 });

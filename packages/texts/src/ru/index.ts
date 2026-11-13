@@ -15,6 +15,7 @@ import { core } from "./core";
 import { delinquency } from "./delinquency";
 import { domain } from "./domain";
 import { errors } from "./errors";
+import { history } from "./history";
 import { imports } from "./imports";
 import { legal } from "./legal";
 import { native } from "./native";
@@ -68,6 +69,7 @@ export const ru = {
   payments,
   operations,
   delinquency,
+  history,
   reminders,
   requests,
   reports,

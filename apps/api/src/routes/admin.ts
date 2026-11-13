@@ -82,7 +82,18 @@ export const adminRoutes: FastifyPluginAsyncZod<{
           broken?: Record<string, unknown>;
         };
         const n = (v: unknown) => Number(v ?? 0);
+        // Запросы истории (E2.1, D-116): кто упёрся в лимит или спрашивает людей без договора.
+        const { rows: alertRows } = await tx.execute<{ j: Record<string, unknown>[] }>(
+          sql`select public.admin_history_alerts() as j`,
+        );
         return {
+          historyAlerts: (alertRows[0]?.j ?? []).map((a) => ({
+            orgId: String(a.orgId),
+            store: String(a.store),
+            requests: n(a.requests),
+            noContract: n(a.noContract),
+            limited: Boolean(a.limited),
+          })),
           weeks: (j.weeks ?? []).map((w) => ({
             from: String(w.from).slice(0, 10),
             to: String(w.to).slice(0, 10),

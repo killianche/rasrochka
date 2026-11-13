@@ -37,7 +37,8 @@ export type Foreign =
   | "rejectionA"
   | "staffUserA"
   | "inviteA"
-  | "requestA";
+  | "requestA"
+  | "lookupA";
 
 /** Свои объекты магазина B — для проверки «свой в пути, чужой в теле». */
 export type Own = "draftB" | "productB" | "tariffB" | "photoB";
@@ -176,6 +177,10 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "GET /v1/me/identity": { guard: "client", beforeIdentity: true },
   "POST /v1/me/identity": { guard: "client", beforeIdentity: true },
   "GET /v1/me/contracts": { guard: "client" },
+  // Запросы истории (0061, D-116): только свои; чужой запрос — 404, как нет.
+  "GET /v1/me/lookups": { guard: "client" },
+  "POST /v1/me/lookups/{id}/approve": { guard: "client", params: { id: "lookupA" } },
+  "POST /v1/me/lookups/{id}/deny": { guard: "client", params: { id: "lookupA" } },
   "GET /v1/me/contracts/{id}": { guard: "client", params: { id: "contractA" } },
   "GET /v1/me/contracts/{id}/documents/{docId}": {
     guard: "client",
@@ -334,6 +339,22 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     body: { note: "чужая заметка" },
   },
   "POST /v1/org/clients/{personId}/passport": { guard: "org", params: { personId: "personA" } },
+  // История с согласия (0061, D-116): только свой клиент; чужой — 404, как нет.
+  "GET /v1/org/clients/{personId}/history": { guard: "org", params: { personId: "personA" } },
+  "POST /v1/org/clients/{personId}/history": {
+    guard: "org",
+    params: { personId: "personA" },
+    body: { method: "app" },
+  },
+  "POST /v1/org/clients/{personId}/history/verify": {
+    guard: "org",
+    params: { personId: "personA" },
+    body: { otpId: "00000000-0000-4000-8000-000000000001", code: "123456" },
+  },
+  "GET /v1/org/clients/{personId}/history/summary": {
+    guard: "org",
+    params: { personId: "personA" },
+  },
   // WhatsApp клиента (D-101): только свой клиент.
   "PUT /v1/org/clients/{personId}/whatsapp": {
     guard: "org",

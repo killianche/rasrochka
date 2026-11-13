@@ -12,6 +12,7 @@ export * from "./contracts";
 export * from "./delinquency";
 export * from "./errors";
 export * from "./health";
+export * from "./history";
 export * from "./imports";
 export * from "./operations";
 export * from "./orgs";

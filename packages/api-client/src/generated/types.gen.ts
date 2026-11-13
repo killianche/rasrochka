@@ -616,6 +616,13 @@ export type AdminOverviewResponses = {
             due: number;
             onTime: number;
         }>;
+        historyAlerts: Array<{
+            orgId: string;
+            store: string;
+            requests: number;
+            noContract: number;
+            limited: boolean;
+        }>;
         disputes: Array<{
             orgId: string;
             store: string;
@@ -13728,6 +13735,750 @@ export type SetContractDelinquencyResponses = {
 };
 
 export type SetContractDelinquencyResponse = SetContractDelinquencyResponses[keyof SetContractDelinquencyResponses];
+
+export type GetClientHistoryStateData = {
+    body?: never;
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/v1/org/clients/{personId}/history';
+};
+
+export type GetClientHistoryStateErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetClientHistoryStateError = GetClientHistoryStateErrors[keyof GetClientHistoryStateErrors];
+
+export type GetClientHistoryStateResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        status: 'none' | 'pending' | 'approved' | 'denied' | 'expired';
+        requestId: string | null;
+        method: 'app' | 'phone' | null;
+        expiresAt: string | null;
+        validUntil: string | null;
+        byContract: boolean;
+        hasApp: boolean;
+        leftToday: number;
+    };
+};
+
+export type GetClientHistoryStateResponse = GetClientHistoryStateResponses[keyof GetClientHistoryStateResponses];
+
+export type RequestClientHistoryData = {
+    body: {
+        /**
+         * app — запрос в приложении покупателя; phone — звонок или код на его телефон
+         */
+        method: 'app' | 'phone';
+    };
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/v1/org/clients/{personId}/history';
+};
+
+export type RequestClientHistoryErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type RequestClientHistoryError = RequestClientHistoryErrors[keyof RequestClientHistoryErrors];
+
+export type RequestClientHistoryResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        state: {
+            status: 'none' | 'pending' | 'approved' | 'denied' | 'expired';
+            requestId: string | null;
+            method: 'app' | 'phone' | null;
+            expiresAt: string | null;
+            validUntil: string | null;
+            byContract: boolean;
+            hasApp: boolean;
+            leftToday: number;
+        };
+        check: {
+            method: 'call';
+            otpId: string;
+            expiresInSec: number;
+            clientPhoneMasked: string;
+            callPhone: string;
+            callPhonePretty: string;
+        } | {
+            method: 'code';
+            otpId: string;
+            expiresInSec: number;
+            clientPhoneMasked: string;
+            devCode?: string;
+        } | null;
+    };
+};
+
+export type RequestClientHistoryResponse = RequestClientHistoryResponses[keyof RequestClientHistoryResponses];
+
+export type VerifyClientHistoryData = {
+    body: {
+        otpId: string;
+        /**
+         * Код — только у провайдера dev (разработка и демо)
+         */
+        code?: string;
+    };
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/v1/org/clients/{personId}/history/verify';
+};
+
+export type VerifyClientHistoryErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type VerifyClientHistoryError = VerifyClientHistoryErrors[keyof VerifyClientHistoryErrors];
+
+export type VerifyClientHistoryResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        status: 'none' | 'pending' | 'approved' | 'denied' | 'expired';
+        requestId: string | null;
+        method: 'app' | 'phone' | null;
+        expiresAt: string | null;
+        validUntil: string | null;
+        byContract: boolean;
+        hasApp: boolean;
+        leftToday: number;
+    };
+    /**
+     * Default Response
+     */
+    202: {
+        status: 'waiting';
+        retryInSec: number;
+    };
+};
+
+export type VerifyClientHistoryResponse = VerifyClientHistoryResponses[keyof VerifyClientHistoryResponses];
+
+export type GetClientHistorySummaryData = {
+    body?: never;
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/v1/org/clients/{personId}/history/summary';
+};
+
+export type GetClientHistorySummaryErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetClientHistorySummaryError = GetClientHistorySummaryErrors[keyof GetClientHistorySummaryErrors];
+
+export type GetClientHistorySummaryResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        closed: number;
+        closedKop: number;
+        active: number;
+        monthlyLoadKop: number;
+        fresh: number;
+        overdueNow: boolean;
+        seriousLate: boolean;
+        watermark: {
+            store: string;
+            staff: string;
+            at: string;
+        };
+        viewUntil: string;
+        consentUntil: string;
+        byContract: boolean;
+    };
+};
+
+export type GetClientHistorySummaryResponse = GetClientHistorySummaryResponses[keyof GetClientHistorySummaryResponses];
+
+export type ListMyLookupsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/lookups';
+};
+
+export type ListMyLookupsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListMyLookupsError = ListMyLookupsErrors[keyof ListMyLookupsErrors];
+
+export type ListMyLookupsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        pending: Array<{
+            id: string;
+            store: string;
+            createdAt: string;
+            expiresAt: string;
+        }>;
+        log: Array<{
+            kind: 'view' | 'approved' | 'denied' | 'expired';
+            store: string;
+            at: string;
+        }>;
+    };
+};
+
+export type ListMyLookupsResponse = ListMyLookupsResponses[keyof ListMyLookupsResponses];
+
+export type ApproveMyLookupData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/lookups/{id}/approve';
+};
+
+export type ApproveMyLookupErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ApproveMyLookupError = ApproveMyLookupErrors[keyof ApproveMyLookupErrors];
+
+export type ApproveMyLookupResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        status: 'approved' | 'denied';
+    };
+};
+
+export type ApproveMyLookupResponse = ApproveMyLookupResponses[keyof ApproveMyLookupResponses];
+
+export type DenyMyLookupData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/lookups/{id}/deny';
+};
+
+export type DenyMyLookupErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type DenyMyLookupError = DenyMyLookupErrors[keyof DenyMyLookupErrors];
+
+export type DenyMyLookupResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        status: 'approved' | 'denied';
+    };
+};
+
+export type DenyMyLookupResponse = DenyMyLookupResponses[keyof DenyMyLookupResponses];
 
 export type GetReportsData = {
     body?: never;

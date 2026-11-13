@@ -23,7 +23,7 @@ export function legalHash(doc: (typeof legal)["terms"]): string {
 }
 
 describe("правовые тексты", () => {
-  for (const name of ["terms", "privacy", "consent"] as const) {
+  for (const name of ["terms", "privacy", "consent", "historyConsent"] as const) {
     it(`${name}: текст версии ${legal[name].version} совпадает с отпечатком — поменяли текст, поднимите версию`, () => {
       const doc = legal[name];
       expect(doc.version).toMatch(/^\d+\.\d+$/);

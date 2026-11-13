@@ -19,7 +19,7 @@
 //   GET    /v1/org/contracts/:id/documents/:docId  ссылка на документ на 5 минут
 //   GET    /v1/contract-documents/:docId           байты по подписанной ссылке
 
-import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   type ContractCard,
   contractActivateBodySchema,
@@ -59,8 +59,7 @@ import type { FastifyPluginAsyncZod, ZodTypeProvider } from "fastify-type-provid
 import { z } from "zod";
 import { authOf } from "../auth/authenticate";
 import type { OtpProvider } from "../auth/otp-provider";
-import { DevOtpProvider } from "../auth/otp-provider";
-import { generateOtpCode, otpCodeHash } from "../auth/tokens";
+import { phoneChecks } from "../auth/phone-check";
 import { type ClientMark, loadMarks, markOf, NO_MARK } from "../clients/marks";
 import { loadWhatsapps } from "../clients/whatsapp";
 import type { Config } from "../config";
@@ -72,7 +71,7 @@ import { NO_FACTS, scheduleFacts } from "../contracts/visual-rows";
 import { type PassportVault, passportQuery } from "../crypto/passport";
 import type { Db, DbTx } from "../db/client";
 import { withRlsContext } from "../db/rls";
-import { otpCodes, tariffs } from "../db/schema";
+import { tariffs } from "../db/schema";
 import { sqlState } from "../db/sql-state";
 import { DocumentUrls } from "../files/document-url";
 import { sniffImage } from "../files/signed-url";
@@ -98,8 +97,6 @@ const errors = {
 } as const;
 
 const SCAN_MAX_BYTES = 6 * 1024 * 1024;
-const CALL_RETRY_SEC = OTP.callRetrySec;
-const CALL_POLL_INTERVAL_MS = 2_000;
 
 const notFound = () => new ApiError(404, "contract.not_found", t.api.contracts.notFound);
 const wrongState = () => new ApiError(412, "contract.wrong_state", t.api.contracts.wrongState);
@@ -355,8 +352,14 @@ async function loadTariff(tx: DbTx, orgId: string, tariffId: string): Promise<Ta
 const fullName = (p: { lastName: string; firstName: string; middleName: string | null }) =>
   [p.lastName, p.firstName, p.middleName].filter(Boolean).join(" ");
 
-/** «+7 ••• ••• ••-01»: номер клиента на экране продавца. */
-const maskPhone = (phone: string) => `+7 ••• ••• ••-${phone.slice(-2)}`;
+/** Отказы подтверждения звонком или кодом (общий помощник auth/phone-check). */
+const confirmErrors = {
+  invalid: () => new ApiError(400, "contract.confirm_invalid", t.api.contracts.confirmInvalid),
+  expired: () => new ApiError(400, "contract.confirm_expired", t.api.contracts.confirmExpired),
+  wrongCode: () => new ApiError(400, "contract.code_wrong", t.api.contracts.codeWrong),
+  unavailable: () =>
+    new ApiError(503, "contract.provider_unavailable", t.api.contracts.providerUnavailable),
+};
 
 export const contractRoutes: FastifyPluginAsyncZod<{
   authenticate: onRequestHookHandler;
@@ -367,7 +370,7 @@ export const contractRoutes: FastifyPluginAsyncZod<{
   vault: PassportVault | null;
 }> = async (app, { authenticate, db, config, provider, storage, vault }) => {
   const urls = new DocumentUrls(config.JWT_SECRET);
-  const lastPoll = new Map<string, number>();
+  const checks = phoneChecks(db, config, provider);
   const payoffChecks = new IpWindow(PAYOFF_CERTIFICATE.checkPerMinute);
 
   // Проверка справки «Долга нет» по коду — без входа (цикл 11): только магазин,
@@ -836,61 +839,17 @@ export const contractRoutes: FastifyPluginAsyncZod<{
       },
       async (request) => {
         const id = request.params.id;
-        const otpId = randomUUID();
-        const code = provider.method === "code" ? generateOtpCode() : null;
-        const codeHash = otpCodeHash(config.OTP_SECRET, otpId, code ?? `call:${randomUUID()}`);
+        const attempt = checks.prepare();
         const phone = await request
           .withRls(async (tx) => {
             const { rows } = await tx.execute<{ phone: string }>(
-              sql`select public.contract_confirm_start(${id}::uuid, ${otpId}::uuid, ${codeHash},
-                    ${OTP.ttlSec}, ${request.ip}::inet) as phone`,
+              sql`select public.contract_confirm_start(${id}::uuid, ${attempt.otpId}::uuid,
+                    ${attempt.codeHash}, ${OTP.ttlSec}, ${request.ip}::inet) as phone`,
             );
             return String(rows[0]?.phone);
           })
           .catch(rethrow);
-        const unavailable = () =>
-          new ApiError(503, "contract.provider_unavailable", t.api.contracts.providerUnavailable);
-        const retire = () =>
-          db.update(otpCodes).set({ consumedAt: sql`now()` }).where(eq(otpCodes.id, otpId));
-        if (provider.method === "code" && code !== null) {
-          try {
-            await provider.send(phone, code);
-          } catch {
-            await retire();
-            throw unavailable();
-          }
-          const devCode =
-            config.NODE_ENV === "development" && provider instanceof DevOtpProvider
-              ? { devCode: code }
-              : {};
-          return {
-            method: "code" as const,
-            otpId,
-            expiresInSec: OTP.ttlSec,
-            clientPhoneMasked: maskPhone(phone),
-            ...devCode,
-          };
-        }
-        if (provider.method !== "call") throw unavailable();
-        const started = await provider.start(phone, request.ip);
-        if (!started.ok) {
-          await retire();
-          throw unavailable();
-        }
-        await db
-          .update(otpCodes)
-          .set({
-            context: sql`${otpCodes.context} || ${JSON.stringify({ method: "call", checkId: started.checkId })}::jsonb`,
-          })
-          .where(eq(otpCodes.id, otpId));
-        return {
-          method: "call" as const,
-          otpId,
-          expiresInSec: OTP.ttlSec,
-          clientPhoneMasked: maskPhone(phone),
-          callPhone: started.callPhone,
-          callPhonePretty: started.callPhonePretty,
-        };
+        return checks.deliver(attempt, phone, request.ip, confirmErrors);
       },
     );
 
@@ -911,92 +870,17 @@ export const contractRoutes: FastifyPluginAsyncZod<{
       async (request, reply) => {
         const { id } = request.params;
         const { otpId, code } = request.body;
-        const invalid = () =>
-          new ApiError(400, "contract.confirm_invalid", t.api.contracts.confirmInvalid);
-        const [row] = await db
-          .select({
-            purpose: otpCodes.purpose,
-            context: otpCodes.context,
-            codeHash: otpCodes.codeHash,
-            attempts: otpCodes.attempts,
-            consumedAt: otpCodes.consumedAt,
-            expired: sql<boolean>`${otpCodes.expiresAt} <= now()`,
-          })
-          .from(otpCodes)
-          .where(eq(otpCodes.id, otpId));
-        const context = (row?.context ?? {}) as {
-          contractId?: string;
-          orgId?: string;
-          checkId?: string;
-        };
-        if (
-          row === undefined ||
-          row.purpose !== "contract_confirm" ||
-          context.contractId !== id ||
-          context.orgId !== staffOf(authOf(request)).orgId ||
-          row.consumedAt !== null
-        ) {
-          throw invalid();
-        }
-        if (row.expired) {
-          throw new ApiError(400, "contract.confirm_expired", t.api.contracts.confirmExpired);
-        }
-        if (context.checkId) {
-          if (provider.method !== "call") throw invalid();
-          const now = Date.now();
-          const last = lastPoll.get(otpId);
-          if (last !== undefined && now - last < CALL_POLL_INTERVAL_MS) {
-            reply.code(202);
-            return { status: "waiting" as const, retryInSec: CALL_RETRY_SEC };
-          }
-          lastPoll.set(otpId, now);
-          if (lastPoll.size > 10_000) lastPoll.clear();
-          const status = await provider.status(context.checkId);
-          if (status === "waiting") {
-            reply.code(202);
-            return { status: "waiting" as const, retryInSec: CALL_RETRY_SEC };
-          }
-          if (status === "expired") {
-            await db.update(otpCodes).set({ consumedAt: sql`now()` }).where(eq(otpCodes.id, otpId));
-            throw new ApiError(400, "contract.confirm_expired", t.api.contracts.confirmExpired);
-          }
-          if (status === "provider_error") {
-            throw new ApiError(
-              503,
-              "contract.provider_unavailable",
-              t.api.contracts.providerUnavailable,
-            );
-          }
-          lastPoll.delete(otpId);
-        } else {
-          if (code === undefined) {
-            throw new ApiError(400, "contract.code_wrong", t.api.contracts.codeWrong);
-          }
-          // Попытка засчитывается до сравнения и одним UPDATE: параллельные
-          // запросы не обойдут лимит (ревью E1.4а, п. 7; как во входе).
-          const counted = await db
-            .update(otpCodes)
-            .set({ attempts: sql`${otpCodes.attempts} + 1` })
-            .where(
-              and(
-                eq(otpCodes.id, otpId),
-                sql`${otpCodes.attempts} < ${OTP.maxAttempts}`,
-                sql`${otpCodes.consumedAt} is null`,
-              ),
-            )
-            .returning({ attempts: otpCodes.attempts });
-          if (counted.length === 0) throw invalid();
-          const expected = Buffer.from(row.codeHash);
-          const given = Buffer.from(otpCodeHash(config.OTP_SECRET, otpId, code));
-          if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
-            if ((counted[0]?.attempts ?? 0) >= OTP.maxAttempts) {
-              await db
-                .update(otpCodes)
-                .set({ consumedAt: sql`now()` })
-                .where(eq(otpCodes.id, otpId));
-            }
-            throw new ApiError(400, "contract.code_wrong", t.api.contracts.codeWrong);
-          }
+        const orgId = staffOf(authOf(request)).orgId;
+        const result = await checks.verify(
+          otpId,
+          code,
+          "contract_confirm",
+          (c) => c.contractId === id && c.orgId === orgId,
+          confirmErrors,
+        );
+        if (result !== "confirmed") {
+          reply.code(202);
+          return { status: "waiting" as const, retryInSec: result.waiting };
         }
         return request
           .withRls(async (tx) => {

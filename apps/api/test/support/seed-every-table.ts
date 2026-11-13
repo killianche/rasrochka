@@ -17,6 +17,7 @@ export const extraIds = {
   clientDocPreview: "b0000000-0000-4000-8000-00000000000c",
   rejection: "c0000000-0000-4000-8000-00000000000a",
   request: "d0000000-0000-4000-8000-00000000000a",
+  lookup: "e0000000-0000-4000-8000-00000000000a",
 } as const;
 
 export async function seedEveryTable(admin: pg.Pool): Promise<void> {
@@ -36,7 +37,10 @@ export async function seedEveryTable(admin: pg.Pool): Promise<void> {
      insert into person_phones (person_id, phone, is_primary) values ('${clientPerson}', '+79280000003', true);
      insert into org_branches (org_id, name) values ('${orgA}', 'Центральный');
      insert into org_clients (org_id, person_id) values ('${orgA}', '${clientPerson}');
-     insert into lookup_grants (org_id, person_id, requested_by, method) values ('${orgA}', '${clientPerson}', '${ownerA}', 'push');
+     insert into lookup_grants (id, org_id, person_id, requested_by, method, expires_at)
+       values ('${extraIds.lookup}', '${orgA}', '${clientPerson}', '${ownerA}', 'push', now() + interval '1 day');
+     insert into history_views (org_id, person_id, grant_id, viewed_by, expires_at)
+       values ('${orgA}', '${clientPerson}', '${extraIds.lookup}', '${ownerA}', now() + interval '1 day');
      insert into files (id, bucket, key, mime, size_bytes, sha256, visibility, org_id)
        values ('${file}', 'private', 'a/contract.pdf', 'application/pdf', 1000, 'synthetic-sha', 'private', '${orgA}');
      -- Товар договора A уже есть (seedBase); поручитель — у черновика: в подписанный

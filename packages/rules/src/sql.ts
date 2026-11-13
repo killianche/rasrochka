@@ -10,6 +10,7 @@ import { CLIENT_LETTER, CLIENT_STOP } from "./client-mark";
 import { COLLECTIONS } from "./collections";
 import { CONTRACTS } from "./contracts";
 import { DELINQUENCY, DELINQUENCY_MARKS } from "./delinquency";
+import { HISTORY } from "./history";
 import { ADMIN_STEP, CLIENTS, PERSON_LOOKUP, PRODUCTS, REGISTRATION, REVIEW } from "./limits";
 import { MARKETPLACE } from "./marketplace";
 import { OFFLINE } from "./offline";
@@ -71,5 +72,6 @@ export function sqlRules() {
     },
     accountDeletion: ACCOUNT_DELETION,
     clientMark: { letter: CLIENT_LETTER, stop: CLIENT_STOP },
+    history: HISTORY,
   };
 }

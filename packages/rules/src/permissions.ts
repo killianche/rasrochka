@@ -49,6 +49,8 @@ export const ORG_ACTIONS = {
   "clients.documents": EDITORS,
   /** Поставить и снять «Не оформлять» — с причиной, в журнал (D-091): решение владельца. */
   "clients.stop": OWNER,
+  /** Запросить историю клиента на платформе и смотреть сводку — с его согласия (E2.1, D-116). */
+  "clients.history": EDITORS,
   /** Смотреть договоры, их график, журнал и PDF. */
   "contracts.view": EVERY,
   /** Справка «Долга нет» по закрытому договору (цикл 11): в ней нет паспорта — всем, кто видит договор. */
@@ -142,6 +144,7 @@ export const ORG_ACTION_NEEDS = {
   "clients.passportReveal": "passportReveal",
   "clients.documents": "read",
   "clients.stop": "write",
+  "clients.history": "history",
   "contracts.view": "read",
   "contracts.documents": "read",
   "contracts.payoffCertificate": "read",

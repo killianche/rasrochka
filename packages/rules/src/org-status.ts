@@ -24,6 +24,11 @@ export interface OrgStatusRule {
    * (ревью E1.3, В-2) — на проверке, отклонённый и приостановленный не открывают.
    */
   passportReveal: boolean;
+  /**
+   * Запрашивать и смотреть историю клиента на платформе (E2.1, D-116): только
+   * проверенному работающему магазину (05 §7 «до проверки — не может»).
+   */
+  history: boolean;
 }
 
 export const ORG_STATUS_RULES = {
@@ -34,6 +39,7 @@ export const ORG_STATUS_RULES = {
     photoByPhone: true,
     paymentsRecord: true,
     passportReveal: false,
+    history: false,
   },
   active: {
     read: true,
@@ -42,6 +48,7 @@ export const ORG_STATUS_RULES = {
     photoByPhone: true,
     paymentsRecord: true,
     passportReveal: true,
+    history: true,
   },
   suspended: {
     read: true,
@@ -50,6 +57,7 @@ export const ORG_STATUS_RULES = {
     photoByPhone: false,
     paymentsRecord: true,
     passportReveal: false,
+    history: false,
   },
   blocked: {
     read: false,
@@ -58,6 +66,7 @@ export const ORG_STATUS_RULES = {
     photoByPhone: false,
     paymentsRecord: false,
     passportReveal: false,
+    history: false,
   },
   rejected: {
     read: true,
@@ -66,6 +75,7 @@ export const ORG_STATUS_RULES = {
     photoByPhone: false,
     paymentsRecord: false,
     passportReveal: false,
+    history: false,
   },
 } as const satisfies Record<OrgStatus, OrgStatusRule>;
 

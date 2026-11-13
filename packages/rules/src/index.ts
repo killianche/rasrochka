@@ -6,6 +6,7 @@ export * from "./client-mark";
 export * from "./collections";
 export * from "./contracts";
 export * from "./delinquency";
+export * from "./history";
 export * from "./icons";
 export * from "./limits";
 export * from "./live";

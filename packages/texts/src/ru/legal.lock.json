@@ -9,5 +9,8 @@
   },
   "consent": {
     "0.1": "5a59c51439ac130fc261df553f509d68a2f4368f1c2806e42eacb9a5f0294156"
+  },
+  "historyConsent": {
+    "0.1": "d2179a4258b7f603a7d1fbc95a18b1e959adc7334353ef4fdaff8061969402e3"
   }
 }
