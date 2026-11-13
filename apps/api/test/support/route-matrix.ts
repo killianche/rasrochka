@@ -182,6 +182,7 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "POST /v1/me/lookups/{id}/approve": { guard: "client", params: { id: "lookupA" } },
   "POST /v1/me/lookups/{id}/deny": { guard: "client", params: { id: "lookupA" } },
   "POST /v1/me/lookups/{id}/revoke": { guard: "client", params: { id: "lookupA" } },
+  "POST /v1/me/lookups/{id}/reopen": { guard: "client", params: { id: "lookupA" } },
   // Поручитель (0064, D-120): только своё приглашение; чужой договор, договор
   // покупателя и запись «на бумаге» — 404, как нет.
   "GET /v1/me/guarantees": { guard: "client" },

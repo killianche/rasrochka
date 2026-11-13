@@ -59,6 +59,7 @@ const sdk = vi.hoisted(() => ({
   confirmMyGuarantee: vi.fn(),
   declineMyGuarantee: vi.fn(),
   revokeMyLookup: vi.fn(),
+  reopenMyLookup: vi.fn(),
   getMe: vi.fn(() =>
     Promise.resolve({
       data: { user: { phone: "+79280000000" } },
@@ -989,6 +990,31 @@ describe("«Нет, не давал» и «Закрыть доступ» (D-119)
     fireEvent.click(screen.getByRole("button", { name: t.history.buyer.revokeYes }));
     await waitFor(() =>
       expect(sdk.revokeMyLookup.mock.calls[0]?.[0]).toMatchObject({ path: { id: "g1" } }),
+    );
+  });
+
+  it("закрытый доступ — «Открыть доступ снова»: переспросить, «Оставить» ничего не шлёт, «Да, открыть» — открыть", async () => {
+    const { default: Log } = await import("../app/history");
+    sdk.listMyLookups.mockReturnValue(
+      ok({
+        pending: [],
+        access: [],
+        closed: [{ id: "g2", store: "Электроника Назрань", closedAt: "2026-11-13T09:00:00.000Z" }],
+        log: [],
+      }),
+    );
+    sdk.reopenMyLookup.mockReturnValue(ok({ id: "g3", status: "approved" }));
+    renderScreen(<Log />);
+    expect(await screen.findByText(t.history.buyer.closed)).toBeTruthy();
+    expect(screen.getByText("Электроника Назрань")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t.history.buyer.reopen }));
+    expect(screen.getByText(t.history.buyer.reopenAsk("Электроника Назрань"))).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t.history.buyer.revokeNo }));
+    expect(sdk.reopenMyLookup).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: t.history.buyer.reopen }));
+    fireEvent.click(screen.getByRole("button", { name: t.history.buyer.reopenYes }));
+    await waitFor(() =>
+      expect(sdk.reopenMyLookup.mock.calls[0]?.[0]).toMatchObject({ path: { id: "g2" } }),
     );
   });
 });

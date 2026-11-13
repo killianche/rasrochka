@@ -50,6 +50,7 @@ import {
   listMyPayments,
   listMyProductRequests,
   setFavorite as putFavorite,
+  reopenMyLookup,
   revokeMyLookup,
   setMyProductRequestArchived,
   startAccountDeletion,
@@ -115,6 +116,10 @@ export const answerLookup = (id: string, allow: boolean) =>
 /** «Закрыть доступ» (D-119): магазин сразу перестаёт видеть историю. */
 export const revokeLookup = (id: string) =>
   unwrap(revokeMyLookup({ path: { id }, throwOnError: false }));
+
+/** «Открыть доступ снова» (D-119, 13.11.2026): только сам человек. */
+export const reopenLookup = (id: string) =>
+  unwrap(reopenMyLookup({ path: { id }, throwOnError: false }));
 
 /** «Я поручитель» (E2.4, D-120): договоры, где человек поручитель, со статусом. */
 export const guaranteesQuery = () =>

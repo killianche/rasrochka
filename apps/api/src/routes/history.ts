@@ -220,6 +220,11 @@ export const historyRoutes: FastifyPluginAsyncZod<{
                 store: String(a.store),
                 since: iso(a.since) as string,
               })),
+              closed: ((r.closed as Json[] | undefined) ?? []).map((c) => ({
+                id: String(c.id),
+                store: String(c.store),
+                closedAt: iso(c.closedAt) as string,
+              })),
               log: ((r.log as Json[] | undefined) ?? []).map((e) => ({
                 kind: String(e.kind) as z.infer<typeof myLookupsSchema>["log"][number]["kind"],
                 store: String(e.store),
@@ -287,6 +292,36 @@ export const historyRoutes: FastifyPluginAsyncZod<{
             return { id: String(r.id), status: "revoked" as const };
           })
           .catch(rethrow),
+    );
+
+    // Открыть доступ снова (D-119, правка владельца 13.11.2026): решает только
+    // человек; сотрудник этого магазина — нельзя (как «Да, я дал»).
+    me.post(
+      "/me/lookups/:id/reopen",
+      {
+        schema: {
+          operationId: "reopenMyLookup",
+          tags: ["client"],
+          summary:
+            "Покупатель снова открывает магазину доступ, который сам закрыл; версия текста согласия — в записи",
+          security: BEARER,
+          params: lookupParams,
+          response: { 200: myLookupAnswerSchema, ...errors },
+        },
+      },
+      async (request) => {
+        const r = await request
+          .withRls(async (tx) => {
+            const { rows } = await tx.execute<{ r: Json }>(
+              sql`select public.client_lookup_reopen(${request.params.id}::uuid,
+                    ${t.legal.historyConsent.version}, ${request.ip}::inet) as r`,
+            );
+            return rows[0]?.r ?? {};
+          })
+          .catch(rethrow);
+        if (r.status === "self") throw new ApiError(403, "history.own_store", H.ownStore);
+        return { id: String(r.id), status: "approved" as const };
+      },
     );
   });
 };

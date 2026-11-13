@@ -184,6 +184,7 @@ export const domain = {
     "person.history_refused": "Клиент отказал в истории",
     "person.history_view": "Смотрел историю клиента",
     "person.history_revoked": "Клиент закрыл доступ к истории",
+    "person.history_reopened": "Клиент снова открыл доступ к истории",
     "person.passport_denied": "Клиент ответил, что паспорт не давал",
     "person.passport_self_answer": "Сотрудник магазина пытался ответить за клиента",
     "person.guarantor_confirmed": "Поручитель согласился в приложении",

@@ -5,6 +5,7 @@
 // и в «Кто смотрел»; права, лимит, сроки; писать в lookup_grants и
 // history_views напрямую нельзя.
 import { HISTORY } from "@rasrochka/rules";
+import { t as texts } from "@rasrochka/texts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { App } from "../src/app";
 import { type CapturedCodes, ownerWithStore, startApp } from "./support/business";
@@ -46,6 +47,8 @@ async function raw(sqlText: string, values: unknown[]) {
     c.release();
   }
 }
+
+const HISTORY_CONSENT = texts.legal.historyConsent.version;
 
 const historyUrl = (personId: string, tail = "") => `/v1/org/clients/${personId}/history${tail}`;
 
@@ -116,7 +119,11 @@ describe("история: паспорт ввёл магазин, человек
       [id],
     );
     // Доступ бессрочный — до «Закрыть доступ» покупателем (D-119).
-    expect(g[0]).toEqual({ method: "passport", consent_version: "0.2", valid_until: null });
+    expect(g[0]).toEqual({
+      method: "passport",
+      consent_version: HISTORY_CONSENT,
+      valid_until: null,
+    });
 
     const sum = await flow.call(owner.orgToken, "GET", historyUrl(personId, "/summary"));
     expect(sum.statusCode, sum.body).toBe(200);
@@ -319,6 +326,107 @@ describe("история: паспорт ввёл магазин, человек
       [personId],
     );
     expect(a).toEqual([{ org: owner.orgId }]);
+  });
+
+  it("закрытый доступ человек открывает снова сам (D-119, 13.11.2026); сотрудник — нет", async () => {
+    const { owner, personId, phone } = await flow.activeContract();
+    const buyer = await flow.buyerLogin(personId, phone);
+    const lid = await question(buyer, STORE);
+    await flow.call(buyer, "POST", `/v1/me/lookups/${lid}/approve`);
+    await flow.call(buyer, "POST", `/v1/me/lookups/${lid}/revoke`);
+
+    // «Кто смотрел»: закрытый магазин — с кнопкой «Открыть доступ снова».
+    const closed = (await flow.call(buyer, "GET", "/v1/me/lookups")).json();
+    expect(closed.closed).toEqual([{ id: lid, store: STORE, closedAt: expect.any(String) }]);
+    expect(closed.access).toEqual([]);
+
+    // Чужой покупатель и магазин открыть не могут.
+    const other = await flow.activeContract();
+    const otherBuyer = await flow.buyerLogin(other.personId, other.phone);
+    expect((await flow.call(otherBuyer, "POST", `/v1/me/lookups/${lid}/reopen`)).statusCode).toBe(
+      404,
+    );
+    expect(
+      (await flow.call(owner.orgToken, "POST", `/v1/me/lookups/${lid}/reopen`)).statusCode,
+    ).toBe(403);
+
+    // Сотрудник этого магазина (вошёл с номером клиента) — нельзя, запись в аудит.
+    const { rows: u } = await t.adminPool.query<{ user_id: string }>(
+      `select user_id from persons where id = $1`,
+      [personId],
+    );
+    await t.adminPool.query(
+      `insert into org_members (org_id, user_id, role, status) values ($1, $2, 'manager', 'active')`,
+      [owner.orgId, u[0]?.user_id],
+    );
+    const self = await flow.call(buyer, "POST", `/v1/me/lookups/${lid}/reopen`);
+    expect(self.statusCode, self.body).toBe(403);
+    expect(self.json().error.code).toBe("history.own_store");
+    await t.adminPool.query(`delete from org_members where org_id = $1 and user_id = $2`, [
+      owner.orgId,
+      u[0]?.user_id,
+    ]);
+
+    const open = await flow.call(buyer, "POST", `/v1/me/lookups/${lid}/reopen`);
+    expect(open.statusCode, open.body).toBe(200);
+    const gid = open.json().id as string;
+    expect(open.json()).toEqual({ id: gid, status: "approved" });
+    expect(gid).not.toBe(lid);
+    // Повтор — тот же ответ, второй записи нет.
+    expect((await flow.call(buyer, "POST", `/v1/me/lookups/${lid}/reopen`)).json()).toEqual({
+      id: gid,
+      status: "approved",
+    });
+    const { rows: g } = await t.adminPool.query(
+      `select status, consent_version, reopened from lookup_grants where org_id = $1 and person_id = $2
+        order by created_at`,
+      [owner.orgId, personId],
+    );
+    expect(g).toEqual([
+      { status: "revoked", consent_version: HISTORY_CONSENT, reopened: false },
+      { status: "approved", consent_version: HISTORY_CONSENT, reopened: true },
+    ]);
+
+    // Магазин снова видит сводку; лимит «Спросить снова» магазина не тронут.
+    expect((await flow.call(owner.orgToken, "GET", historyUrl(personId))).json()).toMatchObject({
+      status: "approved",
+      leftToday: HISTORY.perOrgDay,
+    });
+    expect(
+      (await flow.call(owner.orgToken, "GET", historyUrl(personId, "/summary"))).statusCode,
+    ).toBe(200);
+    const after = (await flow.call(buyer, "GET", "/v1/me/lookups")).json();
+    expect(after.closed).toEqual([]);
+    expect(after.access.map((a: { id: string }) => a.id)).toEqual([gid]);
+    expect(after.log.map((e: { kind: string }) => e.kind).slice(0, 3)).toEqual([
+      "view",
+      "reopened",
+      "revoked",
+    ]);
+    const { rows: a } = await t.adminPool.query(
+      `select meta->>'previousId' as prev, meta->>'orgId' as org from audit_log
+        where action = 'person.history_reopened' and entity_id = $1`,
+      [personId],
+    );
+    expect(a).toEqual([{ prev: lid, org: owner.orgId }]);
+
+    // Закрыть снова — уже новую запись; открыть действующий доступ — тот же ответ, не ошибка.
+    expect((await flow.call(buyer, "POST", `/v1/me/lookups/${gid}/revoke`)).statusCode).toBe(200);
+    expect((await flow.call(buyer, "GET", "/v1/me/lookups")).json().closed).toEqual([
+      { id: gid, store: STORE, closedAt: expect.any(String) },
+    ]);
+    // Магазин сам по-прежнему спросить не может — решает только человек.
+    expect((await flow.call(owner.orgToken, "POST", historyUrl(personId))).statusCode).toBe(409);
+  });
+
+  it("«Нет, не давал» и вопрос без ответа открыть как закрытый доступ нельзя", async () => {
+    const { personId, phone } = await flow.activeContract();
+    const buyer = await flow.buyerLogin(personId, phone);
+    const id = await question(buyer, STORE);
+    expect((await flow.call(buyer, "POST", `/v1/me/lookups/${id}/reopen`)).statusCode).toBe(409);
+    await flow.call(buyer, "POST", `/v1/me/lookups/${id}/deny`);
+    expect((await flow.call(buyer, "POST", `/v1/me/lookups/${id}/reopen`)).statusCode).toBe(409);
+    expect((await flow.call(buyer, "GET", "/v1/me/lookups")).json().closed).toEqual([]);
   });
 
   it("сотрудник магазина не может ответить «Да» за клиента своего магазина", async () => {

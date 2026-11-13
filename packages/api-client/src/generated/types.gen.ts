@@ -14560,8 +14560,13 @@ export type ListMyLookupsResponses = {
             store: string;
             since: string;
         }>;
+        closed: Array<{
+            id: string;
+            store: string;
+            closedAt: string;
+        }>;
         log: Array<{
-            kind: 'view' | 'approved' | 'denied' | 'expired' | 'revoked';
+            kind: 'view' | 'approved' | 'denied' | 'expired' | 'revoked' | 'reopened';
             store: string;
             at: string;
         }>;
@@ -14857,6 +14862,102 @@ export type RevokeMyLookupResponses = {
 };
 
 export type RevokeMyLookupResponse = RevokeMyLookupResponses[keyof RevokeMyLookupResponses];
+
+export type ReopenMyLookupData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/lookups/{id}/reopen';
+};
+
+export type ReopenMyLookupErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ReopenMyLookupError = ReopenMyLookupErrors[keyof ReopenMyLookupErrors];
+
+export type ReopenMyLookupResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        status: 'approved' | 'denied' | 'revoked';
+    };
+};
+
+export type ReopenMyLookupResponse = ReopenMyLookupResponses[keyof ReopenMyLookupResponses];
 
 export type ListMyGuaranteesData = {
     body?: never;
