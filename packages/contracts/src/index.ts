@@ -11,6 +11,7 @@ export * from "./contract-brief";
 export * from "./contracts";
 export * from "./delinquency";
 export * from "./errors";
+export * from "./guarantees";
 export * from "./health";
 export * from "./history";
 export * from "./imports";

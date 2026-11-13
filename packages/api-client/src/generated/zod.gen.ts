@@ -6388,6 +6388,100 @@ export const zRevokeMyLookupResponse = z.object({
 /**
  * Default Response
  */
+export const zListMyGuaranteesResponse = z.object({
+    items: z.array(z.object({
+        contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        number: z.string(),
+        store: z.string(),
+        buyer: z.string(),
+        relation: z.nullable(z.string()),
+        status: z.enum([
+            'invited',
+            'confirmed',
+            'declined'
+        ]),
+        contractStatus: z.string(),
+        installmentsTotalKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        remainingKop: z.nullable(z.int().check(z.gte(0), z.lte(9007199254740991))),
+        overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        alert: z.boolean()
+    }))
+});
+
+export const zGetMyGuaranteePath = z.object({
+    contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zGetMyGuaranteeResponse = z.object({
+    contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    number: z.string(),
+    store: z.string(),
+    buyer: z.string(),
+    relation: z.nullable(z.string()),
+    status: z.enum([
+        'invited',
+        'confirmed',
+        'declined'
+    ]),
+    contractStatus: z.string(),
+    installmentsTotalKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+    remainingKop: z.nullable(z.int().check(z.gte(0), z.lte(9007199254740991))),
+    overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+    overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
+    alert: z.boolean(),
+    totalPriceKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+    downKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+    termMonths: z.int().check(z.gte(1), z.lte(9007199254740991)),
+    liability: z.enum(['joint', 'subsidiary']),
+    limitKop: z.nullable(z.int().check(z.gte(0), z.lte(9007199254740991))),
+    items: z.array(z.object({
+        name: z.string(),
+        qty: z.int().check(z.gte(1), z.lte(9007199254740991))
+    })),
+    schedule: z.array(z.object({
+        dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+        amountKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+    })),
+    nextDueDate: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
+    nextDueKop: z.nullable(z.int().check(z.gte(0), z.lte(9007199254740991))),
+    documentSha256: z.nullable(z.string())
+});
+
+export const zConfirmMyGuaranteeBody = z.object({
+    documentSha256: z.string().check(z.regex(/^[0-9a-f]{64}$/))
+});
+
+export const zConfirmMyGuaranteePath = z.object({
+    contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zConfirmMyGuaranteeResponse = z.object({
+    contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    status: z.enum(['confirmed', 'declined'])
+});
+
+export const zDeclineMyGuaranteePath = z.object({
+    contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zDeclineMyGuaranteeResponse = z.object({
+    contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    status: z.enum(['confirmed', 'declined'])
+});
+
+/**
+ * Default Response
+ */
 export const zGetReportsResponse = z.object({
     date: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
     portfolio: z.object({

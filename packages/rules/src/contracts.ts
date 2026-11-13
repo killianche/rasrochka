@@ -5,7 +5,8 @@
 //   «Только бумага, без звонка»          → confirm.call: false
 //   «Не подтверждать в приложении»       → confirm.app: false
 //   «Паспорт для договора не обязателен» → passportRequired: false
-//   «Поручитель подтверждает сам»        → guarantorConfirm: "call" (когда будет вход поручителя)
+//   «Поручитель — снова на бумаге»       → guarantorConfirm: "paper" (D-120: сейчас "app")
+//   «Сообщать поручителю раньше»         → guarantorNotifyDays
 
 import { daysBetween } from "./business-time";
 
@@ -45,8 +46,14 @@ export const CONTRACTS = {
   appConfirmPollSec: 5,
   /** Паспорт клиента обязателен для договора. */
   passportRequired: true,
-  /** Поручитель в фазе 1 — запись в договоре и подпись на бумаге (03 §1.6). */
-  guarantorConfirm: "paper" as "paper" | "call",
+  /**
+   * Как поручитель соглашается (D-120): "app" — сам в своём приложении («Я
+   * поручитель» под хэшем PDF), без приложения поручителем не добавить;
+   * "paper" — как в фазе 1 (запись в договоре, подпись на бумаге).
+   */
+  guarantorConfirm: "app" as "app" | "paper",
+  /** Просрочка по договору от стольких дней — плашка поручителю (05 §6, 06 guarantor.overdue). */
+  guarantorNotifyDays: 7,
   /** Поручителей в одном договоре. */
   guarantorsMax: 3,
   /** Товаров в одном договоре. */

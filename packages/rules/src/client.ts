@@ -1,7 +1,8 @@
 // Приложение покупателя (E1.6, D-079). Одна таблица на API и базу: база
 // читает то же через app_rule('client.…').
 //
-//   «Пусть поручитель видит договор»        → CLIENT_ACTIONS["client.contracts.view"]: добавить "guarantor"
+//   «Пусть поручитель видит договор целиком» → CLIENT_ACTIONS["client.contracts.view"]: добавить "guarantor"
+//     (сейчас, D-120, поручитель видит только условия и статус в «Я поручитель»)
 //   «Больше попыток ввести 4 цифры»          → CLIENT.identity.maxFailsDay / maxFailsPerPerson
 //   «Скоро» в «Платежах» — за 5 дней, а не 3  → BUYER_DUE.soonDays
 

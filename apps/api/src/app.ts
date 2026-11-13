@@ -48,6 +48,7 @@ import { contractRoutes } from "./routes/contracts";
 import { delinquencyRoutes } from "./routes/delinquency";
 import { eventRoutes, type LiveLimits } from "./routes/events";
 import { fileRoutes } from "./routes/files";
+import { guaranteesRoutes } from "./routes/guarantees";
 import { healthRoutes } from "./routes/health";
 import { historyRoutes } from "./routes/history";
 import { importRoutes } from "./routes/imports";
@@ -216,6 +217,7 @@ export function buildApp({
       });
       await v1.register(delinquencyRoutes, { authenticate: requireAuth });
       await v1.register(historyRoutes, { authenticate: requireAuth });
+      await v1.register(guaranteesRoutes, { authenticate: requireAuth });
       await v1.register(reportRoutes, { authenticate: requireAuth });
       await v1.register(eventRoutes, { authenticate: requireAuth, hub: orgEvents, limits: live });
       await v1.register(reminderRoutes, {

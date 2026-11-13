@@ -14448,6 +14448,388 @@ export type RevokeMyLookupResponses = {
 
 export type RevokeMyLookupResponse = RevokeMyLookupResponses[keyof RevokeMyLookupResponses];
 
+export type ListMyGuaranteesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/guarantees';
+};
+
+export type ListMyGuaranteesErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListMyGuaranteesError = ListMyGuaranteesErrors[keyof ListMyGuaranteesErrors];
+
+export type ListMyGuaranteesResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            contractId: string;
+            number: string;
+            store: string;
+            buyer: string;
+            relation: string | null;
+            status: 'invited' | 'confirmed' | 'declined';
+            contractStatus: string;
+            installmentsTotalKop: number;
+            remainingKop: number | null;
+            overdueKop: number;
+            overdueDays: number;
+            alert: boolean;
+        }>;
+    };
+};
+
+export type ListMyGuaranteesResponse = ListMyGuaranteesResponses[keyof ListMyGuaranteesResponses];
+
+export type GetMyGuaranteeData = {
+    body?: never;
+    path: {
+        contractId: string;
+    };
+    query?: never;
+    url: '/v1/me/guarantees/{contractId}';
+};
+
+export type GetMyGuaranteeErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetMyGuaranteeError = GetMyGuaranteeErrors[keyof GetMyGuaranteeErrors];
+
+export type GetMyGuaranteeResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        contractId: string;
+        number: string;
+        store: string;
+        buyer: string;
+        relation: string | null;
+        status: 'invited' | 'confirmed' | 'declined';
+        contractStatus: string;
+        installmentsTotalKop: number;
+        remainingKop: number | null;
+        overdueKop: number;
+        overdueDays: number;
+        alert: boolean;
+        totalPriceKop: number;
+        downKop: number;
+        termMonths: number;
+        liability: 'joint' | 'subsidiary';
+        limitKop: number | null;
+        items: Array<{
+            name: string;
+            qty: number;
+        }>;
+        schedule: Array<{
+            dueDate: string;
+            amountKop: number;
+        }>;
+        nextDueDate: string | null;
+        nextDueKop: number | null;
+        documentSha256: string | null;
+    };
+};
+
+export type GetMyGuaranteeResponse = GetMyGuaranteeResponses[keyof GetMyGuaranteeResponses];
+
+export type ConfirmMyGuaranteeData = {
+    body: {
+        documentSha256: string;
+    };
+    path: {
+        contractId: string;
+    };
+    query?: never;
+    url: '/v1/me/guarantees/{contractId}/confirm';
+};
+
+export type ConfirmMyGuaranteeErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ConfirmMyGuaranteeError = ConfirmMyGuaranteeErrors[keyof ConfirmMyGuaranteeErrors];
+
+export type ConfirmMyGuaranteeResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        contractId: string;
+        status: 'confirmed' | 'declined';
+    };
+};
+
+export type ConfirmMyGuaranteeResponse = ConfirmMyGuaranteeResponses[keyof ConfirmMyGuaranteeResponses];
+
+export type DeclineMyGuaranteeData = {
+    body?: never;
+    path: {
+        contractId: string;
+    };
+    query?: never;
+    url: '/v1/me/guarantees/{contractId}/decline';
+};
+
+export type DeclineMyGuaranteeErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type DeclineMyGuaranteeError = DeclineMyGuaranteeErrors[keyof DeclineMyGuaranteeErrors];
+
+export type DeclineMyGuaranteeResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        contractId: string;
+        status: 'confirmed' | 'declined';
+    };
+};
+
+export type DeclineMyGuaranteeResponse = DeclineMyGuaranteeResponses[keyof DeclineMyGuaranteeResponses];
+
 export type GetReportsData = {
     body?: never;
     path?: never;

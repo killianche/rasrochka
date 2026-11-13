@@ -129,6 +129,12 @@ const DB_ERRORS: Record<string, () => ApiError> = {
   RSC11: () => new ApiError(403, "contract.cancel_not_own", t.api.contracts.cancelNotOwn),
   RSC12: () => new ApiError(422, "contract.first_due_past", t.api.contracts.firstDuePast),
   RSC13: () => new ApiError(422, "contract.payoff_not_closed", t.api.contracts.payoffNotClosed),
+  // Поручители (E2.4, D-120, база 0064).
+  RSC14: () => new ApiError(409, "contract.guarantor_no_app", t.api.contracts.guarantorNoApp),
+  RSC15: () =>
+    new ApiError(409, "contract.guarantors_required", t.api.contracts.guarantorsRequired),
+  RSC16: () =>
+    new ApiError(428, "contract.guarantor_not_confirmed", t.api.contracts.guarantorNotConfirmed),
 };
 
 function rethrow(error: unknown): never {
@@ -663,7 +669,8 @@ export const contractRoutes: FastifyPluginAsyncZod<{
         schema: {
           operationId: "setContractGuarantor",
           tags: ["contracts"],
-          summary: "Поручитель черновика (фаза 1 — подпись на бумаге)",
+          summary:
+            "Поручитель черновика: только клиент магазина с приложением; соглашается сам в приложении (D-120)",
           security: BEARER,
           params: contractGuarantorParamsSchema,
           body: contractGuarantorBodySchema,

@@ -457,7 +457,7 @@ describe("Б-4, Б-5 (0018, разбор 2026-11-04-client-app-and-isolation)", 
     );
   });
 
-  it("поручитель без своего согласия (вписан магазином) договор покупателя не видит", async () => {
+  it("поручитель договор покупателя напрямую не видит — ни без согласия, ни после (D-120)", async () => {
     // Отдельный человек-поручитель: у постороннего из seedBase своей записи нет.
     const user = randomUUID();
     const person = randomUUID();
@@ -494,10 +494,12 @@ describe("Б-4, Б-5 (0018, разбор 2026-11-04-client-app-and-isolation)", 
       `insert into contract_guarantors (contract_id, person_id, status) values ($1, $2, 'paper')`,
     );
     expect((await visible(asGuarantor)).contracts).toBe(0);
+    // Согласился в приложении — всё равно только функциями «Я поручитель» (0064).
     await replica(
-      `update contract_guarantors set status = 'confirmed' where contract_id = $1 and person_id = $2`,
+      `update contract_guarantors set status = 'confirmed', confirmed_at = now(), consent_version = '0.1',
+              document_sha256 = repeat('a', 64) where contract_id = $1 and person_id = $2`,
     );
-    expect((await visible(asGuarantor)).contracts).toBe(1);
+    expect((await visible(asGuarantor)).contracts).toBe(0);
     await replica(`delete from contract_guarantors where contract_id = $1 and person_id = $2`);
   });
 

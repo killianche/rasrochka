@@ -417,9 +417,11 @@ describe("ревью E1.6а", () => {
            set search_path = pg_catalog, pg_temp as $f$ select '${JSON.stringify(rules)}'::jsonb $f$`,
       );
       expect(await seen()).toBe(0);
-      await c.query(`update contract_guarantors set status = 'confirmed' where person_id = $1`, [
-        person,
-      ]);
+      await c.query(
+        `update contract_guarantors set status = 'confirmed', confirmed_at = now(), consent_version = '0.1',
+                document_sha256 = repeat('a', 64) where person_id = $1`,
+        [person],
+      );
       expect(await seen()).toBe(1);
     } finally {
       await c.query("rollback");
