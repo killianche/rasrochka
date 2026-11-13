@@ -50,6 +50,24 @@ PostgreSQL 17). Сейчас стадия — **фаза 1 «веб-первый
 - Коммит — сразу после зелёной проверки, без вопроса (владелец, 11.11.2026);
   push — только по слову владельца.
 
+## Правки — в одном месте
+
+Переставить окна, блоки или сведения — одна правка, остальное следует само:
+
+- **Список окон, вкладки, меню, адреса, переходы** — реестр
+  `packages/rules/src/screens/{client,business,web}.ts` (D-115); после правки —
+  `pnpm --filter @rasrochka/site-map generate` → `docs/site-map.md` и `/karta/`.
+- **Порядок блоков главных окон** — `blocks` того же реестра; код блоков —
+  `apps/client/src/home/blocks.tsx`, `TODAY_BLOCKS` в
+  `apps/business/app/(tabs)/index.tsx` и `apps/web/src/features/today/today-page.tsx`.
+- **Общие блоки приложений** (покупатель и магазин) — `packages/ui-native/src/rasrochka`
+  (`ContactButtons`, `HeroNextDue`, `MoneyHero`, `InstallmentCard`, `PaymentLine` …).
+- **Что показывает блок во всех трёх приложениях** (поля, порядок, подписи,
+  суммы, тон) — `packages/views/src`: герой договора `contractHero`, платёж
+  `paymentView`, статус `contractStatusView`, строки рассрочки
+  `storeContractRow` / `buyerContractRow`. Добавить или убрать сведение —
+  здесь; веб и приложения только рисуют.
+
 ## Проверки, которые уже работают
 
 ```bash
