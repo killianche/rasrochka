@@ -294,6 +294,44 @@
   статус — `ORG_STATUS_RULES.*.history` (только `active`).
 - **Демо:** `seedHistoryConsent` в `apps/api/scripts/demo-seed.ts`.
 
+## Поручители (E2.4, D-120)
+
+Продавец добавляет в черновик поручителя — своего клиента **с приложением**
+(без приложения — `contract.guarantor_no_app`, кабинет просит установить) →
+после «Зафиксировать условия» поручителю на «Главной» плашка «…просит вас
+стать поручителем» → окно «Вы поручитель»: магазин, покупатель (имя и буква
+фамилии), покупка, суммы, график, что будет при просрочке → «Я поручитель»
+(подпись под хэшем PDF) или «Не согласен» (можно передумать, пока договор на
+подписи). Начать договор — только после согласия всех поручителей;
+зафиксировать условия — только с числом поручителей по тарифу. Сотрудник
+магазина за поручителя не отвечает. Просрочка от 7 дней — плашка поручителю.
+- **API:** `apps/api/src/routes/guarantees.ts` — `GET /v1/me/guarantees`,
+  `GET /v1/me/guarantees/:contractId`, `POST …/confirm` (`documentSha256`),
+  `POST …/decline`; магазин — `PUT/DELETE /v1/org/contracts/:id/guarantors/:personId`
+  (`routes/contracts.ts`, коды `guarantor_no_app`, `guarantors_required`,
+  `guarantor_not_confirmed`).
+- **База:** 0064 — поля `contract_guarantors` (`invited_at`, `decided_at`,
+  `consent_version`, `answer_ip`, `document_sha256`), `contract_set_guarantor`
+  (`invited`), триггер `contracts_guarantor_gate`, функции `client_guarantees`,
+  `client_guarantee`, `client_guarantee_answer`; `contracts_client` — только
+  покупатель (поручитель читает только функциями).
+- **Кабинет:** шаг «Поручитель» и ожидание поручителя в шаге «Взнос»
+  (`apps/web/src/features/contracts/contract-new-page.tsx`, `GuarantorsWait`),
+  статус в карточке договора (`contract-card-page.tsx`); статус — пилюля
+  `guarantor` (`packages/rules/src/status-look.ts`, `t.status.guarantor`).
+- **Приложение покупателя:** блок `guarantees` «Главной» (`apps/client/src/home/blocks.tsx`,
+  виден и без своих рассрочек — `NoContractsPlates`), окна `guarantees`
+  (`apps/client/app/guarantees.tsx`, из «Профиля») и `guarantee`
+  (`apps/client/app/guarantee/[id].tsx`).
+- **Тесты:** `apps/api/test/guarantees.test.ts`, RLS — `rls.test.ts`,
+  кабинет — `contracts-flow.test.tsx`, приложение — `apps/client/test/screens.test.tsx`.
+- **Тексты:** `t.guarantees`, `t.api.guarantees`, согласие
+  `t.legal.guarantorConsent` (0.1, черновик, ждёт юриста). **Права:**
+  `contracts.create`. **Правила:** `CONTRACTS.guarantorConfirm` (`app` / `paper`),
+  `CONTRACTS.guarantorNotifyDays`.
+- **Демо:** `seedGuarantors` в `apps/api/scripts/demo-seed.ts` — Котиев
+  (`/demo/buyer-two-stores`) согласился за Яндиева, договор Аушевой ждёт его ответа.
+
 ## Рейтинг на платформе (E2.2, D-117)
 
 Рейтинг человека по всем магазинам: считает база, пересчёт по событиям и
@@ -418,7 +456,7 @@
 - **Демо, «всё уже случалось»:** `demo-seed.ts` (`seedHistory`) — в «Электронике»
   досрочно со скидкой и справка «Долга нет» (Аушева), отметка «трудности»
   (Белхароев), просрочка 10 дней (Плиева), полный возврат
-  (Оздоева), бумага + поручитель + частичный возврат (Яндиев), сторно и
+  (Оздоева), бумага + частичный возврат (Яндиев), сторно и
   «простить часть» (Котиев), отметка и напоминание (Цечоев); справка Барахоеву
   в «Мебели»; в «Большом магазине» — три вида отметок и два сторно; в админке —
   отклонённый «Техно Сунжа» и заблокированный «Ковры Малгобек».

@@ -54,6 +54,8 @@ erDiagram
 | Доверие | `person_scores`, `person_score_history`, `reviews`, `review_disputes` | Рейтинг (0062, D-117): считает база (`app_rating_facts` → `app_rating_score`), причины — кодами в jsonb; пересчёт — отложенный триггер на `contracts` и ночной шаг; история — строка при изменении, 36 мес.; у роли API прав нет: покупателю — `client_trust()`, магазину — только уровень в `org_history_summary` |
 | Уведомления | `notification_templates`, `notifications`, `notification_prefs` | — |
 | Маркетплейс | `products`, `product_photos`, `favorites`, `applications`, `categories` | Фаза 3 |
+
+Поручители (0064, D-120): `contract_guarantors.status` — `invited` → `confirmed` / `declined` (`paper` — старые записи фазы 1); согласие — `confirmed_at`, `decided_at`, `consent_version`, `answer_ip`, `document_sha256` (хэш PDF; та же подпись — в `contract_signatures`, роль `guarantor`, способ `in_app`). Триггер `contracts_guarantor_gate`: «на подписи» — не меньше `guarantorsRequired` снимка тарифа, «действует» — все поручители согласились. Поручитель читает договор только функциями `client_guarantees` / `client_guarantee`, не под RLS.
 | Платформа | `plans`, `subscriptions`, `usage_counters`, `imports`, `audit_log`, `files`, `cities`, `holidays` | — |
 
 ## 3. Ключевые решения

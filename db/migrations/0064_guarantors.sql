@@ -26,8 +26,12 @@
 --     только покупатель; дочерние таблицы следуют за ней): всё — функциями.
 --   * Просрочка от contracts.guarantorNotifyDays — пометка alert для плашки
 --     поручителю (push E1.7 — потом, по той же выборке).
+--   * Поручитель удалил аккаунт (persons.user_id → null), пока ждёт его ответ, —
+--     приглашение 'declined' с событием в журнал договора: ответить уже некому,
+--     магазин видит отказ сразу (ревью E2.4).
 -- Коды: RSC14 — у поручителя нет приложения; RSC15 — поручителей меньше, чем
--- нужно по тарифу; RSC16 — поручитель ещё не согласился.
+-- нужно по тарифу; RSC16 — поручитель ещё не согласился; RSG01 — согласие уже
+-- дано, отказаться нельзя.
 -- =============================================================================
 
 alter table public.contract_guarantors
@@ -251,6 +255,11 @@ begin
   if p_allow is null or (p_allow and (p_version is null or pg_catalog.char_length(p_version) > 20)) then
     raise exception 'guarantees: неверный ответ' using errcode = '22023';
   end if;
+  -- Сначала — есть ли приглашение (без замка): чужой договор не блокируем.
+  if not exists (select 1 from public.contract_guarantors x
+                  where x.contract_id = p_contract and x.person_id = v_person) then
+    raise exception 'guarantees: приглашения нет' using errcode = 'RS404';
+  end if;
   select * into c from public.contracts x where x.id = p_contract for update;
   select * into g from public.contract_guarantors x
    where x.contract_id = p_contract and x.person_id = v_person for update;
@@ -307,3 +316,30 @@ $$;
 revoke all on function public.client_guarantee_answer(uuid, boolean, text, text, inet) from public;
 --> statement-breakpoint
 grant execute on function public.client_guarantee_answer(uuid, boolean, text, text, inet) to app_api;
+--> statement-breakpoint
+
+-- Поручитель удалил аккаунт (0036/0039): ждущие ответа приглашения — отказ.
+create or replace function public.app_persons_guarantor_logout() returns trigger
+language plpgsql security definer
+set search_path = pg_catalog, pg_temp
+as $$
+declare c public.contracts;
+begin
+  for c in
+    select x.* from public.contracts x join public.contract_guarantors g on g.contract_id = x.id
+     where g.person_id = new.id and g.status = 'invited' order by x.id for update of x
+  loop
+    update public.contract_guarantors set status = 'declined', decided_at = pg_catalog.now()
+     where contract_id = c.id and person_id = new.id;
+    perform public.app_contract_event(c, 'guarantor.declined', pg_catalog.jsonb_build_object(
+      'personId', new.id, 'reason', 'account_deleted'));
+  end loop;
+  return null;
+end
+$$;
+--> statement-breakpoint
+revoke all on function public.app_persons_guarantor_logout() from public;
+--> statement-breakpoint
+create trigger persons_guarantor_logout after update of user_id on public.persons
+  for each row when (old.user_id is not null and new.user_id is null)
+  execute function public.app_persons_guarantor_logout();

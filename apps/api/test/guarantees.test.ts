@@ -275,6 +275,18 @@ describe("поручитель соглашается сам в приложен
     expect((await flow.call(gToken, "GET", "/v1/me/guarantees")).json().items).toEqual([]);
     expect((await flow.call(gToken, "POST", guaranteeUrl(id, "/decline"))).statusCode).toBe(404);
   });
+  it("поручитель удалил аккаунт, не ответив, — приглашение «отказался», в журнале договора", async () => {
+    const { owner, g, id } = await invited();
+    await t.adminPool.query(`update persons set user_id = null where id = $1`, [g.personId]);
+    const card = await flow.call(owner.orgToken, "GET", `/v1/org/contracts/${id}`);
+    expect(card.json().guarantors).toMatchObject([{ status: "declined" }]);
+    const { rows } = await t.adminPool.query(
+      `select payload->>'reason' as reason from contract_events
+        where contract_id = $1 and type = 'guarantor.declined'`,
+      [id],
+    );
+    expect(rows).toEqual([{ reason: "account_deleted" }]);
+  });
 });
 
 describe("кто добавляет и кто отвечает", () => {
