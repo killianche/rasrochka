@@ -2,7 +2,7 @@
 // образец, проверка без записи, загрузка, повтор без задвоения, паспорт — через
 // link_client и вопрос человеку (D-119), перенесённые не идут в сводку истории,
 // рейтинг, кассу и «собрано» отчётов; право, чужой магазин, одна загрузка.
-import { businessToday, CLIENT_IMPORT } from "@rasrochka/rules";
+import { businessToday, CLIENT_IMPORT, CLIENTS, PERSON_LOOKUP } from "@rasrochka/rules";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as XLSX from "xlsx";
 import type { App } from "../src/app";
@@ -552,11 +552,107 @@ describe("перенос из тетради (E2.5, D-121)", () => {
     const cash = await call(s.orgToken, "GET", "/v1/org/cash");
     expect(cash.statusCode, cash.body).toBe(200);
     expect(cash.json()).toMatchObject({ totalKop: 0, count: 0 });
+    // Мини-график «пришло по дням» на «Сегодня» — тоже без перенесённых оплат.
+    const today = await call(s.orgToken, "GET", "/v1/org/today");
+    expect(today.statusCode, today.body).toBe(200);
+    expect(today.json().days.every((d: { amountKop: number }) => d.amountKop === 0)).toBe(true);
     const reports = await call(s.orgToken, "GET", "/v1/org/reports");
     expect(reports.statusCode, reports.body).toBe(200);
     expect(reports.json().months.every((m: { collectedKop: number }) => m.collectedKop === 0)).toBe(
       true,
     );
+    // Перенесённые — не новые продажи.
+    expect(reports.json().months.every((m: { newContracts: number }) => m.newContracts === 0)).toBe(
+      true,
+    );
+  });
+
+  it("номер человека платформы без паспорта — ошибка строки и поиск в журнал; лимит — до проверки номера", async () => {
+    const s = await activeStore();
+    const taken = await platformPerson();
+    const free = randomPhone();
+    const run = (rows: string[][]) =>
+      call(s.orgToken, "POST", "/v1/org/client-imports", {
+        fileName: "т.xlsx",
+        contentBase64: book([["ФИО", "Телефон", "Паспорт"], ...rows]),
+        columns: [
+          { index: 0, field: "fullName" },
+          { index: 1, field: "phone" },
+          { index: 2, field: "passport" },
+        ],
+      });
+    const first = await run([["Ахильгова Мадина", taken.phone, ""]]);
+    expect(first.statusCode, first.body).toBe(201);
+    expect(first.json().rows[0].issues.at(-1).code).toBe("client.phone_taken");
+    expect(
+      await count(
+        `select count(*) as n from audit_log where actor_org_id = $1 and action = 'person.lookup'`,
+        [s.orgId],
+      ),
+    ).toBe(1);
+
+    // Лимит поиска исчерпан: и свободный номер не проверяется (иначе перебор без счёта).
+    await t.adminPool.query(
+      `insert into audit_log (actor_user_id, actor_org_id, action, entity)
+       select $2, $1, 'person.lookup', 'person' from generate_series(1, $3)`,
+      [s.orgId, s.userId, PERSON_LOOKUP.perOrgDay.active],
+    );
+    const limited = await run([["Мальсагов Ибрагим", free, ""]]);
+    expect(limited.json().result).toMatchObject({ clientsCreated: 0, errors: 1 });
+    expect(limited.json().rows[0].issues.at(-1).code).toBe("client.limit");
+    expect(await count(`select count(*) as n from person_phones where phone = $1`, [free])).toBe(0);
+
+    // Лимит проверок паспорта исчерпан: новый паспорт тоже не проверяется.
+    await t.adminPool.query(
+      `insert into audit_log (actor_user_id, actor_org_id, action, entity)
+       select $2, $1, 'client.link_denied', 'person' from generate_series(1, $3)`,
+      [s.orgId, s.userId, CLIENTS.linkFailsPerOrgDay],
+    );
+    const withPassport = await run([["Мальсагов Ибрагим", free, passport()]]);
+    expect(withPassport.json().rows[0].issues.at(-1).code).toBe("client.limit");
+    expect(await count(`select count(*) as n from person_phones where phone = $1`, [free])).toBe(0);
+  });
+
+  it("один номер у двух людей (братья, номер отца) — ошибка, а не чужая рассрочка", async () => {
+    const s = await activeStore();
+    const phone = randomPhone();
+    const head = ["ФИО", "Телефон", "Товар", "Сумма в рассрочку", "Срок", "Первый платёж"];
+    const due = shift(-1, 10);
+    const columns = [
+      { index: 0, field: "fullName" },
+      { index: 1, field: "phone" },
+      { index: 2, field: "product" },
+      { index: 3, field: "totalPrice" },
+      { index: 4, field: "termMonths" },
+      { index: 5, field: "firstDue" },
+    ];
+    const inFile = await call(s.orgToken, "POST", "/v1/org/client-imports/check", {
+      fileName: "т.xlsx",
+      contentBase64: book([
+        head,
+        ["Евлоев Ахмед", phone, "Диван", "30 000", "3", due],
+        ["Евлоев Магомед", phone, "Шкаф", "20 000", "3", due],
+      ]),
+      columns,
+    });
+    expect(inFile.json().stats).toMatchObject({ ready: 1, errors: 1 });
+    expect(inFile.json().rows[0].issues[0].code).toBe("samePhoneOtherName");
+
+    await call(s.orgToken, "POST", "/v1/org/client-imports", {
+      fileName: "т.xlsx",
+      contentBase64: book([head, ["Евлоев Ахмед", phone, "Диван", "30 000", "3", due]]),
+      columns,
+    });
+    const later = await call(s.orgToken, "POST", "/v1/org/client-imports", {
+      fileName: "т2.xlsx",
+      contentBase64: book([head, ["Евлоев Магомед", phone, "Шкаф", "20 000", "3", due]]),
+      columns,
+    });
+    expect(later.json().result).toMatchObject({ contractsCreated: 0, errors: 1 });
+    expect(later.json().rows[0].issues.map((i: { code: string }) => i.code)).toContain(
+      "clientOtherName",
+    );
+    expect(await count(`select count(*) as n from contracts where org_id = $1`, [s.orgId])).toBe(1);
   });
 
   it("права: только владелец; без входа — 401; чужой магазин не видит загрузок", async () => {

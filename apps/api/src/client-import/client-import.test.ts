@@ -423,3 +423,36 @@ describe("пример тетради для демо", () => {
     expect(plan[1]?.contract?.payment?.amount).toBe(1_800_000);
   });
 });
+
+describe("ревью: что база отвергла бы — отсекается на проверке", () => {
+  it("первый платёж раньше 2000 года или дальше 400 дней — ошибка строки", () => {
+    const today = "2026-11-13";
+    const rows = [
+      ["ФИО", "Телефон", "Товар", "Сумма в рассрочку", "Срок", "Первый платёж"],
+      ["Евлоев Ахмед", "89281234567", "Диван", "30 000", "3", "10.01.2029"],
+      ["Евлоев Ахмед", "89281234567", "Шкаф", "30 000", "3", "10.01.1999"],
+      ["Евлоев Ахмед", "89281234567", "Стол", "30 000", "3", "10.12.2026"],
+    ].map((r) => r.map(text));
+    const g = guessColumns(rows);
+    const plan = planRows({ rows, headerIndex: g.headerIndex, fields: g.fields, today });
+    expect(plan.map((r) => r.status)).toEqual(["error", "error", "ready"]);
+    expect(plan[0]?.issues.map((i) => i.code)).toContain("firstDueFar");
+  });
+
+  it("тот же номер, та же фамилия, другое имя — другой человек", () => {
+    const rows = [
+      ["ФИО", "Телефон"],
+      ["Евлоев Ахмед", "89281234567"],
+      ["Евлоев Магомед", "89281234567"],
+      ["Евлоев ахмед", "89281234567"],
+    ].map((r) => r.map(text));
+    const g = guessColumns(rows);
+    const plan = planRows({
+      rows,
+      headerIndex: g.headerIndex,
+      fields: g.fields,
+      today: "2026-11-13",
+    });
+    expect(plan.map((r) => r.status)).toEqual(["ready", "error", "ready"]);
+  });
+});

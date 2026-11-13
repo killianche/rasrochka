@@ -95,12 +95,12 @@ export const reportRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
                    (select coalesce(sum(s.paid), 0) from sched s
                      where s.due_date >= m.m and s.due_date < m.n) as scheduled_paid,
                    (select count(*) from public.contracts c
-                     where c.org_id = public.app_org() and c.activated_at is not null
+                     where c.org_id = public.app_org() and c.activated_at is not null and c.source <> 'import'
                        and coalesce(c.signed_on, public.app_business_day(c.activated_at)) >= m.m
                        and coalesce(c.signed_on, public.app_business_day(c.activated_at)) < m.n)
                      as new_contracts,
                    (select coalesce(sum(c.total_price), 0) from public.contracts c
-                     where c.org_id = public.app_org() and c.activated_at is not null
+                     where c.org_id = public.app_org() and c.activated_at is not null and c.source <> 'import'
                        and coalesce(c.signed_on, public.app_business_day(c.activated_at)) >= m.m
                        and coalesce(c.signed_on, public.app_business_day(c.activated_at)) < m.n)
                      as new_kop
@@ -130,7 +130,7 @@ export const reportRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
             sold as (
               select c.created_by as uid, count(*) as n, sum(c.total_price) as amount
                 from public.contracts c
-               where c.org_id = public.app_org() and c.activated_at is not null
+               where c.org_id = public.app_org() and c.activated_at is not null and c.source <> 'import'
                  and c.created_by is not null
                  and coalesce(c.signed_on, public.app_business_day(c.activated_at)) >= ${thisMonth}::date
                group by 1)

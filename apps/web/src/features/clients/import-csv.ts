@@ -9,9 +9,9 @@ export interface ErrorRow {
   issues: Array<{ level: string; text: string }>;
 }
 
-/** Ячейка CSV: формула («=…», «+…») в Excel выполнится — делаем её текстом. */
+/** Ячейка CSV: формула («=…», «+…», табуляция в начале) в Excel выполнится — делаем её текстом. */
 function cell(raw: string): string {
-  const s = /^[=+\-@]/.test(raw) ? `'${raw}` : raw;
+  const s = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
   return /[";\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

@@ -4,9 +4,9 @@
 //   POST /v1/org/client-imports            файл + колонки → загрузка и отчёт
 //   GET  /v1/org/client-imports            последние загрузки магазина
 // Только владелец (clients.import). Файл не хранится — в нём паспорта (D-023):
-// загрузка присылает его ещё раз. Каждая строка — своя транзакция (клиент и
-// его рассрочка вместе): ошибка строки не задевает другие, повтор файла не
-// задваивает (import_ref в базе).
+// загрузка присылает его ещё раз. Строка — две транзакции (клиент, затем его
+// рассрочка): ошибка строки не задевает другие, повтор файла не задваивает
+// (import_ref в базе).
 import { randomUUID } from "node:crypto";
 import {
   CLIENT_IMPORT_FILE_MAX_BYTES,
@@ -308,6 +308,16 @@ export const clientImportRoutes: FastifyPluginAsyncZod<{
         out.push({ row: r.row, status: "error", issues, cells: r.cells });
         result.errors += 1;
       };
+      /** Строку отвергла база (лимит, данные) — замечание; остальное обрывает загрузку. */
+      const rowFailed = (r: PlannedRow, error: unknown) => {
+        const state = sqlState(error);
+        if (state === "RS429") fail(r, "client.limit", T.issue.limit);
+        else if (state !== undefined && /^(RS|22|23)/.test(state)) {
+          request.log.warn({ row: r.row, state }, "перенос из тетради: строка не записана");
+          fail(r, `row.${state}`, T.issue.failed);
+        } else throw error;
+      };
+      let failed = false;
       try {
         for (const r of p.rows) {
           if (r.status !== "ready" || r.client === null) {
@@ -332,59 +342,64 @@ export const clientImportRoutes: FastifyPluginAsyncZod<{
             hash = vault.hash(c.passport.series, c.passport.number);
             tail = c.passport.number.slice(-4);
           }
+          // Клиент и рассрочка — две транзакции: клиент записан (и сосчитан в
+          // лимит и журнал) до рассрочки. Иначе ошибка рассрочки откатывала бы
+          // нового человека, и загрузка стала бы бесплатной проверкой «есть ли
+          // номер или паспорт на платформе» (ревью E2.5). Рассрочка не легла —
+          // исправленный файл догрузит её к уже записанному клиенту.
+          let client: { outcome: string; personId?: string };
           try {
-            // Отказ клиента (номер занят, паспорт не совпал) — ответ, а не ошибка:
-            // запись в журнал (поиск человека, D-072) должна остаться.
-            const outcome = await request.withRls(async (tx) => {
+            client = await request.withRls(async (tx) => {
               const { rows } = await tx.execute<{ j: { outcome: string; personId?: string } }>(
                 sql`select public.import_client(${importId}::uuid, ${personId}::uuid, ${c.last}::text, ${c.first}::text,
                       ${c.middle}::text, ${c.birthDate}::date, ${c.phone}::text, ${enc}::bytea, ${hash}::bytea,
                       ${tail}::text, ${request.ip}::inet) as j`,
               );
-              const j = rows[0]?.j ?? { outcome: "failed" };
-              if (j.personId === undefined || CLIENT_FAIL[j.outcome] !== undefined)
-                return { client: j.outcome, contract: null };
-              let contract: string | null = null;
-              if (r.contract) {
-                const k = r.contract;
+              return rows[0]?.j ?? { outcome: "failed" };
+            });
+          } catch (error) {
+            rowFailed(r, error);
+            continue;
+          }
+          const text = CLIENT_FAIL[client.outcome];
+          if (text !== undefined || client.personId === undefined) {
+            fail(r, `client.${client.outcome}`, text ?? T.issue.failed);
+            continue;
+          }
+          if (client.outcome === "created") result.clientsCreated += 1;
+          else if (client.outcome === "linked") result.clientsLinked += 1;
+          else result.clientsExisting += 1;
+          let contract: string | null = null;
+          if (r.contract) {
+            const k = r.contract;
+            const owner = client.personId;
+            try {
+              contract = await request.withRls(async (tx) => {
                 const { rows: done } = await tx.execute<{ o: string }>(
-                  sql`select public.import_contract(${importId}::uuid, ${randomUUID()}::uuid, ${j.personId}::uuid,
+                  sql`select public.import_contract(${importId}::uuid, ${randomUUID()}::uuid, ${owner}::uuid,
                         ${k.ref}::text, ${JSON.stringify(k.terms)}::jsonb, ${JSON.stringify(k.items)}::jsonb,
                         ${JSON.stringify(k.schedule)}::jsonb, ${k.payment === null ? null : JSON.stringify(k.payment)}::jsonb,
                         ${request.ip}::inet) as o`,
                 );
-                contract = done[0]?.o ?? null;
-              }
-              return { client: j.outcome, contract };
-            });
-            const text = CLIENT_FAIL[outcome.client];
-            if (text !== undefined) {
-              fail(r, `client.${outcome.client}`, text);
+                return done[0]?.o ?? null;
+              });
+            } catch (error) {
+              rowFailed(r, error);
               continue;
             }
-            if (outcome.client === "created") result.clientsCreated += 1;
-            else if (outcome.client === "linked") result.clientsLinked += 1;
-            else result.clientsExisting += 1;
-            if (outcome.contract === "created") result.contractsCreated += 1;
-            if (outcome.contract === "existing") result.contractsExisting += 1;
-            out.push({
-              row: r.row,
-              status: outcome.contract === "existing" ? "existing" : "done",
-              issues: r.issues,
-              cells: r.cells,
-            });
-          } catch (error) {
-            const state = sqlState(error);
-            if (state === "RS429") {
-              fail(r, "client.limit", T.issue.limit);
-            } else if (state !== undefined && /^(RS|22|23)/.test(state)) {
-              request.log.warn({ row: r.row, state }, "перенос из тетради: строка не записана");
-              fail(r, `row.${state}`, T.issue.failed);
-            } else {
-              throw error;
-            }
           }
+          if (contract === "created") result.contractsCreated += 1;
+          if (contract === "existing") result.contractsExisting += 1;
+          out.push({
+            row: r.row,
+            status: contract === "existing" ? "existing" : "done",
+            issues: r.issues,
+            cells: r.cells,
+          });
         }
+      } catch (error) {
+        failed = true;
+        throw error;
       } finally {
         const errorRows = out
           .filter((r) => r.status === "error")
@@ -392,10 +407,16 @@ export const clientImportRoutes: FastifyPluginAsyncZod<{
             row: r.row,
             codes: r.issues.filter((i) => i.level === "error").map((i) => i.code),
           }));
-        await request.withRls((tx) =>
-          tx.execute(sql`select public.import_finish(${importId}::uuid, ${JSON.stringify(result)}::jsonb,
-                ${JSON.stringify(errorRows)}::jsonb, ${request.ip}::inet)`),
-        );
+        // Ошибка записи итогов не прячет исходную ошибку загрузки.
+        await request
+          .withRls((tx) =>
+            tx.execute(sql`select public.import_finish(${importId}::uuid, ${JSON.stringify(result)}::jsonb,
+                ${JSON.stringify(errorRows)}::jsonb, ${failed}::boolean, ${request.ip}::inet)`),
+          )
+          .catch((error: unknown) => {
+            if (!failed) throw error;
+            request.log.error({ err: error }, "перенос из тетради: итоги не записаны");
+          });
       }
       reply.code(201);
       return report(p, request.body.fileName, out, importId, result);

@@ -103,7 +103,12 @@ begin
   if v_open is not null then
     return pg_catalog.jsonb_build_object('id', v_open, 'status', 'approved');
   end if;
-  if g.status <> 'revoked' then
+  -- Только последняя запись магазина и только закрытая (как список closed):
+  -- старая закрытая после нового ответа или вопроса не открывается.
+  if g.status <> 'revoked'
+     or exists (select 1 from public.lookup_grants x
+                 where x.org_id = g.org_id and x.person_id = v_person and x.method = 'passport'
+                   and x.created_at > g.created_at) then
     raise exception 'history: доступ не закрыт' using errcode = 'RS412';
   end if;
   -- Сотрудник этого магазина (вошёл с номером клиента) открыть не может — как «Да, я дал».

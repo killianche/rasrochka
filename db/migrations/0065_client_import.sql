@@ -124,8 +124,9 @@ revoke all on function public.import_begin(uuid, text, jsonb, jsonb, inet) from 
 grant execute on function public.import_begin(uuid, text, jsonb, jsonb, inet) to app_api;
 --> statement-breakpoint
 
--- p_result — итоги (числа), p_errors — [{row, codes}] без значений ячеек.
-create or replace function public.import_finish(p_id uuid, p_result jsonb, p_errors jsonb, p_ip inet)
+-- p_result — итоги (числа), p_errors — [{row, codes}] без значений ячеек;
+-- p_failed — загрузку оборвала ошибка (итоги неполные, статус failed).
+create or replace function public.import_finish(p_id uuid, p_result jsonb, p_errors jsonb, p_failed boolean, p_ip inet)
 returns void
 language plpgsql volatile security definer
 set search_path = pg_catalog, pg_temp
@@ -139,18 +140,19 @@ begin
     raise exception 'import_finish: данные' using errcode = '22023';
   end if;
   update public.imports
-     set status = 'done', finished_at = now(),
+     set status = case when coalesce(p_failed, false) then 'failed' else 'done' end, finished_at = now(),
          stats = coalesce(stats, '{}'::jsonb) || pg_catalog.jsonb_build_object('result', p_result),
          errors = p_errors
    where id = i.id;
   insert into public.audit_log (actor_user_id, actor_org_id, action, entity, entity_id, ip, meta)
-  values (public.app_user(), i.org_id, 'import.finish', 'import', i.id, p_ip, p_result);
+  values (public.app_user(), i.org_id, 'import.finish', 'import', i.id, p_ip,
+          p_result || pg_catalog.jsonb_build_object('failed', coalesce(p_failed, false)));
 end
 $$;
 --> statement-breakpoint
-revoke all on function public.import_finish(uuid, jsonb, jsonb, inet) from public;
+revoke all on function public.import_finish(uuid, jsonb, jsonb, boolean, inet) from public;
 --> statement-breakpoint
-grant execute on function public.import_finish(uuid, jsonb, jsonb, inet) to app_api;
+grant execute on function public.import_finish(uuid, jsonb, jsonb, boolean, inet) to app_api;
 --> statement-breakpoint
 
 -- ---------------------------------------------------------------- что уже есть
@@ -208,6 +210,7 @@ declare
   v_middle text := nullif(btrim(coalesce(p_middle, '')), '');
   v_person uuid;
   v_known_last text;
+  v_known_first text;
   v_known_hash bytea;
 begin
   perform public.app_import_guard();
@@ -241,12 +244,16 @@ begin
   end if;
 
   -- 1. Телефон уже у клиента этого магазина — это он (повтор файла, вторая рассрочка).
-  select oc.person_id, p.last_name, p.passport_hash into v_person, v_known_last, v_known_hash
+  -- Фамилия и имя должны совпасть: у братьев бывает один номер отца — чужая
+  -- рассрочка не должна молча лечь на другого человека.
+  select oc.person_id, p.last_name, p.first_name, p.passport_hash
+    into v_person, v_known_last, v_known_first, v_known_hash
     from public.org_clients oc join public.persons p on p.id = oc.person_id
    where oc.org_id = v_org and oc.phone = p_phone and p.status = 'active'
    order by oc.created_at limit 1;
   if v_person is not null then
-    if public.norm_name(v_known_last) <> public.norm_name(v_last) then
+    if public.norm_name(v_known_last) <> public.norm_name(v_last)
+       or public.norm_name(v_known_first) <> public.norm_name(v_first) then
       return pg_catalog.jsonb_build_object('outcome', 'other_name');
     end if;
     if p_passport_hash is not null and v_known_hash is not null and v_known_hash <> p_passport_hash then
@@ -257,16 +264,22 @@ begin
 
   if p_passport_hash is not null then
     -- 2. Паспорт уже клиента этого магазина (с другим телефоном) — он же, если фамилия та.
-    select p.id, p.last_name into v_person, v_known_last
+    select p.id, p.last_name, p.first_name into v_person, v_known_last, v_known_first
       from public.persons p join public.org_clients oc on oc.person_id = p.id and oc.org_id = v_org
      where p.passport_hash = p_passport_hash and p.status = 'active';
     if v_person is not null then
-      if public.norm_name(v_known_last) <> public.norm_name(v_last) then
+      if public.norm_name(v_known_last) <> public.norm_name(v_last)
+         or public.norm_name(v_known_first) <> public.norm_name(v_first) then
         return pg_catalog.jsonb_build_object('outcome', 'link_mismatch');
       end if;
       return pg_catalog.jsonb_build_object('outcome', 'existing', 'personId', v_person);
     end if;
     -- 3. Паспорт уже на платформе — тот же путь, что «Добавить по паспорту» (D-074, D-119).
+    -- Лимит проверок паспорта — до того, как смотреть, есть ли он (как create_client):
+    -- иначе загрузка стала бы бесплатным перебором паспортов.
+    if public.app_passport_probes_today(v_org) >= public.app_rule_int('clients.linkFailsPerOrgDay') then
+      return pg_catalog.jsonb_build_object('outcome', 'limit');
+    end if;
     if exists (select 1 from public.persons p where p.passport_hash = p_passport_hash) then
       v_person := public.link_client(p_phone, v_last, p_passport_hash, p_ip);
       if v_person is null then
@@ -276,22 +289,23 @@ begin
     end if;
   else
     -- 4. Без паспорта номер человека платформы — поиск человека (D-072): тот же
-    -- лимит и журнал, что у create_client; второго человека без паспорта не заводим.
+    -- лимит и журнал, что у create_client, и лимит — до того, как смотреть номер
+    -- (иначе перебор номеров без счёта); второго человека без паспорта не заводим.
+    perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('person_lookup:' || v_org::text, 0));
+    perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('person_lookup_user:' || v_user::text, 0));
+    if (select count(*) from public.audit_log a
+         where a.actor_org_id = v_org and a.action = 'person.lookup' and a.created_at >= v_day)
+         >= coalesce(public.app_rule_int('personLookup.perOrgDay.' || v_status), 0)
+       or (select count(*) from public.audit_log a
+            where a.actor_user_id = v_user and a.action = 'person.lookup' and a.created_at >= v_day)
+         >= public.app_rule_int('personLookup.perUserDay') then
+      insert into public.audit_log (actor_user_id, actor_org_id, action, entity, ip, meta)
+      values (v_user, v_org, 'person.lookup_denied', 'person', p_ip,
+              pg_catalog.jsonb_build_object('phoneTail', right(p_phone, 4), 'via', 'import'));
+      return pg_catalog.jsonb_build_object('outcome', 'limit');
+    end if;
     if exists (select 1 from public.person_phones ph join public.persons p on p.id = ph.person_id
                 where ph.phone = p_phone and p.status = 'active') then
-      perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('person_lookup:' || v_org::text, 0));
-      perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('person_lookup_user:' || v_user::text, 0));
-      if (select count(*) from public.audit_log a
-           where a.actor_org_id = v_org and a.action = 'person.lookup' and a.created_at >= v_day)
-           >= coalesce(public.app_rule_int('personLookup.perOrgDay.' || v_status), 0)
-         or (select count(*) from public.audit_log a
-              where a.actor_user_id = v_user and a.action = 'person.lookup' and a.created_at >= v_day)
-           >= public.app_rule_int('personLookup.perUserDay') then
-        insert into public.audit_log (actor_user_id, actor_org_id, action, entity, ip, meta)
-        values (v_user, v_org, 'person.lookup_denied', 'person', p_ip,
-                pg_catalog.jsonb_build_object('phoneTail', right(p_phone, 4), 'via', 'import'));
-        return pg_catalog.jsonb_build_object('outcome', 'limit');
-      end if;
       insert into public.audit_log (actor_user_id, actor_org_id, action, entity, ip, meta)
       values (v_user, v_org, 'person.lookup', 'person', p_ip,
               pg_catalog.jsonb_build_object('phoneTail', right(p_phone, 4), 'found', true, 'via', 'import'));
@@ -465,6 +479,11 @@ begin
             gen_random_uuid(), v_paid_at)
     returning id into v_payment;
     perform public.app_payment_allocate(c, v_payment, p_payment -> 'allocations');
+    -- Разнесение = сумме платежа (как приём оплаты, 0017): в базе, а не только в API.
+    if (select coalesce(sum(a.amount), 0) from public.payment_allocations a where a.payment_id = v_payment)
+       <> v_paid then
+      raise exception 'Договор %: разнесение не равно оплате', c.number using errcode = 'RS422';
+    end if;
   end if;
 
   c := public.app_contract_recalc(c.id);

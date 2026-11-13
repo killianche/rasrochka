@@ -415,6 +415,8 @@ describe("история: паспорт ввёл магазин, человек
     expect((await flow.call(buyer, "GET", "/v1/me/lookups")).json().closed).toEqual([
       { id: gid, store: STORE, closedAt: expect.any(String) },
     ]);
+    // Старая закрытая запись (не последняя) не открывается.
+    expect((await flow.call(buyer, "POST", `/v1/me/lookups/${lid}/reopen`)).statusCode).toBe(409);
     // Магазин сам по-прежнему спросить не может — решает только человек.
     expect((await flow.call(owner.orgToken, "POST", historyUrl(personId))).statusCode).toBe(409);
   });

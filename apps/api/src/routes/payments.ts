@@ -1028,6 +1028,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
               select public.app_business_day(p.confirmed_at) as d, sum(p.amount) as amount
                 from public.payments p
                where p.org_id = public.app_org() and p.status = 'confirmed'
+                 and p.source <> 'import'
                  and ${inDays(sql`p.confirmed_at`, from, today)}
                  and (${own}::uuid is null or p.received_by = ${own}::uuid)
                group by 1)

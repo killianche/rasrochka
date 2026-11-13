@@ -120,6 +120,16 @@ function addMonths(iso: string, k: number, day: number): string {
   return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
+/** Фамилия и имя совпали (как norm_name() в базе). */
+const samePerson = (a: { last: string; first: string }, b: { last: string; first: string }) =>
+  normName(a.last) === normName(b.last) && normName(a.first) === normName(b.first);
+
+/** Первый платёж — не раньше 2000 года и не дальше 400 дней вперёд (import_contract). */
+const FIRST_DUE_MIN = "2000-01-01";
+const FIRST_DUE_AHEAD_DAYS = 400;
+const plusDays = (iso: string, n: number) =>
+  new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
 const sha = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 40);
 
 /** Разобрать строки файла по колонкам. */
@@ -130,7 +140,7 @@ export function planRows(input: PlanInput): PlannedRow[] {
     if (f !== null && !col.has(f)) col.set(f, i);
   });
   const out: PlannedRow[] = [];
-  const phones = new Map<string, { row: number; last: string }>();
+  const phones = new Map<string, { row: number; last: string; first: string }>();
   const passports = new Map<string, { row: number; phone: string; last: string }>();
   const refs = new Map<string, number>();
 
@@ -196,9 +206,10 @@ export function planRows(input: PlanInput): PlannedRow[] {
     // ---------------------------------------------------------- дубли в файле
     if (client) {
       const seen = phones.get(client.phone);
-      if (seen && normName(seen.last) !== normName(client.last)) {
+      // Один номер — один человек: фамилия и имя (у братьев бывает номер отца).
+      if (seen && !samePerson(seen, client)) {
         issues.push(issue("phone", "samePhoneOtherName", I.samePhoneOtherName(seen.row)));
-      } else if (!seen) phones.set(client.phone, { row, last: client.last });
+      } else if (!seen) phones.set(client.phone, { row, last: client.last, first: client.first });
       if (client.passport) {
         const key = client.passport.series + client.passport.number;
         const other = passports.get(key);
@@ -295,6 +306,10 @@ function planContract(
   const signedOn = (start as string | null) ?? minDate(addMonths(firstDue, -1, day), today);
   if (signedOn > today) err("startDate", "futureDate", I.futureDate);
   if (signedOn > firstDue) err("startDate", "startAfterFirst", I.startAfterFirst);
+  // Как import_contract в базе: строка падает на проверке, а не при записи.
+  if (firstDue < FIRST_DUE_MIN || firstDue > plusDays(today, FIRST_DUE_AHEAD_DAYS)) {
+    err("firstDue", "firstDueFar", I.firstDueFar);
+  }
   if (!ok) return null;
 
   // График — ядро: «Платёж в месяц» — обычный, последний добирает остаток.
@@ -381,7 +396,7 @@ export function applyKnown(rows: PlannedRow[], known: Known): PlannedRow[] {
     if (r.status !== "ready" || r.client === null) return r;
     const issues = [...r.issues];
     const k = known.clients.get(r.client.phone);
-    if (k && normName(k.lastName) !== normName(r.client.last)) {
+    if (k && !samePerson({ last: k.lastName, first: k.firstName }, r.client)) {
       const name = [k.lastName, k.firstName, k.middleName].filter(Boolean).join(" ");
       issues.push(issue("phone", "clientOtherName", I.clientOtherName(name)));
       return { ...r, issues, status: "error" as const, client: null, contract: null };
