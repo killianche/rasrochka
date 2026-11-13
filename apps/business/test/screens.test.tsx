@@ -489,8 +489,18 @@ describe("«Сегодня»: блоки по реестру окон (D-115, ф
     );
   });
 
-  it("порядок на экране: итог дня, «С кого начинать», «Ждём сегодня»; пусто — под итогом", async () => {
-    const markers = (text: string, list: string[]) => list.map((m) => text.indexOf(m));
+  it("порядок на экране — как в реестре (итог дня, пусто, «С кого начинать», «Ждём сегодня»)", async () => {
+    // Порядок — из реестра; до переделки он был тем же (тест прогнан на старом коде).
+    const MARK: Record<string, string> = {
+      hero: T.hero.label,
+      empty: t.business.today.emptyTitle,
+      overdue: T.queue.title,
+      "due-today": T.dueToday,
+    };
+    const markers = (text: string, ids: string[]) =>
+      blockIds(BUSINESS_SCREENS.today.blocks)
+        .filter((id) => ids.includes(id))
+        .map((id) => text.indexOf(MARK[id] as string));
     const sorted = (at: number[]) => [...at].sort((a, b) => a - b);
     await useBox([]);
     const full = renderScreen(
@@ -498,18 +508,14 @@ describe("«Сегодня»: блоки по реестру окон (D-115, ф
       today({ dueToday: [row({ contractId: "c2", overdueKop: 0, overdueDays: 0 })] }),
     );
     await screen.findByText(T.queue.title);
-    // Тот же порядок, что был до списка блоков в реестре (снято до переделки).
-    const at = markers(full.container.textContent ?? "", [T.hero.label, T.queue.title, T.dueToday]);
+    const at = markers(full.container.textContent ?? "", ["hero", "overdue", "due-today"]);
     expect(at.every((i) => i >= 0)).toBe(true);
     expect(sorted(at)).toEqual(at);
     full.unmount();
 
     const empty = renderScreen(<TodayScreen />, today({ overdue: [] }));
     await screen.findByText(t.business.today.emptyTitle);
-    const none = markers(empty.container.textContent ?? "", [
-      T.hero.label,
-      t.business.today.emptyTitle,
-    ]);
+    const none = markers(empty.container.textContent ?? "", ["hero", "empty"]);
     expect(none.every((i) => i >= 0)).toBe(true);
     expect(sorted(none)).toEqual(none);
   });

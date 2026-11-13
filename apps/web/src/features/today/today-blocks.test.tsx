@@ -1,6 +1,6 @@
 // «Сегодня» кабинета: блоки по реестру окон (D-115, фаза 2). Код блоков —
-// ровно блоки окна в реестре; порядок на экране — как в реестре и как был до
-// переделки.
+// ровно блоки окна в реестре; порядок на экране — как в реестре (до переделки
+// он был тем же: тест прогнан на старом коде).
 import * as api from "@rasrochka/api-client";
 import { blockIds, WEB_SCREENS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
@@ -108,23 +108,29 @@ describe("«Сегодня» кабинета: блоки по реестру о
     expect(Object.keys(TODAY_BLOCKS).sort()).toEqual(blockIds(WEB_SCREENS.today.blocks).sort());
   });
 
-  it("порядок на экране: плитки дня, «Проверьте», «Клиент не подтвердил», очередь, «Ждём сегодня», прогноз, касса", async () => {
+  it("порядок на экране — как в реестре (плитки дня, «Проверьте», «Клиент не подтвердил», очередь, «Ждём сегодня», прогноз, касса)", async () => {
     vi.mocked(api.getToday).mockReturnValue(sdkOk(today));
     renderApp("/today");
     const forecast = await screen.findByLabelText(new RegExp(`^${T.forecast.title}: `));
-    // Тот же порядок, что был до списка блоков в реестре (снято до переделки).
-    const nodes = [
-      screen.getByRole("region", { name: t.visual.today.title }),
-      screen.getByLabelText(T.web.received),
-      screen.getByLabelText(new RegExp(`^${t.visual.today.overdueTitle}: `)),
-      screen.getByLabelText(T.web.board.waitWho(T.web.board.clients(2))),
-      screen.getByRole("region", { name: new RegExp(T.checks.title) }),
-      screen.getByRole("region", { name: new RegExp(T.disputes) }),
-      screen.getByRole("region", { name: new RegExp(T.queue.title) }),
-      screen.getByRole("region", { name: new RegExp(`^${T.dueToday}`) }),
-      forecast,
-      screen.getByLabelText(new RegExp(`^${T.toCash}: `)),
-    ];
+    // Порядок — из реестра; до переделки (без реестра) он был тем же — тест
+    // прогнан на старом коде. Переставили блок в реестре — тест следует за ним.
+    const byBlock: Record<string, () => Element> = {
+      glance: () => screen.getByRole("region", { name: t.visual.today.title }),
+      received: () => screen.getByLabelText(T.web.received),
+      debt: () => screen.getByLabelText(new RegExp(`^${t.visual.today.overdueTitle}: `)),
+      wait: () => screen.getByLabelText(T.web.board.waitWho(T.web.board.clients(2))),
+      checks: () => screen.getByRole("region", { name: new RegExp(T.checks.title) }),
+      disputes: () => screen.getByRole("region", { name: new RegExp(T.disputes) }),
+      queue: () => screen.getByRole("region", { name: new RegExp(T.queue.title) }),
+      "due-today": () => screen.getByRole("region", { name: new RegExp(`^${T.dueToday}`) }),
+      forecast: () => forecast,
+      cash: () => screen.getByLabelText(new RegExp(`^${T.toCash}: `)),
+    };
+    const nodes = blockIds(WEB_SCREENS.today.blocks).flatMap((id) => {
+      const find = byBlock[id];
+      return find ? [find()] : [];
+    });
+    expect(nodes).toHaveLength(10);
     expect(inOrder(nodes)).toBe(true);
   });
 });

@@ -809,7 +809,7 @@ describe("«Главная»: блоки по реестру окон (D-115, ф
     expect(Object.keys(HOME_BLOCKS).sort()).toEqual(blockIds(CLIENT_SCREENS.home.blocks).sort());
   });
 
-  it("порядок на экране: главный платёж, просрочка по магазинам, договор на подтверждение, платежи", async () => {
+  it("порядок на экране — как в реестре (главный платёж, просрочка по магазинам, договор, платежи)", async () => {
     const { default: Home } = await import("../app/(tabs)/index");
     const late = (id: string, store: string) => ({
       ...row,
@@ -832,14 +832,21 @@ describe("«Главная»: блоки по реестру окон (D-115, ф
     const r = renderScreen(<Home />);
     await screen.findByText(t.buyer.home.dueNow);
     const text = r.container.textContent ?? "";
-    // Тот же порядок, что был до списка блоков в реестре (снято до переделки).
-    const at = [
-      t.buyer.home.dueNow,
-      t.buyer.overdue.inStore("Электроника Назрань"),
-      t.buyer.overdue.inStore("Мебель Магас"),
-      t.buyer.confirm.awaitingTitle,
-      t.buyer.feed.title,
-    ].map((marker) => text.indexOf(marker));
+    // Порядок — из реестра; до переделки (без реестра) он был тем же — тест
+    // прогнан на старом коде. Переставили блок в реестре — тест следует за ним.
+    const markers: Record<string, string[]> = {
+      hero: [t.buyer.home.dueNow],
+      "overdue-stores": [
+        t.buyer.overdue.inStore("Электроника Назрань"),
+        t.buyer.overdue.inStore("Мебель Магас"),
+      ],
+      awaiting: [t.buyer.confirm.awaitingTitle],
+      payments: [t.buyer.feed.title],
+    };
+    const at = blockIds(CLIENT_SCREENS.home.blocks)
+      .flatMap((id) => markers[id] ?? [])
+      .map((marker) => text.indexOf(marker));
+    expect(at).toHaveLength(5);
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
   });
