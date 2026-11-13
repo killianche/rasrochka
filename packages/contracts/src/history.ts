@@ -5,7 +5,6 @@ import { HISTORY_METHODS, HISTORY_STATUSES } from "@rasrochka/rules";
 import { z } from "zod";
 import { contractConfirmStartSchema } from "./contracts";
 import { ratingTierSchema } from "./rating";
-import { historyReviewsSchema } from "./reviews";
 
 export const historyStateSchema = z.object({
   /** none — запросов не было; expired — не ответил в срок или согласие кончилось. */
@@ -60,12 +59,6 @@ export const historySummarySchema = z.object({
   seriousLate: z.boolean(),
   /** Уровень рейтинга (E2.2, D-117) — без баллов и причин. */
   ratingTier: ratingTierSchema,
-  /** Отзывы магазинов (E2.3, D-118): оценка и метки — без текста и названий магазинов. */
-  reviews: historyReviewsSchema,
-  /** «Злостная просрочка», видимая другим (7 дней, без открытого спора), — по договорам с долгом. */
-  malicious: z.int().min(0),
-  /** «Злостная» по оплаченному договору — «Долг погашен» тем же размером (D-047). */
-  maliciousRepaid: z.int().min(0),
   /** «Запросил: магазин, сотрудник, время» (D-047). */
   watermark: z.object({ store: z.string(), staff: z.string(), at: z.iso.datetime() }),
   viewUntil: z.iso.datetime(),

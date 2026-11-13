@@ -22,6 +22,5 @@ export * from "./products";
 export * from "./rating";
 export * from "./reports";
 export * from "./requests";
-export * from "./reviews";
 export * from "./staff";
 export * from "./tariffs";

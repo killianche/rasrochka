@@ -30,7 +30,6 @@ import { rating } from "./rating";
 import { reminders } from "./reminders";
 import { reports } from "./reports";
 import { requests } from "./requests";
-import { reviews } from "./reviews";
 import { screens } from "./screens";
 import { sections } from "./sections";
 import { shell } from "./shell";
@@ -73,7 +72,6 @@ export const ru = {
   delinquency,
   history,
   rating,
-  reviews,
   reminders,
   requests,
   reports,

@@ -19,7 +19,6 @@ export * from "./permissions";
 export * from "./rating";
 export * from "./reminders";
 export * from "./requests";
-export * from "./reviews";
 export * from "./roles";
 export * from "./screens";
 export * from "./sql";

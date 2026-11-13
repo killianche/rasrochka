@@ -18,7 +18,6 @@ export const extraIds = {
   rejection: "c0000000-0000-4000-8000-00000000000a",
   request: "d0000000-0000-4000-8000-00000000000a",
   lookup: "e0000000-0000-4000-8000-00000000000a",
-  delinquencyDispute: "f0000000-0000-4000-8000-00000000000a",
 } as const;
 
 export async function seedEveryTable(admin: pg.Pool): Promise<void> {
@@ -74,7 +73,7 @@ export async function seedEveryTable(admin: pg.Pool): Promise<void> {
      insert into hardship_requests (contract_id, person_id) values ('${contractA}', '${clientPerson}');
      select set_config('app.hardship_fn', '', false);
      insert into charity_ledger (org_id, kind, amount) values ('${orgA}', 'received', 50000);
-     insert into delinquency_disputes (id, contract_id, opened_by_user_id, reason) values ('${extraIds.delinquencyDispute}', '${contractA}', '${clientUser}', 'Синтетика');
+     insert into delinquency_disputes (contract_id, opened_by_user_id, reason) values ('${contractA}', '${clientUser}', 'Синтетика');
      insert into person_scores (person_id, tier, formula_version) values ('${clientPerson}', 'new', 3);
      insert into person_score_history (person_id, tier, formula_version, cause) values ('${clientPerson}', 'new', 3, 'seed');
      insert into reviews (id, contract_id, direction, org_id, person_id, author_user_id, stars)

@@ -86,8 +86,6 @@ const foreign: Record<Foreign, string> = {
   inviteA: extraIds.invite,
   requestA: extraIds.request,
   lookupA: extraIds.lookup,
-  reviewA: extraIds.review,
-  disputeA: extraIds.delinquencyDispute,
 };
 
 /** Свои объекты магазина B: путь — свой, чужое — в теле или во втором параметре. */

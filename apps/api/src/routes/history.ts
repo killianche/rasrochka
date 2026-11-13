@@ -78,20 +78,6 @@ type Json = Record<string, unknown>;
 const iso = (v: unknown) =>
   v === null || v === undefined ? null : new Date(String(v)).toISOString();
 
-/** Отзывы в сводке (E2.3): число, средняя, метки, «долг погашен». */
-function historyReviewsOf(r: Json | undefined) {
-  const v = r ?? {};
-  return {
-    count: Number(v.count ?? 0),
-    average: v.average === null || v.average === undefined ? null : Number(v.average),
-    tags: ((v.tags as Json[] | undefined) ?? []).map((x) => ({
-      tag: String(x.tag),
-      n: Number(x.n),
-    })),
-    debtPaid: Number(v.debtPaid ?? 0),
-  };
-}
-
 function stateOf(s: Json) {
   return {
     status: String(s.status) as z.infer<typeof historyStateSchema>["status"],
@@ -258,9 +244,6 @@ export const historyRoutes: FastifyPluginAsyncZod<{
               overdueNow: Boolean(r.overdueNow),
               seriousLate: Boolean(r.seriousLate),
               ratingTier: String(r.ratingTier) as RatingTierId,
-              reviews: historyReviewsOf(r.reviews as Json | undefined),
-              malicious: Number(r.malicious ?? 0),
-              maliciousRepaid: Number(r.maliciousRepaid ?? 0),
               watermark: {
                 store: String(w.store ?? ""),
                 staff: String(w.staff ?? ""),
