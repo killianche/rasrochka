@@ -32,12 +32,16 @@ import {
   archiveProduct,
   type BulkProductsData,
   bulkProducts,
+  type CheckClientImportData,
+  type CheckClientImportResponse,
   type CheckPayoffCertificateResponse,
   type CreateClientData,
   type CreateContractDraftData,
   cancelContract,
+  checkClientImport,
   checkPayoffCertificate,
   clearClientStop,
+  clientImportTemplate,
   configureApiClient,
   createClient,
   createContractDraft,
@@ -102,6 +106,7 @@ import {
   inviteStaff,
   issuePayoffCertificate,
   type ListClientDocumentsResponse,
+  type ListClientImportsResponse,
   type ListClientsData,
   type ListClientsResponse,
   type ListContractPaymentsResponse,
@@ -115,6 +120,8 @@ import {
   type LookupPersonResponse,
   linkClient,
   listClientDocuments,
+  listClientImports,
+  listClientImportsQueryKey,
   listClients,
   listContractPayments,
   listContracts,
@@ -161,6 +168,7 @@ import {
   reversePayment,
   revokePhotoLink,
   revokeStaffInvite,
+  runClientImport,
   type SetClientStopData,
   type SetStaffRoleData,
   type StartContractConfirmResponse,
@@ -877,6 +885,51 @@ export const downloadExport = () =>
   unwrap(exportProducts({ throwOnError: false })).then(saveDownload);
 export const downloadImportErrors = (id: string) =>
   unwrap(importErrorsFile({ path: { id }, throwOnError: false })).then(saveDownload);
+
+// ------------------------------------------------------------------ перенос из тетради (E2.5)
+
+/** Файл переноса клиентов — до 5 МБ (CLIENT_IMPORT_FILE_MAX_BYTES в contracts). */
+export const CLIENT_IMPORT_FILE_MAX_BYTES = 5 * 1024 * 1024;
+export type ClientImportReport = CheckClientImportResponse;
+export type ClientImportField = NonNullable<ClientImportReport["columns"][number]["field"]>;
+export type ClientImportColumns = NonNullable<CheckClientImportData["body"]["columns"]>;
+export type ClientImportHistory = ListClientImportsResponse["items"];
+
+/** Проверка файла — ничего не пишет; колонки — если человек их поправил. */
+export async function checkClientFile(
+  fileName: string,
+  contentBase64: string,
+  columns?: ClientImportColumns,
+): Promise<ClientImportReport> {
+  return unwrap(
+    checkClientImport({
+      body: { fileName, contentBase64, ...(columns ? { columns } : {}) },
+      throwOnError: false,
+    }),
+  );
+}
+
+/** Загрузка: тот же файл ещё раз (сервер его не хранит — в нём паспорта). */
+export function runClientFile(
+  fileName: string,
+  contentBase64: string,
+  columns: ClientImportColumns,
+): Promise<ClientImportReport> {
+  return unwrap(
+    runClientImport({ body: { fileName, contentBase64, columns }, throwOnError: false }),
+  );
+}
+
+export const downloadClientTemplate = () =>
+  unwrap(clientImportTemplate({ throwOnError: false })).then(saveDownload);
+
+export function clientImportsQueryOptions() {
+  return queryOptions({
+    queryKey: listClientImportsQueryKey(),
+    queryFn: ({ signal }) =>
+      unwrap(listClientImports({ signal, throwOnError: false })).then((r) => r.items),
+  });
+}
 
 /** Товары по артикулам (фото архивом или папкой). */
 export function findProductsBySku(

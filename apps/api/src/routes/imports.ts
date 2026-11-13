@@ -319,7 +319,9 @@ export const importRoutes: FastifyPluginAsyncZod<{
   };
 
   const loadSheet = async (tx: DbTx, row: ImportRow): Promise<Sheet> => {
-    const [file] = await tx.select().from(files).where(eq(files.id, row.fileId));
+    // У загрузки товаров файл есть всегда (imports_file_needed, 0065).
+    const [file] =
+      row.fileId === null ? [] : await tx.select().from(files).where(eq(files.id, row.fileId));
     const bytes = file ? await storage.get(file.key) : null;
     if (bytes === null) throw new ApiError(404, "import.file_missing", t.api.imports.fileMissing);
     return readOrFail(bytes);

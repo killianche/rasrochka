@@ -88,6 +88,7 @@ export const reportRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
             select to_char(m.m, 'YYYY-MM') as month,
                    (select coalesce(sum(p.amount), 0) from public.payments p
                      where p.org_id = public.app_org() and p.status = 'confirmed'
+                       and p.source <> 'import'
                        and p.paid_on >= m.m and p.paid_on < m.n) as collected,
                    (select coalesce(sum(s.amount), 0) from sched s
                      where s.due_date >= m.m and s.due_date < m.n) as scheduled,

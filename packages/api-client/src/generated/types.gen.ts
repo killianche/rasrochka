@@ -6442,6 +6442,399 @@ export type RevealClientPassportResponses = {
 
 export type RevealClientPassportResponse = RevealClientPassportResponses[keyof RevealClientPassportResponses];
 
+export type ClientImportTemplateData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/client-imports/template';
+};
+
+export type ClientImportTemplateErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ClientImportTemplateError = ClientImportTemplateErrors[keyof ClientImportTemplateErrors];
+
+export type ClientImportTemplateResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        fileName: string;
+        contentBase64: string;
+    };
+};
+
+export type ClientImportTemplateResponse = ClientImportTemplateResponses[keyof ClientImportTemplateResponses];
+
+export type CheckClientImportData = {
+    body: {
+        fileName: string;
+        contentBase64: string;
+        columns?: Array<{
+            index: number;
+            field: 'fullName' | 'lastName' | 'firstName' | 'middleName' | 'phone' | 'passport' | 'birthDate' | 'product' | 'cashPrice' | 'totalPrice' | 'down' | 'termMonths' | 'monthly' | 'startDate' | 'firstDue' | 'paid' | 'remaining' | 'lastPaidOn' | 'number' | null;
+        }>;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/org/client-imports/check';
+};
+
+export type CheckClientImportErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type CheckClientImportError = CheckClientImportErrors[keyof CheckClientImportErrors];
+
+export type CheckClientImportResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        importId: string | null;
+        fileName: string;
+        needsMapping: boolean;
+        headerRow: number;
+        columns: Array<{
+            index: number;
+            header: string;
+            field: 'fullName' | 'lastName' | 'firstName' | 'middleName' | 'phone' | 'passport' | 'birthDate' | 'product' | 'cashPrice' | 'totalPrice' | 'down' | 'termMonths' | 'monthly' | 'startDate' | 'firstDue' | 'paid' | 'remaining' | 'lastPaidOn' | 'number' | null;
+            samples: Array<string>;
+        }>;
+        stats: {
+            total: number;
+            ready: number;
+            errors: number;
+            existing: number;
+            warnings: number;
+            contracts: number;
+        };
+        rows: Array<{
+            row: number;
+            status: 'ready' | 'error' | 'existing' | 'done';
+            issues: Array<{
+                field: 'fullName' | 'lastName' | 'firstName' | 'middleName' | 'phone' | 'passport' | 'birthDate' | 'product' | 'cashPrice' | 'totalPrice' | 'down' | 'termMonths' | 'monthly' | 'startDate' | 'firstDue' | 'paid' | 'remaining' | 'lastPaidOn' | 'number' | null;
+                code: string;
+                level: 'error' | 'warning';
+                text: string;
+            }>;
+            cells: Array<string>;
+        }>;
+        result: {
+            clientsCreated: number;
+            clientsLinked: number;
+            clientsExisting: number;
+            contractsCreated: number;
+            contractsExisting: number;
+            errors: number;
+        } | null;
+    };
+};
+
+export type CheckClientImportResponse = CheckClientImportResponses[keyof CheckClientImportResponses];
+
+export type ListClientImportsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/client-imports';
+};
+
+export type ListClientImportsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ListClientImportsError = ListClientImportsErrors[keyof ListClientImportsErrors];
+
+export type ListClientImportsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: string;
+            fileName: string;
+            status: 'importing' | 'done' | 'failed';
+            createdAt: string;
+            finishedAt: string | null;
+            result: {
+                clientsCreated: number;
+                clientsLinked: number;
+                clientsExisting: number;
+                contractsCreated: number;
+                contractsExisting: number;
+                errors: number;
+            } | null;
+        }>;
+    };
+};
+
+export type ListClientImportsResponse = ListClientImportsResponses[keyof ListClientImportsResponses];
+
+export type RunClientImportData = {
+    body: {
+        fileName: string;
+        contentBase64: string;
+        columns: Array<{
+            index: number;
+            field: 'fullName' | 'lastName' | 'firstName' | 'middleName' | 'phone' | 'passport' | 'birthDate' | 'product' | 'cashPrice' | 'totalPrice' | 'down' | 'termMonths' | 'monthly' | 'startDate' | 'firstDue' | 'paid' | 'remaining' | 'lastPaidOn' | 'number' | null;
+        }>;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/org/client-imports';
+};
+
+export type RunClientImportErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type RunClientImportError = RunClientImportErrors[keyof RunClientImportErrors];
+
+export type RunClientImportResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        importId: string | null;
+        fileName: string;
+        needsMapping: boolean;
+        headerRow: number;
+        columns: Array<{
+            index: number;
+            header: string;
+            field: 'fullName' | 'lastName' | 'firstName' | 'middleName' | 'phone' | 'passport' | 'birthDate' | 'product' | 'cashPrice' | 'totalPrice' | 'down' | 'termMonths' | 'monthly' | 'startDate' | 'firstDue' | 'paid' | 'remaining' | 'lastPaidOn' | 'number' | null;
+            samples: Array<string>;
+        }>;
+        stats: {
+            total: number;
+            ready: number;
+            errors: number;
+            existing: number;
+            warnings: number;
+            contracts: number;
+        };
+        rows: Array<{
+            row: number;
+            status: 'ready' | 'error' | 'existing' | 'done';
+            issues: Array<{
+                field: 'fullName' | 'lastName' | 'firstName' | 'middleName' | 'phone' | 'passport' | 'birthDate' | 'product' | 'cashPrice' | 'totalPrice' | 'down' | 'termMonths' | 'monthly' | 'startDate' | 'firstDue' | 'paid' | 'remaining' | 'lastPaidOn' | 'number' | null;
+                code: string;
+                level: 'error' | 'warning';
+                text: string;
+            }>;
+            cells: Array<string>;
+        }>;
+        result: {
+            clientsCreated: number;
+            clientsLinked: number;
+            clientsExisting: number;
+            contractsCreated: number;
+            contractsExisting: number;
+            errors: number;
+        } | null;
+    };
+};
+
+export type RunClientImportResponse = RunClientImportResponses[keyof RunClientImportResponses];
+
 export type ListClientDocumentsData = {
     body?: never;
     path: {
@@ -8020,6 +8413,7 @@ export type ListContractsResponses = {
                 count: number;
             } | null;
             lastPaidOn: string | null;
+            imported: boolean;
         }>;
         total: number;
         pageSize: number;
@@ -8219,6 +8613,7 @@ export type CreateContractDraftResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        imported: boolean;
         clientDispute: {
             at: string;
             reason: string;
@@ -8473,6 +8868,7 @@ export type GetContractResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        imported: boolean;
         clientDispute: {
             at: string;
             reason: string;
@@ -8748,6 +9144,7 @@ export type UpdateContractDraftResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        imported: boolean;
         clientDispute: {
             at: string;
             reason: string;
@@ -9003,6 +9400,7 @@ export type RemoveContractGuarantorResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        imported: boolean;
         clientDispute: {
             at: string;
             reason: string;
@@ -9260,6 +9658,7 @@ export type SetContractGuarantorResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        imported: boolean;
         clientDispute: {
             at: string;
             reason: string;
@@ -9514,6 +9913,7 @@ export type MarkContractGoodsInspectedResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        imported: boolean;
         clientDispute: {
             at: string;
             reason: string;
@@ -9768,6 +10168,7 @@ export type StartContractSigningResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        imported: boolean;
         clientDispute: {
             at: string;
             reason: string;
@@ -10164,6 +10565,7 @@ export type VerifyContractConfirmResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        imported: boolean;
         clientDispute: {
             at: string;
             reason: string;
@@ -10427,6 +10829,7 @@ export type SignContractOnPaperResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        imported: boolean;
         clientDispute: {
             at: string;
             reason: string;
@@ -10683,6 +11086,7 @@ export type ActivateContractResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        imported: boolean;
         clientDispute: {
             at: string;
             reason: string;
@@ -10939,6 +11343,7 @@ export type CancelContractResponses = {
         goodsInspectedAt: string | null;
         confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
         confirmedByClient: boolean;
+        imported: boolean;
         clientDispute: {
             at: string;
             reason: string;
@@ -12164,6 +12569,7 @@ export type GetTodayResponses = {
                 count: number;
             } | null;
             lastPaidOn: string | null;
+            imported: boolean;
         }>;
         dueToday: Array<{
             contractId: string;
@@ -12202,6 +12608,7 @@ export type GetTodayResponses = {
                 count: number;
             } | null;
             lastPaidOn: string | null;
+            imported: boolean;
         }>;
         total: {
             amountKop: number;
@@ -13061,6 +13468,7 @@ export type EarlyPayoffContractResponses = {
             goodsInspectedAt: string | null;
             confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
             confirmedByClient: boolean;
+            imported: boolean;
             clientDispute: {
                 at: string;
                 reason: string;
@@ -13305,6 +13713,7 @@ export type ForgiveContractDebtResponses = {
             goodsInspectedAt: string | null;
             confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
             confirmedByClient: boolean;
+            imported: boolean;
             clientDispute: {
                 at: string;
                 reason: string;
@@ -13554,6 +13963,7 @@ export type ReturnContractGoodsResponses = {
             goodsInspectedAt: string | null;
             confirmationMethod: 'otp' | 'in_app' | 'paper' | null;
             confirmedByClient: boolean;
+            imported: boolean;
             clientDispute: {
                 at: string;
                 reason: string;

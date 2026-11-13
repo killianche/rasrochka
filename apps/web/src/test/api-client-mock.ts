@@ -72,6 +72,14 @@ export const getImportQueryKey = (options: { path: { id: string } }) => [
   { _id: "getImport", baseUrl: "http://localhost", path: options.path },
 ];
 export const listImportsQueryKey = () => [{ _id: "listImports", baseUrl: "http://localhost" }];
+// Перенос из тетради (E2.5).
+export const checkClientImport = vi.fn();
+export const runClientImport = vi.fn();
+export const clientImportTemplate = vi.fn();
+export const listClientImports = vi.fn();
+export const listClientImportsQueryKey = () => [
+  { _id: "listClientImports", baseUrl: "http://localhost" },
+];
 export const createPhotoLink = vi.fn();
 export const revokePhotoLink = vi.fn();
 export const photoLinkInfo = vi.fn();

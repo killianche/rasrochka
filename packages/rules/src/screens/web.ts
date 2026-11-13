@@ -63,7 +63,7 @@ export const WEB_SCREENS = defineScreens({
     title: "sections.clients.title",
     menu: { area: "cabinet", order: 4, inside: "contracts" },
     action: "clients.view",
-    links: ["client", "client-new", "contracts"],
+    links: ["client", "client-new", "client-import", "contracts"],
   },
   cash: {
     path: "/cash",
@@ -192,6 +192,14 @@ export const WEB_SCREENS = defineScreens({
     title: "screens.web.product",
     parent: "products",
     links: ["products", "calculator", "tariffs"],
+  },
+  // Импорт клиентов и рассрочек из Excel (E2.5, D-121): только владелец.
+  "client-import": {
+    path: "/clients/import",
+    title: "screens.web.clientImport",
+    parent: "clients",
+    action: "clients.import",
+    links: ["clients", "contracts"],
   },
   "client-new": {
     path: "/clients/new",

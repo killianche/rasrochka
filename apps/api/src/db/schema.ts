@@ -388,11 +388,12 @@ export const photoLinks = pgTable("photo_links", {
 
 // ---------------------------------------------------------------- загрузка из файла
 
-/** Загрузка файла (товары; позже — договоры). Строки — import_rows. */
+/** Загрузка файла: товары (строки — import_rows) и перенос клиентов из тетради (0065). */
 export const imports = pgTable("imports", {
   id: uuid("id").primaryKey().defaultRandom(),
   orgId: uuid("org_id").notNull(),
-  fileId: uuid("file_id").notNull(),
+  /** Без файла — перенос клиентов (kind = 'contracts', 0065): в файле паспорта. */
+  fileId: uuid("file_id"),
   status: text("status", {
     enum: ["uploaded", "mapped", "validating", "ready", "importing", "done", "failed"],
   })
@@ -528,6 +529,9 @@ export const contracts = pgTable(
     notes: text("notes"),
     createdAt: createdAt(),
     updatedAt: tstz("updated_at").notNull().defaultNow(),
+    // Перенос из тетради (0065, D-121): загрузка и ключ строки (уникален в магазине).
+    importId: uuid("import_id"),
+    importRef: text("import_ref"),
   },
   (t) => [unique("contracts_org_id_number_key").on(t.orgId, t.number)],
 ).enableRLS();

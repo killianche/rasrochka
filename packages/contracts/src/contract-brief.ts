@@ -15,4 +15,6 @@ export const contractBriefFields = {
   goods: contractGoodsSchema,
   /** День последнего платежа без первого взноса; не платил — null. */
   lastPaidOn: z.iso.date().nullable(),
+  /** Перенесена из тетради (E2.5, D-121): не подтверждена клиентом — метка «Из тетради». */
+  imported: z.boolean(),
 };

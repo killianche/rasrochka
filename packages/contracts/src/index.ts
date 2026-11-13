@@ -5,6 +5,7 @@ export * from "./admin";
 export * from "./auth";
 export * from "./catalog";
 export * from "./client";
+export * from "./client-imports";
 export * from "./client-mark";
 export * from "./clients";
 export * from "./contract-brief";

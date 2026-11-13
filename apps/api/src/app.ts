@@ -43,6 +43,7 @@ import { authRoutes } from "./routes/auth";
 import { buyerRoutes } from "./routes/buyer";
 import { catalogRoutes } from "./routes/catalog";
 import { clientDocumentRoutes } from "./routes/client-documents";
+import { clientImportRoutes } from "./routes/client-imports";
 import { clientRoutes } from "./routes/clients";
 import { contractRoutes } from "./routes/contracts";
 import { delinquencyRoutes } from "./routes/delinquency";
@@ -191,6 +192,7 @@ export function buildApp({
       await v1.register(orgRoutes, { authenticate: requireAuth });
       await v1.register(personRoutes, { authenticate: requireAuth });
       await v1.register(clientRoutes, { authenticate: requireAuth, vault });
+      await v1.register(clientImportRoutes, { authenticate: requireAuth, vault });
       await v1.register(clientDocumentRoutes, {
         authenticate: requireAuth,
         storage: files,

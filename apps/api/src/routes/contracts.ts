@@ -241,6 +241,7 @@ function toCard(j: Json): ContractCard {
     goodsInspectedAt: isoOrNull(c.goods_inspected_at),
     confirmationMethod: (c.confirmation_method as ContractCard["confirmationMethod"]) ?? null,
     confirmedByClient: Boolean(c.confirmed_by_client),
+    imported: c.source === "import",
     clientDispute: c.client_disputed_at
       ? {
           at: iso(c.client_disputed_at),

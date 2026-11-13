@@ -40,6 +40,10 @@ const CATALOG = "packages/texts/src";
 const ALLOW = {
   "apps/api/src/catalog-import/columns.ts":
     "словарь заголовков колонок Excel для распознавания файла — вход, а не вывод",
+  "apps/api/src/client-import/columns.ts":
+    "словарь заголовков колонок тетради (перенос клиентов, E2.5) — вход, а не вывод",
+  "apps/api/src/client-import/sample.ts":
+    "выдуманная тетрадь магазина для демо (E2.5) — данные сида, не текст интерфейса",
   "packages/rules/src/words.ts": "сам список запрещённых слов",
   "packages/rules/src/contracts.ts":
     "регулярные выражения запрещённых товаров (HAL-06) и буква номера договора — правило, а не текст",

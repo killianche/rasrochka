@@ -14,6 +14,7 @@ import { businessToday, contractNumber, daysBetween, defaultFirstDue } from "@ra
 import pg from "pg";
 import sharp from "sharp";
 import * as XLSX from "xlsx";
+import { sampleBook } from "../src/client-import/sample";
 import { parseDataKey, SecretBox } from "../src/crypto/secret-box";
 import { DEMO_BUYERS, DEMO_PEOPLE, DEMO_STORES, type DemoPerson } from "../src/demo/people";
 import { enrollAdmin } from "./admin-totp";
@@ -2083,6 +2084,31 @@ async function seedBuyerRequests() {
 // ---------------------------------------------------------------- запуск
 
 const db = new pg.Client({ connectionString: ADMIN_URL });
+/**
+ * Перенос из тетради (E2.5, D-121): «Мебель Магас» уже загрузила свою тетрадь —
+ * в «Рассрочках» метки «Из тетради», в «Прошлых загрузках» — итог; тот же файл
+ * лежит в deploy/demo/samples/import-sample.xlsx, его можно загрузить ещё раз
+ * (ничего не задвоится).
+ */
+async function seedClientImport(token: string) {
+  const file = {
+    fileName: "Тетрадь Мебель Магас.xlsx",
+    contentBase64: sampleBook(businessToday()).toString("base64"),
+  };
+  const check = await call<{
+    needsMapping: boolean;
+    columns: Array<{ index: number; field: string | null }>;
+  }>("POST", "/org/client-imports/check", file, token);
+  if (check.needsMapping) throw new Error("перенос: колонки не узнаны");
+  const done = await call<{ result: Record<string, number> }>(
+    "POST",
+    "/org/client-imports",
+    { ...file, columns: check.columns.map((c) => ({ index: c.index, field: c.field })) },
+    token,
+  );
+  console.log(`== перенос из тетради (Мебель Магас): ${JSON.stringify(done.result)}`);
+}
+
 await db.connect();
 try {
   const electroStore = await seedStore(
@@ -2236,6 +2262,7 @@ try {
   await seedHistory(electroStore.token, furnitureStore.token, bigStore.token, big, adminToken, db);
   await seedHistoryConsent(electroStore.token);
   await seedGuarantors(electroStore.token);
+  await seedClientImport(furnitureStore.token);
   // Приглашение, которое ждёт ответа (E1.8): /demo/invited → «Вас пригласили» → «Принять».
   await call(
     "POST",

@@ -93,6 +93,23 @@ export const PRODUCTS = {
   importUndoHours: 24,
 } as const;
 
+/**
+ * Импорт клиентов и рассрочек из Excel (E2.5, D-121): файл, строк, новых людей за московские сутки (свой лимит — переезд базы
+ * магазина разом; ручное заведение — CLIENTS.createPerOrgDay), зависшая загрузка.
+ */
+export const CLIENT_IMPORT = {
+  fileMaxMb: 5,
+  rowsMax: 1_000,
+  clientsPerOrgDay: { active: 1_000, pending: 20 },
+  staleMinutes: 15,
+  /** Льготных дней у перенесённой рассрочки, если у магазина нет условий рассрочки. */
+  graceDaysDefault: 3,
+  /** Строк с ошибками в ответе (остальные — числом). */
+  errorRowsMax: 1_000,
+  /** Последних загрузок в списке. */
+  listMax: 10,
+} as const;
+
 /** Клиенты магазина (E1.3, D-074). */
 export const CLIENTS = {
   /** Новых людей за московские сутки на магазин: работает / на проверке. */

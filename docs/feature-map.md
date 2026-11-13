@@ -356,6 +356,30 @@
 - **Тексты:** `t.rating`, причины — `t.core.rating`.
 - **Демо:** `seedRatings` в `apps/api/scripts/demo-seed.ts`.
 
+## Перенос из тетради (E2.5, D-121)
+
+- **API:** `apps/api/src/routes/client-imports.ts` — `/v1/org/client-imports`
+  (`/template`, `/check`, загрузка, список); разбор ячеек — `client-import/values.ts`,
+  колонки — `columns.ts`, план строк (график и разнесение — ядро, дубли, ключ
+  повтора) — `plan.ts`, образец — `template.ts`, пример тетради — `sample.ts`;
+  файл читает `catalog-import/sheet.ts` (как у товаров).
+- **База:** 0065 — `imports` без файла (`kind = 'contracts'`), `contracts.import_id/
+  import_ref` (уникален в магазине), `import_begin/finish`, `import_known`,
+  `import_client` (→ `link_client` для паспорта с платформы; вопрос D-119 —
+  триггер `org_clients`), `import_contract`. Касса, выгрузка кассы и «собрано»
+  отчётов без `payments.source = 'import'` (`routes/payments.ts`, `reports.ts`).
+- **Веб:** `/clients/import` — `features/clients/import-page.tsx` (кнопка
+  «Загрузить из Excel» в «Клиентах»), CSV ошибок — `import-csv.ts`; метка «Из
+  тетради» — `storeContractRow().tag` (`packages/views`), строка рассрочки
+  `features/contracts/contract-row.tsx`, плашка в карточке договора.
+- **Правила и тексты:** `CLIENT_IMPORT`, право `clients.import` (владелец),
+  окно `client-import`; `t.clientImport`.
+- **Демо:** `seedClientImport` в `apps/api/scripts/demo-seed.ts` («Мебель Магас»);
+  файл `deploy/demo/samples/import-sample.xlsx` (`scripts/client-import-sample.ts`).
+- **Тесты:** `apps/api/src/client-import/client-import.test.ts` (property),
+  `apps/api/test/client-imports.test.ts`, `apps/web/src/features/clients/import-flow.test.tsx`,
+  `import-csv.test.ts`, `packages/views/src/contract-row.test.ts`.
+
 ## Клиенты магазина (E1.3, D-074)
 
 - **API:** `apps/api/src/routes/clients.ts` — `/v1/org/clients` (список, создание),

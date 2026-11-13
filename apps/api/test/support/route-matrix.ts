@@ -562,4 +562,16 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "POST /v1/org/imports/{id}/apply": { guard: "org", params: { id: "importA" }, body: {} },
   "POST /v1/org/imports/{id}/undo": { guard: "org", params: { id: "importA" } },
   "GET /v1/org/imports/{id}/errors": { guard: "org", params: { id: "importA" } },
+
+  // ------------------------------------------------------------ магазин: перенос из тетради (E2.5)
+  "GET /v1/org/client-imports": { guard: "org" },
+  "GET /v1/org/client-imports/template": { guard: "org" },
+  "POST /v1/org/client-imports/check": {
+    guard: "org",
+    body: { fileName: "x.csv", contentBase64: "" },
+  },
+  "POST /v1/org/client-imports": {
+    guard: "org",
+    body: { fileName: "x.csv", contentBase64: "", columns: [] },
+  },
 };

@@ -178,6 +178,8 @@ export const contractCardSchema = z.object({
   goodsInspectedAt: isoDateTime.nullable(),
   confirmationMethod: z.enum(["otp", "in_app", "paper"]).nullable(),
   confirmedByClient: z.boolean(),
+  /** Перенесена из тетради (E2.5, D-121): клиент не подтверждал — в историю и рейтинг не идёт. */
+  imported: z.boolean(),
   /** Покупатель в приложении сказал «Это не я» (D-081): когда, почему, его слова. */
   clientDispute: z
     .object({ at: z.iso.datetime(), reason: z.string(), comment: z.string().nullable() })

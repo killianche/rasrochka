@@ -273,7 +273,7 @@ footer{color:#566270;font-size:13px;margin:32px 0}
 <h4>Рассрочки </h4>
 <p class="path">/contracts</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-clients">Клиенты</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a><a class="chip" href="#web-clients">Клиенты</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-operation">Изменение договора</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a><a class="chip" href="#web-clients">Клиенты</a><a class="chip" href="#web-client-import">Перенос из тетради</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-operation">Изменение договора</a></p>
 
 </section><div class="children"><section class="card" id="web-contract-new">
 <h4>Новый договор </h4>
@@ -297,10 +297,16 @@ footer{color:#566270;font-size:13px;margin:32px 0}
 <section class="card" id="web-clients">
 <h4>Клиенты </h4>
 <p class="path">/clients</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-contracts">Рассрочки</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-contracts">Рассрочки</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-client">Карточка клиента</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-client-import">Перенос из тетради</a><a class="chip" href="#web-contracts">Рассрочки</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-contracts">Рассрочки</a><a class="chip" href="#web-client-import">Перенос из тетради</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-client">Карточка клиента</a></p>
 
-</section><div class="children"><section class="card" id="web-client-new">
+</section><div class="children"><section class="card" id="web-client-import">
+<h4>Перенос из тетради </h4>
+<p class="path">/clients/import</p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-clients">Клиенты</a><a class="chip" href="#web-contracts">Рассрочки</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-clients">Клиенты</a></p>
+
+</section><section class="card" id="web-client-new">
 <h4>Новый клиент </h4>
 <p class="path">/clients/new</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-clients">Клиенты</a><a class="chip" href="#web-contract-new">Новый договор</a></p>

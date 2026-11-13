@@ -192,7 +192,8 @@ flowchart LR
   - **Новый договор** `/contracts/new` — куда ведёт: Карточка договора, Карточка клиента, Новый клиент
   - **Карточка договора** `/contracts/$contractId` — куда ведёт: Рассрочки, Карточка клиента, Изменение договора, Новый договор
     - **Изменение договора** `/contracts/$contractId/change/$screen` — куда ведёт: Карточка договора, Рассрочки, Карточка клиента, Новый договор
-- **Клиенты** `/clients` — куда ведёт: Карточка клиента, Новый клиент, Рассрочки
+- **Клиенты** `/clients` — куда ведёт: Карточка клиента, Новый клиент, Перенос из тетради, Рассрочки
+  - **Перенос из тетради** `/clients/import` — куда ведёт: Клиенты, Рассрочки
   - **Новый клиент** `/clients/new` — куда ведёт: Карточка клиента, Клиенты, Новый договор
   - **Карточка клиента** `/clients/$personId` — куда ведёт: Клиенты, Карточка договора, Новый договор
 - **Касса** `/cash` — куда ведёт: Карточка договора
@@ -253,6 +254,7 @@ flowchart LR
   n_product_import_done["Итог загрузки"]
   n_product_photos["Фото товаров"]
   n_product["Товар"]
+  n_client_import["Перенос из тетради"]
   n_client_new["Новый клиент"]
   n_client["Карточка клиента"]
   n_contract_new["Новый договор"]
@@ -285,6 +287,7 @@ flowchart LR
   n_contracts --> n_clients
   n_clients --> n_client
   n_clients --> n_client_new
+  n_clients --> n_client_import
   n_clients --> n_contracts
   n_cash --> n_contract
   n_products --> n_product
@@ -319,6 +322,8 @@ flowchart LR
   n_product --> n_products
   n_product --> n_calculator
   n_product --> n_tariffs
+  n_client_import --> n_clients
+  n_client_import --> n_contracts
   n_client_new --> n_client
   n_client_new --> n_clients
   n_client_new --> n_contract_new

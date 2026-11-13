@@ -39,6 +39,7 @@ export const screens = {
     productPhotos: "Фото товаров",
     product: "Товар",
     clientNew: "Новый клиент",
+    clientImport: "Перенос из тетради",
     client: "Карточка клиента",
     contractNew: "Новый договор",
     contract: "Карточка договора",

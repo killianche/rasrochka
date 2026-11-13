@@ -170,10 +170,12 @@ const inDays = (col: SQL, from: string, to: string) =>
  * день сторно. Бизнес-день — по местному дню магазина. Магазин — и явно
  * (кроме RLS): так работают индексы (org_id, confirmed_at) и (org_id, reversed_at).
  */
+// Оплаты, перенесённые из тетради (source = 'import', E2.5, D-121), — не деньги
+// кассы: их нет ни в «Кассе», ни в выгрузке.
 const acceptedIn = (from: string, to: string) =>
-  sql`p.org_id = public.app_org() and p.status in ('confirmed', 'reversed') and ${inDays(sql`p.confirmed_at`, from, to)}`;
+  sql`p.org_id = public.app_org() and p.source <> 'import' and p.status in ('confirmed', 'reversed') and ${inDays(sql`p.confirmed_at`, from, to)}`;
 const reversedIn = (from: string, to: string) =>
-  sql`p.org_id = public.app_org() and p.status = 'reversed' and ${inDays(sql`p.reversed_at`, from, to)}`;
+  sql`p.org_id = public.app_org() and p.source <> 'import' and p.status = 'reversed' and ${inDays(sql`p.reversed_at`, from, to)}`;
 
 /**
  * Касса за бизнес-день — одна на «Кассу» и итог «Сегодня» (разбор цикла 9,

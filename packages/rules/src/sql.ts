@@ -11,7 +11,15 @@ import { COLLECTIONS } from "./collections";
 import { CONTRACTS } from "./contracts";
 import { DELINQUENCY, DELINQUENCY_MARKS } from "./delinquency";
 import { HISTORY } from "./history";
-import { ADMIN_STEP, CLIENTS, PERSON_LOOKUP, PRODUCTS, REGISTRATION, REVIEW } from "./limits";
+import {
+  ADMIN_STEP,
+  CLIENT_IMPORT,
+  CLIENTS,
+  PERSON_LOOKUP,
+  PRODUCTS,
+  REGISTRATION,
+  REVIEW,
+} from "./limits";
 import { MARKETPLACE } from "./marketplace";
 import { OFFLINE } from "./offline";
 import { CONTRACT_OPS, OPERATION_ACTION, OPERATION_REASONS } from "./operations";
@@ -34,6 +42,7 @@ export function sqlRules() {
     products: { photosPerProduct: PRODUCTS.photosPerProduct },
     adminStep: { ttlHours: ADMIN_STEP.ttlHours },
     clients: CLIENTS,
+    clientImport: CLIENT_IMPORT,
     review: REVIEW,
     contracts: CONTRACTS,
     payments: PAYMENTS,

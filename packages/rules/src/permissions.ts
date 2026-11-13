@@ -37,6 +37,8 @@ export const ORG_ACTIONS = {
   "clients.view": EVERY,
   /** Заводить клиента и добавлять существующего человека (D-074). */
   "clients.create": EDITORS,
+  /** Загрузить клиентов и рассрочки файлом Excel (E2.5, D-121). */
+  "clients.import": OWNER,
   /** Менять заметки и данные клиента, которые ввёл магазин. */
   "clients.edit": EDITORS,
   /** Открыть паспорт клиента полностью (запись в журнал, D-074). */
@@ -140,6 +142,7 @@ export const ORG_ACTION_NEEDS = {
   "persons.lookup": "lookup",
   "clients.view": "read",
   "clients.create": "lookup",
+  "clients.import": "write",
   "clients.edit": "write",
   "clients.passportReveal": "passportReveal",
   "clients.documents": "read",

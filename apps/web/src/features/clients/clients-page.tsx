@@ -24,7 +24,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox, SearchInput } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
-import { ArrowDownWideNarrow, Plus, SlidersHorizontal, Users } from "@/components/ui/icons";
+import { ArrowDownWideNarrow, Plus, SlidersHorizontal, Upload, Users } from "@/components/ui/icons";
 import { Fact, List, ListRow } from "@/components/ui/list-row";
 import { PILL_CHIP, PILL_OFF, PillFilter } from "@/components/ui/pill-filter";
 import { useInstallmentTabs } from "@/features/contracts/installment-tabs";
@@ -33,6 +33,8 @@ import { fullName } from "./client-form";
 
 export function ClientsPage() {
   const canCreate = useCan("clients.create");
+  // Перенос из тетради (E2.5, D-121) — только владелец.
+  const canImport = useCan("clients.import");
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
   useEffect(() => {
@@ -51,12 +53,23 @@ export function ClientsPage() {
   const more = useShowMore(items ?? [], LISTS.clientsPreview);
   const listId = useId();
 
-  const add = canCreate ? (
-    <Link to={webPath("client-new")} className={buttonVariants({ variant: "primary" })}>
-      <Plus className="size-icon-md" aria-hidden="true" />
-      {t.clients.add}
-    </Link>
-  ) : null;
+  const add =
+    canCreate || canImport ? (
+      <div className="flex flex-wrap gap-sm">
+        {canImport ? (
+          <Link to={webPath("client-import")} className={buttonVariants({ variant: "soft" })}>
+            <Upload className="size-icon-md" aria-hidden="true" />
+            {t.clientImport.entry}
+          </Link>
+        ) : null}
+        {canCreate ? (
+          <Link to={webPath("client-new")} className={buttonVariants({ variant: "primary" })}>
+            <Plus className="size-icon-md" aria-hidden="true" />
+            {t.clients.add}
+          </Link>
+        ) : null}
+      </div>
+    ) : null;
 
   const hasLetters = Boolean(letters && letters.A + letters.B + letters.V + letters.N > 0);
   const filtersShown = filtersOpen || letter !== undefined || hardFirst;

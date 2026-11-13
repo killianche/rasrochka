@@ -10,6 +10,8 @@ export interface ContractBrief {
   goods: { name: string; count: number } | null;
   /** День последнего подтверждённого платежа (без первого взноса); не платил — null. */
   lastPaidOn: string | null;
+  /** Перенесена из тетради (source = 'import', D-121). */
+  imported: boolean;
 }
 
 export async function loadContractBriefs(
@@ -24,8 +26,9 @@ export async function loadContractBriefs(
     name: string | null;
     count: number | string | null;
     last_paid: string | null;
+    imported: boolean;
   }>(sql`
-    select c.id,
+    select c.id, c.source = 'import' as imported,
            (select i.name from public.contract_items i
              where i.contract_id = c.id order by i.amount desc, i.name limit 1) as name,
            (select sum(i.qty) from public.contract_items i where i.contract_id = c.id) as count,
@@ -38,9 +41,10 @@ export async function loadContractBriefs(
     out.set(String(r.id), {
       goods: r.name ? { name: r.name, count: Math.max(1, Number(r.count ?? 1)) } : null,
       lastPaidOn: r.last_paid ? String(r.last_paid).slice(0, 10) : null,
+      imported: Boolean(r.imported),
     });
   }
   return out;
 }
 
-export const NO_BRIEF: ContractBrief = { goods: null, lastPaidOn: null };
+export const NO_BRIEF: ContractBrief = { goods: null, lastPaidOn: null, imported: false };

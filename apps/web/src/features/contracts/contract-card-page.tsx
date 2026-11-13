@@ -287,6 +287,11 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
         </div>
       </header>
 
+      {card.imported ? (
+        <FormAlert tone="info" live={false}>
+          {t.clientImport.badgeHint}
+        </FormAlert>
+      ) : null}
       {card.clientDispute && !card.confirmedByClient ? (
         <FormAlert live={false}>
           {C.disputed(

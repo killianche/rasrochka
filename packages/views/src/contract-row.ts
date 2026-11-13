@@ -59,6 +59,8 @@ export interface StoreContractRowInput {
   overdueDays: number;
   client: { lastName: string; firstName: string };
   goods: { name: string; count: number } | null;
+  /** Перенесена из тетради (E2.5, D-121). */
+  imported?: boolean;
 }
 
 export interface StoreContractRow {
@@ -78,6 +80,8 @@ export interface StoreContractRow {
   amount: string;
   amountLabel: string;
   amountMute: boolean;
+  /** Метка «Из тетради» и подсказка: клиент не подтверждал (D-121); нет — null. */
+  tag: { label: string; hint: string } | null;
   /** Факт справа: просрочка или статус не действующего; нет — null. */
   fact:
     | { kind: "overdue"; label: string; spoken: string }
@@ -112,6 +116,7 @@ export function storeContractRow(
     amount: formatRub(active ? BigInt(c.remainingKop) : total),
     amountLabel: active ? L.leftLabel : L.totalLabel,
     amountMute: !active,
+    tag: c.imported ? { label: t.clientImport.badge, hint: t.clientImport.badgeHint } : null,
     fact: overdue
       ? {
           kind: "overdue",

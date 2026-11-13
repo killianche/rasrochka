@@ -52,6 +52,10 @@ const AdminOverviewPage = lazyPage(
   () => import("@/features/admin/overview-page"),
   "AdminOverviewPage",
 );
+const ClientImportPage = lazyPage(
+  () => import("@/features/clients/import-page"),
+  "ClientImportPage",
+);
 const ClientNewPage = lazyPage(() => import("@/features/clients/client-new-page"), "ClientNewPage");
 const ContractCardPage = lazyPage(
   () => import("@/features/contracts/contract-card-page"),
@@ -282,6 +286,12 @@ const editProductRoute = createRoute({
   },
 });
 
+const clientImportRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: webPath("client-import"),
+  component: () => <ClientImportPage />,
+});
+
 const newClientRoute = createRoute({
   getParentRoute: () => appRoute,
   path: webPath("client-new"),
@@ -411,6 +421,7 @@ const routeTree = rootRoute.addChildren([
     photosRoute,
     editProductRoute,
     newClientRoute,
+    clientImportRoute,
     clientRoute,
     newContractRoute,
     contractRoute,

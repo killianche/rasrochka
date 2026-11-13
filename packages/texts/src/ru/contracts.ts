@@ -406,6 +406,7 @@ export const contracts = {
   },
   events: {
     "contract.draft": "Черновик создан",
+    "contract.imported": "Перенесена из тетради",
     "contract.draft_updated": "Черновик изменён",
     "contract.overdue_override": "Оформлен при просрочке клиента — с причиной",
     "contract.goods_inspected": "Клиент видел товар",

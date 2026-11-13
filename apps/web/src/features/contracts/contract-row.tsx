@@ -1,6 +1,7 @@
 // Строка рассрочки (11.11.2026): одна на «Рассрочки» и карточку клиента —
 // правка здесь меняет обе; что в ней показать — storeContractRow (@rasrochka/views).
 // Товар и шкала оплаты — components/ui/contract-brief.
+
 import { goodsArt } from "@rasrochka/illustrations";
 import { webPath } from "@rasrochka/rules";
 import { storeContractRow } from "@rasrochka/views";
@@ -9,6 +10,7 @@ import { Illustration } from "@/components/illustration";
 import { GoodsLine, PayMeter } from "@/components/ui/contract-brief";
 import { ICON_BY_NAME } from "@/components/ui/icons";
 import { Fact, ListRow } from "@/components/ui/list-row";
+import { Tag } from "@/components/ui/tag";
 import { cn } from "@/lib/utils";
 
 /**
@@ -72,7 +74,19 @@ export function ContractRow({
         </span>
       }
       title={v.title}
-      sub={withClient || v.goods ? <GoodsLine goods={v.goods} /> : null}
+      sub={
+        v.tag ? (
+          <span className="flex min-w-0 items-center gap-xs">
+            <GoodsLine goods={v.goods} className="shrink" />
+            <span title={v.tag.hint} className="shrink-0">
+              <Tag tone="mute">{v.tag.label}</Tag>
+              <span className="sr-only">. {v.tag.hint}</span>
+            </span>
+          </span>
+        ) : withClient || v.goods ? (
+          <GoodsLine goods={v.goods} />
+        ) : null
+      }
       meter={
         active ? (
           <PayMeter

@@ -61,6 +61,14 @@ describe("storeContractRow", () => {
     expect(n(r.paidSpoken)).toContain(rub(3_000_000));
   });
 
+  it("перенесённая из тетради — метка «Из тетради» с подсказкой; обычная — без метки", () => {
+    expect(storeContractRow(listItem, { withClient: true }).tag).toBeNull();
+    expect(storeContractRow({ ...listItem, imported: true }, { withClient: true }).tag).toEqual({
+      label: "Из тетради",
+      hint: "Перенесена из тетради — в историю и рейтинг не идёт",
+    });
+  });
+
   it("в карточке клиента: заголовок — товар, под ним — номер договора", () => {
     const r = storeContractRow(listItem, { withClient: false });
     expect(r.title).toBe("Холодильник");

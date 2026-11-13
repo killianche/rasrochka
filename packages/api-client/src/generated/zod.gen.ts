@@ -2188,6 +2188,273 @@ export const zRevealClientPassportResponse = z.object({
     divisionCode: z.nullable(z.string())
 });
 
+/**
+ * Default Response
+ */
+export const zClientImportTemplateResponse = z.object({
+    fileName: z.string(),
+    contentBase64: z.string()
+});
+
+export const zCheckClientImportBody = z.object({
+    fileName: z.string().check(z.minLength(1), z.maxLength(255)),
+    contentBase64: z.string().check(z.maxLength(6990511), z.regex(/^[A-Za-z0-9+\/]*={0,2}$/)),
+    columns: z.optional(z.array(z.object({
+        index: z.int().check(z.gte(0), z.lte(199)),
+        field: z.nullable(z.enum([
+            'fullName',
+            'lastName',
+            'firstName',
+            'middleName',
+            'phone',
+            'passport',
+            'birthDate',
+            'product',
+            'cashPrice',
+            'totalPrice',
+            'down',
+            'termMonths',
+            'monthly',
+            'startDate',
+            'firstDue',
+            'paid',
+            'remaining',
+            'lastPaidOn',
+            'number'
+        ]))
+    })).check(z.maxLength(200)))
+});
+
+/**
+ * Default Response
+ */
+export const zCheckClientImportResponse = z.object({
+    importId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+    fileName: z.string(),
+    needsMapping: z.boolean(),
+    headerRow: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+    columns: z.array(z.object({
+        index: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        header: z.string(),
+        field: z.nullable(z.enum([
+            'fullName',
+            'lastName',
+            'firstName',
+            'middleName',
+            'phone',
+            'passport',
+            'birthDate',
+            'product',
+            'cashPrice',
+            'totalPrice',
+            'down',
+            'termMonths',
+            'monthly',
+            'startDate',
+            'firstDue',
+            'paid',
+            'remaining',
+            'lastPaidOn',
+            'number'
+        ])),
+        samples: z.array(z.string())
+    })),
+    stats: z.object({
+        total: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        ready: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        errors: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        existing: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        warnings: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        contracts: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    }),
+    rows: z.array(z.object({
+        row: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        status: z.enum([
+            'ready',
+            'error',
+            'existing',
+            'done'
+        ]),
+        issues: z.array(z.object({
+            field: z.nullable(z.enum([
+                'fullName',
+                'lastName',
+                'firstName',
+                'middleName',
+                'phone',
+                'passport',
+                'birthDate',
+                'product',
+                'cashPrice',
+                'totalPrice',
+                'down',
+                'termMonths',
+                'monthly',
+                'startDate',
+                'firstDue',
+                'paid',
+                'remaining',
+                'lastPaidOn',
+                'number'
+            ])),
+            code: z.string(),
+            level: z.enum(['error', 'warning']),
+            text: z.string()
+        })),
+        cells: z.array(z.string())
+    })),
+    result: z.nullable(z.object({
+        clientsCreated: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        clientsLinked: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        clientsExisting: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        contractsCreated: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        contractsExisting: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        errors: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    }))
+});
+
+/**
+ * Default Response
+ */
+export const zListClientImportsResponse = z.object({
+    items: z.array(z.object({
+        id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        fileName: z.string(),
+        status: z.enum([
+            'importing',
+            'done',
+            'failed'
+        ]),
+        createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+        finishedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))),
+        result: z.nullable(z.object({
+            clientsCreated: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+            clientsLinked: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+            clientsExisting: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+            contractsCreated: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+            contractsExisting: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+            errors: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+        }))
+    }))
+});
+
+export const zRunClientImportBody = z.object({
+    fileName: z.string().check(z.minLength(1), z.maxLength(255)),
+    contentBase64: z.string().check(z.maxLength(6990511), z.regex(/^[A-Za-z0-9+\/]*={0,2}$/)),
+    columns: z.array(z.object({
+        index: z.int().check(z.gte(0), z.lte(199)),
+        field: z.nullable(z.enum([
+            'fullName',
+            'lastName',
+            'firstName',
+            'middleName',
+            'phone',
+            'passport',
+            'birthDate',
+            'product',
+            'cashPrice',
+            'totalPrice',
+            'down',
+            'termMonths',
+            'monthly',
+            'startDate',
+            'firstDue',
+            'paid',
+            'remaining',
+            'lastPaidOn',
+            'number'
+        ]))
+    })).check(z.maxLength(200))
+});
+
+/**
+ * Default Response
+ */
+export const zRunClientImportResponse = z.object({
+    importId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+    fileName: z.string(),
+    needsMapping: z.boolean(),
+    headerRow: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+    columns: z.array(z.object({
+        index: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        header: z.string(),
+        field: z.nullable(z.enum([
+            'fullName',
+            'lastName',
+            'firstName',
+            'middleName',
+            'phone',
+            'passport',
+            'birthDate',
+            'product',
+            'cashPrice',
+            'totalPrice',
+            'down',
+            'termMonths',
+            'monthly',
+            'startDate',
+            'firstDue',
+            'paid',
+            'remaining',
+            'lastPaidOn',
+            'number'
+        ])),
+        samples: z.array(z.string())
+    })),
+    stats: z.object({
+        total: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        ready: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        errors: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        existing: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        warnings: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        contracts: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    }),
+    rows: z.array(z.object({
+        row: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        status: z.enum([
+            'ready',
+            'error',
+            'existing',
+            'done'
+        ]),
+        issues: z.array(z.object({
+            field: z.nullable(z.enum([
+                'fullName',
+                'lastName',
+                'firstName',
+                'middleName',
+                'phone',
+                'passport',
+                'birthDate',
+                'product',
+                'cashPrice',
+                'totalPrice',
+                'down',
+                'termMonths',
+                'monthly',
+                'startDate',
+                'firstDue',
+                'paid',
+                'remaining',
+                'lastPaidOn',
+                'number'
+            ])),
+            code: z.string(),
+            level: z.enum(['error', 'warning']),
+            text: z.string()
+        })),
+        cells: z.array(z.string())
+    })),
+    result: z.nullable(z.object({
+        clientsCreated: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        clientsLinked: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        clientsExisting: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        contractsCreated: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        contractsExisting: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        errors: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    }))
+});
+
 export const zListClientDocumentsPath = z.object({
     personId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
 });
@@ -2793,7 +3060,8 @@ export const zListContractsResponse = z.object({
             name: z.string(),
             count: z.int().check(z.gte(1), z.lte(9007199254740991))
         })),
-        lastPaidOn: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)))
+        lastPaidOn: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
+        imported: z.boolean()
     })),
     total: z.int().check(z.gte(0), z.lte(9007199254740991)),
     pageSize: z.int().check(z.gte(1), z.lte(9007199254740991))
@@ -2894,6 +3162,7 @@ export const zCreateContractDraftResponse = z.object({
         'paper'
     ])),
     confirmedByClient: z.boolean(),
+    imported: z.boolean(),
     clientDispute: z.nullable(z.object({
         at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
         reason: z.string(),
@@ -3081,6 +3350,7 @@ export const zGetContractResponse = z.object({
         'paper'
     ])),
     confirmedByClient: z.boolean(),
+    imported: z.boolean(),
     clientDispute: z.nullable(z.object({
         at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
         reason: z.string(),
@@ -3285,6 +3555,7 @@ export const zUpdateContractDraftResponse = z.object({
         'paper'
     ])),
     confirmedByClient: z.boolean(),
+    imported: z.boolean(),
     clientDispute: z.nullable(z.object({
         at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
         reason: z.string(),
@@ -3473,6 +3744,7 @@ export const zRemoveContractGuarantorResponse = z.object({
         'paper'
     ])),
     confirmedByClient: z.boolean(),
+    imported: z.boolean(),
     clientDispute: z.nullable(z.object({
         at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
         reason: z.string(),
@@ -3665,6 +3937,7 @@ export const zSetContractGuarantorResponse = z.object({
         'paper'
     ])),
     confirmedByClient: z.boolean(),
+    imported: z.boolean(),
     clientDispute: z.nullable(z.object({
         at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
         reason: z.string(),
@@ -3852,6 +4125,7 @@ export const zMarkContractGoodsInspectedResponse = z.object({
         'paper'
     ])),
     confirmedByClient: z.boolean(),
+    imported: z.boolean(),
     clientDispute: z.nullable(z.object({
         at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
         reason: z.string(),
@@ -4039,6 +4313,7 @@ export const zStartContractSigningResponse = z.object({
         'paper'
     ])),
     confirmedByClient: z.boolean(),
+    imported: z.boolean(),
     clientDispute: z.nullable(z.object({
         at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
         reason: z.string(),
@@ -4254,6 +4529,7 @@ export const zVerifyContractConfirmResponse = z.union([
             'paper'
         ])),
         confirmedByClient: z.boolean(),
+        imported: z.boolean(),
         clientDispute: z.nullable(z.object({
             at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
             reason: z.string(),
@@ -4450,6 +4726,7 @@ export const zSignContractOnPaperResponse = z.object({
         'paper'
     ])),
     confirmedByClient: z.boolean(),
+    imported: z.boolean(),
     clientDispute: z.nullable(z.object({
         at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
         reason: z.string(),
@@ -4641,6 +4918,7 @@ export const zActivateContractResponse = z.object({
         'paper'
     ])),
     confirmedByClient: z.boolean(),
+    imported: z.boolean(),
     clientDispute: z.nullable(z.object({
         at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
         reason: z.string(),
@@ -4832,6 +5110,7 @@ export const zCancelContractResponse = z.object({
         'paper'
     ])),
     confirmedByClient: z.boolean(),
+    imported: z.boolean(),
     clientDispute: z.nullable(z.object({
         at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
         reason: z.string(),
@@ -5279,7 +5558,8 @@ export const zGetTodayResponse = z.object({
             name: z.string(),
             count: z.int().check(z.gte(1), z.lte(9007199254740991))
         })),
-        lastPaidOn: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)))
+        lastPaidOn: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
+        imported: z.boolean()
     })),
     dueToday: z.array(z.object({
         contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -5322,7 +5602,8 @@ export const zGetTodayResponse = z.object({
             name: z.string(),
             count: z.int().check(z.gte(1), z.lte(9007199254740991))
         })),
-        lastPaidOn: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)))
+        lastPaidOn: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
+        imported: z.boolean()
     })),
     total: z.object({
         amountKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
@@ -5712,6 +5993,7 @@ export const zEarlyPayoffContractResponse = z.object({
             'paper'
         ])),
         confirmedByClient: z.boolean(),
+        imported: z.boolean(),
         clientDispute: z.nullable(z.object({
             at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
             reason: z.string(),
@@ -5931,6 +6213,7 @@ export const zForgiveContractDebtResponse = z.object({
             'paper'
         ])),
         confirmedByClient: z.boolean(),
+        imported: z.boolean(),
         clientDispute: z.nullable(z.object({
             at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
             reason: z.string(),
@@ -6161,6 +6444,7 @@ export const zReturnContractGoodsResponse = z.object({
             'paper'
         ])),
         confirmedByClient: z.boolean(),
+        imported: z.boolean(),
         clientDispute: z.nullable(z.object({
             at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
             reason: z.string(),
