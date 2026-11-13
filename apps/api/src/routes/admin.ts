@@ -93,6 +93,7 @@ export const adminRoutes: FastifyPluginAsyncZod<{
             requests: n(a.requests),
             noContract: n(a.noContract),
             limited: Boolean(a.limited),
+            passportDenied: n(a.passportDenied),
           })),
           weeks: (j.weeks ?? []).map((w) => ({
             from: String(w.from).slice(0, 10),

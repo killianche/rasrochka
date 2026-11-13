@@ -29,13 +29,12 @@ import {
   type ThemeMode,
   useTheme,
 } from "@rasrochka/ui-native";
-import { ratingTierView } from "@rasrochka/views";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, View } from "react-native";
 import { prefs } from "@/api/persist";
-import { lookupsQuery, marksQuery, trustQuery } from "@/api/queries";
+import { lookupsQuery, marksQuery } from "@/api/queries";
 import { signOut, siteUrl } from "@/api/session";
 import { useFavorites } from "@/catalog/favorites";
 
@@ -62,7 +61,6 @@ export default function ProfileScreen() {
   const lookups = useQuery({ ...lookupsQuery(), retry: false });
   const views = lookups.data?.log.filter((e) => e.kind === "view").length ?? 0;
   // «Мой рейтинг» (E2.2) — только подтверждённой сессии; нет — строки нет.
-  const trust = useQuery({ ...trustQuery(), retry: false });
   return (
     <Screen testID="profile">
       <ScreenHeader title={P.title} />
@@ -85,17 +83,6 @@ export default function ProfileScreen() {
             accessibilityLabel={F.title}
             onPress={() => router.push(clientHref("favorites"))}
           />
-          {trust.data ? (
-            <ListRow
-              separator
-              title={t.rating.buyer.row(ratingTierView(trust.data.tier).label)}
-              leading={<IconTile icon={icons.BadgeCheck} />}
-              leadingWidth={size.avatar}
-              trailing={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
-              accessibilityLabel={t.rating.buyer.title}
-              onPress={() => router.push(clientHref("trust"))}
-            />
-          ) : null}
           {lookups.data ? (
             <ListRow
               separator

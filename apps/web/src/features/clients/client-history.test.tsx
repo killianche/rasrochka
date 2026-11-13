@@ -1,9 +1,11 @@
-// «История платежей» в карточке клиента (E2.1, D-116): одна кнопка «Запросить
-// историю» → код клиента → сводка: нагрузка крупно, факты, водяной знак;
-// кассир блока не видит; на проверке — только пояснение.
+// «История платежей» в карточке клиента (E2.1, D-116, D-119): паспорт ввёл
+// этот магазин → клиент подтверждает в приложении → «Показать историю» →
+// сводка: нагрузка крупно, факты, водяной знак. Паспорт не вводили — истории
+// нет; «не давал» — понятно сказано; кассир блока не видит; на проверке —
+// только пояснение.
 import * as api from "@rasrochka/api-client";
 import { formatRub } from "@rasrochka/core";
-import { t } from "@rasrochka/texts";
+import { formatDate, t } from "@rasrochka/texts";
 import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { session } from "@/api/session";
@@ -35,14 +37,13 @@ const CARD = {
   debt: { remainingKop: 0, overdueKop: 0, overdueDays: 0, activeContracts: 0, next: null },
 };
 const STATE = {
-  status: "none",
-  requestId: null,
-  method: null,
-  expiresAt: null,
-  validUntil: null,
-  byContract: false,
-  hasApp: false,
-  phoneAllowed: true,
+  status: "pending",
+  requestId: "0190a000-0000-7000-8000-0000000000f1",
+  expiresAt: "2026-12-13T07:42:00.000Z",
+  approvedAt: null,
+  hasApp: true,
+  passportEntered: true,
+  canAsk: false,
   leftToday: 30,
 };
 const SUMMARY = {
@@ -56,8 +57,7 @@ const SUMMARY = {
   ratingTier: "good" as const,
   watermark: { store: "Мебель Магас", staff: "Магомед Цороев", at: "2026-11-13T07:42:00.000Z" },
   viewUntil: "2026-11-14T07:42:00.000Z",
-  consentUntil: "2026-12-13T07:42:00.000Z",
-  byContract: false,
+  consentSince: "2026-11-13T07:40:00.000Z",
 };
 
 beforeEach(() => {
@@ -77,37 +77,17 @@ async function open(role: "owner" | "cashier", status: "active" | "pending" = "a
 }
 
 describe("история платежей в карточке клиента", () => {
-  it("нет приложения, номер подтвердил клиент: «Запросить историю» → код → «Показать историю» → сводка", async () => {
-    vi.mocked(api.requestClientHistory).mockReturnValue(
-      sdkOk(
-        {
-          state: { ...STATE, status: "pending", method: "phone" },
-          check: {
-            method: "code",
-            otpId: "0190a000-0000-7000-8000-0000000000f1",
-            expiresInSec: 300,
-            clientPhoneMasked: "+7 ••• ••• ••-01",
-            devCode: "123456",
-          },
-        },
-        201,
-      ),
-    );
+  it("ввёл паспорт — ждём ответа в приложении; клиент подтвердил → «Показать историю» → сводка", async () => {
     vi.mocked(api.getClientHistoryState).mockReturnValue(sdkOk(STATE));
-    vi.mocked(api.verifyClientHistory).mockReturnValue(
-      sdkOk({ ...STATE, status: "approved", method: "phone", validUntil: SUMMARY.consentUntil }),
-    );
     vi.mocked(api.getClientHistorySummary).mockReturnValue(sdkOk(SUMMARY));
     const { user } = await open("owner");
-    await user.click(await screen.findByRole("button", { name: H.request }, SLOW));
-    expect(vi.mocked(api.requestClientHistory).mock.calls[0]?.[0]).toMatchObject({
-      path: { personId: PERSON },
-      body: { method: "phone" },
-    });
-    await user.type(await screen.findByLabelText(H.codeLabel), "123456");
-    await user.click(screen.getByRole("button", { name: H.codeSubmit }));
-    // Сводка открывается только по нажатию: каждый просмотр видит клиент (D-047).
-    const show = await screen.findByRole("button", { name: H.open }, SLOW);
+    expect(await screen.findByText(H.waitApp, {}, SLOW)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: H.again })).toBeNull();
+    vi.mocked(api.getClientHistoryState).mockReturnValue(
+      sdkOk({ ...STATE, status: "approved", approvedAt: SUMMARY.consentSince }),
+    );
+    // Опрос: клиент ответил «Да, я дал».
+    const show = await screen.findByRole("button", { name: H.open }, { timeout: 6000 });
     expect(api.getClientHistorySummary).not.toHaveBeenCalled();
     await user.click(show);
     const summary = await screen.findByTestId("history-summary", {}, SLOW);
@@ -115,48 +95,58 @@ describe("история платежей в карточке клиента", (
     expect(text).toContain(norm(formatRub(1_420_000n)));
     expect(text).toContain(norm(H.facts.closedValue(3, formatRub(18_600_000n))));
     expect(text).toContain(`${H.facts.overdue}${H.facts.yes}`);
-    // Рейтинг (E2.2): только уровень, без баллов.
     expect(text).toContain(`${t.rating.summaryLabel}${t.rating.tiers.good}`);
     expect(text).toContain("Запросил: Мебель Магас, Магомед Цороев");
+    // Доступ бессрочный: срока нет, только когда клиент подтвердил.
+    expect(text).toContain(norm(H.consentSince(formatDate(SUMMARY.consentSince))));
+  }, 15_000);
+
+  it("паспорт не вводили — истории нет, кнопки нет", async () => {
+    vi.mocked(api.getClientHistoryState).mockReturnValue(
+      sdkOk({ ...STATE, status: "none", requestId: null, passportEntered: false }),
+    );
+    await open("owner");
+    expect(await screen.findByText(H.noPassport, {}, SLOW)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: H.again })).toBeNull();
   });
 
-  it("есть приложение: запрос уходит туда, ждём ответа; по телефону — нельзя", async () => {
-    vi.mocked(api.getClientHistoryState).mockReturnValue(sdkOk({ ...STATE, hasApp: true }));
-    vi.mocked(api.requestClientHistory).mockReturnValue(
-      sdkOk(
-        {
-          state: {
-            ...STATE,
-            hasApp: true,
-            status: "pending",
-            method: "app",
-            expiresAt: "2026-11-14T07:42:00.000Z",
-          },
-          check: null,
-        },
-        201,
-      ),
+  it("клиент ответил «не давал» — так и сказано, спросить снова нельзя", async () => {
+    vi.mocked(api.getClientHistoryState).mockReturnValue(sdkOk({ ...STATE, status: "denied" }));
+    await open("owner");
+    expect(await screen.findByText(H.denied, {}, SLOW)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: H.again })).toBeNull();
+  });
+
+  it("клиент закрыл доступ — так и сказано, спросить снова нельзя", async () => {
+    vi.mocked(api.getClientHistoryState).mockReturnValue(sdkOk({ ...STATE, status: "revoked" }));
+    await open("owner");
+    expect(await screen.findByText(H.revoked, {}, SLOW)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: H.again })).toBeNull();
+    expect(screen.queryByRole("button", { name: H.open })).toBeNull();
+  });
+
+  it("нет приложения — кабинет просит установить его", async () => {
+    vi.mocked(api.getClientHistoryState).mockReturnValue(sdkOk({ ...STATE, hasApp: false }));
+    await open("owner");
+    expect(await screen.findByText(H.noApp, {}, SLOW)).toBeInTheDocument();
+  });
+
+  it("вопрос истёк — «Спросить снова»", async () => {
+    vi.mocked(api.getClientHistoryState).mockReturnValue(
+      sdkOk({ ...STATE, status: "expired", canAsk: true }),
     );
+    vi.mocked(api.requestClientHistory).mockReturnValue(sdkOk({ state: STATE }, 201));
     const { user } = await open("owner");
-    await user.click(await screen.findByRole("button", { name: H.request }, SLOW));
+    await user.click(await screen.findByRole("button", { name: H.again }, SLOW));
     expect(vi.mocked(api.requestClientHistory).mock.calls[0]?.[0]).toMatchObject({
-      body: { method: "app" },
+      path: { personId: PERSON },
     });
     expect(await screen.findByText(H.waitApp)).toBeInTheDocument();
-    // С приложением — только там: по телефону нельзя (ревью безопасности E2.1).
-    expect(screen.queryByRole("button", { name: /телефон/ })).toBeNull();
-  });
-
-  it("нет приложения и номера от самого клиента — кнопки нет, понятно, что делать", async () => {
-    vi.mocked(api.getClientHistoryState).mockReturnValue(sdkOk({ ...STATE, phoneAllowed: false }));
-    await open("owner");
-    expect(await screen.findByText(H.noWay, {}, SLOW)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: H.request })).toBeNull();
   });
 
   it("согласие есть — сводка не грузится сама, только по «Показать историю»", async () => {
     vi.mocked(api.getClientHistoryState).mockReturnValue(
-      sdkOk({ ...STATE, status: "approved", validUntil: SUMMARY.consentUntil }),
+      sdkOk({ ...STATE, status: "approved", approvedAt: SUMMARY.consentSince }),
     );
     vi.mocked(api.getClientHistorySummary).mockReturnValue(sdkOk(SUMMARY));
     const { user } = await open("owner");
@@ -176,6 +166,6 @@ describe("история платежей в карточке клиента", (
   it("магазин на проверке — без кнопки", async () => {
     await open("owner", "pending");
     expect(await screen.findByText(H.onlyActive, {}, SLOW)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: H.request })).toBeNull();
+    expect(screen.queryByRole("button", { name: H.again })).toBeNull();
   });
 });

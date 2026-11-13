@@ -1,49 +1,32 @@
-// История клиента на платформе с его согласия (E2.1, D-116; 05 §3): запрос,
-// подтверждение по телефону, сводка без названий магазинов, ответ покупателя
-// и «Кто смотрел». Время — ISO UTC, деньги — копейки целым числом.
-import { HISTORY_METHODS, HISTORY_STATUSES } from "@rasrochka/rules";
+// История клиента на платформе с его согласия (E2.1, D-116; D-119; 05 §3):
+// магазин ввёл паспорт → человек в приложении «Да, я дал» → сводка без
+// названий магазинов; «Закрыть доступ» и «Кто смотрел» у покупателя. Время — ISO UTC, деньги — копейки целым числом.
+import { HISTORY_STATUSES } from "@rasrochka/rules";
 import { z } from "zod";
-import { contractConfirmStartSchema } from "./contracts";
 import { ratingTierSchema } from "./rating";
 
 export const historyStateSchema = z.object({
-  /** none — запросов не было; expired — не ответил в срок или согласие кончилось. */
+  /**
+   * none — вопроса не было; pending — ждём ответа «это вы дали паспорт?»;
+   * approved — «Да, я дал», доступ бессрочный; denied — ответил «не давал»;
+   * expired — не ответил в срок; revoked — сам закрыл доступ этому магазину.
+   */
   status: z.enum(["none", ...HISTORY_STATUSES]),
   requestId: z.uuid().nullable(),
-  method: z.enum(HISTORY_METHODS).nullable(),
   /** Пока ждёт ответа — до когда. */
   expiresAt: z.iso.datetime().nullable(),
-  /** Согласие действует до (null — нет согласия). */
-  validUntil: z.iso.datetime().nullable(),
-  /** 30 дней прошли, согласие держит активный договор с магазином. */
-  byContract: z.boolean(),
-  /** У человека есть вход в приложение покупателя: можно спросить там. */
+  /** Когда человек ответил «Да, я дал» (null — доступа нет). Срока нет — до «Закрыть доступ». */
+  approvedAt: z.iso.datetime().nullable(),
+  /** У человека есть вход в приложение покупателя — вопрос он увидит там. */
   hasApp: z.boolean(),
-  /** Можно по телефону: нет приложения и номер подтвердил сам клиент. */
-  phoneAllowed: z.boolean(),
+  /** Магазин вводил паспорт человека (D-119): без этого истории нет. */
+  passportEntered: z.boolean(),
+  /** Можно спросить снова: паспорт введён и вопрос истёк без ответа. */
+  canAsk: z.boolean(),
   leftToday: z.int().min(0),
 });
 
-export const historyRequestBodySchema = z.object({
-  method: z.enum(HISTORY_METHODS).meta({
-    description: "app — запрос в приложении покупателя; phone — звонок или код на его телефон",
-  }),
-});
-
-export const historyRequestResponseSchema = z.object({
-  state: historyStateSchema,
-  /** Только для phone: как подтвердить (тот же формат, что у договора). */
-  check: contractConfirmStartSchema.nullable(),
-});
-
-export const historyVerifyBodySchema = z.object({
-  otpId: z.uuid(),
-  code: z
-    .string()
-    .regex(/^\d{4,8}$/)
-    .optional()
-    .meta({ description: "Код — только у провайдера dev (разработка и демо)" }),
-});
+export const historyRequestResponseSchema = z.object({ state: historyStateSchema });
 
 export const historySummarySchema = z.object({
   closed: z.int().min(0),
@@ -62,8 +45,8 @@ export const historySummarySchema = z.object({
   /** «Запросил: магазин, сотрудник, время» (D-047). */
   watermark: z.object({ store: z.string(), staff: z.string(), at: z.iso.datetime() }),
   viewUntil: z.iso.datetime(),
-  consentUntil: z.iso.datetime(),
-  byContract: z.boolean(),
+  /** Когда человек дал доступ; срока нет — до «Закрыть доступ» (D-119). */
+  consentSince: z.iso.datetime(),
 });
 
 export const myLookupsSchema = z.object({
@@ -75,10 +58,12 @@ export const myLookupsSchema = z.object({
       expiresAt: z.iso.datetime(),
     }),
   ),
-  /** «Кто смотрел мою историю»: просмотры и ответы, новые сверху. */
+  /** У кого есть доступ к сводке — с кнопкой «Закрыть доступ» (D-119). */
+  access: z.array(z.object({ id: z.uuid(), store: z.string(), since: z.iso.datetime() })),
+  /** «Кто смотрел мою историю»: просмотры, ответы и закрытия доступа, новые сверху. */
   log: z.array(
     z.object({
-      kind: z.enum(["view", "approved", "denied", "expired"]),
+      kind: z.enum(["view", "approved", "denied", "expired", "revoked"]),
       store: z.string(),
       at: z.iso.datetime(),
     }),
@@ -87,7 +72,7 @@ export const myLookupsSchema = z.object({
 
 export const myLookupAnswerSchema = z.object({
   id: z.uuid(),
-  status: z.enum(["approved", "denied"]),
+  status: z.enum(["approved", "denied", "revoked"]),
 });
 
 export const historyAlertSchema = z.object({
@@ -96,6 +81,8 @@ export const historyAlertSchema = z.object({
   requests: z.int().min(0),
   noContract: z.int().min(0),
   limited: z.boolean(),
+  /** Ответы «не давал паспорт» за HISTORY.passportDeniedAlertDays (D-119). */
+  passportDenied: z.int().min(0),
 });
 
 export type HistoryState = z.infer<typeof historyStateSchema>;

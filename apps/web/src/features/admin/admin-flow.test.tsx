@@ -358,7 +358,14 @@ describe("обзор админки (цикл 11, угол Б)", () => {
           }),
         ],
         historyAlerts: [
-          { orgId: SHOP_ID, store: "Мебель Магас", requests: 30, noContract: 12, limited: true },
+          {
+            orgId: SHOP_ID,
+            store: "Мебель Магас",
+            requests: 30,
+            noContract: 12,
+            limited: true,
+            passportDenied: 1,
+          },
         ],
         disputes: [
           {

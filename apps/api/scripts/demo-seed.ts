@@ -1890,14 +1890,14 @@ const BUYER_REQUESTS: { store: string; title: string; after?: "archive" | "cance
 ];
 
 /**
- * История с согласия (E2.1, D-116): Котиев — клиент двух магазинов.
- * «Электроника» уже спросила и получила разрешение в приложении, владелец
- * открыл сводку (/demo/owner-electronics → Клиенты → Котиев); у Котиева это
- * видно в «Профиль → Кто смотрел». «Мебель Магас» спросила сейчас — у
- * /demo/buyer-two-stores на «Главной» плашка «Ответить» (запрос живёт
- * HISTORY.requestHours, ночной сброс создаёт его заново).
+ * История с согласия (E2.1, D-116, D-119): Котиев — клиент двух магазинов,
+ * оба ввели его паспорт — вопрос «это вы дали?» ушёл сам. «Электронике» он
+ * ответил «Да, я дал», владелец открыл сводку (/demo/owner-electronics →
+ * Клиенты → Котиев); у Котиева это видно в «Профиль → Кто смотрел». «Мебели
+ * Магас» ещё не ответил — у /demo/buyer-two-stores на «Главной» плашка
+ * «Ответить» (вопрос живёт HISTORY.passportAskDays).
  */
-async function seedHistoryConsent(electroToken: string, furnitureToken: string) {
+async function seedHistoryConsent(electroToken: string) {
   const buyer = await login(DEMO_BUYERS.kotiev, "client");
   await call(
     "POST",
@@ -1911,7 +1911,6 @@ async function seedHistoryConsent(electroToken: string, furnitureToken: string) 
   );
   const personId = found.rows[0]?.id;
   if (!personId) throw new Error("Котиев не найден");
-  await call("POST", `/org/clients/${personId}/history`, { method: "app" }, electroToken);
   const asked = await call<{ pending: { id: string; store: string }[] }>(
     "GET",
     "/me/lookups",
@@ -1919,10 +1918,12 @@ async function seedHistoryConsent(electroToken: string, furnitureToken: string) 
     buyer,
   );
   const fromElectro = asked.pending.find((p) => p.store === DEMO_STORES.electronics);
-  if (!fromElectro) throw new Error("запрос «Электроники» не дошёл до Котиева");
+  if (!fromElectro) throw new Error("вопрос «Электроники» о паспорте не дошёл до Котиева");
   await call("POST", `/me/lookups/${fromElectro.id}/approve`, undefined, buyer);
   await call("GET", `/org/clients/${personId}/history/summary`, undefined, electroToken);
-  await call("POST", `/org/clients/${personId}/history`, { method: "app" }, furnitureToken);
+  if (!asked.pending.some((p) => p.store === DEMO_STORES.furniture)) {
+    throw new Error("вопрос «Мебели Магас» о паспорте не дошёл до Котиева");
+  }
   console.log("== история: «Электроника» видит сводку Котиева, «Мебель Магас» ждёт ответа");
 }
 
@@ -1930,8 +1931,8 @@ async function seedHistoryConsent(electroToken: string, furnitureToken: string) 
  * Рейтинг (E2.2, D-117): уровни посчитал ночной пересчёт по договорам сида.
  * Строки «Как менялся», которые набежали за секунды сида, заменяем одной
  * нынешней; у демо-покупателей с баллами — правдоподобное прошлое: полгода
- * назад «Новый клиент», три месяца назад — на 8 баллов ниже
- * (/demo/buyer → «Профиль» → «Мой рейтинг»).
+ * назад «Новый клиент», три месяца назад — на 8 баллов ниже. Самому
+ * человеку рейтинг не показываем (D-119): видно магазину уровнем в сводке.
  */
 async function seedRatings() {
   await db.query("select public.app_rating_nightly()");
@@ -2176,7 +2177,7 @@ try {
   await seedMarks(DEMO_STORES.furniture, furnitureStore.token, db, 10);
   await seedMarks(DEMO_STORES.big, bigStore.token, db, 20);
   await seedHistory(electroStore.token, furnitureStore.token, bigStore.token, big, adminToken, db);
-  await seedHistoryConsent(electroStore.token, furnitureStore.token);
+  await seedHistoryConsent(electroStore.token);
   // Приглашение, которое ждёт ответа (E1.8): /demo/invited → «Вас пригласили» → «Принять».
   await call(
     "POST",

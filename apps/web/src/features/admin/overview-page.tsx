@@ -192,6 +192,9 @@ function Decisions({ data }: { data: AdminOverview }) {
                     <span className="tabular text-mute">
                       {t.history.admin.row(a.requests, a.noContract)}
                       {a.limited ? ` · ${t.history.admin.limited}` : ""}
+                      {a.passportDenied > 0
+                        ? ` · ${t.history.admin.passportDenied(a.passportDenied)}`
+                        : ""}
                     </span>
                   </Link>
                 </li>

@@ -343,25 +343,14 @@ describe("ночной пересчёт и замки", () => {
 });
 
 describe("доступ", () => {
-  it("покупатель видит свой рейтинг с причинами и историей; магазину /me/trust закрыт", async () => {
+  it("покупатель свой рейтинг не видит (D-119): /me/trust нет ни покупателю, ни магазину", async () => {
     const { owner, id, personId, phone } = await flow.activeContract();
     await overdueFirst(id, 20);
     await recompute(personId);
     const buyer = await flow.buyerLogin(personId, phone);
-    const mine = await flow.call(buyer, "GET", "/v1/me/trust");
-    expect(mine.statusCode, mine.body).toBe(200);
-    const body = mine.json();
-    expect(body).toMatchObject({ tier: expect.any(String), formulaVersion: RATING.formulaVersion });
-    expect(body.reasons[0]).toBe("Сейчас просрочка 17 дн.");
-    expect(body.history.length).toBeGreaterThan(0);
-
-    // Другой покупатель — только свой («Новый клиент»).
-    const other = await flow.activeContract();
-    const otherBuyer = await flow.buyerLogin(other.personId, other.phone);
-    const theirs = (await flow.call(otherBuyer, "GET", "/v1/me/trust")).json();
-    expect(theirs).toMatchObject({ tier: "new", score: null });
-
-    expect((await flow.call(owner.orgToken, "GET", "/v1/me/trust")).statusCode).toBe(403);
+    expect((await flow.call(buyer, "GET", "/v1/me/trust")).statusCode).toBe(404);
+    expect((await flow.call(owner.orgToken, "GET", "/v1/me/trust")).statusCode).toBe(404);
+    await expect(t.appPool.query(`select public.client_trust()`)).rejects.toThrow(/does not exist/);
   });
 
   it("магазин: уровень — только в сводке при согласии, без баллов и причин", async () => {
@@ -371,14 +360,16 @@ describe("доступ", () => {
     const buyer = await flow.buyerLogin(personId, phone);
     const other = await ownerWithStore(app, codes, "Мебель Магас");
     await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [other.orgId]);
+    // Как «Добавить человека» по паспорту: паспорт введён, вопрос ушёл (D-119).
     await t.adminPool.query(
-      `insert into org_clients (org_id, person_id, phone) values ($1, $2, $3)`,
-      [other.orgId, personId, phone],
+      `insert into org_clients (org_id, person_id, phone, created_by) values ($1, $2, $3, $4)`,
+      [other.orgId, personId, phone, other.userId],
     );
     const url = `/v1/org/clients/${personId}/history`;
     expect((await flow.call(other.orgToken, "GET", `${url}/summary`)).statusCode).toBe(403);
-    await flow.call(other.orgToken, "POST", url, { method: "app" });
-    const lid = (await flow.call(buyer, "GET", "/v1/me/lookups")).json().pending[0].id as string;
+    const lid = (await flow.call(buyer, "GET", "/v1/me/lookups"))
+      .json()
+      .pending.find((p: { store: string }) => p.store === "Мебель Магас").id as string;
     await flow.call(buyer, "POST", `/v1/me/lookups/${lid}/approve`);
     const sum = await flow.call(other.orgToken, "GET", `${url}/summary`);
     expect(sum.statusCode, sum.body).toBe(200);

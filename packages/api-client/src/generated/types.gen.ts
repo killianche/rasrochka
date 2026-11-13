@@ -622,6 +622,7 @@ export type AdminOverviewResponses = {
             requests: number;
             noContract: number;
             limited: boolean;
+            passportDenied: number;
         }>;
         disputes: Array<{
             orgId: string;
@@ -13825,14 +13826,13 @@ export type GetClientHistoryStateResponses = {
      * Default Response
      */
     200: {
-        status: 'none' | 'pending' | 'approved' | 'denied' | 'expired';
+        status: 'none' | 'pending' | 'approved' | 'denied' | 'expired' | 'revoked';
         requestId: string | null;
-        method: 'app' | 'phone' | null;
         expiresAt: string | null;
-        validUntil: string | null;
-        byContract: boolean;
+        approvedAt: string | null;
         hasApp: boolean;
-        phoneAllowed: boolean;
+        passportEntered: boolean;
+        canAsk: boolean;
         leftToday: number;
     };
 };
@@ -13840,12 +13840,7 @@ export type GetClientHistoryStateResponses = {
 export type GetClientHistoryStateResponse = GetClientHistoryStateResponses[keyof GetClientHistoryStateResponses];
 
 export type RequestClientHistoryData = {
-    body: {
-        /**
-         * app — запрос в приложении покупателя; phone — звонок или код на его телефон
-         */
-        method: 'app' | 'phone';
-    };
+    body?: never;
     path: {
         personId: string;
     };
@@ -13934,150 +13929,19 @@ export type RequestClientHistoryResponses = {
      */
     201: {
         state: {
-            status: 'none' | 'pending' | 'approved' | 'denied' | 'expired';
+            status: 'none' | 'pending' | 'approved' | 'denied' | 'expired' | 'revoked';
             requestId: string | null;
-            method: 'app' | 'phone' | null;
             expiresAt: string | null;
-            validUntil: string | null;
-            byContract: boolean;
+            approvedAt: string | null;
             hasApp: boolean;
-            phoneAllowed: boolean;
+            passportEntered: boolean;
+            canAsk: boolean;
             leftToday: number;
         };
-        check: {
-            method: 'call';
-            otpId: string;
-            expiresInSec: number;
-            clientPhoneMasked: string;
-            callPhone: string;
-            callPhonePretty: string;
-        } | {
-            method: 'code';
-            otpId: string;
-            expiresInSec: number;
-            clientPhoneMasked: string;
-            devCode?: string;
-        } | null;
     };
 };
 
 export type RequestClientHistoryResponse = RequestClientHistoryResponses[keyof RequestClientHistoryResponses];
-
-export type VerifyClientHistoryData = {
-    body: {
-        otpId: string;
-        /**
-         * Код — только у провайдера dev (разработка и демо)
-         */
-        code?: string;
-    };
-    path: {
-        personId: string;
-    };
-    query?: never;
-    url: '/v1/org/clients/{personId}/history/verify';
-};
-
-export type VerifyClientHistoryErrors = {
-    /**
-     * Default Response
-     */
-    400: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    401: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    403: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    404: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    409: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    429: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-    /**
-     * Default Response
-     */
-    503: {
-        error: {
-            code: string;
-            message: string;
-            details?: unknown;
-        };
-    };
-};
-
-export type VerifyClientHistoryError = VerifyClientHistoryErrors[keyof VerifyClientHistoryErrors];
-
-export type VerifyClientHistoryResponses = {
-    /**
-     * Default Response
-     */
-    200: {
-        status: 'none' | 'pending' | 'approved' | 'denied' | 'expired';
-        requestId: string | null;
-        method: 'app' | 'phone' | null;
-        expiresAt: string | null;
-        validUntil: string | null;
-        byContract: boolean;
-        hasApp: boolean;
-        phoneAllowed: boolean;
-        leftToday: number;
-    };
-    /**
-     * Default Response
-     */
-    202: {
-        status: 'waiting';
-        retryInSec: number;
-    };
-};
-
-export type VerifyClientHistoryResponse = VerifyClientHistoryResponses[keyof VerifyClientHistoryResponses];
 
 export type GetClientHistorySummaryData = {
     body?: never;
@@ -14182,8 +14046,7 @@ export type GetClientHistorySummaryResponses = {
             at: string;
         };
         viewUntil: string;
-        consentUntil: string;
-        byContract: boolean;
+        consentSince: string;
     };
 };
 
@@ -14282,8 +14145,13 @@ export type ListMyLookupsResponses = {
             createdAt: string;
             expiresAt: string;
         }>;
+        access: Array<{
+            id: string;
+            store: string;
+            since: string;
+        }>;
         log: Array<{
-            kind: 'view' | 'approved' | 'denied' | 'expired';
+            kind: 'view' | 'approved' | 'denied' | 'expired' | 'revoked';
             store: string;
             at: string;
         }>;
@@ -14382,7 +14250,7 @@ export type ApproveMyLookupResponses = {
      */
     200: {
         id: string;
-        status: 'approved' | 'denied';
+        status: 'approved' | 'denied' | 'revoked';
     };
 };
 
@@ -14478,20 +14346,32 @@ export type DenyMyLookupResponses = {
      */
     200: {
         id: string;
-        status: 'approved' | 'denied';
+        status: 'approved' | 'denied' | 'revoked';
     };
 };
 
 export type DenyMyLookupResponse = DenyMyLookupResponses[keyof DenyMyLookupResponses];
 
-export type GetMyTrustData = {
+export type RevokeMyLookupData = {
     body?: never;
-    path?: never;
+    path: {
+        id: string;
+    };
     query?: never;
-    url: '/v1/me/trust';
+    url: '/v1/me/lookups/{id}/revoke';
 };
 
-export type GetMyTrustErrors = {
+export type RevokeMyLookupErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
     /**
      * Default Response
      */
@@ -14512,29 +14392,61 @@ export type GetMyTrustErrors = {
             details?: unknown;
         };
     };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
 };
 
-export type GetMyTrustError = GetMyTrustErrors[keyof GetMyTrustErrors];
+export type RevokeMyLookupError = RevokeMyLookupErrors[keyof RevokeMyLookupErrors];
 
-export type GetMyTrustResponses = {
+export type RevokeMyLookupResponses = {
     /**
      * Default Response
      */
     200: {
-        tier: 'new' | 'excellent' | 'good' | 'fair' | 'weak' | 'risky';
-        score: number | null;
-        reasons: Array<string>;
-        formulaVersion: number;
-        computedAt: string;
-        history: Array<{
-            at: string;
-            tier: 'new' | 'excellent' | 'good' | 'fair' | 'weak' | 'risky';
-            score: number | null;
-        }>;
+        id: string;
+        status: 'approved' | 'denied' | 'revoked';
     };
 };
 
-export type GetMyTrustResponse = GetMyTrustResponses[keyof GetMyTrustResponses];
+export type RevokeMyLookupResponse = RevokeMyLookupResponses[keyof RevokeMyLookupResponses];
 
 export type GetReportsData = {
     body?: never;

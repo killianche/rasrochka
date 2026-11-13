@@ -1,7 +1,8 @@
-// «Запрос истории» (E2.1, D-116; 08 §1.2): магазин хочет посмотреть историю
-// платежей. Что он увидит — те же подписи, что в сводке (packages/views);
-// «Разрешить» — главной кнопкой, «Отказать» — тихо; текст согласия (черновик,
-// ждёт юриста) — в «Подробнее». Вход — плашка на «Главной».
+// «Ваш паспорт» (E2.1, D-116, D-119; 08 §1.2): магазин ввёл паспорт человека —
+// «Это вы дали?». «Да, я дал» — это и согласие на сводку (что увидит магазин —
+// те же подписи, что в сводке, packages/views); «Нет, не давал» — отказ и
+// проверка магазина админкой. Текст согласия (черновик, ждёт юриста) — в
+// «Подробнее». Вход — плашка на «Главной».
 
 import { QueryView } from "@rasrochka/app-shell";
 import { t } from "@rasrochka/texts";
@@ -107,7 +108,15 @@ export default function LookupScreen() {
                 disabled={answer.isPending}
                 onPress={() => answer.mutate(true)}
               />
-              <LinkButton title={B.deny} onPress={() => answer.mutate(false)} />
+              <LinkButton
+                title={B.deny}
+                onPress={() => {
+                  if (!answer.isPending) answer.mutate(false);
+                }}
+              />
+              <AppText variant="small" tone="mute" style={{ textAlign: "center" }}>
+                {B.denyHint}
+              </AppText>
             </View>
           );
         }}

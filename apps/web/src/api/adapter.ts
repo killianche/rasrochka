@@ -187,7 +187,6 @@ import {
   updateProduct,
   updateTariff,
   uploadImport,
-  verifyClientHistory,
   verifyContractConfirm,
   verifyOtp,
   verifySecondStep,
@@ -1014,11 +1013,10 @@ export function revealPassport(id: string): Promise<PassportFull> {
   return unwrap(revealClientPassport({ path: { personId: id }, throwOnError: false }));
 }
 
-// ------------------------------------------------------------------ история с согласия (E2.1, D-116)
+// ------------------------------------------------------------------ история с согласия (E2.1, D-116, D-119)
 
 export type HistoryState = GetClientHistoryStateResponse;
 export type HistorySummary = GetClientHistorySummaryResponse;
-export type HistoryCheck = NonNullable<RequestClientHistoryResponse["check"]>;
 
 export function historyStateQueryOptions(personId: string) {
   return queryOptions({
@@ -1039,32 +1037,9 @@ export function historySummaryQueryOptions(personId: string) {
   });
 }
 
-export function requestHistory(
-  personId: string,
-  method: "app" | "phone",
-): Promise<RequestClientHistoryResponse> {
-  return unwrap(
-    requestClientHistory({ path: { personId }, body: { method }, throwOnError: false }),
-  );
-}
-
-/** Звонок клиента прошёл? 202 — ещё нет. У провайдера dev — код. */
-export async function verifyHistory(
-  personId: string,
-  otpId: string,
-  code?: string,
-): Promise<HistoryState | { status: "waiting"; retryInSec: number }> {
-  const body = await unwrap(
-    verifyClientHistory({
-      path: { personId },
-      body: { otpId, ...(code === undefined ? {} : { code }) },
-      throwOnError: false,
-    }),
-  );
-  if (body.status === "waiting") {
-    return { status: "waiting", retryInSec: (body as { retryInSec: number }).retryInSec };
-  }
-  return body as HistoryState;
+/** Спросить клиента снова «это вы дали паспорт?» (вопрос истёк или согласие кончилось). */
+export function requestHistory(personId: string): Promise<RequestClientHistoryResponse> {
+  return unwrap(requestClientHistory({ path: { personId }, throwOnError: false }));
 }
 
 // ------------------------------------------------------------------ фото документов (E1.3б, D-049)

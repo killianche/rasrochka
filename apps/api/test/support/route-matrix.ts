@@ -181,8 +181,7 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "GET /v1/me/lookups": { guard: "client" },
   "POST /v1/me/lookups/{id}/approve": { guard: "client", params: { id: "lookupA" } },
   "POST /v1/me/lookups/{id}/deny": { guard: "client", params: { id: "lookupA" } },
-  // Рейтинг (0062, D-117): только свой.
-  "GET /v1/me/trust": { guard: "client" },
+  "POST /v1/me/lookups/{id}/revoke": { guard: "client", params: { id: "lookupA" } },
   "GET /v1/me/contracts/{id}": { guard: "client", params: { id: "contractA" } },
   "GET /v1/me/contracts/{id}/documents/{docId}": {
     guard: "client",
@@ -343,16 +342,7 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "POST /v1/org/clients/{personId}/passport": { guard: "org", params: { personId: "personA" } },
   // История с согласия (0061, D-116): только свой клиент; чужой — 404, как нет.
   "GET /v1/org/clients/{personId}/history": { guard: "org", params: { personId: "personA" } },
-  "POST /v1/org/clients/{personId}/history": {
-    guard: "org",
-    params: { personId: "personA" },
-    body: { method: "app" },
-  },
-  "POST /v1/org/clients/{personId}/history/verify": {
-    guard: "org",
-    params: { personId: "personA" },
-    body: { otpId: "00000000-0000-4000-8000-000000000001", code: "123456" },
-  },
+  "POST /v1/org/clients/{personId}/history": { guard: "org", params: { personId: "personA" } },
   "GET /v1/org/clients/{personId}/history/summary": {
     guard: "org",
     params: { personId: "personA" },

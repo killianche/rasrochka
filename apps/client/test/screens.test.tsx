@@ -48,7 +48,7 @@ const sdk = vi.hoisted(() => ({
   ),
   approveMyLookup: vi.fn(),
   denyMyLookup: vi.fn(),
-  getMyTrust: vi.fn(),
+  revokeMyLookup: vi.fn(),
   getMe: vi.fn(() =>
     Promise.resolve({
       data: { user: { phone: "+79280000000" } },
@@ -871,7 +871,7 @@ describe("«Главная»: блоки по реестру окон (D-115, ф
   });
 });
 
-describe("запрос истории (E2.1, D-116)", () => {
+describe("вопрос о паспорте и доступ к истории (E2.1, D-116, D-119)", () => {
   const LOOKUP = {
     id: "l1",
     store: "Мебель Магас",
@@ -879,7 +879,7 @@ describe("запрос истории (E2.1, D-116)", () => {
     expiresAt: "2026-11-14T07:00:00.000Z",
   };
 
-  it("на «Главной» — плашка «Магазин хочет посмотреть историю», «Ответить» ведёт в запрос", async () => {
+  it("на «Главной» — плашка «Магазин ввёл ваш паспорт — это вы дали?», «Ответить» ведёт в вопрос", async () => {
     const { default: Home } = await import("../app/(tabs)/index");
     sdk.listMyContracts.mockReturnValue(
       ok({
@@ -887,17 +887,17 @@ describe("запрос истории (E2.1, D-116)", () => {
         contracts: [row],
       }),
     );
-    sdk.listMyLookups.mockReturnValue(ok({ pending: [LOOKUP], log: [] }));
+    sdk.listMyLookups.mockReturnValue(ok({ pending: [LOOKUP], access: [], log: [] }));
     renderScreen(<Home />);
     expect(await screen.findByText(t.history.buyer.plate("Мебель Магас"))).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: t.history.buyer.open }));
     expect(router.push).toHaveBeenCalledWith("/lookup/l1");
   });
 
-  it("окно запроса: что увидит магазин; «Разрешить» — главной кнопкой, потом назад", async () => {
+  it("окно вопроса: что увидит магазин; «Да, я дал» — главной кнопкой, потом назад", async () => {
     const { default: Lookup } = await import("../app/lookup/[id]");
     params = { id: "l1" };
-    sdk.listMyLookups.mockReturnValue(ok({ pending: [LOOKUP], log: [] }));
+    sdk.listMyLookups.mockReturnValue(ok({ pending: [LOOKUP], access: [], log: [] }));
     sdk.approveMyLookup.mockReturnValue(ok({ id: "l1", status: "approved" }));
     renderScreen(<Lookup />);
     expect(await screen.findByText(t.history.buyer.lead("Мебель Магас"))).toBeTruthy();
@@ -912,7 +912,7 @@ describe("запрос истории (E2.1, D-116)", () => {
   it("запрос уже не действует — так и сказано, кнопок нет", async () => {
     const { default: Lookup } = await import("../app/lookup/[id]");
     params = { id: "gone" };
-    sdk.listMyLookups.mockReturnValue(ok({ pending: [], log: [] }));
+    sdk.listMyLookups.mockReturnValue(ok({ pending: [], access: [], log: [] }));
     renderScreen(<Lookup />);
     expect(await screen.findByText(t.history.buyer.gone)).toBeTruthy();
     expect(screen.queryByRole("button", { name: t.history.buyer.allow })).toBeNull();
@@ -923,6 +923,7 @@ describe("запрос истории (E2.1, D-116)", () => {
     sdk.listMyLookups.mockReturnValue(
       ok({
         pending: [],
+        access: [],
         log: [
           { kind: "view", store: "Электроника Назрань", at: "2026-11-13T07:40:00.000Z" },
           { kind: "approved", store: "Электроника Назрань", at: "2026-11-13T07:39:00.000Z" },
@@ -936,53 +937,59 @@ describe("запрос истории (E2.1, D-116)", () => {
   });
 });
 
-describe("мой рейтинг (E2.2, D-117)", () => {
-  const TRUST = {
-    tier: "good" as const,
-    score: 78,
-    reasons: ["Вовремя 19 из 20 платежей", "Закрыто рассрочек: 2"],
-    formulaVersion: 3,
-    computedAt: "2026-11-13T07:00:00.000Z",
-    history: [
-      { at: "2026-11-13T07:00:00.000Z", tier: "good" as const, score: 78 },
-      { at: "2026-08-02T07:00:00.000Z", tier: "fair" as const, score: 64 },
-    ],
+describe("«Нет, не давал» и «Закрыть доступ» (D-119)", () => {
+  const LOOKUP = {
+    id: "l1",
+    store: "Мебель Магас",
+    createdAt: "2026-11-13T07:00:00.000Z",
+    expiresAt: "2026-12-13T07:00:00.000Z",
   };
 
-  it("в «Профиле» — строка с уровнем, ведёт в «Мой рейтинг»", async () => {
-    const { default: Profile } = await import("../app/(tabs)/profile");
-    sdk.getMyTrust.mockReturnValue(ok(TRUST));
-    renderScreen(<Profile />);
-    const row = await screen.findByText(t.rating.buyer.row(t.rating.tiers.good));
-    fireEvent.click(row);
-    expect(router.push).toHaveBeenCalledWith("/trust");
+  it("«Нет, не давал» — отказ уходит, согласия нет, назад", async () => {
+    const { default: Lookup } = await import("../app/lookup/[id]");
+    params = { id: "l1" };
+    sdk.listMyLookups.mockReturnValue(ok({ pending: [LOOKUP], access: [], log: [] }));
+    sdk.denyMyLookup.mockReturnValue(ok({ id: "l1", status: "denied" }));
+    renderScreen(<Lookup />);
+    expect(await screen.findByText(t.history.buyer.denyHint)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t.history.buyer.deny }));
+    await waitFor(() => expect(router.back).toHaveBeenCalled());
+    expect(sdk.denyMyLookup.mock.calls[0]?.[0]).toMatchObject({ path: { id: "l1" } });
+    expect(sdk.approveMyLookup).not.toHaveBeenCalled();
   });
 
-  it("окно: уровень, баллы, причины, как менялся; что видят магазины", async () => {
-    const { default: Trust } = await import("../app/trust");
-    sdk.getMyTrust.mockReturnValue(ok(TRUST));
-    renderScreen(<Trust />);
-    expect(await screen.findAllByText(t.rating.tiers.good)).toHaveLength(2);
-    expect(screen.getByText(t.rating.buyer.score(78))).toBeTruthy();
-    expect(screen.getByText("Вовремя 19 из 20 платежей")).toBeTruthy();
-    expect(screen.getByText(t.rating.tiers.fair)).toBeTruthy();
-    expect(screen.getByText(t.rating.buyer.storesLead)).toBeTruthy();
-  });
-
-  it("новый клиент — без баллов, «это не минус»", async () => {
-    const { default: Trust } = await import("../app/trust");
-    sdk.getMyTrust.mockReturnValue(
+  it("«Кто смотрел»: у кого доступ; «Закрыть доступ» — переспросить, «Оставить» ничего не шлёт, «Да, закрыть» — закрыть", async () => {
+    const { default: Log } = await import("../app/history");
+    sdk.listMyLookups.mockReturnValue(
       ok({
-        ...TRUST,
-        tier: "new",
-        score: null,
-        reasons: ["Пока нет истории на платформе"],
-        history: [],
+        pending: [],
+        access: [{ id: "g1", store: "Мебель Магас", since: "2026-11-13T07:39:00.000Z" }],
+        log: [],
       }),
     );
-    renderScreen(<Trust />);
-    expect(await screen.findByText(t.rating.buyer.newLead)).toBeTruthy();
-    expect(screen.queryByText(/из 100/)).toBeNull();
-    expect(screen.getByText(t.rating.buyer.historyEmpty)).toBeTruthy();
+    sdk.revokeMyLookup.mockReturnValue(ok({ id: "g1", status: "revoked" }));
+    renderScreen(<Log />);
+    expect(await screen.findByText(t.history.buyer.access)).toBeTruthy();
+    expect(screen.getByText("Мебель Магас")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t.history.buyer.revoke }));
+    expect(screen.getByText(t.history.buyer.revokeAsk("Мебель Магас"))).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t.history.buyer.revokeNo }));
+    expect(sdk.revokeMyLookup).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: t.history.buyer.revoke }));
+    fireEvent.click(screen.getByRole("button", { name: t.history.buyer.revokeYes }));
+    await waitFor(() =>
+      expect(sdk.revokeMyLookup.mock.calls[0]?.[0]).toMatchObject({ path: { id: "g1" } }),
+    );
+  });
+});
+
+describe("рейтинг самому человеку не показываем (D-119)", () => {
+  it("в «Профиле» нет строки «Мой рейтинг», окна рейтинга нет", async () => {
+    const { default: Profile } = await import("../app/(tabs)/profile");
+    renderScreen(<Profile />);
+    expect((await screen.findAllByText(t.buyer.profile.title)).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Мой рейтинг/)).toBeNull();
+    const { CLIENT_SCREENS } = await import("@rasrochka/rules");
+    expect("trust" in CLIENT_SCREENS).toBe(false);
   });
 });

@@ -34,7 +34,7 @@ export const CLIENT_SCREENS = defineScreens({
     path: "/profile",
     title: "buyer.tabs.profile",
     menu: { area: "tabs", order: 4 },
-    links: ["favorites", "trust", "history-log", "account-delete", ...GATE],
+    links: ["favorites", "history-log", "account-delete", ...GATE],
   },
   contract: {
     path: "/contract/$id",
@@ -94,13 +94,6 @@ export const CLIENT_SCREENS = defineScreens({
   "history-log": {
     path: "/history",
     title: "screens.client.historyLog",
-    parent: "profile",
-    links: [],
-  },
-  // Рейтинг на платформе (E2.2, D-117).
-  trust: {
-    path: "/trust",
-    title: "screens.client.trust",
     parent: "profile",
     links: [],
   },
