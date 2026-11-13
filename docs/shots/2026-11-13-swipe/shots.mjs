@@ -46,6 +46,10 @@ await sleep(2000);
 await swipeFirst();
 console.log("кнопки:", await testIds());
 await shot("requests-swiped");
+// Тап по открытой карточке закрывает её и не открывает товар.
+await (await page.$('[role="link"]')).click();
+await sleep(800);
+console.log("после тапа:", new URL(page.url()).pathname, await testIds());
 
 await page.goto(`${APP}/requests`, { waitUntil: "networkidle2", timeout: 60_000 });
 await sleep(2000);
