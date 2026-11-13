@@ -126,6 +126,29 @@ interface Item {
   special?: string;
 }
 
+/** Бренд из названия — фильтр «Бренд» витрины (D-114) ищет его в характеристиках. */
+const BRANDS = [
+  "Samsung",
+  "Apple",
+  "Xiaomi",
+  "Lenovo",
+  "LG",
+  "Haier",
+  "Atlant",
+  "Indesit",
+  "Ballu",
+  "Dyson",
+  "Gefest",
+  "Ariston",
+  "Janome",
+];
+
+function attributesOf(title: string): { name: string; value: string }[] {
+  const brand = BRANDS.find((b) => new RegExp(`(^|\\s)${b}(\\s|,|$)`).test(title));
+  const rows = (ATTRS[title] ?? []).map(([name, value]) => ({ name, value }));
+  return brand ? [{ name: "Бренд", value: brand }, ...rows] : rows;
+}
+
 /** Характеристики демо-товаров (итерация 2 витрины, 0053): название → строки. */
 const ATTRS: Record<string, [string, string][]> = {
   "Samsung Galaxy A55 8/256 ГБ, тёмно-синий": [
@@ -209,13 +232,14 @@ const ATTRS: Record<string, [string, string][]> = {
   "Холодильник Atlant ХМ-4024, двухкамерный": [
     ["Объём", "320 л"],
     ["Камеры", "две"],
+    ["Система разморозки", "Капельная"],
     ["Высота", "186 см"],
     ["Класс энергопотребления", "A"],
     ["Гарантия", "3 года"],
   ],
   "Холодильник LG GA-B509, No Frost": [
     ["Объём", "419 л"],
-    ["Система", "No Frost"],
+    ["Система разморозки", "No Frost"],
     ["Высота", "203 см"],
     ["Класс энергопотребления", "A+"],
     ["Цвет", "белый"],
@@ -224,7 +248,7 @@ const ATTRS: Record<string, [string, string][]> = {
   "Холодильник Side-by-Side Haier HRF-541": [
     ["Объём", "541 л"],
     ["Двери", "четыре"],
-    ["Система", "Total No Frost"],
+    ["Система разморозки", "No Frost"],
     ["Класс энергопотребления", "A+"],
     ["Гарантия", "1 год"],
   ],
@@ -733,7 +757,7 @@ async function seedStore(store: Store, db: pg.Client) {
           description: item.description ?? null,
           stockStatus: item.stock ?? "in_stock",
           installmentEnabled: item.installment ?? true,
-          attributes: (ATTRS[item.title] ?? []).map(([name, value]) => ({ name, value })),
+          attributes: attributesOf(item.title),
         },
         token,
       );

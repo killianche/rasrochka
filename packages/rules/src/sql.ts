@@ -61,7 +61,14 @@ export function sqlRules() {
     delinquency: { ...DELINQUENCY, marks: DELINQUENCY_MARKS, blockedByOpenHardship: [] },
     reminders: { ...REMINDERS, channels: REMINDER_CHANNELS },
     productRequests: PRODUCT_REQUESTS,
-    marketplace: { favoritesMax: MARKETPLACE.favoritesMax },
+    marketplace: {
+      favoritesMax: MARKETPLACE.favoritesMax,
+      priceBins: MARKETPLACE.priceBins,
+      filterValuesMax: MARKETPLACE.filterValuesMax,
+      attrFiltersMax: MARKETPLACE.attrFiltersMax,
+      attrValuesMax: MARKETPLACE.attrValuesMax,
+      attrTextMax: MARKETPLACE.attrTextMax,
+    },
     accountDeletion: ACCOUNT_DELETION,
     clientMark: { letter: CLIENT_LETTER, stop: CLIENT_STOP },
   };

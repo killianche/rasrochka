@@ -421,6 +421,13 @@
       "when": 1794502674593,
       "tag": "0059_favorites",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1794502774593,
+      "tag": "0060_catalog_filters",
+      "breakpoints": true
     }
   ]
 }

@@ -6,6 +6,9 @@
 //   «Новый раздел „Спорт“»                          → строка в categories (миграция, D-110)
 //   «Холодильник попал не в тот раздел»             → categories.match листа (миграция) или
 //                                                     магазин выбирает раздел сам в кабинете
+//   «Фильтр „Объём“ у холодильников»               → строка в category_filters (миграция, D-114)
+
+import { PRODUCTS } from "./limits";
 
 export const MARKETPLACE = {
   /** Товаров на странице ленты (бесконечная прокрутка). */
@@ -33,6 +36,19 @@ export const MARKETPLACE = {
   similarCount: 10,
   /** Товаров в избранном — больше не сохранить, сначала убрать лишние (D-113). */
   favoritesMax: 200,
+  /** Столбиков над ценой в «Фильтрах» — равные отрезки от самой низкой цены до самой высокой. */
+  priceBins: 18,
+  /** Значений одного фильтра раздела в ответе сервера (выбранные — всегда). */
+  filterValuesMax: 50,
+  /** Список с галочками («Бренд») — первые столько, остальное за «Все N». */
+  filterListShown: 5,
+  /** С такого числа значений у списка появляется поиск. */
+  filterSearchFrom: 8,
+  /** Характеристик в одном запросе и значений одной характеристики. */
+  attrFiltersMax: 10,
+  attrValuesMax: 20,
+  /** Длина имени и значения характеристики в фильтре — не короче, чем у товара. */
+  attrTextMax: Math.max(PRODUCTS.attributeNameMax, PRODUCTS.attributeValueMax),
 } as const;
 
 export type MarketplaceSort = (typeof MARKETPLACE.sorts)[number];

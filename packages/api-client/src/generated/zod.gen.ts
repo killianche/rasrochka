@@ -1028,6 +1028,7 @@ export const zListCatalogQuery = z.object({
     inStock: z.optional(z.enum(['true', 'false'])),
     zeroDown: z.optional(z.enum(['true', 'false'])),
     cashToo: z.optional(z.enum(['true', 'false'])),
+    attrs: z.optional(z.string().check(z.maxLength(25600))),
     sort: z._default(z.optional(z.enum([
         'new',
         'price_asc',
@@ -1107,7 +1108,8 @@ export const zGetCatalogFacetsQuery = z.object({
     priceTo: z.optional(z.int().check(z.gte(0), z.lte(100000000000))),
     inStock: z.optional(z.enum(['true', 'false'])),
     zeroDown: z.optional(z.enum(['true', 'false'])),
-    cashToo: z.optional(z.enum(['true', 'false']))
+    cashToo: z.optional(z.enum(['true', 'false'])),
+    attrs: z.optional(z.string().check(z.maxLength(25600)))
 });
 
 /**
@@ -1127,6 +1129,16 @@ export const zGetCatalogFacetsResponse = z.object({
     categories: z.array(z.object({
         id: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         count: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    })),
+    priceBins: z.array(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+    filters: z.array(z.object({
+        name: z.string(),
+        kind: z.enum(['list', 'chips']),
+        valuesTotal: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        values: z.array(z.object({
+            value: z.string(),
+            count: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+        }))
     }))
 });
 

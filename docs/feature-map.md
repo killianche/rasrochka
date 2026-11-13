@@ -1342,6 +1342,26 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   экран — `app/favorites.tsx`, строка — `(tabs)/profile.tsx`; тексты —
   `t.buyer.catalog.favorites`; тесты — `apps/api/test/favorites.test.ts`,
   `apps/client/test/catalog.test.tsx` («избранное»).
+- **Фильтры раздела и столбики цены (D-114, этап 5, макет `cat-filters`):** база —
+  `0060_catalog_filters.sql` (`category_filters` — какие характеристики раздела
+  стоят фильтрами, вид `list` | `chips`, лист наследует фильтры корня;
+  `app_catalog_filters`, `app_catalog_attrs_match`, `app_catalog_attrs_check`,
+  `app_catalog_filter_values`; `app_catalog_shown(…, p_attrs)`, в
+  `client_catalog_facets` — `priceBins` и `filters`). Новый фильтр — строка в
+  `category_filters` миграцией. API — параметр `attrs` (JSON) у
+  `GET /v1/buyer/catalog` и `/facets`, схема — `catalogAttrsSchema`
+  (`packages/contracts/src/catalog.ts`), отпечаток курсора — `attrsMark`
+  (`routes/catalog.ts`). Пределы — `MARKETPLACE.priceBins`, `filterValuesMax`,
+  `filterListShown`, `filterSearchFrom`, `attrFiltersMax`, `attrValuesMax`,
+  `attrTextMax` (база читает через `app_rule_int('marketplace.*')`). Шторка —
+  `apps/client/src/catalog/filter-sheet.tsx` (`AttrFilter`, `toggleAttr`,
+  `binInRange`), сброс при смене раздела и счётчик — `browser.tsx`; кит —
+  `CheckList`, `ToggleRow` (`packages/ui-native/src/components`), `PriceBars`
+  (`src/rasrochka`). Тексты — `t.buyer.catalog.filters` (`allValues`,
+  `findValue`, `valueChip`, `priceBarsLabel`), подсказка «Бренд» первой —
+  `t.products.attributes.hints`. Тесты — `apps/api/test/catalog-filters.test.ts`,
+  `apps/client/test/catalog.test.tsx` («фильтры раздела»). Демо-сид пишет
+  «Бренд» по названию (`attributesOf` в `apps/api/scripts/demo-seed.ts`).
 - **Архив и отмена у покупателя (D-112):** база — `0057_product_request_actions.sql`
   (`restored_at`, `app_product_request_archived`, `client_product_request_archive`
   / `_cancel` / `_delete`; RSQ11, RSQ12) «Вернуть» под замком покупателя — `0058_product_request_restore_lock.sql`, API — `PUT /v1/buyer/requests/:id/archived`,

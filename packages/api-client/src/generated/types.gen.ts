@@ -2767,6 +2767,7 @@ export type ListCatalogData = {
         inStock?: 'true' | 'false';
         zeroDown?: 'true' | 'false';
         cashToo?: 'true' | 'false';
+        attrs?: string;
         sort?: 'new' | 'price_asc' | 'price_desc';
         cursor?: string;
         limit?: number;
@@ -3015,6 +3016,7 @@ export type GetCatalogFacetsData = {
         inStock?: 'true' | 'false';
         zeroDown?: 'true' | 'false';
         cashToo?: 'true' | 'false';
+        attrs?: string;
     };
     url: '/v1/buyer/catalog/facets';
 };
@@ -3082,6 +3084,16 @@ export type GetCatalogFacetsResponses = {
         categories: Array<{
             id: number;
             count: number;
+        }>;
+        priceBins: Array<number>;
+        filters: Array<{
+            name: string;
+            kind: 'list' | 'chips';
+            valuesTotal: number;
+            values: Array<{
+                value: string;
+                count: number;
+            }>;
         }>;
     };
 };

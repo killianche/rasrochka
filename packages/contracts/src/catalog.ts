@@ -17,6 +17,43 @@ const flag = z
 
 const kop = z.coerce.number().int().min(0).max(100_000_000_000);
 
+const attrText = z
+  .string()
+  .trim()
+  .min(1)
+  .max(MARKETPLACE.attrTextMax)
+  .refine((value) => !HIDDEN_CHARS.test(value), { message: t.common.validation.hiddenChars });
+
+/** Выбранные характеристики раздела (D-114): имя → значения. */
+export const catalogAttrsSchema = z
+  .record(attrText, z.array(attrText).min(1).max(MARKETPLACE.attrValuesMax))
+  .refine(
+    (value) => {
+      const keys = Object.keys(value).map((k) => k.trim().toLocaleLowerCase("ru"));
+      // «Бренд» и «бренд» — одна характеристика: в ленте было бы «и» вместо «или».
+      return keys.length <= MARKETPLACE.attrFiltersMax && new Set(keys).size === keys.length;
+    },
+    { message: t.api.request.badAttrs },
+  );
+export type CatalogAttrs = z.infer<typeof catalogAttrsSchema>;
+
+/**
+ * В строке запроса — JSON: ?attrs={"Бренд":["LG"],"Система разморозки":["No Frost"]}.
+ * Не JSON или не та форма — 400.
+ */
+const attrsParam = z
+  .string()
+  .max(MARKETPLACE.attrFiltersMax * MARKETPLACE.attrValuesMax * (MARKETPLACE.attrTextMax + 8))
+  .transform((text, ctx) => {
+    try {
+      return JSON.parse(text) as unknown;
+    } catch {
+      ctx.addIssue({ code: "custom", message: t.api.request.badAttrs });
+      return z.NEVER;
+    }
+  })
+  .pipe(catalogAttrsSchema);
+
 /** Фильтры ленты кроме поиска и раздела — общие у ленты и счётчиков. */
 const catalogFilterFields = {
   /** Только товары этого магазина (витрина магазина, фильтр «Магазины»). */
@@ -30,6 +67,11 @@ const catalogFilterFields = {
   zeroDown: flag,
   /** И товары без рассрочки («Только оплата сразу», D-055) — только вместе со store. */
   cashToo: flag,
+  /**
+   * Характеристики раздела (D-114), JSON {"имя": ["значение", …]}: значения
+   * одной — «или», разных — «и»; действуют только фильтры выбранного раздела.
+   */
+  attrs: attrsParam.optional(),
 };
 
 const catalogQueryObject = z.object({
@@ -79,6 +121,25 @@ export const catalogFacetsSchema = z.object({
    * листьями. Разделов без товаров нет.
    */
   categories: z.array(z.object({ id: z.int(), count: z.int() })),
+  /**
+   * Столбики цены (без фильтра цены): сколько товаров в каждом из
+   * MARKETPLACE.priceBins равных отрезков от price.minKop до price.maxKop + 1
+   * копейки. Товаров нет — пусто.
+   */
+  priceBins: z.array(z.int()),
+  /**
+   * Фильтры выбранного раздела (D-114): характеристика, вид (список с
+   * галочками или чипы), значения с числом товаров без своего же выбора —
+   * выбранные всегда в списке, даже с нулём. Без раздела — пусто.
+   */
+  filters: z.array(
+    z.object({
+      name: z.string(),
+      kind: z.enum(["list", "chips"]),
+      valuesTotal: z.int(),
+      values: z.array(z.object({ value: z.string(), count: z.int() })),
+    }),
+  ),
 });
 
 /** Раздел дерева для покупателя (D-110): корень — parentId null. */

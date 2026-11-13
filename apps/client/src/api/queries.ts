@@ -116,8 +116,12 @@ export interface CatalogFilter {
   zeroDown?: boolean;
   /** И товары без рассрочки — витрина магазина (D-055). */
   cashToo?: boolean;
+  /** Характеристики раздела (D-114): имя → выбранные значения. */
+  attrs?: CatalogAttrs;
   sort?: CatalogSort;
 }
+
+export type CatalogAttrs = Readonly<Record<string, readonly string[]>>;
 
 /** Фильтры → строка запроса: пустое не отправляем, флаги — "true". */
 function filterQuery(f: CatalogFilter) {
@@ -130,6 +134,7 @@ function filterQuery(f: CatalogFilter) {
     ...(f.inStock ? { inStock: "true" as const } : {}),
     ...(f.zeroDown ? { zeroDown: "true" as const } : {}),
     ...(f.cashToo ? { cashToo: "true" as const } : {}),
+    ...(f.attrs && Object.keys(f.attrs).length > 0 ? { attrs: JSON.stringify(f.attrs) } : {}),
   };
 }
 

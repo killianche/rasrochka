@@ -224,8 +224,6 @@ export const buyer = {
       price: "Цена, ₽",
       from: "от",
       to: "до",
-      /** «Есть от 690 до 239 990 ₽» */
-      priceRange: (min: string, max: string) => `Есть от ${min} до ${max}`,
       priceOrder: "«Цена от» больше, чем «до»",
       priceInvalid: "Проверьте сумму",
       sections: "Раздел",
@@ -249,6 +247,17 @@ export const buyer = {
       priceChip: (from: string | null, to: string | null) =>
         from && to ? `${from} – ${to}` : from ? `от ${from}` : `до ${to ?? ""}`,
       clearChip: (label: string) => `Убрать фильтр «${label}»`,
+      /** Столбики над ценой — для диктора. */
+      priceBarsLabel: (min: string, max: string) => `Сколько товаров по ценам от ${min} до ${max}`,
+      /** Фильтры раздела (D-114): «Все 24» у списка, поиск по значениям. */
+      allValues: (n: number) => `Все ${n}`,
+      collapse: "Свернуть",
+      findValue: (name: string) => `Найти: ${name.toLocaleLowerCase("ru")}`,
+      /** Чип значения: «No Frost · 140» */
+      valueChip: (value: string, n: number) => `${value} · ${n}`,
+      valueLabel: (value: string, n: number) =>
+        `${value}, ${count(n, "товар", "товара", "товаров")}`,
+      noValues: "Ничего не нашли",
     },
     card: {
       /** «3 100 ₽ × 12 мес» */

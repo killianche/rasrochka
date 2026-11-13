@@ -111,12 +111,14 @@ export function categoryRoots(
 
 /** Сколько фильтров включено в шторке (поиск и раздел — на виду, не считаем). */
 export function activeFilters(f: CatalogFilter, fixedStore: boolean): number {
-  return [
-    !fixedStore && f.store !== undefined,
-    f.priceFrom !== undefined || f.priceTo !== undefined,
-    f.inStock === true,
-    f.zeroDown === true,
-  ].filter(Boolean).length;
+  return (
+    [
+      !fixedStore && f.store !== undefined,
+      f.priceFrom !== undefined || f.priceTo !== undefined,
+      f.inStock === true,
+      f.zeroDown === true,
+    ].filter(Boolean).length + Object.keys(f.attrs ?? {}).length
+  );
 }
 
 export function useCatalogBrowser({
@@ -148,6 +150,8 @@ export function useCatalogBrowser({
   const categories = useQuery({ ...catalogCategoriesQuery(), enabled: !store });
   const set = (patch: Partial<CatalogFilter>) => {
     const next = { ...filter, ...patch };
+    // Характеристики — фильтры раздела (D-114): другой раздел — свои фильтры.
+    if ("category" in patch && patch.category !== filter.category) delete next.attrs;
     for (const key of Object.keys(next) as (keyof CatalogFilter)[]) {
       if (next[key] === undefined || next[key] === false) delete next[key];
     }

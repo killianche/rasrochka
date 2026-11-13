@@ -22,6 +22,7 @@
 
 import { createHash } from "node:crypto";
 import {
+  type CatalogAttrs,
   type CatalogCategory,
   type CatalogFacets,
   type CatalogItem,
@@ -92,9 +93,19 @@ function feedMark(sort: MarketplaceSort, f: Filters): string {
   ];
   const flags = [f.inStock, f.zeroDown, f.cashToo].map((x) => (x ? "1" : "0")).join("");
   return createHash("sha256")
-    .update(`${parts.join("\u0000")}\u0000${flags}`)
+    .update(`${parts.join("\u0000")}\u0000${flags}\u0000${attrsMark(f.attrs)}`)
     .digest("base64url")
     .slice(0, 12);
+}
+
+/** Характеристики в отпечатке — без порядка ключей и значений. */
+function attrsMark(attrs: CatalogAttrs | undefined): string {
+  if (attrs === undefined) return "";
+  return JSON.stringify(
+    Object.keys(attrs)
+      .sort()
+      .map((k) => [k, [...(attrs[k] ?? [])].sort()]),
+  );
 }
 
 const KEY = /^-?\d{1,30}(\.\d{1,12})?$/;
@@ -178,6 +189,13 @@ interface DbFacets {
   price: { minKop: number | string | null; maxKop: number | string | null };
   stores: { id: string; name: string; count: number | string }[];
   categories: { id: number; count: number | string }[];
+  priceBins: (number | string)[];
+  filters: {
+    name: string;
+    kind: "list" | "chips";
+    valuesTotal: number | string;
+    values: { value: string; count: number | string }[];
+  }[];
 }
 
 /** Характеристики из базы — только строки «название — значение» (форму пишет API). */
@@ -202,6 +220,7 @@ interface Filters {
   inStock: boolean;
   zeroDown: boolean;
   cashToo: boolean;
+  attrs?: CatalogAttrs | undefined;
 }
 
 /**
@@ -212,7 +231,8 @@ const filterArgs = (f: Filters) =>
   sql`${f.q === undefined || f.q === "" ? null : f.q}, ${f.category ?? null}::int,
       ${f.store ?? null}::uuid, ${f.priceFrom ?? null}::bigint, ${f.priceTo ?? null}::bigint,
       ${f.inStock}::boolean, ${f.zeroDown}::boolean,
-      ${!(f.cashToo && f.store !== undefined)}::boolean`;
+      ${!(f.cashToo && f.store !== undefined)}::boolean,
+      ${f.attrs === undefined || Object.keys(f.attrs).length === 0 ? null : JSON.stringify(f.attrs)}::jsonb`;
 
 export const catalogRoutes: FastifyPluginAsyncZod<{
   authenticate: onRequestHookHandler;
@@ -335,7 +355,9 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
           return rows[0]?.r ?? null;
         })
         .catch(rethrow);
-      if (f === null) return { total: 0, price: null, stores: [], categories: [] };
+      if (f === null) {
+        return { total: 0, price: null, stores: [], categories: [], priceBins: [], filters: [] };
+      }
       return {
         total: Number(f.total),
         price:
@@ -344,6 +366,13 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
             : { minKop: Number(f.price.minKop), maxKop: Number(f.price.maxKop) },
         stores: f.stores.map((x) => ({ id: x.id, name: x.name, count: Number(x.count) })),
         categories: f.categories.map((x) => ({ id: x.id, count: Number(x.count) })),
+        priceBins: f.priceBins.map(Number),
+        filters: f.filters.map((x) => ({
+          name: x.name,
+          kind: x.kind,
+          valuesTotal: Number(x.valuesTotal),
+          values: x.values.map((v) => ({ value: v.value, count: Number(v.count) })),
+        })),
       };
     },
   );

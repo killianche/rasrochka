@@ -12,6 +12,7 @@ export {
 export { Badge, type BadgeProps } from "./components/Badge";
 export { Button, type ButtonProps, type ButtonVariant } from "./components/Button";
 export { Card, type CardProps } from "./components/Card";
+export { type CheckItem, CheckList, type CheckListProps } from "./components/CheckList";
 export { Chip, type ChipProps } from "./components/Chip";
 export {
   type ChoiceItem,
@@ -91,6 +92,7 @@ export {
 export { StopSign } from "./components/StopSign";
 export { SuccessScreen, type SuccessScreenProps } from "./components/SuccessScreen";
 export { TabBar, type TabBarItem } from "./components/TabBar";
+export { ToggleRow, type ToggleRowProps } from "./components/ToggleRow";
 export { type GalleryApp, UiGallery, type UiGalleryProps } from "./gallery/UiGallery";
 export { Appear, type AppearProps } from "./motion/Appear";
 export { EASE } from "./motion/easing";
@@ -151,6 +153,7 @@ export {
 } from "./rasrochka/PaymentCalendar";
 export { PaymentRibbon, type PaymentRibbonProps } from "./rasrochka/PaymentRibbon";
 export { PaymentRing, type PaymentRingProps } from "./rasrochka/PaymentRing";
+export { PriceBars, type PriceBarsProps } from "./rasrochka/PriceBars";
 export {
   FavoriteButton,
   MonthlyPill,

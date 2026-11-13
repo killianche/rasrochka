@@ -9467,6 +9467,15 @@
           },
           {
             "schema": {
+              "type": "string",
+              "maxLength": 25600
+            },
+            "in": "query",
+            "name": "attrs",
+            "required": false
+          },
+          {
+            "schema": {
               "default": "new",
               "type": "string",
               "enum": [
@@ -10358,6 +10367,15 @@
             "in": "query",
             "name": "cashToo",
             "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 25600
+            },
+            "in": "query",
+            "name": "attrs",
+            "required": false
           }
         ],
         "security": [
@@ -10454,13 +10472,74 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "priceBins": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "filters": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "list",
+                              "chips"
+                            ]
+                          },
+                          "valuesTotal": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "values": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "string"
+                                },
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "value",
+                                "count"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "kind",
+                          "valuesTotal",
+                          "values"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
                     "total",
                     "price",
                     "stores",
-                    "categories"
+                    "categories",
+                    "priceBins",
+                    "filters"
                   ],
                   "additionalProperties": false
                 }

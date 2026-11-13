@@ -102,6 +102,13 @@ const facets = {
     { id: 4, count: 1 },
     { id: 5, count: 1 },
   ],
+  priceBins: [1, 0, 0, 0, 0, 1],
+  filters: [] as {
+    name: string;
+    kind: "list" | "chips";
+    valuesTotal: number;
+    values: { value: string; count: number }[];
+  }[],
 };
 /** Дерево разделов: «Планшеты» и «Прочее» без товаров — их не видно. */
 const tree = [
@@ -224,8 +231,11 @@ describe("«Товары»: витрина", () => {
 
     fireEvent.click(screen.getByRole("button", { name: F.openLabel(1) }));
     const sheet = await screen.findByRole("dialog", { name: F.title });
-    expect(within(sheet).getByText(F.priceRange("45 990 ₽", "89 990 ₽"))).toBeTruthy();
+    // Столбики цены: до ввода «до» в диапазоне все, после — только дешёвые.
+    expect(within(sheet).getByRole("img", { name: /^Сколько товаров по ценам/ })).toBeTruthy();
+    expect(within(sheet).getAllByTestId("price-bar-in")).toHaveLength(6);
     fireEvent.change(within(sheet).getByLabelText(F.to), { target: { value: "50 000" } });
+    expect(within(sheet).getAllByTestId("price-bar-in")).toHaveLength(1);
     fireEvent.click(within(sheet).getByRole("radio", { name: `${phone.storeName} · 1` }));
     fireEvent.click(
       await within(sheet).findByRole("button", { name: F.show(2) }, { timeout: 2_000 }),
@@ -249,6 +259,66 @@ describe("«Товары»: витрина", () => {
     await waitFor(() =>
       expect(lastQuery()).toEqual({ inStock: "true", priceTo: 5_000_000, sort: "price_asc" }),
     );
+  });
+
+  it("фильтры раздела (D-114): бренд галочками и «Все N», чипы с числами; другой раздел сбрасывает", async () => {
+    const { default: Catalog } = await import("../app/(tabs)/catalog");
+    sdk.listCatalog.mockReturnValue(ok({ items: [phone], nextCursor: null }));
+    const brands = ["LG", "Samsung", "Atlant", "Haier", "Bosch", "Indesit", "Beko", "Gorenje"];
+    sdk.getCatalogFacets.mockReturnValue(
+      ok({
+        ...facets,
+        filters: [
+          {
+            name: "Бренд",
+            kind: "list",
+            valuesTotal: brands.length,
+            values: brands.map((value, i) => ({ value, count: 10 - i })),
+          },
+          {
+            name: "Система разморозки",
+            kind: "chips",
+            valuesTotal: 2,
+            values: [
+              { value: "No Frost", count: 140 },
+              { value: "Капельная", count: 96 },
+            ],
+          },
+        ],
+      }),
+    );
+    renderScreen(<Catalog />);
+    await screen.findByRole("button", { name: /^Samsung/ });
+    fireEvent.click(screen.getByRole("button", { name: C.tree.open }));
+    const box = await screen.findByTestId("catalog-tree");
+    fireEvent.click(within(box).getByRole("button", row("Смартфоны и гаджеты")));
+    fireEvent.click(within(box).getByRole("button", row("Смартфоны")));
+    await waitFor(() => expect(lastQuery()).toEqual({ category: 2 }));
+
+    fireEvent.click(screen.getByRole("button", { name: F.openLabel(0) }));
+    const sheet = await screen.findByRole("dialog", { name: F.title });
+    // Список: первые MARKETPLACE.filterListShown, остальное — «Все 8».
+    expect(within(sheet).getAllByRole("checkbox")).toHaveLength(MARKETPLACE.filterListShown);
+    fireEvent.click(within(sheet).getByRole("checkbox", { name: F.valueLabel("Samsung", 9) }));
+    fireEvent.click(within(sheet).getByRole("button", { name: F.allValues(8) }));
+    expect(within(sheet).getAllByRole("checkbox")).toHaveLength(8);
+    // Поиск по значениям — от MARKETPLACE.filterSearchFrom.
+    fireEvent.change(within(sheet).getByPlaceholderText(F.findValue("Бренд")), {
+      target: { value: "gor" },
+    });
+    expect(within(sheet).getAllByRole("checkbox")).toHaveLength(1);
+    fireEvent.click(within(sheet).getByRole("checkbox", { name: F.valueLabel("Gorenje", 3) }));
+    fireEvent.click(within(sheet).getByRole("switch", { name: F.valueLabel("No Frost", 140) }));
+    fireEvent.click(
+      await within(sheet).findByRole("button", { name: F.show(2) }, { timeout: 2_000 }),
+    );
+    const attrs = { Бренд: ["Samsung", "Gorenje"], "Система разморозки": ["No Frost"] };
+    await waitFor(() => expect(lastQuery()).toEqual({ category: 2, attrs: JSON.stringify(attrs) }));
+    expect(screen.getByRole("button", { name: F.openLabel(2) })).toBeTruthy();
+
+    // Другой раздел — свои фильтры: характеристики сбрасываются.
+    fireEvent.click(screen.getByRole("button", { name: F.clearChip("Смартфоны") }));
+    await waitFor(() => expect(lastQuery()).toEqual({}));
   });
 
   it("лента догружается при прокрутке: следующая страница по курсору сервера", async () => {
