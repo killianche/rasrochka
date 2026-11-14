@@ -10,6 +10,8 @@
 //   «SMS при просрочке только с 7 дня»                  → BUYER_REMINDERS.schedule (sms: false у d3)
 //   «Напоминать в 11:00»                                → BUYER_REMINDERS.sendHour
 //   «SMS у новых магазинов выключены»                   → BUYER_REMINDERS.smsByDefault: false
+//   «Сводку магазину — в 10:00, а не в 9:00»            → NOTIFICATIONS.digestHour (и тихие часы)
+//   «Поручителю — с 10-го дня просрочки»                → CONTRACTS.guarantorNotifyDays
 
 /**
  * Что человек может выключить сам (`notification_prefs`), по приложению. Коды —
@@ -17,7 +19,7 @@
  * уведомлениях» (06 §2): выключено — push и SMS без суммы.
  */
 export const NOTIFICATION_PREFS_BY_APP = {
-  business: ["application.new"],
+  business: ["application.new", "digest.daily"],
   client: ["payment.reminder_before", "notifications.amounts"],
 } as const;
 export const NOTIFICATION_PREF_CODES = [
@@ -48,7 +50,20 @@ export const NOTIFICATIONS = {
   claimBatch: 20,
   /** Как часто API проверяет очередь (отложенные тихими часами, повторы), с. */
   pollEverySec: 30,
+  /**
+   * Утренняя сводка магазину (06 §3 digest.daily, E1.7): час по бизнес-поясу;
+   * внутри тихих часов — в их конец.
+   */
+  digestHour: 9,
 } as const;
+
+/**
+ * Push не о заявке и не напоминание покупателю (E1.7, D-134): сводка магазину
+ * и поручителю о просрочке. Их планирует ночной пересчёт (app_notices_plan),
+ * отправляет та же очередь API.
+ */
+export const NOTICE_CODES = ["digest.daily", "guarantor.overdue"] as const;
+export type NoticeCode = (typeof NOTICE_CODES)[number];
 
 /** Коды напоминаний покупателю (docs/06 §2). */
 export const BUYER_REMINDER_CODES = [

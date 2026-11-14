@@ -7,8 +7,11 @@ import {
   orgContactsSchema,
   orgRegisterBodySchema,
   orgRegisterResponseSchema,
+  orgReminderSmsBodySchema,
+  orgReminderSmsSchema,
   orgWhatsappBodySchema,
 } from "@rasrochka/contracts";
+import { BUYER_REMINDERS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
@@ -47,6 +50,30 @@ async function contacts(tx: DbTx) {
     whatsapp: row.whatsapp,
     cityId: row.city_id,
     cities: cities.rows.map((c) => ({ id: c.id, name: c.name })),
+  };
+}
+
+/**
+ * SMS-напоминания магазина (E1.7, D-134): выбор владельца (orgs.settings.reminderSms)
+ * или умолчание платформы (как app_reminder_sms_on в базе) и сколько SMS ушло с 1-го числа.
+ * SMS магазина читаются напрямую — политика notifications_business_read.
+ */
+async function reminderSms(tx: DbTx) {
+  const { rows } = await tx.execute<{ choice: boolean | null; n: number }>(
+    sql`select (o.settings ->> 'reminderSms')::boolean as choice,
+               (select count(*)::int from public.notifications n
+                 where n.org_id = o.id and n.channel = 'sms'
+                   and n.status in ('sent', 'delivered', 'read')
+                   and n.sent_at >= (pg_catalog.date_trunc('month', now() at time zone public.app_business_tz())
+                                     at time zone public.app_business_tz())) as n
+          from public.orgs o where o.id = public.app_org()`,
+  );
+  const row = rows[0];
+  if (row === undefined) throw new ApiError(404, "org.not_found", t.api.org.notFound);
+  return {
+    enabled: row.choice ?? BUYER_REMINDERS.smsByDefault,
+    byDefault: row.choice === null,
+    smsThisMonth: Number(row.n),
   };
 }
 
@@ -213,6 +240,64 @@ export const orgRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandl
           sql`update public.orgs set city_id = ${cityId}::smallint where id = public.app_org()`,
         );
         return contacts(tx);
+      });
+    },
+  );
+
+  // SMS-напоминания покупателям (E1.7, D-134): за SMS платит магазин (06 §6).
+  app.get(
+    "/org/reminder-sms",
+    {
+      config: { action: "org.reminderSms" },
+      schema: {
+        operationId: "getOrgReminderSms",
+        tags: ["orgs"],
+        summary: "Включены ли SMS-напоминания покупателям и сколько SMS в этом месяце (владелец)",
+        security: BEARER,
+        response: { 200: orgReminderSmsSchema, 401: errorResponseSchema, 403: errorResponseSchema },
+      },
+    },
+    async (request) => request.withRls(reminderSms),
+  );
+
+  app.put(
+    "/org/reminder-sms",
+    {
+      config: { action: "org.reminderSms" },
+      schema: {
+        operationId: "setOrgReminderSms",
+        tags: ["orgs"],
+        summary:
+          "Включить или выключить SMS-напоминания покупателям; выключено — только push (владелец)",
+        security: BEARER,
+        body: orgReminderSmsBodySchema,
+        response: {
+          200: orgReminderSmsSchema,
+          400: errorResponseSchema,
+          401: errorResponseSchema,
+          403: errorResponseSchema,
+        },
+      },
+    },
+    async (request) => {
+      const { enabled } = request.body;
+      const auth = authOf(request);
+      return request.withRls(async (tx) => {
+        // Политика orgs_business_update: только свой магазин; право — config.action.
+        const updated = await tx.execute(
+          sql`update public.orgs
+                 set settings = coalesce(settings, '{}'::jsonb)
+                                || pg_catalog.jsonb_build_object('reminderSms', ${enabled}::boolean)
+               where id = public.app_org()`,
+        );
+        if (updated.rowCount !== 1) throw new ApiError(404, "org.not_found", t.api.org.notFound);
+        await tx.execute(
+          sql`insert into public.audit_log (actor_user_id, actor_org_id, action, entity, entity_id, ip, meta)
+              values (${auth.userId}::uuid, public.app_org(),
+                      ${enabled ? "org.reminder_sms_on" : "org.reminder_sms_off"}, 'org', public.app_org(),
+                      ${request.ip}::inet, '{}'::jsonb)`,
+        );
+        return reminderSms(tx);
       });
     },
   );

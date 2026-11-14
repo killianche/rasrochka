@@ -115,6 +115,11 @@ export const ORG_ACTIONS = {
   "today.view": EVERY,
   /** Прогноз поступлений и возраст долга (E1.9б): кассиру деньги магазина целиком не нужны. */
   "today.forecast": ["owner", "manager", "viewer"],
+  /**
+   * Утренняя сводка push (06 §3 digest.daily, E1.7, D-134): сколько ждём и сколько
+   * просрочено — тем, кто работает с должниками.
+   */
+  "today.digest": EDITORS,
   /** Разделы, которых ещё нет: видимость в меню. */
   /** Отчёты (11.11.2026): портфель и работа сотрудников — не кассиру, как прогноз. */
   "reports.view": ["owner", "manager", "viewer"],
@@ -125,6 +130,8 @@ export const ORG_ACTIONS = {
   "org.contacts": OWNER,
   /** Витрина магазина в приложении покупателей (E3.1, D-128): логотип. */
   "org.showcase": OWNER,
+  /** SMS-напоминания покупателям за счёт магазина (06 §6, E1.7, D-134): включить и выключить. */
+  "org.reminderSms": OWNER,
   /** Заявки покупателей с витрины (D-105, D-107): список с телефонами. */
   "requests.view": EVERY,
   /** Статус заявки «связались / оформили / отказ» (D-124) — кто звонит покупателям. */
@@ -181,11 +188,15 @@ export const ORG_ACTION_NEEDS = {
   "cash.export": "read",
   "today.view": "read",
   "today.forecast": "read",
+  "today.digest": "read",
   "reports.view": "read",
   "staff.manage": "write",
   "org.reviewNote": "read",
   "org.contacts": "write",
   "org.showcase": "write",
+  // За SMS платит магазин: выключить может и приостановленный — он ещё
+  // принимает платежи и получает напоминания покупателям (ревью D-134, п. 7).
+  "org.reminderSms": "paymentsRecord",
   "requests.view": "read",
   "requests.handle": "write",
 } as const satisfies Record<OrgAction, OrgCapability>;
@@ -198,6 +209,8 @@ export const PLATFORM_ACTIONS = {
   "orgs.review": ["superadmin", "moderator"],
   /** Проверка витрины: товары и логотипы магазинов (E3.3, D-129). */
   "showcase.moderate": ["superadmin", "moderator"],
+  /** Праздники — дни без напоминаний о просрочке (06 §4.3, E1.7, D-134). */
+  "holidays.manage": ["superadmin", "moderator"],
 } as const satisfies Record<string, readonly PlatformRole[]>;
 
 export type PlatformAction = keyof typeof PLATFORM_ACTIONS;

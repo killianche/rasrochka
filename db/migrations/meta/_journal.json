@@ -533,6 +533,13 @@
       "when": 1794588465915,
       "tag": "0075_buyer_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1794588585915,
+      "tag": "0076_reminders_more",
+      "breakpoints": true
     }
   ]
 }

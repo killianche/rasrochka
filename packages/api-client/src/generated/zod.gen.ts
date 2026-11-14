@@ -511,6 +511,108 @@ export const zAdminAuditResponse = z.object({
     nextBefore: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)))
 });
 
+export const zAdminNotificationsQuery = z.object({
+    channel: z.optional(z.enum(['push', 'sms'])),
+    status: z.optional(z.enum([
+        'queued',
+        'sent',
+        'delivered',
+        'read',
+        'failed',
+        'cancelled'
+    ])),
+    orgId: z.optional(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+    before: z.optional(z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?Z\|[0-9a-f-]{36}$/)))
+});
+
+/**
+ * Default Response
+ */
+export const zAdminNotificationsResponse = z.object({
+    items: z.array(z.object({
+        id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        at: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+        scheduledFor: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+        sentAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))),
+        code: z.string(),
+        channel: z.string(),
+        status: z.enum([
+            'queued',
+            'sent',
+            'delivered',
+            'read',
+            'failed',
+            'cancelled'
+        ]),
+        error: z.nullable(z.string()),
+        attempts: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        org: z.nullable(z.object({
+            id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            name: z.string()
+        }))
+    })),
+    nextBefore: z.nullable(z.string())
+});
+
+export const zAdminSmsUsageQuery = z.object({
+    month: z.optional(z.string().check(z.regex(/^\d{4}-(0[1-9]|1[0-2])$/)))
+});
+
+/**
+ * Default Response
+ */
+export const zAdminSmsUsageResponse = z.object({
+    month: z.string(),
+    total: z.int().check(z.gte(0), z.lte(9007199254740991)),
+    items: z.array(z.object({
+        org: z.object({
+            id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            name: z.string()
+        }),
+        sent: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        failed: z.int().check(z.gte(0), z.lte(9007199254740991))
+    }))
+});
+
+/**
+ * Default Response
+ */
+export const zAdminHolidaysResponse = z.object({
+    items: z.array(z.object({
+        day: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+        name: z.string().check(z.minLength(2), z.maxLength(80))
+    }))
+});
+
+export const zAdminAddHolidayBody = z.object({
+    day: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+    name: z.string().check(z.minLength(2), z.maxLength(80))
+});
+
+/**
+ * Default Response
+ */
+export const zAdminAddHolidayResponse = z.object({
+    items: z.array(z.object({
+        day: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+        name: z.string().check(z.minLength(2), z.maxLength(80))
+    }))
+});
+
+export const zAdminRemoveHolidayPath = z.object({
+    day: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))
+});
+
+/**
+ * Default Response
+ */
+export const zAdminRemoveHolidayResponse = z.object({
+    items: z.array(z.object({
+        day: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+        name: z.string().check(z.minLength(2), z.maxLength(80))
+    }))
+});
+
 /**
  * Default Response
  */
@@ -704,6 +806,7 @@ export const zGetNotificationPrefsResponse = z.object({
     items: z.array(z.object({
         code: z.enum([
             'application.new',
+            'digest.daily',
             'payment.reminder_before',
             'notifications.amounts'
         ]),
@@ -718,6 +821,7 @@ export const zSetNotificationPrefBody = z.object({
 export const zSetNotificationPrefPath = z.object({
     code: z.enum([
         'application.new',
+        'digest.daily',
         'payment.reminder_before',
         'notifications.amounts'
     ])
@@ -729,6 +833,7 @@ export const zSetNotificationPrefPath = z.object({
 export const zSetNotificationPrefResponse = z.object({
     code: z.enum([
         'application.new',
+        'digest.daily',
         'payment.reminder_before',
         'notifications.amounts'
     ]),
@@ -1913,6 +2018,28 @@ export const zSetOrgCityResponse = z.object({
         id: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         name: z.string()
     }))
+});
+
+/**
+ * Default Response
+ */
+export const zGetOrgReminderSmsResponse = z.object({
+    enabled: z.boolean(),
+    byDefault: z.boolean(),
+    smsThisMonth: z.int().check(z.gte(0), z.lte(9007199254740991))
+});
+
+export const zSetOrgReminderSmsBody = z.object({
+    enabled: z.boolean()
+});
+
+/**
+ * Default Response
+ */
+export const zSetOrgReminderSmsResponse = z.object({
+    enabled: z.boolean(),
+    byDefault: z.boolean(),
+    smsThisMonth: z.int().check(z.gte(0), z.lte(9007199254740991))
 });
 
 /**

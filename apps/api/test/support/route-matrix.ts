@@ -167,6 +167,9 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "PUT /v1/org/contacts/whatsapp": { guard: "org", body: { whatsapp: "+79280009998" } },
   // Город магазина (D-125): только свой магазин (app_org), владелец.
   "PUT /v1/org/contacts/city": { guard: "org", body: { cityId: 2 } },
+  // SMS-напоминания магазина (E1.7, D-134): только свой магазин, владелец.
+  "GET /v1/org/reminder-sms": { guard: "org" },
+  "PUT /v1/org/reminder-sms": { guard: "org", body: { enabled: false } },
   // Логотип магазина (E3.1, D-128): только свой магазин (app_org), владелец.
   "GET /v1/org/showcase": { guard: "org" },
   "PUT /v1/org/showcase/logo": { guard: "org", body: { image: "iVBORw0KGgo=" } },
@@ -340,6 +343,12 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "GET /v1/admin/orgs/{id}": { guard: "platform" },
   "POST /v1/admin/orgs/{id}/review": { guard: "platform" },
   "GET /v1/admin/audit": { guard: "platform" },
+  // Журнал отправок и праздники (E1.7, D-134): только админка платформы.
+  "GET /v1/admin/notifications": { guard: "platform" },
+  "GET /v1/admin/notifications/sms-usage": { guard: "platform" },
+  "GET /v1/admin/holidays": { guard: "platform" },
+  "POST /v1/admin/holidays": { guard: "platform", body: { day: "2031-01-01", name: "Проверка" } },
+  "DELETE /v1/admin/holidays/{day}": { guard: "platform" },
   // Проверка витрины (E3.3, D-129): только админка платформы.
   "GET /v1/admin/moderation": { guard: "platform" },
   "POST /v1/admin/moderation/products/{id}": { guard: "platform" },

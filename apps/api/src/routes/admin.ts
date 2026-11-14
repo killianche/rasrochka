@@ -5,6 +5,8 @@
 import {
   adminAuditListSchema,
   adminAuditQuerySchema,
+  adminNotificationListSchema,
+  adminNotificationsQuerySchema,
   adminOrgListSchema,
   adminOrgReviewBodySchema,
   adminOrgSchema,
@@ -13,6 +15,11 @@ import {
   adminPeopleQuerySchema,
   adminPeopleResponseSchema,
   adminPersonSchema,
+  adminSmsUsageQuerySchema,
+  adminSmsUsageSchema,
+  holidayListSchema,
+  holidayParamsSchema,
+  holidaySchema,
 } from "@rasrochka/contracts";
 import { ADMIN_OVERVIEW, OTP } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
@@ -28,6 +35,9 @@ import { ApiError, errorResponseSchema } from "../http/errors";
 import { BEARER } from "./auth";
 
 const AUDIT_PAGE = 50;
+const JOURNAL_PAGE = 50;
+/** Код причины из базы и очереди (no_device, stale, muted…); всё прочее — ответ провайдера. */
+const ERROR_CODE = /^[a-z][a-z_]{1,30}$/;
 const ORGS_LIMIT = 200;
 
 const errors = {
@@ -364,6 +374,212 @@ export const adminRoutes: FastifyPluginAsyncZod<{
           })),
           nextBefore: rows.length > AUDIT_PAGE ? Number(page.at(-1)?.id) : null,
         };
+      });
+    },
+  );
+
+  // ---------------------------------------------------------------- журнал отправок (E1.7, D-134)
+  // Только метаданные: код, канал, итог, магазин и время. Текста, телефона и
+  // получателя нет (06 §5); ответ провайдера — словом «provider».
+  app.get(
+    "/admin/notifications",
+    {
+      config: { action: "admin.view" },
+      schema: {
+        operationId: "adminNotifications",
+        tags: ["admin"],
+        summary: "Журнал push и SMS — без текстов и номеров; фильтры: канал, итог, магазин",
+        security: BEARER,
+        querystring: adminNotificationsQuerySchema,
+        response: { 200: adminNotificationListSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const { channel, status, orgId, before } = request.query;
+      const [beforeAt, beforeId] = before ? before.split("|") : [null, null];
+      return asAdmin(authOf(request).userId, async (tx) => {
+        const { rows } = await tx.execute<{
+          id: string;
+          created_at: string;
+          scheduled_for: string;
+          sent_at: string | null;
+          code: string;
+          channel: string;
+          status: "queued" | "sent" | "delivered" | "read" | "failed" | "cancelled";
+          error: string | null;
+          attempts: number;
+          org_id: string | null;
+          org_name: string | null;
+          cursor: string;
+        }>(sql`
+          select n.id, n.created_at, n.scheduled_for,
+                 to_char(n.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as cursor, n.sent_at, n.code, n.channel, n.status,
+                 n.error, n.attempts, o.id as org_id, o.name as org_name
+            from public.notifications n
+            left join public.orgs o on o.id = n.org_id
+           where (${channel ?? null}::text is null or n.channel = ${channel ?? null}::text)
+             and (${status ?? null}::text is null or n.status = ${status ?? null}::text)
+             and (${orgId ?? null}::uuid is null or n.org_id = ${orgId ?? null}::uuid)
+             and (${beforeAt ?? null}::timestamptz is null
+                  or (n.created_at, n.id) < (${beforeAt ?? null}::timestamptz, ${beforeId ?? null}::uuid))
+           order by n.created_at desc, n.id desc
+           limit ${JOURNAL_PAGE + 1}`);
+        const page = rows.slice(0, JOURNAL_PAGE);
+        const last = page.at(-1);
+        return {
+          items: page.map((r) => ({
+            id: r.id,
+            at: new Date(r.created_at).toISOString(),
+            scheduledFor: new Date(r.scheduled_for).toISOString(),
+            sentAt: iso(r.sent_at),
+            code: r.code,
+            channel: r.channel,
+            status: r.status,
+            error: r.error === null ? null : ERROR_CODE.test(r.error) ? r.error : "provider",
+            attempts: Number(r.attempts),
+            org: r.org_id && r.org_name ? { id: r.org_id, name: r.org_name } : null,
+          })),
+          nextBefore: rows.length > JOURNAL_PAGE && last ? `${last.cursor}|${last.id}` : null,
+        };
+      });
+    },
+  );
+
+  // SMS по магазинам за месяц (06 §5, §6): сколько ушло и сколько не дошло.
+  app.get(
+    "/admin/notifications/sms-usage",
+    {
+      config: { action: "admin.view" },
+      schema: {
+        operationId: "adminSmsUsage",
+        tags: ["admin"],
+        summary: "SMS по магазинам за месяц: отправлено и не ушло",
+        security: BEARER,
+        querystring: adminSmsUsageQuerySchema,
+        response: { 200: adminSmsUsageSchema, ...errors },
+      },
+    },
+    async (request) =>
+      asAdmin(authOf(request).userId, async (tx) => {
+        const { rows: m } = await tx.execute<{ month: string }>(
+          sql`select coalesce(${request.query.month ?? null}::text,
+                              to_char(now() at time zone public.app_business_tz(), 'YYYY-MM')) as month`,
+        );
+        const month = m[0]?.month ?? "";
+        const { rows } = await tx.execute<{
+          org_id: string;
+          org_name: string;
+          sent: number;
+          failed: number;
+        }>(sql`
+          select o.id as org_id, o.name as org_name,
+                 count(*) filter (where n.status in ('sent', 'delivered', 'read'))::int as sent,
+                 count(*) filter (where n.status = 'failed')::int as failed
+            from public.notifications n
+            join public.orgs o on o.id = n.org_id
+           where n.channel = 'sms'
+             -- Месяц — по отправке (как счётчик в кабинете); не ушедшие — по созданию.
+             and coalesce(n.sent_at, n.created_at)
+                   >= (to_date(${month}, 'YYYY-MM')::timestamp at time zone public.app_business_tz())
+             and coalesce(n.sent_at, n.created_at)
+                   < ((to_date(${month}, 'YYYY-MM') + interval '1 month')::timestamp
+                      at time zone public.app_business_tz())
+           group by o.id, o.name
+          having count(*) filter (where n.status in ('sent', 'delivered', 'read', 'failed')) > 0
+           order by sent desc, o.name`);
+        const items = rows.map((r) => ({
+          org: { id: r.org_id, name: r.org_name },
+          sent: Number(r.sent),
+          failed: Number(r.failed),
+        }));
+        return { month, total: items.reduce((s, i) => s + i.sent, 0), items };
+      }),
+  );
+
+  // ---------------------------------------------------------------- праздники (06 §4.3)
+  // Дни без напоминаний о просрочке и push поручителю: план читает holidays.
+  const holidays = async (tx: DbTx) => {
+    const { rows } = await tx.execute<{ day: string; name: string }>(
+      sql`select h.day::text as day, h.name from public.holidays h
+           where h.day >= make_date(extract(year from now())::int - 1, 1, 1)
+           order by h.day`,
+    );
+    return { items: rows };
+  };
+
+  app.get(
+    "/admin/holidays",
+    {
+      config: { action: "admin.view" },
+      schema: {
+        operationId: "adminHolidays",
+        tags: ["admin"],
+        summary: "Праздники: дни без напоминаний о просрочке (с прошлого года)",
+        security: BEARER,
+        response: { 200: holidayListSchema, ...errors },
+      },
+    },
+    async (request) => asAdmin(authOf(request).userId, holidays),
+  );
+
+  app.post(
+    "/admin/holidays",
+    {
+      config: { action: "holidays.manage" },
+      schema: {
+        operationId: "adminAddHoliday",
+        tags: ["admin"],
+        summary: "Добавить праздник или переименовать день; в аудит",
+        security: BEARER,
+        body: holidaySchema,
+        response: { 200: holidayListSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const { day, name } = request.body;
+      return asAdminSession(request, async (tx) => {
+        await tx.execute(
+          sql`insert into public.holidays (day, name) values (${day}::date, ${name})
+              on conflict (day) do update set name = excluded.name`,
+        );
+        await tx.execute(
+          sql`insert into public.audit_log (actor_user_id, action, entity, ip, meta)
+              values (${authOf(request).userId}::uuid, 'admin.holiday_add', 'holiday', ${request.ip}::inet,
+                      pg_catalog.jsonb_build_object('day', ${day}::text, 'name', ${name}::text))`,
+        );
+        return holidays(tx);
+      });
+    },
+  );
+
+  app.delete(
+    "/admin/holidays/:day",
+    {
+      config: { action: "holidays.manage" },
+      schema: {
+        operationId: "adminRemoveHoliday",
+        tags: ["admin"],
+        summary: "Убрать праздник; в аудит",
+        security: BEARER,
+        params: holidayParamsSchema,
+        response: { 200: holidayListSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const { day } = request.params;
+      return asAdminSession(request, async (tx) => {
+        const { rows } = await tx.execute<{ name: string }>(
+          sql`delete from public.holidays where day = ${day}::date returning name`,
+        );
+        if (rows.length === 0) {
+          throw new ApiError(404, "admin.holiday_not_found", t.admin.holidays.notFound);
+        }
+        await tx.execute(
+          sql`insert into public.audit_log (actor_user_id, action, entity, ip, meta)
+              values (${authOf(request).userId}::uuid, 'admin.holiday_remove', 'holiday', ${request.ip}::inet,
+                      pg_catalog.jsonb_build_object('day', ${day}::text, 'name', ${rows[0]?.name ?? ""}::text))`,
+        );
+        return holidays(tx);
       });
     },
   );

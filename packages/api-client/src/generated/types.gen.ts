@@ -1249,6 +1249,372 @@ export type AdminAuditResponses = {
 
 export type AdminAuditResponse = AdminAuditResponses[keyof AdminAuditResponses];
 
+export type AdminNotificationsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        channel?: 'push' | 'sms';
+        status?: 'queued' | 'sent' | 'delivered' | 'read' | 'failed' | 'cancelled';
+        orgId?: string;
+        /**
+         * Курсор: «время|id» последней строки страницы
+         */
+        before?: string;
+    };
+    url: '/v1/admin/notifications';
+};
+
+export type AdminNotificationsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminNotificationsError = AdminNotificationsErrors[keyof AdminNotificationsErrors];
+
+export type AdminNotificationsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            id: string;
+            at: string;
+            scheduledFor: string;
+            sentAt: string | null;
+            code: string;
+            channel: string;
+            status: 'queued' | 'sent' | 'delivered' | 'read' | 'failed' | 'cancelled';
+            error: string | null;
+            attempts: number;
+            org: {
+                id: string;
+                name: string;
+            } | null;
+        }>;
+        nextBefore: string | null;
+    };
+};
+
+export type AdminNotificationsResponse = AdminNotificationsResponses[keyof AdminNotificationsResponses];
+
+export type AdminSmsUsageData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Месяц YYYY-MM; нет — текущий
+         */
+        month?: string;
+    };
+    url: '/v1/admin/notifications/sms-usage';
+};
+
+export type AdminSmsUsageErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminSmsUsageError = AdminSmsUsageErrors[keyof AdminSmsUsageErrors];
+
+export type AdminSmsUsageResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        month: string;
+        total: number;
+        items: Array<{
+            org: {
+                id: string;
+                name: string;
+            };
+            sent: number;
+            failed: number;
+        }>;
+    };
+};
+
+export type AdminSmsUsageResponse = AdminSmsUsageResponses[keyof AdminSmsUsageResponses];
+
+export type AdminHolidaysData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/holidays';
+};
+
+export type AdminHolidaysErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminHolidaysError = AdminHolidaysErrors[keyof AdminHolidaysErrors];
+
+export type AdminHolidaysResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            day: string;
+            name: string;
+        }>;
+    };
+};
+
+export type AdminHolidaysResponse = AdminHolidaysResponses[keyof AdminHolidaysResponses];
+
+export type AdminAddHolidayData = {
+    body: {
+        day: string;
+        name: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/holidays';
+};
+
+export type AdminAddHolidayErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminAddHolidayError = AdminAddHolidayErrors[keyof AdminAddHolidayErrors];
+
+export type AdminAddHolidayResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            day: string;
+            name: string;
+        }>;
+    };
+};
+
+export type AdminAddHolidayResponse = AdminAddHolidayResponses[keyof AdminAddHolidayResponses];
+
+export type AdminRemoveHolidayData = {
+    body?: never;
+    path: {
+        day: string;
+    };
+    query?: never;
+    url: '/v1/admin/holidays/{day}';
+};
+
+export type AdminRemoveHolidayErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminRemoveHolidayError = AdminRemoveHolidayErrors[keyof AdminRemoveHolidayErrors];
+
+export type AdminRemoveHolidayResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            day: string;
+            name: string;
+        }>;
+    };
+};
+
+export type AdminRemoveHolidayResponse = AdminRemoveHolidayResponses[keyof AdminRemoveHolidayResponses];
+
 export type AdminModerationQueueData = {
     body?: never;
     path?: never;
@@ -1905,7 +2271,7 @@ export type GetNotificationPrefsResponses = {
      */
     200: {
         items: Array<{
-            code: 'application.new' | 'payment.reminder_before' | 'notifications.amounts';
+            code: 'application.new' | 'digest.daily' | 'payment.reminder_before' | 'notifications.amounts';
             enabled: boolean;
         }>;
     };
@@ -1918,7 +2284,7 @@ export type SetNotificationPrefData = {
         enabled: boolean;
     };
     path: {
-        code: 'application.new' | 'payment.reminder_before' | 'notifications.amounts';
+        code: 'application.new' | 'digest.daily' | 'payment.reminder_before' | 'notifications.amounts';
     };
     query?: never;
     url: '/v1/me/notification-prefs/{code}';
@@ -1964,7 +2330,7 @@ export type SetNotificationPrefResponses = {
      * Default Response
      */
     200: {
-        code: 'application.new' | 'payment.reminder_before' | 'notifications.amounts';
+        code: 'application.new' | 'digest.daily' | 'payment.reminder_before' | 'notifications.amounts';
         enabled: boolean;
     };
 };
@@ -5815,6 +6181,108 @@ export type SetOrgCityResponses = {
 };
 
 export type SetOrgCityResponse = SetOrgCityResponses[keyof SetOrgCityResponses];
+
+export type GetOrgReminderSmsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/reminder-sms';
+};
+
+export type GetOrgReminderSmsErrors = {
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetOrgReminderSmsError = GetOrgReminderSmsErrors[keyof GetOrgReminderSmsErrors];
+
+export type GetOrgReminderSmsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        enabled: boolean;
+        byDefault: boolean;
+        smsThisMonth: number;
+    };
+};
+
+export type GetOrgReminderSmsResponse = GetOrgReminderSmsResponses[keyof GetOrgReminderSmsResponses];
+
+export type SetOrgReminderSmsData = {
+    body: {
+        enabled: boolean;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/org/reminder-sms';
+};
+
+export type SetOrgReminderSmsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SetOrgReminderSmsError = SetOrgReminderSmsErrors[keyof SetOrgReminderSmsErrors];
+
+export type SetOrgReminderSmsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        enabled: boolean;
+        byDefault: boolean;
+        smsThisMonth: number;
+    };
+};
+
+export type SetOrgReminderSmsResponse = SetOrgReminderSmsResponses[keyof SetOrgReminderSmsResponses];
 
 export type GetOrgShowcaseData = {
     body?: never;

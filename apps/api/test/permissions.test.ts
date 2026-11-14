@@ -21,6 +21,8 @@ import { createTestDatabase, type TestDatabase } from "./support/database";
  * просрочка клиента — в create_contract_draft).
  */
 const NO_ROUTES_YET: readonly OrgAction[] = [
+  // Утренняя сводка (D-134): право получателя push — проверяет план в базе, маршрута нет.
+  "today.digest",
   "contracts.overrideOverdue",
   // «Не оформлять» (D-091): проверка внутри оформления договора, своего маршрута нет.
   "contracts.overrideStop",

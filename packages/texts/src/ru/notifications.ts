@@ -3,6 +3,7 @@
 // паспорта в push не бывает: имя покупателя — только клиента магазина (D-111);
 // в напоминании покупателю — только магазин, сумма и дата (экран блокировки
 // видят родственники, 06 §2), сумма — если покупатель её не скрыл.
+import { NOTIFICATIONS } from "@rasrochka/rules";
 import { count, list } from "../format";
 
 /** Строка напоминания: магазин, остаток к оплате (null — суммы скрыты), продавец. */
@@ -100,11 +101,41 @@ export const notifications = {
     body: reminderBody,
     sms: reminderSms,
   },
+  /**
+   * Утренняя сводка сотруднику (06 §3 digest.daily, D-134): только цифры
+   * магазина, без имён покупателей. Нечего сказать — push не уходит.
+   */
+  digest: {
+    title: "Сегодня в магазине",
+    body: (d: { due: number; dueSum: string; overdue: number; overdueSum: string }) =>
+      [
+        d.due > 0
+          ? `Ждём ${count(d.due, "платёж", "платежа", "платежей")} на ${d.dueSum}.`
+          : "Сегодня платежей по графику нет.",
+        d.overdue > 0
+          ? `Просрочено: ${count(d.overdue, "рассрочка", "рассрочки", "рассрочек")} на ${d.overdueSum}.`
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" "),
+  },
+  /**
+   * Поручителю о просрочке (06 §2 guarantor.overdue, D-120, D-134): магазин и
+   * дни; без имени покупателя и сумм — экран блокировки видят другие. Подробности
+   * — в окне «Вы поручитель» после входа.
+   */
+  guarantor: {
+    title: "Вы поручитель",
+    body: (store: string, n: number) =>
+      `По рассрочке в ${q(store)}, где вы поручитель, платёж ждём уже ${days(n)}. Подробности — в приложении.`,
+  },
   /** Что человек выключает сам (NOTIFICATION_PREFS_BY_APP). */
   prefs: {
     title: "Уведомления",
     "application.new": "Новые заявки",
     "application.newHint": "Push, когда покупатель оставил заявку с витрины",
+    "digest.daily": "Утренняя сводка",
+    "digest.dailyHint": `В ${NOTIFICATIONS.digestHour}:00 — сколько платежей ждём сегодня и сколько просрочено`,
     "payment.reminder_before": "Напоминать заранее",
     "payment.reminder_beforeHint": (n: number) =>
       `За ${days(n)} до платежа. В день платежа напомним всё равно`,

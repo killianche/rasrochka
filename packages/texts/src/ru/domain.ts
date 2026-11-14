@@ -68,6 +68,7 @@ const actionPhrase = {
   "contracts.return": "оформлять возврат товара",
   "contracts.forgive": "прощать долг",
   "today.forecast": "видеть прогноз поступлений и возраст долга",
+  "today.digest": "получать утреннюю сводку",
   "contracts.overrideOverdue": "оформлять договор клиенту с просрочкой",
   "contracts.overrideStop": "оформлять договор клиенту с «Не оформлять»",
   "contracts.markHardship": "отмечать просрочку «трудности» и «форс-мажор»",
@@ -82,11 +83,13 @@ const actionPhrase = {
   "org.reviewNote": "видеть причину решения по магазину",
   "org.contacts": "менять WhatsApp магазина",
   "org.showcase": "менять логотип магазина",
+  "org.reminderSms": "включать SMS-напоминания покупателям",
   "requests.view": "смотреть заявки покупателей",
   "requests.handle": "менять статус заявок",
   "admin.view": "смотреть админку",
   "orgs.review": "принимать решения по магазинам",
   "showcase.moderate": "проверять товары и логотипы витрины",
+  "holidays.manage": "менять праздники",
 } as const satisfies Record<OrgAction | PlatformAction, string>;
 
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -188,6 +191,10 @@ export const domain = {
     "org.showcase_on": "Включил товары магазина на витрине",
     "org.showcase_off": "Выключил товары магазина на витрине",
     "admin.login": "Вошёл в админку",
+    "admin.holiday_add": "Добавил праздник",
+    "admin.holiday_remove": "Убрал праздник",
+    "org.reminder_sms_on": "Включил SMS-напоминания покупателям",
+    "org.reminder_sms_off": "Выключил SMS-напоминания покупателям",
     "person.lookup": "Искал человека по телефону",
     "person.lookup_denied": "Поиск человека — лимит исчерпан",
     "person.history_request": "Запросил историю клиента",

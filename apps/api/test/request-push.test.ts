@@ -276,7 +276,12 @@ describe("не спамить", () => {
     );
     expect(off.statusCode, off.body).toBe(200);
     const prefs = await flow.call(staff.manager.orgToken, "GET", "/v1/me/notification-prefs");
-    expect(prefs.json()).toEqual({ items: [{ code: "application.new", enabled: false }] });
+    expect(prefs.json()).toEqual({
+      items: [
+        { code: "application.new", enabled: false },
+        { code: "digest.daily", enabled: true },
+      ],
+    });
     const buyer = await login(app, codes, "client");
     const id = await request(buyer.accessToken, { productId: await product(store, "Кресло") });
     expect((await pushesOf(id)).map((r) => r.user_id)).not.toContain(staff.manager.userId);
@@ -312,9 +317,14 @@ describe("не спамить", () => {
   });
 
   it("неизвестная настройка — 400", async () => {
-    const res = await flow.call(store.orgToken, "PUT", "/v1/me/notification-prefs/digest.daily", {
-      enabled: false,
-    });
+    const res = await flow.call(
+      store.orgToken,
+      "PUT",
+      "/v1/me/notification-prefs/guarantor.overdue",
+      {
+        enabled: false,
+      },
+    );
     expect(res.statusCode).toBe(400);
   });
 });
