@@ -2199,6 +2199,90 @@ async function seedBuyerRequests(storeTokens: Record<string, string>) {
   );
 }
 
+// ---------------------------------------------------------------- витрина (фаза 3)
+
+/** Логотип 512×512 из простых фигур (шрифты на сервере не нужны). */
+async function logoPng(shape: string, color: string): Promise<string> {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+    <rect width="512" height="512" rx="112" fill="${color}"/>${shape}</svg>`;
+  const png = await sharp(Buffer.from(svg)).png().toBuffer();
+  return png.toString("base64");
+}
+
+/** Молния — «Электроника»; диван — «Мебель». */
+const LOGO_BOLT = `<path d="M286 72 150 286h96l-28 154 144-226h-98z" fill="#fff"/>`;
+const LOGO_SOFA = `<g fill="#fff"><rect x="126" y="186" width="260" height="96" rx="28"/>
+  <rect x="96" y="246" width="320" height="96" rx="32"/><rect x="126" y="342" width="28" height="44" rx="8"/>
+  <rect x="358" y="342" width="28" height="44" rx="8"/></g>`;
+
+/** Товары «Электроники», которые площадка ещё смотрит (видны: магазин проверен). */
+const QUEUE_TITLES = ["Сплит-система Ballu, до 25 м²", "Водонагреватель Ariston, 80 л"];
+/** Отклонён площадкой — причину видит магазин в карточке товара. */
+const REJECTED = {
+  title: "Электрочайник Xiaomi",
+  reason: "На фото посторонний человек — замените фото товара",
+};
+
+interface QueueSeen {
+  products: { id: string; title: string; updatedAt: string }[];
+  logos: { orgId: string; fileId: string }[];
+}
+
+/**
+ * Проверка витрины (E3.1, E3.3, E3.11): работающие магазины — проверенные,
+ * их товары одобрены (как «первые 20 вручную» уже пройдены) — SQL, как
+ * проверка магазина; два товара «Электроники» — в очереди, один отклонён;
+ * логотип «Электроники» одобрен, логотип «Мебели» ждёт в очереди. Флаг
+ * витрины у магазинов — включён по умолчанию.
+ */
+async function seedShowcase(
+  stores: Record<"electro" | "furniture" | "big", { id: string; token: string }>,
+  adminToken: string,
+  db: pg.Client,
+) {
+  const ids = [stores.electro.id, stores.furniture.id, stores.big.id];
+  await db.query("update orgs set showcase_trusted = true where id = any($1::uuid[])", [ids]);
+  await db.query(
+    `update products p set listing = 'listed'
+       from orgs o
+      where o.id = p.org_id and p.org_id = any($1::uuid[]) and p.listing = 'pending'
+        and not (o.id = $2 and p.title = any($3::text[]))`,
+    [ids, stores.electro.id, [...QUEUE_TITLES, REJECTED.title]],
+  );
+  await call(
+    "PUT",
+    "/org/showcase/logo",
+    { image: await logoPng(LOGO_BOLT, "#1570A8") },
+    stores.electro.token,
+  );
+  await call(
+    "PUT",
+    "/org/showcase/logo",
+    { image: await logoPng(LOGO_SOFA, "#8A5A3C") },
+    stores.furniture.token,
+  );
+  const queue = await call<QueueSeen>("GET", "/admin/moderation", undefined, adminToken);
+  const logo = queue.logos.find((l) => l.orgId === stores.electro.id);
+  if (logo === undefined) throw new Error("логотип «Электроники» не в очереди");
+  await call(
+    "POST",
+    `/admin/moderation/logos/${stores.electro.id}`,
+    { decision: "approve", fileId: logo.fileId },
+    adminToken,
+  );
+  const rejected = queue.products.find((p) => p.title === REJECTED.title);
+  if (rejected === undefined) throw new Error(`товар не в очереди: ${REJECTED.title}`);
+  await call(
+    "POST",
+    `/admin/moderation/products/${rejected.id}`,
+    { decision: "reject", reason: REJECTED.reason, seenAt: rejected.updatedAt },
+    adminToken,
+  );
+  console.log(
+    `== витрина: логотип «Электроники» одобрен, «Мебели» — на проверке; в очереди ${QUEUE_TITLES.length} товара; «${REJECTED.title}» отклонён`,
+  );
+}
+
 // ---------------------------------------------------------------- запуск
 
 const db = new pg.Client({ connectionString: ADMIN_URL });
@@ -2347,6 +2431,11 @@ try {
     [electro, furniture, big],
     JSON.stringify("Пн–Сб 9:00–19:00"),
   ]);
+  await seedShowcase(
+    { electro: electroStore, furniture: furnitureStore, big: bigStore },
+    adminToken,
+    db,
+  );
   console.log(
     `== админ ${PEOPLE.admin.phone}; проверены: Электроника Назрань, Мебель Магас; на проверке — ${home ? "Дом и уют Карабулак" : ""}`,
   );
