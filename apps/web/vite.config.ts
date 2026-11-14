@@ -1,6 +1,9 @@
 // Сборка веба (D-003): React + Tailwind 4, токены «Премиум» — CSS-переменными
 // из @rasrochka/tokens. API в разработке и в preview — через прокси того же
 // источника (/v1 → apps/api), поэтому браузеру не нужен CORS.
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildTokensCss, size } from "@rasrochka/tokens";
 import tailwindcss from "@tailwindcss/vite";
@@ -39,13 +42,68 @@ function tokensCss(): Plugin {
   };
 }
 
+/**
+ * Распознавание паспорта (D-136): воркер tesseract.js, ядро WebAssembly (только
+ * LSTM: обычное, simd и relaxed-simd — воркер берёт подходящее браузеру) и
+ * модель `rus` best_int — с нашего же сервера, `/ocr/<версия>/`, без CDN.
+ * Сборка кладёт файлы в dist, разработка отдаёт их из node_modules.
+ */
+function ocrAssets(): Plugin {
+  const require = createRequire(import.meta.url);
+  const tesseract = dirname(require.resolve("tesseract.js/package.json"));
+  const core = dirname(
+    createRequire(join(tesseract, "package.json")).resolve("tesseract.js-core/package.json"),
+  );
+  const rus = dirname(require.resolve("@tesseract.js-data/rus/package.json"));
+  const version = JSON.parse(readFileSync(join(tesseract, "package.json"), "utf8")).version;
+  const base = `ocr/${version}`;
+  const files: Record<string, string> = {
+    [`${base}/worker.min.js`]: join(tesseract, "dist/worker.min.js"),
+    [`${base}/lang/rus.traineddata.gz`]: join(rus, "4.0.0_best_int/rus.traineddata.gz"),
+  };
+  for (const flavor of ["", "simd-", "relaxedsimd-"]) {
+    const name = `tesseract-core-${flavor}lstm.wasm.js`;
+    files[`${base}/core/${name}`] = join(core, name);
+  }
+  return {
+    name: "rasrochka-ocr-assets",
+    config: () => ({ define: { "import.meta.env.VITE_OCR_BASE": JSON.stringify(`/${base}`) } }),
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const file = files[(req.url ?? "").split("?")[0]?.slice(1) ?? ""];
+        if (file === undefined) return next();
+        res.setHeader(
+          "Content-Type",
+          file.endsWith(".js") ? "text/javascript" : "application/gzip",
+        );
+        res.end(readFileSync(file));
+      });
+    },
+    generateBundle() {
+      for (const [fileName, file] of Object.entries(files)) {
+        this.emitFile({ type: "asset", fileName, source: readFileSync(file) });
+      }
+    },
+  };
+}
+
 const apiTarget = process.env.API_PROXY_TARGET ?? "http://127.0.0.1:3200";
 const proxy = { "/v1": { target: apiTarget, changeOrigin: false } };
 
 export default defineConfig({
-  plugins: [tokensCss(), react(), tailwindcss()],
+  plugins: [tokensCss(), ocrAssets(), react(), tailwindcss()],
   resolve: {
-    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    alias: [
+      { find: "@", replacement: fileURLToPath(new URL("./src", import.meta.url)) },
+      // Готовая ESM-сборка tesseract.js (63 КБ, без зависимостей): исходник CJS
+      // тянул бы regenerator-runtime и прочее в общий «vendor» (D-136).
+      {
+        find: /^tesseract\.js$/,
+        replacement: createRequire(import.meta.url).resolve(
+          "tesseract.js/dist/tesseract.esm.min.js",
+        ),
+      },
+    ],
   },
   server: { host: "127.0.0.1", port: 5180, proxy },
   preview: { host: "127.0.0.1", port: 4180, proxy },
@@ -62,8 +120,12 @@ export default defineConfig({
             { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
             { name: "tanstack", test: /node_modules[\\/]@tanstack[\\/]/ },
             { name: "zod", test: /node_modules[\\/]zod[\\/]/ },
-            // fflate (Excel/архив) и uqr (QR) нужны одному экрану — едут с ним, а не на старте.
-            { name: "vendor", test: /^(?!.*[\\/](fflate|uqr)[\\/]).*node_modules[\\/]/ },
+            // fflate (Excel/архив), uqr (QR) и tesseract.js (скан паспорта, D-136) нужны
+            // одному окну — едут с ним, а не на старте.
+            {
+              name: "vendor",
+              test: /^(?!.*[\\/](fflate|uqr|tesseract\.js)[\\/]).*node_modules[\\/]/,
+            },
           ],
         },
       },

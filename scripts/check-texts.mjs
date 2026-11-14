@@ -48,6 +48,8 @@ const ALLOW = {
   "packages/rules/src/words.ts": "сам список запрещённых слов",
   "packages/rules/src/client-qr.ts":
     "раскладка ЙЦУКЕН для перевода кода ручного сканера (E2.8, D-123) — вход, а не текст",
+  "packages/rules/src/passport-scan.ts":
+    "ярлыки страниц паспорта и буквы-двойники для разбора распознанного текста (D-136) — вход, а не текст",
   "packages/rules/src/contracts.ts":
     "регулярные выражения запрещённых товаров (HAL-06) и буква номера договора — правило, а не текст",
   "apps/api/src/config.ts":

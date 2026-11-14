@@ -1,0 +1,82 @@
+<!doctype html>
+<!--
+  Синтетический разворот паспорта РФ (стр. 2–3) для проверки распознавания
+  (фаза 4 п. 2, D-136). Данные выдуманы, фото нет (D-049) — серый прямоугольник.
+  Не документ: в углу штамп «ОБРАЗЕЦ». Рисует render.mjs → PNG.
+  Поля можно подменить адресом: sample.html?last=…&first=…&middle=…&birth=…
+  &issued=…&code=…&series=…&number=…&by=…
+-->
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>Образец разворота паспорта (синтетика)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #d9d4cc; width: 980px; padding: 20px; font-family: "Liberation Serif", serif; }
+  .page {
+    position: relative; width: 940px; height: 660px; padding: 40px 90px 40px 40px;
+    background: repeating-linear-gradient(35deg, #f6ece9 0 6px, #f3e6e2 6px 12px);
+    color: #2b2b2b; border: 1px solid #b9aaa5;
+  }
+  .page + .page { border-top: 2px dashed #b9aaa5; }
+  .label { font-size: 20px; color: #6b5d58; }
+  .value { font-family: "Liberation Sans", sans-serif; font-weight: 700; font-size: 30px; letter-spacing: 1px; }
+  .row { display: flex; align-items: baseline; gap: 18px; margin-bottom: 18px; }
+  .center { text-align: center; }
+  .issuer { margin: 8px 0 24px; line-height: 1.35; }
+  .vertical {
+    position: absolute; right: 22px; top: 50%; transform: translateY(-50%) rotate(90deg);
+    transform-origin: center; font-family: "Liberation Mono", monospace; font-size: 34px;
+    font-weight: 700; color: #b3261e; letter-spacing: 6px; white-space: nowrap; width: 40px;
+    display: flex; justify-content: center;
+  }
+  .photo { position: absolute; left: 40px; top: 120px; width: 220px; height: 290px; background: #cfcfcf; border: 1px solid #999; }
+  .right { margin-left: 270px; }
+  .stamp { position: absolute; left: 40px; bottom: 30px; font-family: "Liberation Sans", sans-serif; font-size: 16px; color: #8a8a8a; border: 1px solid #aaa; padding: 2px 6px; }
+</style>
+</head>
+<body>
+  <section class="page" id="p2">
+    <p class="label center">РОССИЙСКАЯ ФЕДЕРАЦИЯ</p>
+    <div class="row" style="margin-top: 26px"><span class="label">Паспорт выдан</span></div>
+    <p class="value issuer" id="by"></p>
+    <div class="row">
+      <span class="label">Дата выдачи</span><span class="value" id="issued"></span>
+      <span class="label" style="margin-left: 30px">Код подразделения</span><span class="value" id="code"></span>
+    </div>
+    <div class="row" style="margin-top: 40px"><span class="label">Личная подпись</span></div>
+    <div class="vertical" data-serial></div>
+  </section>
+  <section class="page" id="p3">
+    <div class="photo" aria-hidden="true"></div>
+    <div class="right">
+      <div class="row"><span class="label">Фамилия</span><span class="value" id="last"></span></div>
+      <div class="row"><span class="label">Имя</span><span class="value" id="first"></span></div>
+      <div class="row"><span class="label">Отчество</span><span class="value" id="middle"></span></div>
+      <div class="row"><span class="label">Пол</span><span class="value">МУЖ.</span>
+        <span class="label" style="margin-left: 20px">Дата рождения</span><span class="value" id="birth"></span></div>
+      <div class="row"><span class="label">Место рождения</span></div>
+      <p class="value" style="font-size: 26px">С. ЭКАЖЕВО НАЗРАНОВСКОГО Р-НА</p>
+      <p class="value" style="font-size: 26px">РЕСП. ИНГУШЕТИЯ</p>
+    </div>
+    <div class="stamp">ОБРАЗЕЦ · СИНТЕТИКА · НЕ ДОКУМЕНТ</div>
+    <div class="vertical" data-serial></div>
+  </section>
+<script>
+  const q = new URLSearchParams(location.search);
+  const v = (k, d) => q.get(k) ?? d;
+  const data = {
+    last: v("last", "КАРТОЕВ"),
+    first: v("first", "АДАМ"),
+    middle: v("middle", "МАГОМЕДОВИЧ"),
+    birth: v("birth", "07.04.1991"),
+    issued: v("issued", "21.05.2011"),
+    code: v("code", "060-002"),
+    by: v("by", "ОТДЕЛОМ УФМС РОССИИ ПО РЕСПУБЛИКЕ ИНГУШЕТИЯ В Г. НАЗРАНЬ"),
+  };
+  for (const [k, text] of Object.entries(data)) document.getElementById(k).textContent = text;
+  const serial = `${v("series", "2611").slice(0, 2)} ${v("series", "2611").slice(2)} ${v("number", "482731")}`;
+  for (const el of document.querySelectorAll("[data-serial]")) el.textContent = serial;
+</script>
+</body>
+</html>

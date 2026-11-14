@@ -2,7 +2,7 @@
 // платформе. Уже ваш клиент — открыть карточку; человек платформы — добавить
 // по паспорту (доказательство, что документ в руках); нет — короткая форма с
 // подставленным номером. Нажатий до заведённого клиента — четыре.
-import { webPath } from "@rasrochka/rules";
+import { type PassportScan, webPath } from "@rasrochka/rules";
 import { formatPhoneE164, t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -43,6 +43,36 @@ import {
   passportErrors,
   prefillFromQuery,
 } from "./client-form";
+import { PassportScanButton } from "./passport-scan/passport-scan-button";
+
+const SCAN = t.clients.passport.scan;
+/** Поле, подставленное сканом, — подсвечено, пока продавец его не поправил (D-136). */
+const SCANNED_FIELD = "bg-warning-soft";
+
+/** Поля скана, которые есть в форме, — без пустых. */
+function scannedValues<K extends string>(
+  scan: PassportScan,
+  keys: readonly K[],
+): Partial<Record<K, string>> {
+  const out: Partial<Record<K, string>> = {};
+  for (const key of keys) {
+    const value = (scan as Record<string, string | undefined>)[key];
+    if (value !== undefined) out[key] = value;
+  }
+  return out;
+}
+
+/** Подсветка и подпись «Сверьте с паспортом» у подставленного поля. */
+const scanMark = (scanned: ReadonlySet<string>, field: string) =>
+  scanned.has(field) ? { hint: SCAN.check, className: SCANNED_FIELD, "data-scanned": "true" } : {};
+
+function ScanSummary({ count }: { count: number }) {
+  return count > 0 ? (
+    <p role="status" className="rounded-md bg-warning-soft p-md text-small text-warning-ink">
+      {SCAN.filled(count)}
+    </p>
+  ) : null;
+}
 
 /** Адреса разделов — из списка SECTIONS, у них тип string (как в «Товарах»). */
 const CLIENTS_PATH: string = webPath("clients");
@@ -232,6 +262,18 @@ function LinkByPassport({
   const [series, setSeries] = useState("");
   const [number, setNumber] = useState("");
   const [errors, setErrors] = useState<ClientErrors>({});
+  const [scanned, setScanned] = useState<ReadonlySet<string>>(new Set());
+  const edited = (field: string, apply: (v: string) => void) => (value: string) => {
+    apply(value);
+    setScanned((s) => (s.has(field) ? new Set([...s].filter((f) => f !== field)) : s));
+  };
+  const onScan = (scan: PassportScan) => {
+    const found = scannedValues(scan, ["lastName", "series", "number"] as const);
+    if (found.lastName !== undefined) setLastName(found.lastName);
+    if (found.series !== undefined) setSeries(found.series);
+    if (found.number !== undefined) setNumber(found.number);
+    setScanned(new Set(Object.keys(found)));
+  };
   const link = useMutation({
     mutationFn: () => linkExistingClient(phone, lastName.trim(), { series, number }),
     onSuccess: onDone,
@@ -248,13 +290,16 @@ function LinkByPassport({
     <form onSubmit={submit} noValidate className="flex max-w-form flex-col gap-lg card p-xl">
       <h2 className="text-heading">{t.clients.existing.title(name)}</h2>
       <p className="text-body text-mute">{t.clients.existing.lead}</p>
+      <PassportScanButton onScan={onScan} />
+      <ScanSummary count={scanned.size} />
       <TextField
         id="link-last-name"
         label={t.clients.existing.lastName}
         value={lastName}
         autoComplete="off"
         error={errors.lastName}
-        onChange={setLastName}
+        onChange={edited("lastName", setLastName)}
+        {...scanMark(scanned, "lastName")}
       />
       <div className="grid gap-md sm:grid-cols-2">
         <TextField
@@ -265,7 +310,8 @@ function LinkByPassport({
           autoComplete="off"
           maxLength={5}
           error={errors.series}
-          onChange={setSeries}
+          onChange={edited("series", setSeries)}
+          {...scanMark(scanned, "series")}
         />
         <TextField
           id="link-number"
@@ -275,7 +321,8 @@ function LinkByPassport({
           autoComplete="off"
           maxLength={7}
           error={errors.number}
-          onChange={setNumber}
+          onChange={edited("number", setNumber)}
+          {...scanMark(scanned, "number")}
         />
       </div>
       {link.isError ? <FormAlert>{failureText(link.error, 0)}</FormAlert> : null}
@@ -286,6 +333,19 @@ function LinkByPassport({
     </form>
   );
 }
+
+/** Что скан заполняет в «Новом клиенте». */
+const SCAN_FIELDS = [
+  "lastName",
+  "firstName",
+  "middleName",
+  "birthDate",
+  "series",
+  "number",
+  "issuedBy",
+  "issuedAt",
+  "divisionCode",
+] as const satisfies readonly ClientField[];
 
 function NewClientForm({
   phone,
@@ -298,10 +358,20 @@ function NewClientForm({
 }) {
   const [values, setValues] = useState<ClientValues>(initial);
   const [errors, setErrors] = useState<ClientErrors>({});
+  const [scanned, setScanned] = useState<ReadonlySet<string>>(new Set());
   const create = useMutation({ mutationFn: createNewClient, onSuccess: onDone });
-  const set = (field: ClientField) => (value: string) =>
+  const set = (field: ClientField) => (value: string) => {
     setValues((v) => ({ ...v, [field]: value }));
+    setScanned((s) => (s.has(field) ? new Set([...s].filter((f) => f !== field)) : s));
+  };
   const err = (field: ClientField) => (errors[field] ? { error: errors[field] } : {});
+  // Скан подставляет только прочитанное; остальное, что уже вписано, не трогает.
+  const onScan = (scan: PassportScan) => {
+    const found = scannedValues(scan, SCAN_FIELDS);
+    setValues((v) => ({ ...v, ...found }));
+    setScanned(new Set(Object.keys(found)));
+  };
+  const mark = (field: ClientField) => scanMark(scanned, field);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -326,6 +396,7 @@ function NewClientForm({
         value={values.lastName}
         onChange={set("lastName")}
         {...err("lastName")}
+        {...mark("lastName")}
       />
       <TextField
         id="firstName"
@@ -335,6 +406,7 @@ function NewClientForm({
         value={values.firstName}
         onChange={set("firstName")}
         {...err("firstName")}
+        {...mark("firstName")}
       />
       <TextField
         id="middleName"
@@ -344,6 +416,7 @@ function NewClientForm({
         value={values.middleName}
         onChange={set("middleName")}
         {...err("middleName")}
+        {...mark("middleName")}
       />
       <DateField
         id="birthDate"
@@ -352,6 +425,7 @@ function NewClientForm({
         value={values.birthDate}
         onChange={set("birthDate")}
         {...err("birthDate")}
+        {...mark("birthDate")}
       />
       <div className="flex flex-col gap-sm">
         <div className="flex items-center justify-between gap-md">
@@ -384,6 +458,8 @@ function NewClientForm({
           <span className="font-normal text-mute"> {t.common.optional}</span>
         </h3>
         <p className="text-small text-mute">{t.clients.passport.privacy}</p>
+        <PassportScanButton onScan={onScan} />
+        <ScanSummary count={scanned.size} />
         <div className="grid gap-md sm:grid-cols-2">
           <TextField
             id="series"
@@ -394,6 +470,7 @@ function NewClientForm({
             value={values.series}
             onChange={set("series")}
             {...err("series")}
+            {...mark("series")}
           />
           <TextField
             id="number"
@@ -404,6 +481,7 @@ function NewClientForm({
             value={values.number}
             onChange={set("number")}
             {...err("number")}
+            {...mark("number")}
           />
         </div>
         <TextField
@@ -413,6 +491,7 @@ function NewClientForm({
           value={values.issuedBy}
           onChange={set("issuedBy")}
           {...err("issuedBy")}
+          {...mark("issuedBy")}
         />
         <div className="grid gap-md sm:grid-cols-2">
           <DateField
@@ -421,6 +500,7 @@ function NewClientForm({
             value={values.issuedAt}
             onChange={set("issuedAt")}
             {...err("issuedAt")}
+            {...mark("issuedAt")}
           />
           <TextField
             id="divisionCode"
@@ -431,6 +511,7 @@ function NewClientForm({
             value={values.divisionCode}
             onChange={set("divisionCode")}
             {...err("divisionCode")}
+            {...mark("divisionCode")}
           />
         </div>
       </fieldset>
