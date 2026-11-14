@@ -38,6 +38,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type CatalogProduct, catalogProductQuery, catalogQuery } from "@/api/queries";
 import { useFavorites } from "@/catalog/favorites";
 import { ItemCard } from "@/catalog/grid";
+import { ShareButton } from "@/catalog/share-button";
 import { rub, rubSpoken } from "@/format";
 import { photoSource } from "@/photo";
 import { storeTerms, zeroDownAllowed } from "@/requests";
@@ -157,6 +158,14 @@ function Product({ p }: { p: CatalogProduct }) {
           onPress={() => router.push(clientHref("store", { id: p.store.id }))}
         />
       </Card>
+
+      {p.shareUrl ? (
+        <ShareButton
+          url={p.shareUrl}
+          message={t.buyer.share.productMessage(p.title, p.shareUrl)}
+          name={p.title}
+        />
+      ) : null}
 
       {p.attributes.length > 0 ? (
         <AttributeList attributes={p.attributes} preview={MARKETPLACE.attributesPreview} />

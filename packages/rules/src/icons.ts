@@ -70,6 +70,8 @@ export const ACTION_ICON = {
   done: "check",
   search: "search",
   copy: "copy",
+  /** «Поделиться» ссылкой на товар или магазин (D-126). */
+  share: "share-2",
   logout: "log-out",
 } as const;
 

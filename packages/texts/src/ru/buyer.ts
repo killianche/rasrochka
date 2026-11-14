@@ -348,6 +348,30 @@ export const buyer = {
   paymentMeta: (method: string, date: string) => `${method} · ${date}`,
 
   /** Подтверждение договора в приложении (E1.6г, 08 §1.2, D-081). */
+  /**
+   * Ссылки /p/:товар и /s/:магазин (E3.10, D-126): страница с превью для
+   * мессенджеров и кнопка «Поделиться» в приложении.
+   */
+  share: {
+    button: "Поделиться",
+    buttonLabel: (name: string) => `Поделиться: ${name}`,
+    copied: "Ссылка скопирована",
+    failed: "Не получилось поделиться — попробуйте ещё раз",
+    /** Текст рядом со ссылкой в мессенджере. */
+    productMessage: (title: string, url: string) => `${title} — в рассрочку: ${url}`,
+    storeMessage: (name: string, url: string) => `Магазин «${name}» — товары в рассрочку: ${url}`,
+    /** «45 990 ₽ · от 7 100 ₽/мес · Электроника Назрань» */
+    productDescription: (price: string, monthly: string | null, store: string) =>
+      [price, monthly === null ? null : `от ${monthly}/мес`, store].filter(Boolean).join(" · "),
+    storeDescription: (n: number) => `${count(n, "товар", "товара", "товаров")} в рассрочку`,
+    cashOnly: "Только оплата сразу",
+    store: "Магазин",
+    openApp: "Открыть в приложении",
+    openWeb: "Открыть в веб-версии",
+    brand: "Рассрочка",
+    notFoundTitle: "Не нашли",
+    notFoundText: "Ссылка устарела: товар или магазин сняли с витрины.",
+  },
   confirm: {
     awaitingTitle: "Ждёт вашего подтверждения",
     awaitingText: (store: string) =>

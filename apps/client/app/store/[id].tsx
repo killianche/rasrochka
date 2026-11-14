@@ -25,6 +25,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Linking, View } from "react-native";
 import { type CatalogStore, catalogStoreQuery } from "@/api/queries";
 import { useCatalogBrowser } from "@/catalog/browser";
+import { ShareButton } from "@/catalog/share-button";
 
 const C = t.buyer.catalog;
 const S = C.store;
@@ -127,6 +128,13 @@ function StoreHead({ store }: { store: CatalogStore }) {
         accessibilityHint={t.requests.apply.storeLead}
         onPress={() => router.push(clientHref("apply-store", { id: store.id }))}
       />
+      {store.shareUrl ? (
+        <ShareButton
+          url={store.shareUrl}
+          message={t.buyer.share.storeMessage(store.name, store.shareUrl)}
+          name={store.name}
+        />
+      ) : null}
     </View>
   );
 }

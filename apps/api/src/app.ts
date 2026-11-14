@@ -65,6 +65,7 @@ import { productRoutes } from "./routes/products";
 import { reminderRoutes } from "./routes/reminders";
 import { reportRoutes } from "./routes/reports";
 import { requestRoutes } from "./routes/requests";
+import { shareRoutes } from "./routes/share";
 import { staffRoutes } from "./routes/staff";
 import { tariffRoutes } from "./routes/tariffs";
 
@@ -187,7 +188,11 @@ export function buildApp({
         storage: files,
         photos: urls,
       });
-      await v1.register(catalogRoutes, { authenticate: requireAuth, urls });
+      await v1.register(catalogRoutes, {
+        authenticate: requireAuth,
+        urls,
+        clientAppUrl: config.CLIENT_APP_URL ?? null,
+      });
       await v1.register(requestRoutes, { authenticate: requireAuth, urls });
       await v1.register(staffRoutes, { authenticate: requireAuth });
       await v1.register(orgRoutes, { authenticate: requireAuth });
@@ -240,6 +245,9 @@ export function buildApp({
     },
     { prefix: "/v1" },
   );
+
+  // Ссылки /p/:товар и /s/:магазин (E3.10, D-126) — страницы без входа, вне /v1.
+  app.register(shareRoutes, { db, urls, base: config.CLIENT_APP_URL ?? null });
 
   return app;
 }

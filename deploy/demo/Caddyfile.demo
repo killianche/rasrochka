@@ -61,6 +61,13 @@ rasrochka-klient.217-177-75-68.sslip.io {
 			header_up X-Forwarded-For {remote_host}
 		}
 	}
+	# Ссылки /p/:товар и /s/:магазин с превью для мессенджеров (E3.10, D-126) — страницы API.
+	@share path /p/* /s/*
+	handle @share {
+		reverse_proxy 127.0.0.1:3210 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
 	handle /demo/login.js {
 		root * /opt/rasrochka-demo/current/deploy/demo/client-demo
 		rewrite * /login.js

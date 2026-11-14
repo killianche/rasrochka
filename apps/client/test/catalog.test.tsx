@@ -15,6 +15,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const router = { push: vi.fn(), back: vi.fn(), replace: vi.fn(), dismissTo: vi.fn() };
 let params: Record<string, string> = {};
+vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn(async () => true) }));
 vi.mock("expo-router", () => ({
   useRouter: () => router,
   useLocalSearchParams: () => params,
@@ -409,6 +410,39 @@ describe("«Товары»: витрина", () => {
 
 // Карточка товара, заявка и «Мои заявки» — test/requests.test.tsx (D-105).
 
+describe("«Поделиться» (D-126)", () => {
+  it("витрина магазина: в вебе без меню — ссылка копируется, «Ссылка скопирована»; без ссылки — кнопки нет", async () => {
+    const { setStringAsync } = await import("expo-clipboard");
+    const { default: Store } = await import("../app/store/[id]");
+    params = { id: phone.storeId };
+    const url = "https://klient.example/s/AAAAAAAAAAAAAAAAAAAAAA";
+    const card = {
+      id: phone.storeId,
+      name: phone.storeName,
+      description: null,
+      address: null,
+      phone: null,
+      whatsapp: null,
+      hours: null,
+      since: "2026-11-03",
+      productsCount: 1,
+      shareUrl: url,
+    };
+    sdk.getCatalogStore.mockReturnValue(ok(card));
+    sdk.listCatalog.mockReturnValue(ok({ items: [phone], nextCursor: null }));
+    const view = renderScreen(<Store />);
+    fireEvent.click(await screen.findByRole("button", { name: t.buyer.share.button }));
+    expect(await screen.findByRole("button", { name: t.buyer.share.copied })).toBeTruthy();
+    expect(setStringAsync).toHaveBeenCalledWith(url);
+    view.unmount();
+
+    sdk.getCatalogStore.mockReturnValue(ok({ ...card, shareUrl: null }));
+    renderScreen(<Store />);
+    expect(await screen.findByRole("heading", { name: phone.storeName })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t.buyer.share.button })).toBeNull();
+  });
+});
+
 describe("витрина магазина", () => {
   it("шапка магазина и его товары — и без рассрочки, с пометкой", async () => {
     const { default: Store } = await import("../app/store/[id]");
@@ -424,6 +458,7 @@ describe("витрина магазина", () => {
         hours: "Пн–Сб 9:00–19:00",
         since: "2026-11-03",
         productsCount: 2,
+        shareUrl: null,
       }),
     );
     const cable = {
