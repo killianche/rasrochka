@@ -252,7 +252,7 @@ describe("«Рассрочки»", () => {
     expect(router.push).toHaveBeenCalledWith("/contract/c1");
   });
 
-  it("карточка рассрочки: товар, магазин, ближайший платёж со сроком, полоса «Оплачено 1 из 6»", async () => {
+  it("карточка рассрочки: товар, магазин, ближайший платёж со сроком, лента «Оплачено 1 из 6»", async () => {
     const { default: Home } = await import("../app/(tabs)/installments");
     sdk.listMyContracts.mockReturnValue(
       ok({
@@ -267,7 +267,9 @@ describe("«Рассрочки»", () => {
     expect(label).toMatch(/Через \d+ д/);
     expect(screen.getByTestId("installment-next")).toBeTruthy();
     expect(r.container.textContent?.replace(/\s/g, " ")).toContain("осталось 35 368 ₽");
-    expect(screen.getByRole("progressbar")).toBeTruthy();
+    // Лента «отрезок = платёж» (CHARTS.md): 1 внесён, 5 впереди.
+    expect(screen.getAllByTestId("segment-paid")).toHaveLength(1);
+    expect(screen.getAllByTestId("segment-next")).toHaveLength(1);
     fireEvent.click(card);
     expect(router.push).toHaveBeenCalledWith("/contract/c1");
   });
