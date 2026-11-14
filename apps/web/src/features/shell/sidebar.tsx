@@ -399,8 +399,9 @@ function QuickActions({
           <Button
             asChild
             variant={i === 0 ? "primary" : "outline"}
-            size={i === 0 || sheet ? "default" : "sm"}
-            className={cn("w-full", i > 0 && sheet && "px-md")}
+            size={i === 0 ? "default" : "sm"}
+            // В листе вторичные — той же высоты, что главная; узкие поля — подпись в строку.
+            className={cn("w-full", i > 0 && sheet && "min-h-button px-sm")}
           >
             <Link to={to} {...(onNavigate ? { onClick: onNavigate } : {})}>
               <Icon aria-hidden="true" />
