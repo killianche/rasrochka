@@ -179,7 +179,7 @@ import {
   setClientWhatsapp,
   setContractDelinquency,
   setContractGuarantor,
-  setOrgProductRequestHandled,
+  setOrgProductRequestStatus,
   setOrgWhatsapp,
   setStaffRole,
   setTariffProducts,
@@ -1639,11 +1639,12 @@ export function answerInvite(id: string, accept: boolean) {
   );
 }
 
-// ---------------------------------------------------------------- заявки покупателей (D-105, D-107)
+// ---------------------------------------------------------------- заявки покупателей (D-105, D-122, D-124)
 
 export type OrgRequests = ListOrgProductRequestsResponse;
 export type OrgRequest = OrgRequests["items"][number];
 export type RequestsFilter = "new" | "all";
+export type RequestStatus = OrgRequest["status"];
 
 /** Ключи «Заявок»: живой поток магазина (0048) перечитывает их сам. */
 export const requestsKey = ["requests"] as const;
@@ -1665,7 +1666,7 @@ export function requestsQueryOptions(filter: RequestsFilter) {
   });
 }
 
-/** Счётчик необработанных — у пункта меню «Заявки». */
+/** Счётчик новых — у пункта меню «Заявки». */
 export function requestsSummaryQueryOptions() {
   return queryOptions({
     queryKey: [...requestsKey, "summary"] as const,
@@ -1673,9 +1674,9 @@ export function requestsSummaryQueryOptions() {
   });
 }
 
-/** «Обработана» / снять отметку: повтор того же — тот же ответ (идемпотентно). */
-export function setRequestHandled(id: string, handled: boolean) {
+/** Статус заявки; причина — только у отказа. Повтор того же — тот же ответ (идемпотентно). */
+export function setRequestStatus(id: string, status: RequestStatus, reason: string | null = null) {
   return unwrap(
-    setOrgProductRequestHandled({ path: { id }, body: { handled }, throwOnError: false }),
+    setOrgProductRequestStatus({ path: { id }, body: { status, reason }, throwOnError: false }),
   );
 }
