@@ -55,8 +55,11 @@ function ocrAssets(): Plugin {
     createRequire(join(tesseract, "package.json")).resolve("tesseract.js-core/package.json"),
   );
   const rus = dirname(require.resolve("@tesseract.js-data/rus/package.json"));
-  const version = JSON.parse(readFileSync(join(tesseract, "package.json"), "utf8")).version;
-  const base = `ocr/${version}`;
+  const version = (dir: string) =>
+    JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).version as string;
+  // В адресе — версии всех трёх частей: файлы отдаются с вечным кэшем, и
+  // обновлённое ядро или модель должны прийти по новому адресу.
+  const base = `ocr/${version(tesseract)}-${version(core)}-${version(rus)}`;
   const files: Record<string, string> = {
     [`${base}/worker.min.js`]: join(tesseract, "dist/worker.min.js"),
     [`${base}/lang/rus.traineddata.gz`]: join(rus, "4.0.0_best_int/rus.traineddata.gz"),

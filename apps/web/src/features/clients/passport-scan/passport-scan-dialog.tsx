@@ -35,6 +35,14 @@ export function PassportScanDialog({
   const [camera, setCamera] = useState<CameraState>("starting");
   const [phase, setPhase] = useState<Phase>("aim");
   const [ready, setReady] = useState(false);
+  // Окно закрыто — ответ движка, пришедший позже, в форму не идёт.
+  const open = useRef(true);
+  useEffect(() => {
+    open.current = true;
+    return () => {
+      open.current = false;
+    };
+  }, []);
 
   const attach = useCallback((element: HTMLVideoElement | null) => {
     video.current = element;
@@ -98,11 +106,12 @@ export function PassportScanDialog({
     try {
       engine = await (reader.current ?? Promise.reject(new Error("passport-scan: нет движка")));
     } catch {
-      setPhase("engineFailed");
+      if (open.current) setPhase("engineFailed");
       return;
     }
     try {
       const scan = await engine.read(source);
+      if (!open.current) return;
       if (Object.keys(scan).length === 0) {
         setPhase("failed");
         return;
@@ -110,7 +119,7 @@ export function PassportScanDialog({
       onResult(scan);
       onClose();
     } catch {
-      setPhase("failed");
+      if (open.current) setPhase("failed");
     }
   };
 

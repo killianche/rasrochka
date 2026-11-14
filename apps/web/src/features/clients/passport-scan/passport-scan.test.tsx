@@ -17,6 +17,8 @@ vi.mock("@rasrochka/api-client", () => import("@/test/api-client-mock"));
 const ocr = vi.hoisted(() => ({
   imported: 0,
   result: {} as PassportScan,
+  /** Пока не null — разбор «идёт», ответ ждёт этого обещания. */
+  gate: null as Promise<void> | null,
   read: [] as unknown[],
   closed: 0,
 }));
@@ -26,6 +28,7 @@ vi.mock("./ocr", () => {
     createPassportReader: async () => ({
       read: async (source: unknown) => {
         ocr.read.push(source);
+        if (ocr.gate) await ocr.gate;
         return ocr.result;
       },
       close: async () => {
@@ -55,6 +58,7 @@ const PHOTO = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3])], "pas
 beforeEach(() => {
   session.signIn(TOKENS);
   ocr.result = {};
+  ocr.gate = null;
   ocr.read = [];
   ocr.closed = 0;
 });
@@ -180,6 +184,46 @@ describe("скан паспорта", () => {
     await user.click(within(dialog).getByRole("button", { name: S.close }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Фамилия")).toHaveValue("Котиев");
+    expect(screen.queryByText(S.check)).not.toBeInTheDocument();
+  });
+
+  it("повторный скан: подсветка прошлого остаётся на непрочитанных полях", async () => {
+    const { user } = await openNewClientForm();
+    ocr.result = { lastName: "Картоев", series: "2611", number: "482731" };
+    await user.click(screen.getByRole("button", { name: S.open }));
+    await user.upload(
+      within(await screen.findByRole("dialog", undefined, SLOW)).getByLabelText(S.pickFile),
+      PHOTO,
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    ocr.result = { firstName: "Адам" };
+    await user.click(screen.getByRole("button", { name: S.open }));
+    await user.upload(
+      within(await screen.findByRole("dialog", undefined, SLOW)).getByLabelText(S.pickFile),
+      PHOTO,
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByLabelText("Фамилия")).toHaveAttribute("data-scanned", "true");
+    expect(screen.getByLabelText("Имя")).toHaveAttribute("data-scanned", "true");
+    expect(screen.getAllByText(S.check)).toHaveLength(4);
+  });
+
+  it("закрыли окно посреди разбора — поздний ответ в форму не попадает", async () => {
+    const { user } = await openNewClientForm();
+    let finish = () => undefined as void;
+    ocr.gate = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    ocr.result = SCAN;
+    await user.click(screen.getByRole("button", { name: S.open }));
+    const dialog = await screen.findByRole("dialog", { name: S.title }, SLOW);
+    await user.upload(within(dialog).getByLabelText(S.pickFile), PHOTO);
+    expect(await within(dialog).findByText(S.reading, { exact: false })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: S.close }));
+    await waitFor(() => expect(ocr.closed).toBe(1));
+    finish();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.getByLabelText("Фамилия")).toHaveValue("");
     expect(screen.queryByText(S.check)).not.toBeInTheDocument();
   });
 });

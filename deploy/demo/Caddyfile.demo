@@ -17,8 +17,6 @@ Disallow: /
 	header @html Cache-Control "no-cache"
 	header /assets/* Cache-Control "public, max-age=31536000, immutable"
 	header /_expo/* Cache-Control "public, max-age=31536000, immutable"
-	# Движок и модель скана паспорта (D-136): папка с версией tesseract.js.
-	header /ocr/* Cache-Control "public, max-age=31536000, immutable"
 	try_files {path} /index.html
 	file_server
 }
@@ -45,6 +43,13 @@ rasrochka-kabinet.217-177-75-68.sslip.io {
 		reverse_proxy 127.0.0.1:3210 {
 			header_up X-Forwarded-For {remote_host}
 		}
+	}
+	# Движок и модель скана паспорта (D-136): в адресе — версии tesseract.js,
+	# ядра и модели, поэтому кэш вечный; нет файла — 404, а не index.html.
+	handle /ocr/* {
+		root * /opt/rasrochka-demo/current/apps/web/dist
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
 	}
 	handle {
 		root * /opt/rasrochka-demo/current/apps/web/dist

@@ -166,7 +166,10 @@ function labelDistance(word: string, label: Label): number {
     .replace(/[a-z]/g, (c) => LATIN_LOWER[c] ?? c)
     .replace(/[^а-яё]/g, "");
   const [text, max] = LABELS[label];
-  if (Math.abs(letters.length - text.length) > max) return Number.POSITIVE_INFINITY;
+  // Короткий ярлык («Имя») — только той же длины: обрывок «ия» от «Фамилия»
+  // иначе стал бы ярлыком имени.
+  const lengthSlack = text.length <= 4 ? 0 : max;
+  if (Math.abs(letters.length - text.length) > lengthSlack) return Number.POSITIVE_INFINITY;
   const d = levenshtein(letters, text);
   return d <= max ? d : Number.POSITIVE_INFINITY;
 }
@@ -218,8 +221,9 @@ const titleCase = (value: string) =>
  * слова из заглавной кириллицы (латиница-двойник → кириллица). Первое
  * «почти имя» с цифрой или строчной — конец, и если имени ещё нет — имени нет.
  */
-function nameValue(words: readonly string[]): string | null {
+function nameValue(words: readonly string[], max = 1): string | null {
   const parts: string[] = [];
+  let full = false;
   for (const raw of words) {
     const word = toCyrillicUpper(raw).replace(/^[^А-ЯЁA-Za-zа-яё0-9]+|[^А-ЯЁA-Za-zа-яё0-9]+$/g, "");
     if (word === "") {
@@ -229,8 +233,14 @@ function nameValue(words: readonly string[]): string | null {
     const hasUpper = /[А-ЯЁ]/.test(word);
     if (parts.length === 0 && !hasUpper) continue;
     if (!NAME_TOKEN.test(word)) break;
+    // Ещё одно слово-имя сверх предела: «ИВАНОВ ПЕТРОВ» — непонятно, какое
+    // верное, поля нет; короткий хвост («ЕЕ») — шум, его не берём.
+    if (full) {
+      if (word.length >= 3) return null;
+      break;
+    }
     parts.push(word);
-    if (parts.length === 3) break;
+    full = parts.length === max;
   }
   if (parts.length === 0) return null;
   const value = parts.join(" ");
@@ -269,6 +279,17 @@ function labelled(line: Line, label: Label): string[] | null {
 }
 
 const NAME_LABELS = ["lastName", "firstName", "middleName"] as const;
+/** Слов в значении: фамилия и имя — одно (с дефисом), отчество — до двух («… ОГЛЫ»). */
+const NAME_WORDS = { lastName: 1, firstName: 1, middleName: 2 } as const;
+
+/** Строка — только ярлык имени, без значения (ярлыки распознались столбиком). */
+function labelOnly(line: Line | undefined): boolean {
+  if (line === undefined) return false;
+  return NAME_LABELS.some((field) => {
+    const rest = labelled(line, field);
+    return rest !== null && !rest.some((w) => /[А-ЯЁA-Z]/.test(w));
+  });
+}
 
 function startsWithAnyLabel(line: Line): boolean {
   return (Object.keys(LABELS) as Label[]).some((l) => labelled(line, l) !== null);
@@ -284,11 +305,16 @@ function parseNames(lines: readonly Line[]): Pick<PassportScan, (typeof NAME_LAB
     for (const field of NAME_LABELS) {
       const rest = labelled(line, field);
       if (rest === null) continue;
-      let value = nameValue(rest);
-      // Значение строкой ниже, если на строке ярлыка заглавных нет совсем.
+      let value = nameValue(rest, NAME_WORDS[field]);
+      // Значение строкой ниже, если на строке ярлыка заглавных нет совсем. Но
+      // не когда ярлыки идут столбиком («Фамилия / Имя / Отчество», значения
+      // ниже) — тогда строка ниже принадлежит другому ярлыку.
       if (value === null && !rest.some((w) => /[А-ЯЁA-Z]/.test(w))) {
+        const prev = lines.slice(0, i).findLast((l) => l.words.length > 0);
         const next = lines.slice(i + 1).find((l) => l.words.length > 0);
-        if (next && !startsWithAnyLabel(next)) value = nameValue(next.words);
+        if (next && !startsWithAnyLabel(next) && !labelOnly(prev)) {
+          value = nameValue(next.words, NAME_WORDS[field]);
+        }
       }
       if (value !== null) found[field].push(value);
     }
@@ -301,13 +327,13 @@ function parseNames(lines: readonly Line[]): Pick<PassportScan, (typeof NAME_LAB
 
   // Ярлыки не прочитались: строка с отчеством и две строки имени над ней.
   if (names.lastName === undefined || names.firstName === undefined) {
-    // Строка «только имя»: 1–3 слова, все — заглавная кириллица.
+    // Строка «только имя»: 1–2 слова, все — заглавная кириллица.
     const bare = lines.map((l) =>
       l.words.length > 0 &&
-      l.words.length <= 3 &&
+      l.words.length <= 2 &&
       !startsWithAnyLabel(l) &&
       l.words.every((w) => nameValue([w]) !== null)
-        ? nameValue(l.words)
+        ? nameValue(l.words, 2)
         : null,
     );
     const filled = lines.flatMap((l, j) => (l.words.length > 0 ? [j] : []));
@@ -317,18 +343,26 @@ function parseNames(lines: readonly Line[]): Pick<PassportScan, (typeof NAME_LAB
       const above = filled.filter((j) => j < i);
       const first = bare[above.at(-1) ?? -1];
       const last = bare[above.at(-2) ?? -1];
-      if (first && last && !PATRONYMIC.test(first) && !PATRONYMIC.test(last)) {
+      if (
+        first &&
+        last &&
+        !first.includes(" ") &&
+        !last.includes(" ") &&
+        !PATRONYMIC.test(first) &&
+        !PATRONYMIC.test(last)
+      ) {
         triples.push(`${last}|${first}|${value}`);
       }
     });
     const triple = only(triples)?.split("|");
     if (triple) {
       const [last = "", first = "", middle = ""] = triple;
-      const agrees = (key: string, v: string) => names[key] === undefined || names[key] === v;
-      if (agrees("lastName", last) && agrees("firstName", first) && agrees("middleName", middle)) {
-        names.lastName = last;
-        names.firstName = first;
-        names.middleName = middle;
+      const triple3 = { lastName: last, firstName: first, middleName: middle };
+      const agrees = NAME_LABELS.every((k) => names[k] === undefined || names[k] === triple3[k]);
+      for (const k of NAME_LABELS) {
+        // Согласны — дополняем; спорят — спорное поле пустое (лучше пусто, чем неверно).
+        if (agrees) names[k] = triple3[k];
+        else if (names[k] !== undefined && names[k] !== triple3[k]) names[k] = undefined;
       }
     }
   }
@@ -375,7 +409,8 @@ function parseDates(
 
   // Без ярлыков: две даты — старшая рождение, младшая выдача; одна — к
   // недостающей, если вторая с ярлыком.
-  const loose = [...new Set(bare)].sort();
+  // Дата, уже найденная с ярлыком, — та же дата ещё раз, а не вторая.
+  const loose = [...new Set(bare)].filter((d) => !birth.includes(d) && !issue.includes(d)).sort();
   if (birth.length === 0 && issue.length === 0 && loose.length === 2) {
     birth.push(loose[0] ?? "");
     issue.push(loose[1] ?? "");
@@ -393,13 +428,14 @@ function parseDates(
     out.birthDate = b;
   }
   const s = only(issue);
+  if (s !== undefined && s >= PASSPORT_SCAN.firstIssue && s <= today) out.issuedAt = s;
+  // Выдан раньше 14 лет — одна из дат прочитана неверно, какая — неизвестно: обе пустые.
   if (
-    s !== undefined &&
-    s >= PASSPORT_SCAN.firstIssue &&
-    s <= today &&
-    (out.birthDate === undefined || s >= plusYears(out.birthDate, PASSPORT_SCAN.minAgeAtIssue))
+    out.birthDate !== undefined &&
+    out.issuedAt !== undefined &&
+    out.issuedAt < plusYears(out.birthDate, PASSPORT_SCAN.minAgeAtIssue)
   ) {
-    out.issuedAt = s;
+    return {};
   }
   return out;
 }
@@ -426,7 +462,7 @@ function parseSerial(
   const value = only(found);
   if (value === undefined) return {};
   const [series = "", number = ""] = value.split("|");
-  return seriesOk(series, today) ? { series, number } : {};
+  return seriesOk(series, today) && number !== "000000" ? { series, number } : {};
 }
 
 function parseDivision(lines: readonly Line[]): Pick<PassportScan, "divisionCode"> {
@@ -464,14 +500,23 @@ function parseIssuer(lines: readonly Line[]): Pick<PassportScan, "issuedBy"> {
     for (const next of lines.slice(i + 1)) {
       if (next.words.length === 0) continue;
       if (endsIssuer(next) || taken >= PASSPORT_SCAN.issuedByLines) break;
-      const add = issuerWords(next.words);
-      if (add.length > 0) {
+      // Номер с кромки («26 11 052019») и обрывки без слова из трёх букв
+      // («Л 1») — не «Кем выдан».
+      const add = issuerWords(digitLine(next.text).replace(SERIAL, " ").split(" ").filter(Boolean));
+      if (add.some((w) => /[А-ЯЁ]{3,}/.test(w))) {
         words.push(...add);
         taken++;
       }
     }
     // Хвост без букв и цифр («№», «-») — мусор кромки.
-    while (words.length > 0 && !/[А-ЯЁ0-9]/.test(words.at(-1) ?? "")) words.pop();
+    // Хвост-число без «№» перед ним («… НАЗРАНЬ 25») — обрывок соседнего поля.
+    while (
+      words.length > 0 &&
+      (!/[А-ЯЁ0-9]/.test(words.at(-1) ?? "") ||
+        (/^\d+$/.test(words.at(-1) ?? "") && words.at(-2) !== "№"))
+    ) {
+      words.pop();
+    }
     while (words.length > 0 && !/[А-ЯЁ0-9]/.test(words[0] ?? "")) words.shift();
     const value = words.join(" ");
     const lettered = words.filter((w) => /[А-ЯЁ]{2,}/.test(w)).length;

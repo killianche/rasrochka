@@ -272,7 +272,7 @@ function LinkByPassport({
     if (found.lastName !== undefined) setLastName(found.lastName);
     if (found.series !== undefined) setSeries(found.series);
     if (found.number !== undefined) setNumber(found.number);
-    setScanned(new Set(Object.keys(found)));
+    setScanned((s) => new Set([...s, ...Object.keys(found)]));
   };
   const link = useMutation({
     mutationFn: () => linkExistingClient(phone, lastName.trim(), { series, number }),
@@ -369,7 +369,7 @@ function NewClientForm({
   const onScan = (scan: PassportScan) => {
     const found = scannedValues(scan, SCAN_FIELDS);
     setValues((v) => ({ ...v, ...found }));
-    setScanned(new Set(Object.keys(found)));
+    setScanned((s) => new Set([...s, ...Object.keys(found)]));
   };
   const mark = (field: ClientField) => scanMark(scanned, field);
 

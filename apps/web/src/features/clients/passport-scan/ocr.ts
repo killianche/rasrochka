@@ -15,9 +15,12 @@ import Tesseract from "tesseract.js";
 
 const BASE = import.meta.env.VITE_OCR_BASE ?? "/ocr";
 
-/** Проходы: кадр как есть, повёрнутый на −90° (номер на правой кромке) и на +90°. */
-const AS_IS = 0;
-const ROTATIONS = [(3 * Math.PI) / 2, Math.PI / 2] as const;
+/**
+ * Проходы: кадр как есть, повёрнутый против часовой (номер на правой кромке
+ * читается сверху вниз) и по часовой (разворот сняли «боком»). Поворачиваем
+ * холстом с переставленными сторонами — поворот внутри tesseract обрезает углы.
+ */
+type Turn = "none" | "ccw" | "cw";
 /** Меньше стольких полей после двух проходов — пробуем третий поворот. */
 const ENOUGH_FIELDS = 5;
 
@@ -61,41 +64,109 @@ export async function createPassportReader(): Promise<PassportReader> {
   // Опоздавший воркер (окно уже сказало «не загрузилось») — закрываем.
   const worker = await timeout(creating, ENGINE_TIMEOUT_MS, (late) => void late.terminate());
   let closed: Promise<void> | null = null;
+  // Окно закрыли посреди разбора: terminate() не отклоняет задания воркера —
+  // отклоняем чтения сами и сразу обнуляем их холсты, кадр не ждёт таймаута.
+  const reading = new Set<{
+    canvas: HTMLCanvasElement | null;
+    turned: HTMLCanvasElement | null;
+    reject: (e: Error) => void;
+  }>();
 
-  const pass = async (canvas: HTMLCanvasElement, angle: number): Promise<PassportScan> => {
-    const { data } = await worker.recognize(
-      canvas,
-      angle === AS_IS ? {} : { rotateRadians: angle },
-    );
-    return parsePassportText(data.text);
+  const pass = async (
+    canvas: HTMLCanvasElement,
+    turn: Turn,
+    job: { canvas: HTMLCanvasElement | null; turned: HTMLCanvasElement | null },
+  ): Promise<PassportScan> => {
+    const image = turn === "none" ? canvas : rotate(canvas, turn);
+    job.turned = image === canvas ? null : image;
+    try {
+      const { data } = await worker.recognize(image);
+      return parsePassportText(data.text);
+    } finally {
+      if (image !== canvas) clear(image);
+      job.turned = null;
+    }
   };
 
   return {
     read(source) {
-      return timeout(readAll(source), READ_TIMEOUT_MS);
+      if (closed) return Promise.reject(new Error("passport-scan: движок закрыт"));
+      const job: {
+        canvas: HTMLCanvasElement | null;
+        turned: HTMLCanvasElement | null;
+        reject: (e: Error) => void;
+      } = {
+        canvas: null,
+        turned: null,
+        reject: () => undefined,
+      };
+      const cancelled = new Promise<never>((_, reject) => {
+        job.reject = reject;
+      });
+      reading.add(job);
+      return timeout(Promise.race([readAll(source, job), cancelled]), READ_TIMEOUT_MS).finally(
+        () => {
+          reading.delete(job);
+          clear(job.canvas);
+          clear(job.turned);
+        },
+      );
     },
     close() {
+      for (const job of reading) {
+        clear(job.canvas);
+        clear(job.turned);
+        job.reject(new Error("passport-scan: окно закрыто"));
+      }
+      reading.clear();
       closed ??= worker.terminate().then(() => undefined);
       return closed;
     },
   };
 
-  async function readAll(source: HTMLVideoElement | Blob): Promise<PassportScan> {
+  async function readAll(
+    source: HTMLVideoElement | Blob,
+    job: { canvas: HTMLCanvasElement | null; turned: HTMLCanvasElement | null },
+  ): Promise<PassportScan> {
     const canvas = await toCanvas(source);
+    job.canvas = canvas;
     try {
-      const scans = [await pass(canvas, AS_IS), await pass(canvas, ROTATIONS[0])];
+      const scans = [await pass(canvas, "none", job), await pass(canvas, "ccw", job)];
       let merged = mergePassportScans(scans);
       if (merged.series === undefined || Object.keys(merged).length < ENOUGH_FIELDS) {
-        scans.push(await pass(canvas, ROTATIONS[1]));
+        scans.push(await pass(canvas, "cw", job));
         merged = mergePassportScans(scans);
       }
       return merged;
     } finally {
-      // Кадр больше не нужен — освобождаем пиксели сразу, не ждём сборщика.
-      canvas.width = 0;
-      canvas.height = 0;
+      clear(canvas);
     }
   }
+}
+
+/** Холст, повёрнутый на 90°: стороны меняются местами, ничего не обрезано. */
+function rotate(source: HTMLCanvasElement, turn: "ccw" | "cw"): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = source.height;
+  canvas.height = source.width;
+  const ctx = canvas.getContext("2d");
+  if (ctx === null) throw new Error("passport-scan: нет 2d-контекста");
+  if (turn === "cw") {
+    ctx.translate(canvas.width, 0);
+    ctx.rotate(Math.PI / 2);
+  } else {
+    ctx.translate(0, canvas.height);
+    ctx.rotate(-Math.PI / 2);
+  }
+  ctx.drawImage(source, 0, 0);
+  return canvas;
+}
+
+/** Кадр больше не нужен — освобождаем пиксели сразу, не ждём сборщика. */
+function clear(canvas: HTMLCanvasElement | null) {
+  if (canvas === null) return;
+  canvas.width = 0;
+  canvas.height = 0;
 }
 
 /** Кадр → холст не больше frameMaxSide по длинной стороне (фото телефона 4000 px читается дольше, а не лучше). */
