@@ -43,6 +43,9 @@ const API_CANNOT_READ: Record<string, string> = {
   person_score_history: "история рейтинга (D-117, D-119): пишут и читают только функции 0062",
   org_passport_entries:
     "магазин ввёл паспорт (D-119): пишет триггер на org_clients, читают только функции 0063",
+  client_qr_tokens:
+    "коды QR покупателя (D-123): только sha256; выдают, гасят и читают только функции 0067",
+  client_qr_scans: "попытки скана QR (D-123): лимит и «Кто смотрел» — только функции 0067",
 };
 
 let t: TestDatabase;

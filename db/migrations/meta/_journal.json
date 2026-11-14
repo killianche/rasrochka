@@ -470,6 +470,13 @@
       "when": 1794587385915,
       "tag": "0066_history_reopen",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1794587505915,
+      "tag": "0067_client_qr",
+      "breakpoints": true
     }
   ]
 }

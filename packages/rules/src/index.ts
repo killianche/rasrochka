@@ -3,6 +3,7 @@ export * from "./business-app";
 export * from "./business-time";
 export * from "./client";
 export * from "./client-mark";
+export * from "./client-qr";
 export * from "./collections";
 export * from "./contracts";
 export * from "./delinquency";

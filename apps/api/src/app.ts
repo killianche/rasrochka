@@ -44,6 +44,7 @@ import { buyerRoutes } from "./routes/buyer";
 import { catalogRoutes } from "./routes/catalog";
 import { clientDocumentRoutes } from "./routes/client-documents";
 import { clientImportRoutes } from "./routes/client-imports";
+import { clientQrRoutes } from "./routes/client-qr";
 import { clientRoutes } from "./routes/clients";
 import { contractRoutes } from "./routes/contracts";
 import { delinquencyRoutes } from "./routes/delinquency";
@@ -220,6 +221,7 @@ export function buildApp({
       await v1.register(delinquencyRoutes, { authenticate: requireAuth });
       await v1.register(historyRoutes, { authenticate: requireAuth });
       await v1.register(guaranteesRoutes, { authenticate: requireAuth });
+      await v1.register(clientQrRoutes, { authenticate: requireAuth });
       await v1.register(reportRoutes, { authenticate: requireAuth });
       await v1.register(eventRoutes, { authenticate: requireAuth, hub: orgEvents, limits: live });
       await v1.register(reminderRoutes, {

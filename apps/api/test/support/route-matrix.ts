@@ -196,6 +196,9 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
     guard: "client",
     params: { contractId: "contractA" },
   },
+  // QR клиента (0067, D-123): свой код; чужой id — 404, как нет.
+  "POST /v1/me/qr": { guard: "client" },
+  "GET /v1/me/qr/{id}": { guard: "client", params: { id: "lookupA" } },
   "GET /v1/me/contracts/{id}": { guard: "client", params: { id: "contractA" } },
   "GET /v1/me/contracts/{id}/documents/{docId}": {
     guard: "client",
@@ -347,6 +350,7 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
       passport: { series: "2600", number: "000001" },
     },
   },
+  "POST /v1/org/clients/qr": { guard: "org", body: { code: `rq1.${"A".repeat(43)}` } },
   "GET /v1/org/clients/{personId}": { guard: "org", params: { personId: "personA" } },
   "PATCH /v1/org/clients/{personId}": {
     guard: "org",

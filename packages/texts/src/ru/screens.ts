@@ -18,6 +18,7 @@ export const screens = {
     historyLog: "Кто смотрел мою историю",
     guarantees: "Я поручитель",
     guarantee: "Вы поручитель",
+    qr: "Мой QR",
     login: "Вход",
     legal: "Правила и обработка данных",
     identity: "Подтвердите, что это вы",

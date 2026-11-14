@@ -7,6 +7,7 @@ import { ACCOUNT_DELETION } from "./account";
 import { BUSINESS_TIME } from "./business-time";
 import { CLIENT, CLIENT_ACTIONS } from "./client";
 import { CLIENT_LETTER, CLIENT_STOP } from "./client-mark";
+import { CLIENT_QR } from "./client-qr";
 import { COLLECTIONS } from "./collections";
 import { CONTRACTS } from "./contracts";
 import { DELINQUENCY, DELINQUENCY_MARKS } from "./delinquency";
@@ -83,6 +84,7 @@ export function sqlRules() {
     accountDeletion: ACCOUNT_DELETION,
     clientMark: { letter: CLIENT_LETTER, stop: CLIENT_STOP },
     history: HISTORY,
+    clientQr: CLIENT_QR,
     rating: RATING,
   };
 }

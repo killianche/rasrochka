@@ -14566,7 +14566,7 @@ export type ListMyLookupsResponses = {
             closedAt: string;
         }>;
         log: Array<{
-            kind: 'view' | 'approved' | 'denied' | 'expired' | 'revoked' | 'reopened';
+            kind: 'view' | 'approved' | 'denied' | 'expired' | 'revoked' | 'reopened' | 'qr';
             store: string;
             at: string;
         }>;
@@ -15340,6 +15340,237 @@ export type DeclineMyGuaranteeResponses = {
 };
 
 export type DeclineMyGuaranteeResponse = DeclineMyGuaranteeResponses[keyof DeclineMyGuaranteeResponses];
+
+export type CreateMyQrData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/qr';
+};
+
+export type CreateMyQrErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type CreateMyQrError = CreateMyQrErrors[keyof CreateMyQrErrors];
+
+export type CreateMyQrResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        id: string;
+        code: string;
+        expiresAt: string;
+        expiresInSec: number;
+    };
+};
+
+export type CreateMyQrResponse = CreateMyQrResponses[keyof CreateMyQrResponses];
+
+export type GetMyQrData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/qr/{id}';
+};
+
+export type GetMyQrErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetMyQrError = GetMyQrErrors[keyof GetMyQrErrors];
+
+export type GetMyQrResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        status: 'active' | 'scanned' | 'expired';
+        store: string | null;
+        scannedAt: string | null;
+    };
+};
+
+export type GetMyQrResponse = GetMyQrResponses[keyof GetMyQrResponses];
+
+export type ScanClientQrData = {
+    body: {
+        code: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/org/clients/qr';
+};
+
+export type ScanClientQrErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type ScanClientQrError = ScanClientQrErrors[keyof ScanClientQrErrors];
+
+export type ScanClientQrResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        result: 'client';
+        personId: string;
+    } | {
+        result: 'not_client';
+    };
+};
+
+export type ScanClientQrResponse = ScanClientQrResponses[keyof ScanClientQrResponses];
 
 export type GetReportsData = {
     body?: never;

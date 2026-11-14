@@ -45,6 +45,8 @@ const ALLOW = {
   "apps/api/src/client-import/sample.ts":
     "выдуманная тетрадь магазина для демо (E2.5) — данные сида, не текст интерфейса",
   "packages/rules/src/words.ts": "сам список запрещённых слов",
+  "packages/rules/src/client-qr.ts":
+    "раскладка ЙЦУКЕН для перевода кода ручного сканера (E2.8, D-123) — вход, а не текст",
   "packages/rules/src/contracts.ts":
     "регулярные выражения запрещённых товаров (HAL-06) и буква номера договора — правило, а не текст",
   "apps/api/src/config.ts":

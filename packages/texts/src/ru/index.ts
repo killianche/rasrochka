@@ -9,6 +9,7 @@ import { buyer } from "./buyer";
 import { calculator } from "./calculator";
 import { clientImport } from "./clientImport";
 import { clientMark } from "./clientMark";
+import { clientQr } from "./clientQr";
 import { clients } from "./clients";
 import { common } from "./common";
 import { contracts } from "./contracts";
@@ -45,6 +46,7 @@ import { visual } from "./visual";
 export const ru = {
   clientImport,
   clientMark,
+  clientQr,
   visual,
   common,
   account,

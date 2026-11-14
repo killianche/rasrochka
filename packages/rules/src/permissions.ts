@@ -53,6 +53,11 @@ export const ORG_ACTIONS = {
   "clients.stop": OWNER,
   /** Запросить историю клиента на платформе и смотреть сводку — с его согласия (E2.1, D-116). */
   "clients.history": EDITORS,
+  /**
+   * Сканировать QR клиента в кабинете (E2.8, D-123): найти своего клиента у
+   * кассы. Скан не открывает истории и чужих сведений — только карточку.
+   */
+  "clients.qrScan": TILL,
   /** Смотреть договоры, их график, журнал и PDF. */
   "contracts.view": EVERY,
   /** Справка «Долга нет» по закрытому договору (цикл 11): в ней нет паспорта — всем, кто видит договор. */
@@ -148,6 +153,7 @@ export const ORG_ACTION_NEEDS = {
   "clients.documents": "read",
   "clients.stop": "write",
   "clients.history": "history",
+  "clients.qrScan": "read",
   "contracts.view": "read",
   "contracts.documents": "read",
   "contracts.payoffCertificate": "read",

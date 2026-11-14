@@ -7,6 +7,7 @@ export * from "./catalog";
 export * from "./client";
 export * from "./client-imports";
 export * from "./client-mark";
+export * from "./client-qr";
 export * from "./clients";
 export * from "./contract-brief";
 export * from "./contracts";

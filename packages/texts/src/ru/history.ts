@@ -85,6 +85,7 @@ export const history = {
       expired: "Вопрос истёк",
       revoked: "Вы закрыли доступ",
       reopened: "Вы открыли доступ снова",
+      qr: "Отсканировал ваш QR",
       pending: "Ждёт ответа",
     },
   },

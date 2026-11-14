@@ -62,10 +62,10 @@ export const myLookupsSchema = z.object({
   access: z.array(z.object({ id: z.uuid(), store: z.string(), since: z.iso.datetime() })),
   /** Закрыл доступ сам и не открыл снова — «Открыть доступ снова» (D-119, 13.11.2026). */
   closed: z.array(z.object({ id: z.uuid(), store: z.string(), closedAt: z.iso.datetime() })),
-  /** «Кто смотрел мою историю»: просмотры, ответы и закрытия доступа, новые сверху. */
+  /** «Кто смотрел мою историю»: просмотры, ответы, закрытия доступа и сканы QR (D-123), новые сверху. */
   log: z.array(
     z.object({
-      kind: z.enum(["view", "approved", "denied", "expired", "revoked", "reopened"]),
+      kind: z.enum(["view", "approved", "denied", "expired", "revoked", "reopened", "qr"]),
       store: z.string(),
       at: z.iso.datetime(),
     }),

@@ -223,6 +223,34 @@ describe("история клиента с согласия (E2.1, D-116)", () =
   });
 });
 
+describe("QR клиента (E2.8, D-123)", () => {
+  it("сканирует касса, наблюдатель — нет; найти клиента — это чтение", () => {
+    expect(ORG_ACTIONS["clients.qrScan"]).toEqual(["owner", "manager", "cashier"]);
+    expect(ORG_ACTION_NEEDS["clients.qrScan"]).toBe("read");
+  });
+  it("код живёт до 5 минут, меняется заранее; числа уходят в базу", async () => {
+    const { CLIENT_QR, CLIENT_QR_CODE } = await import("./client-qr");
+    expect(CLIENT_QR.lifetimeSec).toBeLessThanOrEqual(300);
+    expect(CLIENT_QR.refreshBeforeSec).toBeLessThan(CLIENT_QR.lifetimeSec);
+    expect(sqlRules().clientQr).toEqual(CLIENT_QR);
+    expect(CLIENT_QR_CODE.test(`rq1.${"A".repeat(43)}`)).toBe(true);
+    expect(CLIENT_QR_CODE.test(`rq1.${"A".repeat(42)}`)).toBe(false);
+    expect(CLIENT_QR_CODE.test(`https://x/${"A".repeat(43)}`)).toBe(false);
+  });
+  it("ручной сканер в русской раскладке — код всё равно узнаём", async () => {
+    const { CLIENT_QR_CODE, normalizeClientQr } = await import("./client-qr");
+    const code = `rq1.${"aZ09-_".repeat(7)}x`;
+    const ru = code
+      .replace("rq1.", "кй1ю")
+      .replace(/a/g, "ф")
+      .replace(/Z/g, "Я")
+      .replace(/x/g, "ч");
+    expect(normalizeClientQr(`${ru}\r\n`)).toBe(code);
+    expect(CLIENT_QR_CODE.test(normalizeClientQr(` ${code} `))).toBe(true);
+    expect(normalizeClientQr("привет")).toBe("ghbdtn");
+  });
+});
+
 describe("рейтинг на платформе (E2.2, D-117)", () => {
   it("версия 3, числа целые и уходят в базу", async () => {
     const { RATING, RATING_TIERS } = await import("./rating");
