@@ -7,7 +7,6 @@ import { t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useCanAdmin } from "@/access/can";
-import { ApiFailure } from "@/api/errors";
 import {
   adminModerationOptions,
   type ModerationDecision,
@@ -15,6 +14,7 @@ import {
   moderateLogo,
   moderateProduct,
 } from "@/api/adapter";
+import { ApiFailure } from "@/api/errors";
 import { Page } from "@/components/page";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
