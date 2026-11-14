@@ -2326,6 +2326,10 @@ try {
     },
     db,
   );
+  // Онлайн-оплата (D-135): «Электроника» подключена в демо-режиме — покупатель
+  // видит «Оплатить», страница «Оплатить (демо)» проводит платёж без денег.
+  await call("PUT", "/org/online-pay", { provider: "fake", shopId: "demo" }, electroStore.token);
+  console.log("== онлайн-оплата: «Электроника» — демо-оплата");
   const furnitureStore = await seedStore(
     {
       owner: PEOPLE.furnitureOwner,

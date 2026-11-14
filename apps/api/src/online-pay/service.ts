@@ -82,12 +82,34 @@ export interface OnlinePayDeps {
   logger: FastifyBaseLogger;
   /** Адрес приложения покупателя: сюда провайдер вернёт после оплаты. */
   clientAppUrl: string | null;
+  /**
+   * Принимать ли тестовые платежи провайдера как деньги: да — демо и staging,
+   * нет — production (там тестовый магазин ЮKassa не подключить, а тестовый
+   * платёж уходит владельцу «требует внимания»).
+   */
+  allowTest: boolean;
+}
+
+/** Не чаще раза в столько миллисекунд спрашивать провайдера об одной попытке. */
+const VERIFY_GAP_MS = 2000;
+
+/** Ошибка базы, которая не пройдёт от повтора (не связь, не перегрузка, не взаимоблокировка). */
+function permanentDbError(error: unknown): boolean {
+  if (error instanceof ApiError) return true;
+  const state = sqlState(error);
+  return state !== undefined && state !== null && !/^(08|40|53|57|58)/.test(state);
 }
 
 const SYSTEM = { userId: null, orgId: null, surface: "system" as const };
 
 export class OnlinePayService {
+  private readonly checkedAt = new Map<string, number>();
+
   constructor(private readonly deps: OnlinePayDeps) {}
+
+  get allowTest(): boolean {
+    return this.deps.allowTest;
+  }
 
   get providers(): PaymentProviders {
     return this.deps.providers;
@@ -205,11 +227,20 @@ export class OnlinePayService {
    */
   async verify(
     ref: { attemptId: string } | { provider: string; providerPaymentId: string },
+    opts: { throttle?: boolean } = {},
   ): Promise<AttemptView | null> {
     const found = await this.find(ref);
     if (found === null) return null;
     const attempt = toAttempt(found);
     if (attempt.status !== "pending" || found.providerPaymentId == null) return attempt;
+    // Опрос покупателя — не чаще VERIFY_GAP_MS на попытку: каждый раз это запрос
+    // к ЮKassa ключом магазина (её лимиты — на магазин). Уведомление и сверка — всегда.
+    if (opts.throttle) {
+      const now = Date.now();
+      if (now - (this.checkedAt.get(attempt.id) ?? 0) < VERIFY_GAP_MS) return attempt;
+      this.checkedAt.set(attempt.id, now);
+      if (this.checkedAt.size > 10_000) this.checkedAt.clear();
+    }
     const orgId = String(found.orgId);
     const account = this.account(orgId, found.account);
     const provider = this.deps.providers.get(String(found.provider));
@@ -230,7 +261,12 @@ export class OnlinePayService {
       }
       throw error;
     }
-    if (remote.id !== found.providerPaymentId) return attempt;
+    // Чья это оплата — вторая сверка по метаданным, которые API положило при создании.
+    const meta = remote.metadata?.attemptId;
+    if (remote.id !== found.providerPaymentId || (meta !== undefined && meta !== attempt.id)) {
+      this.deps.logger.warn({ attemptId: attempt.id }, "онлайн-оплата: чужой платёж провайдера");
+      return attempt;
+    }
     if (remote.status === "canceled") {
       await withRlsContext(this.deps.db, SYSTEM, (tx) =>
         tx.execute(
@@ -240,7 +276,23 @@ export class OnlinePayService {
       return { ...attempt, status: "canceled" };
     }
     if (remote.status !== "succeeded" || !remote.paid) return attempt;
-    return this.apply(provider, orgId, attempt, remote);
+    if (remote.test && !this.deps.allowTest) return this.flag(orgId, attempt, "test_payment");
+    try {
+      return await this.apply(provider, orgId, attempt, remote);
+    } catch (error) {
+      // Деньги у магазина, провести не вышло и повтор не поможет — не висеть
+      // «ждёт оплаты» молча, а показать владельцу (ревью D-135, п. 2).
+      if (!permanentDbError(error)) throw error;
+      this.deps.logger.error({ attemptId: attempt.id, err: error }, "онлайн-оплата: не проведена");
+      return this.flag(orgId, attempt, "apply_failed");
+    }
+  }
+
+  private async flag(orgId: string, attempt: AttemptView, problem: string): Promise<AttemptView> {
+    await withRlsContext(this.deps.db, { userId: null, orgId, surface: "system" }, (tx) =>
+      tx.execute(sql`select public.online_pay_flag(${attempt.id}::uuid, ${problem})`),
+    );
+    return { ...attempt, status: "succeeded", problem };
   }
 
   private async apply(
@@ -324,6 +376,10 @@ export class OnlinePayService {
       }
       if (v?.status === "canceled") result.canceled += 1;
     }
+    // Выключенные магазины без ждущих попыток — стереть ключ (оставался для проверки).
+    await withRlsContext(this.deps.db, SYSTEM, (tx) =>
+      tx.execute(sql`select public.online_pay_wipe_disabled()`),
+    );
     return result;
   }
 }

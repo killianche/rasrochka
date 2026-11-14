@@ -15593,7 +15593,7 @@ export type DisableOrgOnlinePayResponses = {
             status: 'new' | 'pending' | 'succeeded' | 'canceled' | 'failed';
             confirmationUrl: string | null;
             paymentId: string | null;
-            problem: 'exceeds_remaining' | 'contract_closed' | 'amount_mismatch' | 'over_next' | null;
+            problem: 'exceeds_remaining' | 'contract_closed' | 'amount_mismatch' | 'over_next' | 'test_payment' | 'apply_failed' | null;
             number: string;
             createdAt: string;
         }>;
@@ -15725,7 +15725,7 @@ export type GetOrgOnlinePayResponses = {
             status: 'new' | 'pending' | 'succeeded' | 'canceled' | 'failed';
             confirmationUrl: string | null;
             paymentId: string | null;
-            problem: 'exceeds_remaining' | 'contract_closed' | 'amount_mismatch' | 'over_next' | null;
+            problem: 'exceeds_remaining' | 'contract_closed' | 'amount_mismatch' | 'over_next' | 'test_payment' | 'apply_failed' | null;
             number: string;
             createdAt: string;
         }>;
@@ -15861,7 +15861,7 @@ export type SetOrgOnlinePayResponses = {
             status: 'new' | 'pending' | 'succeeded' | 'canceled' | 'failed';
             confirmationUrl: string | null;
             paymentId: string | null;
-            problem: 'exceeds_remaining' | 'contract_closed' | 'amount_mismatch' | 'over_next' | null;
+            problem: 'exceeds_remaining' | 'contract_closed' | 'amount_mismatch' | 'over_next' | 'test_payment' | 'apply_failed' | null;
             number: string;
             createdAt: string;
         }>;
@@ -15987,7 +15987,7 @@ export type StartOnlinePaymentResponses = {
         status: 'new' | 'pending' | 'succeeded' | 'canceled' | 'failed';
         confirmationUrl: string | null;
         paymentId: string | null;
-        problem: 'exceeds_remaining' | 'contract_closed' | 'amount_mismatch' | 'over_next' | null;
+        problem: 'exceeds_remaining' | 'contract_closed' | 'amount_mismatch' | 'over_next' | 'test_payment' | 'apply_failed' | null;
         replay: boolean;
     };
 };
@@ -16109,7 +16109,7 @@ export type GetMyOnlinePaymentResponses = {
         status: 'new' | 'pending' | 'succeeded' | 'canceled' | 'failed';
         confirmationUrl: string | null;
         paymentId: string | null;
-        problem: 'exceeds_remaining' | 'contract_closed' | 'amount_mismatch' | 'over_next' | null;
+        problem: 'exceeds_remaining' | 'contract_closed' | 'amount_mismatch' | 'over_next' | 'test_payment' | 'apply_failed' | null;
     };
 };
 

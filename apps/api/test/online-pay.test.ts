@@ -239,8 +239,9 @@ describe("оплата покупателем и уведомление", () => 
       source: "online",
       status: "confirmed",
       received_by: null,
-      idempotency_key: a.id,
     });
+    // Ключ платежа — не id попытки: его знает покупатель (ревью D-135, п. 1).
+    expect(list[0].idempotency_key).not.toBe(a.id);
     expect(Number(list[0].amount)).toBe(next);
 
     // Разнесение — ядро по тем же строкам графика, что у кассы.
@@ -431,6 +432,82 @@ describe("ЮKassa: уведомление проверяется", () => {
     const r = await app.onlinePay.reconcile(0);
     expect(r.succeeded).toBeGreaterThanOrEqual(1);
     expect(await onlinePayments(c.id)).toHaveLength(1);
+  });
+});
+
+describe("ревью D-135", () => {
+  it("платёж с ключом = id попытки уже есть (старое «я оплатил») — проводка не ломается", async () => {
+    const c = await setup();
+    const a = (await pay(c.buyer, c.id, 30_000)).json();
+    await t.adminPool.query(
+      `insert into payments (org_id, contract_id, amount, paid_on, method, source, status, idempotency_key, kind)
+       select org_id, id, 30000, current_date, 'card_transfer', 'client_report', 'pending', $2, 'regular'
+         from contracts where id = $1`,
+      [c.id, a.id],
+    );
+    const providerId = String(a.confirmationUrl).split("/").pop() as string;
+    fake.settle(providerId, "succeeded");
+    expect((await webhook("fake", providerId)).statusCode).toBe(200);
+    expect(await onlinePayments(c.id)).toHaveLength(1);
+  });
+
+  it("тестовый платёж там, где деньги настоящие, — не проводим, владельцу «требует внимания»", async () => {
+    const c = await setup("yookassa");
+    const a = (await pay(c.buyer, c.id, 20_000)).json();
+    const providerId = String(a.confirmationUrl).split("/").pop() as string;
+    yk.set(providerId, { status: "succeeded", paid: true, test: true });
+    // Как на проде: сервис не принимает тестовые платежи (allowTest = false).
+    const service = app.onlinePay as unknown as { deps: { allowTest: boolean } };
+    service.deps.allowTest = false;
+    try {
+      await webhook("yookassa", providerId, YK_IP);
+    } finally {
+      service.deps.allowTest = true;
+    }
+    expect(await onlinePayments(c.id)).toHaveLength(0);
+    const { rows } = await t.adminPool.query(
+      "select status, problem from online_payments where id = $1",
+      [a.id],
+    );
+    expect(rows[0]).toEqual({ status: "succeeded", problem: "test_payment" });
+  });
+
+  it("магазин выключил, пока покупатель на странице ЮKassa, — оплата всё равно проведена, потом ключ стёрт", async () => {
+    const c = await setup("yookassa");
+    const a = (await pay(c.buyer, c.id, 20_000)).json();
+    const providerId = String(a.confirmationUrl).split("/").pop() as string;
+    await call(c.owner.orgToken, "DELETE", "/v1/org/online-pay");
+    const kept = await t.adminPool.query(
+      "select enabled, secret_enc is not null as has_key from org_online_pay where org_id = $1",
+      [c.owner.orgId],
+    );
+    expect(kept.rows[0]).toEqual({ enabled: false, has_key: true });
+    yk.set(providerId, { status: "succeeded", paid: true });
+    await webhook("yookassa", providerId, YK_IP);
+    expect(await onlinePayments(c.id)).toHaveLength(1);
+    await app.onlinePay.reconcile(0);
+    const wiped = await t.adminPool.query(
+      "select secret_enc is not null as has_key from org_online_pay where org_id = $1",
+      [c.owner.orgId],
+    );
+    expect(wiped.rows[0]).toEqual({ has_key: false });
+  });
+
+  it("на проде тестовый магазин ЮKassa не подключить", async () => {
+    const c = await flow.activeContract();
+    const service = app.onlinePay as unknown as { deps: { allowTest: boolean } };
+    service.deps.allowTest = false;
+    try {
+      const res = await call(c.owner.orgToken, "PUT", "/v1/org/online-pay", {
+        provider: "yookassa",
+        shopId: "shop-1",
+        secret: SECRET,
+      });
+      expect(res.statusCode).toBe(422);
+      expect(res.json().error.code).toBe("online_pay.test_shop");
+    } finally {
+      service.deps.allowTest = true;
+    }
   });
 });
 

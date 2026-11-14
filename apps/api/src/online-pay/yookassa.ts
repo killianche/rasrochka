@@ -151,5 +151,9 @@ function toPayment(j: Json): ProviderPayment {
       typeof confirmation.confirmation_url === "string" ? confirmation.confirmation_url : null,
     cancelReason: cancel ? String(cancel.reason ?? "canceled") : null,
     test: j.test === true,
+    metadata:
+      j.metadata !== null && typeof j.metadata === "object"
+        ? Object.fromEntries(Object.entries(j.metadata as Json).map(([k, v]) => [k, String(v)]))
+        : null,
   };
 }

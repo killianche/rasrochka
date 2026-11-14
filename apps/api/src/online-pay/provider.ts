@@ -21,6 +21,8 @@ export interface ProviderPayment {
   confirmationUrl: string | null;
   cancelReason: string | null;
   test: boolean;
+  /** Что API положило при создании (attemptId) — вторая сверка, чья это оплата. */
+  metadata: Record<string, string> | null;
 }
 
 export interface CreatePaymentInput {

@@ -20,6 +20,10 @@ export const ONLINE_PAY_PROBLEMS = [
   "contract_closed",
   "amount_mismatch",
   "over_next",
+  /** Тестовый платёж провайдера там, где деньги настоящие (прод). */
+  "test_payment",
+  /** Провести не удалось (сбой разнесения) — разобраться владельцу. */
+  "apply_failed",
 ] as const;
 export type OnlinePayProblem = (typeof ONLINE_PAY_PROBLEMS)[number];
 

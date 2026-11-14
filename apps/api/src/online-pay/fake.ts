@@ -14,7 +14,6 @@ import { ProviderError } from "./provider";
 interface FakeRecord extends ProviderPayment {
   shopId: string;
   idempotenceKey: string;
-  metadata: Record<string, string>;
   description: string;
   returnUrl: string;
 }
@@ -77,14 +76,7 @@ export class FakeProvider implements PaymentProvider {
   private snapshot(id: string): ProviderPayment {
     const p = this.payments.get(id);
     if (p === undefined) throw new ProviderError("платежа нет", 404);
-    const {
-      shopId: _s,
-      idempotenceKey: _k,
-      metadata: _m,
-      description: _d,
-      returnUrl: _r,
-      ...rest
-    } = p;
-    return { ...rest };
+    const { shopId: _s, idempotenceKey: _k, description: _d, returnUrl: _r, ...rest } = p;
+    return { ...rest, metadata: { ...(p.metadata ?? {}) } };
   }
 }

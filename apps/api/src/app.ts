@@ -207,6 +207,7 @@ export function buildApp({
     sms: smsSender,
     logger: loggerInstance,
     clientAppUrl,
+    allowTest: config.NODE_ENV !== "production",
   });
   app.decorate("onlinePay", onlinePayService);
 

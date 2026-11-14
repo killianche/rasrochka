@@ -195,6 +195,8 @@ export const domain = {
     "admin.holiday_add": "Добавил праздник",
     "admin.holiday_remove": "Убрал праздник",
     "org.reminder_sms_on": "Включил SMS-напоминания покупателям",
+    "org.online_pay_on": "Подключил онлайн-оплату ЮKassa",
+    "org.online_pay_off": "Выключил онлайн-оплату",
     "org.reminder_sms_off": "Выключил SMS-напоминания покупателям",
     "person.lookup": "Искал человека по телефону",
     "person.lookup_denied": "Поиск человека — лимит исчерпан",

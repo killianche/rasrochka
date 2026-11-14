@@ -29,6 +29,7 @@ import type { FastifyPluginAsyncZod, ZodTypeProvider } from "fastify-type-provid
 import { z } from "zod";
 import { authOf } from "../auth/authenticate";
 import type { DbTx } from "../db/client";
+import { sqlState } from "../db/sql-state";
 import { requireClient, requireIdentity } from "../http/client";
 import { ApiError, errorResponseSchema } from "../http/errors";
 import type { FakeProvider } from "../online-pay/fake";
@@ -92,6 +93,14 @@ const toView = (r: Json) => ({
   paymentId: (r.payment_id as string | null) ?? null,
   problem: (r.problem as never) ?? null,
 });
+
+/** Отказ функций магазина (роль, статус магазина) — словами магазина, не покупателя. */
+function rethrowOrg(error: unknown): never {
+  if (sqlState(error) === "42501") {
+    throw new ApiError(403, "online_pay.not_allowed", T.api.notAllowed);
+  }
+  rethrowOnlinePay(error);
+}
 
 export interface OnlinePayRoutesOptions {
   authenticate: onRequestHookHandler;
@@ -206,6 +215,10 @@ export const onlinePayRoutes: FastifyPluginAsyncZod<OnlinePayRoutesOptions> = as
           throw error;
         }
         if (!info.ok) throw new ApiError(422, "online_pay.bad_key", T.api.badKey);
+        // На проде тестовый магазин ЮKassa не подключить: тестовая карта гасила бы долг без денег.
+        if (info.test && name === "yookassa" && !service.allowTest) {
+          throw new ApiError(422, "online_pay.test_shop", T.api.testShop);
+        }
         const sealed = plain === null ? null : service.sealSecret(orgId, plain);
         return request
           .withRls(async (tx) => {
@@ -213,7 +226,7 @@ export const onlinePayRoutes: FastifyPluginAsyncZod<OnlinePayRoutesOptions> = as
                                   ${info.receipts}, ${info.test})`);
             return settings(request, tx);
           })
-          .catch(rethrowOnlinePay);
+          .catch(rethrowOrg);
       },
     );
 
@@ -235,7 +248,7 @@ export const onlinePayRoutes: FastifyPluginAsyncZod<OnlinePayRoutesOptions> = as
             await tx.execute(sql`select public.org_online_pay_disable()`);
             return settings(request, tx);
           })
-          .catch(rethrowOnlinePay),
+          .catch(rethrowOrg),
     );
   });
 
@@ -308,7 +321,7 @@ export const onlinePayRoutes: FastifyPluginAsyncZod<OnlinePayRoutesOptions> = as
         const row = await read();
         if (row === undefined) throw new ApiError(404, "online_pay.not_found", T.api.notFound);
         if (row.status !== "pending") return toView(row);
-        await service.verify({ attemptId: request.params.id });
+        await service.verify({ attemptId: request.params.id }, { throttle: true });
         return toView((await read()) ?? row);
       },
     );

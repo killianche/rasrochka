@@ -50,7 +50,11 @@ export function sqlRules() {
     contracts: CONTRACTS,
     payments: PAYMENTS,
     offline: OFFLINE,
-    onlinePay: { minKop: ONLINE_PAY.minKop, startsPerHour: ONLINE_PAY.startsPerHour },
+    onlinePay: {
+      minKop: ONLINE_PAY.minKop,
+      startsPerHour: ONLINE_PAY.startsPerHour,
+      reconcileDays: ONLINE_PAY.reconcile.days,
+    },
     cash: CASH,
     payoffCertificate: PAYOFF_CERTIFICATE,
     client: CLIENT,

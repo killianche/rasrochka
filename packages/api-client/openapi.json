@@ -60391,7 +60391,9 @@
                                   "exceeds_remaining",
                                   "contract_closed",
                                   "amount_mismatch",
-                                  "over_next"
+                                  "over_next",
+                                  "test_payment",
+                                  "apply_failed"
                                 ]
                               },
                               {
@@ -60902,7 +60904,9 @@
                                   "exceeds_remaining",
                                   "contract_closed",
                                   "amount_mismatch",
-                                  "over_next"
+                                  "over_next",
+                                  "test_payment",
+                                  "apply_failed"
                                 ]
                               },
                               {
@@ -61378,7 +61382,9 @@
                                   "exceeds_remaining",
                                   "contract_closed",
                                   "amount_mismatch",
-                                  "over_next"
+                                  "over_next",
+                                  "test_payment",
+                                  "apply_failed"
                                 ]
                               },
                               {
@@ -61831,7 +61837,9 @@
                             "exceeds_remaining",
                             "contract_closed",
                             "amount_mismatch",
-                            "over_next"
+                            "over_next",
+                            "test_payment",
+                            "apply_failed"
                           ]
                         },
                         {
@@ -62241,7 +62249,9 @@
                             "exceeds_remaining",
                             "contract_closed",
                             "amount_mismatch",
-                            "over_next"
+                            "over_next",
+                            "test_payment",
+                            "apply_failed"
                           ]
                         },
                         {

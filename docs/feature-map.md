@@ -2495,3 +2495,34 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
 - **Тесты:** `apps/api/test/marketplace-flag.test.ts`,
   `apps/web/src/features/admin/moderation-flow.test.tsx`.
 
+
+## Онлайн-оплата взноса через ЮKassa магазина (фаза 4, п. 1, D-135, 14.11.2026)
+
+Покупатель платит взнос в приложении (карта, СБП) — деньги сразу на счёт
+магазина в ЮKassa, платёж сам ложится в график тем же разнесением, что касса.
+
+- **База:** `db/migrations/0077_online_pay.sql` — `org_online_pay` (ключ
+  шифртекстом), `online_payments` (попытки), функции `org_online_pay_set/disable`,
+  `client_online_pay_start/set/available`, `online_pay_find/prepare/apply/cancel/pending`
+  (поверхность `system`).
+- **API:** `apps/api/src/online-pay/` — `PaymentProvider` (`provider.ts`), ЮKassa
+  (`yookassa.ts`, адреса уведомлений), выдуманный (`fake.ts`, `ONLINE_PAY_FAKE=1`),
+  сервис (`service.ts`: старт, проверка у провайдера, проведение, чек, сверка);
+  маршруты `routes/online-pay.ts`; разнесение — общее с кассой
+  `apps/api/src/payments/state.ts`; сверка раз в 10 минут — `server.ts`.
+- **Правила и тексты:** `packages/rules/src/online-pay.ts` (`ONLINE_PAY`), права
+  `org.onlinePay` (владелец), `client.contracts.pay` (покупатель);
+  `t.onlinePay` (`packages/texts/src/ru/online-pay.ts`), способ «Онлайн» —
+  `t.payments.method.online`.
+- **Кабинет:** меню у имени → «Онлайн-оплата» —
+  `apps/web/src/features/shell/store-online-pay.tsx`; знак онлайн-платежа в
+  договоре — `contract-card-page.tsx` (`METHOD_ICON.online`); подсказка в сторно —
+  `features/payments/reverse-dialog.tsx`; в «Кассе» — строка способа «Онлайн».
+- **Приложение покупателя:** «Оплатить» и статус после возврата —
+  `apps/client/src/pay/online-pay.tsx`, в договоре `app/contract/[id]/index.tsx`
+  (`?pay=<id>`).
+- **Демо:** «Электроника» подключена в демо-режиме (`scripts/demo-seed.ts`),
+  страница «Оплатить (демо)» — `GET /v1/online-pay/demo/:id`.
+- **Тесты:** `apps/api/test/online-pay.test.ts`,
+  `apps/web/src/features/shell/store-online-pay.test.tsx`,
+  `apps/client/test/screens.test.tsx` («договор: онлайн-оплата»).

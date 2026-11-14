@@ -96,9 +96,12 @@ function isDevText(node) {
   for (let p = node.parent, child = node; p; child = p, p = p.parent) {
     // Встроенные ошибки — для разработчика. Если экран показывает error.message,
     // бросайте свою (CoreError, PhotoError, SheetError): их проверка видит.
+    // ProviderError — ответ провайдера оплаты для журнала (D-135), на экран не идёт.
     if (
       ts.isNewExpression(p) &&
-      /^(Error|TypeError|RangeError|SyntaxError|SecretBoxError)$/.test(p.expression.getText())
+      /^(Error|TypeError|RangeError|SyntaxError|SecretBoxError|ProviderError|ProviderAuthError)$/.test(
+        p.expression.getText(),
+      )
     )
       return true;
     if (ts.isCallExpression(p) && LOG_CALL.test(p.expression.getText())) return true;

@@ -8,8 +8,8 @@
 --     видит). Пишут только функции (право org.onlinePay, аудит). Выключение
 --     стирает шифртекст.
 --  2. online_payments — попытка оплаты покупателем: new → pending → succeeded |
---     canceled | failed. Платёж проводится один раз (payment_id уникален; ключ
---     платежа = id попытки). Деньги пришли, но в график не ложатся — problem.
+--     canceled | failed. Платёж проводится один раз (замок попытки, payment_id
+--     уникален); ключ платежа — новый: id попытки знает покупатель. Деньги пришли, но в график не ложатся — problem.
 --  3. Покупатель: client_online_pay_start / client_online_pay_set — только свой
 --     договор (client.contracts.pay), магазин подключил и принимает платежи.
 --  4. Уведомление и сверка (поверхность system, магазин в app.org_id):
@@ -49,7 +49,8 @@ create table public.online_payments (
                         check (status in ('new', 'pending', 'succeeded', 'canceled', 'failed')),
   idempotency_key     uuid not null unique,
   payment_id          uuid unique references public.payments(id),
-  problem             text check (problem in ('exceeds_remaining', 'contract_closed', 'amount_mismatch', 'over_next')),
+  problem             text check (problem in ('exceeds_remaining', 'contract_closed', 'amount_mismatch', 'over_next',
+                                               'test_payment', 'apply_failed')),
   error               text check (char_length(error) <= 300),
   created_at          timestamptz not null default now(),
   updated_at          timestamptz not null default now(),
@@ -103,7 +104,9 @@ revoke all on public.org_online_pay from public;
 --> statement-breakpoint
 revoke all on public.online_payments from public;
 --> statement-breakpoint
-grant select on public.org_online_pay to app_api;
+-- Шифртекст ключа роли API не виден вовсе: читают только функции ниже (ревью D-135, п. 9).
+grant select (org_id, provider, shop_id, receipts, test_mode, enabled, connected_by, connected_at, updated_at)
+  on public.org_online_pay to app_api;
 --> statement-breakpoint
 grant select on public.online_payments to app_api;
 --> statement-breakpoint
@@ -113,6 +116,19 @@ revoke insert, update, delete on public.online_payments from app_system;
 --> statement-breakpoint
 
 -- ---------------------------------------------------------------- магазин: подключить и выключить
+-- Есть ли попытки магазина, которые ещё могут оплатить (сверка их проверяет).
+create or replace function public.app_online_pay_waiting(p_org uuid) returns boolean
+language sql stable security definer
+set search_path = pg_catalog, pg_temp
+as $$
+  select exists (select 1 from public.online_payments o
+                  where o.org_id = p_org and o.status in ('new', 'pending')
+                    and o.created_at > now() - pg_catalog.make_interval(days => public.app_rule_int('onlinePay.reconcileDays')))
+$$;
+--> statement-breakpoint
+revoke all on function public.app_online_pay_waiting(uuid) from public;
+--> statement-breakpoint
+
 create or replace function public.org_online_pay_set(
   p_provider text, p_shop_id text, p_secret bytea, p_receipts boolean, p_test boolean)
 returns void
@@ -153,8 +169,12 @@ as $$
 begin
   perform public.app_action_guard('org.onlinePay');
   -- Ключ стираем: выключенный магазин не держит секрет, подключить снова — ввести ключ.
-  update public.org_online_pay set enabled = false, secret_enc = null, updated_at = now()
-   where org_id = public.app_org() and enabled;
+  -- Но пока есть попытки, ждущие оплаты, ключ остаётся (только для проверки статуса —
+  -- покупатель мог уже быть на странице ЮKassa); сотрёт сверка (online_pay_wipe_disabled).
+  update public.org_online_pay a
+     set enabled = false, updated_at = now(),
+         secret_enc = case when public.app_online_pay_waiting(a.org_id) then a.secret_enc end
+   where a.org_id = public.app_org() and a.enabled;
   if found then
     insert into public.audit_log (actor_user_id, actor_org_id, action, entity, entity_id)
     values (public.app_user(), public.app_org(), 'org.online_pay_off', 'org', public.app_org());
@@ -168,7 +188,8 @@ grant execute on function public.org_online_pay_disable() to app_api;
 --> statement-breakpoint
 
 -- Подключение магазина с секретом — внутренняя: только из функций ниже.
-create or replace function public.app_online_pay_account(p_org uuid) returns jsonb
+-- p_any — и выключенного (проверить статус висящей попытки), иначе только включённого.
+create or replace function public.app_online_pay_account(p_org uuid, p_any boolean default false) returns jsonb
 language sql stable security definer
 set search_path = pg_catalog, pg_temp
 as $$
@@ -177,10 +198,10 @@ as $$
            'secret', case when a.secret_enc is null then null else pg_catalog.encode(a.secret_enc, 'base64') end,
            'receipts', a.receipts, 'testMode', a.test_mode)
     from public.org_online_pay a
-   where a.org_id = p_org and a.enabled
+   where a.org_id = p_org and (a.enabled or (p_any and a.secret_enc is not null))
 $$;
 --> statement-breakpoint
-revoke all on function public.app_online_pay_account(uuid) from public;
+revoke all on function public.app_online_pay_account(uuid, boolean) from public;
 --> statement-breakpoint
 
 create or replace function public.app_online_pay_json(o public.online_payments) returns jsonb
@@ -267,6 +288,8 @@ begin
   if v_account is null or not public.app_status_can(o.status, 'paymentsRecord') then
     raise exception 'online pay: магазин не принимает онлайн-оплату' using errcode = 'RSO01';
   end if;
+  -- Предел попыток в час — по очереди: параллельные нажатия не обходят его (ревью D-135, п. 7).
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('online_pay:' || public.app_user()::text));
   select pg_catalog.count(*) into v_recent from public.online_payments
    where user_id = public.app_user() and created_at > now() - interval '1 hour';
   if v_recent >= public.app_rule_int('onlinePay.startsPerHour') then
@@ -274,7 +297,17 @@ begin
   end if;
   insert into public.online_payments (org_id, contract_id, person_id, user_id, amount, provider, idempotency_key)
   values (c.org_id, c.id, c.person_id, public.app_user(), p_amount, v_account ->> 'provider', p_key)
+  on conflict (idempotency_key) do nothing
   returning * into x;
+  if x.id is null then
+    -- Два одновременных нажатия с одним ключом: второе — повтор первого.
+    select * into x from public.online_payments where idempotency_key = p_key;
+    if x.contract_id <> p_contract or x.amount <> p_amount or x.user_id <> public.app_user() then
+      raise exception 'online pay: ключ повтора уже использован' using errcode = 'RSC03';
+    end if;
+    return public.app_online_pay_json(x) || pg_catalog.jsonb_build_object('replay', true)
+           || public.app_online_pay_extra(c);
+  end if;
   return public.app_online_pay_json(x) || pg_catalog.jsonb_build_object('replay', false)
          || public.app_online_pay_extra(c);
 end
@@ -347,7 +380,7 @@ begin
   if x.id is null then return null; end if;
   -- Выключенный магазин: ключа нет — проверить у провайдера нечем (account = null).
   return public.app_online_pay_json(x) || pg_catalog.jsonb_build_object(
-    'account', public.app_online_pay_account(x.org_id));
+    'account', public.app_online_pay_account(x.org_id, true));
 end
 $$;
 --> statement-breakpoint
@@ -418,8 +451,9 @@ begin
     return pg_catalog.jsonb_build_object('paymentId', x.payment_id, 'notificationId', null,
                                          'replay', true, 'problem', x.problem);
   end if;
-  if x.status = 'canceled' then
-    raise exception 'online pay: попытка отменена' using errcode = 'RS412';
+  -- Проводим только созданную у провайдера и ждущую оплаты (ревью D-135, п. 5).
+  if x.status <> 'pending' or x.provider_payment_id is null then
+    raise exception 'online pay: попытка не ждёт оплаты' using errcode = 'RS412';
   end if;
   if p_amount is distinct from x.amount then
     v_problem := 'amount_mismatch';
@@ -443,7 +477,7 @@ begin
   insert into public.payments (org_id, contract_id, amount, paid_on, method, source, status,
                                received_by, idempotency_key, kind, confirmed_at)
   values (c.org_id, c.id, x.amount, public.app_business_day(now()), 'online', 'online', 'confirmed',
-          null, x.id, 'regular', now())
+          null, gen_random_uuid(), 'regular', now())
   returning id into v_id;
   perform public.app_payment_allocate(c, v_id, p_allocations);
   c := public.app_contract_recalc(c.id);
@@ -526,3 +560,55 @@ $$;
 revoke all on function public.client_online_pay_available(uuid) from public;
 --> statement-breakpoint
 grant execute on function public.client_online_pay_available(uuid) to app_api;
+--> statement-breakpoint
+
+-- Деньги у провайдера подтверждены, а провести нельзя (тестовый платёж на
+-- проде, сбой разнесения): не висеть «ждёт оплаты», а показать владельцу.
+create or replace function public.online_pay_flag(p_attempt uuid, p_problem text) returns void
+language plpgsql volatile security definer
+set search_path = pg_catalog, pg_temp
+as $$
+declare
+  x public.online_payments;
+  c public.contracts;
+begin
+  perform public.app_online_pay_system();
+  select * into x from public.online_payments where id = p_attempt and org_id = public.app_org();
+  if x.id is null then
+    raise exception 'online pay: попытки нет' using errcode = 'RS404';
+  end if;
+  c := public.app_contract_lock(x.contract_id);
+  update public.online_payments
+     set status = 'succeeded', problem = p_problem, updated_at = now(), finished_at = now()
+   where id = p_attempt and status in ('new', 'pending', 'failed') and payment_id is null
+  returning * into x;
+  if found then
+    perform public.app_contract_event(c, 'payment.online_problem', pg_catalog.jsonb_build_object(
+      'onlinePaymentId', x.id, 'amountKop', x.amount, 'problem', p_problem));
+  end if;
+end
+$$;
+--> statement-breakpoint
+revoke all on function public.online_pay_flag(uuid, text) from public;
+--> statement-breakpoint
+grant execute on function public.online_pay_flag(uuid, text) to app_api;
+--> statement-breakpoint
+
+-- Сверка: выключенным магазинам, у которых больше нет ждущих попыток, стереть ключ.
+create or replace function public.online_pay_wipe_disabled() returns int
+language plpgsql volatile security definer
+set search_path = pg_catalog, pg_temp
+as $$
+declare v_n int;
+begin
+  perform public.app_online_pay_system();
+  update public.org_online_pay a set secret_enc = null, updated_at = now()
+   where not a.enabled and a.secret_enc is not null and not public.app_online_pay_waiting(a.org_id);
+  get diagnostics v_n = row_count;
+  return v_n;
+end
+$$;
+--> statement-breakpoint
+revoke all on function public.online_pay_wipe_disabled() from public;
+--> statement-breakpoint
+grant execute on function public.online_pay_wipe_disabled() to app_api;
