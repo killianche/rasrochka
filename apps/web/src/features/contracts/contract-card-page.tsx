@@ -123,7 +123,7 @@ const C = t.contracts.card;
 export function ContractCardPage({ id }: { id: string }) {
   const contract = useQuery(contractQueryOptions(id));
   const back = (
-    <IconButton asChild tone="raised" label={t.sections.contracts.title}>
+    <IconButton asChild tone="raised" label={t.sections.contracts.tab}>
       <Link to={CONTRACTS_PATH}>
         <ArrowLeft aria-hidden="true" />
       </Link>

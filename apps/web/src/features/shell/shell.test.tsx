@@ -18,17 +18,17 @@ describe("раскладка по ролям", () => {
     session.signIn(TOKENS);
   });
 
-  it("«Клиенты» — вкладка «Рассрочек»: на «Клиентах» подсвечен пункт «Рассрочки», вверху — вкладки обоих", async () => {
+  it("«Все клиенты» — вкладка раздела «Клиенты» (D-132): подсвечен пункт «Клиенты», вверху — вкладки обеих", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     renderApp("/clients");
     const nav = await menu();
-    expect(within(nav).getByRole("link", { name: "Рассрочки" })).toHaveAttribute(
+    expect(within(nav).getByRole("link", { name: "Клиенты" })).toHaveAttribute(
       "data-active",
       "true",
     );
-    const tabs = await screen.findByRole("navigation", { name: "Клиенты" });
+    const tabs = await screen.findByRole("navigation", { name: "Все клиенты" });
     expect(within(tabs).getByRole("link", { name: "Рассрочки" })).toBeInTheDocument();
-    expect(within(tabs).getByRole("link", { name: "Клиенты" })).toHaveAttribute(
+    expect(within(tabs).getByRole("link", { name: "Все клиенты" })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -38,11 +38,18 @@ describe("раскладка по ролям", () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
     renderApp("/today");
     const nav = await menu();
-    for (const name of ["Сегодня", "Калькулятор", "Рассрочки", "Товары", "Касса"]) {
+    for (const name of ["Сегодня", "Заявки", "Клиенты", "Товары", "Касса", "Калькулятор"]) {
       expect(within(nav).getByRole("link", { name })).toBeInTheDocument();
     }
-    // «Клиенты» — вкладка «Рассрочек» (11.11.2026), не пункт меню.
-    expect(within(nav).queryByRole("link", { name: "Клиенты" })).toBeNull();
+    // «Все клиенты» — вкладка раздела «Клиенты» (D-132), не пункт меню.
+    expect(within(nav).queryByRole("link", { name: "Все клиенты" })).toBeNull();
+    // Группы с подписями: главное сверху (D-132).
+    expect(within(nav).getByRole("list", { name: "Главное" })).toBeInTheDocument();
+    expect(
+      within(within(nav).getByRole("list", { name: "Деньги" }))
+        .getAllByRole("link")
+        .map((l) => l.textContent),
+    ).toEqual(["Касса", "Калькулятор", "Отчёты"]);
     // «Отчёты» (11.11.2026) — готовы: продавцу открыты, как прогноз.
     expect(within(nav).getByRole("link", { name: /Отчёты/ })).toBeInTheDocument();
     for (const name of ["Варианты рассрочки", "Сотрудники", "Магазины на проверке", "Аудит"]) {
@@ -84,7 +91,7 @@ describe("раскладка по ролям", () => {
       expect(within(nav).getByRole("link", { name })).toBeInTheDocument();
     }
     expect(within(nav).queryByRole("link", { name: /Журнал уведомлений/ })).toBeNull();
-    expect(within(nav).queryByRole("link", { name: "Рассрочки" })).toBeNull();
+    expect(within(nav).queryByRole("link", { name: "Клиенты" })).toBeNull();
   });
 
   it("кассир по адресу /staff получает «Нет доступа», а не пустую страницу", async () => {
@@ -152,7 +159,7 @@ describe("состояния экрана", () => {
   it("нет сети — плашка поверх раздела", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     renderApp("/contracts");
-    await pageTitle("Рассрочки");
+    await pageTitle("Клиенты");
     act(() => {
       onlineManager.setOnline(false);
     });
@@ -228,7 +235,7 @@ describe("телефон: шапка в одну строку и нижняя п
       within(nav)
         .getAllByRole("link")
         .map((l) => l.textContent),
-    ).toEqual(["Сегодня", "Калькулятор", "Рассрочки"]);
+    ).toEqual(["Сегодня", "Заявки", "Клиенты"]);
     // В шапке — только магазин: ни темы, ни выхода.
     expect(screen.queryByRole("radio", { name: "Тёмная" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Выйти" })).toBeNull();
@@ -236,6 +243,10 @@ describe("телефон: шапка в одну строку и нижняя п
     await user.click(within(nav).getByRole("button", { name: "Ещё" }));
     const sheet = await screen.findByRole("dialog", { name: "Все разделы" });
     expect(within(sheet).getByRole("link", { name: /Отчёты/ })).toBeInTheDocument();
+    // Лист — теми же группами, что меню на ПК (D-132).
+    for (const name of ["Главное", "Деньги", "Настройки"]) {
+      expect(within(sheet).getByRole("list", { name })).toBeInTheDocument();
+    }
     expect(within(sheet).getByRole("radio", { name: "Тёмная" })).toBeInTheDocument();
     expect(within(sheet).getByRole("button", { name: "Выйти" })).toBeInTheDocument();
 

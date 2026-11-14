@@ -22,6 +22,14 @@ export type ScreenBlock = string | { readonly id: string; readonly blocks: reado
 /** Где пункт окна: вкладки приложения, меню кабинета магазина или админки. */
 export type MenuArea = "tabs" | "cabinet" | "admin";
 
+/**
+ * Группа пунктов меню кабинета (D-132, голос владельца 14.11.2026): главное —
+ * сверху и крупнее, деньги, настройки. Порядок групп — MENU_GROUPS; подпись —
+ * t.shell.nav.groups.<группа>.
+ */
+export const MENU_GROUPS = ["main", "money", "settings"] as const;
+export type MenuGroup = (typeof MENU_GROUPS)[number];
+
 export interface ScreenDef<K extends string = string> {
   /** Адрес-шаблон: «/contract/$id». */
   path: string;
@@ -32,8 +40,9 @@ export interface ScreenDef<K extends string = string> {
   /**
    * Пункт во вкладках или меню; order — место (меньше — раньше). inside — окно
    * живёт вкладкой внутри другого: своего пункта нет, подсвечен пункт родителя.
+   * group — группа меню кабинета (у вкладок приложений и админки её нет).
    */
-  menu?: { area: MenuArea; order: number; inside?: K };
+  menu?: { area: MenuArea; order: number; inside?: K; group?: MenuGroup };
   /** Действие из матрицы прав, которое открывает окно. */
   action?: OrgAction;
   /** Куда из окна можно перейти (ключи окон того же приложения). */

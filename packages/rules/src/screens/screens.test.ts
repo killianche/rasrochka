@@ -10,10 +10,12 @@ import {
   clientHref,
   expoRouteName,
   fillPath,
+  MENU_GROUPS,
   menuOf,
   modalScreens,
   renderBlocks,
   SCREENS,
+  type ScreenDef,
   WEB_SCREENS,
   webDevHref,
   webPath,
@@ -72,20 +74,40 @@ describe("реестр окон: вкладки и меню", () => {
     expect(BUSINESS_TABS[1]?.icon).toBe("search");
   });
 
-  it("меню кабинета — по порядку из реестра", () => {
+  it("меню кабинета — по порядку из реестра: главное сверху (D-132)", () => {
     expect(menuOf(WEB_SCREENS, "cabinet")).toEqual([
       "today",
-      "calculator",
+      "requests",
       "contracts",
       "clients",
-      "cash",
-      "requests",
       "products",
+      "cash",
+      "calculator",
+      "reports",
       "tariffs",
       "staff",
-      "reports",
     ]);
     expect(menuOf(WEB_SCREENS, "admin")[0]).toBe("admin-overview");
+  });
+
+  it("группы меню кабинета — у каждого пункта, подряд и в порядке MENU_GROUPS (D-132)", () => {
+    const screens: Record<string, ScreenDef> = WEB_SCREENS;
+    const groups = menuOf(WEB_SCREENS, "cabinet").map((id) => screens[id]?.menu?.group);
+    expect(groups.every((g) => g !== undefined)).toBe(true);
+    // Порядок групп в меню — как в MENU_GROUPS, без чередования.
+    const firsts = groups.filter((g, i) => g !== groups[i - 1]);
+    expect(firsts).toEqual([...MENU_GROUPS]);
+    // Вкладка внутри раздела — в группе раздела.
+    for (const s of Object.values(screens)) {
+      const inside = s.menu?.inside;
+      if (inside) expect(s.menu?.group).toBe(screens[inside]?.menu?.group);
+    }
+    // Админка и вкладки приложений — без групп кабинета.
+    for (const app of Object.values(SCREENS)) {
+      for (const s of Object.values(app as Record<string, ScreenDef>)) {
+        if (s.menu?.area !== "cabinet") expect(s.menu?.group).toBeUndefined();
+      }
+    }
   });
 
   it("имя маршрута Expo — из адреса", () => {

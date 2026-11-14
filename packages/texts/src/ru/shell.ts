@@ -7,7 +7,8 @@ export const shell = {
   userMenu: "Тема и выход",
   nav: {
     label: "Разделы",
-    groupOrg: "Магазин",
+    /** Группы меню кабинета (D-132): главное сверху; ключи — MENU_GROUPS в @rasrochka/rules. */
+    groups: { main: "Главное", money: "Деньги", settings: "Настройки" },
     groupPlatform: "Платформа",
     allSections: "Все разделы",
     /** Быстрые действия в листе «Все разделы» (макет «Пульт», 11.11.2026). */

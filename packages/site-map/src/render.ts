@@ -41,6 +41,10 @@ function mdApp(map: AppMap): string[] {
   for (const menu of map.menus) {
     lines.push(`**${menu.title}:**`, "");
     menu.items.forEach((item, i) => {
+      // Группа меню (D-132) — подписью перед первым пунктом группы.
+      if (item.group && item.group !== menu.items[i - 1]?.group) {
+        lines.push(...(i > 0 ? [""] : []), `*${item.group}:*`, "");
+      }
       const inside = item.inside ? ` (${item.inside})` : "";
       lines.push(`${i + 1}. ${item.title}${inside} — ${M.rights.toLowerCase()}: ${item.rights}`);
     });
@@ -108,8 +112,12 @@ function htmlApp(map: AppMap): string {
       (menu) => `<h3>${esc(menu.title)}</h3>
 <ol class="menu">${menu.items
         .map(
-          (item) =>
-            `<li><a href="#${anchor(map, item.key)}">${esc(item.title)}</a>${
+          (item, i, items) =>
+            `<li>${
+              item.group && item.group !== items[i - 1]?.group
+                ? `<span class="label">${esc(item.group)}</span><br>`
+                : ""
+            }<a href="#${anchor(map, item.key)}">${esc(item.title)}</a>${
               item.inside ? ` <span class="none">${esc(item.inside)}</span>` : ""
             }<br><span class="who">${esc(M.rights)}: ${esc(item.rights)}</span></li>`,
         )

@@ -10,6 +10,8 @@
 import {
   canOrg,
   canPlatform,
+  MENU_GROUPS,
+  type MenuGroup,
   menuOf,
   type OrgAction,
   type OrgRole,
@@ -62,10 +64,13 @@ export interface Section {
   /** Действие из матрицы прав, которое открывает раздел; для админки — «admin.view». */
   action?: OrgAction;
   /**
-   * Раздел живёт вкладкой внутри другого (11.11.2026: «Клиенты» — во «Рассрочках»):
-   * своего пункта меню нет, пункт родителя подсвечен и на его адресах.
+   * Раздел живёт вкладкой внутри другого (11.11.2026; с D-132 «Все клиенты» —
+   * вкладка раздела «Клиенты» рядом с «Рассрочками»): своего пункта меню нет,
+   * пункт родителя подсвечен и на его адресах.
    */
   inside?: SectionId;
+  /** Группа меню кабинета (D-132): «Главное», «Деньги», «Настройки». */
+  group?: MenuGroup;
 }
 
 type Texts = (typeof t.sections)[SectionId];
@@ -75,7 +80,7 @@ function section(id: SectionId): Section {
   const screen: {
     path: string;
     action?: OrgAction;
-    menu: { area: "tabs" | Section["area"]; inside?: string };
+    menu: { area: "tabs" | Section["area"]; inside?: string; group?: MenuGroup };
   } = WEB_SCREENS[id];
   const area = screen.menu.area;
   if (area === "tabs") throw new Error(`section ${id}: tabs are for apps`);
@@ -94,11 +99,12 @@ function section(id: SectionId): Section {
     ...("soon" in text ? { soon: text.soon } : {}),
     ...(screen.action ? { action: screen.action } : {}),
     ...(inside ? { inside } : {}),
+    ...(screen.menu.group ? { group: screen.menu.group } : {}),
   };
 }
 
-// Порядок — order в карте окон: «Сегодня», калькулятор, договоры — первые три
-// (нижняя панель телефона); «Клиенты» — вкладка «Рассрочек» (inside).
+// Порядок — order в карте окон: «Сегодня», «Заявки», «Клиенты» — первые три
+// (нижняя панель телефона, D-132); «Все клиенты» — вкладка «Клиентов» (inside).
 export const SECTIONS: readonly Section[] = [
   ...menuOf(WEB_SCREENS, "cabinet"),
   ...menuOf(WEB_SCREENS, "admin"),
@@ -140,6 +146,32 @@ export function visibleSections(viewer: Viewer): { cabinet: Section[]; admin: Se
     cabinet: allowed.filter((s) => s.area === "cabinet"),
     admin: allowed.filter((s) => s.area === "admin"),
   };
+}
+
+export interface SectionGroup {
+  id: MenuGroup | "platform";
+  /** Подпись группы; у админки — только когда рядом есть кабинет. */
+  label: string | undefined;
+  sections: Section[];
+}
+
+/**
+ * Меню по группам (D-132): кабинет — «Главное», «Деньги», «Настройки» в порядке
+ * MENU_GROUPS (группа из карты окон), пустые не показываем; админка — своей
+ * группой «Платформа» в конце.
+ */
+export function sectionGroups(cabinet: Section[], admin: Section[]): SectionGroup[] {
+  const groups: SectionGroup[] = MENU_GROUPS.map((id) => ({
+    id,
+    label: t.shell.nav.groups[id],
+    sections: cabinet.filter((s) => (s.group ?? "main") === id),
+  }));
+  groups.push({
+    id: "platform",
+    label: cabinet.length > 0 ? t.shell.nav.groupPlatform : undefined,
+    sections: admin,
+  });
+  return groups.filter((g) => g.sections.length > 0);
 }
 
 /**

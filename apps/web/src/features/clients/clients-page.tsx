@@ -197,7 +197,7 @@ function ClientRow({ c, step }: { c: ClientListItem; step: number }) {
       title={fullName(c)}
       fact={
         <>
-          {/* Сколько рассрочек у человека — раздел «Клиенты» живёт во «Рассрочках». */}
+          {/* Сколько рассрочек у человека — «Все клиенты» и «Рассрочки» — вкладки раздела «Клиенты». */}
           {d.activeContracts > 0 ? <Fact>{L.active(d.activeContracts)}</Fact> : null}
           {d.overdueKop > 0 ? (
             <Fact tone="danger">{L.overdue(formatRub(BigInt(d.overdueKop)))}</Fact>

@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Store } from "@/components/ui/icons";
 import { Tag } from "@/components/ui/tag";
 import { failureText } from "@/features/auth/form-alert";
-import { ReasonDialog } from "./org-page";
+import { ReasonDialog } from "./reason-dialog";
 
 const M = t.admin.moderation;
 

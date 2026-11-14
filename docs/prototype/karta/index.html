@@ -196,73 +196,73 @@ footer{color:#5B6470;font-size:13px;margin:32px 0}
 <section class="card" id="business-today">
 <h4>Сегодня </h4>
 <p class="path">/</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-accept">Принять платёж</a><a class="chip" href="#business-contract">Договор</a><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-store">Выбор магазина</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-accept">Принять платёж</a><a class="chip" href="#business-contract">Договор</a><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-store">Выбор магазина</a><a class="chip" href="#business-request">Заявка</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#business-store">Выбор магазина</a></p>
 <p class="label">Блоки сверху вниз:</p><ol class="blocks"><li>Принято сегодня и сколько ждём</li><li>Сегодня никого</li><li>С кого начинать</li><li>Ждём сегодня</li></ol>
 </section><div class="children"><section class="card" id="business-request">
-<h4>Заявка <span class="mark">сюда не ведёт ни одно окно</span></h4>
+<h4>Заявка </h4>
 <p class="path">/request/$id</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-store">Выбор магазина</a></p>
-
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#business-today">Сегодня</a><a class="chip" href="#business-find">Найти</a><a class="chip" href="#business-cash">Касса</a><a class="chip" href="#business-more">Ещё</a><a class="chip" href="#business-contract">Договор</a><a class="chip" href="#business-accept">Принять платёж</a><a class="chip" href="#business-store">Выбор магазина</a><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-dev-ui">Витрина компонентов</a></p>
 
 </section><section class="card" id="business-accept">
 <h4>Принять платёж <span class="mark">поверх</span></h4>
 <p class="path">/accept/$id</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-store">Выбор магазина</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-store">Выбор магазина</a><a class="chip" href="#business-request">Заявка</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#business-today">Сегодня</a><a class="chip" href="#business-find">Найти</a><a class="chip" href="#business-contract">Договор</a></p>
 
 </section></div>
 <section class="card" id="business-find">
 <h4>Найти </h4>
 <p class="path">/find</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-accept">Принять платёж</a><a class="chip" href="#business-contract">Договор</a><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-store">Выбор магазина</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-accept">Принять платёж</a><a class="chip" href="#business-contract">Договор</a><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-store">Выбор магазина</a><a class="chip" href="#business-request">Заявка</a></p>
 
 
 </section><div class="children"><section class="card" id="business-contract">
 <h4>Договор </h4>
 <p class="path">/contract/$id</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-accept">Принять платёж</a><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-store">Выбор магазина</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-accept">Принять платёж</a><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-store">Выбор магазина</a><a class="chip" href="#business-request">Заявка</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#business-today">Сегодня</a><a class="chip" href="#business-find">Найти</a></p>
 
 </section></div>
 <section class="card" id="business-cash">
 <h4>Касса </h4>
 <p class="path">/cash</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-store">Выбор магазина</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-store">Выбор магазина</a><a class="chip" href="#business-request">Заявка</a></p>
 
 
 </section>
 <section class="card" id="business-more">
 <h4>Ещё </h4>
 <p class="path">/more</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-dev-ui">Витрина компонентов</a><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-store">Выбор магазина</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-dev-ui">Витрина компонентов</a><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-store">Выбор магазина</a><a class="chip" href="#business-request">Заявка</a></p>
 
 
 </section>
 <section class="card" id="business-store">
 <h4>Выбор магазина </h4>
 <p class="path">/store</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-today">Сегодня</a><a class="chip" href="#business-login">Вход</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-today">Сегодня</a><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-request">Заявка</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#business-today">Сегодня</a><a class="chip" href="#business-find">Найти</a><a class="chip" href="#business-cash">Касса</a><a class="chip" href="#business-more">Ещё</a><a class="chip" href="#business-contract">Договор</a><a class="chip" href="#business-request">Заявка</a><a class="chip" href="#business-accept">Принять платёж</a></p>
 
 </section>
 <section class="card" id="business-login">
 <h4>Вход <span class="mark">без входа</span></h4>
 <p class="path">/login</p>
-<p class="row"><span class="label">Куда ведёт:</span><span class="none">нет переходов</span></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-request">Заявка</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#business-today">Сегодня</a><a class="chip" href="#business-find">Найти</a><a class="chip" href="#business-cash">Касса</a><a class="chip" href="#business-more">Ещё</a><a class="chip" href="#business-contract">Договор</a><a class="chip" href="#business-request">Заявка</a><a class="chip" href="#business-accept">Принять платёж</a><a class="chip" href="#business-store">Выбор магазина</a></p>
 
 </section>
 <section class="card" id="business-dev-ui">
 <h4>Витрина компонентов <span class="mark">только демо</span></h4>
 <p class="path">/dev/ui</p>
-<p class="row"><span class="label">Куда ведёт:</span><span class="none">нет переходов</span></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-request">Заявка</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#business-more">Ещё</a></p>
 
 </section>
 <h2 id="web">Веб-кабинет и админка</h2>
 <h3>Меню кабинета</h3>
-<ol class="menu"><li><a href="#web-today">Сегодня</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-calculator">Калькулятор</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-contracts">Рассрочки</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-clients">Клиенты</a> <span class="none">вкладка внутри «Рассрочки»</span><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-cash">Касса</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-requests">Заявки</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-products">Товары</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-tariffs">Варианты рассрочки</a><br><span class="who">Кому: владельцу</span></li><li><a href="#web-staff">Сотрудники</a><br><span class="who">Кому: владельцу</span></li><li><a href="#web-reports">Отчёты</a><br><span class="who">Кому: владельцу, продавцу и наблюдателю</span></li></ol>
+<ol class="menu"><li><span class="label">Главное</span><br><a href="#web-today">Сегодня</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-requests">Заявки</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-contracts">Клиенты</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-clients">Все клиенты</a> <span class="none">вкладка внутри «Клиенты»</span><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-products">Товары</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><span class="label">Деньги</span><br><a href="#web-cash">Касса</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-calculator">Калькулятор</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-reports">Отчёты</a><br><span class="who">Кому: владельцу, продавцу и наблюдателю</span></li><li><span class="label">Настройки</span><br><a href="#web-tariffs">Варианты рассрочки</a><br><span class="who">Кому: владельцу</span></li><li><a href="#web-staff">Сотрудники</a><br><span class="who">Кому: владельцу</span></li></ol>
 <h3>Меню админки</h3>
 <ol class="menu"><li><a href="#web-admin-overview">Обзор</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-orgs">Магазины</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-moderation">Проверка витрины</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-people">Люди</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-notifications">Журнал уведомлений</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-audit">Аудит</a><br><span class="who">Кому: админам платформы</span></li></ol>
 <h3>Окна</h3>
@@ -270,7 +270,7 @@ footer{color:#5B6470;font-size:13px;margin:32px 0}
 <section class="card" id="web-today">
 <h4>Сегодня </h4>
 <p class="path">/today</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contracts">Рассрочки</a><a class="chip" href="#web-cash">Касса</a><a class="chip" href="#web-reports">Отчёты</a><a class="chip" href="#web-today-forecast">Придёт по графику</a><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-product-new">Новый товар</a><a class="chip" href="#web-staff">Сотрудники</a><a class="chip" href="#web-tariffs">Варианты рассрочки</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contracts">Клиенты</a><a class="chip" href="#web-cash">Касса</a><a class="chip" href="#web-reports">Отчёты</a><a class="chip" href="#web-today-forecast">Придёт по графику</a><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-product-new">Новый товар</a><a class="chip" href="#web-staff">Сотрудники</a><a class="chip" href="#web-tariffs">Варианты рассрочки</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-home">Начало (переход в первый доступный раздел)</a><a class="chip" href="#web-today-forecast">Придёт по графику</a></p>
 <p class="label">Блоки сверху вниз:</p><ol class="blocks"><li>Первые шаги нового магазина</li><li>Плитки дня<ol class="blocks"><li>Пришло сегодня</li><li>Просрочено</li><li>Ждём</li></ol></li><li>Сегодня никто не должен платить</li><li>Проверьте</li><li>Клиент не подтвердил</li><li>Очередь и деньги<ol class="blocks"><li>С кого начинать</li><li>Ждём сегодня</li><li>Придёт</li><li>Касса</li></ol></li></ol>
 </section><div class="children"><section class="card" id="web-today-forecast">
@@ -280,70 +280,6 @@ footer{color:#5B6470;font-size:13px;margin:32px 0}
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a></p>
 
 </section></div>
-<section class="card" id="web-calculator">
-<h4>Калькулятор </h4>
-<p class="path">/calculator</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-tariffs">Варианты рассрочки</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-product-new">Новый товар</a><a class="chip" href="#web-product">Товар</a></p>
-
-</section>
-<section class="card" id="web-contracts">
-<h4>Рассрочки </h4>
-<p class="path">/contracts</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-clients">Клиенты</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a><a class="chip" href="#web-clients">Клиенты</a><a class="chip" href="#web-client-import">Перенос из тетради</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-operation">Изменение договора</a></p>
-
-</section><div class="children"><section class="card" id="web-contract-new">
-<h4>Новый договор </h4>
-<p class="path">/contracts/new</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-client-new">Новый клиент</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a><a class="chip" href="#web-calculator">Калькулятор</a><a class="chip" href="#web-contracts">Рассрочки</a><a class="chip" href="#web-requests">Заявки</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-operation">Изменение договора</a></p>
-
-</section><section class="card" id="web-contract">
-<h4>Карточка договора </h4>
-<p class="path">/contracts/$contractId</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contracts">Рассрочки</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-contract-operation">Изменение договора</a><a class="chip" href="#web-contract-new">Новый договор</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a><a class="chip" href="#web-contracts">Рассрочки</a><a class="chip" href="#web-cash">Касса</a><a class="chip" href="#web-today-forecast">Придёт по графику</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-contract-operation">Изменение договора</a></p>
-
-</section><div class="children"><section class="card" id="web-contract-operation">
-<h4>Изменение договора </h4>
-<p class="path">/contracts/$contractId/change/$screen</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contracts">Рассрочки</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-contract-new">Новый договор</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-contract">Карточка договора</a></p>
-
-</section></div></div>
-<section class="card" id="web-clients">
-<h4>Клиенты </h4>
-<p class="path">/clients</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-client-import">Перенос из тетради</a><a class="chip" href="#web-contracts">Рассрочки</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-contracts">Рассрочки</a><a class="chip" href="#web-client-import">Перенос из тетради</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-client">Карточка клиента</a></p>
-
-</section><div class="children"><section class="card" id="web-client-import">
-<h4>Перенос из тетради </h4>
-<p class="path">/clients/import</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-clients">Клиенты</a><a class="chip" href="#web-contracts">Рассрочки</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-clients">Клиенты</a></p>
-
-</section><section class="card" id="web-client-new">
-<h4>Новый клиент </h4>
-<p class="path">/clients/new</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-clients">Клиенты</a><a class="chip" href="#web-contract-new">Новый договор</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-clients">Клиенты</a><a class="chip" href="#web-contract-new">Новый договор</a></p>
-
-</section><section class="card" id="web-client">
-<h4>Карточка клиента </h4>
-<p class="path">/clients/$personId</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-clients">Клиенты</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-new">Новый договор</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-clients">Клиенты</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-operation">Изменение договора</a></p>
-
-</section></div>
-<section class="card" id="web-cash">
-<h4>Касса </h4>
-<p class="path">/cash</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a></p>
-
-</section>
 <section class="card" id="web-requests">
 <h4>Заявки </h4>
 <p class="path">/requests</p>
@@ -351,6 +287,56 @@ footer{color:#5B6470;font-size:13px;margin:32px 0}
 
 
 </section>
+<section class="card" id="web-contracts">
+<h4>Клиенты </h4>
+<p class="path">/contracts</p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-clients">Все клиенты</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a><a class="chip" href="#web-clients">Все клиенты</a><a class="chip" href="#web-client-import">Перенос из тетради</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-operation">Изменение договора</a></p>
+
+</section><div class="children"><section class="card" id="web-contract-new">
+<h4>Новый договор </h4>
+<p class="path">/contracts/new</p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-client-new">Новый клиент</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a><a class="chip" href="#web-calculator">Калькулятор</a><a class="chip" href="#web-contracts">Клиенты</a><a class="chip" href="#web-requests">Заявки</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-operation">Изменение договора</a></p>
+
+</section><section class="card" id="web-contract">
+<h4>Карточка договора </h4>
+<p class="path">/contracts/$contractId</p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contracts">Клиенты</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-contract-operation">Изменение договора</a><a class="chip" href="#web-contract-new">Новый договор</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a><a class="chip" href="#web-contracts">Клиенты</a><a class="chip" href="#web-cash">Касса</a><a class="chip" href="#web-today-forecast">Придёт по графику</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-contract-operation">Изменение договора</a></p>
+
+</section><div class="children"><section class="card" id="web-contract-operation">
+<h4>Изменение договора </h4>
+<p class="path">/contracts/$contractId/change/$screen</p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contracts">Клиенты</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-contract-new">Новый договор</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-contract">Карточка договора</a></p>
+
+</section></div></div>
+<section class="card" id="web-clients">
+<h4>Все клиенты </h4>
+<p class="path">/clients</p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-client-import">Перенос из тетради</a><a class="chip" href="#web-contracts">Клиенты</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-contracts">Клиенты</a><a class="chip" href="#web-client-import">Перенос из тетради</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-client">Карточка клиента</a></p>
+
+</section><div class="children"><section class="card" id="web-client-import">
+<h4>Перенос из тетради </h4>
+<p class="path">/clients/import</p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-clients">Все клиенты</a><a class="chip" href="#web-contracts">Клиенты</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-clients">Все клиенты</a></p>
+
+</section><section class="card" id="web-client-new">
+<h4>Новый клиент </h4>
+<p class="path">/clients/new</p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-clients">Все клиенты</a><a class="chip" href="#web-contract-new">Новый договор</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-clients">Все клиенты</a><a class="chip" href="#web-contract-new">Новый договор</a></p>
+
+</section><section class="card" id="web-client">
+<h4>Карточка клиента </h4>
+<p class="path">/clients/$personId</p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-clients">Все клиенты</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-new">Новый договор</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-clients">Все клиенты</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-operation">Изменение договора</a></p>
+
+</section></div>
 <section class="card" id="web-products">
 <h4>Товары </h4>
 <p class="path">/products</p>
@@ -388,6 +374,27 @@ footer{color:#5B6470;font-size:13px;margin:32px 0}
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-products">Товары</a></p>
 
 </section></div>
+<section class="card" id="web-cash">
+<h4>Касса </h4>
+<p class="path">/cash</p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a></p>
+
+</section>
+<section class="card" id="web-calculator">
+<h4>Калькулятор </h4>
+<p class="path">/calculator</p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-tariffs">Варианты рассрочки</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-product-new">Новый товар</a><a class="chip" href="#web-product">Товар</a></p>
+
+</section>
+<section class="card" id="web-reports">
+<h4>Отчёты </h4>
+<p class="path">/reports</p>
+<p class="row"><span class="label">Куда ведёт:</span><span class="none">нет переходов</span></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a></p>
+
+</section>
 <section class="card" id="web-tariffs">
 <h4>Варианты рассрочки </h4>
 <p class="path">/tariffs</p>
@@ -414,17 +421,10 @@ footer{color:#5B6470;font-size:13px;margin:32px 0}
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a></p>
 
 </section>
-<section class="card" id="web-reports">
-<h4>Отчёты </h4>
-<p class="path">/reports</p>
-<p class="row"><span class="label">Куда ведёт:</span><span class="none">нет переходов</span></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a></p>
-
-</section>
 <section class="card" id="web-admin-overview">
 <h4>Обзор </h4>
 <p class="path">/admin</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-admin-orgs">Магазины</a><a class="chip" href="#web-admin-moderation">Проверка витрины</a><a class="chip" href="#web-admin-audit">Аудит</a><a class="chip" href="#web-admin-org">Магазин (админка)</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-admin-orgs">Магазины</a><a class="chip" href="#web-admin-audit">Аудит</a><a class="chip" href="#web-admin-org">Магазин (админка)</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-home">Начало (переход в первый доступный раздел)</a></p>
 
 </section>
@@ -438,14 +438,14 @@ footer{color:#5B6470;font-size:13px;margin:32px 0}
 <h4>Магазин (админка) </h4>
 <p class="path">/admin/orgs/$orgId</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-admin-orgs">Магазины</a><a class="chip" href="#web-admin-audit">Аудит</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-admin-overview">Обзор</a><a class="chip" href="#web-admin-orgs">Магазины</a><a class="chip" href="#web-admin-moderation">Проверка витрины</a><a class="chip" href="#web-admin-people">Люди</a><a class="chip" href="#web-admin-audit">Аудит</a><a class="chip" href="#web-admin-person">Человек (админка)</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-admin-overview">Обзор</a><a class="chip" href="#web-admin-orgs">Магазины</a><a class="chip" href="#web-admin-people">Люди</a><a class="chip" href="#web-admin-audit">Аудит</a><a class="chip" href="#web-admin-person">Человек (админка)</a></p>
 
 </section></div>
 <section class="card" id="web-admin-moderation">
 <h4>Проверка витрины </h4>
 <p class="path">/admin/moderation</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-admin-org">Магазин (админка)</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-admin-overview">Обзор</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><span class="none">нет переходов</span></p>
+
 
 </section>
 <section class="card" id="web-admin-people">

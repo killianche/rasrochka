@@ -3,6 +3,8 @@
 // Уже lg (телефон, узкое окно) — как в Kaspi Магазин, Ozon Seller и Revolut:
 // сверху одна строка с магазином, разделы — нижней панелью (три готовых +
 // «Ещё»), тема и выход — в «Ещё». Заголовок раздела виден сразу под шапкой.
+// Разделы — группами с подписями (D-132): «Главное» сверху и заметнее, потом
+// «Деньги» и «Настройки»; группа раздела — в карте окон (menu.group).
 import { formatRub } from "@rasrochka/core";
 import { ACTION_ICON, type OrgAction, webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
@@ -10,7 +12,13 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { can, useCan } from "@/access/can";
-import { isInSection, type Section, visibleSections } from "@/access/sections";
+import {
+  isInSection,
+  type Section,
+  type SectionGroup,
+  sectionGroups,
+  visibleSections,
+} from "@/access/sections";
 import { signOut, todayQueryOptions } from "@/api/adapter";
 import { SectionGlyph } from "@/components/section-glyph";
 import { ThemeSwitch } from "@/components/theme-switch";
@@ -179,22 +187,24 @@ export function Sidebar() {
   return useWideScreen() ? <DesktopSidebar /> : <MobileBars />;
 }
 
+/** Группы меню (D-132) из готовых разделов: «скоро» не показываем. */
+function useMenuGroups(): SectionGroup[] {
+  const { cabinet, admin } = visibleSections(useMe());
+  return sectionGroups(ready(cabinet), ready(admin));
+}
+
 function DesktopSidebar() {
   const me = useMe();
-  const { cabinet, admin } = visibleSections(me);
-  const both = cabinet.length > 0 && admin.length > 0;
+  const groups = useMenuGroups();
 
   return (
     <aside className={asideClass}>
       {me.activeOrg ? null : <SidebarWordmark />}
       <OrgSwitcher />
       <nav aria-label={t.shell.nav.label} className="flex flex-col gap-xl">
-        {cabinet.length > 0 ? (
-          <NavGroup label={both ? t.shell.nav.groupOrg : undefined} sections={cabinet} />
-        ) : null}
-        {admin.length > 0 ? (
-          <NavGroup label={both ? t.shell.nav.groupPlatform : undefined} sections={admin} />
-        ) : null}
+        {groups.map((group) => (
+          <NavGroup key={group.id} group={group} />
+        ))}
       </nav>
       <SidebarUser name={userName(me)} />
     </aside>
@@ -204,39 +214,48 @@ function DesktopSidebar() {
 /** Неготовые разделы («скоро») в меню не показываем — адрес по-прежнему открывается. */
 const ready = (sections: Section[]) => sections.filter((s) => s.soon === undefined);
 
-function NavGroup({
-  label,
-  sections,
-  onNavigate,
-}: {
-  label: string | undefined;
-  sections: Section[];
-  onNavigate?: () => void;
-}) {
+/**
+ * Группа пунктов меню с подписью (D-132). «Главное» — крупнее и темнее:
+ * подпись ink, названия body; остальные группы — тише: small, значок mute.
+ */
+function NavGroup({ group }: { group: SectionGroup }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const main = group.id === "main";
+  const labelId = useId();
   return (
     <div className="flex flex-col gap-xxs">
-      {label ? <p className="px-md pb-xxs text-label text-mute">{label}</p> : null}
-      <ul className="flex flex-col gap-xxs">
-        {ready(sections).map(({ id, path, title }) => (
+      {group.label ? (
+        <p id={labelId} className={cn("px-md pb-xxs text-label", main ? "text-ink" : "text-mute")}>
+          {group.label}
+        </p>
+      ) : null}
+      <ul
+        className="flex flex-col gap-xxs"
+        {...(group.label ? { "aria-labelledby": labelId } : {})}
+      >
+        {group.sections.map(({ id, path, title }) => (
           <li key={id}>
             <Link
               to={path}
               // «/admin» — начало адресов остальных разделов админки: подсвечиваем только сам «Обзор».
               activeOptions={{ exact: path === "/admin" }}
-              onClick={onNavigate}
-              // Вкладка раздела («Клиенты» во «Рассрочках») — пункт родителя тоже подсвечен.
+              // Вкладка раздела («Все клиенты» в «Клиентах») — пункт родителя тоже подсвечен.
               data-active={path !== "/admin" && isInSection(id, pathname)}
               className={cn(
                 itemClass,
                 // «Строгий»: выбранный пункт — плашка surface-2 без тени.
-                "group aria-[current=page]:bg-surface-2 aria-[current=page]:text-body-strong",
-                "data-[active=true]:bg-surface-2 data-[active=true]:text-body-strong",
+                "group aria-[current=page]:bg-surface-2 data-[active=true]:bg-surface-2",
+                main
+                  ? "aria-[current=page]:text-body-strong data-[active=true]:text-body-strong"
+                  : "text-small aria-[current=page]:text-small-strong data-[active=true]:text-small-strong",
               )}
             >
               <SectionGlyph
                 id={id}
-                className="size-icon-md shrink-0 text-mute group-aria-[current=page]:text-brand group-data-[active=true]:text-brand"
+                className={cn(
+                  "size-icon-md shrink-0 group-aria-[current=page]:text-brand group-data-[active=true]:text-brand",
+                  main ? "text-ink" : "text-mute",
+                )}
               />
               <span className="truncate">{title}</span>
               <SectionBadge id={id} className="ml-auto" />
@@ -366,20 +385,23 @@ function QuickActions({ onNavigate }: { onNavigate: () => void }) {
  * Колонка не уже --spacing-section-cell (rem): на телефоне 4 в ряд, на крупном
  * шрифте и узком окне — 3 или 2, слова не рвутся.
  */
-function TileGroup({
-  label,
-  sections,
-  onNavigate,
-}: {
-  label: string | undefined;
-  sections: Section[];
-  onNavigate: () => void;
-}) {
+function TileGroup({ group, onNavigate }: { group: SectionGroup; onNavigate: () => void }) {
+  const labelId = useId();
   return (
     <div className="flex flex-col gap-md">
-      {label ? <p className="px-xxs text-label text-mute">{label}</p> : null}
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(var(--spacing-section-cell),1fr))] gap-x-xxs gap-y-lg">
-        {ready(sections).map(({ id, path, title }) => (
+      {group.label ? (
+        <p
+          id={labelId}
+          className={cn("px-xxs text-label", group.id === "main" ? "text-ink" : "text-mute")}
+        >
+          {group.label}
+        </p>
+      ) : null}
+      <ul
+        className="grid grid-cols-[repeat(auto-fill,minmax(var(--spacing-section-cell),1fr))] gap-x-xxs gap-y-lg"
+        {...(group.label ? { "aria-labelledby": labelId } : {})}
+      >
+        {group.sections.map(({ id, path, title }) => (
           <li key={id} className="min-w-0">
             <Link
               to={path}
@@ -419,10 +441,10 @@ const tabPill =
 /** Телефон: магазин сверху, нижняя панель с готовыми разделами и «Ещё». */
 function MobileBars() {
   const me = useMe();
-  const { cabinet, admin } = visibleSections(me);
-  const both = cabinet.length > 0 && admin.length > 0;
-  const all = [...cabinet, ...admin];
-  const tabs = all.filter((section) => section.soon === undefined).slice(0, TAB_COUNT);
+  const { cabinet } = visibleSections(me);
+  const groups = useMenuGroups();
+  // Нижняя панель — первые готовые разделы (у кабинета — «Главное», D-132).
+  const tabs = groups.flatMap((g) => g.sections).slice(0, TAB_COUNT);
   const [open, setOpen] = useState(false);
   const moreButton = useRef<HTMLButtonElement>(null);
   const header = useBarHeight<HTMLElement>("--top-bar");
@@ -505,20 +527,9 @@ function MobileBars() {
         <MoreSheet onClose={close}>
           {cabinet.length > 0 && can(me, "today.view") ? <SheetToday onNavigate={close} /> : null}
           {cabinet.length > 0 ? <QuickActions onNavigate={close} /> : null}
-          {cabinet.length > 0 ? (
-            <TileGroup
-              label={both ? t.shell.nav.groupOrg : undefined}
-              sections={cabinet}
-              onNavigate={close}
-            />
-          ) : null}
-          {admin.length > 0 ? (
-            <TileGroup
-              label={both ? t.shell.nav.groupPlatform : undefined}
-              sections={admin}
-              onNavigate={close}
-            />
-          ) : null}
+          {groups.map((group) => (
+            <TileGroup key={group.id} group={group} onNavigate={close} />
+          ))}
           <div className="flex flex-col gap-xs border-t border-hairline pt-lg">
             {/* Для диктора тему называет legend переключателя. */}
             <p className="px-xxs text-label text-mute" aria-hidden="true">

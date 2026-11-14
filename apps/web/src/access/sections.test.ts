@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { canAccess, homePath, type Viewer, visibleSections } from "./sections";
+import {
+  canAccess,
+  homePath,
+  sectionById,
+  sectionGroups,
+  type Viewer,
+  visibleSections,
+} from "./sections";
 
 const org = (role: "owner" | "manager" | "cashier" | "viewer") => ({
   orgId: "0190a000-0000-7000-8000-000000000001",
@@ -22,8 +29,8 @@ const ids = (viewer: Viewer) => {
 describe("меню по ролям", () => {
   it("продавец видит кабинет без тарифов и сотрудников и не видит админку", () => {
     expect(ids(seller)).toEqual({
-      // «Клиенты» — вкладка «Рассрочек» (11.11.2026): своего пункта нет.
-      cabinet: ["today", "calculator", "contracts", "cash", "requests", "products", "reports"],
+      // «Все клиенты» — вкладка раздела «Клиенты» (D-132): своего пункта нет.
+      cabinet: ["today", "requests", "contracts", "products", "cash", "calculator", "reports"],
       admin: [],
     });
   });
@@ -31,15 +38,36 @@ describe("меню по ролям", () => {
   it("владелец видит весь кабинет", () => {
     expect(ids(owner).cabinet).toEqual([
       "today",
-      "calculator",
-      "contracts",
-      "cash",
       "requests",
+      "contracts",
       "products",
+      "cash",
+      "calculator",
+      "reports",
       "tariffs",
       "staff",
-      "reports",
     ]);
+  });
+
+  it("меню группами (D-132): Главное · Деньги · Настройки, админка — «Платформой»", () => {
+    const groups = (viewer: Viewer) => {
+      const { cabinet, admin } = visibleSections(viewer);
+      return sectionGroups(cabinet, admin).map((g) => [g.label, g.sections.map((s) => s.id)]);
+    };
+    expect(groups(owner)).toEqual([
+      ["Главное", ["today", "requests", "contracts", "products"]],
+      ["Деньги", ["cash", "calculator", "reports"]],
+      ["Настройки", ["tariffs", "staff"]],
+    ]);
+    // Продавцу настройки закрыты — пустой группы нет.
+    expect(groups(seller).map(([label]) => label)).toEqual(["Главное", "Деньги"]);
+    // Админ без магазина — одна группа без подписи.
+    expect(groups(admin)).toHaveLength(1);
+    expect(groups(admin)[0]?.[0]).toBeUndefined();
+    expect(groups(adminWithShop).at(-1)?.[0]).toBe("Платформа");
+    // Раздел «Клиенты»: вкладки «Рассрочки» и «Все клиенты».
+    expect(sectionById("contracts").title).toBe("Клиенты");
+    expect(sectionById("clients").title).toBe("Все клиенты");
   });
 
   it("админ платформы без магазина видит только админку", () => {

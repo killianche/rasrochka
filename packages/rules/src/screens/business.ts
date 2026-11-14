@@ -4,7 +4,9 @@
 // BusinessGate: нет входа — «Вход», нет магазина — «Выберите магазин».
 import { defineScreens } from "./types";
 
-const GATE = ["login", "store"] as const;
+// Корневой _layout: вход и выбор магазина (BusinessGate), касание push «Новая
+// заявка» открывает заявку из любого окна (D-131, src/push-href.ts).
+const GATE = ["login", "store", "request"] as const;
 
 export const BUSINESS_SCREENS = defineScreens({
   today: {
@@ -48,7 +50,7 @@ export const BUSINESS_SCREENS = defineScreens({
     title: "screens.business.request",
     parent: "today",
     action: "requests.view",
-    links: [...GATE],
+    links: ["login", "store"],
   },
   accept: {
     path: "/accept/$id",
@@ -57,9 +59,18 @@ export const BUSINESS_SCREENS = defineScreens({
     presentation: "modal",
     links: [...GATE],
   },
-  store: { path: "/store", title: "screens.business.store", links: ["today", "login"] },
-  login: { path: "/login", title: "screens.business.login", public: true, links: [] },
-  "dev-ui": { path: "/dev/ui", title: "screens.devUi", dev: true, links: [] },
+  store: {
+    path: "/store",
+    title: "screens.business.store",
+    links: ["today", "login", "request"],
+  },
+  login: {
+    path: "/login",
+    title: "screens.business.login",
+    public: true,
+    links: ["request"],
+  },
+  "dev-ui": { path: "/dev/ui", title: "screens.devUi", dev: true, links: ["request"] },
 });
 
 export type BusinessScreen = keyof typeof BUSINESS_SCREENS;

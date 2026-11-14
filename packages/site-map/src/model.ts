@@ -60,8 +60,10 @@ function blockNodes(app: AppId, screen: string, blocks: readonly ScreenBlock[]):
 export interface MenuItem {
   key: string;
   title: string;
-  /** «вкладка внутри «Рассрочки»» — своего пункта нет. */
+  /** «вкладка внутри «Клиенты»» — своего пункта нет. */
   inside: string | null;
+  /** Группа меню кабинета (D-132): «Главное», «Деньги», «Настройки». */
+  group: string | null;
   rights: string;
 }
 
@@ -140,6 +142,7 @@ export function buildMap(app: AppId): AppMap {
           key,
           title: title(key),
           inside: inside ? M.inside(title(inside)) : null,
+          group: screen.menu?.group ? t.shell.nav.groups[screen.menu.group] : null,
           rights: rights(app, screen),
         };
       }),

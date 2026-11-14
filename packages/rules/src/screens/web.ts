@@ -2,7 +2,8 @@
 // Пункт меню (menu) — раздел: из него строятся боковое меню, нижняя панель
 // телефона (первые три пункта кабинета), маршруты разделов и «Нет доступа»
 // (apps/web/src/access/sections.ts). Остальные окна — подмаршруты router.tsx
-// с адресом отсюда. Переставить раздел в меню — поменять order.
+// с адресом отсюда. Переставить раздел в меню — поменять order; перенести в
+// другую группу меню («Главное», «Деньги», «Настройки», D-132) — поменять group.
 //
 // links веба сверяет с кодом packages/site-map (фаза 1b): страница окна по
 // apps/web/src/router.tsx, её импорты, ссылки webPath(…) в них. Боковое меню
@@ -18,7 +19,7 @@ export const WEB_SCREENS = defineScreens({
   today: {
     path: "/today",
     title: "sections.today.title",
-    menu: { area: "cabinet", order: 1 },
+    menu: { area: "cabinet", order: 1, group: "main" },
     action: "today.view",
     links: [
       "contract",
@@ -45,30 +46,31 @@ export const WEB_SCREENS = defineScreens({
   calculator: {
     path: "/calculator",
     title: "sections.calculator.title",
-    menu: { area: "cabinet", order: 2 },
+    menu: { area: "cabinet", order: 7, group: "money" },
     action: "tariffs.view",
     links: ["contract-new", "tariffs"],
   },
   contracts: {
     path: "/contracts",
     title: "sections.contracts.title",
-    menu: { area: "cabinet", order: 3 },
+    menu: { area: "cabinet", order: 3, group: "main" },
     action: "contracts.view",
     links: ["contract", "contract-new", "clients"],
   },
-  // «Клиенты» — вкладка «Рассрочек» (просьба владельца 11.11.2026): у человека
+  // «Все клиенты» — вкладка раздела «Клиенты» рядом с «Рассрочками» (просьба
+  // владельца 11.11.2026, название раздела — 14.11.2026, D-132): у человека
   // бывает несколько рассрочек, а раздел в меню один.
   clients: {
     path: "/clients",
     title: "sections.clients.title",
-    menu: { area: "cabinet", order: 4, inside: "contracts" },
+    menu: { area: "cabinet", order: 4, inside: "contracts", group: "main" },
     action: "clients.view",
     links: ["client", "client-new", "client-import", "contracts"],
   },
   cash: {
     path: "/cash",
     title: "sections.cash.title",
-    menu: { area: "cabinet", order: 5 },
+    menu: { area: "cabinet", order: 6, group: "money" },
     action: "cash.view",
     links: ["contract"],
   },
@@ -76,14 +78,14 @@ export const WEB_SCREENS = defineScreens({
   requests: {
     path: "/requests",
     title: "sections.requests.title",
-    menu: { area: "cabinet", order: 6 },
+    menu: { area: "cabinet", order: 2, group: "main" },
     action: "requests.view",
     links: ["contract-new"],
   },
   products: {
     path: "/products",
     title: "sections.products.title",
-    menu: { area: "cabinet", order: 7 },
+    menu: { area: "cabinet", order: 5, group: "main" },
     action: "products.view",
     links: [
       "product",
@@ -97,21 +99,21 @@ export const WEB_SCREENS = defineScreens({
   tariffs: {
     path: "/tariffs",
     title: "sections.tariffs.title",
-    menu: { area: "cabinet", order: 8 },
+    menu: { area: "cabinet", order: 9, group: "settings" },
     action: "tariffs.manage",
     links: ["tariff", "tariff-new"],
   },
   staff: {
     path: "/staff",
     title: "sections.staff.title",
-    menu: { area: "cabinet", order: 9 },
+    menu: { area: "cabinet", order: 10, group: "settings" },
     action: "staff.manage",
     links: [],
   },
   reports: {
     path: "/reports",
     title: "sections.reports.title",
-    menu: { area: "cabinet", order: 10 },
+    menu: { area: "cabinet", order: 8, group: "money" },
     action: "reports.view",
     links: [],
   },
@@ -119,7 +121,7 @@ export const WEB_SCREENS = defineScreens({
     path: "/admin",
     title: "sections.admin-overview.title",
     menu: { area: "admin", order: 1 },
-    links: ["admin-orgs", "admin-moderation", "admin-audit", "admin-org"],
+    links: ["admin-orgs", "admin-audit", "admin-org"],
   },
   "admin-orgs": {
     path: "/admin/orgs",
@@ -131,7 +133,7 @@ export const WEB_SCREENS = defineScreens({
     path: "/admin/moderation",
     title: "sections.admin-moderation.title",
     menu: { area: "admin", order: 3 },
-    links: ["admin-org"],
+    links: [],
   },
   "admin-people": {
     path: "/admin/people",
