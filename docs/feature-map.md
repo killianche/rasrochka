@@ -1606,6 +1606,27 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   (`API_CANNOT_READ`); `apps/client/test/requests.test.tsx`;
   `apps/web/src/features/requests/requests-flow.test.tsx`.
 
+### Поиск с опечатками, «без поручителей», город (14.11.2026, E3.5, D-125)
+
+- **База:** `db/migrations/0069_catalog_search.sql` — справочник `cities`
+  (Назрань, Магас, Карабулак, Малгобек, Сунжа); `app_search_norm` (ключ: регистр,
+  ё/е, знаки → пробел), `app_search_layout` (латинская раскладка → кириллица),
+  `app_catalog_text_match` (подстрока, tsvector, `pg_trgm <%` от 3 букв, порог
+  `MARKETPLACE.searchFuzzyMin`; индекс `products_title_search_trgm`),
+  `app_catalog_tariff_fits` (условие под «без взноса» и «без поручителей» сразу),
+  `app_catalog_shown` / `client_catalog` / `client_catalog_facets` — + `p_no_guarantor`,
+  `p_city`, счётчики `cities`; `app_catalog_tariff` + `guarantorsRequired`.
+- **API:** `GET /v1/buyer/catalog` и `/facets` — `noGuarantor`, `city` (курсор
+  привязан и к ним); «от X» под фильтром — `fromMonthly(…, zeroDown, noGuarantor)`;
+  `GET /v1/org/contacts` + `cityId`, `cities`; `PUT /v1/org/contacts/city` (владелец).
+- **Приложение:** чип «Без поручителей», в «Фильтрах» — переключатель и «Город»
+  (`src/catalog/browser.tsx`, `filter-sheet.tsx`). **Кабинет:** лист «WhatsApp и
+  город» (`features/shell/store-whatsapp.tsx`).
+- **Демо:** город магазина по адресу, «Кухни на заказ» — с поручителем.
+- **Тесты:** `apps/api/test/catalog-search.test.ts` (фильтры, «от X», город в
+  кабинете, свойства ключа и совпадения fast-check на базе, план через индекс),
+  `apps/client/test/catalog.test.tsx`, `apps/web/src/features/clients/whatsapp.test.tsx`.
+
 ## Подтверждение договора покупателем (E1.6г, D-081)
 
 - **Правила:** `CONTRACTS.confirm.app`, `CONTRACTS.appConfirmPollSec`,

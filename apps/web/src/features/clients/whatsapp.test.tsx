@@ -104,14 +104,28 @@ describe("WhatsApp магазина", () => {
   it("владелец: пункт в меню у имени → лист с номером → сохранить", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.getClient).mockReturnValue(sdkOk(CARD));
-    vi.mocked(api.getOrgContacts).mockReturnValue(sdkOk({ phone: null, whatsapp: null }));
-    vi.mocked(api.setOrgWhatsapp).mockReturnValue(sdkOk({ phone: null, whatsapp: "+79280001122" }));
+    const cities = [
+      { id: 1, name: "Назрань" },
+      { id: 2, name: "Магас" },
+    ];
+    vi.mocked(api.getOrgContacts).mockReturnValue(
+      sdkOk({ phone: null, whatsapp: null, cityId: null, cities }),
+    );
+    vi.mocked(api.setOrgCity).mockReturnValue(
+      sdkOk({ phone: null, whatsapp: null, cityId: 2, cities }),
+    );
+    vi.mocked(api.setOrgWhatsapp).mockReturnValue(
+      sdkOk({ phone: null, whatsapp: "+79280001122", cityId: 2, cities }),
+    );
     const { user } = renderApp(`/clients/${PERSON}`);
     await user.click(await screen.findByRole("button", { name: t.shell.userMenu }, SLOW));
     await user.click(await screen.findByRole("menuitem", { name: t.org.whatsapp.menu }));
     const sheet = await screen.findByRole("dialog", { name: t.org.whatsapp.menu });
     await user.type(await within(sheet).findByLabelText(t.org.whatsapp.label), "9280001122");
+    // Город магазина (D-125) — в том же листе.
+    await user.selectOptions(within(sheet).getByLabelText(t.org.whatsapp.city), "Магас");
     await user.click(within(sheet).getByRole("button", { name: t.common.save }));
+    expect(api.setOrgCity).toHaveBeenCalledWith(expect.objectContaining({ body: { cityId: 2 } }));
     expect(api.setOrgWhatsapp).toHaveBeenCalledWith(
       expect.objectContaining({ body: { whatsapp: "+79280001122" } }),
     );

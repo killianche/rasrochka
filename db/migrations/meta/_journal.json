@@ -484,6 +484,13 @@
       "when": 1794587625915,
       "tag": "0068_product_request_status",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1794587745915,
+      "tag": "0069_catalog_search",
+      "breakpoints": true
     }
   ]
 }

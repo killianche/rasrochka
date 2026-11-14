@@ -117,6 +117,8 @@ export function activeFilters(f: CatalogFilter, fixedStore: boolean): number {
       f.priceFrom !== undefined || f.priceTo !== undefined,
       f.inStock === true,
       f.zeroDown === true,
+      f.noGuarantor === true,
+      f.city !== undefined,
     ].filter(Boolean).length + Object.keys(f.attrs ?? {}).length
   );
 }
@@ -230,6 +232,12 @@ export function useCatalogBrowser({
             toggle
             selected={filter.zeroDown === true}
             onPress={() => set({ zeroDown: !filter.zeroDown })}
+          />
+          <Chip
+            label={F.noGuarantor}
+            toggle
+            selected={filter.noGuarantor === true}
+            onPress={() => set({ noGuarantor: !filter.noGuarantor })}
           />
           {storeChip ? (
             <Chip

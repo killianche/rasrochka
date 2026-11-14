@@ -178,9 +178,10 @@ describe("WhatsApp клиента", () => {
 describe("WhatsApp магазина", () => {
   it("владелец ставит и убирает; продавец — нет; покупатель видит в договоре", async () => {
     const { owner, id, personId, phone } = await flow.activeContract();
-    expect((await flow.call(owner.orgToken, "GET", "/v1/org/contacts")).json()).toEqual({
+    expect((await flow.call(owner.orgToken, "GET", "/v1/org/contacts")).json()).toMatchObject({
       phone: null,
       whatsapp: null,
+      cityId: null,
     });
     const set = await flow.call(owner.orgToken, "PUT", "/v1/org/contacts/whatsapp", {
       whatsapp: "8 928 000 11 22",

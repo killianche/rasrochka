@@ -96,6 +96,10 @@ const facets = {
     { id: phone.storeId, name: phone.storeName, count: 1 },
     { id: sofa.storeId, name: sofa.storeName, count: 1 },
   ],
+  cities: [
+    { id: 1, name: "Назрань", count: 1 },
+    { id: 2, name: "Магас", count: 1 },
+  ],
   categories: [
     { id: 1, count: 1 },
     { id: 2, count: 1 },
@@ -259,6 +263,28 @@ describe("«Товары»: витрина", () => {
     await waitFor(() =>
       expect(lastQuery()).toEqual({ inStock: "true", priceTo: 5_000_000, sort: "price_asc" }),
     );
+  });
+
+  it("«Без поручителей» и город (D-125): чип, переключатель и выбор города в шторке", async () => {
+    const { default: Catalog } = await import("../app/(tabs)/catalog");
+    sdk.listCatalog.mockReturnValue(ok({ items: [phone], nextCursor: null }));
+    renderScreen(<Catalog />);
+    await screen.findByRole("button", { name: /^Samsung/ });
+
+    fireEvent.click(screen.getByRole("switch", { name: F.noGuarantor }));
+    await waitFor(() => expect(lastQuery()).toEqual({ noGuarantor: "true" }));
+
+    fireEvent.click(screen.getByRole("button", { name: F.openLabel(1) }));
+    const sheet = await screen.findByRole("dialog", { name: F.title });
+    expect(
+      within(sheet).getByRole("switch", { name: `${F.noGuarantor}. ${F.noGuarantorHint}` }),
+    ).toBeTruthy();
+    fireEvent.click(within(sheet).getByRole("radio", { name: "Магас · 1" }));
+    fireEvent.click(
+      await within(sheet).findByRole("button", { name: F.show(2) }, { timeout: 2_000 }),
+    );
+    await waitFor(() => expect(lastQuery()).toEqual({ noGuarantor: "true", city: 2 }));
+    expect(screen.getByRole("button", { name: F.openLabel(2) })).toBeTruthy();
   });
 
   it("фильтры раздела (D-114): бренд галочками и «Все N», чипы с числами; другой раздел сбрасывает", async () => {

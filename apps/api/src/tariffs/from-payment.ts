@@ -11,6 +11,8 @@ export interface CatalogTariff extends TariffKop {
   id: string;
   orgId: string;
   appliesTo: "all" | "selected";
+  /** Сколько поручителей просят условия (0 — без поручителя, D-125). */
+  guarantorsRequired?: number;
 }
 
 export interface FromMonthly {
@@ -25,13 +27,15 @@ export interface FromMonthly {
  * null — товар в особых условиях, но все они с наценкой фиксированной суммой:
  * витрина их не считает, а общие к товару не применяются — честнее «уточните
  * в магазине», чем чужая цифра. zeroDown — только условия, где первый взнос
- * может быть нулевым (как фильтр «Без взноса» в базе, app_catalog_zero_down).
+ * может быть нулевым, noGuarantor — только без поручителя (как фильтры в
+ * базе, app_catalog_tariff_fits 0069).
  */
 function catalogPool(
   tariffs: readonly CatalogTariff[],
   priceKop: number,
   productTariffIds: readonly string[],
   zeroDown: boolean,
+  noGuarantor: boolean,
 ): CatalogTariff[] | null {
   const special = tariffs.filter(
     (t) => t.appliesTo === "selected" && productTariffIds.includes(t.id),
@@ -42,7 +46,8 @@ function catalogPool(
     (t) =>
       priceKop >= t.priceMinKop &&
       priceKop <= t.priceMaxKop &&
-      (!zeroDown || t.allowZeroDown || t.downMinBp === 0),
+      (!zeroDown || t.allowZeroDown || t.downMinBp === 0) &&
+      (!noGuarantor || (t.guarantorsRequired ?? 0) === 0),
   );
 }
 
@@ -62,8 +67,9 @@ export function catalogPlans(
   priceKop: number,
   productTariffIds: readonly string[],
   zeroDown = false,
+  noGuarantor = false,
 ): CatalogPlan[] {
-  const pool = catalogPool(tariffs, priceKop, productTariffIds, zeroDown);
+  const pool = catalogPool(tariffs, priceKop, productTariffIds, zeroDown, noGuarantor);
   if (pool === null) return [];
   const price = BigInt(priceKop);
   const byTerm = new Map<number, CatalogPlan>();
@@ -100,9 +106,10 @@ export function fromMonthly(
   priceKop: number,
   productTariffIds: readonly string[],
   zeroDown = false,
+  noGuarantor = false,
 ): FromMonthly | null {
   let best: CatalogPlan | null = null;
-  for (const plan of catalogPlans(tariffs, priceKop, productTariffIds, zeroDown)) {
+  for (const plan of catalogPlans(tariffs, priceKop, productTariffIds, zeroDown, noGuarantor)) {
     if (best === null || plan.monthlyKop < best.monthlyKop) best = plan;
   }
   return best === null

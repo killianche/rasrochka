@@ -1035,6 +1035,8 @@ export const zListCatalogQuery = z.object({
     priceTo: z.optional(z.int().check(z.gte(0), z.lte(100000000000))),
     inStock: z.optional(z.enum(['true', 'false'])),
     zeroDown: z.optional(z.enum(['true', 'false'])),
+    noGuarantor: z.optional(z.enum(['true', 'false'])),
+    city: z.optional(z.int().check(z.gt(0), z.lte(32767))),
     cashToo: z.optional(z.enum(['true', 'false'])),
     attrs: z.optional(z.string().check(z.maxLength(25600))),
     sort: z._default(z.optional(z.enum([
@@ -1116,6 +1118,8 @@ export const zGetCatalogFacetsQuery = z.object({
     priceTo: z.optional(z.int().check(z.gte(0), z.lte(100000000000))),
     inStock: z.optional(z.enum(['true', 'false'])),
     zeroDown: z.optional(z.enum(['true', 'false'])),
+    noGuarantor: z.optional(z.enum(['true', 'false'])),
+    city: z.optional(z.int().check(z.gt(0), z.lte(32767))),
     cashToo: z.optional(z.enum(['true', 'false'])),
     attrs: z.optional(z.string().check(z.maxLength(25600)))
 });
@@ -1131,6 +1135,11 @@ export const zGetCatalogFacetsResponse = z.object({
     })),
     stores: z.array(z.object({
         id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        name: z.string(),
+        count: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    })),
+    cities: z.array(z.object({
+        id: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         name: z.string(),
         count: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     })),
@@ -1676,7 +1685,12 @@ export const zRegisterOrgResponse = z.object({
  */
 export const zGetOrgContactsResponse = z.object({
     phone: z.nullable(z.string()),
-    whatsapp: z.nullable(z.string())
+    whatsapp: z.nullable(z.string()),
+    cityId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+    cities: z.array(z.object({
+        id: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        name: z.string()
+    }))
 });
 
 export const zSetOrgWhatsappBody = z.object({
@@ -1688,7 +1702,29 @@ export const zSetOrgWhatsappBody = z.object({
  */
 export const zSetOrgWhatsappResponse = z.object({
     phone: z.nullable(z.string()),
-    whatsapp: z.nullable(z.string())
+    whatsapp: z.nullable(z.string()),
+    cityId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+    cities: z.array(z.object({
+        id: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        name: z.string()
+    }))
+});
+
+export const zSetOrgCityBody = z.object({
+    cityId: z.nullable(z.int().check(z.gt(0), z.lte(32767)))
+});
+
+/**
+ * Default Response
+ */
+export const zSetOrgCityResponse = z.object({
+    phone: z.nullable(z.string()),
+    whatsapp: z.nullable(z.string()),
+    cityId: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+    cities: z.array(z.object({
+        id: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        name: z.string()
+    }))
 });
 
 export const zLookupPersonBody = z.object({

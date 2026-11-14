@@ -65,6 +65,13 @@ const catalogFilterFields = {
   inStock: flag,
   /** Только товары, где по условиям магазина можно без первого взноса. */
   zeroDown: flag,
+  /**
+   * Только товары, где среди условий магазина есть без поручителя (D-125);
+   * вместе с zeroDown — одно условие под оба.
+   */
+  noGuarantor: flag,
+  /** Только магазины этого города (cities, город магазина — D-125). */
+  city: z.coerce.number().int().positive().max(32_767).optional(),
   /** И товары без рассрочки («Только оплата сразу», D-055) — только вместе со store. */
   cashToo: flag,
   /**
@@ -116,6 +123,11 @@ export const catalogFacetsSchema = z.object({
   price: z.object({ minKop: z.int(), maxKop: z.int() }).nullable(),
   /** Магазины с числом товаров (без фильтра магазина), больше товаров — выше. */
   stores: z.array(z.object({ id: z.uuid(), name: z.string(), count: z.int() })),
+  /**
+   * Города магазинов с числом товаров (без фильтра города), больше — выше;
+   * выбранный — всегда, даже с нулём (D-125).
+   */
+  cities: z.array(z.object({ id: z.int(), name: z.string(), count: z.int() })),
   /**
    * Разделы дерева с числом товаров (без фильтра раздела): у корня — вместе с
    * листьями. Разделов без товаров нет.

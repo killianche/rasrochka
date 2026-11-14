@@ -90,8 +90,11 @@ function feedMark(sort: MarketplaceSort, f: Filters): string {
     f.store ?? "",
     f.priceFrom ?? "",
     f.priceTo ?? "",
+    f.city ?? "",
   ];
-  const flags = [f.inStock, f.zeroDown, f.cashToo].map((x) => (x ? "1" : "0")).join("");
+  const flags = [f.inStock, f.zeroDown, f.cashToo, f.noGuarantor]
+    .map((x) => (x ? "1" : "0"))
+    .join("");
   return createHash("sha256")
     .update(`${parts.join("\u0000")}\u0000${flags}\u0000${attrsMark(f.attrs)}`)
     .digest("base64url")
@@ -141,7 +144,8 @@ function toItems(
   page: DbItem[],
   tariffs: CatalogTariff[],
   urls: SignedFileUrls,
-  zeroDown?: boolean,
+  zeroDown: boolean,
+  noGuarantor: boolean,
 ): CatalogItem[] {
   return page.map((p) => {
     const photoUrls = p.photoFileIds.map((id) => urls.url(id));
@@ -155,13 +159,14 @@ function toItems(
       installmentsAllowed: p.installmentsAllowed,
       storeId: p.orgId,
       storeName: p.storeName,
-      // Под «Без взноса» — «от X» тоже без взноса: по тем же условиям, что фильтр.
+      // Под «Без взноса» и «Без поручителей» — «от X» по тем же условиям, что фильтр.
       installment: p.installmentsAllowed
         ? fromMonthly(
             tariffs.filter((x) => x.orgId === p.orgId),
             Number(p.priceKop),
             p.tariffIds,
             zeroDown,
+            noGuarantor,
           )
         : null,
     };
@@ -188,6 +193,7 @@ interface DbFacets {
   total: number | string;
   price: { minKop: number | string | null; maxKop: number | string | null };
   stores: { id: string; name: string; count: number | string }[];
+  cities: { id: number; name: string; count: number | string }[];
   categories: { id: number; count: number | string }[];
   priceBins: (number | string)[];
   filters: {
@@ -219,12 +225,14 @@ interface Filters {
   priceTo?: number | undefined;
   inStock: boolean;
   zeroDown: boolean;
+  noGuarantor: boolean;
   cashToo: boolean;
+  city?: number | undefined;
   attrs?: CatalogAttrs | undefined;
 }
 
 /**
- * Фильтры — параметрами по порядку app_catalog_shown (0055). Товары без
+ * Фильтры — параметрами по порядку app_catalog_shown (0069). Товары без
  * рассрочки — только на витрине магазина (D-055): cashToo без store не действует.
  */
 const filterArgs = (f: Filters) =>
@@ -232,7 +240,8 @@ const filterArgs = (f: Filters) =>
       ${f.store ?? null}::uuid, ${f.priceFrom ?? null}::bigint, ${f.priceTo ?? null}::bigint,
       ${f.inStock}::boolean, ${f.zeroDown}::boolean,
       ${!(f.cashToo && f.store !== undefined)}::boolean,
-      ${f.attrs === undefined || Object.keys(f.attrs).length === 0 ? null : JSON.stringify(f.attrs)}::jsonb`;
+      ${f.attrs === undefined || Object.keys(f.attrs).length === 0 ? null : JSON.stringify(f.attrs)}::jsonb,
+      ${f.noGuarantor}::boolean, ${f.city ?? null}::int`;
 
 export const catalogRoutes: FastifyPluginAsyncZod<{
   authenticate: onRequestHookHandler;
@@ -268,7 +277,13 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
         .catch(rethrow);
       const page = out.items.slice(0, limit);
       const last = page[page.length - 1];
-      const items = toItems(page, out.tariffs, urls, request.query.zeroDown);
+      const items = toItems(
+        page,
+        out.tariffs,
+        urls,
+        request.query.zeroDown,
+        request.query.noGuarantor,
+      );
       return {
         items,
         nextCursor:
@@ -297,7 +312,7 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
           return rows[0]?.r ?? { items: [], tariffs: [] };
         })
         .catch(rethrow);
-      return { items: toItems(out.items, out.tariffs, urls), nextCursor: null };
+      return { items: toItems(out.items, out.tariffs, urls, false, false), nextCursor: null };
     },
   );
 
@@ -356,7 +371,15 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
         })
         .catch(rethrow);
       if (f === null) {
-        return { total: 0, price: null, stores: [], categories: [], priceBins: [], filters: [] };
+        return {
+          total: 0,
+          price: null,
+          stores: [],
+          cities: [],
+          categories: [],
+          priceBins: [],
+          filters: [],
+        };
       }
       return {
         total: Number(f.total),
@@ -365,6 +388,7 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
             ? null
             : { minKop: Number(f.price.minKop), maxKop: Number(f.price.maxKop) },
         stores: f.stores.map((x) => ({ id: x.id, name: x.name, count: Number(x.count) })),
+        cities: f.cities.map((x) => ({ id: x.id, name: x.name, count: Number(x.count) })),
         categories: f.categories.map((x) => ({ id: x.id, count: Number(x.count) })),
         priceBins: f.priceBins.map(Number),
         filters: f.filters.map((x) => ({

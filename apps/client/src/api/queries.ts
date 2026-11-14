@@ -189,6 +189,10 @@ export interface CatalogFilter {
   priceTo?: number;
   inStock?: boolean;
   zeroDown?: boolean;
+  /** Есть условия без поручителя (D-125). */
+  noGuarantor?: boolean;
+  /** Город магазина (cities). */
+  city?: number;
   /** И товары без рассрочки — витрина магазина (D-055). */
   cashToo?: boolean;
   /** Характеристики раздела (D-114): имя → выбранные значения. */
@@ -208,6 +212,8 @@ function filterQuery(f: CatalogFilter) {
     ...(f.priceTo !== undefined ? { priceTo: f.priceTo } : {}),
     ...(f.inStock ? { inStock: "true" as const } : {}),
     ...(f.zeroDown ? { zeroDown: "true" as const } : {}),
+    ...(f.noGuarantor ? { noGuarantor: "true" as const } : {}),
+    ...(f.city !== undefined ? { city: f.city } : {}),
     ...(f.cashToo ? { cashToo: "true" as const } : {}),
     ...(f.attrs && Object.keys(f.attrs).length > 0 ? { attrs: JSON.stringify(f.attrs) } : {}),
   };

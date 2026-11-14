@@ -52,7 +52,10 @@ const schedule = [
  * и договор мурабахи A, ждущий подписи. Пишет владелец схемы (RLS не действует).
  */
 export async function seedBase(db: Db): Promise<void> {
-  await db.execute(sql`insert into cities (id, name) values (1, 'Назрань')`);
+  // Справочник городов заполняет миграция 0069 (Назрань — 1).
+  await db.execute(
+    sql`insert into cities (id, name) values (1, 'Назрань') on conflict (id) do nothing`,
+  );
   await db.insert(users).values([
     { id: ids.ownerA, phone: "+79280000001" },
     { id: ids.ownerB, phone: "+79280000002" },

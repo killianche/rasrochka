@@ -110,6 +110,7 @@ export const revealClientPassport = vi.fn();
 export const updateClientNote = vi.fn();
 export const setClientWhatsapp = vi.fn();
 export const setOrgWhatsapp = vi.fn();
+export const setOrgCity = vi.fn();
 export const getOrgContacts = vi.fn();
 export const getOrgContactsQueryKey = () => [
   { _id: "getOrgContacts", baseUrl: "http://localhost" },

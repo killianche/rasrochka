@@ -1,7 +1,7 @@
 // Шторки витрины (итерация 2, макет cat-filters — D-114): «Фильтры» — цена
 // столбиками и полями от/до, фильтры раздела (бренд — список с галочками,
-// остальное — чипы с числами), магазины с числом товаров, «Без первого
-// взноса» и «В наличии» переключателями; внизу «Сбросить» и «Показать N
+// остальное — чипы с числами), магазины и города с числом товаров, «Без
+// первого взноса», «Без поручителей» (D-125) и «В наличии» переключателями; внизу «Сбросить» и «Показать N
 // товаров» (число — счётчики сервера по черновику, не на каждую букву).
 // «Платёж в месяц» из макета не делаем — вариант «В» владелец не взял.
 // «Сортировка» — выбор порядка ленты.
@@ -125,6 +125,8 @@ function FilterBody({
   const [store, setStore] = useState(fixedStore ? undefined : value.store);
   const [inStock, setInStock] = useState(value.inStock === true);
   const [zeroDown, setZeroDown] = useState(value.zeroDown === true);
+  const [noGuarantor, setNoGuarantor] = useState(value.noGuarantor === true);
+  const [city, setCity] = useState(value.city);
   const [allStores, setAllStores] = useState(false);
   const [attrs, setAttrs] = useState<CatalogAttrs>(value.attrs ?? {});
   const priceFrom = kopOf(from);
@@ -141,6 +143,8 @@ function FilterBody({
     ...(priceTo !== undefined ? { priceTo } : {}),
     ...(inStock ? { inStock } : {}),
     ...(zeroDown ? { zeroDown } : {}),
+    ...(noGuarantor ? { noGuarantor } : {}),
+    ...(city !== undefined ? { city } : {}),
     ...(Object.keys(attrs).length > 0 ? { attrs } : {}),
   };
   const settled = useSettled(draft, COUNT_DELAY_MS);
@@ -150,6 +154,7 @@ function FilterBody({
     enabled: !badOrder,
   });
   const stores = facets.data?.stores ?? [];
+  const cities = facets.data?.cities ?? [];
   const shownStores = allStores ? stores : stores.slice(0, STORES_SHOWN);
   const price = facets.data?.price ?? null;
   const counting = facets.isFetching || JSON.stringify(settled) !== JSON.stringify(draft);
@@ -223,12 +228,28 @@ function FilterBody({
           </View>
         ) : null}
 
+        {cities.length > 0 ? (
+          <ChoiceList
+            label={F.city}
+            allowNone
+            items={cities.map((c) => ({ value: String(c.id), label: `${c.name} · ${c.count}` }))}
+            value={city === undefined ? null : String(city)}
+            onChange={(next) => setCity(next ? Number(next) : undefined)}
+          />
+        ) : null}
+
         <View>
           <ToggleRow
             label={F.zeroDownLong}
             value={zeroDown}
             accessibilityLabel={`${F.zeroDownLong}. ${F.zeroDownHint}`}
             onChange={setZeroDown}
+          />
+          <ToggleRow
+            label={F.noGuarantor}
+            value={noGuarantor}
+            accessibilityLabel={`${F.noGuarantor}. ${F.noGuarantorHint}`}
+            onChange={setNoGuarantor}
           />
           <ToggleRow label={F.inStock} value={inStock} onChange={setInStock} />
         </View>
@@ -245,6 +266,8 @@ function FilterBody({
             setStore(undefined);
             setInStock(false);
             setZeroDown(false);
+            setNoGuarantor(false);
+            setCity(undefined);
             setAttrs({});
           }}
         />

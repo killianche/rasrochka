@@ -3,6 +3,7 @@
 // прямой insert под ролью API так и остаётся запрещён.
 
 import {
+  orgCityBodySchema,
   orgContactsSchema,
   orgRegisterBodySchema,
   orgRegisterResponseSchema,
@@ -28,14 +29,25 @@ const BLOCKED_INN = "RS406";
 /** SQLSTATE из register_org: неверное поле (invalid_parameter_value). */
 const INVALID_FIELD = "22023";
 
-/** Контакты своего магазина (RLS orgs_member_read: только свой). */
+/** Контакты своего магазина (RLS orgs_member_read: только свой) и справочник городов. */
 async function contacts(tx: DbTx) {
-  const { rows } = await tx.execute<{ phone: string | null; whatsapp: string | null }>(
-    sql`select o.phone, o.whatsapp from public.orgs o where o.id = public.app_org()`,
-  );
+  const { rows } = await tx.execute<{
+    phone: string | null;
+    whatsapp: string | null;
+    city_id: number | null;
+  }>(sql`select o.phone, o.whatsapp, o.city_id from public.orgs o where o.id = public.app_org()`);
   const row = rows[0];
   if (row === undefined) throw new ApiError(404, "org.not_found", t.api.org.notFound);
-  return { phone: row.phone, whatsapp: row.whatsapp };
+  const cities = await tx.execute<{ id: number; name: string }>(
+    sql`select c.id, c.name from public.cities c where c.is_active or c.id = ${row.city_id}::smallint
+         order by c.name, c.id`,
+  );
+  return {
+    phone: row.phone,
+    whatsapp: row.whatsapp,
+    cityId: row.city_id,
+    cities: cities.rows.map((c) => ({ id: c.id, name: c.name })),
+  };
 }
 
 export const orgRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandler }> = async (
@@ -158,6 +170,47 @@ export const orgRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandl
         // Политика orgs_business_update: только свой магазин; право — config.action.
         await tx.execute(
           sql`update public.orgs set whatsapp = ${whatsapp} where id = public.app_org()`,
+        );
+        return contacts(tx);
+      });
+    },
+  );
+
+  // Город магазина (D-125): фильтр «Город» на витрине покупателя.
+  app.put(
+    "/org/contacts/city",
+    {
+      config: { action: "org.contacts" },
+      schema: {
+        operationId: "setOrgCity",
+        tags: ["orgs"],
+        summary: "Город магазина для фильтра витрины; null — не выбран",
+        security: BEARER,
+        body: orgCityBodySchema,
+        response: {
+          200: orgContactsSchema,
+          400: errorResponseSchema,
+          401: errorResponseSchema,
+          403: errorResponseSchema,
+        },
+      },
+    },
+    async (request) => {
+      const { cityId } = request.body;
+      return request.withRls(async (tx) => {
+        if (cityId !== null) {
+          const { rows } = await tx.execute<{ ok: boolean }>(
+            sql`select exists (select 1 from public.cities c
+                                where c.id = ${cityId}::smallint and c.is_active) as ok`,
+          );
+          if (rows[0]?.ok !== true) {
+            throw new ApiError(400, "request.invalid", t.api.request.invalid, [
+              { field: "body.cityId", message: t.api.org.cityUnknown },
+            ]);
+          }
+        }
+        await tx.execute(
+          sql`update public.orgs set city_id = ${cityId}::smallint where id = public.app_org()`,
         );
         return contacts(tx);
       });

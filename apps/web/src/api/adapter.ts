@@ -71,6 +71,7 @@ import {
   type GetForecastRowsResponse,
   type GetImportResponse,
   type GetMeResponse,
+  type GetOrgContactsResponse,
   type GetProductResponse,
   type GetReportsResponse,
   type GetTariffResponse,
@@ -179,6 +180,7 @@ import {
   setClientWhatsapp,
   setContractDelinquency,
   setContractGuarantor,
+  setOrgCity,
   setOrgProductRequestStatus,
   setOrgWhatsapp,
   setStaffRole,
@@ -1166,6 +1168,8 @@ export function saveClientWhatsapp(id: string, whatsapp: string | null): Promise
 
 // ------------------------------------------------------------------ контакты магазина (D-101)
 
+export type OrgContacts = GetOrgContactsResponse;
+
 export function orgContactsQueryOptions() {
   return queryOptions({
     queryKey: getOrgContactsQueryKey(),
@@ -1175,6 +1179,11 @@ export function orgContactsQueryOptions() {
 
 export function saveOrgWhatsapp(whatsapp: string | null) {
   return unwrap(setOrgWhatsapp({ body: { whatsapp }, throwOnError: false }));
+}
+
+/** Город магазина (D-125) — фильтр «Город» на витрине. */
+export function saveOrgCity(cityId: number | null) {
+  return unwrap(setOrgCity({ body: { cityId }, throwOnError: false }));
 }
 
 // ------------------------------------------------------------------ договоры (E1.4, D-075)

@@ -627,6 +627,8 @@ const FURNITURE_TARIFFS: Record<string, TariffInput> = {
     downMaxBp: 9000,
     paymentRoundKop: 10_000,
     appliesTo: "selected",
+    // Кухни — с поручителем: в фильтре «Без поручителей» (D-125) их нет.
+    guarantorsRequired: 1,
   },
 };
 
@@ -744,6 +746,15 @@ async function seedStore(store: Store, db: pg.Client) {
   const token = await asOrg(bare, org.id);
   // WhatsApp магазина (D-101) — тот же номер: покупатель видит кнопку рядом со звонком.
   await call("PUT", "/org/contacts/whatsapp", { whatsapp: store.phone }, token);
+  // Город магазина (D-125) — первое слово адреса: фильтр «Город» на витрине.
+  const { cities } = await call<{ cities: { id: number; name: string }[] }>(
+    "GET",
+    "/org/contacts",
+    undefined,
+    token,
+  );
+  const city = cities.find((c) => store.address.startsWith(c.name));
+  if (city) await call("PUT", "/org/contacts/city", { cityId: city.id }, token);
   const tariffIds = await createTariffs(token, store.tariffs);
   console.log(`  условий: ${Object.keys(tariffIds).length}`);
 

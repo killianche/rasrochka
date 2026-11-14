@@ -65,6 +65,16 @@ export const orgRegisterResponseSchema = z.object({
 export const orgContactsSchema = z.object({
   phone: z.string().nullable(),
   whatsapp: z.string().nullable(),
+  /** Город магазина — фильтр «Город» на витрине (D-125); не выбран — null. */
+  cityId: z.int().nullable(),
+  /** Справочник городов для выбора. */
+  cities: z.array(z.object({ id: z.int(), name: z.string() })),
+});
+
+export const orgCityBodySchema = z.object({
+  cityId: z.int().positive().max(32_767).nullable().meta({
+    description: "Город магазина из справочника; null — не выбран",
+  }),
 });
 
 export const orgWhatsappBodySchema = z.object({

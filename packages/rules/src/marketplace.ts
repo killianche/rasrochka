@@ -47,6 +47,12 @@ export const MARKETPLACE = {
   /** Характеристик в одном запросе и значений одной характеристики. */
   attrFiltersMax: 10,
   attrValuesMax: 20,
+  /**
+   * Поиск с опечатками (D-125): слово запроса находит слово названия, если их
+   * похожесть по тройкам букв (pg_trgm word_similarity) не меньше этого.
+   * 0,5 — «холодилник» находит «холодильник», «ноутбук» — не «холодильник».
+   */
+  searchFuzzyMin: 0.5,
   /** Длина имени и значения характеристики в фильтре — не короче, чем у товара. */
   attrTextMax: Math.max(PRODUCTS.attributeNameMax, PRODUCTS.attributeValueMax),
 } as const;

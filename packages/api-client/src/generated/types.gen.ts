@@ -2774,6 +2774,8 @@ export type ListCatalogData = {
         priceTo?: number;
         inStock?: 'true' | 'false';
         zeroDown?: 'true' | 'false';
+        noGuarantor?: 'true' | 'false';
+        city?: number;
         cashToo?: 'true' | 'false';
         attrs?: string;
         sort?: 'new' | 'price_asc' | 'price_desc';
@@ -3023,6 +3025,8 @@ export type GetCatalogFacetsData = {
         priceTo?: number;
         inStock?: 'true' | 'false';
         zeroDown?: 'true' | 'false';
+        noGuarantor?: 'true' | 'false';
+        city?: number;
         cashToo?: 'true' | 'false';
         attrs?: string;
     };
@@ -3086,6 +3090,11 @@ export type GetCatalogFacetsResponses = {
         } | null;
         stores: Array<{
             id: string;
+            name: string;
+            count: number;
+        }>;
+        cities: Array<{
+            id: number;
             name: string;
             count: number;
         }>;
@@ -5022,6 +5031,11 @@ export type GetOrgContactsResponses = {
     200: {
         phone: string | null;
         whatsapp: string | null;
+        cityId: number | null;
+        cities: Array<{
+            id: number;
+            name: string;
+        }>;
     };
 };
 
@@ -5081,10 +5095,79 @@ export type SetOrgWhatsappResponses = {
     200: {
         phone: string | null;
         whatsapp: string | null;
+        cityId: number | null;
+        cities: Array<{
+            id: number;
+            name: string;
+        }>;
     };
 };
 
 export type SetOrgWhatsappResponse = SetOrgWhatsappResponses[keyof SetOrgWhatsappResponses];
+
+export type SetOrgCityData = {
+    body: {
+        /**
+         * Город магазина из справочника; null — не выбран
+         */
+        cityId: number | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/org/contacts/city';
+};
+
+export type SetOrgCityErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SetOrgCityError = SetOrgCityErrors[keyof SetOrgCityErrors];
+
+export type SetOrgCityResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        phone: string | null;
+        whatsapp: string | null;
+        cityId: number | null;
+        cities: Array<{
+            id: number;
+            name: string;
+        }>;
+    };
+};
+
+export type SetOrgCityResponse = SetOrgCityResponses[keyof SetOrgCityResponses];
 
 export type LookupPersonData = {
     body: {

@@ -80,6 +80,7 @@ export function sqlRules() {
       attrFiltersMax: MARKETPLACE.attrFiltersMax,
       attrValuesMax: MARKETPLACE.attrValuesMax,
       attrTextMax: MARKETPLACE.attrTextMax,
+      searchFuzzyMin: MARKETPLACE.searchFuzzyMin,
     },
     accountDeletion: ACCOUNT_DELETION,
     clientMark: { letter: CLIENT_LETTER, stop: CLIENT_STOP },
