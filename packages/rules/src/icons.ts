@@ -12,7 +12,8 @@ import type { STATUS_LOOK } from "./status-look";
 export const SECTION_ICON = {
   today: "calendar-days",
   calculator: "calculator",
-  contracts: "file-text",
+  // Раздел «Клиенты» (D-132): вкладки «Рассрочки» и «Все клиенты».
+  contracts: "users",
   clients: "users",
   cash: "wallet",
   requests: "inbox",

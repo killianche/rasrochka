@@ -14,6 +14,18 @@ const tint = { fill: "currentColor", stroke: "none", opacity: "var(--glyph-tint,
 const accent = { fill: "var(--glyph-accent, currentColor)", stroke: "none" } as const;
 const line = { fill: "none" } as const;
 
+// Клиенты: двое, ближний — с подложкой.
+const PEOPLE = (
+  <>
+    <circle cx="16.5" cy="7.5" r="2.5" {...line} />
+    <path d="M16 13a5 5 0 0 1 5 5v1" {...line} />
+    <circle cx="9" cy="8" r="3.25" {...tint} />
+    <circle cx="9" cy="8" r="3.25" {...line} />
+    <path d="M3 20v-.5a6 6 0 0 1 12 0v.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" {...tint} />
+    <path d="M3 20v-.5a6 6 0 0 1 12 0v.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" {...line} />
+  </>
+);
+
 const GLYPHS: Record<SectionId, React.ReactNode> = {
   // Календарь: сегодняшний день — залитая клетка.
   today: (
@@ -40,43 +52,9 @@ const GLYPHS: Record<SectionId, React.ReactNode> = {
       )}
     </>
   ),
-  // Рассрочка: договор, а под строкой — платёж долями, две уже оплачены.
-  contracts: (
-    <>
-      <path
-        d="M14 2.5H7A2.5 2.5 0 0 0 4.5 5v14A2.5 2.5 0 0 0 7 21.5h10a2.5 2.5 0 0 0 2.5-2.5V8z"
-        {...tint}
-      />
-      <path
-        d="M14 2.5H7A2.5 2.5 0 0 0 4.5 5v14A2.5 2.5 0 0 0 7 21.5h10a2.5 2.5 0 0 0 2.5-2.5V8z"
-        {...line}
-      />
-      <path d="M14 2.5V6.5A1.5 1.5 0 0 0 15.5 8h4M8 11.5h5" {...line} />
-      <rect x="7.5" y="15" width="2.6" height="2.5" rx="1.25" {...accent} />
-      <rect x="11.2" y="15" width="2.6" height="2.5" rx="1.25" {...accent} />
-      <rect
-        x="14.9"
-        y="15"
-        width="2.6"
-        height="2.5"
-        rx="1.25"
-        fill="currentColor"
-        stroke="none"
-        opacity="0.35"
-      />
-    </>
-  ),
-  // Клиенты: двое, ближний — с подложкой.
-  clients: (
-    <>
-      <circle cx="16.5" cy="7.5" r="2.5" {...line} />
-      <path d="M16 13a5 5 0 0 1 5 5v1" {...line} />
-      <circle cx="9" cy="8" r="3.25" {...tint} />
-      <circle cx="9" cy="8" r="3.25" {...line} />
-      <path d="M3 20v-.5a6 6 0 0 1 12 0v.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" {...tint} />
-      <path d="M3 20v-.5a6 6 0 0 1 12 0v.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" {...line} />
-    </>
-  ),
+  // Раздел «Клиенты» (D-132; внутри — «Рассрочки» и «Все клиенты») — люди.
+  contracts: PEOPLE,
+  clients: PEOPLE,
   // Касса: кошелёк с купюрой, застёжка — акцент.
   cash: (
     <>

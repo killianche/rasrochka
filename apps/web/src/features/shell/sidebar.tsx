@@ -216,7 +216,8 @@ const ready = (sections: Section[]) => sections.filter((s) => s.soon === undefin
 
 /**
  * Группа пунктов меню с подписью (D-132). «Главное» — крупнее и темнее:
- * подпись ink, названия body; остальные группы — тише: small, значок mute.
+ * подпись, названия и значки ink, кегль body; остальные группы — тише: small,
+ * mute (выбранный и под курсором — ink).
  */
 function NavGroup({ group }: { group: SectionGroup }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -247,7 +248,11 @@ function NavGroup({ group }: { group: SectionGroup }) {
                 "group aria-[current=page]:bg-surface-2 data-[active=true]:bg-surface-2",
                 main
                   ? "aria-[current=page]:text-body-strong data-[active=true]:text-body-strong"
-                  : "text-small aria-[current=page]:text-small-strong data-[active=true]:text-small-strong",
+                  : [
+                      "text-small text-mute hover:text-ink",
+                      "aria-[current=page]:text-small-strong aria-[current=page]:text-ink",
+                      "data-[active=true]:text-small-strong data-[active=true]:text-ink",
+                    ],
               )}
             >
               <SectionGlyph
@@ -407,7 +412,11 @@ function TileGroup({ group, onNavigate }: { group: SectionGroup; onNavigate: () 
               to={path}
               activeOptions={{ exact: path === "/admin" }}
               onClick={onNavigate}
-              className="flex flex-col items-center gap-xs rounded-md text-center text-caption text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand transition-transform duration-(--duration-press) ease-premium active:scale-[0.97]"
+              className={cn(
+                "flex flex-col items-center gap-xs rounded-md text-center text-caption text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand transition-transform duration-(--duration-press) ease-premium active:scale-[0.97]",
+                // Не «Главное» — подписи тише (D-132), как в меню на ПК.
+                group.id === "main" ? null : "text-mute",
+              )}
             >
               <span className="glyph-tile relative size-section-tile">
                 <SectionGlyph id={id} className="size-section-glyph" />
