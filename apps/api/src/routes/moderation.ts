@@ -6,7 +6,8 @@
 
 import {
   type AdminModerationQueue,
-  adminModerationBodySchema,
+  adminModerationLogoBodySchema,
+  adminModerationProductBodySchema,
   adminModerationQueueSchema,
   adminModerationResultSchema,
   adminOrgShowcaseBodySchema,
@@ -124,6 +125,7 @@ export const moderationRoutes: FastifyPluginAsyncZod<{
         logos: q.logos.map((l) => ({
           orgId: l.orgId,
           name: l.name,
+          fileId: l.fileId,
           url: urls.url(l.fileId),
           currentUrl: l.currentFileId ? urls.url(l.currentFileId) : null,
         })),
@@ -141,16 +143,17 @@ export const moderationRoutes: FastifyPluginAsyncZod<{
         summary: "Решение по товару: показать покупателям или отклонить с причиной",
         security: BEARER,
         params: idParams,
-        body: adminModerationBodySchema,
+        body: adminModerationProductBodySchema,
         response: { 200: adminModerationResultSchema, ...errors },
       },
     },
     async (request) => {
-      const { decision, reason } = request.body;
+      const { decision, reason, seenAt } = request.body;
       const status = await asAdmin(request, async (tx) => {
         const { rows } = await tx.execute<{ s: "listed" | "rejected" }>(
           sql`select public.admin_product_moderate(${request.params.id}::uuid, ${decision},
-                ${reason ?? null}, ${request.ip}::inet, ${authOf(request).sessionId}::uuid) as s`,
+                ${reason ?? null}, ${request.ip}::inet, ${authOf(request).sessionId}::uuid,
+                ${seenAt}::timestamptz) as s`,
         );
         return rows[0]?.s as "listed" | "rejected";
       });
@@ -168,16 +171,17 @@ export const moderationRoutes: FastifyPluginAsyncZod<{
         summary: "Решение по логотипу магазина (id магазина): показать или отклонить с причиной",
         security: BEARER,
         params: idParams,
-        body: adminModerationBodySchema,
+        body: adminModerationLogoBodySchema,
         response: { 200: adminModerationResultSchema, ...errors },
       },
     },
     async (request) => {
-      const { decision, reason } = request.body;
+      const { decision, reason, fileId } = request.body;
       await asAdmin(request, (tx) =>
         tx.execute(
           sql`select public.admin_logo_moderate(${request.params.id}::uuid, ${decision},
-                ${reason ?? null}, ${request.ip}::inet, ${authOf(request).sessionId}::uuid)`,
+                ${reason ?? null}, ${request.ip}::inet, ${authOf(request).sessionId}::uuid,
+                ${fileId}::uuid)`,
         ),
       );
       return { status: decision === "approve" ? ("approved" as const) : ("rejected" as const) };

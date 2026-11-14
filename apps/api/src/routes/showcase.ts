@@ -82,6 +82,17 @@ export const showcaseRoutes: FastifyPluginAsyncZod<{
     };
   }
 
+  const lockOrg = (tx: DbTx) =>
+    tx.execute(sql`select 1 from public.orgs where id = public.app_org() for update`);
+
+  /** Загрузка и удаление логотипа — в журнал магазина. */
+  const audit = (tx: DbTx, action: "org.logo_upload" | "org.logo_remove", fileId: string | null) =>
+    tx.execute(sql`
+      insert into public.audit_log (actor_user_id, actor_org_id, action, entity, entity_id, meta)
+      values (public.app_user(), public.app_org(),
+              ${action}, 'org', public.app_org(),
+              ${JSON.stringify({ fileId })}::jsonb)`);
+
   /** Файлы логотипа — удалёнными (байты остаются, как у убранных фото товаров). */
   async function dropFiles(tx: DbTx, which: "pending" | "all") {
     await tx.execute(sql`
@@ -126,6 +137,9 @@ export const showcaseRoutes: FastifyPluginAsyncZod<{
       const image = Buffer.from(request.body.image, "base64");
       const mime = checkLogo(image);
       return request.withRls(async (tx) => {
+        // Замок на магазин — до пометки старого файла: решение площадки по
+        // логотипу на проверке идёт либо до, либо после (ревью E3.3).
+        await lockOrg(tx);
         const [file] = await insertCatalogFiles(tx, orgId, userId, [{ bytes: image, mime }]);
         if (file === undefined) throw new Error("логотип: файл не записан");
         // Новый — на проверку площадки (D-129); покупатели видят прежний.
@@ -133,6 +147,7 @@ export const showcaseRoutes: FastifyPluginAsyncZod<{
         await tx.execute(
           sql`update public.orgs set logo_pending_file_id = ${file.id}::uuid where id = public.app_org()`,
         );
+        await audit(tx, "org.logo_upload", file.id);
         // Байты — последними: сбой записи откатывает и учёт.
         await storage.put(file.key, file.bytes);
         return showcase(tx);
@@ -154,11 +169,13 @@ export const showcaseRoutes: FastifyPluginAsyncZod<{
     },
     async (request) =>
       request.withRls(async (tx) => {
+        await lockOrg(tx);
         await dropFiles(tx, "all");
         await tx.execute(
           sql`update public.orgs set logo_file_id = null, logo_pending_file_id = null
                where id = public.app_org()`,
         );
+        await audit(tx, "org.logo_remove", null);
         return showcase(tx);
       }),
   );

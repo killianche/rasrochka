@@ -2330,6 +2330,12 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   меняет), `products_photo_recheck`, `orgs.showcase_trusted`,
   `orgs.logo_pending_file_id`, `orgs.logo_note`, `orgs_showcase_guard`,
   `admin_product_moderate`, `admin_logo_moderate`, `admin_moderation_queue`.
+  Правки ревью — `0073_showcase_review_fixes.sql`: решение о том, что видел
+  модератор (`seenAt` = `updatedAt` товара, `fileId` логотипа; иначе 409),
+  перенос и замена файла фото — снова на проверку, файл каталога не подменить
+  (`files_catalog_guard`), фото в «Моих заявках» и `file_on_storefront` — по
+  `app_listing_shown`, очередь — только магазины с включённой витриной; загрузка
+  и удаление логотипа — в журнале (`org.logo_upload`, `org.logo_remove`).
 - **API:** `apps/api/src/routes/moderation.ts` — `GET /v1/admin/moderation`,
   `POST /v1/admin/moderation/products/:id`, `POST /v1/admin/moderation/logos/:id`;
   в товаре кабинета — `moderation { status, reason }` (`routes/products.ts`);

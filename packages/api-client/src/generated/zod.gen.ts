@@ -542,6 +542,7 @@ export const zAdminModerationQueueResponse = z.object({
     logos: z.array(z.object({
         orgId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
         name: z.string(),
+        fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
         url: z.string(),
         currentUrl: z.nullable(z.string())
     }))
@@ -549,7 +550,8 @@ export const zAdminModerationQueueResponse = z.object({
 
 export const zAdminModerateProductBody = z.object({
     decision: z.enum(['approve', 'reject']),
-    reason: z.optional(z.string().check(z.maxLength(500)))
+    reason: z.optional(z.string().check(z.maxLength(500))),
+    seenAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))
 });
 
 export const zAdminModerateProductPath = z.object({
@@ -569,7 +571,8 @@ export const zAdminModerateProductResponse = z.object({
 
 export const zAdminModerateLogoBody = z.object({
     decision: z.enum(['approve', 'reject']),
-    reason: z.optional(z.string().check(z.maxLength(500)))
+    reason: z.optional(z.string().check(z.maxLength(500))),
+    fileId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
 });
 
 export const zAdminModerateLogoPath = z.object({

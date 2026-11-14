@@ -30,7 +30,15 @@ const QUEUE = {
       store: { id: SHOP_ID, name: "Электроника Назрань", trusted: false },
     },
   ],
-  logos: [{ orgId: SHOP_ID, name: "Электроника Назрань", url: "/v1/files/x", currentUrl: null }],
+  logos: [
+    {
+      orgId: SHOP_ID,
+      name: "Электроника Назрань",
+      fileId: "0190a000-0000-7000-8000-0000000000b1",
+      url: "/v1/files/x",
+      currentUrl: null,
+    },
+  ],
 };
 
 beforeEach(() => {
@@ -53,7 +61,10 @@ describe("проверка витрины", () => {
     expect(within(item).getByText("Прошлый отказ: «На фото человек»")).toBeInTheDocument();
     await user.click(within(item).getByRole("button", { name: "Показать" }));
     expect(api.adminModerateProduct).toHaveBeenCalledWith(
-      expect.objectContaining({ path: { id: PRODUCT_ID }, body: { decision: "approve" } }),
+      expect.objectContaining({
+        path: { id: PRODUCT_ID },
+        body: { decision: "approve", seenAt: "2026-11-14T10:00:00.000Z" },
+      }),
     );
   });
 
@@ -72,7 +83,11 @@ describe("проверка витрины", () => {
     expect(api.adminModerateLogo).toHaveBeenCalledWith(
       expect.objectContaining({
         path: { id: SHOP_ID },
-        body: { decision: "reject", reason: "Фото человека" },
+        body: {
+          decision: "reject",
+          fileId: "0190a000-0000-7000-8000-0000000000b1",
+          reason: "Фото человека",
+        },
       }),
     );
   });

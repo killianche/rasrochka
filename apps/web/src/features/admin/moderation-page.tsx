@@ -27,7 +27,8 @@ import { ReasonDialog } from "./org-page";
 
 const M = t.admin.moderation;
 
-type Target = { kind: "product" | "logo"; id: string };
+/** id — товар или магазин; version — updatedAt товара или id файла логотипа из очереди. */
+type Target = { kind: "product" | "logo"; id: string; version: string };
 
 export function AdminModerationPage() {
   const queue = useQuery(adminModerationOptions());
@@ -45,8 +46,8 @@ export function AdminModerationPage() {
       reason?: string;
     }) =>
       target.kind === "product"
-        ? moderateProduct(target.id, decision, reason)
-        : moderateLogo(target.id, decision, reason),
+        ? moderateProduct(target.id, target.version, decision, reason)
+        : moderateLogo(target.id, target.version, decision, reason),
     onSuccess: () => {
       setAsking(null);
       void queryClient.invalidateQueries({ queryKey: adminModerationOptions().queryKey });
@@ -92,8 +93,12 @@ export function AdminModerationPage() {
                     logo={logo}
                     canDecide={canDecide}
                     busy={busy(logo.orgId)}
-                    onApprove={() => run({ kind: "logo", id: logo.orgId }, "approve")}
-                    onReject={() => setAsking({ kind: "logo", id: logo.orgId })}
+                    onApprove={() =>
+                      run({ kind: "logo", id: logo.orgId, version: logo.fileId }, "approve")
+                    }
+                    onReject={() =>
+                      setAsking({ kind: "logo", id: logo.orgId, version: logo.fileId })
+                    }
                   />
                 ))}
               </ul>
@@ -114,8 +119,10 @@ export function AdminModerationPage() {
                     product={p}
                     canDecide={canDecide}
                     busy={busy(p.id)}
-                    onApprove={() => run({ kind: "product", id: p.id }, "approve")}
-                    onReject={() => setAsking({ kind: "product", id: p.id })}
+                    onApprove={() =>
+                      run({ kind: "product", id: p.id, version: p.updatedAt }, "approve")
+                    }
+                    onReject={() => setAsking({ kind: "product", id: p.id, version: p.updatedAt })}
                   />
                 ))}
               </ul>

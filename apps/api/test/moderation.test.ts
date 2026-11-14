@@ -4,7 +4,7 @@
 // после MODERATION.trustedAfter одобренных — новые видны сразу; логотип —
 // только после одобрения. Решает только админка (роль, второй шаг, не свой
 // магазин), каждое решение — в журнале.
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { MODERATION } from "@rasrochka/rules";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -94,11 +94,30 @@ async function product(s: Store, title: string) {
   return res.json() as { id: string; moderation: { status: string; reason: string | null } };
 }
 
-const decide = (id: string, decision: "approve" | "reject", reason?: string, token = moderator) =>
+/** Версия товара, которую видит модератор (updatedAt в очереди). */
+const seenAt = async (id: string) =>
+  (
+    (await t.adminPool.query("select updated_at from products where id = $1", [id])).rows[0]
+      ?.updated_at ?? new Date()
+  ).toISOString();
+
+const decide = async (
+  id: string,
+  decision: "approve" | "reject",
+  reason?: string,
+  token = moderator,
+  seen?: string,
+) =>
   call(token, "POST", `/v1/admin/moderation/products/${id}`, {
     decision,
+    seenAt: seen ?? (await seenAt(id)),
     ...(reason ? { reason } : {}),
   });
+
+/** Файл логотипа на проверке — его видит модератор в очереди. */
+const pendingLogo = async (orgId: string) =>
+  (await t.adminPool.query("select logo_pending_file_id from orgs where id = $1", [orgId])).rows[0]
+    ?.logo_pending_file_id ?? "00000000-0000-4000-8000-000000000000";
 
 /** Что видит покупатель: лента магазина, карточка, /p/. */
 async function seen(id: string, orgId = store.orgId) {
@@ -290,7 +309,9 @@ describe("логотип на проверке", () => {
     const queue = (await call(moderator, "GET", "/v1/admin/moderation")).json();
     expect(queue.logos.map((l: { orgId: string }) => l.orgId)).toContain(store.orgId);
 
+    const queuedFile = queue.logos.find((l: { orgId: string }) => l.orgId === store.orgId).fileId;
     const no = await call(moderator, "POST", `/v1/admin/moderation/logos/${store.orgId}`, {
+      fileId: queuedFile,
       decision: "reject",
       reason: "На логотипе фото человека",
     });
@@ -306,6 +327,7 @@ describe("логотип на проверке", () => {
       (
         await call(moderator, "POST", `/v1/admin/moderation/logos/${store.orgId}`, {
           decision: "approve",
+          fileId: queuedFile,
         })
       ).statusCode,
     ).toBe(409);
@@ -313,8 +335,15 @@ describe("логотип на проверке", () => {
     // Новый логотип снимает прошлую причину; одобрили — покупатель видит.
     const again = await call(store.orgToken, "PUT", "/v1/org/showcase/logo", { image: logoPng() });
     expect(again.json().logoReason).toBeNull();
+    // Решение по файлу, которого модератор не видел, — 409.
+    const stale = await call(moderator, "POST", `/v1/admin/moderation/logos/${store.orgId}`, {
+      decision: "approve",
+      fileId: queuedFile,
+    });
+    expect(stale.statusCode).toBe(409);
     const ok = await call(moderator, "POST", `/v1/admin/moderation/logos/${store.orgId}`, {
       decision: "approve",
+      fileId: await pendingLogo(store.orgId),
     });
     expect(ok.json()).toEqual({ status: "approved" });
     expect(await view()).toMatch(/\/v1\/files\//);
@@ -322,6 +351,101 @@ describe("логотип на проверке", () => {
       "select action from audit_log where entity_id = $1 and action like 'org.logo_%' order by id",
       [store.orgId],
     );
-    expect(rows.map((r) => r.action)).toEqual(["org.logo_reject", "org.logo_approve"]);
+    expect(rows.map((r) => r.action)).toEqual([
+      "org.logo_upload",
+      "org.logo_reject",
+      "org.logo_upload",
+      "org.logo_approve",
+    ]);
+  });
+});
+
+describe("ревью: решение о том, что видели; подмена в обход API", () => {
+  it("товар поменяли после очереди — 409; в архиве — 409", async () => {
+    const p = await product(store, "Микроволновка Samsung");
+    const seen = await seenAt(p.id);
+    await new Promise((r) => setTimeout(r, 5));
+    const edit = await rename(store, p.id, "Микроволновка Samsung ME88");
+    expect(edit.statusCode, edit.body).toBe(200);
+    expect((await decide(p.id, "approve", undefined, moderator, seen)).statusCode).toBe(409);
+    expect((await decide(p.id, "approve")).statusCode).toBe(200);
+    const q = await product(store, "Тостер Tefal");
+    await t.adminPool.query("update products set archived_at = now() where id = $1", [q.id]);
+    expect((await decide(q.id, "approve")).statusCode).toBe(409);
+  });
+
+  it("замена файла фото прямым SQL — снова на проверку; у файла каталога ключ не подменить", async () => {
+    const p = await product(store, "Мультиварка Redmond");
+    const up = await flow.call(store.orgToken, "POST", `/v1/org/products/${p.id}/photos`, {
+      image: PNG,
+      thumb: PNG,
+    });
+    expect(up.statusCode, up.body).toBe(201);
+    await decide(p.id, "approve");
+    expect(await seen(p.id)).toBe(true);
+    const asStore = { userId: store.userId, orgId: store.orgId, surface: "business" } as const;
+    const other = await product(store, "Блендер Braun");
+    const o = await flow.call(store.orgToken, "POST", `/v1/org/products/${other.id}/photos`, {
+      image: PNG,
+      thumb: PNG,
+    });
+    const otherFile = o.json().photos[0].fileId as string;
+    await withRlsContext(t.appDb, asStore, (tx) =>
+      tx.execute(
+        sql`update product_photos set product_id = ${p.id}, sort = 5 where file_id = ${otherFile}`,
+      ),
+    );
+    expect(await moderationOf(p.id)).toEqual({ status: "pending", reason: null });
+    expect(await seen(p.id)).toBe(false);
+    const mainFile = up.json().photos[0].fileId as string;
+    await expectPgError(
+      withRlsContext(t.appDb, asStore, (tx) =>
+        tx.execute(sql`update files set key = 'catalog/x/y' where id = ${mainFile}`),
+      ),
+      "42501",
+    );
+  });
+
+  it("фото в «Моих заявках» — только пока товар показан", async () => {
+    const p = await product(store, "Утюг Philips");
+    const up = await flow.call(store.orgToken, "POST", `/v1/org/products/${p.id}/photos`, {
+      image: PNG,
+      thumb: PNG,
+    });
+    expect(up.statusCode, up.body).toBe(201);
+    expect((await decide(p.id, "approve")).statusCode).toBe(200);
+    const asked = await app.inject({
+      method: "POST",
+      url: "/v1/buyer/requests",
+      headers: { ...bearer(buyer), "idempotency-key": randomUUID() },
+      payload: {
+        productId: p.id,
+        phone: "+79280001122",
+        termMonths: 6,
+        downKind: "none",
+        downKop: null,
+        comment: null,
+      },
+    });
+    expect(asked.statusCode, asked.body).toBe(200);
+    const photoOf = async () =>
+      (await call(buyer, "GET", "/v1/buyer/requests"))
+        .json()
+        .items.find((r: { productId: string | null }) => r.productId === p.id)?.photoUrl;
+    expect(await photoOf()).toMatch(/\/v1\/files\//);
+    expect((await decide(p.id, "reject", "На фото человек")).statusCode).toBe(200);
+    expect(await photoOf()).toBeNull();
+  });
+
+  it("очередь — только магазины с включённой витриной", async () => {
+    const off = await newStore("Магазин Без Витрины");
+    const p = await product(off, "Чайник Bosch");
+    const ids = async () =>
+      (await call(moderator, "GET", "/v1/admin/moderation"))
+        .json()
+        .products.map((x: { id: string }) => x.id);
+    expect(await ids()).toContain(p.id);
+    await t.adminPool.query("update orgs set is_listed = false where id = $1", [off.orgId]);
+    expect(await ids()).not.toContain(p.id);
   });
 });

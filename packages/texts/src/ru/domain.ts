@@ -180,6 +180,8 @@ export const domain = {
     "org.restore": "Вернул магазин",
     "product.approve": "Показал товар на витрине",
     "product.reject": "Отклонил товар витрины",
+    "org.logo_upload": "Загрузил логотип магазина на проверку",
+    "org.logo_remove": "Убрал логотип магазина",
     "org.logo_approve": "Принял логотип магазина",
     "org.logo_reject": "Отклонил логотип магазина",
     "org.showcase_trusted": "Магазин проверен: новые товары видны сразу",

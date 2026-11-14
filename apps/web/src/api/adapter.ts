@@ -599,21 +599,33 @@ export function adminModerationOptions() {
   });
 }
 
-export function moderateProduct(id: string, decision: ModerationDecision, reason?: string) {
+/** Решение по товару — о той версии, что в очереди (seenAt = updatedAt; иначе 409). */
+export function moderateProduct(
+  id: string,
+  seenAt: string,
+  decision: ModerationDecision,
+  reason?: string,
+) {
   return unwrap(
     adminModerateProduct({
       path: { id },
-      body: { decision, ...(reason === undefined ? {} : { reason }) },
+      body: { decision, seenAt, ...(reason === undefined ? {} : { reason }) },
       throwOnError: false,
     }),
   );
 }
 
-export function moderateLogo(orgId: string, decision: ModerationDecision, reason?: string) {
+/** Решение по логотипу — о том файле, что в очереди (иначе 409). */
+export function moderateLogo(
+  orgId: string,
+  fileId: string,
+  decision: ModerationDecision,
+  reason?: string,
+) {
   return unwrap(
     adminModerateLogo({
       path: { id: orgId },
-      body: { decision, ...(reason === undefined ? {} : { reason }) },
+      body: { decision, fileId, ...(reason === undefined ? {} : { reason }) },
       throwOnError: false,
     }),
   );

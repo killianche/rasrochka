@@ -1343,6 +1343,7 @@ export type AdminModerationQueueResponses = {
         logos: Array<{
             orgId: string;
             name: string;
+            fileId: string;
             url: string;
             currentUrl: string | null;
         }>;
@@ -1361,6 +1362,10 @@ export type AdminModerateProductData = {
          * Причина отказа — её увидит магазин
          */
         reason?: string;
+        /**
+         * updatedAt товара из очереди
+         */
+        seenAt: string;
     };
     path: {
         id: string;
@@ -1445,6 +1450,10 @@ export type AdminModerateLogoData = {
          * Причина отказа — её увидит магазин
          */
         reason?: string;
+        /**
+         * fileId логотипа из очереди
+         */
+        fileId: string;
     };
     path: {
         id: string;

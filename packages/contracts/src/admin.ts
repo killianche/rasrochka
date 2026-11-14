@@ -271,6 +271,8 @@ export const adminModerationQueueSchema = z.object({
     z.object({
       orgId: z.uuid(),
       name: z.string(),
+      /** Файл на проверке — его id уходит в решение. */
+      fileId: z.uuid(),
       url: z.string(),
       /** Логотип, который покупатели видят сейчас. */
       currentUrl: z.string().nullable(),
@@ -295,6 +297,16 @@ export const adminModerationBodySchema = z
     message: t.common.validation.reasonRequired,
     path: ["reason"],
   });
+
+/** Товар: решение о том, что модератор видел — updatedAt из очереди (иначе 409). */
+export const adminModerationProductBodySchema = adminModerationBodySchema.and(
+  z.object({ seenAt: z.iso.datetime().meta({ description: "updatedAt товара из очереди" }) }),
+);
+
+/** Логотип: решение о том файле, что модератор видел — fileId из очереди (иначе 409). */
+export const adminModerationLogoBodySchema = adminModerationBodySchema.and(
+  z.object({ fileId: z.uuid().meta({ description: "fileId логотипа из очереди" }) }),
+);
 
 export const adminModerationResultSchema = z.object({
   status: z.enum(["listed", "rejected", "approved"]),

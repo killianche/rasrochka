@@ -16,7 +16,7 @@ import {
 import { Spinner } from "@/components/spinner";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
-import { FieldMessage } from "@/components/ui/field";
+import { FieldMessage, FileInput } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
@@ -94,11 +94,9 @@ function LogoForm({ showcase }: { showcase: OrgShowcase }) {
       ) : showcase.logoReason ? (
         <FormAlert live={false}>{S.rejected(showcase.logoReason)}</FormAlert>
       ) : null}
-      <input
+      <FileInput
         ref={input}
-        type="file"
         accept="image/jpeg,image/png,image/webp"
-        className="sr-only"
         tabIndex={-1}
         aria-hidden="true"
         onChange={pick}
