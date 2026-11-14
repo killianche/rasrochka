@@ -17,6 +17,7 @@ export * from "./offline";
 export * from "./online-pay";
 export * from "./operations";
 export * from "./org-status";
+export * from "./passport-scan";
 export * from "./payments";
 export * from "./permissions";
 export * from "./rating";
