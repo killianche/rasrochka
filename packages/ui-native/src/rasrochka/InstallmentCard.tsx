@@ -147,6 +147,12 @@ export function InstallmentCard({
             ? { aside: C.leftMoney(formatRub(progress.remainingKop)) }
             : {})}
           delay={motion.rise + index * motion.step}
+          segments={{
+            total: progress.totalCount,
+            paid: progress.paidCount,
+            overdue: overdue !== undefined,
+            down: (progress.downKop ?? 0n) > 0n,
+          }}
         />
       ) : null}
     </Card>
