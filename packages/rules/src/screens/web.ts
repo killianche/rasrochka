@@ -78,7 +78,7 @@ export const WEB_SCREENS = defineScreens({
     title: "sections.requests.title",
     menu: { area: "cabinet", order: 6 },
     action: "requests.view",
-    links: [],
+    links: ["contract-new"],
   },
   products: {
     path: "/products",

@@ -126,7 +126,7 @@ describe("«Сегодня» и приём", () => {
     const block = await screen.findByRole("region", { name: /Клиент не подтвердил/ });
     // Цикл 15: причина — красной меткой (Tag), номер договора — тихим текстом рядом.
     const reason = within(block).getByText(/^«Это не я»: покупатель не оформлял эту рассрочку$/);
-    expect(reason).toHaveClass("bg-danger-soft", "text-danger-ink", "rounded-full");
+    expect(reason).toHaveClass("bg-danger-soft", "text-danger-ink", "rounded-sm");
     expect(within(block).getByText("А-000009")).toHaveClass("text-mute");
     expect(within(block).getByText("«Я ничего не покупала»")).toBeInTheDocument();
     const call = within(block).getByRole("link", { name: /Позвонить: Мадина А\./ });

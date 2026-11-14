@@ -25,7 +25,7 @@ export const CLIENT_SCREENS = defineScreens({
     path: "/installments",
     title: "buyer.tabs.installments",
     menu: { area: "tabs", order: 2 },
-    links: ["contract", "contract-confirm", "product", "requests", ...GATE],
+    links: ["contract", "contract-confirm", "product", "store", "requests", ...GATE],
   },
   catalog: {
     path: "/catalog",
@@ -85,7 +85,7 @@ export const CLIENT_SCREENS = defineScreens({
     path: "/requests",
     title: "screens.client.requests",
     parent: "installments",
-    links: ["product"],
+    links: ["product", "store"],
   },
   favorites: {
     path: "/favorites",

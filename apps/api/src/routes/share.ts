@@ -8,7 +8,7 @@
 
 import { formatRub } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
-import { colors } from "@rasrochka/tokens";
+import { colors, radius } from "@rasrochka/tokens";
 import { sql } from "drizzle-orm";
 import type { FastifyReply } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
@@ -20,7 +20,8 @@ import { parseShareCode, shareCode } from "../share/code";
 import { type CatalogTariff, fromMonthly } from "../tariffs/from-payment";
 
 const S = t.buyer.share;
-const C = colors.nebo;
+// Светлая тема «Строгий»: страница открывается вне приложения, тему человека не знаем.
+const C = colors.light;
 /** Схема приложения покупателя (apps/client/app.config.ts). */
 const APP_SCHEME = "rasrochka-client";
 
@@ -69,14 +70,14 @@ const STYLE = `
 *{box-sizing:border-box}body{margin:0;background:${C.canvas};color:${C.ink};
 font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:480px;margin:0 auto;padding:24px 16px}
-.card{background:${C.surface};border-radius:20px;overflow:hidden}
+.card{background:${C.surface};border-radius:${radius.lg}px;overflow:hidden;box-shadow:inset 0 0 0 1px ${C.line}}
 .card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:${C.surface2}}
 .body{padding:16px;display:flex;flex-direction:column;gap:8px}
 h1{font-size:22px;line-height:1.25;margin:0}p{margin:0;color:${C.mute}}
 .brand{color:${C.brand};font-weight:600;margin-bottom:16px}
 a.btn{display:block;text-align:center;text-decoration:none;font-weight:600;
-padding:14px;border-radius:14px;margin-top:12px}
-a.primary{background:${C.brand};color:${C.surface}}
+padding:14px;border-radius:${radius.control}px;margin-top:12px}
+a.primary{background:${C.brand};color:${C.onBrand}}
 a.soft{background:${C.brandSoft};color:${C.brandSoftInk}}`;
 
 function render(p: Page): string {

@@ -36,7 +36,7 @@ import {
   Upload,
 } from "@/components/ui/icons";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
-import { IMPORT_ACCEPT } from "@/features/products/import-page";
+import { IMPORT_ACCEPT } from "@/features/products/import-accept";
 import { errorsCsv, saveText } from "./import-csv";
 
 const T = t.clientImport;

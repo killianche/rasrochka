@@ -34,7 +34,7 @@ export function HeroChip({ label, tone = "glass", icon, accessibilityLabel }: He
         gap: space.xs,
         minHeight: size.touch - space.md,
         paddingHorizontal: space.md - space.xxs,
-        borderRadius: radius.full,
+        borderRadius: radius.chip,
         backgroundColor: danger ? colors.dangerSoft : colors.materialChip,
         flexShrink: 1,
       }}

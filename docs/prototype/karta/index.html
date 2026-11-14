@@ -58,7 +58,7 @@ footer{color:#5B6470;font-size:13px;margin:32px 0}
 <section class="card" id="client-installments">
 <h4>Рассрочки </h4>
 <p class="path">/installments</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#client-contract">Рассрочка</a><a class="chip" href="#client-contract-confirm">Подтверждение договора</a><a class="chip" href="#client-product">Товар</a><a class="chip" href="#client-requests">Заявки</a><a class="chip" href="#client-login">Вход</a><a class="chip" href="#client-legal">Правила и обработка данных</a><a class="chip" href="#client-identity">Подтвердите, что это вы</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#client-contract">Рассрочка</a><a class="chip" href="#client-contract-confirm">Подтверждение договора</a><a class="chip" href="#client-product">Товар</a><a class="chip" href="#client-store">Магазин</a><a class="chip" href="#client-requests">Заявки</a><a class="chip" href="#client-login">Вход</a><a class="chip" href="#client-legal">Правила и обработка данных</a><a class="chip" href="#client-identity">Подтвердите, что это вы</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#client-apply">Заявка на товар</a><a class="chip" href="#client-apply-store">Заявка в магазин</a></p>
 
 </section><div class="children"><section class="card" id="client-contract">
@@ -82,7 +82,7 @@ footer{color:#5B6470;font-size:13px;margin:32px 0}
 </section></div><section class="card" id="client-requests">
 <h4>Заявки </h4>
 <p class="path">/requests</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#client-product">Товар</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#client-product">Товар</a><a class="chip" href="#client-store">Магазин</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#client-installments">Рассрочки</a></p>
 
 </section></div>
@@ -102,7 +102,7 @@ footer{color:#5B6470;font-size:13px;margin:32px 0}
 <h4>Магазин </h4>
 <p class="path">/store/$id</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#client-product">Товар</a><a class="chip" href="#client-apply-store">Заявка в магазин</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#client-product">Товар</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#client-installments">Рассрочки</a><a class="chip" href="#client-product">Товар</a><a class="chip" href="#client-requests">Заявки</a></p>
 
 </section><div class="children"><section class="card" id="client-apply-store">
 <h4>Заявка в магазин </h4>
@@ -291,7 +291,7 @@ footer{color:#5B6470;font-size:13px;margin:32px 0}
 <h4>Новый договор </h4>
 <p class="path">/contracts/new</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-client-new">Новый клиент</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a><a class="chip" href="#web-calculator">Калькулятор</a><a class="chip" href="#web-contracts">Рассрочки</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-operation">Изменение договора</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a><a class="chip" href="#web-calculator">Калькулятор</a><a class="chip" href="#web-contracts">Рассрочки</a><a class="chip" href="#web-requests">Заявки</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-operation">Изменение договора</a></p>
 
 </section><section class="card" id="web-contract">
 <h4>Карточка договора </h4>
@@ -341,7 +341,7 @@ footer{color:#5B6470;font-size:13px;margin:32px 0}
 <section class="card" id="web-requests">
 <h4>Заявки </h4>
 <p class="path">/requests</p>
-<p class="row"><span class="label">Куда ведёт:</span><span class="none">нет переходов</span></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract-new">Новый договор</a></p>
 
 
 </section>

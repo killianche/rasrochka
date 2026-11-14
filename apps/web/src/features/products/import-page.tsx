@@ -42,9 +42,8 @@ import {
   Upload,
 } from "@/components/ui/icons";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
+import { IMPORT_ACCEPT } from "./import-accept";
 import { productsWord } from "./words";
-
-export const IMPORT_ACCEPT = ".xlsx,.xls,.ods,.csv,.txt";
 
 /** Поля в словах магазина — для шага «Колонки». */
 export const FIELD_LABEL: Record<ImportField, string> = {

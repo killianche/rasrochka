@@ -2,7 +2,7 @@
 // буквы клиента, справа внизу — буква-знак (А/Б/В/Н) в маленьком круге, у
 // «Не оформлять» — чёрный квадрат. Буква заменяет пилюли «Платит вовремя /
 // Бывают задержки…» в списках: полное слово — в подписи строки для диктора и в
-// карточке клиента. Вариант с кольцом оплаты (PaymentRing) — вокруг аватара.
+// карточке клиента. Вариант с полосой оплаты под аватаром («Строгий»; было кольцо PaymentRing).
 // Фото людей в системе нет (D-049). Круг фиксированный: буквы не растут с
 // Dynamic Type, иначе вылезут за край (с крупным шрифтом аватар не больше 56).
 
@@ -11,7 +11,6 @@ import type { ClientLetter } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { fontFamily, radius, size, space, type Tone, toneColors } from "@rasrochka/tokens";
 import { type StyleProp, View, type ViewStyle } from "react-native";
-import { PaymentRing } from "../rasrochka/PaymentRing";
 import { useTheme } from "../theme/ThemeProvider";
 import { AppText, textStyle } from "./AppText";
 import { StopSign } from "./StopSign";
@@ -55,8 +54,8 @@ export function Initials({ name, small = false, tone, letter, stop, ring, style 
         {
           width: box,
           height: box,
-          // «Строгий»: скруглённый квадрат; внутри кольца оплаты — круг под стать кольцу.
-          borderRadius: ring ? radius.full : radius.avatar,
+          // «Строгий»: скруглённый квадрат.
+          borderRadius: radius.avatar,
           backgroundColor: background,
           alignItems: "center",
           justifyContent: "center",
@@ -79,21 +78,30 @@ export function Initials({ name, small = false, tone, letter, stop, ring, style 
     </View>
   );
   if (!ring) return circle;
+  // «Строгий» (CHARTS.md: доля — полосой, не кольцом): под аватаром полоса оплаты.
+  const share = Math.max(0, Math.min(1, ring.fraction));
   return (
-    <View
-      aria-hidden
-      style={[
-        {
-          width: size.avatarRing,
-          height: size.avatarRing,
-          alignItems: "center",
-          justifyContent: "center",
-        },
-        style,
-      ]}
-    >
-      <PaymentRing fraction={ring.fraction} tone={ring.tone} />
+    <View aria-hidden style={[{ alignItems: "center", gap: space.xxs, width: box }, style]}>
       {circle}
+      <View
+        testID="initials-bar"
+        style={{
+          alignSelf: "stretch",
+          height: size.progress,
+          borderRadius: radius.full,
+          backgroundColor: colors.surface2,
+          overflow: "hidden",
+        }}
+      >
+        <View
+          style={{
+            width: `${share * 100}%`,
+            height: "100%",
+            borderRadius: radius.full,
+            backgroundColor: colors[toneColors[ring.tone].mark],
+          }}
+        />
+      </View>
     </View>
   );
 }

@@ -164,7 +164,7 @@ export function Pill({
           gap: space.xxs,
           paddingVertical: space.xxs,
           paddingHorizontal: look.glyph ? space.sm : space.md,
-          borderRadius: radius.full,
+          borderRadius: radius.sm,
           backgroundColor: colors[look.background],
         },
         style,

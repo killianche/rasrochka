@@ -134,7 +134,7 @@ export function HeroChip({
   return (
     <span
       className={cn(
-        "inline-flex min-h-touch max-w-full items-center gap-xs rounded-full px-md text-small-strong tabular",
+        "inline-flex min-h-touch max-w-full items-center gap-xs rounded-chip px-md text-small-strong tabular",
         tone === "danger" ? "bg-danger-soft text-danger-ink" : "bg-material-chip text-material-ink",
       )}
     >
