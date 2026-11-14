@@ -702,7 +702,11 @@ export const zRegisterDeviceResponse = z.object({
  */
 export const zGetNotificationPrefsResponse = z.object({
     items: z.array(z.object({
-        code: z.enum(['application.new']),
+        code: z.enum([
+            'application.new',
+            'payment.reminder_before',
+            'notifications.amounts'
+        ]),
         enabled: z.boolean()
     }))
 });
@@ -712,15 +716,30 @@ export const zSetNotificationPrefBody = z.object({
 });
 
 export const zSetNotificationPrefPath = z.object({
-    code: z.enum(['application.new'])
+    code: z.enum([
+        'application.new',
+        'payment.reminder_before',
+        'notifications.amounts'
+    ])
 });
 
 /**
  * Default Response
  */
 export const zSetNotificationPrefResponse = z.object({
-    code: z.enum(['application.new']),
+    code: z.enum([
+        'application.new',
+        'payment.reminder_before',
+        'notifications.amounts'
+    ]),
     enabled: z.boolean()
+});
+
+/**
+ * Default Response
+ */
+export const zMarkNotificationsOpenedResponse = z.object({
+    read: z.int().check(z.gte(0), z.lte(9007199254740991))
 });
 
 /**
@@ -5844,6 +5863,7 @@ export const zGetTodayResponse = z.object({
         overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
         remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         remindedToday: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        autoReminded: z.nullable(z.enum(['push', 'sms'])),
         goods: z.nullable(z.object({
             name: z.string(),
             count: z.int().check(z.gte(1), z.lte(9007199254740991))
@@ -5888,6 +5908,7 @@ export const zGetTodayResponse = z.object({
         overdueDays: z.int().check(z.gte(0), z.lte(9007199254740991)),
         remainingKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         remindedToday: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        autoReminded: z.nullable(z.enum(['push', 'sms'])),
         goods: z.nullable(z.object({
             name: z.string(),
             count: z.int().check(z.gte(1), z.lte(9007199254740991))

@@ -381,6 +381,11 @@ function QueueRow({
                 <span className="sr-only">{t.reminders.remindedToday}</span>
                 <span aria-hidden="true">{t.reminders.remindedShort}</span>
               </>
+            ) : row.autoReminded ? (
+              <>
+                <span className="sr-only">{t.reminders.autoToday(row.autoReminded)}</span>
+                <span aria-hidden="true">{t.reminders.autoShort(row.autoReminded)}</span>
+              </>
             ) : (
               (row.goods?.name ??
               (row.lastPaidOn ? T.paidSince(formatDayMonth(row.lastPaidOn)) : T.neverPaid))

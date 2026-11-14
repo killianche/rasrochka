@@ -14,5 +14,6 @@ export const t: Catalog = ru;
 
 export * from "./format";
 export type { LegalDoc, LegalDocName, LegalSection } from "./ru/legal";
+export type { ReminderInfo, ReminderLine } from "./ru/notifications";
 export type { ChangePeriod } from "./ru/visual";
 export { screenTitle } from "./screens";

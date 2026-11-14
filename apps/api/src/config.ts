@@ -47,6 +47,13 @@ const fields = z.object({
     .enum(OTP_PROVIDERS, { error: `ожидается один из: ${OTP_PROVIDERS.join(", ")}` })
     .optional(),
   SMSRU_API_ID: z.string().min(20, { error: "ключ SMS.ru — не короче 20 символов" }).optional(),
+  /**
+   * Кто шлёт SMS (чеки, напоминания — E1.7): smsru — SMS.ru по SMSRU_API_ID;
+   * не задан — журнал на dev и демо, в production SMS не уходят.
+   */
+  SMS_PROVIDER: z.enum(["smsru"], { error: "ожидается smsru" }).optional(),
+  /** Имя отправителя SMS.ru (зарегистрированное у операторов); пусто — общее имя. */
+  SMSRU_SMS_FROM: z.string().min(1).max(11).optional(),
   /** Серверный ключ Yandex SmartCaptcha; без него капча выключена. */
   CAPTCHA_SERVER_KEY: z.string().optional(),
   /**
@@ -226,6 +233,13 @@ const schema = fields.superRefine((env, ctx) => {
       code: "custom",
       path: ["SMSRU_API_ID"],
       message: "для обратного звонка нужен ключ SMS.ru",
+    });
+  }
+  if (env.SMS_PROVIDER === "smsru" && env.SMSRU_API_ID === undefined) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["SMSRU_API_ID"],
+      message: "для SMS через SMS.ru нужен ключ SMSRU_API_ID",
     });
   }
 });

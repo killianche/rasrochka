@@ -935,6 +935,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
           const { rows } = await tx.execute<{
             today: Json | null;
             reminded: Record<string, number> | null;
+            auto: Record<string, "push" | "sms"> | null;
             disputes: Json[] | null;
             tariffs: boolean;
             products: boolean;
@@ -944,6 +945,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
           }>(sql`
             select public.org_today() as today,
                    public.org_reminded_today() as reminded,
+                   public.org_auto_reminded_today() as auto,
                    public.org_today_disputes() as disputes,
                    exists (select 1 from public.tariffs where is_active) as tariffs,
                    exists (select 1 from public.products where archived_at is null) as products,
@@ -993,12 +995,16 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             overdueDays: num(c.overdueDays),
             remainingKop: num(c.remainingKop),
             remindedToday: 0,
+            autoReminded: null,
             ...(briefs.get(String(c.contractId)) ?? NO_BRIEF),
           });
-          // «Напоминали сегодня» (E1.11) — по журналу договора.
+          // «Напоминали сегодня» (E1.11) — по журналу договора; напоминание
+          // приложения (E1.7) — по очереди уведомлений магазина.
           const reminded = first?.reminded ?? {};
+          const auto = first?.auto ?? {};
           const marks = (c: Json) => ({
             remindedToday: Number(reminded[String(c.contractId)] ?? 0),
+            autoReminded: auto[String(c.contractId)] ?? null,
           });
           const setup = {
             tariffs: Boolean(first?.tariffs),

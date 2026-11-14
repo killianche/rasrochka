@@ -1905,7 +1905,7 @@ export type GetNotificationPrefsResponses = {
      */
     200: {
         items: Array<{
-            code: 'application.new';
+            code: 'application.new' | 'payment.reminder_before' | 'notifications.amounts';
             enabled: boolean;
         }>;
     };
@@ -1918,7 +1918,7 @@ export type SetNotificationPrefData = {
         enabled: boolean;
     };
     path: {
-        code: 'application.new';
+        code: 'application.new' | 'payment.reminder_before' | 'notifications.amounts';
     };
     query?: never;
     url: '/v1/me/notification-prefs/{code}';
@@ -1964,12 +1964,65 @@ export type SetNotificationPrefResponses = {
      * Default Response
      */
     200: {
-        code: 'application.new';
+        code: 'application.new' | 'payment.reminder_before' | 'notifications.amounts';
         enabled: boolean;
     };
 };
 
 export type SetNotificationPrefResponse = SetNotificationPrefResponses[keyof SetNotificationPrefResponses];
+
+export type MarkNotificationsOpenedData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/notifications/opened';
+};
+
+export type MarkNotificationsOpenedErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type MarkNotificationsOpenedError = MarkNotificationsOpenedErrors[keyof MarkNotificationsOpenedErrors];
+
+export type MarkNotificationsOpenedResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        read: number;
+    };
+};
+
+export type MarkNotificationsOpenedResponse = MarkNotificationsOpenedResponses[keyof MarkNotificationsOpenedResponses];
 
 export type GetAccountDeletionData = {
     body?: never;
@@ -13460,6 +13513,7 @@ export type GetTodayResponses = {
             overdueDays: number;
             remainingKop: number;
             remindedToday: number;
+            autoReminded: 'push' | 'sms' | null;
             goods: {
                 name: string;
                 count: number;
@@ -13499,6 +13553,7 @@ export type GetTodayResponses = {
             overdueDays: number;
             remainingKop: number;
             remindedToday: number;
+            autoReminded: 'push' | 'sms' | null;
             goods: {
                 name: string;
                 count: number;

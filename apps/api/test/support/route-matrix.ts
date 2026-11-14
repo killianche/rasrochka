@@ -160,6 +160,7 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "POST /v1/me/devices": { guard: "session" },
   "GET /v1/me/notification-prefs": { guard: "session" },
   "PUT /v1/me/notification-prefs/{code}": { guard: "session", body: { enabled: true } },
+  "POST /v1/me/notifications/opened": { guard: "client" },
   "POST /v1/orgs": { guard: "session", note: "регистрация своего магазина" },
   // WhatsApp магазина (D-101): только свой магазин (app_org), владелец.
   "GET /v1/org/contacts": { guard: "org" },

@@ -37,6 +37,7 @@ const today = {
       overdueDays: 40,
       remainingKop: 5_041_400,
       remindedToday: 0,
+      autoReminded: null,
     },
   ],
   dueToday: [],
@@ -151,6 +152,20 @@ describe("очередь «С кого начинать»", () => {
     renderApp("/today");
     const queue = await screen.findByRole("region", { name: /С кого начинать/ }, SLOW);
     expect(within(queue).getByText(t.reminders.remindedToday)).toBeInTheDocument();
+  });
+
+  it("напомнило приложение (E1.7) — метка «напомнили SMS» в строке очереди", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.getToday).mockReturnValue(
+      sdkOk({
+        ...today,
+        overdue: today.overdue.map((r) => ({ ...r, autoReminded: "sms" as const })),
+      }),
+    );
+    renderApp("/today");
+    const queue = await screen.findByRole("region", { name: /С кого начинать/ }, SLOW);
+    expect(within(queue).getByText(t.reminders.autoToday("sms"))).toBeInTheDocument();
+    expect(within(queue).getByText(t.reminders.autoShort("sms"))).toBeInTheDocument();
   });
 
   it("заявлений «трудно платить» больше нет: ни блока, ни запроса (D-097)", async () => {

@@ -1,14 +1,17 @@
-// Очередь push (D-131, docs/06 §5): строки notifications с channel = 'push'
-// кладёт база (заявка покупателя — триггер 0074), API их отправляет. Раз в
-// NOTIFICATIONS.pollEverySec и сразу по kick (новая заявка) забирает созревшие
-// (app_push_claim: тихие часы прошли, заявка ещё новая, право есть), шлёт на
-// телефоны приложения магазина и пишет итог (app_push_done). Текст — из
-// packages/texts здесь, в базе только id заявки.
+// Очередь уведомлений (D-131, D-133, docs/06 §5): строки notifications кладёт
+// база (заявка покупателя — триггер 0074, напоминания покупателю — ночной план
+// 0075), API их отправляет. Раз в NOTIFICATIONS.pollEverySec и сразу по kick
+// (новая заявка) забирает созревшие: push о заявке (app_push_claim: тихие часы
+// прошли, заявка ещё новая, право есть) — на телефоны приложения магазина,
+// напоминания (app_reminder_claim) — покупателю push или SMS (ReminderSender).
+// Текст — из packages/texts здесь, в базе только ссылки.
 import { businessHref, NOTIFICATIONS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
 import type { FastifyBaseLogger } from "fastify";
 import type { Db } from "../../db/client";
+import { groupReminders, ReminderSender } from "../reminders";
+import type { SmsSender } from "../sms";
 import { PUSH_PROVIDERS, type PushProvider, type PushSender } from "./sender";
 import type { PushMessage } from "./types";
 
@@ -54,10 +57,24 @@ export class PushDispatcher {
   private running: Promise<number> | null = null;
   private again = false;
   private timer: NodeJS.Timeout | null = null;
+  private readonly reminders: ReminderSender;
 
   constructor(
-    private readonly deps: { db: Db; sender: PushSender | null; logger: FastifyBaseLogger },
-  ) {}
+    private readonly deps: {
+      db: Db;
+      sender: PushSender | null;
+      /** SMS напоминаний (каскад 06 §1); нет — SMS ждут в очереди до конца дня. */
+      sms?: SmsSender | null;
+      logger: FastifyBaseLogger;
+    },
+  ) {
+    this.reminders = new ReminderSender({
+      db: deps.db,
+      push: deps.sender,
+      sms: deps.sms ?? null,
+      logger: deps.logger,
+    });
+  }
 
   /**
    * Проверять очередь раз в intervalMs (и сразу по kick). Без отправителя
@@ -92,21 +109,30 @@ export class PushDispatcher {
       return this.running;
     }
     const sender = this.deps.sender;
-    if (sender === null) {
-      return this.deps.db.execute(sql`select public.app_push_expire()`).then(() => 0);
-    }
     this.running = (async () => {
       let total = 0;
       try {
         do {
           this.again = false;
+          if (sender === null) {
+            // Без ключей push о заявке не уйдёт — только снять устаревшее.
+            await this.deps.db.execute(sql`select public.app_push_expire()`);
+          }
           for (;;) {
+            if (sender === null) break;
             const { rows } = await this.deps.db.execute<Claimed>(
               sql`select c.*, c.locked_at::text as locked_at
                     from public.app_push_claim(${NOTIFICATIONS.claimBatch}) c`,
             );
             if (rows.length === 0) break;
             for (const row of rows) await this.process(sender, row);
+            total += rows.length;
+          }
+          // Напоминания покупателю: push, без ключей — сразу каскад в SMS.
+          for (;;) {
+            const rows = await this.reminders.claim(NOTIFICATIONS.claimBatch);
+            if (rows.length === 0) break;
+            for (const group of groupReminders(rows)) await this.reminders.process(group);
             total += rows.length;
           }
         } while (this.again);

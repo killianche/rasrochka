@@ -1,6 +1,7 @@
 // Профиль и устройства вошедшего пользователя: GET /v1/me, POST /v1/me/devices,
 // настройки уведомлений GET /v1/me/notification-prefs и
-// PUT /v1/me/notification-prefs/:code (D-131: «Новые заявки» в «Ещё»).
+// PUT /v1/me/notification-prefs/:code (D-131: «Новые заявки» в «Ещё»; D-133:
+// напоминания покупателю в «Профиле»), POST /v1/me/notifications/opened (E1.7).
 
 import {
   deviceBodySchema,
@@ -10,14 +11,17 @@ import {
   notificationPrefParamsSchema,
   notificationPrefSchema,
   notificationPrefsSchema,
+  notificationsOpenedSchema,
 } from "@rasrochka/contracts";
-import { canOrg, NOTIFICATION_PREF_CODES } from "@rasrochka/rules";
+import { canOrg, NOTIFICATION_PREFS_BY_APP, type NotificationPrefCode } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { authOf } from "../auth/authenticate";
 import { devices, orgMembers, orgs, persons, sessions, users } from "../db/schema";
-import { errorResponseSchema } from "../http/errors";
+import { sqlState } from "../db/sql-state";
+import { ApiError, errorResponseSchema } from "../http/errors";
 import { BEARER } from "./auth";
 
 export const meRoutes: FastifyPluginAsyncZod<{
@@ -149,6 +153,10 @@ export const meRoutes: FastifyPluginAsyncZod<{
     },
   );
 
+  /** Настройки своего приложения: магазин — «Новые заявки», покупатель — напоминания. */
+  const prefCodes = (surface: string): readonly NotificationPrefCode[] =>
+    surface === "client" ? NOTIFICATION_PREFS_BY_APP.client : NOTIFICATION_PREFS_BY_APP.business;
+
   const prefErrors = {
     400: errorResponseSchema,
     401: errorResponseSchema,
@@ -174,7 +182,8 @@ export const meRoutes: FastifyPluginAsyncZod<{
         );
         return new Set(rows.map((r) => r.code));
       });
-      return { items: NOTIFICATION_PREF_CODES.map((code) => ({ code, enabled: !off.has(code) })) };
+      const codes = prefCodes(authOf(request).surface);
+      return { items: codes.map((code) => ({ code, enabled: !off.has(code) })) };
     },
   );
 
@@ -194,6 +203,9 @@ export const meRoutes: FastifyPluginAsyncZod<{
     async (request) => {
       const { code } = request.params;
       const { enabled } = request.body;
+      if (!prefCodes(authOf(request).surface).includes(code)) {
+        throw new ApiError(400, "notifications.unknown_code", t.notifications.api.unknownCode);
+      }
       await request.withRls((tx) =>
         tx.execute(
           sql`insert into public.notification_prefs (user_id, code, enabled)
@@ -202,6 +214,40 @@ export const meRoutes: FastifyPluginAsyncZod<{
         ),
       );
       return { code, enabled };
+    },
+  );
+
+  app.post(
+    "/me/notifications/opened",
+    {
+      schema: {
+        operationId: "markNotificationsOpened",
+        tags: ["me"],
+        summary:
+          "Приложение покупателя открыто: напоминания о платеже прочитаны — SMS по ним не нужна (E1.7)",
+        security: BEARER,
+        response: { 200: notificationsOpenedSchema, ...prefErrors },
+      },
+    },
+    async (request) => {
+      if (authOf(request).surface !== "client") {
+        throw new ApiError(403, "notifications.client_only", t.notifications.api.clientOnly);
+      }
+      const n = await request
+        .withRls(async (tx) => {
+          const { rows } = await tx.execute<{ n: number }>(
+            sql`select public.client_reminders_opened() as n`,
+          );
+          return Number(rows[0]?.n ?? 0);
+        })
+        .catch((error: unknown) => {
+          // Личность на этом входе не подтверждена (D-079).
+          if (sqlState(error) === "42501") {
+            throw new ApiError(403, "notifications.client_only", t.notifications.api.clientOnly);
+          }
+          throw error;
+        });
+      return { read: n };
     },
   );
 };

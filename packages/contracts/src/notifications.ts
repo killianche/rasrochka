@@ -16,4 +16,7 @@ export const notificationPrefParamsSchema = z.object({ code: notificationPrefCod
 
 export const notificationPrefBodySchema = z.object({ enabled: z.boolean() });
 
+/** «Приложение открыто» (E1.7): сколько напоминаний отмечено прочитанными. */
+export const notificationsOpenedSchema = z.object({ read: z.int().min(0) });
+
 export type NotificationPref = z.infer<typeof notificationPrefSchema>;

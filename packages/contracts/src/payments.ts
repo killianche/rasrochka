@@ -113,6 +113,8 @@ export const todayRowSchema = z.object({
   remainingKop: kop,
   /** Сколько раз сегодня напоминали со своего телефона (E1.11). */
   remindedToday: z.int().min(0),
+  /** Сегодня напомнило приложение (E1.7, D-133): push или SMS; null — нет. */
+  autoReminded: z.enum(["push", "sms"]).nullable(),
   ...contractBriefFields,
 });
 

@@ -526,6 +526,13 @@
       "when": 1794588345915,
       "tag": "0074_request_push",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1794588465915,
+      "tag": "0075_buyer_reminders",
+      "breakpoints": true
     }
   ]
 }

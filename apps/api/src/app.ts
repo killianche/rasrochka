@@ -139,9 +139,12 @@ export function buildApp({
   app.addHook("onClose", async () => orgEvents.stop());
   app.addHook("onClose", async () => photoImporter.stop());
   // Push из очереди notifications (D-131); таймер запускает server.ts (pushDispatcher.start).
+  // SMS: чеки (маршруты оплат) и каскад напоминаний покупателю (E1.7).
+  const smsSender = sms === undefined ? createSmsSender(config, loggerInstance) : sms;
   const pushDispatcher = new PushDispatcher({
     db,
     sender: push === undefined ? createPushSender(config, loggerInstance) : push,
+    sms: smsSender,
     logger: loggerInstance,
   });
   app.decorate("pushDispatcher", pushDispatcher);
@@ -238,7 +241,6 @@ export function buildApp({
         storage: files,
         vault,
       });
-      const smsSender = sms === undefined ? createSmsSender(config, app.log) : sms;
       await v1.register(paymentRoutes, {
         authenticate: requireAuth,
         sms: smsSender,

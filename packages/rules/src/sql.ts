@@ -22,7 +22,7 @@ import {
   REVIEW,
 } from "./limits";
 import { MARKETPLACE, MODERATION } from "./marketplace";
-import { NOTIFICATIONS } from "./notifications";
+import { BUYER_REMINDERS, NOTIFICATIONS } from "./notifications";
 import { OFFLINE } from "./offline";
 import { CONTRACT_OPS, OPERATION_ACTION, OPERATION_REASONS } from "./operations";
 import { ORG_STATUS_RULES } from "./org-status";
@@ -90,5 +90,6 @@ export function sqlRules() {
     clientQr: CLIENT_QR,
     rating: RATING,
     notifications: NOTIFICATIONS,
+    buyerReminders: BUYER_REMINDERS,
   };
 }

@@ -437,6 +437,8 @@ export const contracts = {
     "contract.delinquency_cleared": "Отметка просрочки снята",
     // E1.11 (D-048).
     "contract.reminded": "Напомнили со своего телефона",
+    // E1.7 (D-133): напоминание приложения покупателю — push или SMS.
+    "contract.auto_reminded": "Приложение напомнило покупателю о платеже",
     "contract.payoff_certificate": "Выдана справка «Долга нет»",
     "payment.similar": "Похожий платёж за день — на проверке",
     "payment.similar_resolved": "Похожий платёж проверен",
