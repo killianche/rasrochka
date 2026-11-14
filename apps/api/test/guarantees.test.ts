@@ -44,7 +44,10 @@ interface Person {
 
 async function store(required = 0, name = STORE) {
   const owner = await ownerWithStore(app, codes, name);
-  await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [owner.orgId]);
+  await t.adminPool.query(
+    `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+    [owner.orgId],
+  );
   const tariff = await flow.call(owner.orgToken, "POST", "/v1/org/tariffs", {
     ...TARIFF,
     guarantorsRequired: required,

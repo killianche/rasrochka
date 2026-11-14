@@ -92,7 +92,10 @@ describe("«напомнили»", () => {
     ).toBe(403);
     expect((await log(viewer.orgToken, id, "sms")).statusCode).toBe(403);
     const other = await ownerWithStore(app, codes);
-    await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [other.orgId]);
+    await t.adminPool.query(
+      `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+      [other.orgId],
+    );
     expect(
       (await flow.call(other.orgToken, "GET", `/v1/org/contracts/${id}/reminder`)).statusCode,
     ).toBe(404);

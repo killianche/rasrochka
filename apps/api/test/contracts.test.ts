@@ -81,7 +81,10 @@ const TARIFF = {
 /** Работающий магазин, условия рассрочки и клиент с паспортом. */
 async function shop() {
   const owner = await ownerWithStore(app, codes);
-  await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [owner.orgId]);
+  await t.adminPool.query(
+    `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+    [owner.orgId],
+  );
   const tariff = await call(owner.orgToken, "POST", "/v1/org/tariffs", TARIFF);
   expect(tariff.statusCode, tariff.body).toBe(201);
   const client = await newClient(owner.orgToken);

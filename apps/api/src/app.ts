@@ -56,6 +56,7 @@ import { historyRoutes } from "./routes/history";
 import { importRoutes } from "./routes/imports";
 import { legalRoutes } from "./routes/legal";
 import { meRoutes } from "./routes/me";
+import { moderationRoutes } from "./routes/moderation";
 import { operationRoutes } from "./routes/operations";
 import { orgRoutes } from "./routes/orgs";
 import { paymentRoutes } from "./routes/payments";
@@ -180,6 +181,7 @@ export function buildApp({
       await v1.register(healthRoutes, { pool });
       await v1.register(authRoutes, { service, adminStep, authenticate: requireAuth });
       await v1.register(adminRoutes, { authenticate: requireAuth, db });
+      await v1.register(moderationRoutes, { authenticate: requireAuth, db, urls });
       await v1.register(meRoutes, { authenticate: requireAuth });
       await v1.register(accountRoutes, { authenticate: requireAuth, db, config, provider });
       await v1.register(legalRoutes, { authenticate: requireAuth });

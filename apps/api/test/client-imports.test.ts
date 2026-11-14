@@ -43,7 +43,10 @@ type Store = Awaited<ReturnType<typeof ownerWithStore>>;
 
 async function activeStore(name = "Электроника Назрань"): Promise<Store> {
   const s = await ownerWithStore(app, codes, name);
-  await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [s.orgId]);
+  await t.adminPool.query(
+    `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+    [s.orgId],
+  );
   return s;
 }
 

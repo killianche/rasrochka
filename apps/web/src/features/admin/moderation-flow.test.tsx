@@ -1,0 +1,89 @@
+// Админка → «Проверка витрины» (E3.3, D-129): товар и логотип в очереди;
+// «Показать» уходит решением approve; отказ — только с причиной; support
+// только смотрит.
+import * as api from "@rasrochka/api-client";
+import { screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { session } from "@/api/session";
+import { meResponse, SHOP_ID, TOKENS } from "@/test/fixtures";
+import { renderApp } from "@/test/render-app";
+import { sdkOk } from "@/test/sdk";
+
+vi.mock("@rasrochka/api-client", () => import("@/test/api-client-mock"));
+
+const SLOW = { timeout: 3000 };
+const PRODUCT_ID = "0190a000-0000-7000-8000-0000000000a1";
+const QUEUE = {
+  productsTotal: 1,
+  products: [
+    {
+      id: PRODUCT_ID,
+      title: "Телевизор LG 43",
+      description: "Smart TV",
+      priceKop: 3_299_000,
+      attributes: [{ name: "Диагональ", value: "43″" }],
+      category: "Телевизоры",
+      photos: [],
+      shown: false,
+      previousReason: "На фото человек",
+      updatedAt: "2026-11-14T10:00:00.000Z",
+      store: { id: SHOP_ID, name: "Электроника Назрань", trusted: false },
+    },
+  ],
+  logos: [{ orgId: SHOP_ID, name: "Электроника Назрань", url: "/v1/files/x", currentUrl: null }],
+};
+
+beforeEach(() => {
+  session.signIn(TOKENS);
+  vi.mocked(api.adminModerationQueue).mockReturnValue(sdkOk(QUEUE));
+  vi.mocked(api.adminModerateProduct).mockReturnValue(sdkOk({ status: "listed" }));
+  vi.mocked(api.adminModerateLogo).mockReturnValue(sdkOk({ status: "rejected" }));
+});
+
+describe("проверка витрины", () => {
+  it("модератор: товар скрыт до проверки, прошлый отказ виден; «Показать» — approve", async () => {
+    vi.mocked(api.getMe).mockReturnValue(
+      sdkOk(meResponse({ role: null, platformRole: "moderator" })),
+    );
+    const { user } = renderApp("/admin/moderation");
+    const item = (await screen.findByText("Телевизор LG 43", {}, SLOW)).closest(
+      "li",
+    ) as HTMLElement;
+    expect(within(item).getByText("Скрыт до проверки")).toBeInTheDocument();
+    expect(within(item).getByText("Прошлый отказ: «На фото человек»")).toBeInTheDocument();
+    await user.click(within(item).getByRole("button", { name: "Показать" }));
+    expect(api.adminModerateProduct).toHaveBeenCalledWith(
+      expect.objectContaining({ path: { id: PRODUCT_ID }, body: { decision: "approve" } }),
+    );
+  });
+
+  it("отказ логотипу — только с причиной", async () => {
+    vi.mocked(api.getMe).mockReturnValue(
+      sdkOk(meResponse({ role: null, platformRole: "moderator" })),
+    );
+    const { user } = renderApp("/admin/moderation");
+    const logos = await screen.findByRole("region", { name: "Логотипы" }, SLOW);
+    await user.click(within(logos).getByRole("button", { name: "Отклонить" }));
+    const dialog = await screen.findByRole("dialog", { name: "Отклонить логотип" });
+    await user.click(within(dialog).getByRole("button", { name: "Отклонить" }));
+    expect(api.adminModerateLogo).not.toHaveBeenCalled();
+    await user.type(within(dialog).getByRole("textbox"), "Фото человека");
+    await user.click(within(dialog).getByRole("button", { name: "Отклонить" }));
+    expect(api.adminModerateLogo).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: { id: SHOP_ID },
+        body: { decision: "reject", reason: "Фото человека" },
+      }),
+    );
+  });
+
+  it("support видит очередь без кнопок", async () => {
+    vi.mocked(api.getMe).mockReturnValue(
+      sdkOk(meResponse({ role: null, platformRole: "support" })),
+    );
+    renderApp("/admin/moderation");
+    expect(await screen.findByText("Телевизор LG 43", {}, SLOW)).toBeInTheDocument();
+    expect(screen.getByText("Решать могут superadmin и moderator")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Показать" })).not.toBeInTheDocument();
+  });
+});

@@ -45,7 +45,14 @@ describe("меню по ролям", () => {
   it("админ платформы без магазина видит только админку", () => {
     expect(ids(admin)).toEqual({
       cabinet: [],
-      admin: ["admin-overview", "admin-orgs", "admin-people", "admin-notifications", "admin-audit"],
+      admin: [
+        "admin-overview",
+        "admin-orgs",
+        "admin-moderation",
+        "admin-people",
+        "admin-notifications",
+        "admin-audit",
+      ],
     });
   });
 

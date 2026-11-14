@@ -60,20 +60,33 @@ export const showcaseRoutes: FastifyPluginAsyncZod<{
 
   /** Витрина своего магазина (RLS orgs_member_read: только свой). */
   async function showcase(tx: DbTx) {
-    const { rows } = await tx.execute<{ id: string; logo: string | null }>(
-      sql`select o.id, public.app_org_logo(o.id) as logo from public.orgs o where o.id = public.app_org()`,
+    const { rows } = await tx.execute<{
+      logo: string | null;
+      pending: string | null;
+      note: string | null;
+    }>(
+      sql`select public.app_org_logo(o.id) as logo, f.id as pending, o.logo_note as note
+            from public.orgs o
+            left join public.files f on f.id = o.logo_pending_file_id and f.deleted_at is null
+           where o.id = public.app_org()`,
     );
     const row = rows[0];
     if (row === undefined) throw new ApiError(404, "org.not_found", t.api.org.notFound);
-    return { logoUrl: row.logo === null ? null : urls.url(row.logo) };
+    return {
+      logoUrl: row.logo === null ? null : urls.url(row.logo),
+      pendingLogoUrl: row.pending === null ? null : urls.url(row.pending),
+      logoReason: row.note,
+    };
   }
 
-  /** Старый логотип — удалённым (байты остаются, как у убранных фото товаров). */
-  async function dropOldLogo(tx: DbTx) {
+  /** Файлы логотипа — удалёнными (байты остаются, как у убранных фото товаров). */
+  async function dropFiles(tx: DbTx, which: "pending" | "all") {
     await tx.execute(sql`
       update public.files f set deleted_at = now()
         from public.orgs o
-       where o.id = public.app_org() and f.id = o.logo_file_id and f.deleted_at is null`);
+       where o.id = public.app_org() and f.deleted_at is null
+         and (f.id = o.logo_pending_file_id
+              or (${which === "all"} and f.id = o.logo_file_id))`);
   }
 
   app.get(
@@ -83,7 +96,7 @@ export const showcaseRoutes: FastifyPluginAsyncZod<{
       schema: {
         operationId: "getOrgShowcase",
         tags: ["orgs"],
-        summary: "Витрина своего магазина: логотип (владелец)",
+        summary: "Витрина своего магазина: логотип, логотип на проверке, причина отказа (владелец)",
         security: BEARER,
         response: { 200: orgShowcaseSchema, ...errors },
       },
@@ -99,7 +112,7 @@ export const showcaseRoutes: FastifyPluginAsyncZod<{
       schema: {
         operationId: "setOrgLogo",
         tags: ["orgs"],
-        summary: "Логотип магазина: квадрат JPEG, PNG или WebP; старый заменяется",
+        summary: "Логотип магазина на проверку площадки: квадрат JPEG, PNG или WebP",
         security: BEARER,
         body: orgLogoBodySchema,
         response: { 200: orgShowcaseSchema, ...errors },
@@ -112,9 +125,10 @@ export const showcaseRoutes: FastifyPluginAsyncZod<{
       return request.withRls(async (tx) => {
         const [file] = await insertCatalogFiles(tx, orgId, userId, [{ bytes: image, mime }]);
         if (file === undefined) throw new Error("логотип: файл не записан");
-        await dropOldLogo(tx);
+        // Новый — на проверку площадки (D-129); покупатели видят прежний.
+        await dropFiles(tx, "pending");
         await tx.execute(
-          sql`update public.orgs set logo_file_id = ${file.id}::uuid where id = public.app_org()`,
+          sql`update public.orgs set logo_pending_file_id = ${file.id}::uuid where id = public.app_org()`,
         );
         // Байты — последними: сбой записи откатывает и учёт.
         await storage.put(file.key, file.bytes);
@@ -130,16 +144,17 @@ export const showcaseRoutes: FastifyPluginAsyncZod<{
       schema: {
         operationId: "deleteOrgLogo",
         tags: ["orgs"],
-        summary: "Убрать логотип магазина — у покупателя снова инициалы",
+        summary: "Убрать логотип магазина и логотип на проверке — у покупателя снова инициалы",
         security: BEARER,
         response: { 200: orgShowcaseSchema, ...errors },
       },
     },
     async (request) =>
       request.withRls(async (tx) => {
-        await dropOldLogo(tx);
+        await dropFiles(tx, "all");
         await tx.execute(
-          sql`update public.orgs set logo_file_id = null where id = public.app_org()`,
+          sql`update public.orgs set logo_file_id = null, logo_pending_file_id = null
+               where id = public.app_org()`,
         );
         return showcase(tx);
       }),

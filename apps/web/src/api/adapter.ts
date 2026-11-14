@@ -12,6 +12,7 @@ import {
   type AdminGetOrgResponse,
   type AdminGetPersonResponse,
   type AdminListOrgsData,
+  type AdminModerationQueueResponse,
   type AdminOverviewResponse,
   type AdminReviewOrgData,
   type ApplyImportData,
@@ -25,6 +26,9 @@ import {
   adminGetOrgQueryKey,
   adminGetPerson,
   adminListOrgs,
+  adminModerateLogo,
+  adminModerateProduct,
+  adminModerationQueue,
   adminOverview,
   adminPeopleSearch,
   adminReviewOrg,
@@ -577,6 +581,38 @@ export function reviewOrg(
     adminReviewOrg({
       path: { id },
       body: { action, ...(reason === undefined ? {} : { reason }) },
+      throwOnError: false,
+    }),
+  );
+}
+
+// ------------------------------------------------------------------ проверка витрины (E3.3, D-129)
+
+export type ModerationQueue = AdminModerationQueueResponse;
+export type ModerationDecision = "approve" | "reject";
+
+export function adminModerationOptions() {
+  return queryOptions({
+    queryKey: ["admin", "moderation"],
+    queryFn: ({ signal }) => unwrap(adminModerationQueue({ signal, throwOnError: false })),
+  });
+}
+
+export function moderateProduct(id: string, decision: ModerationDecision, reason?: string) {
+  return unwrap(
+    adminModerateProduct({
+      path: { id },
+      body: { decision, ...(reason === undefined ? {} : { reason }) },
+      throwOnError: false,
+    }),
+  );
+}
+
+export function moderateLogo(orgId: string, decision: ModerationDecision, reason?: string) {
+  return unwrap(
+    adminModerateLogo({
+      path: { id: orgId },
+      body: { decision, ...(reason === undefined ? {} : { reason }) },
       throwOnError: false,
     }),
   );

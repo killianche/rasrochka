@@ -430,7 +430,10 @@ describe("проверка магазинов", () => {
     const updated = await withRlsContext(
       t.appDb,
       { userId: support.userId, orgId: null, surface: "admin" },
-      (tx) => tx.execute(sql`update orgs set status = 'active' where id = ${owner.orgId}`),
+      (tx) =>
+        tx.execute(
+          sql`update orgs set status = 'active', showcase_trusted = true where id = ${owner.orgId}`,
+        ),
     );
     expect(updated.rowCount).toBe(0);
   });

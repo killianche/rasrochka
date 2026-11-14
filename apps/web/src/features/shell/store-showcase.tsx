@@ -1,4 +1,5 @@
-// Витрина магазина в приложении покупателей (E3.1, D-128): логотип. Пункт
+// Витрина магазина в приложении покупателей (E3.1, D-128): логотип; новый —
+// на проверке площадки (D-129), отказ — с причиной. Пункт
 // меню у имени — только владельцу (org.showcase). Браузер обрезает картинку
 // по центру до квадрата и уменьшает (resizeLogo); нет логотипа — покупатель
 // видит буквы названия.
@@ -78,6 +79,20 @@ function LogoForm({ showcase }: { showcase: OrgShowcase }) {
           <FieldMessage id={hintId} hint={showcase.logoUrl ? S.logoHint : S.logoNone} />
         </div>
       </div>
+      {showcase.pendingLogoUrl ? (
+        <div className="flex items-center gap-lg">
+          <img
+            src={showcase.pendingLogoUrl}
+            alt={S.pendingAlt}
+            className="size-product-photo-thumb rounded-md object-cover ring-1 ring-hairline"
+          />
+          <FormAlert tone="info" live={false}>
+            {S.pending}
+          </FormAlert>
+        </div>
+      ) : showcase.logoReason ? (
+        <FormAlert live={false}>{S.rejected(showcase.logoReason)}</FormAlert>
+      ) : null}
       <input
         ref={input}
         type="file"
@@ -97,9 +112,13 @@ function LogoForm({ showcase }: { showcase: OrgShowcase }) {
         onClick={() => input.current?.click()}
       >
         {upload.isPending ? <Spinner /> : null}
-        {upload.isPending ? S.uploading : showcase.logoUrl ? S.replace : S.upload}
+        {upload.isPending
+          ? S.uploading
+          : showcase.logoUrl || showcase.pendingLogoUrl
+            ? S.replace
+            : S.upload}
       </Button>
-      {showcase.logoUrl ? (
+      {showcase.logoUrl || showcase.pendingLogoUrl ? (
         <Button type="button" variant="ghost" disabled={busy} onClick={() => remove.mutate()}>
           {remove.isPending ? <Spinner /> : null}
           {remove.isPending ? S.removing : S.remove}

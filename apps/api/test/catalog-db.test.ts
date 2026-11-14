@@ -93,7 +93,10 @@ describe("кто видит товары (Б-6)", () => {
       await t.adminPool.query("update orgs set status = $2 where id = $1", [ids.orgA, status]);
       expect(await visibleIds(asClient)).not.toContain(listed);
     }
-    await t.adminPool.query("update orgs set status = 'active' where id = $1", [ids.orgA]);
+    await t.adminPool.query(
+      "update orgs set status = 'active', showcase_trusted = true where id = $1",
+      [ids.orgA],
+    );
     expect(await visibleIds(asClient)).toContain(listed);
   });
 

@@ -2316,3 +2316,32 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   значок у имени в `ProductCard` (`src/catalog/grid.tsx`).
 - **Тексты:** `t.org.showcase`, `t.api.logo`.
 
+## Проверка витрины площадкой (фаза 3, E3.3, D-129, 14.11.2026)
+
+Новые и изменённые товары и логотипы — в очереди админки; отклонённый товар
+не виден покупателю, причину видит магазин; новый магазин — первые 20 товаров
+только после одобрения.
+
+- **Правила:** `MODERATION` в `packages/rules/src/marketplace.ts` (`trustedAfter`,
+  `queueLimit`, переходы `next`), право `showcase.moderate` в `permissions.ts`
+  (в базу — через `sqlRules`).
+- **База:** `db/migrations/0071_showcase_moderation.sql` — `app_listing_shown`
+  (одно правило показа), `products_guard` (новый — на проверку, магазин показ не
+  меняет), `products_photo_recheck`, `orgs.showcase_trusted`,
+  `orgs.logo_pending_file_id`, `orgs.logo_note`, `orgs_showcase_guard`,
+  `admin_product_moderate`, `admin_logo_moderate`, `admin_moderation_queue`.
+- **API:** `apps/api/src/routes/moderation.ts` — `GET /v1/admin/moderation`,
+  `POST /v1/admin/moderation/products/:id`, `POST /v1/admin/moderation/logos/:id`;
+  в товаре кабинета — `moderation { status, reason }` (`routes/products.ts`);
+  в `GET /v1/org/showcase` — `pendingLogoUrl`, `logoReason`. Тесты —
+  `test/moderation.test.ts`.
+- **Админка:** `apps/web/src/features/admin/moderation-page.tsx` (окно
+  `admin-moderation`), причина — `ReasonDialog` из `org-page.tsx`; тест —
+  `moderation-flow.test.tsx`.
+- **Кабинет:** метка «Отклонён площадкой» — `productTags`
+  (`components/ui/product-tile.tsx`), причина — `product-editor.tsx`, логотип на
+  проверке — `features/shell/store-showcase.tsx`.
+- **Тексты:** `t.admin.moderation`, `t.api.moderation`, `t.products.editor.moderation*`,
+  `t.org.showcase.pending/rejected`, журнал — `t.domain.auditAction` (`product.*`,
+  `org.logo_*`, `org.showcase_trusted`).
+

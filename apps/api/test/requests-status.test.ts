@@ -35,7 +35,10 @@ type Row = Record<string, unknown>;
 
 async function activeStore(name: string) {
   const s = await ownerWithStore(app, codes, name);
-  await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [s.orgId]);
+  await t.adminPool.query(
+    `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+    [s.orgId],
+  );
   const tariff = await flow.call(s.orgToken, "POST", "/v1/org/tariffs", TARIFF);
   expect(tariff.statusCode, tariff.body).toBe(201);
   return s;

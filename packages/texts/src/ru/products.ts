@@ -74,6 +74,8 @@ export const products = {
     /** Флажок у строки: «Выбрать «…»». */
     select: (title: string) => `Выбрать «${title}»`,
     hiddenBadge: "Скрыт",
+    /** Площадка не показала товар покупателям (D-129). */
+    rejectedBadge: "Отклонён площадкой",
     archivedBadge: domain.product.archived,
   },
   /** Вид списка: карточки, как на витрине, или строки. Выбор запоминается. */
@@ -214,6 +216,11 @@ export const products = {
   editor: {
     noAccess: "Добавлять и менять товары могут владелец магазина и продавец.",
     whoEdits: "Менять товары могут владелец магазина и продавец.",
+    /** Проверка витрины (D-129). */
+    moderationPending:
+      "На проверке площадки: у нового магазина покупатели увидят товар после проверки.",
+    moderationRejected: (reason: string | null) =>
+      `Площадка не показала товар покупателям${reason ? `: «${reason}»` : ""}. Исправьте и сохраните — товар снова уйдёт на проверку.`,
     stock: common.fields.stock,
     archived: domain.product.archived,
     hidden: "Скрыт из продажи",

@@ -43,7 +43,10 @@ async function signed(
   draft: { name: string; unitPriceKop: number; termMonths: number; downKop: number },
 ) {
   const owner = await ownerWithStore(app, codes, storeName);
-  await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [owner.orgId]);
+  await t.adminPool.query(
+    `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+    [owner.orgId],
+  );
   const tr = await flow.call(owner.orgToken, "POST", "/v1/org/tariffs", { ...TARIFF, ...tariff });
   expect(tr.statusCode, tr.body).toBe(201);
   const phone = randomPhone().replace("+7928", "+7938");

@@ -36,7 +36,10 @@ const call = (token: string, method: Method, url: string, payload?: object) =>
 
 async function shop() {
   const owner = await ownerWithStore(app, codes);
-  await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [owner.orgId]);
+  await t.adminPool.query(
+    `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+    [owner.orgId],
+  );
   return owner;
 }
 

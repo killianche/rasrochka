@@ -409,6 +409,17 @@ function ProductEditor({
         </div>
         {product && !readOnly ? <ArchiveButton product={product} onChange={setProduct} /> : null}
       </div>
+      {product && !product.archived && product.moderation.status !== "listed" ? (
+        product.moderation.status === "rejected" ? (
+          <FormAlert live={false}>
+            {t.products.editor.moderationRejected(product.moderation.reason)}
+          </FormAlert>
+        ) : (
+          <FormAlert tone="info" live={false}>
+            {t.products.editor.moderationPending}
+          </FormAlert>
+        )
+      ) : null}
       {readOnly ? (
         <FormAlert tone="info">{t.products.editor.whoEdits}</FormAlert>
       ) : restored ? (

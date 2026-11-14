@@ -189,7 +189,7 @@ describe("POST /v1/orgs", () => {
 
     // Проверенный магазин в лимит не входит.
     await t.adminPool.query(
-      `update orgs set status = 'active'
+      `update orgs set status = 'active', showcase_trusted = true
         where id = (select org_id from org_members where user_id = $1 limit 1)`,
       [owner.userId],
     );
@@ -343,7 +343,7 @@ describe("проверку магазина делает только админ
     const { owner, orgId } = await pendingOrgOf();
     const asOwner = { userId: owner.userId, orgId, surface: "business" as const };
     for (const change of [
-      sql`update orgs set status = 'active' where id = ${orgId}`,
+      sql`update orgs set status = 'active', showcase_trusted = true where id = ${orgId}`,
       sql`update orgs set verified_at = now() where id = ${orgId}`,
       sql`update orgs set verified_by = ${owner.userId} where id = ${orgId}`,
       sql`update orgs set is_listed = true where id = ${orgId}`,
@@ -369,7 +369,9 @@ describe("проверку магазина делает только админ
       t.appDb,
       { userId: owner.userId, orgId: null, surface: "admin" },
       (tx) =>
-        tx.execute(sql`update orgs set status = 'active', verified_at = now() where id = ${orgId}`),
+        tx.execute(
+          sql`update orgs set status = 'active', showcase_trusted = true, verified_at = now() where id = ${orgId}`,
+        ),
     );
     expect(direct.rowCount).toBe(0);
     // Модератор — другой человек (по своему магазину решать нельзя) с пройденным вторым шагом.

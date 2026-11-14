@@ -359,7 +359,10 @@ describe("доступ", () => {
     await recompute(personId);
     const buyer = await flow.buyerLogin(personId, phone);
     const other = await ownerWithStore(app, codes, "Мебель Магас");
-    await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [other.orgId]);
+    await t.adminPool.query(
+      `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+      [other.orgId],
+    );
     // Как «Добавить человека» по паспорту: паспорт введён, вопрос ушёл (D-119).
     await t.adminPool.query(
       `insert into org_clients (org_id, person_id, phone, created_by) values ($1, $2, $3, $4)`,

@@ -43,7 +43,7 @@ beforeAll(async () => {
   flow = contractFlow(app, codes, t);
   store = await ownerWithStore(app, codes, "Электроника <Назрань>");
   await t.adminPool.query(
-    `update orgs set status = 'active', phone = '+79280009999', address = 'Назрань, ул. Тестовая, 1'
+    `update orgs set status = 'active', showcase_trusted = true, phone = '+79280009999', address = 'Назрань, ул. Тестовая, 1'
       where id = $1`,
     [store.orgId],
   );
@@ -193,7 +193,10 @@ describe("/s/:магазин", () => {
       expect((await page(`/s/${shareCode(store.orgId)}`)).statusCode, status).toBe(404);
       expect((await page(`/p/${shareCode(tv)}`)).statusCode, status).toBe(404);
     }
-    await t.adminPool.query("update orgs set status = 'active' where id = $1", [store.orgId]);
+    await t.adminPool.query(
+      "update orgs set status = 'active', showcase_trusted = true where id = $1",
+      [store.orgId],
+    );
   });
 });
 

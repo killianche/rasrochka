@@ -44,6 +44,7 @@ import { default as Printer } from "lucide-react-native/icons/printer";
 import { default as ScrollText } from "lucide-react-native/icons/scroll-text";
 import { default as Search } from "lucide-react-native/icons/search";
 import { default as Share2 } from "lucide-react-native/icons/share-2";
+import { default as ShieldCheck } from "lucide-react-native/icons/shield-check";
 import { default as ShoppingBag } from "lucide-react-native/icons/shopping-bag";
 import { default as Store } from "lucide-react-native/icons/store";
 import { default as Tags } from "lucide-react-native/icons/tags";
@@ -131,6 +132,7 @@ export { default as ScrollText } from "lucide-react-native/icons/scroll-text";
 export { default as Search } from "lucide-react-native/icons/search";
 export { default as Send } from "lucide-react-native/icons/send";
 export { default as Share2 } from "lucide-react-native/icons/share-2";
+export { default as ShieldCheck } from "lucide-react-native/icons/shield-check";
 export { default as ShoppingBag } from "lucide-react-native/icons/shopping-bag";
 export { default as SlidersHorizontal } from "lucide-react-native/icons/sliders-horizontal";
 export { default as Smartphone } from "lucide-react-native/icons/smartphone";
@@ -197,6 +199,7 @@ export const ICON_BY_NAME: Record<IconName, LucideIcon> = {
   plus: Plus,
   printer: Printer,
   "scroll-text": ScrollText,
+  "shield-check": ShieldCheck,
   search: Search,
   "share-2": Share2,
   store: Store,

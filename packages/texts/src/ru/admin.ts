@@ -190,4 +190,33 @@ export const admin = {
       string
     >,
   },
+  /** Проверка витрины (E3.3, D-129): товары и логотипы магазинов. */
+  moderation: {
+    logos: "Логотипы",
+    products: "Товары",
+    /** «12 на проверке» */
+    productsTotal: (n: number) => `${count(n, "товар", "товара", "товаров")} на проверке`,
+    shownBadge: "Уже виден покупателям",
+    hiddenBadge: "Скрыт до проверки",
+    trustedStore: "Проверенный магазин",
+    previousReason: (reason: string) => `Прошлый отказ: «${reason}»`,
+    currentLogo: "Сейчас",
+    newLogo: "Новый",
+    noLogo: "Не было",
+    approve: "Показать",
+    approveLogo: "Принять логотип",
+    reject: "Отклонить",
+    rejectProduct: {
+      title: "Отклонить товар",
+      hint: "Магазин увидит причину. Например: «на фото человек» или «запрещённый товар»",
+    },
+    rejectLogo: {
+      title: "Отклонить логотип",
+      hint: "Владелец увидит причину. Например: «на логотипе фото человека»",
+    },
+    readOnly: "Решать могут superadmin и moderator",
+    emptyTitle: "Проверять нечего",
+    emptyText: "Здесь появятся новые и изменённые товары и логотипы магазинов.",
+    photosLabel: (title: string) => `Фото товара «${title}»`,
+  },
 } as const;

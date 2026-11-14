@@ -22,6 +22,7 @@ const tariff = {
   sort: 1,
   productCount: 0,
   updatedAt: "2026-11-03T10:00:00.000Z",
+  moderation: { status: "listed" as const, reason: null },
 };
 const product = (over: Record<string, unknown> = {}) => ({
   id: "0190a000-0000-7000-8000-0000000000e1",
@@ -42,6 +43,7 @@ const product = (over: Record<string, unknown> = {}) => ({
   categoryName: "Смартфоны",
   categoryLocked: false,
   updatedAt: "2026-11-03T10:00:00.000Z",
+  moderation: { status: "listed" as const, reason: null },
   ...over,
 });
 const page = (items: unknown[]) => sdkOk({ items, nextCursor: null });

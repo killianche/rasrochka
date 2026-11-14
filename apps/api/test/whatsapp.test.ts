@@ -38,7 +38,10 @@ let passportSeq = 700_000;
 
 async function activeStore() {
   const owner = await ownerWithStore(app, codes);
-  await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [owner.orgId]);
+  await t.adminPool.query(
+    `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+    [owner.orgId],
+  );
   return owner;
 }
 

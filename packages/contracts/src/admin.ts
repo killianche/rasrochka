@@ -238,3 +238,62 @@ export const adminPersonSchema = adminPersonRowSchema
     ),
   });
 export type AdminPerson = z.infer<typeof adminPersonSchema>;
+
+// ------------------------------------------------------------------ проверка витрины (E3.3, D-129)
+
+/** Товар в очереди проверки: всё, что увидит покупатель, и магазин. */
+export const adminModerationProductSchema = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  description: z.string().nullable(),
+  priceKop: z.int(),
+  attributes: z.array(z.object({ name: z.string(), value: z.string() })),
+  category: z.string().nullable(),
+  photos: z.array(z.object({ url: z.string(), thumbUrl: z.string() })),
+  /** Уже виден покупателям (проверенный магазин) — проверка выборочная. */
+  shown: z.boolean(),
+  /** Причина прошлого отказа — товар исправили и прислали снова. */
+  previousReason: z.string().nullable(),
+  updatedAt: z.iso.datetime(),
+  store: z.object({ id: z.uuid(), name: z.string(), trusted: z.boolean() }),
+});
+
+export const adminModerationQueueSchema = z.object({
+  /** Всего товаров на проверке; в списке — первые MODERATION.queueLimit. */
+  productsTotal: z.int(),
+  products: z.array(adminModerationProductSchema),
+  logos: z.array(
+    z.object({
+      orgId: z.uuid(),
+      name: z.string(),
+      url: z.string(),
+      /** Логотип, который покупатели видят сейчас. */
+      currentUrl: z.string().nullable(),
+    }),
+  ),
+});
+
+export const adminModerationBodySchema = z
+  .object({
+    decision: z
+      .enum(["approve", "reject"])
+      .meta({ description: "approve — показать покупателям; reject — отклонить с причиной" }),
+    reason: z
+      .string()
+      .trim()
+      .max(REVIEW.reasonMax)
+      .refine((value) => !HIDDEN_CHARS.test(value), { message: t.common.validation.hiddenChars })
+      .optional()
+      .meta({ description: "Причина отказа — её увидит магазин" }),
+  })
+  .refine((b) => b.decision !== "reject" || (b.reason ?? "") !== "", {
+    message: t.common.validation.reasonRequired,
+    path: ["reason"],
+  });
+
+export const adminModerationResultSchema = z.object({
+  status: z.enum(["listed", "rejected", "approved"]),
+});
+
+export type AdminModerationQueue = z.infer<typeof adminModerationQueueSchema>;
+export type AdminModerationProduct = z.infer<typeof adminModerationProductSchema>;

@@ -19,13 +19,16 @@ import { Tag } from "./tag";
 
 /** Что нужно, чтобы показать товар: и полный ProductDto, и его часть. */
 export type ProductLook = Pick<ProductDto, "title" | "photos"> &
-  Partial<Pick<ProductDto, "status" | "archived" | "stockStatus" | "sku">>;
+  Partial<Pick<ProductDto, "status" | "archived" | "stockStatus" | "sku" | "moderation">>;
 
 /** Метки товара словами — одни и те же в карточке и в строке. */
 export function productTags(product: ProductLook, { noPhoto = false } = {}): string[] {
   const tags: string[] = [];
   if (product.archived) tags.push(t.products.list.archivedBadge);
   else if (product.status === "hidden") tags.push(t.products.list.hiddenBadge);
+  if (!product.archived && product.moderation?.status === "rejected") {
+    tags.push(t.products.list.rejectedBadge);
+  }
   if (product.stockStatus === "on_order") tags.push(t.products.stock.onOrder);
   if (product.stockStatus === "out") tags.push(t.products.stock.out);
   if (noPhoto && product.photos.length === 0) tags.push(t.products.card.noPhoto);

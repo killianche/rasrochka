@@ -74,7 +74,10 @@ export function contractFlow(app: App, codes: CapturedCodes, t: TestDatabase) {
    */
   async function awaitingContract() {
     const owner = await ownerWithStore(app, codes);
-    await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [owner.orgId]);
+    await t.adminPool.query(
+      `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+      [owner.orgId],
+    );
     const tariff = await call(owner.orgToken, "POST", "/v1/org/tariffs", TARIFF);
     expect(tariff.statusCode, tariff.body).toBe(201);
     const phone = randomPhone().replace("+7928", "+7938");
@@ -108,7 +111,10 @@ export function contractFlow(app: App, codes: CapturedCodes, t: TestDatabase) {
   /** Работающий магазин, условия и действующий договор (подпись звонком, взнос наличными). */
   async function activeContract(order: "fifo" | "from_end" = "fifo") {
     const owner = await ownerWithStore(app, codes);
-    await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [owner.orgId]);
+    await t.adminPool.query(
+      `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+      [owner.orgId],
+    );
     const tariff = await call(owner.orgToken, "POST", "/v1/org/tariffs", {
       ...TARIFF,
       allocationOrder: order,

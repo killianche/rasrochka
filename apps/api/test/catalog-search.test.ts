@@ -75,7 +75,7 @@ beforeAll(async () => {
   );
   for (const r of rows) city[r.name] = r.id;
   await t.adminPool.query(
-    `update orgs set status = 'active', city_id = case id when $1::uuid then $3::smallint else $4::smallint end
+    `update orgs set status = 'active', showcase_trusted = true, city_id = case id when $1::uuid then $3::smallint else $4::smallint end
       where id in ($1, $2)`,
     [nazran.orgId, magas.orgId, city["Назрань"], city["Магас"]],
   );

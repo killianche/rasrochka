@@ -119,7 +119,7 @@ export const WEB_SCREENS = defineScreens({
     path: "/admin",
     title: "sections.admin-overview.title",
     menu: { area: "admin", order: 1 },
-    links: ["admin-orgs", "admin-audit", "admin-org"],
+    links: ["admin-orgs", "admin-moderation", "admin-audit", "admin-org"],
   },
   "admin-orgs": {
     path: "/admin/orgs",
@@ -127,22 +127,28 @@ export const WEB_SCREENS = defineScreens({
     menu: { area: "admin", order: 2 },
     links: ["admin-org"],
   },
+  "admin-moderation": {
+    path: "/admin/moderation",
+    title: "sections.admin-moderation.title",
+    menu: { area: "admin", order: 3 },
+    links: ["admin-org"],
+  },
   "admin-people": {
     path: "/admin/people",
     title: "sections.admin-people.title",
-    menu: { area: "admin", order: 3 },
+    menu: { area: "admin", order: 4 },
     links: ["admin-person", "admin-org"],
   },
   "admin-notifications": {
     path: "/admin/notifications",
     title: "sections.admin-notifications.title",
-    menu: { area: "admin", order: 4 },
+    menu: { area: "admin", order: 5 },
     links: [],
   },
   "admin-audit": {
     path: "/admin/audit",
     title: "sections.admin-audit.title",
-    menu: { area: "admin", order: 5 },
+    menu: { area: "admin", order: 6 },
     links: ["admin-org"],
   },
   "today-forecast": {

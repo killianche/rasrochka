@@ -46,6 +46,10 @@ import { TodayPage } from "@/features/today/today-page";
 const AdminAuditPage = lazyPage(() => import("@/features/admin/audit-page"), "AdminAuditPage");
 const AdminOrgPage = lazyPage(() => import("@/features/admin/org-page"), "AdminOrgPage");
 const AdminOrgsPage = lazyPage(() => import("@/features/admin/orgs-page"), "AdminOrgsPage");
+const AdminModerationPage = lazyPage(
+  () => import("@/features/admin/moderation-page"),
+  "AdminModerationPage",
+);
 const AdminPeoplePage = lazyPage(() => import("@/features/admin/people-page"), "AdminPeoplePage");
 const AdminPersonPage = lazyPage(() => import("@/features/admin/people-page"), "AdminPersonPage");
 const AdminOverviewPage = lazyPage(
@@ -197,6 +201,11 @@ const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
   "admin-orgs": () => (
     <AdminGate>
       <AdminOrgsPage />
+    </AdminGate>
+  ),
+  "admin-moderation": () => (
+    <AdminGate>
+      <AdminModerationPage />
     </AdminGate>
   ),
   "admin-audit": () => (

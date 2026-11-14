@@ -82,7 +82,10 @@ describe("долг клиента в этом магазине", () => {
   it("другой магазин долга этого клиента не видит, хотя человек и у него в клиентах", async () => {
     const { personId } = await flow.activeContract();
     const other = await ownerWithStore(app, codes);
-    await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [other.orgId]);
+    await t.adminPool.query(
+      `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+      [other.orgId],
+    );
     // Тот же человек — клиент и второго магазина (как после «найти по номеру»).
     await t.adminPool.query(
       `insert into org_clients (org_id, person_id, tags) values ($1, $2, '{}')`,

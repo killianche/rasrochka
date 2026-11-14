@@ -197,6 +197,12 @@ export const orgs = pgTable("orgs", {
   lon: doublePrecision("lon"),
   hours: jsonb("hours").$type<Json>(),
   isListed: boolean("is_listed").notNull().default(false),
+  /** Проверенный магазин (D-129): новые товары видны до проверки площадки. */
+  showcaseTrusted: boolean("showcase_trusted").notNull().default(false),
+  /** Логотип на проверке площадки (D-129); показан — logoFileId. */
+  logoPendingFileId: uuid("logo_pending_file_id"),
+  /** Причина отказа в логотипе — её видит владелец. */
+  logoNote: text("logo_note"),
   status: text("status", { enum: ["pending", "active", "suspended", "blocked", "rejected"] })
     .notNull()
     .default("pending"),
@@ -353,7 +359,7 @@ export const products = pgTable("products", {
   archivedAt: tstz("archived_at"),
   listing: text("listing", { enum: ["off", "pending", "listed", "rejected"] })
     .notNull()
-    .default("off"),
+    .default("pending"),
   listingNote: text("listing_note"),
   createdBy: uuid("created_by"),
   source: text("source", { enum: ["manual", "contract", "import", "feed"] })

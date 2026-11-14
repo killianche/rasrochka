@@ -196,6 +196,8 @@ export const PLATFORM_ACTIONS = {
   "admin.view": PLATFORM_ROLES,
   /** Подтвердить, отклонить, заблокировать, вернуть магазин. */
   "orgs.review": ["superadmin", "moderator"],
+  /** Проверка витрины: товары и логотипы магазинов (E3.3, D-129). */
+  "showcase.moderate": ["superadmin", "moderator"],
 } as const satisfies Record<string, readonly PlatformRole[]>;
 
 export type PlatformAction = keyof typeof PLATFORM_ACTIONS;

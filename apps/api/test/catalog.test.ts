@@ -62,7 +62,7 @@ async function product(store: Store, body: Record<string, unknown>, withPhoto = 
 async function activeStore(name: string): Promise<Store> {
   const s = await ownerWithStore(app, codes, name);
   await t.adminPool.query(
-    `update orgs set status = 'active', address = 'Назрань, ул. Придуманная, 1',
+    `update orgs set status = 'active', showcase_trusted = true, address = 'Назрань, ул. Придуманная, 1',
             phone = '+79000001001', hours = '"Пн–Сб 9:00–19:00"' where id = $1`,
     [s.orgId],
   );
@@ -306,7 +306,10 @@ describe("товар витрины", () => {
       expect((await get(`/v1/buyer/catalog/${ids.onOrder}`)).statusCode).toBe(404);
       expect((await all()).map((i) => i.id)).not.toContain(ids.onOrder);
     } finally {
-      await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [furniture.orgId]);
+      await t.adminPool.query(
+        `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+        [furniture.orgId],
+      );
     }
   });
 

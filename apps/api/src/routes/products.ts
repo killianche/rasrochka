@@ -151,6 +151,10 @@ function toDto(
       })),
     tariffIds,
     updatedAt: row.updatedAt.toISOString(),
+    moderation: {
+      status: row.listing === "off" ? "pending" : row.listing,
+      reason: row.listing === "rejected" ? row.listingNote : null,
+    },
   };
 }
 

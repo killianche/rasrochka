@@ -503,6 +503,82 @@ export const zAdminAuditResponse = z.object({
     nextBefore: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)))
 });
 
+/**
+ * Default Response
+ */
+export const zAdminModerationQueueResponse = z.object({
+    productsTotal: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+    products: z.array(z.object({
+        id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        title: z.string(),
+        description: z.nullable(z.string()),
+        priceKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+        attributes: z.array(z.object({
+            name: z.string(),
+            value: z.string()
+        })),
+        category: z.nullable(z.string()),
+        photos: z.array(z.object({
+            url: z.string(),
+            thumbUrl: z.string()
+        })),
+        shown: z.boolean(),
+        previousReason: z.nullable(z.string()),
+        updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+        store: z.object({
+            id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+            name: z.string(),
+            trusted: z.boolean()
+        })
+    })),
+    logos: z.array(z.object({
+        orgId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        name: z.string(),
+        url: z.string(),
+        currentUrl: z.nullable(z.string())
+    }))
+});
+
+export const zAdminModerateProductBody = z.object({
+    decision: z.enum(['approve', 'reject']),
+    reason: z.optional(z.string().check(z.maxLength(500)))
+});
+
+export const zAdminModerateProductPath = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zAdminModerateProductResponse = z.object({
+    status: z.enum([
+        'listed',
+        'rejected',
+        'approved'
+    ])
+});
+
+export const zAdminModerateLogoBody = z.object({
+    decision: z.enum(['approve', 'reject']),
+    reason: z.optional(z.string().check(z.maxLength(500)))
+});
+
+export const zAdminModerateLogoPath = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zAdminModerateLogoResponse = z.object({
+    status: z.enum([
+        'listed',
+        'rejected',
+        'approved'
+    ])
+});
+
 export const zDeleteMyAccountBody = z.object({
     otpId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
     code: z.optional(z.string().check(z.regex(/^\d{4,6}$/)))
@@ -1737,14 +1813,18 @@ export const zSetOrgCityResponse = z.object({
  * Default Response
  */
 export const zGetOrgShowcaseResponse = z.object({
-    logoUrl: z.nullable(z.string())
+    logoUrl: z.nullable(z.string()),
+    pendingLogoUrl: z.nullable(z.string()),
+    logoReason: z.nullable(z.string())
 });
 
 /**
  * Default Response
  */
 export const zDeleteOrgLogoResponse = z.object({
-    logoUrl: z.nullable(z.string())
+    logoUrl: z.nullable(z.string()),
+    pendingLogoUrl: z.nullable(z.string()),
+    logoReason: z.nullable(z.string())
 });
 
 export const zSetOrgLogoBody = z.object({
@@ -1755,7 +1835,9 @@ export const zSetOrgLogoBody = z.object({
  * Default Response
  */
 export const zSetOrgLogoResponse = z.object({
-    logoUrl: z.nullable(z.string())
+    logoUrl: z.nullable(z.string()),
+    pendingLogoUrl: z.nullable(z.string()),
+    logoReason: z.nullable(z.string())
 });
 
 export const zLookupPersonBody = z.object({
@@ -7145,7 +7227,15 @@ export const zListProductsResponse = z.object({
             sort: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
         })),
         tariffIds: z.array(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
-        updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))
+        updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+        moderation: z.object({
+            status: z.enum([
+                'pending',
+                'listed',
+                'rejected'
+            ]),
+            reason: z.nullable(z.string())
+        })
     })),
     nextCursor: z.nullable(z.string())
 });
@@ -7203,7 +7293,15 @@ export const zCreateProductResponse = z.object({
         sort: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     })),
     tariffIds: z.array(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
-    updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))
+    updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+    moderation: z.object({
+        status: z.enum([
+            'pending',
+            'listed',
+            'rejected'
+        ]),
+        reason: z.nullable(z.string())
+    })
 });
 
 /**
@@ -7256,7 +7354,15 @@ export const zGetProductResponse = z.object({
         sort: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     })),
     tariffIds: z.array(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
-    updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))
+    updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+    moderation: z.object({
+        status: z.enum([
+            'pending',
+            'listed',
+            'rejected'
+        ]),
+        reason: z.nullable(z.string())
+    })
 });
 
 export const zUpdateProductBody = z.object({
@@ -7316,7 +7422,15 @@ export const zUpdateProductResponse = z.object({
         sort: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     })),
     tariffIds: z.array(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
-    updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))
+    updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+    moderation: z.object({
+        status: z.enum([
+            'pending',
+            'listed',
+            'rejected'
+        ]),
+        reason: z.nullable(z.string())
+    })
 });
 
 export const zArchiveProductPath = z.object({
@@ -7356,7 +7470,15 @@ export const zArchiveProductResponse = z.object({
         sort: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     })),
     tariffIds: z.array(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
-    updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))
+    updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+    moderation: z.object({
+        status: z.enum([
+            'pending',
+            'listed',
+            'rejected'
+        ]),
+        reason: z.nullable(z.string())
+    })
 });
 
 export const zRestoreProductPath = z.object({
@@ -7396,7 +7518,15 @@ export const zRestoreProductResponse = z.object({
         sort: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     })),
     tariffIds: z.array(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
-    updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))
+    updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+    moderation: z.object({
+        status: z.enum([
+            'pending',
+            'listed',
+            'rejected'
+        ]),
+        reason: z.nullable(z.string())
+    })
 });
 
 export const zBulkProductsBody = z.object({
@@ -7491,7 +7621,15 @@ export const zAddProductPhotoResponse = z.object({
         sort: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     })),
     tariffIds: z.array(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
-    updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))
+    updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+    moderation: z.object({
+        status: z.enum([
+            'pending',
+            'listed',
+            'rejected'
+        ]),
+        reason: z.nullable(z.string())
+    })
 });
 
 export const zDeleteProductPhotoPath = z.object({
@@ -7532,7 +7670,15 @@ export const zDeleteProductPhotoResponse = z.object({
         sort: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     })),
     tariffIds: z.array(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
-    updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))
+    updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+    moderation: z.object({
+        status: z.enum([
+            'pending',
+            'listed',
+            'rejected'
+        ]),
+        reason: z.nullable(z.string())
+    })
 });
 
 export const zOrderProductPhotosBody = z.object({
@@ -7576,7 +7722,15 @@ export const zOrderProductPhotosResponse = z.object({
         sort: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     })),
     tariffIds: z.array(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
-    updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))
+    updatedAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+    moderation: z.object({
+        status: z.enum([
+            'pending',
+            'listed',
+            'rejected'
+        ]),
+        reason: z.nullable(z.string())
+    })
 });
 
 export const zGetFilePath = z.object({

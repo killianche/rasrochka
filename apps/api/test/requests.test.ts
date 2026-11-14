@@ -47,7 +47,10 @@ async function product(store: typeof storeA, title: string, extra: object = {}) 
 
 async function activeStore(name: string) {
   const s = await ownerWithStore(app, codes, name);
-  await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [s.orgId]);
+  await t.adminPool.query(
+    `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+    [s.orgId],
+  );
   const tariff = await flow.call(s.orgToken, "POST", "/v1/org/tariffs", TARIFF);
   expect(tariff.statusCode, tariff.body).toBe(201);
   return s;
@@ -412,7 +415,10 @@ describe("магазин: входящие и статус заявки", () => 
         (e: unknown) => sqlState(e) === code,
       );
     }
-    await t.adminPool.query("update orgs set status = 'active' where id = $1", [storeA.orgId]);
+    await t.adminPool.query(
+      "update orgs set status = 'active', showcase_trusted = true where id = $1",
+      [storeA.orgId],
+    );
   });
 });
 
@@ -440,9 +446,10 @@ describe("функция базы в обход API", () => {
       await expect(call(buyer.userId, id), title).rejects.toSatisfy(
         (e: unknown) => sqlState(e) === "RS404",
       );
-      await t.adminPool.query("update orgs set status = 'active', kind = 'store' where id = $1", [
-        shop.orgId,
-      ]);
+      await t.adminPool.query(
+        "update orgs set status = 'active', showcase_trusted = true, kind = 'store' where id = $1",
+        [shop.orgId],
+      );
     }
     // Срок не из сроков магазина — отказ базы, не только API.
     const ok = await product(shop, "Телефон 6");

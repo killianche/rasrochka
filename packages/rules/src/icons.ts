@@ -22,6 +22,7 @@ export const SECTION_ICON = {
   reports: "chart-column",
   "admin-overview": "layout-dashboard",
   "admin-orgs": "store",
+  "admin-moderation": "shield-check",
   "admin-people": "user-search",
   "admin-notifications": "bell",
   "admin-audit": "scroll-text",

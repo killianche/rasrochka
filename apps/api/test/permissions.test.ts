@@ -41,7 +41,10 @@ beforeAll(async () => {
   t = await createTestDatabase();
   ({ app, codes } = await startApp(t));
   const owner = await ownerWithStore(app, codes);
-  await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [owner.orgId]);
+  await t.adminPool.query(
+    `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+    [owner.orgId],
+  );
   tokens.owner = owner.orgToken;
   for (const role of ORG_ROLES.filter((r) => r !== "owner")) {
     const s = await login(app, codes);

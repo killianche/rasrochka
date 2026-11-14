@@ -258,7 +258,7 @@ footer{color:#5B6470;font-size:13px;margin:32px 0}
 <h3>Меню кабинета</h3>
 <ol class="menu"><li><a href="#web-today">Сегодня</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-calculator">Калькулятор</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-contracts">Рассрочки</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-clients">Клиенты</a> <span class="none">вкладка внутри «Рассрочки»</span><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-cash">Касса</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-requests">Заявки</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-products">Товары</a><br><span class="who">Кому: владельцу, продавцу, кассиру и наблюдателю</span></li><li><a href="#web-tariffs">Варианты рассрочки</a><br><span class="who">Кому: владельцу</span></li><li><a href="#web-staff">Сотрудники</a><br><span class="who">Кому: владельцу</span></li><li><a href="#web-reports">Отчёты</a><br><span class="who">Кому: владельцу, продавцу и наблюдателю</span></li></ol>
 <h3>Меню админки</h3>
-<ol class="menu"><li><a href="#web-admin-overview">Обзор</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-orgs">Магазины</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-people">Люди</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-notifications">Журнал уведомлений</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-audit">Аудит</a><br><span class="who">Кому: админам платформы</span></li></ol>
+<ol class="menu"><li><a href="#web-admin-overview">Обзор</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-orgs">Магазины</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-moderation">Проверка витрины</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-people">Люди</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-notifications">Журнал уведомлений</a><br><span class="who">Кому: админам платформы</span></li><li><a href="#web-admin-audit">Аудит</a><br><span class="who">Кому: админам платформы</span></li></ol>
 <h3>Окна</h3>
 <p class="note">Переходы веба сверены с кодом, как у приложений. Боковое меню и окно «Нет доступа» (с регистрацией магазина) есть на каждом окне кабинета и в переходах не повторяются.</p>
 <section class="card" id="web-today">
@@ -418,7 +418,7 @@ footer{color:#5B6470;font-size:13px;margin:32px 0}
 <section class="card" id="web-admin-overview">
 <h4>Обзор </h4>
 <p class="path">/admin</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-admin-orgs">Магазины</a><a class="chip" href="#web-admin-audit">Аудит</a><a class="chip" href="#web-admin-org">Магазин (админка)</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-admin-orgs">Магазины</a><a class="chip" href="#web-admin-moderation">Проверка витрины</a><a class="chip" href="#web-admin-audit">Аудит</a><a class="chip" href="#web-admin-org">Магазин (админка)</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-home">Начало (переход в первый доступный раздел)</a></p>
 
 </section>
@@ -432,9 +432,16 @@ footer{color:#5B6470;font-size:13px;margin:32px 0}
 <h4>Магазин (админка) </h4>
 <p class="path">/admin/orgs/$orgId</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-admin-orgs">Магазины</a><a class="chip" href="#web-admin-audit">Аудит</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-admin-overview">Обзор</a><a class="chip" href="#web-admin-orgs">Магазины</a><a class="chip" href="#web-admin-people">Люди</a><a class="chip" href="#web-admin-audit">Аудит</a><a class="chip" href="#web-admin-person">Человек (админка)</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-admin-overview">Обзор</a><a class="chip" href="#web-admin-orgs">Магазины</a><a class="chip" href="#web-admin-moderation">Проверка витрины</a><a class="chip" href="#web-admin-people">Люди</a><a class="chip" href="#web-admin-audit">Аудит</a><a class="chip" href="#web-admin-person">Человек (админка)</a></p>
 
 </section></div>
+<section class="card" id="web-admin-moderation">
+<h4>Проверка витрины </h4>
+<p class="path">/admin/moderation</p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-admin-org">Магазин (админка)</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-admin-overview">Обзор</a></p>
+
+</section>
 <section class="card" id="web-admin-people">
 <h4>Люди </h4>
 <p class="path">/admin/people</p>

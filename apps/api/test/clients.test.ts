@@ -405,7 +405,10 @@ describe("права и изоляция", () => {
     const id = made.json().client.id;
     const denied = await call(pending.orgToken, "POST", `/v1/org/clients/${id}/passport`);
     expect(denied.statusCode).toBe(403);
-    await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [pending.orgId]);
+    await t.adminPool.query(
+      `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+      [pending.orgId],
+    );
     await t.adminPool.query(
       `insert into audit_log (actor_user_id, actor_org_id, action, entity)
        select $1, $2, 'client.passport_view', 'person' from generate_series(1, 50)`,

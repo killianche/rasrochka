@@ -321,14 +321,14 @@ function OrgCard({ org }: { org: AdminOrg }) {
 const REASON_MAX = REVIEW.reasonMax;
 
 /** Причина отказа или блокировки — системное модальное окно; Esc закрывает. */
-function ReasonDialog({
+export function ReasonDialog({
   spec,
   pending,
   error,
   onCancel,
   onSubmit,
 }: {
-  spec: ActionSpec;
+  spec: Pick<ActionSpec, "label" | "variant" | "reason">;
   pending: boolean;
   error: string | null;
   onCancel: () => void;

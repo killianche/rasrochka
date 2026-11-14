@@ -68,7 +68,10 @@ beforeAll(async () => {
   ({ app, codes } = await startApp(t, { env: KEYS }));
   flow = contractFlow(app, codes, t);
   store = await ownerWithStore(app, codes, "Холод и тепло");
-  await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [store.orgId]);
+  await t.adminPool.query(
+    `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+    [store.orgId],
+  );
   const tariff = await flow.call(store.orgToken, "POST", "/v1/org/tariffs", TARIFF);
   expect(tariff.statusCode, tariff.body).toBe(201);
   buyer = (await login(app, codes, "client")).accessToken;

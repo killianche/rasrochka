@@ -187,9 +187,10 @@ flowchart LR
 
 1. Обзор — кому: админам платформы
 2. Магазины — кому: админам платформы
-3. Люди — кому: админам платформы
-4. Журнал уведомлений — кому: админам платформы
-5. Аудит — кому: админам платформы
+3. Проверка витрины — кому: админам платформы
+4. Люди — кому: админам платформы
+5. Журнал уведомлений — кому: админам платформы
+6. Аудит — кому: админам платформы
 
 ### Окна
 
@@ -218,9 +219,10 @@ flowchart LR
   - **Вариант рассрочки** `/tariffs/$tariffId` — куда ведёт: Варианты рассрочки
 - **Сотрудники** `/staff` — куда ведёт: нет переходов
 - **Отчёты** `/reports` — куда ведёт: нет переходов
-- **Обзор** `/admin` — куда ведёт: Магазины, Аудит, Магазин (админка)
+- **Обзор** `/admin` — куда ведёт: Магазины, Проверка витрины, Аудит, Магазин (админка)
 - **Магазины** `/admin/orgs` — куда ведёт: Магазин (админка)
   - **Магазин (админка)** `/admin/orgs/$orgId` — куда ведёт: Магазины, Аудит
+- **Проверка витрины** `/admin/moderation` — куда ведёт: Магазин (админка)
 - **Люди** `/admin/people` — куда ведёт: Человек (админка), Магазин (админка)
   - **Человек (админка)** `/admin/people/$personId` — куда ведёт: Люди, Магазин (админка)
 - **Журнал уведомлений** `/admin/notifications` — куда ведёт: нет переходов
@@ -252,6 +254,7 @@ flowchart LR
   n_reports["Отчёты"]
   n_admin_overview["Обзор"]
   n_admin_orgs["Магазины"]
+  n_admin_moderation["Проверка витрины"]
   n_admin_people["Люди"]
   n_admin_notifications["Журнал уведомлений"]
   n_admin_audit["Аудит"]
@@ -309,9 +312,11 @@ flowchart LR
   n_tariffs --> n_tariff
   n_tariffs --> n_tariff_new
   n_admin_overview --> n_admin_orgs
+  n_admin_overview --> n_admin_moderation
   n_admin_overview --> n_admin_audit
   n_admin_overview --> n_admin_org
   n_admin_orgs --> n_admin_org
+  n_admin_moderation --> n_admin_org
   n_admin_people --> n_admin_person
   n_admin_people --> n_admin_org
   n_admin_audit --> n_admin_org

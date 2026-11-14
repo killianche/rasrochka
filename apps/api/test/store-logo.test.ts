@@ -54,6 +54,21 @@ const call = (token: string, method: "GET" | "PUT" | "DELETE", url: string, payl
   app.inject({ method, url, headers: bearer(token), ...(payload ? { payload } : {}) });
 const putLogo = (token: string, image: string) =>
   call(token, "PUT", "/v1/org/showcase/logo", { image });
+/** Загрузить и сразу «одобрить» (решение площадки проверяет moderation.test.ts). */
+async function putApproved(s: Store, image: string) {
+  const res = await putLogo(s.orgToken, image);
+  expect(res.statusCode, res.body).toBe(200);
+  await t.adminPool.query(
+    `update files set deleted_at = now()
+      where id = (select logo_file_id from orgs where id = $1) and deleted_at is null`,
+    [s.orgId],
+  );
+  await t.adminPool.query(
+    "update orgs set logo_file_id = logo_pending_file_id, logo_pending_file_id = null where id = $1",
+    [s.orgId],
+  );
+  return call(s.orgToken, "GET", "/v1/org/showcase");
+}
 const fileIdOf = (url: string | null) => url?.match(/\/v1\/files\/([0-9a-f-]{36})/)?.[1] ?? null;
 
 async function staff(orgId: string, role: "manager" | "cashier"): Promise<string> {
@@ -71,9 +86,10 @@ beforeAll(async () => {
   flow = contractFlow(app, codes, t);
   store = await ownerWithStore(app, codes, "Электроника Логотип");
   other = await ownerWithStore(app, codes, "Мебель Чужая");
-  await t.adminPool.query(`update orgs set status = 'active' where id = any($1::uuid[])`, [
-    [store.orgId, other.orgId],
-  ]);
+  await t.adminPool.query(
+    `update orgs set status = 'active', showcase_trusted = true where id = any($1::uuid[])`,
+    [[store.orgId, other.orgId]],
+  );
   const tariff = await flow.call(store.orgToken, "POST", "/v1/org/tariffs", TARIFF);
   expect(tariff.statusCode, tariff.body).toBe(201);
   const p = await flow.call(store.orgToken, "POST", "/v1/org/products", {
@@ -109,7 +125,7 @@ describe("логотип: права", () => {
   it("логотипом — только свой файл каталога: чужой в обход API — 42501", async () => {
     const res = await putLogo(other.orgToken, png(256, 256));
     expect(res.statusCode, res.body).toBe(200);
-    const foreign = fileIdOf(res.json().logoUrl);
+    const foreign = fileIdOf(res.json().pendingLogoUrl);
     expect(foreign).not.toBeNull();
     await expectPgError(
       withRlsContext(
@@ -143,7 +159,7 @@ describe("логотип: проверка файла", () => {
       expect(res.json().error.code).toBe(code);
     }
     const showcase = await call(store.orgToken, "GET", "/v1/org/showcase");
-    expect(showcase.json()).toEqual({ logoUrl: null });
+    expect(showcase.json()).toEqual({ logoUrl: null, pendingLogoUrl: null, logoReason: null });
   });
 
   it("квадрат с допуском в 1 точку — принят", async () => {
@@ -154,10 +170,10 @@ describe("логотип: проверка файла", () => {
 
 describe("логотип у покупателя", () => {
   it("витрина, товар, лента, избранное и превью /s/, /p/; замена и «убрать»", async () => {
-    const first = await putLogo(store.orgToken, png(512, 512));
+    const first = await putApproved(store, png(512, 512));
     expect(first.statusCode, first.body).toBe(200);
     const firstId = fileIdOf(first.json().logoUrl);
-    const res = await putLogo(store.orgToken, png(256, 256));
+    const res = await putApproved(store, png(256, 256));
     const logo = fileIdOf(res.json().logoUrl);
     expect(logo).not.toBe(firstId);
     // Старый — удалён: ссылка на него больше не отдаёт байты.
@@ -200,7 +216,7 @@ describe("логотип у покупателя", () => {
     expect(fileIdOf(await og(`/p/${shareCode(productId)}`))).toBe(logo);
 
     const removed = await call(store.orgToken, "DELETE", "/v1/org/showcase/logo");
-    expect(removed.json()).toEqual({ logoUrl: null });
+    expect(removed.json()).toEqual({ logoUrl: null, pendingLogoUrl: null, logoReason: null });
     expect(await seen()).toEqual({ store: null, product: null, feed: [null] });
     expect(await og(`/s/${shareCode(store.orgId)}`)).toBeNull();
   });

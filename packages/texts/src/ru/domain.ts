@@ -86,6 +86,7 @@ const actionPhrase = {
   "requests.handle": "менять статус заявок",
   "admin.view": "смотреть админку",
   "orgs.review": "принимать решения по магазинам",
+  "showcase.moderate": "проверять товары и логотипы витрины",
 } as const satisfies Record<OrgAction | PlatformAction, string>;
 
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -177,6 +178,11 @@ export const domain = {
     "org.reject": "Отклонил заявку",
     "org.block": "Заблокировал магазин",
     "org.restore": "Вернул магазин",
+    "product.approve": "Показал товар на витрине",
+    "product.reject": "Отклонил товар витрины",
+    "org.logo_approve": "Принял логотип магазина",
+    "org.logo_reject": "Отклонил логотип магазина",
+    "org.showcase_trusted": "Магазин проверен: новые товары видны сразу",
     "admin.login": "Вошёл в админку",
     "person.lookup": "Искал человека по телефону",
     "person.lookup_denied": "Поиск человека — лимит исчерпан",

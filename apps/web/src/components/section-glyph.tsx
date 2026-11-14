@@ -173,6 +173,14 @@ const GLYPHS: Record<SectionId, React.ReactNode> = {
       <rect x="10" y="15" width="4" height="6" rx="1" {...accent} />
     </>
   ),
+  // Проверка витрины: щит с галочкой.
+  "admin-moderation": (
+    <>
+      <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" {...tint} />
+      <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" {...line} />
+      <path d="M9 12l2 2 4-4" fill="none" stroke="var(--glyph-accent, currentColor)" />
+    </>
+  ),
   // Люди: человек и лупа.
   "admin-people": (
     <>

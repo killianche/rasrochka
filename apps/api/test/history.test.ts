@@ -58,7 +58,10 @@ const historyUrl = (personId: string, tail = "") => `/v1/org/clients/${personId}
  */
 async function secondStore(personId: string, phone: string, name = "Мебель Магас"): Promise<Store> {
   const store = await ownerWithStore(app, codes, name);
-  await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [store.orgId]);
+  await t.adminPool.query(
+    `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+    [store.orgId],
+  );
   await t.adminPool.query(
     `insert into org_clients (org_id, person_id, phone, created_by) values ($1, $2, $3, $4)`,
     [store.orgId, personId, phone, store.userId],
@@ -237,7 +240,10 @@ describe("история: паспорт ввёл магазин, человек
     ).toBe(403);
     // Магазину, где человек не клиент, — 404, как нет.
     const stranger = await ownerWithStore(app, codes, "Чужой магазин");
-    await t.adminPool.query(`update orgs set status = 'active' where id = $1`, [stranger.orgId]);
+    await t.adminPool.query(
+      `update orgs set status = 'active', showcase_trusted = true where id = $1`,
+      [stranger.orgId],
+    );
     expect((await flow.call(stranger.orgToken, "POST", historyUrl(personId))).statusCode).toBe(404);
   });
 

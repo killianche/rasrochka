@@ -1241,6 +1241,276 @@ export type AdminAuditResponses = {
 
 export type AdminAuditResponse = AdminAuditResponses[keyof AdminAuditResponses];
 
+export type AdminModerationQueueData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/moderation';
+};
+
+export type AdminModerationQueueErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminModerationQueueError = AdminModerationQueueErrors[keyof AdminModerationQueueErrors];
+
+export type AdminModerationQueueResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        productsTotal: number;
+        products: Array<{
+            id: string;
+            title: string;
+            description: string | null;
+            priceKop: number;
+            attributes: Array<{
+                name: string;
+                value: string;
+            }>;
+            category: string | null;
+            photos: Array<{
+                url: string;
+                thumbUrl: string;
+            }>;
+            shown: boolean;
+            previousReason: string | null;
+            updatedAt: string;
+            store: {
+                id: string;
+                name: string;
+                trusted: boolean;
+            };
+        }>;
+        logos: Array<{
+            orgId: string;
+            name: string;
+            url: string;
+            currentUrl: string | null;
+        }>;
+    };
+};
+
+export type AdminModerationQueueResponse = AdminModerationQueueResponses[keyof AdminModerationQueueResponses];
+
+export type AdminModerateProductData = {
+    body: {
+        /**
+         * approve — показать покупателям; reject — отклонить с причиной
+         */
+        decision: 'approve' | 'reject';
+        /**
+         * Причина отказа — её увидит магазин
+         */
+        reason?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/moderation/products/{id}';
+};
+
+export type AdminModerateProductErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminModerateProductError = AdminModerateProductErrors[keyof AdminModerateProductErrors];
+
+export type AdminModerateProductResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        status: 'listed' | 'rejected' | 'approved';
+    };
+};
+
+export type AdminModerateProductResponse = AdminModerateProductResponses[keyof AdminModerateProductResponses];
+
+export type AdminModerateLogoData = {
+    body: {
+        /**
+         * approve — показать покупателям; reject — отклонить с причиной
+         */
+        decision: 'approve' | 'reject';
+        /**
+         * Причина отказа — её увидит магазин
+         */
+        reason?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/moderation/logos/{id}';
+};
+
+export type AdminModerateLogoErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminModerateLogoError = AdminModerateLogoErrors[keyof AdminModerateLogoErrors];
+
+export type AdminModerateLogoResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        status: 'listed' | 'rejected' | 'approved';
+    };
+};
+
+export type AdminModerateLogoResponse = AdminModerateLogoResponses[keyof AdminModerateLogoResponses];
+
 export type DeleteMyAccountData = {
     body: {
         otpId: string;
@@ -5233,6 +5503,8 @@ export type GetOrgShowcaseResponses = {
      */
     200: {
         logoUrl: string | null;
+        pendingLogoUrl: string | null;
+        logoReason: string | null;
     };
 };
 
@@ -5296,6 +5568,8 @@ export type DeleteOrgLogoResponses = {
      */
     200: {
         logoUrl: string | null;
+        pendingLogoUrl: string | null;
+        logoReason: string | null;
     };
 };
 
@@ -5364,6 +5638,8 @@ export type SetOrgLogoResponses = {
      */
     200: {
         logoUrl: string | null;
+        pendingLogoUrl: string | null;
+        logoReason: string | null;
     };
 };
 
@@ -16269,6 +16545,10 @@ export type ListProductsResponses = {
             }>;
             tariffIds: Array<string>;
             updatedAt: string;
+            moderation: {
+                status: 'pending' | 'listed' | 'rejected';
+                reason: string | null;
+            };
         }>;
         nextCursor: string | null;
     };
@@ -16392,6 +16672,10 @@ export type CreateProductResponses = {
         }>;
         tariffIds: Array<string>;
         updatedAt: string;
+        moderation: {
+            status: 'pending' | 'listed' | 'rejected';
+            reason: string | null;
+        };
     };
 };
 
@@ -16551,6 +16835,10 @@ export type GetProductResponses = {
         }>;
         tariffIds: Array<string>;
         updatedAt: string;
+        moderation: {
+            status: 'pending' | 'listed' | 'rejected';
+            reason: string | null;
+        };
     };
 };
 
@@ -16674,6 +16962,10 @@ export type UpdateProductResponses = {
         }>;
         tariffIds: Array<string>;
         updatedAt: string;
+        moderation: {
+            status: 'pending' | 'listed' | 'rejected';
+            reason: string | null;
+        };
     };
 };
 
@@ -16764,6 +17056,10 @@ export type ArchiveProductResponses = {
         }>;
         tariffIds: Array<string>;
         updatedAt: string;
+        moderation: {
+            status: 'pending' | 'listed' | 'rejected';
+            reason: string | null;
+        };
     };
 };
 
@@ -16854,6 +17150,10 @@ export type RestoreProductResponses = {
         }>;
         tariffIds: Array<string>;
         updatedAt: string;
+        moderation: {
+            status: 'pending' | 'listed' | 'rejected';
+            reason: string | null;
+        };
     };
 };
 
@@ -17050,6 +17350,10 @@ export type AddProductPhotoResponses = {
         }>;
         tariffIds: Array<string>;
         updatedAt: string;
+        moderation: {
+            status: 'pending' | 'listed' | 'rejected';
+            reason: string | null;
+        };
     };
 };
 
@@ -17141,6 +17445,10 @@ export type DeleteProductPhotoResponses = {
         }>;
         tariffIds: Array<string>;
         updatedAt: string;
+        moderation: {
+            status: 'pending' | 'listed' | 'rejected';
+            reason: string | null;
+        };
     };
 };
 
@@ -17233,6 +17541,10 @@ export type OrderProductPhotosResponses = {
         }>;
         tariffIds: Array<string>;
         updatedAt: string;
+        moderation: {
+            status: 'pending' | 'listed' | 'rejected';
+            reason: string | null;
+        };
     };
 };
 

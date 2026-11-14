@@ -21,7 +21,7 @@ import {
   REGISTRATION,
   REVIEW,
 } from "./limits";
-import { MARKETPLACE } from "./marketplace";
+import { MARKETPLACE, MODERATION } from "./marketplace";
 import { OFFLINE } from "./offline";
 import { CONTRACT_OPS, OPERATION_ACTION, OPERATION_REASONS } from "./operations";
 import { ORG_STATUS_RULES } from "./org-status";
@@ -82,6 +82,7 @@ export function sqlRules() {
       attrTextMax: MARKETPLACE.attrTextMax,
       searchFuzzyMin: MARKETPLACE.searchFuzzyMin,
     },
+    moderation: MODERATION,
     accountDeletion: ACCOUNT_DELETION,
     clientMark: { letter: CLIENT_LETTER, stop: CLIENT_STOP },
     history: HISTORY,
