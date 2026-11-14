@@ -59,6 +59,7 @@ import { cn } from "@/lib/utils";
 import { useWideScreen } from "@/lib/wide-screen";
 import { useMe } from "./me-context";
 import { OrgSwitcher } from "./org-switcher";
+import { StoreOnlinePaySheet } from "./store-online-pay";
 import { StoreReminderSmsSheet } from "./store-reminder-sms";
 import { StoreShowcaseSheet } from "./store-showcase";
 import { StoreWhatsappSheet } from "./store-whatsapp";
@@ -116,6 +117,9 @@ function UserMenu({ trigger }: { trigger: React.ReactNode }) {
   // SMS-напоминания покупателям (D-134) — владельцу: за SMS платит магазин.
   const canReminderSms = useCan("org.reminderSms");
   const [reminderSms, setReminderSms] = useState(false);
+  // Онлайн-оплата через ЮKassa магазина (D-135) — владельцу.
+  const canOnlinePay = useCan("org.onlinePay");
+  const [onlinePay, setOnlinePay] = useState(false);
   return (
     <>
       <DropdownMenu>
@@ -151,6 +155,12 @@ function UserMenu({ trigger }: { trigger: React.ReactNode }) {
               {t.org.reminderSms.menu}
             </DropdownMenuItem>
           ) : null}
+          {canOnlinePay ? (
+            <DropdownMenuItem onSelect={() => setOnlinePay(true)}>
+              <Icon name={ACTION_ICON.onlinePay} size="md" />
+              {t.onlinePay.settings.menu}
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem onSelect={() => void signOut()}>
             <LogOut className="size-icon-md" aria-hidden="true" />
             {t.common.logout}
@@ -160,6 +170,7 @@ function UserMenu({ trigger }: { trigger: React.ReactNode }) {
       {whatsapp ? <StoreWhatsappSheet onClose={() => setWhatsapp(false)} /> : null}
       {showcase ? <StoreShowcaseSheet onClose={() => setShowcase(false)} /> : null}
       {reminderSms ? <StoreReminderSmsSheet onClose={() => setReminderSms(false)} /> : null}
+      {onlinePay ? <StoreOnlinePaySheet onClose={() => setOnlinePay(false)} /> : null}
     </>
   );
 }

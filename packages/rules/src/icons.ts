@@ -76,6 +76,8 @@ export const ACTION_ICON = {
   share: "share-2",
   /** Витрина магазина для покупателей: логотип (D-128). */
   showcase: "store",
+  /** Онлайн-оплата магазина через ЮKassa (D-135). */
+  onlinePay: "credit-card",
   logout: "log-out",
 } as const;
 

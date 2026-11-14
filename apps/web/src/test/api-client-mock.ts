@@ -31,6 +31,10 @@ export const adminAddHoliday = vi.fn();
 export const adminRemoveHoliday = vi.fn();
 export const getOrgReminderSms = vi.fn();
 export const setOrgReminderSms = vi.fn();
+// Онлайн-оплата магазина (D-135).
+export const getOrgOnlinePay = vi.fn();
+export const setOrgOnlinePay = vi.fn();
+export const disableOrgOnlinePay = vi.fn();
 export const setContractDelinquency = vi.fn();
 export const getContractReminder = vi.fn();
 export const logContractReminder = vi.fn();

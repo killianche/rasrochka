@@ -92,6 +92,7 @@ import {
   Ellipsis,
   FileCheck,
   FileText,
+  Globe,
   ICON_BY_NAME,
   Landmark,
   Phone,
@@ -1430,6 +1431,8 @@ const METHOD_ICON = {
   card_transfer: Smartphone,
   bank_transfer: Landmark,
   terminal: CreditCard,
+  /** Онлайн-оплата покупателя через ЮKassa магазина (D-135). */
+  online: Globe,
 } as const;
 
 /** «Хадижат Белхароева» → «Хадижат Б.»: в строке коротко, полное — для диктора. */

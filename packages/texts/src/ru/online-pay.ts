@@ -23,6 +23,8 @@ export const onlinePay = {
     webhookHint:
       "Вставьте его в ЮKassa → Интеграция → HTTP-уведомления и отметьте «payment.succeeded» и «payment.canceled».",
     connect: "Подключить",
+    /** Только демо (ONLINE_PAY_FAKE=1): без ЮKassa, деньги выдуманные. */
+    connectFake: "Подключить демо-оплату",
     connecting: "Проверяем ключ…",
     disconnect: "Выключить",
     disconnectConfirm:

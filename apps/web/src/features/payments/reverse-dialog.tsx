@@ -66,6 +66,10 @@ export function ReverseDialog({ payment, onClose }: { payment: Payment; onClose:
           }}
         >
           <p className="text-small text-mute">{R.lead}</p>
+          {/* Онлайн-платёж (D-135): сторно — только в учёте, деньги возвращает владелец в ЮKassa. */}
+          {payment.method === "online" ? (
+            <p className="text-small text-warning-ink">{t.onlinePay.reverseHint}</p>
+          ) : null}
           <fieldset className="flex flex-col gap-xs">
             <legend className="mb-xs text-body-strong">{R.reason}</legend>
             {PAYMENTS.reverse.reasons.map((r) => (

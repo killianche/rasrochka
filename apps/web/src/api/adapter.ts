@@ -69,6 +69,7 @@ import {
   deleteOrgLogo,
   deleteProductPhoto,
   demoLogin,
+  disableOrgOnlinePay,
   disableStaff,
   type EarlyPayoffContractData,
   earlyPayoffContract,
@@ -87,6 +88,7 @@ import {
   type GetImportResponse,
   type GetMeResponse,
   type GetOrgContactsResponse,
+  type GetOrgOnlinePayResponse,
   type GetOrgReminderSmsResponse,
   type GetOrgShowcaseResponse,
   type GetProductResponse,
@@ -112,6 +114,7 @@ import {
   getMeQueryKey,
   getOrgContacts,
   getOrgContactsQueryKey,
+  getOrgOnlinePay,
   getOrgProductRequestsSummary,
   getOrgReminderSms,
   getOrgShowcase,
@@ -202,6 +205,7 @@ import {
   setContractGuarantor,
   setOrgCity,
   setOrgLogo,
+  setOrgOnlinePay,
   setOrgProductRequestStatus,
   setOrgReminderSms,
   setOrgWhatsapp,
@@ -1846,4 +1850,27 @@ export function addAdminHoliday(day: string, name: string) {
 
 export function removeAdminHoliday(day: string) {
   return unwrap(adminRemoveHoliday({ path: { day }, throwOnError: false }));
+}
+
+// ------------------------------------------------------------------ Онлайн-оплата (фаза 4, п. 1, D-135)
+
+export type OrgOnlinePay = GetOrgOnlinePayResponse;
+
+export function orgOnlinePayQueryOptions() {
+  return queryOptions({
+    queryKey: ["org", "online-pay"] as const,
+    queryFn: ({ signal }) => unwrap(getOrgOnlinePay({ signal, throwOnError: false })),
+  });
+}
+
+export function connectOrgOnlinePay(body: {
+  provider: "yookassa" | "fake";
+  shopId: string;
+  secret?: string;
+}) {
+  return unwrap(setOrgOnlinePay({ body, throwOnError: false }));
+}
+
+export function disconnectOrgOnlinePay() {
+  return unwrap(disableOrgOnlinePay({ throwOnError: false }));
 }
