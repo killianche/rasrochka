@@ -162,6 +162,8 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   // WhatsApp магазина (D-101): только свой магазин (app_org), владелец.
   "GET /v1/org/contacts": { guard: "org" },
   "PUT /v1/org/contacts/whatsapp": { guard: "org", body: { whatsapp: "+79280009998" } },
+  // Город магазина (D-125): только свой магазин (app_org), владелец.
+  "PUT /v1/org/contacts/city": { guard: "org", body: { cityId: 2 } },
   "POST /v1/auth/switch-org": { guard: "session", body: { orgId: "@orgA" } },
   "POST /v1/auth/second-step": { guard: "session", note: "только у кого выпущен TOTP" },
   "GET /v1/auth/second-step/demo-code": {
