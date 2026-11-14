@@ -26,6 +26,7 @@ export const screens = {
   },
   business: {
     contract: "Договор",
+    request: "Заявка",
     accept: "Принять платёж",
     store: "Выбор магазина",
     login: "Вход",

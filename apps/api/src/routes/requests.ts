@@ -10,6 +10,7 @@
 //   DELETE /v1/buyer/requests/:id           «Удалить» из архива
 //   GET  /v1/org/requests                   входящие магазина страницами (?filter=new|all&cursor=)
 //   GET  /v1/org/requests/summary           сколько новых (счётчик меню)
+//   GET  /v1/org/requests/:id               одна заявка (экран заявки в приложении магазина, push)
 //   PUT  /v1/org/requests/:id/status        статус «связались / оформили / отказ»
 
 import {
@@ -224,13 +225,20 @@ export const requestRoutes: FastifyPluginAsyncZod<{
   urls: SignedFileUrls;
   /** Витрина выключена (D-130) — новую заявку не подать; свои заявки видны. */
   marketplace: boolean;
-}> = async (app, { authenticate, urls, marketplace }) => {
+  /** Очередь push: новая заявка будит магазин сразу, а не по таймеру (D-131). */
+  push: { kick(): void };
+}> = async (app, { authenticate, urls, marketplace, push }) => {
   // ---------------------------------------------------------------- покупатель
   await app.register(async (scope) => {
     const buyer = scope.withTypeProvider<ZodTypeProvider>();
     buyer.addHook("onRequest", authenticate);
     buyer.addHook("onRequest", requireClient);
     const rethrow = rethrowWith(BUYER_ERRORS);
+    /** Заявка записана (push уже в очереди той же транзакцией) — разбудить отправку. */
+    const woke = <T extends { replay: boolean }>(out: T): T => {
+      if (!out.replay) push.kick();
+      return out;
+    };
     const storeFailed = rethrowWith({
       ...BUYER_ERRORS,
       RS404: storeNotFound,
@@ -279,6 +287,7 @@ export const requestRoutes: FastifyPluginAsyncZod<{
               const r = rows[0]?.r as Json;
               return { ...toMine(r, urls), replay: r.replay === true };
             })
+            .then(woke)
             .catch(storeFailed);
         }
         return request
@@ -293,6 +302,7 @@ export const requestRoutes: FastifyPluginAsyncZod<{
             const r = rows[0]?.r as Json;
             return { ...toMine(r, urls), replay: r.replay === true };
           })
+          .then(woke)
           .catch(rethrow);
       },
     );
@@ -487,6 +497,30 @@ export const requestRoutes: FastifyPluginAsyncZod<{
           .catch(viewFailed);
         return { unhandled };
       },
+    );
+
+    org.get(
+      "/org/requests/:id",
+      {
+        config: { action: "requests.view" },
+        schema: {
+          operationId: "getOrgProductRequest",
+          tags: ["requests"],
+          summary: "Одна заявка магазина — экран заявки в приложении магазина, куда ведёт push",
+          security: BEARER,
+          params: productRequestParamsSchema,
+          response: { 200: orgProductRequestSchema, ...errors },
+        },
+      },
+      async (request) =>
+        request
+          .withRls(async (tx) => {
+            const { rows } = await tx.execute<{ r: Json }>(
+              sql`select public.org_product_request(${request.params.id}::uuid) as r`,
+            );
+            return toOrg(rows[0]?.r as Json);
+          })
+          .catch(viewFailed),
     );
 
     org.put(

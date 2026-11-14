@@ -48,7 +48,7 @@ export class MemoryStorage implements FileStorage {
 
 export async function startApp(
   t: TestDatabase,
-  extra: Partial<Pick<AppDeps, "photoFetcher" | "sms" | "live">> & {
+  extra: Partial<Pick<AppDeps, "photoFetcher" | "sms" | "push" | "live">> & {
     env?: Record<string, string>;
   } = {},
 ): Promise<{ app: App; codes: CapturedCodes; storage: MemoryStorage }> {
@@ -65,6 +65,8 @@ export async function startApp(
     // Поток событий в тестах закрывается сам за доли секунды: обходы всех
     // маршрутов (матрица изоляции) не ждут его пятиминутного срока.
     live: { streamMaxSec: 0.05 },
+    // Push в тестах не уходит в фоне; кому нужен — передаёт свой отправитель.
+    push: null,
     ...deps,
   });
   await app.ready();

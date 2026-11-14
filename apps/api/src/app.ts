@@ -36,6 +36,8 @@ import { registerPermissions } from "./http/permissions";
 import { registerRequestContext } from "./http/request-context";
 import { TRUSTED_PROXIES } from "./http/trust-proxy";
 import { createLogger } from "./logger";
+import { PushDispatcher } from "./notify/push/dispatcher";
+import { createPushSender, type PushSender } from "./notify/push/sender";
 import { createSmsSender, type SmsSender } from "./notify/sms";
 import { accountRoutes } from "./routes/account";
 import { adminRoutes } from "./routes/admin";
@@ -87,6 +89,8 @@ export interface AppDeps {
   photoFetcher?: PhotoFetcher;
   /** SMS клиенту (чек); по умолчанию — журнал на dev, иначе нет отправителя. */
   sms?: SmsSender | null;
+  /** Push (D-131); по умолчанию — APNs/FCM по ключам, журнал на dev, иначе нет. */
+  push?: PushSender | null;
   /** Лимиты потока событий (тесты укорачивают срок жизни). */
   live?: LiveLimits;
 }
@@ -101,6 +105,7 @@ export function buildApp({
   storage,
   photoFetcher,
   sms,
+  push,
   live,
 }: AppDeps) {
   const loggerInstance: FastifyBaseLogger = logger ?? createLogger(config);
@@ -133,6 +138,14 @@ export function buildApp({
   const orgEvents = new OrgEventHub(pool, loggerInstance, LIVE.retryMs);
   app.addHook("onClose", async () => orgEvents.stop());
   app.addHook("onClose", async () => photoImporter.stop());
+  // Push из очереди notifications (D-131); таймер запускает server.ts (pushDispatcher.start).
+  const pushDispatcher = new PushDispatcher({
+    db,
+    sender: push === undefined ? createPushSender(config, loggerInstance) : push,
+    logger: loggerInstance,
+  });
+  app.decorate("pushDispatcher", pushDispatcher);
+  app.addHook("onClose", async () => pushDispatcher.stop());
   // Один провайдер на вход и на подтверждение договора клиентом (D-031, D-075).
   const provider = otpProvider ?? createOtpProvider(config, app.log);
   const service = new AuthService({
@@ -199,7 +212,12 @@ export function buildApp({
         clientAppUrl: config.CLIENT_APP_URL ?? null,
         marketplace,
       });
-      await v1.register(requestRoutes, { authenticate: requireAuth, urls, marketplace });
+      await v1.register(requestRoutes, {
+        authenticate: requireAuth,
+        urls,
+        marketplace,
+        push: pushDispatcher,
+      });
       await v1.register(staffRoutes, { authenticate: requireAuth });
       await v1.register(orgRoutes, { authenticate: requireAuth });
       await v1.register(showcaseRoutes, { authenticate: requireAuth, storage: files, urls });
@@ -265,5 +283,6 @@ declare module "fastify" {
   interface FastifyInstance {
     /** Очередь фото по ссылкам из загруженного файла. */
     photoImporter: PhotoImporter;
+    pushDispatcher: PushDispatcher;
   }
 }

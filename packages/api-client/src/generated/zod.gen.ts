@@ -700,6 +700,32 @@ export const zRegisterDeviceResponse = z.object({
 /**
  * Default Response
  */
+export const zGetNotificationPrefsResponse = z.object({
+    items: z.array(z.object({
+        code: z.enum(['application.new']),
+        enabled: z.boolean()
+    }))
+});
+
+export const zSetNotificationPrefBody = z.object({
+    enabled: z.boolean()
+});
+
+export const zSetNotificationPrefPath = z.object({
+    code: z.enum(['application.new'])
+});
+
+/**
+ * Default Response
+ */
+export const zSetNotificationPrefResponse = z.object({
+    code: z.enum(['application.new']),
+    enabled: z.boolean()
+});
+
+/**
+ * Default Response
+ */
 export const zGetAccountDeletionResponse = z.object({
     blocked: z.nullable(z.enum(['staff'])),
     debtsKnown: z.boolean(),
@@ -1580,6 +1606,38 @@ export const zListOrgProductRequestsResponse = z.object({
  */
 export const zGetOrgProductRequestsSummaryResponse = z.object({
     unhandled: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+});
+
+export const zGetOrgProductRequestPath = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zGetOrgProductRequestResponse = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    productId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+    title: z.nullable(z.string()),
+    priceKop: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+    phone: z.nullable(z.string()),
+    termMonths: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+    downKind: z.enum(['none', 'part']),
+    downKop: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
+    comment: z.nullable(z.string()),
+    createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)),
+    cancelledAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))),
+    cancelReason: z.nullable(z.string()),
+    status: z.enum([
+        'new',
+        'contacted',
+        'converted',
+        'declined'
+    ]),
+    statusAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/))),
+    buyerName: z.nullable(z.string()),
+    clientPersonId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+    declineReason: z.nullable(z.string())
 });
 
 export const zSetOrgProductRequestStatusBody = z.object({

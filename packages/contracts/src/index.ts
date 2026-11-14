@@ -17,6 +17,7 @@ export * from "./guarantees";
 export * from "./health";
 export * from "./history";
 export * from "./imports";
+export * from "./notifications";
 export * from "./operations";
 export * from "./orgs";
 export * from "./payments";

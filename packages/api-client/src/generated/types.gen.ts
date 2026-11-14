@@ -1857,6 +1857,120 @@ export type RegisterDeviceResponses = {
 
 export type RegisterDeviceResponse = RegisterDeviceResponses[keyof RegisterDeviceResponses];
 
+export type GetNotificationPrefsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/notification-prefs';
+};
+
+export type GetNotificationPrefsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetNotificationPrefsError = GetNotificationPrefsErrors[keyof GetNotificationPrefsErrors];
+
+export type GetNotificationPrefsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        items: Array<{
+            code: 'application.new';
+            enabled: boolean;
+        }>;
+    };
+};
+
+export type GetNotificationPrefsResponse = GetNotificationPrefsResponses[keyof GetNotificationPrefsResponses];
+
+export type SetNotificationPrefData = {
+    body: {
+        enabled: boolean;
+    };
+    path: {
+        code: 'application.new';
+    };
+    query?: never;
+    url: '/v1/me/notification-prefs/{code}';
+};
+
+export type SetNotificationPrefErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SetNotificationPrefError = SetNotificationPrefErrors[keyof SetNotificationPrefErrors];
+
+export type SetNotificationPrefResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        code: 'application.new';
+        enabled: boolean;
+    };
+};
+
+export type SetNotificationPrefResponse = SetNotificationPrefResponses[keyof SetNotificationPrefResponses];
+
 export type GetAccountDeletionData = {
     body?: never;
     path?: never;
@@ -4463,6 +4577,107 @@ export type GetOrgProductRequestsSummaryResponses = {
 };
 
 export type GetOrgProductRequestsSummaryResponse = GetOrgProductRequestsSummaryResponses[keyof GetOrgProductRequestsSummaryResponses];
+
+export type GetOrgProductRequestData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/requests/{id}';
+};
+
+export type GetOrgProductRequestErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetOrgProductRequestError = GetOrgProductRequestErrors[keyof GetOrgProductRequestErrors];
+
+export type GetOrgProductRequestResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        productId: string | null;
+        title: string | null;
+        priceKop: number | null;
+        phone: string | null;
+        termMonths: number | null;
+        downKind: 'none' | 'part';
+        downKop: number | null;
+        comment: string | null;
+        createdAt: string;
+        cancelledAt: string | null;
+        cancelReason: string | null;
+        status: 'new' | 'contacted' | 'converted' | 'declined';
+        statusAt: string | null;
+        buyerName: string | null;
+        clientPersonId: string | null;
+        declineReason: string | null;
+    };
+};
+
+export type GetOrgProductRequestResponse = GetOrgProductRequestResponses[keyof GetOrgProductRequestResponses];
 
 export type SetOrgProductRequestStatusData = {
     body: {

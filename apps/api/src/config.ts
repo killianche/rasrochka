@@ -110,6 +110,27 @@ const fields = z.object({
    * ссылки /p/, /s/ — 404); нет или 1 — включена.
    */
   MARKETPLACE_ENABLED: z.enum(["0", "1"], { error: "ожидается 0 или 1" }).optional(),
+  /**
+   * Push на iOS (D-131, docs/06 §5): ключ .p8 из Apple Developer (Keys → APNs),
+   * его Key ID и Team ID — все три вместе; bundle id приложений — apns-topic.
+   * Нет ключа — push на iOS не уходит (в dev и демо — журнал API).
+   */
+  APNS_KEY_PATH: z.string().min(1).optional(),
+  APNS_KEY_ID: z
+    .string()
+    .regex(/^[A-Z0-9]{10}$/, { error: "Key ID APNs — 10 знаков" })
+    .optional(),
+  APNS_TEAM_ID: z
+    .string()
+    .regex(/^[A-Z0-9]{10}$/, { error: "Team ID — 10 знаков" })
+    .optional(),
+  APNS_ENV: z
+    .enum(["production", "sandbox"], { error: "ожидается production или sandbox" })
+    .optional(),
+  APNS_BUNDLE_BUSINESS: z.string().min(1).optional(),
+  APNS_BUNDLE_CLIENT: z.string().min(1).optional(),
+  /** Push на Android (FCM HTTP v1): путь к JSON служебного аккаунта Firebase. */
+  FCM_SERVICE_ACCOUNT_PATH: z.string().min(1).optional(),
 });
 
 /** Провайдер кода, выбранный явно или по наличию ключа SMS.ru. */
@@ -180,6 +201,16 @@ const schema = fields.superRefine((env, ctx) => {
       code: "custom",
       path: ["TOTP_DEMO_ON_SCREEN"],
       message: "код второго шага на экране — только с провайдером кода dev (демо)",
+    });
+  }
+  const apnsKeys = [env.APNS_KEY_PATH, env.APNS_KEY_ID, env.APNS_TEAM_ID].filter(
+    (v) => v !== undefined,
+  ).length;
+  if (apnsKeys !== 0 && apnsKeys !== 3) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["APNS_KEY_PATH"],
+      message: "для push на iOS нужны все три: APNS_KEY_PATH, APNS_KEY_ID, APNS_TEAM_ID",
     });
   }
   if (provider === "smsru_callcheck" && env.SMSRU_API_ID === undefined) {

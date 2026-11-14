@@ -158,6 +158,8 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "GET /v1/me/legal": { guard: "session" },
   "POST /v1/me/legal": { guard: "session" },
   "POST /v1/me/devices": { guard: "session" },
+  "GET /v1/me/notification-prefs": { guard: "session" },
+  "PUT /v1/me/notification-prefs/{code}": { guard: "session", body: { enabled: true } },
   "POST /v1/orgs": { guard: "session", note: "регистрация своего магазина" },
   // WhatsApp магазина (D-101): только свой магазин (app_org), владелец.
   "GET /v1/org/contacts": { guard: "org" },
@@ -310,6 +312,7 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   // Заявки покупателей (0056, D-107): только своего магазина.
   "GET /v1/org/requests": { guard: "org" },
   "GET /v1/org/requests/summary": { guard: "org" },
+  "GET /v1/org/requests/{id}": { guard: "org", params: { id: "requestA" } },
   // Статус заявки (0068, D-124): только своей; чужая — 404, как нет.
   "PUT /v1/org/requests/{id}/status": {
     guard: "org",

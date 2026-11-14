@@ -1,7 +1,17 @@
-// Профиль и устройства вошедшего пользователя: GET /v1/me, POST /v1/me/devices.
+// Профиль и устройства вошедшего пользователя: GET /v1/me, POST /v1/me/devices,
+// настройки уведомлений GET /v1/me/notification-prefs и
+// PUT /v1/me/notification-prefs/:code (D-131: «Новые заявки» в «Ещё»).
 
-import { deviceBodySchema, deviceResponseSchema, meResponseSchema } from "@rasrochka/contracts";
-import { canOrg } from "@rasrochka/rules";
+import {
+  deviceBodySchema,
+  deviceResponseSchema,
+  meResponseSchema,
+  notificationPrefBodySchema,
+  notificationPrefParamsSchema,
+  notificationPrefSchema,
+  notificationPrefsSchema,
+} from "@rasrochka/contracts";
+import { canOrg, NOTIFICATION_PREF_CODES } from "@rasrochka/rules";
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
@@ -136,6 +146,62 @@ export const meRoutes: FastifyPluginAsyncZod<{
           .where(eq(sessions.id, auth.sessionId));
         return { deviceId: device.id };
       });
+    },
+  );
+
+  const prefErrors = {
+    400: errorResponseSchema,
+    401: errorResponseSchema,
+    403: errorResponseSchema,
+  } as const;
+
+  app.get(
+    "/me/notification-prefs",
+    {
+      schema: {
+        operationId: "getNotificationPrefs",
+        tags: ["me"],
+        summary: "Какие уведомления человек выключил сам; нет записи — включено",
+        security: BEARER,
+        response: { 200: notificationPrefsSchema, ...prefErrors },
+      },
+    },
+    async (request) => {
+      const off = await request.withRls(async (tx) => {
+        const { rows } = await tx.execute<{ code: string }>(
+          sql`select p.code from public.notification_prefs p
+               where p.user_id = ${authOf(request).userId}::uuid and not p.enabled`,
+        );
+        return new Set(rows.map((r) => r.code));
+      });
+      return { items: NOTIFICATION_PREF_CODES.map((code) => ({ code, enabled: !off.has(code) })) };
+    },
+  );
+
+  app.put(
+    "/me/notification-prefs/:code",
+    {
+      schema: {
+        operationId: "setNotificationPref",
+        tags: ["me"],
+        summary: "Включить или выключить уведомление (например, push о новых заявках)",
+        security: BEARER,
+        params: notificationPrefParamsSchema,
+        body: notificationPrefBodySchema,
+        response: { 200: notificationPrefSchema, ...prefErrors },
+      },
+    },
+    async (request) => {
+      const { code } = request.params;
+      const { enabled } = request.body;
+      await request.withRls((tx) =>
+        tx.execute(
+          sql`insert into public.notification_prefs (user_id, code, enabled)
+              values (${authOf(request).userId}::uuid, ${code}, ${enabled})
+              on conflict (user_id, code) do update set enabled = excluded.enabled`,
+        ),
+      );
+      return { code, enabled };
     },
   );
 };

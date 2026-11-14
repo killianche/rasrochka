@@ -52,5 +52,7 @@ process.once("SIGTERM", () => void shutdown("SIGTERM"));
 await app.listen({ port: config.PORT, host: config.HOST });
 // Фото по ссылкам из загруженных файлов — фоновая очередь в этом же процессе.
 app.photoImporter.start();
+// Push из очереди: новая заявка — сразу, отложенное тихими часами — по таймеру (D-131).
+app.pushDispatcher.start();
 // Просрочка нового бизнес-дня — не только по ночному таймеру (В-7).
 clock = startOverdueClock(pool, app.log);

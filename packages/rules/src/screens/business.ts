@@ -42,6 +42,14 @@ export const BUSINESS_SCREENS = defineScreens({
     parent: "find",
     links: ["accept", ...GATE],
   },
+  // Заявка покупателя (D-131): сюда ведёт push «Новая заявка»; ?org — магазин заявки.
+  request: {
+    path: "/request/$id",
+    title: "screens.business.request",
+    parent: "today",
+    action: "requests.view",
+    links: [...GATE],
+  },
   accept: {
     path: "/accept/$id",
     title: "screens.business.accept",

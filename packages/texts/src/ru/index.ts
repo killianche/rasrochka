@@ -23,6 +23,7 @@ import { imports } from "./imports";
 import { legal } from "./legal";
 import { native } from "./native";
 import { network } from "./network";
+import { notifications } from "./notifications";
 import { operations } from "./operations";
 import { org } from "./org";
 import { cash, payments, today } from "./payments";
@@ -80,6 +81,7 @@ export const ru = {
   rating,
   reminders,
   requests,
+  notifications,
   reports,
   staff,
   today,
