@@ -1931,6 +1931,12 @@ async function seedHistoryConsent(electroToken: string) {
  */
 async function seedClientQr(electroToken: string) {
   const buyer = await login(DEMO_BUYERS.kotiev, "client");
+  await call(
+    "POST",
+    "/me/identity",
+    { passportTail: DEMO_BUYERS.kotiev.passport.number.slice(-4) },
+    buyer,
+  );
   const qr = await call<{ code: string }>("POST", "/me/qr", undefined, buyer);
   const scanned = await call<{ result: string }>(
     "POST",
