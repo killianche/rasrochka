@@ -1,7 +1,8 @@
 // Заявка в магазин (0056, D-105, D-107, D-111): покупатель подаёт заявку из
 // карточки товара (ключ повтора, одна живая на товар, предел за сутки, срок —
-// из сроков магазина), видит только свои и без отметки магазина; магазин видит
-// только свои входящие с телефоном, отмечает «обработана» по правам роли;
+// из сроков магазина), видит только свои со статусом; магазин видит только
+// свои входящие с телефоном, меняет статус по правам роли (D-124, подробно —
+// requests-status.test.ts);
 // удалённый аккаунт — номер стёрт, заявка отменена. Проверки товара и пределы —
 // в самой функции базы: вызов в обход API получает тот же отказ.
 import { randomUUID } from "node:crypto";
@@ -29,6 +30,7 @@ let codes: CapturedCodes;
 let flow: ReturnType<typeof contractFlow>;
 let storeA: Awaited<ReturnType<typeof ownerWithStore>>;
 let storeB: Awaited<ReturnType<typeof ownerWithStore>>;
+let storeC: Awaited<ReturnType<typeof ownerWithStore>>;
 let buyer1: Session;
 let buyer2: Session;
 let fridge: string;
@@ -91,6 +93,7 @@ beforeAll(async () => {
   flow = contractFlow(app, codes, t);
   storeA = await activeStore("Электроника Назрань");
   storeB = await activeStore("Дом и техника");
+  storeC = await activeStore("Техника Сунжа");
   fridge = await product(storeA, "Холодильник LG GA-B509");
   buyer1 = await login(app, codes, "client");
   buyer2 = await login(app, codes, "client");
@@ -123,8 +126,10 @@ describe("покупатель подаёт заявку", () => {
       replay: false,
       store: { id: storeA.orgId, name: "Электроника Назрань" },
     });
-    // Отметки магазина покупателю нет (D-107).
+    // Статус покупатель видит (D-124), отметки и причины магазина — нет.
+    expect(first).toMatchObject({ status: "new" });
     expect(first).not.toHaveProperty("handledAt");
+    expect(first).not.toHaveProperty("declineReason");
     const again = await send(buyer1.accessToken, body(fridge), key);
     expect(again.statusCode, again.body).toBe(200);
     expect(again.json()).toMatchObject({ id: first.id, replay: true });
@@ -215,12 +220,14 @@ describe("покупатель подаёт заявку", () => {
   });
 
   it("не больше PRODUCT_REQUESTS.perBuyerDay заявок за сутки — дальше 429", async () => {
+    // В один магазин — не больше perBuyerStoreDay, остальные — в другой.
     for (let i = 0; i < PRODUCT_REQUESTS.perBuyerDay; i++) {
-      const id = await product(storeB, `Смартфон Redmi Note ${i + 10}`);
+      const shop = i < PRODUCT_REQUESTS.perBuyerStoreDay ? storeB : storeC;
+      const id = await product(shop, `Смартфон Redmi Note ${i + 10}`);
       const res = await send(buyer2.accessToken, body(id));
       expect(res.statusCode, res.body).toBe(200);
     }
-    const extra = await product(storeB, "Смартфон Redmi Note 99");
+    const extra = await product(storeC, "Смартфон Redmi Note 99");
     const res = await send(buyer2.accessToken, body(extra));
     expect(res.statusCode, res.body).toBe(429);
     expect(res.json().error.code).toBe("request.too_many");
@@ -231,7 +238,9 @@ describe("покупатель подаёт заявку", () => {
     expect(one.map((r) => r.title)).toEqual(["Телевизор Samsung 50″", "Холодильник LG GA-B509"]);
     const two = await mine(buyer2.accessToken);
     expect(two).toHaveLength(PRODUCT_REQUESTS.perBuyerDay);
-    expect(two.every((r) => (r.store as { id: string }).id === storeB.orgId)).toBe(true);
+    expect(
+      two.every((r) => [storeB.orgId, storeC.orgId].includes((r.store as { id: string }).id)),
+    ).toBe(true);
   });
 
   it("сотрудник магазина в маршрут покупателя не ходит", async () => {
@@ -242,7 +251,7 @@ describe("покупатель подаёт заявку", () => {
   });
 });
 
-describe("магазин: входящие и отметка «обработана»", () => {
+describe("магазин: входящие и статус заявки", () => {
   it("магазин видит только свои заявки, с телефоном; имени покупателя с витрины нет", async () => {
     const a = await incoming(storeA.orgToken);
     expect(a.items.map((r) => r.title)).toEqual([
@@ -250,54 +259,55 @@ describe("магазин: входящие и отметка «обработа�
       "Холодильник LG GA-B509",
     ]);
     expect(a.unhandled).toBe(2);
-    expect(a.items[1]).toMatchObject({ phone: "+79281112233", buyerName: null, handledAt: null });
+    expect(a.items[1]).toMatchObject({
+      phone: "+79281112233",
+      buyerName: null,
+      clientPersonId: null,
+      status: "new",
+    });
     const b = await incoming(storeB.orgToken);
-    expect(b.items).toHaveLength(PRODUCT_REQUESTS.perBuyerDay);
+    expect(b.items).toHaveLength(PRODUCT_REQUESTS.perBuyerStoreDay);
     expect(b.items.some((r) => r.title === "Холодильник LG GA-B509")).toBe(false);
   });
 
-  it("«обработана» и снять отметку; повтор — то же время; фильтр и счётчик", async () => {
+  it("«связались»: повтор — то же время; фильтр «новые» и счётчик; покупатель видит статус", async () => {
     const [tv] = (await incoming(storeA.orgToken)).items;
-    const url = `/v1/org/requests/${tv?.id}/handled`;
-    const done = await flow.call(storeA.orgToken, "PUT", url, { handled: true });
+    const url = `/v1/org/requests/${tv?.id}/status`;
+    const done = await flow.call(storeA.orgToken, "PUT", url, { status: "contacted" });
     expect(done.statusCode, done.body).toBe(200);
-    const at = done.json().handledAt;
+    const at = done.json().statusAt;
+    expect(done.json()).toMatchObject({ status: "contacted" });
     expect(at).not.toBeNull();
-    const twice = await flow.call(storeA.orgToken, "PUT", url, { handled: true });
-    expect(twice.json().handledAt).toBe(at);
+    const twice = await flow.call(storeA.orgToken, "PUT", url, { status: "contacted" });
+    expect(twice.json().statusAt).toBe(at);
     const fresh = await incoming(storeA.orgToken, "new");
     expect(fresh.items.map((r) => r.title)).toEqual(["Холодильник LG GA-B509"]);
     expect(fresh.unhandled).toBe(1);
     const summary = await flow.call(storeA.orgToken, "GET", "/v1/org/requests/summary");
     expect(summary.json()).toEqual({ unhandled: 1 });
-    // Покупатель отметку не видит.
     const seen = (await mine(buyer1.accessToken)).find((r) => r.id === tv?.id);
-    expect(seen).not.toHaveProperty("handledAt");
-    const undo = await flow.call(storeA.orgToken, "PUT", url, { handled: false });
-    expect(undo.json().handledAt).toBeNull();
-    expect((await incoming(storeA.orgToken, "new")).unhandled).toBe(2);
+    expect(seen).toMatchObject({ status: "contacted" });
   });
 
-  it("чужой магазин заявку не отметит и не увидит — 404", async () => {
+  it("чужой магазин статус не сменит и заявку не увидит — 404", async () => {
     const [tv] = (await incoming(storeA.orgToken)).items;
-    const res = await flow.call(storeB.orgToken, "PUT", `/v1/org/requests/${tv?.id}/handled`, {
-      handled: true,
+    const res = await flow.call(storeB.orgToken, "PUT", `/v1/org/requests/${tv?.id}/status`, {
+      status: "declined",
     });
     expect(res.statusCode).toBe(404);
     expect(res.body).not.toContain("+79281112233");
   });
 
-  it("права: наблюдатель видит, но не отмечает; кассир отмечает", async () => {
+  it("права: наблюдатель видит, но статус не меняет — 403; кассир меняет", async () => {
     const [tv] = (await incoming(storeA.orgToken)).items;
     const viewer = await flow.member(storeA.orgId, "viewer");
     expect((await incoming(viewer.orgToken)).items.length).toBeGreaterThan(0);
-    const url = `/v1/org/requests/${tv?.id}/handled`;
-    const denied = await flow.call(viewer.orgToken, "PUT", url, { handled: true });
+    const url = `/v1/org/requests/${tv?.id}/status`;
+    const denied = await flow.call(viewer.orgToken, "PUT", url, { status: "contacted" });
     expect(denied.statusCode).toBe(403);
     const cashier = await flow.member(storeA.orgId, "cashier");
-    const ok = await flow.call(cashier.orgToken, "PUT", url, { handled: true });
+    const ok = await flow.call(cashier.orgToken, "PUT", url, { status: "contacted" });
     expect(ok.statusCode, ok.body).toBe(200);
-    await flow.call(cashier.orgToken, "PUT", url, { handled: false });
   });
 
   it("клиент магазина — с именем (D-111)", async () => {
@@ -313,12 +323,16 @@ describe("магазин: входящие и отметка «обработа�
     const res = await send(buyer3.accessToken, body(fridge, { phone: "+79285556677" }));
     expect(res.statusCode, res.body).toBe(200);
     const row = (await incoming(storeA.orgToken)).items.find((r) => r.id === res.json().id);
-    expect(row).toMatchObject({ buyerName: "Мадина Ахильгова", phone: "+79285556677" });
+    expect(row).toMatchObject({
+      buyerName: "Мадина Ахильгова",
+      phone: "+79285556677",
+      clientPersonId: rows[0]?.id,
+    });
     // Тот же человек в чужом магазине — без имени.
     const phone = await product(storeB, "Смартфон Honor X8");
     const other = await send(buyer3.accessToken, body(phone, { phone: "+79285556677" }));
     const rowB = (await incoming(storeB.orgToken)).items.find((r) => r.id === other.json().id);
-    expect(rowB).toMatchObject({ buyerName: null });
+    expect(rowB).toMatchObject({ buyerName: null, clientPersonId: null });
   });
 
   it("аккаунт удалён (client_account_delete) — номер и комментарий стёрты, заявка отменена; отметить нельзя — 409", async () => {
@@ -340,14 +354,12 @@ describe("магазин: входящие и отметка «обработа�
     expect((await incoming(storeA.orgToken, "new")).items.some((r) => r.phone === null)).toBe(
       false,
     );
-    // Отменённую покупателем не отмечают.
+    // Отменённую покупателем статусом не трогают.
     const handle = await flow.call(
       storeA.orgToken,
       "PUT",
-      `/v1/org/requests/${rows[0]?.id}/handled`,
-      {
-        handled: true,
-      },
+      `/v1/org/requests/${rows[0]?.id}/status`,
+      { status: "contacted" },
     );
     expect(handle.statusCode, handle.body).toBe(409);
     expect(handle.json().error.code).toBe("request.cancelled");
@@ -379,14 +391,16 @@ describe("магазин: входящие и отметка «обработа�
   it("отказы кабинета — своя причина: роль по действию маршрута, статус магазина — из базы", async () => {
     const viewer = await flow.member(storeA.orgId, "viewer");
     const [any] = (await incoming(storeA.orgToken)).items;
-    const denied = await flow.call(viewer.orgToken, "PUT", `/v1/org/requests/${any?.id}/handled`, {
-      handled: true,
+    const denied = await flow.call(viewer.orgToken, "PUT", `/v1/org/requests/${any?.id}/status`, {
+      status: "contacted",
     });
     expect(denied.statusCode).toBe(403);
     expect(denied.json().error.message).toBe(texts.domain.deniedBy("requests.handle"));
     // Статус сменился после входа: база отвечает своим кодом.
     const handle = (tx: Parameters<Parameters<typeof withRlsContext>[2]>[0]) =>
-      tx.execute(sql`select public.org_product_request_handle(${any?.id}::uuid, true)`);
+      tx.execute(
+        sql`select public.org_product_request_status(${any?.id}::uuid, 'contacted', null)`,
+      );
     const ctx = { surface: "business" as const, userId: storeA.userId, orgId: storeA.orgId };
     for (const [status, code] of [
       ["suspended", "RSQ09"],
@@ -439,9 +453,16 @@ describe("функция базы в обход API", () => {
 
   it("параллельные заявки не проходят предел за сутки", async () => {
     const buyer = await login(app, codes, "client");
-    const shop = await activeStore("Параллельный магазин");
+    // Магазинов столько, чтобы предел в один магазин не мешал пределу за сутки.
+    const shops = [
+      await activeStore("Параллельный магазин 1"),
+      await activeStore("Параллельный магазин 2"),
+      await activeStore("Параллельный магазин 3"),
+    ];
     const ids: string[] = [];
     for (let i = 0; i < PRODUCT_REQUESTS.perBuyerDay + 2; i++) {
+      const shop = shops[Math.floor(i / PRODUCT_REQUESTS.perBuyerStoreDay)] ?? shops[0];
+      if (!shop) throw new Error("нет магазина");
       ids.push(await product(shop, `Наушники Sony WH-${i}`));
     }
     const res = await Promise.all(ids.map((id) => send(buyer.accessToken, body(id))));

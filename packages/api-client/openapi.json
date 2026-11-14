@@ -11638,11 +11638,11 @@
     "/v1/buyer/requests": {
       "post": {
         "operationId": "createProductRequest",
-        "summary": "Заявка в магазин из карточки товара: удобный срок, взнос, телефон, комментарий",
+        "summary": "Заявка в магазин с карточки товара (productId) или с витрины магазина (storeId): удобный срок, взнос, телефон, комментарий",
         "tags": [
           "client"
         ],
-        "description": "Обязателен заголовок Idempotency-Key (UUID): повтор — та же заявка (replay: true). Одна живая заявка на товар (409), не больше PRODUCT_REQUESTS.perBuyerDay за сутки (429). Срок — из сроков магазина в карточке товара.",
+        "description": "Ровно одно из productId и storeId (иначе 400). Обязателен заголовок Idempotency-Key (UUID): повтор — та же заявка (replay: true). Одна живая заявка на товар и одна с витрины на магазин (409); не больше PRODUCT_REQUESTS.perBuyerDay за сутки и perBuyerStoreDay в один магазин (429). Срок — из сроков магазина в карточке товара; с витрины — null.",
         "requestBody": {
           "required": true,
           "content": {
@@ -11651,6 +11651,11 @@
                 "type": "object",
                 "properties": {
                   "productId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "storeId": {
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -11705,7 +11710,6 @@
                   }
                 },
                 "required": [
-                  "productId",
                   "termMonths",
                   "downKind",
                   "downKop",
@@ -11735,17 +11739,34 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     },
                     "productId": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "title": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "priceKop": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "phone": {
                       "type": [
@@ -11813,6 +11834,27 @@
                         "null"
                       ]
                     },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "new",
+                        "contacted",
+                        "converted",
+                        "declined"
+                      ]
+                    },
+                    "statusAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -11871,6 +11913,8 @@
                     "createdAt",
                     "cancelledAt",
                     "cancelReason",
+                    "status",
+                    "statusAt",
                     "archived",
                     "photoUrl",
                     "store",
@@ -12083,7 +12127,7 @@
       },
       "get": {
         "operationId": "listMyProductRequests",
-        "summary": "Мои заявки: товар, магазин с телефоном и WhatsApp, срок и взнос — без статуса",
+        "summary": "Мои заявки: товар или витрина, магазин с телефоном и WhatsApp, срок и взнос, статус (без причины отказа)",
         "tags": [
           "client"
         ],
@@ -12111,17 +12155,34 @@
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
                           "productId": {
-                            "type": "string",
-                            "format": "uuid",
-                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "title": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "priceKop": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "phone": {
                             "type": [
@@ -12189,6 +12250,27 @@
                               "null"
                             ]
                           },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "new",
+                              "contacted",
+                              "converted",
+                              "declined"
+                            ]
+                          },
+                          "statusAt": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "archived": {
                             "type": "boolean"
                           },
@@ -12244,6 +12326,8 @@
                           "createdAt",
                           "cancelledAt",
                           "cancelReason",
+                          "status",
+                          "statusAt",
                           "archived",
                           "photoUrl",
                           "store"
@@ -12518,17 +12602,34 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     },
                     "productId": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "title": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "priceKop": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "phone": {
                       "type": [
@@ -12596,6 +12697,27 @@
                         "null"
                       ]
                     },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "new",
+                        "contacted",
+                        "converted",
+                        "declined"
+                      ]
+                    },
+                    "statusAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -12651,6 +12773,8 @@
                     "createdAt",
                     "cancelledAt",
                     "cancelReason",
+                    "status",
+                    "statusAt",
                     "archived",
                     "photoUrl",
                     "store"
@@ -12930,17 +13054,34 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     },
                     "productId": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "title": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "priceKop": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "phone": {
                       "type": [
@@ -13008,6 +13149,27 @@
                         "null"
                       ]
                     },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "new",
+                        "contacted",
+                        "converted",
+                        "declined"
+                      ]
+                    },
+                    "statusAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "archived": {
                       "type": "boolean"
                     },
@@ -13063,6 +13225,8 @@
                     "createdAt",
                     "cancelledAt",
                     "cancelReason",
+                    "status",
+                    "statusAt",
                     "archived",
                     "photoUrl",
                     "store"
@@ -13531,7 +13695,7 @@
     "/v1/org/requests": {
       "get": {
         "operationId": "listOrgProductRequests",
-        "summary": "Заявки покупателей с витрины страницами: новые сверху, телефон, удобный срок и взнос",
+        "summary": "Заявки покупателей с витрины страницами: новые сверху, телефон, удобный срок и взнос, статус",
         "tags": [
           "requests"
         ],
@@ -13595,17 +13759,34 @@
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
                           "productId": {
-                            "type": "string",
-                            "format": "uuid",
-                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "title": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "priceKop": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "phone": {
                             "type": [
@@ -13673,13 +13854,16 @@
                               "null"
                             ]
                           },
-                          "buyerName": {
-                            "type": [
-                              "string",
-                              "null"
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "new",
+                              "contacted",
+                              "converted",
+                              "declined"
                             ]
                           },
-                          "handledAt": {
+                          "statusAt": {
                             "anyOf": [
                               {
                                 "type": "string",
@@ -13689,6 +13873,30 @@
                               {
                                 "type": "null"
                               }
+                            ]
+                          },
+                          "buyerName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "clientPersonId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "declineReason": {
+                            "type": [
+                              "string",
+                              "null"
                             ]
                           }
                         },
@@ -13705,8 +13913,11 @@
                           "createdAt",
                           "cancelledAt",
                           "cancelReason",
+                          "status",
+                          "statusAt",
                           "buyerName",
-                          "handledAt"
+                          "clientPersonId",
+                          "declineReason"
                         ],
                         "additionalProperties": false
                       }
@@ -13937,7 +14148,7 @@
     "/v1/org/requests/summary": {
       "get": {
         "operationId": "getOrgProductRequestsSummary",
-        "summary": "Сколько заявок не обработано — счётчик у пункта меню «Заявки»",
+        "summary": "Сколько новых заявок — счётчик у пункта меню «Заявки»",
         "tags": [
           "requests"
         ],
@@ -14169,14 +14380,14 @@
         }
       }
     },
-    "/v1/org/requests/{id}/handled": {
+    "/v1/org/requests/{id}/status": {
       "put": {
-        "operationId": "setOrgProductRequestHandled",
-        "summary": "Отметить заявку «обработана» или снять отметку (видит только магазин)",
+        "operationId": "setOrgProductRequestStatus",
+        "summary": "Статус заявки: связались, оформили или отказ (причина по желанию)",
         "tags": [
           "requests"
         ],
-        "description": "Повтор того же значения — тот же ответ, время отметки не сдвигается.",
+        "description": "Переходы — REQUEST_STATUS_NEXT (packages/rules): new → contacted | converted | declined, contacted → converted | declined, declined → contacted; иначе 409. Повтор того же — тот же ответ, время не сдвигается. Причина — только у отказа (иначе 400). Отменённую покупателем не меняют (409).",
         "requestBody": {
           "required": true,
           "content": {
@@ -14184,12 +14395,29 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "handled": {
-                    "type": "boolean"
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "contacted",
+                      "converted",
+                      "declined"
+                    ]
+                  },
+                  "reason": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
-                  "handled"
+                  "status"
                 ]
               }
             }
@@ -14226,17 +14454,34 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     },
                     "productId": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "title": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "priceKop": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "phone": {
                       "type": [
@@ -14304,13 +14549,16 @@
                         "null"
                       ]
                     },
-                    "buyerName": {
-                      "type": [
-                        "string",
-                        "null"
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "new",
+                        "contacted",
+                        "converted",
+                        "declined"
                       ]
                     },
-                    "handledAt": {
+                    "statusAt": {
                       "anyOf": [
                         {
                           "type": "string",
@@ -14320,6 +14568,30 @@
                         {
                           "type": "null"
                         }
+                      ]
+                    },
+                    "buyerName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "clientPersonId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "declineReason": {
+                      "type": [
+                        "string",
+                        "null"
                       ]
                     }
                   },
@@ -14336,8 +14608,11 @@
                     "createdAt",
                     "cancelledAt",
                     "cancelReason",
+                    "status",
+                    "statusAt",
                     "buyerName",
-                    "handledAt"
+                    "clientPersonId",
+                    "declineReason"
                   ],
                   "additionalProperties": false
                 }

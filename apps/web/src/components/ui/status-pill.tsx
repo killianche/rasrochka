@@ -27,6 +27,7 @@ const LABELS: { [K in StatusKind]: Record<StatusOf<K>, string> } = {
   org: t.status.org,
   schedule: t.status.schedule,
   guarantor: t.status.guarantor,
+  request: t.status.request,
 };
 
 /** Подпись статуса из каталога — для строк, где пилюля не нужна (диктор, выгрузка). */

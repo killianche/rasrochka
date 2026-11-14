@@ -11,6 +11,7 @@ export const screens = {
     product: "Товар",
     store: "Магазин",
     apply: "Заявка на товар",
+    applyStore: "Заявка в магазин",
     requests: "Заявки",
     favorites: "Избранное",
     accountDelete: "Удаление аккаунта",

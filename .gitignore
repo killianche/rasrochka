@@ -36,3 +36,7 @@ GoogleService-Info.plist
 
 # рабочие копии агентов Claude Code
 .claude/worktrees/
+
+# кеш Vitest (результаты прогонов)
+.vitest/
+**/.vitest/

@@ -162,7 +162,7 @@ describe("архив и «Вернуть»", () => {
 });
 
 describe("отмена покупателем", () => {
-  it("причина по желанию; заявка — в архив с меткой; магазин видит отмену и не отмечает", async () => {
+  it("причина по желанию; заявка — в архив с меткой; магазин видит отмену и статус не меняет", async () => {
     const b = await login(app, codes, "client");
     const id = await request(b.accessToken, await product("Диван «Мальта»"));
     const res = await cancel(b.accessToken, id, "bought_elsewhere");
@@ -171,8 +171,8 @@ describe("отмена покупателем", () => {
     expect(res.json().cancelledAt).not.toBeNull();
     const row = (await incoming()).find((r) => r.id === id);
     expect(row?.cancelledAt).not.toBeNull();
-    const handle = await flow.call(store.orgToken, "PUT", `/v1/org/requests/${id}/handled`, {
-      handled: true,
+    const handle = await flow.call(store.orgToken, "PUT", `/v1/org/requests/${id}/status`, {
+      status: "contacted",
     });
     expect(handle.statusCode).toBe(409);
     // Повтор с той же причиной — тот же ответ; другая причина и «Вернуть» — 409.

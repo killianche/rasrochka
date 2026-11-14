@@ -1,16 +1,16 @@
-// Заявка в магазин из карточки товара (витрина «итог», этап 2; D-105, D-107,
-// D-111). Покупатель подаёт заявку и видит свои (без статуса — магазин
-// звонит сам), магазин видит входящие с телефоном и отмечает «обработана».
-// Таблицу роль API не читает: всё — функциями базы 0056 с явными полями.
+// Заявка в магазин с товара или с витрины магазина (D-105, D-111, D-122,
+// D-124). Покупатель подаёт заявку и видит свои со статусом, магазин видит
+// входящие с телефоном и меняет статус: новая → связались → оформили / отказ.
+// Таблицу роль API не читает: всё — функциями базы 0056–0058, 0068.
 //
-//   POST /v1/buyer/requests                 подать заявку (Idempotency-Key)
+//   POST /v1/buyer/requests                 подать заявку с товара или витрины (Idempotency-Key)
 //   GET  /v1/buyer/requests                 свои заявки, новые сверху (и архив)
 //   PUT  /v1/buyer/requests/:id/archived    «Убрать в архив» / «Вернуть» (0057)
 //   POST /v1/buyer/requests/:id/cancel      «Отменить заявку» с причиной по желанию
 //   DELETE /v1/buyer/requests/:id           «Удалить» из архива
 //   GET  /v1/org/requests                   входящие магазина страницами (?filter=new|all&cursor=)
-//   GET  /v1/org/requests/summary           сколько необработанных (счётчик меню)
-//   PUT  /v1/org/requests/:id/handled       «обработана» / снять отметку
+//   GET  /v1/org/requests/summary           сколько новых (счётчик меню)
+//   PUT  /v1/org/requests/:id/status        статус «связались / оформили / отказ»
 
 import {
   type MyProductRequest,
@@ -26,8 +26,8 @@ import {
   productRequestCancelBodySchema,
   productRequestCreatedSchema,
   productRequestDeletedSchema,
-  productRequestHandleBodySchema,
   productRequestParamsSchema,
+  productRequestStatusBodySchema,
 } from "@rasrochka/contracts";
 import { PRODUCT_REQUESTS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
@@ -55,6 +55,7 @@ const errors = {
 } as const;
 
 const productNotFound = () => new ApiError(404, "product.not_found", R.notFound);
+const storeNotFound = () => new ApiError(404, "store.not_found", R.storeNotFound);
 
 /** Действия со своей заявкой (0057): нет заявки — 404 про заявку, а не про товар. */
 const requestNotFound = () => new ApiError(404, "request.not_found", R.requestNotFound);
@@ -66,6 +67,8 @@ const BUYER_ERRORS: Record<string, () => ApiError> = {
   RSQ03: () => new ApiError(409, "request.key_other", R.keyOther),
   RSQ04: () => invalidField("request.term_invalid", R.termInvalid, "body.termMonths"),
   RSQ06: () => invalidField("request.down_invalid", R.downInvalid, "body.downKop"),
+  RSQ14: () =>
+    new ApiError(429, "request.too_many_store", R.tooManyStore(PRODUCT_REQUESTS.perBuyerStoreDay)),
   RSQ11: () => new ApiError(409, "request.not_archived", R.deleteNotArchived),
   RSQ12: () => new ApiError(409, "request.cancelled", R.restoreCancelled),
   "42501": () => new ApiError(403, "auth.client_only", t.api.client.only),
@@ -85,6 +88,7 @@ const orgErrors = (
   RSQ08: () => new ApiError(403, "org.blocked", t.api.auth.orgBlocked, { action }),
   RSQ09: () => new ApiError(403, "org.read_only", t.api.org.readOnlySuspended, { action }),
   RSQ10: () => new ApiError(409, "request.cancelled", R.cancelled),
+  RSQ13: () => new ApiError(409, "request.status_invalid", R.statusInvalid),
   "42501": () => new ApiError(403, "org.role_forbidden", t.domain.deniedBy(action), { action }),
   "22023": () => new ApiError(400, "request.invalid", t.api.request.invalid),
 });
@@ -119,9 +123,9 @@ type Json = Record<string, unknown>;
 function common(r: Json) {
   return {
     id: String(r.id),
-    productId: String(r.productId),
-    title: String(r.title),
-    priceKop: Number(r.priceKop),
+    productId: typeof r.productId === "string" ? r.productId : null,
+    title: typeof r.title === "string" ? r.title : null,
+    priceKop: intOrNull(r.priceKop),
     phone: (r.phone as string | null) ?? null,
     termMonths: intOrNull(r.termMonths),
     downKind: r.downKind as MyProductRequest["downKind"],
@@ -130,6 +134,8 @@ function common(r: Json) {
     createdAt: iso(r.createdAt) as string,
     cancelledAt: iso(r.cancelledAt),
     cancelReason: (r.cancelReason as string | null) ?? null,
+    status: r.status as MyProductRequest["status"],
+    statusAt: iso(r.statusAt),
   };
 }
 
@@ -152,7 +158,8 @@ function toOrg(r: Json): OrgProductRequest {
   return {
     ...common(r),
     buyerName: (r.buyerName as string | null) || null,
-    handledAt: iso(r.handledAt),
+    clientPersonId: typeof r.clientPersonId === "string" ? r.clientPersonId : null,
+    declineReason: (r.declineReason as string | null) ?? null,
   };
 }
 
@@ -187,14 +194,19 @@ async function storeTerms(tx: DbTx, productId: string): Promise<number[]> {
 
 // ------------------------------------------------------------------ курсор входящих
 
-/** Курсор: время заявки из базы как есть (микросекунды) и id; base64url. */
-const encodeCursor = (at: string, id: string) => Buffer.from(`${at}|${id}`).toString("base64url");
+/**
+ * Курсор: ранг (0 — новая, 1 — остальные; новые сверху), время заявки из базы
+ * как есть (микросекунды) и id; base64url.
+ */
+const encodeCursor = (rank: number, at: string, id: string) =>
+  Buffer.from(`${rank}|${at}|${id}`).toString("base64url");
 
 const CURSOR_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?([+-]\d{2}:\d{2}|Z)$/;
 
-function decodeCursor(cursor: string): { at: string; id: string } {
-  const [at, id, extra] = Buffer.from(cursor, "base64url").toString("utf8").split("|");
+function decodeCursor(cursor: string): { rank: number; at: string; id: string } {
+  const [rank, at, id, extra] = Buffer.from(cursor, "base64url").toString("utf8").split("|");
   if (
+    (rank !== "0" && rank !== "1") ||
     at === undefined ||
     id === undefined ||
     extra !== undefined ||
@@ -203,7 +215,7 @@ function decodeCursor(cursor: string): { at: string; id: string } {
   ) {
     throw new ApiError(400, "request.invalid", t.api.request.badCursor);
   }
-  return { at, id };
+  return { rank: Number(rank), at, id };
 }
 
 export const requestRoutes: FastifyPluginAsyncZod<{
@@ -216,6 +228,13 @@ export const requestRoutes: FastifyPluginAsyncZod<{
     buyer.addHook("onRequest", authenticate);
     buyer.addHook("onRequest", requireClient);
     const rethrow = rethrowWith(BUYER_ERRORS);
+    const storeFailed = rethrowWith({
+      ...BUYER_ERRORS,
+      RS404: storeNotFound,
+      RSQ01: () => new ApiError(409, "request.already", R.alreadyStore),
+      RSQ04: () => invalidField("request.term_invalid", R.termStore, "body.termMonths"),
+      RSQ06: () => invalidField("request.down_invalid", R.downInvalidStore, "body.downKop"),
+    });
 
     buyer.post(
       "/buyer/requests",
@@ -223,9 +242,10 @@ export const requestRoutes: FastifyPluginAsyncZod<{
         schema: {
           operationId: "createProductRequest",
           tags: ["client"],
-          summary: "Заявка в магазин из карточки товара: удобный срок, взнос, телефон, комментарий",
+          summary:
+            "Заявка в магазин с карточки товара (productId) или с витрины магазина (storeId): удобный срок, взнос, телефон, комментарий",
           description:
-            "Обязателен заголовок Idempotency-Key (UUID): повтор — та же заявка (replay: true). Одна живая заявка на товар (409), не больше PRODUCT_REQUESTS.perBuyerDay за сутки (429). Срок — из сроков магазина в карточке товара.",
+            "Ровно одно из productId и storeId (иначе 400). Обязателен заголовок Idempotency-Key (UUID): повтор — та же заявка (replay: true). Одна живая заявка на товар и одна с витрины на магазин (409); не больше PRODUCT_REQUESTS.perBuyerDay за сутки и perBuyerStoreDay в один магазин (429). Срок — из сроков магазина в карточке товара; с витрины — null.",
           security: BEARER,
           body: productRequestBodySchema,
           response: { 200: productRequestCreatedSchema, ...errors },
@@ -240,12 +260,29 @@ export const requestRoutes: FastifyPluginAsyncZod<{
         if (body.downKind === "none" && body.downKop !== null) {
           throw invalidField("request.down_invalid", R.downInvalid, "body.downKop");
         }
+        const { productId, storeId } = body;
+        if ((productId === undefined) === (storeId === undefined)) {
+          throw invalidField("request.target_invalid", R.targetInvalid, "body.productId");
+        }
+        if (storeId !== undefined) {
+          return request
+            .withRls(async (tx) => {
+              const { rows } = await tx.execute<{ r: Json }>(
+                sql`select public.client_store_request_create(${storeId}::uuid, ${key}::uuid,
+                      ${phone}, ${body.termMonths}::int, ${body.downKind}, ${body.downKop}::bigint,
+                      ${body.comment}) as r`,
+              );
+              const r = rows[0]?.r as Json;
+              return { ...toMine(r, urls), replay: r.replay === true };
+            })
+            .catch(storeFailed);
+        }
         return request
           .withRls(async (tx) => {
             // Сроки магазина — в базу: она сверит срок после поиска заявки по ключу.
-            const terms = await storeTerms(tx, body.productId);
+            const terms = await storeTerms(tx, productId as string);
             const { rows } = await tx.execute<{ r: Json }>(
-              sql`select public.client_product_request_create(${body.productId}::uuid, ${key}::uuid,
+              sql`select public.client_product_request_create(${productId}::uuid, ${key}::uuid,
                     ${phone}, ${body.termMonths}::int, ${body.downKind}, ${body.downKop}::bigint,
                     ${body.comment}, ${`{${terms.join(",")}}`}::int[]) as r`,
             );
@@ -262,7 +299,8 @@ export const requestRoutes: FastifyPluginAsyncZod<{
         schema: {
           operationId: "listMyProductRequests",
           tags: ["client"],
-          summary: "Мои заявки: товар, магазин с телефоном и WhatsApp, срок и взнос — без статуса",
+          summary:
+            "Мои заявки: товар или витрина, магазин с телефоном и WhatsApp, срок и взнос, статус (без причины отказа)",
           security: BEARER,
           response: { 200: myProductRequestsSchema, ...errors },
         },
@@ -378,7 +416,7 @@ export const requestRoutes: FastifyPluginAsyncZod<{
     const org = scope.withTypeProvider<ZodTypeProvider>();
     org.addHook("onRequest", authenticate);
     const viewFailed = rethrowWith(orgErrors("requests.view"));
-    const handleFailed = rethrowWith(orgErrors("requests.handle"));
+    const statusFailed = rethrowWith(orgErrors("requests.handle"));
 
     org.get(
       "/org/requests",
@@ -388,7 +426,7 @@ export const requestRoutes: FastifyPluginAsyncZod<{
           operationId: "listOrgProductRequests",
           tags: ["requests"],
           summary:
-            "Заявки покупателей с витрины страницами: новые сверху, телефон, удобный срок и взнос",
+            "Заявки покупателей с витрины страницами: новые сверху, телефон, удобный срок и взнос, статус",
           description:
             "Страница — limit (по умолчанию PRODUCT_REQUESTS.orgPageSize); следующая — cursor из nextCursor.",
           security: BEARER,
@@ -403,7 +441,8 @@ export const requestRoutes: FastifyPluginAsyncZod<{
           .withRls(async (tx) => {
             const { rows } = await tx.execute<{ r: { items: Json[]; unhandled: number } }>(
               sql`select public.org_product_requests(${filter === "new"}::boolean,
-                    ${after?.at ?? null}::timestamptz, ${after?.id ?? null}::uuid, ${limit}::int) as r`,
+                    ${after?.rank ?? null}::int, ${after?.at ?? null}::timestamptz,
+                    ${after?.id ?? null}::uuid, ${limit}::int) as r`,
             );
             return rows[0]?.r ?? { items: [], unhandled: 0 };
           })
@@ -415,7 +454,7 @@ export const requestRoutes: FastifyPluginAsyncZod<{
           unhandled: Number(out.unhandled),
           nextCursor:
             out.items.length > limit && last
-              ? encodeCursor(String(last.createdAt), String(last.id))
+              ? encodeCursor(Number(last.rank), String(last.createdAt), String(last.id))
               : null,
         };
       },
@@ -428,7 +467,7 @@ export const requestRoutes: FastifyPluginAsyncZod<{
         schema: {
           operationId: "getOrgProductRequestsSummary",
           tags: ["requests"],
-          summary: "Сколько заявок не обработано — счётчик у пункта меню «Заявки»",
+          summary: "Сколько новых заявок — счётчик у пункта меню «Заявки»",
           security: BEARER,
           response: { 200: orgProductRequestsSummarySchema, ...errors },
         },
@@ -447,17 +486,18 @@ export const requestRoutes: FastifyPluginAsyncZod<{
     );
 
     org.put(
-      "/org/requests/:id/handled",
+      "/org/requests/:id/status",
       {
         config: { action: "requests.handle" },
         schema: {
-          operationId: "setOrgProductRequestHandled",
+          operationId: "setOrgProductRequestStatus",
           tags: ["requests"],
-          summary: "Отметить заявку «обработана» или снять отметку (видит только магазин)",
-          description: "Повтор того же значения — тот же ответ, время отметки не сдвигается.",
+          summary: "Статус заявки: связались, оформили или отказ (причина по желанию)",
+          description:
+            "Переходы — REQUEST_STATUS_NEXT (packages/rules): new → contacted | converted | declined, contacted → converted | declined, declined → contacted; иначе 409. Повтор того же — тот же ответ, время не сдвигается. Причина — только у отказа (иначе 400). Отменённую покупателем не меняют (409).",
           security: BEARER,
           params: productRequestParamsSchema,
-          body: productRequestHandleBodySchema,
+          body: productRequestStatusBodySchema,
           response: { 200: orgProductRequestSchema, ...errors },
         },
       },
@@ -465,12 +505,12 @@ export const requestRoutes: FastifyPluginAsyncZod<{
         request
           .withRls(async (tx) => {
             const { rows } = await tx.execute<{ r: Json }>(
-              sql`select public.org_product_request_handle(${request.params.id}::uuid,
-                    ${request.body.handled}::boolean) as r`,
+              sql`select public.org_product_request_status(${request.params.id}::uuid,
+                    ${request.body.status}, ${request.body.reason ?? null}) as r`,
             );
             return toOrg(rows[0]?.r as Json);
           })
-          .catch(handleFailed),
+          .catch(statusFailed),
     );
   });
 };

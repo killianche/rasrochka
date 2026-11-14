@@ -48,6 +48,7 @@ const LABELS: { [K in StatusKind]: Record<StatusOf<K>, string> } = {
   org: t.status.org,
   schedule: t.status.schedule,
   guarantor: t.status.guarantor,
+  request: t.status.request,
 };
 
 /** Вид статуса любого вида: тон и иконка из STATUS_LOOK, подпись из t.status. */

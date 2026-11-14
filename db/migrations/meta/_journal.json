@@ -477,6 +477,13 @@
       "when": 1794587505915,
       "tag": "0067_client_qr",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1794587625915,
+      "tag": "0068_product_request_status",
+      "breakpoints": true
     }
   ]
 }

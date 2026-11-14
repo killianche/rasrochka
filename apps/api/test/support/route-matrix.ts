@@ -260,7 +260,7 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "POST /v1/buyer/requests": {
     guard: "client",
     beforeIdentity: true,
-    note: "товар — в теле; запись — своя заявка покупателя; без ключа и тела — 400",
+    note: "товар или магазин — в теле (витрина общая); запись — своя заявка покупателя; без ключа и тела — 400",
   },
   "GET /v1/buyer/requests": { guard: "client", beforeIdentity: true },
   // Действия со своей заявкой (0057, D-108, D-109): чужая — 404, как нет.
@@ -304,10 +304,11 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   // Заявки покупателей (0056, D-107): только своего магазина.
   "GET /v1/org/requests": { guard: "org" },
   "GET /v1/org/requests/summary": { guard: "org" },
-  "PUT /v1/org/requests/{id}/handled": {
+  // Статус заявки (0068, D-124): только своей; чужая — 404, как нет.
+  "PUT /v1/org/requests/{id}/status": {
     guard: "org",
     params: { id: "requestA" },
-    body: { handled: true },
+    body: { status: "contacted", reason: null },
   },
   "GET /v1/org/staff": { guard: "org" },
   "POST /v1/org/staff/invites": { guard: "org", body: { phone: "+79280007777", role: "cashier" } },

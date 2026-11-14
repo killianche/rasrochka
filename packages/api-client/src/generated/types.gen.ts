@@ -3441,9 +3441,9 @@ export type ListMyProductRequestsResponses = {
     200: {
         items: Array<{
             id: string;
-            productId: string;
-            title: string;
-            priceKop: number;
+            productId: string | null;
+            title: string | null;
+            priceKop: number | null;
             phone: string | null;
             termMonths: number | null;
             downKind: 'none' | 'part';
@@ -3452,6 +3452,8 @@ export type ListMyProductRequestsResponses = {
             createdAt: string;
             cancelledAt: string | null;
             cancelReason: string | null;
+            status: 'new' | 'contacted' | 'converted' | 'declined';
+            statusAt: string | null;
             archived: boolean;
             photoUrl: string | null;
             store: {
@@ -3468,7 +3470,8 @@ export type ListMyProductRequestsResponse = ListMyProductRequestsResponses[keyof
 
 export type CreateProductRequestData = {
     body: {
-        productId: string;
+        productId?: string;
+        storeId?: string;
         termMonths: number | null;
         downKind: 'none' | 'part';
         downKop: number | null;
@@ -3554,9 +3557,9 @@ export type CreateProductRequestResponses = {
      */
     200: {
         id: string;
-        productId: string;
-        title: string;
-        priceKop: number;
+        productId: string | null;
+        title: string | null;
+        priceKop: number | null;
         phone: string | null;
         termMonths: number | null;
         downKind: 'none' | 'part';
@@ -3565,6 +3568,8 @@ export type CreateProductRequestResponses = {
         createdAt: string;
         cancelledAt: string | null;
         cancelReason: string | null;
+        status: 'new' | 'contacted' | 'converted' | 'declined';
+        statusAt: string | null;
         archived: boolean;
         photoUrl: string | null;
         store: {
@@ -3661,9 +3666,9 @@ export type SetMyProductRequestArchivedResponses = {
      */
     200: {
         id: string;
-        productId: string;
-        title: string;
-        priceKop: number;
+        productId: string | null;
+        title: string | null;
+        priceKop: number | null;
         phone: string | null;
         termMonths: number | null;
         downKind: 'none' | 'part';
@@ -3672,6 +3677,8 @@ export type SetMyProductRequestArchivedResponses = {
         createdAt: string;
         cancelledAt: string | null;
         cancelReason: string | null;
+        status: 'new' | 'contacted' | 'converted' | 'declined';
+        statusAt: string | null;
         archived: boolean;
         photoUrl: string | null;
         store: {
@@ -3767,9 +3774,9 @@ export type CancelMyProductRequestResponses = {
      */
     200: {
         id: string;
-        productId: string;
-        title: string;
-        priceKop: number;
+        productId: string | null;
+        title: string | null;
+        priceKop: number | null;
         phone: string | null;
         termMonths: number | null;
         downKind: 'none' | 'part';
@@ -3778,6 +3785,8 @@ export type CancelMyProductRequestResponses = {
         createdAt: string;
         cancelledAt: string | null;
         cancelReason: string | null;
+        status: 'new' | 'contacted' | 'converted' | 'declined';
+        statusAt: string | null;
         archived: boolean;
         photoUrl: string | null;
         store: {
@@ -3960,9 +3969,9 @@ export type ListOrgProductRequestsResponses = {
     200: {
         items: Array<{
             id: string;
-            productId: string;
-            title: string;
-            priceKop: number;
+            productId: string | null;
+            title: string | null;
+            priceKop: number | null;
             phone: string | null;
             termMonths: number | null;
             downKind: 'none' | 'part';
@@ -3971,8 +3980,11 @@ export type ListOrgProductRequestsResponses = {
             createdAt: string;
             cancelledAt: string | null;
             cancelReason: string | null;
+            status: 'new' | 'contacted' | 'converted' | 'declined';
+            statusAt: string | null;
             buyerName: string | null;
-            handledAt: string | null;
+            clientPersonId: string | null;
+            declineReason: string | null;
         }>;
         unhandled: number;
         nextCursor: string | null;
@@ -4064,18 +4076,19 @@ export type GetOrgProductRequestsSummaryResponses = {
 
 export type GetOrgProductRequestsSummaryResponse = GetOrgProductRequestsSummaryResponses[keyof GetOrgProductRequestsSummaryResponses];
 
-export type SetOrgProductRequestHandledData = {
+export type SetOrgProductRequestStatusData = {
     body: {
-        handled: boolean;
+        status: 'new' | 'contacted' | 'converted' | 'declined';
+        reason?: string | null;
     };
     path: {
         id: string;
     };
     query?: never;
-    url: '/v1/org/requests/{id}/handled';
+    url: '/v1/org/requests/{id}/status';
 };
 
-export type SetOrgProductRequestHandledErrors = {
+export type SetOrgProductRequestStatusErrors = {
     /**
      * Default Response
      */
@@ -4138,17 +4151,17 @@ export type SetOrgProductRequestHandledErrors = {
     };
 };
 
-export type SetOrgProductRequestHandledError = SetOrgProductRequestHandledErrors[keyof SetOrgProductRequestHandledErrors];
+export type SetOrgProductRequestStatusError = SetOrgProductRequestStatusErrors[keyof SetOrgProductRequestStatusErrors];
 
-export type SetOrgProductRequestHandledResponses = {
+export type SetOrgProductRequestStatusResponses = {
     /**
      * Default Response
      */
     200: {
         id: string;
-        productId: string;
-        title: string;
-        priceKop: number;
+        productId: string | null;
+        title: string | null;
+        priceKop: number | null;
         phone: string | null;
         termMonths: number | null;
         downKind: 'none' | 'part';
@@ -4157,12 +4170,15 @@ export type SetOrgProductRequestHandledResponses = {
         createdAt: string;
         cancelledAt: string | null;
         cancelReason: string | null;
+        status: 'new' | 'contacted' | 'converted' | 'declined';
+        statusAt: string | null;
         buyerName: string | null;
-        handledAt: string | null;
+        clientPersonId: string | null;
+        declineReason: string | null;
     };
 };
 
-export type SetOrgProductRequestHandledResponse = SetOrgProductRequestHandledResponses[keyof SetOrgProductRequestHandledResponses];
+export type SetOrgProductRequestStatusResponse = SetOrgProductRequestStatusResponses[keyof SetOrgProductRequestStatusResponses];
 
 export type ListStaffData = {
     body?: never;

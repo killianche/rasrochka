@@ -125,7 +125,7 @@ export const ORG_ACTIONS = {
   "org.contacts": OWNER,
   /** Заявки покупателей с витрины (D-105, D-107): список с телефонами. */
   "requests.view": EVERY,
-  /** Отметить заявку «обработана» и снять отметку — кто звонит покупателям. */
+  /** Статус заявки «связались / оформили / отказ» (D-124) — кто звонит покупателям. */
   "requests.handle": TILL,
 } as const satisfies Record<string, readonly OrgRole[]>;
 

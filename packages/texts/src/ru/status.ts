@@ -52,6 +52,13 @@ export const status = {
     declined: "Отказался",
     paper: "На бумаге",
   },
+  /** Заявка у магазина (REQUEST_STATUSES, D-124); покупателю — t.requests.mine.status. */
+  request: {
+    new: "Новая",
+    contacted: "Связались",
+    converted: "Оформили",
+    declined: "Отказ",
+  },
   /** Платёж в графике так, как его видит человек (SCHEDULE_STATUSES). */
   schedule: {
     paid: "Оплачен",

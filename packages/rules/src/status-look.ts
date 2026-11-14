@@ -15,6 +15,7 @@
 // packages/ui-native/src/components/icons.ts (тип IconName не даст забыть).
 
 import { CONTRACT_STATUSES } from "./contracts";
+import { REQUEST_STATUSES, type RequestStatus } from "./requests";
 import { ORG_STATUSES } from "./roles";
 
 /** Тона статусов — подмножество TONES из packages/tokens (без «stop»). */
@@ -117,6 +118,13 @@ export const STATUS_LOOK = {
     declined: { tone: "warning", icon: "circle-x" },
     paper: { tone: "neutral", icon: "file-text" },
   },
+  /** Заявка покупателя у магазина (D-124): новая → связались → оформили / отказ. */
+  request: {
+    new: { tone: "pending", icon: "clock" },
+    contacted: { tone: "neutral", icon: "phone" },
+    converted: { tone: "good", icon: "circle-check" },
+    declined: { tone: "neutral", icon: "circle-x" },
+  },
 } as const satisfies {
   contract: Record<(typeof CONTRACT_STATUSES)[number], StatusLook>;
   installment: Record<InstallmentStatus, StatusLook>;
@@ -124,6 +132,7 @@ export const STATUS_LOOK = {
   org: Record<(typeof ORG_STATUSES)[number], StatusLook>;
   schedule: Record<ScheduleStatus, StatusLook>;
   guarantor: Record<GuarantorStatus, StatusLook>;
+  request: Record<RequestStatus, StatusLook>;
 };
 
 export type StatusKind = keyof typeof STATUS_LOOK;
@@ -137,6 +146,7 @@ export const STATUS_LISTS = {
   org: ORG_STATUSES,
   schedule: SCHEDULE_STATUSES,
   guarantor: GUARANTOR_STATUSES,
+  request: REQUEST_STATUSES,
 } as const satisfies { [K in StatusKind]: readonly StatusOf<K>[] };
 
 export function statusLook<K extends StatusKind>(kind: K, status: StatusOf<K>): StatusLook {
