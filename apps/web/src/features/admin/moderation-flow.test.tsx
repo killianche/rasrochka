@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { session } from "@/api/session";
 import { meResponse, SHOP_ID, TOKENS } from "@/test/fixtures";
 import { renderApp } from "@/test/render-app";
-import { sdkOk } from "@/test/sdk";
+import { sdkFail, sdkOk } from "@/test/sdk";
 
 vi.mock("@rasrochka/api-client", () => import("@/test/api-client-mock"));
 
@@ -89,6 +89,25 @@ describe("проверка витрины", () => {
           reason: "Фото человека",
         },
       }),
+    );
+  });
+
+  it("товар поменяли после очереди — 409: причина на экране, очередь обновляется сама", async () => {
+    vi.mocked(api.getMe).mockReturnValue(
+      sdkOk(meResponse({ role: null, platformRole: "moderator" })),
+    );
+    vi.mocked(api.adminModerateProduct).mockReturnValue(
+      sdkFail(409, "moderation.conflict", "Товар изменился"),
+    );
+    const { user } = renderApp("/admin/moderation");
+    const item = (await screen.findByText("Телевизор LG 43", {}, SLOW)).closest(
+      "li",
+    ) as HTMLElement;
+    const before = vi.mocked(api.adminModerationQueue).mock.calls.length;
+    await user.click(within(item).getByRole("button", { name: "Показать" }));
+    expect(await screen.findByText("Товар изменился")).toBeInTheDocument();
+    await vi.waitFor(() =>
+      expect(vi.mocked(api.adminModerationQueue).mock.calls.length).toBeGreaterThan(before),
     );
   });
 

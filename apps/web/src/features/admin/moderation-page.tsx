@@ -7,6 +7,7 @@ import { t } from "@rasrochka/texts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useCanAdmin } from "@/access/can";
+import { ApiFailure } from "@/api/errors";
 import {
   adminModerationOptions,
   type ModerationDecision,
@@ -51,6 +52,13 @@ export function AdminModerationPage() {
     onSuccess: () => {
       setAsking(null);
       void queryClient.invalidateQueries({ queryKey: adminModerationOptions().queryKey });
+    },
+    // 409 — товар или логотип поменялся после очереди (или решение уже есть):
+    // очередь обновляется сама, модератор смотрит новую версию.
+    onError: (error) => {
+      if (error instanceof ApiFailure && error.status === 409) {
+        void queryClient.invalidateQueries({ queryKey: adminModerationOptions().queryKey });
+      }
     },
   });
   const run = (target: Target, decision: ModerationDecision, reason?: string) =>
