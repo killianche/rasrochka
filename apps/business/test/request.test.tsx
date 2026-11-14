@@ -168,4 +168,13 @@ describe("экран заявки", () => {
     expect(chooseStore).toHaveBeenCalledWith(expect.anything(), OTHER);
     expect(api.getOrgProductRequest).not.toHaveBeenCalled();
   });
+
+  it("магазин не переключился (нет сети) — ошибка и «Повторить», а не вечная загрузка", async () => {
+    params = { id: ID, org: OTHER };
+    chooseStore.mockRejectedValueOnce(new Error("offline"));
+    renderScreen();
+    expect(await screen.findByText(t.requests.app.switchError)).toBeTruthy();
+    fireEvent.click(screen.getByText(t.common.retry));
+    await waitFor(() => expect(chooseStore).toHaveBeenCalledTimes(2));
+  });
 });

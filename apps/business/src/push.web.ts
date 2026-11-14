@@ -3,6 +3,8 @@ export { pushHref } from "./push-href";
 
 export async function registerPush(_userId: string): Promise<void> {}
 
+export function forgetPush(): void {}
+
 export function PushOpen() {
   return null;
 }

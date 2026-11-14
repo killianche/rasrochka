@@ -213,6 +213,14 @@ const schema = fields.superRefine((env, ctx) => {
       message: "для push на iOS нужны все три: APNS_KEY_PATH, APNS_KEY_ID, APNS_TEAM_ID",
     });
   }
+  if (apnsKeys === 3 && env.APNS_BUNDLE_BUSINESS === undefined) {
+    // Без bundle id каждый push на iOS молча не уходил бы (ревью D-131).
+    ctx.addIssue({
+      code: "custom",
+      path: ["APNS_BUNDLE_BUSINESS"],
+      message: "для push на iOS нужен bundle id приложения магазина (APNS_BUNDLE_BUSINESS)",
+    });
+  }
   if (provider === "smsru_callcheck" && env.SMSRU_API_ID === undefined) {
     ctx.addIssue({
       code: "custom",

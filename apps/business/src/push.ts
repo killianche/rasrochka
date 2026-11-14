@@ -24,6 +24,11 @@ Notifications.setNotificationHandler({
 
 let registeredFor: string | null = null;
 
+/** Вышли из приложения — при следующем входе токен уйдёт заново (к новой сессии). */
+export function forgetPush(): void {
+  registeredFor = null;
+}
+
 /** Токен этого телефона — на сервер, один раз за запуск на человека. Отказ — молча. */
 export async function registerPush(userId: string): Promise<void> {
   if (registeredFor === userId) return;
@@ -57,12 +62,19 @@ export async function registerPush(userId: string): Promise<void> {
   }
 }
 
+/** Уже открытые касания: корень пересоздали — старую заявку снова не открываем. */
+const opened = new Set<string>();
+
 /** Касание push (и запуск приложения касанием) — открыть заявку. */
 export function PushOpen() {
   const router = useRouter();
   useEffect(() => {
     const open = (response: Notifications.NotificationResponse | null) => {
-      const href = pushHref(response?.notification.request.content.data);
+      if (!response) return;
+      const key = response.notification.request.identifier;
+      if (opened.has(key)) return;
+      opened.add(key);
+      const href = pushHref(response.notification.request.content.data);
       if (href) router.push(href as never);
     };
     void Notifications.getLastNotificationResponseAsync().then(open);

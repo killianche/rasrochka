@@ -207,3 +207,17 @@ describe("loadMigrationConfig", () => {
     );
   });
 });
+
+describe("push (D-131)", () => {
+  const APNS = { APNS_KEY_PATH: "/etc/rasrochka/apns.p8", APNS_KEY_ID: "ABCDE12345" };
+  it("ключ APNs — все три вместе, иначе запуск падает", () => {
+    expect(() => loadConfig({ ...REQ, ...APNS })).toThrow(/APNS_KEY_PATH/);
+  });
+  it("с ключом APNs нужен bundle id приложения магазина", () => {
+    const keys = { ...REQ, ...APNS, APNS_TEAM_ID: "TEAM123456" };
+    expect(() => loadConfig(keys)).toThrow(/APNS_BUNDLE_BUSINESS/);
+    expect(
+      loadConfig({ ...keys, APNS_BUNDLE_BUSINESS: "app.rasrochka.business" }).APNS_KEY_ID,
+    ).toBe("ABCDE12345");
+  });
+});

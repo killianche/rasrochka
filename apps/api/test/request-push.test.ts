@@ -209,7 +209,7 @@ describe("кому", () => {
     expect(sent.sort()).toEqual([store.userId, staff.cashier.userId].sort());
     // У менеджера нет телефона с приложением — снято, а не висит в очереди.
     const manager = (await pushesOf(id)).find((r) => r.user_id === staff.manager.userId);
-    expect(manager).toMatchObject({ status: "cancelled", error: "нет телефона с приложением" });
+    expect(manager).toMatchObject({ status: "cancelled", error: "no_device" });
   });
 
   it("имя — только клиента магазина, коротко (D-111)", async () => {
@@ -305,7 +305,7 @@ describe("не спамить", () => {
       sender.sent.filter((s) => s.message.data.requestId === id2 && s.target.provider === "fcm"),
     ).toEqual([]);
     const row = (await pushesOf(id2)).find((r) => r.user_id === staff.cashier.userId);
-    expect(row).toMatchObject({ status: "cancelled", error: "выключено" });
+    expect(row).toMatchObject({ status: "cancelled", error: "muted" });
     await flow.call(staff.cashier.orgToken, "PUT", "/v1/me/notification-prefs/application.new", {
       enabled: true,
     });
@@ -383,7 +383,7 @@ describe("перед отправкой", () => {
     );
     await deliver();
     for (const row of await pushesOf(id))
-      expect(row).toMatchObject({ status: "cancelled", error: "устарело" });
+      expect(row).toMatchObject({ status: "cancelled", error: "stale" });
   });
 
   it("мёртвый токен стирается; вышел из приложения — на этот телефон не шлём", async () => {
@@ -413,8 +413,60 @@ describe("перед отправкой", () => {
     expect(sender.sent.some((s) => s.target.token === token)).toBe(false);
     expect((await pushesOf(id2)).find((r) => r.user_id === left.userId)).toMatchObject({
       status: "cancelled",
-      error: "нет телефона с приложением",
+      error: "no_device",
     });
+  });
+
+  it(`провайдер не ответил — повтор, после ${NOTIFICATIONS.attempts} попыток — failed; токен цел`, async () => {
+    const seller = await flow.member(store.orgId, "cashier");
+    const token = await device(seller, "apns");
+    sender.hold = true;
+    const buyer = await login(app, codes, "client");
+    const id = await request(buyer.accessToken, { productId: await product(store, "Табурет") });
+    for (let i = 0; i < NOTIFICATIONS.attempts; i += 1) await deliver();
+    expect((await pushesOf(id)).find((r) => r.user_id === seller.userId)).toMatchObject({
+      status: "failed",
+      error: "нет ответа",
+    });
+    const { rows } = await t.adminPool.query<{ push_token: string | null }>(
+      `select push_token from devices where user_id = $1`,
+      [seller.userId],
+    );
+    expect(rows).toEqual([{ push_token: token }]);
+  });
+
+  it("итог — только с меткой захвата: чужой обработчик его не перепишет", async () => {
+    const seller = await flow.member(store.orgId, "cashier");
+    await device(seller, "fcm");
+    sender.hold = true;
+    const buyer = await login(app, codes, "client");
+    const id = await request(buyer.accessToken, { productId: await product(store, "Банкетка") });
+    await app.pushDispatcher.drain();
+    await ripen();
+    const claimed = await t.adminPool.query<{ id: string; locked_at: string }>(
+      `select c.id, c.locked_at::text from app_push_claim(50) c where c.request_id = $1`,
+      [id],
+    );
+    const row = claimed.rows.find(Boolean);
+    expect(row).toBeDefined();
+    await t.adminPool.query(
+      `select app_push_done($1, $2::timestamptz - interval '1 second', 'sent', null, null, '{}')`,
+      [row?.id, row?.locked_at],
+    );
+    const { rows } = await t.adminPool.query<{ status: string }>(
+      `select status from notifications where id = $1`,
+      [row?.id],
+    );
+    expect(rows[0]?.status).toBe("queued");
+    await t.adminPool.query(`select app_push_done($1, $2::timestamptz, 'sent', null, null, '{}')`, [
+      row?.id,
+      row?.locked_at,
+    ]);
+    const after = await t.adminPool.query<{ status: string }>(
+      `select status from notifications where id = $1`,
+      [row?.id],
+    );
+    expect(after.rows[0]?.status).toBe("sent");
   });
 
   it("очередь — только для фоновой отправки: из запроса с входом — 42501", async () => {

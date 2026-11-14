@@ -66,14 +66,23 @@ function RequestScreen() {
   // Push пришёл из другого своего магазина — переключаемся на него, потом читаем заявку.
   const switching =
     typeof org === "string" && org !== me.org?.id && me.orgs.some((o) => o.id === org);
+  const swap = useMutation({ mutationFn: (to: string) => chooseStore(client, to) });
+  const { mutate: swapTo, isIdle: swapIdle } = swap;
   useEffect(() => {
-    if (switching) void chooseStore(client, org);
-  }, [switching, client, org]);
+    if (switching && swapIdle) swapTo(org);
+  }, [switching, swapIdle, swapTo, org]);
   const query = useQuery({ ...requestQuery(me, id), enabled: !switching });
   return (
     <Screen testID="biz-request">
       <ScreenHeader variant="detail" title={A.title} onBack={() => router.back()} />
-      {switching ? (
+      {switching && swap.isError ? (
+        <View style={{ gap: space.md, marginTop: space.sm }}>
+          <AppText tone="dangerInk" role="alert">
+            {A.switchError}
+          </AppText>
+          <Button title={t.common.retry} variant="soft" onPress={() => swap.mutate(org)} />
+        </View>
+      ) : switching ? (
         <View style={{ gap: space.md, marginTop: space.sm }}>
           <AppText tone="mute">{A.switching}</AppText>
           <SkeletonList rows={3} />

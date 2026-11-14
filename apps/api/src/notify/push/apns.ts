@@ -33,12 +33,11 @@ const HOSTS: Record<ApnsEnvironment, string> = {
 const TOKEN_TTL_MS = 50 * 60 * 1000;
 
 /** Причины, после которых токен нужно убрать из базы, а не повторять отправку. */
-const DEAD_TOKEN_REASONS = new Set([
-  "BadDeviceToken",
-  "Unregistered",
-  "DeviceTokenNotForTopic",
-  "TopicDisallowed",
-]);
+// Только «приложение удалено» (410 Unregistered). BadDeviceToken,
+// DeviceTokenNotForTopic, TopicDisallowed бывают и от нашей ошибки (sandbox
+// против production, не тот bundle id) — тогда стёрли бы токены всех
+// сотрудников; такие ответы — «не ушло», повтор и журнал (ревью D-131).
+const DEAD_TOKEN_REASONS = new Set(["Unregistered"]);
 
 /** Ответ Apple означает, что токен мёртв и его надо удалить. */
 export function isDeadTokenReason(reason: string | null): boolean {

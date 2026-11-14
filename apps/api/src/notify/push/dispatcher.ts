@@ -21,6 +21,8 @@ type Claimed = {
   product_title: string | null;
   buyer_name: string | null;
   devices: { id: string; provider: string; token: string }[];
+  /** Метка захвата строкой (микросекунды): app_push_done примет итог только с ней. */
+  locked_at: string;
 };
 
 type Result = "sent" | "retry" | "failed" | "cancelled";
@@ -57,9 +59,12 @@ export class PushDispatcher {
     private readonly deps: { db: Db; sender: PushSender | null; logger: FastifyBaseLogger },
   ) {}
 
-  /** Отправитель есть — проверять очередь раз в intervalMs (и сразу по kick). */
+  /**
+   * Проверять очередь раз в intervalMs (и сразу по kick). Без отправителя
+   * (production без ключей) — только снимать устаревшее, чтобы очередь не росла.
+   */
   start(intervalMs = NOTIFICATIONS.pollEverySec * 1000): void {
-    if (this.timer || this.deps.sender === null) return;
+    if (this.timer) return;
     this.timer = setInterval(() => this.kick(), intervalMs);
     this.timer.unref();
     this.kick();
@@ -87,7 +92,9 @@ export class PushDispatcher {
       return this.running;
     }
     const sender = this.deps.sender;
-    if (sender === null) return Promise.resolve(0);
+    if (sender === null) {
+      return this.deps.db.execute(sql`select public.app_push_expire()`).then(() => 0);
+    }
     this.running = (async () => {
       let total = 0;
       try {
@@ -95,7 +102,8 @@ export class PushDispatcher {
           this.again = false;
           for (;;) {
             const { rows } = await this.deps.db.execute<Claimed>(
-              sql`select * from public.app_push_claim(${NOTIFICATIONS.claimBatch})`,
+              sql`select c.*, c.locked_at::text as locked_at
+                    from public.app_push_claim(${NOTIFICATIONS.claimBatch}) c`,
             );
             if (rows.length === 0) break;
             for (const row of rows) await this.process(sender, row);
@@ -110,17 +118,17 @@ export class PushDispatcher {
     return this.running;
   }
 
-  private async done(id: string, result: Result, error: string | null, dead: string[] = []) {
+  private async done(row: Claimed, result: Result, error: string | null, dead: string[] = []) {
     await this.deps.db.execute(
-      sql`select public.app_push_done(${id}::uuid, ${result}, ${null}, ${error},
-            ${`{${dead.join(",")}}`}::uuid[])`,
+      sql`select public.app_push_done(${row.id}::uuid, ${row.locked_at}::timestamptz, ${result},
+            ${null}, ${error}, ${`{${dead.join(",")}}`}::uuid[])`,
     );
   }
 
   private async process(sender: PushSender, row: Claimed): Promise<void> {
     try {
       if (row.code !== "application.new" || row.request_id === null) {
-        return await this.done(row.id, "cancelled", "неизвестный push");
+        return await this.done(row, "cancelled", "unknown_code");
       }
       const message = requestNewMessage({ ...row, request_id: row.request_id });
       const targets = row.devices.filter(
@@ -128,8 +136,8 @@ export class PushDispatcher {
           isProvider(d.provider) && sender.supports(d.provider),
       );
       if (targets.length === 0) {
-        const why = row.devices.length === 0 ? "нет телефона с приложением" : "нет провайдера";
-        return await this.done(row.id, "cancelled", why);
+        const why = row.devices.length === 0 ? "no_device" : "no_provider";
+        return await this.done(row, "cancelled", why);
       }
       const results = await Promise.all(
         targets.map((d) =>
@@ -146,10 +154,11 @@ export class PushDispatcher {
         : dead.length === results.length
           ? "cancelled"
           : "retry";
-      await this.done(row.id, result, errors || null, dead);
+      await this.done(row, result, errors || null, dead);
     } catch (error) {
       this.deps.logger.error({ err: error, notificationId: row.id }, "push: не отправлен");
-      // Строка разблокируется сама (locked_at через 2 минуты) и пойдёт ещё раз.
+      // Строка разблокируется сама (NOTIFICATIONS.lockSec) и пойдёт ещё раз:
+      // доставка «хотя бы раз» — если итог не записался после отправки, повтор возможен.
     }
   }
 }

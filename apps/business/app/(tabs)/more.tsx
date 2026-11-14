@@ -33,6 +33,7 @@ import { clearCache } from "@/device";
 import { useCan, useMe } from "@/gate";
 import { NotificationPrefs } from "@/notification-prefs";
 import { useOutbox } from "@/outbox";
+import { forgetPush } from "@/push";
 import { app, prefs } from "@/session";
 
 const M = t.business.more;
@@ -55,6 +56,7 @@ export default function MoreScreen() {
     await clearCache();
     client.clear();
     await app.signOut();
+    forgetPush();
     router.replace(businessHref("login"));
   };
   return (

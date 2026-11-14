@@ -76,25 +76,16 @@ export function buildFcmPayload(
 }
 
 /**
- * Токен устройства больше не действителен: приложение удалили или токен из
- * другого проекта Firebase. 400 INVALID_ARGUMENT бывает и от ошибки в теле
- * запроса — тогда удалять токены всех получателей нельзя, поэтому такой ответ
- * считается мёртвым токеном, только если FCM прямо пишет про registration
- * token.
+ * Токен устройства больше не действителен — только UNREGISTERED (приложение
+ * удалили). SENDER_ID_MISMATCH и INVALID_ARGUMENT бывают и от ключа не того
+ * проекта Firebase — тогда стёрли бы токены всех сотрудников (ревью D-131).
  */
 export function isDeadFcmResponse(
-  status: number,
+  _status: number,
   errorCode: string | null,
-  message: string | null,
+  _message: string | null,
 ): boolean {
-  // Голый 404 без UNREGISTERED — это неверный адрес проекта, а не токен.
-  if (errorCode === "UNREGISTERED" || errorCode === "SENDER_ID_MISMATCH") return true;
-  return (
-    status === 400 &&
-    errorCode === "INVALID_ARGUMENT" &&
-    message !== null &&
-    /registration token/i.test(message)
-  );
+  return errorCode === "UNREGISTERED";
 }
 
 /** errorCode из `details[].errorCode` ответа FCM (иначе статус) и текст ошибки. */

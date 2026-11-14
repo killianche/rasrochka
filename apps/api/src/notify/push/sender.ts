@@ -69,7 +69,7 @@ export class ProviderPushSender implements PushSender {
   async send(target: PushTarget, message: PushMessage): Promise<PushDelivery> {
     if (target.provider === "apns" && this.apns !== null) {
       const topic = this.apns.topics[target.app];
-      if (topic === undefined) return { ok: false, gone: false, error: "APNs: нет bundle id" };
+      if (topic === undefined) return { ok: false, gone: false, error: "apns_no_topic" };
       const r = await this.apns.client.send(target.token, this.apns.env, message, topic);
       return r.status === 200
         ? { ok: true, gone: false }
@@ -81,7 +81,7 @@ export class ProviderPushSender implements PushSender {
         ? { ok: true, gone: false }
         : { ok: false, gone: r.gone, error: `FCM ${r.status} ${r.reason ?? ""}`.trim() };
     }
-    return { ok: false, gone: false, error: `нет отправителя ${target.provider}` };
+    return { ok: false, gone: false, error: `no_sender_${target.provider}` };
   }
 
   close(): void {
