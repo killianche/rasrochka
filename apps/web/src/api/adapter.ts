@@ -11,28 +11,37 @@ import {
   type AdminAuditResponse,
   type AdminGetOrgResponse,
   type AdminGetPersonResponse,
+  type AdminHolidaysResponse,
   type AdminListOrgsData,
   type AdminModerationQueueResponse,
+  type AdminNotificationsData,
+  type AdminNotificationsResponse,
   type AdminOverviewResponse,
   type AdminReviewOrgData,
+  type AdminSmsUsageResponse,
   type ApplyImportData,
   acceptInvite,
   acceptPayment,
   activateContract,
   addClientDocument,
   addProductPhoto,
+  adminAddHoliday,
   adminAudit,
   adminGetOrg,
   adminGetOrgQueryKey,
   adminGetPerson,
+  adminHolidays,
   adminListOrgs,
   adminModerateLogo,
   adminModerateProduct,
   adminModerationQueue,
+  adminNotifications,
   adminOverview,
   adminPeopleSearch,
+  adminRemoveHoliday,
   adminReviewOrg,
   adminSetOrgShowcase,
+  adminSmsUsage,
   applyImport,
   archiveProduct,
   type BulkProductsData,
@@ -78,6 +87,7 @@ import {
   type GetImportResponse,
   type GetMeResponse,
   type GetOrgContactsResponse,
+  type GetOrgReminderSmsResponse,
   type GetOrgShowcaseResponse,
   type GetProductResponse,
   type GetReportsResponse,
@@ -103,6 +113,7 @@ import {
   getOrgContacts,
   getOrgContactsQueryKey,
   getOrgProductRequestsSummary,
+  getOrgReminderSms,
   getOrgShowcase,
   getOrgShowcaseQueryKey,
   getProduct,
@@ -192,6 +203,7 @@ import {
   setOrgCity,
   setOrgLogo,
   setOrgProductRequestStatus,
+  setOrgReminderSms,
   setOrgWhatsapp,
   setStaffRole,
   setTariffProducts,
@@ -1769,4 +1781,69 @@ export function setRequestStatus(id: string, status: RequestStatus, reason: stri
   return unwrap(
     setOrgProductRequestStatus({ path: { id }, body: { status, reason }, throwOnError: false }),
   );
+}
+
+// ------------------------------------------------------------------ SMS-напоминания магазина (E1.7, D-134)
+
+export type OrgReminderSms = GetOrgReminderSmsResponse;
+
+export function orgReminderSmsQueryOptions() {
+  return queryOptions({
+    queryKey: ["org", "reminder-sms"] as const,
+    queryFn: ({ signal }) => unwrap(getOrgReminderSms({ signal, throwOnError: false })),
+  });
+}
+
+export function saveOrgReminderSms(enabled: boolean) {
+  return unwrap(setOrgReminderSms({ body: { enabled }, throwOnError: false }));
+}
+
+// ------------------------------------------------------------------ админка: журнал отправок и праздники (D-134)
+
+export type AdminNotificationsList = AdminNotificationsResponse;
+export type AdminNotificationsFilter = NonNullable<AdminNotificationsData["query"]>;
+export type AdminSmsUsage = AdminSmsUsageResponse;
+export type AdminHolidays = AdminHolidaysResponse;
+
+export function adminNotificationsOptions(filter: Omit<AdminNotificationsFilter, "before">) {
+  return infiniteQueryOptions({
+    queryKey: ["admin", "notifications", filter],
+    initialPageParam: null as string | null,
+    queryFn: ({ pageParam, signal }) =>
+      unwrap(
+        adminNotifications({
+          query: { ...filter, ...(pageParam === null ? {} : { before: pageParam }) },
+          signal,
+          throwOnError: false,
+        }),
+      ),
+    getNextPageParam: (last: AdminNotificationsList) => last.nextBefore,
+  });
+}
+
+export function adminSmsUsageOptions(month: string | null) {
+  return queryOptions({
+    queryKey: ["admin", "sms-usage", month],
+    queryFn: ({ signal }) =>
+      unwrap(
+        adminSmsUsage({ query: month === null ? {} : { month }, signal, throwOnError: false }),
+      ),
+  });
+}
+
+export const adminHolidaysKey = ["admin", "holidays"] as const;
+
+export function adminHolidaysOptions() {
+  return queryOptions({
+    queryKey: adminHolidaysKey,
+    queryFn: ({ signal }) => unwrap(adminHolidays({ signal, throwOnError: false })),
+  });
+}
+
+export function addAdminHoliday(day: string, name: string) {
+  return unwrap(adminAddHoliday({ body: { day, name }, throwOnError: false }));
+}
+
+export function removeAdminHoliday(day: string) {
+  return unwrap(adminRemoveHoliday({ path: { day }, throwOnError: false }));
 }

@@ -58,6 +58,7 @@ import { cn } from "@/lib/utils";
 import { useWideScreen } from "@/lib/wide-screen";
 import { useMe } from "./me-context";
 import { OrgSwitcher } from "./org-switcher";
+import { StoreReminderSmsSheet } from "./store-reminder-sms";
 import { StoreShowcaseSheet } from "./store-showcase";
 import { StoreWhatsappSheet } from "./store-whatsapp";
 
@@ -111,6 +112,9 @@ function UserMenu({ trigger }: { trigger: React.ReactNode }) {
   // Логотип магазина (D-128) — владельцу.
   const canShowcase = useCan("org.showcase");
   const [showcase, setShowcase] = useState(false);
+  // SMS-напоминания покупателям (D-134) — владельцу: за SMS платит магазин.
+  const canReminderSms = useCan("org.reminderSms");
+  const [reminderSms, setReminderSms] = useState(false);
   return (
     <>
       <DropdownMenu>
@@ -140,6 +144,12 @@ function UserMenu({ trigger }: { trigger: React.ReactNode }) {
               {t.org.showcase.menu}
             </DropdownMenuItem>
           ) : null}
+          {canReminderSms ? (
+            <DropdownMenuItem onSelect={() => setReminderSms(true)}>
+              <Icon name={ACTION_ICON.remind} size="md" />
+              {t.org.reminderSms.menu}
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem onSelect={() => void signOut()}>
             <LogOut className="size-icon-md" aria-hidden="true" />
             {t.common.logout}
@@ -148,6 +158,7 @@ function UserMenu({ trigger }: { trigger: React.ReactNode }) {
       </DropdownMenu>
       {whatsapp ? <StoreWhatsappSheet onClose={() => setWhatsapp(false)} /> : null}
       {showcase ? <StoreShowcaseSheet onClose={() => setShowcase(false)} /> : null}
+      {reminderSms ? <StoreReminderSmsSheet onClose={() => setReminderSms(false)} /> : null}
     </>
   );
 }

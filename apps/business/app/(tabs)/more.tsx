@@ -45,6 +45,7 @@ export default function MoreScreen() {
   const { box, entries } = useOutbox();
   const { mode, setMode } = useTheme();
   const canHandleRequests = useCan("requests.handle");
+  const canDigest = useCan("today.digest");
   const [leaving, setLeaving] = useState(false);
   const waiting = entries.filter((e) => e.status === "queued" || e.status === "sending");
   const store = me.orgs.find((o) => o.id === me.org?.id);
@@ -107,8 +108,13 @@ export default function MoreScreen() {
             }}
           />
         </View>
-        {/* Push «Новая заявка» — тем, кто разбирает заявки (D-131). */}
-        {canHandleRequests ? <NotificationPrefs /> : null}
+        {/* Push «Новая заявка» — тем, кто разбирает заявки (D-131); сводка — D-134. */}
+        <NotificationPrefs
+          codes={[
+            ...(canHandleRequests ? (["application.new"] as const) : []),
+            ...(canDigest ? (["digest.daily"] as const) : []),
+          ]}
+        />
         {/* Только демо: в рабочей сборке модуль пустой (metro.config.js). */}
         <DemoOfflineSwitch />
         <Card variant="list">

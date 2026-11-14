@@ -1084,6 +1084,13 @@ describe("напоминания о платеже в «Профиле» (E1.7, 
     );
     expect(pushHref({ type: "application.new", contractId: id })).toBeNull();
     expect(pushHref(null)).toBeNull();
+    // Поручителю (D-134) — окно «Вы поручитель» этого договора.
+    expect(pushHref({ type: "guarantor.overdue", contractId: id })).toBe(
+      clientHref("guarantee", { id }),
+    );
+    expect(pushHref({ type: "guarantor.overdue", contractId: "x/../y" })).toBe(
+      clientHref("guarantees"),
+    );
   });
 });
 

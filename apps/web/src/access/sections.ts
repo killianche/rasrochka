@@ -96,7 +96,7 @@ function section(id: SectionId): Section {
     title: text.title,
     empty: text.empty,
     ...("shortTitle" in text ? { shortTitle: text.shortTitle } : {}),
-    ...("soon" in text ? { soon: text.soon } : {}),
+    ...("soon" in text ? { soon: String(text.soon) } : {}),
     ...(screen.action ? { action: screen.action } : {}),
     ...(inside ? { inside } : {}),
     ...(screen.menu.group ? { group: screen.menu.group } : {}),

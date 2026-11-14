@@ -122,6 +122,10 @@ describe("касание push", () => {
     );
   });
 
+  it("утренняя сводка — на «Сегодня»", () => {
+    expect(pushHref({ type: "digest.daily", orgId: ORG })).toBe(businessHref("today"));
+  });
+
   it("чужие данные push никуда не ведут", () => {
     expect(pushHref(null)).toBeNull();
     expect(pushHref({ type: "other", requestId: ID })).toBeNull();

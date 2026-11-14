@@ -44,6 +44,10 @@ import { TodayPage } from "@/features/today/today-page";
 // легче (разбор 2026-11-04, угол 2). Вход, «Сегодня» (главная, E1.5),
 // калькулятор, клиенты и договоры — сразу; окна приёма и сторно, касса — кусками.
 const AdminAuditPage = lazyPage(() => import("@/features/admin/audit-page"), "AdminAuditPage");
+const AdminNotificationsPage = lazyPage(
+  () => import("@/features/admin/notifications-page"),
+  "AdminNotificationsPage",
+);
 const AdminOrgPage = lazyPage(() => import("@/features/admin/org-page"), "AdminOrgPage");
 const AdminOrgsPage = lazyPage(() => import("@/features/admin/orgs-page"), "AdminOrgsPage");
 const AdminModerationPage = lazyPage(
@@ -211,6 +215,11 @@ const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
   "admin-audit": () => (
     <AdminGate>
       <AdminAuditPage />
+    </AdminGate>
+  ),
+  "admin-notifications": () => (
+    <AdminGate>
+      <AdminNotificationsPage />
     </AdminGate>
   ),
   "admin-people": () => (
