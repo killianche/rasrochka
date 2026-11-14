@@ -22,6 +22,7 @@ export const adminGetPerson = vi.fn();
 export const adminModerationQueue = vi.fn();
 export const adminModerateProduct = vi.fn();
 export const adminModerateLogo = vi.fn();
+export const adminSetOrgShowcase = vi.fn();
 export const setContractDelinquency = vi.fn();
 export const getContractReminder = vi.fn();
 export const logContractReminder = vi.fn();

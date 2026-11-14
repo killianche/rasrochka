@@ -2327,6 +2327,22 @@
                       ],
                       "additionalProperties": false
                     },
+                    "showcase": {
+                      "type": "object",
+                      "properties": {
+                        "listed": {
+                          "type": "boolean"
+                        },
+                        "trusted": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "listed",
+                        "trusted"
+                      ],
+                      "additionalProperties": false
+                    },
                     "staff": {
                       "type": "array",
                       "items": {
@@ -2498,6 +2514,7 @@
                     "reviewedAt",
                     "verifiedAt",
                     "counts",
+                    "showcase",
                     "staff",
                     "invites",
                     "innMatches",
@@ -2842,6 +2859,22 @@
                       ],
                       "additionalProperties": false
                     },
+                    "showcase": {
+                      "type": "object",
+                      "properties": {
+                        "listed": {
+                          "type": "boolean"
+                        },
+                        "trusted": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "listed",
+                        "trusted"
+                      ],
+                      "additionalProperties": false
+                    },
                     "staff": {
                       "type": "array",
                       "items": {
@@ -3013,6 +3046,7 @@
                     "reviewedAt",
                     "verifiedAt",
                     "counts",
+                    "showcase",
                     "staff",
                     "invites",
                     "innMatches",
@@ -4995,6 +5029,238 @@
         }
       }
     },
+    "/v1/admin/orgs/{id}/showcase": {
+      "post": {
+        "operationId": "adminSetOrgShowcase",
+        "summary": "Включить или выключить товары магазина на витрине покупателей",
+        "tags": [
+          "admin"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "listed": {
+                    "type": "boolean",
+                    "description": "true — товары магазина на витрине; false — скрыть"
+                  }
+                },
+                "required": [
+                  "listed"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "listed": {
+                      "type": "boolean",
+                      "description": "true — товары магазина на витрине; false — скрыть"
+                    }
+                  },
+                  "required": [
+                    "listed"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me": {
       "get": {
         "operationId": "getMe",
@@ -5132,6 +5398,18 @@
                     "needsIdentityLink": {
                       "type": "boolean"
                     },
+                    "features": {
+                      "type": "object",
+                      "properties": {
+                        "marketplace": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "marketplace"
+                      ],
+                      "additionalProperties": false
+                    },
                     "platform": {
                       "anyOf": [
                         {
@@ -5175,6 +5453,7 @@
                     "org",
                     "orgs",
                     "needsIdentityLink",
+                    "features",
                     "platform"
                   ],
                   "additionalProperties": false
@@ -18807,12 +19086,16 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "listed": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "logoUrl",
                     "pendingLogoUrl",
-                    "logoReason"
+                    "logoReason",
+                    "listed"
                   ],
                   "additionalProperties": false
                 }
@@ -19012,12 +19295,16 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "listed": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "logoUrl",
                     "pendingLogoUrl",
-                    "logoReason"
+                    "logoReason",
+                    "listed"
                   ],
                   "additionalProperties": false
                 }
@@ -19194,12 +19481,16 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "listed": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "logoUrl",
                     "pendingLogoUrl",
-                    "logoReason"
+                    "logoReason",
+                    "listed"
                   ],
                   "additionalProperties": false
                 }

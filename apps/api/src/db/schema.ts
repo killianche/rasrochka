@@ -196,7 +196,8 @@ export const orgs = pgTable("orgs", {
   lat: doublePrecision("lat"),
   lon: doublePrecision("lon"),
   hours: jsonb("hours").$type<Json>(),
-  isListed: boolean("is_listed").notNull().default(false),
+  /** Флаг витрины магазина (D-130): товары видны покупателям; меняет админка. */
+  isListed: boolean("is_listed").notNull().default(true),
   /** Проверенный магазин (D-129): новые товары видны до проверки площадки. */
   showcaseTrusted: boolean("showcase_trusted").notNull().default(false),
   /** Логотип на проверке площадки (D-129); показан — logoFileId. */

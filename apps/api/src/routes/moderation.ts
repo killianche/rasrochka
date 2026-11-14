@@ -9,6 +9,7 @@ import {
   adminModerationBodySchema,
   adminModerationQueueSchema,
   adminModerationResultSchema,
+  adminOrgShowcaseBodySchema,
 } from "@rasrochka/contracts";
 import { t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
@@ -180,6 +181,33 @@ export const moderationRoutes: FastifyPluginAsyncZod<{
         ),
       );
       return { status: decision === "approve" ? ("approved" as const) : ("rejected" as const) };
+    },
+  );
+
+  // Флаг витрины магазина (E3.11, D-130): товары магазина на витрине или нет.
+  app.post(
+    "/admin/orgs/:id/showcase",
+    {
+      config: { action: "showcase.moderate" },
+      schema: {
+        operationId: "adminSetOrgShowcase",
+        tags: ["admin"],
+        summary: "Включить или выключить товары магазина на витрине покупателей",
+        security: BEARER,
+        params: idParams,
+        body: adminOrgShowcaseBodySchema,
+        response: { 200: adminOrgShowcaseBodySchema, ...errors },
+      },
+    },
+    async (request) => {
+      const listed = await asAdmin(request, async (tx) => {
+        const { rows } = await tx.execute<{ l: boolean }>(
+          sql`select public.admin_org_showcase(${request.params.id}::uuid, ${request.body.listed},
+                ${request.ip}::inet, ${authOf(request).sessionId}::uuid) as l`,
+        );
+        return rows[0]?.l === true;
+      });
+      return { listed };
     },
   );
 };

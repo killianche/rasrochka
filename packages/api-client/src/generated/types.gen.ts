@@ -810,6 +810,10 @@ export type AdminGetOrgResponses = {
             products: number;
             tariffs: number;
         };
+        showcase: {
+            listed: boolean;
+            trusted: boolean;
+        };
         staff: Array<{
             phone: string;
             name: string | null;
@@ -942,6 +946,10 @@ export type AdminReviewOrgResponses = {
             staff: number;
             products: number;
             tariffs: number;
+        };
+        showcase: {
+            listed: boolean;
+            trusted: boolean;
         };
         staff: Array<{
             phone: string;
@@ -1511,6 +1519,89 @@ export type AdminModerateLogoResponses = {
 
 export type AdminModerateLogoResponse = AdminModerateLogoResponses[keyof AdminModerateLogoResponses];
 
+export type AdminSetOrgShowcaseData = {
+    body: {
+        /**
+         * true — товары магазина на витрине; false — скрыть
+         */
+        listed: boolean;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/orgs/{id}/showcase';
+};
+
+export type AdminSetOrgShowcaseErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type AdminSetOrgShowcaseError = AdminSetOrgShowcaseErrors[keyof AdminSetOrgShowcaseErrors];
+
+export type AdminSetOrgShowcaseResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        /**
+         * true — товары магазина на витрине; false — скрыть
+         */
+        listed: boolean;
+    };
+};
+
+export type AdminSetOrgShowcaseResponse = AdminSetOrgShowcaseResponses[keyof AdminSetOrgShowcaseResponses];
+
 export type DeleteMyAccountData = {
     body: {
         otpId: string;
@@ -1676,6 +1767,9 @@ export type GetMeResponses = {
             reviewNote: string | null;
         }>;
         needsIdentityLink: boolean;
+        features: {
+            marketplace: boolean;
+        };
         /**
          * Роль платформы; права действуют только при secondStep = verified
          */
@@ -5505,6 +5599,7 @@ export type GetOrgShowcaseResponses = {
         logoUrl: string | null;
         pendingLogoUrl: string | null;
         logoReason: string | null;
+        listed: boolean;
     };
 };
 
@@ -5570,6 +5665,7 @@ export type DeleteOrgLogoResponses = {
         logoUrl: string | null;
         pendingLogoUrl: string | null;
         logoReason: string | null;
+        listed: boolean;
     };
 };
 
@@ -5640,6 +5736,7 @@ export type SetOrgLogoResponses = {
         logoUrl: string | null;
         pendingLogoUrl: string | null;
         logoReason: string | null;
+        listed: boolean;
     };
 };
 

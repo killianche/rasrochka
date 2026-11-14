@@ -50,6 +50,7 @@ import { sqlState } from "../db/sql-state";
 import type { SignedFileUrls } from "../files/signed-url";
 import { requireClient } from "../http/client";
 import { ApiError, errorResponseSchema } from "../http/errors";
+import { requireMarketplace } from "../http/marketplace";
 import { shareUrl } from "../share/code";
 import { type CatalogTariff, catalogPlans, fromMonthly } from "../tariffs/from-payment";
 import { BEARER } from "./auth";
@@ -264,7 +265,10 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
   urls: SignedFileUrls;
   /** Адрес приложения покупателя — короткие ссылки «Поделиться» (D-126). */
   clientAppUrl: string | null;
-}> = async (app, { authenticate, urls, clientAppUrl }) => {
+  /** Витрина включена в окружении (MARKETPLACE_ENABLED, D-130). */
+  marketplace: boolean;
+}> = async (app, { authenticate, urls, clientAppUrl, marketplace }) => {
+  app.addHook("onRequest", requireMarketplace(marketplace));
   app.addHook("onRequest", authenticate);
   app.addHook("onRequest", requireClient);
 

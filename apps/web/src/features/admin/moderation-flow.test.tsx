@@ -87,3 +87,41 @@ describe("проверка витрины", () => {
     expect(screen.queryByRole("button", { name: "Показать" })).not.toBeInTheDocument();
   });
 });
+
+describe("флаг витрины магазина (D-130)", () => {
+  it("модератор скрывает товары магазина — уходит listed: false", async () => {
+    vi.mocked(api.getMe).mockReturnValue(
+      sdkOk(meResponse({ role: null, platformRole: "moderator" })),
+    );
+    vi.mocked(api.adminGetOrg).mockReturnValue(
+      sdkOk({
+        id: SHOP_ID,
+        name: "Электроника Назрань",
+        kind: "store",
+        status: "active",
+        inn: null,
+        address: null,
+        createdAt: "2026-11-03T10:00:00.000Z",
+        owner: null,
+        phone: null,
+        reviewNote: null,
+        reviewedAt: null,
+        verifiedAt: "2026-11-03T10:00:00.000Z",
+        counts: { staff: 1, products: 3, tariffs: 1 },
+        showcase: { listed: true, trusted: true },
+        staff: [],
+        invites: [],
+        innMatches: [],
+        history: [],
+      }),
+    );
+    vi.mocked(api.adminSetOrgShowcase).mockReturnValue(sdkOk({ listed: false }));
+    const { user } = renderApp(`/admin/orgs/${SHOP_ID}`);
+    const flag = await screen.findByRole("region", { name: "Витрина" }, SLOW);
+    expect(within(flag).getByText(/Товары видны покупателям/)).toBeInTheDocument();
+    await user.click(within(flag).getByRole("button", { name: "Скрыть товары с витрины" }));
+    expect(api.adminSetOrgShowcase).toHaveBeenCalledWith(
+      expect.objectContaining({ path: { id: SHOP_ID }, body: { listed: false } }),
+    );
+  });
+});

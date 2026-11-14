@@ -405,13 +405,15 @@ async function orgCard(tx: DbTx, id: string) {
       review_note: string | null;
       reviewed_at: Date | null;
       verified_at: Date | null;
+      is_listed: boolean;
+      showcase_trusted: boolean;
       staff: number;
       products: number;
       tariffs: number;
     }
   >(sql`
     select o.id, o.name, o.kind, o.status, o.inn, o.address, o.created_at, o.phone,
-           o.review_note, o.reviewed_at, o.verified_at,
+           o.review_note, o.reviewed_at, o.verified_at, o.is_listed, o.showcase_trusted,
            w.user_id as owner_id, w.phone as owner_phone, w.display_name as owner_name,
            (select count(*)::int from org_members m where m.org_id = o.id and m.status = 'active') as staff,
            (select count(*)::int from products p where p.org_id = o.id and p.archived_at is null) as products,
@@ -484,6 +486,7 @@ async function orgCard(tx: DbTx, id: string) {
     reviewedAt: iso(row.reviewed_at),
     verifiedAt: iso(row.verified_at),
     counts: { staff: row.staff, products: row.products, tariffs: row.tariffs },
+    showcase: { listed: row.is_listed, trusted: row.showcase_trusted },
     innMatches: matches,
     history: history.rows.map((h) => ({
       at: new Date(h.created_at).toISOString(),

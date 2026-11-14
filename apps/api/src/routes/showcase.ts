@@ -64,8 +64,10 @@ export const showcaseRoutes: FastifyPluginAsyncZod<{
       logo: string | null;
       pending: string | null;
       note: string | null;
+      listed: boolean;
     }>(
-      sql`select public.app_org_logo(o.id) as logo, f.id as pending, o.logo_note as note
+      sql`select public.app_org_logo(o.id) as logo, f.id as pending, o.logo_note as note,
+                 o.is_listed as listed
             from public.orgs o
             left join public.files f on f.id = o.logo_pending_file_id and f.deleted_at is null
            where o.id = public.app_org()`,
@@ -76,6 +78,7 @@ export const showcaseRoutes: FastifyPluginAsyncZod<{
       logoUrl: row.logo === null ? null : urls.url(row.logo),
       pendingLogoUrl: row.pending === null ? null : urls.url(row.pending),
       logoReason: row.note,
+      listed: row.listed,
     };
   }
 

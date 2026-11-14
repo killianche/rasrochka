@@ -8,7 +8,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { useCanAdmin } from "@/access/can";
-import { type AdminOrg, type AdminReviewAction, adminOrgOptions, reviewOrg } from "@/api/adapter";
+import {
+  type AdminOrg,
+  type AdminReviewAction,
+  adminOrgOptions,
+  reviewOrg,
+  setOrgShowcase,
+} from "@/api/adapter";
 import { RowMenu } from "@/components/row-menu";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
@@ -228,6 +234,8 @@ function OrgCard({ org }: { org: AdminOrg }) {
         ))}
       </dl>
 
+      {org.kind === "store" ? <ShowcaseFlag org={org} /> : null}
+
       <section className="flex flex-col gap-sm card p-xl" aria-label={t.admin.org.staffTitle}>
         <h2 className="text-heading">{t.admin.org.staffTitle}</h2>
         <p className="text-small text-mute">{t.admin.org.staffLead}</p>
@@ -401,5 +409,40 @@ export function ReasonDialog({
         </div>
       </form>
     </dialog>
+  );
+}
+
+/** Флаг витрины магазина (E3.11, D-130): товары на витрине покупателей или нет. */
+function ShowcaseFlag({ org }: { org: AdminOrg }) {
+  const queryClient = useQueryClient();
+  const canSwitch = useCanAdmin("showcase.moderate");
+  const F = t.admin.org.showcase;
+  const toggle = useMutation({
+    mutationFn: () => setOrgShowcase(org.id, !org.showcase.listed),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: adminOrgOptions(org.id).queryKey }),
+  });
+  return (
+    <section className="flex flex-col gap-sm card p-xl" aria-label={F.title}>
+      <h2 className="text-heading">{F.title}</h2>
+      <p className="text-small text-mute">
+        {[org.showcase.listed ? F.on : F.off, org.showcase.trusted ? F.trusted : F.notTrusted].join(
+          " · ",
+        )}
+      </p>
+      {toggle.isError ? <FormAlert>{failureText(toggle.error, 0)}</FormAlert> : null}
+      {canSwitch ? (
+        <div>
+          <Button
+            type="button"
+            variant={org.showcase.listed ? "danger" : "primary"}
+            disabled={toggle.isPending}
+            onClick={() => toggle.mutate()}
+          >
+            {toggle.isPending ? <Spinner /> : null}
+            {org.showcase.listed ? F.turnOff : F.turnOn}
+          </Button>
+        </div>
+      ) : null}
+    </section>
   );
 }

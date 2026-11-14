@@ -102,3 +102,11 @@ export const MODERATION = {
 } as const;
 
 export type ModerationDecision = keyof typeof MODERATION.next;
+
+/**
+ * Флаг витрины (E3.11, D-130): в окружении — MARKETPLACE_ENABLED в API (приложение
+ * узнаёт из /v1/me `features.marketplace`, без новой сборки); на магазин —
+ * orgs.is_listed, меняет площадка. Вкладки приложения покупателя, которые
+ * прячет выключенная витрина:
+ */
+export const MARKETPLACE_TABS = ["catalog"] as const;

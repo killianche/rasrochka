@@ -32,6 +32,7 @@ import {
   adminOverview,
   adminPeopleSearch,
   adminReviewOrg,
+  adminSetOrgShowcase,
   applyImport,
   archiveProduct,
   type BulkProductsData,
@@ -615,6 +616,13 @@ export function moderateLogo(orgId: string, decision: ModerationDecision, reason
       body: { decision, ...(reason === undefined ? {} : { reason }) },
       throwOnError: false,
     }),
+  );
+}
+
+/** Флаг витрины магазина (D-130). */
+export function setOrgShowcase(orgId: string, listed: boolean) {
+  return unwrap(
+    adminSetOrgShowcase({ path: { id: orgId }, body: { listed }, throwOnError: false }),
   );
 }
 

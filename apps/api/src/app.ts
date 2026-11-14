@@ -119,6 +119,8 @@ export function buildApp({
   const tokens = new AccessTokens(config.JWT_SECRET);
   const files = storage ?? new DiskStorage(config.FILES_DIR ?? join(tmpdir(), "rasrochka-files"));
   const urls = new SignedFileUrls(config.JWT_SECRET);
+  /** Витрина «Товары» в окружении (E3.11, D-130). */
+  const marketplace = config.MARKETPLACE_ENABLED !== "0";
   // Фото по ссылкам из файла — в фоне; очередь запускает server.ts (photoImporter.start).
   const photoImporter = new PhotoImporter({
     db,
@@ -182,7 +184,7 @@ export function buildApp({
       await v1.register(authRoutes, { service, adminStep, authenticate: requireAuth });
       await v1.register(adminRoutes, { authenticate: requireAuth, db });
       await v1.register(moderationRoutes, { authenticate: requireAuth, db, urls });
-      await v1.register(meRoutes, { authenticate: requireAuth });
+      await v1.register(meRoutes, { authenticate: requireAuth, marketplace });
       await v1.register(accountRoutes, { authenticate: requireAuth, db, config, provider });
       await v1.register(legalRoutes, { authenticate: requireAuth });
       await v1.register(buyerRoutes, {
@@ -195,8 +197,9 @@ export function buildApp({
         authenticate: requireAuth,
         urls,
         clientAppUrl: config.CLIENT_APP_URL ?? null,
+        marketplace,
       });
-      await v1.register(requestRoutes, { authenticate: requireAuth, urls });
+      await v1.register(requestRoutes, { authenticate: requireAuth, urls, marketplace });
       await v1.register(staffRoutes, { authenticate: requireAuth });
       await v1.register(orgRoutes, { authenticate: requireAuth });
       await v1.register(showcaseRoutes, { authenticate: requireAuth, storage: files, urls });
@@ -251,7 +254,7 @@ export function buildApp({
   );
 
   // Ссылки /p/:товар и /s/:магазин (E3.10, D-126) — страницы без входа, вне /v1.
-  app.register(shareRoutes, { db, urls, base: config.CLIENT_APP_URL ?? null });
+  app.register(shareRoutes, { db, urls, base: config.CLIENT_APP_URL ?? null, marketplace });
 
   return app;
 }

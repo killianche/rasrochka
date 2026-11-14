@@ -103,6 +103,11 @@ export const adminOrgSchema = adminOrgListItemSchema.extend({
   reviewedAt: isoDateTime.nullable(),
   verifiedAt: isoDateTime.nullable(),
   counts: z.object({ staff: z.int(), products: z.int(), tariffs: z.int() }),
+  /**
+   * Витрина (D-129, D-130): listed — товары магазина видны покупателям (флаг
+   * площадки); trusted — новые товары видны до проверки.
+   */
+  showcase: z.object({ listed: z.boolean(), trusted: z.boolean() }),
   /** Сотрудники: роль, активен ли, последний вход (разбор цикла 8, П-1). */
   staff: z.array(
     z.object({
@@ -297,3 +302,7 @@ export const adminModerationResultSchema = z.object({
 
 export type AdminModerationQueue = z.infer<typeof adminModerationQueueSchema>;
 export type AdminModerationProduct = z.infer<typeof adminModerationProductSchema>;
+
+export const adminOrgShowcaseBodySchema = z.object({
+  listed: z.boolean().meta({ description: "true — товары магазина на витрине; false — скрыть" }),
+});

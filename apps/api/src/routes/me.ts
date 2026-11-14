@@ -10,10 +10,11 @@ import { devices, orgMembers, orgs, persons, sessions, users } from "../db/schem
 import { errorResponseSchema } from "../http/errors";
 import { BEARER } from "./auth";
 
-export const meRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandler }> = async (
-  app,
-  { authenticate },
-) => {
+export const meRoutes: FastifyPluginAsyncZod<{
+  authenticate: onRequestHookHandler;
+  /** Витрина «Товары» в окружении (D-130) — приложение прячет вкладку без новой сборки. */
+  marketplace: boolean;
+}> = async (app, { authenticate, marketplace }) => {
   app.addHook("onRequest", authenticate);
 
   app.get(
@@ -77,6 +78,7 @@ export const meRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHandle
             auth.orgId !== null && auth.role !== null ? { id: auth.orgId, role: auth.role } : null,
           orgs: memberships,
           needsIdentityLink: person === undefined,
+          features: { marketplace },
         };
       });
     },

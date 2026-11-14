@@ -2345,3 +2345,24 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   `t.org.showcase.pending/rejected`, журнал — `t.domain.auditAction` (`product.*`,
   `org.logo_*`, `org.showcase_trusted`).
 
+## Флаг витрины «Товары» (фаза 3, E3.11, D-130, 14.11.2026)
+
+Витрину выключают в окружении (без новой сборки приложения) и для отдельного
+магазина (площадка).
+
+- **Окружение:** `MARKETPLACE_ENABLED` (`apps/api/src/config.ts`, `.env.example`);
+  хук `requireMarketplace` (`apps/api/src/http/marketplace.ts`) — `routes/catalog.ts`
+  целиком, `POST /v1/buyer/requests`; `/p/`, `/s/` — `routes/share.ts`;
+  `features.marketplace` в `GET /v1/me` (`routes/me.ts`).
+- **Приложение:** `useMarketplaceOn` (`apps/client/src/api/queries.ts`), вкладки
+  `MARKETPLACE_TABS` (`packages/rules/src/marketplace.ts`) прячут
+  `app/(tabs)/_layout.tsx` и `_layout.web.tsx`.
+- **Магазин:** `orgs.is_listed` — `db/migrations/0072_marketplace_flag.sql`
+  (`admin_org_showcase`, `o.is_listed` в функциях витрины, заявки и ссылок);
+  `POST /v1/admin/orgs/:id/showcase` (`routes/moderation.ts`), `showcase` в карточке
+  магазина админки (`routes/admin.ts`, `features/admin/org-page.tsx`
+  `ShowcaseFlag`), `listed` в `GET /v1/org/showcase` и предупреждение в
+  `features/shell/store-showcase.tsx`.
+- **Тесты:** `apps/api/test/marketplace-flag.test.ts`,
+  `apps/web/src/features/admin/moderation-flow.test.tsx`.
+

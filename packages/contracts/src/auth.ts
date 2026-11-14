@@ -115,6 +115,8 @@ export const meResponseSchema = z.object({
     }),
   ),
   needsIdentityLink: z.boolean(),
+  /** Функции окружения без новой сборки (D-130): marketplace — вкладка «Товары». */
+  features: z.object({ marketplace: z.boolean() }),
   platform: z
     .object({
       role: platformRoleSchema,

@@ -300,6 +300,7 @@ describe("логотип на проверке", () => {
       logoUrl: null,
       pendingLogoUrl: null,
       logoReason: "На логотипе фото человека",
+      listed: true,
     });
     expect(
       (

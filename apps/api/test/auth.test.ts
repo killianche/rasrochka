@@ -715,6 +715,7 @@ describe("access-токен и GET /v1/me", () => {
       ],
       platform: null,
       needsIdentityLink: true,
+      features: { marketplace: true },
     });
   });
 });

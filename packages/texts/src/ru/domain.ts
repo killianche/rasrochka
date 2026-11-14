@@ -183,6 +183,8 @@ export const domain = {
     "org.logo_approve": "Принял логотип магазина",
     "org.logo_reject": "Отклонил логотип магазина",
     "org.showcase_trusted": "Магазин проверен: новые товары видны сразу",
+    "org.showcase_on": "Включил товары магазина на витрине",
+    "org.showcase_off": "Выключил товары магазина на витрине",
     "admin.login": "Вошёл в админку",
     "person.lookup": "Искал человека по телефону",
     "person.lookup_denied": "Поиск человека — лимит исчерпан",

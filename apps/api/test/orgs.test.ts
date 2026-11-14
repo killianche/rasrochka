@@ -343,10 +343,11 @@ describe("проверку магазина делает только админ
     const { owner, orgId } = await pendingOrgOf();
     const asOwner = { userId: owner.userId, orgId, surface: "business" as const };
     for (const change of [
-      sql`update orgs set status = 'active', showcase_trusted = true where id = ${orgId}`,
+      sql`update orgs set status = 'active' where id = ${orgId}`,
+      sql`update orgs set showcase_trusted = true where id = ${orgId}`,
       sql`update orgs set verified_at = now() where id = ${orgId}`,
       sql`update orgs set verified_by = ${owner.userId} where id = ${orgId}`,
-      sql`update orgs set is_listed = true where id = ${orgId}`,
+      sql`update orgs set is_listed = false where id = ${orgId}`,
     ]) {
       await expectPgError(
         withRlsContext(t.appDb, asOwner, (tx) => tx.execute(change)),

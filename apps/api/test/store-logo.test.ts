@@ -159,7 +159,12 @@ describe("логотип: проверка файла", () => {
       expect(res.json().error.code).toBe(code);
     }
     const showcase = await call(store.orgToken, "GET", "/v1/org/showcase");
-    expect(showcase.json()).toEqual({ logoUrl: null, pendingLogoUrl: null, logoReason: null });
+    expect(showcase.json()).toEqual({
+      logoUrl: null,
+      pendingLogoUrl: null,
+      logoReason: null,
+      listed: true,
+    });
   });
 
   it("квадрат с допуском в 1 точку — принят", async () => {
@@ -216,7 +221,12 @@ describe("логотип у покупателя", () => {
     expect(fileIdOf(await og(`/p/${shareCode(productId)}`))).toBe(logo);
 
     const removed = await call(store.orgToken, "DELETE", "/v1/org/showcase/logo");
-    expect(removed.json()).toEqual({ logoUrl: null, pendingLogoUrl: null, logoReason: null });
+    expect(removed.json()).toEqual({
+      logoUrl: null,
+      pendingLogoUrl: null,
+      logoReason: null,
+      listed: true,
+    });
     expect(await seen()).toEqual({ store: null, product: null, feed: [null] });
     expect(await og(`/s/${shareCode(store.orgId)}`)).toBeNull();
   });

@@ -134,7 +134,9 @@ export const shareRoutes: FastifyPluginAsyncZod<{
   urls: SignedFileUrls;
   /** CLIENT_APP_URL: адрес страницы, фото и веб-версии; нет — без них. */
   base: string | null;
-}> = async (app, { db, urls, base }) => {
+  /** Витрина выключена в окружении (D-130) — страницы отвечают как «не найдено». */
+  marketplace: boolean;
+}> = async (app, { db, urls, base, marketplace }) => {
   const site = base === null ? null : base.replace(/\/+$/, "");
   const abs = (path: string) => (site === null ? null : `${site}${path}`);
   const imageOf = (fileId: string | null | undefined) => (fileId ? abs(urls.url(fileId)) : null);
@@ -168,7 +170,7 @@ export const shareRoutes: FastifyPluginAsyncZod<{
   const params = { params: z.object({ code: z.string() }), hide: true };
 
   app.get("/p/:code", { schema: params }, async (request, reply) => {
-    const id = parseShareCode(request.params.code);
+    const id = marketplace ? parseShareCode(request.params.code) : null;
     const p =
       id === null
         ? null
@@ -200,7 +202,7 @@ export const shareRoutes: FastifyPluginAsyncZod<{
   });
 
   app.get("/s/:code", { schema: params }, async (request, reply) => {
-    const id = parseShareCode(request.params.code);
+    const id = marketplace ? parseShareCode(request.params.code) : null;
     const s =
       id === null
         ? null

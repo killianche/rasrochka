@@ -61,7 +61,8 @@ import {
   verifyIdentity,
 } from "@rasrochka/api-client";
 import { CLIENT_QR, MARKETPLACE } from "@rasrochka/rules";
-import { infiniteQueryOptions, QueryClient, queryOptions } from "@tanstack/react-query";
+import { infiniteQueryOptions, QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
+import { useSignedIn } from "@/auth";
 
 export type Identity = GetIdentityResponse;
 export type MyContracts = ListMyContractsResponse;
@@ -294,6 +295,12 @@ export const profileQuery = () =>
     queryKey: ["me", "profile"] as const,
     queryFn: ({ signal }) => unwrap(getMe({ signal, throwOnError: false })),
   });
+
+/** Витрина «Товары» включена в окружении (D-130); пока не знаем — включена. */
+export function useMarketplaceOn(): boolean {
+  const me = useQuery({ ...profileQuery(), enabled: useSignedIn() });
+  return me.data?.features.marketplace ?? true;
+}
 
 /** Свои заявки (без статуса — магазин звонит сам, D-107). */
 export const myRequestsQuery = () =>

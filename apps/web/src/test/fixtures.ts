@@ -46,6 +46,7 @@ export function meResponse(
     org: role === null || orgs.length === 0 ? null : { id: orgs[0]?.id ?? SHOP_ID, role },
     orgs: orgs.map((org) => ({ status: "active", reviewNote: null, ...org })),
     needsIdentityLink: false,
+    features: { marketplace: true },
     platform:
       options.platformRole === undefined
         ? null

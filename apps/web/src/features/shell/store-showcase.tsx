@@ -59,6 +59,7 @@ function LogoForm({ showcase }: { showcase: OrgShowcase }) {
   const error = upload.error ?? remove.error;
   return (
     <div className="flex flex-col gap-lg">
+      {showcase.listed ? null : <FormAlert live={false}>{S.unlisted}</FormAlert>}
       <div className="flex items-center gap-lg">
         {showcase.logoUrl ? (
           <img

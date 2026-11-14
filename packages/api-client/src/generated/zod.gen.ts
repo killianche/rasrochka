@@ -285,6 +285,10 @@ export const zAdminGetOrgResponse = z.object({
         products: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         tariffs: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     }),
+    showcase: z.object({
+        listed: z.boolean(),
+        trusted: z.boolean()
+    }),
     staff: z.array(z.object({
         phone: z.string(),
         name: z.nullable(z.string()),
@@ -363,6 +367,10 @@ export const zAdminReviewOrgResponse = z.object({
         staff: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         products: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         tariffs: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
+    }),
+    showcase: z.object({
+        listed: z.boolean(),
+        trusted: z.boolean()
     }),
     staff: z.array(z.object({
         phone: z.string(),
@@ -579,6 +587,21 @@ export const zAdminModerateLogoResponse = z.object({
     ])
 });
 
+export const zAdminSetOrgShowcaseBody = z.object({
+    listed: z.boolean()
+});
+
+export const zAdminSetOrgShowcasePath = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zAdminSetOrgShowcaseResponse = z.object({
+    listed: z.boolean()
+});
+
 export const zDeleteMyAccountBody = z.object({
     otpId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
     code: z.optional(z.string().check(z.regex(/^\d{4,6}$/)))
@@ -633,6 +656,9 @@ export const zGetMeResponse = z.object({
         reviewNote: z.nullable(z.string())
     })),
     needsIdentityLink: z.boolean(),
+    features: z.object({
+        marketplace: z.boolean()
+    }),
     platform: z.nullable(z.object({
         role: z.enum([
             'superadmin',
@@ -1815,7 +1841,8 @@ export const zSetOrgCityResponse = z.object({
 export const zGetOrgShowcaseResponse = z.object({
     logoUrl: z.nullable(z.string()),
     pendingLogoUrl: z.nullable(z.string()),
-    logoReason: z.nullable(z.string())
+    logoReason: z.nullable(z.string()),
+    listed: z.boolean()
 });
 
 /**
@@ -1824,7 +1851,8 @@ export const zGetOrgShowcaseResponse = z.object({
 export const zDeleteOrgLogoResponse = z.object({
     logoUrl: z.nullable(z.string()),
     pendingLogoUrl: z.nullable(z.string()),
-    logoReason: z.nullable(z.string())
+    logoReason: z.nullable(z.string()),
+    listed: z.boolean()
 });
 
 export const zSetOrgLogoBody = z.object({
@@ -1837,7 +1865,8 @@ export const zSetOrgLogoBody = z.object({
 export const zSetOrgLogoResponse = z.object({
     logoUrl: z.nullable(z.string()),
     pendingLogoUrl: z.nullable(z.string()),
-    logoReason: z.nullable(z.string())
+    logoReason: z.nullable(z.string()),
+    listed: z.boolean()
 });
 
 export const zLookupPersonBody = z.object({

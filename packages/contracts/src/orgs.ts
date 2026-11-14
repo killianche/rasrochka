@@ -105,6 +105,8 @@ export const orgShowcaseSchema = z.object({
   pendingLogoUrl: z.string().nullable(),
   /** Причина, по которой площадка не приняла последний логотип. */
   logoReason: z.string().nullable(),
+  /** Товары магазина на витрине покупателей (флаг площадки, D-130). */
+  listed: z.boolean(),
 });
 
 /** Логотип: квадрат до STORE_LOGO.maxSide, браузер обрезает и уменьшает сам. */

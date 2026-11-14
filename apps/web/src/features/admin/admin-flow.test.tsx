@@ -30,6 +30,7 @@ const card = (over: Partial<typeof ORG> & Record<string, unknown> = {}) => ({
   reviewedAt: null,
   verifiedAt: null,
   counts: { staff: 1, products: 8, tariffs: 1 },
+  showcase: { listed: true, trusted: false },
   staff: [
     { phone: "+79280000001", name: "Ибрагим", role: "owner", status: "active", lastLoginAt: null },
   ],

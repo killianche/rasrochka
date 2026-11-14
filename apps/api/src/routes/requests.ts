@@ -40,6 +40,7 @@ import { sqlState } from "../db/sql-state";
 import type { SignedFileUrls } from "../files/signed-url";
 import { requireClient } from "../http/client";
 import { ApiError, errorResponseSchema } from "../http/errors";
+import { requireMarketplace } from "../http/marketplace";
 import { type CatalogTariff, catalogPlans } from "../tariffs/from-payment";
 import { BEARER } from "./auth";
 
@@ -221,7 +222,9 @@ function decodeCursor(cursor: string): { rank: number; at: string; id: string } 
 export const requestRoutes: FastifyPluginAsyncZod<{
   authenticate: onRequestHookHandler;
   urls: SignedFileUrls;
-}> = async (app, { authenticate, urls }) => {
+  /** Витрина выключена (D-130) — новую заявку не подать; свои заявки видны. */
+  marketplace: boolean;
+}> = async (app, { authenticate, urls, marketplace }) => {
   // ---------------------------------------------------------------- покупатель
   await app.register(async (scope) => {
     const buyer = scope.withTypeProvider<ZodTypeProvider>();
@@ -239,6 +242,7 @@ export const requestRoutes: FastifyPluginAsyncZod<{
     buyer.post(
       "/buyer/requests",
       {
+        onRequest: requireMarketplace(marketplace),
         schema: {
           operationId: "createProductRequest",
           tags: ["client"],
