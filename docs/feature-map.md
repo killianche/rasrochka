@@ -335,6 +335,33 @@
 - **Демо:** `seedGuarantors` в `apps/api/scripts/demo-seed.ts` — Котиев
   (`/demo/buyer-two-stores`) согласился за Яндиева, договор Аушевой ждёт его ответа.
 
+## QR клиента (E2.8, D-123)
+
+Покупатель открывает «Профиль → Мой QR» — код на 90 секунд, меняется сам,
+без имени и телефона (`rq1.` + 256 бит; в базе — sha256). Касса магазина на
+«Клиентах» жмёт «Сканировать QR» — камера (jsQR) или ручной сканер в поле —
+и попадает в карточку своего клиента. Не клиент — «нет среди ваших клиентов»
+и «Новый клиент» без сведений: добавить можно только по паспорту (D-119).
+Код одноразовый, новый гасит прежний; покупатель видит, какой магазин
+отсканировал, на экране QR и в «Кто смотрел» (событие `qr`).
+- **API:** `apps/api/src/routes/client-qr.ts` — `POST /v1/me/qr`,
+  `GET /v1/me/qr/:id`, `POST /v1/org/clients/qr` (коды `client_qr.expired`,
+  `client_qr.not_allowed`, 429 `request.rate_limited`).
+- **База:** 0067 — `client_qr_tokens`, `client_qr_scans` (роль API не читает),
+  `client_qr_issue`, `client_qr_status`, `org_client_qr_scan`, `client_lookups`
+  + событие `qr`; аудит `person.qr_scanned`.
+- **Кабинет:** `apps/web/src/features/clients/qr-scan.tsx` (`QrScanButton` в
+  шапке `clients-page.tsx`).
+- **Приложение покупателя:** окно `qr` (`apps/client/app/qr.tsx`, строка в
+  «Профиле»), картинка — `apps/client/src/qr/qr-image.tsx` (uqr + svg).
+- **Тесты:** `apps/api/test/client-qr.test.ts`, кабинет — `qr-scan.test.tsx`,
+  приложение — `apps/client/test/screens.test.tsx` («Мой QR»).
+- **Тексты:** `t.clientQr`, `t.api.clientQr`. **Права:** `clients.qrScan`
+  (владелец, продавец, кассир; «чтение»). **Правила:** `CLIENT_QR`
+  (`packages/rules/src/client-qr.ts`).
+- **Демо:** `seedClientQr` в `apps/api/scripts/demo-seed.ts` — «Электроника»
+  отсканировала QR Котиева (`/demo/buyer-two-stores` → «Кто смотрел»).
+
 ## Рейтинг на платформе (E2.2, D-117)
 
 Рейтинг человека по всем магазинам: считает база, пересчёт по событиям и
