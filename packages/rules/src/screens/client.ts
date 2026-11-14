@@ -67,12 +67,18 @@ export const CLIENT_SCREENS = defineScreens({
     path: "/store/$id",
     title: "screens.client.store",
     parent: "product",
-    links: ["product"],
+    links: ["product", "apply-store"],
   },
   apply: {
     path: "/apply/$id",
     title: "screens.client.apply",
     parent: "product",
+    links: ["installments"],
+  },
+  "apply-store": {
+    path: "/apply-store/$id",
+    title: "screens.client.applyStore",
+    parent: "store",
     links: ["installments"],
   },
   requests: {

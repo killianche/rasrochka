@@ -59,7 +59,7 @@ footer{color:#566270;font-size:13px;margin:32px 0}
 <h4>Рассрочки </h4>
 <p class="path">/installments</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#client-contract">Рассрочка</a><a class="chip" href="#client-contract-confirm">Подтверждение договора</a><a class="chip" href="#client-product">Товар</a><a class="chip" href="#client-requests">Заявки</a><a class="chip" href="#client-login">Вход</a><a class="chip" href="#client-legal">Правила и обработка данных</a><a class="chip" href="#client-identity">Подтвердите, что это вы</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#client-apply">Заявка на товар</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#client-apply">Заявка на товар</a><a class="chip" href="#client-apply-store">Заявка в магазин</a></p>
 
 </section><div class="children"><section class="card" id="client-contract">
 <h4>Рассрочка </h4>
@@ -101,10 +101,16 @@ footer{color:#566270;font-size:13px;margin:32px 0}
 </section><div class="children"><section class="card" id="client-store">
 <h4>Магазин </h4>
 <p class="path">/store/$id</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#client-product">Товар</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#client-product">Товар</a><a class="chip" href="#client-apply-store">Заявка в магазин</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#client-product">Товар</a></p>
 
-</section><section class="card" id="client-apply">
+</section><div class="children"><section class="card" id="client-apply-store">
+<h4>Заявка в магазин </h4>
+<p class="path">/apply-store/$id</p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#client-installments">Рассрочки</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#client-store">Магазин</a></p>
+
+</section></div><section class="card" id="client-apply">
 <h4>Заявка на товар </h4>
 <p class="path">/apply/$id</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#client-installments">Рассрочки</a></p>

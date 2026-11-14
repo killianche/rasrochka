@@ -31,6 +31,7 @@ const sdk = vi.hoisted(() => ({
   setFavorite: vi.fn(),
   listCatalog: vi.fn(),
   getCatalogProduct: vi.fn(),
+  getCatalogStore: vi.fn(),
   getMe: vi.fn(),
   createProductRequest: vi.fn(),
   listMyProductRequests: vi.fn(),
@@ -120,6 +121,9 @@ const request = {
   comment: null,
   createdAt: "2026-11-12T10:00:00.000Z",
   cancelledAt: null,
+  cancelReason: null,
+  status: "new",
+  statusAt: null,
   archived: false,
   photoUrl: null,
   store: { id: STORE, name: product.store.name, phone: "+79000001001", whatsapp: "+79000001002" },
@@ -242,6 +246,52 @@ describe("заявка в магазин", () => {
     expect(router.replace).toHaveBeenCalledWith("/installments?part=requests");
   });
 
+  it("с витрины магазина: без товара и срока, «Что ищете» → заявка с storeId", async () => {
+    const { default: ApplyStore } = await import("../app/apply-store/[id]");
+    params = { id: STORE };
+    sdk.getCatalogStore.mockReturnValue(
+      ok({
+        id: STORE,
+        name: product.store.name,
+        description: null,
+        address: null,
+        phone: "+79000001001",
+        whatsapp: null,
+        hours: null,
+        since: "2026-11-03",
+        productsCount: 24,
+      }),
+    );
+    sdk.createProductRequest.mockReturnValue(
+      ok({
+        ...request,
+        productId: null,
+        title: null,
+        priceKop: null,
+        termMonths: null,
+        replay: false,
+      }),
+    );
+    renderScreen(<ApplyStore />);
+    expect(await screen.findByText(Q.apply.storeLead)).toBeTruthy();
+    expect(screen.queryByRole("radio", { name: Q.apply.termChip(6) })).toBeNull();
+    await screen.findByDisplayValue(/928/);
+    fireEvent.change(screen.getByLabelText(Q.apply.storeComment), {
+      target: { value: "Холодильник до 50 000" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: Q.apply.send }));
+    expect(await screen.findByText(Q.sent.title)).toBeTruthy();
+    const call = sdk.createProductRequest.mock.lastCall?.[0];
+    expect(call.body).toMatchObject({
+      storeId: STORE,
+      termMonths: null,
+      downKind: "none",
+      comment: "Холодильник до 50 000",
+    });
+    expect(call.body).not.toHaveProperty("productId");
+    expect(screen.getByText(Q.sent.storeWish)).toBeTruthy();
+  });
+
   it("повтор после ошибки — тот же ключ; заявка уже у магазина — текст сервера; плохой номер — у поля", async () => {
     const { default: Apply } = await import("../app/apply/[id]");
     sdk.createProductRequest
@@ -311,7 +361,29 @@ describe("заявки во вкладке «Рассрочки» (D-107, D-108,
     return renderScreen(<Tab />);
   };
 
-  it("товар, магазин, дата, срок и взнос; без статуса магазина; WhatsApp и звонок; архив — строкой", async () => {
+  it("заявка с витрины: «Заявка в магазин», статус магазина, нажатие — на витрину", async () => {
+    sdk.listMyProductRequests.mockReturnValue(
+      ok({
+        items: [
+          {
+            ...request,
+            productId: null,
+            title: null,
+            priceKop: null,
+            termMonths: null,
+            status: "contacted",
+          },
+        ],
+      }),
+    );
+    await openTab();
+    expect(await screen.findByText(Q.mine.storeLevel)).toBeTruthy();
+    expect(screen.getByText(Q.mine.status.contacted)).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("link")[0] as HTMLElement);
+    expect(router.push).toHaveBeenCalledWith(`/store/${STORE}`);
+  });
+
+  it("товар, магазин, дата, срок и взнос; статус магазина; WhatsApp и звонок; архив — строкой", async () => {
     sdk.listMyProductRequests.mockReturnValue(
       ok({
         items: [
@@ -327,6 +399,8 @@ describe("заявки во вкладке «Рассрочки» (D-107, D-108,
     expect(screen.queryByText("Диван")).toBeNull();
     expect(screen.getByText(Q.mine.meta(product.store.name, "12 ноября"))).toBeTruthy();
     expect(screen.getByText(t.requests.wish.join("12 мес", "без взноса"))).toBeTruthy();
+    // Статус — словами покупателя (D-124).
+    expect(screen.getByText(Q.mine.status.new)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: Q.mine.callLabel(product.store.name) }));
     expect(open).toHaveBeenCalledWith("tel:+79000001001");
     // Подпись строки — все её строки: товар, магазин, дата, срок и взнос.

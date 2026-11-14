@@ -1,11 +1,11 @@
 // Витрина магазина (итерация 2, docs/07 §2): шапка — имя, «Проверен
 // площадкой», с какого года на площадке, описание, адрес с картой, часы,
-// «Позвонить» и WhatsApp; ниже — все его товары с теми же разделами,
+// «Позвонить» и WhatsApp, «Подать заявку» без товара (D-124); ниже — все его товары с теми же разделами,
 // фильтрами и сортировкой, и товары без рассрочки — с пометкой «Только оплата
 // сразу» (D-055).
 
 import { QueryView } from "@rasrochka/app-shell";
-import { mapUrl, whatsappUrl } from "@rasrochka/rules";
+import { clientHref, mapUrl, whatsappUrl } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { size, space } from "@rasrochka/tokens";
 import {
@@ -58,6 +58,7 @@ export default function StoreScreen() {
 }
 
 function StoreHead({ store }: { store: CatalogStore }) {
+  const router = useRouter();
   return (
     <View style={{ gap: space.md, marginTop: space.sm }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
@@ -119,6 +120,13 @@ function StoreHead({ store }: { store: CatalogStore }) {
           />
         ) : null}
       </View>
+      <Button
+        title={t.requests.product.apply}
+        variant="outline"
+        icon={icons.Send}
+        accessibilityHint={t.requests.apply.storeLead}
+        onPress={() => router.push(clientHref("apply-store", { id: store.id }))}
+      />
     </View>
   );
 }

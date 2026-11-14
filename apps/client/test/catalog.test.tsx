@@ -411,6 +411,9 @@ describe("витрина магазина", () => {
     renderScreen(<Store />);
     expect(await screen.findByRole("heading", { name: phone.storeName })).toBeTruthy();
     expect(screen.getByText(`${C.store.verified} · ${C.store.since("2026")}`)).toBeTruthy();
+    // «Подать заявку» без товара (D-124) — экран заявки с витрины.
+    fireEvent.click(screen.getByRole("button", { name: t.requests.product.apply }));
+    expect(router.push).toHaveBeenCalledWith(`/apply-store/${phone.storeId}`);
     const card = await screen.findByRole("button", { name: /^Кабель HDMI/ });
     expect(card.getAttribute("aria-label")).toContain(C.card.cashOnly);
     expect(lastQuery()).toEqual({ store: phone.storeId, cashToo: "true" });

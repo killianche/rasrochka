@@ -25,7 +25,8 @@
   - **Заявки** `/requests` — куда ведёт: Товар
 - **Товары** `/catalog` — куда ведёт: Товар, Вход, Правила и обработка данных, Подтвердите, что это вы
   - **Товар** `/product/$id` — куда ведёт: Магазин, Заявка на товар
-    - **Магазин** `/store/$id` — куда ведёт: Товар
+    - **Магазин** `/store/$id` — куда ведёт: Товар, Заявка в магазин
+      - **Заявка в магазин** `/apply-store/$id` — куда ведёт: Рассрочки
     - **Заявка на товар** `/apply/$id` — куда ведёт: Рассрочки
 - **Профиль** `/profile` — куда ведёт: Мой QR, Избранное, Кто смотрел мою историю, Я поручитель, Удаление аккаунта, Вход, Правила и обработка данных, Подтвердите, что это вы
   - **Избранное** `/favorites` — куда ведёт: Товар
@@ -53,6 +54,7 @@ flowchart LR
   n_product["Товар"]
   n_store["Магазин"]
   n_apply["Заявка на товар"]
+  n_apply_store["Заявка в магазин"]
   n_requests["Заявки"]
   n_favorites["Избранное"]
   n_lookup["Запрос истории"]
@@ -96,7 +98,9 @@ flowchart LR
   n_product --> n_store
   n_product --> n_apply
   n_store --> n_product
+  n_store --> n_apply_store
   n_apply --> n_installments
+  n_apply_store --> n_installments
   n_requests --> n_product
   n_favorites --> n_product
   n_guarantees --> n_guarantee

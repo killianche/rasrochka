@@ -1,6 +1,9 @@
 // Заявки покупателя во вкладке «Рассрочки» (D-107) и в архиве (D-108, D-109;
 // макеты cat-x-requests, cat-x-archive, cat-x-req-menu, cat-x-req-cancel,
-// cat-x-req-undo). Статусов нет: магазин связывается сам.
+// cat-x-req-undo). Магазин связывается сам и отмечает статус — покупатель
+// видит его пилюлей («Отправлена», «Магазин связался», «Оформлено», «Магазин
+// отказал»; причину отказа — нет, D-124). Заявка с витрины — без товара:
+// «Заявка в магазин», нажатие ведёт на витрину магазина.
 //
 // Действия — через «⋯» у карточки: «Убрать в архив» (тост «Вернуть»),
 // последним и красным «Отменить заявку» (подтверждение с причиной по
@@ -27,6 +30,7 @@ import {
   ListRow,
   ProductPhoto,
   Sheet,
+  StatusPill,
   type SwipeAction,
   SwipeRow,
 } from "@rasrochka/ui-native";
@@ -56,6 +60,9 @@ function dayOf(iso: string): string {
   return formatDayMonth(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
 }
 
+/** Название заявки: товар или «Заявка в магазин» (с витрины). */
+export const requestTitle = (r: Pick<MyRequest, "title">) => r.title ?? M.storeLevel;
+
 export function RequestCard({
   r,
   onMore,
@@ -67,19 +74,24 @@ export function RequestCard({
 }) {
   const router = useRouter();
   const mark = r.cancelledAt ? M.cancelled : null;
+  const title = requestTitle(r);
+  const href =
+    r.productId === null
+      ? clientHref("store", { id: r.store.id })
+      : clientHref("product", { id: r.productId });
   return (
     <SwipeRow actions={swipe}>
       <Card style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
         {/* Подписи нет: диктор читает все строки — товар, магазин, дату, срок, взнос и пометку. */}
         <Pressable
           role="link"
-          onPress={() => router.push(clientHref("product", { id: r.productId }))}
+          onPress={() => router.push(href)}
           style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: space.md }}
         >
-          <ProductPhoto source={photoSource(r.photoUrl)} title={r.title} />
+          <ProductPhoto source={photoSource(r.photoUrl)} title={title} />
           <View style={{ flex: 1, gap: space.xxs }}>
             <AppText variant="bodyStrong" numberOfLines={2}>
-              {r.title}
+              {title}
             </AppText>
             <AppText variant="small" tone="mute">
               {M.meta(r.store.name, dayOf(r.createdAt))}
@@ -87,6 +99,11 @@ export function RequestCard({
             <AppText variant="small" tone="mute">
               {mark ? `${wishText(r)} · ${mark}` : wishText(r)}
             </AppText>
+            {mark ? null : (
+              <View style={{ flexDirection: "row" }}>
+                <StatusPill kind="request" status={r.status} label={M.status[r.status]} />
+              </View>
+            )}
           </View>
         </Pressable>
         {r.archived ? null : (
@@ -98,7 +115,7 @@ export function RequestCard({
             whatsappLabel={M.whatsappLabel(r.store.name)}
           />
         )}
-        <IconButton icon={icons.Ellipsis} label={L.more(r.title)} tone="ghost" onPress={onMore} />
+        <IconButton icon={icons.Ellipsis} label={L.more(title)} tone="ghost" onPress={onMore} />
       </Card>
     </SwipeRow>
   );
@@ -200,7 +217,11 @@ export function useRequestActions() {
         </Card>
       ) : null}
 
-      <Sheet visible={menu !== null} onClose={() => setMenu(null)} title={menu?.title ?? ""}>
+      <Sheet
+        visible={menu !== null}
+        onClose={() => setMenu(null)}
+        title={menu ? requestTitle(menu) : ""}
+      >
         {menu ? (
           <View style={{ gap: space.xs }}>
             {menu.archived ? (
