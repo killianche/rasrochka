@@ -173,6 +173,7 @@ import {
   type SetStaffRoleData,
   type StartContractConfirmResponse,
   type StartOtpResponse,
+  scanClientQr as scanClientQrSdk,
   secondStepDemoCode,
   setClientStop,
   setClientWhatsapp,
@@ -944,6 +945,16 @@ export function startPhotoLink(
   productId: string,
 ): Promise<{ token: string; expiresAt: string; expiresInSec: number }> {
   return unwrap(createPhotoLink({ path: { id: productId }, throwOnError: false }));
+}
+
+/**
+ * Скан QR покупателя (E2.8, D-123): свой клиент → personId (карточка), иначе
+ * not_client без сведений. Код одноразовый — повтор того же кода даёт 404.
+ */
+export function scanClientQr(
+  code: string,
+): Promise<{ result: "client"; personId: string } | { result: "not_client" }> {
+  return unwrap(scanClientQrSdk({ body: { code }, throwOnError: false }));
 }
 
 /** Отозвать именно эту ссылку (окно закрыли и сразу открыли — новый QR живёт). */

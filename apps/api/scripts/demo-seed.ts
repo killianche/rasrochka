@@ -1924,6 +1924,25 @@ async function seedHistoryConsent(electroToken: string) {
 }
 
 /**
+ * QR клиента (E2.8, D-123): Котиев (/demo/buyer-two-stores) показал «Мой QR»,
+ * «Электроника» отсканировала его в кабинете («Клиенты → Сканировать QR») —
+ * у Котиева в «Профиль → Кто смотрел» строка «Отсканировал ваш QR». Свой
+ * код он видит в «Профиль → Мой QR»; в кабинете его можно вставить в поле.
+ */
+async function seedClientQr(electroToken: string) {
+  const buyer = await login(DEMO_BUYERS.kotiev, "client");
+  const qr = await call<{ code: string }>("POST", "/me/qr", undefined, buyer);
+  const scanned = await call<{ result: string }>(
+    "POST",
+    "/org/clients/qr",
+    { code: qr.code },
+    electroToken,
+  );
+  if (scanned.result !== "client") throw new Error("QR Котиева: «Электроника» не нашла клиента");
+  console.log("== QR: «Электроника» отсканировала QR Котиева");
+}
+
+/**
  * Поручители (E2.4, D-120): Котиев (/demo/buyer-two-stores) — поручитель в
  * «Электронике». Договор Яндиева: Котиев согласился в приложении, договор
  * идёт — у Котиева в «Профиль → Я поручитель». Договор Аушевой: условия
@@ -2262,6 +2281,7 @@ try {
   await seedHistory(electroStore.token, furnitureStore.token, bigStore.token, big, adminToken, db);
   await seedHistoryConsent(electroStore.token);
   await seedGuarantors(electroStore.token);
+  await seedClientQr(electroStore.token);
   await seedClientImport(furnitureStore.token);
   // Приглашение, которое ждёт ответа (E1.8): /demo/invited → «Вас пригласили» → «Принять».
   await call(

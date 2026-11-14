@@ -122,6 +122,7 @@ export { default as PcCase } from "lucide-react-native/icons/pc-case";
 export { default as Phone } from "lucide-react-native/icons/phone";
 export { default as Plus } from "lucide-react-native/icons/plus";
 export { default as Printer } from "lucide-react-native/icons/printer";
+export { default as QrCode } from "lucide-react-native/icons/qr-code";
 export { default as Receipt } from "lucide-react-native/icons/receipt";
 export { default as Refrigerator } from "lucide-react-native/icons/refrigerator";
 export { default as ScanLine } from "lucide-react-native/icons/scan-line";

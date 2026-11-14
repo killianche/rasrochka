@@ -105,6 +105,7 @@ export const getClientQueryKey = (options: { path: { personId: string } }) => [
 ];
 export const createClient = vi.fn();
 export const linkClient = vi.fn();
+export const scanClientQr = vi.fn();
 export const revealClientPassport = vi.fn();
 export const updateClientNote = vi.fn();
 export const setClientWhatsapp = vi.fn();

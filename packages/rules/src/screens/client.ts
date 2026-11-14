@@ -37,7 +37,7 @@ export const CLIENT_SCREENS = defineScreens({
     path: "/profile",
     title: "buyer.tabs.profile",
     menu: { area: "tabs", order: 4 },
-    links: ["favorites", "history-log", "guarantees", "account-delete", ...GATE],
+    links: ["qr", "favorites", "history-log", "guarantees", "account-delete", ...GATE],
   },
   contract: {
     path: "/contract/$id",
@@ -111,6 +111,13 @@ export const CLIENT_SCREENS = defineScreens({
     path: "/guarantee/$id",
     title: "screens.client.guarantee",
     parent: "guarantees",
+    links: [],
+  },
+  // QR клиента (E2.8, D-123): код для продавца, вход — из «Профиля».
+  qr: {
+    path: "/qr",
+    title: "screens.client.qr",
+    parent: "profile",
     links: [],
   },
   "account-delete": {

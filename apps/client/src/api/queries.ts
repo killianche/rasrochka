@@ -4,10 +4,12 @@
 import {
   acceptMyLegal,
   approveMyLookup,
+  type CreateMyQrResponse,
   type CreateProductRequestData,
   cancelMyProductRequest,
   confirmMyContract,
   confirmMyGuarantee,
+  createMyQr,
   createProductRequest,
   declineMyGuarantee,
   deleteMyAccount,
@@ -30,6 +32,7 @@ import {
   getMyContractDocumentLink,
   getMyGuarantee,
   getMyLegal,
+  getMyQr,
   isQuickRetryable,
   issueMyPayoffCertificate,
   type ListCatalogCategoriesResponse,
@@ -57,7 +60,7 @@ import {
   unwrap,
   verifyIdentity,
 } from "@rasrochka/api-client";
-import { MARKETPLACE } from "@rasrochka/rules";
+import { CLIENT_QR, MARKETPLACE } from "@rasrochka/rules";
 import { infiniteQueryOptions, QueryClient, queryOptions } from "@tanstack/react-query";
 
 export type Identity = GetIdentityResponse;
@@ -76,6 +79,7 @@ export const keys = {
   lookups: ["me", "lookups"] as const,
   guarantees: ["me", "guarantees"] as const,
   guarantee: (id: string) => ["me", "guarantees", id] as const,
+  qr: (id: string) => ["me", "qr", id] as const,
 };
 
 export const identityQuery = () =>
@@ -407,3 +411,18 @@ export const legalQuery = () =>
 export function acceptLegal(body: { terms: string; privacy: string }) {
   return unwrap(acceptMyLegal({ body, throwOnError: false }));
 }
+
+/** «Мой QR» (E2.8, D-123): новый код на CLIENT_QR.lifetimeSec; прежний гаснет. */
+export type MyQr = CreateMyQrResponse;
+export const issueMyQr = () => unwrap(createMyQr({ throwOnError: false }));
+
+/** Отсканирован ли код и каким магазином: спрашиваем, пока код действует. */
+export const myQrStatusQuery = (id: string) =>
+  queryOptions({
+    queryKey: keys.qr(id),
+    queryFn: ({ signal }) => unwrap(getMyQr({ path: { id }, signal, throwOnError: false })),
+    refetchInterval: (query) =>
+      query.state.data === undefined || query.state.data.status === "active"
+        ? CLIENT_QR.pollSec * 1000
+        : false,
+  });

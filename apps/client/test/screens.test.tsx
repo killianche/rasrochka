@@ -60,6 +60,8 @@ const sdk = vi.hoisted(() => ({
   declineMyGuarantee: vi.fn(),
   revokeMyLookup: vi.fn(),
   reopenMyLookup: vi.fn(),
+  createMyQr: vi.fn(),
+  getMyQr: vi.fn(),
   getMe: vi.fn(() =>
     Promise.resolve({
       data: { user: { phone: "+79280000000" } },
@@ -1175,5 +1177,140 @@ describe("«Я поручитель» (E2.4, D-120)", () => {
     sdk.listMyGuarantees.mockImplementation(empty);
     renderScreen(<List />);
     expect(await screen.findByText(t.guarantees.buyer.listEmpty)).toBeTruthy();
+  });
+});
+
+describe("«Мой QR» (E2.8, D-123)", () => {
+  const CODE = `rq1.${"A".repeat(43)}`;
+  const qr = (id: string, sec = 90) => ({
+    id,
+    code: CODE,
+    expiresAt: new Date(Date.now() + sec * 1000).toISOString(),
+    expiresInSec: sec,
+  });
+
+  it("показывает QR и сколько он живёт; в коде — только ключ, ни имени, ни телефона", async () => {
+    const { default: MyQr } = await import("../app/qr");
+    sdk.createMyQr.mockReturnValue(
+      Promise.resolve({ data: qr("q1"), response: new Response("{}", { status: 201 }) }),
+    );
+    sdk.getMyQr.mockReturnValue(ok({ status: "active", store: null, scannedAt: null }));
+    renderScreen(<MyQr />);
+    expect(await screen.findByTestId("my-qr-image")).toBeTruthy();
+    expect(screen.getByText(t.clientQr.buyer.lead)).toBeTruthy();
+    expect(screen.getByTestId("my-qr-left").textContent).toMatch(/Обновится через (89|90) с/);
+    expect(sdk.createMyQr).toHaveBeenCalledTimes(1);
+    await waitFor(() =>
+      expect(sdk.getMyQr.mock.calls[0]?.[0]).toMatchObject({ path: { id: "q1" } }),
+    );
+  });
+
+  it("магазин отсканировал — его название и «Показать новый» берёт новый код", async () => {
+    const { default: MyQr } = await import("../app/qr");
+    sdk.createMyQr.mockReset();
+    sdk.createMyQr
+      .mockReturnValueOnce(
+        Promise.resolve({ data: qr("q1"), response: new Response("{}", { status: 201 }) }),
+      )
+      .mockReturnValueOnce(
+        Promise.resolve({ data: qr("q2"), response: new Response("{}", { status: 201 }) }),
+      );
+    sdk.getMyQr.mockReturnValue(
+      ok({ status: "scanned", store: "Электроника Назрань", scannedAt: new Date().toISOString() }),
+    );
+    renderScreen(<MyQr />);
+    expect(await screen.findByText(t.clientQr.buyer.scanned("Электроника Назрань"))).toBeTruthy();
+    expect(screen.queryByTestId("my-qr-image")).toBeNull();
+    sdk.getMyQr.mockReturnValue(ok({ status: "active", store: null, scannedAt: null }));
+    fireEvent.click(screen.getByRole("button", { name: t.clientQr.buyer.again }));
+    await waitFor(() => expect(sdk.createMyQr).toHaveBeenCalledTimes(2));
+    expect(await screen.findByTestId("my-qr-image")).toBeTruthy();
+  });
+
+  it("срок на исходе — код меняется сам", async () => {
+    const { default: MyQr } = await import("../app/qr");
+    sdk.createMyQr.mockReset();
+    sdk.createMyQr
+      .mockReturnValueOnce(
+        Promise.resolve({ data: qr("q1", 5), response: new Response("{}", { status: 201 }) }),
+      )
+      .mockReturnValue(
+        Promise.resolve({ data: qr("q2"), response: new Response("{}", { status: 201 }) }),
+      );
+    sdk.getMyQr.mockReturnValue(ok({ status: "active", store: null, scannedAt: null }));
+    renderScreen(<MyQr />);
+    await waitFor(() => expect(sdk.createMyQr).toHaveBeenCalledTimes(2));
+  });
+
+  it("часы телефона спешат на час — срок по ответу сервера, код сам не меняется", async () => {
+    const { default: MyQr } = await import("../app/qr");
+    sdk.createMyQr.mockReset();
+    sdk.createMyQr.mockReturnValue(
+      Promise.resolve({
+        data: { ...qr("q1"), expiresAt: new Date(Date.now() - 3_600_000).toISOString() },
+        response: new Response("{}", { status: 201 }),
+      }),
+    );
+    sdk.getMyQr.mockReturnValue(ok({ status: "active", store: null, scannedAt: null }));
+    renderScreen(<MyQr />);
+    expect(await screen.findByTestId("my-qr-image")).toBeTruthy();
+    expect(screen.getByTestId("my-qr-left").textContent).toMatch(/Обновится через (89|90) с/);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(sdk.createMyQr).toHaveBeenCalledTimes(1);
+  });
+
+  it("новый код не дали (лимит) — текст ошибки, без повторов по кругу", async () => {
+    const { default: MyQr } = await import("../app/qr");
+    sdk.createMyQr.mockReset();
+    sdk.createMyQr
+      .mockReturnValueOnce(
+        Promise.resolve({ data: qr("q1", 5), response: new Response("{}", { status: 201 }) }),
+      )
+      .mockReturnValue(
+        Promise.resolve({
+          data: undefined,
+          error: { error: { code: "request.rate_limited", message: t.api.clientQr.tooOften } },
+          response: new Response("{}", { status: 429 }),
+        }),
+      );
+    sdk.getMyQr.mockReturnValue(ok({ status: "active", store: null, scannedAt: null }));
+    renderScreen(<MyQr />);
+    expect(await screen.findByText(t.api.clientQr.tooOften)).toBeTruthy();
+    await new Promise((r) => setTimeout(r, 1500));
+    expect(sdk.createMyQr).toHaveBeenCalledTimes(2);
+  });
+
+  it("код погасил другой телефон — «больше не действует», сам новый не берёт", async () => {
+    const { default: MyQr } = await import("../app/qr");
+    sdk.createMyQr.mockReset();
+    sdk.createMyQr.mockReturnValue(
+      Promise.resolve({ data: qr("q1"), response: new Response("{}", { status: 201 }) }),
+    );
+    sdk.getMyQr.mockReturnValue(ok({ status: "expired", store: null, scannedAt: null }));
+    renderScreen(<MyQr />);
+    expect(await screen.findByText(t.clientQr.buyer.gone)).toBeTruthy();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(sdk.createMyQr).toHaveBeenCalledTimes(1);
+  });
+
+  it("нет сети — «Нет сети», а не пустой экран", async () => {
+    const { default: MyQr } = await import("../app/qr");
+    sdk.createMyQr.mockReset();
+    sdk.createMyQr.mockImplementation(offline);
+    renderScreen(<MyQr />);
+    expect(await screen.findByText(t.network.offline)).toBeTruthy();
+  });
+
+  it("«Кто смотрел»: скан QR — отдельное событие", async () => {
+    const { default: Log } = await import("../app/history");
+    sdk.listMyLookups.mockReturnValue(
+      ok({
+        pending: [],
+        access: [],
+        log: [{ kind: "qr", store: "Электроника Назрань", at: "2026-11-13T07:40:00.000Z" }],
+      }),
+    );
+    renderScreen(<Log />);
+    expect(await screen.findByText(new RegExp(t.history.buyer.event.qr))).toBeTruthy();
   });
 });

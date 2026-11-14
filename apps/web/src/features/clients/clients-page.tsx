@@ -30,11 +30,14 @@ import { PILL_CHIP, PILL_OFF, PillFilter } from "@/components/ui/pill-filter";
 import { useInstallmentTabs } from "@/features/contracts/installment-tabs";
 import { cn } from "@/lib/utils";
 import { fullName } from "./client-form";
+import { QrScanButton } from "./qr-scan";
 
 export function ClientsPage() {
   const canCreate = useCan("clients.create");
   // Перенос из тетради (E2.5, D-121) — только владелец.
   const canImport = useCan("clients.import");
+  // Сканировать QR покупателя (E2.8, D-123): и кассир — он стоит у кассы.
+  const canScan = useCan("clients.qrScan");
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
   useEffect(() => {
@@ -54,8 +57,10 @@ export function ClientsPage() {
   const listId = useId();
 
   const add =
-    canCreate || canImport ? (
+    canCreate || canImport || canScan ? (
       <div className="flex flex-wrap gap-sm">
+        {/* QR покупателя (E2.8, D-123): найти своего клиента за один скан. */}
+        <QrScanButton />
         {canImport ? (
           <Link to={webPath("client-import")} className={buttonVariants({ variant: "soft" })}>
             <Upload className="size-icon-md" aria-hidden="true" />

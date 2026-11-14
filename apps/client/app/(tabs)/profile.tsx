@@ -76,6 +76,19 @@ export default function ProfileScreen() {
             leadingWidth={size.avatar}
           />
         </Card>
+        {lookups.data ? (
+          <Card variant="list">
+            <ListRow
+              title={t.clientQr.buyer.row}
+              titleVariant="bodyStrong"
+              leading={<IconTile icon={icons.QrCode} />}
+              leadingWidth={size.avatar}
+              trailing={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
+              accessibilityLabel={t.clientQr.buyer.title}
+              onPress={() => router.push(clientHref("qr"))}
+            />
+          </Card>
+        ) : null}
         <Card variant="list">
           <ListRow
             title={F.row(fav.count)}
