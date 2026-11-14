@@ -52,18 +52,23 @@ grant execute on function public.app_search_norm(text) to app_api, app_system;
 --> statement-breakpoint
 
 -- Запрос в латинской раскладке как кириллица: «[jkjlbkmybr» → «холодильник».
--- Только если в запросе нет кириллицы, но есть латиница или знаки с
--- кириллических клавиш ([ ] ; ' , . `: «;tkt;j» — «железо»); иначе null.
+-- Только если в запросе нет кириллицы, но есть латинская буква (знаки с
+-- кириллических клавиш [ ] ; ' , . ` тоже переводятся: «;tkt;j» — «железо»),
+-- и вышло не меньше 2 букв: одна «,» — не «б» на весь каталог; иначе null.
 create or replace function public.app_search_layout(p text) returns text
 language sql immutable parallel safe
 as $$
   select case
-    when pg_catalog.lower(p collate "pg_c_utf8") ~ '[a-z\[\];'',.`]'
+    when pg_catalog.lower(p collate "pg_c_utf8") ~ '[a-z]'
          and pg_catalog.lower(p collate "pg_c_utf8") !~ '[а-яё]'
-      then nullif(public.app_search_norm(pg_catalog.translate(
+         and pg_catalog.length(public.app_search_norm(pg_catalog.translate(
+               pg_catalog.lower(p collate "pg_c_utf8"),
+               'qwertyuiop[]asdfghjkl;''zxcvbnm,.`',
+               'йцукенгшщзхъфывапролджэячсмитьбюё'))) >= 2
+      then public.app_search_norm(pg_catalog.translate(
              pg_catalog.lower(p collate "pg_c_utf8"),
              'qwertyuiop[]asdfghjkl;''zxcvbnm,.`',
-             'йцукенгшщзхъфывапролджэячсмитьбюё')), '')
+             'йцукенгшщзхъфывапролджэячсмитьбюё'))
   end
 $$;
 --> statement-breakpoint
@@ -84,6 +89,10 @@ as $$
   select p_query is null
       or (public.app_search_norm(p_query) <> ''
           and public.app_search_norm(p_title) like '%' || public.app_search_norm(p_query) || '%')
+      -- В запросе одни знаки («+», ««»): ключ пуст — подстрокой, как до 0069.
+      or (public.app_search_norm(p_query) = ''
+          and pg_catalog.strpos(pg_catalog.lower(p_title collate "pg_c_utf8"),
+                                pg_catalog.lower(p_query collate "pg_c_utf8")) > 0)
       or p_search @@ pg_catalog.plainto_tsquery('russian', p_query)
       or (pg_catalog.length(public.app_search_norm(p_query)) >= 3
           and public.app_search_norm(p_query) operator(public.<%) public.app_search_norm(p_title))
@@ -225,6 +234,9 @@ create or replace function public.client_catalog(
   p_sort text, p_after_key numeric, p_after_id uuid, p_limit int) returns jsonb
 language plpgsql stable security definer
 set search_path = pg_catalog, pg_temp
+-- Запрос с фильтрами — каждый раз своим планом: в общем плане «p_query is
+-- null or …» не сворачивается, и индексы поиска не работают.
+set plan_cache_mode = force_custom_plan
 as $$
 declare
   v_items jsonb;
@@ -339,6 +351,9 @@ create or replace function public.client_catalog_facets(
   p_installment_only boolean, p_attrs jsonb, p_no_guarantor boolean, p_city int) returns jsonb
 language plpgsql stable security definer
 set search_path = pg_catalog, pg_temp
+-- Запрос с фильтрами — каждый раз своим планом: в общем плане «p_query is
+-- null or …» не сворачивается, и индексы поиска не работают.
+set plan_cache_mode = force_custom_plan
 as $$
 declare
   v_bins int;
@@ -399,7 +414,7 @@ begin
                                 p_zero_down, p_installment_only, p_attrs, p_no_guarantor, null) s
                              where s.city_id is not null
                              group by s.city_id) n on n.city_id = c.id
-                where c.is_active and (n.cnt is not null or c.id = p_city)),
+                where (c.is_active and n.cnt is not null) or c.id = p_city),
     -- Разделы — без фильтра раздела, значит и без характеристик (они — его).
     'categories', case when p_org is not null then '[]'::jsonb else (
       with recursive up(leaf, id) as (

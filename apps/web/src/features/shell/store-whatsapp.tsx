@@ -44,9 +44,11 @@ function StoreWhatsappForm({ contacts, onDone }: { contacts: OrgContacts; onDone
   const [cityId, setCityId] = useState(contacts.cityId);
   const [error, setError] = useState<string | null>(null);
   const save = useMutation({
+    // Сначала номер: его сервер может не принять, город — из списка, и тогда
+    // ничего не сохранится наполовину.
     mutationFn: async () => {
-      if (cityId !== contacts.cityId) await saveOrgCity(cityId);
-      return saveOrgWhatsapp(national === "" ? null : toE164(national));
+      const saved = await saveOrgWhatsapp(national === "" ? null : toE164(national));
+      return cityId !== contacts.cityId ? saveOrgCity(cityId) : saved;
     },
     onSuccess: (data) => {
       queryClient.setQueryData(orgContactsQueryOptions().queryKey, data);

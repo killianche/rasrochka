@@ -10,6 +10,7 @@ import { formatRub } from "@rasrochka/core";
 import { t } from "@rasrochka/texts";
 import { colors } from "@rasrochka/tokens";
 import { sql } from "drizzle-orm";
+import type { FastifyReply } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Db } from "../db/client";
@@ -141,8 +142,13 @@ export const shareRoutes: FastifyPluginAsyncZod<{
       return rows[0]?.r ?? null;
     });
 
-  app.addHook("onSend", async (_request, reply, payload) => {
+  /**
+   * Страница — с заголовками HTML; ошибки сервера (общий JSON 500) остаются
+   * JSON, поэтому заголовки ставит отправка страницы, а не хук на всё.
+   */
+  const sendHtml = (reply: FastifyReply, status: 200 | 404, html: string) =>
     reply
+      .code(status)
       .header("content-type", "text/html; charset=utf-8")
       // Фото — свои (/v1/files), стиль — встроенный; скриптов нет вовсе.
       .header(
@@ -151,9 +157,9 @@ export const shareRoutes: FastifyPluginAsyncZod<{
       )
       .header("x-content-type-options", "nosniff")
       .header("x-robots-tag", "noindex")
-      .header("referrer-policy", "no-referrer");
-    return payload;
-  });
+      .header("referrer-policy", "no-referrer")
+      .header("cache-control", status === 200 ? "public, max-age=300" : "no-store")
+      .send(html);
 
   const params = { params: z.object({ code: z.string() }), hide: true };
 
@@ -163,12 +169,14 @@ export const shareRoutes: FastifyPluginAsyncZod<{
       id === null
         ? null
         : await read<DbShareProduct>(sql`select public.public_share_product(${id}::uuid) as r`);
-    if (p === null) return reply.code(404).header("cache-control", "no-store").send(NOT_FOUND);
+    if (p === null) return sendHtml(reply, 404, NOT_FOUND);
     const priceKop = Number(p.priceKop);
     const monthly = p.installmentsAllowed ? fromMonthly(p.tariffs, priceKop, p.tariffIds) : null;
     const price = formatRub(BigInt(priceKop));
     const monthlyText = monthly === null ? null : formatRub(BigInt(monthly.monthlyKop));
-    return reply.header("cache-control", "public, max-age=300").send(
+    return sendHtml(
+      reply,
+      200,
       render({
         title: p.title,
         description: S.productDescription(price, monthlyText, p.store.name),
@@ -192,9 +200,11 @@ export const shareRoutes: FastifyPluginAsyncZod<{
       id === null
         ? null
         : await read<DbShareStore>(sql`select public.public_share_store(${id}::uuid) as r`);
-    if (s === null) return reply.code(404).header("cache-control", "no-store").send(NOT_FOUND);
+    if (s === null) return sendHtml(reply, 404, NOT_FOUND);
     const description = S.storeDescription(Number(s.productsCount));
-    return reply.header("cache-control", "public, max-age=300").send(
+    return sendHtml(
+      reply,
+      200,
       render({
         title: s.name,
         description,

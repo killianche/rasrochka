@@ -8,13 +8,13 @@ export type ShareResult = "shared" | "copied" | "cancelled";
 
 export async function shareLink(message: string, url: string): Promise<ShareResult> {
   if (Platform.OS !== "web") {
-    // iOS кладёт url отдельно (превью), Android — только текст.
-    const res = await Share.share(Platform.OS === "ios" ? { message, url } : { message });
+    // Ссылка уже в тексте: отдельный url на iOS дал бы её дважды.
+    const res = await Share.share({ message });
     return res.action === Share.dismissedAction ? "cancelled" : "shared";
   }
   if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
     try {
-      await navigator.share({ text: message, url });
+      await navigator.share({ text: message });
       return "shared";
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return "cancelled";

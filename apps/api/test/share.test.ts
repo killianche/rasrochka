@@ -158,6 +158,23 @@ describe("/p/:товар", () => {
   });
 });
 
+describe("ошибка сервера", () => {
+  it("остаётся JSON, а не HTML-страницей", async () => {
+    await t.adminPool.query(
+      "revoke execute on function public.public_share_product(uuid) from app_api",
+    );
+    try {
+      const res = await page(`/p/${shareCode(tv)}`);
+      expect(res.statusCode).toBe(500);
+      expect(res.headers["content-type"]).toMatch(/^application\/json/);
+    } finally {
+      await t.adminPool.query(
+        "grant execute on function public.public_share_product(uuid) to app_api",
+      );
+    }
+  });
+});
+
 describe("/s/:магазин", () => {
   it("превью магазина: имя, число товаров, фото товара", async () => {
     const res = await page(`/s/${shareCode(store.orgId)}`);
