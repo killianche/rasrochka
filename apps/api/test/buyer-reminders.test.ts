@@ -12,6 +12,7 @@ import {
   findForbiddenWords,
   findThreats,
   NOTIFICATION_PREFS_BY_APP,
+  NOTIFICATIONS,
 } from "@rasrochka/rules";
 import { t as texts } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
@@ -26,6 +27,7 @@ import type { SmsResult, SmsSender } from "../src/notify/sms";
 import { bearer, type CapturedCodes, startApp } from "./support/business";
 import { contractFlow } from "./support/contract-flow";
 import { createTestDatabase, type TestDatabase } from "./support/database";
+import { setPlanTime } from "./support/plan-clock";
 
 class RecordingPush implements PushSender {
   readonly name = "test";
@@ -59,6 +61,8 @@ const sms = new RecordingSms();
 
 beforeAll(async () => {
   t = await createTestDatabase();
+  // План — как в ночном пересчёте (06:00), а не по часам на стене.
+  await setPlanTime(t.adminPool, "06:00");
   ({ app, codes } = await startApp(t, {
     push,
     sms,
@@ -181,6 +185,36 @@ describe("когда можно слать", () => {
 });
 
 describe("план", () => {
+  it("план ночью — на sendHour; после начала тихих часов — не ставится, день отмечен", async () => {
+    const a = await flow.activeContract();
+    await buyerWithPhone(a.personId, a.phone);
+    await dueIn(a.id, { 1: 0 });
+    await t.adminPool.query(
+      `insert into app_clock (id, recalc_day, reminders_day) values (true, public.app_business_today(), null)
+        on conflict (id) do update set recalc_day = excluded.recalc_day, reminders_day = null`,
+    );
+    try {
+      await setPlanTime(t.adminPool, `${NOTIFICATIONS.quiet.fromHour}:30`);
+      expect(await plan()).toBe(0);
+      expect(await rowsOf(a.personId)).toEqual([]);
+      const { rows: clock } = await t.adminPool.query<{ ok: boolean }>(
+        "select reminders_day = public.app_business_today() as ok from app_clock",
+      );
+      expect(clock[0]?.ok).toBe(true);
+
+      await setPlanTime(t.adminPool, "06:00");
+      expect(await plan()).toBe(1);
+      const { rows: at } = await t.adminPool.query<{ h: number }>(
+        `select extract(hour from scheduled_for at time zone public.app_business_tz())::int as h
+           from notifications where person_id = $1`,
+        [a.personId],
+      );
+      expect(at.map((r) => r.h)).toEqual([BUYER_REMINDERS.sendHour]);
+    } finally {
+      await setPlanTime(t.adminPool, "06:00");
+    }
+  });
+
   it("день платежа, за 3 дня и просрочка — по датам; повтор плана ничего не добавляет", async () => {
     const a = await flow.activeContract();
     await buyerWithPhone(a.personId, a.phone);

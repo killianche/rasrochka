@@ -22,6 +22,7 @@ import type { SmsResult, SmsSender } from "../src/notify/sms";
 import { bearer, type CapturedCodes, login, randomPhone, startApp } from "./support/business";
 import { contractFlow } from "./support/contract-flow";
 import { createTestDatabase, type TestDatabase } from "./support/database";
+import { setPlanTime } from "./support/plan-clock";
 
 class RecordingPush implements PushSender {
   readonly name = "test";
@@ -55,6 +56,8 @@ const sms = new RecordingSms();
 
 beforeAll(async () => {
   t = await createTestDatabase();
+  // План — как в ночном пересчёте (06:00), а не по часам на стене.
+  await setPlanTime(t.adminPool, "06:00");
   ({ app, codes } = await startApp(t, {
     push,
     sms,
@@ -115,6 +118,18 @@ const planReminders = () =>
   t.adminPool.query("select public.app_reminders_plan(public.app_business_today())");
 const planNotices = () =>
   t.adminPool.query("select public.app_notices_plan(public.app_business_today())");
+
+/** Во сколько (часы бизнес-пояса, дробные) запланированы сводки магазина на сегодня. */
+async function digestAt(orgId: string): Promise<number[]> {
+  const { rows: r } = await t.adminPool.query<{ h: string }>(
+    `select extract(epoch from (scheduled_for at time zone public.app_business_tz())
+                               - public.app_business_today()::timestamp) / 3600 as h
+       from notifications where org_id = $1 and code = 'digest.daily'
+        and payload ->> 'day' = public.app_business_today()::text`,
+    [orgId],
+  );
+  return [...new Set(r.map((x) => Number(x.h)))];
+}
 
 async function deliver() {
   await t.adminPool.query(
@@ -233,16 +248,8 @@ describe("утренняя сводка магазину", () => {
     await planNotices();
     expect(await rows("org_id = $1 and code = 'digest.daily'", [a.owner.orgId])).toHaveLength(2);
 
-    // Время — digestHour по бизнес-поясу (или сейчас, если уже позже).
-    const { rows: at } = await t.adminPool.query<{ ok: boolean }>(
-      `select bool_and(scheduled_for >= least(now(), (public.app_business_today()
-                 + make_interval(hours => $2)) at time zone public.app_business_tz())
-               and scheduled_for <= greatest(now(), (public.app_business_today()
-                 + make_interval(hours => $2)) at time zone public.app_business_tz())) as ok
-         from notifications where org_id = $1 and code = 'digest.daily'`,
-      [a.owner.orgId, NOTIFICATIONS.digestHour],
-    );
-    expect(at[0]?.ok).toBe(true);
+    // План ночью — сводка на digestHour по бизнес-поясу.
+    expect(await digestAt(a.owner.orgId)).toEqual([NOTIFICATIONS.digestHour]);
 
     await deliver();
     const mine = push.sent.filter(
@@ -286,11 +293,35 @@ describe("утренняя сводка магазину", () => {
     expect(await rows("org_id = $1 and code = 'digest.daily'", [a.owner.orgId])).toEqual([]);
   });
 
+  it("план днём — сводка сейчас; после начала тихих часов — не ставится (завтра — своя)", async () => {
+    const a = await flow.activeContract();
+    await dueIn(a.id, { 1: 0 });
+    await device(a.owner.orgToken, "business");
+    try {
+      await setPlanTime(t.adminPool, "14:30");
+      await planNotices();
+      expect(await digestAt(a.owner.orgId)).toEqual([14.5]);
+
+      await t.adminPool.query("delete from notifications where org_id = $1", [a.owner.orgId]);
+      await setPlanTime(t.adminPool, `${NOTIFICATIONS.quiet.fromHour}:30`);
+      await planNotices();
+      expect(await rows("org_id = $1 and code = 'digest.daily'", [a.owner.orgId])).toEqual([]);
+    } finally {
+      await setPlanTime(t.adminPool, "06:00");
+    }
+  });
+
   it("вчерашняя сводка не уходит", async () => {
     const a = await flow.activeContract();
     await dueIn(a.id, { 1: 0 });
     await device(a.owner.orgToken, "business");
-    await t.adminPool.query("select public.app_notices_plan(public.app_business_today() - 1)");
+    // Вчерашняя строка застряла в очереди (сбой отправки) — сегодня её снимают.
+    await t.adminPool.query(
+      `insert into notifications (user_id, org_id, code, channel, payload, scheduled_for)
+       values ($1, $2, 'digest.daily', 'push', jsonb_build_object('day', public.app_business_today() - 1),
+               now() - interval '1 day')`,
+      [a.owner.userId, a.owner.orgId],
+    );
     await deliver();
     expect(push.sent.filter((p) => p.message.data?.type === "digest.daily")).toEqual([]);
     expect(await rows("org_id = $1 and code = 'digest.daily'", [a.owner.orgId])).toMatchObject([
