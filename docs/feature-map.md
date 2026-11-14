@@ -167,7 +167,8 @@
   ни в обзоре, ни в карточках, ни в журнале); веб — `admin-flow.test.tsx`
   («обзор админки», «журнал: · N раз»).
 - **Где ещё:** нет канала поддержки (1.21) — строки «просьбы о помощи» нет;
-  журнал уведомлений и SMS — после E1.7.
+  журнал уведомлений и SMS — после E1.7 (push о заявке пишется в `notifications`
+  с 0074, D-131).
 
 ## Товары: список, карточка, цены пачкой, архив
 
@@ -1596,6 +1597,32 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   у Котиева — новая в «Мебели Магас» и отказ в «Электронике». Тесты —
   `apps/api/test/requests-status.test.ts`, `requests-flow.test.tsx`,
   `apps/client/test/requests.test.tsx`, `catalog.test.tsx`.
+- **Push магазину о новой заявке (14.11.2026, D-131, E3.12, 0074):** первый
+  кусок E1.7 на таблицах `notifications`, `notification_prefs`, `devices`.
+  Триггер `product_requests_push` (`app_product_request_push`) в той же
+  транзакции кладёт push `application.new` (в `payload` — только `requestId`)
+  каждому активному сотруднику магазина с `requests.handle`
+  (`app_push_request_staff`), кроме выключивших «Новые заявки»
+  (`app_push_muted`) и тех, кого тот же покупатель будил за
+  `NOTIFICATIONS.sameBuyerHours`; тихие часы — `app_notify_at`
+  (`NOTIFICATIONS.quiet`, `packages/rules/src/notifications.ts`). Отправка —
+  `PushDispatcher` (`apps/api/src/notify/push/dispatcher.ts`; таймер — `server.ts`,
+  сразу — `kick()` после новой заявки в `routes/requests.ts`): `app_push_claim`
+  снимает разобранные, отменённые, без права, выключенные и старше
+  `staleHours`, отдаёт товар, имя клиента магазина «Мурад А.» (D-111) и телефоны
+  приложения магазина с живой сессией; `app_push_done` пишет итог и стирает
+  мёртвые токены. Текст — `t.notifications.requestNew`. Провайдеры —
+  `notify/push/apns.ts`, `fcm.ts` (из xtrud), выбор — `sender.ts` по
+  `APNS_*`, `FCM_SERVICE_ACCOUNT_PATH`; без ключей dev и демо — журнал API,
+  production — ждёт ключа. API — `GET /v1/org/requests/:id`
+  (`org_product_request`), `GET/PUT /v1/me/notification-prefs`. Приложение
+  магазина — токен после входа (`src/push.ts`, `registerPush` в `gate.tsx`,
+  expo-notifications; веб — `push.web.ts`), касание → `/request/:id?org=`
+  (`PushOpen` в `_layout.tsx`, `src/push-href.ts`), экран заявки
+  `app/request/[id].tsx` (позвонить, WhatsApp, срок и взнос, статус;
+  другой свой магазин — переключение), «Уведомления → Новые заявки» в «Ещё»
+  (`src/notification-prefs.tsx`). Telegram не используем (06 §1). Тесты —
+  `apps/api/test/request-push.test.ts`, `apps/business/test/request.test.tsx`.
 - **Тесты:** `apps/api/test/requests.test.ts` (ключ повтора, одна живая на
   товар, предел за сутки, сроки магазина, свои/чужие у покупателя и магазина,
   права ролей, имя только клиента, удаление аккаунта через

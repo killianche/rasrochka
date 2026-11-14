@@ -199,7 +199,13 @@ footer{color:#5B6470;font-size:13px;margin:32px 0}
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-accept">Принять платёж</a><a class="chip" href="#business-contract">Договор</a><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-store">Выбор магазина</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#business-store">Выбор магазина</a></p>
 <p class="label">Блоки сверху вниз:</p><ol class="blocks"><li>Принято сегодня и сколько ждём</li><li>Сегодня никого</li><li>С кого начинать</li><li>Ждём сегодня</li></ol>
-</section><div class="children"><section class="card" id="business-accept">
+</section><div class="children"><section class="card" id="business-request">
+<h4>Заявка <span class="mark">сюда не ведёт ни одно окно</span></h4>
+<p class="path">/request/$id</p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-store">Выбор магазина</a></p>
+
+
+</section><section class="card" id="business-accept">
 <h4>Принять платёж <span class="mark">поверх</span></h4>
 <p class="path">/accept/$id</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-login">Вход</a><a class="chip" href="#business-store">Выбор магазина</a></p>
@@ -237,14 +243,14 @@ footer{color:#5B6470;font-size:13px;margin:32px 0}
 <h4>Выбор магазина </h4>
 <p class="path">/store</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#business-today">Сегодня</a><a class="chip" href="#business-login">Вход</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#business-today">Сегодня</a><a class="chip" href="#business-find">Найти</a><a class="chip" href="#business-cash">Касса</a><a class="chip" href="#business-more">Ещё</a><a class="chip" href="#business-contract">Договор</a><a class="chip" href="#business-accept">Принять платёж</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#business-today">Сегодня</a><a class="chip" href="#business-find">Найти</a><a class="chip" href="#business-cash">Касса</a><a class="chip" href="#business-more">Ещё</a><a class="chip" href="#business-contract">Договор</a><a class="chip" href="#business-request">Заявка</a><a class="chip" href="#business-accept">Принять платёж</a></p>
 
 </section>
 <section class="card" id="business-login">
 <h4>Вход <span class="mark">без входа</span></h4>
 <p class="path">/login</p>
 <p class="row"><span class="label">Куда ведёт:</span><span class="none">нет переходов</span></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#business-today">Сегодня</a><a class="chip" href="#business-find">Найти</a><a class="chip" href="#business-cash">Касса</a><a class="chip" href="#business-more">Ещё</a><a class="chip" href="#business-contract">Договор</a><a class="chip" href="#business-accept">Принять платёж</a><a class="chip" href="#business-store">Выбор магазина</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#business-today">Сегодня</a><a class="chip" href="#business-find">Найти</a><a class="chip" href="#business-cash">Касса</a><a class="chip" href="#business-more">Ещё</a><a class="chip" href="#business-contract">Договор</a><a class="chip" href="#business-request">Заявка</a><a class="chip" href="#business-accept">Принять платёж</a><a class="chip" href="#business-store">Выбор магазина</a></p>
 
 </section>
 <section class="card" id="business-dev-ui">

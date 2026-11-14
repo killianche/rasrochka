@@ -2,7 +2,7 @@
 // выбирается сам, несколько — «Выберите магазин». «Кто я» сохраняется на
 // телефоне (без номера телефона), чтобы приложение открывалось и без сети.
 // Дальше — очередь отправки этого человека в этом магазине и поток событий
-// магазина (живое «Сегодня», D-100).
+// магазина (живое «Сегодня», D-100); токен push телефона — на сервер (D-131).
 import { deviceStorage, QueryView } from "@rasrochka/app-shell";
 import { businessHref, canOrg, type OrgAction } from "@rasrochka/rules";
 import { space } from "@rasrochka/tokens";
@@ -13,6 +13,7 @@ import { createContext, type ReactNode, useContext, useEffect, useState } from "
 import { View } from "react-native";
 import { LiveEvents } from "./live";
 import { OutboxProvider } from "./outbox";
+import { registerPush } from "./push";
 import { chooseStore, type Me, meQuery } from "./queries";
 import { useSignedIn } from "./session";
 
@@ -76,6 +77,11 @@ function WithMe({
   useEffect(() => {
     if (only) void chooseStore(client, only.id);
   }, [only, client]);
+  // Токен push этого телефона — на сервер (D-131): заявки приходят и при закрытом приложении.
+  const userId = data?.user.id;
+  useEffect(() => {
+    if (userId) void registerPush(userId);
+  }, [userId]);
   if (data === undefined) return <QueryView query={me}>{() => null}</QueryView>;
   if (!data.org) return only ? <Loading /> : <Redirect href={businessHref("store")} />;
   return (

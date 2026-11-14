@@ -17,6 +17,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { syncClock } from "@/device";
+import { PushOpen } from "@/push";
 import { createQueryClient } from "@/queries";
 import { app, prefs, setupApi } from "@/session";
 
@@ -60,6 +61,8 @@ function ThemedStack() {
     <>
       {/* Тёмная тема — светлые значки строки состояния. */}
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+      {/* Касание push «Новая заявка» — экран заявки (D-131). */}
+      <PushOpen />
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}
       >

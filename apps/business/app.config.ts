@@ -21,6 +21,11 @@ const config: ExpoConfig = {
   },
   android: {
     package: "app.rasrochka.business.dev",
+    // Push на Android (FCM, D-131): файл проекта Firebase приложения магазина —
+    // путь в окружении сборки; без него сборка идёт, но токена push не будет.
+    ...(process.env.GOOGLE_SERVICES_JSON
+      ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON }
+      : {}),
   },
   // Веб-сборка только для снимков галереи на сервере (D-003: Expo web — не продукт).
   web: {
@@ -29,7 +34,8 @@ const config: ExpoConfig = {
   },
   // Экраны — в общем файле, без догрузки по требованию: без сети веб-версия не
   // может догрузить экран («Принять», «Касса») и падала в белый экран (проверка 09.11.2026).
-  plugins: [["expo-router", { asyncRoutes: { web: false } }]],
+  // Push «Новая заявка» (D-131): разрешение, токен APNs/FCM, касание → экран заявки.
+  plugins: [["expo-router", { asyncRoutes: { web: false } }], "expo-notifications"],
 };
 
 export default config;

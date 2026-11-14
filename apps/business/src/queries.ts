@@ -7,10 +7,13 @@ import {
   type GetCashDayResponse,
   type GetContractResponse,
   type GetMeResponse,
+  type GetOrgProductRequestResponse,
   type GetTodayResponse,
   getCashDay,
   getContract,
   getMe,
+  getNotificationPrefs,
+  getOrgProductRequest,
   getToday,
   listContracts,
   switchOrg,
@@ -39,6 +42,8 @@ export const keys = {
   contracts: (org: string) => ["business", org, "contracts"] as const,
   cash: (org: string) => ["business", org, "cash"] as const,
   contract: (org: string, id: string) => ["business", org, "contract", id] as const,
+  request: (org: string, id: string) => ["business", org, "request", id] as const,
+  notificationPrefs: ["business", "notification-prefs"] as const,
 };
 
 export const meQuery = () =>
@@ -152,3 +157,20 @@ export function createQueryClient(): QueryClient {
     },
   });
 }
+
+export type OrgRequest = GetOrgProductRequestResponse;
+
+/** Заявка магазина (экран заявки, D-131): только с сетью, на телефон не сохраняется. */
+export const requestQuery = (me: Me, id: string) =>
+  queryOptions({
+    queryKey: keys.request(me.org?.id ?? "none", id),
+    queryFn: ({ signal }) =>
+      unwrap(getOrgProductRequest({ path: { id }, signal, throwOnError: false })),
+  });
+
+/** Настройки уведомлений сотрудника («Новые заявки» в «Ещё»). */
+export const notificationPrefsQuery = () =>
+  queryOptions({
+    queryKey: keys.notificationPrefs,
+    queryFn: ({ signal }) => unwrap(getNotificationPrefs({ signal, throwOnError: false })),
+  });

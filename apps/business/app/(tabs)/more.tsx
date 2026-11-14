@@ -1,4 +1,4 @@
-// «Ещё» (E0.7): магазин и роль, сменить магазин, тема, выйти. Выйти и сменить
+// «Ещё» (E0.7): магазин и роль, сменить магазин, тема, уведомления (D-131), выйти. Выйти и сменить
 // магазин нельзя, пока на телефоне есть неотправленные платежи — иначе деньги
 // потеряются (как у Square: выход стирает ждущие). Выход стирает кэш телефона.
 // Демо: «Представить, что нет сети» — только в сборке демо (EXPO_PUBLIC_DEMO).
@@ -30,7 +30,8 @@ import { useState } from "react";
 import { View } from "react-native";
 import { DemoOfflineSwitch } from "@/demo-offline";
 import { clearCache } from "@/device";
-import { useMe } from "@/gate";
+import { useCan, useMe } from "@/gate";
+import { NotificationPrefs } from "@/notification-prefs";
 import { useOutbox } from "@/outbox";
 import { app, prefs } from "@/session";
 
@@ -42,6 +43,7 @@ export default function MoreScreen() {
   const client = useQueryClient();
   const { box, entries } = useOutbox();
   const { mode, setMode } = useTheme();
+  const canHandleRequests = useCan("requests.handle");
   const [leaving, setLeaving] = useState(false);
   const waiting = entries.filter((e) => e.status === "queued" || e.status === "sending");
   const store = me.orgs.find((o) => o.id === me.org?.id);
@@ -103,6 +105,8 @@ export default function MoreScreen() {
             }}
           />
         </View>
+        {/* Push «Новая заявка» — тем, кто разбирает заявки (D-131). */}
+        {canHandleRequests ? <NotificationPrefs /> : null}
         {/* Только демо: в рабочей сборке модуль пустой (metro.config.js). */}
         <DemoOfflineSwitch />
         <Card variant="list">
