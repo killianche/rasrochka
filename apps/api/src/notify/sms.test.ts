@@ -26,6 +26,13 @@ describe("SMS.ru", () => {
       ),
     ).toEqual({ ok: false, error: "SMS.ru 207 Нельзя" });
     expect(parseSmsRuSend(null, "7").ok).toBe(false);
+    // Номер в ответе в другом виде — одно сообщение, берём единственный ответ.
+    expect(
+      parseSmsRuSend(
+        { status: "OK", sms: { "79281234567": { status: "OK", sms_id: "2" } } },
+        "89281234567",
+      ),
+    ).toEqual({ ok: true, providerId: "smsru:2" });
   });
 
   it("запрос: номер цифрами, текст, имя отправителя; ключа в ответе нет", async () => {

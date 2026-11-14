@@ -21,12 +21,18 @@
 --     «прочитаны», SMS по ним не нужна.
 --  5. org_auto_reminded_today — «Напомнили: push/SMS» на «Сегодня» магазина.
 --  6. app_push_expire (0074) больше не трогает строки напоминаний.
+--  7. План дня отмечается в app_clock.reminders_day: сбой плана в ночном
+--     пересчёте не теряет день — очередь API догоняет (app_reminders_catch_up).
+--  8. Магазин читает напрямую только свои SMS (журнал SMS, чеки): строки push
+--     покупателю («прочитал», «выключил») ему не видны (ревью E1.7, п. 8).
 --
 -- В строке — только ссылки (договор, платёж, магазин) и телефон для SMS;
 -- суммы и имя магазина берутся при отправке, текст пишет API (packages/texts).
 -- =============================================================================
 
 alter table public.notifications add column plan_day date;
+--> statement-breakpoint
+alter table public.app_clock add column reminders_day date;
 --> statement-breakpoint
 -- Идемпотентность плана и каскада: одно напоминание кода на платёж и канал.
 create unique index notifications_reminder_once on public.notifications (installment_id, code, channel)
@@ -188,8 +194,14 @@ begin
     from cand x
     join codes k on k.person_id = x.person_id and k.code = x.code
    where x.channel is not null and k.rk <= v_limit
+     -- Уже есть по другому каналу (поставил приложение между планами) — не дублируем.
+     and not exists (select 1 from public.notifications n
+                      where n.installment_id = x.installment_id and n.code = x.code
+                        and n.plan_day is not null)
   on conflict do nothing;
   get diagnostics v_n = row_count;
+  update public.app_clock set reminders_day = greatest(reminders_day, p_day)
+   where p_day = public.app_business_today();
   return v_n;
 end
 $$;
@@ -197,6 +209,33 @@ $$;
 revoke all on function public.app_reminders_plan(date) from public;
 --> statement-breakpoint
 grant execute on function public.app_reminders_plan(date) to app_api;
+--> statement-breakpoint
+
+-- Догон плана: ночной пересчёт сегодня прошёл, а план дня — нет (сбой) — план
+-- сейчас. Замок — один план при любом числе копий API; повтор безопасен.
+create or replace function public.app_reminders_catch_up() returns int
+language plpgsql volatile security definer
+set search_path = pg_catalog, pg_temp
+as $$
+declare
+  v_today date := public.app_business_today();
+begin
+  if public.app_user() is not null then
+    raise exception 'app_reminders_catch_up: только фоновая очередь API' using errcode = '42501';
+  end if;
+  if not exists (select 1 from public.app_clock c
+                  where c.recalc_day >= v_today
+                    and (c.reminders_day is null or c.reminders_day < v_today)) then
+    return -1;
+  end if;
+  if not pg_catalog.pg_try_advisory_xact_lock(pg_catalog.hashtext('rasrochka.reminders_plan')) then
+    return -1;
+  end if;
+  return public.app_reminders_plan(v_today);
+end
+$$;
+--> statement-breakpoint
+revoke all on function public.app_reminders_catch_up() from public;
 --> statement-breakpoint
 
 -- SMS по напоминанию (каскад): только код с SMS, магазин их не выключил,
@@ -233,6 +272,8 @@ declare
   v_attempts int := public.app_rule_int('notifications.attempts');
   v_n int;
   v_m int;
+  v_failed uuid[];
+  r public.notifications;
 begin
   if public.app_user() is not null then
     raise exception 'app_reminder_expire: только фоновая очередь API' using errcode = '42501';
@@ -243,11 +284,21 @@ begin
      and (n.locked_at is null or n.locked_at < v_lock)
      and public.app_reminder_why_not(n) is not null;
   get diagnostics v_n = row_count;
-  update public.notifications n
-     set status = 'failed', locked_at = null, error = coalesce(n.error, 'attempts')
-   where n.plan_day is not null and n.status = 'queued' and n.attempts >= v_attempts
-     and (n.locked_at is null or n.locked_at < v_lock);
-  get diagnostics v_m = row_count;
+  with f as (
+    update public.notifications n
+       set status = 'failed', locked_at = null, error = coalesce(n.error, 'attempts')
+     where n.plan_day is not null and n.status = 'queued' and n.attempts >= v_attempts
+       and (n.locked_at is null or n.locked_at < v_lock)
+    returning n.id, n.channel)
+  select pg_catalog.array_agg(f.id) filter (where f.channel = 'push'), count(*)::int
+    into v_failed, v_m from f;
+  -- Push так и не ушёл (обработчик падал) — каскад в SMS, как при отказе провайдера.
+  for r in select * from public.notifications n where n.id = any (coalesce(v_failed, '{}'))
+  loop
+    if public.app_reminder_why_not(r) is null then
+      perform public.app_reminder_sms(r);
+    end if;
+  end loop;
   return v_n + v_m;
 end
 $$;
@@ -322,6 +373,7 @@ begin
   if public.app_user() is not null then
     raise exception 'app_reminder_claim: только фоновая очередь API' using errcode = '42501';
   end if;
+  perform public.app_reminders_catch_up();
   perform public.app_reminder_expire();
   perform public.app_reminder_fallback();
   return query
@@ -342,6 +394,10 @@ begin
       join groups g on g.person_id = x.person_id and g.code = x.code
                    and g.plan_day = x.plan_day and g.channel = x.channel
      where x.id in (select r.id from ready r)
+       -- Условия ещё раз в скане с блокировкой: после чужого захвата строку
+       -- перепроверяют по ним, а не по снимку ready (ревью E1.7, п. 1).
+       and x.status = 'queued' and x.scheduled_for <= now() and x.attempts < v_attempts
+       and (x.locked_at is null or x.locked_at < v_lock)
      for update of x skip locked
   )
   update public.notifications n
@@ -435,28 +491,34 @@ begin
      where d.id = any (p_dead) and d.app = 'client'
        and d.user_id in (select n.user_id from public.notifications n where n.id = any (v_ids));
   end if;
-  -- Журнал договора: одна запись на договор группы.
-  if p_result = 'sent' then
-    for c in
-      select x.* from public.contracts x
-       where x.id in (select n.contract_id from public.notifications n where n.id = any (v_ids))
-       order by x.id
-    loop
-      perform public.app_contract_event(c, 'contract.auto_reminded', pg_catalog.jsonb_build_object(
-        'code', (select n.code from public.notifications n where n.id = v_ids[1]),
-        'channel', (select n.channel from public.notifications n where n.id = v_ids[1])));
-    end loop;
-  end if;
-  -- Каскад в SMS: push окончательно не ушёл или приложение давно молчит.
-  for r in
-    select * from public.notifications n
-     where n.id = any (v_ids) and n.channel = 'push'
-       and ((n.status in ('failed', 'cancelled')) or (n.status = 'sent' and p_sms_now))
-  loop
-    if public.app_reminder_why_not(r) is null then
-      perform public.app_reminder_sms(r);
+  -- Журнал и каскад — после итога: их сбой не откатывает «отправлено»
+  -- (иначе строку забрали бы снова и сообщение ушло бы ещё раз; ревью E1.7, п. 2).
+  begin
+    -- Журнал договора: одна запись на договор группы.
+    if p_result = 'sent' then
+      for c in
+        select x.* from public.contracts x
+         where x.id in (select n.contract_id from public.notifications n where n.id = any (v_ids))
+         order by x.id
+      loop
+        perform public.app_contract_event(c, 'contract.auto_reminded', pg_catalog.jsonb_build_object(
+          'code', (select n.code from public.notifications n where n.id = v_ids[1]),
+          'channel', (select n.channel from public.notifications n where n.id = v_ids[1])));
+      end loop;
     end if;
-  end loop;
+    -- Каскад в SMS: push окончательно не ушёл или приложение давно молчит.
+    for r in
+      select * from public.notifications n
+       where n.id = any (v_ids) and n.channel = 'push'
+         and ((n.status in ('failed', 'cancelled')) or (n.status = 'sent' and p_sms_now))
+    loop
+      if public.app_reminder_why_not(r) is null then
+        perform public.app_reminder_sms(r);
+      end if;
+    end loop;
+  exception when others then
+    raise warning 'app_reminder_done: журнал или SMS: %', sqlerrm;
+  end;
 end
 $$;
 --> statement-breakpoint
@@ -614,3 +676,13 @@ begin
   return v_n;
 end
 $$;
+--> statement-breakpoint
+
+-- ---------------------------------------------------------------- RLS
+-- Магазин напрямую читает только свои SMS (чеки, напоминания — он за них
+-- платит); push покупателю и push сотрудникам — нет: «прочитал» и «выключил»
+-- покупателя магазину не видны. «Напомнили» — org_auto_reminded_today.
+drop policy notifications_business_read on public.notifications;
+--> statement-breakpoint
+create policy notifications_business_read on public.notifications for select
+  using (public.app_surface() = 'business' and org_id = public.app_org() and channel = 'sms');

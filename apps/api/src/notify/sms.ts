@@ -35,7 +35,8 @@ export class LogSmsSender implements SmsSender {
 export function parseSmsRuSend(body: unknown, phoneDigits: string): SmsResult {
   const r = (body ?? {}) as Record<string, unknown>;
   const sms = (r.sms ?? {}) as Record<string, Record<string, unknown> | undefined>;
-  const one = sms[phoneDigits];
+  // Ключ — номер в виде SMS.ru; одно сообщение — один номер, иначе — первый.
+  const one = sms[phoneDigits] ?? Object.values(sms)[0];
   if (r.status === "OK" && one?.status === "OK" && typeof one.sms_id === "string") {
     return { ok: true, providerId: `smsru:${one.sms_id}` };
   }

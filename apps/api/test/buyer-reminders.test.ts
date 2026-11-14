@@ -432,6 +432,40 @@ describe("отправка", () => {
     ]);
   });
 
+  it("push, исчерпавший попытки (обработчик падал), — каскад в SMS", async () => {
+    const a = await flow.activeContract();
+    await buyerWithPhone(a.personId, a.phone);
+    await dueIn(a.id, { 1: 0 });
+    await plan();
+    await t.adminPool.query(
+      "update notifications set attempts = 3, locked_at = null where person_id = $1",
+      [a.personId],
+    );
+    await deliver();
+    await deliver();
+    expect((await rowsOf(a.personId)).map((r) => [r.channel, r.status, r.error])).toEqual([
+      ["push", "failed", "attempts"],
+      ["sms", "sent", null],
+    ]);
+    expect(push.sent).toEqual([]);
+  });
+
+  it("план дня не прошёл в ночном пересчёте — очередь API догоняет", async () => {
+    const a = await flow.activeContract();
+    await buyerWithPhone(a.personId, a.phone);
+    await dueIn(a.id, { 1: 0 });
+    await t.adminPool.query(
+      `insert into app_clock (id, recalc_day, reminders_day) values (true, public.app_business_today(), null)
+        on conflict (id) do update set recalc_day = excluded.recalc_day, reminders_day = null`,
+    );
+    await app.pushDispatcher.drain();
+    expect((await rowsOf(a.personId)).map((r) => r.code)).toEqual(["payment.due_today"]);
+    const { rows } = await t.adminPool.query<{ ok: boolean }>(
+      "select reminders_day = public.app_business_today() as ok from app_clock",
+    );
+    expect(rows[0]?.ok).toBe(true);
+  });
+
   it("push «за 3 дня» не уходит в SMS, даже если push не дошёл", async () => {
     const a = await flow.activeContract();
     await flow.buyerLogin(a.personId, a.phone);
@@ -468,6 +502,22 @@ describe("права", () => {
     expect(opened.statusCode).toBe(403);
   });
 
+  it("магазин напрямую видит только свои SMS, а не push покупателю («прочитал», «выключил»)", async () => {
+    const a = await flow.activeContract();
+    await buyerWithPhone(a.personId, a.phone);
+    await dueIn(a.id, { 1: 0 });
+    await plan();
+    const seen = await withRlsContext(
+      t.appDb,
+      { userId: a.owner.userId, orgId: a.owner.orgId, surface: "business" },
+      (tx) =>
+        tx.execute<{ n: number }>(
+          sql`select count(*)::int as n from public.notifications where plan_day is not null`,
+        ),
+    );
+    expect(seen.rows[0]?.n).toBe(0);
+  });
+
   it("план, очередь и итог — только фоновая работа API, не от имени пользователя", async () => {
     const a = await flow.activeContract();
     for (const call of [
@@ -476,6 +526,7 @@ describe("права", () => {
       sql`select public.app_reminder_done('{}'::uuid[], now(), 'sent', null, null, '{}'::uuid[], false)`,
       sql`select public.app_reminder_expire()`,
       sql`select public.app_reminder_fallback()`,
+      sql`select public.app_reminders_catch_up()`,
     ]) {
       const err = await withRlsContext(
         t.appDb,
