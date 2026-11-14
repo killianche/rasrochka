@@ -1114,9 +1114,40 @@
   права, тексты без запрещённых слов), `src/notify/sms.test.ts`,
   `apps/client/test/screens.test.tsx` («Уведомления», касание push),
   `apps/web/src/features/today/delinquency-flow.test.tsx`.
-- **Нет пока:** дайджест магазину, push поручителю (`guarantor.overdue`),
-  журнал отправок и праздники в админке, переключатель SMS в кабинете,
-  RuStore Push, учёт стоимости SMS (`usage_counters`).
+- **Доделки (D-134, 0076):**
+  - **SMS магазина** — владелец в меню у имени → «SMS-напоминания»
+    (`apps/web/src/features/shell/store-reminder-sms.tsx`, право
+    `org.reminderSms`), `GET/PUT /v1/org/reminder-sms` (`routes/orgs.ts`,
+    аудит `org.reminder_sms_on/off`), счётчик SMS с 1-го числа. План и очередь
+    слушают `orgs.settings.reminderSms` (уже поставленное SMS снимается
+    `sms_off`).
+  - **Утренняя сводка магазину** (`digest.daily`) — push в 9:00
+    (`NOTIFICATIONS.digestHour`) владельцу и продавцу (`today.digest`):
+    «Ждём N платежей на … Просрочено: M рассрочек на …», без имён; нечего
+    сказать — не шлём; «Ещё» → «Утренняя сводка» (`apps/business/src/notification-prefs.tsx`);
+    касание — «Сегодня».
+  - **Push поручителю** (`guarantor.overdue`) — просрочка от
+    `CONTRACTS.guarantorNotifyDays`, поручитель подтвердил в приложении: один
+    push на самый старый неоплаченный платёж; только магазин и дни (без имени
+    покупателя и сумм); не в праздник, не при «трудностях» и «форс-мажоре»;
+    касание — «Вы поручитель». SMS поручителю нет.
+  - **База:** `app_notices_plan` (ночной пересчёт и догон), `app_notice_claim`
+    / `app_notice_expire` / `app_notice_why_not`, `app_digest_staff`,
+    `app_digest_data`; итог — `app_push_done`. Отправка — `PushDispatcher`
+    (`noticeMessage`).
+  - **Админка → «Журнал уведомлений»** (`features/admin/notifications-page.tsx`):
+    «Отправки» (код, канал, итог, магазин, время — без текстов, номеров и
+    получателя; ответ провайдера — «provider»; фильтры канала, итога,
+    `?orgId=`), «SMS по магазинам» за месяц, «Праздники» (добавить и убрать —
+    `holidays.manage`: superadmin, moderator; аудит `admin.holiday_add/remove`).
+    API — `GET /v1/admin/notifications`, `/notifications/sms-usage`,
+    `GET/POST /v1/admin/holidays`, `DELETE /v1/admin/holidays/:day`.
+    Праздники 2026–2027 (федеральные + Ураза- и Курбан-байрам) — в 0076.
+  - **Тесты:** `apps/api/test/reminders-more.test.ts`,
+    `apps/web/src/features/admin/notifications-flow.test.tsx`, касание push —
+    `apps/business/test/request.test.tsx`, `apps/client/test/screens.test.tsx`.
+- **Нет пока:** RuStore Push, SMS поручителю, стоимость SMS в рублях
+  (`cost_kop` от провайдера, пакеты в тарифе — фаза 4).
 
 ## Напомнить со своего телефона (E1.11, D-048)
 
