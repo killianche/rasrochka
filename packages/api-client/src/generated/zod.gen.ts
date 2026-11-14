@@ -1166,6 +1166,10 @@ export const zGetMyContractResponse = z.object({
             ])),
             documentSha256: z.nullable(z.string())
         })
+    }),
+    onlinePay: z.object({
+        available: z.boolean(),
+        minKop: z.int().check(z.gte(0), z.lte(9007199254740991))
     })
 });
 
@@ -6987,6 +6991,203 @@ export const zReturnContractGoodsResponse = z.object({
             overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991))
         })
     })
+});
+
+/**
+ * Default Response
+ */
+export const zDisableOrgOnlinePayResponse = z.object({
+    enabled: z.boolean(),
+    provider: z.nullable(z.enum(['yookassa', 'fake'])),
+    shopId: z.nullable(z.string()),
+    testMode: z.boolean(),
+    receipts: z.boolean(),
+    connectedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+    connectedByName: z.nullable(z.string()),
+    webhookUrl: z.string(),
+    fakeAvailable: z.boolean(),
+    attempts: z.array(z.object({
+        id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        amountKop: z.int().check(z.gte(1), z.lte(9007199254740991)),
+        status: z.enum([
+            'new',
+            'pending',
+            'succeeded',
+            'canceled',
+            'failed'
+        ]),
+        confirmationUrl: z.nullable(z.string()),
+        paymentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+        problem: z.nullable(z.enum([
+            'exceeds_remaining',
+            'contract_closed',
+            'amount_mismatch',
+            'over_next'
+        ])),
+        number: z.string(),
+        createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
+    }))
+});
+
+/**
+ * Default Response
+ */
+export const zGetOrgOnlinePayResponse = z.object({
+    enabled: z.boolean(),
+    provider: z.nullable(z.enum(['yookassa', 'fake'])),
+    shopId: z.nullable(z.string()),
+    testMode: z.boolean(),
+    receipts: z.boolean(),
+    connectedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+    connectedByName: z.nullable(z.string()),
+    webhookUrl: z.string(),
+    fakeAvailable: z.boolean(),
+    attempts: z.array(z.object({
+        id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        amountKop: z.int().check(z.gte(1), z.lte(9007199254740991)),
+        status: z.enum([
+            'new',
+            'pending',
+            'succeeded',
+            'canceled',
+            'failed'
+        ]),
+        confirmationUrl: z.nullable(z.string()),
+        paymentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+        problem: z.nullable(z.enum([
+            'exceeds_remaining',
+            'contract_closed',
+            'amount_mismatch',
+            'over_next'
+        ])),
+        number: z.string(),
+        createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
+    }))
+});
+
+export const zSetOrgOnlinePayBody = z.object({
+    provider: z.enum(['yookassa', 'fake']),
+    shopId: z.string().check(z.minLength(1), z.maxLength(64), z.regex(/^[A-Za-z0-9_-]+$/)),
+    secret: z.optional(z.string().check(z.minLength(1), z.maxLength(200), z.regex(/^[\x21-\x7e]+$/)))
+});
+
+/**
+ * Default Response
+ */
+export const zSetOrgOnlinePayResponse = z.object({
+    enabled: z.boolean(),
+    provider: z.nullable(z.enum(['yookassa', 'fake'])),
+    shopId: z.nullable(z.string()),
+    testMode: z.boolean(),
+    receipts: z.boolean(),
+    connectedAt: z.nullable(z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))),
+    connectedByName: z.nullable(z.string()),
+    webhookUrl: z.string(),
+    fakeAvailable: z.boolean(),
+    attempts: z.array(z.object({
+        id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        amountKop: z.int().check(z.gte(1), z.lte(9007199254740991)),
+        status: z.enum([
+            'new',
+            'pending',
+            'succeeded',
+            'canceled',
+            'failed'
+        ]),
+        confirmationUrl: z.nullable(z.string()),
+        paymentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+        problem: z.nullable(z.enum([
+            'exceeds_remaining',
+            'contract_closed',
+            'amount_mismatch',
+            'over_next'
+        ])),
+        number: z.string(),
+        createdAt: z.iso.datetime().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/))
+    }))
+});
+
+export const zStartOnlinePaymentBody = z.object({
+    amountKop: z.int().check(z.gte(1), z.lte(100000000000))
+});
+
+export const zStartOnlinePaymentPath = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zStartOnlinePaymentResponse = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    amountKop: z.int().check(z.gte(1), z.lte(9007199254740991)),
+    status: z.enum([
+        'new',
+        'pending',
+        'succeeded',
+        'canceled',
+        'failed'
+    ]),
+    confirmationUrl: z.nullable(z.string()),
+    paymentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+    problem: z.nullable(z.enum([
+        'exceeds_remaining',
+        'contract_closed',
+        'amount_mismatch',
+        'over_next'
+    ])),
+    replay: z.boolean()
+});
+
+export const zGetMyOnlinePaymentPath = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
+});
+
+/**
+ * Default Response
+ */
+export const zGetMyOnlinePaymentResponse = z.object({
+    id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    amountKop: z.int().check(z.gte(1), z.lte(9007199254740991)),
+    status: z.enum([
+        'new',
+        'pending',
+        'succeeded',
+        'canceled',
+        'failed'
+    ]),
+    confirmationUrl: z.nullable(z.string()),
+    paymentId: z.nullable(z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))),
+    problem: z.nullable(z.enum([
+        'exceeds_remaining',
+        'contract_closed',
+        'amount_mismatch',
+        'over_next'
+    ]))
+});
+
+export const zOnlinePayWebhookBody = z.object({
+    type: z.optional(z.string().check(z.maxLength(40))),
+    event: z.optional(z.string().check(z.maxLength(60))),
+    object: z.object({
+        id: z.string().check(z.minLength(1), z.maxLength(100))
+    })
+});
+
+export const zOnlinePayWebhookPath = z.object({
+    provider: z.enum(['yookassa', 'fake'])
+});
+
+/**
+ * Default Response
+ */
+export const zOnlinePayWebhookResponse = z.object({
+    ok: z.boolean()
 });
 
 export const zSetContractDelinquencyBody = z.object({

@@ -178,6 +178,11 @@ export const clientContractCardSchema = clientContractRowSchema.extend({
       documentSha256: z.string().nullable(),
     }),
   }),
+  /**
+   * Онлайн-оплата (D-135): магазин подключил ЮKassa — кнопка «Оплатить»; сумма
+   * от minKop до остатка (как касса), по умолчанию — очередной платёж.
+   */
+  onlinePay: z.object({ available: z.boolean(), minKop: kop }),
 });
 
 /** «Подтверждаю» (D-081): хэш PDF условий, которые человек видел. */

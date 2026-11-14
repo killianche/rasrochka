@@ -3237,6 +3237,10 @@ export type GetMyContractResponses = {
                 documentSha256: string | null;
             };
         };
+        onlinePay: {
+            available: boolean;
+            minKop: number;
+        };
     };
 };
 
@@ -15465,6 +15469,704 @@ export type ReturnContractGoodsResponses = {
 };
 
 export type ReturnContractGoodsResponse = ReturnContractGoodsResponses[keyof ReturnContractGoodsResponses];
+
+export type DisableOrgOnlinePayData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/online-pay';
+};
+
+export type DisableOrgOnlinePayErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    502: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type DisableOrgOnlinePayError = DisableOrgOnlinePayErrors[keyof DisableOrgOnlinePayErrors];
+
+export type DisableOrgOnlinePayResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        enabled: boolean;
+        provider: 'yookassa' | 'fake' | null;
+        shopId: string | null;
+        testMode: boolean;
+        receipts: boolean;
+        connectedAt: string | null;
+        connectedByName: string | null;
+        webhookUrl: string;
+        fakeAvailable: boolean;
+        attempts: Array<{
+            id: string;
+            contractId: string;
+            amountKop: number;
+            status: 'new' | 'pending' | 'succeeded' | 'canceled' | 'failed';
+            confirmationUrl: string | null;
+            paymentId: string | null;
+            problem: 'exceeds_remaining' | 'contract_closed' | 'amount_mismatch' | 'over_next' | null;
+            number: string;
+            createdAt: string;
+        }>;
+    };
+};
+
+export type DisableOrgOnlinePayResponse = DisableOrgOnlinePayResponses[keyof DisableOrgOnlinePayResponses];
+
+export type GetOrgOnlinePayData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/online-pay';
+};
+
+export type GetOrgOnlinePayErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    502: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetOrgOnlinePayError = GetOrgOnlinePayErrors[keyof GetOrgOnlinePayErrors];
+
+export type GetOrgOnlinePayResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        enabled: boolean;
+        provider: 'yookassa' | 'fake' | null;
+        shopId: string | null;
+        testMode: boolean;
+        receipts: boolean;
+        connectedAt: string | null;
+        connectedByName: string | null;
+        webhookUrl: string;
+        fakeAvailable: boolean;
+        attempts: Array<{
+            id: string;
+            contractId: string;
+            amountKop: number;
+            status: 'new' | 'pending' | 'succeeded' | 'canceled' | 'failed';
+            confirmationUrl: string | null;
+            paymentId: string | null;
+            problem: 'exceeds_remaining' | 'contract_closed' | 'amount_mismatch' | 'over_next' | null;
+            number: string;
+            createdAt: string;
+        }>;
+    };
+};
+
+export type GetOrgOnlinePayResponse = GetOrgOnlinePayResponses[keyof GetOrgOnlinePayResponses];
+
+export type SetOrgOnlinePayData = {
+    body: {
+        provider: 'yookassa' | 'fake';
+        shopId: string;
+        secret?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/org/online-pay';
+};
+
+export type SetOrgOnlinePayErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    502: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SetOrgOnlinePayError = SetOrgOnlinePayErrors[keyof SetOrgOnlinePayErrors];
+
+export type SetOrgOnlinePayResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        enabled: boolean;
+        provider: 'yookassa' | 'fake' | null;
+        shopId: string | null;
+        testMode: boolean;
+        receipts: boolean;
+        connectedAt: string | null;
+        connectedByName: string | null;
+        webhookUrl: string;
+        fakeAvailable: boolean;
+        attempts: Array<{
+            id: string;
+            contractId: string;
+            amountKop: number;
+            status: 'new' | 'pending' | 'succeeded' | 'canceled' | 'failed';
+            confirmationUrl: string | null;
+            paymentId: string | null;
+            problem: 'exceeds_remaining' | 'contract_closed' | 'amount_mismatch' | 'over_next' | null;
+            number: string;
+            createdAt: string;
+        }>;
+    };
+};
+
+export type SetOrgOnlinePayResponse = SetOrgOnlinePayResponses[keyof SetOrgOnlinePayResponses];
+
+export type StartOnlinePaymentData = {
+    body: {
+        amountKop: number;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/contracts/{id}/online-payments';
+};
+
+export type StartOnlinePaymentErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    502: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type StartOnlinePaymentError = StartOnlinePaymentErrors[keyof StartOnlinePaymentErrors];
+
+export type StartOnlinePaymentResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        contractId: string;
+        amountKop: number;
+        status: 'new' | 'pending' | 'succeeded' | 'canceled' | 'failed';
+        confirmationUrl: string | null;
+        paymentId: string | null;
+        problem: 'exceeds_remaining' | 'contract_closed' | 'amount_mismatch' | 'over_next' | null;
+        replay: boolean;
+    };
+};
+
+export type StartOnlinePaymentResponse = StartOnlinePaymentResponses[keyof StartOnlinePaymentResponses];
+
+export type GetMyOnlinePaymentData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/online-payments/{id}';
+};
+
+export type GetMyOnlinePaymentErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    502: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetMyOnlinePaymentError = GetMyOnlinePaymentErrors[keyof GetMyOnlinePaymentErrors];
+
+export type GetMyOnlinePaymentResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        contractId: string;
+        amountKop: number;
+        status: 'new' | 'pending' | 'succeeded' | 'canceled' | 'failed';
+        confirmationUrl: string | null;
+        paymentId: string | null;
+        problem: 'exceeds_remaining' | 'contract_closed' | 'amount_mismatch' | 'over_next' | null;
+    };
+};
+
+export type GetMyOnlinePaymentResponse = GetMyOnlinePaymentResponses[keyof GetMyOnlinePaymentResponses];
+
+export type OnlinePayWebhookData = {
+    body: {
+        type?: string;
+        event?: string;
+        object: {
+            id: string;
+            [key: string]: unknown;
+        };
+        [key: string]: unknown;
+    };
+    path: {
+        provider: 'yookassa' | 'fake';
+    };
+    query?: never;
+    url: '/v1/webhooks/payments/{provider}';
+};
+
+export type OnlinePayWebhookErrors = {
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type OnlinePayWebhookError = OnlinePayWebhookErrors[keyof OnlinePayWebhookErrors];
+
+export type OnlinePayWebhookResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: boolean;
+    };
+};
+
+export type OnlinePayWebhookResponse = OnlinePayWebhookResponses[keyof OnlinePayWebhookResponses];
 
 export type SetContractDelinquencyData = {
     body: {

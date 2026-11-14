@@ -38,7 +38,8 @@ export type Foreign =
   | "staffUserA"
   | "inviteA"
   | "requestA"
-  | "lookupA";
+  | "lookupA"
+  | "onlinePaymentA";
 
 /** Свои объекты магазина B — для проверки «свой в пути, чужой в теле». */
 export type Own = "draftB" | "productB" | "tariffB" | "photoB";
@@ -169,6 +170,21 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "PUT /v1/org/contacts/city": { guard: "org", body: { cityId: 2 } },
   // SMS-напоминания магазина (E1.7, D-134): только свой магазин, владелец.
   "GET /v1/org/reminder-sms": { guard: "org" },
+  // Онлайн-оплата (D-135): настройка своего магазина, только владелец.
+  "GET /v1/org/online-pay": { guard: "org" },
+  "PUT /v1/org/online-pay": { guard: "org", body: { provider: "fake", shopId: "demo" } },
+  "DELETE /v1/org/online-pay": { guard: "org" },
+  // Покупатель платит только свой договор и видит только свою попытку.
+  "POST /v1/me/contracts/{id}/online-payments": {
+    guard: "client",
+    params: { id: "contractA" },
+    body: { amountKop: 10000 },
+  },
+  "GET /v1/me/online-payments/{id}": { guard: "client", params: { id: "onlinePaymentA" } },
+  "POST /v1/webhooks/payments/{provider}": {
+    guard: "public",
+    note: "уведомление провайдера: ЮKassa — только с её адресов, статус и сумма — повторным запросом в ЮKassa ключом магазина; чужой id — ok: false",
+  },
   "PUT /v1/org/reminder-sms": { guard: "org", body: { enabled: false } },
   // Логотип магазина (E3.1, D-128): только свой магазин (app_org), владелец.
   "GET /v1/org/showcase": { guard: "org" },

@@ -84,6 +84,7 @@ const actionPhrase = {
   "org.contacts": "менять WhatsApp магазина",
   "org.showcase": "менять логотип магазина",
   "org.reminderSms": "включать SMS-напоминания покупателям",
+  "org.onlinePay": "подключать онлайн-оплату",
   "requests.view": "смотреть заявки покупателей",
   "requests.handle": "менять статус заявок",
   "admin.view": "смотреть админку",

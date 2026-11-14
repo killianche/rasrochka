@@ -132,6 +132,8 @@ export const ORG_ACTIONS = {
   "org.showcase": OWNER,
   /** SMS-напоминания покупателям за счёт магазина (06 §6, E1.7, D-134): включить и выключить. */
   "org.reminderSms": OWNER,
+  /** Онлайн-оплата через ЮKassa магазина (D-135): подключить, выключить, попытки. */
+  "org.onlinePay": OWNER,
   /** Заявки покупателей с витрины (D-105, D-107): список с телефонами. */
   "requests.view": EVERY,
   /** Статус заявки «связались / оформили / отказ» (D-124) — кто звонит покупателям. */
@@ -197,6 +199,8 @@ export const ORG_ACTION_NEEDS = {
   // За SMS платит магазин: выключить может и приостановленный — он ещё
   // принимает платежи и получает напоминания покупателям (ревью D-134, п. 7).
   "org.reminderSms": "paymentsRecord",
+  // Онлайн-оплата — приём денег: приостановленный магазин принимает, как кассу (D-076).
+  "org.onlinePay": "paymentsRecord",
   "requests.view": "read",
   "requests.handle": "write",
 } as const satisfies Record<OrgAction, OrgCapability>;

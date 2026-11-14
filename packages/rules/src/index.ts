@@ -14,6 +14,7 @@ export * from "./live";
 export * from "./marketplace";
 export * from "./notifications";
 export * from "./offline";
+export * from "./online-pay";
 export * from "./operations";
 export * from "./org-status";
 export * from "./payments";

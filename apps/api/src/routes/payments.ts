@@ -34,15 +34,7 @@ import {
   paymentReverseBodySchema,
   todayResponseSchema,
 } from "@rasrochka/contracts";
-import {
-  type AllocationOrder,
-  allocate,
-  CoreError,
-  dueNowOf,
-  formatRub,
-  type InstallmentRow,
-  replayPayments,
-} from "@rasrochka/core";
+import { dueNowOf, formatRub, replayPayments } from "@rasrochka/core";
 import {
   addDays,
   businessToday,
@@ -75,6 +67,7 @@ import { sqlState } from "../db/sql-state";
 import { ApiError, errorResponseSchema } from "../http/errors";
 import { staffOf } from "../http/staff";
 import type { SmsSender } from "../notify/sms";
+import { allocationsFor, contractState, receiptText } from "../payments/state";
 import { BEARER } from "./auth";
 
 const errors = {
@@ -443,46 +436,6 @@ async function loadPayment(tx: DbTx, auth: RequestAuth, id: string): Promise<Pay
   return toPayment(auth, row);
 }
 
-/** Договор своего магазина для расчёта: остаток, порядок разнесения, график. */
-interface ContractState {
-  id: string;
-  number: string;
-  status: string;
-  remaining: bigint;
-  orgName: string;
-  order: AllocationOrder;
-  rows: InstallmentRow[];
-}
-
-async function contractState(tx: DbTx, contractId: string): Promise<ContractState> {
-  const { rows } = await tx.execute<Json>(sql`
-    select c.id, c.number, c.status, c.remaining_total, o.name as org_name,
-           coalesce(c.tariff_snapshot ->> 'allocationOrder', 'fifo') as allocation_order,
-           coalesce((select jsonb_agg(jsonb_build_object('seq', i.seq, 'due', i.due_date,
-                                       'amount', i.amount - i.waived_amount, 'paid', i.paid_amount)
-                                     order by i.due_date, i.seq)
-                       from public.installments i where i.contract_id = c.id and i.is_active), '[]'::jsonb)
-             as installments
-      from public.contracts c join public.orgs o on o.id = c.org_id
-     where c.id = ${contractId}::uuid`);
-  const c = rows[0];
-  if (c === undefined) throw new ApiError(404, "contract.not_found", t.api.contracts.notFound);
-  return {
-    id: String(c.id),
-    number: String(c.number),
-    status: String(c.status),
-    remaining: big(c.remaining_total),
-    orgName: String(c.org_name),
-    order: c.allocation_order === "from_end" ? "from_end" : "fifo",
-    rows: (c.installments as Json[]).map((i) => ({
-      seq: num(i.seq),
-      due: day(i.due),
-      amount: big(i.amount),
-      paid: big(i.paid),
-    })),
-  };
-}
-
 /**
  * Замок договора в этой транзакции — до чтения графика: параллельные операции
  * одного договора идут по очереди, разнесение и чек — по свежим данным.
@@ -525,30 +478,6 @@ async function lockContract(tx: DbTx, contractId: string | null, paymentId: stri
     sql`select public.payment_lock(${contractId}::uuid, ${paymentId}::uuid) as id`,
   );
   return String(rows[0]?.id);
-}
-
-/** Разнести сумму ядром; больше остатка — отказ языком ядра. */
-function allocationsFor(state: ContractState, amount: bigint) {
-  try {
-    return allocate(state.rows, amount, state.order).allocations.map((a) => ({
-      seq: a.seq,
-      amount: Number(a.amount),
-    }));
-  } catch (error) {
-    if (error instanceof CoreError) {
-      throw new ApiError(422, "payment.exceeds_remaining", P.exceeds, [
-        { field: "body.amountKop", code: error.code, message: error.message },
-      ]);
-    }
-    throw error;
-  }
-}
-
-function receiptText(state: ContractState, amount: bigint): string {
-  const left = state.remaining - amount;
-  return left === 0n
-    ? t.payments.receipt.smsPaidOff(formatRub(amount), state.orgName, state.number)
-    : t.payments.receipt.sms(formatRub(amount), state.orgName, state.number, formatRub(left));
 }
 
 export interface PaymentRoutesOptions {

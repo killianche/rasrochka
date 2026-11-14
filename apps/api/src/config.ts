@@ -112,6 +112,17 @@ const fields = z.object({
    */
   DEMO_LOGIN: z.enum(["0", "1"], { error: "ожидается 0 или 1" }).optional(),
   /**
+   * Только демо и тесты (D-135): выдуманный провайдер онлайн-оплаты — страница
+   * «Оплатить (демо)» на нашем сервере вместо ЮKassa. В production запуск с
+   * этим флагом невозможен.
+   */
+  ONLINE_PAY_FAKE: z.enum(["0", "1"], { error: "ожидается 0 или 1" }).optional(),
+  /**
+   * Публичный адрес API (https://…, без /v1): адрес уведомлений ЮKassa, который
+   * владелец вставляет в личный кабинет ЮKassa. Нет — кабинет покажет свой адрес.
+   */
+  API_PUBLIC_URL: z.url().optional(),
+  /**
    * Витрина «Товары» (E3.11, D-130): 0 — выключена в этом окружении без новой
    * сборки приложения (вкладки нет, лента, товар, избранное, заявка с витрины и
    * ссылки /p/, /s/ — 404); нет или 1 — включена.
@@ -199,6 +210,14 @@ const schema = fields.superRefine((env, ctx) => {
       code: "custom",
       path: ["DEMO_LOGIN"],
       message: "вход по демо-ссылке — только в демо (провайдер кода dev, не production)",
+    });
+  }
+  if (env.ONLINE_PAY_FAKE === "1" && (env.NODE_ENV === "production" || provider !== "dev")) {
+    // Выдуманная оплата проводит платёж без денег — только там, где всё выдумано.
+    ctx.addIssue({
+      code: "custom",
+      path: ["ONLINE_PAY_FAKE"],
+      message: "демо-оплата — только в демо (провайдер кода dev, не production)",
     });
   }
   if (env.TOTP_DEMO_ON_SCREEN === "1" && provider !== "dev") {

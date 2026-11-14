@@ -24,6 +24,7 @@ import {
 import { MARKETPLACE, MODERATION } from "./marketplace";
 import { BUYER_REMINDERS, NOTIFICATIONS } from "./notifications";
 import { OFFLINE } from "./offline";
+import { ONLINE_PAY } from "./online-pay";
 import { CONTRACT_OPS, OPERATION_ACTION, OPERATION_REASONS } from "./operations";
 import { ORG_STATUS_RULES } from "./org-status";
 import { CASH, PAYMENTS, PAYOFF_CERTIFICATE } from "./payments";
@@ -49,6 +50,7 @@ export function sqlRules() {
     contracts: CONTRACTS,
     payments: PAYMENTS,
     offline: OFFLINE,
+    onlinePay: { minKop: ONLINE_PAY.minKop, startsPerHour: ONLINE_PAY.startsPerHour },
     cash: CASH,
     payoffCertificate: PAYOFF_CERTIFICATE,
     client: CLIENT,

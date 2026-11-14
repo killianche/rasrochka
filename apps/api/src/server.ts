@@ -1,5 +1,7 @@
 // Точка входа: конфиг из окружения → проверка роли базы → listen.
 // Сервер не стартует, если подключён ролью, на которую не действует RLS.
+
+import { ONLINE_PAY } from "@rasrochka/rules";
 import { buildApp } from "./app";
 import { type Config, loadConfig } from "./config";
 import { type OverdueClock, startOverdueClock } from "./db/overdue-clock";
@@ -40,9 +42,11 @@ if (problems.length > 0) {
 const app = buildApp({ config, pool, logger });
 
 let clock: OverdueClock | null = null;
+let reconcile: NodeJS.Timeout | null = null;
 async function shutdown(signal: string): Promise<void> {
   app.log.info({ signal }, "остановка API");
   clock?.stop();
+  if (reconcile) clearInterval(reconcile);
   await app.close();
   await pool.end();
 }
@@ -56,3 +60,12 @@ app.photoImporter.start();
 app.pushDispatcher.start();
 // Просрочка нового бизнес-дня — не только по ночному таймеру (В-7).
 clock = startOverdueClock(pool, app.log);
+// Сверка онлайн-оплаты (D-135): уведомление могло не дойти — висящие попытки
+// спрашиваем у провайдера сами.
+reconcile = setInterval(() => {
+  void app.onlinePay
+    .reconcile()
+    .then((r) => r.checked > 0 && app.log.info(r, "сверка онлайн-оплаты"))
+    .catch((e: unknown) => app.log.warn({ err: e }, "сверка онлайн-оплаты"));
+}, ONLINE_PAY.reconcile.afterMinutes * 60_000);
+reconcile.unref();

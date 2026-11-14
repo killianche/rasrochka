@@ -39,6 +39,10 @@ import { createLogger } from "./logger";
 import { PushDispatcher } from "./notify/push/dispatcher";
 import { createPushSender, type PushSender } from "./notify/push/sender";
 import { createSmsSender, type SmsSender } from "./notify/sms";
+import { FakeProvider } from "./online-pay/fake";
+import { type PaymentProvider, PaymentProviders } from "./online-pay/provider";
+import { OnlinePayService } from "./online-pay/service";
+import { YooKassaProvider } from "./online-pay/yookassa";
 import { accountRoutes } from "./routes/account";
 import { adminRoutes } from "./routes/admin";
 import { authRoutes } from "./routes/auth";
@@ -59,6 +63,7 @@ import { importRoutes } from "./routes/imports";
 import { legalRoutes } from "./routes/legal";
 import { meRoutes } from "./routes/me";
 import { moderationRoutes } from "./routes/moderation";
+import { onlinePayRoutes } from "./routes/online-pay";
 import { operationRoutes } from "./routes/operations";
 import { orgRoutes } from "./routes/orgs";
 import { paymentRoutes } from "./routes/payments";
@@ -93,6 +98,11 @@ export interface AppDeps {
   push?: PushSender | null;
   /** Лимиты потока событий (тесты укорачивают срок жизни). */
   live?: LiveLimits;
+  /**
+   * Онлайн-оплата (D-135): провайдеры вместо настоящих (тесты подменяют ЮKassa).
+   * По умолчанию — ЮKassa по HTTP и выдуманный при ONLINE_PAY_FAKE=1.
+   */
+  onlinePay?: { yookassa?: PaymentProvider; fake?: FakeProvider | null };
 }
 
 export function buildApp({
@@ -107,6 +117,7 @@ export function buildApp({
   sms,
   push,
   live,
+  onlinePay,
 }: AppDeps) {
   const loggerInstance: FastifyBaseLogger = logger ?? createLogger(config);
   const app = Fastify({
@@ -172,6 +183,32 @@ export function buildApp({
     config.DATA_ENCRYPTION_KEY !== undefined
       ? new DocumentSealer(new SecretBox(Buffer.from(config.DATA_ENCRYPTION_KEY, "base64")))
       : null;
+
+  // Онлайн-оплата (D-135): ЮKassa магазина; выдуманный провайдер — только демо и тесты.
+  const clientAppUrl = config.CLIENT_APP_URL ?? null;
+  const fakePay =
+    onlinePay?.fake !== undefined
+      ? onlinePay.fake
+      : config.ONLINE_PAY_FAKE === "1"
+        ? new FakeProvider(
+            (id) => `${(clientAppUrl ?? "").replace(/\/+$/, "")}/v1/online-pay/demo/${id}`,
+          )
+        : null;
+  const onlinePayService = new OnlinePayService({
+    db,
+    providers: new PaymentProviders([
+      onlinePay?.yookassa ?? new YooKassaProvider(),
+      ...(fakePay ? [fakePay] : []),
+    ]),
+    box:
+      config.DATA_ENCRYPTION_KEY !== undefined
+        ? new SecretBox(Buffer.from(config.DATA_ENCRYPTION_KEY, "base64"))
+        : null,
+    sms: smsSender,
+    logger: loggerInstance,
+    clientAppUrl,
+  });
+  app.decorate("onlinePay", onlinePayService);
 
   app.register(swagger, {
     openapi: {
@@ -250,6 +287,13 @@ export function buildApp({
         storage: files,
         sms: smsSender,
       });
+      await v1.register(onlinePayRoutes, {
+        authenticate: requireAuth,
+        service: onlinePayService,
+        fake: fakePay,
+        apiPublicUrl: config.API_PUBLIC_URL ?? null,
+        clientAppUrl,
+      });
       await v1.register(delinquencyRoutes, { authenticate: requireAuth });
       await v1.register(historyRoutes, { authenticate: requireAuth });
       await v1.register(guaranteesRoutes, { authenticate: requireAuth });
@@ -286,5 +330,7 @@ declare module "fastify" {
     /** Очередь фото по ссылкам из загруженного файла. */
     photoImporter: PhotoImporter;
     pushDispatcher: PushDispatcher;
+    /** Онлайн-оплата (D-135): сверка висящих попыток (server.ts, команда online:reconcile). */
+    onlinePay: OnlinePayService;
   }
 }

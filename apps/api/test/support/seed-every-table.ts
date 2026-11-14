@@ -18,6 +18,7 @@ export const extraIds = {
   rejection: "c0000000-0000-4000-8000-00000000000a",
   request: "d0000000-0000-4000-8000-00000000000a",
   lookup: "e0000000-0000-4000-8000-00000000000a",
+  onlinePayment: "f0000000-0000-4000-8000-00000000000a",
 } as const;
 
 export async function seedEveryTable(admin: pg.Pool): Promise<void> {
@@ -112,6 +113,12 @@ export async function seedEveryTable(admin: pg.Pool): Promise<void> {
      insert into client_documents (id, org_id, person_id, file_id, preview_file_id, created_by)
        values ('${clientDoc}', '${orgA}', '${clientPerson}', '${clientDocFile}', '${clientDocPreview}', '${ownerA}');
      insert into payment_rejections (id, org_id, amount, method, idempotency_key, received_by, device_recorded_at, code)
-       values ('${extraIds.rejection}', '${orgA}', 710000, 'cash', gen_random_uuid(), '${ownerA}', now(), 'RS412');`,
+       values ('${extraIds.rejection}', '${orgA}', 710000, 'cash', gen_random_uuid(), '${ownerA}', now(), 'RS412');
+     insert into org_online_pay (org_id, provider, shop_id, secret_enc, connected_by)
+       values ('${orgA}', 'yookassa', '123456', '\\x01'::bytea, '${ownerA}');
+     insert into online_payments (id, org_id, contract_id, person_id, user_id, amount, provider,
+                                  provider_payment_id, status, idempotency_key)
+       values ('${extraIds.onlinePayment}', '${orgA}', '${contractA}', '${clientPerson}', '${clientUser}',
+               710000, 'yookassa', 'yk-seed-a', 'pending', gen_random_uuid());`,
   );
 }

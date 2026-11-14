@@ -24,6 +24,7 @@ import { legal } from "./legal";
 import { native } from "./native";
 import { network } from "./network";
 import { notifications } from "./notifications";
+import { onlinePay } from "./online-pay";
 import { operations } from "./operations";
 import { org } from "./org";
 import { cash, payments, today } from "./payments";
@@ -74,6 +75,7 @@ export const ru = {
   clients,
   contracts,
   payments,
+  onlinePay,
   operations,
   delinquency,
   history,

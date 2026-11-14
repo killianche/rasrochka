@@ -29,7 +29,7 @@ import {
   identityVerifyResponseSchema,
   payoffCertificateSchema,
 } from "@rasrochka/contracts";
-import { CONTRACTS } from "@rasrochka/rules";
+import { CONTRACTS, ONLINE_PAY } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { sql } from "drizzle-orm";
 import type { onRequestHookHandler } from "fastify";
@@ -278,11 +278,13 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
                 terms: Json;
                 ops: Json[];
                 marks: Json | null;
+                pay: boolean | null;
               }>(
                 sql`select public.client_contract(${request.params.id}::uuid) as r,
                            public.client_contract_terms(${request.params.id}::uuid) as terms,
                            public.client_contract_operations(${request.params.id}::uuid) as ops,
-                           public.client_contract_hardship(${request.params.id}::uuid) as marks`,
+                           public.client_contract_hardship(${request.params.id}::uuid) as marks,
+                           public.client_online_pay_available(${request.params.id}::uuid) as pay`,
               );
               const card = rows[0]?.r ?? {};
               const terms = rows[0]?.terms ?? {};
@@ -313,6 +315,7 @@ export const buyerRoutes: FastifyPluginAsyncZod<{
                 operations: toOperations(rows[0]?.ops),
                 // Отметка просрочки — из client_contract_hardship (0031); заявления в нём не читаем.
                 delinquency: toClientDelinquency(rows[0]?.marks),
+                onlinePay: { available: rows[0]?.pay === true, minKop: ONLINE_PAY.minKop },
               }) as never;
             })
             .catch(rethrow),
