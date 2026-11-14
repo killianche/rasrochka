@@ -23,6 +23,7 @@ import { signOut, todayQueryOptions } from "@/api/adapter";
 import { SectionGlyph } from "@/components/section-glyph";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -206,12 +207,14 @@ function useMenuGroups(): SectionGroup[] {
 
 function DesktopSidebar() {
   const me = useMe();
+  const { cabinet } = visibleSections(me);
   const groups = useMenuGroups();
 
   return (
     <aside className={asideClass}>
       {me.activeOrg ? null : <SidebarWordmark />}
       <OrgSwitcher />
+      {cabinet.length > 0 ? <QuickActions place="sidebar" /> : null}
       <nav aria-label={t.shell.nav.label} className="flex flex-col gap-xl">
         {groups.map((group) => (
           <NavGroup key={group.id} group={group} />
@@ -284,7 +287,7 @@ function NavGroup({ group }: { group: SectionGroup }) {
 }
 
 // Лист «Все разделы» — макет «Пульт» (docs/prototype/menu/b-bank.html, выбор
-// владельца 11.11.2026): карточка дня, три быстрых действия, разделы круглыми
+// владельца 11.11.2026): кнопки быстрых действий, карточка дня, разделы круглыми
 // значками по 4 в ряд (на крупном шрифте — меньше).
 
 /** Карточка дня: пришло сегодня, полоса к плану, «Ждём ещё»; нажатие — «Сегодня». */
@@ -335,7 +338,7 @@ function SheetToday({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-/** Быстрые действия: по правам роли и статусу магазина; первое — синее. */
+/** Быстрые действия: по правам роли и статусу магазина; первое — главная кнопка. */
 const QUICK_ACTIONS: ReadonlyArray<{
   action: OrgAction;
   /** Путь раздела или формы; «Сегодня» — из списка разделов (маршрут строится из него). */
@@ -364,32 +367,46 @@ const QUICK_ACTIONS: ReadonlyArray<{
   },
 ];
 
-function QuickActions({ onNavigate }: { onNavigate: () => void }) {
+/**
+ * Быстрые действия — кнопки, а не пункты меню (голос владельца 14.11.2026):
+ * первое — главная синяя кнопка, остальные — контурные; форма, высота и
+ * нажатие — как у кнопок экранов (Button). Телефон, лист «Все разделы»:
+ * главная во всю ширину, под ней две в ряд (на крупном шрифте — столбиком).
+ * ПК: столбик под названием магазина, вторичные — компактнее.
+ */
+function QuickActions({
+  place,
+  onNavigate,
+}: {
+  place: "sheet" | "sidebar";
+  onNavigate?: () => void;
+}) {
   const me = useMe();
   const actions = QUICK_ACTIONS.filter((a) => can(me, a.action));
   if (actions.length === 0) return null;
+  const sheet = place === "sheet";
   return (
     <ul
       aria-label={t.shell.nav.quick.label}
-      className="grid grid-cols-[repeat(auto-fit,minmax(var(--spacing-quick-cell),1fr))] gap-sm"
+      className={
+        sheet
+          ? "grid grid-cols-[repeat(auto-fit,minmax(var(--spacing-quick-cell),1fr))] gap-sm"
+          : "flex flex-col gap-xs"
+      }
     >
       {actions.map(({ action, to, icon: Icon, label }, i) => (
-        <li key={action} className="min-w-0">
-          <Link
-            to={to}
-            onClick={onNavigate}
-            className="flex h-full flex-col items-center gap-sm rounded-lg bg-surface px-xxs py-md text-center text-small-strong text-ink ring-1 ring-hairline ring-inset outline-none focus-visible:ring-2 focus-visible:ring-brand transition-transform duration-(--duration-press) ease-premium active:scale-[0.97]"
+        <li key={action} className={cn("flex min-w-0", i === 0 && "col-span-full")}>
+          <Button
+            asChild
+            variant={i === 0 ? "primary" : "outline"}
+            size={i === 0 || sheet ? "default" : "sm"}
+            className={cn("w-full", i > 0 && sheet && "px-md")}
           >
-            <span
-              className={cn(
-                "grid size-touch place-items-center rounded-full",
-                i === 0 ? "glyph-tile-hero" : "bg-brand-soft text-brand-soft-ink",
-              )}
-            >
-              <Icon className="size-icon-md" aria-hidden="true" />
-            </span>
-            <span className="min-w-0 wrap-break-word">{label}</span>
-          </Link>
+            <Link to={to} {...(onNavigate ? { onClick: onNavigate } : {})}>
+              <Icon aria-hidden="true" />
+              {label}
+            </Link>
+          </Button>
         </li>
       ))}
     </ul>
@@ -545,8 +562,8 @@ function MobileBars() {
       </nav>
       {open ? (
         <MoreSheet onClose={close}>
+          {cabinet.length > 0 ? <QuickActions place="sheet" onNavigate={close} /> : null}
           {cabinet.length > 0 && can(me, "today.view") ? <SheetToday onNavigate={close} /> : null}
-          {cabinet.length > 0 ? <QuickActions onNavigate={close} /> : null}
           {groups.map((group) => (
             <TileGroup key={group.id} group={group} onNavigate={close} />
           ))}

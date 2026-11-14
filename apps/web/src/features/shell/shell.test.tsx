@@ -65,6 +65,30 @@ describe("раскладка по ролям", () => {
     expect(within(nav).getByRole("link", { name: "Сотрудники" })).toBeInTheDocument();
   });
 
+  it("быстрые действия на ПК — кнопками под магазином: главная синяя, две контурные (14.11)", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    renderApp("/today");
+    const quick = await screen.findByRole("list", { name: "Быстрые действия" });
+    const links = within(quick).getAllByRole("link");
+    expect(links.map((l) => [l.textContent, l.getAttribute("data-variant")])).toEqual([
+      ["Новая рассрочка", "primary"],
+      ["Принять платёж", "outline"],
+      ["Новый клиент", "outline"],
+    ]);
+    // Кнопки — не пункты меню: вне навигации по разделам.
+    expect(within(await menu()).queryByRole("link", { name: "Новая рассрочка" })).toBeNull();
+  });
+
+  it("быстрые действия на ПК — по правам: кассиру только «Принять платёж», главной кнопкой", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "cashier" })));
+    renderApp("/today");
+    const quick = await screen.findByRole("list", { name: "Быстрые действия" });
+    const links = within(quick).getAllByRole("link");
+    expect(links.map((l) => [l.textContent, l.getAttribute("data-variant")])).toEqual([
+      ["Принять платёж", "primary"],
+    ]);
+  });
+
   it("админ платформы видит админку", async () => {
     vi.mocked(api.getMe).mockReturnValue(
       sdkOk(meResponse({ role: null, platformRole: "superadmin" })),
@@ -294,6 +318,8 @@ describe("телефон: шапка в одну строку и нижняя п
         .getAllByRole("link")
         .map((l) => l.textContent),
     ).toEqual(["Принять платёж"]);
+    // Кнопкой, как на экранах (14.11.2026), а не плиткой меню.
+    expect(within(quick).getByRole("link")).toHaveAttribute("data-slot", "button");
   });
 });
 
