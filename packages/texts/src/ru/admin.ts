@@ -259,8 +259,16 @@ export const admin = {
       "overdue.d30": "Просрочка 30 дней",
       "digest.daily": "Утренняя сводка магазину",
       "guarantor.overdue": "Поручителю о просрочке",
-      "payment.received": "Чек об оплате",
+      "payment.receipt": "Чек об оплате",
+      "payment.reversed": "Сторно платежа",
+      "contract.early_payoff": "Досрочное погашение",
+      "contract.restructure": "Новый график",
+      "contract.return_full": "Возврат товара",
+      "contract.return_partial": "Частичный возврат",
+      "contract.forgive": "Списание магазином",
     } as Record<string, string>,
+    /** Другие сообщения об изменении рассрочки (contract.*). */
+    codeContract: "Изменение рассрочки",
     /** Почему снято или не ушло (notifications.error). */
     errors: {
       no_device: "нет телефона с приложением",

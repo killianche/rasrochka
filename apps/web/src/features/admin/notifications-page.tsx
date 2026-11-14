@@ -159,7 +159,7 @@ function JournalRow({ item, showOrg }: { item: Item; showOrg: boolean }) {
   return (
     <li className="flex flex-col gap-xxs border-b border-hairline px-lg py-md last:border-b-0">
       <span className="text-body">
-        {label(N.codes, item.code)}
+        {N.codes[item.code] ?? (item.code.startsWith("contract.") ? N.codeContract : item.code)}
         <span className="text-mute">{` · ${label(N.channels, item.channel)}`}</span>
         {item.org && showOrg ? (
           <>
