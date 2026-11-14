@@ -470,6 +470,28 @@
   **Правила:** `CLIENTS.documentPhotosPerClient`, `documentViewsPerOrgDay`,
   `documentViewsPerUserDay`, `documentUploadMaxMb`, `documentMaxSide`.
 
+## Скан паспорта камерой (фаза 4 п. 2, D-136)
+
+- **Где:** кабинет — «Новый клиент» (и в мастере договора) и «Добавить по
+  паспорту» (`features/clients/client-new-page.tsx`, кнопка «Сканировать
+  паспорт»). Приложение магазина — нет (в нём нет ввода клиента, D-051).
+- **Разбор:** `packages/rules/src/passport-scan.ts` — `parsePassportText`,
+  `mergePassportScans`, `PASSPORT_SCAN` (строгие проверки; спорное — пусто).
+- **Веб:** `features/clients/passport-scan/` — `passport-scan-button.tsx`
+  (грузит окно по нажатию), `passport-scan-dialog.tsx` (камера / фото, состояния),
+  `ocr.ts` (tesseract.js в воркере, проходы с поворотом холстом, таймауты,
+  обнуление кадров). Файлы движка — плагин `ocrAssets` в `apps/web/vite.config.ts`
+  → `/ocr/<tesseract>-<ядро>-<модель>/`; CSP кабинета — `'wasm-unsafe-eval'`
+  (`deploy/demo/Caddyfile.demo`). На сервер — только поля, тем же
+  `POST /v1/org/clients`; фото не сохраняется и не уходит.
+- **Тексты:** `t.clients.passport.scan`. **Права:** `clients.create` (как форма).
+- **Тесты:** `packages/rules/src/passport-scan.test.ts` (примеры и свойства),
+  `apps/web/src/features/clients/passport-scan/passport-scan.test.tsx` (ленивая
+  загрузка, подстановка и подсветка, фото не в запросах, закрытие посреди
+  разбора), `apps/web/scripts/check-prod-build.mjs` (движок не в начальных
+  кусках, файлы `/ocr` на месте). Синтетический образец и проверка качества —
+  `apps/web/scripts/passport-sample/`.
+
 ## Договоры (E1.4, D-075)
 
 - **Ядро:** `packages/core` — `quoteTariff`, `schedule`, `split` (цена и график),
