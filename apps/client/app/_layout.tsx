@@ -18,6 +18,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { prefs } from "@/api/persist";
 import { contractsQuery, createQueryClient, identityQuery } from "@/api/queries";
 import { setupApi, store } from "@/api/session";
+import { PushOpen } from "@/push";
 
 setupApi();
 const queryClient = createQueryClient();
@@ -71,6 +72,8 @@ function ThemedStack() {
     <>
       {/* Тёмная тема — светлые значки строки состояния. */}
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+      {/* Касание напоминания о платеже — договор (E1.7). */}
+      <PushOpen />
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}
       />

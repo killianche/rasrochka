@@ -33,6 +33,7 @@ import {
   getMyGuarantee,
   getMyLegal,
   getMyQr,
+  getNotificationPrefs,
   isQuickRetryable,
   issueMyPayoffCertificate,
   type ListCatalogCategoriesResponse,
@@ -81,6 +82,7 @@ export const keys = {
   guarantees: ["me", "guarantees"] as const,
   guarantee: (id: string) => ["me", "guarantees", id] as const,
   qr: (id: string) => ["me", "qr", id] as const,
+  notificationPrefs: ["me", "notification-prefs"] as const,
 };
 
 export const identityQuery = () =>
@@ -127,6 +129,13 @@ export const reopenLookup = (id: string) =>
   unwrap(reopenMyLookup({ path: { id }, throwOnError: false }));
 
 /** «Я поручитель» (E2.4, D-120): договоры, где человек поручитель, со статусом. */
+/** Настройки напоминаний (E1.7): «Напоминать заранее», «Показывать суммы». */
+export const notificationPrefsQuery = () =>
+  queryOptions({
+    queryKey: keys.notificationPrefs,
+    queryFn: ({ signal }) => unwrap(getNotificationPrefs({ signal, throwOnError: false })),
+  });
+
 export const guaranteesQuery = () =>
   queryOptions({
     queryKey: keys.guarantees,

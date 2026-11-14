@@ -71,6 +71,24 @@ const sdk = vi.hoisted(() => ({
   listMyMarks: vi.fn(() =>
     Promise.resolve({ data: { items: [] }, response: new Response("{}", { status: 200 }) }),
   ),
+  // Напоминания (E1.7): всё включено.
+  getNotificationPrefs: vi.fn(() =>
+    Promise.resolve({
+      data: {
+        items: [
+          { code: "payment.reminder_before", enabled: true },
+          { code: "notifications.amounts", enabled: true },
+        ],
+      },
+      response: new Response("{}", { status: 200 }),
+    }),
+  ),
+  setNotificationPref: vi.fn((o: { path: { code: string }; body: { enabled: boolean } }) =>
+    Promise.resolve({
+      data: { code: o.path.code, enabled: o.body.enabled },
+      response: new Response("{}", { status: 200 }),
+    }),
+  ),
 }));
 vi.mock("@/api/session", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -1031,6 +1049,41 @@ describe("рейтинг самому человеку не показываем
     expect(screen.queryByText(/Мой рейтинг/)).toBeNull();
     const { CLIENT_SCREENS } = await import("@rasrochka/rules");
     expect("trust" in CLIENT_SCREENS).toBe(false);
+  });
+});
+
+describe("напоминания о платеже в «Профиле» (E1.7, D-133)", () => {
+  it("«Напоминать заранее» и «Показывать суммы» — переключатели; выключить — запрос с кодом", async () => {
+    const { default: Profile } = await import("../app/(tabs)/profile");
+    renderScreen(<Profile />);
+    expect(await screen.findByText(t.notifications.prefs["payment.reminder_before"])).toBeTruthy();
+    expect(screen.getByText(t.notifications.prefs["notifications.amounts"])).toBeTruthy();
+    const amounts = await screen.findByRole("switch", {
+      name: t.notifications.prefs["notifications.amounts"],
+    });
+    await waitFor(() => expect((amounts as HTMLInputElement).disabled).toBe(false));
+    fireEvent.click(amounts);
+    await waitFor(() =>
+      expect(sdk.setNotificationPref.mock.calls[0]?.[0]).toMatchObject({
+        path: { code: "notifications.amounts" },
+        body: { enabled: false },
+      }),
+    );
+  });
+
+  it("касание push: напоминание — договор или «Рассрочки», чужое — никуда", async () => {
+    const { pushHref } = await import("../src/push-href");
+    const { clientHref } = await import("@rasrochka/rules");
+    const id = "0b0d6f6e-5c2a-4c0e-9a51-0d6c3f1d8a11";
+    expect(pushHref({ type: "payment.reminder", contractId: id })).toBe(
+      clientHref("contract", { id }),
+    );
+    expect(pushHref({ type: "payment.reminder" })).toBe(clientHref("installments"));
+    expect(pushHref({ type: "payment.reminder", contractId: "../admin" })).toBe(
+      clientHref("installments"),
+    );
+    expect(pushHref({ type: "application.new", contractId: id })).toBeNull();
+    expect(pushHref(null)).toBeNull();
   });
 });
 

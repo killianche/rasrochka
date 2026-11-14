@@ -165,7 +165,7 @@ describe("когда можно слать", () => {
   const at = async (moment: string) =>
     (
       await t.adminPool.query<{ v: string }>(
-        "select to_char(app_reminder_at($1::timestamptz) at time zone 'Europe/Moscow', 'YYYY-MM-DD HH24:MI') as v",
+        "select to_char(app_reminder_at($1::timestamptz) at time zone public.app_business_tz(), 'YYYY-MM-DD HH24:MI') as v",
         [moment],
       )
     ).rows[0]?.v;

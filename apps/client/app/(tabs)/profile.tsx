@@ -37,6 +37,8 @@ import { prefs } from "@/api/persist";
 import { guaranteesQuery, lookupsQuery, marksQuery } from "@/api/queries";
 import { signOut, siteUrl } from "@/api/session";
 import { useFavorites } from "@/catalog/favorites";
+import { NotificationPrefs } from "@/notification-prefs";
+import { forgetPush } from "@/push";
 
 const P = t.buyer.profile;
 const MODES: readonly ThemeMode[] = THEMES;
@@ -154,6 +156,10 @@ export default function ProfileScreen() {
             </Details>
           </View>
         ) : null}
+        {/* Напоминания о платеже (E1.7): заранее и суммы на экране блокировки. */}
+        <View style={{ marginTop: space.sm }}>
+          <NotificationPrefs />
+        </View>
         <View style={{ gap: space.sm, marginTop: space.sm }}>
           <AppText variant="label" tone="mute" style={{ paddingHorizontal: space.xxs }}>
             {P.theme}
@@ -204,6 +210,7 @@ export default function ProfileScreen() {
           onPress={async () => {
             setLeaving(true);
             await signOut();
+            forgetPush();
             queryClient.clear();
           }}
         />

@@ -1,21 +1,31 @@
 // Вход в «Рассрочки» и остальные вкладки: нет входа — на «Вход»; правила и
 // политика текущей версии не приняты (цикл 9) — на «Правила и обработка
 // данных»; личность на этом входе не подтверждена (D-079) — на «Подтвердите,
-// что это вы».
+// что это вы». После подтверждения — push напоминаний о платеже (E1.7).
 import { clientHref } from "@rasrochka/rules";
 import { space } from "@rasrochka/tokens";
 import { Screen, SkeletonList } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
 import { Redirect } from "expo-router";
 import type { ReactNode } from "react";
+import { useEffect } from "react";
 import { View } from "react-native";
 import { identityQuery, legalQuery } from "./api/queries";
 import { useSignedIn } from "./auth";
+import { useAppOpened } from "./opened";
+import { registerPush } from "./push";
 
 export function BuyerGate({ children }: { children: ReactNode }) {
   const signedIn = useSignedIn();
   const identity = useQuery({ ...identityQuery(), enabled: signedIn });
   const legal = useQuery({ ...legalQuery(), enabled: signedIn });
+  // Личность подтверждена (D-079) — телефон получает напоминания о платеже
+  // (E1.7), а запуск приложения отмечает их прочитанными.
+  const verified = signedIn && identity.data?.verified === true;
+  useEffect(() => {
+    if (verified) void registerPush();
+  }, [verified]);
+  useAppOpened(verified);
   if (!signedIn) return <Redirect href={clientHref("login")} />;
   // Пока проверяем — скелетон, а не пустой экран (разбор цикла 13: на медленной
   // связи и при молчащем сервере главная была пустой). Ошибка — не держим:

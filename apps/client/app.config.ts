@@ -31,7 +31,8 @@ const config: ExpoConfig = {
   },
   // Экраны — в общем файле: без сети веб-версия не может догрузить экран и
   // падала в белый экран вместо «Нет сети» (проверка 09.11.2026).
-  plugins: [["expo-router", { asyncRoutes: { web: false } }]],
+  // expo-notifications — напоминания о платеже (E1.7, D-133).
+  plugins: [["expo-router", { asyncRoutes: { web: false } }], "expo-notifications"],
 };
 
 export default config;
