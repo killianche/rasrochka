@@ -171,8 +171,14 @@ describe("заголовки запроса (E1.4)", () => {
 
 describe("предел ожидания (разбор цикла 13: сервер молчит — не вечная загрузка)", () => {
   it("сервер не ответил за предел — «Сервер недоступен», а не вечное ожидание", async () => {
+    // Настоящий fetch держит запрос, пока ждёт сеть; заглушка — нет. Без
+    // сильной ссылки сборщик мусора уносит запрос вместе с его сигналом
+    // (undici связывает сигналы через WeakRef), и отмена не доходит —
+    // тест падал по таймауту через раз.
+    const alive: Request[] = [];
     const hang = (async (input: Request) =>
       new Promise<Response>((_, reject) => {
+        alive.push(input);
         input.signal.addEventListener("abort", () => reject(input.signal.reason));
       })) as typeof fetch;
     configureApiClient({
