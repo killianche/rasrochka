@@ -42,6 +42,7 @@ const product = {
   photos: [],
   tariffIds: [],
   updatedAt: "2026-11-03T10:00:00.000Z",
+  moderation: { status: "listed" as const, reason: null },
 };
 
 describe("страница на телефоне", () => {
