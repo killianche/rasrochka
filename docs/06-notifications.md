@@ -122,6 +122,18 @@ MAX или SMS — платформа ничего не отправляет и 
   (`PushDispatcher`); pg-boss не понадобился. APNs и FCM — по ключам в
   окружении (`APNS_*`, `FCM_SERVICE_ACCOUNT_PATH`), без ключей в dev и демо —
   журнал API. Пока так шлётся только `application.new`.
+- **Сделано (D-133, 0075, E1.7):** напоминания покупателю. План — ночной
+  пересчёт (`app_reminders_plan`, вместо отдельных `notification_jobs`): строка
+  `notifications` на платёж, код и канал (`plan_day`, уникальный индекс);
+  расписание, час, джума, лимит, каскад — `BUYER_REMINDERS` в
+  `packages/rules/src/notifications.ts`. Отправка — тот же `PushDispatcher`
+  (`app_reminder_claim` группами → одно сообщение со списком,
+  `app_reminder_done`, `app_reminder_fallback` — SMS через 4 ч, если
+  приложение не открыто: `POST /v1/me/notifications/opened`). Стоп-события §4.5
+  — проверкой перед отправкой (оплачен, договор закрыт, отметка, смерть).
+  Тексты — `t.notifications.reminders`. SMS — SMS.ru (`SMS_PROVIDER=smsru`,
+  `SMSRU_API_ID`, `SMSRU_SMS_FROM`); SMS у магазина — `orgs.settings.reminderSms`
+  (умолчание `smsByDefault`, переключателя в кабинете пока нет).
 - **Push-провайдеры:** APNs напрямую (iOS), FCM (Android с Google), RuStore
   Push (Android без Google) — модули уже работают в xtrud (`server/src/push/*`).
   На каждое Android-устройство один провайдер, без дублей. Неверные токены

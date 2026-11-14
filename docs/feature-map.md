@@ -167,8 +167,8 @@
   ни в обзоре, ни в карточках, ни в журнале); веб — `admin-flow.test.tsx`
   («обзор админки», «журнал: · N раз»).
 - **Где ещё:** нет канала поддержки (1.21) — строки «просьбы о помощи» нет;
-  журнал уведомлений и SMS — после E1.7 (push о заявке пишется в `notifications`
-  с 0074, D-131).
+  журнал уведомлений и SMS — следующим куском (push о заявке и напоминания
+  покупателю пишутся в `notifications` с 0074/0075, D-131, D-133).
 
 ## Товары: список, карточка, цены пачкой, архив
 
@@ -1072,6 +1072,51 @@
   (`API_CANNOT_READ`).
 - **Демо:** отметки «трудности» и все три вида в «Большом магазине» —
   `apps/api/scripts/demo-seed.ts`.
+
+## Напоминания покупателю (E1.7, D-133)
+
+Приложение само напоминает о платеже: за 3 дня, в день платежа (10:00 по
+Москве), после срока (+1, +3, +7, +14, +30). Push в приложение покупателя; нет
+приложения, push не дошёл или не открыт 4 часа — SMS (день платежа и
+просрочка, если у магазина SMS включены).
+
+- **Правила:** `packages/rules/src/notifications.ts` — `BUYER_REMINDERS`
+  (расписание, час, джума, `perPersonDay`, `smsAfterHours`,
+  `silentDeviceHours`, `smsByDefault`, `smsMaxChars`), `BUYER_REMINDER_CODES`,
+  `NOTIFICATION_PREFS_BY_APP` (настройки по приложениям).
+- **База:** `db/migrations/0075_buyer_reminders.sql` — `notifications.plan_day`,
+  индекс `notifications_reminder_once`; `app_reminders_plan` (зовёт
+  `app_overdue_nightly`), `app_reminder_at` (тихие часы + джума),
+  `app_reminder_why_not` (оплачен, закрыт, отметка, смерть, выключил, день
+  прошёл, SMS выключены), `app_reminder_claim` / `app_reminder_done` /
+  `app_reminder_expire` / `app_reminder_fallback` / `app_reminder_sms`;
+  `client_reminders_opened`; `org_auto_reminded_today`. Праздники — таблица
+  `holidays` (экрана в админке нет).
+- **API:** `apps/api/src/notify/reminders.ts` (`ReminderSender`: тексты,
+  группы, push/SMS), очередь — `notify/push/dispatcher.ts`; SMS.ru —
+  `notify/sms.ts` (`SmsRuSender`, `SMS_PROVIDER=smsru`); `POST
+  /v1/me/notifications/opened`; `GET/PUT /v1/me/notification-prefs` — коды
+  своего приложения; «Сегодня» — `autoReminded` в строках (`routes/payments.ts`).
+- **Тексты:** `t.notifications.reminders` (push и SMS в один сегмент; без
+  имени, номера договора и товаров; «Показывать суммы» выкл — без суммы),
+  `t.notifications.prefs`, `t.reminders.autoShort/autoToday`, журнал —
+  `contract.auto_reminded`.
+- **Приложение покупателя:** токен push после подтверждения личности
+  (`src/push.ts`, `registerPush` в `gate.tsx`), касание → договор или
+  «Рассрочки» (`src/push-href.ts`, `PushOpen` в `_layout.tsx`), «открыто» —
+  `src/opened.ts`; «Профиль» → «Уведомления» (`src/notification-prefs.tsx`).
+- **Кабинет:** «Сегодня» — «напомнили в приложении / SMS» в строке очереди
+  (`features/today/board.tsx`); журнал договора — «Приложение напомнило
+  покупателю о платеже».
+- **Тесты:** `apps/api/test/buyer-reminders.test.ts` (даты, лимит, повтор
+  плана, оплаченное/закрытое/форс-мажор/праздник/трудности, выключенное,
+  тихие часы и джума, одно сообщение на два магазина, без сумм, каскад, «открыто»,
+  права, тексты без запрещённых слов), `src/notify/sms.test.ts`,
+  `apps/client/test/screens.test.tsx` («Уведомления», касание push),
+  `apps/web/src/features/today/delinquency-flow.test.tsx`.
+- **Нет пока:** дайджест магазину, push поручителю (`guarantor.overdue`),
+  журнал отправок и праздники в админке, переключатель SMS в кабинете,
+  RuStore Push, учёт стоимости SMS (`usage_counters`).
 
 ## Напомнить со своего телефона (E1.11, D-048)
 
