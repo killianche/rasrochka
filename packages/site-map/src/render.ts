@@ -125,7 +125,7 @@ ${map.roots.map((r) => htmlNode(map, r)).join("\n")}`;
 }
 
 export function renderHtml(): string {
-  const c = colors.nebo;
+  const c = colors.light;
   const all = maps();
   const nav = all.map((m) => `<a class="chip" href="#${m.app}">${esc(m.title)}</a>`).join("");
   return `<!doctype html>

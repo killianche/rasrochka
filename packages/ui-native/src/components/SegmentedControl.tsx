@@ -6,7 +6,7 @@
 // `variant="tiles"` — плитки с иконкой (способ оплаты: «Наличные», «Перевод»,
 // «Терминал»): по две в ряд, выбранная — brand-soft с краем 2 px brand.
 
-import { edge, radius, size, space } from "@rasrochka/tokens";
+import { controlEdge, radius, size, space } from "@rasrochka/tokens";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import { PressableScale } from "../motion/PressableScale";
 import { useDepth } from "../theme/depth";
@@ -47,8 +47,8 @@ export function SegmentedControl<T extends string>({
   style,
 }: SegmentedControlProps<T>) {
   const { colors, scheme } = useTheme();
-  // «Тетрадь» (D-104): контур есть у всех вариантов одинаковой толщины — выбор не сдвигает подписи.
-  const drawn = edge[scheme] > 0;
+  // Контур у всех вариантов одинаковой толщины (если тема его задаёт) — выбор не сдвигает подписи.
+  const drawn = controlEdge[scheme] > 0;
   const raised = useDepth("raised");
   const large = useLargeTextLayout();
   if (variant === "tiles") {
@@ -111,7 +111,7 @@ export function SegmentedControl<T extends string>({
           flexWrap: wrap ? "wrap" : "nowrap",
           gap: space.xxs,
           padding: space.xxs,
-          borderRadius: wrap ? radius.lg : radius.full,
+          borderRadius: wrap ? radius.lg : radius.control,
           backgroundColor: colors.surface2,
         },
         style,
@@ -139,8 +139,8 @@ export function SegmentedControl<T extends string>({
                 minHeight: size.touch,
                 paddingHorizontal: space.sm,
                 paddingVertical: space.xs,
-                borderRadius: radius.full,
-                borderWidth: edge[scheme],
+                borderRadius: radius.control - space.xxs / 2,
+                borderWidth: controlEdge[scheme],
                 borderColor: selected && drawn ? colors.line : "transparent",
                 flexDirection: "row",
                 gap: space.xs,
@@ -170,7 +170,7 @@ export function SegmentedControl<T extends string>({
                   minWidth: size.iconMedium,
                   height: size.iconMedium,
                   paddingHorizontal: space.xxs,
-                  borderRadius: radius.full,
+                  borderRadius: radius.sm,
                   alignItems: "center",
                   justifyContent: "center",
                   backgroundColor: selected ? colors.surface2 : colors.surface,

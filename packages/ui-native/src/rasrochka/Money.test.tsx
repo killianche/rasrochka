@@ -26,7 +26,7 @@ describe("Money", () => {
     expect(getComputedStyle(r.getByLabelText("52468 рублей")).fontVariant).toBe("tabular-nums");
   });
 
-  it("варианты: display — главная сумма 56, strong — сумма в строке 16/600", () => {
+  it("варианты: display — главная сумма 44, strong — сумма в строке 16/600", () => {
     const r = renderWithTheme(
       <>
         <Money kop={8496800n} variant="display" />
@@ -34,7 +34,7 @@ describe("Money", () => {
       </>,
     );
     const display = getComputedStyle(r.getByLabelText("84968 рублей"));
-    expect(display.fontSize).toBe("56px");
+    expect(display.fontSize).toBe("44px");
     const strong = getComputedStyle(r.getByLabelText("7100 рублей"));
     expect(strong.fontSize).toBe("16px");
     expect(strong.fontFamily).toContain("Inter_600SemiBold");

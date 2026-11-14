@@ -95,7 +95,7 @@ export function ContractsPage() {
     >
       <div className="flex flex-col gap-lg">
         <SearchInput
-          className="min-w-0 rounded-full border-hairline pr-xs shadow-card"
+          className="min-w-0 rounded-control pr-xs"
           aria-label={L.searchLabel}
           placeholder={L.searchPlaceholder}
           value={text}

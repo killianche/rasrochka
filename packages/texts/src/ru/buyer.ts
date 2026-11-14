@@ -417,7 +417,7 @@ export const buyer = {
     help: "Помощь",
     phone: "Номер телефона",
     theme: "Тема",
-    themes: { nebo: states.theme.nebo, tetrad: states.theme.tetrad },
+    themes: { light: states.theme.light, dark: states.theme.dark },
     support: "Поддержка",
     supportText:
       "Вопрос по рассрочке — в магазин, где оформляли. Не получается войти или что-то не работает — напишите нам.",

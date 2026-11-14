@@ -25,7 +25,7 @@ export function Segmented<K extends string>({
   return (
     <fieldset
       className={cn(
-        "m-0 flex min-w-0 flex-wrap gap-xxs rounded-full border-0 bg-surface-2 p-xxs",
+        "m-0 flex min-w-0 flex-wrap gap-xxs rounded-control border-0 bg-surface-2 p-xxs",
         className,
       )}
     >
@@ -36,7 +36,7 @@ export function Segmented<K extends string>({
           <label
             key={o.key}
             className={cn(
-              "flex min-h-touch min-w-0 flex-1 cursor-pointer items-center justify-center gap-xs rounded-full px-lg text-small-strong",
+              "flex min-h-touch min-w-0 flex-1 cursor-pointer items-center justify-center gap-xs rounded-md px-lg text-small-strong",
               "transition-[background-color,color,box-shadow] duration-(--duration-press) ease-premium has-focus-visible:ring-2 has-focus-visible:ring-brand",
               on ? "bg-surface text-ink shadow-raised" : "text-mute hover:text-ink",
             )}

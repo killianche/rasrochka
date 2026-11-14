@@ -32,6 +32,8 @@ export function textStyle(variant: TypeToken, textScale = 1, fit = 1): TextStyle
     fontSize: type.fontSize * scale,
     lineHeight: type.lineHeight * scale,
     letterSpacing: type.letterSpacing * scale,
+    // Подпись капителью («Строгий»): только у стиля с textTransform в токенах.
+    ...(type.textTransform ? { textTransform: type.textTransform } : null),
   };
 }
 

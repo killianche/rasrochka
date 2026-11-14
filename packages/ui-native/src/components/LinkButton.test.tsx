@@ -14,14 +14,14 @@ describe("LinkButton", () => {
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(getComputedStyle(link).minHeight).toBe("44px");
     const text = getComputedStyle(r.getByText("Как это работает"));
-    expect(text.color).toBe(rgb(colors.nebo.mute));
+    expect(text.color).toBe(rgb(colors.light.mute));
     expect(text.textDecorationLine ?? text.textDecoration).toContain("underline");
   });
 
   it("ссылка бренда: цвет brand", () => {
     const r = renderWithTheme(<LinkButton title="Заменить" tone="brand" />, {
-      initialMode: "tetrad",
+      initialMode: "dark",
     });
-    expect(getComputedStyle(r.getByText("Заменить")).color).toBe(rgb(colors.tetrad.brand));
+    expect(getComputedStyle(r.getByText("Заменить")).color).toBe(rgb(colors.dark.brand));
   });
 });

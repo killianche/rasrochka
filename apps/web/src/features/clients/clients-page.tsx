@@ -92,7 +92,7 @@ export function ClientsPage() {
     >
       <div className="flex flex-col gap-lg">
         <SearchInput
-          className="min-w-0 rounded-full border-hairline pr-xs shadow-card"
+          className="min-w-0 rounded-control pr-xs"
           aria-label={t.clients.list.searchLabel}
           placeholder={t.clients.list.searchPlaceholder}
           value={text}

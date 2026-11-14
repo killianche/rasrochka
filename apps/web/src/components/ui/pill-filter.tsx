@@ -1,4 +1,4 @@
-// Пилюли-фильтр над списком (цикл 12 «Клиенты», цикл 13 «Договоры»): один
+// Чипы-фильтр над списком («Строгий»: радиус chip 6, выбранный — заливка brand) (цикл 12 «Клиенты», цикл 13 «Договоры»): один
 // выбор из нескольких, у каждой — счётчик. Радиокнопки спрятаны, подпись для
 // диктора — legend. Одна форма на все списки: поменять вид — здесь.
 import type { ReactNode } from "react";
@@ -7,9 +7,9 @@ import { Radio } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 
 export const PILL_CHIP =
-  "flex min-h-touch cursor-pointer items-center gap-xs rounded-full border px-lg text-small-strong has-focus-visible:ring-2 has-focus-visible:ring-brand";
-export const PILL_ON = "border-brand bg-brand-soft text-brand-soft-ink";
-export const PILL_OFF = "border-hairline bg-surface text-ink hover:bg-surface-pressed";
+  "flex min-h-touch cursor-pointer items-center gap-xs rounded-chip border px-lg text-small-strong has-focus-visible:ring-2 has-focus-visible:ring-brand";
+export const PILL_ON = "border-brand bg-brand text-on-brand";
+export const PILL_OFF = "border-transparent bg-surface-2 text-ink hover:bg-surface-pressed";
 
 export function PillFilter<K extends string>({
   legend,
@@ -35,7 +35,9 @@ export function PillFilter<K extends string>({
           <label key={o.key} className={cn(PILL_CHIP, on ? PILL_ON : PILL_OFF)}>
             <Radio name={name} className="sr-only" checked={on} onChange={() => onChange(o.key)} />
             {o.label}
-            {o.count === undefined ? null : <span className="tabular text-mute">{o.count}</span>}
+            {o.count === undefined ? null : (
+              <span className={cn("tabular", on ? "opacity-80" : "text-mute")}>{o.count}</span>
+            )}
           </label>
         );
       })}

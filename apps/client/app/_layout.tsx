@@ -49,7 +49,7 @@ export default function RootLayout() {
         void queryClient.prefetchQuery(identityQuery());
         void queryClient.prefetchQuery(contractsQuery());
       }),
-      prefs.get("theme").then((v) => setMode(THEME_MODES.find((m) => m === v) ?? "nebo")),
+      prefs.get("theme").then((v) => setMode(THEME_MODES.find((m) => m === v) ?? "light")),
       prefs.get("largeText").then((v) => setLargeText(v === "1")),
     ]).finally(() => setReady(true));
   }, []);
@@ -66,10 +66,11 @@ export default function RootLayout() {
 }
 
 function ThemedStack() {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   return (
     <>
-      <StatusBar style="dark" />
+      {/* Тёмная тема — светлые значки строки состояния. */}
+      <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}
       />

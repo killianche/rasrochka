@@ -1,6 +1,6 @@
-// Chip — пилюля ≥ 44 pt (09 §4): мягкая на surface или контурная. Выбранная —
-// фон brand-soft, текст brand-soft-ink, край 2 px brand. `toggle` — для
-// переключателей «вкл/выкл» (роль switch).
+// Chip — чип ≥ 44 pt («Строгий», 09 §4): радиус `chip` 6, мягкий — на surface-2,
+// контурный — волосок outline. Выбранный — заливка brand, текст on-brand.
+// `toggle` — для переключателей «вкл/выкл» (роль switch).
 
 import { radius, size, space } from "@rasrochka/tokens";
 import type { StyleProp, ViewStyle } from "react-native";
@@ -33,8 +33,8 @@ export function Chip({
   style,
 }: ChipProps) {
   const { colors } = useTheme();
-  const edge = selected ? size.selectedEdge : variant === "outline" ? size.hairline : 0;
-  const ink = selected ? "brandSoftInk" : "ink";
+  const edge = !selected && variant === "outline" ? size.hairline : 0;
+  const ink = selected ? "onBrand" : "ink";
 
   return (
     <PressableScale
@@ -47,7 +47,7 @@ export function Chip({
         minHeight: size.touch,
         paddingHorizontal: space.lg - edge,
         paddingVertical: space.xs,
-        borderRadius: radius.full,
+        borderRadius: radius.chip,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
@@ -55,12 +55,12 @@ export function Chip({
         borderWidth: edge,
         borderColor: selected ? colors.brand : colors.outline,
         backgroundColor: selected
-          ? colors.brandSoft
+          ? colors.brand
           : pressed
             ? colors.surfacePressed
             : variant === "outline"
-              ? colors.canvas
-              : colors.surface,
+              ? colors.surface
+              : colors.surface2,
       })}
     >
       {icon ? <Icon icon={icon} tone={ink} size={size.iconSmall} /> : null}

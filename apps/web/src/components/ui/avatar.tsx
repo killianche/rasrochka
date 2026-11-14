@@ -84,7 +84,8 @@ export function Avatar({
     <span
       className={cn(
         "relative grid shrink-0 place-items-center tabular",
-        square ? "rounded-md" : "rounded-full",
+        // «Строгий»: аватар — скруглённый квадрат; внутри кольца оплаты — круг.
+        square ? "rounded-md" : ring ? "rounded-full" : "rounded-avatar",
         SIZE[size],
         TONE[toneKey],
         !ring && className,

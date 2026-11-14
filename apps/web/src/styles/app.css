@@ -186,8 +186,12 @@
   --radius-xl: var(--radius-xl);
   --radius-full: var(--radius-full);
   --radius-hero: var(--radius-hero);
+  /* «Строгий» (14.11.2026): кнопки и сегменты, чипы, аватар-квадрат. */
+  --radius-control: var(--radius-control);
+  --radius-chip: var(--radius-chip);
+  --radius-avatar: var(--radius-avatar);
 
-  /* Глубина (D-104): «Небо» — мягкая тень, «Тетрадь» — контур line и сдвинутая тень. */
+  /* Глубина («Строгий»): карточка — волосок line без тени, raised — едва заметная тень. */
   --shadow-card: var(--shadow-card);
   --shadow-raised: var(--shadow-raised);
   --shadow-button: var(--shadow-button);
@@ -421,14 +425,21 @@
   }
 }
 
+/* Подпись плитки и раздела капителью («Строгий»): text-transform из токенов
+   дополняет кегль, вес и разрядку утилиты text-label. */
+@layer utilities {
+  .text-label {
+    text-transform: var(--text-transform-label);
+  }
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
 
 /*
- * Карточка (редизайн 10.11.2026, §2.3, D-104): белая на холсте; в «Небе» — одна
- * мягкая тень, в «Тетради» — контур line (--edge-width) и сдвинутая тень.
- * Вложенных карточек нет: внутренние плашки — bg-surface-2.
+ * Карточка («Строгий», 14.11.2026): поверхность и волосок line (--edge-width) без
+ * тени. Вложенных карточек нет: внутренние плашки — bg-surface-2.
  */
 @utility card {
   background-color: var(--color-surface);

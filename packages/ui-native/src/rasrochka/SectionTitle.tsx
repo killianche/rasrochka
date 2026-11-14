@@ -1,5 +1,5 @@
-// Заголовок раздела (редизайн 10.11.2026, §2.1, §4): `heading` и счётчик
-// круглым бейджем (Count) вместо « · 5» текстом; у «живого» раздела («Ждём
+// Заголовок раздела («Строгий», 14.11.2026): подпись `label` капителью цветом mute,
+// как в банковской ведомости, и счётчик бейджем (Count) вместо « · 5» текстом; у «живого» раздела («Ждём
 // сегодня») — пульсирующая точка. 28 сверху, 12 снизу — ближе к своему списку
 // (отступы задаёт экран). Читалка слышит заголовок, затем число.
 
@@ -26,7 +26,7 @@ export function Count({ value, tone = "neutral" }: CountProps) {
         minWidth: size.iconMedium + space.xs,
         height: size.iconMedium + space.xs,
         paddingHorizontal: space.xs,
-        borderRadius: radius.full,
+        borderRadius: radius.sm,
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: danger ? colors.dangerSoft : colors.surface2,
@@ -81,7 +81,8 @@ export function SectionTitle({
     >
       {live ? <PulseDot /> : null}
       <AppText
-        variant="heading"
+        variant="label"
+        tone="mute"
         role="heading"
         accessibilityHint={accessibilityHint}
         style={{ flexShrink: 1 }}

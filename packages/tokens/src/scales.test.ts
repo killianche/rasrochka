@@ -5,16 +5,22 @@ import { fontFamily, material, motion, radius, size, space, typography } from ".
 describe("типографика 09 §3", () => {
   it("размер, строка, вес и трекинг по таблице", () => {
     expect(typography).toEqual({
-      display: { fontSize: 56, lineHeight: 56, fontWeight: "700", letterSpacing: -2.24 },
-      stat: { fontSize: 28, lineHeight: 32, fontWeight: "600", letterSpacing: -0.7 },
-      title: { fontSize: 28, lineHeight: 34, fontWeight: "600", letterSpacing: -0.7 },
-      heading: { fontSize: 19, lineHeight: 24, fontWeight: "600", letterSpacing: -0.23 },
-      bodyStrong: { fontSize: 16, lineHeight: 24, fontWeight: "600", letterSpacing: 0.16 },
-      body: { fontSize: 16, lineHeight: 24, fontWeight: "400", letterSpacing: 0.24 },
+      display: { fontSize: 44, lineHeight: 48, fontWeight: "700", letterSpacing: -1.32 },
+      stat: { fontSize: 24, lineHeight: 28, fontWeight: "600", letterSpacing: -0.48 },
+      title: { fontSize: 24, lineHeight: 30, fontWeight: "700", letterSpacing: -0.48 },
+      heading: { fontSize: 17, lineHeight: 22, fontWeight: "600", letterSpacing: -0.17 },
+      bodyStrong: { fontSize: 16, lineHeight: 24, fontWeight: "600", letterSpacing: 0 },
+      body: { fontSize: 16, lineHeight: 24, fontWeight: "400", letterSpacing: 0 },
       small: { fontSize: 14, lineHeight: 20, fontWeight: "400", letterSpacing: 0 },
       smallStrong: { fontSize: 14, lineHeight: 20, fontWeight: "600", letterSpacing: 0 },
       caption: { fontSize: 13, lineHeight: 18, fontWeight: "400", letterSpacing: 0 },
-      label: { fontSize: 14, lineHeight: 18, fontWeight: "500", letterSpacing: 0 },
+      label: {
+        fontSize: 13,
+        lineHeight: 16,
+        fontWeight: "600",
+        letterSpacing: 1.04,
+        textTransform: "uppercase",
+      },
     });
   });
 
@@ -41,7 +47,17 @@ describe("форма 09 §4", () => {
     expect(space).toEqual({ xxs: 4, xs: 6, sm: 8, md: 14, lg: 16, xl: 24, xxl: 32, xxxl: 48 });
   });
   it("радиусы", () => {
-    expect(radius).toEqual({ sm: 8, md: 12, lg: 20, xl: 28, hero: 28, full: 9999 });
+    expect(radius).toEqual({
+      sm: 4,
+      md: 8,
+      lg: 10,
+      xl: 16,
+      hero: 12,
+      control: 8,
+      chip: 6,
+      avatar: 8,
+      full: 9999,
+    });
   });
   it("размеры элементов: кнопка 48, поле 52, цель нажатия ≥ 44", () => {
     expect(size.button).toBe(48);
@@ -58,19 +74,20 @@ describe("форма 09 §4", () => {
   });
 });
 
-describe("материальная карточка 09 §2.3", () => {
-  it("градиент 145°, радиус 28, отступ 16, блик гаснет к 60 %", () => {
-    expect(material.angle).toBe(145);
-    expect(material.glowStop).toBe(0.6);
+describe("главная плашка 09 §2.3", () => {
+  it("радиус 12, отступ 16", () => {
     expect(material.radius).toBe(radius.hero);
+    expect(material.radius).toBe(12);
     expect(material.padding).toBe(space.lg);
   });
-  it("«Небо»: белый текст на синем; «Тетрадь»: тёмный текст на светлой плашке с контуром", () => {
-    expect(colors.nebo.materialInk).toBe("#FFFFFF");
-    expect(colors.tetrad.materialInk).toBe("#10324D");
-    expect(colors.tetrad.materialFrom).toBe(colors.tetrad.materialTo);
-    expect(material.edgeWidth).toEqual({ nebo: 1, tetrad: 1.5 });
-    expect(material.depth.tetrad).toBe("5px 5px 0px 0px #1570A8");
+  it("«Строгий»: графит в светлой, тёмно-серая на тон светлее фона в тёмной, без градиента", () => {
+    expect(colors.light.materialFrom).toBe("#2B3542");
+    expect(colors.dark.materialFrom).toBe("#1C2129");
+    for (const theme of ["light", "dark"] as const) {
+      expect(colors[theme].materialFrom).toBe(colors[theme].materialTo);
+    }
+    expect(colors.dark.materialFrom).not.toBe(colors.dark.canvas);
+    expect(material.edgeWidth).toEqual({ light: 0, dark: 1 });
   });
 });
 

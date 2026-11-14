@@ -16,18 +16,18 @@ describe("Button", () => {
   it("главная — цвет бренда и текст on-brand, высота от 48", () => {
     const r = renderWithTheme(<Button title="Далее" />);
     const face = r.getByTestId("button-face");
-    expect(getComputedStyle(face).backgroundColor).toBe(rgb(colors.nebo.brand));
+    expect(getComputedStyle(face).backgroundColor).toBe(rgb(colors.light.brand));
     expect(getComputedStyle(face).minHeight).toBe("48px");
-    expect(getComputedStyle(r.getByText("Далее")).color).toBe(rgb(colors.nebo.onBrand));
+    expect(getComputedStyle(r.getByText("Далее")).color).toBe(rgb(colors.light.onBrand));
   });
 
   it("контурная — край outline на фоне surface (стоит на карточках)", () => {
     const r = renderWithTheme(<Button title="Не нашёл" variant="outline" />, {
-      initialMode: "tetrad",
+      initialMode: "dark",
     });
     const face = getComputedStyle(r.getByTestId("button-face"));
-    expect(face.backgroundColor).toBe(rgb(colors.tetrad.surface));
-    expect(face.borderTopColor).toBe(rgb(colors.tetrad.outline));
+    expect(face.backgroundColor).toBe(rgb(colors.dark.surface));
+    expect(face.borderTopColor).toBe(rgb(colors.dark.outline));
   });
 
   it("недоступная не нажимается и сообщает об этом читалке", () => {

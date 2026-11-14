@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/icons";
 import { HeroAmount } from "@/components/ui/money-hero";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tag } from "@/components/ui/tag";
 import { useReminder } from "@/features/contracts/remind";
 import { cn } from "@/lib/utils";
 import { FORECAST_PATH } from "./collections";
@@ -56,40 +57,28 @@ function TileLabel({ children, link = false }: { children: ReactNode; link?: boo
 
 // ——— Пришло сегодня ———
 
-const RING_R = 40;
-const RING_C = 2 * Math.PI * RING_R;
-
-/** Кольцо «пришло из плана дня»: число в середине, смысл — в подписи плитки. */
-function BoardRing({ pct }: { pct: number }) {
+/**
+ * Полоса «пришло из плана дня» (CHARTS.md: план и факт — полосой от 0 до цели, рядом
+ * «ещё N ₽»; кольцо не используем). Длина — рубли.
+ */
+function PlanBar({ pct, leftKop }: { pct: number; leftKop: number }) {
   return (
-    <div className="relative size-board-ring shrink-0">
-      <svg viewBox="0 0 96 96" className="size-board-ring -rotate-90" aria-hidden="true">
-        <circle
-          cx={48}
-          cy={48}
-          r={RING_R}
-          className="fill-none stroke-surface-2"
-          strokeWidth={10}
-        />
-        {pct > 0 ? (
-          <circle
-            cx={48}
-            cy={48}
-            r={RING_R}
-            className="ring-draw fill-none stroke-brand"
-            strokeWidth={10}
-            strokeLinecap="round"
-            strokeDasharray={`${(RING_C * Math.min(pct, 100)) / 100} ${RING_C}`}
-          />
-        ) : null}
-      </svg>
+    <div className="flex flex-col gap-xxs">
       <span
-        className="absolute inset-0 grid place-items-center text-heading tabular"
-        aria-hidden="true"
+        className="relative block h-progress-bar overflow-hidden rounded-full bg-surface-2"
+        role="img"
+        aria-label={B.ringLabel(pct)}
       >
-        {B.ringPct(pct)}
+        <span
+          className="bar-fill absolute inset-y-0 left-0 rounded-full bg-brand"
+          style={{ width: `${Math.min(Math.max(pct, 0), 100)}%` }}
+        />
       </span>
-      <span className="sr-only">{B.ringLabel(pct)}</span>
+      {leftKop > 0 ? (
+        <span className="self-end text-caption text-mute tabular">
+          {B.toPlan(formatRub(BigInt(leftKop)))}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -97,24 +86,26 @@ function BoardRing({ pct }: { pct: number }) {
 export function ReceivedTile({ data, className }: { data: Today; className?: string }) {
   const { receivedKop, waitingKop, planKop, pct } = dayMoney(data);
   return (
-    <Card aria-label={T.web.received} className={cn("flex items-center gap-lg", className)}>
-      <div className="flex min-w-0 flex-1 flex-col gap-sm">
-        <TileLabel>{T.web.received}</TileLabel>
-        <HeroAmount kop={BigInt(receivedKop)} size="stat" />
-        <p className="text-small text-mute tabular">
-          {waitingKop > 0 ? (
-            <>
-              {B.ofPlan}{" "}
-              <span className="text-small-strong text-ink">{formatRub(BigInt(planKop))}</span>
-            </>
-          ) : data.total.count > 0 ? (
-            V.allIn
-          ) : (
-            V.nothingDue
-          )}
-        </p>
-      </div>
-      {planKop > 0 ? <BoardRing pct={pct} /> : null}
+    <Card aria-label={T.web.received} className={cn("flex flex-col gap-sm", className)}>
+      <TileLabel>{T.web.received}</TileLabel>
+      <HeroAmount kop={BigInt(receivedKop)} size="stat" />
+      <p className="text-small text-mute tabular">
+        {waitingKop > 0 ? (
+          <>
+            {B.ofPlan}{" "}
+            <span className="text-small-strong text-ink">{formatRub(BigInt(planKop))}</span>
+          </>
+        ) : data.total.count > 0 ? (
+          V.allIn
+        ) : (
+          V.nothingDue
+        )}
+      </p>
+      {planKop > 0 ? (
+        <div className="mt-auto">
+          <PlanBar pct={pct} leftKop={waitingKop} />
+        </div>
+      ) : null}
     </Card>
   );
 }
@@ -175,26 +166,38 @@ export function DebtTile({
       <TileLabel link>{T.web.overdue}</TileLabel>
       <HeroAmount kop={BigInt(overdueKop)} size="stat" className="text-danger-ink" />
       {a && !a.empty ? (
-        // Возраст долга — короткие полосы: подпись группы, число договоров, доля долга.
-        <ul className="mt-auto flex flex-col gap-xs" aria-hidden="true">
-          {a.segments.map((s) => (
-            <li key={s.fromDays} className="flex flex-col gap-xxs">
-              <span className="flex justify-between gap-xs text-caption text-mute tabular">
-                <span className="truncate">{T.aging.bucket(s.fromDays, s.toDays)}</span>
-                <span>{s.contracts}</span>
-              </span>
-              <span className="h-staff-bar overflow-hidden rounded-full bg-surface-2">
+        // Возраст долга (CHARTS.md): одна полоса = весь долг, отрезок = рубли в группе,
+        // шкала от светлого к тёмному; легенда — группа и сумма.
+        <div className="mt-auto flex flex-col gap-xs" aria-hidden="true">
+          <span className="flex h-staff-bar gap-px overflow-hidden rounded-full">
+            {a.segments.map((s) => (
+              <span
+                key={s.fromDays}
+                className={cn("bar-fill h-full", AGING_MARK[s.level] ?? AGING_MARK.at(-1))}
+                style={{ flex: `${Math.max(s.fraction, 0.02)} 0 0` }}
+              />
+            ))}
+          </span>
+          <ul className="flex flex-col gap-xxs">
+            {a.segments.map((s) => (
+              <li
+                key={s.fromDays}
+                className="flex items-center gap-xs text-caption text-mute tabular"
+              >
                 <span
                   className={cn(
-                    "bar-fill block h-full rounded-full",
+                    "size-dot-legend shrink-0 rounded-full",
                     AGING_MARK[s.level] ?? AGING_MARK.at(-1),
                   )}
-                  style={{ width: `${Math.max(s.fraction * 100, 4)}%` }}
                 />
-              </span>
-            </li>
-          ))}
-        </ul>
+                <span className="min-w-0 flex-1 truncate">
+                  {T.aging.bucket(s.fromDays, s.toDays)}
+                </span>
+                <span className="text-ink">{formatRubCompact(BigInt(s.amountKop))}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : (
         <p className="text-small text-mute">{count}</p>
       )}
@@ -284,12 +287,10 @@ export function QueueTile({
   className?: string;
 }) {
   const id = useId();
-  const maxDays = Math.max(1, ...rows.map((r) => r.overdueDays));
   const items = rows.map((r) => (
     <QueueRow
       key={r.contractId}
       row={r}
-      maxDays={maxDays}
       canRemind={canRemind}
       onAccept={onAccept ? () => onAccept(r) : null}
     />
@@ -326,23 +327,17 @@ export function QueueTile({
   );
 }
 
-/** Самая долгая просрочка — 68 % дорожки (справа — место числу), самая короткая — не меньше 8 %. */
-const BAR_MAX = 68;
-const BAR_MIN = 8;
-
 /**
- * Строка очереди: имя и товар (или «напомнили»), полоса дней просрочки с числом,
+ * Строка очереди: имя и товар (или «напомнили»), метка срока «40 дн.»,
  * сколько просрочено и круглый звонок. Остальное (принять, напомнить) — «⋯» на ПК
  * и в карточке договора на телефоне.
  */
 function QueueRow({
   row,
-  maxDays,
   canRemind,
   onAccept,
 }: {
   row: TodayRow;
-  maxDays: number;
   canRemind: boolean;
   onAccept: (() => void) | null;
 }) {
@@ -370,7 +365,6 @@ function QueueRow({
       onSelect: remind.start,
     });
   }
-  const share = Math.max(Math.min(row.overdueDays / maxDays, 1) * BAR_MAX, BAR_MIN);
   const days = T.overdueDays(row.overdueDays);
   return (
     <li className="flex items-center gap-sm py-xs">
@@ -393,19 +387,11 @@ function QueueRow({
             )}
           </span>
         </span>
-        {/* Полоса: длина — дни от самого долгого в очереди (он — 68 % дорожки, справа
-            остаётся место числу); градиент `heat` → `danger` привязан к самой длинной
-            полосе, поэтому короткая — янтарная, длинная доходит до красного. */}
-        <span className="flex h-days-bar min-w-0 items-center gap-xs" aria-hidden="true">
-          <span
-            className="bar-fill h-full shrink-0 rounded-sm"
-            style={{
-              width: `${share}%`,
-              backgroundImage: "linear-gradient(90deg, var(--color-heat), var(--color-danger))",
-              backgroundSize: `${(BAR_MAX / share) * 100}% 100%`,
-            }}
-          />
-          <span className="text-small-strong text-mute tabular">{row.overdueDays}</span>
+        {/* Срок — текстом и цветом метки, не длиной (CHARTS.md «Кому звонить первым»). */}
+        <span className="min-w-0" aria-hidden="true">
+          <Tag tone={row.overdueDays > 30 ? "danger" : "warning"} className="tabular">
+            {B.daysShort(row.overdueDays)}
+          </Tag>
         </span>
         <span className="text-body-strong tabular whitespace-nowrap">
           <span className="sr-only">
@@ -449,7 +435,6 @@ export function ForecastTile({
   onRetry: () => void;
   className?: string;
 }) {
-  const gid = `fc-${useId().replace(/:/g, "")}`;
   const weeks = (data?.weeks ?? []).slice(0, COLLECTIONS.forecastGlanceWeeks);
   const total = weeks.reduce((s, w) => s + w.amountKop, 0);
   if (data === undefined) {
@@ -478,12 +463,6 @@ export function ForecastTile({
     );
   }
   const max = Math.max(1, ...weeks.map((w) => w.amountKop));
-  // Точки по неделям: x — равные шаги, y — доля от лучшей недели (сверху — больше).
-  const pts = weeks.map((w, i) => ({
-    x: weeks.length > 1 ? (i * 100) / (weeks.length - 1) : 50,
-    y: 4 + (1 - w.amountKop / max) * 36,
-  }));
-  const line = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x} ${p.y}`).join(" ");
   return (
     <Link
       to={FORECAST_PATH}
@@ -493,32 +472,28 @@ export function ForecastTile({
       <TileLabel link>{B.forecast}</TileLabel>
       <HeroAmount kop={BigInt(total)} size="stat" />
       {weeks.length > 0 ? (
-        <span className="mt-auto flex flex-col gap-xxs text-brand" aria-hidden="true">
-          <svg
-            viewBox="0 0 100 44"
-            preserveAspectRatio="none"
-            className="h-bars w-full"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="currentColor" stopOpacity="0.4" />
-                <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path d={`${line} L100 44 L0 44 Z`} fill={`url(#${gid})`} />
-            <path
-              d={line}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2.5}
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-          <span className="flex justify-between text-caption text-mute tabular">
+        // Столбцы по неделям (CHARTS.md): время слева направо, высота — сумма от нуля,
+        // ближайшая неделя — сплошная, остальные бледнее; подписи — дни под столбцами.
+        <span className="mt-auto flex flex-col gap-xxs" aria-hidden="true">
+          <span className="flex h-bars items-end gap-xs">
+            {weeks.map((w, i) => (
+              <span
+                key={w.from}
+                className={cn(
+                  "bar-grow block min-w-0 flex-1 origin-bottom rounded-t-sm",
+                  i === 0 ? "bg-brand" : "bg-brand-soft",
+                )}
+                style={{
+                  height: `${Math.max((w.amountKop / max) * 100, w.amountKop > 0 ? 4 : 1)}%`,
+                }}
+              />
+            ))}
+          </span>
+          <span className="flex gap-xs text-caption text-mute tabular">
             {weeks.map((w) => (
-              <span key={w.from}>{Number(w.from.slice(8, 10))}</span>
+              <span key={w.from} className="min-w-0 flex-1 text-center">
+                {Number(w.from.slice(8, 10))}
+              </span>
             ))}
           </span>
         </span>

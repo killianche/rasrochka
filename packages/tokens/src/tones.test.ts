@@ -8,7 +8,7 @@ import { size } from "./scales";
 import { TONES, toneColors } from "./tones";
 
 describe("тона: контраст в обеих темах", () => {
-  for (const theme of ["nebo", "tetrad"] as const) {
+  for (const theme of ["light", "dark"] as const) {
     const c = colors[theme];
     for (const tone of TONES) {
       const t = toneColors[tone];
@@ -32,7 +32,7 @@ describe("поле формы (09 §4.1)", () => {
     expect(field.height).toBeGreaterThanOrEqual(size.touch);
   });
   it("край поля читается ≥ 3:1 на заливке поля и на карточке в обеих темах", () => {
-    for (const theme of ["nebo", "tetrad"] as const) {
+    for (const theme of ["light", "dark"] as const) {
       const c = colors[theme];
       expect(contrast(c[fieldColors.edge], c[fieldColors.fill])).toBeGreaterThanOrEqual(3);
       expect(contrast(c[fieldColors.focus], c[fieldColors.fill])).toBeGreaterThanOrEqual(3);

@@ -27,14 +27,15 @@ describe("UiGallery", { timeout: 15_000 }, () => {
   it("переключатели галереи меняют тему и шрифт", () => {
     const r = renderWithTheme(<UiGallery app="client" />, { initialReduceMotion: true });
     const gallery = r.getByTestId("ui-gallery");
-    expect(getComputedStyle(gallery).backgroundColor).toBe(rgb(colors.nebo.canvas));
-    fireEvent.click(r.getByRole("radio", { name: "Тетрадь" }));
-    expect(getComputedStyle(gallery).backgroundColor).toBe(rgb(colors.tetrad.canvas));
+    expect(getComputedStyle(gallery).backgroundColor).toBe(rgb(colors.light.canvas));
+    fireEvent.click(r.getByRole("radio", { name: "Тёмная" }));
+    expect(getComputedStyle(gallery).backgroundColor).toBe(rgb(colors.dark.canvas));
     const large = r.getByRole("switch", { name: "Крупный шрифт" });
     fireEvent.click(large);
     expect(large.getAttribute("aria-checked")).toBe("true");
+    // Заголовок раздела — подпись label капителью 13 («Строгий»), ×2 = 26.
     expect(getComputedStyle(r.getByRole("heading", { name: "Мои рассрочки" })).fontSize).toBe(
-      "38px",
+      "26px",
     );
   });
 });

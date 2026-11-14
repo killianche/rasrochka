@@ -1,4 +1,4 @@
-// Шкалы «Revolut Премиум»: шрифт (09 §3), форма (09 §4), движение (09 §6).
+// Шкалы «Строгий» (14.11.2026; раньше «Revolut Премиум»): шрифт (09 §3), форма (09 §4), движение (09 §6).
 
 export type FontWeight = "400" | "500" | "600" | "700";
 
@@ -7,6 +7,8 @@ export interface TypeStyle {
   lineHeight: number;
   fontWeight: FontWeight;
   letterSpacing: number;
+  /** Подписи капителью («Строгий»): только у `label`. */
+  textTransform?: "uppercase";
 }
 
 export type TypeToken =
@@ -21,26 +23,34 @@ export type TypeToken =
   | "caption"
   | "label";
 
+// «Строгий» (14.11.2026): суммы и заголовки спокойнее «Премиума» — главная сумма 44,
+// заголовок вкладки 24 жирный; подписи плиток и разделов — капителью 13 с разрядкой 0,08 em.
 export const typography: Readonly<Record<TypeToken, TypeStyle>> = {
   /** Главная сумма экрана. */
-  display: { fontSize: 56, lineHeight: 56, fontWeight: "700", letterSpacing: -2.24 },
-  /** Итог в плитке: просрочено, касса, прогноз (редизайн 10.11.2026). */
-  stat: { fontSize: 28, lineHeight: 32, fontWeight: "600", letterSpacing: -0.7 },
+  display: { fontSize: 44, lineHeight: 48, fontWeight: "700", letterSpacing: -1.32 },
+  /** Итог в плитке: просрочено, касса, прогноз. */
+  stat: { fontSize: 24, lineHeight: 28, fontWeight: "600", letterSpacing: -0.48 },
   /** Заголовок корня вкладки: меньше суммы — экран начинается с денег. */
-  title: { fontSize: 28, lineHeight: 34, fontWeight: "600", letterSpacing: -0.7 },
-  /** Заголовок карточки и раздела. */
-  heading: { fontSize: 19, lineHeight: 24, fontWeight: "600", letterSpacing: -0.23 },
+  title: { fontSize: 24, lineHeight: 30, fontWeight: "700", letterSpacing: -0.48 },
+  /** Заголовок карточки. */
+  heading: { fontSize: 17, lineHeight: 22, fontWeight: "600", letterSpacing: -0.17 },
   /** Название и сумма в строке, кнопка. */
-  bodyStrong: { fontSize: 16, lineHeight: 24, fontWeight: "600", letterSpacing: 0.16 },
-  body: { fontSize: 16, lineHeight: 24, fontWeight: "400", letterSpacing: 0.24 },
+  bodyStrong: { fontSize: 16, lineHeight: 24, fontWeight: "600", letterSpacing: 0 },
+  body: { fontSize: 16, lineHeight: 24, fontWeight: "400", letterSpacing: 0 },
   /** Вторая строка, подписи, «ключ — значение». */
   small: { fontSize: 14, lineHeight: 20, fontWeight: "400", letterSpacing: 0 },
   /** Чипы, сегменты. */
   smallStrong: { fontSize: 14, lineHeight: 20, fontWeight: "600", letterSpacing: 0 },
   /** Подписи вкладок и быстрых действий, бейджи. Меньше 13 не бывает. */
   caption: { fontSize: 13, lineHeight: 18, fontWeight: "400", letterSpacing: 0 },
-  /** Подпись плитки над цифрой («Пришло сегодня», «Просрочено»), цвет mute. */
-  label: { fontSize: 14, lineHeight: 18, fontWeight: "500", letterSpacing: 0 },
+  /** Подпись плитки и раздела капителью («Пришло сегодня», «Мои рассрочки»), цвет mute. */
+  label: {
+    fontSize: 13,
+    lineHeight: 16,
+    fontWeight: "600",
+    letterSpacing: 1.04,
+    textTransform: "uppercase",
+  },
 };
 
 /** Знак ₽ рядом с главной суммой: доля кегля суммы и прозрачность. */
@@ -74,18 +84,25 @@ export const space = {
   xxxl: 48,
 } as const;
 
+// «Строгий» (14.11.2026): малые скругления — карточка 10, плашка 12, кнопка 8, чип 6.
 export const radius = {
-  /** Мелкие превью. */
-  sm: 8,
+  /** Мелкие превью, бейджи-метки. */
+  sm: 4,
   /** Поля, фото, плитки. */
-  md: 12,
-  /** Карточки, материальная карточка. */
-  lg: 20,
+  md: 8,
+  /** Карточки. */
+  lg: 10,
   /** Верхние углы шторки. */
-  xl: 28,
-  /** Материальная карточка с главной суммой (редизайн 10.11.2026). */
-  hero: 28,
-  /** Кнопки, чипы, бейджи, круглые действия. */
+  xl: 16,
+  /** Главная плашка с главной суммой. */
+  hero: 12,
+  /** Кнопки, сегменты, поле поиска. */
+  control: 8,
+  /** Чипы и фильтры. */
+  chip: 6,
+  /** Аватар с инициалами и значок раздела — скруглённый квадрат. */
+  avatar: 8,
+  /** Только круги: точки, кольца, круглые кнопки-иконки, ручка шторки. */
   full: 9999,
 } as const;
 

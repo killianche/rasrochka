@@ -1,5 +1,5 @@
-// Карточка (редизайн 10.11.2026, §2.3, §4): белая на сером холсте с мягкой
-// тенью, в тёмной — край 1 px. Вложенных карточек нет. CardHead — иконка-плитка
+// Карточка («Строгий», 14.11.2026, §2.3, §4): поверхность и волосок line без
+// тени. Вложенных карточек нет. CardHead — иконка-плитка
 // 36 на surface-2, заголовок, одна тихая строка и «›», если вся шапка — ссылка
 // (карточка узнаётся без чтения: «Касса за день», «Придёт по графику»).
 import { t } from "@rasrochka/texts";
@@ -46,7 +46,7 @@ export function CardHead({
           className={cn(
             "grid size-icon-button max-w-avatar-cap max-h-avatar-cap shrink-0 place-items-center",
             tone === "danger"
-              ? "rounded-full bg-danger-soft text-danger"
+              ? "rounded-md bg-danger-soft text-danger"
               : "rounded-md bg-surface-2 text-ink",
           )}
         >
@@ -85,7 +85,7 @@ export function CardHead({
   );
 }
 
-/** Заголовок раздела над карточкой: 28 сверху, 12 снизу; счётчик бейджем. */
+/** Заголовок раздела над карточкой капителью label («Строгий»); счётчик бейджем. */
 export function SectionTitle({
   id,
   children,
@@ -108,7 +108,7 @@ export function SectionTitle({
           className="live-dot size-dot-legend shrink-0 rounded-full bg-brand"
         />
       ) : null}
-      <h2 id={id} className="min-w-0 text-heading wrap-break-word">
+      <h2 id={id} className="min-w-0 text-label text-mute wrap-break-word">
         {children}
       </h2>
       {count}

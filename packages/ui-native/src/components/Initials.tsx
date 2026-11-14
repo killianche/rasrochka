@@ -55,7 +55,8 @@ export function Initials({ name, small = false, tone, letter, stop, ring, style 
         {
           width: box,
           height: box,
-          borderRadius: radius.full,
+          // «Строгий»: скруглённый квадрат; внутри кольца оплаты — круг под стать кольцу.
+          borderRadius: ring ? radius.full : radius.avatar,
           backgroundColor: background,
           alignItems: "center",
           justifyContent: "center",

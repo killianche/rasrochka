@@ -58,7 +58,7 @@ import { StoreWhatsappSheet } from "./store-whatsapp";
 // Телефон — шапка 56 на стекле chrome (знак, магазин, аватар с тем же меню),
 // нижняя панель на стекле tabbar: активный — таблетка brand-soft под иконкой.
 const asideClass =
-  "flex min-w-0 flex-col gap-xl px-lg pt-xl lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:py-xxl";
+  "flex min-w-0 flex-col gap-xl px-lg pt-xl lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:py-xxl lg:border-r lg:border-hairline";
 
 /** Название платформы — когда магазина нет (админ платформы). */
 function SidebarWordmark() {
@@ -89,8 +89,8 @@ function SignOutButton() {
 }
 
 const THEMES: ReadonlyArray<{ value: ThemePreference; label: string }> = [
-  { value: "nebo", label: t.states.theme.nebo },
-  { value: "tetrad", label: t.states.theme.tetrad },
+  { value: "light", label: t.states.theme.light },
+  { value: "dark", label: t.states.theme.dark },
 ];
 
 /** Меню пользователя: тема и выход (вместо переключателя на виду). */
@@ -218,8 +218,9 @@ function NavGroup({
               data-active={path !== "/admin" && isInSection(id, pathname)}
               className={cn(
                 itemClass,
-                "group aria-[current=page]:bg-surface aria-[current=page]:text-body-strong aria-[current=page]:shadow-raised",
-                "data-[active=true]:bg-surface data-[active=true]:text-body-strong data-[active=true]:shadow-raised",
+                // «Строгий»: выбранный пункт — плашка surface-2 без тени.
+                "group aria-[current=page]:bg-surface-2 aria-[current=page]:text-body-strong",
+                "data-[active=true]:bg-surface-2 data-[active=true]:text-body-strong",
               )}
             >
               <SectionGlyph
@@ -331,7 +332,7 @@ function QuickActions({ onNavigate }: { onNavigate: () => void }) {
           <Link
             to={to}
             onClick={onNavigate}
-            className="flex h-full flex-col items-center gap-sm rounded-lg bg-surface px-xxs py-md text-center text-small-strong text-ink shadow-raised outline-none focus-visible:ring-2 focus-visible:ring-brand transition-transform duration-(--duration-press) ease-premium active:scale-[0.97]"
+            className="flex h-full flex-col items-center gap-sm rounded-lg bg-surface px-xxs py-md text-center text-small-strong text-ink ring-1 ring-hairline ring-inset outline-none focus-visible:ring-2 focus-visible:ring-brand transition-transform duration-(--duration-press) ease-premium active:scale-[0.97]"
           >
             <span
               className={cn(
