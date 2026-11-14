@@ -387,6 +387,9 @@ function NewClientForm({
         <h2 className="text-heading">{t.clients.form.title}</h2>
         <p className="text-body text-mute">{t.clients.form.lead}</p>
       </div>
+      {/* Скан заполняет и ФИО, и паспорт — кнопка над всеми полями (D-136). */}
+      <PassportScanButton onScan={onScan} />
+      <ScanSummary count={scanned.size} />
       <TextField
         id="lastName"
         label={t.clients.form.lastName}
@@ -458,8 +461,6 @@ function NewClientForm({
           <span className="font-normal text-mute"> {t.common.optional}</span>
         </h3>
         <p className="text-small text-mute">{t.clients.passport.privacy}</p>
-        <PassportScanButton onScan={onScan} />
-        <ScanSummary count={scanned.size} />
         <div className="grid gap-md sm:grid-cols-2">
           <TextField
             id="series"
