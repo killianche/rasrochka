@@ -160,6 +160,21 @@ describe("город магазина", () => {
     });
   });
 
+  it("выбранный город, который выключили, остаётся в списке — его можно снять", async () => {
+    await t.adminPool.query("update cities set is_active = false where id = $1", [
+      city["Малгобек"],
+    ]);
+    try {
+      const f = await facets({ city: String(city["Малгобек"]) });
+      expect(f.cities.find((c) => c.id === city["Малгобек"])).toMatchObject({ count: 0 });
+      expect((await facets({})).cities.find((c) => c.id === city["Малгобек"])).toBeUndefined();
+    } finally {
+      await t.adminPool.query("update cities set is_active = true where id = $1", [
+        city["Малгобек"],
+      ]);
+    }
+  });
+
   it("кривой город — 400", async () => {
     expect((await get("/v1/buyer/catalog", { city: "abc" })).statusCode).toBe(400);
   });
@@ -217,6 +232,10 @@ describe("поиск", () => {
     expect(await titles({ q: "ноутбук" })).toEqual([]);
     expect(await titles({ q: "%%" })).toEqual([]);
     expect(await titles({ q: "___" })).toEqual([]);
+    // Одна клавиша «,» — не «б» на весь каталог; знаки без букв — как раньше, подстрокой.
+    expect(await titles({ q: "," })).toEqual([]);
+    expect(await titles({ q: "." })).toEqual([]);
+    expect(await titles({ q: "«" })).toEqual(["Диван угловой «Бостон»"]);
   });
 
   it("курсор: другой город или «без поручителей» — другая лента", async () => {

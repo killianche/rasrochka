@@ -1181,6 +1181,7 @@ export const zGetCatalogStorePath = z.object({
  */
 export const zGetCatalogStoreResponse = z.object({
     id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    shareUrl: z.nullable(z.string()),
     name: z.string(),
     description: z.nullable(z.string()),
     address: z.nullable(z.string()),
@@ -1200,6 +1201,7 @@ export const zGetCatalogProductPath = z.object({
  */
 export const zGetCatalogProductResponse = z.object({
     id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+    shareUrl: z.nullable(z.string()),
     title: z.string(),
     description: z.nullable(z.string()),
     priceKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),

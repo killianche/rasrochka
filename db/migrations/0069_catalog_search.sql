@@ -52,18 +52,23 @@ grant execute on function public.app_search_norm(text) to app_api, app_system;
 --> statement-breakpoint
 
 -- Запрос в латинской раскладке как кириллица: «[jkjlbkmybr» → «холодильник».
--- Только если в запросе нет кириллицы, но есть латиница или знаки с
--- кириллических клавиш ([ ] ; ' , . `: «;tkt;j» — «железо»); иначе null.
+-- Только если в запросе нет кириллицы, но есть латинская буква (знаки с
+-- кириллических клавиш [ ] ; ' , . ` тоже переводятся: «;tkt;j» — «железо»),
+-- и вышло не меньше 2 букв: одна «,» — не «б» на весь каталог; иначе null.
 create or replace function public.app_search_layout(p text) returns text
 language sql immutable parallel safe
 as $$
   select case
-    when pg_catalog.lower(p collate "pg_c_utf8") ~ '[a-z\[\];'',.`]'
+    when pg_catalog.lower(p collate "pg_c_utf8") ~ '[a-z]'
          and pg_catalog.lower(p collate "pg_c_utf8") !~ '[а-яё]'
-      then nullif(public.app_search_norm(pg_catalog.translate(
+         and pg_catalog.length(public.app_search_norm(pg_catalog.translate(
+               pg_catalog.lower(p collate "pg_c_utf8"),
+               'qwertyuiop[]asdfghjkl;''zxcvbnm,.`',
+               'йцукенгшщзхъфывапролджэячсмитьбюё'))) >= 2
+      then public.app_search_norm(pg_catalog.translate(
              pg_catalog.lower(p collate "pg_c_utf8"),
              'qwertyuiop[]asdfghjkl;''zxcvbnm,.`',
-             'йцукенгшщзхъфывапролджэячсмитьбюё')), '')
+             'йцукенгшщзхъфывапролджэячсмитьбюё'))
   end
 $$;
 --> statement-breakpoint
@@ -84,6 +89,10 @@ as $$
   select p_query is null
       or (public.app_search_norm(p_query) <> ''
           and public.app_search_norm(p_title) like '%' || public.app_search_norm(p_query) || '%')
+      -- В запросе одни знаки («+», ««»): ключ пуст — подстрокой, как до 0069.
+      or (public.app_search_norm(p_query) = ''
+          and pg_catalog.strpos(pg_catalog.lower(p_title collate "pg_c_utf8"),
+                                pg_catalog.lower(p_query collate "pg_c_utf8")) > 0)
       or p_search @@ pg_catalog.plainto_tsquery('russian', p_query)
       or (pg_catalog.length(public.app_search_norm(p_query)) >= 3
           and public.app_search_norm(p_query) operator(public.<%) public.app_search_norm(p_title))
@@ -225,6 +234,9 @@ create or replace function public.client_catalog(
   p_sort text, p_after_key numeric, p_after_id uuid, p_limit int) returns jsonb
 language plpgsql stable security definer
 set search_path = pg_catalog, pg_temp
+-- Запрос с фильтрами — каждый раз своим планом: в общем плане «p_query is
+-- null or …» не сворачивается, и индексы поиска не работают.
+set plan_cache_mode = force_custom_plan
 as $$
 declare
   v_items jsonb;
@@ -339,6 +351,9 @@ create or replace function public.client_catalog_facets(
   p_installment_only boolean, p_attrs jsonb, p_no_guarantor boolean, p_city int) returns jsonb
 language plpgsql stable security definer
 set search_path = pg_catalog, pg_temp
+-- Запрос с фильтрами — каждый раз своим планом: в общем плане «p_query is
+-- null or …» не сворачивается, и индексы поиска не работают.
+set plan_cache_mode = force_custom_plan
 as $$
 declare
   v_bins int;
@@ -399,7 +414,7 @@ begin
                                 p_zero_down, p_installment_only, p_attrs, p_no_guarantor, null) s
                              where s.city_id is not null
                              group by s.city_id) n on n.city_id = c.id
-                where c.is_active and (n.cnt is not null or c.id = p_city)),
+                where (c.is_active and n.cnt is not null) or c.id = p_city),
     -- Разделы — без фильтра раздела, значит и без характеристик (они — его).
     'categories', case when p_org is not null then '[]'::jsonb else (
       with recursive up(leaf, id) as (
@@ -446,3 +461,80 @@ $$;
 revoke all on function public.client_catalog_facets(text, int, uuid, bigint, bigint, boolean, boolean, boolean, jsonb, boolean, int) from public;
 --> statement-breakpoint
 grant execute on function public.client_catalog_facets(text, int, uuid, bigint, bigint, boolean, boolean, boolean, jsonb, boolean, int) to app_api;
+--> statement-breakpoint
+
+-- =============================================================================
+-- Ссылки /p/:товар и /s/:магазин (E3.10, D-126): страницу с превью отдаёт API
+-- без входа (контекст system). Видно то же, что в ленте покупателя
+-- (client_catalog_product / client_catalog_store, 0055), и только публичные
+-- поля: ни телефонов, ни служебного. Нет или скрыт — null (API отвечает 404
+-- одинаково).
+-- =============================================================================
+create or replace function public.public_share_product(p_id uuid) returns jsonb
+language plpgsql stable security definer
+set search_path = pg_catalog, pg_temp
+as $$
+declare
+  v jsonb;
+begin
+  select pg_catalog.jsonb_build_object(
+           'id', p.id, 'title', p.title, 'priceKop', p.price,
+           'installmentsAllowed', p.installment_enabled and coalesce(k.installments_allowed, true)
+                                    and not public.app_goods_forbidden(p.title),
+           -- Первое фото по порядку магазина — для превью в мессенджере.
+           'photoFileId', (select pp.file_id
+                             from public.product_photos pp
+                             join public.files f on f.id = pp.file_id and f.deleted_at is null
+                            where pp.product_id = p.id
+                            order by pp.sort, pp.file_id limit 1),
+           'tariffIds', (select coalesce(pg_catalog.jsonb_agg(tp.tariff_id), '[]'::jsonb)
+                           from public.tariff_products tp
+                           join public.tariffs t on t.id = tp.tariff_id and t.is_active
+                          where tp.product_id = p.id),
+           'store', pg_catalog.jsonb_build_object('id', o.id, 'name', o.name),
+           'tariffs', (select coalesce(pg_catalog.jsonb_agg(public.app_catalog_tariff(t) order by t.sort, t.id), '[]'::jsonb)
+                         from public.tariffs t
+                        where t.org_id = p.org_id and t.is_active and t.markup_mode <> 'fixed'))
+    into v
+    from public.products p
+    join public.orgs o on o.id = p.org_id and o.status = 'active'
+    left join public.categories k on k.id = p.category_id
+   where p.id = p_id
+     and p.status = 'active' and p.archived_at is null and p.listing <> 'rejected'
+     and p.stock_status <> 'out' and coalesce(k.is_active, true);
+  return v;
+end
+$$;
+--> statement-breakpoint
+revoke all on function public.public_share_product(uuid) from public;
+--> statement-breakpoint
+grant execute on function public.public_share_product(uuid) to app_api;
+--> statement-breakpoint
+
+create or replace function public.public_share_store(p_id uuid) returns jsonb
+language plpgsql stable security definer
+set search_path = pg_catalog, pg_temp
+as $$
+declare
+  v jsonb;
+begin
+  select pg_catalog.jsonb_build_object(
+           'id', o.id, 'name', o.name, 'description', o.description, 'address', o.address,
+           'productsCount', (select count(*) from public.app_catalog_shown(
+                               null, null, o.id, null, null, false, false, false)),
+           -- Превью магазина — фото его самого нового товара на витрине.
+           'photoFileId', (select pp.file_id
+                             from public.app_catalog_shown(null, null, o.id, null, null, false, false, false) s
+                             join public.product_photos pp on pp.product_id = s.id
+                             join public.files f on f.id = pp.file_id and f.deleted_at is null
+                            order by s.created_at desc, s.id, pp.sort, pp.file_id limit 1))
+    into v
+    from public.orgs o
+   where o.id = p_id and o.status = 'active' and o.kind = 'store';
+  return v;
+end
+$$;
+--> statement-breakpoint
+revoke all on function public.public_share_store(uuid) from public;
+--> statement-breakpoint
+grant execute on function public.public_share_store(uuid) to app_api;

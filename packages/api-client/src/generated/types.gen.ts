@@ -3246,6 +3246,7 @@ export type GetCatalogStoreResponses = {
      */
     200: {
         id: string;
+        shareUrl: string | null;
         name: string;
         description: string | null;
         address: string | null;
@@ -3319,6 +3320,7 @@ export type GetCatalogProductResponses = {
      */
     200: {
         id: string;
+        shareUrl: string | null;
         title: string;
         description: string | null;
         priceKop: number;

@@ -1627,6 +1627,22 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   кабинете, свойства ключа и совпадения fast-check на базе, план через индекс),
   `apps/client/test/catalog.test.tsx`, `apps/web/src/features/clients/whatsapp.test.tsx`.
 
+### Ссылки `/p/:товар`, `/s/:магазин` и «Поделиться» (14.11.2026, E3.10, D-126)
+
+- **База:** `public_share_product`, `public_share_store` (0069, security definer):
+  видно то же, что в ленте покупателя; только публичные поля.
+- **API:** `apps/api/src/routes/share.ts` — `GET /p/:код`, `GET /s/:код` вне `/v1`,
+  без входа (контекст system): HTML с OG-тегами, `noindex`, строгий CSP, 404 одной
+  страницей; код — `src/share/code.ts` (UUID ↔ 22 знака base64url). `shareUrl` в
+  `GET /v1/buyer/catalog/:id` и `/stores/:id` (от `CLIENT_APP_URL`; нет — null).
+- **Приложение:** `src/catalog/share.ts` (Share / navigator.share / копия),
+  `src/catalog/share-button.tsx`; кнопка на `app/product/[id].tsx` и
+  `app/store/[id].tsx`. Иконка `ACTION_ICON.share` = `share-2`.
+- **Caddy демо:** `@share path /p/* /s/*` на хосте приложения покупателя → API.
+- **Тесты:** `apps/api/test/share.test.ts` (код fast-check, OG-теги, экранирование,
+  без телефона, скрытый/архив/снятый/нет в наличии/магазин не работает → одна 404,
+  чужой код), `apps/client/test/catalog.test.tsx` («Поделиться» в витрине магазина).
+
 ## Подтверждение договора покупателем (E1.6г, D-081)
 
 - **Правила:** `CONTRACTS.confirm.app`, `CONTRACTS.appConfirmPollSec`,

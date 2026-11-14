@@ -50,6 +50,7 @@ import { sqlState } from "../db/sql-state";
 import type { SignedFileUrls } from "../files/signed-url";
 import { requireClient } from "../http/client";
 import { ApiError, errorResponseSchema } from "../http/errors";
+import { shareUrl } from "../share/code";
 import { type CatalogTariff, catalogPlans, fromMonthly } from "../tariffs/from-payment";
 import { BEARER } from "./auth";
 
@@ -246,7 +247,9 @@ const filterArgs = (f: Filters) =>
 export const catalogRoutes: FastifyPluginAsyncZod<{
   authenticate: onRequestHookHandler;
   urls: SignedFileUrls;
-}> = async (app, { authenticate, urls }) => {
+  /** Адрес приложения покупателя — короткие ссылки «Поделиться» (D-126). */
+  clientAppUrl: string | null;
+}> = async (app, { authenticate, urls, clientAppUrl }) => {
   app.addHook("onRequest", authenticate);
   app.addHook("onRequest", requireClient);
 
@@ -447,7 +450,11 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
         })
         .catch(rethrow);
       if (store === null) throw storeNotFound();
-      return { ...store, productsCount: Number(store.productsCount) };
+      return {
+        ...store,
+        productsCount: Number(store.productsCount),
+        shareUrl: shareUrl(clientAppUrl, "s", store.id),
+      };
     },
   );
 
@@ -498,6 +505,7 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
           thumbUrl: urls.url(f.thumbFileId),
         })),
         store: { ...p.store, productsCount: Number(p.store.productsCount) },
+        shareUrl: shareUrl(clientAppUrl, "p", p.id),
       };
     },
   );

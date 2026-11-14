@@ -212,6 +212,8 @@ export const favoriteSchema = z.object({ productId: z.uuid(), favorite: z.boolea
 
 export const catalogProductSchema = z.object({
   id: z.uuid(),
+  /** Короткая ссылка /p/:код с превью для мессенджеров (D-126); нет адреса приложения — null. */
+  shareUrl: z.string().nullable(),
   title: z.string(),
   description: z.string().nullable(),
   priceKop: z.int(),
@@ -260,6 +262,8 @@ export const catalogStoreParamsSchema = z.object({ id: z.uuid() });
 /** Витрина магазина: публичный профиль и число товаров. */
 export const catalogStoreSchema = z.object({
   id: z.uuid(),
+  /** Короткая ссылка /s/:код (D-126); нет адреса приложения — null. */
+  shareUrl: z.string().nullable(),
   name: z.string(),
   description: z.string().nullable(),
   address: z.string().nullable(),
