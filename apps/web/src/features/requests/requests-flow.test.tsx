@@ -79,6 +79,19 @@ describe("«Заявки» магазина", () => {
     expect(screen.queryByRole("button", { name: R.more })).toBeNull();
   });
 
+  it("заявка, которую перевели из «новых», пока листали, — одной строкой", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
+    vi.mocked(api.listOrgProductRequests)
+      .mockReturnValueOnce(sdkOk({ ...list(), items: [row()], nextCursor: "c2" }))
+      .mockReturnValueOnce(
+        sdkOk({ ...list(), items: [row({ status: "contacted" })], nextCursor: null }),
+      );
+    const { user } = renderApp("/requests");
+    await user.click(await screen.findByRole("button", { name: R.more }, { timeout: 5000 }));
+    await waitFor(() => expect(api.listOrgProductRequests).toHaveBeenCalledTimes(2));
+    expect(screen.getAllByText("Холодильник LG GA-B509")).toHaveLength(1);
+  });
+
   it("строки: товар, покупатель и телефон, срок и взнос, комментарий; звонок и WhatsApp; отменённая — пометка", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
     renderApp("/requests");

@@ -99,8 +99,17 @@ export function RequestsPage() {
   const poll = useLivePollMs();
   const list = useInfiniteQuery({ ...requestsQueryOptions(filter), refetchInterval: poll });
   const first = list.data?.pages[0];
+  // Пока листали, заявку могли перевести из «новых» — она придёт и на следующей
+  // странице (ранг вырос); строка одна — по id.
   const data = first
-    ? { unhandled: first.unhandled, items: list.data?.pages.flatMap((p) => p.items) ?? [] }
+    ? {
+        unhandled: first.unhandled,
+        items: [
+          ...new Map(
+            (list.data?.pages.flatMap((p) => p.items) ?? []).map((r) => [r.id, r] as const),
+          ).values(),
+        ],
+      }
     : undefined;
   return (
     <Page title={t.sections.requests.title}>
@@ -205,6 +214,7 @@ function RequestRow({ r, step }: { r: OrgRequest; step: number }) {
             <DeclineSheet
               title={title}
               pending={change.isPending}
+              failed={change.isError}
               onClose={() => setDeclining(false)}
               onConfirm={(reason) => change.mutate({ status: "declined", reason })}
             />
@@ -276,11 +286,14 @@ function RequestRow({ r, step }: { r: OrgRequest; step: number }) {
 function DeclineSheet({
   title,
   pending,
+  failed,
   onClose,
   onConfirm,
 }: {
   title: string;
   pending: boolean;
+  /** Отказ не сохранился — текст в листе, а не под ним в строке. */
+  failed: boolean;
   onClose: () => void;
   onConfirm: (reason: string | null) => void;
 }) {
@@ -303,6 +316,11 @@ function DeclineSheet({
             onChange={(e) => setReason(e.target.value)}
           />
         </Field>
+        {failed ? (
+          <p role="alert" className="text-small text-danger-ink">
+            {R.statusError}
+          </p>
+        ) : null}
         <Button type="submit" disabled={pending}>
           {R.declineConfirm}
         </Button>

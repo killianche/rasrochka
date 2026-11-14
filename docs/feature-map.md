@@ -1581,7 +1581,9 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   в один магазин за сутки), список магазина — новые сверху (курсор — ранг,
   время, id; `app_product_request_rank`), `clientPersonId` и `declineReason` в
   виде для магазина, триггер `product_requests_audit` → `audit_log`
-  (`request.create/status/cancel/archive/restore/delete/erase`). API —
+  (`request.create/status/cancel/archive/restore/delete/erase`; текста причины
+  отказа в журнале нет — только `hasReason`), удаление аккаунта стирает и
+  причину отказа, отменённая покупателем — магазину без номера. API —
   `PUT /v1/org/requests/:id/status`, `POST /v1/buyer/requests` с `productId` или
   `storeId`. Кабинет — `requests-page.tsx`: пилюля статуса, кнопка следующего
   шага, «⋯» с остальными переходами и «Оформить договор» (мастер

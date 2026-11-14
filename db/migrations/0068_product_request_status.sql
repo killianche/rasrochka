@@ -18,8 +18,10 @@
 --   * Список магазина: новые (не отменённые) сверху, дальше по дате; курсор —
 --     (ранг, время, id).
 --   * Аудит: триггер пишет в audit_log каждое изменение заявки — подача,
---     статус (из → в, причина), отмена, архив / возврат, удаление из архива,
---     стирание при удалении аккаунта. Кто — app_user() / app_org().
+--     статус (из → в, была ли причина — без текста), отмена, архив / возврат,
+--     удаление из архива, стирание при удалении аккаунта (причина отказа
+--     стирается вместе с номером). Кто — app_user() / app_org().
+--   * Отменённая покупателем — магазину без номера (D-109: не звонит).
 --
 -- Новые коды: RSQ13 — такой переход статуса нельзя; RSQ14 — заявок в этот
 -- магазин за сутки много.
@@ -45,13 +47,13 @@ comment on column public.product_requests.handled_at is
   'Отметка «обработана» до 0068 (перенесена в status = contacted); больше не пишется';
 --> statement-breakpoint
 -- Перенос отметки «обработана» в «связались» (только функциями — страж 0056).
-select pg_catalog.set_config('app.product_request_fn', 'on', false);
+select pg_catalog.set_config('app.product_request_fn', 'on', true);
 --> statement-breakpoint
 update public.product_requests
    set status = 'contacted', status_at = handled_at, status_by = handled_by
  where handled_at is not null;
 --> statement-breakpoint
-select pg_catalog.set_config('app.product_request_fn', '', false);
+select pg_catalog.set_config('app.product_request_fn', '', true);
 --> statement-breakpoint
 drop index public.product_requests_org_new;
 --> statement-breakpoint
@@ -81,12 +83,15 @@ revoke all on function public.app_product_request_json(public.product_requests) 
 --> statement-breakpoint
 -- Как видит магазин: имя и id человека — только своего клиента (D-111; id —
 -- для мастера договора), причина отказа. Истории и рейтинга нет (D-119).
+-- Отменённая покупателем — без номера: магазин ему больше не звонит (D-109).
 create or replace function public.app_product_request_org_json(r public.product_requests) returns jsonb
 language sql stable security definer
 set search_path = pg_catalog, pg_temp
 as $$
   select public.app_product_request_json(r)
       || pg_catalog.jsonb_build_object('declineReason', r.decline_reason)
+      || case when r.cancelled_at is not null then pg_catalog.jsonb_build_object('phone', null)
+              else '{}'::jsonb end
       || coalesce((select pg_catalog.jsonb_build_object(
                             'buyerName', pg_catalog.btrim(p.first_name || ' ' || p.last_name),
                             'clientPersonId', p.id)
@@ -413,7 +418,8 @@ begin
   perform pg_catalog.set_config('app.product_request_fn', 'on', true);
   update public.product_requests
      set status = p_status,
-         status_at = case when r.status = p_status then status_at else now() end,
+         status_at = case when p_status = 'new' then null
+                          when r.status = p_status then status_at else now() end,
          status_by = public.app_user(),
          decline_reason = v_reason
    where id = r.id
@@ -426,6 +432,28 @@ $$;
 revoke all on function public.org_product_request_status(uuid, text, text) from public;
 --> statement-breakpoint
 grant execute on function public.org_product_request_status(uuid, text, text) to app_api;
+--> statement-breakpoint
+
+-- ---------------------------------------------------------------- удаление аккаунта
+-- Как 0056, плюс причина отказа: свободный текст магазина о покупателе стирается
+-- вместе с номером и комментарием.
+create or replace function public.users_product_requests_erase() returns trigger
+language plpgsql security definer
+set search_path = pg_catalog, pg_temp
+as $$
+begin
+  perform pg_catalog.set_config('app.product_request_fn', 'on', true);
+  update public.product_requests
+     set phone = null, comment = null, decline_reason = null,
+         cancelled_at = coalesce(cancelled_at, now()),
+         cancel_reason = case when cancelled_at is null then 'account_deleted' else cancel_reason end
+   where user_id = new.id;
+  perform pg_catalog.set_config('app.product_request_fn', '', true);
+  return null;
+end
+$$;
+--> statement-breakpoint
+revoke all on function public.users_product_requests_erase() from public;
 --> statement-breakpoint
 
 -- ---------------------------------------------------------------- аудит
@@ -442,10 +470,13 @@ begin
     perform public.app_staff_audit('request.create', 'product_request', new.id, v_base);
     return null;
   end if;
-  if new.status is distinct from old.status or new.decline_reason is distinct from old.decline_reason then
+  -- Текст причины в журнал не пишем (журнал не стирается, причина — да): только «была ли».
+  -- Стирание причины при удалении аккаунта — не смена статуса (это request.erase).
+  if new.status is distinct from old.status
+     or (new.decline_reason is distinct from old.decline_reason and new.decline_reason is not null) then
     perform public.app_staff_audit('request.status', 'product_request', new.id,
       v_base || pg_catalog.jsonb_build_object('from', old.status, 'to', new.status,
-                                              'reason', new.decline_reason));
+                                              'hasReason', new.decline_reason is not null));
   end if;
   if old.cancelled_at is null and new.cancelled_at is not null then
     perform public.app_staff_audit(

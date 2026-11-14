@@ -313,8 +313,74 @@ describe("аудит", () => {
     expect(rows[0]).toMatchObject({ actor_user_id: b.userId, actor_org_id: null });
     expect(rows[0]?.meta).toMatchObject({ orgId: store.orgId });
     expect(rows[1]).toMatchObject({ actor_user_id: store.userId, actor_org_id: store.orgId });
-    expect(rows[1]?.meta).toMatchObject({ from: "new", to: "declined", reason: "Нет цвета" });
+    // Текст причины в журнал не идёт (журнал не стирается) — только «была ли».
+    expect(rows[1]?.meta).toMatchObject({ from: "new", to: "declined", hasReason: true });
+    expect(JSON.stringify(rows)).not.toContain("Нет цвета");
     expect(rows[2]?.meta).toMatchObject({ from: "declined", to: "contacted" });
     expect(rows[3]?.meta).toMatchObject({ reason: "changed_mind" });
+  });
+});
+
+describe("удаление аккаунта, архив и отмена", () => {
+  it("аккаунт удалён — причина отказа стёрта вместе с номером; в журнале request.erase, без лишнего статуса", async () => {
+    const b = await login(app, codes, "client");
+    const id = await request(b.accessToken, await product(store, "Табурет «Дуб»"));
+    await setStatus(store.orgToken, id, "declined", "Покупатель грубил");
+    const code = await flow.call(b.accessToken, "POST", "/v1/me/deletion/code");
+    expect(code.statusCode, code.body).toBe(200);
+    const del = await app.inject({
+      method: "DELETE",
+      url: "/v1/me",
+      headers: { ...bearer(b.accessToken), "idempotency-key": randomUUID() },
+      payload: { otpId: code.json().otpId, code: codes.codeFor(b.phone) },
+    });
+    expect(del.statusCode, del.body).toBe(200);
+    const row = (await incoming(store.orgToken)).items.find((r) => r.id === id);
+    expect(row).toMatchObject({
+      phone: null,
+      comment: null,
+      declineReason: null,
+      status: "declined",
+    });
+    const { rows } = await t.adminPool.query<{ action: string }>(
+      `select action from audit_log where entity = 'product_request' and entity_id = $1 order by id`,
+      [id],
+    );
+    expect(rows.map((r) => r.action)).toEqual([
+      "request.create",
+      "request.status",
+      "request.erase",
+    ]);
+  });
+
+  it("отменённая покупателем — магазину без номера; удаление из архива — request.delete", async () => {
+    const b = await login(app, codes, "client");
+    const id = await request(b.accessToken, await product(store, "Вешалка «Лофт»"));
+    const cancel = await app.inject({
+      method: "POST",
+      url: `/v1/buyer/requests/${id}/cancel`,
+      headers: bearer(b.accessToken),
+      payload: { reason: null },
+    });
+    expect(cancel.statusCode, cancel.body).toBe(200);
+    const row = (await incoming(store.orgToken)).items.find((r) => r.id === id);
+    expect(row).toMatchObject({ phone: null });
+    expect(row?.cancelledAt).not.toBeNull();
+    const del = await app.inject({
+      method: "DELETE",
+      url: `/v1/buyer/requests/${id}`,
+      headers: bearer(b.accessToken),
+    });
+    expect(del.statusCode, del.body).toBe(200);
+    const { rows } = await t.adminPool.query<{ action: string }>(
+      `select action from audit_log where entity = 'product_request' and entity_id = $1 order by id`,
+      [id],
+    );
+    expect(rows.map((r) => r.action)).toEqual([
+      "request.create",
+      "request.cancel",
+      "request.archive",
+      "request.delete",
+    ]);
   });
 });
