@@ -55,7 +55,7 @@ export function inkLayers(name: IllustrationName): readonly InkLayer[] {
 
 /** Цвета темы, нужные рисунку (подмножество ColorTokens из @rasrochka/tokens). */
 export interface InkThemeColors {
-  /** Графитовый контур («Небо» — цвет текста, «Тетрадь» — контур карточек). */
+  /** Графитовый контур рисунка (токен outline: графит в светлой, светло-серый в тёмной). */
   readonly outline: string;
   readonly brand: string;
   readonly surface: string;
