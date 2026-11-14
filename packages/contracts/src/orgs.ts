@@ -1,6 +1,6 @@
 // Магазин (docs/12-api.md §3.1): регистрация. Те же правила полей проверяет
 // функция register_org в базе — здесь они нужны, чтобы ошибка пришла у поля.
-import { DISPLAY_NAME, ORG_STATUSES } from "@rasrochka/rules";
+import { DISPLAY_NAME, ORG_STATUSES, STORE_LOGO } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { z } from "zod";
 
@@ -96,3 +96,20 @@ export const orgMembersResponseSchema = z.object({
     }),
   ),
 });
+
+/** Витрина своего магазина в кабинете (E3.1, D-128): логотип. */
+export const orgShowcaseSchema = z.object({
+  /** Подписанная ссылка на логотип; нет — у покупателя инициалы. */
+  logoUrl: z.string().nullable(),
+});
+
+/** Логотип: квадрат до STORE_LOGO.maxSide, браузер обрезает и уменьшает сам. */
+export const orgLogoBodySchema = z.object({
+  image: z
+    .string()
+    .max(Math.ceil((STORE_LOGO.maxBytes * 4) / 3) + 4)
+    .regex(/^[A-Za-z0-9+/]+={0,2}$/)
+    .meta({ description: "Картинка JPEG, PNG или WebP в base64, квадрат" }),
+});
+
+export type OrgShowcase = z.infer<typeof orgShowcaseSchema>;

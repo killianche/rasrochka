@@ -50,6 +50,7 @@ import { cn } from "@/lib/utils";
 import { useWideScreen } from "@/lib/wide-screen";
 import { useMe } from "./me-context";
 import { OrgSwitcher } from "./org-switcher";
+import { StoreShowcaseSheet } from "./store-showcase";
 import { StoreWhatsappSheet } from "./store-whatsapp";
 
 // Редизайн 10.11.2026 (§4): меню легче содержимого. ПК — знак и название
@@ -99,6 +100,9 @@ function UserMenu({ trigger }: { trigger: React.ReactNode }) {
   // WhatsApp магазина (D-101) — владельцу: одно поле в листе.
   const canContacts = useCan("org.contacts");
   const [whatsapp, setWhatsapp] = useState(false);
+  // Логотип магазина (D-128) — владельцу.
+  const canShowcase = useCan("org.showcase");
+  const [showcase, setShowcase] = useState(false);
   return (
     <>
       <DropdownMenu>
@@ -122,6 +126,12 @@ function UserMenu({ trigger }: { trigger: React.ReactNode }) {
               {t.org.whatsapp.menu}
             </DropdownMenuItem>
           ) : null}
+          {canShowcase ? (
+            <DropdownMenuItem onSelect={() => setShowcase(true)}>
+              <Icon name={ACTION_ICON.showcase} size="md" />
+              {t.org.showcase.menu}
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem onSelect={() => void signOut()}>
             <LogOut className="size-icon-md" aria-hidden="true" />
             {t.common.logout}
@@ -129,6 +139,7 @@ function UserMenu({ trigger }: { trigger: React.ReactNode }) {
         </DropdownMenuContent>
       </DropdownMenu>
       {whatsapp ? <StoreWhatsappSheet onClose={() => setWhatsapp(false)} /> : null}
+      {showcase ? <StoreShowcaseSheet onClose={() => setShowcase(false)} /> : null}
     </>
   );
 }

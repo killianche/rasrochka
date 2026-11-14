@@ -111,6 +111,12 @@ export const updateClientNote = vi.fn();
 export const setClientWhatsapp = vi.fn();
 export const setOrgWhatsapp = vi.fn();
 export const setOrgCity = vi.fn();
+export const getOrgShowcase = vi.fn();
+export const getOrgShowcaseQueryKey = () => [
+  { _id: "getOrgShowcase", baseUrl: "http://localhost" },
+];
+export const setOrgLogo = vi.fn();
+export const deleteOrgLogo = vi.fn();
 export const getOrgContacts = vi.fn();
 export const getOrgContactsQueryKey = () => [
   { _id: "getOrgContacts", baseUrl: "http://localhost" },

@@ -81,6 +81,7 @@ const actionPhrase = {
   "staff.manage": "управлять сотрудниками",
   "org.reviewNote": "видеть причину решения по магазину",
   "org.contacts": "менять WhatsApp магазина",
+  "org.showcase": "менять логотип магазина",
   "requests.view": "смотреть заявки покупателей",
   "requests.handle": "менять статус заявок",
   "admin.view": "смотреть админку",

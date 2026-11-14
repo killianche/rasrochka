@@ -19,7 +19,6 @@ import {
   ContactButtons,
   FavoriteButton,
   Icon,
-  Initials,
   icons,
   LinkButton,
   ListRow,
@@ -27,6 +26,7 @@ import {
   Screen,
   ScreenHeader,
   SectionTitle,
+  StoreLogo,
   useTheme,
 } from "@rasrochka/ui-native";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
@@ -151,7 +151,7 @@ function Product({ p }: { p: CatalogProduct }) {
           title={p.store.name}
           titleVariant="bodyStrong"
           subtitle={p.store.address ?? P.verified}
-          leading={<Initials name={p.store.name} small />}
+          leading={<StoreLogo name={p.store.name} source={photoSource(p.store.logoUrl)} />}
           leadingWidth={size.avatar}
           trailing={<Icon icon={icons.ChevronRight} tone="mute" />}
           accessibilityLabel={`${p.store.name}, ${P.allGoods}`}

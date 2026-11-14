@@ -123,6 +123,8 @@ export const ORG_ACTIONS = {
   "org.reviewNote": OWNER,
   /** WhatsApp магазина для покупателей (11.11.2026, D-101): кнопка рядом со звонком. */
   "org.contacts": OWNER,
+  /** Витрина магазина в приложении покупателей (E3.1, D-128): логотип. */
+  "org.showcase": OWNER,
   /** Заявки покупателей с витрины (D-105, D-107): список с телефонами. */
   "requests.view": EVERY,
   /** Статус заявки «связались / оформили / отказ» (D-124) — кто звонит покупателям. */
@@ -183,6 +185,7 @@ export const ORG_ACTION_NEEDS = {
   "staff.manage": "write",
   "org.reviewNote": "read",
   "org.contacts": "write",
+  "org.showcase": "write",
   "requests.view": "read",
   "requests.handle": "write",
 } as const satisfies Record<OrgAction, OrgCapability>;

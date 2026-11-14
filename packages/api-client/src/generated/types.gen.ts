@@ -2845,6 +2845,7 @@ export type ListCatalogResponses = {
             installmentsAllowed: boolean;
             storeId: string;
             storeName: string;
+            storeLogoUrl: string | null;
             installment: {
                 monthlyKop: number;
                 termMonths: number;
@@ -2924,6 +2925,7 @@ export type ListFavoritesResponses = {
             installmentsAllowed: boolean;
             storeId: string;
             storeName: string;
+            storeLogoUrl: string | null;
             installment: {
                 monthlyKop: number;
                 termMonths: number;
@@ -3248,6 +3250,7 @@ export type GetCatalogStoreResponses = {
         id: string;
         shareUrl: string | null;
         name: string;
+        logoUrl: string | null;
         description: string | null;
         address: string | null;
         phone: string | null;
@@ -3363,6 +3366,7 @@ export type GetCatalogProductResponses = {
             id: string;
             productsCount: number;
             name: string;
+            logoUrl: string | null;
             address: string | null;
             phone: string | null;
             whatsapp: string | null;
@@ -5170,6 +5174,200 @@ export type SetOrgCityResponses = {
 };
 
 export type SetOrgCityResponse = SetOrgCityResponses[keyof SetOrgCityResponses];
+
+export type GetOrgShowcaseData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/showcase';
+};
+
+export type GetOrgShowcaseErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type GetOrgShowcaseError = GetOrgShowcaseErrors[keyof GetOrgShowcaseErrors];
+
+export type GetOrgShowcaseResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        logoUrl: string | null;
+    };
+};
+
+export type GetOrgShowcaseResponse = GetOrgShowcaseResponses[keyof GetOrgShowcaseResponses];
+
+export type DeleteOrgLogoData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/org/showcase/logo';
+};
+
+export type DeleteOrgLogoErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type DeleteOrgLogoError = DeleteOrgLogoErrors[keyof DeleteOrgLogoErrors];
+
+export type DeleteOrgLogoResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        logoUrl: string | null;
+    };
+};
+
+export type DeleteOrgLogoResponse = DeleteOrgLogoResponses[keyof DeleteOrgLogoResponses];
+
+export type SetOrgLogoData = {
+    body: {
+        /**
+         * Картинка JPEG, PNG или WebP в base64, квадрат
+         */
+        image: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/org/showcase/logo';
+};
+
+export type SetOrgLogoErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type SetOrgLogoError = SetOrgLogoErrors[keyof SetOrgLogoErrors];
+
+export type SetOrgLogoResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        logoUrl: string | null;
+    };
+};
+
+export type SetOrgLogoResponse = SetOrgLogoResponses[keyof SetOrgLogoResponses];
 
 export type LookupPersonData = {
     body: {

@@ -16,6 +16,7 @@ import { AppText } from "../components/AppText";
 import { Icon } from "../components/Icon";
 import { Illustration } from "../components/Illustration";
 import { BadgeCheck, Heart } from "../components/icons";
+import { StoreLogo } from "../components/StoreLogo";
 import { PressableScale } from "../motion/PressableScale";
 import { useTheme } from "../theme/ThemeProvider";
 
@@ -33,6 +34,8 @@ export interface ProductCardProps {
   /** Под заказ — метка на фото. */
   onOrder?: boolean;
   store: string;
+  /** Логотип магазина (D-128) у имени вместо галочки; нет — галочка «проверен». */
+  storeLogo?: ImageSource | null;
   /** `{ uri }` малых фото по порядку; пусто — картинка вида товара. */
   photos?: readonly ImageSource[];
   onPress?: () => void;
@@ -326,6 +329,7 @@ export function ProductCard({
   cashOnly = false,
   onOrder = false,
   store,
+  storeLogo,
   photos = [],
   onPress,
   style,
@@ -374,7 +378,11 @@ export function ProductCard({
               {title}
             </AppText>
             <View style={{ flexDirection: "row", alignItems: "center", gap: space.xxs }}>
-              <Icon icon={BadgeCheck} tone="brand" size={size.iconSmall} />
+              {storeLogo ? (
+                <StoreLogo name={store} source={storeLogo} kind="mark" />
+              ) : (
+                <Icon icon={BadgeCheck} tone="brand" size={size.iconSmall} />
+              )}
               <AppText variant="caption" tone="mute" numberOfLines={1} style={{ flexShrink: 1 }}>
                 {store}
               </AppText>

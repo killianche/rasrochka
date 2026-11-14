@@ -1,0 +1,147 @@
+// Витрина своего магазина в кабинете (E3.1, D-128): логотип. Картинка — как
+// фото товаров (files, bucket catalog, подписанные ссылки); браузер обрезает
+// её до квадрата и уменьшает, сервер проверяет тип по байтам, вес и что это
+// квадрат в границах STORE_LOGO. Права — владелец (org.showcase), магазин —
+// только свой (RLS orgs_business_update + orgs_logo_guard в базе, 0070).
+
+import { orgLogoBodySchema, orgShowcaseSchema } from "@rasrochka/contracts";
+import { STORE_LOGO } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
+import { sql } from "drizzle-orm";
+import type { onRequestHookHandler } from "fastify";
+import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
+import { authOf } from "../auth/authenticate";
+import type { DbTx } from "../db/client";
+import { imageSize } from "../files/image-size";
+import { insertCatalogFiles } from "../files/product-photo";
+import { type SignedFileUrls, sniffImage } from "../files/signed-url";
+import type { FileStorage } from "../files/storage";
+import { ApiError, errorResponseSchema } from "../http/errors";
+import { staffOf } from "../http/staff";
+import { BEARER } from "./auth";
+
+const errors = {
+  400: errorResponseSchema,
+  401: errorResponseSchema,
+  403: errorResponseSchema,
+  404: errorResponseSchema,
+};
+
+/** Проверка картинки логотипа: тип по байтам, вес, квадрат и сторона в границах. */
+export function checkLogo(image: Buffer): string {
+  const mime = sniffImage(image);
+  const box = mime === null ? null : imageSize(image);
+  if (mime === null || box === null) {
+    throw new ApiError(400, "photo.not_image", t.api.photos.notImage);
+  }
+  if (image.length > STORE_LOGO.maxBytes) {
+    throw new ApiError(
+      400,
+      "logo.too_large",
+      t.api.logo.tooLarge(Math.floor(STORE_LOGO.maxBytes / 1024)),
+    );
+  }
+  if (Math.abs(box.width - box.height) > STORE_LOGO.squareTolerance) {
+    throw new ApiError(400, "logo.not_square", t.api.logo.notSquare);
+  }
+  const side = Math.min(box.width, box.height);
+  if (side < STORE_LOGO.minSide || Math.max(box.width, box.height) > STORE_LOGO.maxSide) {
+    throw new ApiError(400, "logo.side", t.api.logo.side(STORE_LOGO.minSide, STORE_LOGO.maxSide));
+  }
+  return mime;
+}
+
+export const showcaseRoutes: FastifyPluginAsyncZod<{
+  authenticate: onRequestHookHandler;
+  storage: FileStorage;
+  urls: SignedFileUrls;
+}> = async (app, { authenticate, storage, urls }) => {
+  app.addHook("onRequest", authenticate);
+
+  /** Витрина своего магазина (RLS orgs_member_read: только свой). */
+  async function showcase(tx: DbTx) {
+    const { rows } = await tx.execute<{ id: string; logo: string | null }>(
+      sql`select o.id, public.app_org_logo(o.id) as logo from public.orgs o where o.id = public.app_org()`,
+    );
+    const row = rows[0];
+    if (row === undefined) throw new ApiError(404, "org.not_found", t.api.org.notFound);
+    return { logoUrl: row.logo === null ? null : urls.url(row.logo) };
+  }
+
+  /** Старый логотип — удалённым (байты остаются, как у убранных фото товаров). */
+  async function dropOldLogo(tx: DbTx) {
+    await tx.execute(sql`
+      update public.files f set deleted_at = now()
+        from public.orgs o
+       where o.id = public.app_org() and f.id = o.logo_file_id and f.deleted_at is null`);
+  }
+
+  app.get(
+    "/org/showcase",
+    {
+      config: { action: "org.showcase" },
+      schema: {
+        operationId: "getOrgShowcase",
+        tags: ["orgs"],
+        summary: "Витрина своего магазина: логотип (владелец)",
+        security: BEARER,
+        response: { 200: orgShowcaseSchema, ...errors },
+      },
+    },
+    async (request) => request.withRls(showcase),
+  );
+
+  app.put(
+    "/org/showcase/logo",
+    {
+      config: { action: "org.showcase" },
+      bodyLimit: Math.ceil((STORE_LOGO.maxBytes * 4) / 3) + 64 * 1024,
+      schema: {
+        operationId: "setOrgLogo",
+        tags: ["orgs"],
+        summary: "Логотип магазина: квадрат JPEG, PNG или WebP; старый заменяется",
+        security: BEARER,
+        body: orgLogoBodySchema,
+        response: { 200: orgShowcaseSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const { orgId, userId } = staffOf(authOf(request));
+      const image = Buffer.from(request.body.image, "base64");
+      const mime = checkLogo(image);
+      return request.withRls(async (tx) => {
+        const [file] = await insertCatalogFiles(tx, orgId, userId, [{ bytes: image, mime }]);
+        if (file === undefined) throw new Error("логотип: файл не записан");
+        await dropOldLogo(tx);
+        await tx.execute(
+          sql`update public.orgs set logo_file_id = ${file.id}::uuid where id = public.app_org()`,
+        );
+        // Байты — последними: сбой записи откатывает и учёт.
+        await storage.put(file.key, file.bytes);
+        return showcase(tx);
+      });
+    },
+  );
+
+  app.delete(
+    "/org/showcase/logo",
+    {
+      config: { action: "org.showcase" },
+      schema: {
+        operationId: "deleteOrgLogo",
+        tags: ["orgs"],
+        summary: "Убрать логотип магазина — у покупателя снова инициалы",
+        security: BEARER,
+        response: { 200: orgShowcaseSchema, ...errors },
+      },
+    },
+    async (request) =>
+      request.withRls(async (tx) => {
+        await dropOldLogo(tx);
+        await tx.execute(
+          sql`update public.orgs set logo_file_id = null where id = public.app_org()`,
+        );
+        return showcase(tx);
+      }),
+  );
+};

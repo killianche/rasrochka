@@ -182,6 +182,8 @@ export const catalogItemSchema = z.object({
   installmentsAllowed: z.boolean(),
   storeId: z.uuid(),
   storeName: z.string(),
+  /** Логотип магазина (D-128), подписанная ссылка; нет — инициалы. */
+  storeLogoUrl: z.string().nullable(),
   /** null — рассрочки на товар нет (выключена, запрещена или цена вне условий). */
   installment: catalogInstallmentSchema.nullable(),
 });
@@ -249,6 +251,8 @@ export const catalogProductSchema = z.object({
     /** Сколько товаров магазина видно на витрине. */
     productsCount: z.int(),
     name: z.string(),
+    /** Логотип магазина (D-128); нет — инициалы. */
+    logoUrl: z.string().nullable(),
     address: z.string().nullable(),
     phone: z.string().nullable(),
     /** WhatsApp магазина (D-101), иначе null. */
@@ -265,6 +269,8 @@ export const catalogStoreSchema = z.object({
   /** Короткая ссылка /s/:код (D-126); нет адреса приложения — null. */
   shareUrl: z.string().nullable(),
   name: z.string(),
+  /** Логотип магазина (D-128); нет — инициалы. */
+  logoUrl: z.string().nullable(),
   description: z.string().nullable(),
   address: z.string().nullable(),
   phone: z.string().nullable(),

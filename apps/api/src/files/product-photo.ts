@@ -7,6 +7,43 @@ import type { DbTx } from "../db/client";
 import { files, productPhotos, products } from "../db/schema";
 import type { FileStorage } from "./storage";
 
+export interface StoredFile {
+  id: string;
+  key: string;
+  bytes: Buffer;
+}
+
+/**
+ * Учёт картинок каталога магазина (фото товаров, логотип, D-128): строки files
+ * в bucket catalog, ключ — наш uuid. Байты кладёт вызывающий — последними,
+ * чтобы сбой записи откатил учёт.
+ */
+export async function insertCatalogFiles(
+  tx: DbTx,
+  orgId: string,
+  userId: string,
+  items: { bytes: Buffer; mime: string }[],
+): Promise<StoredFile[]> {
+  const stored = items.map((f) => {
+    const id = randomUUID();
+    return { ...f, id, key: `catalog/${orgId}/${id}` };
+  });
+  await tx.insert(files).values(
+    stored.map((f) => ({
+      id: f.id,
+      bucket: "catalog",
+      key: f.key,
+      mime: f.mime,
+      sizeBytes: BigInt(f.bytes.length),
+      sha256: createHash("sha256").update(f.bytes).digest("hex"),
+      visibility: "private" as const,
+      ownerUserId: userId,
+      orgId,
+    })),
+  );
+  return stored;
+}
+
 export interface PhotoInput {
   orgId: string;
   userId: string;
@@ -31,23 +68,10 @@ export async function storeProductPhoto(
     .where(and(eq(products.id, input.productId), eq(products.orgId, input.orgId)))
     .for("update");
   if (product === undefined) return null;
-  const stored = [
-    { id: randomUUID(), bytes: input.image, mime: input.imageType },
-    { id: randomUUID(), bytes: input.thumb, mime: input.thumbType },
-  ].map((f) => ({ ...f, key: `catalog/${input.orgId}/${f.id}` }));
-  await tx.insert(files).values(
-    stored.map((f) => ({
-      id: f.id,
-      bucket: "catalog",
-      key: f.key,
-      mime: f.mime,
-      sizeBytes: BigInt(f.bytes.length),
-      sha256: createHash("sha256").update(f.bytes).digest("hex"),
-      visibility: "private" as const,
-      ownerUserId: input.userId,
-      orgId: input.orgId,
-    })),
-  );
+  const stored = await insertCatalogFiles(tx, input.orgId, input.userId, [
+    { bytes: input.image, mime: input.imageType },
+    { bytes: input.thumb, mime: input.thumbType },
+  ]);
   const [main, small] = stored as [(typeof stored)[number], (typeof stored)[number]];
   await tx.insert(productPhotos).values({
     productId: product.id,

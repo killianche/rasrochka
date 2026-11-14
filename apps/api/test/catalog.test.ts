@@ -178,6 +178,7 @@ describe("витрина: что видно покупателю", () => {
         "priceKop",
         "stockStatus",
         "storeId",
+        "storeLogoUrl",
         "storeName",
         "title",
       ].sort(),

@@ -72,6 +72,8 @@ export const ACTION_ICON = {
   copy: "copy",
   /** «Поделиться» ссылкой на товар или магазин (D-126). */
   share: "share-2",
+  /** Витрина магазина для покупателей: логотип (D-128). */
+  showcase: "store",
   logout: "log-out",
 } as const;
 

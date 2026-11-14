@@ -46,6 +46,7 @@ export function ItemCard({
       cashOnly={!item.installmentsAllowed}
       onOrder={item.stockStatus === "on_order"}
       store={item.storeName}
+      storeLogo={photoSource(item.storeLogoUrl)}
       photos={photos}
       favorite={{ on: fav.isOn(item.id), onToggle: () => fav.toggle(item.id) }}
       onPress={() =>

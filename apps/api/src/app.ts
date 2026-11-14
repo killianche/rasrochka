@@ -66,6 +66,7 @@ import { reminderRoutes } from "./routes/reminders";
 import { reportRoutes } from "./routes/reports";
 import { requestRoutes } from "./routes/requests";
 import { shareRoutes } from "./routes/share";
+import { showcaseRoutes } from "./routes/showcase";
 import { staffRoutes } from "./routes/staff";
 import { tariffRoutes } from "./routes/tariffs";
 
@@ -196,6 +197,7 @@ export function buildApp({
       await v1.register(requestRoutes, { authenticate: requireAuth, urls });
       await v1.register(staffRoutes, { authenticate: requireAuth });
       await v1.register(orgRoutes, { authenticate: requireAuth });
+      await v1.register(showcaseRoutes, { authenticate: requireAuth, storage: files, urls });
       await v1.register(personRoutes, { authenticate: requireAuth });
       await v1.register(clientRoutes, { authenticate: requireAuth, vault });
       await v1.register(clientImportRoutes, { authenticate: requireAuth, vault });

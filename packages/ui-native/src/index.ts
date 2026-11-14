@@ -90,6 +90,7 @@ export {
   statusAppearance,
 } from "./components/StatusPill";
 export { StopSign } from "./components/StopSign";
+export { StoreLogo, type StoreLogoProps } from "./components/StoreLogo";
 export { SuccessScreen, type SuccessScreenProps } from "./components/SuccessScreen";
 export { type SwipeAction, SwipeRow, type SwipeRowProps } from "./components/SwipeRow";
 export { TabBar, type TabBarItem } from "./components/TabBar";

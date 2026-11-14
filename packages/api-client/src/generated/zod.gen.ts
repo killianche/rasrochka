@@ -1062,6 +1062,7 @@ export const zListCatalogResponse = z.object({
         installmentsAllowed: z.boolean(),
         storeId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
         storeName: z.string(),
+        storeLogoUrl: z.nullable(z.string()),
         installment: z.nullable(z.object({
             monthlyKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
             termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
@@ -1085,6 +1086,7 @@ export const zListFavoritesResponse = z.object({
         installmentsAllowed: z.boolean(),
         storeId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
         storeName: z.string(),
+        storeLogoUrl: z.nullable(z.string()),
         installment: z.nullable(z.object({
             monthlyKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
             termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
@@ -1183,6 +1185,7 @@ export const zGetCatalogStoreResponse = z.object({
     id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
     shareUrl: z.nullable(z.string()),
     name: z.string(),
+    logoUrl: z.nullable(z.string()),
     description: z.nullable(z.string()),
     address: z.nullable(z.string()),
     phone: z.nullable(z.string()),
@@ -1244,6 +1247,7 @@ export const zGetCatalogProductResponse = z.object({
         id: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
         productsCount: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         name: z.string(),
+        logoUrl: z.nullable(z.string()),
         address: z.nullable(z.string()),
         phone: z.nullable(z.string()),
         whatsapp: z.nullable(z.string()),
@@ -1727,6 +1731,31 @@ export const zSetOrgCityResponse = z.object({
         id: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         name: z.string()
     }))
+});
+
+/**
+ * Default Response
+ */
+export const zGetOrgShowcaseResponse = z.object({
+    logoUrl: z.nullable(z.string())
+});
+
+/**
+ * Default Response
+ */
+export const zDeleteOrgLogoResponse = z.object({
+    logoUrl: z.nullable(z.string())
+});
+
+export const zSetOrgLogoBody = z.object({
+    image: z.string().check(z.maxLength(546138), z.regex(/^[A-Za-z0-9+\/]+={0,2}$/))
+});
+
+/**
+ * Default Response
+ */
+export const zSetOrgLogoResponse = z.object({
+    logoUrl: z.nullable(z.string())
 });
 
 export const zLookupPersonBody = z.object({

@@ -258,6 +258,12 @@ export const api = {
     storeNotFound: "Такого магазина на витрине нет",
     favoritesFull: "В избранном уже много товаров — уберите лишние",
   },
+  /** Логотип магазина (E3.1, D-128). */
+  logo: {
+    notSquare: "Логотип должен быть квадратным — обрежьте и загрузите снова",
+    side: (min: number, max: number) => `Сторона логотипа — от ${min} до ${max} точек`,
+    tooLarge: (maxKb: number) => `Логотип слишком большой — не больше ${maxKb} КБ`,
+  },
   photos: {
     notFound: "Такого фото нет",
     notImage: "Это не фото. Подойдут JPEG, PNG или WebP",

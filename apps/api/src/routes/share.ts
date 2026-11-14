@@ -32,7 +32,7 @@ interface DbShareProduct {
   installmentsAllowed: boolean;
   photoFileId: string | null;
   tariffIds: string[];
-  store: { id: string; name: string };
+  store: { id: string; name: string; logoFileId: string | null };
   tariffs: CatalogTariff[];
 }
 
@@ -43,6 +43,8 @@ interface DbShareStore {
   address: string | null;
   productsCount: number | string;
   photoFileId: string | null;
+  /** Логотип магазина (D-128) — главная картинка превью магазина. */
+  logoFileId: string | null;
 }
 
 const ESC: Record<string, string> = {
@@ -135,6 +137,7 @@ export const shareRoutes: FastifyPluginAsyncZod<{
 }> = async (app, { db, urls, base }) => {
   const site = base === null ? null : base.replace(/\/+$/, "");
   const abs = (path: string) => (site === null ? null : `${site}${path}`);
+  const imageOf = (fileId: string | null | undefined) => (fileId ? abs(urls.url(fileId)) : null);
 
   /** Чтение без пользователя: контекст system, данные отдают public_share_*. */
   const read = <T>(query: ReturnType<typeof sql>) =>
@@ -182,7 +185,8 @@ export const shareRoutes: FastifyPluginAsyncZod<{
         title: p.title,
         description: S.productDescription(price, monthlyText, p.store.name),
         url: abs(`/p/${shareCode(p.id)}`),
-        image: p.photoFileId === null ? null : abs(urls.url(p.photoFileId)),
+        // Нет фото товара — логотип магазина (D-128).
+        image: imageOf(p.photoFileId ?? p.store.logoFileId),
         lines: [
           monthlyText === null
             ? `${price} · ${S.cashOnly}`
@@ -210,7 +214,8 @@ export const shareRoutes: FastifyPluginAsyncZod<{
         title: s.name,
         description,
         url: abs(`/s/${shareCode(s.id)}`),
-        image: s.photoFileId === null ? null : abs(urls.url(s.photoFileId)),
+        // Логотип магазина (D-128), иначе фото самого нового товара.
+        image: imageOf(s.logoFileId ?? s.photoFileId),
         lines: [
           description,
           ...(s.address ? [s.address] : []),

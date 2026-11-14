@@ -52,6 +52,7 @@ import {
   type DemoLoginData,
   declineInvite,
   deleteClientDocument,
+  deleteOrgLogo,
   deleteProductPhoto,
   demoLogin,
   disableStaff,
@@ -72,6 +73,7 @@ import {
   type GetImportResponse,
   type GetMeResponse,
   type GetOrgContactsResponse,
+  type GetOrgShowcaseResponse,
   type GetProductResponse,
   type GetReportsResponse,
   type GetTariffResponse,
@@ -96,6 +98,8 @@ import {
   getOrgContacts,
   getOrgContactsQueryKey,
   getOrgProductRequestsSummary,
+  getOrgShowcase,
+  getOrgShowcaseQueryKey,
   getProduct,
   getProductQueryKey,
   getReports,
@@ -181,6 +185,7 @@ import {
   setContractDelinquency,
   setContractGuarantor,
   setOrgCity,
+  setOrgLogo,
   setOrgProductRequestStatus,
   setOrgWhatsapp,
   setStaffRole,
@@ -1184,6 +1189,26 @@ export function saveOrgWhatsapp(whatsapp: string | null) {
 /** Город магазина (D-125) — фильтр «Город» на витрине. */
 export function saveOrgCity(cityId: number | null) {
   return unwrap(setOrgCity({ body: { cityId }, throwOnError: false }));
+}
+
+// ------------------------------------------------------------------ витрина магазина (E3.1, D-128)
+
+export type OrgShowcase = GetOrgShowcaseResponse;
+
+export function orgShowcaseQueryOptions() {
+  return queryOptions({
+    queryKey: getOrgShowcaseQueryKey(),
+    queryFn: ({ signal }) => unwrap(getOrgShowcase({ signal, throwOnError: false })),
+  });
+}
+
+/** Логотип — base64 квадрата (resizeLogo). */
+export function uploadOrgLogo(image: string) {
+  return unwrap(setOrgLogo({ body: { image }, throwOnError: false }));
+}
+
+export function removeOrgLogo() {
+  return unwrap(deleteOrgLogo({ throwOnError: false }));
 }
 
 // ------------------------------------------------------------------ договоры (E1.4, D-075)

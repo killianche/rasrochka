@@ -19,6 +19,7 @@ import {
   Screen,
   ScreenHeader,
   SectionTitle,
+  StoreLogo,
 } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -26,6 +27,7 @@ import { Linking, View } from "react-native";
 import { type CatalogStore, catalogStoreQuery } from "@/api/queries";
 import { useCatalogBrowser } from "@/catalog/browser";
 import { ShareButton } from "@/catalog/share-button";
+import { photoSource } from "@/photo";
 
 const C = t.buyer.catalog;
 const S = C.store;
@@ -63,7 +65,7 @@ function StoreHead({ store }: { store: CatalogStore }) {
   return (
     <View style={{ gap: space.md, marginTop: space.sm }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
-        <IconTile icon={icons.Store} />
+        <StoreLogo name={store.name} source={photoSource(store.logoUrl)} kind="header" />
         <View style={{ flex: 1, gap: space.xxs }}>
           <AppText variant="title" role="heading">
             {store.name}

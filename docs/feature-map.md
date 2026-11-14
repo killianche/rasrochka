@@ -2289,3 +2289,30 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   карточки, кнопки и герой — `styles/app.css` (`--edge-width`, `--shadow-button`).
 - **Сайт:** только «Небо» (`color-scheme: light`).
 - **Тексты:** `t.states.theme.nebo/tetrad`.
+
+## Логотип магазина (фаза 3, E3.1, D-128, 14.11.2026)
+
+Владелец ставит квадратный логотип в кабинете; покупатель видит его на
+витрине магазина, в товаре, в плитке ленты и в превью ссылок. Нет — инициалы.
+
+- **Правила:** `STORE_LOGO` в `packages/rules/src/marketplace.ts` (сторона 512,
+  границы 96–1024, вес 400 КБ, допуск квадрата); право `org.showcase` (владелец)
+  в `permissions.ts`.
+- **База:** `db/migrations/0070_store_logo.sql` — `app_org_logo` (какой логотип
+  показать: файл не удалён), `orgs_logo_guard` (только свой файл каталога,
+  картинка); `logoFileId` / `storeLogoFileId` в `client_catalog`,
+  `client_catalog_product`, `client_catalog_store`, `client_favorites`,
+  `public_share_product`, `public_share_store`.
+- **API:** `apps/api/src/routes/showcase.ts` — `GET /v1/org/showcase`,
+  `PUT /v1/org/showcase/logo`, `DELETE /v1/org/showcase/logo`; проверка —
+  `checkLogo` (тип `sniffImage`, размер `files/image-size.ts`); файл —
+  `insertCatalogFiles` (`files/product-photo.ts`, общий с фото товаров).
+  Ссылки покупателю — `logoUrl` / `storeLogoUrl` (`routes/catalog.ts`), превью —
+  `routes/share.ts`. Тесты — `test/store-logo.test.ts`, `src/files/image-size.test.ts`.
+- **Кабинет:** `apps/web/src/features/shell/store-showcase.tsx` (лист из меню у
+  имени), обрезка — `resizeLogo` в `features/products/photos.ts`.
+- **Приложение:** `StoreLogo` (`packages/ui-native/src/components/StoreLogo.tsx`) —
+  шапка витрины `app/store/[id].tsx`, строка магазина в `app/product/[id].tsx`,
+  значок у имени в `ProductCard` (`src/catalog/grid.tsx`).
+- **Тексты:** `t.org.showcase`, `t.api.logo`.
+

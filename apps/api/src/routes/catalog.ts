@@ -133,6 +133,7 @@ interface DbItem {
   title: string;
   priceKop: number;
   storeName: string;
+  storeLogoFileId: string | null;
   stockStatus: "in_stock" | "on_order";
   installmentsAllowed: boolean;
   sortKey: string;
@@ -160,6 +161,7 @@ function toItems(
       installmentsAllowed: p.installmentsAllowed,
       storeId: p.orgId,
       storeName: p.storeName,
+      storeLogoUrl: p.storeLogoFileId ? urls.url(p.storeLogoFileId) : null,
       // Под «Без взноса» и «Без поручителей» — «от X» по тем же условиям, что фильтр.
       installment: p.installmentsAllowed
         ? fromMonthly(
@@ -186,7 +188,10 @@ interface DbProduct {
   attributes: unknown;
   photos: { fileId: string; thumbFileId: string }[];
   tariffIds: string[];
-  store: Omit<CatalogProduct["store"], "productsCount"> & { productsCount: number | string };
+  store: Omit<CatalogProduct["store"], "productsCount" | "logoUrl"> & {
+    productsCount: number | string;
+    logoFileId: string | null;
+  };
   tariffs: CatalogTariff[];
 }
 
@@ -203,6 +208,16 @@ interface DbFacets {
     valuesTotal: number | string;
     values: { value: string; count: number | string }[];
   }[];
+}
+
+/** Магазин товара: логотип — подписанной ссылкой, число — числом. */
+function storeOf(store: DbProduct["store"], urls: SignedFileUrls): CatalogProduct["store"] {
+  const { logoFileId, ...rest } = store;
+  return {
+    ...rest,
+    logoUrl: logoFileId ? urls.url(logoFileId) : null,
+    productsCount: Number(store.productsCount),
+  };
 }
 
 /** Характеристики из базы — только строки «название — значение» (форму пишет API). */
@@ -444,14 +459,21 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
       const store = await request
         .withRls(async (tx) => {
           const { rows } = await tx.execute<{
-            r: (Omit<CatalogStore, "productsCount"> & { productsCount: number | string }) | null;
+            r:
+              | (Omit<CatalogStore, "productsCount" | "logoUrl" | "shareUrl"> & {
+                  productsCount: number | string;
+                  logoFileId: string | null;
+                })
+              | null;
           }>(sql`select public.client_catalog_store(${request.params.id}::uuid) as r`);
           return rows[0]?.r ?? null;
         })
         .catch(rethrow);
       if (store === null) throw storeNotFound();
+      const { logoFileId, ...rest } = store;
       return {
-        ...store,
+        ...rest,
+        logoUrl: logoFileId ? urls.url(logoFileId) : null,
         productsCount: Number(store.productsCount),
         shareUrl: shareUrl(clientAppUrl, "s", store.id),
       };
@@ -504,7 +526,7 @@ export const catalogRoutes: FastifyPluginAsyncZod<{
           url: urls.url(f.fileId),
           thumbUrl: urls.url(f.thumbFileId),
         })),
-        store: { ...p.store, productsCount: Number(p.store.productsCount) },
+        store: storeOf(p.store, urls),
         shareUrl: shareUrl(clientAppUrl, "p", p.id),
       };
     },

@@ -1,7 +1,7 @@
 // Фото товара уменьшаются в браузере до отправки (план каталога, этап 2):
 // основное — до 1600 px по длинной стороне, малое для списка — до 320 px.
 // Так загрузка быстрая и на медленном интернете, а сервер не перекодирует.
-import { CLIENTS } from "@rasrochka/rules";
+import { CLIENTS, STORE_LOGO } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 
 export interface ResizedPhoto {
@@ -17,14 +17,25 @@ export class PhotoError extends Error {
 const MAX_SIDE = 1600;
 const THUMB_SIDE = 320;
 
-async function encode(bitmap: ImageBitmap, side: number, quality: number): Promise<string> {
-  const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
+async function encode(
+  bitmap: ImageBitmap,
+  side: number,
+  quality: number,
+  square = false,
+): Promise<string> {
+  // Квадрат (логотип, D-128) — середина по короткой стороне.
+  const crop = Math.min(bitmap.width, bitmap.height);
+  const sx = square ? Math.floor((bitmap.width - crop) / 2) : 0;
+  const sy = square ? Math.floor((bitmap.height - crop) / 2) : 0;
+  const sw = square ? crop : bitmap.width;
+  const sh = square ? crop : bitmap.height;
+  const scale = Math.min(1, side / Math.max(sw, sh));
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.width = Math.max(1, Math.round(sw * scale));
+  canvas.height = Math.max(1, Math.round(sh * scale));
   const context = canvas.getContext("2d");
   if (context === null) throw new PhotoError(t.photos.errors.browser);
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  context.drawImage(bitmap, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
   const blob = await new Promise<Blob | null>((resolve) =>
     // WebP меньше; браузер без WebP вернёт PNG — тогда JPEG.
     canvas.toBlob((b) => resolve(b), "image/webp", quality),
@@ -73,6 +84,22 @@ export async function resizePhoto(file: File): Promise<ResizedPhoto> {
       image: await encode(bitmap, MAX_SIDE, 0.85),
       thumb: await encode(bitmap, THUMB_SIDE, 0.8),
     };
+  } finally {
+    bitmap.close();
+  }
+}
+
+/**
+ * Логотип магазина (E3.1, D-128): середина картинки квадратом, до
+ * STORE_LOGO.side. Слишком маленький — ошибка здесь же, до отправки.
+ */
+export async function resizeLogo(file: File): Promise<string> {
+  const bitmap = await openBitmap(file);
+  try {
+    if (Math.min(bitmap.width, bitmap.height) < STORE_LOGO.minSide) {
+      throw new PhotoError(t.api.logo.side(STORE_LOGO.minSide, STORE_LOGO.maxSide));
+    }
+    return await encode(bitmap, STORE_LOGO.side, 0.9, true);
   } finally {
     bitmap.close();
   }
