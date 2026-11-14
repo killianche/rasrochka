@@ -10,6 +10,7 @@ const ME = {
   orgs: [],
   needsIdentityLink: true,
   platform: null,
+  features: { marketplace: true },
 };
 const UNAUTHORIZED = { error: { code: "auth.token_expired", message: "Токен устарел" } };
 
