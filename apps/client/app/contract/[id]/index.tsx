@@ -50,6 +50,7 @@ import { Linking, View } from "react-native";
 import { contractQuery, documentLink, type MyContract, payoffCertificate } from "@/api/queries";
 import { apiBaseUrl } from "@/api/session";
 import { businessToday, day, rub } from "@/format";
+import { PaymentReturn, PayOnline } from "@/pay/online-pay";
 import { GoodsPicture } from "@/ui/goods-picture";
 import { PaymentRow, ScheduleRows } from "@/ui/payment-row";
 import { downPaid, lastRegularPayment } from "@/ui/schedule";
@@ -58,7 +59,8 @@ const C = t.buyer.contract;
 const K = t.contracts.card;
 
 export default function ContractScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // ?pay=<id> — вернулись со страницы онлайн-оплаты (D-135).
+  const { id, pay } = useLocalSearchParams<{ id: string; pay?: string }>();
   const router = useRouter();
   const query = useQuery(contractQuery(id));
   return (
@@ -69,12 +71,12 @@ export default function ContractScreen() {
         onBack={() => router.back()}
         {...(query.data ? { meta: query.data.number } : {})}
       />
-      <QueryView query={query}>{(c) => <Contract c={c} />}</QueryView>
+      <QueryView query={query}>{(c) => <Contract c={c} payAttempt={pay ?? null} />}</QueryView>
     </Screen>
   );
 }
 
-function Contract({ c }: { c: MyContract }) {
+function Contract({ c, payAttempt }: { c: MyContract; payAttempt: string | null }) {
   const router = useRouter();
   const [opening, setOpening] = useState(false);
   const pdf = c.documents[0];
@@ -185,6 +187,12 @@ function Contract({ c }: { c: MyContract }) {
             : K.noPaymentsYet}
         </AppText>
       )}
+
+      {/* Онлайн-оплата (D-135): статус после возврата и «Оплатить», если магазин подключил. */}
+      {payAttempt && /^[0-9a-f-]{36}$/.test(payAttempt) ? (
+        <PaymentReturn attemptId={payAttempt} contractId={c.id} />
+      ) : null}
+      <PayOnline c={c} />
 
       {/* Что магазин сделал с договором — на виду: показывается, только если было. */}
       <History c={c} />

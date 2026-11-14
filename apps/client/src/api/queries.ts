@@ -32,6 +32,7 @@ import {
   getMyContractDocumentLink,
   getMyGuarantee,
   getMyLegal,
+  getMyOnlinePayment,
   getMyQr,
   getNotificationPrefs,
   isQuickRetryable,
@@ -58,6 +59,7 @@ import {
   revokeMyLookup,
   setMyProductRequestArchived,
   startAccountDeletion,
+  startOnlinePayment,
   unwrap,
   verifyIdentity,
 } from "@rasrochka/api-client";
@@ -82,6 +84,7 @@ export const keys = {
   guarantees: ["me", "guarantees"] as const,
   guarantee: (id: string) => ["me", "guarantees", id] as const,
   qr: (id: string) => ["me", "qr", id] as const,
+  onlinePayment: (id: string) => ["me", "online-payments", id] as const,
   notificationPrefs: ["me", "notification-prefs"] as const,
 };
 
@@ -447,4 +450,28 @@ export const myQrStatusQuery = (id: string) =>
       query.state.data === undefined || query.state.data.status === "active"
         ? CLIENT_QR.pollSec * 1000
         : false,
+  });
+
+// ------------------------------------------------------------------ Онлайн-оплата (фаза 4, п. 1, D-135)
+
+/**
+ * «Оплатить»: попытка оплаты своего договора; ответ — страница оплаты ЮKassa
+ * (или демо). Ключ — один на нажатие: повтор после обрыва связи — та же попытка.
+ */
+export const startPayment = (contractId: string, amountKop: number, key: string) =>
+  unwrap(
+    startOnlinePayment({
+      path: { id: contractId },
+      body: { amountKop },
+      headers: { "idempotency-key": key },
+      throwOnError: false,
+    }),
+  );
+
+/** Статус после возврата со страницы оплаты: сервер сам спросит провайдера. */
+export const onlinePaymentQuery = (id: string) =>
+  queryOptions({
+    queryKey: keys.onlinePayment(id),
+    queryFn: ({ signal }) =>
+      unwrap(getMyOnlinePayment({ path: { id }, signal, throwOnError: false })),
   });

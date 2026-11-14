@@ -1,7 +1,9 @@
 // Экраны приложения покупателя (E1.6б): данные — через сгенерированный клиент
 // (здесь подменён), состояния — загрузка, пусто, ошибка, нет сети; главное
-// действие ведёт куда надо; тексты — из каталога. Оплат в приложении нет
-// (D-097): ни «Как оплатить», ни «Мне сейчас трудно платить».
+// действие ведёт куда надо; тексты — из каталога. Реквизитов и «я оплатил» нет
+// (D-097), «трудно платить» — тоже; «Оплатить» онлайн — только если магазин
+// подключил ЮKassa (D-135).
+import { formatRub } from "@rasrochka/core";
 import { addDays, blockIds, businessToday, CLIENT_SCREENS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { ThemeProvider } from "@rasrochka/ui-native";
@@ -56,6 +58,9 @@ const sdk = vi.hoisted(() => ({
     }),
   ),
   getMyGuarantee: vi.fn(),
+  // Онлайн-оплата (D-135).
+  startOnlinePayment: vi.fn(),
+  getMyOnlinePayment: vi.fn(),
   confirmMyGuarantee: vi.fn(),
   declineMyGuarantee: vi.fn(),
   revokeMyLookup: vi.fn(),
@@ -211,6 +216,8 @@ const card = {
       documentSha256: "c".repeat(64),
     },
   },
+  // Онлайн-оплата (D-135): по умолчанию магазин не подключил — кнопки нет.
+  onlinePay: { available: false, minKop: 100 },
 };
 
 /** Договор ждёт подтверждения в приложении (E1.6г). */
@@ -450,6 +457,76 @@ describe("«Платежи» (11.11.2026): календарь по месяца�
     expect(text).toContain(t.buyer.feed.how(t.payments.method.cash, t.buyer.feed.source.merchant));
     expect(text).toContain(t.buyer.reversedBecause(t.payments.reverse.reasons.wrong_amount));
     expect(text).toContain("Внесено 7 100 ₽");
+  });
+});
+
+describe("договор: онлайн-оплата (D-135)", () => {
+  it("магазин не подключил — кнопки «Оплатить» нет", async () => {
+    params = { id: "c1" };
+    const { default: Contract } = await import("../app/contract/[id]/index");
+    sdk.getMyContract.mockReturnValue(ok(card));
+    renderScreen(<Contract />);
+    expect(await screen.findByText(t.buyer.home.remaining)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Оплатить/ })).toBeNull();
+  });
+
+  it("подключил — «Оплатить 7 100 ₽»: очередной платёж, ключ повтора, переход на страницу оплаты", async () => {
+    params = { id: "c1" };
+    const assign = vi.fn();
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...window.location, assign },
+    });
+    const { default: Contract } = await import("../app/contract/[id]/index");
+    sdk.getMyContract.mockReturnValue(ok({ ...card, onlinePay: { available: true, minKop: 100 } }));
+    sdk.startOnlinePayment.mockReturnValue(
+      ok({
+        id: "0190a000-0000-7000-8000-0000000000a1",
+        contractId: "c1",
+        amountKop: 710_000,
+        status: "pending",
+        confirmationUrl: "https://yoomoney.test/pay/1",
+        paymentId: null,
+        problem: null,
+        replay: false,
+      }),
+    );
+    renderScreen(<Contract />);
+    const open = await screen.findByRole("button", {
+      name: t.onlinePay.buyer.payAmount(formatRub(710_000n)),
+    });
+    fireEvent.click(open);
+    const buttons = await screen.findAllByRole("button", {
+      name: t.onlinePay.buyer.payAmount(formatRub(710_000n)),
+    });
+    fireEvent.click(buttons[buttons.length - 1] as HTMLElement);
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("https://yoomoney.test/pay/1"));
+    const call = sdk.startOnlinePayment.mock.calls[0]?.[0] as {
+      body: { amountKop: number };
+      headers: Record<string, string>;
+    };
+    expect(call.body).toEqual({ amountKop: 710_000 });
+    expect(call.headers["idempotency-key"]).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it("вернулся со страницы оплаты — «Оплачено»", async () => {
+    params = { id: "c1", pay: "0190a000-0000-7000-8000-0000000000a1" };
+    const { default: Contract } = await import("../app/contract/[id]/index");
+    sdk.getMyContract.mockReturnValue(ok(card));
+    sdk.getMyOnlinePayment.mockReturnValue(
+      ok({
+        id: "0190a000-0000-7000-8000-0000000000a1",
+        contractId: "c1",
+        amountKop: 710_000,
+        status: "succeeded",
+        confirmationUrl: null,
+        paymentId: "0190a000-0000-7000-8000-0000000000b1",
+        problem: null,
+      }),
+    );
+    renderScreen(<Contract />);
+    expect(await screen.findByText(t.onlinePay.buyer.paid)).toBeTruthy();
+    expect(document.body.textContent).toContain(t.onlinePay.buyer.paidText(formatRub(710_000n)));
   });
 });
 
