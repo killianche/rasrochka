@@ -262,6 +262,14 @@ describe("оплата покупателем и уведомление", () => 
     expect(after.total_price).toBe(before.total_price);
     expect(after.schedule_sum).toBe(before.schedule_sum);
 
+    // Покупатель видит онлайн-платёж в договоре и в «Платежах» (схема ответа — со способом «онлайн»).
+    const card = await call(c.buyer, "GET", `/v1/me/contracts/${c.id}`);
+    expect(card.statusCode, card.body).toBe(200);
+    expect(card.json().payments).toEqual(
+      expect.arrayContaining([expect.objectContaining({ method: "online", amountKop: next })]),
+    );
+    const mine = await call(c.buyer, "GET", "/v1/me/payments");
+    expect(mine.statusCode, mine.body).toBe(200);
     // Покупатель после возврата — «Оплачено».
     const status = await call(c.buyer, "GET", `/v1/me/online-payments/${a.id}`);
     expect(status.json()).toMatchObject({ status: "succeeded", paymentId: list[0].id });

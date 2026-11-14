@@ -14,6 +14,11 @@ const HIDDEN_CHARS = /[\p{Cc}\p{Cf}]/u;
 const visible = (value: string) => !HIDDEN_CHARS.test(value);
 
 export const paymentMethodSchema = z.enum(PAYMENT_METHODS);
+/**
+ * Способ уже принятого платежа (что показать): способы кассы и «онлайн» —
+ * оплата покупателя через ЮKassa магазина (D-135). Принять в кассе «онлайн» нельзя.
+ */
+export const paymentRecordMethodSchema = z.enum([...PAYMENT_METHODS, "online"]);
 export const reverseReasonSchema = z.enum(REVERSE_REASONS);
 export const paymentStatusSchema = z.enum(["pending", "confirmed", "rejected", "reversed"]);
 

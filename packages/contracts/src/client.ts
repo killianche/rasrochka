@@ -8,7 +8,7 @@ import { z } from "zod";
 import { scheduleVisualFields } from "./contracts";
 import { clientDelinquencySchema } from "./delinquency";
 import { contractOperationSchema } from "./operations";
-import { paymentMethodSchema } from "./payments";
+import { paymentRecordMethodSchema } from "./payments";
 
 const isoDate = z.iso.date();
 // Время — UTC с «Z»: сгенерированный клиент (Hey API) проверяет ответы этой
@@ -110,7 +110,7 @@ export const clientPaymentSchema = z.object({
   id: z.uuid(),
   amountKop: kop,
   paidOn: isoDate,
-  method: paymentMethodSchema,
+  method: paymentRecordMethodSchema,
   source: z.enum(["merchant", "client_report", "online", "import"]),
   status: z.enum(["confirmed", "reversed"]),
   kind: z.string(),

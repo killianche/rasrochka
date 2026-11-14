@@ -10252,7 +10252,8 @@
                               "cash",
                               "card_transfer",
                               "bank_transfer",
-                              "terminal"
+                              "terminal",
+                              "online"
                             ]
                           },
                           "source": {
@@ -11947,7 +11948,8 @@
                               "cash",
                               "card_transfer",
                               "bank_transfer",
-                              "terminal"
+                              "terminal",
+                              "online"
                             ]
                           },
                           "source": {

@@ -1090,7 +1090,8 @@ export const zGetMyContractResponse = z.object({
             'cash',
             'card_transfer',
             'bank_transfer',
-            'terminal'
+            'terminal',
+            'online'
         ]),
         source: z.enum([
             'merchant',
@@ -1262,7 +1263,8 @@ export const zListMyPaymentsResponse = z.object({
             'cash',
             'card_transfer',
             'bank_transfer',
-            'terminal'
+            'terminal',
+            'online'
         ]),
         source: z.enum([
             'merchant',

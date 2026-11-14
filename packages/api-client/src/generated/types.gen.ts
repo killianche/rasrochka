@@ -3191,7 +3191,7 @@ export type GetMyContractResponses = {
             id: string;
             amountKop: number;
             paidOn: string;
-            method: 'cash' | 'card_transfer' | 'bank_transfer' | 'terminal';
+            method: 'cash' | 'card_transfer' | 'bank_transfer' | 'terminal' | 'online';
             source: 'merchant' | 'client_report' | 'online' | 'import';
             status: 'confirmed' | 'reversed';
             kind: string;
@@ -3658,7 +3658,7 @@ export type ListMyPaymentsResponses = {
             id: string;
             amountKop: number;
             paidOn: string;
-            method: 'cash' | 'card_transfer' | 'bank_transfer' | 'terminal';
+            method: 'cash' | 'card_transfer' | 'bank_transfer' | 'terminal' | 'online';
             source: 'merchant' | 'client_report' | 'online' | 'import';
             status: 'confirmed' | 'reversed';
             kind: string;
