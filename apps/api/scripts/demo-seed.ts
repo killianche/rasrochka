@@ -1878,11 +1878,60 @@ async function seedBigStore(token: string, orgId: string, db: pg.Client) {
  * одна в архиве и одна отменённая — на демо видны вкладка «Заявки», свайп и
  * архив, а «Электроника» и «Мебель» — входящие заявки в кабинете.
  */
-const BUYER_REQUESTS: { store: string; title: string; after?: "archive" | "cancel" }[] = [
-  { store: DEMO_STORES.electronics, title: "Холодильник LG GA-B509, No Frost" },
-  { store: DEMO_STORES.furniture, title: "Диван угловой «Мадрид»" },
-  { store: DEMO_STORES.furniture, title: "Кресло «Честер»", after: "archive" },
-  { store: DEMO_STORES.big, title: "Samsung Galaxy A55 8/256 ГБ, тёмно-синий", after: "cancel" },
+/**
+ * Заявки покупателей (D-105, D-122, D-124): у «Электроники» и «Мебели Магас» —
+ * в разных статусах; одна — с витрины магазина (без товара). Котиев
+ * (/demo/buyer-two-stores) — клиент «Мебели Магас»: там его заявка с именем и
+ * «Оформить договор» откроет мастер с ним и товаром; у «Электроники» ему
+ * отказали (причину он не видит).
+ */
+const BUYER_REQUESTS: {
+  buyer: keyof typeof DEMO_BUYERS;
+  store: string;
+  /** null — заявка с витрины магазина. */
+  title: string | null;
+  comment?: string;
+  after?: "archive" | "cancel";
+  status?: { status: "contacted" | "converted" | "declined"; reason?: string };
+}[] = [
+  {
+    buyer: "gazikov",
+    store: DEMO_STORES.electronics,
+    title: "Холодильник LG GA-B509, No Frost",
+    status: { status: "contacted" },
+  },
+  {
+    buyer: "gazikov",
+    store: DEMO_STORES.electronics,
+    title: null,
+    comment: "Ищу кондиционер до 40 000 ₽",
+  },
+  {
+    buyer: "gazikov",
+    store: DEMO_STORES.furniture,
+    title: "Диван угловой «Мадрид»",
+    status: { status: "converted" },
+  },
+  { buyer: "gazikov", store: DEMO_STORES.furniture, title: "Кресло «Честер»", after: "archive" },
+  {
+    buyer: "gazikov",
+    store: DEMO_STORES.big,
+    title: "Samsung Galaxy A55 8/256 ГБ, тёмно-синий",
+    after: "cancel",
+  },
+  {
+    buyer: "kotiev",
+    store: DEMO_STORES.furniture,
+    title: "Шкаф-купе «Гранд», 180 см",
+    comment: "Удобно звонить после 18:00",
+  },
+  {
+    buyer: "kotiev",
+    store: DEMO_STORES.electronics,
+    title: "Стиральная машина LG F2J3, 6 кг",
+    status: { status: "declined", reason: "Нет в наличии до декабря" },
+  },
+  { buyer: "evloeva", store: DEMO_STORES.electronics, title: "Телевизор LG 55″ 4K Smart TV" },
 ];
 
 /**
@@ -2047,36 +2096,61 @@ async function seedRatings() {
   );
 }
 
-async function seedBuyerRequests() {
-  const token = await login(DEMO_BUYERS.gazikov, "client");
+async function seedBuyerRequests(storeTokens: Record<string, string>) {
+  const tokens = new Map<string, string>();
   for (const item of BUYER_REQUESTS) {
-    const found = await db.query<{ id: string }>(
-      `select p.id from products p join orgs o on o.id = p.org_id
-        where o.name = $1 and p.title = $2`,
-      [item.store, item.title],
-    );
-    const productId = found.rows[0]?.id;
-    if (!productId) throw new Error(`товар для заявки не найден: ${item.title}`);
-    const card = await call<{ plans: { termMonths: number }[] }>(
-      "GET",
-      `/buyer/catalog/${productId}`,
-      undefined,
-      token,
-    );
+    const buyer = DEMO_BUYERS[item.buyer];
+    const token = tokens.get(item.buyer) ?? (await login(buyer, "client"));
+    tokens.set(item.buyer, token);
+    let target:
+      | { productId: string; termMonths: number | null }
+      | { storeId: string; termMonths: null };
+    if (item.title === null) {
+      const org = await db.query<{ id: string }>("select id from orgs where name = $1", [
+        item.store,
+      ]);
+      const storeId = org.rows[0]?.id;
+      if (!storeId) throw new Error(`магазин для заявки не найден: ${item.store}`);
+      target = { storeId, termMonths: null };
+    } else {
+      const found = await db.query<{ id: string }>(
+        `select p.id from products p join orgs o on o.id = p.org_id
+          where o.name = $1 and p.title = $2`,
+        [item.store, item.title],
+      );
+      const productId = found.rows[0]?.id;
+      if (!productId) throw new Error(`товар для заявки не найден: ${item.title}`);
+      const card = await call<{ plans: { termMonths: number }[] }>(
+        "GET",
+        `/buyer/catalog/${productId}`,
+        undefined,
+        token,
+      );
+      target = { productId, termMonths: card.plans.at(-1)?.termMonths ?? null };
+    }
     const created = await call<{ id: string }>(
       "POST",
       "/buyer/requests",
       {
-        productId,
-        termMonths: card.plans.at(-1)?.termMonths ?? null,
+        ...target,
         downKind: "none",
         downKop: null,
-        phone: DEMO_BUYERS.gazikov.phone,
-        comment: null,
+        phone: buyer.phone,
+        comment: item.comment ?? null,
       },
       token,
       { "idempotency-key": crypto.randomUUID() },
     );
+    if (item.status) {
+      const storeToken = storeTokens[item.store];
+      if (!storeToken) throw new Error(`нет входа магазина для статуса: ${item.store}`);
+      await call(
+        "PUT",
+        `/org/requests/${created.id}/status`,
+        { status: item.status.status, reason: item.status.reason ?? null },
+        storeToken,
+      );
+    }
     if (item.after === "archive") {
       await call("PUT", `/buyer/requests/${created.id}/archived`, { archived: true }, token);
     } else if (item.after === "cancel") {
@@ -2088,22 +2162,30 @@ async function seedBuyerRequests() {
       );
     }
   }
-  // Заявки «прошлых дней»: лимит PRODUCT_REQUESTS.perBuyerDay считает последние сутки,
-  // а демо-покупатель общий — посетитель демо должен суметь подать свою заявку.
-  // direct-write: дата заявки защищена триггером (0056); демо — «прошло время», только база демо.
+  // Заявки «прошлых дней»: пределы PRODUCT_REQUESTS.perBuyerDay и perBuyerStoreDay
+  // считают последние сутки, а демо-покупатели общие — посетитель демо должен
+  // суметь подать свою заявку. direct-write: дата заявки защищена триггером
+  // (0056); демо — «прошло время», только база демо.
   await db.query("begin");
   await db.query("set local session_replication_role = replica");
   await db.query(
     `update product_requests r
         set created_at = now() - make_interval(days => 1 + x.n::int, hours => 2)
-       from (select id, row_number() over (order by created_at) as n
+       from (select id, row_number() over (partition by user_id order by created_at) as n
                from product_requests
-              where user_id = (select id from users where phone = $1)) x
+              where user_id in (select id from users where phone = any($1::text[]))) x
       where r.id = x.id`,
-    [DEMO_BUYERS.gazikov.phone],
+    [[...new Set(BUYER_REQUESTS.map((r) => DEMO_BUYERS[r.buyer].phone))]],
   );
   await db.query("commit");
-  console.log(`== заявки Газикова: ${BUYER_REQUESTS.length} (живые, в архиве, отменённая)`);
+  const { rows } = await db.query<{ store: string; status: string; n: number }>(
+    `select o.name as store, r.status, count(*)::int as n
+       from product_requests r join orgs o on o.id = r.org_id
+      group by o.name, r.status order by o.name, r.status`,
+  );
+  console.log(
+    `== заявки: ${BUYER_REQUESTS.length} — ${rows.map((r) => `${r.store} ${r.status} ${r.n}`).join(", ")}`,
+  );
 }
 
 // ---------------------------------------------------------------- запуск
@@ -2297,7 +2379,10 @@ try {
     electroStore.token,
   );
   console.log("== приглашение: Амина Гагиева — кассиром в «Электронику»");
-  await seedBuyerRequests();
+  await seedBuyerRequests({
+    [DEMO_STORES.electronics]: electroStore.token,
+    [DEMO_STORES.furniture]: furnitureStore.token,
+  });
   await seedRatings();
 } finally {
   await db.end();

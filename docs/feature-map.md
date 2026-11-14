@@ -1475,8 +1475,10 @@ D-105…D-112, избранное — D-113 (ниже).
 Карточка товара — «от X ₽/мес», «можно без взноса», сроки магазина чипами и
 «Точный платёж магазин назовёт…», без калькулятора и «Оформить»; внизу
 WhatsApp, «Позвонить», «Подать заявку». Заявка — сигнал магазину: удобный
-срок, взнос «Без взноса / Внесу часть», телефон, комментарий. Статусов
-покупателю нет; отметку «обработана» видит только магазин.
+срок, взнос «Без взноса / Внесу часть», телефон, комментарий. С 14.11.2026
+(D-124, 0068) — статус у магазина «новая → связались → оформили / отказ»
+вместо отметки «обработана», покупатель видит статус, заявка и с витрины
+магазина — подробно ниже, «Статус заявки и заявка с витрины».
 
 - **Правила:** `packages/rules/src/requests.ts` — `PRODUCT_REQUESTS`
   (`perBuyerDay` за скользящие сутки, `commentMax`, `autoArchiveDays` — архив
@@ -1506,7 +1508,7 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   (Idempotency-Key; сроки магазина `catalogPlans` уходят в базу, номер —
   `normalizePhone`; ошибки срока и взноса — у поля), `GET /v1/buyer/requests`,
   `GET /v1/org/requests?filter=new|all&cursor=&limit=` (`nextCursor`),
-  `GET /v1/org/requests/summary`, `PUT /v1/org/requests/:id/handled`.
+  `GET /v1/org/requests/summary`, `PUT /v1/org/requests/:id/status` (0068; был `/handled`).
   Схемы — `packages/contracts/src/requests.ts`; тексты ошибок — `t.requests.api`.
 - **Приложение покупателя:** `apps/client/app/product/[id].tsx` (карточка),
   `apps/client/app/apply/[id].tsx` (заявка и «Заявка отправлена»),
@@ -1519,7 +1521,7 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   свайпа скрыты от диктора и Tab — у него те же действия в «⋯»; в вебе клик
   сразу после протяжки мышью не открывает товар; ширина кнопки —
   `size.swipeAction`, доезд — `motion.swipe`; в тестах — `drag()` из
-  `@rasrochka/ui-native/testing/swipe`; демо — 4 заявки Газикова в сиде
+  `@rasrochka/ui-native/testing/swipe`; демо — заявки Газикова, Котиева и Евлоевой в сиде
   (`seedBuyerRequests`, даты — прошлые дни: не занимают дневной лимит заявок),
   тап по открытой карточке закрывает её, помощники —
   `apps/client/src/requests.ts`, запросы — `src/api/queries.ts`
@@ -1564,8 +1566,34 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   `apps/web/src/features/requests/requests-page.tsx`, счётчик у пункта меню —
   `section-badge.tsx`, «Показать ещё» — следующая страница; данные —
   `apps/web/src/api/adapter.ts`
-  (`requestsQueryOptions`, `requestsSummaryQueryOptions`, `setRequestHandled`);
+  (`requestsQueryOptions`, `requestsSummaryQueryOptions`, `setRequestStatus`);
   живой поток перечитывает ключ `["requests"]` (`live-events.tsx`).
+- **Статус заявки и заявка с витрины (14.11.2026, D-124, E3.7–E3.8):**
+  правила — `REQUEST_STATUSES`, `REQUEST_STATUS_NEXT`, `requestStatusAllowed`,
+  `PRODUCT_REQUESTS.perBuyerStoreDay` и `declineReasonMax`
+  (`packages/rules/src/requests.ts`); пилюля — `STATUS_LOOK.request`
+  (`status-look.ts`), подписи магазина — `t.status.request`, покупателя —
+  `t.requests.mine.status`. База — `db/migrations/0068_product_request_status.sql`:
+  `status`, `status_at`, `status_by`, `decline_reason` (старый `handled_at` →
+  «связались»), `org_product_request_status` (RSQ13 — переход нельзя),
+  заявка с витрины `client_store_request_create` (товара нет, срок «обсудим»,
+  одна живая на магазин), общий предел `app_product_request_limits` (RSQ14 —
+  в один магазин за сутки), список магазина — новые сверху (курсор — ранг,
+  время, id; `app_product_request_rank`), `clientPersonId` и `declineReason` в
+  виде для магазина, триггер `product_requests_audit` → `audit_log`
+  (`request.create/status/cancel/archive/restore/delete/erase`). API —
+  `PUT /v1/org/requests/:id/status`, `POST /v1/buyer/requests` с `productId` или
+  `storeId`. Кабинет — `requests-page.tsx`: пилюля статуса, кнопка следующего
+  шага, «⋯» с остальными переходами и «Оформить договор» (мастер
+  `/contracts/new` с товаром и клиентом, если он клиент магазина), лист отказа с
+  причиной; плашка о новой заявке — `new-request-notice.tsx` (в `app-layout.tsx`).
+  Приложение — «Подать заявку» на витрине (`app/store/[id].tsx` →
+  `app/apply-store/[id].tsx`), общая форма — `src/apply-form.tsx`, статус в
+  карточке заявки — `src/installments/requests.tsx`. Демо — `seedBuyerRequests`:
+  8 заявок, у «Электроники» и «Мебели Магас» в разных статусах, одна с витрины,
+  у Котиева — новая в «Мебели Магас» и отказ в «Электронике». Тесты —
+  `apps/api/test/requests-status.test.ts`, `requests-flow.test.tsx`,
+  `apps/client/test/requests.test.tsx`, `catalog.test.tsx`.
 - **Тесты:** `apps/api/test/requests.test.ts` (ключ повтора, одна живая на
   товар, предел за сутки, сроки магазина, свои/чужие у покупателя и магазина,
   права ролей, имя только клиента, удаление аккаунта через
