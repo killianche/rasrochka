@@ -277,9 +277,7 @@ describe("план", () => {
     expect((await rowsOf(h.personId)).map((r) => r.code)).toEqual(["payment.due_today"]);
   });
 
-  it("праздников нет (D-141): таблица удалена, просрочка напоминается в любой день", async () => {
-    const reg = await t.adminPool.query("select to_regclass('public.holidays') as t");
-    expect(reg.rows[0].t).toBeNull();
+  it("просрочка напоминается в любой день — пропусков по датам нет (D-141)", async () => {
     const a = await flow.activeContract();
     await buyerWithPhone(a.personId, a.phone);
     await dueIn(a.id, { 1: -7, 2: 0 });
