@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Беслан Цечоев · Т-000017</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .bar-top { display: flex; align-items: center; gap: 14px; padding: 4px 14px 12px; }
+  .bar-top h1 { flex: 1; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .bar-top h1 small { font-size: 14px; font-weight: 500; color: var(--fg-2); margin-left: 6px; letter-spacing: 0; }
+  .prof { display: flex; align-items: center; gap: 18px; padding: 4px 16px 0; }
+  .prof .ring { position: relative; width: 92px; height: 92px; flex: none; border-radius: 50%; padding: 3px; background: var(--ring-late); }
+  .prof .ava { width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--bg); display: grid; place-items: center; font-size: 28px; font-weight: 800; }
+  .prof .tagpill { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); padding: 2px 8px; border-radius: 7px; background: var(--red-600); color: #fff; font-size: 12px; font-weight: 700; border: 2px solid var(--bg); white-space: nowrap; }
+  .stats { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+  .stats b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .stats span { font-size: 12.5px; color: var(--fg-2); line-height: 1.2; display: block; }
+  .bio { padding: 14px 16px 0; font-size: 14.5px; line-height: 1.45; }
+  .bio .name { font-weight: 700; font-size: 15.5px; }
+  .bio .mark { display: inline-flex; align-items: center; gap: 5px; color: var(--negative); font-weight: 600; }
+  .bio .quote { color: var(--fg); }
+  .bio .by { color: var(--fg-2); font-size: 13px; }
+  .btns { display: grid; grid-template-columns: 1.35fr 1fr 40px; gap: 6px; padding: 14px 16px 4px; }
+  .btns .btn { padding: 0 10px; }
+  .btns .sq { width: 40px; padding: 0; }
+  .hl { display: flex; gap: 16px; padding: 16px 16px 14px; }
+  .hl a { width: 64px; text-align: center; font-size: 12.5px; line-height: 1.25; }
+  .hl .c { width: 64px; height: 64px; border-radius: 50%; padding: 3px; margin-bottom: 6px; box-shadow: inset 0 0 0 1.5px var(--ink-300); }
+  .hl .c div { width: 100%; height: 100%; border-radius: 50%; background: var(--surface); display: grid; place-items: center; }
+  .hl .paid .c div { color: var(--accent); }
+  .hl .late .c { background: var(--ring-late); box-shadow: none; }
+  .hl .late .c div { border: 2.5px solid var(--bg); background: var(--red-50); color: var(--negative); }
+  .hl .next .c { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .hl .next .c div { font-weight: 800; font-size: 15px; color: var(--accent); background: var(--teal-50); }
+  .hl small { display: block; color: var(--fg-2); font-size: 12px; }
+  .hl .late small { color: var(--negative); font-weight: 600; }
+  .ptabs { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+  .ptabs a { height: 46px; display: grid; place-items: center; color: var(--ink-300); }
+  .ptabs a.on { color: var(--fg); box-shadow: inset 0 -1.5px 0 var(--fg); }
+  .pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .pgrid div { aspect-ratio: 1; padding: 11px; display: flex; flex-direction: column; background: var(--surface); position: relative; }
+  .pgrid .k { font-size: 12.5px; color: var(--fg-2); }
+  .pgrid b { margin-top: auto; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .pgrid .st { font-size: 12px; color: var(--fg-2); margin-top: 2px; }
+  .pgrid .ok { background: #e6f5ef; } .pgrid .ok .st { color: var(--accent); }
+  .pgrid .bad { background: #ffe9e6; } .pgrid .bad b, .pgrid .bad .st { color: var(--negative); }
+  .pgrid .up { background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink-100); }
+  .pgrid svg { position: absolute; top: 10px; right: 10px; }
+  .pgrid .ok svg { color: var(--accent); } .pgrid .bad svg { color: var(--negative); }
+  .feed { padding: 6px 0 16px; }
+  .cm { display: flex; gap: 10px; padding: 10px 16px; font-size: 14px; line-height: 1.4; }
+  .cm .ava { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 11.5px; font-weight: 700; }
+  .cm p { flex: 1; }
+  .cm .t { display: block; color: var(--fg-2); font-size: 12.5px; }
+  .cm .sum { font-weight: 700; white-space: nowrap; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.2 12 3.5l8.5 6.7V20a.5.5 0 0 1-.5.5h-5.2v-6.2H9.2v6.2H4a.5.5 0 0 1-.5-.5Z"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3.5 13.5 6 4.5h12l2.5 9V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19Z"/><path d="M3.5 13.5h5l1 2.5h5l1-2.5h5"/></symbol>
+<symbol id="i-plus-sq" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 20c.6-3.6 3.1-5.6 6.2-5.6s5.6 2 6.2 5.6"/><path d="M15.5 5.2a3.4 3.4 0 0 1 0 6.6M17.8 14.6c2 .7 3.2 2.5 3.5 5.4"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 3.6a8.4 8.4 0 0 0-7.3 12.6L3.6 20.4l4.3-1.1A8.4 8.4 0 1 0 12 3.6Z"/><path d="M9.2 9.3c.3 2.6 2.3 4.7 5 5.3l1-1.2-1.6-1-.8.7a3.6 3.6 0 0 1-1.7-1.7l.7-.8-1-1.6Z" stroke-width="1.4"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5.2 3.8h3.2l1.6 4.3-2.1 1.4a10.6 10.6 0 0 0 5.6 5.6l1.4-2.1 4.3 1.6v3.2a1.8 1.8 0 0 1-1.9 1.8A15.4 15.4 0 0 1 3.4 5.7a1.8 1.8 0 0 1 1.8-1.9Z"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7.5V6a1.5 1.5 0 0 0-1.5-1.5h-12A2 2 0 0 0 3.5 6.5v11a2 2 0 0 0 2 2h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 18.5 7.5H5.5"/><path d="M20.5 11h-4a2 2 0 0 0 0 4h4Z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M20.5 3.5 10.2 13.8M20.5 3.5 14 20.5l-3.8-6.7-6.7-3.8Z"/></symbol>
+<symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.5-6 4.5Z"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.3" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 21 19.5H3Z"/><path d="M12 10v4.2"/><circle cx="12" cy="16.9" r=".9" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12"/><circle cx="4.5" cy="6.5" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="17.5" r="1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M5.5 3.5h9l4 4v13h-13Z"/><path d="M14.5 3.5v4h4M8.5 12h7M8.5 15.5h5"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx=".8"/><circle cx="9" cy="13" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="13" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r=".9" fill="currentColor" stroke="none"/><circle cx="9" cy="16.5" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="16.5" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="16.5" r=".9" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20.5h16"/><path d="M6.5 17v-5M11 17V7M15.5 17v-8M20 17V4.5" /></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3 20 7v10l-8 4-8-4V7Z"/><path d="m4 7 8 4 8-4M12 11v10"/></symbol>
+<symbol id="i-badge" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M5.8 16c.5-1.6 1.7-2.4 3.2-2.4s2.7.8 3.2 2.4M14.5 10h3.5M14.5 13.5h3.5"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1 1 0 0 1 0 1.4l-7.7 7.7a1 1 0 0 1-1.4 0Z"/><circle cx="8.3" cy="8.3" r="1.4"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+<symbol id="i-person-plus" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.8"/><path d="M2.8 20c.7-3.7 3.3-5.8 6.7-5.8 1.6 0 3 .4 4.1 1.2M18.5 13v7M15 16.5h7"/></symbol>
+<symbol id="i-file-plus" viewBox="0 0 24 24"><path d="M5.5 3.5h9l4 4v13h-13Z"/><path d="M14.5 3.5v4h4M12 11v6M9 14h6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9.5 4.5H5.5v15h4M14 8l4 4-4 4M18 12H9.5"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/></symbol>
+<!-- products -->
+<symbol id="p-phone" viewBox="0 0 48 48"><rect x="14" y="5" width="20" height="38" rx="4.5"/><path d="M21 9.5h6"/><circle cx="19.5" cy="13.5" r="1.6"/></symbol>
+<symbol id="p-fridge" viewBox="0 0 48 48"><rect x="12" y="4" width="24" height="40" rx="3"/><path d="M12 18h24M16.5 9.5v4M16.5 22.5v8M17 44v1.5M31 44v1.5"/></symbol>
+<symbol id="p-sofa" viewBox="0 0 48 48"><path d="M9 22v-5a4 4 0 0 1 4-4h22a4 4 0 0 1 4 4v5"/><path d="M5 23a3 3 0 0 1 6 0v4h26v-4a3 3 0 0 1 6 0v10H5Z"/><path d="M11 33v4M37 33v4"/></symbol>
+<symbol id="p-tv" viewBox="0 0 48 48"><rect x="4" y="9" width="40" height="25" rx="2"/><path d="M17 41h14M24 34v7"/></symbol>
+<symbol id="p-washer" viewBox="0 0 48 48"><rect x="9" y="5" width="30" height="38" rx="3"/><path d="M9 13h30"/><circle cx="24" cy="27" r="9"/><path d="M18.5 28.5c2.5 1.6 8.5 1.6 11 0"/><circle cx="14" cy="9" r="1"/><circle cx="18" cy="9" r="1"/></symbol>
+<symbol id="p-ac" viewBox="0 0 48 48"><rect x="4" y="11" width="40" height="15" rx="3"/><path d="M9 21h30M14 31.5c0 2.5-2 3-2 5.5M24 31.5c0 2.5-2 3-2 5.5M34 31.5c0 2.5-2 3-2 5.5"/></symbol>
+<symbol id="p-laptop" viewBox="0 0 48 48"><rect x="9" y="10" width="30" height="20" rx="2"/><path d="M4 36h40l-3-6H7Z"/></symbol>
+<symbol id="p-vacuum" viewBox="0 0 48 48"><path d="M30 5 20 33"/><rect x="9" y="33" width="20" height="8" rx="3"/><path d="M28 5h6"/><circle cx="13" cy="41" r="2.5"/></symbol>
+<symbol id="p-stove" viewBox="0 0 48 48"><rect x="8" y="5" width="32" height="38" rx="3"/><path d="M8 15h32"/><rect x="13" y="20" width="22" height="17" rx="2"/><circle cx="15" cy="10" r="1.5"/><circle cx="21" cy="10" r="1.5"/><circle cx="27" cy="10" r="1.5"/><circle cx="33" cy="10" r="1.5"/></symbol>
+</defs>
+</svg>
+
+<div class="status"><span>9:41</span><span class="sig"><b><span style="height:4px"></span><span style="height:6px"></span><span style="height:9px"></span><span style="height:12px"></span></b><i></i></span></div>
+
+<header class="bar-top">
+  <a href="3-clients.html" aria-label="Назад"><svg class="i"><use href="#i-back"/></svg></a>
+  <h1>Т-000017<small>с 6 сентября</small></h1>
+  <a class="dotbadge" href="#" aria-label="Напоминания"><svg class="i"><use href="#i-bell"/></svg></a>
+  <a href="#" aria-label="Ещё"><svg class="i"><use href="#i-more"/></svg></a>
+</header>
+
+<section class="prof">
+  <div class="ring"><div class="ava a2">БЦ</div><span class="tagpill">10 дн</span></div>
+  <div class="stats">
+    <div><b>12 000 ₽</b><span>осталось</span></div>
+    <div><b>2 из 4</b><span>оплачено</span></div>
+    <div><b>6 000 ₽</b><span>в месяц</span></div>
+  </div>
+</section>
+<section class="bio">
+  <div class="name">Беслан Цечоев</div>
+  <div>Холодильник Samsung RB33 · 22 000 ₽ на 3 мес</div>
+  <div class="mark"><svg class="i xs"><use href="#i-alert"/></svg>Платит тяжело</div>
+  <div class="quote">«Задержали зарплату, обещал до 20-го»</div>
+  <div class="by">Ибрагим М., сегодня</div>
+</section>
+<div class="btns">
+  <a class="btn danger" href="#"><svg class="i s"><use href="#i-wallet"/></svg>Принять 6 000 ₽</a>
+  <a class="btn" href="#"><svg class="i s"><use href="#i-chat"/></svg>Напомнить</a>
+  <a class="btn sq" href="#" aria-label="Позвонить"><svg class="i s"><use href="#i-phone"/></svg></a>
+</div>
+
+<nav class="hl" aria-label="График платежей">
+  <a class="paid" href="#"><div class="c"><div><svg class="i s"><use href="#i-check"/></svg></div></div>Взнос<small>4 000 ₽</small></a>
+  <a class="paid" href="#"><div class="c"><div><svg class="i s"><use href="#i-check"/></svg></div></div>Октябрь<small>6 000 ₽</small></a>
+  <a class="late" href="#"><div class="c"><div><svg class="i s"><use href="#i-alert"/></svg></div></div>Ноябрь<small>6 000 ₽</small></a>
+  <a class="next" href="#"><div class="c"><div>5</div></div>Декабрь<small>6 000 ₽</small></a>
+</nav>
+
+<nav class="ptabs" aria-label="Вкладки договора">
+  <a class="on" href="#" aria-label="График"><svg class="i"><use href="#i-grid"/></svg></a>
+  <a href="#" aria-label="История"><svg class="i"><use href="#i-list"/></svg></a>
+  <a href="#" aria-label="Договор и товар"><svg class="i"><use href="#i-note"/></svg></a>
+</nav>
+<section class="pgrid">
+  <div class="ok"><span class="k">6 сен · взнос</span><svg class="i xs"><use href="#i-check"/></svg><b>4 000 ₽</b><span class="st">в день покупки</span></div>
+  <div class="ok"><span class="k">6 окт</span><svg class="i xs"><use href="#i-check"/></svg><b>6 000 ₽</b><span class="st">16 окт, +10 дн</span></div>
+  <div class="bad"><span class="k">5 ноя</span><svg class="i xs"><use href="#i-alert"/></svg><b>6 000 ₽</b><span class="st">ждём 10 дней</span></div>
+  <div class="up"><span class="k">5 дек</span><b>6 000 ₽</b><span class="st">через 20 дней</span></div>
+  <div class="up" style="background:var(--night);box-shadow:none;color:#eef3f1"><span class="k" style="color:#9fb3ad">итого</span><b style="color:var(--lime-400)">10 000 ₽</b><span class="st" style="color:#9fb3ad">из 22 000 ₽</span></div>
+  <div class="up"><span class="k">досрочно</span><svg class="i xs" style="color:var(--accent)"><use href="#i-plus"/></svg><b>12 000 ₽</b><span class="st">одним платежом</span></div>
+</section>
+
+<section class="feed">
+  <div class="sec"><h2>Принятые деньги</h2><a href="#">Все</a></div>
+  <div class="cm"><div class="ava a5">ИМ</div><p><b>Ибрагим М.</b> принял перевод на карту<span class="t">16 октября, 17:40</span></p><span class="sum">6 000 ₽</span></div>
+  <div class="cm"><div class="ava a5">ИМ</div><p><b>Ибрагим М.</b> принял взнос наличными<span class="t">6 сентября, 12:05</span></p><span class="sum">4 000 ₽</span></div>
+</section>
+
+<nav class="tabbar" aria-label="Разделы">
+  <a href="1-today.html" aria-label="Сегодня"><svg class="i"><use href="#i-home"/></svg></a>
+  <a class="reddot" href="2-applications.html" aria-label="Заявки"><svg class="i"><use href="#i-inbox"/></svg></a>
+  <a href="#" aria-label="Новая рассрочка"><svg class="i"><use href="#i-plus-sq"/></svg></a>
+  <a class="on" href="3-clients.html" aria-label="Клиенты"><svg class="i"><use href="#i-users"/></svg></a>
+  <a href="5-more.html" aria-label="Магазин и все разделы"><span class="me-ava">ЭН</span></a>
+</nav>
+</body>
+</html>

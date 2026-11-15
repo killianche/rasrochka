@@ -1,0 +1,7 @@
+<nav class="tabs" aria-label="Разделы">
+  <a href="1-today.html" data-t="1">День</a>
+  <a href="2-applications.html" data-t="2">Заявки<sup>2</sup></a>
+  <a href="3-clients.html" data-t="3">Книга</a>
+  <a href="5-more.html" data-t="5">Разделы</a>
+  <a class="cash" href="#">Принять&nbsp;₽</a>
+</nav>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сегодня — Электроника Назрань</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .kassa { background: var(--night); color: #eef3f1; padding: 26px 22px 22px; display: flex; flex-direction: column; }
+  .kassa .date { font-size: 14px; color: #9fb3ad; font-weight: 500; }
+  .kassa .lbl { margin-top: 34px; font-size: 16px; color: #cfdcd8; font-weight: 500; }
+  .kassa .big { font-size: 66px; font-weight: 800; letter-spacing: -0.035em; line-height: 1; color: var(--lime-400); margin: 6px 0 20px; }
+  .kassa .big small { font-size: 40px; font-weight: 700; margin-left: 4px; }
+  .strip { display: flex; gap: 3px; height: 30px; margin-bottom: 8px; }
+  .strip i { display: block; height: 100%; background: var(--teal-500); border-radius: 3px; }
+  .strip i.big2 { background: #1fc2a4; }
+  .strip i.wait { background: none; box-shadow: inset 0 0 0 1.5px #6f8a83; background-image: linear-gradient(90deg, transparent 0 0); }
+  .striplbl { display: flex; justify-content: space-between; font-size: 12.5px; color: #9fb3ad; margin-bottom: 22px; }
+  .kassa .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 16px; border-top: 1px solid #23302d; }
+  .kassa .row div { font-size: 13px; color: #9fb3ad; line-height: 1.3; }
+  .kassa .row b { display: block; font-size: 22px; color: #fff; font-weight: 700; letter-spacing: -0.02em; margin-top: 3px; }
+  .kassa .row b.red { color: #ff8a7e; }
+
+  .debt { background: var(--red-50); padding: 22px; display: flex; flex-direction: column; }
+  .debt svg.p { width: 130px; height: 130px; color: #e6a49b; margin: 6px auto 0; stroke-width: 1.3; }
+  .debt .big { margin-top: auto; font-size: 56px; font-weight: 800; letter-spacing: -0.035em; color: var(--negative); line-height: 1; }
+  .debt .big small { font-size: 34px; }
+  .debt .sub { margin-top: 8px; font-size: 15px; color: #7a2a22; font-weight: 500; }
+
+  .app { background: var(--teal-50); padding: 22px; display: flex; flex-direction: column; }
+  .app svg.p { width: 130px; height: 130px; color: #79b8a7; margin: 10px auto 0; stroke-width: 1.2; }
+  .app h3 { margin-top: auto; font-size: 26px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; color: #0a3d34; }
+  .app .terms { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .app .terms span { padding: 5px 10px; border-radius: 8px; background: #fff; font-size: 13.5px; font-weight: 600; color: #0a3d34; }
+  .app.media { height: 330px; }
+  .debt.media { height: 360px; }
+</style>
+</head>
+<body>
+<!--SPRITE-->
+<!--STATUS-->
+<header class="top">
+  <h1>Электроника Назрань <svg class="i"><use href="#i-down"/></svg></h1>
+  <div class="acts">
+    <a class="dotbadge" href="#" aria-label="Уведомления"><svg class="i"><use href="#i-bell"/></svg></a>
+    <a class="numbadge" href="#" aria-label="Напоминания в WhatsApp"><svg class="i"><use href="#i-chat"/></svg><em>3</em></a>
+  </div>
+</header>
+
+<nav class="stories" aria-label="Кто платит сегодня">
+  <a class="story me" href="#"><div class="ring"><div class="ava"><svg class="i"><use href="#i-wallet"/></svg></div><span class="plus"><svg class="i"><use href="#i-plus"/></svg></span></div><span class="n">Принять</span></a>
+  <a class="story late" href="#"><div class="ring"><div class="ava a1">ЗЕ</div><span class="tagpill">40 дн</span></div><span class="n">Зарема</span></a>
+  <a class="story late" href="#"><div class="ring"><div class="ava a2">МБ</div><span class="tagpill">20 дн</span></div><span class="n">Магомед</span></a>
+  <a class="story wait" href="#"><div class="ring"><div class="ava a3">ИК</div><span class="tagpill">сегодня</span></div><span class="n">Ислам</span></a>
+  <a class="story wait" href="#"><div class="ring"><div class="ava a4">ЛМ</div><span class="tagpill">сегодня</span></div><span class="n">Лейла</span></a>
+  <a class="story done" href="#"><div class="ring"><div class="ava a5">ТД</div><span class="tagpill">оплатил</span></div><span class="n">Тимур</span></a>
+</nav>
+
+<main>
+  <article class="post">
+    <div class="post-h">
+      <div class="ava" style="background:var(--night);color:var(--lime-400)">ЭН</div>
+      <div class="who"><b>Касса дня</b><small>обновлено в 14:20</small></div>
+      <svg class="i s"><use href="#i-more"/></svg>
+    </div>
+    <div class="media kassa" style="height:auto">
+      <span class="pager">1/3</span>
+      <div class="date">Суббота, 15 ноября</div>
+      <div class="lbl">Пришло сегодня</div>
+      <div class="big">114 303<small>₽</small></div>
+      <div class="strip" aria-label="16 платежей и ожидаемые 20 200 ₽">
+        <i style="flex:6"></i><i style="flex:15"></i><i class="big2" style="flex:20"></i><i style="flex:4"></i><i style="flex:6"></i><i style="flex:9"></i><i style="flex:3"></i><i style="flex:12"></i><i style="flex:6"></i><i style="flex:2"></i><i style="flex:5"></i><i style="flex:8"></i><i style="flex:4"></i><i style="flex:3"></i><i style="flex:4"></i><i style="flex:7"></i><i class="wait" style="flex:20"></i>
+      </div>
+      <div class="striplbl"><span>16 платежей</span><span>ждём 20 200 ₽</span></div>
+      <div class="row">
+        <div>План дня<b>134 503 ₽</b></div>
+        <div>Просрочено<b class="red">47 300 ₽</b></div>
+      </div>
+    </div>
+    <div class="cdots"><i class="on"></i><i></i><i></i></div>
+    <div class="actions">
+      <span class="lbl"><svg class="i"><use href="#i-wallet"/></svg>Принять</span>
+      <svg class="i"><use href="#i-chart"/></svg>
+      <svg class="i"><use href="#i-send"/></svg>
+      <span class="sp"></span>
+      <svg class="i"><use href="#i-bookmark"/></svg>
+    </div>
+    <p class="caption"><b>Ибрагим</b> принял 130 тыс ₽, <b>Хадижат</b> — 3 000 ₽. Одно сторно.</p>
+    <p class="caption muted">Показать все 16 платежей</p>
+  </article>
+
+  <article class="post">
+    <div class="post-h">
+      <div class="ava a1 ringed">ЗЕ</div>
+      <div class="who"><b>Зарема Евлоева</b><small class="late">просрочка 40 дней</small></div>
+      <svg class="i s"><use href="#i-more"/></svg>
+    </div>
+    <div class="media debt">
+      <span class="pager">1/4</span>
+      <svg class="p"><use href="#p-phone"/></svg>
+      <div class="big">15 000 <small>₽</small></div>
+      <div class="sub">iPhone 15, 128 ГБ · платёж от 6 октября</div>
+    </div>
+    <div class="cdots"><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="actions">
+      <span class="lbl"><svg class="i"><use href="#i-wallet"/></svg>Принять</span>
+      <span class="lbl"><svg class="i"><use href="#i-chat"/></svg>Напомнить</span>
+      <svg class="i"><use href="#i-phone"/></svg>
+      <span class="sp"></span>
+      <svg class="i"><use href="#i-bookmark"/></svg>
+    </div>
+    <p class="caption"><b>Ибрагим М.</b> «Обещала занести до 20-го, зарплату задержали».</p>
+    <p class="caption muted">Осталось 45 000 ₽ из 89 990 ₽ · напоминание ушло вчера в 18:02</p>
+  </article>
+
+  <article class="post">
+    <div class="post-h">
+      <div class="ava a6">ХА</div>
+      <div class="who"><b>Хава Аушева</b><small>новая заявка · 2 часа назад</small></div>
+      <svg class="i s"><use href="#i-more"/></svg>
+    </div>
+    <div class="media app">
+      <svg class="p"><use href="#p-tv"/></svg>
+      <h3>Телевизор LG 55″ 4K</h3>
+      <div class="terms"><span>64 990 ₽</span><span>12 мес</span><span>5 416 ₽ в месяц</span></div>
+    </div>
+    <a class="cta" href="2-applications.html">Рассмотреть заявку <svg class="i s"><use href="#i-chev"/></svg></a>
+    <p class="caption" style="margin-top:10px"><b>Хава</b> уже брала у вас пылесос в рассрочку и закрыла её без просрочек.</p>
+  </article>
+</main>
+
+<nav class="tabbar" aria-label="Разделы">
+  <a class="on" href="1-today.html" aria-label="Сегодня"><svg class="i"><use href="#i-home"/></svg></a>
+  <a class="reddot" href="2-applications.html" aria-label="Заявки"><svg class="i"><use href="#i-inbox"/></svg></a>
+  <a href="#" aria-label="Новая рассрочка"><svg class="i"><use href="#i-plus-sq"/></svg></a>
+  <a href="3-clients.html" aria-label="Клиенты"><svg class="i"><use href="#i-users"/></svg></a>
+  <a href="5-more.html" aria-label="Магазин и все разделы"><span class="me-ava">ЭН</span></a>
+</nav>
+</body>
+</html>

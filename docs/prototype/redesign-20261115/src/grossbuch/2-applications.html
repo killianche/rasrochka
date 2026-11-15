@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Заявки — Электроника Назрань</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .blank { margin-top: 6px; border-bottom: 1.5px solid var(--rule-strong); padding-bottom: 20px; }
+  .blank + .blank { margin-top: 0; }
+  .bh { display: flex; justify-content: space-between; align-items: baseline; padding: 20px 18px 4px calc(var(--margin-x) + 12px); font: 500 14px var(--sans); color: var(--fg-2); position: relative; }
+  .bh .no { position: absolute; left: 0; width: var(--margin-x); text-align: center; font: 600 13px var(--sans); color: var(--debt); }
+  .bt { padding: 2px 18px 8px calc(var(--margin-x) + 12px); font-size: 25px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.12; font-variation-settings: 'opsz' 40; }
+  .note { padding: 8px 18px 0 calc(var(--margin-x) + 12px); font-style: italic; font-size: 16.5px; }
+  .note span { font: 400 13.5px var(--sans); color: var(--fg-2); font-style: normal; }
+  .btns.two { grid-template-columns: 1fr 1.35fr; }
+  .lead .v.ok { color: var(--fg); }
+  .lead .v small { font: 400 13.5px var(--sans); color: var(--fg-2); }
+  .hint { margin: 10px 18px 0 calc(var(--margin-x) + 12px); padding: 10px 12px; background: var(--bg-mark); font: 400 14.5px/1.35 var(--sans); }
+  .done-row .amt { font: 500 14px var(--sans); }
+</style>
+</head>
+<body>
+<!--SPRITE-->
+<!--STATUS-->
+<header class="head">
+  <h1>Заявки</h1>
+  <p class="meta"><b>2 новые</b> ждут решения · ответить лучше за час</p>
+</header>
+
+<main>
+  <article class="blank">
+    <div class="bh"><span class="no">№41</span><span>сегодня, 12:14 · с витрины</span><span>новая</span></div>
+    <h2 class="bt">Телевизор LG 55″ 4K Smart TV</h2>
+    <div class="lead"><span class="k">Покупатель</span><span class="dots"></span><span class="v">Аушева Хава</span></div>
+    <div class="lead"><span class="k">Телефон</span><span class="dots"></span><span class="v">+7 938 000-01-02</span></div>
+    <div class="lead"><span class="k">Цена</span><span class="dots"></span><span class="v">64 990 ₽</span></div>
+    <div class="lead"><span class="k">Срок и взнос</span><span class="dots"></span><span class="v">12 мес, без взноса</span></div>
+    <div class="lead"><span class="k">В месяц</span><span class="dots"></span><span class="v"><b>5 416 ₽</b></span></div>
+    <div class="lead"><span class="k">Брала раньше</span><span class="dots"></span><span class="v">1 раз <small>· без просрочек</small></span></div>
+    <p class="note">«Можно забрать в субботу?» <span>— из заявки</span></p>
+    <div class="btns two">
+      <a class="btn" href="#">Отклонить</a>
+      <a class="btn ink" href="#"><svg class="i"><use href="#i-check"/></svg>Одобрить</a>
+    </div>
+    <p class="textlinks"><a href="#">Позвонить</a><a href="#">WhatsApp</a><a href="#">Изменить условия</a></p>
+  </article>
+
+  <article class="blank">
+    <div class="bh"><span class="no">№40</span><span>12 ноября, 09:33 · с витрины</span><span>новая</span></div>
+    <h2 class="bt">Кондиционер, бюджет до 40 000 ₽</h2>
+    <div class="lead"><span class="k">Покупатель</span><span class="dots"></span><span class="v">не представился</span></div>
+    <div class="lead"><span class="k">Телефон</span><span class="dots"></span><span class="v">+7 938 000-01-04</span></div>
+    <div class="lead"><span class="k">Срок и взнос</span><span class="dots"></span><span class="v">обсудим, без взноса</span></div>
+    <p class="hint">Модель не выбрана. Сначала позвоните и подберите товар, потом оформим условия.</p>
+    <div class="btns two">
+      <a class="btn" href="#">Отклонить</a>
+      <a class="btn ink" href="#"><svg class="i"><use href="#i-phone"/></svg>Позвонить</a>
+    </div>
+  </article>
+
+  <div class="sh"><h2>Решено за неделю</h2><span>5 одобрено · 1 отказ</span></div>
+  <div class="row done-row"><span class="no">39</span><div class="body"><div class="nm">Оздоев Аслан</div><div class="sub">Диван «Честер» · 14 ноября</div></div><div class="amt">одобрена</div></div>
+  <div class="row done-row"><span class="no">38</span><div class="body"><div class="nm">Котова Марина</div><div class="sub">iPhone 15, 256 ГБ · 13 ноября</div></div><div class="amt">одобрена</div></div>
+  <div class="row done-row debt"><span class="no">37</span><div class="body"><div class="nm">Тумгоев Адам</div><div class="sub">Galaxy S24 · 12 ноября · нет паспорта</div></div><div class="amt">отказ</div></div>
+  <div class="row done-row"><span class="no">36</span><div class="body"><div class="nm">Хамхоева Аза</div><div class="sub">Ноутбук Lenovo · 11 ноября</div></div><div class="amt">одобрена</div></div>
+</main>
+<!--TABS:2-->
+</body>
+</html>

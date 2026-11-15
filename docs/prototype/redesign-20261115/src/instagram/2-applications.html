@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Заявки — Электроника Назрань</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body.dark { background: var(--night); color: #f2f4f3; height: 844px; overflow: hidden; }
+  .reel { position: relative; flex: 1; display: flex; flex-direction: column; padding: 0 16px; background:
+      radial-gradient(120% 70% at 85% 18%, #165a4c 0%, rgba(22,90,76,0) 60%),
+      linear-gradient(180deg, #0e2a25 0%, var(--night) 70%); }
+  .segs { display: flex; gap: 4px; padding: 6px 0 12px; }
+  .segs i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.28); }
+  .segs i.on { background: #fff; }
+  .rtop { display: flex; align-items: center; justify-content: space-between; }
+  .rtop h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .rtop span { font-size: 14px; color: #a9c2bb; font-weight: 500; }
+  .tv { width: 170px; height: 170px; color: rgba(185,228,90,.55); margin: 4px 0 0 auto; display: block; stroke-width: 1; }
+  .rbody { margin-top: -6px; padding-right: 64px; }
+  .rbody .trust, .rbody .bubble { margin-right: -64px; }
+  .rbody .when { padding: 0; color: #a9c2bb; font-size: 13px; margin-bottom: 8px; }
+  .rbody h2 { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; }
+  .rbody .price { margin-top: 10px; font-size: 22px; font-weight: 700; color: var(--lime-400); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .chips span { padding: 6px 11px; border-radius: 8px; background: rgba(255,255,255,.1); font-size: 13.5px; font-weight: 600; }
+  .buyer { display: flex; gap: 10px; align-items: center; margin-top: 20px; }
+  .buyer .ava { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; box-shadow: 0 0 0 2px var(--night), 0 0 0 4px var(--lime-400); }
+  .buyer b { font-size: 15.5px; }
+  .buyer small { display: block; font-size: 13px; color: #a9c2bb; }
+  .trust { display: flex; gap: 6px; align-items: center; margin-top: 10px; font-size: 13.5px; color: #d9f2a6; }
+  .trust svg { color: var(--lime-400); }
+  .bubble { margin-top: 12px; display: inline-block; max-width: 260px; padding: 9px 13px; border-radius: 18px 18px 18px 4px; background: rgba(255,255,255,.12); font-size: 14.5px; }
+  .side { position: absolute; right: 12px; top: 330px; display: flex; flex-direction: column; gap: 20px; align-items: center; }
+  .side a { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: #e7eeec; }
+  .side svg { width: 28px; height: 28px; }
+  .decide { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: auto; padding: 18px 0 12px; }
+  .decide button { height: 52px; border-radius: 12px; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .decide .no { background: rgba(255,255,255,.12); color: #fff; }
+  .decide .yes { background: var(--lime-400); color: #0c1412; }
+  .decide .yes svg { stroke-width: 2.6; }
+  .next { display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin: 0 -16px; background: rgba(255,255,255,.06); border-top: 1px solid rgba(255,255,255,.08); font-size: 13.5px; color: #c4d4cf; }
+  .next svg.p { width: 30px; height: 30px; color: #a9c2bb; stroke-width: 2; }
+  .next b { color: #fff; font-weight: 600; }
+  .next .up { margin-left: auto; transform: rotate(-90deg); color: #a9c2bb; }
+</style>
+</head>
+<body class="dark">
+<!--SPRITE-->
+<div class="reel">
+  <!--STATUS-->
+  <div class="segs" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+  <div class="rtop"><h1>Заявки</h1><span>1 из 3 новых</span></div>
+
+  <svg class="p tv" aria-hidden="true"><use href="#p-tv"/></svg>
+
+  <div class="rbody">
+    <p class="when">с витрины · сегодня в 12:14</p>
+    <h2>Телевизор LG 55″ 4K Smart TV</h2>
+    <div class="price">64 990 ₽</div>
+    <div class="chips"><span>12 мес</span><span>без взноса</span><span>5 416 ₽ в месяц</span></div>
+
+    <div class="buyer">
+      <div class="ava a6">ХА</div>
+      <div><b>Хава Аушева</b><small>+7 938 000-01-02 · Назрань</small></div>
+    </div>
+    <div class="trust"><svg class="i xs"><use href="#i-check"/></svg>Прошлую рассрочку закрыла вовремя</div>
+    <div class="bubble">Можно забрать в субботу?</div>
+  </div>
+
+  <div class="side">
+    <a href="#"><svg class="i"><use href="#i-phone"/></svg>Звонок</a>
+    <a href="#"><svg class="i"><use href="#i-chat"/></svg>WhatsApp</a>
+    <a href="#"><svg class="i"><use href="#i-calc"/></svg>Условия</a>
+    <a href="#"><svg class="i"><use href="#i-more"/></svg></a>
+  </div>
+
+  <div class="decide">
+    <button class="no"><svg class="i s"><use href="#i-close"/></svg>Отклонить</button>
+    <button class="yes"><svg class="i s"><use href="#i-check"/></svg>Одобрить</button>
+  </div>
+  <div class="next">
+    <svg class="p"><use href="#p-ac"/></svg>
+    <span>Дальше: <b>Ищу кондиционер до 40 000 ₽</b></span>
+    <svg class="i s up"><use href="#i-chev"/></svg>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="Разделы">
+  <a href="1-today.html" aria-label="Сегодня"><svg class="i"><use href="#i-home"/></svg></a>
+  <a class="on" href="2-applications.html" aria-label="Заявки"><svg class="i"><use href="#i-inbox"/></svg></a>
+  <a href="#" aria-label="Новая рассрочка"><svg class="i"><use href="#i-plus-sq"/></svg></a>
+  <a href="3-clients.html" aria-label="Клиенты"><svg class="i"><use href="#i-users"/></svg></a>
+  <a href="5-more.html" aria-label="Магазин и все разделы"><span class="me-ava" style="background:#f2f4f3;color:var(--night)">ЭН</span></a>
+</nav>
+</body>
+</html>

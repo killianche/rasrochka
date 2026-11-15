@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>День — Электроника Назрань</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .take { padding: 4px 18px 0 calc(var(--margin-x) + 12px); }
+  .take .k { font: 500 15px var(--sans); color: var(--fg-2); }
+  .take .big { font-size: 58px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; margin-top: 4px; font-variation-settings: 'opsz' 60; }
+  .take .big small { font-size: 34px; font-weight: 500; margin-left: 4px; }
+  .gauge { position: relative; height: 14px; margin: 18px 0 6px; border: 1.5px solid var(--ink-900); }
+  .gauge i { position: absolute; inset: 0 15% 0 0; background: var(--ink-900); }
+  .gauge-l { display: flex; justify-content: space-between; font: 400 13.5px var(--sans); color: var(--fg-2); }
+  .gauge-l b { color: var(--fg); font-weight: 600; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; margin: 18px 18px 0 calc(var(--margin-x) + 12px); border-top: 1px solid var(--rule); }
+  .pair div { padding: 10px 0 0; }
+  .pair div + div { padding-left: 14px; border-left: 1px solid var(--rule); }
+  .pair span { display: block; font: 400 14px var(--sans); color: var(--fg-2); }
+  .pair b { font-size: 24px; font-weight: 600; letter-spacing: -0.015em; }
+  .row .act, .row .tickc { width: 78px; flex: none; text-align: center; }
+  .row .act { font: 600 14px var(--sans); padding: 6px 0; border: 1.5px solid var(--ink-900); border-radius: 3px; margin-left: 4px; align-self: center; }
+  .row .tickc { align-self: center; margin-left: 4px; font: 500 13px var(--sans); color: var(--fg-2); display: flex; align-items: center; justify-content: center; gap: 3px; }
+  .row .tickc svg { width: 16px; height: 16px; stroke-width: 2.2; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 18px 0 calc(var(--margin-x) + 12px); }
+  .week div { padding: 10px 0 10px; text-align: center; border-bottom: 1px solid var(--rule); }
+  .week div + div { border-left: 1px solid var(--rule); }
+  .week span { display: block; font: 500 13px var(--sans); color: var(--fg-2); }
+  .week b { display: block; font-size: 14.5px; font-weight: 600; margin-top: 4px; }
+  .week b.none { color: var(--ink-400); font-weight: 400; }
+  .week .today span { color: var(--fg); }
+</style>
+</head>
+<body>
+<!--SPRITE-->
+<!--STATUS-->
+<header class="head">
+  <h1>15 ноября <em>суббота</em></h1>
+  <p class="meta">Электроника Назрань · смена <b>Ибрагима</b></p>
+</header>
+
+<main>
+  <section class="take" aria-label="Касса дня">
+    <div class="k">Пришло сегодня</div>
+    <div class="big">114 303<small>₽</small></div>
+    <div class="gauge" role="img" aria-label="85 процентов плана дня"><i></i></div>
+    <div class="gauge-l"><span>16 платежей</span><span>план <b>134 503 ₽</b></span></div>
+  </section>
+  <div class="pair">
+    <div><span>Ждём ещё сегодня</span><b>20 200 ₽</b></div>
+    <div><span>Просрочено</span><b class="debt-ink">47 300 ₽</b></div>
+  </div>
+
+  <div class="sh"><h2>Платят сегодня</h2><span>3 из 6 заплатили</span></div>
+  <div class="row"><span class="no">1</span><div class="body"><div class="nm">Дзейтов Ислам</div><div class="sub">iPhone 16 Pro · 3-й из 6</div></div><div class="amt">9 800 ₽</div><a class="act" href="#">Принять</a></div>
+  <div class="row"><span class="no">2</span><div class="body"><div class="nm">Мальсагова Лейла</div><div class="sub">Диван · 2-й из 10</div></div><div class="amt">6 400 ₽</div><a class="act" href="#">Принять</a></div>
+  <div class="row"><span class="no">3</span><div class="body"><div class="nm">Гандалоев Ахмед</div><div class="sub">Плита Gorenje · 5-й из 6</div></div><div class="amt">4 000 ₽</div><a class="act" href="#">Принять</a></div>
+  <div class="row paid"><span class="no">4</span><div class="body"><div class="nm">Дзауров Тимур</div><div class="sub">наличные, 11:40</div></div><div class="amt"><span class="amt-v">8 400 ₽</span></div><span class="tickc"><svg class="i"><use href="#i-check"/></svg>принят</span></div>
+  <div class="row paid"><span class="no">5</span><div class="body"><div class="nm">Албакова Мадина</div><div class="sub">перевод, 12:15</div></div><div class="amt"><span class="amt-v">12 300 ₽</span></div><span class="tickc"><svg class="i"><use href="#i-check"/></svg>принят</span></div>
+  <div class="row paid"><span class="no">6</span><div class="body"><div class="nm">Оздоев Аслан</div><div class="sub">наличные, 13:02</div></div><div class="amt"><span class="amt-v">9 000 ₽</span></div><span class="tickc"><svg class="i"><use href="#i-check"/></svg>принят</span></div>
+
+  <div class="sh"><h2>Долги</h2><span>по дням просрочки</span></div>
+  <div class="row debt"><span class="no">1</span><div class="body"><div class="nm">Евлоева Зарема</div><div class="sub">iPhone 15 · обещала до 20-го</div></div><div class="amt">15 000 ₽<small>40 дней</small></div></div>
+  <div class="row debt"><span class="no">2</span><div class="body"><div class="nm">Барахоев Магомед</div><div class="sub">Холодильник Bosch</div></div><div class="amt">20 200 ₽<small>20 дней</small></div></div>
+  <div class="row debt"><span class="no">3</span><div class="body"><div class="nm">Костоева Хадижат</div><div class="sub">Пылесос Dyson</div></div><div class="amt">3 900 ₽<small>15 дней</small></div></div>
+  <div class="row debt"><span class="no">4</span><div class="body"><div class="nm">Цечоев Беслан</div><div class="sub">Холодильник Samsung · платит тяжело</div></div><div class="amt">6 000 ₽<small>10 дней</small></div></div>
+  <div class="row debt"><span class="no">5</span><div class="body"><div class="nm">Плиева Фатима</div><div class="sub">Пылесос Samsung</div></div><div class="amt">2 200 ₽<small>10 дней</small></div></div>
+  <div class="total debt-ink"><span class="lbl">Итого долг</span><span class="v">47 300 ₽</span></div>
+  <div class="btns"><a class="btn" href="#"><svg class="i"><use href="#i-chat"/></svg>Напомнить пятерым в WhatsApp</a></div>
+
+  <div class="sh"><h2>Придёт за неделю</h2><span>61 500 ₽</span></div>
+  <div class="week">
+    <div><span>пн 17</span><b>12,4</b></div>
+    <div><span>вт 18</span><b>8,0</b></div>
+    <div><span>ср 19</span><b class="none">—</b></div>
+    <div><span>чт 20</span><b>21,6</b></div>
+    <div><span>пт 21</span><b>6,5</b></div>
+    <div><span>сб 22</span><b>13,0</b></div>
+    <div><span>вс 23</span><b class="none">—</b></div>
+  </div>
+  <p class="textlinks" style="font-weight:400;color:var(--fg-2)">в тысячах рублей</p>
+</main>
+<!--TABS:1-->
+</body>
+</html>

@@ -1,0 +1,1 @@
+<div class="status"><span>9:41</span><span class="sig"><b><span style="height:4px"></span><span style="height:6px"></span><span style="height:9px"></span><span style="height:12px"></span></b><i></i></span></div>

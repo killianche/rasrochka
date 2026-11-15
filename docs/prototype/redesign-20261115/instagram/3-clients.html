@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Клиенты — Электроника Назрань</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .search { margin: 2px 14px 10px; height: 40px; border-radius: 10px; background: var(--surface); display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--fg-2); font-size: 15px; }
+  .chips { display: flex; gap: 8px; padding: 0 14px 12px; overflow: hidden; }
+  .chips a { flex: none; height: 34px; padding: 0 13px; border-radius: 9px; background: var(--surface); display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; white-space: nowrap; }
+  .chips a em { font-style: normal; color: var(--fg-2); font-weight: 600; }
+  .chips a.on { background: var(--fg); color: #fff; }
+  .chips a.on em { color: #b5b9bf; }
+  .chips a.red em { color: var(--negative); }
+  .total { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 14px 10px; font-size: 13.5px; color: var(--fg-2); }
+  .total b { color: var(--fg); font-size: 15px; }
+
+  .mosaic { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 129px; gap: 2px; grid-auto-flow: dense; }
+  .tile { position: relative; overflow: hidden; padding: 10px 10px 12px; display: flex; flex-direction: column; color: var(--fg); }
+  .tile.big { grid-column: span 2; grid-row: span 2; padding: 16px 16px 18px; }
+  .tile.mint { background: #e6f5ef; } .tile.mint svg.p { color: #5fa58f; }
+  .tile.lav { background: #eeedfb; } .tile.lav svg.p { color: #7f78c4; }
+  .tile.sky { background: #e7f0f7; } .tile.sky svg.p { color: #6d93b3; }
+  .tile.sand { background: #f8efe1; } .tile.sand svg.p { color: #b38c55; }
+  .tile.late { background: #ffe9e6; } .tile.late svg.p { color: #e0877c; }
+  .tile svg.p { width: 34px; height: 34px; stroke-width: 2; }
+  .tile.big svg.p { width: 92px; height: 92px; stroke-width: 1.4; margin-top: 4px; }
+  .tile .pill { position: absolute; top: 9px; right: 9px; padding: 2px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700; background: var(--negative); color: #fff; }
+  .tile.big .pill { top: 16px; right: 16px; font-size: 13px; padding: 4px 10px; }
+  .tile.wait .pill { background: #ffd68a; color: #5c3b00; }
+  .tile.today .pill { background: var(--accent); }
+  .tile.done .pill { background: #fff; color: var(--fg-2); }
+  .tile .foot { margin-top: auto; display: flex; flex-direction: column; line-height: 1.2; }
+  .tile .foot b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tile .foot strong { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; margin-top: 2px; }
+  .tile.late .foot strong { color: var(--negative); }
+  .tile .foot .nx { font-size: 12px; color: var(--fg-2); margin-top: 1px; }
+  .tile.big .foot .prod { font-size: 14px; color: var(--fg-2); margin-bottom: 4px; }
+  .tile.big .foot b { font-size: 17px; font-weight: 700; }
+  .tile.big .foot strong { font-size: 30px; margin-top: 4px; }
+  .tile .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(17,18,20,.08); }
+  .tile .bar i { display: block; height: 100%; background: var(--accent); }
+  .tile.late .bar i { background: var(--negative); }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.2 12 3.5l8.5 6.7V20a.5.5 0 0 1-.5.5h-5.2v-6.2H9.2v6.2H4a.5.5 0 0 1-.5-.5Z"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3.5 13.5 6 4.5h12l2.5 9V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19Z"/><path d="M3.5 13.5h5l1 2.5h5l1-2.5h5"/></symbol>
+<symbol id="i-plus-sq" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 20c.6-3.6 3.1-5.6 6.2-5.6s5.6 2 6.2 5.6"/><path d="M15.5 5.2a3.4 3.4 0 0 1 0 6.6M17.8 14.6c2 .7 3.2 2.5 3.5 5.4"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 3.6a8.4 8.4 0 0 0-7.3 12.6L3.6 20.4l4.3-1.1A8.4 8.4 0 1 0 12 3.6Z"/><path d="M9.2 9.3c.3 2.6 2.3 4.7 5 5.3l1-1.2-1.6-1-.8.7a3.6 3.6 0 0 1-1.7-1.7l.7-.8-1-1.6Z" stroke-width="1.4"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5.2 3.8h3.2l1.6 4.3-2.1 1.4a10.6 10.6 0 0 0 5.6 5.6l1.4-2.1 4.3 1.6v3.2a1.8 1.8 0 0 1-1.9 1.8A15.4 15.4 0 0 1 3.4 5.7a1.8 1.8 0 0 1 1.8-1.9Z"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7.5V6a1.5 1.5 0 0 0-1.5-1.5h-12A2 2 0 0 0 3.5 6.5v11a2 2 0 0 0 2 2h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 18.5 7.5H5.5"/><path d="M20.5 11h-4a2 2 0 0 0 0 4h4Z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M20.5 3.5 10.2 13.8M20.5 3.5 14 20.5l-3.8-6.7-6.7-3.8Z"/></symbol>
+<symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.5-6 4.5Z"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.3" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 21 19.5H3Z"/><path d="M12 10v4.2"/><circle cx="12" cy="16.9" r=".9" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12"/><circle cx="4.5" cy="6.5" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="17.5" r="1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M5.5 3.5h9l4 4v13h-13Z"/><path d="M14.5 3.5v4h4M8.5 12h7M8.5 15.5h5"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx=".8"/><circle cx="9" cy="13" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="13" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r=".9" fill="currentColor" stroke="none"/><circle cx="9" cy="16.5" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="16.5" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="16.5" r=".9" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20.5h16"/><path d="M6.5 17v-5M11 17V7M15.5 17v-8M20 17V4.5" /></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3 20 7v10l-8 4-8-4V7Z"/><path d="m4 7 8 4 8-4M12 11v10"/></symbol>
+<symbol id="i-badge" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M5.8 16c.5-1.6 1.7-2.4 3.2-2.4s2.7.8 3.2 2.4M14.5 10h3.5M14.5 13.5h3.5"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1 1 0 0 1 0 1.4l-7.7 7.7a1 1 0 0 1-1.4 0Z"/><circle cx="8.3" cy="8.3" r="1.4"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+<symbol id="i-person-plus" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.8"/><path d="M2.8 20c.7-3.7 3.3-5.8 6.7-5.8 1.6 0 3 .4 4.1 1.2M18.5 13v7M15 16.5h7"/></symbol>
+<symbol id="i-file-plus" viewBox="0 0 24 24"><path d="M5.5 3.5h9l4 4v13h-13Z"/><path d="M14.5 3.5v4h4M12 11v6M9 14h6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9.5 4.5H5.5v15h4M14 8l4 4-4 4M18 12H9.5"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/></symbol>
+<!-- products -->
+<symbol id="p-phone" viewBox="0 0 48 48"><rect x="14" y="5" width="20" height="38" rx="4.5"/><path d="M21 9.5h6"/><circle cx="19.5" cy="13.5" r="1.6"/></symbol>
+<symbol id="p-fridge" viewBox="0 0 48 48"><rect x="12" y="4" width="24" height="40" rx="3"/><path d="M12 18h24M16.5 9.5v4M16.5 22.5v8M17 44v1.5M31 44v1.5"/></symbol>
+<symbol id="p-sofa" viewBox="0 0 48 48"><path d="M9 22v-5a4 4 0 0 1 4-4h22a4 4 0 0 1 4 4v5"/><path d="M5 23a3 3 0 0 1 6 0v4h26v-4a3 3 0 0 1 6 0v10H5Z"/><path d="M11 33v4M37 33v4"/></symbol>
+<symbol id="p-tv" viewBox="0 0 48 48"><rect x="4" y="9" width="40" height="25" rx="2"/><path d="M17 41h14M24 34v7"/></symbol>
+<symbol id="p-washer" viewBox="0 0 48 48"><rect x="9" y="5" width="30" height="38" rx="3"/><path d="M9 13h30"/><circle cx="24" cy="27" r="9"/><path d="M18.5 28.5c2.5 1.6 8.5 1.6 11 0"/><circle cx="14" cy="9" r="1"/><circle cx="18" cy="9" r="1"/></symbol>
+<symbol id="p-ac" viewBox="0 0 48 48"><rect x="4" y="11" width="40" height="15" rx="3"/><path d="M9 21h30M14 31.5c0 2.5-2 3-2 5.5M24 31.5c0 2.5-2 3-2 5.5M34 31.5c0 2.5-2 3-2 5.5"/></symbol>
+<symbol id="p-laptop" viewBox="0 0 48 48"><rect x="9" y="10" width="30" height="20" rx="2"/><path d="M4 36h40l-3-6H7Z"/></symbol>
+<symbol id="p-vacuum" viewBox="0 0 48 48"><path d="M30 5 20 33"/><rect x="9" y="33" width="20" height="8" rx="3"/><path d="M28 5h6"/><circle cx="13" cy="41" r="2.5"/></symbol>
+<symbol id="p-stove" viewBox="0 0 48 48"><rect x="8" y="5" width="32" height="38" rx="3"/><path d="M8 15h32"/><rect x="13" y="20" width="22" height="17" rx="2"/><circle cx="15" cy="10" r="1.5"/><circle cx="21" cy="10" r="1.5"/><circle cx="27" cy="10" r="1.5"/><circle cx="33" cy="10" r="1.5"/></symbol>
+</defs>
+</svg>
+
+<div class="status"><span>9:41</span><span class="sig"><b><span style="height:4px"></span><span style="height:6px"></span><span style="height:9px"></span><span style="height:12px"></span></b><i></i></span></div>
+
+<header class="top">
+  <h1>Клиенты</h1>
+  <div class="acts">
+    <a href="#" aria-label="Новый клиент"><svg class="i"><use href="#i-person-plus"/></svg></a>
+  </div>
+</header>
+<div class="search"><svg class="i s"><use href="#i-search"/></svg>Имя, телефон, № договора</div>
+<div class="chips">
+  <a class="on" href="#">Все <em>22</em></a>
+  <a class="red" href="#">Просрочка <em>5</em></a>
+  <a href="#">Сегодня <em>3</em></a>
+  <a href="#">Платят тяжело <em>2</em></a>
+  <a href="#">Скоро закроют <em>4</em></a>
+</div>
+<div class="total"><span>Осталось получить со всех</span><b>1 284 600 ₽</b></div>
+<main class="mosaic">
+<a class="tile mint wait big" href="4-contract.html">
+  <svg class="p"><use href="#p-fridge"/></svg><span class="pill">ждёт подтверждения</span>
+  <span class="foot"><span class="prod">Холодильник Samsung, 617 л</span><b>Хава Аушева</b><strong>132 949 ₽</strong></span>
+  <i class="bar"><i style="width:0%"></i></i>
+</a>
+<a class="tile lav late" href="4-contract.html">
+  <svg class="p"><use href="#p-phone"/></svg><span class="pill">40 дн</span>
+  <span class="foot"><b>Зарема Е.</b><strong>45 000 ₽</strong></span>
+  <i class="bar"><i style="width:50%"></i></i>
+</a>
+<a class="tile mint late" href="4-contract.html">
+  <svg class="p"><use href="#p-fridge"/></svg><span class="pill">20 дн</span>
+  <span class="foot"><b>Магомед Б.</b><strong>20 200 ₽</strong></span>
+  <i class="bar"><i style="width:60%"></i></i>
+</a>
+<a class="tile lav " href="4-contract.html">
+  <svg class="p"><use href="#p-phone"/></svg>
+  <span class="foot"><b>Хасан Я.</b><strong>75 590 ₽</strong><span class="nx">след. 15 дек</span></span>
+  <i class="bar"><i style="width:5%"></i></i>
+</a>
+<a class="tile mint late" href="4-contract.html">
+  <svg class="p"><use href="#p-fridge"/></svg><span class="pill">10 дн</span>
+  <span class="foot"><b>Беслан Ц.</b><strong>12 000 ₽</strong></span>
+  <i class="bar"><i style="width:45%"></i></i>
+</a>
+<a class="tile sky " href="4-contract.html">
+  <svg class="p"><use href="#p-laptop"/></svg>
+  <span class="foot"><b>Руслан Г.</b><strong>10 070 ₽</strong><span class="nx">след. 22 ноя</span></span>
+  <i class="bar"><i style="width:80%"></i></i>
+</a>
+<a class="tile sand " href="4-contract.html">
+  <svg class="p"><use href="#p-sofa"/></svg>
+  <span class="foot"><b>Лейла М.</b><strong>38 400 ₽</strong><span class="nx">след. 20 ноя</span></span>
+  <i class="bar"><i style="width:35%"></i></i>
+</a>
+<a class="tile sky late" href="4-contract.html">
+  <svg class="p"><use href="#p-vacuum"/></svg><span class="pill">15 дн</span>
+  <span class="foot"><b>Хадижат К.</b><strong>3 900 ₽</strong></span>
+  <i class="bar"><i style="width:85%"></i></i>
+</a>
+<a class="tile sky " href="4-contract.html">
+  <svg class="p"><use href="#p-washer"/></svg>
+  <span class="foot"><b>Ольга С.</b><strong>27 300 ₽</strong><span class="nx">след. 1 дек</span></span>
+  <i class="bar"><i style="width:40%"></i></i>
+</a>
+<a class="tile sky late" href="4-contract.html">
+  <svg class="p"><use href="#p-vacuum"/></svg><span class="pill">10 дн</span>
+  <span class="foot"><b>Фатима П.</b><strong>2 200 ₽</strong></span>
+  <i class="bar"><i style="width:90%"></i></i>
+</a>
+<a class="tile lav today big" href="4-contract.html" style="grid-column: 2 / span 2; grid-row: span 2">
+  <svg class="p"><use href="#p-phone"/></svg><span class="pill">сегодня 20 200 ₽</span>
+  <span class="foot"><span class="prod">iPhone 16 Pro, 256 ГБ</span><b>Ислам Дзейтов</b><strong>60 600 ₽</strong></span>
+  <i class="bar"><i style="width:50%"></i></i>
+</a>
+<a class="tile sky " href="4-contract.html">
+  <svg class="p"><use href="#p-tv"/></svg>
+  <span class="foot"><b>Андрей П.</b><strong>54 000 ₽</strong><span class="nx">след. 3 дек</span></span>
+  <i class="bar"><i style="width:25%"></i></i>
+</a>
+<a class="tile sand " href="4-contract.html">
+  <svg class="p"><use href="#p-stove"/></svg>
+  <span class="foot"><b>Ахмед Г.</b><strong>18 900 ₽</strong><span class="nx">след. 28 ноя</span></span>
+  <i class="bar"><i style="width:30%"></i></i>
+</a>
+<a class="tile lav " href="4-contract.html">
+  <svg class="p"><use href="#p-phone"/></svg>
+  <span class="foot"><b>Ирина В.</b><strong>33 000 ₽</strong><span class="nx">след. 5 дек</span></span>
+  <i class="bar"><i style="width:55%"></i></i>
+</a>
+<a class="tile mint done" href="4-contract.html">
+  <svg class="p"><use href="#p-ac"/></svg><span class="pill">оплатил</span>
+  <span class="foot"><b>Тимур Д.</b><strong>8 400 ₽</strong></span>
+  <i class="bar"><i style="width:90%"></i></i>
+</a>
+</main>
+<nav class="tabbar" aria-label="Разделы">
+  <a href="1-today.html" aria-label="Сегодня"><svg class="i"><use href="#i-home"/></svg></a>
+  <a class="reddot" href="2-applications.html" aria-label="Заявки"><svg class="i"><use href="#i-inbox"/></svg></a>
+  <a href="#" aria-label="Новая рассрочка"><svg class="i"><use href="#i-plus-sq"/></svg></a>
+  <a class="on" href="3-clients.html" aria-label="Клиенты"><svg class="i"><use href="#i-users"/></svg></a>
+  <a href="5-more.html" aria-label="Магазин и все разделы"><span class="me-ava">ЭН</span></a>
+</nav>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Разделы — Электроника Назрань</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .head .meta a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ink-400); }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); margin: 4px 18px 0 calc(var(--margin-x) + 12px); border: 1.5px solid var(--ink-900); border-radius: 3px; overflow: hidden; }
+  .keys a { min-height: 92px; padding: 12px 10px 11px; display: flex; flex-direction: column; justify-content: space-between; font: 600 15.5px/1.2 var(--sans); }
+  .keys a + a { border-left: 1.5px solid var(--ink-900); }
+  .keys a.ink { background: var(--ink-900); color: var(--paper-50); }
+  .keys svg { width: 24px; height: 24px; }
+  .toc-g { padding: 22px 18px 4px calc(var(--margin-x) + 12px); font: 500 12.5px var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--fg-2); }
+  .toc { display: flex; align-items: baseline; gap: 8px; padding: 9px 18px 9px calc(var(--margin-x) + 12px); position: relative; }
+  .toc .no { position: absolute; left: 0; bottom: 12px; width: var(--margin-x); text-align: center; font: 500 13px var(--sans); color: var(--ink-400); }
+  .toc .t { font-size: 19px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
+  .toc .dots { flex: 1; border-bottom: 1.5px dotted var(--ink-400); transform: translateY(-5px); min-width: 16px; }
+  .toc .v { font: 500 14.5px var(--sans); color: var(--fg-2); white-space: nowrap; }
+  .toc .v.d { color: var(--debt); font-weight: 600; }
+  .out { padding: 26px 18px 0 calc(var(--margin-x) + 12px); font: 500 15.5px var(--sans); color: var(--debt); }
+</style>
+</head>
+<body>
+<!--SPRITE-->
+<!--STATUS-->
+<header class="head">
+  <h1>Электроника Назрань</h1>
+  <p class="meta">Ибрагим Мальсагов, владелец · <a href="#">другой магазин</a></p>
+</header>
+
+<main>
+  <nav class="keys" aria-label="Быстрые действия">
+    <a class="ink" href="#"><svg class="i"><use href="#i-file-plus"/></svg>Новая рассрочка</a>
+    <a href="#"><svg class="i"><use href="#i-wallet"/></svg>Принять платёж</a>
+    <a href="#"><svg class="i"><use href="#i-person-plus"/></svg>Новый клиент</a>
+  </nav>
+
+  <div class="sh"><h2>Оглавление</h2><span>11 разделов</span></div>
+  <div class="toc-g">Работа</div>
+  <a class="toc" href="1-today.html"><span class="no">1</span><span class="t">День</span><span class="dots"></span><span class="v">6 платят сегодня</span></a>
+  <a class="toc" href="2-applications.html"><span class="no">2</span><span class="t">Заявки</span><span class="dots"></span><span class="v d">2 новые</span></a>
+  <a class="toc" href="3-clients.html"><span class="no">3</span><span class="t">Книга рассрочек</span><span class="dots"></span><span class="v">22</span></a>
+
+  <div class="toc-g">Деньги</div>
+  <a class="toc" href="#"><span class="no">4</span><span class="t">Касса</span><span class="dots"></span><span class="v">16 платежей сегодня</span></a>
+  <a class="toc" href="#"><span class="no">5</span><span class="t">Калькулятор</span><span class="dots"></span><span class="v">срок и платёж</span></a>
+  <a class="toc" href="#"><span class="no">6</span><span class="t">Отчёты</span><span class="dots"></span><span class="v">ноябрь</span></a>
+
+  <div class="toc-g">Магазин</div>
+  <a class="toc" href="#"><span class="no">7</span><span class="t">Товары</span><span class="dots"></span><span class="v">148</span></a>
+  <a class="toc" href="#"><span class="no">8</span><span class="t">Сотрудники</span><span class="dots"></span><span class="v">3</span></a>
+  <a class="toc" href="#"><span class="no">9</span><span class="t">Варианты рассрочки</span><span class="dots"></span><span class="v">4</span></a>
+  <a class="toc" href="#"><span class="no">10</span><span class="t">WhatsApp и город</span><span class="dots"></span><span class="v">Назрань</span></a>
+  <a class="toc" href="#"><span class="no">11</span><span class="t">Настройки магазина</span><span class="dots"></span><span class="v"></span></a>
+
+  <p class="out"><a href="#">Выйти</a></p>
+</main>
+<!--TABS:5-->
+</body>
+</html>
