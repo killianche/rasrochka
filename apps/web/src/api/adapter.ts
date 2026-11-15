@@ -11,7 +11,6 @@ import {
   type AdminAuditResponse,
   type AdminGetOrgResponse,
   type AdminGetPersonResponse,
-  type AdminHolidaysResponse,
   type AdminListOrgsData,
   type AdminModerationQueueResponse,
   type AdminNotificationsData,
@@ -25,12 +24,10 @@ import {
   activateContract,
   addClientDocument,
   addProductPhoto,
-  adminAddHoliday,
   adminAudit,
   adminGetOrg,
   adminGetOrgQueryKey,
   adminGetPerson,
-  adminHolidays,
   adminListOrgs,
   adminModerateLogo,
   adminModerateProduct,
@@ -38,7 +35,6 @@ import {
   adminNotifications,
   adminOverview,
   adminPeopleSearch,
-  adminRemoveHoliday,
   adminReviewOrg,
   adminSetOrgShowcase,
   adminSmsUsage,
@@ -1802,12 +1798,11 @@ export function saveOrgReminderSms(enabled: boolean) {
   return unwrap(setOrgReminderSms({ body: { enabled }, throwOnError: false }));
 }
 
-// ------------------------------------------------------------------ админка: журнал отправок и праздники (D-134)
+// ------------------------------------------------------------------ админка: журнал отправок (D-134)
 
 export type AdminNotificationsList = AdminNotificationsResponse;
 export type AdminNotificationsFilter = NonNullable<AdminNotificationsData["query"]>;
 export type AdminSmsUsage = AdminSmsUsageResponse;
-export type AdminHolidays = AdminHolidaysResponse;
 
 export function adminNotificationsOptions(filter: Omit<AdminNotificationsFilter, "before">) {
   return infiniteQueryOptions({
@@ -1833,23 +1828,6 @@ export function adminSmsUsageOptions(month: string | null) {
         adminSmsUsage({ query: month === null ? {} : { month }, signal, throwOnError: false }),
       ),
   });
-}
-
-export const adminHolidaysKey = ["admin", "holidays"] as const;
-
-export function adminHolidaysOptions() {
-  return queryOptions({
-    queryKey: adminHolidaysKey,
-    queryFn: ({ signal }) => unwrap(adminHolidays({ signal, throwOnError: false })),
-  });
-}
-
-export function addAdminHoliday(day: string, name: string) {
-  return unwrap(adminAddHoliday({ body: { day, name }, throwOnError: false }));
-}
-
-export function removeAdminHoliday(day: string) {
-  return unwrap(adminRemoveHoliday({ path: { day }, throwOnError: false }));
 }
 
 // ------------------------------------------------------------------ Онлайн-оплата (фаза 4, п. 1, D-135)

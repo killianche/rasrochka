@@ -213,8 +213,6 @@ export const PLATFORM_ACTIONS = {
   "orgs.review": ["superadmin", "moderator"],
   /** Проверка витрины: товары и логотипы магазинов (E3.3, D-129). */
   "showcase.moderate": ["superadmin", "moderator"],
-  /** Праздники — дни без напоминаний о просрочке (06 §4.3, E1.7, D-134). */
-  "holidays.manage": ["superadmin", "moderator"],
 } as const satisfies Record<string, readonly PlatformRole[]>;
 
 export type PlatformAction = keyof typeof PLATFORM_ACTIONS;

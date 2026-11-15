@@ -103,16 +103,4 @@ export const adminSmsUsageSchema = z.object({
   ),
 });
 
-// ---------------------------------------------------------------- админка: праздники
-
-export const holidaySchema = z.object({
-  day: z.iso.date(),
-  name: z.string().trim().min(2).max(80),
-});
-
-export const holidayListSchema = z.object({ items: z.array(holidaySchema) });
-
-export const holidayParamsSchema = z.object({ day: z.iso.date() });
-
 export type AdminNotification = z.infer<typeof adminNotificationSchema>;
-export type Holiday = z.infer<typeof holidaySchema>;

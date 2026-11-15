@@ -1,6 +1,5 @@
 // Журнал уведомлений админки (E1.7, D-134): строки — код, канал, итог,
-// магазин, без текста и номера; фильтр канала уходит в запрос; праздники —
-// добавить и убрать может superadmin/moderator, support только смотрит.
+// магазин, без текста и номера; фильтр канала уходит в запрос.
 // SMS-напоминания магазина — пункт меню у имени только владельцу.
 import * as api from "@rasrochka/api-client";
 import { t } from "@rasrochka/texts";
@@ -15,7 +14,6 @@ vi.mock("@rasrochka/api-client", () => import("@/test/api-client-mock"));
 
 const SLOW = { timeout: 3000 };
 const N = t.admin.notifications;
-const H = t.admin.holidays;
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: "0190a000-0000-7000-8000-0000000000f1",
@@ -48,9 +46,6 @@ beforeEach(() => {
       ],
       nextBefore: null,
     }),
-  );
-  vi.mocked(api.adminHolidays).mockReturnValue(
-    sdkOk({ items: [{ day: "2027-03-09", name: "Ураза-байрам" }] }),
   );
   vi.mocked(api.adminSmsUsage).mockReturnValue(
     sdkOk({
@@ -85,33 +80,6 @@ describe("журнал отправок", () => {
     await user.click(screen.getByRole("radio", { name: N.tabs.sms }));
     expect(await screen.findByText(N.smsTotal(12))).toBeInTheDocument();
     expect(screen.getByText(/не ушло 1/)).toBeInTheDocument();
-  });
-
-  it("праздники: support только смотрит; superadmin добавляет и убирает", async () => {
-    vi.mocked(api.getMe).mockReturnValue(
-      sdkOk(meResponse({ role: null, platformRole: "support" })),
-    );
-    const first = renderApp("/admin/notifications");
-    await first.user.click(await screen.findByRole("radio", { name: N.tabs.holidays }, SLOW));
-    expect(await screen.findByText("Ураза-байрам")).toBeInTheDocument();
-    expect(screen.getByText(H.readOnly)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: H.add })).toBeNull();
-    first.unmount();
-
-    vi.mocked(api.getMe).mockReturnValue(
-      sdkOk(meResponse({ role: null, platformRole: "superadmin" })),
-    );
-    vi.mocked(api.adminRemoveHoliday).mockReturnValue(sdkOk({ items: [] }));
-    vi.mocked(api.adminAddHoliday).mockReturnValue(
-      sdkOk({ items: [{ day: "2027-03-09", name: "Ураза-байрам" }] }),
-    );
-    const { user } = renderApp("/admin/notifications");
-    await user.click(await screen.findByRole("radio", { name: N.tabs.holidays }, SLOW));
-    await user.click(await screen.findByRole("button", { name: /Убрать праздник «Ураза-байрам»/ }));
-    expect(api.adminRemoveHoliday).toHaveBeenCalledWith(
-      expect.objectContaining({ path: { day: "2027-03-09" } }),
-    );
-    expect(await screen.findByText(H.emptyTitle)).toBeInTheDocument();
   });
 });
 

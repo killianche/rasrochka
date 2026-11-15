@@ -27,7 +27,6 @@ export async function seedEveryTable(admin: pg.Pool): Promise<void> {
   const { clientDoc, clientDocFile, clientDocPreview } = extraIds;
   await admin.query(
     `insert into categories (slug, name) values ('test-phones', 'Телефоны');
-     insert into holidays (day, name) values ('2026-12-31', 'Новый год');
      insert into notification_templates (code, channel, body) values ('due.today', 'push', 'Сегодня платёж');
      insert into plans (code, name, price_month) values ('start', 'Старт', 99000);
      insert into sessions (user_id, app, refresh_token_hash, expires_at)

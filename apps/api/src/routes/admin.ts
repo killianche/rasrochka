@@ -17,9 +17,6 @@ import {
   adminPersonSchema,
   adminSmsUsageQuerySchema,
   adminSmsUsageSchema,
-  holidayListSchema,
-  holidayParamsSchema,
-  holidaySchema,
 } from "@rasrochka/contracts";
 import { ADMIN_OVERVIEW, OTP } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
@@ -494,94 +491,6 @@ export const adminRoutes: FastifyPluginAsyncZod<{
         }));
         return { month, total: items.reduce((s, i) => s + i.sent, 0), items };
       }),
-  );
-
-  // ---------------------------------------------------------------- праздники (06 §4.3)
-  // Дни без напоминаний о просрочке и push поручителю: план читает holidays.
-  const holidays = async (tx: DbTx) => {
-    const { rows } = await tx.execute<{ day: string; name: string }>(
-      sql`select h.day::text as day, h.name from public.holidays h
-           where h.day >= make_date(extract(year from now())::int - 1, 1, 1)
-           order by h.day`,
-    );
-    return { items: rows };
-  };
-
-  app.get(
-    "/admin/holidays",
-    {
-      config: { action: "admin.view" },
-      schema: {
-        operationId: "adminHolidays",
-        tags: ["admin"],
-        summary: "Праздники: дни без напоминаний о просрочке (с прошлого года)",
-        security: BEARER,
-        response: { 200: holidayListSchema, ...errors },
-      },
-    },
-    async (request) => asAdmin(authOf(request).userId, holidays),
-  );
-
-  app.post(
-    "/admin/holidays",
-    {
-      config: { action: "holidays.manage" },
-      schema: {
-        operationId: "adminAddHoliday",
-        tags: ["admin"],
-        summary: "Добавить праздник или переименовать день; в аудит",
-        security: BEARER,
-        body: holidaySchema,
-        response: { 200: holidayListSchema, ...errors },
-      },
-    },
-    async (request) => {
-      const { day, name } = request.body;
-      return asAdminSession(request, async (tx) => {
-        await tx.execute(
-          sql`insert into public.holidays (day, name) values (${day}::date, ${name})
-              on conflict (day) do update set name = excluded.name`,
-        );
-        await tx.execute(
-          sql`insert into public.audit_log (actor_user_id, action, entity, ip, meta)
-              values (${authOf(request).userId}::uuid, 'admin.holiday_add', 'holiday', ${request.ip}::inet,
-                      pg_catalog.jsonb_build_object('day', ${day}::text, 'name', ${name}::text))`,
-        );
-        return holidays(tx);
-      });
-    },
-  );
-
-  app.delete(
-    "/admin/holidays/:day",
-    {
-      config: { action: "holidays.manage" },
-      schema: {
-        operationId: "adminRemoveHoliday",
-        tags: ["admin"],
-        summary: "Убрать праздник; в аудит",
-        security: BEARER,
-        params: holidayParamsSchema,
-        response: { 200: holidayListSchema, ...errors },
-      },
-    },
-    async (request) => {
-      const { day } = request.params;
-      return asAdminSession(request, async (tx) => {
-        const { rows } = await tx.execute<{ name: string }>(
-          sql`delete from public.holidays where day = ${day}::date returning name`,
-        );
-        if (rows.length === 0) {
-          throw new ApiError(404, "admin.holiday_not_found", t.admin.holidays.notFound);
-        }
-        await tx.execute(
-          sql`insert into public.audit_log (actor_user_id, action, entity, ip, meta)
-              values (${authOf(request).userId}::uuid, 'admin.holiday_remove', 'holiday', ${request.ip}::inet,
-                      pg_catalog.jsonb_build_object('day', ${day}::text, 'name', ${rows[0]?.name ?? ""}::text))`,
-        );
-        return holidays(tx);
-      });
-    },
   );
 };
 

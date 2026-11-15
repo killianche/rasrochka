@@ -85,8 +85,8 @@ export type BuyerReminderCode = (typeof BUYER_REMINDER_CODES)[number];
 export const BUYER_REMINDERS = {
   /**
    * offsetDays — день напоминания относительно срока платежа (−3 — за три дня);
-   * sms — после push можно SMS (каскад 06 §1); overdue — о просрочке: не в
-   * праздник и не при отметке «трудности».
+   * sms — после push можно SMS (каскад 06 §1); overdue — о просрочке: не при
+   * отметке «трудности».
    */
   schedule: [
     { code: "payment.due_today", offsetDays: 0, sms: true, overdue: false },

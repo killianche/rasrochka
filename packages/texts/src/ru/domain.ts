@@ -90,7 +90,6 @@ const actionPhrase = {
   "admin.view": "смотреть админку",
   "orgs.review": "принимать решения по магазинам",
   "showcase.moderate": "проверять товары и логотипы витрины",
-  "holidays.manage": "менять праздники",
 } as const satisfies Record<OrgAction | PlatformAction, string>;
 
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -192,8 +191,6 @@ export const domain = {
     "org.showcase_on": "Включил товары магазина на витрине",
     "org.showcase_off": "Выключил товары магазина на витрине",
     "admin.login": "Вошёл в админку",
-    "admin.holiday_add": "Добавил праздник",
-    "admin.holiday_remove": "Убрал праздник",
     "org.reminder_sms_on": "Включил SMS-напоминания покупателям",
     "org.online_pay_on": "Подключил онлайн-оплату ЮKassa",
     "org.online_pay_off": "Выключил онлайн-оплату",

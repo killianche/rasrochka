@@ -577,45 +577,6 @@ export const zAdminSmsUsageResponse = z.object({
 /**
  * Default Response
  */
-export const zAdminHolidaysResponse = z.object({
-    items: z.array(z.object({
-        day: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-        name: z.string().check(z.minLength(2), z.maxLength(80))
-    }))
-});
-
-export const zAdminAddHolidayBody = z.object({
-    day: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-    name: z.string().check(z.minLength(2), z.maxLength(80))
-});
-
-/**
- * Default Response
- */
-export const zAdminAddHolidayResponse = z.object({
-    items: z.array(z.object({
-        day: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-        name: z.string().check(z.minLength(2), z.maxLength(80))
-    }))
-});
-
-export const zAdminRemoveHolidayPath = z.object({
-    day: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))
-});
-
-/**
- * Default Response
- */
-export const zAdminRemoveHolidayResponse = z.object({
-    items: z.array(z.object({
-        day: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-        name: z.string().check(z.minLength(2), z.maxLength(80))
-    }))
-});
-
-/**
- * Default Response
- */
 export const zAdminModerationQueueResponse = z.object({
     productsTotal: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     products: z.array(z.object({

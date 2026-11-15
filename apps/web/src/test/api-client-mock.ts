@@ -23,12 +23,9 @@ export const adminModerationQueue = vi.fn();
 export const adminModerateProduct = vi.fn();
 export const adminModerateLogo = vi.fn();
 export const adminSetOrgShowcase = vi.fn();
-// Журнал отправок, SMS по магазинам и праздники (E1.7, D-134).
+// Журнал отправок и SMS по магазинам (E1.7, D-134).
 export const adminNotifications = vi.fn();
 export const adminSmsUsage = vi.fn();
-export const adminHolidays = vi.fn();
-export const adminAddHoliday = vi.fn();
-export const adminRemoveHoliday = vi.fn();
 export const getOrgReminderSms = vi.fn();
 export const setOrgReminderSms = vi.fn();
 // Онлайн-оплата магазина (D-135).

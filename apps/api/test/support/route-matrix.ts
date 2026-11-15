@@ -359,12 +359,9 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "GET /v1/admin/orgs/{id}": { guard: "platform" },
   "POST /v1/admin/orgs/{id}/review": { guard: "platform" },
   "GET /v1/admin/audit": { guard: "platform" },
-  // Журнал отправок и праздники (E1.7, D-134): только админка платформы.
+  // Журнал отправок (E1.7, D-134): только админка платформы.
   "GET /v1/admin/notifications": { guard: "platform" },
   "GET /v1/admin/notifications/sms-usage": { guard: "platform" },
-  "GET /v1/admin/holidays": { guard: "platform" },
-  "POST /v1/admin/holidays": { guard: "platform", body: { day: "2031-01-01", name: "Проверка" } },
-  "DELETE /v1/admin/holidays/{day}": { guard: "platform" },
   // Проверка витрины (E3.3, D-129): только админка платформы.
   "GET /v1/admin/moderation": { guard: "platform" },
   "POST /v1/admin/moderation/products/{id}": { guard: "platform" },

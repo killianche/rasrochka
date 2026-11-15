@@ -1,9 +1,8 @@
 // Доделки E1.7 (D-134, 0076): переключатель SMS магазина (владелец, аудит,
 // план и очередь его слушают, счётчик за месяц); утренняя сводка сотрудникам
 // с правом (выключил — нет, цифры только своего магазина, без имён); push
-// поручителю о просрочке (порог дней, праздник, «трудности», без имени
-// покупателя и сумм, один на эпизод); журнал отправок админки без текстов и
-// номеров; праздники — список, добавить, убрать, аудит, план их видит.
+// поручителю о просрочке (порог дней, «трудности», без имени покупателя и
+// сумм, один на эпизод); журнал отправок админки без текстов и номеров.
 import { randomUUID } from "node:crypto";
 import { CONTRACTS, NOTIFICATIONS } from "@rasrochka/rules";
 import { t as texts } from "@rasrochka/texts";
@@ -77,7 +76,6 @@ beforeEach(async () => {
   await t.adminPool.query(
     "delete from notifications where plan_day is not null or payload ? 'day'",
   );
-  await t.adminPool.query("delete from holidays where day = public.app_business_today()");
   await raw("update installments set due_date = public.app_business_today() + 300 + seq");
   await raw("update contracts set overdue_amount = 0, overdue_days = 0 where status = 'active'");
 });
@@ -384,16 +382,9 @@ describe("push поручителю", () => {
     expect(sms.sent).toEqual([]);
   });
 
-  it("праздник, «трудности», не подтвердил — нет; оплатили до отправки — снимается", async () => {
+  it("«трудности», не подтвердил — нет; оплатили до отправки — снимается", async () => {
     const { a } = await withGuarantor();
     await dueIn(a.id, { 1: -(CONTRACTS.guarantorNotifyDays + 6) });
-    await t.adminPool.query(
-      "insert into holidays (day, name) values (public.app_business_today(), 'Курбан-байрам')",
-    );
-    await planNotices();
-    expect(await rows("contract_id = $1 and code = 'guarantor.overdue'", [a.id])).toEqual([]);
-    await t.adminPool.query("delete from holidays where day = public.app_business_today()");
-
     await raw(
       `update contracts set delinquency_status = 'hardship', delinquency_reason = 'Болезнь',
             delinquency_set_at = now() where id = $1`,
@@ -592,74 +583,5 @@ describe("догон плана", () => {
       "select notices_day = public.app_business_today() as ok from app_clock",
     );
     expect(clock[0]?.ok).toBe(true);
-  });
-});
-
-describe("админка: праздники", () => {
-  it("с миграции — Ураза-байрам и Курбан-байрам 2026–2027; добавить и убрать — в аудит; support только смотрит", async () => {
-    const token = await admin();
-    const list = await call(token, "GET", "/v1/admin/holidays");
-    expect(list.statusCode, list.body).toBe(200);
-    const names = list.json().items.map((h: { day: string; name: string }) => `${h.day} ${h.name}`);
-    expect(names).toEqual(
-      expect.arrayContaining([
-        "2026-03-20 Ураза-байрам",
-        "2026-05-27 Курбан-байрам",
-        "2027-03-09 Ураза-байрам",
-        "2027-05-16 Курбан-байрам",
-        "2027-11-04 День народного единства",
-      ]),
-    );
-
-    const added = await call(token, "POST", "/v1/admin/holidays", {
-      day: "2027-06-04",
-      name: "  День Республики Ингушетия ",
-    });
-    expect(added.statusCode, added.body).toBe(200);
-    expect(added.json().items).toContainEqual({
-      day: "2027-06-04",
-      name: "День Республики Ингушетия",
-    });
-    const removed = await call(token, "DELETE", "/v1/admin/holidays/2027-06-04");
-    expect(removed.statusCode, removed.body).toBe(200);
-    expect(removed.json().items.map((h: { day: string }) => h.day)).not.toContain("2027-06-04");
-    expect((await call(token, "DELETE", "/v1/admin/holidays/2027-06-04")).statusCode).toBe(404);
-    const { rows: audit } = await t.adminPool.query(
-      "select action, meta from audit_log where action like 'admin.holiday_%' order by id",
-    );
-    expect(audit.map((r) => [r.action, r.meta.day])).toEqual([
-      ["admin.holiday_add", "2027-06-04"],
-      ["admin.holiday_remove", "2027-06-04"],
-    ]);
-
-    const support = await admin("support");
-    expect((await call(support, "GET", "/v1/admin/holidays")).statusCode).toBe(200);
-    const denied = await call(support, "POST", "/v1/admin/holidays", {
-      day: "2027-06-05",
-      name: "Проверка",
-    });
-    expect(denied.statusCode).toBe(403);
-
-    // Магазин в админку праздников не ходит.
-    const a = await flow.activeContract();
-    expect((await call(a.owner.orgToken, "GET", "/v1/admin/holidays")).statusCode).toBe(403);
-  });
-
-  it("праздник из админки — план не напоминает о просрочке", async () => {
-    const token = await admin();
-    const a = await flow.activeContract();
-    const buyer = await flow.buyerLogin(a.personId, a.phone);
-    await device(buyer, "client");
-    await dueIn(a.id, { 1: -3 });
-    const { rows: d } = await t.adminPool.query<{ d: string }>(
-      "select public.app_business_today()::text as d",
-    );
-    const res = await call(token, "POST", "/v1/admin/holidays", {
-      day: d[0]?.d,
-      name: "Ураза-байрам",
-    });
-    expect(res.statusCode, res.body).toBe(200);
-    await planReminders();
-    expect(await rows("contract_id = $1 and plan_day is not null", [a.id])).toEqual([]);
   });
 });

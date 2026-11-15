@@ -1,6 +1,6 @@
 // Напоминания покупателю (E1.7, D-133, 0075): план по датам (за 3 дня, день
 // платежа, просрочка), идемпотентность, лимит в день, оплаченное и закрытое не
-// напоминается, праздник и «выключил» соблюдаются; тихие часы и джума; push в
+// напоминается, «трудности» и «выключил» соблюдаются; тихие часы и джума; push в
 // приложение покупателя одним сообщением со списком; каскад в SMS (нет
 // телефона, не открыл за 4 ч, нет приложения); в тексте нет имени, номера
 // договора и товаров; магазин видит «напомнили» только по своим договорам;
@@ -83,9 +83,8 @@ beforeEach(async () => {
   push.sent = [];
   push.fail = false;
   sms.sent = [];
-  // Каждый тест — с чистой очередью напоминаний и без праздников.
+  // Каждый тест — с чистой очередью напоминаний.
   await t.adminPool.query("delete from notifications where plan_day is not null");
-  await t.adminPool.query("delete from holidays");
   // Договоры прошлых тестов — со сроками далеко впереди: план видит только свои.
   await raw("update installments set due_date = public.app_business_today() + 300 + seq");
 });
@@ -265,27 +264,29 @@ describe("план", () => {
     for (const c of [paid, closed, paused]) expect(await rowsOf(c.personId)).toEqual([]);
   });
 
-  it("праздник — без просрочки, но день платежа напоминается; «трудности» — без просрочки", async () => {
-    await t.adminPool.query(
-      "insert into holidays (day, name) values (public.app_business_today(), 'Ураза-байрам')",
-    );
-    const a = await flow.activeContract();
-    await buyerWithPhone(a.personId, a.phone);
-    await dueIn(a.id, { 1: -7, 2: 0 });
-    await plan();
-    expect((await rowsOf(a.personId)).map((r) => r.code)).toEqual(["payment.due_today"]);
-
-    await t.adminPool.query("delete from holidays");
+  it("«трудности» — без просрочки, но день платежа напоминается", async () => {
     const h = await flow.activeContract();
     await buyerWithPhone(h.personId, h.phone);
-    await dueIn(h.id, { 1: -7 });
+    await dueIn(h.id, { 1: -7, 2: 0 });
     await raw(
       `update contracts set delinquency_status = 'hardship', delinquency_reason = 'Болезнь',
             delinquency_set_at = now() where id = $1`,
       [h.id],
     );
     await plan();
-    expect(await rowsOf(h.personId)).toEqual([]);
+    expect((await rowsOf(h.personId)).map((r) => r.code)).toEqual(["payment.due_today"]);
+  });
+
+  it("праздников нет (D-141): таблица удалена, просрочка напоминается в любой день", async () => {
+    const reg = await t.adminPool.query("select to_regclass('public.holidays') as t");
+    expect(reg.rows[0].t).toBeNull();
+    const a = await flow.activeContract();
+    await buyerWithPhone(a.personId, a.phone);
+    await dueIn(a.id, { 1: -7, 2: 0 });
+    await plan();
+    expect((await rowsOf(a.personId)).map((r) => r.code).sort()).toEqual(
+      ["overdue.d7", "payment.due_today"].sort(),
+    );
   });
 
   it("выключил «Напоминать заранее» — за 3 дня не планируется", async () => {

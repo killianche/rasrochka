@@ -590,9 +590,9 @@ const ELECTRONICS_TARIFFS: Record<string, TariffInput> = {
     paymentRoundKop: 10_000,
     appliesTo: "selected",
   },
-  holiday: {
-    name: "К Ураза-байраму",
-    description: "Включаем на праздники",
+  promo: {
+    name: "Акция выходного дня",
+    description: "Включаем на время акций",
     terms: [3, 6],
     markup: { mode: "table", table: { 3: 300, 6: 800 } },
     priceMinKop: kop(5_000),

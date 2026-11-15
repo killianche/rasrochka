@@ -235,7 +235,7 @@ export const admin = {
    */
   notifications: {
     lead: "Push и SMS платформы: что, когда и чем кончилось. Тексты и номера здесь не хранятся.",
-    tabs: { journal: "Отправки", sms: "SMS по магазинам", holidays: "Праздники" },
+    tabs: { journal: "Отправки", sms: "SMS по магазинам" },
     channelLabel: "Канал",
     channels: { all: "Все", push: "Push", sms: "SMS" } as Record<string, string>,
     statusLabel: "Итог",
@@ -282,7 +282,6 @@ export const admin = {
       closed: "рассрочка закрыта",
       paused: "пауза по просрочке",
       sms_off: "магазин выключил SMS",
-      holiday: "праздник",
       empty: "нечего сообщить",
       attempts: "попытки кончились",
       unknown_code: "неизвестный код",
@@ -300,18 +299,5 @@ export const admin = {
     smsFailed: (n: number) => `не ушло ${n}`,
     smsEmpty: "SMS не было",
     smsEmptyText: "За этот месяц ни один магазин не платил за SMS: напоминания ушли push.",
-  },
-  /** Праздники — дни без напоминаний о просрочке (06 §4.3). */
-  holidays: {
-    lead: "В эти дни покупателям не напоминаем о просрочке и не пишем поручителям. День платежа напоминаем всё равно.",
-    day: "Дата",
-    name: "Название",
-    add: "Добавить",
-    remove: "Убрать",
-    removeLabel: (name: string, day: string) => `Убрать праздник «${name}», ${day}`,
-    readOnly: "Менять праздники могут superadmin и moderator",
-    notFound: "Такого праздника нет",
-    emptyTitle: "Праздников нет",
-    emptyText: "Добавьте Ураза-байрам, Курбан-байрам и государственные праздники.",
   },
 } as const;

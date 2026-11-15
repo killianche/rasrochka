@@ -1,24 +1,18 @@
-// Админка → «Журнал уведомлений» (06 §5 «наблюдаемость», E1.7, D-134). Три
+// Админка → «Журнал уведомлений» (06 §5 «наблюдаемость», E1.7, D-134). Две
 // вкладки: «Отправки» — push и SMS только метаданными (код, канал, итог,
 // магазин, время; ни текста, ни номера, ни получателя), фильтры канала, итога
 // и магазина (?orgId= из карточки магазина); «SMS по магазинам» — сколько ушло
-// за месяц; «Праздники» — дни без напоминаний о просрочке (06 §4.3), менять —
-// superadmin и moderator (holidays.manage).
+// за месяц.
 import { businessToday, webPath } from "@rasrochka/rules";
-import { formatDate, formatDateTime, formatMonth, t } from "@rasrochka/texts";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { formatDateTime, formatMonth, t } from "@rasrochka/texts";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link, useSearch } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
-import { useCanAdmin } from "@/access/can";
+import { useState } from "react";
 import {
   type AdminNotificationsFilter,
   type AdminNotificationsList,
-  addAdminHoliday,
-  adminHolidaysKey,
-  adminHolidaysOptions,
   adminNotificationsOptions,
   adminSmsUsageOptions,
-  removeAdminHoliday,
 } from "@/api/adapter";
 import { Page } from "@/components/page";
 import { Spinner } from "@/components/spinner";
@@ -27,13 +21,10 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Button } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/choice-chips";
-import { DateInput, FieldLabel, Input } from "@/components/ui/field";
 import { ScrollText, X } from "@/components/ui/icons";
 import { Segmented } from "@/components/ui/segmented";
-import { FormAlert, failureText } from "@/features/auth/form-alert";
 
 const N = t.admin.notifications;
-const H = t.admin.holidays;
 const UUID = /^[0-9a-f-]{36}$/i;
 
 type Tab = keyof typeof N.tabs;
@@ -51,7 +42,7 @@ export function AdminNotificationsPage() {
           onChange={setTab}
           className="self-start"
         />
-        {tab === "journal" ? <Journal /> : tab === "sms" ? <SmsUsage /> : <Holidays />}
+        {tab === "journal" ? <Journal /> : <SmsUsage />}
       </div>
     </Page>
   );
@@ -238,99 +229,6 @@ function SmsUsage() {
             ))}
           </ol>
         </>
-      )}
-    </>
-  );
-}
-
-function Holidays() {
-  const canEdit = useCanAdmin("holidays.manage");
-  const queryClient = useQueryClient();
-  const list = useQuery(adminHolidaysOptions());
-  const [day, setDay] = useState("");
-  const [name, setName] = useState("");
-  const onSaved = (data: Awaited<ReturnType<typeof addAdminHoliday>>) =>
-    queryClient.setQueryData(adminHolidaysKey, data);
-  const add = useMutation({
-    mutationFn: () => addAdminHoliday(day, name.trim()),
-    onSuccess: (data) => {
-      onSaved(data);
-      setDay("");
-      setName("");
-    },
-  });
-  const remove = useMutation({ mutationFn: removeAdminHoliday, onSuccess: onSaved });
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (day !== "" && name.trim().length >= 2) add.mutate();
-  };
-  return (
-    <>
-      <p className="text-small text-mute">{H.lead}</p>
-      {canEdit ? (
-        <form onSubmit={submit} className="flex flex-wrap items-end gap-md">
-          <div className="flex flex-col gap-sm">
-            <FieldLabel htmlFor="holiday-day" label={H.day} />
-            <DateInput id="holiday-day" value={day} onValueChange={setDay} />
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-sm">
-            <FieldLabel htmlFor="holiday-name" label={H.name} />
-            <Input
-              id="holiday-name"
-              value={name}
-              maxLength={80}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-          </div>
-          <Button type="submit" disabled={add.isPending}>
-            {add.isPending ? <Spinner /> : null}
-            {H.add}
-          </Button>
-        </form>
-      ) : (
-        <p className="text-small text-mute">{H.readOnly}</p>
-      )}
-      {add.isError ? <FormAlert>{failureText(add.error, 0)}</FormAlert> : null}
-      {remove.isError ? <FormAlert>{failureText(remove.error, 0)}</FormAlert> : null}
-      {list.data === undefined ? (
-        list.isError ? (
-          <ErrorState
-            error={list.error}
-            onRetry={() => void list.refetch()}
-            retrying={list.isFetching}
-          />
-        ) : (
-          <PageSkeleton />
-        )
-      ) : list.data.items.length === 0 ? (
-        <StateCard icon={ScrollText} title={H.emptyTitle}>
-          <p>{H.emptyText}</p>
-        </StateCard>
-      ) : (
-        <ol className="flex flex-col overflow-hidden card">
-          {list.data.items.map((h) => (
-            <li
-              key={h.day}
-              className="flex items-center justify-between gap-md border-b border-hairline px-lg py-sm last:border-b-0"
-            >
-              <span className="flex flex-col">
-                <span className="text-body">{h.name}</span>
-                <span className="text-small text-mute tabular">{formatDate(h.day)}</span>
-              </span>
-              {canEdit ? (
-                <Button
-                  variant="ghost"
-                  aria-label={H.removeLabel(h.name, formatDate(h.day))}
-                  disabled={remove.isPending}
-                  onClick={() => remove.mutate(h.day)}
-                >
-                  {H.remove}
-                </Button>
-              ) : null}
-            </li>
-          ))}
-        </ol>
       )}
     </>
   );
