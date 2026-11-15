@@ -9629,6 +9629,7 @@ export type ListContractsResponses = {
             goods: {
                 name: string;
                 count: number;
+                section?: string | null;
             } | null;
             lastPaidOn: string | null;
             imported: boolean;
@@ -13911,6 +13912,7 @@ export type GetTodayResponses = {
             goods: {
                 name: string;
                 count: number;
+                section?: string | null;
             } | null;
             lastPaidOn: string | null;
             imported: boolean;
@@ -13951,6 +13953,7 @@ export type GetTodayResponses = {
             goods: {
                 name: string;
                 count: number;
+                section?: string | null;
             } | null;
             lastPaidOn: string | null;
             imported: boolean;
@@ -13974,6 +13977,13 @@ export type GetTodayResponses = {
         previousDays: Array<{
             date: string;
             amountKop: number;
+        }>;
+        paidToday: Array<{
+            personId: string;
+            lastName: string;
+            firstName: string;
+            amountKop: number;
+            contractId: string;
         }>;
         disputes: Array<{
             contractId: string;

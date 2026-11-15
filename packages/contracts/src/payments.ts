@@ -183,6 +183,24 @@ export const todayResponseSchema = z.object({
   days: z.array(z.object({ date: isoDate, amountKop: kop })),
   /** Те же дни на COLLECTIONS.sparkDays раньше — пунктир «прошлые две недели» (цикл 11). */
   previousDays: z.array(z.object({ date: isoDate, amountKop: kop })),
+  /**
+   * Кто уже заплатил сегодня (этап 4 «Сейфа», строка «Уже заплатили»): по людям,
+   * подтверждённые платежи бизнес-дня (взносы тоже), без сторнированных и без
+   * перенесённых из тетради; кассиру — только принятые им (как касса). Свежие
+   * сверху; contractId — договор последнего платежа человека.
+   * Σ amountKop = total.acceptedKop − сторнированные из принятых сегодня; с
+   * total.amountKop расходится только на сторно сегодня платежа прошлых дней —
+   * эти деньги вернули, но сегодня их никто не платил.
+   */
+  paidToday: z.array(
+    z.object({
+      personId: z.uuid(),
+      lastName: z.string(),
+      firstName: z.string(),
+      amountKop: kop,
+      contractId: z.uuid(),
+    }),
+  ),
   /** Покупатель сказал «Это не я» на договоре, который ждёт подтверждения (D-081). */
   disputes: z.array(
     z.object({

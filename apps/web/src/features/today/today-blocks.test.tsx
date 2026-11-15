@@ -1,52 +1,82 @@
-// «Сегодня» кабинета: блоки по реестру окон (D-115, фаза 2). Код блоков —
-// ровно блоки окна в реестре; порядок на экране — как в реестре (до переделки
-// он был тем же: тест прогнан на старом коде).
+// «Сегодня» кабинета (этап 4 «Сейфа», D-144): блоки по реестру окон (D-115) и
+// правила цифр FINANCE.md — у каждой суммы слово-подпись; в «Просрочено» нет
+// «осталось», «из», «платёж», «вовремя»; каждый человек ровно в одной группе
+// (ждём, просрочено, уже заплатили).
 import * as api from "@rasrochka/api-client";
+import { formatRub } from "@rasrochka/core";
 import { blockIds, WEB_SCREENS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Today } from "@/api/adapter";
 import { session } from "@/api/session";
 import { MARK_A, meResponse, TOKENS } from "@/test/fixtures";
 import { renderApp } from "@/test/render-app";
 import { sdkOk } from "@/test/sdk";
 import { TODAY_BLOCKS } from "./today-page";
+import { todayPeople } from "./today-people";
 
 vi.mock("@rasrochka/api-client", () => import("@/test/api-client-mock"));
 
 const T = t.today;
+const D = T.web.day;
+const rub = (kop: number) => formatRub(BigInt(kop));
+const person = (i: number) => `0190a000-0000-7000-8000-0000000000e${i}`;
 const client = (i: number) => ({
-  personId: `0190a000-0000-7000-8000-0000000000e${i}`,
-  lastName: "Аушев",
+  personId: person(i),
+  lastName: `Фамилия${i}`,
   firstName: `Имя${i}`,
   phone: "+79380000101",
   whatsapp: null,
   mark: MARK_A,
 });
-const row = (i: number, over: object = {}) => ({
+const row = (i: number, who: number, over: object = {}) => ({
   contractId: `c-${i}`,
   number: `А-00001${i}`,
-  client: client(i),
+  client: client(who),
   dueKop: 710_000,
   dueDate: "2026-11-04",
   overdueKop: 0,
   overdueDays: 0,
   remainingKop: 4_260_000,
-  goods: null,
+  remindedToday: 0,
+  autoReminded: null,
+  goods: { name: `Товар ${i}`, count: 1, section: null },
+  lastPaidOn: null,
+  imported: false,
   ...over,
 });
-/** Видно всё: плитки, «Проверьте», «Клиент не подтвердил», очередь, «Ждём сегодня», прогноз, касса. */
+/**
+ * Человек 1 — просрочка по договору c-1 и платёж сегодня по c-4 (в «Просрочено»);
+ * 2 и 3 — ждём сегодня (2-й уже принёс часть); 5 — заплатил и больше ничего не ждём.
+ */
 const today = {
   date: "2026-11-04",
-  overdue: [row(1, { overdueKop: 710_000, overdueDays: 5 })],
-  dueToday: [row(2), row(3)],
+  overdue: [row(1, 1, { dueKop: 710_000, overdueKop: 710_000, overdueDays: 5 })],
+  dueToday: [row(2, 2), row(3, 3, { dueKop: 300_000 }), row(4, 1, { dueKop: 250_000 })],
+  paidToday: [
+    {
+      personId: person(5),
+      lastName: "Фамилия5",
+      firstName: "Имя5",
+      amountKop: 300_000,
+      contractId: "c-5",
+    },
+    {
+      personId: person(2),
+      lastName: "Фамилия2",
+      firstName: "Имя2",
+      amountKop: 100_000,
+      contractId: "c-2",
+    },
+  ],
   total: {
-    amountKop: 710_000,
-    acceptedKop: 710_000,
-    count: 1,
+    amountKop: 400_000,
+    acceptedKop: 400_000,
+    count: 2,
     reversedKop: 0,
     reversedCount: 0,
-    byStaff: [{ name: "Тимур Арчаков", amountKop: 710_000, count: 1 }],
+    byStaff: [{ name: "Тимур Арчаков", amountKop: 400_000, count: 2 }],
   },
   days: [],
   previousDays: [],
@@ -55,7 +85,7 @@ const today = {
     {
       contractId: "c-disputed",
       number: "А-000009",
-      client: { lastName: "Ахильгова", firstName: "Мадина", phone: null },
+      client: { lastName: "Ахильгова", firstName: "Мадина", phone: null, whatsapp: null },
       reason: "not_me",
       comment: null,
       at: "2026-11-04T09:00:00.000Z",
@@ -67,7 +97,7 @@ const today = {
       id: "k1",
       contractId: "c-1",
       number: "А-000011",
-      client: { lastName: "Аушев", firstName: "Имя1" },
+      client: { lastName: "Фамилия1", firstName: "Имя1" },
       amountKop: 710_000,
       first: { by: "Тимур Арчаков", at: "2026-11-04T09:00:00.000Z", offline: false },
       second: { by: "Тимур Арчаков", at: "2026-11-04T09:05:00.000Z", offline: false },
@@ -75,21 +105,12 @@ const today = {
     },
   ],
 };
-const collections = {
-  date: "2026-11-04",
-  weeks: [{ from: "2026-11-04", to: "2026-11-10", amountKop: 4_260_000, payments: 6 }],
-  months: [
-    { month: "2026-11", from: "2026-11-04", to: "2026-11-30", amountKop: 4_260_000, payments: 6 },
-  ],
-  aging: [{ fromDays: 1, toDays: 7, contracts: 1, amountKop: 710_000 }],
-  overdueKop: 710_000,
-};
 
 beforeEach(() => {
   session.signIn(TOKENS);
   vi.mocked(api.listOrgMembers).mockReturnValue(sdkOk({ items: [] }));
-  vi.mocked(api.getCollections).mockReturnValue(sdkOk(collections));
   vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+  vi.mocked(api.getToday).mockReturnValue(sdkOk(today));
 });
 
 /** Узлы стоят в документе в этом порядке. */
@@ -103,34 +124,168 @@ function inOrder(nodes: Element[]): boolean {
   );
 }
 
+/** Регионы новой главной, где живут суммы. */
+async function regions() {
+  const late = await screen.findByRole("region", { name: new RegExp(`^${D.lateTitle}`) });
+  return {
+    glance: screen.getByRole("region", { name: t.visual.today.title }),
+    wait: screen.getByRole("region", { name: new RegExp(`^${D.waitTitle}`) }),
+    late,
+    paid: screen.getByRole("region", { name: D.paidTitle }),
+  };
+}
+
+/** Текстовые узлы внутри el. */
+function textNodes(el: Element): Text[] {
+  const out: Text[] = [];
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) out.push(n as Text);
+  return out;
+}
+
 describe("«Сегодня» кабинета: блоки по реестру окон", () => {
   it("код блоков — ровно блоки окна в реестре", () => {
     expect(Object.keys(TODAY_BLOCKS).sort()).toEqual(blockIds(WEB_SCREENS.today.blocks).sort());
   });
 
-  it("порядок на экране — как в реестре (плитки дня, «Проверьте», «Клиент не подтвердил», очередь, «Ждём сегодня», прогноз, касса)", async () => {
-    vi.mocked(api.getToday).mockReturnValue(sdkOk(today));
+  it("порядок на экране — как в реестре (сводка, плитки, «Проверьте», «Клиент не подтвердил», стопки, «Уже заплатили»)", async () => {
     renderApp("/today");
-    const forecast = await screen.findByLabelText(new RegExp(`^${T.forecast.title}: `));
-    // Порядок — из реестра; до переделки (без реестра) он был тем же — тест
-    // прогнан на старом коде. Переставили блок в реестре — тест следует за ним.
+    const r = await regions();
     const byBlock: Record<string, () => Element> = {
-      glance: () => screen.getByRole("region", { name: t.visual.today.title }),
-      received: () => screen.getByLabelText(T.web.received),
-      debt: () => screen.getByLabelText(new RegExp(`^${t.visual.today.overdueTitle}: `)),
-      wait: () => screen.getByLabelText(T.web.board.waitWho(T.web.board.clients(2))),
+      glance: () => r.glance,
+      received: () => screen.getByRole("region", { name: T.web.received }),
+      "wait-tile": () =>
+        screen.getByRole("link", { name: new RegExp(`^${D.toStack(D.waitTitle)}`) }),
+      "late-tile": () =>
+        screen.getByRole("link", { name: new RegExp(`^${D.toStack(D.lateTitle)}`) }),
       checks: () => screen.getByRole("region", { name: new RegExp(T.checks.title) }),
       disputes: () => screen.getByRole("region", { name: new RegExp(T.disputes) }),
-      queue: () => screen.getByRole("region", { name: new RegExp(T.queue.title) }),
-      "due-today": () => screen.getByRole("region", { name: new RegExp(`^${T.dueToday}`) }),
-      forecast: () => forecast,
-      cash: () => screen.getByLabelText(new RegExp(`^${T.toCash}: `)),
+      wait: () => r.wait,
+      late: () => r.late,
+      paid: () => r.paid,
     };
     const nodes = blockIds(WEB_SCREENS.today.blocks).flatMap((id) => {
       const find = byBlock[id];
       return find ? [find()] : [];
     });
-    expect(nodes).toHaveLength(10);
+    expect(nodes).toHaveLength(9);
     expect(inOrder(nodes)).toBe(true);
+    // С главной убраны прогноз, касса и «С кого начинать»; «Отчёты» — ссылкой в шапке.
+    expect(screen.queryByRole("region", { name: /С кого начинать/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /^Придёт по графику/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: new RegExp(`^${T.toCash}`) })).toBeNull();
+    const header = screen.getByRole("heading", { level: 1 }).closest("header") as HTMLElement;
+    expect(within(header).getByRole("link", { name: t.reports.open })).toHaveAttribute(
+      "href",
+      "/reports",
+    );
+  });
+
+  it("плитки: сумма и число людей, а не договоров; ведут к стопкам ниже", async () => {
+    renderApp("/today");
+    await regions();
+    // Ждём сегодня: Имя2 (7 100) и Имя3 (3 000) — 2 человека; сегодняшний c-4 Имени1 — в его карточке.
+    const wait = screen.getByRole("link", { name: new RegExp(`^${D.toStack(D.waitTitle)}`) });
+    expect(wait).toHaveAttribute("href", "#today-wait");
+    expect(wait).toHaveAccessibleName(
+      `${D.toStack(D.waitTitle)}: ${rub(1_010_000)}, ${D.people(2)}`,
+    );
+    const late = screen.getByRole("link", { name: new RegExp(`^${D.toStack(D.lateTitle)}`) });
+    expect(late).toHaveAttribute("href", "#today-late");
+    expect(late).toHaveAccessibleName(`${D.toStack(D.lateTitle)}: ${rub(710_000)}, ${D.people(1)}`);
+  });
+
+  it("у каждой суммы рядом слово-подпись (сводка, плитки, стопки, «Уже заплатили»)", async () => {
+    renderApp("/today");
+    const r = await regions();
+    const words = /пришло сегодня|по графику|ждём сегодня|просрочено|сегодня|принято|срок был/i;
+    let checked = 0;
+    for (const region of Object.values(r)) {
+      for (const node of textNodes(region)) {
+        if (!node.data.includes("₽")) continue;
+        checked += 1;
+        const pair = node.parentElement?.closest("[data-money]");
+        expect(pair, `сумма без подписи: «${node.data}»`).not.toBeNull();
+        expect(pair?.textContent ?? "").toMatch(words);
+      }
+    }
+    // Сводка, плитки, стопки (шапки и тела), строка и список «Уже заплатили».
+    expect(checked).toBeGreaterThan(10);
+  });
+
+  it("в «Просрочено» нет слов «осталось», «из», «платёж», «вовремя» — ни на экране, ни диктору", async () => {
+    renderApp("/today");
+    const { late } = await regions();
+    const banned = /осталось|(^|[^а-яё])из([^а-яё]|$)|платёж|платеж|вовремя/i;
+    expect(late.textContent).not.toMatch(banned);
+    for (const el of late.querySelectorAll("[aria-label]")) {
+      expect(el.getAttribute("aria-label")).not.toMatch(banned);
+    }
+    // Шапка: имя, «просрочено X ₽», крупно «N дн.», товар.
+    const head = within(late).getByRole("button", { expanded: true });
+    expect(head).toHaveTextContent("Имя1 Фамилия1");
+    expect(head).toHaveTextContent("5 дн.");
+    expect(head).toHaveTextContent("Товар 1");
+  });
+
+  it("человек ровно в одной группе: два договора (просрочка + сегодня) — в «Просрочено» с суммой «сегодня»", async () => {
+    renderApp("/today");
+    const r = await regions();
+    const groups = { wait: r.wait, late: r.late, paid: r.paid };
+    for (const i of [1, 2, 3, 5]) {
+      const where = Object.entries(groups)
+        .filter(([, el]) => el.textContent?.includes(`Имя${i}`))
+        .map(([k]) => k);
+      expect(where, `Имя${i}`).toHaveLength(1);
+    }
+    expect(r.late.textContent).toContain("Имя1");
+    expect(r.wait.textContent).toContain("Имя2");
+    // «Уже заплатили» — только Имя5; Имя2 принёс часть, но его ещё ждём.
+    expect(within(r.paid).getByRole("button")).toHaveTextContent(`Имя5 · ${D.people(1)}`);
+    expect(r.paid.textContent).toContain(rub(300_000));
+    // В раскрытой карточке Имени1: просрочка и сегодняшний платёж второго договора — по «Принять».
+    const accepts = within(r.late)
+      .getAllByRole("button", { name: /^Принять/ })
+      .map((b) => b.getAttribute("aria-label"));
+    expect(accepts).toEqual([
+      T.acceptLabel("Имя1 Ф.", rub(710_000)),
+      T.acceptLabel("Имя1 Ф.", rub(250_000)),
+    ]);
+    expect(r.late.textContent).toContain(`${D.alsoToday}${rub(250_000)}`);
+  });
+
+  it("«Уже заплатили» свёрнута одной строкой; нажатие раскрывает список со ссылками на покупателей", async () => {
+    const { user } = renderApp("/today");
+    const { paid } = await regions();
+    const toggle = within(paid).getByRole("button");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(paid.querySelector("[inert]")).not.toBeNull();
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(paid.querySelector("[inert]")).toBeNull();
+    expect(within(paid).getByRole("link", { name: /Имя5 Фамилия5/ })).toHaveAttribute(
+      "href",
+      `/clients/${person(5)}`,
+    );
+  });
+});
+
+describe("todayPeople — группы по людям", () => {
+  it("просрочка: свежие сверху, давняя внизу; суммы групп; оплатившие — только вне стопок", () => {
+    const data = {
+      ...today,
+      overdue: [
+        row(1, 1, { overdueKop: 500_000, overdueDays: 40 }),
+        row(6, 6, { overdueKop: 200_000, overdueDays: 10 }),
+      ],
+    } as unknown as Today;
+    const p = todayPeople(data);
+    expect(p.late.map((x) => x.client.firstName)).toEqual(["Имя6", "Имя1"]);
+    expect(p.late[1]).toMatchObject({ overdueKop: 500_000, overdueDays: 40, todayKop: 250_000 });
+    expect(p.wait.map((x) => x.client.firstName)).toEqual(["Имя2", "Имя3"]);
+    expect(p.wait[0]?.paidKop).toBe(100_000);
+    expect(p).toMatchObject({ lateKop: 700_000, waitKop: 1_010_000, paidKop: 300_000 });
+    expect(p.paid.map((x) => x.firstName)).toEqual(["Имя5"]);
+    expect(p.late.every((x) => x.promise === null)).toBe(true);
   });
 });

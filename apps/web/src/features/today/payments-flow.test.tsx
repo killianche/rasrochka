@@ -2,7 +2,7 @@
 // причиной из карточки договора, фильтры списка договоров в адресе, касса.
 import * as api from "@rasrochka/api-client";
 import { formatRub } from "@rasrochka/core";
-import { businessToday, COLLECTIONS, daysBetween } from "@rasrochka/rules";
+import { businessToday, daysBetween } from "@rasrochka/rules";
 import { formatDateNear, t } from "@rasrochka/texts";
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -71,6 +71,7 @@ const today = (over: object = {}) => ({
   },
   disputes: [],
   checks: [],
+  paidToday: [],
   ...over,
 });
 
@@ -262,94 +263,62 @@ describe("«Сегодня» и приём", () => {
     expect(screen.queryByRole("button", { name: /Принять/ })).toBeNull();
   });
 
-  it("«С кого начинать» (E1.9б, цикл 11): порядок API, первые COLLECTIONS.queueSize и «Показать все», «Отсрочка» в меню строки, столбики и полоса", async () => {
+  it("«Просрочено» (этап 4 «Сейфа»): стопка от свежей к давней, давняя внизу раскрыта; нажатие на шапку раскрывает другую", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
-    const overdue = Array.from({ length: COLLECTIONS.queueSize + 2 }, (_, i) =>
+    const overdue = [40, 10, 20].map((days, i) =>
       row({
         contractId: `c-${i}`,
         number: `А-0000${10 + i}`,
+        // У просрочки API отдаёт к оплате сумму просрочки (dueKop = overdueKop).
+        dueKop: 100_000 * (i + 1),
         overdueKop: 100_000 * (i + 1),
-        overdueDays: 5,
-        client: { ...client, firstName: `Имя${i}` },
+        overdueDays: days,
+        client: { ...client, personId: `p-${i}`, firstName: `Имя${i}` },
       }),
     );
-    vi.mocked(api.getToday).mockReturnValue(
-      sdkOk(
-        today({
-          dueToday: [],
-          overdue,
-          total: {
-            amountKop: 1_710_000,
-            acceptedKop: 1_710_000,
-            count: 2,
-            reversedKop: 0,
-            reversedCount: 0,
-            byStaff: [
-              { name: "Тимур Арчаков", amountKop: 1_000_000, count: 1 },
-              { name: null, amountKop: 710_000, count: 1 },
-            ],
-          },
-        }),
-      ),
-    );
+    vi.mocked(api.getToday).mockReturnValue(sdkOk(today({ dueToday: [], overdue })));
     const { user } = renderApp("/today");
-    const queue = await screen.findByRole("region", { name: /С кого начинать/ });
-    // Порядок — как пришёл из API (правило в rules), на экране не пересортирован.
-    const names = within(queue)
-      .getAllByText(/^Имя\d+ А\.$/)
-      .map((n) => n.textContent);
-    expect(names).toEqual(
-      overdue.slice(0, COLLECTIONS.queueSize).map((r) => `${r.client.firstName} А.`),
-    );
-    expect(within(queue).getByText(t.today.queue.why[COLLECTIONS.priority])).toBeInTheDocument();
-    // В строке одно действие — «Позвонить»; «Принять» и «Напомнить» — в меню «Ещё».
-    expect(within(queue).getAllByRole("link", { name: /^Позвонить/ })).toHaveLength(
-      COLLECTIONS.queueSize,
-    );
-    expect(within(queue).queryByRole("button", { name: /^Принять/ })).toBeNull();
-    // «Показать все · N» — на месте и в том же порядке; «Свернуть» — обратно.
-    await user.click(within(queue).getByRole("button", { name: t.common.showAll(overdue.length) }));
+    const stack = await screen.findByRole("region", { name: /^Просрочено/ });
+    const heads = within(stack).getAllByRole("button", { expanded: false });
+    // Свежие сверху (10, 20 дн.), самая давняя (40 дн.) — внизу и раскрыта.
+    expect(heads.map((h) => h.textContent)).toEqual([
+      expect.stringContaining("Имя1 Аушев"),
+      expect.stringContaining("Имя2 Аушев"),
+    ]);
+    const open = within(stack).getByRole("button", { expanded: true });
+    expect(open).toHaveTextContent("Имя0 Аушев");
+    // Тело свёрнутой — inert (jsdom его не прячет из дерева): живые — вне [inert].
+    const live = (els: HTMLElement[]) => els.filter((e) => !e.closest("[inert]"));
+    expect(live(within(stack).getAllByRole("button", { name: /^Принять/ }))).toHaveLength(1);
+    // Шапка — кнопка с aria-controls на тело; нажатие раскрывает её, прежняя сворачивается.
+    const second = heads[1] as HTMLElement;
+    expect(document.getElementById(second.getAttribute("aria-controls") ?? "")).not.toBeNull();
+    await user.click(second);
+    expect(second).toHaveAttribute("aria-expanded", "true");
+    expect(open).toHaveAttribute("aria-expanded", "false");
     expect(
-      within(queue)
-        .getAllByText(/^Имя\d+ А\.$/)
-        .map((n) => n.textContent),
-    ).toEqual(overdue.map((r) => `${r.client.firstName} А.`));
-    await user.click(within(queue).getByRole("button", { name: t.common.collapse }));
-    expect(within(queue).getAllByText(/^Имя\d+ А\.$/)).toHaveLength(COLLECTIONS.queueSize);
-    // «Табло» (12.11.2026): прогноз — плитка-ссылка на экран прогноза с графиком недель.
-    const forecast = await screen.findByRole("link", { name: /^Придёт по графику: / });
-    expect(forecast).toHaveAttribute("href", "/today/forecast");
-    // Возраст долга — в плитке «Просрочено» (только непустые группы); плитка — ссылка на просрочки.
-    const aging = screen.getByRole("link", {
-      name: new RegExp(`^${t.visual.today.overdueTitle}: 28\\s000\\s₽`),
-    });
-    expect(within(aging).getByText("Больше 90 дней")).toBeInTheDocument();
-    expect(within(aging).queryByText("8–30 дней")).toBeNull();
-    // Касса — кто сколько принял: имя без фамилии, без имени — «Без имени».
-    expect(screen.getByText("Тимур")).toBeInTheDocument();
-    expect(screen.getByText(t.today.staffNoName)).toBeInTheDocument();
-    // В меню строки нового графика нет (D-097).
-    const more = within(queue).getByRole("button", { name: t.common.moreActions("Имя0 А.") });
-    await user.click(more);
-    expect(await screen.findByRole("menuitem", { name: /^Принять/ })).toBeInTheDocument();
-    expect(screen.queryByRole("menuitem", { name: /Отсрочка/ })).toBeNull();
-    // Окно из меню закрыли — фокус на «⋯» той же строки, а не на body (цикл 15).
-    await user.click(screen.getByRole("menuitem", { name: /^Принять/ }));
-    const dialog = await screen.findByRole("dialog", undefined, { timeout: 3000 });
-    await user.click(within(dialog).getByRole("button", { name: t.common.cancel }));
-    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    await vi.waitFor(() => expect(more).toHaveFocus());
+      live(within(stack).getAllByRole("button", { name: /^Принять/ })).map((b) =>
+        b.getAttribute("aria-label"),
+      ),
+    ).toEqual([expect.stringMatching(/^Принять 3\s000\s₽: Имя2 А\./)]);
+    // У раскрытой — ссылка на карточку покупателя.
+    const links = live(within(stack).getAllByRole("link", { name: t.today.web.day.toClient }));
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/clients/p-2"]);
+    // Прогноза и кассы на «Сегодня» больше нет — их окна свои.
+    expect(screen.queryByRole("link", { name: /^Придёт по графику/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: new RegExp(`^${t.today.toCash}`) })).toBeNull();
   });
 
-  it("кассир: без прогноза — только звонок и приём", async () => {
+  it("кассир: прогноз не запрашивается — только стопка, звонок и приём", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "cashier" })));
     vi.mocked(api.getToday).mockReturnValue(
       sdkOk(today({ dueToday: [], overdue: [row({ overdueKop: 710_000, overdueDays: 12 })] })),
     );
     vi.mocked(api.getCollections).mockClear();
     renderApp("/today");
-    await screen.findByRole("region", { name: /С кого начинать/ });
-    expect(screen.queryByRole("region", { name: "Придёт по графику" })).toBeNull();
+    const stack = await screen.findByRole("region", { name: /^Просрочено/ });
+    expect(within(stack).getByRole("link", { name: /^Позвонить/ })).toBeInTheDocument();
+    expect(within(stack).getByRole("button", { name: /^Принять/ })).toBeInTheDocument();
     expect(api.getCollections).not.toHaveBeenCalled();
   });
 
@@ -360,7 +329,7 @@ describe("«Сегодня» и приём", () => {
     expect(await screen.findByText("Сегодня никто не должен платить")).toBeInTheDocument();
   });
 
-  it("итог дня со сторно вчерашнего — меньше нуля, ниже «принято … · сторно …», как в «Кассе»", async () => {
+  it("итог дня со сторно вчерашнего — «Пришло сегодня» не ниже нуля, план — «из … по графику»", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.getToday).mockReturnValue(
       sdkOk(
@@ -377,16 +346,13 @@ describe("«Сегодня» и приём", () => {
       ),
     );
     renderApp("/today");
-    // «Табло» (12.11.2026): плитка «Касса» — итог ниже нуля на виду, «принято · сторно» — в подписи.
-    const tile = await screen.findByRole("link", { name: new RegExp(`^${t.today.toCash}: `) });
-    const total = tile.textContent ?? "";
-    expect(total).toContain(formatRub(-710_000n));
-    expect(tile.getAttribute("aria-label")).toContain(t.cash.reversed(1, formatRub(710_000n)));
-    // Итог ниже нуля слышит и диктор: подпись ссылки заменяет её содержимое.
-    expect(tile.getAttribute("aria-label")).toContain(
-      `${t.today.dayTotal} ${formatRub(-710_000n)}`,
+    const hero = await screen.findByRole("region", { name: t.today.web.received });
+    expect(hero.textContent).toContain(formatRub(0n));
+    expect(hero.textContent).not.toContain(formatRub(-710_000n));
+    expect(hero.textContent).toContain(`${t.today.web.day.scheduleWord}`);
+    expect(within(hero).getByRole("img")).toHaveAccessibleName(
+      t.today.web.day.scheduleBar(formatRub(0n), formatRub(710_000n)),
     );
-    expect(total).not.toContain(t.today.dayTotalText(formatRub(-710_000n), 0));
   });
 });
 

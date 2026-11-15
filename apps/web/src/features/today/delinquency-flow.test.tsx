@@ -1,5 +1,5 @@
-// E1.10–E1.11 в кабинете: очередь «С кого начинать» (метки, «Напомнить со
-// своего телефона»), карточка договора — «Отметка просрочки» по правам и дням.
+// E1.10–E1.11 в кабинете: стопка «Просрочено» на «Сегодня» (метки, «Напомнить со
+// своего телефона» в раскрытой карточке; этап 4 «Сейфа»), карточка договора — «Отметка просрочки» по правам и дням.
 // Заявления «трудно платить» больше нет (D-097).
 import * as api from "@rasrochka/api-client";
 import { DELINQUENCY } from "@rasrochka/rules";
@@ -53,6 +53,7 @@ const today = {
   },
   disputes: [],
   checks: [],
+  paidToday: [],
 };
 
 function card(over: { overdueDays?: number; status?: string } = {}) {
@@ -143,18 +144,18 @@ beforeEach(() => {
   vi.mocked(api.listContractPayments).mockReturnValue(sdkOk({ items: [] }));
 });
 
-describe("очередь «С кого начинать»", () => {
-  it("напоминали сегодня — метка в строке очереди", async () => {
+describe("стопка «Просрочено»", () => {
+  it("напоминали сегодня — метка в раскрытой карточке", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.getToday).mockReturnValue(
       sdkOk({ ...today, overdue: today.overdue.map((r) => ({ ...r, remindedToday: 1 })) }),
     );
     renderApp("/today");
-    const queue = await screen.findByRole("region", { name: /С кого начинать/ }, SLOW);
+    const queue = await screen.findByRole("region", { name: /^Просрочено/ }, SLOW);
     expect(within(queue).getByText(t.reminders.remindedToday)).toBeInTheDocument();
   });
 
-  it("напомнило приложение (E1.7) — метка «напомнили SMS» в строке очереди", async () => {
+  it("напомнило приложение (E1.7) — метка «напомнили SMS» в раскрытой карточке", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.getToday).mockReturnValue(
       sdkOk({
@@ -163,7 +164,7 @@ describe("очередь «С кого начинать»", () => {
       }),
     );
     renderApp("/today");
-    const queue = await screen.findByRole("region", { name: /С кого начинать/ }, SLOW);
+    const queue = await screen.findByRole("region", { name: /^Просрочено/ }, SLOW);
     expect(within(queue).getByText(t.reminders.autoToday("sms"))).toBeInTheDocument();
     expect(within(queue).getByText(t.reminders.autoShort("sms"))).toBeInTheDocument();
   });
@@ -171,9 +172,7 @@ describe("очередь «С кого начинать»", () => {
   it("заявлений «трудно платить» больше нет: ни блока, ни запроса (D-097)", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     renderApp("/today");
-    expect(
-      await screen.findByRole("region", { name: /С кого начинать/ }, SLOW),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: /^Просрочено/ }, SLOW)).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: /Просят/ })).not.toBeInTheDocument();
   });
 });
@@ -252,8 +251,8 @@ async function remindFromQueue(
   queue: HTMLElement,
   who: string,
 ) {
-  await user.click(within(queue).getByRole("button", { name: t.common.moreActions(who) }));
-  await user.click(await screen.findByRole("menuitem", { name: t.reminders.buttonLabel(who) }));
+  // Карточка человека в стопке раскрыта (одна — последняя): «Напомнить» — кнопкой в ней.
+  await user.click(within(queue).getByRole("button", { name: t.reminders.buttonLabel(who) }));
 }
 
 describe("«Напомнить со своего телефона» (E1.11)", () => {
@@ -269,7 +268,7 @@ describe("«Напомнить со своего телефона» (E1.11)", ()
     vi.mocked(api.getContractReminder).mockReturnValue(sdkOk(reminder));
     vi.mocked(api.logContractReminder).mockReturnValue(sdkOk({ remindedToday: 1, replay: false }));
     const { user } = renderApp("/today");
-    const queue = await screen.findByRole("region", { name: /С кого начинать/ });
+    const queue = await screen.findByRole("region", { name: /^Просрочено/ });
     await remindFromQueue(user, queue, "Зарема Е.");
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText(reminder.text)).toBeInTheDocument();
@@ -309,7 +308,7 @@ describe("«Напомнить со своего телефона» (E1.11)", ()
         sdkOk({ remindedToday: 1, replay: false }),
       );
       const { user } = renderApp("/today");
-      const queue = await screen.findByRole("region", { name: /С кого начинать/ });
+      const queue = await screen.findByRole("region", { name: /^Просрочено/ });
       await remindFromQueue(user, queue, "Зарема Е.");
       await vi.waitFor(() => expect(share).toHaveBeenCalledWith({ text: reminder.text }));
       await vi.waitFor(() =>
@@ -327,16 +326,15 @@ describe("«Напомнить со своего телефона» (E1.11)", ()
   it("наблюдателю кнопки нет; предел за день — «хватит, чтобы не давить»", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "viewer" })));
     const viewer = renderApp("/today");
-    expect(
-      await screen.findByRole("region", { name: /С кого начинать/ }, SLOW),
-    ).toBeInTheDocument();
-    // Наблюдатель только звонит: в меню строки ничего нет — и кнопки «Ещё» нет.
-    expect(screen.queryByRole("button", { name: t.common.moreActions("Зарема Е.") })).toBeNull();
+    expect(await screen.findByRole("region", { name: /^Просрочено/ }, SLOW)).toBeInTheDocument();
+    // Наблюдатель только звонит: «Напомнить» в карточке нет.
+    expect(screen.queryByRole("button", { name: t.reminders.buttonLabel("Зарема Е.") })).toBeNull();
+    expect(screen.getByRole("link", { name: /^Позвонить: Зарема Е\./ })).toBeInTheDocument();
     viewer.unmount();
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.getContractReminder).mockReturnValue(sdkOk({ ...reminder, remindedToday: 3 }));
     const { user } = renderApp("/today");
-    const queue = await screen.findByRole("region", { name: /С кого начинать/ });
+    const queue = await screen.findByRole("region", { name: /^Просрочено/ });
     await remindFromQueue(user, queue, "Зарема Е.");
     expect(await screen.findByText(t.reminders.tooMany(3))).toBeInTheDocument();
   });
@@ -350,7 +348,7 @@ describe("ревью цикла 8", () => {
     );
     vi.mocked(api.logContractReminder).mockReturnValue(sdkOk({ remindedToday: 1, replay: false }));
     const { user } = renderApp("/today");
-    const queue = await screen.findByRole("region", { name: /С кого начинать/ });
+    const queue = await screen.findByRole("region", { name: /^Просрочено/ });
     for (let i = 0; i < 2; i += 1) {
       await remindFromQueue(user, queue, "Зарема Е.");
       const dialog = await screen.findByRole("dialog");

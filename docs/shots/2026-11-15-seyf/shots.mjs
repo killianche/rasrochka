@@ -4,6 +4,9 @@
 //   DIST=/tmp/seyf/dist node docs/shots/2026-11-15-seyf/shots.mjs stage1
 // Страница открывается на домене демо-кабинета, файлы приложения подменяются из DIST
 // (перехват запросов), /v1 идёт на демо. Темы в хранилище нет — кабинет сам берёт «Сейф».
+// Этап 4 (новое «Сегодня», поле paidToday): API демо ещё старый — /v1 отвечает API
+// этой рабочей копии на копии демо-базы с новыми миграциями (API=http://127.0.0.1:3298):
+//   API=http://127.0.0.1:3298 DIST=/tmp/stage4/dist node docs/shots/2026-11-15-seyf/shots.mjs stage4
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { extname, join, resolve } from "node:path";
@@ -17,6 +20,7 @@ const OUT = join(resolve(import.meta.dirname), STAGE);
 const DIST = resolve(process.env.DIST ?? join(import.meta.dirname, "../../../apps/web/dist"));
 const ORIGIN = "https://rasrochka-kabinet.217-177-75-68.sslip.io";
 const LOGIN = "/demo/owner-electronics";
+const API = process.env.API ?? null;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const TYPES = {
@@ -32,8 +36,25 @@ const TYPES = {
 
 async function intercept(page) {
   await page.setRequestInterception(true);
-  page.on("request", (req) => {
+  page.on("request", async (req) => {
     const url = new URL(req.url());
+    if (API && url.origin === ORIGIN && url.pathname.startsWith("/v1/")) {
+      // /v1 — в API рабочей копии: метод, заголовки и тело как есть (кроме host).
+      const { host: _host, ...headers } = req.headers();
+      const res = await fetch(`${API}${url.pathname}${url.search}`, {
+        method: req.method(),
+        headers,
+        body: ["GET", "HEAD"].includes(req.method())
+          ? undefined
+          : (req.postData() ?? (req.hasPostData() ? await req.fetchPostData() : undefined)),
+      });
+      const out = {};
+      res.headers.forEach((v, k) => {
+        if (k !== "content-encoding" && k !== "content-length") out[k] = v;
+      });
+      req.respond({ status: res.status, headers: out, body: Buffer.from(await res.arrayBuffer()) });
+      return;
+    }
     if (url.origin !== ORIGIN || url.pathname.startsWith("/v1/")) {
       req.continue();
       return;
@@ -78,6 +99,75 @@ const SCREENS = [
   ],
 ];
 
+/** Раскрыть вторую карточку стопки «Просрочено» (нажатие на её шапку). */
+const openSecondLate = async (page) => {
+  const heads = await page.$$("#today-late li > button[aria-expanded]");
+  if (heads.length < 2) throw new Error("в стопке «Просрочено» меньше двух карточек");
+  await heads[1].evaluate((b) => b.scrollIntoView({ block: "center" }));
+  await heads[1].click();
+  await sleep(900);
+};
+
+/** Тема по выбору человека (ключ lib/theme.ts) — «Небо» и «Тетрадь» тоже должны читаться. */
+const withTheme = (theme) => async (page) => {
+  await page.evaluate((t) => localStorage.setItem("rasrochka.theme", t), theme);
+  await open(page, "/today");
+  await page.evaluate(() => document.querySelector("#today-late")?.scrollIntoView());
+  await sleep(600);
+};
+
+/** Этап 4: «Сегодня» на телефоне целиком, вторая карточка раскрыта, темы, компьютер. */
+const STAGE4 = [
+  [
+    "1-segodnya",
+    async (page) => {
+      // Весь экран одним снимком: окно высотой со страницу — нижнее меню остаётся внизу,
+      // а не ложится поверх середины (как при fullPage).
+      await open(page, "/today");
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+      await page.setViewport({ width: 390, height, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+      await sleep(800);
+    },
+  ],
+  [
+    "1a-segodnya-ekran",
+    async (page) => {
+      await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+      await open(page, "/today");
+    },
+  ],
+  [
+    "2-segodnya-vtoraya-raskryta",
+    async (page) => {
+      await open(page, "/today");
+      await openSecondLate(page);
+    },
+  ],
+  [
+    "2a-krupnyy-shrift",
+    async (page) => {
+      // Крупный шрифт (Dynamic Type: размеры в rem) — шапки стопки не прячутся.
+      await open(page, "/today");
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = "150%";
+        document.querySelector("#today-late")?.scrollIntoView();
+      });
+      await sleep(800);
+    },
+  ],
+  ["3-nebo", withTheme("nebo")],
+  ["4-tetrad", withTheme("tetrad")],
+  [
+    "5-segodnya-1440",
+    async (page) => {
+      await page.evaluate(() => localStorage.removeItem("rasrochka.theme"));
+      await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
+      await open(page, "/today");
+    },
+    { fullPage: true },
+  ],
+];
+
 if (!existsSync(DIST)) throw new Error(`нет сборки ${DIST}`);
 mkdirSync(OUT, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: CHROME, args: ["--no-sandbox", "--lang=ru-RU"] });
@@ -87,11 +177,11 @@ try {
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await intercept(page);
   await open(page, LOGIN);
-  for (const [name, go] of SCREENS) {
+  for (const [name, go, shot = {}] of STAGE === "stage4" ? STAGE4 : SCREENS) {
     try {
       await go(page);
       const theme = await page.evaluate(() => document.documentElement.dataset.theme ?? "nebo");
-      await page.screenshot({ path: join(OUT, `${name}.png`) });
+      await page.screenshot({ path: join(OUT, `${name}.png`), ...shot });
       console.log("•", name, theme);
     } catch (e) {
       console.log("  ✗", name, e.message.slice(0, 160));

@@ -6,7 +6,7 @@ import { colors, type WebThemeName } from "./colors";
 
 type ByTheme = Readonly<Record<WebThemeName, string>>;
 
-export const depth: Readonly<Record<"card" | "raised" | "button", ByTheme>> = {
+export const depth: Readonly<Record<"card" | "raised" | "button" | "stack", ByTheme>> = {
   /** Карточка на холсте. */
   card: {
     nebo: "0px 1px 1px rgba(16,28,40,0.03), 0px 14px 34px -20px rgba(16,28,40,0.2)",
@@ -27,6 +27,17 @@ export const depth: Readonly<Record<"card" | "raised" | "button", ByTheme>> = {
     tetrad: `3px 3px 0px 0px ${colors.tetrad.line}`,
     // Латунная кнопка: блик сверху и тёплое свечение вниз.
     seyf: "inset 0px 1px 0px 0px rgba(255,255,255,0.35), 0px 8px 18px -8px rgba(220,187,130,0.45)",
+  },
+  /**
+   * Карточка стопки (как в Apple Wallet): тень вверх отделяет её от карточки под
+   * ней, тень вниз — от холста, волосок света по верхнему краю. В «Тетради» —
+   * только контур line (его рисует компонент), без сдвинутой тени: в стопке она
+   * легла бы на соседнюю карточку.
+   */
+  stack: {
+    nebo: "0px -8px 18px -12px rgba(16,28,40,0.22), 0px 14px 30px -20px rgba(16,28,40,0.24), inset 0px 1px 0px 0px rgba(255,255,255,0.7)",
+    tetrad: "0px -6px 12px -10px rgba(16,28,40,0.14)",
+    seyf: "0px -10px 22px -10px rgba(0,0,0,0.75), 0px 18px 36px -18px rgba(0,0,0,0.8), inset 0px 1px 0px 0px rgba(255,255,255,0.09)",
   },
 };
 

@@ -39,9 +39,9 @@ function parseColorTable(markdown: string): Map<string, Row> {
 describe("цвета совпадают с таблицей 09 §2.2", () => {
   const table = parseColorTable(readFileSync(DOC, "utf8"));
 
-  it("в таблице все 50 токенов, и других нет", () => {
+  it("в таблице все 57 токенов, и других нет", () => {
     expect([...table.keys()].sort()).toEqual([...COLOR_TOKENS].sort());
-    expect(table.size).toBe(50);
+    expect(table.size).toBe(57);
   });
 
   it("значения «Неба», «Тетради» и «Сейфа» — ровно из таблицы", () => {

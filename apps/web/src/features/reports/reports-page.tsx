@@ -7,6 +7,7 @@
 import { formatRub, formatRubCompact } from "@rasrochka/core";
 import { formatMonth, formatMonthShort, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
@@ -29,17 +30,33 @@ import {
 } from "@/components/ui/icons";
 import { HeroAmount } from "@/components/ui/money-hero";
 import { NoAccess } from "@/features/sections/no-access";
+import { FORECAST_PATH } from "@/features/today/collections";
 import { cn } from "@/lib/utils";
 
 const R = t.reports;
 
 export function ReportsPage() {
   const can = useCan("reports.view");
+  const canForecast = useCan("today.forecast");
   const q = useQuery({ ...reportsQueryOptions(), enabled: can });
   const section = sectionById("reports");
   if (!can) return <NoAccess section={section} />;
   return (
-    <Page title={section.title}>
+    <Page
+      title={section.title}
+      // Прогноз по графику (E1.9б) — отсюда: с «Сегодня» его убрали (этап 4 «Сейфа»).
+      action={
+        canForecast ? (
+          <Link
+            to={FORECAST_PATH}
+            className="inline-flex min-h-touch items-center gap-xs rounded-md text-small-strong text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <CalendarRange className="size-icon-md" aria-hidden="true" />
+            {R.forecast}
+          </Link>
+        ) : null
+      }
+    >
       {q.data === undefined ? (
         q.isError ? (
           <ErrorState error={q.error} onRetry={() => void q.refetch()} retrying={q.isFetching} />

@@ -886,6 +886,10 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
           const own = allStaff ? null : staff.userId;
           // Итог дня — та же касса, что на странице «Касса» (принято − сторно).
           const dayCash = await cashDay(tx, today, own);
+          // «Уже заплатили» (этап 4 «Сейфа»): кто заплатил сегодня — по людям, без сторно.
+          const { rows: paidRows } = await tx.execute<{ paid: Json[] | null }>(
+            sql`select public.org_today_paid(${own}::uuid) as paid`,
+          );
           type Client = {
             personId: string;
             lastName: string;
@@ -993,6 +997,13 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             })),
             setup,
             date: today,
+            paidToday: (paidRows[0]?.paid ?? []).map((p) => ({
+              personId: String(p.personId),
+              lastName: String(p.lastName),
+              firstName: String(p.firstName),
+              amountKop: num(p.amountKop),
+              contractId: String(p.contractId),
+            })),
             // «С кого начинать» (E1.9б): порядок — правило COLLECTIONS.priority (сумма × дни).
             overdue: collectionOrder(
               contracts

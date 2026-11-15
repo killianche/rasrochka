@@ -86,6 +86,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "goods": {
         "count": 1,
         "name": "Холодильник LG",
+        "section": null,
       },
       "imported": false,
       "lastPaidOn": null,
@@ -121,6 +122,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "goods": {
         "count": 1,
         "name": "Samsung Galaxy A55 8/256",
+        "section": null,
       },
       "imported": false,
       "lastPaidOn": "today+0",
@@ -129,6 +131,22 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "overdueKop": 1170000,
       "remainingKop": 3996800,
       "remindedToday": 2,
+    },
+  ],
+  "paidToday": [
+    {
+      "amountKop": 40000,
+      "contractId": "id#6",
+      "firstName": "Ислам",
+      "lastName": "Мальсагов",
+      "personId": "id#5",
+    },
+    {
+      "amountKop": 100000,
+      "contractId": "id#1",
+      "firstName": "Мурад",
+      "lastName": "Аушев",
+      "personId": "id#2",
     },
   ],
   "previousDays": [
@@ -309,6 +327,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "goods": {
         "count": 1,
         "name": "Холодильник LG",
+        "section": null,
       },
       "imported": false,
       "lastPaidOn": null,
@@ -344,6 +363,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "goods": {
         "count": 1,
         "name": "Samsung Galaxy A55 8/256",
+        "section": null,
       },
       "imported": false,
       "lastPaidOn": "today+0",
@@ -352,6 +372,15 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "overdueKop": 1170000,
       "remainingKop": 3996800,
       "remindedToday": 2,
+    },
+  ],
+  "paidToday": [
+    {
+      "amountKop": 100000,
+      "contractId": "id#1",
+      "firstName": "Мурад",
+      "lastName": "Аушев",
+      "personId": "id#2",
     },
   ],
   "previousDays": [
@@ -516,6 +545,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "goods": {
         "count": 1,
         "name": "Холодильник LG",
+        "section": null,
       },
       "imported": false,
       "lastPaidOn": null,
@@ -551,6 +581,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "goods": {
         "count": 1,
         "name": "Samsung Galaxy A55 8/256",
+        "section": null,
       },
       "imported": false,
       "lastPaidOn": "today+0",
@@ -559,6 +590,15 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "overdueKop": 1170000,
       "remainingKop": 3996800,
       "remindedToday": 2,
+    },
+  ],
+  "paidToday": [
+    {
+      "amountKop": 40000,
+      "contractId": "id#6",
+      "firstName": "Ислам",
+      "lastName": "Мальсагов",
+      "personId": "id#5",
     },
   ],
   "previousDays": [

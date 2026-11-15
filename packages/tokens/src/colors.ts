@@ -57,6 +57,13 @@ export const COLOR_TOKENS = [
   "materialLine",
   "materialChip",
   "materialEdge",
+  "stackLate",
+  "stackBlue",
+  "stackGreen",
+  "stackViolet",
+  "stackPending",
+  "stackClosed",
+  "stackShade",
 ] as const;
 
 export type ColorToken = (typeof COLOR_TOKENS)[number];
@@ -125,6 +132,16 @@ const nebo: ColorTokens = {
   materialLine: "rgba(255,255,255,0.07)",
   materialChip: "rgba(255,255,255,0.16)",
   materialEdge: "rgba(255,255,255,0.08)",
+  // Стопка карточек кабинета (этап 3 переноса «Сейфа»): подложка по состоянию —
+  // просрочка, график (синий, зелёный, фиолетовый по разделу товара), ждут подписи,
+  // закрыт; stackShade — второй конец градиента поверх подложки.
+  stackLate: "#FCE9E6",
+  stackBlue: "#E3EFF8",
+  stackGreen: "#E4F1E8",
+  stackViolet: "#EDE9FB",
+  stackPending: "#FDF0DC",
+  stackClosed: "#EEEFF1",
+  stackShade: "rgba(255,255,255,0.55)",
 };
 
 const tetrad: ColorTokens = {
@@ -181,6 +198,14 @@ const tetrad: ColorTokens = {
   materialLine: "rgba(16,50,77,0)",
   materialChip: "rgba(255,255,255,0.7)",
   materialEdge: "#2B3542",
+  // Стопка карточек: те же мягкие подложки, ровные — край даёт контур line.
+  stackLate: "#FCE9E6",
+  stackBlue: "#E3EFF8",
+  stackGreen: "#E4F1E8",
+  stackViolet: "#EDE9FB",
+  stackPending: "#FDF0DC",
+  stackClosed: "#EEEFF1",
+  stackShade: "rgba(255,255,255,0)",
 };
 
 // «Ночной сейф» (D-144, прототип docs/prototype/redesign-20261115/ux2/smes): тёмный
@@ -238,6 +263,14 @@ const seyf: ColorTokens = {
   materialLine: "rgba(255,255,255,0.04)",
   materialChip: "rgba(255,255,255,0.08)",
   materialEdge: "rgba(255,255,255,0.09)",
+  // Стопка карточек — как карты в прототипе: тёмный тон состояния, к низу темнее.
+  stackLate: "#3D1C1E",
+  stackBlue: "#212C3D",
+  stackGreen: "#272B21",
+  stackViolet: "#2A2631",
+  stackPending: "#2F2819",
+  stackClosed: "#242427",
+  stackShade: "rgba(0,0,0,0.45)",
 };
 
 export const colors: Readonly<Record<ThemeName, ColorTokens>> = { nebo, tetrad };

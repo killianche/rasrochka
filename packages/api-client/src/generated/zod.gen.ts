@@ -3461,7 +3461,8 @@ export const zListContractsResponse = z.object({
         sellerName: z.nullable(z.string()),
         goods: z.nullable(z.object({
             name: z.string(),
-            count: z.int().check(z.gte(1), z.lte(9007199254740991))
+            count: z.int().check(z.gte(1), z.lte(9007199254740991)),
+            section: z.nullish(z.string())
         })),
         lastPaidOn: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
         imported: z.boolean()
@@ -5976,7 +5977,8 @@ export const zGetTodayResponse = z.object({
         autoReminded: z.nullable(z.enum(['push', 'sms'])),
         goods: z.nullable(z.object({
             name: z.string(),
-            count: z.int().check(z.gte(1), z.lte(9007199254740991))
+            count: z.int().check(z.gte(1), z.lte(9007199254740991)),
+            section: z.nullish(z.string())
         })),
         lastPaidOn: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
         imported: z.boolean()
@@ -6021,7 +6023,8 @@ export const zGetTodayResponse = z.object({
         autoReminded: z.nullable(z.enum(['push', 'sms'])),
         goods: z.nullable(z.object({
             name: z.string(),
-            count: z.int().check(z.gte(1), z.lte(9007199254740991))
+            count: z.int().check(z.gte(1), z.lte(9007199254740991)),
+            section: z.nullish(z.string())
         })),
         lastPaidOn: z.nullable(z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/))),
         imported: z.boolean()
@@ -6045,6 +6048,13 @@ export const zGetTodayResponse = z.object({
     previousDays: z.array(z.object({
         date: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
         amountKop: z.int().check(z.gte(0), z.lte(9007199254740991))
+    })),
+    paidToday: z.array(z.object({
+        personId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        lastName: z.string(),
+        firstName: z.string(),
+        amountKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
     })),
     disputes: z.array(z.object({
         contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),

@@ -270,14 +270,14 @@ footer{color:#566270;font-size:13px;margin:32px 0}
 <section class="card" id="web-today">
 <h4>Сегодня </h4>
 <p class="path">/today</p>
-<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contracts">Покупатели</a><a class="chip" href="#web-cash">Касса</a><a class="chip" href="#web-reports">Отчёты</a><a class="chip" href="#web-today-forecast">Придёт по графику</a><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-product-new">Новый товар</a><a class="chip" href="#web-staff">Сотрудники</a><a class="chip" href="#web-tariffs">Варианты рассрочки</a></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-client">Карточка клиента</a><a class="chip" href="#web-contracts">Покупатели</a><a class="chip" href="#web-reports">Отчёты</a><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-product-new">Новый товар</a><a class="chip" href="#web-staff">Сотрудники</a><a class="chip" href="#web-tariffs">Варианты рассрочки</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-home">Начало (переход в первый доступный раздел)</a><a class="chip" href="#web-today-forecast">Придёт по графику</a></p>
-<p class="label">Блоки сверху вниз:</p><ol class="blocks"><li>Первые шаги нового магазина</li><li>Плитки дня<ol class="blocks"><li>Пришло сегодня</li><li>Просрочено</li><li>Ждём</li></ol></li><li>Сегодня никто не должен платить</li><li>Проверьте</li><li>Клиент не подтвердил</li><li>Очередь и деньги<ol class="blocks"><li>С кого начинать</li><li>Ждём сегодня</li><li>Придёт</li><li>Касса</li></ol></li></ol>
+<p class="label">Блоки сверху вниз:</p><ol class="blocks"><li>Первые шаги нового магазина</li><li>Сводка дня<ol class="blocks"><li>Пришло сегодня из графика</li><li>Плитка «Ждём сегодня»: сумма и люди</li><li>Плитка «Просрочено»: сумма и люди</li></ol></li><li>Сегодня никто не должен платить</li><li>Проверьте</li><li>Клиент не подтвердил</li><li>Стопки карточек<ol class="blocks"><li>Стопка «Ждём сегодня»</li><li>Стопка «Просрочено»</li></ol></li><li>Уже заплатили</li></ol>
 </section><div class="children"><section class="card" id="web-today-forecast">
 <h4>Придёт по графику </h4>
 <p class="path">/today/forecast</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-today">Сегодня</a><a class="chip" href="#web-contract">Карточка договора</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-reports">Отчёты</a></p>
 
 </section></div>
 <section class="card" id="web-requests">
@@ -334,7 +334,7 @@ footer{color:#566270;font-size:13px;margin:32px 0}
 <h4>Карточка клиента </h4>
 <p class="path">/clients/$personId</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-clients">Все клиенты</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-new">Новый договор</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-clients">Все клиенты</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-operation">Изменение договора</a></p>
+<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a><a class="chip" href="#web-clients">Все клиенты</a><a class="chip" href="#web-client-new">Новый клиент</a><a class="chip" href="#web-contract-new">Новый договор</a><a class="chip" href="#web-contract">Карточка договора</a><a class="chip" href="#web-contract-operation">Изменение договора</a></p>
 
 </section></div>
 <section class="card" id="web-products">
@@ -378,7 +378,7 @@ footer{color:#566270;font-size:13px;margin:32px 0}
 <h4>Касса </h4>
 <p class="path">/cash</p>
 <p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-contract">Карточка договора</a></p>
-<p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a></p>
+
 
 </section>
 <section class="card" id="web-calculator">
@@ -391,7 +391,7 @@ footer{color:#566270;font-size:13px;margin:32px 0}
 <section class="card" id="web-reports">
 <h4>Отчёты </h4>
 <p class="path">/reports</p>
-<p class="row"><span class="label">Куда ведёт:</span><span class="none">нет переходов</span></p>
+<p class="row"><span class="label">Куда ведёт:</span><a class="chip" href="#web-today-forecast">Придёт по графику</a></p>
 <p class="row"><span class="label">Откуда приходят:</span><a class="chip" href="#web-today">Сегодня</a></p>
 
 </section>

@@ -6,8 +6,11 @@ import { sql } from "drizzle-orm";
 import type { DbTx } from "../db/client";
 
 export interface ContractBrief {
-  /** Первый товар договора (самый дорогой) и сколько всего штук; нет товаров — null. */
-  goods: { name: string; count: number } | null;
+  /**
+   * Первый товар договора (самый дорогой), сколько всего штук и раздел каталога
+   * этого товара (корень дерева: phones, furniture…; без раздела — null); нет товаров — null.
+   */
+  goods: { name: string; count: number; section: string | null } | null;
   /** День последнего подтверждённого платежа (без первого взноса); не платил — null. */
   lastPaidOn: string | null;
   /** Перенесена из тетради (source = 'import', D-121). */
@@ -24,6 +27,7 @@ export async function loadContractBriefs(
   const { rows } = await tx.execute<{
     id: string;
     name: string | null;
+    section: string | null;
     count: number | string | null;
     last_paid: string | null;
     imported: boolean;
@@ -31,6 +35,11 @@ export async function loadContractBriefs(
     select c.id, c.source = 'import' as imported,
            (select i.name from public.contract_items i
              where i.contract_id = c.id order by i.amount desc, i.name limit 1) as name,
+           -- Раздел того же товара — корень дерева каталога (цвет карточки в стопке).
+           (select coalesce(r.slug, k.slug) from public.contract_items i
+              left join public.categories k on k.id = i.category_id
+              left join public.categories r on r.id = k.parent_id
+             where i.contract_id = c.id order by i.amount desc, i.name limit 1) as section,
            (select sum(i.qty) from public.contract_items i where i.contract_id = c.id) as count,
            (select max(p.paid_on)::text from public.payments p
              where p.contract_id = c.id and p.status = 'confirmed'
@@ -39,7 +48,9 @@ export async function loadContractBriefs(
      where c.id = any(${`{${ids.join(",")}}`}::uuid[])`);
   for (const r of rows) {
     out.set(String(r.id), {
-      goods: r.name ? { name: r.name, count: Math.max(1, Number(r.count ?? 1)) } : null,
+      goods: r.name
+        ? { name: r.name, count: Math.max(1, Number(r.count ?? 1)), section: r.section ?? null }
+        : null,
       lastPaidOn: r.last_paid ? String(r.last_paid).slice(0, 10) : null,
       imported: Boolean(r.imported),
     });

@@ -379,3 +379,81 @@ describe("«Сегодня» магазина «только чтение»", ()
     expect(days.at(-1)?.amountKop).toBe(1_000_000);
   });
 });
+
+describe("«Сегодня»: «Уже заплатили» по людям (этап 4 «Сейфа»)", () => {
+  type Paid = {
+    personId: string;
+    lastName: string;
+    firstName: string;
+    amountKop: number;
+    contractId: string;
+  };
+  const paidOf = (b: Board) => b.paidToday as Paid[];
+  const sum = (rows: Paid[]) => rows.reduce((s, r) => s + r.amountKop, 0);
+
+  it("владелец: свежие сверху, сторно не считаются, взносы прошлых дней — нет", async () => {
+    const s = await bigBoard();
+    const b = await board(s.owner.orgToken);
+    // Сегодня: p7 продавца (10:00, Мальсагов) и p1 кассира (00:01, договор с просрочкой).
+    // p3 принят и сторнирован сегодня — не заплатил; p2 — вчера в 23:59.
+    expect(paidOf(b).map((p) => [p.lastName, p.amountKop, p.contractId])).toEqual([
+      ["Мальсагов", 40_000, s.futureId],
+      [expect.any(String), 100_000, s.overdueId],
+    ]);
+    // Σ = принято сегодня − сторнированное из принятого сегодня (p3).
+    expect(sum(paidOf(b))).toBe((b.total.acceptedKop as number) - 200_000);
+    // Итог дня меньше на сторно платежа позавчера (p6): эти деньги вернули, но
+    // сегодня их никто не платил — в «Уже заплатили» их нет.
+    expect(sum(paidOf(b))).toBe((b.total.amountKop as number) + 30_000);
+  });
+
+  it("кассир — только свои приёмы (как касса), продавец — по CASH.allStaffRoles", async () => {
+    const s = await bigBoard();
+    const mine = paidOf(await board(s.cashier.orgToken));
+    expect(mine.map((p) => [p.amountKop, p.contractId])).toEqual([[100_000, s.overdueId]]);
+    const manager = paidOf(await board(s.manager.orgToken));
+    if (CASH.allStaffRoles.includes("manager")) {
+      expect(manager).toHaveLength(2);
+    } else {
+      expect(manager.map((p) => [p.amountKop, p.contractId])).toEqual([[40_000, s.futureId]]);
+    }
+  });
+
+  it("два платежа одного человека — одна строка; без сторно сумма = итог дня; чужой магазин не видит", async () => {
+    const { owner, id, personId } = await flow.activeContract();
+    // Взнос этого договора принят сейчас — тоже «пришло сегодня».
+    await accept(owner.orgToken, id, 120_000);
+    await accept(owner.orgToken, id, 80_000);
+    const p = await accept(owner.orgToken, id, 50_000);
+    await reverse(owner.orgToken, p);
+    const b = await board(owner.orgToken);
+    const rows = paidOf(b);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ personId, contractId: id });
+    // Сторно — того же дня: «Уже заплатили» сходится с итогом дня до копейки.
+    expect(sum(rows)).toBe(b.total.amountKop);
+    expect(rows[0]?.amountKop).toBe((b.total.acceptedKop as number) - 50_000);
+
+    const stranger = await flow.activeContract();
+    const foreign = paidOf(await board(stranger.owner.orgToken));
+    expect(foreign.map((r) => r.personId)).not.toContain(personId);
+    expect(foreign.map((r) => r.contractId)).toEqual([stranger.id]);
+  });
+});
+
+describe("«Сегодня»: раздел товара для цвета карточки (этап 3 «Сейфа»)", () => {
+  it("goods.section — корень дерева каталога; без раздела — null", async () => {
+    const s = await bigBoard();
+    const before = await board(s.owner.orgToken);
+    const row = [...before.overdue, ...before.dueToday].find((r) => r.contractId === s.overdueId);
+    expect((row?.goods as { section: string | null } | undefined)?.section).toBeNull();
+    await raw(
+      `update contract_items set category_id = (select id from categories where slug = 'smartphones')
+        where contract_id = $1`,
+      [s.overdueId],
+    );
+    const after = await board(s.owner.orgToken);
+    const again = [...after.overdue, ...after.dueToday].find((r) => r.contractId === s.overdueId);
+    expect((again?.goods as { section: string | null } | undefined)?.section).toBe("phones");
+  });
+});

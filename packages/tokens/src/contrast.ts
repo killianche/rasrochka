@@ -182,6 +182,17 @@ export const contrastPairs: readonly ContrastPair[] = [
   { fg: "good", bg: "canvas", min: NON_TEXT, use: "оплаченная часть полосы на фоне экрана" },
   { fg: "goodInk", bg: "goodSoft", min: TEXT, use: "плашка «Оплачено вовремя»" },
   { fg: "goodInk", bg: "surface", min: TEXT, use: "«Оплачено» в карточке" },
+  // Стопка карточек кабинета (этап 3 «Сейфа»): шапка и раскрытая карточка — на подложке состояния.
+  ...(
+    ["stackLate", "stackBlue", "stackGreen", "stackViolet", "stackPending", "stackClosed"] as const
+  ).flatMap((bg): ContrastPair[] => [
+    { fg: "ink", bg, min: TEXT, use: "имя и сумма в карточке стопки" },
+    { fg: "mute", bg, min: TEXT, use: "товар и подпись к сумме в карточке стопки" },
+    { fg: "brand", bg, min: TEXT, use: "ссылка «Карточка покупателя» в раскрытой карточке" },
+  ]),
+  { fg: "dangerInk", bg: "stackLate", min: TEXT, use: "«просрочено» и дни в карточке просрочки" },
+  { fg: "warningInk", bg: "stackLate", min: TEXT, use: "обещание оплатить в карточке просрочки" },
+  { fg: "warningInk", bg: "stackPending", min: TEXT, use: "«ждёт подписи» в янтарной карточке" },
   // «Тетрадь» (D-104): контур карточек и кнопок различим на холсте и на карточке.
   {
     fg: "line",

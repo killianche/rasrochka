@@ -24,24 +24,25 @@ export const WEB_SCREENS = defineScreens({
     action: "today.view",
     links: [
       "contract",
+      "client",
       "contracts",
-      "cash",
       "reports",
-      "today-forecast",
       "contract-new",
       "product-new",
       "staff",
       "tariffs",
     ],
-    // Блоки «Сегодня» сверху вниз; группа — сетка плиток со своими блоками
-    // (код — apps/web/src/features/today/today-page.tsx, TODAY_BLOCKS).
+    // Блоки «Сегодня» сверху вниз (этап 4 «Сейфа», D-144); группа — сетка со
+    // своими блоками (код — apps/web/src/features/today/today-page.tsx,
+    // TODAY_BLOCKS). Прогноз и касса — свои окна: «Касса» в меню, прогноз — из «Отчётов».
     blocks: [
       "first-steps",
-      { id: "glance", blocks: ["received", "debt", "wait"] },
+      { id: "glance", blocks: ["received", "wait-tile", "late-tile"] },
       "empty",
       "checks",
       "disputes",
-      { id: "board", blocks: ["queue", "due-today", "forecast", "cash"] },
+      { id: "stacks", blocks: ["wait", "late"] },
+      "paid",
     ],
   },
   calculator: {
@@ -116,7 +117,8 @@ export const WEB_SCREENS = defineScreens({
     title: "sections.reports.title",
     menu: { area: "cabinet", order: 8, group: "money" },
     action: "reports.view",
-    links: [],
+    // Прогноз по графику (E1.9б) — ссылкой в шапке «Отчётов» (с «Сегодня» его убрали, этап 4).
+    links: ["today-forecast"],
   },
   "admin-overview": {
     path: "/admin",

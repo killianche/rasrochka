@@ -7,6 +7,8 @@ import { count } from "../format";
 export const reports = {
   /** Ссылка с «Сегодня». */
   open: "Отчёты",
+  /** Ссылка в шапке «Отчётов» на прогноз по графику (с «Сегодня» его убрали, этап 4 «Сейфа»). */
+  forecast: "Придёт по графику",
   owed: "Должны всего",
   /** «12 рассрочек · 9 клиентов» */
   owedSub: (contracts: number, clients: number) =>

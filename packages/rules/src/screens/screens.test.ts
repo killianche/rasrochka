@@ -159,7 +159,7 @@ describe("реестр окон: блоки главных окон (фаза 2)
 
   it("id блоков — тип из реестра: опечатка не соберётся", () => {
     const group: BlockIdOf<typeof CLIENT_SCREENS.home> = "summary";
-    const inner: BlockIdOf<typeof WEB_SCREENS.today> = "cash";
+    const inner: BlockIdOf<typeof WEB_SCREENS.today> = "late";
     // @ts-expect-error — такого блока нет
     const missing: BlockIdOf<typeof BUSINESS_SCREENS.today> = "nope";
     expect([group, inner, missing]).toHaveLength(3);

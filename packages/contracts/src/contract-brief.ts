@@ -8,6 +8,12 @@ export const contractGoodsSchema = z
     name: z.string(),
     /** Сколько всего штук в договоре. */
     count: z.int().min(1),
+    /**
+     * Раздел каталога самого дорогого товара — корень дерева (slug: phones,
+     * furniture, appliances…); цвет карточки в стопке кабинета (этап 3 «Сейфа»).
+     * Товар без раздела — null.
+     */
+    section: z.string().nullable().optional(),
   })
   .nullable();
 

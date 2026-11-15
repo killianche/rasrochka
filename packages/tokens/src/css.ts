@@ -32,6 +32,7 @@ export function toCssVariables(theme: WebThemeName): string {
   lines.push(`--sheet-depth: ${material.sheetDepth[theme]};`);
   lines.push(`--shadow-card: ${depth.card[theme]};`);
   lines.push(`--shadow-raised: ${depth.raised[theme]};`);
+  lines.push(`--shadow-stack: ${depth.stack[theme]};`);
   // Пустая тень — «0 0 #0000», а не none: none в составном box-shadow Tailwind сбрасывает всё объявление.
   lines.push(`--shadow-button: ${depth.button[theme] || "0 0 #0000"};`);
   lines.push(`--edge-width: ${edge[theme]}px;`);

@@ -442,6 +442,53 @@
 }
 
 /*
+ * Карточка стопки (этап 3 «Сейфа», components/card-stack.tsx): подложка по
+ * состоянию (data-tone → токен stack-*), к низу — stack-shade; тень вверх и вниз
+ * (--shadow-stack), в «Тетради» — контур line. Следующая карточка ложится на
+ * нижний запас этой (--stack-lip) — шапка над ним, её не закрыть ни на каком
+ * кегле. У просрочки волосок по верху — коралловый, как в макете.
+ */
+@utility stack-card {
+  --stack-lip: var(--space-xl);
+  --stack-top: transparent;
+  position: relative;
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(155deg, transparent 0%, var(--color-stack-shade) 100%),
+    var(--stack-bg, var(--color-stack-closed));
+  box-shadow:
+    var(--shadow-stack),
+    inset 0 1px 0 var(--stack-top),
+    inset 0 0 0 var(--edge-width) var(--color-line);
+  padding-bottom: var(--stack-lip);
+  margin-bottom: calc(-1 * var(--stack-lip));
+  &:last-child {
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+  &[data-tone="late"] {
+    --stack-bg: var(--color-stack-late);
+    --stack-top: color-mix(in srgb, var(--color-danger) 38%, transparent);
+  }
+  &[data-tone="blue"] {
+    --stack-bg: var(--color-stack-blue);
+  }
+  &[data-tone="green"] {
+    --stack-bg: var(--color-stack-green);
+  }
+  &[data-tone="violet"] {
+    --stack-bg: var(--color-stack-violet);
+  }
+  &[data-tone="pending"] {
+    --stack-bg: var(--color-stack-pending);
+    --stack-top: color-mix(in srgb, var(--color-warning-ink) 30%, transparent);
+  }
+  &[data-tone="closed"] {
+    --stack-bg: var(--color-stack-closed);
+  }
+}
+
+/*
  * Материальная карточка — герой корневого экрана (не больше одной на экран).
  * Фон, текст, край и глубина — по теме (D-104): «Небо» — синий градиент с бликом
  * и мягкой тенью, «Тетрадь» — светлая плашка, контур и сдвинутая тень бренда.
