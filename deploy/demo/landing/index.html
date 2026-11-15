@@ -1,503 +1,118 @@
 <!doctype html>
 <html lang="ru">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="robots" content="noindex, nofollow" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Рассрочка — демо</title>
-    <link rel="icon" href="data:," />
-    <style>
-      /* Цвета — токены «Премиум» (packages/tokens/src/colors.ts), обе темы. */
-      :root {
-        --canvas: #ffffff;
-        --surface: #f4f4f4;
-        --pressed: #e2e2e7;
-        --ink: #191c1f;
-        --mute: #505a63;
-        --hairline: #e2e2e7;
-        --brand: #007a5c;
-        --brand-pressed: #005c45;
-        --brand-soft: #e6f4ef;
-        --on-brand: #ffffff;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --canvas: #000000;
-          --surface: #16181a;
-          --pressed: #323435;
-          --ink: #ffffff;
-          --mute: #b8b8b8;
-          --hairline: rgba(255, 255, 255, 0.12);
-          --brand: #00a87e;
-          --brand-pressed: #009572;
-          --brand-soft: #001e17;
-          --on-brand: #000000;
-        }
-      }
-      * { box-sizing: border-box; }
-      html { -webkit-text-size-adjust: 100%; }
-      body {
-        margin: 0;
-        background: var(--canvas);
-        color: var(--ink);
-        font: 400 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .demo {
-        padding: 8px 16px;
-        background: #ffd84d;
-        color: #1a1a1a;
-        font-size: 14px;
-        line-height: 20px;
-      }
-      .demo b { letter-spacing: 0.04em; }
-      main {
-        max-width: 720px;
-        margin: 0 auto;
-        padding: 28px 16px calc(48px + env(safe-area-inset-bottom));
-        display: flex;
-        flex-direction: column;
-        gap: 32px;
-      }
-      h1 { margin: 0; font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -0.01em; }
-      h2 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; }
-      h3 { margin: 0; font-size: 17px; line-height: 24px; font-weight: 600; }
-      p { margin: 0; }
-      .lead { color: var(--mute); font-size: 17px; line-height: 26px; }
-      section { display: flex; flex-direction: column; gap: 16px; }
-      .card {
-        background: var(--surface);
-        border-radius: 20px;
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-      .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-      .pill {
-        display: inline-flex;
-        align-items: center;
-        min-height: 28px;
-        padding: 2px 12px;
-        border-radius: 999px;
-        font-size: 13px;
-        font-weight: 600;
-        background: var(--brand-soft);
-        color: var(--brand);
-      }
-      .pill.wait { background: var(--pressed); color: var(--ink); }
-      .button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 52px;
-        padding: 0 24px;
-        border-radius: 999px;
-        background: var(--brand);
-        color: var(--on-brand);
-        font-weight: 600;
-        font-size: 17px;
-        text-decoration: none;
-      }
-      .button:active { background: var(--brand-pressed); }
-      .button.soft { background: var(--pressed); color: var(--ink); }
-      .button:focus-visible, a:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
-      ol, ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
-      .people { list-style: none; padding: 0; gap: 0; }
-      .people li {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 2px 12px;
-        padding: 14px 0;
-        border-bottom: 1px solid var(--hairline);
-      }
-      .people li:last-child { border-bottom: 0; padding-bottom: 0; }
-      .people li:first-child { padding-top: 0; }
-      .who { font-weight: 600; }
-      .phone {
-        font-variant-numeric: tabular-nums;
-        font-weight: 700;
-        font-size: 17px;
-        white-space: nowrap;
-        user-select: all;
-      }
-      .logins { list-style: none; padding: 0; gap: 16px; }
-      .logins li { display: flex; flex-direction: column; gap: 6px; }
-      .logins .button { width: 100%; text-align: center; padding: 12px 20px; line-height: 24px; }
-      .numbers { list-style: none; padding: 0; gap: 6px; }
-      .numbers .phone { font-size: 14px; font-weight: 600; }
-      .can { grid-column: 1 / -1; color: var(--mute); font-size: 15px; line-height: 22px; }
-      .mute { color: var(--mute); }
-      .small { font-size: 14px; line-height: 20px; }
-      a { color: var(--brand); }
-      .steps li::marker { font-weight: 700; color: var(--brand); }
-    </style>
-  </head>
-  <body>
-    <div class="demo" role="note"><b>ДЕМО</b> <span>· все люди, магазины и товары выдуманы</span></div>
-    <main>
-      <header style="display: flex; flex-direction: column; gap: 12px">
-        <h1>Рассрочка — демо</h1>
-        <p class="lead">
-          Здесь можно посмотреть и понажимать то, что уже сделано. Ничего не бойтесь: каждую ночь в
-          4:00 по Москве всё возвращается как было.
-        </p>
-      </header>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F6F7F9">
+<title>Рассрочка — демо</title>
+<link rel="preload" href="/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 15a7 7 0 0 1 14 0"/><path d="M9 15a3 3 0 0 1 6 0"/></svg></span>
+    Рассрочка <span class="tag">демо</span>
+  </a>
+  <a class="toplink" href="/karta/"><svg class="ico"><use href="/icons.svg#map"/></svg>Карта проекта</a>
+</header>
 
-      <section aria-labelledby="cabinet">
-        <div class="row">
-          <h2 id="cabinet">Кабинет магазина</h2>
-          <span class="pill">Работает</span>
-        </div>
-        <p>
-          Здесь магазин настраивает условия рассрочки, ведёт товары, оформляет договоры и принимает платежи.
-          Открывается и на телефоне, и на компьютере.
-        </p>
-        <div class="card">
-          <h3>Войти одним нажатием</h3>
-          <p class="mute small">
-            Нажмите — и сразу окажетесь в кабинете за этого человека, без номера и кода. Чтобы
-            войти за другого, вернитесь сюда и нажмите другую кнопку. Так можно только в демо.
-          </p>
-          <ul class="logins">
-            <li>
-              <a class="button" href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-electronics">Войти как владелец «Электроники»</a>
-              <span class="can">Может всё: условия рассрочки, товары, Excel, калькулятор, клиенты, договоры.</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/seller">Войти как продавец</a>
-              <span class="can">Работает в «Электронике Назрань» и «Мебели Магас» — сначала выбор магазина. Товары, калькулятор, клиенты, договоры; условия рассрочки не видит.</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/cashier">Войти как кассир</a>
-              <span class="can">«Электроника Назрань»: калькулятор и товары, менять товары не может.</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/viewer">Войти как наблюдатель</a>
-              <span class="can">«Электроника Назрань», например бухгалтер: только смотрит.</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-furniture">Войти как владелец «Мебели»</a>
-              <span class="can">«Мебель Магас»: мебель до 2 лет, особые условия для кухонь на заказ.</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-review">Войти как владелец магазина на проверке</a>
-              <span class="can">«Дом и уют Карабулак» только зарегистрировался и ждёт проверки админа.</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/new">Войти как новый человек</a>
-              <span class="can">Каждый раз новый выдуманный номер — сразу регистрация своего магазина.</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/admin">Войти как админ платформы</a>
-              <span class="can">Проверяет магазины: подтверждает, отклоняет, блокирует, возвращает; журнал аудита. Оба шага входа уже пройдены.</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/invited">Войти как приглашённый человек</a>
-              <span class="can">Амина Гагиева: «Электроника» пригласила её кассиром — экран «Вас пригласили», «Принять» или «Отказаться».</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-big">Войти как владелец «Большого магазина»</a>
-              <span class="can">Магазин через три месяца работы: 150 договоров, 20 просрочек разной давности, три человека в смене.</span>
-            </li>
-          </ul>
-        </div>
+<main class="wrap">
+  <h1>Куда зайти?</h1>
+  <p class="lead">Выберите место и роль — вход сразу, без кода.</p>
 
-        <div class="card">
-          <p class="small"><b>Номера для входа вручную</b></p>
-          <p class="mute small">
-            «Открыть кабинет» → номер → код появится прямо на экране под полем. Новый код на тот же
-            номер — не раньше чем через минуту.
-          </p>
-          <ul class="numbers small">
-              <li><span class="mute">Владелец «Электроники»</span> — <span class="phone">900 000-00-01</span></li>
-              <li><span class="mute">Продавец</span> — <span class="phone">900 000-00-02</span></li>
-              <li><span class="mute">Кассир</span> — <span class="phone">900 000-00-03</span></li>
-              <li><span class="mute">Наблюдатель</span> — <span class="phone">900 000-00-04</span></li>
-              <li><span class="mute">Владелец «Мебели»</span> — <span class="phone">900 000-00-05</span></li>
-              <li><span class="mute">Владелец магазина на проверке</span> — <span class="phone">900 000-00-06</span></li>
-              <li><span class="mute">Новый человек</span> — <span class="phone">любой номер на 9</span></li>
-              <li><span class="mute">Админ платформы</span> — <span class="phone">900 000-00-07</span></li>
-              <li><span class="mute">Владелец «Большого магазина»</span> — <span class="phone">900 000-00-09</span></li>
-          </ul>
-          <a class="small" href="https://rasrochka-kabinet.217-177-75-68.sslip.io/login">Открыть кабинет и войти по номеру</a>
+  <div class="places">
+    <section class="place main half rise" aria-labelledby="p-kab">
+      <div class="place-head">
+        <span class="place-ico"><svg class="ico"><use href="/icons.svg#store"/></svg></span>
+        <div>
+          <h3 id="p-kab">Кабинет магазина</h3>
+          <p>Сегодня, заявки, клиенты, касса, товары</p>
         </div>
+      </div>
+      <a class="btn" href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-electronics">Владелец «Электроники»<svg class="ico"><use href="/icons.svg#arrow-right"/></svg></a>
+      <div>
+        <p class="more">Другие роли</p>
+        <ul class="roles">
+          <li><a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/seller">Продавец</a></li>
+          <li><a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/cashier">Кассир</a></li>
+          <li><a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/viewer">Наблюдатель</a></li>
+          <li><a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-big">«Большой магазин»</a></li>
+          <li><a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-furniture">«Мебель»</a></li>
+          <li><a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-review">Магазин на проверке</a></li>
+          <li><a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/invited">Приглашённый сотрудник</a></li>
+          <li><a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/new">Новый магазин</a></li>
+        </ul>
+      </div>
+    </section>
 
-        <div class="card">
-          <h3>Что попробовать</h3>
-          <ol class="steps">
-            <li>
-              <b>Что уже случилось.</b> «Клиенты» → Аушева (закрыла досрочно со скидкой, справка
-              «Долга нет»), Белхароев (отметка «трудности»), Плиева (просрочка 10 дней), Оздоева (вернула товар), Яндиев (подписал на бумаге, есть поручитель, цену
-              уменьшили), Котиев (ошибочный платёж сторнирован, часть долга простили). В карточке
-              договора — «История».
-            </li>
-            <li>
-              <b>Товары.</b> Найдите «Samsung». У каждого товара сразу видно «от … ₽ в месяц». Нажмите на
-              цену и поправьте её прямо в строке — внизу появится «Отменить».
-            </li>
-            <li>
-              <b>Карточка товара.</b> Фото, наличие и маленький калькулятор: срок и первый взнос меняются
-              кнопками.
-            </li>
-            <li>
-              <b>Калькулятор.</b> Введите цену или найдите товар. Попробуйте «Подобрать под платёж» —
-              сколько покупатель может платить в месяц — и «Показать клиенту».
-            </li>
-            <li>
-              <b>Условия рассрочки</b> (только владелец). Поменяйте наценку или сроки — пример в рублях
-              пересчитается сразу. У смартфонов в «Электронике» свои условия: 3 месяца без наценки.
-            </li>
-            <li>
-              <b>Загрузка из Excel</b> (только владелец; продавец может выгрузить товары в Excel). «Товары» → «Загрузить из Excel»: скачайте
-              образец, впишите пару товаров и загрузите. Загрузку можно отменить целиком.
-            </li>
-            <li>
-              <b>Фото с телефона.</b> Откройте кабинет на компьютере, в карточке товара нажмите «Снять
-              телефоном» и наведите камеру телефона на QR-код. Сфотографируйте — фото появится на
-              компьютере само.
-            </li>
-            <li>
-              <b>Клиенты.</b> <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-electronics">Войдите как владелец «Электроники»</a> → «Клиенты» → «Добавить клиента» → номер
-              938 000-02-01 → «Найти»: «Тимур Б. уже есть на платформе» (он клиент «Мебели Магас»).
-              Чтобы добавить его к себе, впишите фамилию Барахоев, серию 0000 и номер 100201 — по одному
-              номеру телефона чужого человека добавить нельзя. Любой новый номер, например
-              938 123-45-67, откроет короткую форму. В карточке паспорт показан маской, целиком — кнопкой
-              «Показать паспорт» (просмотр пишется в журнал). Поиск понимает «Ӏ»: найдите «Гiазиков».
-              Котиев — клиент сразу двух магазинов. Паспорта в демо выдуманные: серии 0000 не бывает.
-            </li>
-            <li>
-              <b>Договор из калькулятора.</b> <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-electronics">Войдите как владелец «Электроники»</a> → «Калькулятор» → найдите
-              «Samsung» → «Оформить договор». Клиент: найдите «Котиев» и выберите его → «Дальше». Условия
-              уже выбраны в калькуляторе: справа (на телефоне — внизу) итог, наценка в рублях и график
-              по датам → «Дальше» (черновик сохранён на сервере — можно обновить страницу) → «Без
-              поручителя» → «Дальше» → отметьте «Клиент видел товар» → «Зафиксировать условия». На шаге
-              подтверждения в демо показан код («Демо: код …») — впишите его и нажмите «Подтвердить»; на
-              рабочем сервере клиент вместо этого звонит со своего телефона на выданный номер. Взнос →
-              «Наличными» → «Договор оформлен» → «Распечатать»: откроется PDF договора и графика.
-            </li>
-            <li>
-              <b>Договор на бумаге.</b> «Клиенты» → «Евлоева Зарема» → «Новый договор» → товар → условия →
-              «Подпись на бумаге» → «Зафиксировать условия» → «Распечатать договор» → «Сфотографировать
-              подпись» (подойдёт любое фото) → взнос → готово. В «Договорах» уже есть примеры: действует,
-              ждёт подтверждения, черновик и отменён.
-            </li>
-            <li>
-              <b>Принять платёж.</b> <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-electronics">Войдите как владелец «Электроники»</a> —
-              откроется «Сегодня». В «Ждём сегодня» у Ислама К. — «Принять» → «Принять 20 200 ₽»:
-              «Принято. Чек отправлен клиенту» (в демо SMS не уходит, а пишется в журнал). Два
-              нажатия. Можно принять и больше очередного платежа, но не больше остатка.
-            </li>
-            <li>
-              <b>Просрочка и звонок.</b> В блоке «Просрочка» — Зарема Е. (оплатила часть) и Беслан Ц.;
-              «Позвонить» на телефоне сразу набирает номер.
-            </li>
-            <li>
-              <b>Сторно.</b> «Договоры» → договор Евлоевой → «Платежи» → у платежа кассира «Сторно» →
-              причина. Платёж не удаляется: он остаётся с пометкой «сторно», остальные платежи
-              разносятся заново, просрочка пересчитывается. <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/cashier">Кассир</a> может отменить только
-              свой платёж и только в тот же день.
-            </li>
-            <li>
-              <b>Касса за день.</b> «Касса»: сколько принято наличными и переводом и кем.
-              <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/cashier">Кассир</a> видит только свою кассу, владелец и <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/viewer">наблюдатель</a> — всех.
-            </li>
-            <li>
-              <b>Фильтры договоров.</b> «Договоры» → «Фильтры»: статус, «С просрочкой», кто оформил,
-              период. Фильтры остаются в адресе страницы — ссылкой можно поделиться.
-            </li>
-            <li>
-              <b>Просрочка.</b> «Договоры» → «Новый договор» → клиент «Цечоев Беслан»: жёлтая плашка —
-              у него просрочен старый договор, а новая рассрочка не может гасить старую. Продавцу
-              (<a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/seller">войти как продавец</a>) дальше нельзя, владелец оформит только с причиной. Золото, валюту и
-              сертификаты в рассрочку не оформить: на шаге «Товары» впишите вручную «Золотые серьги 585».
-            </li>
-            <li>
-              <b>Досрочно со скидкой.</b> Тот же договор → «Ещё» → «Досрочное погашение» → «Скидка магазина» (только владелец) → «Принять … и закрыть договор». У <a href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer-overdue">покупательницы</a> договор — в «Закрытых».
-            </li>
-            <li>
-              <b>Возврат, прощение, отмена.</b> Договор Галаева (стиральная машина, оплачено два платежа) → «Ещё» → «Возврат товара» → «Весь товар»: «Вернуть клиенту …», акт возврата. Договор Мальсаговой (пылесос) → «Простить часть долга». Второй договор Галаева (микроволновка, оформлен сегодня) → «Ещё» → «Отменить договор»; срок отмены — в меню.
-            </li>
-            <li>
-              <b>Кому звонить.</b> <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-big">Владелец «Большого магазина»</a> → «Сегодня»: «С кого начинать» — по сумме и дням просрочки, прогноз поступлений, возраст долга.
-            </li>
-            <li>
-              <b>Отметка просрочки.</b> <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-electronics">Владелец «Электроники»</a> → договор с просрочкой → «Ещё» → «Отметить просрочку»: «трудности», «форс-мажор», «злостная» (только владелец, с 30-го дня), причина обязательна. «Злостную» покупатель сразу видит в приложении.
-            </li>
-            <li>
-              <b>Напомнить со своего телефона.</b> <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-electronics">Владелец «Электроники»</a> → «Сегодня» → «С кого начинать» → «Напомнить»: на телефоне — меню «Поделиться», на компьютере — «Скопировать», WhatsApp, SMS. В строке появится «напоминали сегодня».
-            </li>
-            <li>
-              <b>Поддержка: «Люди».</b> <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/admin">Админ платформы</a> → «Люди» → номер +7 938 000-01-02 → человек: магазины, договоры, входы, коды подтверждения. «Магазины» → «Все» → магазин → «Сотрудники» с ролями и входами. «Аудит» → «Просмотры админки».
-            </li>
-            <li>
-              <b>Сотрудники.</b> <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-electronics">Владелец «Электроники»</a> → «Сотрудники»: кто работает, «Ждут ответа» — Амина Гагиева. <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/invited">Войдите как Амина</a> → «Принять» — она кассир: «Сегодня», касса, приём платежа. Владелец → «Отключить доступ» → у Амины следующий же экран — отказ. Пригласить можно и свой номер другого человека: роль, срок и лимит — по правилам.
-            </li>
-            <li>
-              <b>Проверка магазина.</b> <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/admin">Войдите как админ</a> → «Магазины» → заявка «Дом и
-              уют Карабулак» → «Подтвердить». Затем <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-review">войдите как владелец «Дома и уюта»</a>: пометки «На проверке»
-              больше нет, магазин работает. Можно и «Отклонить» с причиной — владелец увидит её у себя.
-            </li>
-            <li>
-              <b>Блокировка.</b> Как админ откройте «Электронику Назрань» → «Заблокировать», напишите
-              причину. <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/seller">Войдите как продавец</a>: «Электроника» помечена «Заблокирован» и не
-              открывается, а в «Мебели Магас» всё работает. Вернуть магазин — кнопка «Вернуть» у админа.
-              Каждую ночь всё возвращается как было: «Дом и уют» снова на проверке.
-            </li>
-          </ol>
+    <section class="place main half rise" aria-labelledby="p-cli">
+      <div class="place-head">
+        <span class="place-ico"><svg class="ico"><use href="/icons.svg#smartphone"/></svg></span>
+        <div>
+          <h3 id="p-cli">Приложение покупателя</h3>
+          <p>Все рассрочки, оплата, товары и заявки</p>
         </div>
-      </section>
+      </div>
+      <a class="btn" href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer-two-stores">Покупатель двух магазинов<svg class="ico"><use href="/icons.svg#arrow-right"/></svg></a>
+      <div>
+        <p class="more">Другие покупатели</p>
+        <ul class="roles">
+          <li><a href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer-overdue">С просрочкой</a></li>
+          <li><a href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer-confirm">Ждёт подтверждения</a></li>
+          <li><a href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer">Без долгов</a></li>
+          <li><a href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer-closed">Рассрочка закрыта</a></li>
+          <li><a href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer-new">Новый покупатель</a></li>
+          <li><a href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer-delete">Удалит аккаунт</a></li>
+        </ul>
+      </div>
+    </section>
 
-      <section aria-labelledby="buyer">
-        <div class="row">
-          <h2 id="buyer">Приложение покупателя</h2>
-          <span class="pill">Работает</span>
+    <section class="place half rise" aria-labelledby="p-biz">
+      <div class="place-head">
+        <span class="place-ico"><svg class="ico"><use href="/icons.svg#tablet-smartphone"/></svg></span>
+        <div>
+          <h3 id="p-biz">Приложение магазина</h3>
+          <p>Касса на телефоне у прилавка</p>
         </div>
-        <p>
-          Здесь покупатель видит свои рассрочки во всех магазинах: сколько осталось, когда платить,
-          график и платежи, которые принял магазин. Оплат в приложении нет: платят в магазине, платёж
-          отмечает магазин. В демо — веб-версия приложения; на телефоне оно будет таким же.
-        </p>
-        <div class="card">
-          <h3>Войти как покупатель</h3>
-          <p class="mute small">
-            Нажмите — и сразу окажетесь в приложении за этого человека, без номера, кода и цифр паспорта.
-          </p>
-          <ul class="logins">
-            <li>
-              <a class="button" href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer">Войти как покупатель без долгов</a>
-              <span class="can">Адам ГӀазиков: одна рассрочка в «Электронике».</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer-overdue">Войти как покупатель с просрочкой</a>
-              <span class="can">Зарема Евлоева: оплатила часть, есть просрочка — видно, как это выглядит у покупателя.</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer-two-stores">Войти как покупатель двух магазинов</a>
-              <span class="can">Ислам Котиев: рассрочки в «Электронике» (платёж сегодня) и в «Мебели».</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer-closed">Войти как покупатель с закрытой рассрочкой</a>
-              <span class="can">Тимур Барахоев: рассрочка в «Мебели» оплачена полностью.</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer-confirm">Войти как покупатель, договор ждёт подтверждения</a>
-              <span class="can">Мадина Ахильгова: «Электроника» оформила на неё рассрочку — проверить условия и нажать «Подтверждаю» или «Это не я».</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer-delete">Войти как покупатель, который удалит аккаунт</a>
-              <span class="can">Ахмед Дзейтов: рассрочка в «Электронике» с долгом. Профиль → «Удалить аккаунт» → «Получить код» → код показан в демо → «Удалить аккаунт». Затем владелец «Электроники» → «Договоры» → Дзейтов: договор и суммы те же. Ночной сброс возвращает аккаунт.</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer-new">Войти как новый покупатель</a>
-              <span class="can">Каждый раз новый выдуманный номер: рассрочек нет — так приложение видит новичок.</span>
-            </li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>Что попробовать</h3>
-          <ol>
-            <li>
-              <b>Подтвердить договор в приложении.</b> <a href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer-confirm">Войдите как Ахильгова</a> →
-              плашка «Ждёт вашего подтверждения» → «Посмотреть и подтвердить»: цена, взнос, наценка, график, пункты, PDF →
-              «Подтверждаю». Затем <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-electronics">владелец «Электроники»</a>
-              в «Договорах» видит «Подтверждён в приложении» и принимает взнос. Или нажмите «Это не я» — в «Сегодня» появится «Клиент не подтвердил».
-            </li>
-            <li>
-              <b>Платёж магазина виден сразу.</b>
-              <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-electronics">Владелец «Электроники»</a>
-              → «Сегодня» → «Ждём сегодня» → у Ислама К. «Принять». Затем
-              <a href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer-two-stores">войдите как Котиев</a>:
-              платёж «Принято», осталось меньше.
-            </li>
-            <li>
-              <b>Просрочка.</b> <a href="https://rasrochka-klient.217-177-75-68.sslip.io/demo/buyer-overdue">Войдите как Евлоева</a>: плашка
-              «Просрочка» и крупно «Сумма долга не изменится».
-            </li>
-          </ol>
-        </div>
-      </section>
+      </div>
+      <ul class="roles">
+        <li><a href="https://rasrochka-magazin.217-177-75-68.sslip.io/demo/owner-electronics">Владелец «Электроники»</a></li>
+        <li><a href="https://rasrochka-magazin.217-177-75-68.sslip.io/demo/seller">Продавец</a></li>
+        <li><a href="https://rasrochka-magazin.217-177-75-68.sslip.io/demo/cashier">Кассир</a></li>
+        <li><a href="https://rasrochka-magazin.217-177-75-68.sslip.io/demo/owner-big">«Большой магазин»</a></li>
+      </ul>
+    </section>
 
-      <section aria-labelledby="shop-app">
-        <div class="row">
-          <h2 id="shop-app">Приложение магазина</h2>
-          <span class="pill">Работает</span>
+    <section class="place half rise" aria-labelledby="p-adm">
+      <div class="place-head">
+        <span class="place-ico"><svg class="ico"><use href="/icons.svg#shield-check"/></svg></span>
+        <div>
+          <h3 id="p-adm">Админка площадки</h3>
+          <p>Проверка магазинов и витрин, журнал отправок</p>
         </div>
-        <p>
-          Телефон у прилавка: «Сегодня» — с кого начинать, «Найти» — договор по номеру, фамилии или
-          цифрам телефона, «Принять» — платёж за секунды, и без интернета. В демо — веб-версия; на
-          телефоне будет таким же.
-        </p>
-        <div class="card">
-          <h3>Войти как сотрудник</h3>
-          <p class="mute small">Нажмите — и сразу окажетесь в приложении, без номера и кода.</p>
-          <ul class="logins">
-            <li>
-              <a class="button" href="https://rasrochka-magazin.217-177-75-68.sslip.io/demo/cashier">Войти как кассир «Электроники»</a>
-              <span class="can">Хадижат Белхароева: «Сегодня», «Принять», «Касса».</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-magazin.217-177-75-68.sslip.io/demo/owner-electronics">Войти как владелец «Электроники»</a>
-              <span class="can">Ибрагим Мальсагов: всё, что у кассира, и касса всех сотрудников.</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-magazin.217-177-75-68.sslip.io/demo/seller">Войти как продавец</a>
-              <span class="can">Тимур Арчаков: работает в двух магазинах — сначала выбор магазина.</span>
-            </li>
-            <li>
-              <a class="button" href="https://rasrochka-magazin.217-177-75-68.sslip.io/demo/owner-big">Войти как владелец «Большого магазина»</a>
-              <span class="can">Руслан Хамхоев: 150 договоров, 20 просрочек — поиск без сети.</span>
-            </li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>Попробуйте принять без сети</h3>
-          <ol>
-            <li><a href="https://rasrochka-magazin.217-177-75-68.sslip.io/demo/cashier">Войдите кассиром</a> → «Ещё» → «Представить, что нет сети».</li>
-            <li>«Сегодня» → строка клиента → «Принять» → «Принято на этом телефоне».</li>
-            <li>У строки — «ждёт отправки». «Ещё» → выключите «нет сети» — платёж уйдёт сам, пилюля пропадёт.</li>
-            <li>В <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/owner-electronics?to=/cash">кассе кабинета</a> — платёж ровно один раз, со временем приёма на телефоне.</li>
-          </ol>
-        </div>
-      </section>
+      </div>
+      <ul class="roles">
+        <li><a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/demo/admin">Войти админом</a></li>
+      </ul>
+    </section>
+  </div>
 
-      <section aria-labelledby="site">
-        <div class="row">
-          <h2 id="site">Сайт</h2>
-        </div>
-        <p>
-          <a class="button" href="https://rasrochka-sait.217-177-75-68.sslip.io/">Открыть сайт</a>
-        </p>
-        <p class="mute">
-          Главная с двумя входами («Покупателям», «Магазинам»), «Как это работает», «Поддержка»,
-          правила и политика обработки данных (черновик, ждёт юриста) и
-          <a href="https://rasrochka-sait.217-177-75-68.sslip.io/delete/">удаление аккаунта без приложения</a>
-          — номер, код из демо, «Удалить аккаунт». Светлая и тёмная тема — как в телефоне.
-        </p>
-      </section>
+  <h2>Ещё</h2>
+  <nav class="links" aria-label="Ещё">
+    <a href="/karta/"><svg class="ico"><use href="/icons.svg#map"/></svg><div><b>Карта проекта</b><span>Что есть и что осталось</span></div><svg class="ico go"><use href="/icons.svg#arrow-right"/></svg></a>
+    <a href="https://rasrochka-sait.217-177-75-68.sslip.io/"><svg class="ico"><use href="/icons.svg#globe"/></svg><div><b>Сайт</b><span>Для людей из поиска</span></div><svg class="ico go"><use href="/icons.svg#arrow-up-right"/></svg></a>
+    <a href="https://rasrochka.217-177-75-68.sslip.io/karta/"><svg class="ico"><use href="/icons.svg#layers"/></svg><div><b>Карта окон</b><span>Все экраны и переходы</span></div><svg class="ico go"><use href="/icons.svg#arrow-up-right"/></svg></a>
+    <a href="https://rasrochka.217-177-75-68.sslip.io/studio/"><svg class="ico"><use href="/icons.svg#palette"/></svg><div><b>Дизайн-студия</b><span>Темы и макеты</span></div><svg class="ico go"><use href="/icons.svg#arrow-up-right"/></svg></a>
+  </nav>
 
-      <section aria-labelledby="later">
-        <div class="row">
-          <h2 id="later">Ещё в работе</h2>
-          <span class="pill wait">Пока не работает</span>
-        </div>
-        <p>
-          Напоминаний клиентам и отчётов пока нет — в кабинете эти разделы помечены «скоро».
-        </p>
-        <div class="card">
-          <h3>Макеты экранов</h3>
-          <p class="mute">Картинки будущих экранов: как покупатель видит свои рассрочки и как магазин ведёт день.</p>
-          <a class="button soft" href="https://rasrochka.217-177-75-68.sslip.io/">Открыть</a>
-        </div>
-      </section>
-
-      <footer class="small mute" style="display: flex; flex-direction: column; gap: 8px">
-        <p>
-          Номера в демо никому не звонят и SMS не отправляют. Фото товаров — с Wikimedia Commons под
-          свободными лицензиями: <a href="credits.html">авторы и лицензии</a>.
-        </p>
-      </footer>
-    </main>
-  </body>
+  <footer class="foot">
+    <span>Данные учебные, каждую ночь возвращаются к исходным.</span>
+    <a href="https://rasrochka-kabinet.217-177-75-68.sslip.io/login">Вход по номеру</a>
+    <a href="/credits.html">Авторы фото</a>
+  </footer>
+</main>
+</body>
 </html>
