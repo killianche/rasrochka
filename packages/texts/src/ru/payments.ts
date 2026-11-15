@@ -417,7 +417,6 @@ export const cash = {
       markupKop: "Наценка за весь срок, ₽",
       totalKop: "Сумма по договору, ₽",
       termMonths: "Срок, мес.",
-      scheduleKind: "График",
       remainingKop: "Остаток сейчас, ₽",
       contractStatus: "Статус сейчас",
     },

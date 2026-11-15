@@ -49,7 +49,6 @@ import {
   orgCan,
   PAYMENTS,
   type ReverseReason,
-  type ScheduleKind,
   unusualPaymentTimes,
 } from "@rasrochka/rules";
 import { formatDate, formatTime, t } from "@rasrochka/texts";
@@ -297,7 +296,7 @@ async function cashExport(tx: DbTx, from: string, to: string): Promise<CashExpor
   const { rows: deals } = await tx.execute<Json>(sql`
     select coalesce(c.signed_on, public.app_business_day(c.activated_at)) as signed_on,
            c.id as contract_id, c.number, c.cash_price, c.down_payment, c.markup_amount, c.total_price,
-           c.term_months, c.schedule_kind, c.remaining_total, c.status,
+           c.term_months, c.remaining_total, c.status,
            (select string_agg(case when i.qty > 1 then i.name || ' × ' || i.qty else i.name end, '; '
                               order by i.name)
               from public.contract_items i where i.contract_id = c.id) as goods
@@ -364,9 +363,6 @@ async function cashExport(tx: DbTx, from: string, to: string): Promise<CashExpor
       markupKop: big(r.markup_amount),
       totalKop: big(r.total_price),
       termMonths: num(r.term_months),
-      scheduleKind:
-        t.domain.installment.scheduleKind[r.schedule_kind as ScheduleKind] ??
-        String(r.schedule_kind),
       remainingKop: big(r.remaining_total),
       status: t.contracts.status[r.status as ContractStatus] ?? String(r.status),
     })),

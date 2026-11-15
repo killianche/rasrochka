@@ -52,7 +52,6 @@ import {
   type GuarantorStatus,
   OTP,
   PAYOFF_CERTIFICATE,
-  type ScheduleKind,
 } from "@rasrochka/rules";
 import { formatPhoneE164, t } from "@rasrochka/texts";
 import { and, eq, sql } from "drizzle-orm";
@@ -103,20 +102,6 @@ const SCAN_MAX_BYTES = 6 * 1024 * 1024;
 const notFound = () => new ApiError(404, "contract.not_found", t.api.contracts.notFound);
 const wrongState = () => new ApiError(412, "contract.wrong_state", t.api.contracts.wrongState);
 
-/** Ошибки ядра про даты и суммы графика (D-139) — «проверьте график», а не «срок». */
-const SCHEDULE_ERRORS = new Set<string>([
-  "schedule_rows_count",
-  "schedule_dates_order",
-  "schedule_first_due",
-  "schedule_too_short",
-  "schedule_too_long",
-  "schedule_amount_min",
-  "schedule_sum_mismatch",
-  "invalid_date",
-  "due_day_out_of_range",
-  "split_failed",
-]);
-
 /** Отказы функций 0015 (свой SQLSTATE на каждый случай) — в ответы API. */
 const DB_ERRORS: Record<string, () => ApiError> = {
   "42501": () => new ApiError(403, "contract.not_allowed", t.api.contracts.notAllowed),
@@ -144,7 +129,6 @@ const DB_ERRORS: Record<string, () => ApiError> = {
     ),
   RSC11: () => new ApiError(403, "contract.cancel_not_own", t.api.contracts.cancelNotOwn),
   RSC12: () => new ApiError(422, "contract.first_due_past", t.api.contracts.firstDuePast),
-  RSC17: () => new ApiError(422, "contract.schedule_too_short", t.api.contracts.scheduleTooShort),
   RSC13: () => new ApiError(422, "contract.payoff_not_closed", t.api.contracts.payoffNotClosed),
   // Поручители (E2.4, D-120, база 0064).
   RSC14: () => new ApiError(409, "contract.guarantor_no_app", t.api.contracts.guarantorNoApp),
@@ -247,7 +231,6 @@ function toCard(j: Json): ContractCard {
     termMonths: num(c.term_months),
     paymentDay: num(c.payment_day),
     firstDueDate: String(c.first_due_date),
-    scheduleKind: (c.schedule_kind ?? "monthly") as ScheduleKind,
     markupShareBp:
       profile === "dum_chr_2026" ? markupShareBp(price, markup, num(c.term_months)) : null,
     // Выводимое поле договора (app_contract_recalc, с льготными днями) — как в списке.
@@ -594,9 +577,7 @@ export const contractRoutes: FastifyPluginAsyncZod<{
             400,
             error.code === "price_out_of_tariff"
               ? "contract.price_out_of_range"
-              : SCHEDULE_ERRORS.has(error.code)
-                ? "contract.schedule_invalid"
-                : "contract.term_invalid",
+              : "contract.term_invalid",
             error.message,
             [{ field: "body", code: error.code, message: error.message }],
           );
@@ -827,7 +808,6 @@ export const contractRoutes: FastifyPluginAsyncZod<{
                 dueDate: r.dueDate,
                 amountKop: BigInt(r.amountKop),
               })),
-              scheduleKind: c.scheduleKind,
               clauses: c.clauses,
               guarantors: c.guarantors.map((g) => ({ name: fullName(g), relation: g.relation })),
               inspected: c.shariaProfile !== "aaoifi",

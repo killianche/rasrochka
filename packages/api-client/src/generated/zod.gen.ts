@@ -1064,12 +1064,7 @@ export const zGetMyContractResponse = z.object({
         downPaymentKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         markupKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         totalPriceKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
-        termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
-        scheduleKind: z.enum([
-            'monthly',
-            'biweekly',
-            'custom'
-        ])
+        termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))
     }),
     items: z.array(z.object({
         name: z.string(),
@@ -3527,15 +3522,6 @@ export const zCreateContractDraftBody = z.object({
     termMonths: z.int().check(z.gte(3), z.lte(60)),
     downKop: z.int().check(z.gte(0), z.lte(100000000000)),
     firstDueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-    scheduleKind: z._default(z.optional(z.enum([
-        'monthly',
-        'biweekly',
-        'custom'
-    ])), 'monthly'),
-    customSchedule: z.nullish(z.array(z.object({
-        dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-        amountKop: z.int().check(z.gte(100), z.lte(100000000000))
-    })).check(z.minLength(3), z.maxLength(60))),
     clauses: z._default(z.optional(z.array(z.enum(['acceleration', 'collection_costs'])).check(z.maxLength(2))), []),
     overrideReason: z.nullish(z.string().check(z.maxLength(500)))
 });
@@ -3608,11 +3594,6 @@ export const zCreateContractDraftResponse = z.object({
     termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     paymentDay: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     firstDueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-    scheduleKind: z.enum([
-        'monthly',
-        'biweekly',
-        'custom'
-    ]),
     markupShareBp: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     clauses: z.array(z.enum(['acceleration', 'collection_costs'])),
@@ -3801,11 +3782,6 @@ export const zGetContractResponse = z.object({
     termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     paymentDay: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     firstDueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-    scheduleKind: z.enum([
-        'monthly',
-        'biweekly',
-        'custom'
-    ]),
     markupShareBp: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     clauses: z.array(z.enum(['acceleration', 'collection_costs'])),
@@ -3935,15 +3911,6 @@ export const zUpdateContractDraftBody = z.object({
     termMonths: z.int().check(z.gte(3), z.lte(60)),
     downKop: z.int().check(z.gte(0), z.lte(100000000000)),
     firstDueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-    scheduleKind: z._default(z.optional(z.enum([
-        'monthly',
-        'biweekly',
-        'custom'
-    ])), 'monthly'),
-    customSchedule: z.nullish(z.array(z.object({
-        dueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-        amountKop: z.int().check(z.gte(100), z.lte(100000000000))
-    })).check(z.minLength(3), z.maxLength(60))),
     clauses: z._default(z.optional(z.array(z.enum(['acceleration', 'collection_costs'])).check(z.maxLength(2))), []),
     overrideReason: z.nullish(z.string().check(z.maxLength(500)))
 });
@@ -4020,11 +3987,6 @@ export const zUpdateContractDraftResponse = z.object({
     termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     paymentDay: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     firstDueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-    scheduleKind: z.enum([
-        'monthly',
-        'biweekly',
-        'custom'
-    ]),
     markupShareBp: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     clauses: z.array(z.enum(['acceleration', 'collection_costs'])),
@@ -4214,11 +4176,6 @@ export const zRemoveContractGuarantorResponse = z.object({
     termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     paymentDay: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     firstDueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-    scheduleKind: z.enum([
-        'monthly',
-        'biweekly',
-        'custom'
-    ]),
     markupShareBp: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     clauses: z.array(z.enum(['acceleration', 'collection_costs'])),
@@ -4412,11 +4369,6 @@ export const zSetContractGuarantorResponse = z.object({
     termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     paymentDay: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     firstDueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-    scheduleKind: z.enum([
-        'monthly',
-        'biweekly',
-        'custom'
-    ]),
     markupShareBp: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     clauses: z.array(z.enum(['acceleration', 'collection_costs'])),
@@ -4605,11 +4557,6 @@ export const zMarkContractGoodsInspectedResponse = z.object({
     termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     paymentDay: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     firstDueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-    scheduleKind: z.enum([
-        'monthly',
-        'biweekly',
-        'custom'
-    ]),
     markupShareBp: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     clauses: z.array(z.enum(['acceleration', 'collection_costs'])),
@@ -4798,11 +4745,6 @@ export const zStartContractSigningResponse = z.object({
     termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     paymentDay: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     firstDueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-    scheduleKind: z.enum([
-        'monthly',
-        'biweekly',
-        'custom'
-    ]),
     markupShareBp: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     clauses: z.array(z.enum(['acceleration', 'collection_costs'])),
@@ -5019,11 +4961,6 @@ export const zVerifyContractConfirmResponse = z.union([
         termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         paymentDay: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         firstDueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-        scheduleKind: z.enum([
-            'monthly',
-            'biweekly',
-            'custom'
-        ]),
         markupShareBp: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
         overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         clauses: z.array(z.enum(['acceleration', 'collection_costs'])),
@@ -5221,11 +5158,6 @@ export const zSignContractOnPaperResponse = z.object({
     termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     paymentDay: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     firstDueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-    scheduleKind: z.enum([
-        'monthly',
-        'biweekly',
-        'custom'
-    ]),
     markupShareBp: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     clauses: z.array(z.enum(['acceleration', 'collection_costs'])),
@@ -5418,11 +5350,6 @@ export const zActivateContractResponse = z.object({
     termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     paymentDay: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     firstDueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-    scheduleKind: z.enum([
-        'monthly',
-        'biweekly',
-        'custom'
-    ]),
     markupShareBp: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     clauses: z.array(z.enum(['acceleration', 'collection_costs'])),
@@ -5615,11 +5542,6 @@ export const zCancelContractResponse = z.object({
     termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     paymentDay: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
     firstDueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-    scheduleKind: z.enum([
-        'monthly',
-        'biweekly',
-        'custom'
-    ]),
     markupShareBp: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
     overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
     clauses: z.array(z.enum(['acceleration', 'collection_costs'])),
@@ -6505,11 +6427,6 @@ export const zEarlyPayoffContractResponse = z.object({
         termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         paymentDay: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         firstDueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-        scheduleKind: z.enum([
-            'monthly',
-            'biweekly',
-            'custom'
-        ]),
         markupShareBp: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
         overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         clauses: z.array(z.enum(['acceleration', 'collection_costs'])),
@@ -6730,11 +6647,6 @@ export const zForgiveContractDebtResponse = z.object({
         termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         paymentDay: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         firstDueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-        scheduleKind: z.enum([
-            'monthly',
-            'biweekly',
-            'custom'
-        ]),
         markupShareBp: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
         overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         clauses: z.array(z.enum(['acceleration', 'collection_costs'])),
@@ -6966,11 +6878,6 @@ export const zReturnContractGoodsResponse = z.object({
         termMonths: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         paymentDay: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
         firstDueDate: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
-        scheduleKind: z.enum([
-            'monthly',
-            'biweekly',
-            'custom'
-        ]),
         markupShareBp: z.nullable(z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991))),
         overdueKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
         clauses: z.array(z.enum(['acceleration', 'collection_costs'])),

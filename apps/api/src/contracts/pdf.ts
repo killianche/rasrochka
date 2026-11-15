@@ -5,7 +5,7 @@
 
 import { createRequire } from "node:module";
 import { formatRub } from "@rasrochka/core";
-import { type ContractClause, isForbiddenGoods, type ScheduleKind } from "@rasrochka/rules";
+import { type ContractClause, isForbiddenGoods } from "@rasrochka/rules";
 import { formatDate, type LegalDoc, t } from "@rasrochka/texts";
 import PDFDocument from "pdfkit";
 
@@ -34,8 +34,6 @@ export interface ContractPdfInput {
   /** «14,09%» — только профиль «ДУМ ЧР 2026» (04 §12.5); иначе null. */
   markupShare: string | null;
   schedule: { seq: number; dueDate: string; amountKop: bigint }[];
-  /** Вид графика (D-139): строка «Остаток к оплате» пишется по нему. */
-  scheduleKind: ScheduleKind;
   clauses: readonly ContractClause[];
   guarantors: { name: string; relation: string | null }[];
   /** Шафиитский профиль: строка «покупатель видел товар». */
@@ -61,23 +59,10 @@ function consentLines(doc: LegalDoc): string[] {
 const MARGIN = 48;
 const P = t.contracts.pdf;
 
-/** Строка «Остаток к оплате: …» по виду графика (D-139). */
-export function paymentsLine(input: Pick<ContractPdfInput, "schedule" | "scheduleKind">): string {
-  const amounts = input.schedule.map((r) => r.amountKop);
-  const n = amounts.length;
-  const regular = amounts[0] ?? 0n;
-  const last = amounts.at(-1) ?? 0n;
-  if (input.scheduleKind === "custom") {
-    const min = amounts.reduce((m, a) => (a < m ? a : m), regular);
-    const max = amounts.reduce((m, a) => (a > m ? a : m), regular);
-    return P.paymentsCustom(n, formatRub(min), formatRub(max));
-  }
-  const phrase = input.scheduleKind === "biweekly" ? P.paymentsBiweekly : P.payments;
-  return phrase(n, formatRub(regular), formatRub(last));
-}
-
 /** Все строки договора по порядку — для проверки слов и для самого PDF. */
 export function contractPdfLines(input: ContractPdfInput): string[] {
+  const regular = input.schedule[0]?.amountKop ?? 0n;
+  const last = input.schedule.at(-1)?.amountKop ?? 0n;
   return [
     P.title(input.number),
     P.date(formatDate(input.date)),
@@ -91,7 +76,7 @@ export function contractPdfLines(input: ContractPdfInput): string[] {
     ...input.items.flatMap((i) => [i.name, ...(i.serial ? [P.serial(i.serial)] : [])]),
     ...Object.values(P.priceRows),
     ...(input.markupShare ? [P.markupShare(input.markupShare)] : []),
-    paymentsLine(input),
+    P.payments(input.schedule.length, formatRub(regular), formatRub(last)),
     ...P.terms,
     ...(input.inspected ? [P.inspected] : []),
     ...(input.clauses.length === 0
@@ -288,7 +273,9 @@ export async function renderContractPdf(input: ContractPdfInput): Promise<Buffer
     ["left", "right"],
   );
   if (input.markupShare) para(P.markupShare(input.markupShare));
-  para(paymentsLine(input));
+  const regular = input.schedule[0]?.amountKop ?? 0n;
+  const last = input.schedule.at(-1)?.amountKop ?? 0n;
+  para(P.payments(input.schedule.length, formatRub(regular), formatRub(last)));
 
   h(P.scheduleTitle);
   table(

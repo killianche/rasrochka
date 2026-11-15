@@ -59,8 +59,6 @@ export interface CashExportContract {
   markupKop: bigint;
   totalKop: bigint;
   termMonths: number;
-  /** «Каждый месяц», «Раз в 2 недели», «Свой график» (D-139). */
-  scheduleKind: string;
   remainingKop: bigint;
   status: string;
 }
@@ -229,7 +227,6 @@ export function cashExportWorkbook(data: CashExport): Buffer {
         C.markupKop,
         C.totalKop,
         C.termMonths,
-        C.scheduleKind,
         C.remainingKop,
         C.contractStatus,
       ],
@@ -243,11 +240,10 @@ export function cashExportWorkbook(data: CashExport): Buffer {
         money(c.markupKop),
         money(c.totalKop),
         int(c.termMonths),
-        text(c.scheduleKind),
         money(c.remainingKop),
         text(c.status),
       ]),
-      [12, 11, 28, 34, 13, 13, 14, 14, 9, 16, 14, 14],
+      [12, 11, 28, 34, 13, 13, 14, 14, 9, 14, 14],
     ),
   );
   return XLSX.write(wb, { type: "buffer", bookType: "xlsx", compression: true }) as Buffer;

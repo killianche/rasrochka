@@ -514,10 +514,6 @@ export const contracts = pgTable(
     termMonths: smallint("term_months").notNull(),
     paymentDay: smallint("payment_day").notNull(),
     firstDueDate: businessDate("first_due_date").notNull(),
-    /** Вид графика (D-139): каждый месяц, раз в 2 недели, свой. */
-    scheduleKind: text("schedule_kind", { enum: ["monthly", "biweekly", "custom"] })
-      .notNull()
-      .default("monthly"),
     signedOn: businessDate("signed_on"),
     activatedAt: tstz("activated_at"),
     closedAt: tstz("closed_at"),

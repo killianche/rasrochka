@@ -5,7 +5,6 @@ import type { ContractDraftBody, TariffDto } from "@rasrochka/contracts";
 import { CoreError, downRange, quoteTariff, schedule, tariffFromKop } from "@rasrochka/core";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { paymentsLine } from "./pdf";
 import { draftPayload, itemsTotal, priceContract } from "./pricing";
 
 const termsArb = fc.uniqueArray(fc.integer({ min: 3, max: 60 }), { minLength: 1, maxLength: 6 });
@@ -107,7 +106,6 @@ describe("договор = котировка (свойства)", () => {
             termMonths,
             downKop: Number(down),
             firstDueDate,
-            scheduleKind: "monthly",
             clauses: [],
           };
           let p: ReturnType<typeof priceContract>;
@@ -144,98 +142,5 @@ describe("договор = котировка (свойства)", () => {
     );
     // Большая часть случаев — настоящие договоры, а не отказы.
     expect(checked).toBeGreaterThan(1_500);
-  });
-});
-
-describe("вид графика (D-139): цена та же, график свой", () => {
-  const tariff = toTariff({
-    terms: [3, 6],
-    table: [1000, 1800],
-    downMinBp: 2000,
-    extraDownBp: 4000,
-    allowZeroDown: false,
-    paymentRoundKop: 5000,
-    equalPayments: false,
-    markupBase: "financed",
-  });
-  const base: ContractDraftBody = {
-    personId: "00000000-0000-0000-0000-000000000002",
-    tariffId: tariff.id,
-    items: [{ name: "Товар", qty: 1, unitPriceKop: 4_599_000 }],
-    termMonths: 6,
-    downKop: 1_000_000,
-    firstDueDate: "2026-12-05",
-    scheduleKind: "monthly",
-    clauses: [],
-  };
-  const today = "2026-11-15";
-
-  it("раз в 2 недели и свой — тот же итог, что помесячно; в базу уходит вид и число первой даты", () => {
-    const monthly = priceContract(tariff, base, today);
-    const biweekly = priceContract(
-      tariff,
-      { ...base, scheduleKind: "biweekly", firstDueDate: "2026-11-30" },
-      today,
-    );
-    expect(biweekly.quote).toEqual(monthly.quote);
-    expect(biweekly.rows).toHaveLength(12);
-    const custom = priceContract(
-      tariff,
-      {
-        ...base,
-        scheduleKind: "custom",
-        firstDueDate: "2026-12-31",
-        customSchedule: [
-          { dueDate: "2026-12-31", amountKop: 300_000 },
-          { dueDate: "2027-01-31", amountKop: 300_000 },
-          { dueDate: "2027-04-30", amountKop: 3_646_800 },
-        ],
-      },
-      today,
-    );
-    expect(custom.quote.total).toBe(monthly.quote.total);
-    const payload = draftPayload(tariff, { ...base, scheduleKind: "custom" }, custom);
-    expect(payload.terms).toMatchObject({
-      scheduleKind: "custom",
-      paymentDay: 31,
-      firstDueDate: "2026-12-31",
-    });
-    expect(payload.schedule.map((r) => r.amount)).toEqual(["300000", "300000", "3646800"]);
-  });
-
-  it("свой график на копейку мимо суммы — отказ ядра", () => {
-    expect(() =>
-      priceContract(
-        tariff,
-        {
-          ...base,
-          scheduleKind: "custom",
-          firstDueDate: "2026-12-31",
-          customSchedule: [
-            { dueDate: "2026-12-31", amountKop: 300_000 },
-            { dueDate: "2027-01-31", amountKop: 300_000 },
-            { dueDate: "2027-04-30", amountKop: 3_646_801 },
-          ],
-        },
-        today,
-      ),
-    ).toThrow(CoreError);
-  });
-});
-
-describe("PDF: строка «Остаток к оплате» по виду графика (D-139)", () => {
-  const row = (seq: number, amountKop: bigint) => ({ seq, dueDate: "2027-01-31", amountKop });
-  it("помесячно и раз в 2 недели — обычный и последний; свой — от и до, без «в месяц»", () => {
-    const even = [row(1, 710000n), row(2, 710000n), row(3, 696800n)];
-    expect(paymentsLine({ schedule: even, scheduleKind: "monthly" })).toContain("2 по 7");
-    expect(paymentsLine({ schedule: even, scheduleKind: "biweekly" })).toContain("раз в 2 недели");
-    const uneven = [row(1, 300000n), row(2, 2646800n), row(3, 1000000n)];
-    const custom = paymentsLine({ schedule: uneven, scheduleKind: "custom" });
-    expect(custom).toContain("от 3");
-    expect(custom).toContain("до 26");
-    expect(custom).not.toContain("месяц");
-    expect(
-      paymentsLine({ schedule: [row(1, 100n), row(2, 100n)], scheduleKind: "custom" }),
-    ).toContain("по 1");
   });
 });

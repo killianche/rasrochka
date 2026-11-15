@@ -109,7 +109,7 @@ export function contractFlow(app: App, codes: CapturedCodes, t: TestDatabase) {
   }
 
   /** Работающий магазин, условия и действующий договор (подпись звонком, взнос наличными). */
-  async function activeContract(order: "fifo" | "from_end" = "fifo", draftExtra: object = {}) {
+  async function activeContract(order: "fifo" | "from_end" = "fifo") {
     const owner = await ownerWithStore(app, codes);
     await t.adminPool.query(
       `update orgs set status = 'active', showcase_trusted = true where id = $1`,
@@ -138,7 +138,6 @@ export function contractFlow(app: App, codes: CapturedCodes, t: TestDatabase) {
       downKop: 1_000_000,
       firstDueDate: nextFifth(),
       clauses: [],
-      ...draftExtra,
     });
     expect(draft.statusCode, draft.body).toBe(201);
     const id = draft.json().id as string;

@@ -10113,14 +10113,6 @@
                           "type": "integer",
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
-                        },
-                        "scheduleKind": {
-                          "type": "string",
-                          "enum": [
-                            "monthly",
-                            "biweekly",
-                            "custom"
-                          ]
                         }
                       },
                       "required": [
@@ -10128,8 +10120,7 @@
                         "downPaymentKop",
                         "markupKop",
                         "totalPriceKop",
-                        "termMonths",
-                        "scheduleKind"
+                        "termMonths"
                       ],
                       "additionalProperties": false
                     },
@@ -34630,49 +34621,7 @@
                     "type": "string",
                     "format": "date",
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                    "description": "Первый платёж: помесячно — число 1–28; у своего графика — дата первой строки"
-                  },
-                  "scheduleKind": {
-                    "default": "monthly",
-                    "type": "string",
-                    "enum": [
-                      "monthly",
-                      "biweekly",
-                      "custom"
-                    ],
-                    "description": "Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)"
-                  },
-                  "customSchedule": {
-                    "description": "Строки своего графика — только при scheduleKind = custom",
-                    "anyOf": [
-                      {
-                        "minItems": 3,
-                        "maxItems": 60,
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "properties": {
-                            "dueDate": {
-                              "type": "string",
-                              "format": "date",
-                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                            },
-                            "amountKop": {
-                              "type": "integer",
-                              "minimum": 100,
-                              "maximum": 100000000000
-                            }
-                          },
-                          "required": [
-                            "dueDate",
-                            "amountKop"
-                          ]
-                        }
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
+                    "description": "День первого платежа, число месяца 1–28"
                   },
                   "clauses": {
                     "default": [],
@@ -35003,15 +34952,6 @@
                       "type": "string",
                       "format": "date",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                    },
-                    "scheduleKind": {
-                      "type": "string",
-                      "enum": [
-                        "monthly",
-                        "biweekly",
-                        "custom"
-                      ],
-                      "description": "Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)"
                     },
                     "markupShareBp": {
                       "anyOf": [
@@ -35605,7 +35545,6 @@
                     "termMonths",
                     "paymentDay",
                     "firstDueDate",
-                    "scheduleKind",
                     "markupShareBp",
                     "overdueKop",
                     "clauses",
@@ -36274,15 +36213,6 @@
                       "format": "date",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                     },
-                    "scheduleKind": {
-                      "type": "string",
-                      "enum": [
-                        "monthly",
-                        "biweekly",
-                        "custom"
-                      ],
-                      "description": "Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)"
-                    },
                     "markupShareBp": {
                       "anyOf": [
                         {
@@ -36875,7 +36805,6 @@
                     "termMonths",
                     "paymentDay",
                     "firstDueDate",
-                    "scheduleKind",
                     "markupShareBp",
                     "overdueKop",
                     "clauses",
@@ -37321,49 +37250,7 @@
                     "type": "string",
                     "format": "date",
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                    "description": "Первый платёж: помесячно — число 1–28; у своего графика — дата первой строки"
-                  },
-                  "scheduleKind": {
-                    "default": "monthly",
-                    "type": "string",
-                    "enum": [
-                      "monthly",
-                      "biweekly",
-                      "custom"
-                    ],
-                    "description": "Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)"
-                  },
-                  "customSchedule": {
-                    "description": "Строки своего графика — только при scheduleKind = custom",
-                    "anyOf": [
-                      {
-                        "minItems": 3,
-                        "maxItems": 60,
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "properties": {
-                            "dueDate": {
-                              "type": "string",
-                              "format": "date",
-                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                            },
-                            "amountKop": {
-                              "type": "integer",
-                              "minimum": 100,
-                              "maximum": 100000000000
-                            }
-                          },
-                          "required": [
-                            "dueDate",
-                            "amountKop"
-                          ]
-                        }
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
+                    "description": "День первого платежа, число месяца 1–28"
                   },
                   "clauses": {
                     "default": [],
@@ -37706,15 +37593,6 @@
                       "type": "string",
                       "format": "date",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                    },
-                    "scheduleKind": {
-                      "type": "string",
-                      "enum": [
-                        "monthly",
-                        "biweekly",
-                        "custom"
-                      ],
-                      "description": "Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)"
                     },
                     "markupShareBp": {
                       "anyOf": [
@@ -38308,7 +38186,6 @@
                     "termMonths",
                     "paymentDay",
                     "firstDueDate",
-                    "scheduleKind",
                     "markupShareBp",
                     "overdueKop",
                     "clauses",
@@ -39010,15 +38887,6 @@
                       "format": "date",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                     },
-                    "scheduleKind": {
-                      "type": "string",
-                      "enum": [
-                        "monthly",
-                        "biweekly",
-                        "custom"
-                      ],
-                      "description": "Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)"
-                    },
                     "markupShareBp": {
                       "anyOf": [
                         {
@@ -39611,7 +39479,6 @@
                     "termMonths",
                     "paymentDay",
                     "firstDueDate",
-                    "scheduleKind",
                     "markupShareBp",
                     "overdueKop",
                     "clauses",
@@ -40288,15 +40155,6 @@
                       "format": "date",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                     },
-                    "scheduleKind": {
-                      "type": "string",
-                      "enum": [
-                        "monthly",
-                        "biweekly",
-                        "custom"
-                      ],
-                      "description": "Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)"
-                    },
                     "markupShareBp": {
                       "anyOf": [
                         {
@@ -40889,7 +40747,6 @@
                     "termMonths",
                     "paymentDay",
                     "firstDueDate",
-                    "scheduleKind",
                     "markupShareBp",
                     "overdueKop",
                     "clauses",
@@ -41558,15 +41415,6 @@
                       "format": "date",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                     },
-                    "scheduleKind": {
-                      "type": "string",
-                      "enum": [
-                        "monthly",
-                        "biweekly",
-                        "custom"
-                      ],
-                      "description": "Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)"
-                    },
                     "markupShareBp": {
                       "anyOf": [
                         {
@@ -42159,7 +42007,6 @@
                     "termMonths",
                     "paymentDay",
                     "firstDueDate",
-                    "scheduleKind",
                     "markupShareBp",
                     "overdueKop",
                     "clauses",
@@ -42828,15 +42675,6 @@
                       "format": "date",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                     },
-                    "scheduleKind": {
-                      "type": "string",
-                      "enum": [
-                        "monthly",
-                        "biweekly",
-                        "custom"
-                      ],
-                      "description": "Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)"
-                    },
                     "markupShareBp": {
                       "anyOf": [
                         {
@@ -43429,7 +43267,6 @@
                     "termMonths",
                     "paymentDay",
                     "firstDueDate",
-                    "scheduleKind",
                     "markupShareBp",
                     "overdueKop",
                     "clauses",
@@ -44565,15 +44402,6 @@
                       "format": "date",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                     },
-                    "scheduleKind": {
-                      "type": "string",
-                      "enum": [
-                        "monthly",
-                        "biweekly",
-                        "custom"
-                      ],
-                      "description": "Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)"
-                    },
                     "markupShareBp": {
                       "anyOf": [
                         {
@@ -45166,7 +44994,6 @@
                     "termMonths",
                     "paymentDay",
                     "firstDueDate",
-                    "scheduleKind",
                     "markupShareBp",
                     "overdueKop",
                     "clauses",
@@ -45884,15 +45711,6 @@
                       "format": "date",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                     },
-                    "scheduleKind": {
-                      "type": "string",
-                      "enum": [
-                        "monthly",
-                        "biweekly",
-                        "custom"
-                      ],
-                      "description": "Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)"
-                    },
                     "markupShareBp": {
                       "anyOf": [
                         {
@@ -46485,7 +46303,6 @@
                     "termMonths",
                     "paymentDay",
                     "firstDueDate",
-                    "scheduleKind",
                     "markupShareBp",
                     "overdueKop",
                     "clauses",
@@ -47181,15 +46998,6 @@
                       "format": "date",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                     },
-                    "scheduleKind": {
-                      "type": "string",
-                      "enum": [
-                        "monthly",
-                        "biweekly",
-                        "custom"
-                      ],
-                      "description": "Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)"
-                    },
                     "markupShareBp": {
                       "anyOf": [
                         {
@@ -47782,7 +47590,6 @@
                     "termMonths",
                     "paymentDay",
                     "firstDueDate",
-                    "scheduleKind",
                     "markupShareBp",
                     "overdueKop",
                     "clauses",
@@ -48471,15 +48278,6 @@
                       "format": "date",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                     },
-                    "scheduleKind": {
-                      "type": "string",
-                      "enum": [
-                        "monthly",
-                        "biweekly",
-                        "custom"
-                      ],
-                      "description": "Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)"
-                    },
                     "markupShareBp": {
                       "anyOf": [
                         {
@@ -49072,7 +48870,6 @@
                     "termMonths",
                     "paymentDay",
                     "firstDueDate",
-                    "scheduleKind",
                     "markupShareBp",
                     "overdueKop",
                     "clauses",
@@ -56942,15 +56739,6 @@
                           "format": "date",
                           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                         },
-                        "scheduleKind": {
-                          "type": "string",
-                          "enum": [
-                            "monthly",
-                            "biweekly",
-                            "custom"
-                          ],
-                          "description": "Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)"
-                        },
                         "markupShareBp": {
                           "anyOf": [
                             {
@@ -57543,7 +57331,6 @@
                         "termMonths",
                         "paymentDay",
                         "firstDueDate",
-                        "scheduleKind",
                         "markupShareBp",
                         "overdueKop",
                         "clauses",
@@ -58265,15 +58052,6 @@
                           "format": "date",
                           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                         },
-                        "scheduleKind": {
-                          "type": "string",
-                          "enum": [
-                            "monthly",
-                            "biweekly",
-                            "custom"
-                          ],
-                          "description": "Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)"
-                        },
                         "markupShareBp": {
                           "anyOf": [
                             {
@@ -58866,7 +58644,6 @@
                         "termMonths",
                         "paymentDay",
                         "firstDueDate",
-                        "scheduleKind",
                         "markupShareBp",
                         "overdueKop",
                         "clauses",
@@ -59631,15 +59408,6 @@
                           "format": "date",
                           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                         },
-                        "scheduleKind": {
-                          "type": "string",
-                          "enum": [
-                            "monthly",
-                            "biweekly",
-                            "custom"
-                          ],
-                          "description": "Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)"
-                        },
                         "markupShareBp": {
                           "anyOf": [
                             {
@@ -60232,7 +60000,6 @@
                         "termMonths",
                         "paymentDay",
                         "firstDueDate",
-                        "scheduleKind",
                         "markupShareBp",
                         "overdueKop",
                         "clauses",
