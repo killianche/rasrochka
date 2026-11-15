@@ -19,13 +19,7 @@ export type CoreErrorCode =
   | "nothing_to_restructure"
   | "debt_increase_forbidden"
   | "restructure_earlier_forbidden"
-  | "discount_out_of_range"
-  | "schedule_rows_count"
-  | "schedule_dates_order"
-  | "schedule_first_due"
-  | "schedule_too_short"
-  | "schedule_too_long"
-  | "schedule_amount_min";
+  | "discount_out_of_range";
 
 export class CoreError extends Error {
   override readonly name = "CoreError";
