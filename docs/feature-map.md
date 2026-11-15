@@ -1137,8 +1137,8 @@
   `app_reminder_why_not` (оплачен, закрыт, отметка, смерть, выключил, день
   прошёл, SMS выключены), `app_reminder_claim` / `app_reminder_done` /
   `app_reminder_expire` / `app_reminder_fallback` / `app_reminder_sms`;
-  `client_reminders_opened`; `org_auto_reminded_today`. Праздники — таблица
-  `holidays` (экрана в админке нет).
+  `client_reminders_opened`; `org_auto_reminded_today`. Праздников нет
+  (D-141, 0079: таблица удалена, просрочка напоминается в любой день).
 - **API:** `apps/api/src/notify/reminders.ts` (`ReminderSender`: тексты,
   группы, push/SMS), очередь — `notify/push/dispatcher.ts`; SMS.ru —
   `notify/sms.ts` (`SmsRuSender`, `SMS_PROVIDER=smsru`); `POST
@@ -1156,7 +1156,7 @@
   (`features/today/board.tsx`); журнал договора — «Приложение напомнило
   покупателю о платеже».
 - **Тесты:** `apps/api/test/buyer-reminders.test.ts` (даты, лимит, повтор
-  плана, оплаченное/закрытое/форс-мажор/праздник/трудности, выключенное,
+  плана, оплаченное/закрытое/форс-мажор/трудности, праздников нет, выключенное,
   тихие часы и джума, одно сообщение на два магазина, без сумм, каскад, «открыто»,
   права, тексты без запрещённых слов), `src/notify/sms.test.ts`,
   `apps/client/test/screens.test.tsx` («Уведомления», касание push),
@@ -1176,7 +1176,7 @@
   - **Push поручителю** (`guarantor.overdue`) — просрочка от
     `CONTRACTS.guarantorNotifyDays`, поручитель подтвердил в приложении: один
     push на самый старый неоплаченный платёж; только магазин и дни (без имени
-    покупателя и сумм); не в праздник, не при «трудностях» и «форс-мажоре»;
+    покупателя и сумм); не при «трудностях» и «форс-мажоре»;
     касание — «Вы поручитель». SMS поручителю нет.
   - **База:** `app_notices_plan` (ночной пересчёт и догон), `app_notice_claim`
     / `app_notice_expire` / `app_notice_why_not`, `app_digest_staff`,
@@ -1185,11 +1185,8 @@
   - **Админка → «Журнал уведомлений»** (`features/admin/notifications-page.tsx`):
     «Отправки» (код, канал, итог, магазин, время — без текстов, номеров и
     получателя; ответ провайдера — «provider»; фильтры канала, итога,
-    `?orgId=`), «SMS по магазинам» за месяц, «Праздники» (добавить и убрать —
-    `holidays.manage`: superadmin, moderator; аудит `admin.holiday_add/remove`).
-    API — `GET /v1/admin/notifications`, `/notifications/sms-usage`,
-    `GET/POST /v1/admin/holidays`, `DELETE /v1/admin/holidays/:day`.
-    Праздники 2026–2027 (федеральные + Ураза- и Курбан-байрам) — в 0076.
+    `?orgId=`), «SMS по магазинам» за месяц. Вкладки «Праздники» нет (D-141).
+    API — `GET /v1/admin/notifications`, `/notifications/sms-usage`.
   - **Тесты:** `apps/api/test/reminders-more.test.ts`,
     `apps/web/src/features/admin/notifications-flow.test.tsx`, касание push —
     `apps/business/test/request.test.tsx`, `apps/client/test/screens.test.tsx`.

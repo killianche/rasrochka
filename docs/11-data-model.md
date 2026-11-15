@@ -56,7 +56,7 @@ erDiagram
 | Маркетплейс | `products`, `product_photos`, `favorites`, `applications`, `categories` | Фаза 3 |
 
 Поручители (0064, D-120): `contract_guarantors.status` — `invited` → `confirmed` / `declined` (`paper` — старые записи фазы 1); согласие — `confirmed_at`, `decided_at`, `consent_version`, `answer_ip`, `document_sha256` (хэш PDF; та же подпись — в `contract_signatures`, роль `guarantor`, способ `in_app`). Триггер `contracts_guarantor_gate`: «на подписи» — не меньше `guarantorsRequired` снимка тарифа, «действует» — все поручители согласились. Поручитель читает договор только функциями `client_guarantees` / `client_guarantee`, не под RLS.
-| Платформа | `plans`, `subscriptions`, `usage_counters`, `imports`, `audit_log`, `files`, `cities`, `holidays` | — |
+| Платформа | `plans`, `subscriptions`, `usage_counters`, `imports`, `audit_log`, `files`, `cities` (`holidays` удалена в 0079, D-141) | — |
 
 ## 3. Ключевые решения
 

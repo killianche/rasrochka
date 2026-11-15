@@ -205,7 +205,7 @@
 | GET / PATCH | `/admin/products` | Модерация товаров (фаза 3) |
 | GET / PUT | `/admin/notification-templates` | Шаблоны уведомлений |
 | GET | `/admin/notifications` | Журнал отправок, доставка, стоимость |
-| GET / PUT | `/admin/reference/{cities,categories,holidays}` | Справочники |
+| GET / PUT | `/admin/reference/{cities,categories}` | Справочники (праздников нет — D-141) |
 | GET / POST | `/admin/plans`, `/admin/subscriptions` | Тарифы платформы |
 | GET | `/admin/audit?entity=&actor=` | Журнал аудита |
 | POST | `/admin/impersonate` | Вход «от имени» магазина для поддержки (с записью в аудит и уведомлением владельцу) |
