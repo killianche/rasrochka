@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=Onest:ital,wght@0,400;0,500;0,600;0,700&display=swap" rel="stylesheet"><style>/* «Приказчик» — кабинет как разговор с помощником магазина */
+:root{
+  --lime:#EEEAE1;      /* фон: известняк */
+  --lime-2:#E5E0D4;
+  --paper:#FBF9F4;     /* реплики помощника */
+  --ink:#1C1B18;       /* текст и реплики владельца */
+  --ink-2:#48443C;
+  --ink-3:#6B655A;
+  --cream:#F5F0E4;
+  --line:#DCD5C7;
+  --saffron:#E9A23B;
+  --saffron-soft:#F7E2BC;
+  --green:#1D7148;
+  --green-soft:#DCEADB;
+  --brick:#A8361C;
+  --brick-soft:#F4DDD3;
+  --display:'Geologica',system-ui,sans-serif;
+  --text:'Onest',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--lime);-webkit-text-size-adjust:100%}
+body{width:390px;margin:0 auto;background:var(--lime);color:var(--ink);font:400 16px/1.45 var(--text);
+  -webkit-font-smoothing:antialiased}
+::selection{background:var(--saffron-soft);color:var(--ink)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--saffron);outline-offset:2px}
+a{color:inherit;text-decoration:none}
+svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.m{white-space:nowrap}
+.row .amt,.cl .rest,.row .t,.parse .sum,.sched b{font-variant-numeric:tabular-nums}
+.app{min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;padding:8px 14px 18px}
+
+/* ---------- верх: три разговора и «Ещё» ---------- */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--lime) 92%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 12px 10px 14px;
+  display:flex;align-items:center;gap:8px}
+.tabs{display:flex;gap:2px;flex:1}
+.tab{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 13px;border-radius:999px;
+  font:600 16px/1 var(--display);color:var(--ink-3);letter-spacing:-.01em}
+.tab.on{background:var(--ink);color:var(--cream)}
+.badge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--saffron);color:var(--ink);
+  font:700 12px/20px var(--display);text-align:center}
+.round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--paper);
+  box-shadow:0 1px 2px rgba(28,27,24,.08)}
+.round.ink{background:var(--ink);color:var(--cream)}
+
+/* ---------- лента ---------- */
+.day{display:flex;align-items:center;gap:10px;margin:18px 4px 12px;font:600 13px/1 var(--display);color:var(--ink-3)}
+.day::before,.day::after{content:"";flex:1;height:1px;background:var(--line)}
+.msg{display:grid;grid-template-columns:30px 1fr;column-gap:8px;margin-top:6px}
+.msg+.msg{margin-top:6px}
+.msg.first{margin-top:16px}
+.ava{grid-row:1;width:30px;height:30px;align-self:start}
+.msg .stack{min-width:0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.bubble{background:var(--paper);border-radius:6px 20px 20px 20px;padding:12px 15px 13px;max-width:100%;
+  box-shadow:0 1px 1px rgba(28,27,24,.05),0 2px 8px rgba(28,27,24,.04)}
+.bubble.wide{width:100%}
+.bubble.cont{border-radius:20px}
+.bubble p+p{margin-top:6px}
+.meta{font:500 12.5px/1 var(--text);color:var(--ink-3);padding:2px 4px 0}
+.meta.r{text-align:right}
+
+.me{display:flex;flex-direction:column;align-items:flex-end;margin:14px 0 4px 56px}
+.me .bubble{background:var(--ink);color:var(--cream);border-radius:20px 6px 20px 20px;box-shadow:none}
+.me .lbl{font:600 12.5px/1 var(--text);color:var(--ink-3);margin-bottom:6px;padding-right:4px}
+.me .meta{display:flex;align-items:center;gap:4px}
+.me .meta svg{width:15px;height:15px;color:var(--green)}
+
+/* сообщение покупателя — «письмо» снаружи */
+.they{margin:16px 40px 4px 38px}
+.they .bubble{background:transparent;border:1.5px solid var(--line);box-shadow:none;border-radius:6px 20px 20px 20px}
+.from{display:flex;align-items:center;gap:6px;font:600 13px/1.2 var(--text);color:var(--ink-2);margin:0 0 6px 2px}
+.from svg{width:15px;height:15px;color:var(--green)}
+
+/* голос помощника */
+.hello{font:600 19px/1.25 var(--display);letter-spacing:-.015em;margin-bottom:4px}
+.say{font:500 25px/1.18 var(--display);letter-spacing:-.022em;color:var(--ink)}
+.say b{font-weight:700}
+.say .soft{color:var(--ink-3)}
+.lead{font:500 18px/1.3 var(--display);letter-spacing:-.012em}
+.lead b{font-weight:700}
+.small{font-size:14.5px;color:var(--ink-2)}
+.pos{color:var(--green)} .neg{color:var(--brick)}
+
+/* строки внутри реплики */
+.rows{margin:10px -15px -13px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:10px 12px 10px 15px;min-height:60px}
+.row+.row{border-top:1px solid var(--line)}
+.row .who{min-width:0}
+.row .nm{font:600 15.5px/1.25 var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sub{font-size:13.5px;line-height:1.3;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .amt{font:600 16px/1.2 var(--display);text-align:right;white-space:nowrap}
+.row .amt small{display:block;font:500 12.5px/1.3 var(--text);margin-top:2px}
+.row .call{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:var(--ink)}
+.row .call svg{width:18px;height:18px}
+.row.pay{grid-template-columns:44px 1fr auto;min-height:52px}
+.row .t{font:500 13px/1 var(--display);color:var(--ink-3)}
+.more{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-top:1px solid var(--line);
+  font:600 14.5px/1 var(--text);color:var(--ink-2)}
+.more svg{width:18px;height:18px}
+
+.late{font:600 12.5px/1 var(--text);color:var(--brick)}
+
+/* ответы-кнопки */
+.replies{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0 38px}
+.chip{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 15px;border-radius:999px;
+  border:1.5px solid var(--ink);font:600 15px/1 var(--text);color:var(--ink);background:transparent;white-space:nowrap}
+.chip svg{width:18px;height:18px}
+.chip.fill{background:var(--ink);color:var(--cream)}
+.chip.ic{width:42px;padding:0;justify-content:center}
+.chip.used{border-color:var(--line);color:var(--ink-3)}
+
+/* разобранный платёж */
+.parse{margin-top:10px;border-radius:14px;background:var(--lime);padding:12px 14px}
+.parse .sum{font:700 30px/1.05 var(--display);letter-spacing:-.025em;color:var(--green)}
+.parse dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin-top:10px;font-size:14.5px}
+.parse dt{color:var(--ink-3)} .parse dd{font-weight:500}
+.done{display:flex;align-items:center;gap:8px;margin-top:10px;font:600 14.5px/1.3 var(--text);color:var(--green)}
+.done svg{width:18px;height:18px;padding:3px;box-sizing:content-box;border-radius:50%;background:var(--green-soft)}
+
+/* полоса дня */
+.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--lime-2);margin:14px 0 8px}
+.bar i{display:block;height:100%}
+.legend{display:flex;justify-content:space-between;font-size:13.5px;color:var(--ink-3)}
+.legend b{color:var(--ink);font-weight:600}
+
+/* ---------- низ: строка ввода ---------- */
+.compose{position:sticky;bottom:0;z-index:5;background:color-mix(in srgb,var(--lime) 94%,transparent);
+  backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px 0 22px}
+.cmds{display:flex;gap:8px;overflow:hidden;padding:0 14px 10px;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.cmd{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:999px;background:var(--paper);
+  font:600 14px/1 var(--text);color:var(--ink-2);white-space:nowrap;box-shadow:0 1px 2px rgba(28,27,24,.06)}
+.cmd svg{width:16px;height:16px}
+.field{display:flex;align-items:center;gap:8px;padding:0 12px}
+.input{flex:1;height:48px;border-radius:999px;background:var(--paper);display:flex;align-items:center;padding:0 18px;
+  font:400 15.5px/1 var(--text);color:var(--ink-3);border:1.5px solid var(--line);white-space:nowrap;overflow:hidden}
+.input svg{margin-right:10px;color:var(--ink-3)}
+.compose .round{width:48px;height:48px}
+
+/* ---------- заявки ---------- */
+.app-card{width:100%}
+.app-card .prod{font:600 19px/1.22 var(--display);letter-spacing:-.015em}
+.app-card .terms>.m:first-child{color:var(--ink);font-weight:700}
+.app-card .terms{margin-top:8px;font:500 15.5px/1.45 var(--display);color:var(--ink-2)}
+.dotsep{color:var(--ink-3);margin:0 2px}
+.pill{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;background:var(--lime);
+  font:600 13.5px/1 var(--text);color:var(--ink-2);white-space:nowrap}
+.pill.g{background:var(--green-soft);color:var(--green)}
+.pill.r{background:var(--brick-soft);color:var(--brick)}
+.pill.s{background:var(--saffron-soft);color:#6A4510}
+.quote{margin-top:10px;font:italic 400 15.5px/1.4 var(--text);color:var(--ink-2)}
+.who-line{margin-top:10px;font-size:14px;color:var(--ink-3)}
+
+/* ---------- клиенты ---------- */
+.intro{padding:16px 6px 4px}
+.filters{display:flex;gap:8px;overflow:hidden;padding:14px 0 4px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.f{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);
+  font:600 14.5px/1 var(--text);color:var(--ink-2);white-space:nowrap}
+.f.on{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+.f em{font-style:normal;color:var(--ink-3);font-weight:500}
+.f.on em{color:#BDB6A6}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:22px 6px 10px}
+.sec h2{font:600 18px/1.2 var(--display);letter-spacing:-.012em}
+.sec span{font:600 15px/1 var(--display);color:var(--ink-3)}
+.list{background:var(--paper);border-radius:16px;box-shadow:0 1px 1px rgba(28,27,24,.05),0 2px 8px rgba(28,27,24,.04)}
+.cl{display:block;padding:13px 16px 13px}
+.cl+.cl{border-top:1px solid var(--line)}
+.cl .l1,.cl .l2{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.cl .nm{font:600 16px/1.3 var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl .rest{font:600 16px/1.3 var(--display);white-space:nowrap}
+.cl .pr{font-size:14px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cl .st{font:500 13.5px/1.3 var(--text);color:var(--ink-3);white-space:nowrap}
+.cl .st.neg{color:var(--brick);font-weight:600}
+.cl .st.today{color:#7A4E0E;font-weight:600}
+.cl .st.pos{color:var(--green);font-weight:600}
+.segs{display:flex;gap:3px;margin-top:9px}
+.segs i{flex:1;height:4px;border-radius:2px;background:var(--lime-2)}
+.segs i.p{background:var(--ink-2)}
+.segs i.o{background:var(--brick)}
+.segs i.n{background:var(--saffron)}
+.tagline{display:inline-flex;margin-left:6px;vertical-align:2px}
+.showmore{display:flex;justify-content:center;align-items:center;gap:6px;height:48px;margin-top:12px;border-radius:999px;
+  border:1.5px solid var(--line);font:600 15px/1 var(--text);color:var(--ink-2)}
+
+/* ---------- договор ---------- */
+.ctop{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--lime) 92%,transparent);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);padding:10px 12px;display:flex;align-items:center;gap:10px}
+.ctop .ttl{flex:1;min-width:0}
+.ctop .ttl b{display:block;font:600 18px/1.2 var(--display);letter-spacing:-.012em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctop .ttl>span{display:block;font-size:13.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctop .round{width:42px;height:42px}
+.deal{background:var(--ink);color:var(--cream);border-radius:20px;padding:16px 16px 14px;margin-top:6px}
+.deal .prod{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;color:#C9C1B0}
+.deal .left{margin-top:10px;font:600 15px/1.2 var(--text);color:#C9C1B0}
+.deal .big{font:700 40px/1 var(--display);letter-spacing:-.03em;color:var(--cream);margin-top:4px}
+.deal .big small{font:500 17px/1 var(--display);color:#C9C1B0;letter-spacing:0;margin-left:6px}
+.sched{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:16px}
+.sched div{border-radius:10px;padding:8px 0 7px;text-align:center;background:#2E2C27}
+.sched b{display:block;font:600 13px/1 var(--display);color:var(--cream)}
+.sched span{display:block;margin-top:5px;font:500 11.5px/1 var(--text);color:#B5AD9C}
+.sched .ok{background:#2F3F33}.sched .ok span{color:#A9CDB2}
+.sched .bad{background:var(--brick)}.sched .bad span{color:#FBD9CC}
+.sched .cur{box-shadow:inset 0 0 0 1.5px var(--saffron)}
+.deal .next{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid #3A3731;font-size:14.5px;color:#C9C1B0}
+.deal .next b{color:var(--cream);font:600 15px/1 var(--display)}
+.ev{display:flex;align-items:center;gap:10px}
+.ev .dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ev .dot svg{width:17px;height:17px}
+
+/* ---------- «Ещё» ---------- */
+.behind{height:150px;overflow:hidden;filter:blur(3px);opacity:.55;pointer-events:none}
+.scrim{position:absolute;inset:0;background:rgba(28,27,24,.38)}
+.sheet{position:relative;background:var(--lime);border-radius:26px 26px 0 0;margin-top:-34px;padding:10px 16px 30px;
+  box-shadow:0 -10px 30px rgba(28,27,24,.18)}
+.grab{width:40px;height:5px;border-radius:9px;background:#CFC8B9;margin:0 auto 14px}
+.shop{display:flex;align-items:center;gap:12px}
+.shop .mk{width:46px;height:46px;border-radius:14px;background:var(--ink);color:var(--saffron);display:grid;place-items:center;
+  font:700 16px/1 var(--display)}
+.shop b{display:block;font:600 18px/1.2 var(--display);letter-spacing:-.012em}
+.shop span{font-size:14px;color:var(--ink-3)}
+.sheet h2{font:600 24px/1.2 var(--display);letter-spacing:-.02em;margin:24px 2px 12px}
+.sheet h3{font:600 18px/1.2 var(--display);letter-spacing:-.012em;margin:26px 2px 10px}
+.do-main{display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--cream);border-radius:18px;padding:16px}
+.do-main .ic{width:44px;height:44px;border-radius:12px;background:var(--saffron);color:var(--ink);display:grid;place-items:center}
+.do-main b{display:block;font:600 18px/1.2 var(--display)}
+.do-main span{font-size:14px;color:#C9C1B0}
+.do-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.do{display:flex;flex-direction:column;align-items:flex-start;gap:10px;background:var(--paper);border-radius:16px;padding:14px 16px 15px;font:600 15.5px/1.2 var(--text);white-space:nowrap;
+  box-shadow:0 1px 2px rgba(28,27,24,.06)}
+.do svg{width:22px;height:22px}
+.tip{display:grid;grid-template-columns:30px 1fr;gap:8px;margin-top:16px}
+.tip .bubble{font-size:15px;line-height:1.4;color:var(--ink-2)}
+.tip .bubble b{color:var(--ink);font-weight:600;white-space:nowrap}
+.nav{background:var(--paper);border-radius:16px;box-shadow:0 1px 1px rgba(28,27,24,.05),0 2px 8px rgba(28,27,24,.04)}
+.nav a{display:flex;align-items:center;gap:14px;padding:0 14px 0 16px;min-height:58px}
+.nav a+a{border-top:1px solid var(--line)}
+.nav a>svg:first-child{width:22px;height:22px;color:var(--ink-2)}
+.nav a b{flex:1;font:500 16px/1.2 var(--text)}
+.nav a span{font:500 14px/1 var(--text);color:var(--ink-3);white-space:nowrap}
+.nav a>svg:last-child{width:18px;height:18px;color:#A9A193}
+</style><title>Сегодня — Электроника Назрань</title></head>
+<body><div class="app">
+<header class="top"><nav class="tabs" aria-label="Разделы"><a class="tab on" href="#">Сегодня</a><a class="tab" href="#">Заявки<span class="badge">3</span></a><a class="tab" href="#">Клиенты</a></nav><button class="round" aria-label="Ещё: все разделы и действия"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg></button></header>
+<main>
+  <div class="day">Суббота, 15 ноября</div>
+
+  <div class="msg first"><svg class="ava" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="10" fill="#E9A23B"/><text x="15" y="19.6" text-anchor="middle" font-family="Geologica" font-weight="700" font-size="12.5" letter-spacing="-.3" fill="#1C1B18">ЭН</text></svg>
+    <div class="stack">
+      <div class="bubble cont">
+        <div class="hello">Доброе утро, Ибрагим</div>
+        <p>Сегодня ждём <b class="m">134 503 ₽</b> от&nbsp;девяти покупателей. Пятеро опаздывают — с&nbsp;них лучше начать.</p>
+      </div>
+      <div class="bubble wide cont">
+        <p class="small">Опаздывают на <b class="m neg">47 300 ₽</b></p>
+        <div class="rows">
+          <a class="row" href="#"><div class="who"><div class="nm">Зарема Евлоева</div><div class="sub">iPhone 15, 128 ГБ</div></div><div class="amt">15 000 ₽<small class="neg">40 дней</small></div><span class="call"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span></a>
+          <a class="row" href="#"><div class="who"><div class="nm">Магомед Белхароев</div><div class="sub">Холодильник Samsung</div></div><div class="amt">20 200 ₽<small class="neg">20 дней</small></div><span class="call"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span></a>
+          <a class="row" href="#"><div class="who"><div class="nm">Хадижат Мутальева</div><div class="sub">AirPods Pro 2</div></div><div class="amt">3 900 ₽<small class="neg">15 дней</small></div><span class="call"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span></a>
+          <a class="row" href="#"><div class="who"><div class="nm">Фатима Плиева</div><div class="sub">Пылесос Samsung Jet</div></div><div class="amt">2 200 ₽<small class="neg">10 дней</small></div><span class="call"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span></a>
+          <a class="row" href="#"><div class="who"><div class="nm">Беслан Цечоев</div><div class="sub">Диван угловой «Сканди»</div></div><div class="amt">6 000 ₽<small class="neg">9 дней</small></div><span class="call"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span></a>
+        </div>
+      </div>
+      <div class="meta">09:00</div>
+    </div>
+  </div>
+  <div class="replies">
+    <span class="chip used"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5" /></svg>Напомнить всем</span>
+    <span class="chip used">Позвоню сам</span>
+  </div>
+
+  <div class="me"><div class="bubble">Напомни всем</div><div class="meta">09:04 <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg></div></div>
+
+  <div class="msg first"><svg class="ava" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="10" fill="#E9A23B"/><text x="15" y="19.6" text-anchor="middle" font-family="Geologica" font-weight="700" font-size="12.5" letter-spacing="-.3" fill="#1C1B18">ЭН</text></svg>
+    <div class="stack">
+      <div class="bubble">Отправил пятерым в&nbsp;WhatsApp. Зарема и&nbsp;Фатима уже прочитали.</div>
+      <div class="meta">09:04</div>
+    </div>
+  </div>
+
+  <div class="msg first"><svg class="ava" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="10" fill="#E9A23B"/><text x="15" y="19.6" text-anchor="middle" font-family="Geologica" font-weight="700" font-size="12.5" letter-spacing="-.3" fill="#1C1B18">ЭН</text></svg>
+    <div class="stack">
+      <div class="bubble wide">
+        <p>С&nbsp;утра пришло 11&nbsp;платежей на&nbsp;<b class="m pos">88 303 ₽</b></p>
+        <div class="rows">
+          <div class="row pay"><span class="t">12:18</span><div class="who"><div class="nm">Адам Плиев</div><div class="sub">перевод · диван «Верона»</div></div><div class="amt pos">+7 500 ₽</div></div>
+          <div class="row pay"><span class="t">11:52</span><div class="who"><div class="nm">Мадина Ахильгова</div><div class="sub">наличные · Galaxy S24</div></div><div class="amt pos">+6 000 ₽</div></div>
+          <div class="row pay"><span class="t">11:05</span><div class="who"><div class="nm">Руслан Галаев</div><div class="sub">перевод · стиральная машина</div></div><div class="amt pos">+10 070 ₽</div></div>
+          <a class="more" href="#">Ещё 8 платежей <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+        </div>
+      </div>
+      <div class="meta">12:30</div>
+    </div>
+  </div>
+
+  <div class="me"><div class="bubble">Залина 3000 нал</div><div class="meta">14:51 <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg></div></div>
+
+  <div class="msg first"><svg class="ava" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="10" fill="#E9A23B"/><text x="15" y="19.6" text-anchor="middle" font-family="Geologica" font-weight="700" font-size="12.5" letter-spacing="-.3" fill="#1C1B18">ЭН</text></svg>
+    <div class="stack">
+      <div class="bubble wide">
+        <p>Записываю так:</p>
+        <div class="parse">
+          <div class="sum">3 000 ₽</div>
+          <dl>
+            <dt>От</dt><dd>Залина Хамхоева</dd>
+            <dt>За</dt><dd>AirPods 3, платёж 4 из 6</dd>
+            <dt>Как</dt><dd>наличные, касса Ибрагима</dd>
+          </dl>
+        </div>
+        <div class="done"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Принято. Чек ушёл Залине в&nbsp;WhatsApp</div>
+      </div>
+      <div class="meta">14:52</div>
+    </div>
+  </div>
+
+  <div class="msg first"><svg class="ava" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="10" fill="#E9A23B"/><text x="15" y="19.6" text-anchor="middle" font-family="Geologica" font-weight="700" font-size="12.5" letter-spacing="-.3" fill="#1C1B18">ЭН</text></svg>
+    <div class="stack">
+      <div class="bubble">Новая заявка с&nbsp;витрины: телевизор LG&nbsp;55″, <b class="m">64 990 ₽</b> на&nbsp;12&nbsp;месяцев.</div>
+      <div class="meta">15:20</div>
+    </div>
+  </div>
+  <div class="replies"><a class="chip" href="2-applications.html">Открыть заявку <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
+
+  <div class="day">Сейчас</div>
+
+  <div class="msg"><svg class="ava" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="10" fill="#E9A23B"/><text x="15" y="19.6" text-anchor="middle" font-family="Geologica" font-weight="700" font-size="12.5" letter-spacing="-.3" fill="#1C1B18">ЭН</text></svg>
+    <div class="stack">
+      <div class="bubble wide cont">
+        <p class="say">Пришло <b class="m">114 303 ₽</b> <span class="soft">из&nbsp;134&nbsp;503.</span> Ждём ещё <b class="m">20 200 ₽</b> от&nbsp;Ислама Котиева.</p>
+        <div class="bar" role="img" aria-label="Пришло 85 процентов"><i style="width:85%;background:var(--green)"></i><i style="width:15%;background:var(--saffron)"></i></div>
+        <div class="legend"><span>Холодильник LG, срок сегодня</span><span><b>85%</b> дня</span></div>
+      </div>
+      <div class="bubble cont small">Касса: 16&nbsp;платежей, одно сторно. За&nbsp;неделю ждём ещё <b class="m" style="color:var(--ink)">61 500 ₽</b>.</div>
+      <div class="meta">16:40</div>
+    </div>
+  </div>
+  <div class="replies">
+    <span class="chip fill">Принять 20 200 ₽</span>
+    <span class="chip"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5" /></svg>Напомнить</span>
+  </div>
+</main>
+
+<footer class="compose">
+  <div class="cmds">
+    <span class="cmd"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>Принять платёж</span>
+    <span class="cmd"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>Кто платит завтра</span>
+    <span class="cmd"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg>Новая рассрочка</span>
+  </div>
+  <div class="field">
+    <button class="round" aria-label="Все действия"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+    <div class="input">Напишите: «Ахмед 4433»</div>
+    <button class="round ink" aria-label="Отправить"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
+  </div>
+</footer>
+</div></body></html>
