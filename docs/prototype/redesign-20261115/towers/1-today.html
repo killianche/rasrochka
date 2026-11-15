@@ -1,0 +1,209 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Сегодня — Кладка</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700;800&display=swap" rel="stylesheet"><style>:root{
+  /* primitives — limestone, basalt, sunlit ochre, Jeyrakh slate, felt madder, juniper */
+  --limestone-50:#F8F4EC; --limestone-100:#EFE8DC; --limestone-200:#E5DBCB; --limestone-300:#D6C8B1;
+  --basalt-900:#2A241F; --basalt-700:#4E453D; --basalt-500:#6B5F53;
+  --ochre-400:#E3A24A; --ochre-500:#D38B2C; --ochre-700:#8A5310;
+  --slate-500:#4F5E6E; --slate-200:#CBD3DB; --slate-100:#E1E6EA;
+  --madder-600:#A3392A; --madder-100:#F3DDD5;
+  --juniper-600:#3B6A4C; --juniper-100:#DCE7DC;
+  /* semantic */
+  --bg:var(--limestone-100); --surface:var(--limestone-50); --sunken:var(--limestone-200);
+  --fg:var(--basalt-900); --fg-2:var(--basalt-700); --fg-3:var(--basalt-500);
+  --line:#DCD1BF;
+  --money-in:var(--ochre-500); --money-in-text:var(--ochre-700);
+  --waiting:var(--slate-500); --waiting-soft:var(--slate-100);
+  --overdue:var(--madder-600); --overdue-soft:var(--madder-100);
+  --done:var(--juniper-600); --done-soft:var(--juniper-100);
+  --cta:var(--ochre-500); --cta-fg:var(--basalt-900);
+  --r-card:14px; --r-ctl:10px;
+  --shadow:0 1px 2px rgba(60,44,28,.06),0 6px 18px -8px rgba(60,44,28,.18);
+  --display:'Sofia Sans Extra Condensed',system-ui,sans-serif;
+  --text:'Geologica',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{width:390px;margin:0 auto;background:var(--bg);color:var(--fg);font:400 15px/1.42 var(--text);
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;text-rendering:optimizeLegibility}
+::selection{background:var(--ochre-400);color:var(--basalt-900)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--ochre-500);outline-offset:2px;border-radius:6px}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* money: one formatter everywhere */
+.m{white-space:nowrap;font-weight:600;letter-spacing:-.01em}
+.m .r{font-weight:500;opacity:.7}
+.disp{font-family:var(--display);font-weight:800;letter-spacing:-.005em;line-height:.92;font-variant-numeric:tabular-nums lining-nums}
+.disp .m{font-weight:800}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;padding:18px 20px 6px}
+.top .shop{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.top .mark{width:36px;height:36px;border-radius:10px;background:var(--basalt-900);display:grid;place-items:center;color:var(--ochre-400)}
+.top .mark .i{width:22px;height:22px}
+.top b{display:block;font-weight:600;font-size:15px;line-height:1.2}
+.top small{display:block;color:var(--fg-3);font-size:13px}
+.icobtn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--surface);box-shadow:var(--shadow);color:var(--fg)}
+
+h1.title{font-family:var(--display);font-weight:800;font-size:44px;line-height:.95;letter-spacing:-.01em;padding:14px 20px 0}
+.lede{color:var(--fg-2);font-size:15px;padding:6px 20px 0}
+
+/* section heading: heading speaks, figure on the right */
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:30px 20px 12px}
+.sh h2{font-family:var(--display);font-weight:800;font-size:28px;line-height:1;letter-spacing:-.005em}
+.sh .aside{color:var(--fg-2);font-size:14px;white-space:nowrap}
+.sh .aside .m{color:var(--fg)}
+
+/* buttons */
+.btn{height:48px;border-radius:var(--r-ctl);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;font-weight:600;font-size:15px;white-space:nowrap}
+.btn .i{width:20px;height:20px}
+.btn.cta{background:var(--cta);color:var(--cta-fg);box-shadow:inset 0 -2px 0 rgba(120,70,10,.25)}
+.btn.dark{background:var(--basalt-900);color:var(--limestone-50)}
+.btn.ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.soft{background:var(--sunken);color:var(--fg)}
+.btn.sq{width:48px;padding:0}
+
+/* chips (stone-cut, not pills) */
+.stone{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;font-size:13px;font-weight:600;white-space:nowrap;
+  clip-path:polygon(4% 0,100% 6%,97% 100%,0 92%)}
+.stone.over{background:var(--overdue);color:#FFF6F1}
+.stone.wait{background:var(--waiting-soft);color:var(--waiting)}
+.stone.done{background:var(--done-soft);color:var(--done)}
+.stone.lit{background:#F6E2C0;color:var(--ochre-700)}
+
+/* segmented filter */
+.seg{display:flex;gap:8px;padding:16px 20px 0;overflow:hidden}
+.seg a{height:38px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:10px;font-weight:600;font-size:14px;color:var(--fg-2);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
+.seg a.on{background:var(--basalt-900);color:var(--limestone-50);box-shadow:none}
+.seg a b{font-weight:600;opacity:.65}
+
+/* horns ornament */
+.horns{display:flex;justify-content:center;gap:0;color:var(--limestone-300);overflow:hidden;height:14px}
+.course{display:block}
+
+/* tab bar — a stone plinth with a keystone */
+.tabbar{position:sticky;bottom:0;margin-top:28px;background:var(--surface);z-index:5}
+.tabbar .course{width:390px;height:5px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 86px 1fr 1fr;align-items:end;padding:6px 6px 22px}
+.tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 2px;color:var(--fg-3);font-size:12px;font-weight:500}
+.tab .i{width:26px;height:26px}
+.tab.on{color:var(--fg)}
+.tab.on::after{content:"";position:absolute;top:-6px;left:50%;width:30px;height:4px;margin-left:-15px;background:var(--ochre-500);clip-path:polygon(0 0,100% 0,92% 100%,8% 100%)}
+.tab.on span{font-weight:600}
+.tab .badge{position:absolute;top:2px;left:50%;margin-left:6px;min-width:19px;height:19px;padding:0 5px;border-radius:6px;background:var(--overdue);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px var(--surface)}
+.keystone{justify-self:center;width:74px;height:66px;margin-top:-26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:var(--ochre-500);color:var(--basalt-900);font-size:12px;font-weight:700;
+  clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);box-shadow:none;position:relative}
+.keystone .i{width:26px;height:26px;stroke-width:2.1}
+.keystone::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,0) 45%,rgba(90,50,5,.14));pointer-events:none}
+
+/* list rows */
+.list{background:var(--surface);margin:0 12px;border-radius:var(--r-card);box-shadow:var(--shadow);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
+.row .who{flex:1;min-width:0}
+.row .who b{display:block;font-weight:600;font-size:15.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .who small{display:block;font-size:13.5px;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.row .amt{text-align:right}
+.row .amt .m{font-size:16px}
+.row .amt small{display:block;font-size:12.5px;color:var(--fg-3);margin-top:2px}
+.callbtn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--sunken);color:var(--fg);flex:none}
+.callbtn .i{width:20px;height:20px}
+
+  .day{position:relative;padding:10px 0 0}
+  .day .sum{padding:8px 20px 0}
+  .day .big{font-size:76px;color:var(--fg)}
+  .day .big .r{font-size:44px;opacity:.55;font-weight:700}
+  .day .of{font-size:16px;color:var(--fg-2);margin-top:8px;line-height:1.35}
+  .day .of .m{color:var(--fg)}
+  .day .of .wait{color:var(--waiting);font-weight:600}
+  .ridge{margin-top:-6px;display:block}
+  .legend{display:flex;align-items:center;gap:16px;padding:10px 20px 0;font-size:13.5px;color:var(--fg-2);background:var(--sunken);padding-bottom:12px}
+  .legend i{display:inline-block;width:14px;height:12px;margin-right:7px;vertical-align:-1px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+  .legend .lit i{background:var(--ochre-500)}
+  .legend .wt i{background:var(--waiting)}
+  .legend .now{margin-left:auto;color:var(--fg-3)}
+  .day .horns{background:var(--sunken);padding-bottom:4px;color:#CDBEA5}
+  .due{padding:16px}
+  .due+.due{border-top:1px solid var(--line)}
+  .due .l1{display:flex;align-items:flex-start;gap:12px}
+  .due .who{flex:1;min-width:0}
+  .due .who b{display:block;font-size:16.5px;font-weight:600}
+  .due .who small{display:block;color:var(--fg-2);font-size:13.5px;margin-top:2px}
+  .due .l1 .m{font-family:var(--display);font-weight:800;font-size:30px;line-height:1}
+  .due .l1 .m .r{font-size:22px}
+  .due .acts{display:flex;gap:8px;margin-top:14px}
+  .due .acts .cta{flex:1}
+  .ovr .amt{display:flex;flex-direction:column;align-items:flex-end}
+  .ovr .badge{display:inline-grid;margin-top:5px;padding:0 9px;height:23px;place-items:center;font-weight:700;font-size:12.5px;color:#FFF6F1;background:var(--overdue);clip-path:polygon(5% 0,100% 7%,96% 100%,0 90%)}
+  .ovr .badge.mid{background:#BC5B45}
+  .ovr .badge.low{background:var(--overdue-soft);color:var(--overdue)}
+  .week{margin:0 12px;background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow);padding:16px 12px 6px}
+  .week svg{display:block;margin:0 auto}
+  .more-link{display:flex;align-items:center;justify-content:center;gap:4px;height:44px;margin:10px 12px 0;color:var(--fg-2);font-weight:600;font-size:14px}
+  .more-link .i{width:18px;height:18px}
+  </style></head><body><svg width="0" height="0" style="position:absolute"><symbol id="horn" viewBox="0 0 32 14"><path d="M16 13V9.5C16 5 12 2.2 8.2 2.6 4.8 3 3 5.6 3.6 8.2c.5 2 2.4 3 4.2 2.5 1.5-.4 2.2-1.9 1.6-3.1-.4-.9-1.5-1.2-2.2-.7M16 9.5C16 5 20 2.2 23.8 2.6 27.2 3 29 5.6 28.4 8.2c-.5 2-2.4 3-4.2 2.5-1.5-.4-2.2-1.9-1.6-3.1.4-.9 1.5-1.2 2.2-.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol></svg>
+  
+<header class="top">
+  <div class="shop"><span class="mark"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M2.5 20.5h19M4.5 20.5V10l3-3 3 3v10.5M13.5 20.5V7l3.5-3.5L20.5 7v13.5"/><path d="M7.5 13v2M17 10.5v2"/></svg></span><div><b>Электроника Назрань</b><small>воскресенье, 15 ноября</small></div></div>
+  <a class="icobtn" href="#" aria-label="Поиск"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
+</header>
+  <section class="day" aria-label="Деньги за сегодня">
+    <div class="sum">
+      <p class="disp big"><span class="m ">114 303<span class="r"> ₽</span></span></p>
+      <p class="of">пришло сегодня из <span class="m ">134 503<span class="r"> ₽</span></span><br><span class="wait">ждём ещё <span class="m ">20 200<span class="r"> ₽</span></span></span></p>
+    </div>
+    <div class="ridge"><svg viewBox="0 0 390 186" width="390" height="186" role="img" aria-label="Платежи за день: восемь пришли, два ждём"><g transform="translate(0 56)"><path d="M0 120 L24.4 63.5 L44.3 61.9 L55.8 59.1 L65.2 75.3 L83.6 65.5 L98.7 86.6 L123.2 33.1 L143.3 80.7 L153.4 61.6 L161.7 70.8 L188.4 37.8 L210.2 64.4 L233.6 67.8 L252.8 63.1 L277.5 19.3 L297.8 61.5 L310.0 36.0 L320.0 70.9 L334.5 83.4 L346.3 56.9 L362.2 74.0 L375.1 68.7 L390.1 83.1 L402.4 67.9 L390 120Z" fill="#DCD3C4" opacity="1"/></g><g transform="translate(0 106)"><path d="M0 70 L11.2 14.1 L20.3 44.8 L36.3 22.3 L49.3 36.0 L77.1 30.2 L99.8 48.8 L122.9 10.8 L141.8 35.9 L170.2 13.8 L193.4 49.1 L217.1 28.7 L236.6 32.7 L258.7 27.9 L276.8 52.2 L302.6 18.7 L323.6 36.3 L348.1 17.8 L368.2 34.8 L385.1 38.0 L398.9 42.2 L390 70Z" fill="#D3C8B5" opacity="1"/></g><circle cx="231.69696969696966" cy="26" r="11" fill="#E3A24A"/><circle cx="231.69696969696966" cy="26" r="17" fill="none" stroke="#E3A24A" stroke-width="1.2" stroke-dasharray="1.2 3.4"/><path d="M4.404459763007857 176L33.99100008762131 117.4874648615718L39.99100008762131 115.4874648615718L63.57754041223476 56L75.5152259310397 176Z" fill="#B97A33"/><path d="M75.5152259310397 176L63.57754041223476 56L112.92887357032546 176Z" fill="#E1A456"/><path d="M63.57754041223476 56L67.07754041223475 63L60.57754041223476 65Z" fill="#F6E7CF" opacity=".9"/><path d="M79.6954515306279 176L105.70802305475809 118.53571246884086L111.70802305475809 116.53571246884086L131.72059457888827 71.27272727272727L143.22759524215013 176Z" fill="#B97A33"/><path d="M143.22759524215013 176L131.72059457888827 71.27272727272727L184.3045484693721 176Z" fill="#E1A456"/><path d="M131.72059457888827 71.27272727272727L135.22059457888827 78.27272727272727L128.72059457888827 80.27272727272727Z" fill="#F6E7CF" opacity=".9"/><path d="M-31.162218681070954 176L-4.37148448289372 131.12747878004882L1.6285155171062797 129.12747878004882L22.419249715283513 86.54545454545455L34.11493782511912 176Z" fill="#B97A33"/><path d="M34.11493782511912 176L22.419249715283513 86.54545454545455L75.16221868107095 176Z" fill="#E1A456"/><path d="M22.419249715283513 86.54545454545455L25.919249715283513 93.54545454545455L19.419249715283513 95.54545454545455Z" fill="#F6E7CF" opacity=".9"/><path d="M230.88192640446744 176L255.45387024867034 131.6924703558331L261.45387024867034 129.6924703558331L280.02581409287325 86.54545454545455L290.5384569505571 176Z" fill="#B97A33"/><path d="M290.5384569505571 176L280.02581409287325 86.54545454545455L326.4514069288658 176Z" fill="#E1A456"/><path d="M280.02581409287325 86.54545454545455L283.52581409287325 93.54545454545455L277.02581409287325 95.54545454545455Z" fill="#F6E7CF" opacity=".9"/><path d="M295.23673683870584 176L349.4465520642698 90.03636363636363L408.76326316129416 176Z" fill="#E1E6EA" stroke="#4F5E6E" stroke-width="1.4" stroke-dasharray="4 3" stroke-linejoin="round"/><path d="M190.457153795287 176L215.36731984070502 133.75220907649532L221.36731984070502 131.75220907649532L240.27748588612303 90.9090909090909L251.6169120511599 176Z" fill="#B97A33"/><path d="M251.6169120511599 176L240.27748588612303 90.9090909090909L293.542846204713 176Z" fill="#E1A456"/><path d="M240.27748588612303 90.9090909090909L243.77748588612303 97.9090909090909L237.27748588612303 99.9090909090909Z" fill="#F6E7CF" opacity=".9"/><path d="M116.78700615481162 176L143.9182895349028 134.7638827082001L149.9182895349028 132.7638827082001L171.049572914994 96.13236363636364L182.4630982276021 176Z" fill="#B97A33"/><path d="M182.4630982276021 176L171.049572914994 96.13236363636364L220.5463271785217 176Z" fill="#E1A456"/><path d="M171.049572914994 96.13236363636364L174.549572914994 103.13236363636364L168.049572914994 105.13236363636364Z" fill="#F6E7CF" opacity=".9"/><path d="M48.212967073855296 176L71.98668878533256 143.17144835753874L77.98668878533256 141.17144835753874L95.76041049680983 110.54545454545455L106.126891073895 176Z" fill="#B97A33"/><path d="M106.126891073895 176L95.76041049680983 110.54545454545455L142.45369959281135 176Z" fill="#E1A456"/><path d="M95.76041049680983 110.54545454545455L99.26041049680983 117.54545454545455L92.76041049680983 119.54545454545455Z" fill="#F6E7CF" opacity=".9"/><path d="M157.08193573200452 176L178.95723654547083 151.31108418651604L184.95723654547083 149.31108418651604L200.83253735893715 119.27272727272728L211.44784483122947 176Z" fill="#B97A33"/><path d="M211.44784483122947 176L200.83253735893715 119.27272727272728L253.5847309346621 176Z" fill="#E1A456"/><path d="M200.83253735893715 119.27272727272728L204.33253735893715 126.27272727272728L197.83253735893715 128.27272727272728Z" fill="#F6E7CF" opacity=".9"/><path d="M263.47549356364954 176L320.15283854336786 125.81818181818181L367.1911731030171 176Z" fill="#E1E6EA" stroke="#4F5E6E" stroke-width="1.4" stroke-dasharray="4 3" stroke-linejoin="round"/><rect x="258.15283854336786" y="79.81818181818181" width="74" height="38" rx="6" fill="#F8F4EC"/><path d="M315.15283854336786 116.81818181818181L320.15283854336786 123.81818181818181L325.15283854336786 116.81818181818181Z" fill="#F8F4EC"/><g font-family="Geologica" text-anchor="middle"><text x="295.15283854336786" y="94.81818181818181" font-size="12" font-weight="500" fill="#4F5E6E">Мадина О.</text><text x="295.15283854336786" y="110.81818181818181" font-size="12.5" font-weight="700" fill="#2A241F">6 000 ₽</text></g><rect x="310" y="44.03636363636363" width="74" height="38" rx="6" fill="#F8F4EC"/><path d="M344.4465520642698 81.03636363636363L349.4465520642698 88.03636363636363L354.4465520642698 81.03636363636363Z" fill="#F8F4EC"/><g font-family="Geologica" text-anchor="middle"><text x="347" y="59.03636363636363" font-size="12" font-weight="500" fill="#4F5E6E">Ислам К.</text><text x="347" y="75.03636363636363" font-size="12.5" font-weight="700" fill="#2A241F">14 200 ₽</text></g><rect x="0" y="176" width="390" height="10" fill="#E5DBCB"/></svg></div>
+    <div class="legend"><span class="lit"><i></i>8 заплатили</span><span class="wt"><i></i>2 ждём</span><span class="now">сейчас 15:40</span></div>
+    <div class="horns" aria-hidden="true"><svg width="32" height="14"><use href="#horn"/></svg><svg width="32" height="14"><use href="#horn"/></svg><svg width="32" height="14"><use href="#horn"/></svg><svg width="32" height="14"><use href="#horn"/></svg><svg width="32" height="14"><use href="#horn"/></svg><svg width="32" height="14"><use href="#horn"/></svg><svg width="32" height="14"><use href="#horn"/></svg><svg width="32" height="14"><use href="#horn"/></svg><svg width="32" height="14"><use href="#horn"/></svg><svg width="32" height="14"><use href="#horn"/></svg><svg width="32" height="14"><use href="#horn"/></svg><svg width="32" height="14"><use href="#horn"/></svg><svg width="32" height="14"><use href="#horn"/></svg></div>
+  </section>
+
+  <div class="sh"><h2>Ждём сегодня</h2><span class="aside"><span class="m ">20 200<span class="r"> ₽</span></span></span></div>
+  <div class="list">
+    <article class="due">
+      <div class="l1"><div class="who"><b>Ислам Котиев</b><small>Холодильник Bosch · 3-й из 6</small></div><span class="m ">14 200<span class="r"> ₽</span></span></div>
+      <div class="acts"><a class="btn cta" href="#"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M17 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9.5a1.5 1.5 0 0 0-1.5-1.5H4.5"/><circle cx="16.3" cy="13.5" r="1.1" fill="currentColor" stroke="none"/></svg>Принять <span class="m ">14 200<span class="r"> ₽</span></span></a><a class="btn soft sq" href="#" aria-label="Напомнить в WhatsApp"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M4.5 19.5l1.2-3.6a7.8 7.8 0 1 1 3 2.6z"/><path d="M9.2 9.3c.3 2.4 2.1 4.3 4.6 4.8"/></svg></a><a class="btn soft sq" href="#" aria-label="Позвонить"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M6.2 3.8h2.6l1.6 4.3-2 1.3a10.5 10.5 0 0 0 6.2 6.2l1.3-2 4.3 1.6v2.6a1.8 1.8 0 0 1-1.9 1.8A15.7 15.7 0 0 1 4.4 5.7a1.8 1.8 0 0 1 1.8-1.9z"/></svg></a></div>
+    </article><article class="due">
+      <div class="l1"><div class="who"><b>Мадина Оздоева</b><small>iPhone 15, 128 ГБ · 8-й из 10</small></div><span class="m ">6 000<span class="r"> ₽</span></span></div>
+      <div class="acts"><a class="btn cta" href="#"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M17 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9.5a1.5 1.5 0 0 0-1.5-1.5H4.5"/><circle cx="16.3" cy="13.5" r="1.1" fill="currentColor" stroke="none"/></svg>Принять <span class="m ">6 000<span class="r"> ₽</span></span></a><a class="btn soft sq" href="#" aria-label="Напомнить в WhatsApp"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M4.5 19.5l1.2-3.6a7.8 7.8 0 1 1 3 2.6z"/><path d="M9.2 9.3c.3 2.4 2.1 4.3 4.6 4.8"/></svg></a><a class="btn soft sq" href="#" aria-label="Позвонить"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M6.2 3.8h2.6l1.6 4.3-2 1.3a10.5 10.5 0 0 0 6.2 6.2l1.3-2 4.3 1.6v2.6a1.8 1.8 0 0 1-1.9 1.8A15.7 15.7 0 0 1 4.4 5.7a1.8 1.8 0 0 1 1.8-1.9z"/></svg></a></div>
+    </article>
+  </div>
+
+  <div class="sh"><h2>Просрочено</h2><span class="aside"><span class="m ">47 300<span class="r"> ₽</span></span> · 5 человек</span></div>
+  <div class="list ovr">
+    <div class="row">
+      <div class="who"><b>Зарема Евлоева</b><small>iPhone 15 Pro</small></div>
+      <div class="amt"><span class="m ">15 000<span class="r"> ₽</span></span><span class="badge ">40 дн.</span></div>
+      <a class="callbtn" href="#" aria-label="Позвонить"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M6.2 3.8h2.6l1.6 4.3-2 1.3a10.5 10.5 0 0 0 6.2 6.2l1.3-2 4.3 1.6v2.6a1.8 1.8 0 0 1-1.9 1.8A15.7 15.7 0 0 1 4.4 5.7a1.8 1.8 0 0 1 1.8-1.9z"/></svg></a>
+    </div><div class="row">
+      <div class="who"><b>Магомед Белхароев</b><small>Холодильник Haier</small></div>
+      <div class="amt"><span class="m ">18 300<span class="r"> ₽</span></span><span class="badge mid">20 дн.</span></div>
+      <a class="callbtn" href="#" aria-label="Позвонить"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M6.2 3.8h2.6l1.6 4.3-2 1.3a10.5 10.5 0 0 0 6.2 6.2l1.3-2 4.3 1.6v2.6a1.8 1.8 0 0 1-1.9 1.8A15.7 15.7 0 0 1 4.4 5.7a1.8 1.8 0 0 1 1.8-1.9z"/></svg></a>
+    </div><div class="row">
+      <div class="who"><b>Хадижат Мамилова</b><small>Наушники AirPods Pro</small></div>
+      <div class="amt"><span class="m ">5 800<span class="r"> ₽</span></span><span class="badge low">12 дн.</span></div>
+      <a class="callbtn" href="#" aria-label="Позвонить"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M6.2 3.8h2.6l1.6 4.3-2 1.3a10.5 10.5 0 0 0 6.2 6.2l1.3-2 4.3 1.6v2.6a1.8 1.8 0 0 1-1.9 1.8A15.7 15.7 0 0 1 4.4 5.7a1.8 1.8 0 0 1 1.8-1.9z"/></svg></a>
+    </div><div class="row">
+      <div class="who"><b>Беслан Цечоев</b><small>Диван «Лира»</small></div>
+      <div class="amt"><span class="m ">6 000<span class="r"> ₽</span></span><span class="badge low">10 дн.</span></div>
+      <a class="callbtn" href="#" aria-label="Позвонить"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M6.2 3.8h2.6l1.6 4.3-2 1.3a10.5 10.5 0 0 0 6.2 6.2l1.3-2 4.3 1.6v2.6a1.8 1.8 0 0 1-1.9 1.8A15.7 15.7 0 0 1 4.4 5.7a1.8 1.8 0 0 1 1.8-1.9z"/></svg></a>
+    </div><div class="row">
+      <div class="who"><b>Фатима Плиева</b><small>Пылесос Samsung</small></div>
+      <div class="amt"><span class="m ">2 200<span class="r"> ₽</span></span><span class="badge low">10 дн.</span></div>
+      <a class="callbtn" href="#" aria-label="Позвонить"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M6.2 3.8h2.6l1.6 4.3-2 1.3a10.5 10.5 0 0 0 6.2 6.2l1.3-2 4.3 1.6v2.6a1.8 1.8 0 0 1-1.9 1.8A15.7 15.7 0 0 1 4.4 5.7a1.8 1.8 0 0 1 1.8-1.9z"/></svg></a>
+    </div>
+  </div>
+
+  <div class="sh"><h2>Неделя вперёд</h2><span class="aside">придёт <span class="m ">61 500<span class="r"> ₽</span></span></span></div>
+  <div class="week"><svg viewBox="0 0 342 122" width="342" height="122" aria-hidden="true"><path d="M1.9542857142857137 78L24.428571428571427 29.735099337748345L46.902857142857144 78Z" fill="#CBD3DB"/><path d="M24.428571428571427 29.735099337748345L46.902857142857144 78H27.125485714285713Z" fill="#B3BFCA"/><text x="24.428571428571427" y="98" text-anchor="middle" font-family="Geologica" font-size="12.5" font-weight="600" fill="#2A241F">8 400</text><text x="24.428571428571427" y="115" text-anchor="middle" font-family="Geologica" font-size="12" fill="#6B5F53">пн 16</text><path d="M50.811428571428564 78L73.28571428571428 15.907284768211923L95.75999999999999 78Z" fill="#CBD3DB"/><path d="M73.28571428571428 15.907284768211923L95.75999999999999 78H75.98262857142856Z" fill="#B3BFCA"/><text x="73.28571428571428" y="98" text-anchor="middle" font-family="Geologica" font-size="12.5" font-weight="600" fill="#2A241F">12 000</text><text x="73.28571428571428" y="115" text-anchor="middle" font-family="Geologica" font-size="12" fill="#6B5F53">вт 17</text><path d="M99.66857142857143 78L122.14285714285714 38.95364238410596L144.61714285714285 78Z" fill="#CBD3DB"/><path d="M122.14285714285714 38.95364238410596L144.61714285714285 78H124.83977142857142Z" fill="#B3BFCA"/><text x="122.14285714285714" y="98" text-anchor="middle" font-family="Geologica" font-size="12.5" font-weight="600" fill="#2A241F">6 000</text><text x="122.14285714285714" y="115" text-anchor="middle" font-family="Geologica" font-size="12" fill="#6B5F53">ср 18</text><path d="M148.52571428571426 78L170.99999999999997 4L193.47428571428568 78Z" fill="#CBD3DB"/><path d="M170.99999999999997 4L193.47428571428568 78H173.69691428571426Z" fill="#B3BFCA"/><text x="170.99999999999997" y="98" text-anchor="middle" font-family="Geologica" font-size="12.5" font-weight="600" fill="#2A241F">15 100</text><text x="170.99999999999997" y="115" text-anchor="middle" font-family="Geologica" font-size="12" fill="#6B5F53">чт 19</text><path d="M197.38285714285712 78L219.85714285714283 27.430463576158935L242.33142857142855 78Z" fill="#CBD3DB"/><path d="M219.85714285714283 27.430463576158935L242.33142857142855 78H222.55405714285712Z" fill="#B3BFCA"/><text x="219.85714285714283" y="98" text-anchor="middle" font-family="Geologica" font-size="12.5" font-weight="600" fill="#2A241F">9 000</text><text x="219.85714285714283" y="115" text-anchor="middle" font-family="Geologica" font-size="12" fill="#6B5F53">пт 20</text><path d="M246.24 78L268.7142857142857 44.715231788079464L291.18857142857144 78Z" fill="#CBD3DB"/><path d="M268.7142857142857 44.715231788079464L291.18857142857144 78H271.4112Z" fill="#B3BFCA"/><text x="268.7142857142857" y="98" text-anchor="middle" font-family="Geologica" font-size="12.5" font-weight="600" fill="#2A241F">4 500</text><text x="268.7142857142857" y="115" text-anchor="middle" font-family="Geologica" font-size="12" fill="#6B5F53">сб 21</text><path d="M295.09714285714284 78L317.57142857142856 37.033112582781456L340.04571428571427 78Z" fill="#CBD3DB"/><path d="M317.57142857142856 37.033112582781456L340.04571428571427 78H320.26834285714284Z" fill="#B3BFCA"/><text x="317.57142857142856" y="98" text-anchor="middle" font-family="Geologica" font-size="12.5" font-weight="600" fill="#2A241F">6 500</text><text x="317.57142857142856" y="115" text-anchor="middle" font-family="Geologica" font-size="12" fill="#6B5F53">вс 22</text><path d="M0 78H342" stroke="#4F5E6E" stroke-width="1"/></svg></div>
+  <a class="more-link" href="#">Касса и отчёты за день <svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>
+  <nav class="tabbar" aria-label="Разделы">
+    <svg class="course" viewBox="0 0 390 5" width="390" height="5" preserveAspectRatio="none" aria-hidden="true"><rect x="0.0" y="0" width="46.6" height="5" rx="1.2" fill="#D9CCB4"/><rect x="48.6" y="0" width="59.0" height="5" rx="1.2" fill="#CFC0A4"/><rect x="109.6" y="0" width="31.6" height="5" rx="1.2" fill="#C8B898"/><rect x="143.2" y="0" width="38.8" height="5" rx="1.2" fill="#D9CCB4"/><rect x="183.9" y="0" width="36.2" height="5" rx="1.2" fill="#CFC0A4"/><rect x="222.2" y="0" width="59.9" height="5" rx="1.2" fill="#D9CCB4"/><rect x="284.0" y="0" width="39.5" height="5" rx="1.2" fill="#D9CCB4"/><rect x="325.6" y="0" width="41.9" height="5" rx="1.2" fill="#C8B898"/><rect x="369.5" y="0" width="18.5" height="5" rx="1.2" fill="#CFC0A4"/></svg>
+    <div class="tabs">
+      <a class="tab on" href="#" aria-current="page"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M2.5 19.5h19M3.5 19.5l5.5-8 3.5 4.5 3-3.5 5 7"/><circle cx="17" cy="6.5" r="2.2"/></svg><span>Сегодня</span></a>
+      <a class="tab" href="#" ><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><rect x="3.5" y="15.5" width="17" height="4.5" rx="1"/><path d="M12 15.5V20"/><rect x="6.5" y="9" width="11" height="4.5" rx="1" stroke-dasharray="2.2 2"/><path d="M12 3.5v3M10.5 5h3" /></svg><b class="badge">4</b><span>Заявки</span></a>
+      <a class="keystone" href="#" aria-label="Принять платёж"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M9 20V4.5h5a3.75 3.75 0 0 1 0 7.5H6.5M6.5 16H14"/></svg><span>Принять</span></a>
+      <a class="tab" href="#" ><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M2.5 20.5h19M4.5 20.5V10l3-3 3 3v10.5M13.5 20.5V7l3.5-3.5L20.5 7v13.5"/><path d="M7.5 13v2M17 10.5v2"/></svg><span>Клиенты</span></a>
+      <a class="tab" href="#" ><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M7 20.5V8.5l5-5 5 5v12z"/><path d="M7 12.5h10M7 16.5h10"/></svg><span>Ещё</span></a>
+    </div>
+  </nav></body></html>

@@ -1,0 +1,194 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Заявки — Кладка</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700;800&display=swap" rel="stylesheet"><style>:root{
+  /* primitives — limestone, basalt, sunlit ochre, Jeyrakh slate, felt madder, juniper */
+  --limestone-50:#F8F4EC; --limestone-100:#EFE8DC; --limestone-200:#E5DBCB; --limestone-300:#D6C8B1;
+  --basalt-900:#2A241F; --basalt-700:#4E453D; --basalt-500:#6B5F53;
+  --ochre-400:#E3A24A; --ochre-500:#D38B2C; --ochre-700:#8A5310;
+  --slate-500:#4F5E6E; --slate-200:#CBD3DB; --slate-100:#E1E6EA;
+  --madder-600:#A3392A; --madder-100:#F3DDD5;
+  --juniper-600:#3B6A4C; --juniper-100:#DCE7DC;
+  /* semantic */
+  --bg:var(--limestone-100); --surface:var(--limestone-50); --sunken:var(--limestone-200);
+  --fg:var(--basalt-900); --fg-2:var(--basalt-700); --fg-3:var(--basalt-500);
+  --line:#DCD1BF;
+  --money-in:var(--ochre-500); --money-in-text:var(--ochre-700);
+  --waiting:var(--slate-500); --waiting-soft:var(--slate-100);
+  --overdue:var(--madder-600); --overdue-soft:var(--madder-100);
+  --done:var(--juniper-600); --done-soft:var(--juniper-100);
+  --cta:var(--ochre-500); --cta-fg:var(--basalt-900);
+  --r-card:14px; --r-ctl:10px;
+  --shadow:0 1px 2px rgba(60,44,28,.06),0 6px 18px -8px rgba(60,44,28,.18);
+  --display:'Sofia Sans Extra Condensed',system-ui,sans-serif;
+  --text:'Geologica',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{width:390px;margin:0 auto;background:var(--bg);color:var(--fg);font:400 15px/1.42 var(--text);
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;text-rendering:optimizeLegibility}
+::selection{background:var(--ochre-400);color:var(--basalt-900)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--ochre-500);outline-offset:2px;border-radius:6px}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* money: one formatter everywhere */
+.m{white-space:nowrap;font-weight:600;letter-spacing:-.01em}
+.m .r{font-weight:500;opacity:.7}
+.disp{font-family:var(--display);font-weight:800;letter-spacing:-.005em;line-height:.92;font-variant-numeric:tabular-nums lining-nums}
+.disp .m{font-weight:800}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;padding:18px 20px 6px}
+.top .shop{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.top .mark{width:36px;height:36px;border-radius:10px;background:var(--basalt-900);display:grid;place-items:center;color:var(--ochre-400)}
+.top .mark .i{width:22px;height:22px}
+.top b{display:block;font-weight:600;font-size:15px;line-height:1.2}
+.top small{display:block;color:var(--fg-3);font-size:13px}
+.icobtn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--surface);box-shadow:var(--shadow);color:var(--fg)}
+
+h1.title{font-family:var(--display);font-weight:800;font-size:44px;line-height:.95;letter-spacing:-.01em;padding:14px 20px 0}
+.lede{color:var(--fg-2);font-size:15px;padding:6px 20px 0}
+
+/* section heading: heading speaks, figure on the right */
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:30px 20px 12px}
+.sh h2{font-family:var(--display);font-weight:800;font-size:28px;line-height:1;letter-spacing:-.005em}
+.sh .aside{color:var(--fg-2);font-size:14px;white-space:nowrap}
+.sh .aside .m{color:var(--fg)}
+
+/* buttons */
+.btn{height:48px;border-radius:var(--r-ctl);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;font-weight:600;font-size:15px;white-space:nowrap}
+.btn .i{width:20px;height:20px}
+.btn.cta{background:var(--cta);color:var(--cta-fg);box-shadow:inset 0 -2px 0 rgba(120,70,10,.25)}
+.btn.dark{background:var(--basalt-900);color:var(--limestone-50)}
+.btn.ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.soft{background:var(--sunken);color:var(--fg)}
+.btn.sq{width:48px;padding:0}
+
+/* chips (stone-cut, not pills) */
+.stone{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;font-size:13px;font-weight:600;white-space:nowrap;
+  clip-path:polygon(4% 0,100% 6%,97% 100%,0 92%)}
+.stone.over{background:var(--overdue);color:#FFF6F1}
+.stone.wait{background:var(--waiting-soft);color:var(--waiting)}
+.stone.done{background:var(--done-soft);color:var(--done)}
+.stone.lit{background:#F6E2C0;color:var(--ochre-700)}
+
+/* segmented filter */
+.seg{display:flex;gap:8px;padding:16px 20px 0;overflow:hidden}
+.seg a{height:38px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:10px;font-weight:600;font-size:14px;color:var(--fg-2);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
+.seg a.on{background:var(--basalt-900);color:var(--limestone-50);box-shadow:none}
+.seg a b{font-weight:600;opacity:.65}
+
+/* horns ornament */
+.horns{display:flex;justify-content:center;gap:0;color:var(--limestone-300);overflow:hidden;height:14px}
+.course{display:block}
+
+/* tab bar — a stone plinth with a keystone */
+.tabbar{position:sticky;bottom:0;margin-top:28px;background:var(--surface);z-index:5}
+.tabbar .course{width:390px;height:5px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 86px 1fr 1fr;align-items:end;padding:6px 6px 22px}
+.tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 2px;color:var(--fg-3);font-size:12px;font-weight:500}
+.tab .i{width:26px;height:26px}
+.tab.on{color:var(--fg)}
+.tab.on::after{content:"";position:absolute;top:-6px;left:50%;width:30px;height:4px;margin-left:-15px;background:var(--ochre-500);clip-path:polygon(0 0,100% 0,92% 100%,8% 100%)}
+.tab.on span{font-weight:600}
+.tab .badge{position:absolute;top:2px;left:50%;margin-left:6px;min-width:19px;height:19px;padding:0 5px;border-radius:6px;background:var(--overdue);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px var(--surface)}
+.keystone{justify-self:center;width:74px;height:66px;margin-top:-26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:var(--ochre-500);color:var(--basalt-900);font-size:12px;font-weight:700;
+  clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);box-shadow:none;position:relative}
+.keystone .i{width:26px;height:26px;stroke-width:2.1}
+.keystone::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,0) 45%,rgba(90,50,5,.14));pointer-events:none}
+
+/* list rows */
+.list{background:var(--surface);margin:0 12px;border-radius:var(--r-card);box-shadow:var(--shadow);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
+.row .who{flex:1;min-width:0}
+.row .who b{display:block;font-weight:600;font-size:15.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .who small{display:block;font-size:13.5px;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.row .amt{text-align:right}
+.row .amt .m{font-size:16px}
+.row .amt small{display:block;font-size:12.5px;color:var(--fg-3);margin-top:2px}
+.callbtn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--sunken);color:var(--fg);flex:none}
+.callbtn .i{width:20px;height:20px}
+
+  .apps{display:flex;flex-direction:column;gap:14px;padding:18px 12px 0}
+  .app{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow);overflow:hidden}
+  .app .head{display:flex;gap:16px;padding:18px 16px 14px}
+  .app .bp{width:62px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:6px 0 0;
+    background:var(--bg);border-radius:10px;padding:10px 0 8px}
+  .app .bp small{font-size:12px;color:var(--fg-2);font-weight:600}
+  .app h3{font-size:17px;font-weight:600;line-height:1.25}
+  .app .price{font-size:40px;margin-top:6px}
+  .app .price .r{font-size:28px}
+  .app .terms{font-size:14px;color:var(--fg-2);margin-top:6px;line-height:1.45}
+  .app .terms .m{color:var(--fg);font-weight:600}
+  .app .who{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+  .app .who div{flex:1;min-width:0}
+  .app .who b{display:block;font-size:16px;font-weight:600}
+  .app .who small{display:block;font-size:13.5px;color:var(--fg-2);margin-top:1px}
+  .app .hist{display:flex;align-items:flex-end;gap:10px;margin:0 16px;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:500}
+  .app .hist .tw{display:flex;align-items:flex-end;gap:3px;height:34px}
+  .app .hist.done{background:var(--done-soft);color:var(--done)}
+  .app .hist.new{background:var(--sunken);color:var(--fg-2)}
+  .app .hist.wait{background:var(--waiting-soft);color:var(--waiting)}
+  .app .hist span:last-child{padding-bottom:2px}
+  .plate{display:block;width:30px;height:8px;margin-bottom:3px;border:1.4px dashed var(--fg-3);border-radius:2px}
+  .app .acts{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;padding:14px 16px 16px}
+  .ask{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow);padding:16px}
+  .ask q{display:block;font-size:17px;font-weight:600;line-height:1.35;quotes:"«" "»"}
+  .ask p{font-size:13.5px;color:var(--fg-2);margin-top:6px}
+  .ask .acts{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:14px}
+  .decided{display:flex;align-items:center;gap:10px;margin:16px 12px 0;padding:14px 16px;border-radius:var(--r-card);box-shadow:inset 0 0 0 1px var(--line);color:var(--fg-2);font-size:14.5px}
+  .decided b{color:var(--fg);font-weight:600}
+  .decided .i{margin-left:auto;width:18px;height:18px}
+  </style></head><body><svg width="0" height="0" style="position:absolute"><symbol id="horn" viewBox="0 0 32 14"><path d="M16 13V9.5C16 5 12 2.2 8.2 2.6 4.8 3 3 5.6 3.6 8.2c.5 2 2.4 3 4.2 2.5 1.5-.4 2.2-1.9 1.6-3.1-.4-.9-1.5-1.2-2.2-.7M16 9.5C16 5 20 2.2 23.8 2.6 27.2 3 29 5.6 28.4 8.2c-.5 2-2.4 3-4.2 2.5-1.5-.4-2.2-1.9-1.6-3.1.4-.9 1.5-1.2 2.2-.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol></svg>
+  
+<header class="top">
+  <div class="shop"><span class="mark"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M2.5 20.5h19M4.5 20.5V10l3-3 3 3v10.5M13.5 20.5V7l3.5-3.5L20.5 7v13.5"/><path d="M7.5 13v2M17 10.5v2"/></svg></span><div><b>Электроника Назрань</b><small>воскресенье, 15 ноября</small></div></div>
+  <a class="icobtn" href="#" aria-label="Новая заявка"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+</header>
+  <h1 class="title">Заявки</h1>
+  <p class="lede">Покупатель ждёт ответа. Одобрите — и заложим первый камень.</p>
+  <nav class="seg" aria-label="Фильтр"><a class="on" href="#">Новые <b>4</b></a><a href="#">Одобрены <b>12</b></a><a href="#">Отказы <b>3</b></a></nav>
+  <div class="apps">
+    <article class="app">
+      <div class="head">
+        <div class="bp"><svg viewBox="0 0 54 125" width="54" height="125" aria-hidden="true"><path d="M2 122.4L2.75 108.26666666666667H51.25L52 122.4Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M5.375 115.33333333333333H48.625" stroke="#6B5F53" stroke-width=".8" opacity=".35"/><path d="M2.75 107.06666666666668L3.125 100.6H50.875L51.25 107.06666666666668Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M3.125 99.4L3.5 92.93333333333332H50.5L50.875 99.4Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M3.5 91.73333333333333L3.875 85.26666666666665H50.125L50.5 91.73333333333333Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M3.875 84.06666666666666L4.25 77.6H49.75L50.125 84.06666666666666Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M4.25 76.4L4.625 69.93333333333332H49.375L49.75 76.4Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M4.625 68.73333333333333L5 62.266666666666666H49L49.375 68.73333333333333Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M5 61.06666666666666L5.375 54.6H48.625L49 61.06666666666666Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M5.375 53.4L5.75 46.93333333333333H48.25L48.625 53.4Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M5.75 45.73333333333333L6.125 39.26666666666666H47.875L48.25 45.73333333333333Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M6.125 38.066666666666656L6.5 31.6H47.5L47.875 38.066666666666656Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M6.5 30L27 2.3000000000000007L47.5 30" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/></svg><small>10 мес.</small></div>
+        <div><h3>iPhone 16 Pro, 256 ГБ</h3><p class="disp price"><span class="m ">129 990<span class="r"> ₽</span></span></p><p class="terms">взнос <span class="m ">30 000<span class="r"> ₽</span></span> · 10 мес. по <span class="m ">9 999<span class="r"> ₽</span></span></p></div>
+      </div>
+      <div class="who"><div><b>Ахмед Мальсагов</b><small>+7 928 712-44-09 · сегодня в 13:05</small></div><a class="callbtn" href="#" aria-label="Позвонить"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M6.2 3.8h2.6l1.6 4.3-2 1.3a10.5 10.5 0 0 0 6.2 6.2l1.3-2 4.3 1.6v2.6a1.8 1.8 0 0 1-1.9 1.8A15.7 15.7 0 0 1 4.4 5.7a1.8 1.8 0 0 1 1.8-1.9z"/></svg></a></div>
+      <div class="hist done"><span class="tw"><svg viewBox="0 0 18 36" width="18" height="36" aria-hidden="true"><path d="M2.40 33.60L2.65 30.40H6.80L6.73 33.60Z" fill="#D9C8A8"/><path d="M7.53 33.60L7.60 30.40H9.61L9.65 33.60Z" fill="#DDD0B5"/><path d="M10.45 33.60L10.41 30.40H15.35L15.60 33.60Z" fill="#C6AF88"/><path d="M2.65 29.60L2.90 26.40H5.07L4.93 29.60Z" fill="#D9C8A8"/><path d="M5.73 29.60L5.87 26.40H8.13L8.11 29.60Z" fill="#D9C8A8"/><path d="M8.91 29.60L8.93 26.40H11.48L11.60 29.60Z" fill="#DDD0B5"/><path d="M12.40 29.60L12.28 26.40H15.10L15.35 29.60Z" fill="#C6AF88"/><path d="M2.90 25.60L3.16 22.40H7.04L6.98 25.60Z" fill="#DDD0B5"/><path d="M7.78 25.60L7.84 22.40H11.96L12.09 25.60Z" fill="#CFBB96"/><path d="M12.89 25.60L12.76 22.40H14.84L15.10 25.60Z" fill="#DDD0B5"/><path d="M3.16 21.60L3.41 18.40H5.40L5.27 21.60Z" fill="#D9C8A8"/><path d="M6.07 21.60L6.20 18.40H9.99L10.05 21.60Z" fill="#C9B48F"/><path d="M10.85 21.60L10.79 18.40H14.59L14.84 21.60Z" fill="#CFBB96"/><path d="M3.41 17.60L3.66 14.40H7.36L7.31 17.60Z" fill="#DDD0B5"/><path d="M8.11 17.60L8.16 14.40H11.60L11.74 17.60Z" fill="#D9C8A8"/><path d="M12.54 17.60L12.40 14.40H14.34L14.59 17.60Z" fill="#CFBB96"/><path d="M1.2599999999999998 14H16.740000000000002L17.740000000000002 10.4H0.2599999999999998Z" fill="#7C6A55"/><path d="M0.2599999999999998 10.4L2.4450000000000003 8.991H15.555L17.740000000000002 10.4Z" fill="#5E4E3D"/><path d="M2.4450000000000003 8.391L4.63 6.982H13.370000000000001L15.555 8.391Z" fill="#6B5A47"/><path d="M4.63 6.382000000000001L6.8149999999999995 4.973000000000001H11.185L13.370000000000001 6.382000000000001Z" fill="#5E4E3D"/><path d="M6.8149999999999995 4.373000000000001L9 2.964000000000001H9L11.185 4.373000000000001Z" fill="#6B5A47"/><path d="M6.4 5.364000000000001L9 -1.6359999999999992L11.6 5.364000000000001Z" fill="#3A322B"/></svg><svg viewBox="0 0 18 36" width="18" height="36" aria-hidden="true"><path d="M2.40 33.60L2.65 30.40H7.13L7.07 33.60Z" fill="#D9C8A8"/><path d="M7.87 33.60L7.93 30.40H10.81L10.90 33.60Z" fill="#CFBB96"/><path d="M11.70 33.60L11.61 30.40H15.35L15.60 33.60Z" fill="#C6AF88"/><path d="M2.65 29.60L2.90 26.40H4.43L4.27 29.60Z" fill="#DDD0B5"/><path d="M5.07 29.60L5.23 26.40H9.82L9.86 29.60Z" fill="#DDD0B5"/><path d="M10.66 29.60L10.62 26.40H15.10L15.35 29.60Z" fill="#CFBB96"/><path d="M2.90 25.60L3.16 22.40H6.95L6.88 25.60Z" fill="#DDD0B5"/><path d="M7.68 25.60L7.75 22.40H11.85L11.99 25.60Z" fill="#C6AF88"/><path d="M12.79 25.60L12.65 22.40H14.84L15.10 25.60Z" fill="#C6AF88"/><path d="M3.16 21.60L3.41 18.40H5.70L5.58 21.60Z" fill="#C6AF88"/><path d="M6.38 21.60L6.50 18.40H10.55L10.64 21.60Z" fill="#CFBB96"/><path d="M11.44 21.60L11.35 18.40H14.59L14.84 21.60Z" fill="#DDD0B5"/><path d="M3.41 17.60L3.66 14.40H6.45L6.35 17.60Z" fill="#CFBB96"/><path d="M7.15 17.60L7.25 14.40H10.64L10.73 17.60Z" fill="#C6AF88"/><path d="M11.53 17.60L11.44 14.40H14.34L14.59 17.60Z" fill="#D9C8A8"/><path d="M1.2599999999999998 14H16.740000000000002L17.740000000000002 10.4H0.2599999999999998Z" fill="#7C6A55"/><path d="M0.2599999999999998 10.4L2.4450000000000003 8.991H15.555L17.740000000000002 10.4Z" fill="#5E4E3D"/><path d="M2.4450000000000003 8.391L4.63 6.982H13.370000000000001L15.555 8.391Z" fill="#6B5A47"/><path d="M4.63 6.382000000000001L6.8149999999999995 4.973000000000001H11.185L13.370000000000001 6.382000000000001Z" fill="#5E4E3D"/><path d="M6.8149999999999995 4.373000000000001L9 2.964000000000001H9L11.185 4.373000000000001Z" fill="#6B5A47"/><path d="M6.4 5.364000000000001L9 -1.6359999999999992L11.6 5.364000000000001Z" fill="#3A322B"/></svg></span><span>Закрыл 2 рассрочки, без просрочек</span></div>
+      <div class="acts"><a class="btn ghost" href="#">Отказать</a><a class="btn dark" href="#"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Одобрить</a></div>
+    </article><article class="app">
+      <div class="head">
+        <div class="bp"><svg viewBox="0 0 54 93" width="54" height="93" aria-hidden="true"><path d="M2 90.4L2.75 81.6H51.25L52 90.4Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M2.75 80.4L3.5 71.6H50.5L51.25 80.4Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M3.5 70.4L4.25 61.6H49.75L50.5 70.4Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M4.25 60.4L5 51.6H49L49.75 60.4Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M5 50.4L5.75 41.6H48.25L49 50.4Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M5.75 40.4L6.5 31.6H47.5L48.25 40.4Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M6.5 30L27 2.3000000000000007L47.5 30" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/></svg><small>6 мес.</small></div>
+        <div><h3>Холодильник Samsung RB38</h3><p class="disp price"><span class="m ">64 900<span class="r"> ₽</span></span></p><p class="terms">без взноса · 6 мес. по <span class="m ">10 817<span class="r"> ₽</span></span></p></div>
+      </div>
+      <div class="who"><div><b>Марина Соколова</b><small>+7 938 004-71-25 · сегодня в 11:40</small></div><a class="callbtn" href="#" aria-label="Позвонить"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M6.2 3.8h2.6l1.6 4.3-2 1.3a10.5 10.5 0 0 0 6.2 6.2l1.3-2 4.3 1.6v2.6a1.8 1.8 0 0 1-1.9 1.8A15.7 15.7 0 0 1 4.4 5.7a1.8 1.8 0 0 1 1.8-1.9z"/></svg></a></div>
+      <div class="hist new"><span class="tw"><span class="plate"></span></span><span>Первая рассрочка в магазине</span></div>
+      <div class="acts"><a class="btn ghost" href="#">Отказать</a><a class="btn dark" href="#"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Одобрить</a></div>
+    </article><article class="app">
+      <div class="head">
+        <div class="bp"><svg viewBox="0 0 54 125" width="54" height="125" aria-hidden="true"><path d="M2 122.4L2.8999999999999986 105.19999999999999H51.1L52 122.4Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M5.449999999999999 113.8H48.55" stroke="#6B5F53" stroke-width=".8" opacity=".35"/><path d="M2.8999999999999986 104L3.3500000000000014 96H50.65L51.1 104Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M3.3500000000000014 94.80000000000001L3.8000000000000007 86.8H50.2L50.65 94.80000000000001Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M3.8000000000000007 85.60000000000001L4.25 77.6H49.75L50.2 85.60000000000001Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M4.25 76.4L4.699999999999999 68.4H49.3L49.75 76.4Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M4.699999999999999 67.20000000000002L5.149999999999999 59.20000000000001H48.85L49.3 67.20000000000002Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M5.149999999999999 58.00000000000001L5.600000000000001 50.00000000000001H48.4L48.85 58.00000000000001Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M5.600000000000001 48.800000000000004L6.050000000000001 40.800000000000004H47.95L48.4 48.800000000000004Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M6.050000000000001 39.6L6.5 31.6H47.5L47.95 39.6Z" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M6.5 30L27 2.3000000000000007L47.5 30" fill="none" stroke="#6B5F53" stroke-width="1.2" stroke-dasharray="3 3"/></svg><small>8 мес.</small></div>
+        <div><h3>Диван угловой «Бостон»</h3><p class="disp price"><span class="m ">48 000<span class="r"> ₽</span></span></p><p class="terms">взнос <span class="m ">8 000<span class="r"> ₽</span></span> · 8 мес. по <span class="m ">5 000<span class="r"> ₽</span></span></p></div>
+      </div>
+      <div class="who"><div><b>Илез Костоев</b><small>+7 928 915-30-62 · вчера в 18:22</small></div><a class="callbtn" href="#" aria-label="Позвонить"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M6.2 3.8h2.6l1.6 4.3-2 1.3a10.5 10.5 0 0 0 6.2 6.2l1.3-2 4.3 1.6v2.6a1.8 1.8 0 0 1-1.9 1.8A15.7 15.7 0 0 1 4.4 5.7a1.8 1.8 0 0 1 1.8-1.9z"/></svg></a></div>
+      <div class="hist wait"><span class="tw"><svg viewBox="0 0 18 37" width="18" height="37" aria-hidden="true"><path d="M2.40 34.60L2.61 31.40H5.94L5.85 34.60Z" fill="#C9B48F"/><path d="M6.65 34.60L6.74 31.40H11.20L11.28 34.60Z" fill="#DDD0B5"/><path d="M12.08 34.60L12.00 31.40H15.39L15.60 34.60Z" fill="#DDD0B5"/><path d="M2.61 30.60L2.82 27.40H4.67L4.55 30.60Z" fill="#DDD0B5"/><path d="M5.35 30.60L5.47 27.40H9.97L10.01 30.60Z" fill="#C6AF88"/><path d="M10.81 30.60L10.77 27.40H12.98L13.12 30.60Z" fill="#CFBB96"/><path d="M13.92 30.60L13.78 27.40H15.18L15.39 30.60Z" fill="#C9B48F"/><path d="M2.82 26.60L3.03 23.40H6.24L6.16 26.60Z" fill="#CFBB96"/><path d="M6.96 26.60L7.04 23.40H10.83L10.90 26.60Z" fill="#C6AF88"/><path d="M11.70 26.60L11.63 23.40H14.97L15.18 26.60Z" fill="#C9B48F"/><path d="M3.03 22.60L3.24 19.40H5.81L5.72 22.60Z" fill="#D9C8A8"/><path d="M6.52 22.60L6.61 19.40H9.51L9.54 22.60Z" fill="#DDD0B5"/><path d="M10.34 22.60L10.31 19.40H14.76L14.97 22.60Z" fill="#CFBB96"/><path d="M2.84 18.6L3.26 11.4H14.74L15.16 18.6Z" fill="none" stroke="#8C7F71" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M6.05 15H11.95" stroke="#8C7F71" stroke-width=".8" opacity=".35"/><path d="M3.26 10L9 2.9640000000000004L14.74 10" fill="none" stroke="#8C7F71" stroke-width="1.2" stroke-dasharray="3 3"/></svg></span><span>Платит за телевизор: 4 из 6, вовремя</span></div>
+      <div class="acts"><a class="btn ghost" href="#">Отказать</a><a class="btn dark" href="#"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Одобрить</a></div>
+    </article>
+    <article class="ask">
+      <q>Ищу кондиционер до 40 000 ₽</q>
+      <p>Хава Аушева · +7 938 220-18-04 · вчера в 09:33<br>Товар не выбран, срок обсудим</p>
+      <div class="acts"><a class="btn ghost" href="#">Отказать</a><a class="btn soft" href="#"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M3.5 7.6L12 3.5l8.5 4.1v8.8L12 20.5l-8.5-4.1z"/><path d="M3.5 7.6L12 11.7l8.5-4.1M12 11.7v8.8"/></svg>Подобрать товар</a></div>
+    </article>
+  </div>
+  <a class="decided" href="#"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>Вчера решено <b>5 заявок</b></span><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>
+  <nav class="tabbar" aria-label="Разделы">
+    <svg class="course" viewBox="0 0 390 5" width="390" height="5" preserveAspectRatio="none" aria-hidden="true"><rect x="0.0" y="0" width="46.6" height="5" rx="1.2" fill="#D9CCB4"/><rect x="48.6" y="0" width="59.0" height="5" rx="1.2" fill="#CFC0A4"/><rect x="109.6" y="0" width="31.6" height="5" rx="1.2" fill="#C8B898"/><rect x="143.2" y="0" width="38.8" height="5" rx="1.2" fill="#D9CCB4"/><rect x="183.9" y="0" width="36.2" height="5" rx="1.2" fill="#CFC0A4"/><rect x="222.2" y="0" width="59.9" height="5" rx="1.2" fill="#D9CCB4"/><rect x="284.0" y="0" width="39.5" height="5" rx="1.2" fill="#D9CCB4"/><rect x="325.6" y="0" width="41.9" height="5" rx="1.2" fill="#C8B898"/><rect x="369.5" y="0" width="18.5" height="5" rx="1.2" fill="#CFC0A4"/></svg>
+    <div class="tabs">
+      <a class="tab" href="#" ><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M2.5 19.5h19M3.5 19.5l5.5-8 3.5 4.5 3-3.5 5 7"/><circle cx="17" cy="6.5" r="2.2"/></svg><span>Сегодня</span></a>
+      <a class="tab on" href="#" aria-current="page"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><rect x="3.5" y="15.5" width="17" height="4.5" rx="1"/><path d="M12 15.5V20"/><rect x="6.5" y="9" width="11" height="4.5" rx="1" stroke-dasharray="2.2 2"/><path d="M12 3.5v3M10.5 5h3" /></svg><b class="badge">4</b><span>Заявки</span></a>
+      <a class="keystone" href="#" aria-label="Принять платёж"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M9 20V4.5h5a3.75 3.75 0 0 1 0 7.5H6.5M6.5 16H14"/></svg><span>Принять</span></a>
+      <a class="tab" href="#" ><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M2.5 20.5h19M4.5 20.5V10l3-3 3 3v10.5M13.5 20.5V7l3.5-3.5L20.5 7v13.5"/><path d="M7.5 13v2M17 10.5v2"/></svg><span>Клиенты</span></a>
+      <a class="tab" href="#" ><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M7 20.5V8.5l5-5 5 5v12z"/><path d="M7 12.5h10M7 16.5h10"/></svg><span>Ещё</span></a>
+    </div>
+  </nav></body></html>

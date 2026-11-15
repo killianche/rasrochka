@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Заявки · Кольцевая</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&family=Doto:wght@800..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F1E9; --surface:#FFFFFF; --ink:#121314; --ink-2:#3A3934; --muted:#5E5A51;
+  --rule:#DDD7CA; --rule-soft:#ECE7DC; --closed:#CC2A22; --closed-ink:#A61F18; --closed-bg:#FBEAE6;
+  --board:#17191C; --board-rule:#2B2E33; --amber:#FFB619; --board-dim:#B9B4A8;
+  --ring:#8D5B2D;
+  --font:'Golos Text',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r:14px; --r-btn:12px;
+  --shadow:0 1px 2px rgba(18,19,20,.06),0 8px 20px -10px rgba(18,19,20,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper)}
+body{width:390px;margin:0 auto;font-family:var(--font);color:var(--ink);background:var(--paper);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--amber);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em}
+.rub{font-weight:600}
+.muted{color:var(--muted)}
+.ic{flex:none;display:block}
+
+/* Unimark signage band */
+.band{position:relative;background:var(--ink);color:#fff;padding:26px 16px 18px}
+.band::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:#fff}
+.band-row{display:flex;align-items:center;gap:12px}
+.band h1{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.band .sub{color:#C4C0B6;font-size:14px;margin-top:5px}
+.band .grow{flex:1;min-width:0}
+
+.bullet{display:inline-grid;place-items:center;border-radius:50%;background:var(--b);color:var(--bt);font-weight:800;letter-spacing:-.02em;flex:none;font-variant-numeric:tabular-nums}
+
+.wrap{padding:0 16px}
+.sec{margin-top:28px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sec-head h2{font-size:19px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
+.sec-head .end{margin-left:auto}
+
+.surface{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:52px;padding:0 18px;border-radius:var(--r-btn);font-weight:700;font-size:16px;white-space:nowrap;transition:transform .15s cubic-bezier(.2,.8,.2,1),background .15s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:#2A2B2D}
+.btn-outline{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn-quiet{background:var(--rule-soft);color:var(--ink)}
+.btn-sm{height:44px;font-size:15px;padding:0 14px}
+.icon-btn{width:52px;height:52px;border-radius:var(--r-btn);display:grid;place-items:center;background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink);flex:none}
+.icon-btn.sm{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--rule)}
+.row{display:flex;align-items:center;gap:10px}
+
+/* bottom navigation as a metro line */
+nav.metro{position:sticky;bottom:0;margin-top:32px;background:var(--surface);box-shadow:0 -1px 0 var(--rule),0 -10px 24px -18px rgba(18,19,20,.35);padding:12px 6px 20px;z-index:5}
+.metro .inner{position:relative}
+.metro .track{position:absolute;left:12.5%;right:12.5%;top:8px;height:6px;background:var(--ink);border-radius:3px}
+.metro ul{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.metro a{display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--ink-2);font-size:13px;font-weight:600;min-height:52px}
+.metro .st{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--ink);margin-top:2px}
+.metro .on .st{width:28px;height:28px;border-width:6px;margin-top:-3px;box-shadow:0 0 0 3px #fff}
+.metro .on{color:var(--ink);font-weight:800}
+.metro .on .lbl{margin-top:-5px}
+.metro .lbl{display:flex;align-items:center;gap:5px}
+.metro .cnt{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--amber);color:var(--ink);font-size:12px;font-weight:800}
+
+  .tabs{display:flex;gap:8px;padding:18px 16px 0}
+  .tab{height:40px;padding:0 13px;border-radius:20px;display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;white-space:nowrap;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink-2)}
+  .tab.on{background:var(--ink);color:#fff;box-shadow:none}
+  .tab .c{font-variant-numeric:tabular-nums;opacity:.75;font-weight:600}
+  .legend{display:flex;gap:12px;align-items:center;margin:16px 16px 0;font-size:14px;color:var(--ink-2);line-height:1.35}
+  .legend svg{flex:none}
+  .apps{display:flex;flex-direction:column;gap:14px;padding:16px 16px 0}
+  .app{padding:16px}
+  .app-top{display:flex;align-items:baseline;gap:12px;justify-content:space-between}
+  .app-top h3{font-size:19px;font-weight:800;letter-spacing:-.015em;line-height:1.2;text-wrap:balance}
+  .app-price{font-size:19px;font-weight:800}
+  .app-price .rub{font-size:15px}
+  .app-terms{font-size:15px;color:var(--ink-2);margin:4px 0 12px}
+  .app-terms b{color:var(--ink);font-weight:800}
+  .proj{display:block}
+  .app-quote{font-size:15px;color:var(--ink);margin-top:4px;font-style:italic}
+  .app-who{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid var(--rule-soft)}
+  .app-who .t{flex:1;min-width:0;display:flex;flex-wrap:wrap;column-gap:10px;row-gap:1px;font-size:14px}
+  .app-who b{font-size:16px;font-weight:700;width:100%}
+  .app-acts{display:flex;gap:8px;margin-top:14px;align-items:center}
+  .app-acts .btn{flex:1;height:48px;padding:0 12px;font-size:15px}
+  .done{margin:28px 16px 0}
+  .done h2{font-size:17px;font-weight:800;margin-bottom:10px}
+  .done li{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--rule-soft)}
+  .done li:first-child{border-top:0}
+  .done .t{flex:1;min-width:0}
+  .done .t b{display:block;font-size:15px;font-weight:700}
+  .done .t span{font-size:13px;color:var(--muted)}
+  .done .rej b{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
+  .done .st{font-size:13px;font-weight:700;white-space:nowrap}
+  </style></head>
+<body>
+  <header class="band"><div class="band-row"><div class="grow"><h1>Заявки</h1><div class="sub">проектируемые линии</div></div></div></header>
+  <div class="tabs" role="tablist"><button class="tab on" role="tab" aria-selected="true">Новые <span class="c">3</span></button><button class="tab" role="tab">Одобрены <span class="c">12</span></button><button class="tab" role="tab">Отклонены <span class="c">4</span></button></div>
+  <p class="legend"><svg width="54" height="14" viewBox="0 0 54 14" aria-hidden="true"><line x1="2" y1="7" x2="52" y2="7" stroke="var(--ink)" stroke-width="7"/><line x1="2" y1="7" x2="52" y2="7" stroke="#fff" stroke-width="2.5"/><circle cx="7" cy="7" r="4.5" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/><circle cx="47" cy="7" r="4.5" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/></svg><span>Полая линия ещё не&nbsp;открыта. Одобрите, и&nbsp;появится договор.</span></p>
+  <div class="apps">
+    <article class="surface app">
+      <div class="app-top"><h3>Телевизор LG 55″ OLED</h3><span class="app-price"><span class="num ">84 990<span class="rub"> ₽</span></span></span></div>
+      <p class="app-terms">12 платежей по&nbsp;<b class="num">7&nbsp;083&nbsp;₽</b>, без взноса</p>
+      <svg class="proj" viewBox="0 0 326 54" width="326" height="54" aria-hidden="true"><line x1="8" y1="16" x2="318" y2="16" stroke="#22A6E0" stroke-width="9"/><line x1="8" y1="16" x2="318" y2="16" stroke="#fff" stroke-width="3.5"/><circle cx="8" cy="16" r="6.5" fill="#fff" stroke="#22A6E0" stroke-width="3.5"/><circle cx="36.18181818181819" cy="16" r="6.5" fill="#fff" stroke="#22A6E0" stroke-width="3.5"/><circle cx="64.36363636363637" cy="16" r="6.5" fill="#fff" stroke="#22A6E0" stroke-width="3.5"/><circle cx="92.54545454545455" cy="16" r="6.5" fill="#fff" stroke="#22A6E0" stroke-width="3.5"/><circle cx="120.72727272727273" cy="16" r="6.5" fill="#fff" stroke="#22A6E0" stroke-width="3.5"/><circle cx="148.9090909090909" cy="16" r="6.5" fill="#fff" stroke="#22A6E0" stroke-width="3.5"/><circle cx="177.0909090909091" cy="16" r="6.5" fill="#fff" stroke="#22A6E0" stroke-width="3.5"/><circle cx="205.27272727272728" cy="16" r="6.5" fill="#fff" stroke="#22A6E0" stroke-width="3.5"/><circle cx="233.45454545454547" cy="16" r="6.5" fill="#fff" stroke="#22A6E0" stroke-width="3.5"/><circle cx="261.6363636363636" cy="16" r="6.5" fill="#fff" stroke="#22A6E0" stroke-width="3.5"/><circle cx="289.8181818181818" cy="16" r="6.5" fill="#fff" stroke="#22A6E0" stroke-width="3.5"/><circle cx="318" cy="16" r="6.5" fill="#fff" stroke="#22A6E0" stroke-width="3.5"/><text x="6" y="46" font-size="12.5" fill="var(--muted)" font-weight="500">15 дек</text><text x="320" y="46" text-anchor="end" font-size="12.5" fill="var(--muted)" font-weight="500">15 нояб 2027</text></svg>
+      
+      <div class="app-who"><div class="t"><b>Мадина Евлоева</b><span class="num">+7&nbsp;938&nbsp;000&#8209;01&#8209;02</span><span class="muted">с витрины, сегодня в&nbsp;09:33</span></div><button class="icon-btn sm" aria-label="Позвонить"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M6.6 3.5h2.6l1.6 4.3-2 1.3a11.5 11.5 0 0 0 6.1 6.1l1.3-2 4.3 1.6v2.6a2 2 0 0 1-2.1 2A16 16 0 0 1 4.6 5.6a2 2 0 0 1 2-2.1z"/></svg></button><button class="icon-btn sm" aria-label="WhatsApp"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.4-4.2a8.5 8.5 0 1 1 15.6-4.7z"/><path d="M9 9.5c0 2.8 2.7 5.5 5.5 5.5"/></svg></button></div>
+      <div class="app-acts"><a class="btn btn-primary" href="#"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Одобрить</a><button class="btn btn-outline">Отклонить</button></div>
+    </article>
+    <article class="surface app">
+      <div class="app-top"><h3>iPhone 16 Pro, 256 ГБ</h3><span class="app-price"><span class="num ">139 990<span class="rub"> ₽</span></span></span></div>
+      <p class="app-terms">взнос <b class="num">40&nbsp;000&nbsp;₽</b> + 10 по&nbsp;<b class="num">9&nbsp;999&nbsp;₽</b></p>
+      <svg class="proj" viewBox="0 0 326 54" width="326" height="54" aria-hidden="true"><line x1="8" y1="16" x2="318" y2="16" stroke="#FFD702" stroke-width="9"/><line x1="8" y1="16" x2="318" y2="16" stroke="#fff" stroke-width="3.5"/><circle cx="8" cy="16" r="6.5" fill="#fff" stroke="#FFD702" stroke-width="3.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#FFD702" stroke-width="3.5"/><circle cx="70" cy="16" r="6.5" fill="#fff" stroke="#FFD702" stroke-width="3.5"/><circle cx="101" cy="16" r="6.5" fill="#fff" stroke="#FFD702" stroke-width="3.5"/><circle cx="132" cy="16" r="6.5" fill="#fff" stroke="#FFD702" stroke-width="3.5"/><circle cx="163" cy="16" r="6.5" fill="#fff" stroke="#FFD702" stroke-width="3.5"/><circle cx="194" cy="16" r="6.5" fill="#fff" stroke="#FFD702" stroke-width="3.5"/><circle cx="225" cy="16" r="6.5" fill="#fff" stroke="#FFD702" stroke-width="3.5"/><circle cx="256" cy="16" r="6.5" fill="#fff" stroke="#FFD702" stroke-width="3.5"/><circle cx="287" cy="16" r="6.5" fill="#fff" stroke="#FFD702" stroke-width="3.5"/><circle cx="318" cy="16" r="6.5" fill="#fff" stroke="#FFD702" stroke-width="3.5"/><text x="6" y="46" font-size="12.5" fill="var(--muted)" font-weight="500">взнос</text><text x="320" y="46" text-anchor="end" font-size="12.5" fill="var(--muted)" font-weight="500">15 сент 2027</text></svg>
+      
+      <div class="app-who"><div class="t"><b>Хава Аушева</b><span class="num">+7&nbsp;928&nbsp;000&#8209;14&#8209;77</span><span class="muted">в магазине, вчера в&nbsp;18:10</span></div><button class="icon-btn sm" aria-label="Позвонить"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M6.6 3.5h2.6l1.6 4.3-2 1.3a11.5 11.5 0 0 0 6.1 6.1l1.3-2 4.3 1.6v2.6a2 2 0 0 1-2.1 2A16 16 0 0 1 4.6 5.6a2 2 0 0 1 2-2.1z"/></svg></button><button class="icon-btn sm" aria-label="WhatsApp"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.4-4.2a8.5 8.5 0 1 1 15.6-4.7z"/><path d="M9 9.5c0 2.8 2.7 5.5 5.5 5.5"/></svg></button></div>
+      <div class="app-acts"><a class="btn btn-primary" href="#"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Одобрить</a><button class="btn btn-outline">Отклонить</button></div>
+    </article>
+    <article class="surface app">
+      <div class="app-top"><h3>Кондиционер до 40&nbsp;000&nbsp;₽</h3></div>
+      <p class="app-terms">срок обсудим, без взноса</p>
+      <svg class="proj" viewBox="0 0 326 54" width="326" height="54" aria-hidden="true"><line x1="8" y1="16" x2="230" y2="16" stroke="#6FB7B7" stroke-width="9"/><line x1="8" y1="16" x2="230" y2="16" stroke="#fff" stroke-width="3.5"/><line x1="230" y1="16" x2="318" y2="16" stroke="#6FB7B7" stroke-width="5" stroke-dasharray="3 6" stroke-linecap="round" opacity=".6"/><circle cx="8" cy="16" r="6.5" fill="#fff" stroke="#6FB7B7" stroke-width="3.5"/><circle cx="82" cy="16" r="6.5" fill="#fff" stroke="#6FB7B7" stroke-width="3.5"/><circle cx="156" cy="16" r="6.5" fill="#fff" stroke="#6FB7B7" stroke-width="3.5"/><circle cx="230" cy="16" r="6.5" fill="#fff" stroke="#6FB7B7" stroke-width="3.5"/><text x="6" y="46" font-size="12.5" fill="var(--muted)" font-weight="500">первый платёж</text><text x="318" y="46" text-anchor="end" font-size="12.5" fill="var(--muted)" font-weight="500">срок не выбран</text></svg>
+      <p class="app-quote">«Нужен до лета, комната 20&nbsp;метров»</p>
+      <div class="app-who"><div class="t"><b>Ахмед Дзейтов</b><span class="num">+7&nbsp;938&nbsp;000&#8209;01&#8209;04</span><span class="muted">с витрины, 12 нояб в&nbsp;09:33</span></div><button class="icon-btn sm" aria-label="Позвонить"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M6.6 3.5h2.6l1.6 4.3-2 1.3a11.5 11.5 0 0 0 6.1 6.1l1.3-2 4.3 1.6v2.6a2 2 0 0 1-2.1 2A16 16 0 0 1 4.6 5.6a2 2 0 0 1 2-2.1z"/></svg></button><button class="icon-btn sm" aria-label="WhatsApp"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.4-4.2a8.5 8.5 0 1 1 15.6-4.7z"/><path d="M9 9.5c0 2.8 2.7 5.5 5.5 5.5"/></svg></button></div>
+      <div class="app-acts"><a class="btn btn-primary" href="#">Рассчитать</a><button class="btn btn-outline">Отклонить</button></div>
+    </article></div>
+  <section class="done"><h2>Решено за неделю</h2>
+    <ul class="surface">
+      <li><span class="bullet" style="--b:#943E90;--bt:#fff;width:30px;height:30px;font-size:13px">23</span><span class="t"><b>Диван «Честер», угловой</b><span>Лейла Мальсагова, договор 23</span></span><span class="st" style="color:#0A7F43">открыта</span></li>
+      <li class="rej"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-dasharray="4 3"/></svg><span class="t"><b>Стиральная машина Bosch</b><span>Руслан Галаев, нет поручителя</span></span><span class="st muted">отклонена</span></li>
+    </ul></section>
+  <nav class="metro" aria-label="Разделы"><div class="inner"><div class="track"></div><ul><li class=""><a href="1-today.html" ><span class="st"></span><span class="lbl">Сегодня</span></a></li><li class="on"><a href="2-applications.html" aria-current="page"><span class="st"></span><span class="lbl">Заявки<span class="cnt" aria-label="3 новых">3</span></span></a></li><li class=""><a href="3-clients.html" ><span class="st"></span><span class="lbl">Клиенты</span></a></li><li class=""><a href="5-more.html" ><span class="st"></span><span class="lbl">Ещё</span></a></li></ul></div></nav></body></html>

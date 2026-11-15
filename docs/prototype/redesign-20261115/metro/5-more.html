@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ещё · Кольцевая</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&family=Doto:wght@800..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F1E9; --surface:#FFFFFF; --ink:#121314; --ink-2:#3A3934; --muted:#5E5A51;
+  --rule:#DDD7CA; --rule-soft:#ECE7DC; --closed:#CC2A22; --closed-ink:#A61F18; --closed-bg:#FBEAE6;
+  --board:#17191C; --board-rule:#2B2E33; --amber:#FFB619; --board-dim:#B9B4A8;
+  --ring:#8D5B2D;
+  --font:'Golos Text',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r:14px; --r-btn:12px;
+  --shadow:0 1px 2px rgba(18,19,20,.06),0 8px 20px -10px rgba(18,19,20,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper)}
+body{width:390px;margin:0 auto;font-family:var(--font);color:var(--ink);background:var(--paper);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--amber);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em}
+.rub{font-weight:600}
+.muted{color:var(--muted)}
+.ic{flex:none;display:block}
+
+/* Unimark signage band */
+.band{position:relative;background:var(--ink);color:#fff;padding:26px 16px 18px}
+.band::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:#fff}
+.band-row{display:flex;align-items:center;gap:12px}
+.band h1{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.band .sub{color:#C4C0B6;font-size:14px;margin-top:5px}
+.band .grow{flex:1;min-width:0}
+
+.bullet{display:inline-grid;place-items:center;border-radius:50%;background:var(--b);color:var(--bt);font-weight:800;letter-spacing:-.02em;flex:none;font-variant-numeric:tabular-nums}
+
+.wrap{padding:0 16px}
+.sec{margin-top:28px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sec-head h2{font-size:19px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
+.sec-head .end{margin-left:auto}
+
+.surface{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:52px;padding:0 18px;border-radius:var(--r-btn);font-weight:700;font-size:16px;white-space:nowrap;transition:transform .15s cubic-bezier(.2,.8,.2,1),background .15s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:#2A2B2D}
+.btn-outline{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn-quiet{background:var(--rule-soft);color:var(--ink)}
+.btn-sm{height:44px;font-size:15px;padding:0 14px}
+.icon-btn{width:52px;height:52px;border-radius:var(--r-btn);display:grid;place-items:center;background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink);flex:none}
+.icon-btn.sm{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--rule)}
+.row{display:flex;align-items:center;gap:10px}
+
+/* bottom navigation as a metro line */
+nav.metro{position:sticky;bottom:0;margin-top:32px;background:var(--surface);box-shadow:0 -1px 0 var(--rule),0 -10px 24px -18px rgba(18,19,20,.35);padding:12px 6px 20px;z-index:5}
+.metro .inner{position:relative}
+.metro .track{position:absolute;left:12.5%;right:12.5%;top:8px;height:6px;background:var(--ink);border-radius:3px}
+.metro ul{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.metro a{display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--ink-2);font-size:13px;font-weight:600;min-height:52px}
+.metro .st{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--ink);margin-top:2px}
+.metro .on .st{width:28px;height:28px;border-width:6px;margin-top:-3px;box-shadow:0 0 0 3px #fff}
+.metro .on{color:var(--ink);font-weight:800}
+.metro .on .lbl{margin-top:-5px}
+.metro .lbl{display:flex;align-items:center;gap:5px}
+.metro .cnt{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--amber);color:var(--ink);font-size:12px;font-weight:800}
+
+  .qa{padding:20px 16px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .qa .btn{height:56px;padding:0 10px;font-size:15px;gap:7px}
+  .qa .wide{grid-column:1 / 3;font-size:17px;height:60px}
+  .maphead{display:flex;align-items:baseline;justify-content:space-between;margin:30px 16px 0}
+  .maphead h2{font-size:19px;font-weight:800;letter-spacing:-.015em}
+  .maphead span{font-size:13px;color:var(--muted)}
+  .map{display:block;margin:0 auto}
+  .exit{display:flex;align-items:center;gap:12px;margin:8px 16px 0;padding:14px 16px;font-weight:700;font-size:16px}
+  .exit .sign{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--ink);color:#fff}
+  .exit > span:not(.sign){flex:1}
+  .exit small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+  .who{display:flex;gap:12px;align-items:center}
+  </style></head>
+<body>
+  <header class="band"><div class="band-row"><div class="grow"><h1>Ещё</h1><div class="sub">схема магазина</div></div>
+    <div class="who"><span class="bullet" style="--b:var(--ring);--bt:#fff;width:40px;height:40px;font-size:15px">ИМ</span></div></div></header>
+  <div class="qa">
+    <a class="btn btn-primary wide" href="#"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/><path d="M12 11v6M9 14h6"/></svg>Новая рассрочка</a>
+    <a class="btn btn-outline" href="#"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M4 7.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2h10"/><path d="M15.5 14h1.5"/></svg>Принять платёж</a>
+    <a class="btn btn-outline" href="#"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="9.5" cy="8" r="3.8"/><path d="M3 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/></svg>Новый клиент</a>
+  </div>
+  <div class="maphead"><h2>Все разделы</h2><span>нажмите на станцию</span></div>
+  <svg class="map" viewBox="0 0 358 486" width="358" height="486" role="img" aria-label="Схема разделов магазина"><path d="M121 104 H 24" stroke="#0252A2" stroke-width="9" fill="none"/><rect x="20" y="93" width="8" height="22" rx="2" fill="#0252A2"/><circle cx="64" cy="104" r="8" fill="#fff" stroke="#0252A2" stroke-width="4"/><text x="18" y="82" text-anchor="start" font-size="16" font-weight="700" fill="var(--ink)">Сотрудники</text><path d="M237 104 H 334" stroke="#943E90" stroke-width="9" fill="none"/><rect x="330" y="93" width="8" height="22" rx="2" fill="#943E90"/><circle cx="294" cy="104" r="8" fill="#fff" stroke="#943E90" stroke-width="4"/><text x="340" y="82" text-anchor="end" font-size="16" font-weight="700" fill="var(--ink)">Настройки</text><path d="M137.98780669118025 145.01219330881975 L 34 249 V 433" stroke="#F07E24" stroke-width="9" fill="none" stroke-linejoin="round"/><circle cx="34" cy="293" r="8" fill="#fff" stroke="#F07E24" stroke-width="4"/><circle cx="34" cy="363" r="8" fill="#fff" stroke="#F07E24" stroke-width="4"/><rect x="23" y="429" width="22" height="8" rx="2" fill="#F07E24"/><text x="54" y="299" text-anchor="start" font-size="16" font-weight="700" fill="var(--ink)">Касса</text><text x="54" y="317" text-anchor="start" font-size="13" font-weight="500" fill="var(--muted)">6 оплат сегодня</text><text x="54" y="369" text-anchor="start" font-size="16" font-weight="700" fill="var(--ink)">Калькулятор</text><text x="54" y="387" text-anchor="start" font-size="13" font-weight="500" fill="var(--muted)">расчёт рассрочки</text><text x="54" y="439" text-anchor="start" font-size="16" font-weight="700" fill="var(--ink)">Отчёты</text><text x="54" y="457" text-anchor="start" font-size="13" font-weight="500" fill="var(--muted)">за месяц и год</text><path d="M220.01219330881975 145.01219330881975 L 324 249 V 433" stroke="#0A7F43" stroke-width="9" fill="none" stroke-linejoin="round"/><circle cx="324" cy="293" r="8" fill="#fff" stroke="#0A7F43" stroke-width="4"/><circle cx="324" cy="363" r="8" fill="#fff" stroke="#0A7F43" stroke-width="4"/><rect x="313" y="429" width="22" height="8" rx="2" fill="#0A7F43"/><text x="304" y="299" text-anchor="end" font-size="16" font-weight="700" fill="var(--ink)">Товары</text><text x="304" y="317" text-anchor="end" font-size="13" font-weight="500" fill="var(--muted)">148 позиций</text><text x="304" y="369" text-anchor="end" font-size="16" font-weight="700" fill="var(--ink)">Варианты</text><text x="304" y="387" text-anchor="end" font-size="13" font-weight="500" fill="var(--muted)">рассрочки</text><text x="304" y="439" text-anchor="end" font-size="16" font-weight="700" fill="var(--ink)">WhatsApp</text><text x="304" y="457" text-anchor="end" font-size="13" font-weight="500" fill="var(--muted)">и город</text><rect x="50" y="233" width="63.599999999999994" height="24" rx="12" fill="#F07E24"/><text x="81.8" y="249.5" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">Деньги</text><rect x="236.8" y="233" width="71.19999999999999" height="24" rx="12" fill="#0A7F43"/><text x="272.4" y="249.5" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">Магазин</text><rect x="30" y="118" width="48.4" height="24" rx="12" fill="#0252A2"/><text x="54.2" y="134.5" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">Люди</text><rect x="256.8" y="118" width="71.19999999999999" height="24" rx="12" fill="#943E90"/><text x="292.4" y="134.5" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">Система</text><circle cx="179" cy="104" r="58" fill="var(--paper)" stroke="var(--ring)" stroke-width="12"/><circle cx="121" cy="104" r="9" fill="#fff" stroke="var(--ink)" stroke-width="4"/><circle cx="237" cy="104" r="9" fill="#fff" stroke="var(--ink)" stroke-width="4"/><circle cx="137.98780669118025" cy="145.01219330881975" r="9" fill="#fff" stroke="var(--ink)" stroke-width="4"/><circle cx="220.01219330881975" cy="145.01219330881975" r="9" fill="#fff" stroke="var(--ink)" stroke-width="4"/><text x="179" y="98" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">Электроника</text><text x="179" y="116" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">Назрань</text><text x="179" y="28" text-anchor="middle" font-size="13" font-weight="600" fill="var(--muted)">Вы владелец</text></svg>
+  <a class="surface exit" href="#"><span class="sign"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9.5 16.5L5 12l4.5-4.5"/><path d="M5 12h10"/></svg></span><span>Выход в город<small>выйти из кабинета</small></span><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M9.5 6l6 6-6 6"/></svg></a>
+  <nav class="metro" aria-label="Разделы"><div class="inner"><div class="track"></div><ul><li class=""><a href="1-today.html" ><span class="st"></span><span class="lbl">Сегодня</span></a></li><li class=""><a href="2-applications.html" ><span class="st"></span><span class="lbl">Заявки<span class="cnt" aria-label="3 новых">3</span></span></a></li><li class=""><a href="3-clients.html" ><span class="st"></span><span class="lbl">Клиенты</span></a></li><li class="on"><a href="5-more.html" aria-current="page"><span class="st"></span><span class="lbl">Ещё</span></a></li></ul></div></nav></body></html>

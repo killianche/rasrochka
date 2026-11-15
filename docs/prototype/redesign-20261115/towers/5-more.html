@@ -1,0 +1,195 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ещё — Кладка</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700;800&display=swap" rel="stylesheet"><style>:root{
+  /* primitives — limestone, basalt, sunlit ochre, Jeyrakh slate, felt madder, juniper */
+  --limestone-50:#F8F4EC; --limestone-100:#EFE8DC; --limestone-200:#E5DBCB; --limestone-300:#D6C8B1;
+  --basalt-900:#2A241F; --basalt-700:#4E453D; --basalt-500:#6B5F53;
+  --ochre-400:#E3A24A; --ochre-500:#D38B2C; --ochre-700:#8A5310;
+  --slate-500:#4F5E6E; --slate-200:#CBD3DB; --slate-100:#E1E6EA;
+  --madder-600:#A3392A; --madder-100:#F3DDD5;
+  --juniper-600:#3B6A4C; --juniper-100:#DCE7DC;
+  /* semantic */
+  --bg:var(--limestone-100); --surface:var(--limestone-50); --sunken:var(--limestone-200);
+  --fg:var(--basalt-900); --fg-2:var(--basalt-700); --fg-3:var(--basalt-500);
+  --line:#DCD1BF;
+  --money-in:var(--ochre-500); --money-in-text:var(--ochre-700);
+  --waiting:var(--slate-500); --waiting-soft:var(--slate-100);
+  --overdue:var(--madder-600); --overdue-soft:var(--madder-100);
+  --done:var(--juniper-600); --done-soft:var(--juniper-100);
+  --cta:var(--ochre-500); --cta-fg:var(--basalt-900);
+  --r-card:14px; --r-ctl:10px;
+  --shadow:0 1px 2px rgba(60,44,28,.06),0 6px 18px -8px rgba(60,44,28,.18);
+  --display:'Sofia Sans Extra Condensed',system-ui,sans-serif;
+  --text:'Geologica',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{width:390px;margin:0 auto;background:var(--bg);color:var(--fg);font:400 15px/1.42 var(--text);
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;text-rendering:optimizeLegibility}
+::selection{background:var(--ochre-400);color:var(--basalt-900)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--ochre-500);outline-offset:2px;border-radius:6px}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* money: one formatter everywhere */
+.m{white-space:nowrap;font-weight:600;letter-spacing:-.01em}
+.m .r{font-weight:500;opacity:.7}
+.disp{font-family:var(--display);font-weight:800;letter-spacing:-.005em;line-height:.92;font-variant-numeric:tabular-nums lining-nums}
+.disp .m{font-weight:800}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;padding:18px 20px 6px}
+.top .shop{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.top .mark{width:36px;height:36px;border-radius:10px;background:var(--basalt-900);display:grid;place-items:center;color:var(--ochre-400)}
+.top .mark .i{width:22px;height:22px}
+.top b{display:block;font-weight:600;font-size:15px;line-height:1.2}
+.top small{display:block;color:var(--fg-3);font-size:13px}
+.icobtn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--surface);box-shadow:var(--shadow);color:var(--fg)}
+
+h1.title{font-family:var(--display);font-weight:800;font-size:44px;line-height:.95;letter-spacing:-.01em;padding:14px 20px 0}
+.lede{color:var(--fg-2);font-size:15px;padding:6px 20px 0}
+
+/* section heading: heading speaks, figure on the right */
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:30px 20px 12px}
+.sh h2{font-family:var(--display);font-weight:800;font-size:28px;line-height:1;letter-spacing:-.005em}
+.sh .aside{color:var(--fg-2);font-size:14px;white-space:nowrap}
+.sh .aside .m{color:var(--fg)}
+
+/* buttons */
+.btn{height:48px;border-radius:var(--r-ctl);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;font-weight:600;font-size:15px;white-space:nowrap}
+.btn .i{width:20px;height:20px}
+.btn.cta{background:var(--cta);color:var(--cta-fg);box-shadow:inset 0 -2px 0 rgba(120,70,10,.25)}
+.btn.dark{background:var(--basalt-900);color:var(--limestone-50)}
+.btn.ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.soft{background:var(--sunken);color:var(--fg)}
+.btn.sq{width:48px;padding:0}
+
+/* chips (stone-cut, not pills) */
+.stone{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;font-size:13px;font-weight:600;white-space:nowrap;
+  clip-path:polygon(4% 0,100% 6%,97% 100%,0 92%)}
+.stone.over{background:var(--overdue);color:#FFF6F1}
+.stone.wait{background:var(--waiting-soft);color:var(--waiting)}
+.stone.done{background:var(--done-soft);color:var(--done)}
+.stone.lit{background:#F6E2C0;color:var(--ochre-700)}
+
+/* segmented filter */
+.seg{display:flex;gap:8px;padding:16px 20px 0;overflow:hidden}
+.seg a{height:38px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:10px;font-weight:600;font-size:14px;color:var(--fg-2);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
+.seg a.on{background:var(--basalt-900);color:var(--limestone-50);box-shadow:none}
+.seg a b{font-weight:600;opacity:.65}
+
+/* horns ornament */
+.horns{display:flex;justify-content:center;gap:0;color:var(--limestone-300);overflow:hidden;height:14px}
+.course{display:block}
+
+/* tab bar — a stone plinth with a keystone */
+.tabbar{position:sticky;bottom:0;margin-top:28px;background:var(--surface);z-index:5}
+.tabbar .course{width:390px;height:5px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 86px 1fr 1fr;align-items:end;padding:6px 6px 22px}
+.tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 2px;color:var(--fg-3);font-size:12px;font-weight:500}
+.tab .i{width:26px;height:26px}
+.tab.on{color:var(--fg)}
+.tab.on::after{content:"";position:absolute;top:-6px;left:50%;width:30px;height:4px;margin-left:-15px;background:var(--ochre-500);clip-path:polygon(0 0,100% 0,92% 100%,8% 100%)}
+.tab.on span{font-weight:600}
+.tab .badge{position:absolute;top:2px;left:50%;margin-left:6px;min-width:19px;height:19px;padding:0 5px;border-radius:6px;background:var(--overdue);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px var(--surface)}
+.keystone{justify-self:center;width:74px;height:66px;margin-top:-26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:var(--ochre-500);color:var(--basalt-900);font-size:12px;font-weight:700;
+  clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);box-shadow:none;position:relative}
+.keystone .i{width:26px;height:26px;stroke-width:2.1}
+.keystone::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,0) 45%,rgba(90,50,5,.14));pointer-events:none}
+
+/* list rows */
+.list{background:var(--surface);margin:0 12px;border-radius:var(--r-card);box-shadow:var(--shadow);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
+.row .who{flex:1;min-width:0}
+.row .who b{display:block;font-weight:600;font-size:15.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .who small{display:block;font-size:13.5px;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.row .amt{text-align:right}
+.row .amt .m{font-size:16px}
+.row .amt small{display:block;font-size:12.5px;color:var(--fg-3);margin-top:2px}
+.callbtn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--sunken);color:var(--fg);flex:none}
+.callbtn .i{width:20px;height:20px}
+
+  .who-top{display:flex;align-items:center;gap:12px;padding:18px 20px 0}
+  .who-top div{flex:1;min-width:0}
+  .who-top .mk{width:44px;height:44px;border-radius:12px;background:var(--basalt-900);display:grid;place-items:center;color:var(--ochre-400);flex:none}
+  .who-top b{display:block;font-size:17px;font-weight:600}
+  .who-top small{color:var(--fg-2);font-size:13.5px}
+  .roof{display:block;margin-top:14px}
+  .roof svg{display:block}
+  .tower{margin:0 0;padding:0 12px;}
+  .wall{background:var(--limestone-300);clip-path:polygon(23px 0,calc(100% - 23px) 0,100% 100%,0 100%);padding:0 6px}
+  .wall-in{background:var(--surface);clip-path:polygon(20px 0,calc(100% - 20px) 0,100% 100%,0 100%)}
+  .cornice{height:12px;background:#7C6A55;margin:0 14px}
+  .floor{padding:18px 32px 20px}
+  .floor h2{font-family:var(--display);font-weight:800;font-size:24px;line-height:1;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+  .floor h2 .slit{width:5px;height:16px;border-radius:1px;background:var(--basalt-900);opacity:.85}
+  .floor.lit{background:linear-gradient(180deg,#F6E2C0,#F8F4EC 85%)}
+  .quick{display:grid;gap:8px}
+  .quick .big{height:56px;font-size:16.5px}
+  .quick .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .quick .two .btn{padding:0 10px;font-size:14.5px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+  .cell{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 0}
+  .cell .ic{position:relative;width:42px;height:42px;flex:none;display:grid;place-items:center;background:var(--bg);color:var(--fg);clip-path:polygon(4% 2%,100% 0,96% 100%,0 96%)}
+  .cell .bd{position:absolute;top:2px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:5px;background:var(--overdue);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+  .cell b{display:block;font-size:15px;font-weight:600;line-height:1.2}
+  .cell small{display:block;font-size:12.5px;color:var(--fg-2);margin-top:2px;line-height:1.25}
+  .course{width:100%;height:9px}
+  .door{display:flex;align-items:flex-end;justify-content:center;padding:6px 0 0}
+  .door a{width:150px;height:74px;background:var(--basalt-900);color:var(--limestone-50);border-radius:75px 75px 0 0/40px 40px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:600;font-size:14px;padding-top:8px}
+  .door .i{width:20px;height:20px;color:var(--ochre-400)}
+  .base{height:12px;background:var(--limestone-300)}
+  .ver{text-align:center;font-size:12.5px;color:var(--fg-3);padding:12px 0 0}
+  </style></head><body><svg width="0" height="0" style="position:absolute"><symbol id="horn" viewBox="0 0 32 14"><path d="M16 13V9.5C16 5 12 2.2 8.2 2.6 4.8 3 3 5.6 3.6 8.2c.5 2 2.4 3 4.2 2.5 1.5-.4 2.2-1.9 1.6-3.1-.4-.9-1.5-1.2-2.2-.7M16 9.5C16 5 20 2.2 23.8 2.6 27.2 3 29 5.6 28.4 8.2c-.5 2-2.4 3-4.2 2.5-1.5-.4-2.2-1.9-1.6-3.1.4-.9 1.5-1.2 2.2-.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol></svg>
+  <div class="who-top"><span class="mk"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M2.5 20.5h19M4.5 20.5V10l3-3 3 3v10.5M13.5 20.5V7l3.5-3.5L20.5 7v13.5"/><path d="M7.5 13v2M17 10.5v2"/></svg></span><div><b>Электроника Назрань</b><small>Магомед Мальсагов · владелец</small></div><a class="icobtn" href="#" aria-label="Сменить магазин"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></div>
+  <div class="roof"><svg viewBox="0 0 390 92" width="390" height="92" aria-hidden="true"><path d="M23 92L57.400000000000006 77.2H332.6L367 92Z" fill="#4A3D30"/><path d="M57.400000000000006 76.4L91.8 61.599999999999994H298.2L332.6 76.4Z" fill="#5E4E3D"/><path d="M91.8 60.8L126.2 46H263.8L298.2 60.8Z" fill="#4A3D30"/><path d="M126.2 45.2L160.60000000000002 30.399999999999995H229.39999999999998L263.8 45.2Z" fill="#5E4E3D"/><path d="M160.60000000000002 29.599999999999994L195 14.8H195L229.39999999999998 29.599999999999994Z" fill="#4A3D30"/><path d="M190 18L195 2L200 18Z" fill="#2A241F"/></svg></div>
+  <div class="wall"><div class="wall-in">
+    <div class="cornice"></div>
+    <section class="floor lit"><h2><span class="slit"></span>Сделать сейчас</h2>
+      <div class="quick">
+        <a class="btn cta big" href="#"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M14 3.5H6.5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8z"/><path d="M14 3.5V8h4.5M12 11v6M9 14h6"/></svg>Новая рассрочка</a>
+        <div class="two"><a class="btn dark" href="#"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M9 20V4.5h5a3.75 3.75 0 0 1 0 7.5H6.5M6.5 16H14"/></svg>Принять платёж</a><a class="btn ghost" href="#"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><circle cx="10" cy="8.5" r="3.4"/><path d="M4 19.5a6 6 0 0 1 12 0M19 8v6M16 11h6"/></svg>Новый клиент</a></div>
+      </div>
+    </section>
+    <svg class="course" viewBox="0 0 390 9" width="390" height="9" preserveAspectRatio="none" aria-hidden="true"><rect x="0.0" y="0" width="31.5" height="9" rx="1.2" fill="#D9CCB4"/><rect x="33.5" y="0" width="43.2" height="9" rx="1.2" fill="#C8B898"/><rect x="78.7" y="0" width="26.1" height="9" rx="1.2" fill="#D9CCB4"/><rect x="106.8" y="0" width="47.8" height="9" rx="1.2" fill="#D4C6AC"/><rect x="156.7" y="0" width="42.2" height="9" rx="1.2" fill="#D4C6AC"/><rect x="200.9" y="0" width="21.2" height="9" rx="1.2" fill="#C8B898"/><rect x="224.1" y="0" width="33.1" height="9" rx="1.2" fill="#D4C6AC"/><rect x="259.2" y="0" width="50.0" height="9" rx="1.2" fill="#D4C6AC"/><rect x="311.1" y="0" width="41.3" height="9" rx="1.2" fill="#C8B898"/><rect x="354.4" y="0" width="33.6" height="9" rx="1.2" fill="#D9CCB4"/></svg>
+    <section class="floor"><h2><span class="slit"></span>Деньги</h2>
+      <div class="grid">
+        <a class="cell" href="#"><span class="ic"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.4"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg></span><span><b>Касса</b><small>16 платежей</small></span></a>
+        <a class="cell" href="#"><span class="ic"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01" stroke-width="2.2"/></svg></span><span><b>Калькулятор</b><small>посчитать</small></span></a>
+        <a class="cell" href="#"><span class="ic"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M4 20h16M7 16.5v-4M12 16.5V6.5M17 16.5v-7"/></svg></span><span><b>Отчёты</b><small>за день и месяц</small></span></a>
+        <a class="cell" href="#"><span class="ic"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1 1 0 0 1 0 1.4l-7.2 7.2a1 1 0 0 1-1.4 0z"/><circle cx="8" cy="8" r="1.4"/></svg></span><span><b>Варианты</b><small>сроки, цены</small></span></a>
+      </div>
+    </section>
+    <svg class="course" viewBox="0 0 390 9" width="390" height="9" preserveAspectRatio="none" aria-hidden="true"><rect x="0.0" y="0" width="42.0" height="9" rx="1.2" fill="#D4C6AC"/><rect x="44.0" y="0" width="44.8" height="9" rx="1.2" fill="#D9CCB4"/><rect x="90.8" y="0" width="37.9" height="9" rx="1.2" fill="#C8B898"/><rect x="130.7" y="0" width="30.6" height="9" rx="1.2" fill="#D4C6AC"/><rect x="163.3" y="0" width="51.6" height="9" rx="1.2" fill="#C8B898"/><rect x="216.9" y="0" width="32.9" height="9" rx="1.2" fill="#C8B898"/><rect x="251.8" y="0" width="29.1" height="9" rx="1.2" fill="#C8B898"/><rect x="282.9" y="0" width="54.2" height="9" rx="1.2" fill="#D4C6AC"/><rect x="339.1" y="0" width="42.8" height="9" rx="1.2" fill="#D9CCB4"/><rect x="383.9" y="0" width="4.1" height="9" rx="1.2" fill="#CFC0A4"/></svg>
+    <section class="floor"><h2><span class="slit"></span>Работа</h2>
+      <div class="grid">
+        <a class="cell" href="#"><span class="ic"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M2.5 19.5h19M3.5 19.5l5.5-8 3.5 4.5 3-3.5 5 7"/><circle cx="17" cy="6.5" r="2.2"/></svg></span><span><b>Сегодня</b><small>ждём 20 200 ₽</small></span></a>
+        <a class="cell" href="#"><span class="ic"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><rect x="3.5" y="15.5" width="17" height="4.5" rx="1"/><path d="M12 15.5V20"/><rect x="6.5" y="9" width="11" height="4.5" rx="1" stroke-dasharray="2.2 2"/><path d="M12 3.5v3M10.5 5h3" /></svg><b class="bd">4</b></span><span><b>Заявки</b><small>4 новые</small></span></a>
+        <a class="cell" href="#"><span class="ic"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M2.5 20.5h19M4.5 20.5V10l3-3 3 3v10.5M13.5 20.5V7l3.5-3.5L20.5 7v13.5"/><path d="M7.5 13v2M17 10.5v2"/></svg></span><span><b>Клиенты</b><small>38 договоров</small></span></a>
+        <a class="cell" href="#"><span class="ic"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M3.5 7.6L12 3.5l8.5 4.1v8.8L12 20.5l-8.5-4.1z"/><path d="M3.5 7.6L12 11.7l8.5-4.1M12 11.7v8.8"/></svg></span><span><b>Товары</b><small>214 позиций</small></span></a>
+      </div>
+    </section>
+    <svg class="course" viewBox="0 0 390 9" width="390" height="9" preserveAspectRatio="none" aria-hidden="true"><rect x="0.0" y="0" width="30.3" height="9" rx="1.2" fill="#D4C6AC"/><rect x="32.3" y="0" width="32.9" height="9" rx="1.2" fill="#CFC0A4"/><rect x="67.2" y="0" width="32.5" height="9" rx="1.2" fill="#D4C6AC"/><rect x="101.7" y="0" width="42.3" height="9" rx="1.2" fill="#D4C6AC"/><rect x="146.1" y="0" width="59.3" height="9" rx="1.2" fill="#CFC0A4"/><rect x="207.3" y="0" width="24.1" height="9" rx="1.2" fill="#C8B898"/><rect x="233.5" y="0" width="45.6" height="9" rx="1.2" fill="#CFC0A4"/><rect x="281.1" y="0" width="28.1" height="9" rx="1.2" fill="#C8B898"/><rect x="311.2" y="0" width="48.0" height="9" rx="1.2" fill="#D4C6AC"/><rect x="361.1" y="0" width="26.9" height="9" rx="1.2" fill="#C8B898"/></svg>
+    <section class="floor"><h2><span class="slit"></span>Магазин</h2>
+      <div class="grid">
+        <a class="cell" href="#"><span class="ic"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0M16 5.3a3.2 3.2 0 0 1 0 6.3M20.5 19.5a5.4 5.4 0 0 0-3.4-5"/></svg></span><span><b>Сотрудники</b><small>3 человека</small></span></a>
+        <a class="cell" href="#"><span class="ic"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M4.5 19.5l1.2-3.6a7.8 7.8 0 1 1 3 2.6z"/><path d="M9.2 9.3c.3 2.4 2.1 4.3 4.6 4.8"/></svg></span><span><b>WhatsApp</b><small>адрес, связь</small></span></a>
+        <a class="cell" href="#"><span class="ic"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></span><span><b>Напоминания</b><small>за 2 дня</small></span></a>
+        <a class="cell" href="#"><span class="ic"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></svg></span><span><b>Настройки</b><small>вход, магазин</small></span></a>
+      </div>
+    </section>
+    <div class="door"><a href="#"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h9"/></svg>Выйти</a></div>
+  </div></div>
+  <div class="base"></div>
+  <p class="ver">Кабинет магазина · версия 4.2</p>
+  <nav class="tabbar" aria-label="Разделы">
+    <svg class="course" viewBox="0 0 390 5" width="390" height="5" preserveAspectRatio="none" aria-hidden="true"><rect x="0.0" y="0" width="46.6" height="5" rx="1.2" fill="#D9CCB4"/><rect x="48.6" y="0" width="59.0" height="5" rx="1.2" fill="#CFC0A4"/><rect x="109.6" y="0" width="31.6" height="5" rx="1.2" fill="#C8B898"/><rect x="143.2" y="0" width="38.8" height="5" rx="1.2" fill="#D9CCB4"/><rect x="183.9" y="0" width="36.2" height="5" rx="1.2" fill="#CFC0A4"/><rect x="222.2" y="0" width="59.9" height="5" rx="1.2" fill="#D9CCB4"/><rect x="284.0" y="0" width="39.5" height="5" rx="1.2" fill="#D9CCB4"/><rect x="325.6" y="0" width="41.9" height="5" rx="1.2" fill="#C8B898"/><rect x="369.5" y="0" width="18.5" height="5" rx="1.2" fill="#CFC0A4"/></svg>
+    <div class="tabs">
+      <a class="tab" href="#" ><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M2.5 19.5h19M3.5 19.5l5.5-8 3.5 4.5 3-3.5 5 7"/><circle cx="17" cy="6.5" r="2.2"/></svg><span>Сегодня</span></a>
+      <a class="tab" href="#" ><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><rect x="3.5" y="15.5" width="17" height="4.5" rx="1"/><path d="M12 15.5V20"/><rect x="6.5" y="9" width="11" height="4.5" rx="1" stroke-dasharray="2.2 2"/><path d="M12 3.5v3M10.5 5h3" /></svg><b class="badge">4</b><span>Заявки</span></a>
+      <a class="keystone" href="#" aria-label="Принять платёж"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M9 20V4.5h5a3.75 3.75 0 0 1 0 7.5H6.5M6.5 16H14"/></svg><span>Принять</span></a>
+      <a class="tab" href="#" ><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M2.5 20.5h19M4.5 20.5V10l3-3 3 3v10.5M13.5 20.5V7l3.5-3.5L20.5 7v13.5"/><path d="M7.5 13v2M17 10.5v2"/></svg><span>Клиенты</span></a>
+      <a class="tab on" href="#" aria-current="page"><svg class="i" viewBox="0 0 24 24"  aria-hidden="true"><path d="M7 20.5V8.5l5-5 5 5v12z"/><path d="M7 12.5h10M7 16.5h10"/></svg><span>Ещё</span></a>
+    </div>
+  </nav></body></html>
