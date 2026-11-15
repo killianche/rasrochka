@@ -9,9 +9,10 @@ import {
   type InstallmentRow,
   type Quote,
   quoteTariff,
-  schedule,
+  scheduleFor,
   tariffFromKop,
 } from "@rasrochka/core";
+import { businessToday } from "@rasrochka/rules";
 
 export interface ContractPricing {
   price: bigint;
@@ -24,15 +25,27 @@ export function itemsTotal(items: ContractDraftBody["items"]): bigint {
   return items.reduce((sum, item) => sum + BigInt(item.unitPriceKop) * BigInt(item.qty), 0n);
 }
 
-/** Котировка и график по условиям; CoreError — условия не подходят (срок, взнос, цена). */
-export function priceContract(tariff: TariffDto, body: ContractDraftBody): ContractPricing {
+/**
+ * Котировка и график по условиям; CoreError — условия не подходят (срок, взнос,
+ * цена, свой график). Цена — по сроку условий и от вида графика не зависит (D-139).
+ */
+export function priceContract(
+  tariff: TariffDto,
+  body: ContractDraftBody,
+  today: string = businessToday(),
+): ContractPricing {
   const price = itemsTotal(body.items);
   const quote = quoteTariff(tariffFromKop(tariff), {
     price,
     termMonths: body.termMonths,
     down: BigInt(body.downKop),
   });
-  return { price, quote, rows: schedule(quote, body.firstDueDate) };
+  const rows = scheduleFor(body.scheduleKind ?? "monthly", quote, {
+    firstDue: body.firstDueDate,
+    rows: body.customSchedule?.map((r) => ({ due: r.dueDate, amount: BigInt(r.amountKop) })),
+    today,
+  });
+  return { price, quote, rows };
 }
 
 /** Доля наценки от цены, bp — для строки «= X % от цены товара» (ДУМ ЧР 2026). */
@@ -44,7 +57,8 @@ export { CoreError };
 
 /** Для базы: условия, товары и график черновика (функции 0015). */
 export function draftPayload(tariff: TariffDto, body: ContractDraftBody, p: ContractPricing) {
-  const day = Number(body.firstDueDate.slice(8, 10));
+  const firstDueDate = p.rows[0]?.due ?? body.firstDueDate;
+  const day = Number(firstDueDate.slice(8, 10));
   return {
     terms: {
       tariffId: tariff.id,
@@ -54,7 +68,8 @@ export function draftPayload(tariff: TariffDto, body: ContractDraftBody, p: Cont
       markupAmount: p.quote.markup.toString(),
       termMonths: body.termMonths,
       paymentDay: day,
-      firstDueDate: body.firstDueDate,
+      firstDueDate,
+      scheduleKind: body.scheduleKind ?? "monthly",
       clauses: Object.fromEntries(body.clauses.map((key) => [key, true])),
     },
     items: body.items.map((item) => ({

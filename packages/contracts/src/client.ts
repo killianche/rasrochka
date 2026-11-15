@@ -2,7 +2,7 @@
 // (…Kop), посчитаны базой (выводимые поля договора), приложение их не
 // пересчитывает. Оплат в приложении нет (D-097): только данные — договоры,
 // график, принятые магазином платежи, PDF.
-import { CLIENT, REVERSE_REASONS } from "@rasrochka/rules";
+import { CLIENT, REVERSE_REASONS, SCHEDULE_KINDS } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { z } from "zod";
 import { scheduleVisualFields } from "./contracts";
@@ -130,6 +130,8 @@ export const clientContractCardSchema = clientContractRowSchema.extend({
     markupKop: kop,
     totalPriceKop: kop,
     termMonths: z.int(),
+    /** Вид графика (D-139). */
+    scheduleKind: z.enum(SCHEDULE_KINDS),
   }),
   store: z.object({
     id: z.uuid(),

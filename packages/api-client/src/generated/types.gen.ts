@@ -3170,6 +3170,7 @@ export type GetMyContractResponses = {
             markupKop: number;
             totalPriceKop: number;
             termMonths: number;
+            scheduleKind: 'monthly' | 'biweekly' | 'custom';
         };
         items: Array<{
             name: string;
@@ -9857,9 +9858,20 @@ export type CreateContractDraftData = {
         termMonths: number;
         downKop: number;
         /**
-         * День первого платежа, число месяца 1–28
+         * Первый платёж: помесячно — число 1–28; у своего графика — дата первой строки
          */
         firstDueDate: string;
+        /**
+         * Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)
+         */
+        scheduleKind?: 'monthly' | 'biweekly' | 'custom';
+        /**
+         * Строки своего графика — только при scheduleKind = custom
+         */
+        customSchedule?: Array<{
+            dueDate: string;
+            amountKop: number;
+        }> | null;
         clauses?: Array<'acceleration' | 'collection_costs'>;
         /**
          * Причина, если у клиента просрочка в этом магазине (только владелец, HAL-61)
@@ -10028,6 +10040,10 @@ export type CreateContractDraftResponses = {
         termMonths: number;
         paymentDay: number;
         firstDueDate: string;
+        /**
+         * Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)
+         */
+        scheduleKind: 'monthly' | 'biweekly' | 'custom';
         markupShareBp: number | null;
         overdueKop: number;
         clauses: Array<'acceleration' | 'collection_costs'>;
@@ -10283,6 +10299,10 @@ export type GetContractResponses = {
         termMonths: number;
         paymentDay: number;
         firstDueDate: string;
+        /**
+         * Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)
+         */
+        scheduleKind: 'monthly' | 'biweekly' | 'custom';
         markupShareBp: number | null;
         overdueKop: number;
         clauses: Array<'acceleration' | 'collection_costs'>;
@@ -10386,9 +10406,20 @@ export type UpdateContractDraftData = {
         termMonths: number;
         downKop: number;
         /**
-         * День первого платежа, число месяца 1–28
+         * Первый платёж: помесячно — число 1–28; у своего графика — дата первой строки
          */
         firstDueDate: string;
+        /**
+         * Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)
+         */
+        scheduleKind?: 'monthly' | 'biweekly' | 'custom';
+        /**
+         * Строки своего графика — только при scheduleKind = custom
+         */
+        customSchedule?: Array<{
+            dueDate: string;
+            amountKop: number;
+        }> | null;
         clauses?: Array<'acceleration' | 'collection_costs'>;
         /**
          * Причина, если у клиента просрочка в этом магазине (только владелец, HAL-61)
@@ -10559,6 +10590,10 @@ export type UpdateContractDraftResponses = {
         termMonths: number;
         paymentDay: number;
         firstDueDate: string;
+        /**
+         * Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)
+         */
+        scheduleKind: 'monthly' | 'biweekly' | 'custom';
         markupShareBp: number | null;
         overdueKop: number;
         clauses: Array<'acceleration' | 'collection_costs'>;
@@ -10815,6 +10850,10 @@ export type RemoveContractGuarantorResponses = {
         termMonths: number;
         paymentDay: number;
         firstDueDate: string;
+        /**
+         * Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)
+         */
+        scheduleKind: 'monthly' | 'biweekly' | 'custom';
         markupShareBp: number | null;
         overdueKop: number;
         clauses: Array<'acceleration' | 'collection_costs'>;
@@ -11073,6 +11112,10 @@ export type SetContractGuarantorResponses = {
         termMonths: number;
         paymentDay: number;
         firstDueDate: string;
+        /**
+         * Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)
+         */
+        scheduleKind: 'monthly' | 'biweekly' | 'custom';
         markupShareBp: number | null;
         overdueKop: number;
         clauses: Array<'acceleration' | 'collection_costs'>;
@@ -11328,6 +11371,10 @@ export type MarkContractGoodsInspectedResponses = {
         termMonths: number;
         paymentDay: number;
         firstDueDate: string;
+        /**
+         * Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)
+         */
+        scheduleKind: 'monthly' | 'biweekly' | 'custom';
         markupShareBp: number | null;
         overdueKop: number;
         clauses: Array<'acceleration' | 'collection_costs'>;
@@ -11583,6 +11630,10 @@ export type StartContractSigningResponses = {
         termMonths: number;
         paymentDay: number;
         firstDueDate: string;
+        /**
+         * Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)
+         */
+        scheduleKind: 'monthly' | 'biweekly' | 'custom';
         markupShareBp: number | null;
         overdueKop: number;
         clauses: Array<'acceleration' | 'collection_costs'>;
@@ -11980,6 +12031,10 @@ export type VerifyContractConfirmResponses = {
         termMonths: number;
         paymentDay: number;
         firstDueDate: string;
+        /**
+         * Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)
+         */
+        scheduleKind: 'monthly' | 'biweekly' | 'custom';
         markupShareBp: number | null;
         overdueKop: number;
         clauses: Array<'acceleration' | 'collection_costs'>;
@@ -12244,6 +12299,10 @@ export type SignContractOnPaperResponses = {
         termMonths: number;
         paymentDay: number;
         firstDueDate: string;
+        /**
+         * Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)
+         */
+        scheduleKind: 'monthly' | 'biweekly' | 'custom';
         markupShareBp: number | null;
         overdueKop: number;
         clauses: Array<'acceleration' | 'collection_costs'>;
@@ -12501,6 +12560,10 @@ export type ActivateContractResponses = {
         termMonths: number;
         paymentDay: number;
         firstDueDate: string;
+        /**
+         * Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)
+         */
+        scheduleKind: 'monthly' | 'biweekly' | 'custom';
         markupShareBp: number | null;
         overdueKop: number;
         clauses: Array<'acceleration' | 'collection_costs'>;
@@ -12758,6 +12821,10 @@ export type CancelContractResponses = {
         termMonths: number;
         paymentDay: number;
         firstDueDate: string;
+        /**
+         * Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)
+         */
+        scheduleKind: 'monthly' | 'biweekly' | 'custom';
         markupShareBp: number | null;
         overdueKop: number;
         clauses: Array<'acceleration' | 'collection_costs'>;
@@ -14885,6 +14952,10 @@ export type EarlyPayoffContractResponses = {
             termMonths: number;
             paymentDay: number;
             firstDueDate: string;
+            /**
+             * Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)
+             */
+            scheduleKind: 'monthly' | 'biweekly' | 'custom';
             markupShareBp: number | null;
             overdueKop: number;
             clauses: Array<'acceleration' | 'collection_costs'>;
@@ -15130,6 +15201,10 @@ export type ForgiveContractDebtResponses = {
             termMonths: number;
             paymentDay: number;
             firstDueDate: string;
+            /**
+             * Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)
+             */
+            scheduleKind: 'monthly' | 'biweekly' | 'custom';
             markupShareBp: number | null;
             overdueKop: number;
             clauses: Array<'acceleration' | 'collection_costs'>;
@@ -15380,6 +15455,10 @@ export type ReturnContractGoodsResponses = {
             termMonths: number;
             paymentDay: number;
             firstDueDate: string;
+            /**
+             * Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)
+             */
+            scheduleKind: 'monthly' | 'biweekly' | 'custom';
             markupShareBp: number | null;
             overdueKop: number;
             clauses: Array<'acceleration' | 'collection_costs'>;

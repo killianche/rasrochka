@@ -80,6 +80,7 @@ describe("правила и политика", () => {
       remainingKop: 0n,
       markupShare: null,
       schedule: [],
+      scheduleKind: "monthly",
       clauses: [],
       guarantors: [],
       inspected: false,

@@ -510,6 +510,12 @@ export const contracts = {
     markupShare: (share: string) => `Наценка = ${share} от цены товара.`,
     payments: (n: number, regular: string, last: string) =>
       `${I.remaining}: ${I.paymentsPhrase(n, regular, last)}.`,
+    /** Раз в 2 недели (D-139): «… раз в 2 недели: 12 платежей — 11 по … и последний …». */
+    paymentsBiweekly: (n: number, regular: string, last: string) =>
+      `${I.remaining} раз в 2 недели: ${I.paymentsPhrase(n, regular, last)}.`,
+    /** Свой график (D-139): суммы разные — даты и суммы в таблице ниже. */
+    paymentsCustom: (n: number, min: string, max: string) =>
+      `${I.remaining}: ${I.customPhrase(n, min, max)}; даты и суммы — в графике ниже, согласованы сторонами.`,
     scheduleTitle: "3. График платежей",
     scheduleHead: ["№", "Дата", "Сумма"] as const,
     scheduleTotal: "Итого по графику",

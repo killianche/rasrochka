@@ -554,6 +554,13 @@
       "when": 1794681107154,
       "tag": "0078_plan_clock",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1794760000000,
+      "tag": "0079_schedule_kind",
+      "breakpoints": true
     }
   ]
 }

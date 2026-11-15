@@ -7,6 +7,7 @@ import {
   CONTRACTS,
   DOWN_PAYMENT_METHODS,
   GUARANTOR_STATUSES,
+  SCHEDULE_KINDS,
 } from "@rasrochka/rules";
 import { z } from "zod";
 import { clientMarkSchema } from "./client-mark";
@@ -35,18 +36,46 @@ export const contractItemInputSchema = z.object({
   unitPriceKop: z.int().min(100).max(MONEY_MAX_KOP),
 });
 
-export const contractDraftBodySchema = z.object({
+export const scheduleKindSchema = z.enum(SCHEDULE_KINDS).meta({
+  description: "Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную)",
+});
+
+/** Строка своего графика: дата и сумма. Проверяет ядро и база: сумма = к оплате, даты растут. */
+export const customScheduleRowSchema = z.object({
+  dueDate: isoDate,
+  amountKop: z.int().min(CONTRACTS.schedule.custom.minAmountKop).max(MONEY_MAX_KOP),
+});
+
+export const contractDraftBodySchema = z
+  .object({
   personId: z.uuid(),
   tariffId: z.uuid(),
   items: z.array(contractItemInputSchema).min(1).max(CONTRACTS.itemsMax),
   termMonths: z.int().min(3).max(60),
   downKop: z.int().min(0).max(MONEY_MAX_KOP),
-  firstDueDate: isoDate.meta({ description: "День первого платежа, число месяца 1–28" }),
+  firstDueDate: isoDate.meta({
+    description: "Первый платёж: помесячно — число 1–28; у своего графика — дата первой строки",
+  }),
+  scheduleKind: scheduleKindSchema.default("monthly"),
+  customSchedule: z
+    .array(customScheduleRowSchema)
+    .min(3)
+    .max(CONTRACTS.schedule.custom.maxPayments)
+    .nullish()
+    .meta({ description: "Строки своего графика — только при scheduleKind = custom" }),
   clauses: z.array(contractClauseSchema).max(CONTRACT_CLAUSES.length).default([]),
   overrideReason: z.string().trim().max(CONTRACTS.reasonMax).nullish().meta({
     description: "Причина, если у клиента просрочка в этом магазине (только владелец, HAL-61)",
   }),
-});
+})
+  .refine((b) => (b.scheduleKind === "custom") === (b.customSchedule != null), {
+    path: ["customSchedule"],
+    message: "Строки графика — только у своего графика, и у него обязательно",
+  })
+  .refine((b) => b.scheduleKind !== "custom" || b.customSchedule?.[0]?.dueDate === b.firstDueDate, {
+    path: ["firstDueDate"],
+    message: "Первый платёж своего графика — дата первой строки",
+  });
 export type ContractDraftBody = z.infer<typeof contractDraftBodySchema>;
 
 export const contractIdParamsSchema = z.object({ id: z.uuid() });
@@ -171,6 +200,7 @@ export const contractCardSchema = z.object({
   termMonths: z.int(),
   paymentDay: z.int(),
   firstDueDate: isoDate,
+  scheduleKind: scheduleKindSchema,
   /** Наценка от цены товара, bp — показывается только в профиле «ДУМ ЧР 2026». */
   markupShareBp: z.int().nullable(),
   overdueKop: kop,
