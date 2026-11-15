@@ -8,10 +8,12 @@
     "start": "expo start",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
+    "widget:swift": "WIDGET_SWIFT_WRITE=1 vitest run test/widget.test.tsx",
     "export:web": "EXPO_UNSTABLE_TREE_SHAKING=1 EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH=1 expo export --platform web --output-dir dist/web",
     "export:native": "expo export --platform ios --platform android --output-dir dist/native"
   },
   "dependencies": {
+    "@bacons/apple-targets": "5.0.0",
     "@expo-google-fonts/inter": "^0.4.2",
     "@expo/metro-runtime": "~58.0.16",
     "@rasrochka/api-client": "workspace:*",

@@ -40,3 +40,9 @@ GoogleService-Info.plist
 # кеш Vitest (результаты прогонов)
 .vitest/
 **/.vitest/
+
+# приложение покупателя: проекты Xcode/Gradle и цвета цели виджета создаёт
+# `expo prebuild` (D-138) — в git только исходники targets/ и modules/
+apps/client/ios/
+apps/client/android/
+apps/client/targets/*/Assets.xcassets/

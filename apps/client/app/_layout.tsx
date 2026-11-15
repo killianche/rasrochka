@@ -19,6 +19,7 @@ import { prefs } from "@/api/persist";
 import { contractsQuery, createQueryClient, identityQuery } from "@/api/queries";
 import { setupApi, store } from "@/api/session";
 import { PushOpen } from "@/push";
+import { WidgetSync } from "@/widget/widget-sync";
 
 setupApi();
 const queryClient = createQueryClient();
@@ -74,6 +75,8 @@ function ThemedStack() {
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       {/* Касание напоминания о платеже — договор (E1.7). */}
       <PushOpen />
+      {/* Виджет iOS и Live Activity «Платёж сегодня» (D-138); Android и веб — ничего. */}
+      <WidgetSync />
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}
       />
