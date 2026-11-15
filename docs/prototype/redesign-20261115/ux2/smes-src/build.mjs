@@ -2,6 +2,8 @@
 // Основа — «По сроку» (srok): данные, сверки, «Сегодня», лента «Покупатели», отчёт.
 // Из «Доверия» (doverie): карточка покупателя (вердикт, подсказка «сколько можно дать») и заявка.
 // Из «По этапу» (etap): раздел «Скоро закроют» с кнопкой «Предложить».
+// v2 (15.11): списки — стопкой карточек, как в «Ночном сейфе» (видна шапка, последняя раскрыта);
+// меню — 4 вкладки ровным рядом без кнопки «Принять»; на «Сегодня» только «Ждём сегодня» и «Просрочено».
 // Числа — из одной модели данных ниже, сверка — в CHECK.md.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -64,7 +66,7 @@ const CSS = `
 html{background:var(--bg)}
 body{width:390px;min-height:844px;font-family:'Geologica',system-ui,sans-serif;color:var(--tx);
   background:radial-gradient(130% 48% at 85% -8%,rgba(220,187,130,.10),transparent 62%),var(--bg);
-  -webkit-font-smoothing:antialiased;font-size:15px;line-height:1.35;padding-bottom:16px;
+  -webkit-font-smoothing:antialiased;font-size:15px;line-height:1.35;
   font-variant-numeric:tabular-nums}
 ::selection{background:rgba(220,187,130,.32);color:#fff}
 :focus-visible{outline:2px solid var(--brass);outline-offset:3px}
@@ -135,17 +137,58 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .ticks i.now{background:var(--brass)}
 .ticks i.late{background:var(--coral)}
 
-/* dock */
-.dockwrap{position:sticky;bottom:14px;z-index:40;display:flex;gap:8px;padding:0 16px;margin-top:32px}
-.dock{flex:1;height:66px;border-radius:22px;display:flex;padding:6px;
-  background:rgba(26,27,31,.88);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
-  box-shadow:0 14px 30px -10px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.08)}
-.dock a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;color:var(--tx2);font-size:11px;font-weight:500;position:relative}
-.dock a.on{color:var(--tx);background:rgba(220,187,130,.11)}
-.dock a.on svg{color:var(--brass)}
-.dock .badge{position:absolute;top:6px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;padding:0 5px;background:var(--brass);color:#1b140a;font-size:10.5px;font-weight:600;display:grid;place-items:center}
-.paybtn{width:78px;height:66px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:600;
-  background:linear-gradient(170deg,#e9cc95,#c39f63);color:#1b140a;box-shadow:0 14px 26px -12px rgba(220,187,130,.6),0 10px 24px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.5)}
+/* стопка карточек, как в «Ночном сейфе»: видна шапка каждой, последняя раскрыта */
+.m-pend{background:linear-gradient(155deg,#2f2819 0%,#211c12 55%,#18150e 100%);
+  box-shadow:0 -10px 22px -10px rgba(0,0,0,.75),0 18px 36px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(232,185,100,.30)}
+.m-closed{background:linear-gradient(155deg,#242427 0%,#1a1a1d 55%,#151517 100%)}
+.scard{display:block;color:inherit}
+.scard.peek{height:124px;margin-bottom:-58px}
+.scard .hd{display:block}
+.scard .r1,.scard .r2{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.scard .r2{margin-top:4px}
+.scard .n{flex:1;min-width:0;font-size:16px;font-weight:500;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scard .a{flex:none;font-size:16px;font-weight:500}
+.scard .a .cur{font-size:14px;margin-left:1px}
+.scard .a.coral{color:#f7a99a}
+.scard .p{flex:1;min-width:0;font-size:13px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scard .p svg{vertical-align:-1px;margin-right:4px}
+.scard .p.coral{color:#f8ae9f} .scard .p.amber{color:#efc57a}
+.scard .k{flex:none;font-size:13px;color:var(--tx2);white-space:nowrap}
+.scard .k b{font-weight:600;font-size:15px;color:#f7a99a;letter-spacing:-.01em}
+.scard .a small.w{font-size:12.5px;font-weight:400;color:#d4b5b0;margin-right:6px;letter-spacing:0}
+.scard .chip.days{height:28px;padding:0 10px;font-size:14.5px;font-weight:600}
+.scard .k.sage{color:var(--sage)} .scard .k.amber{color:#efc57a}
+.m-late.scard .k,.m-late.scard .p:not(.coral):not(.amber){color:#d4b5b0}
+.scard.full .n{font-size:18px;letter-spacing:-.015em}
+.scard.full .p{font-size:13.5px;white-space:normal}
+.scard .mid{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:20px 0 14px}
+.scard .cell{display:flex;flex-direction:column;min-width:0}
+.scard .cell.rt{text-align:right;align-items:flex-end;flex:none}
+.scard .cell.rt .lbl{white-space:nowrap}
+.scard .lbl{font-size:12.5px;color:var(--tx2);margin-bottom:6px}
+.m-late.scard .lbl{color:#d4b5b0}
+.scard .big{font-size:34px;font-weight:300;letter-spacing:-.025em;line-height:1}
+.scard .big .cur{font-size:20px;margin-left:4px}
+.scard .big.coral{color:#f7a99a}
+.scard .big small{font-size:14px;color:var(--tx2);margin-left:6px;letter-spacing:0;font-weight:400}
+.scard .v{font-size:15px;font-weight:500}
+.scard .note{display:flex;align-items:center;gap:7px;margin-top:14px;padding:9px 11px;border-radius:11px;font-size:13.5px;line-height:1.35}
+.scard .note svg{flex:none}
+.scard .note.coral{background:rgba(242,145,127,.13);color:#f8b9ab;box-shadow:inset 0 0 0 1px rgba(242,145,127,.32)}
+.scard .note.amber{background:rgba(232,185,100,.11);color:#efd3a0;box-shadow:inset 0 0 0 1px rgba(232,185,100,.24)}
+.scard .fl{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--tx2)}
+.scard .fl.sage{color:#a6d6b6} .scard .fl.amber{color:#efc57a}
+.scard .meter{height:4px;border-radius:2px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+.scard .meter b{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--sage)}
+
+/* нижнее меню: ровный ряд из 4 вкладок */
+.dockwrap{position:sticky;bottom:0;z-index:40;margin-top:32px}
+.dock{display:grid;grid-template-columns:repeat(4,1fr);height:82px;padding:8px 8px 26px;
+  background:rgba(13,13,15,.9);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  border-top:1px solid rgba(255,255,255,.08)}
+.dock a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--tx3);font-size:11px;font-weight:500;position:relative}
+.dock a.on{color:var(--brass)}
+.dock .badge{position:absolute;top:0;left:calc(50% + 7px);min-width:17px;height:17px;border-radius:9px;padding:0 5px;background:var(--brass);color:#1b140a;font-size:10.5px;font-weight:600;display:grid;place-items:center}
 `;
 
 const dock = (active, badge = 3) => {
@@ -157,7 +200,7 @@ const dock = (active, badge = 3) => {
   ];
   return `<nav class="dockwrap" aria-label="Разделы"><div class="dock">${items
     .map(([k, l, h]) => `<a href="${h}" class="${k === active ? 'on' : ''}"${k === active ? ' aria-current="page"' : ''}>${ic(k, 22)}${k === 'inbox' && badge ? `<span class="badge">${badge}</span>` : ''}<span>${l}</span></a>`)
-    .join('')}</div><button class="paybtn" aria-label="Принять платёж">${ic('ruble', 22, 1.9)}<span>Принять</span></button></nav>`;
+    .join('')}</div></nav>`;
 };
 
 const page = (title, css, body) => `<!doctype html>
@@ -441,20 +484,11 @@ const factLine = (P) => {
   return `вовремя ${P.N} из ${P.M}`;
 };
 
-// Лента «Покупатели»: Просрочено → Обещали → (ждут взноса/подписи) → по дате платежа → свёрнутые «Скоро закроют», «Закрыли».
+// Группы людей: просрочено (без обещаний и с обещанием) и без просрочки; «Скоро закроют» — отдельно внизу «Покупателей».
 const lateAll = peopleAll.filter((p) => p.overdue);
 const latePlain = lateAll.filter((p) => !p.promise).sort((a, b) => b.days - a.days || b.overdue - a.overdue);
 const promised = lateAll.filter((p) => p.promise).sort((a, b) => (a.promise.d < b.promise.d ? -1 : 1));
 const dated = peopleAll.filter((p) => !p.overdue);
-const dateKey = (p) => (p.state === 'today' || p.state === 'paidToday' ? TODAY : p.nextDue);
-const ORD = { today: 0, paidToday: 1, new: 2, ok: 2 };
-dated.sort((a, b) => (dateKey(a) < dateKey(b) ? -1 : dateKey(a) > dateKey(b) ? 1 : ORD[a.state] - ORD[b.state]));
-const dateGroups = [];
-for (const p of dated) {
-  const d = dateKey(p);
-  const g = dateGroups.find((x) => x.d === d);
-  if (g) g.ps.push(p); else dateGroups.push({ d, ps: [p] });
-}
 const soonPeople = peopleAll.filter((p) => p.soon).sort((a, b) => (a.closingC.end < b.closingC.end ? -1 : 1));
 assert.equal(latePlain.length + promised.length + dated.length, peopleAll.length, 'лента: каждый человек ровно в одном разделе');
 const totalOut = sum(peopleAll, (p) => p.total); // должны магазину
@@ -570,51 +604,12 @@ const baseCSS = `
 .av.sage{background:rgba(147,201,165,.13);color:#a6d6b6}
 .av.amber{background:rgba(232,185,100,.13);color:#efc57a}
 .av.brass{background:rgba(220,187,130,.14);color:var(--brass)}
-.st{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:500;white-space:nowrap}
-.st.coral{color:var(--coral)} .st.sage{color:var(--sage)} .st.amber{color:var(--amber)} .st.mute{color:var(--tx2)}
 .list{border-radius:var(--r);background:var(--s1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);padding:2px 0}
 .list.lt{background:linear-gradient(170deg,#1f1314,#160f10);box-shadow:0 16px 32px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(242,145,127,.22)}
 .list.pr{background:linear-gradient(170deg,#1d1713,#15110e);box-shadow:0 16px 32px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(232,185,100,.22)}
 .sub2{margin:-4px 4px 12px;font-size:13px;color:var(--tx2);line-height:1.4}
 .sub2 b{color:var(--tx);font-weight:500}
 /* строка покупателя */
-.prow{display:flex;gap:12px;padding:13px 16px 14px;align-items:flex-start}
-.prow .bd{flex:1;min-width:0}
-.prow .r1,.prow .r2{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.prow .r1 .n,.prow .r2 .p{min-width:0;flex:1}
-.prow .r1 .a,.prow .r2 .k{flex:none}
-.prow+.prow,.dh+.prow{border-top:1px solid var(--line)}
-.list.lt .prow+.prow{border-top-color:rgba(242,145,127,.10)}
-.list.pr .prow+.prow{border-top-color:rgba(232,185,100,.10)}
-.prow .av{margin-top:1px}
-.prow .n{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
-.prow .a{text-align:right;font-size:16px;font-weight:500;line-height:1.3}
-.prow .a .cur{font-size:14px;margin-left:1px}
-.prow .p{font-size:13px;color:var(--tx2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.prow .k{text-align:right;font-size:12.5px;color:var(--tx2);margin-top:3px;white-space:nowrap;display:flex;align-items:center;justify-content:flex-end;gap:4px}
-.prow .k.coral{color:var(--coral)} .prow .k.sage{color:var(--sage)} .prow .k.amber{color:var(--amber)}
-.prow .a.coral{color:#f7a99a} .prow .a.sage{color:#bfe0c9}
-.prow .rest{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:var(--tx2);white-space:nowrap}
-.prow .rest,.prow .last{}
-.prow .rest b{color:var(--tx);font-weight:500}
-.bar{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.10);position:relative;overflow:hidden;min-width:40px}
-.bar b{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:linear-gradient(90deg,#8d7046,var(--brass))}
-.prow .last{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:7px;font-size:12.5px;color:var(--tx2)}
-.prow .last .dot{width:3px;height:3px;border-radius:50%;background:var(--tx3);flex:none}
-.prow .last{gap:4px 8px}
-.prow .fact{color:var(--tx2)}
-.prow .fact.slow{color:#e3bd7c}
-.prow .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.tag{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
-.tag.coral{background:rgba(242,145,127,.15);color:#f8ae9f;box-shadow:inset 0 0 0 1px rgba(242,145,127,.35)}
-.tag.amber{background:rgba(232,185,100,.13);color:#efc57a}
-.tag.sage{background:rgba(147,201,165,.12);color:#a6d6b6}
-.tag.brass{background:rgba(220,187,130,.14);color:var(--brass)}
-.tag.mute{background:rgba(255,255,255,.07);color:var(--tx2)}
-.dh{display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px 4px;font-size:12.5px;color:var(--tx2)}
-.dh b{color:var(--tx);font-weight:500;font-size:13.5px}
-.dh:first-child{padding-top:10px}
-.prow+.dh{border-top:1px solid var(--line);margin-top:0}
 .fold{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--r);background:var(--s1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);margin-top:10px}
 .fold .l{flex:1;min-width:0}
 .fold .n{font-size:15px;font-weight:500;display:flex;gap:8px;align-items:baseline}
@@ -633,76 +628,88 @@ const amtHTML = (n) => `${num(n)} ${cur}`;
 const HREF = { beslan: '3-person.html', islam: '4-person-calm.html' };
 const AVC = { late: 'coral', slow: 'amber', ok: 'sage', new: '', closed: 'brass' };
 
-// Главная цифра справа — по состоянию (FINANCE.md §2). Под ней всегда подпись.
-const mainOf = (P) => {
-  switch (P.state) {
-    case 'late':
-    case 'promised':
-      return P.todayLeft
-        ? { a: P.overdue + P.todayLeft, k: `получить · ${P.days} дн.`, cls: 'coral', icon: 'alert' }
-        : { a: P.overdue, k: `просрочено · ${P.days} дн.`, cls: 'coral', icon: 'alert' };
-    case 'today': return { a: P.todayLeft, k: 'к оплате сегодня', cls: '', short: 'сегодня' };
-    case 'paidToday': return { a: P.todayPaid, k: `принято в ${P.todayT}`, cls: 'sage', icon: 'check' };
-    case 'new': return { a: P.nextAmt, k: `первый · ${relDay(P.nextDue)}`, cls: '' };
-    default: return { a: P.nextAmt, k: `следующий · ${relDay(P.nextDue)}`, cls: '' };
-  }
-};
-// Этап: номер платежа (или «2 договора») и товар.
-const stageOf = (P) => {
-  if (P.cs.length > 1) {
-    const cn = `${P.cs.length} ${plural(P.cs.length, 'договор', 'договора', 'договоров')}`;
-    if (P.todayCs.length === 1) { const c = P.todayCs[0]; return `${cn} · платёж ${c.todayInst.k} из ${c.n} · ${short(c.item)}`; }
-    if (P.todayCs.length > 1) return `${cn} · ${P.todayCs.length} платежа · ${P.todayCs.map((c) => short(c.item)).join(', ')}`;
-    return `${cn} · ${P.cs.map((c) => short(c.item)).join(', ')}`;
-  }
-  const c = P.cs[0];
-  let s;
-  if (c.overdue) {
-    const ks = c.lateInst.map((i) => i.k);
-    s = ks.length > 1 ? `платежи ${ks[0]}–${ks[ks.length - 1]} из ${c.n}` : `платёж ${ks[0]} из ${c.n}`;
-  } else if (c.todayInst) s = `платёж ${c.todayInst.k} из ${c.n}`;
-  else s = `платёж ${c.next.k} из ${c.n}`;
-  return `${s} · ${short(c.item)}`;
-};
-const promiseTag = (P) => {
+// ---------- Стопка карточек (как в «Ночном сейфе»): видна шапка каждой, последняя в группе раскрыта ----------
+// Шапка — две строки: имя + сумма, товар (или обещание) + подпись к сумме. Цифры — по смыслу группы:
+//   late  — «просрочено · N дн.», обещание; без «осталось», «платёж N из M», «вовремя»;
+//   today — «сегодня» и товар, больше ничего;
+//   all   — «следующий · дата»; у раскрытой — «осталось X из Y», полоска, «вовремя N из M».
+// Цвет карточки — по состоянию: просрочка красноватая, в графике — синяя / зелёная / фиолетовая (по товару).
+const SKIN_W = { 'm-phone': 'синяя', 'm-furn': 'зелёная', 'm-appl': 'фиолетовая', 'm-late': 'красная', 'm-pend': 'янтарная', 'm-closed': 'серая' };
+const itemsOf = (cs) => (cs.length === 1 ? cs[0].item : cap1(cs.map((c) => short(c.item)).join(', ')));
+const skinOf = (P, mode) => (mode === 'late' ? 'm-late' : (mode === 'today' ? P.todayCs[0] : P.nextC || P.cs[0]).skin);
+const promiseOf = (P) => {
   const pr = P.promise;
-  if (!pr) return '';
+  if (!pr) return null;
   const said = gx(P.pk, 'обещал', 'обещала');
-  if (pr.broken) return `<span class="tag coral">${ic('alert', 12, 2.2)}${said} ${dShort(pr.d)} — не ${gx(P.pk, 'принёс', 'принесла')}</span>`;
-  return `<span class="tag amber">${ic('clock', 12, 2.2)}${said} ${pr.upto ? 'до ' : ''}${dShort(pr.d)}${pr.d === TOMORROW ? ' · завтра' : pr.d === TODAY ? ' · сегодня' : ''}</span>`;
+  if (pr.broken) return { cls: 'coral', icon: 'alert', t: `${said} ${dShort(pr.d)} — не ${gx(P.pk, 'принёс', 'принесла')}` };
+  return { cls: 'amber', icon: 'clock', t: `${said} ${pr.upto ? 'до ' : ''}${dShort(pr.d)}${pr.d === TOMORROW ? ' · завтра' : ''}` };
 };
-const lastText = (P) => {
-  const lp = P.lastPay;
-  if (!lp) return 'ещё не платил';
-  if (lp.down && P.M === 0) return `${gx(P.pk, 'внёс', 'внесла')} взнос ${relDay(lp.d)} · ${num(lp.amt)}`;
-  return `${gx(P.pk, 'оплатил', 'оплатила')} ${relDay(lp.d)} · ${num(lp.amt)}${lp.down ? ' взнос' : ''}`;
+// Что стоит в шапке карточки: сумма справа, подпись под ней, вторая строка слева.
+const headOf = (P, mode) => {
+  if (mode === 'late') {
+    const pr = promiseOf(P);
+    return { a: P.overdue, acls: 'coral', w: 'просрочено', k: `<b>${P.days} дн.</b>`, kText: `${P.days} дн.`, p: pr ? `${ic(pr.icon, 12, 2.2)}${pr.t}` : itemsOf(P.cs), pText: pr ? pr.t : itemsOf(P.cs), pcls: pr ? pr.cls : '' };
+  }
+  if (mode === 'today') return { a: P.todayLeft, k: 'сегодня', kText: 'сегодня', p: itemsOf(P.todayCs), pText: itemsOf(P.todayCs) };
+  const k = `${P.M === 0 ? 'первый' : 'следующий'} · ${relDay(P.nextDue)}`;
+  return { a: P.nextAmt, k, kText: k, p: itemsOf(P.cs), pText: itemsOf(P.cs) };
 };
-const prow = (P) => {
-  const m = mainOf(P);
-  const avc = AVC[P.grp];
-  const tags = [];
-  if (P.promise) tags.push(promiseTag(P));
-  if (P.soon) tags.push(`<span class="tag brass">скоро закроет ${acc(short(P.closingC.item))}</span>`);
-  if (APPS.some((a) => a.pk === P.pk)) tags.push(`<span class="tag brass">${ic('inbox', 12, 2.2)}заявка ждёт</span>`);
-  const paidShare = pct(P.price - P.total, P.price);
-  return `<a class="prow" href="${HREF[P.pk] || '#'}">
-    <span class="av ${avc}">${ini(P.n)}</span>
-    <span class="bd">
-    <span class="r1"><span class="n">${P.n}</span><span class="a num ${m.cls}">${amtHTML(m.a)}</span></span>
-    <span class="r2"><span class="p">${stageOf(P)}</span><span class="k ${m.cls}">${m.icon ? ic(m.icon, 12, 2.2) : ''}${m.short || m.k}</span></span>
-    <span class="rest"><span>осталось <b class="num">${num(P.total)}</b> из <span class="num">${num(P.price)}</span></span><i class="bar" aria-label="оплачено ${paidShare}%"><b style="width:${paidShare}%"></b></i></span>
-    <span class="last"><span>${lastText(P)}</span>${(lastText(P) + factLine(P)).length > 38 ? '</span><span class="last">' : '<i class="dot"></i>'}<span class="fact ${P.grp}">${factLine(P)}</span></span>
-    ${tags.length ? `<span class="tags">${tags.join('')}</span>` : ''}
-    </span>
-  </a>`;
+const ticksOf = (c) => `<div class="ticks">${c.inst.map((i) => `<i class="${i.paid === i.amt ? 'paid' : i.due < TODAY ? 'late' : i.due === TODAY ? 'now' : ''}"></i>`).join('')}</div>`;
+const scard = (P, mode, full) => {
+  const h = headOf(P, mode);
+  const skin = skinOf(P, mode);
+  const tag = `a class="wcard scard ${full ? 'full' : 'peek'} ${skin}" href="${HREF[P.pk] || '#'}" data-pk="${P.pk}"`;
+  if (!full) {
+    return `<${tag}><span class="hd">
+      <span class="r1"><span class="n">${P.n}</span><span class="a num ${h.acls || ''}">${h.w ? `<small class="w">${h.w}</small>` : ''}${amtHTML(h.a)}</span></span>
+      <span class="r2"><span class="p ${h.pcls || ''}">${h.p}</span><span class="k">${h.k}</span></span>
+    </span></a>`;
+  }
+  let head, body = '';
+  if (mode === 'late') {
+    const pr = promiseOf(P);
+    const lp = P.lastPay;
+    head = `<span class="r1"><span class="n">${P.n}</span><span class="chip coral days">${ic('alert', 13, 2)}${P.days} дн.</span></span><span class="r2"><span class="p">${itemsOf(P.cs)}</span></span>`;
+    body = `<span class="mid"><span class="cell"><span class="lbl">Просрочено</span><span class="big num coral">${num(P.overdue)}<span class="cur">₽</span></span></span>
+      <span class="cell rt"><span class="lbl">последняя оплата</span><span class="v">${lp ? `${dShort(lp.d)} · <span class="num">${rub(lp.amt)}</span>` : 'не было'}</span></span></span>
+      ${pr ? `<span class="note ${pr.cls}">${ic(pr.icon, 15, 2.2)}${cap1(pr.t)}</span>` : ''}`;
+  } else if (mode === 'today') {
+    head = `<span class="r1"><span class="n">${P.n}</span></span><span class="r2"><span class="p">${itemsOf(P.todayCs)}</span></span>`;
+    body = `<span class="mid"><span class="cell"><span class="lbl">Сегодня</span><span class="big num">${num(P.todayLeft)}<span class="cur">₽</span></span></span></span>`;
+  } else {
+    const paidShare = pct(P.price - P.total, P.price);
+    const f = factLine(P);
+    head = `<span class="r1"><span class="n">${P.n}</span></span><span class="r2"><span class="p">${itemsOf(P.cs)}</span></span>`;
+    body = `<span class="mid"><span class="cell"><span class="lbl">Осталось</span><span class="big num">${num(P.total)}<span class="cur">₽</span><small>из ${num(P.price)}</small></span></span>
+      <span class="cell rt"><span class="lbl">${h.kText}</span><span class="v num">${rub(h.a)}</span></span></span>
+      ${P.cs.length === 1 ? ticksOf(P.cs[0]) : `<span class="meter" aria-label="оплачено ${paidShare}%"><b style="width:${paidShare}%"></b></span>`}
+      <span class="fl ${P.grp === 'ok' ? 'sage' : P.grp === 'slow' ? 'amber' : ''}">${ic(P.grp === 'slow' ? 'clock' : 'check', 14, 2.2)}${f}</span>`;
+  }
+  return `<${tag}><span class="hd">${head}</span>${body}</a>`;
 };
-const dayHead = (d, right = '') => {
-  const lbl = d === TODAY ? '<b>Сегодня</b> · ' : d === TOMORROW ? '<b>Завтра</b> · ' : '';
-  return `<div class="dh"><span>${lbl}${lbl ? `${wd(d)}, ${dShort(d)}` : `<b>${wd(d)}, ${dShort(d)}</b>`}</span><span>${right}</span></div>`;
+// Ждут взноса или подписи — та же стопка, янтарная.
+const pcard = (x, full) => {
+  const p = PEOPLE[x.pk];
+  const days = daysBetween(x.on, TODAY);
+  const tag = `a class="wcard scard ${full ? 'full' : 'peek'} m-pend" href="#" data-pk="${x.pk}"`;
+  const k = x.need === 'down' ? 'взнос не внесён' : `не ${gx(x.pk, 'подписал', 'подписала')} · ${days} дн.`;
+  if (!full) return `<${tag}><span class="hd"><span class="r1"><span class="n">${p.n}</span>${x.need === 'down' ? `<span class="a num">${amtHTML(x.down)}</span>` : ''}</span><span class="r2"><span class="p">${x.item}</span><span class="k amber">${k}</span></span></span></a>`;
+  const t = x.need === 'down'
+    ? `${gx(x.pk, 'Подписал', 'Подписала')} ${dShort(x.on)}, взнос не внесён — товар не выдавать`
+    : `Одобрено ${dShort(x.on)}, договор не ${gx(x.pk, 'подписал', 'подписала')} — ждём ${days} дн.`;
+  return `<${tag}><span class="hd"><span class="r1"><span class="n">${p.n}</span>${x.need === 'down' ? `<span class="a num">${amtHTML(x.down)}</span>` : ''}</span><span class="r2"><span class="p">${x.item}</span>${x.need === 'down' ? '<span class="k amber">взнос</span>' : ''}</span></span>
+    <span class="note amber">${ic('pen', 15, 2)}${t}</span></a>`;
 };
+const stack = (g, cards) => `<section class="stack" data-g="${g}">${cards.join('')}</section>`;
+const stackOf = (g, list, mode) => stack(g, list.map((P, i) => scard(P, mode, i === list.length - 1)));
+// Порядок в стопке «Просрочено»: от свежей к самой давней — самая давняя внизу и раскрыта (как в «Ночном сейфе»).
+const lateStack = [...lateAll].sort((a, b) => a.days - b.days || a.overdue - b.overdue);
+// «В графике» (режим «Все»): по дате следующего платежа; раскрыта последняя.
+const inPlan = peopleAll.filter((p) => !p.overdue).sort((a, b) => (a.nextDue < b.nextDue ? -1 : a.nextDue > b.nextDue ? 1 : a.n.localeCompare(b.n, 'ru')));
+assert.equal(lateStack.length + inPlan.length, peopleAll.length, 'Покупатели: каждый человек ровно в одной группе');
 
 // =====================================================================
-// 1. СЕГОДНЯ — 4 числа и лента людей
+// 1. СЕГОДНЯ — сводка и два списка: ждём сегодня, просрочено
 // =====================================================================
 const todayCSS = `
 .day{position:relative;border-radius:20px;padding:20px 20px 18px;overflow:hidden;
@@ -715,33 +722,21 @@ const todayCSS = `
 .track{position:relative;height:4px;border-radius:2px;background:rgba(255,255,255,.09);margin-bottom:12px}
 .track i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:linear-gradient(90deg,#8d7046,var(--brass))}
 .track i::after{content:"";position:absolute;right:-5px;top:-4px;width:12px;height:12px;border-radius:50%;background:#f0d7a6;box-shadow:0 2px 6px rgba(0,0,0,.6)}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.tiles>a{border-radius:14px;padding:12px 12px 11px;background:var(--s1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);display:block}
-.tiles .k{font-size:12.5px;color:var(--tx2);line-height:1.25;min-height:32px}
-.tiles .v{font-size:17px;font-weight:500;margin-top:6px}
-.tiles .v .cur{font-size:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tiles>a{border-radius:14px;padding:13px 14px 12px;background:var(--s1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);display:block}
+.tiles .k{font-size:13px;color:var(--tx2)}
+.tiles .v{font-size:21px;font-weight:500;margin-top:6px;letter-spacing:-.01em}
+.tiles .v .cur{font-size:15px}
 .tiles .v.cr{color:#f7a99a}
-.tiles .s{font-size:12px;color:var(--tx3);margin-top:3px;line-height:1.3}
-.tiles>a.lt{background:linear-gradient(170deg,#1f1314,#160f10);box-shadow:inset 0 1px 0 rgba(242,145,127,.22)}
-.note{display:flex;gap:7px;align-items:center;margin:-4px 4px 12px;font-size:13px;color:var(--tx2)}
-.note svg{color:var(--brass);flex:none}
-.wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;padding:11px 16px}
-.wrow .n{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wrow .p{font-size:13px;color:var(--tx2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wrow .p.fct.slow{color:#e3bd7c}
-.wrow .a{font-size:15px;font-weight:500;text-align:right}
-.wrow .a .cur{font-size:13px}
-.wrow .k{font-size:12.5px;color:var(--tx2);text-align:right;margin-top:2px;white-space:nowrap}
-.wrow+.wrow{border-top:1px solid var(--line)}
-.dh+.wrow{border-top:1px solid var(--line)}
-.wrow+.dh{border-top:1px solid var(--line)}
+.tiles .s{font-size:12.5px;color:var(--tx3);margin-top:3px}
+.tiles>a.lt{background:linear-gradient(170deg,#241415,#170f10);box-shadow:inset 0 1px 0 rgba(242,145,127,.24)}
+.tiles>a.lt .k{color:#d4b5b0}
+.fold .r{flex:none;text-align:right}
+.fold .r .a{font-size:16px;font-weight:500;color:#bfe0c9}
+.fold .r .a .cur{font-size:14px}
+.fold .r .k{font-size:12.5px;color:var(--tx2);margin-top:2px}
 `;
-const wrow = (r) => {
-  const P = P_[r.pk];
-  const firstPay = r.i.k === 1;
-  return `<a class="wrow" href="${HREF[r.pk] || '#'}"><span><div class="n">${P.n}</div><div class="p">платёж ${r.i.k} из ${r.c.n} · ${short(r.c.item)}</div><div class="p fct ${P.grp}">${factLine(P)}</div></span><span><div class="a num">${amtHTML(r.a)}</div><div class="k">${firstPay ? 'первый платёж' : 'следующий'}</div></span></a>`;
-};
-
+const pplW = (n) => `${n} ${plural(n, 'человек', 'человека', 'человек')}`;
 const today = page('Сегодня', baseCSS + todayCSS, `
 <main class="page">
   <header class="top">
@@ -750,35 +745,24 @@ const today = page('Сегодня', baseCSS + todayCSS, `
   </header>
 
   <section class="day" aria-label="Деньги за день">
-    <div class="rw"><span>Пришло сегодня</span><span>заплатили <b>${paidPeople.length} из ${todayPeople.length}</b> человек</span></div>
+    <div class="rw"><span>Пришло сегодня</span></div>
     <div class="big num">${num(receivedToday)}<span class="cur">₽</span></div>
-    <div class="track" aria-label="по графику сегодня"><i style="width:${pct(paidSchedToday, planToday)}%"></i></div>
+    <div class="track" aria-label="пришло из графика на сегодня"><i style="width:${pct(paidSchedToday, planToday)}%"></i></div>
     <div class="rw"><span>из <b class="num">${rub(planToday)}</b> по графику на сегодня</span></div>
   </section>
 
   <section class="tiles" aria-label="Сводка">
-    <a href="#wait"><div class="k">Ждём сегодня</div><div class="v num">${amtHTML(waitToday)}</div><div class="s">${waitPeople.length} ${plural(waitPeople.length, 'человек', 'человека', 'человек')}</div></a>
-    <a href="#late" class="lt"><div class="k">Просрочено на сегодня</div><div class="v cr num">${amtHTML(totalOverdue)}</div><div class="s">${lateAll.length} человек</div></a>
-    <a href="#week"><div class="k">Ближайшие 7 дней</div><div class="v num">${amtHTML(weekSum)}</div><div class="s">${dt(addDays(TODAY, 1)).getUTCDate()}–${dShort(addDays(TODAY, 7))}</div></a>
+    <a href="#wait"><div class="k">Ждём сегодня</div><div class="v num">${amtHTML(waitToday)}</div><div class="s">${pplW(waitPeople.length)}</div></a>
+    <a href="#late" class="lt"><div class="k">Просрочено</div><div class="v cr num">${amtHTML(totalOverdue)}</div><div class="s">${pplW(lateAll.length)}</div></a>
   </section>
 
-  <div class="sh" id="wait"><h2>Ждём сегодня</h2><span class="meta">${waitPeople.length} ${plural(waitPeople.length, 'человек', 'человека', 'человек')}</span></div>
-  <p class="note">${ic('bell', 14, 2)}Напоминание в WhatsApp ушло всем в 9:00 — второй раз не пишите.</p>
-  <section class="list">${waitPeople.map(prow).join('')}</section>
+  <div class="sh" id="wait"><h2>Ждём сегодня</h2><span class="meta">${pplW(waitPeople.length)}</span></div>
+  ${stackOf('wait', waitPeople, 'today')}
 
-  <div class="sh" id="late"><h2>Просрочено</h2><span class="meta">${lateAll.length} чел. · <b class="num coral">${rub(totalOverdue)}</b></span></div>
-  <p class="sub2">Больше месяца — <b class="num">${rub(sum(over30, (p) => p.overdue))}</b> (${over30.map((p) => p.n.split(' ')[0]).join(', ')}). Сверху те, кто ничего не обещал, — им звонить; ниже — кто обещал и когда.</p>
-  <section class="list lt">${latePlain.map(prow).join('')}</section>
-  <section class="list pr" style="margin-top:10px">${promised.map(prow).join('')}</section>
+  <div class="sh" id="late"><h2>Просрочено</h2><span class="meta">${pplW(lateAll.length)}</span></div>
+  ${stackOf('late', lateStack, 'late')}
 
-  <div class="sh"><h2>Уже заплатили</h2><span class="meta">${paidPeople.length} ${plural(paidPeople.length, 'человек', 'человека', 'человек')} · <b class="num">${rub(paidSchedToday)}</b></span></div>
-  <section class="list">${paidPeople.map(prow).join('')}</section>
-
-  <div class="sh" id="week"><h2>Ближайшие 7 дней</h2><span class="meta">${weekPeople} чел. · <b class="num">${rub(weekSum)}</b></span></div>
-  <section class="list">
-    ${week.map((w) => dayHead(w.d) + w.rows.map(wrow).join('')).join('')}
-  </section>
-  <p class="sub2" style="margin-top:10px">Дни без платежей не показаны.</p>
+  <a class="fold" href="2-people.html" data-g="paid" style="margin-top:28px"><span class="ib sage">${ic('check', 17, 2.2)}</span><span class="l"><div class="n">Уже заплатили</div><div class="p">${paidPeople.map((p) => p.n.split(' ')[0]).join(', ')} · ${pplW(paidPeople.length)}</div></span><span class="r"><div class="a num">${amtHTML(paidSchedToday)}</div><div class="k">принято</div></span><span class="ch">${ic('chevR', 17, 1.8)}</span></a>
 </main>
 ${dock('today')}
 `);
@@ -786,7 +770,6 @@ ${dock('today')}
 // =====================================================================
 // «ДАВАТЬ ЛИ ЕЩЁ» — общие блоки карточки и заявки (из doverie)
 // =====================================================================
-const latesText = (pk, lates) => (lates.length ? `${lates.length === 1 ? `1 раз на ${lates[0]} дн.` : `${lates.length} ${plural(lates.length, 'раз', 'раза', 'раз')}, до ${Math.max(...lates)} дн.`}` : '');
 const trustCSS = `
 .cap{font-size:11.5px;color:var(--tx3);letter-spacing:.01em;white-space:nowrap}
 .verdict{position:relative;border-radius:20px;padding:16px 18px;overflow:hidden;margin-top:16px}
@@ -837,7 +820,7 @@ const verdictBlock = (P) => {
 const giveBlock = (P, app) => {
   const L = V[P.pk].L;
   const head = `<div class="gh2"><span>Сколько можно дать</span><span class="tagline">подсказка, решаете вы</span></div>`;
-  const rule = `<div class="rule">Как считаем: без взноса — до цены самой крупной покупки, которую человек закрыл без опозданий; со взносом — вдвое больше. Нет такой покупки или бывают опоздания — только со взносом, до цены самой крупной его покупки. Новым — только со взносом.</div>`;
+  const rule = `<div class="rule">Как считаем: без взноса — до цены самой крупной покупки, закрытой без опозданий; со взносом — вдвое больше.</div>`;
   if (L.kind === 'new') return `<section class="give">${head}<div class="cols"><div><span class="cap">Без взноса</span><div class="v no">не советуем</div><div class="s">истории мало</div></div><div><span class="cap">Со взносом</span><div class="v no">на ваше усмотрение</div><div class="s">пока ${P.M} ${plural(P.M, 'платёж', 'платежа', 'платежей')}</div></div></div>${rule}</section>`;
   const noCol = L.no != null
     ? `<div><span class="cap">Без взноса</span><div class="v num">до ${rub(L.no)}</div><div class="s">как ${lcFirst(L.basis.item)}, ${gx(P.pk, 'закрыл', 'закрыла')} без опозданий</div></div>`
@@ -971,111 +954,68 @@ ${dock('inbox')}
 `);
 
 // =====================================================================
-// 3. ПОКУПАТЕЛИ — одна лента по следующему событию
+// 2. ПОКУПАТЕЛИ — фильтры-чипы и стопки; цифры по смыслу фильтра
 // =====================================================================
 const listCSS = `
 .sum{margin:-4px 4px 16px;font-size:14px;color:var(--tx2);line-height:1.45}
 .sum b{color:var(--tx);font-weight:500}
-.sum b.coral{color:var(--coral)}
 .search{display:flex;align-items:center;gap:10px;height:46px;border-radius:14px;padding:0 14px;background:var(--s1);color:var(--tx3);font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
-.filters{display:flex;gap:6px;margin-top:12px;overflow:hidden}
-.filters a{height:34px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:var(--tx2);background:var(--s1);white-space:nowrap}
+.filters{display:flex;gap:5px;margin-top:12px;overflow:hidden}
+.filters a{height:34px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:500;color:var(--tx2);background:var(--s1);white-space:nowrap}
 .filters a.on{background:var(--tx);color:#141414}
 .filters a .c{color:var(--tx3)}
 .filters a.on .c{color:#6c665c}
 .filters a .c.cr{color:var(--coral)}
-.pend{display:flex;align-items:flex-start;gap:12px;padding:13px 16px}
-.pend .w{font-size:12.5px;color:var(--amber);margin-top:4px}
-.pend+.pend{border-top:1px solid var(--line)}
-.pend .l{flex:1;min-width:0}
-.pend .n{font-size:15px;font-weight:500}
-.pend .p{font-size:13px;color:var(--tx2);margin-top:2px;line-height:1.35}
-.pend .r{text-align:right;flex:none}
-.pend .a{font-size:16px;font-weight:500}
-.pend .a .cur{font-size:14px}
-.pend .k{font-size:12.5px;color:var(--tx2);margin-top:3px;white-space:nowrap}
-.pend .k.amber{color:var(--amber)}
-`;
-const offerCSS = `
-.offer{display:flex;gap:12px;padding:13px 16px 14px;align-items:flex-start}
+.offer{display:flex;gap:12px;padding:12px 14px 12px 16px;align-items:center}
 .offer+.offer{border-top:1px solid var(--line)}
-.offer .bd{flex:1;min-width:0;display:block}
-.offer .r1{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.offer .n{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.offer .p{display:block;font-size:13px;color:var(--tx2);margin-top:2px}
-.offer .vd{display:flex;align-items:flex-start;gap:6px;margin-top:8px;font-size:13px;font-weight:500}
-.offer .vd svg{flex:none;margin-top:3px}
-.offer .vd.ok{color:#a6d6b6} .offer .vd.warn{color:#efc57a}
-.offer .chg{display:block;margin-top:5px;font-size:13px;color:var(--tx2);line-height:1.4}
-.offer .chg b{color:var(--tx);font-weight:500}
-.btn.mini{height:34px;padding:0 12px;border-radius:10px;font-size:13px;flex:none;gap:5px}
+.offer .l{flex:1;min-width:0}
+.offer .n{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.offer .p{font-size:13px;color:var(--tx2);margin-top:2px}
+.btn.mini{height:36px;padding:0 13px;border-radius:10px;font-size:13.5px;flex:none;gap:5px}
 `;
-const pendRow = (x) => {
-  const p = PEOPLE[x.pk];
-  const days = daysBetween(x.on, TODAY);
-  const sub = x.need === 'down'
-    ? `${x.short} · ${gx(x.pk, 'подписал', 'подписала')} ${dShort(x.on)}</div><div class="w">взнос не внесён — товар не выдавать`
-    : `${x.short} · одобрено ${dShort(x.on)}</div><div class="w">не ${gx(x.pk, 'подписал', 'подписала')} договор · ждёт ${days} дн.`;
-  const [s1, s2] = sub.split('</div><div class="w">');
-  return `<a class="prow" href="#"><span class="av brass">${ini(p.n)}</span><span class="bd">
-    <span class="r1"><span class="n">${p.n}</span>${x.need === 'down' ? `<span class="a num">${amtHTML(x.down)}</span>` : ''}</span>
-    <span class="r2"><span class="p">${s1}</span>${x.need === 'down' ? '<span class="k amber">взнос</span>' : ''}</span>
-    <span class="last"><span class="st amber">${ic('alert', 12, 2.2)}${s2}</span></span></span></a>`;
-};
-// «Скоро закроют» (etap): причина, кнопка «Предложить», как изменится платёж в месяц. Не строка ленты — карточка предложения.
+// «Скоро закроют» — коротко: имя, «осталось N платежей», кнопка.
 const offerRow = (P) => {
   const c = P.closingC;
-  const v = V[P.pk];
-  const rest = P.monthly - c.m;
-  const from = MS[mon(addMonths(c.end, 1))];
   const app = APPS.find((a) => a.pk === P.pk);
-  const change = rest
-    ? `с ${from} в месяц <b class="num">${rub(rest)}</b> вместо <span class="num">${rub(P.monthly)}</span>`
-    : `с ${from} платежей не останется, сейчас <span class="num">${rub(P.monthly)}</span> в месяц`;
-  return `<div class="offer">
-    <span class="av ${AVC[P.grp]}">${ini(P.n)}</span>
-    <span class="bd">
-      <span class="r1"><span class="n">${P.n}</span>${app ? `<a class="btn btn-glass mini" href="5-application.html">${ic('inbox', 15, 1.9)}Заявка</a>` : `<button class="btn btn-brass mini">Предложить</button>`}</span>
-      <span class="p">${cap1(short(c.item))} · ещё ${c.left} ${plural(c.left, 'платёж', 'платежа', 'платежей')}, последний ${relDay(c.end)}</span>
-      <span class="vd ${v.tone}">${ic(v.icon, 13, 2.4)}${v.title} · ${factLine(P)}</span>
-      <span class="chg">${change}</span>
-    </span>
+  return `<div class="offer"><span class="av ${AVC[P.grp]}">${ini(P.n)}</span>
+    <span class="l"><div class="n">${P.n}</div><div class="p">осталось ${c.left} ${plural(c.left, 'платёж', 'платежа', 'платежей')}</div></span>
+    ${app ? `<a class="btn btn-glass mini" href="5-application.html">${ic('inbox', 15, 1.9)}Заявка</a>` : '<button class="btn btn-brass mini">Предложить</button>'}
   </div>`;
 };
-const people = page('Покупатели', baseCSS + listCSS + offerCSS, `
+const peoplePage = (mode) => {
+  const chips = [['all', 'Все', null, ''], ['late', 'Просрочка', lateAll.length, 'cr'], ['today', 'Сегодня', todayPeople.length, ''], ['sign', 'Ждут подписи', PENDING.length, '']];
+  const body = mode === 'late'
+    ? `<div class="sh"><h2>Просрочено</h2><span class="meta">${pplW(lateAll.length)} · <b class="num coral">${rub(totalOverdue)}</b></span></div>
+  ${stackOf('late', lateStack, 'late')}`
+    : `<div class="sh"><h2>Просрочено</h2><span class="meta">${pplW(lateAll.length)}</span></div>
+  ${stackOf('late', lateStack, 'late')}
+
+  <div class="sh"><h2>Ждут подписи</h2><span class="meta">${PENDING.length}</span></div>
+  ${stack('sign', PENDING.map((x, i) => pcard(x, i === PENDING.length - 1)))}
+
+  <div class="sh"><h2>В графике</h2><span class="meta">${pplW(inPlan.length)}</span></div>
+  ${stackOf('plan', inPlan, 'all')}
+
+  <div class="sh" id="soon"><h2>Скоро закроют</h2><span class="meta">${pplW(soonPeople.length)}</span></div>
+  <section class="list">${soonPeople.map(offerRow).join('')}</section>
+  <a class="fold" href="#"><span class="ib sage">${ic('check', 17, 2.2)}</span><span class="l"><div class="n">Закрыли все договоры <span class="c">${CLOSED_PEOPLE.length} чел.</span></div><div class="p">${CLOSED_PEOPLE.slice(0, 2).map((x) => x.n).join(', ')} и ещё ${CLOSED_PEOPLE.length - 2}</div></span><span class="ch">${ic('chevR', 17, 1.8)}</span></a>`;
+  return page('Покупатели', baseCSS + listCSS, `
 <main class="page">
   <header class="top">
-    <div><h1>Покупатели</h1><div class="sub">${peopleAll.length} человек · по сроку платежа</div></div>
+    <div><h1>Покупатели</h1><div class="sub">${pplW(peopleAll.length)}</div></div>
     <a class="iconbtn" href="#" aria-label="Новая рассрочка">${ic('plus', 22, 1.8)}</a>
   </header>
-  <p class="sum">Должны магазину <b class="num">${rub(totalOut)}</b><br>просрочено <b class="num coral">${rub(totalOverdue)}</b> у ${lateAll.length} чел.</p>
+  <p class="sum">Должны магазину <b class="num">${rub(totalOut)}</b></p>
   <label class="search">${ic('search', 19)}<span>Имя или телефон</span></label>
-  <nav class="filters"><a href="#">Просрочено <span class="c cr">${lateAll.length}</span></a><a href="#">Обещали <span class="c">${promised.length}</span></a><a href="#">Скоро закроют <span class="c">${soonPeople.length}</span></a></nav>
+  <nav class="filters">${chips.map(([k, w, n, c]) => `<a href="${k === 'all' ? '2-people.html' : k === 'late' ? '2-people-late.html' : '#'}" class="${k === mode ? 'on' : ''}"${k === mode ? ' aria-current="page"' : ''}>${w}${n == null ? '' : ` <span class="c ${c}">${n}</span>`}</a>`).join('')}</nav>
 
-  <div class="sh"><h2>Просрочено</h2><span class="meta">${latePlain.length} чел. · <b class="num coral">${rub(latePlainSum)}</b></span></div>
-  <p class="sub2">Ничего не обещали. Сначала самые давние.</p>
-  <section class="list lt">${latePlain.map(prow).join('')}</section>
-
-  <div class="sh"><h2>Обещали</h2><span class="meta">${promised.length} чел. · просрочено <b class="num coral">${rub(promisedSum)}</b></span></div>
-  <p class="sub2">По дате обещания. Сорванное — красным.</p>
-  <section class="list pr">${promised.map(prow).join('')}</section>
-
-  <div class="sh"><h2>Ждут взноса или подписи</h2><span class="meta">${PENDING.length}</span></div>
-  <section class="list">${PENDING.map(pendRow).join('')}</section>
-
-  <div class="sh"><h2>По дате платежа</h2><span class="meta">${dated.length} чел. · просрочки нет</span></div>
-  <section class="list">
-    ${dateGroups.map((g) => dayHead(g.d, g.d === TODAY ? `ждём <span class="num">${num(waitToday)}</span> · пришло <span class="num">${num(paidSchedToday)}</span>` : '') + g.ps.map(prow).join('')).join('')}
-  </section>
-
-  <div class="sh" id="soon"><h2>Скоро закроют</h2><span class="meta">${soonPeople.length} чел.</span></div>
-  <p class="sub2">1–2 платежа до конца договора, просрочки нет — хороший момент предложить новую покупку. Эти люди есть и в ленте выше.</p>
-  <section class="list">${soonPeople.map(offerRow).join('')}</section>
-  <p class="sub2" style="margin-top:10px">«Предложить» отправит в WhatsApp подборку товаров с расчётом платежа. Продавец увидит, кому ушло.</p>
-  <a class="fold" href="#"><span class="ib sage">${ic('check', 17, 2.2)}</span><span class="l"><div class="n">Закрыли все договоры <span class="c">${CLOSED_PEOPLE.length} чел.</span></div><div class="p">${CLOSED_PEOPLE.slice(0, 2).map((x) => x.n).join(', ')} и ещё ${CLOSED_PEOPLE.length - 2} · ничего не должны</div></span><span class="ch">${ic('chevR', 17, 1.8)}</span></a>
+  ${body}
 </main>
 ${dock('users')}
 `);
+};
+const people = peoplePage('all');
+const peopleLate = peoplePage('late');
 
 // =====================================================================
 // 4–5. КАРТОЧКА ПОКУПАТЕЛЯ: сначала «получить сейчас», потом «давать ли ещё»
@@ -1234,7 +1174,6 @@ const cardScreen = (pk) => {
       ${prom}
       <button class="btn btn-brass wide">${ic('ruble', 19, 1.9)}Принять ${rub(now)}</button>
       <div class="pt">или другая сумма</div><div class="pick"><a href="#"><span class="num">${num(part)}</span><small>часть</small></a>${withNext ? `<a href="#"><span class="num">${num(withNext)}</span><small>с ${MI[mon(c0.after.due)]}</small></a>` : ''}</div>
-      <div class="hint">Если ${gx(pk, 'принесёт', 'принесёт')} <span class="num">${num(part)}</span>: просрочено останется <span class="num">${num(P.overdue - part)}</span>, всего будет ${gx(pk, 'должен', 'должна')} <span class="num">${num(P.total - part)}</span>.</div>
     </section>`;
   } else {
     const c = P.nextC;
@@ -1263,8 +1202,10 @@ const cardScreen = (pk) => {
   ${giveBlock(P)}
 
   <div class="sh"><h2>Договоры и график</h2><span class="meta">${P.cs.length} ${plural(P.cs.length, 'открыт', 'открыто', 'открыто')}${P.closed.length ? ` · ${P.closed.length} закрыто` : ''}</span></div>
-  ${P.cs.map(contractCard).join('')}
-  ${P.closed.length ? `<section class="list" style="margin-top:10px">${P.closed.map((x) => `<div class="crow"><span class="ok-dot">${ic('check', 15, 2.2)}</span><span class="l"><div class="n">${x.item}</div><div class="p">${x.span} · вовремя ${x.n - x.lates.length} из ${x.n}</div></span><span class="st sage">закрыт</span></div>`).join('')}</section>` : ''}
+  <section class="stack" data-g="contracts">
+    ${P.closed.map((x) => `<div class="wcard scard peek m-closed"><span class="hd"><span class="r1"><span class="n">${x.item}</span><span class="k sage">закрыт</span></span><span class="r2"><span class="p">${x.span}</span><span class="k">вовремя ${x.n - x.lates.length} из ${x.n}</span></span></span></div>`).join('')}
+    ${P.cs.map(contractCard).join('')}
+  </section>
 
   <div class="sh"><h2>Контакты</h2><span class="meta">кто и когда писал</span></div>
   <section class="list feed">
@@ -1372,7 +1313,7 @@ const report = page('Отчёт за ноябрь', baseCSS + repCSS, `
 ${dock('grid')}
 `);
 
-const files = { '1-today': today, '2-people': people, '3-person': personLate, '4-person-calm': personCalm, '5-application': application, '6-report': report };
+const files = { '1-today': today, '2-people': people, '2-people-late': peopleLate, '3-person': personLate, '4-person-calm': personCalm, '5-application': application, '6-report': report };
 
 // =====================================================================
 // ПРОВЕРКИ (srok + doverie). Сборка падает, HTML не пишется.
@@ -1408,52 +1349,106 @@ const hasLabel = (n) => {
   return false;
 };
 let bareCount = 0;
+let cardCount = 0;
+// Подпись к сумме в карточке стопки — слово из словаря FINANCE.md, а не имя человека.
+const LABELW = /просрочено|сегодня|следующий|первый|принято|осталось|взнос|оплата|вовремя|получить|в месяц/i;
 for (const [k, v] of Object.entries(files)) {
   const text = visible(v);
   for (const w of BAD) assert(!new RegExp(`(^|[^а-яё])${w}`, 'i').test(text), `${k}: слово «${w}»`);
   assert(!/undefined|NaN|null|\[object/.test(text), `${k}: undefined/NaN в тексте`);
   assert(!/просрочено\s*·?\s*0(\D|$)/.test(text), `${k}: «просрочено 0»`);
   if (k !== '6-report') assert(!text.includes('%'), `${k}: знак % — только в отчёте`);
-  // Строка покупателя: у суммы справа есть подпись под ней (srok).
-  const rows = v.match(/<a class="prow"[\s\S]*?<\/a>/g) || [];
-  for (const r of rows.filter((x) => x.includes(`class="a num`))) assert(/<span class="k[^"]*">(?:<svg[\s\S]*?<\/svg>)?[^<]{3,}<\/span>/.test(r), `${k}: строка без подписи суммы`);
+  const T = tree(v);
   // Любая сумма на экране: рядом (родитель или его родитель) есть слово.
-  walk(tree(v), (n) => {
+  walk(T, (n) => {
     if (n.text === undefined || !NUMRE.test(n.text)) return;
     bareCount++;
     assert(hasLabel(n), `${k}: сумма без подписи «${n.text}» в «${textOf(n.up.up || n.up).slice(0, 80)}»`);
   });
+  // Карточки стопок строже: у каждой суммы в её шапке (.hd) или ячейке (.cell) есть подпись из словаря.
+  walk(T, (n) => {
+    if (!/(^| )scard( |$)/.test(n.cls || '')) return;
+    cardCount++;
+    walk(n, (t) => {
+      if (t.text === undefined || !NUMRE.test(t.text)) return;
+      let a = t.up;
+      while (a && a !== n && !/(^| )(hd|cell|note)( |$)/.test(a.cls || '')) a = a.up;
+      assert(a && a !== n, `${k}: сумма «${t.text}» в карточке вне шапки или ячейки`);
+      const own = textOf(a).replace(new RegExp(PEOPLE[Object.keys(PEOPLE).find((pk) => textOf(a).includes(PEOPLE[pk].n))]?.n || '\u0000', 'g'), '');
+      assert(LABELW.test(own), `${k}: сумма «${t.text}» в карточке без подписи («${textOf(a).slice(0, 70)}»)`);
+    });
+    // Шапка карточки — не больше двух строк.
+    const hd = n.kids.find((x) => /(^| )hd( |$)/.test(x.cls || ''));
+    assert(hd && hd.kids.filter((x) => x.tag).length <= 2, `${k}: в шапке карточки больше двух строк`);
+  });
   // «Должны магазину» — одно число везде.
-  for (const m of text.matchAll(/Должны магазину\s+([\d  ]+)/g)) assert.equal(Number(m[1].replace(/\D/g, '')), totalOut, `${k}: «Должны магазину» ≠ ${totalOut}`);
+  for (const m of text.matchAll(/Должны магазину\s+([\d  ]+)/g)) assert.equal(Number(m[1].replace(/\D/g, '')), totalOut, `${k}: «Должны магазину» ≠ ${totalOut}`);
+  // Нижнее меню: ровно 4 вкладки, без кнопки «Принять».
+  const nav = (v.match(/<nav class="dockwrap"[\s\S]*?<\/nav>/) || [''])[0];
+  assert.equal((nav.match(/<a /g) || []).length, 4, `${k}: в меню не 4 вкладки`);
+  assert(!/Принять|paybtn|<button/.test(nav), `${k}: в меню кнопка «Принять»`);
 }
-assert(bareCount > 100, 'проверка сумм ничего не нашла');
+assert(bareCount > 80, 'проверка сумм ничего не нашла');
+assert(cardCount > 30, 'проверка карточек ничего не нашла');
 assert(visible(people).includes('Должны магазину') && visible(report).includes('Должны магазину'), '«Должны магазину» на «Покупателях» и в отчёте');
-// Лента «Покупатели»: каждый человек с открытыми договорами — ровно одна строка.
+// Группа на экране: текст стопки и люди в ней.
+const group = (html, g) => {
+  const m = html.match(new RegExp(`<section class="stack" data-g="${g}">([\\s\\S]*?)</section>`));
+  assert(m, `нет группы ${g}`);
+  return m[1];
+};
+const pksIn = (h) => [...h.matchAll(/data-pk="([a-z]+)"/g)].map((m) => m[1]);
+// «Сегодня»: каждый человек ровно в одной группе — ждём, просрочено или «уже заплатили».
+{
+  const w = pksIn(group(today, 'wait')), l = pksIn(group(today, 'late'));
+  const paidRow = (today.match(/<a class="fold" [^>]*data-g="paid"[\s\S]*?<\/a>/) || [''])[0];
+  const pd = paidPeople.filter((p) => paidRow.includes(p.n.split(' ')[0])).map((p) => p.pk);
+  const all = [...w, ...l, ...pd];
+  assert.equal(new Set(all).size, all.length, 'Сегодня: человек в двух группах');
+  assert.deepEqual([...all].sort(), [...new Set([...todayPeople, ...lateAll].map((p) => p.pk))].sort(), 'Сегодня: группы ≠ люди дня');
+  assert.equal(pd.length, paidPeople.length);
+}
+// «Просрочено» — без «осталось», «из», номера платежа и «вовремя»; «Ждём сегодня» — только «сегодня» и товар.
+for (const [k, h] of [['Сегодня', today], ['Покупатели · Все', people], ['Покупатели · Просрочка', peopleLate]]) {
+  const t = visible(group(h, 'late'));
+  for (const re of [/осталось/i, /(^|[^а-яё])из([^а-яё]|$)/i, /платёж/i, /вовремя/i]) assert(!re.test(t), `${k}, «Просрочено»: есть «${re.source}»`);
+  for (const P of lateAll) assert(t.includes(sp(`${num(P.overdue)}`)) && t.includes(`${P.days} дн.`), `${k}: нет просрочки ${P.n}`);
+  for (const P of promised) assert(t.includes(sp(promiseOf(P).t)), `${k}: нет обещания ${P.n}`);
+}
+{
+  const t = visible(group(today, 'wait'));
+  for (const re of [/осталось/i, /(^|[^а-яё])из([^а-яё]|$)/i, /платёж/i, /вовремя/i, /следующий/i]) assert(!re.test(t), `Сегодня, «Ждём сегодня»: есть «${re.source}»`);
+  for (const P of waitPeople) assert(t.includes(sp(num(P.todayLeft))), `Ждём сегодня: нет ${P.n}`);
+}
+assert(!/Ближайшие 7 дней|WhatsApp|скоро закроет/i.test(visible(today)), 'Сегодня: лишние блоки');
+assert(/принято/.test(visible(today)) && visible(today).includes(sp(num(paidSchedToday))), 'Сегодня: «Уже заплатили — принято»');
+// «Покупатели · Все»: каждый человек с открытыми договорами — ровно одна карточка; «следующий» у всех в графике.
 {
   const t = people.split('<div class="sh" id="soon">')[0];
   for (const P of peopleAll) {
-    const k = (t.match(new RegExp(`<span class="n">${P.n}</span>`, 'g')) || []).length;
-    assert.equal(k, 1, `Покупатели: ${P.n} в ленте ${k} раз`);
+    const k = (t.match(new RegExp(`data-pk="${P.pk}"`, 'g')) || []).length;
+    assert.equal(k, 1, `Покупатели: ${P.n} в стопках ${k} раз`);
   }
   for (const P of soonPeople) assert(peopleAll.includes(P), `скоро закроют: ${P.n} не из ленты`);
+  const plan = visible(group(people, 'plan'));
+  assert.equal((plan.match(/следующий|первый/g) || []).length, inPlan.length, 'В графике: «следующий» ровно один раз у каждого');
+  const last = inPlan.at(-1);
+  assert(plan.includes(sp(`${num(last.total)} ₽ из ${num(last.price)}`)) && plan.includes(`вовремя ${last.N} из ${last.M}`), 'В графике: у раскрытой «осталось X из Y» и «вовремя N из M»');
+  assert.equal((plan.match(/Осталось/g) || []).length, 1, 'В графике: «осталось» только у раскрытой');
+  assert(!/data-pk/.test(peopleLate.split('<section class="stack" data-g="late">')[0]) && !/data-g="plan"/.test(peopleLate), 'Просрочка: только просроченные');
 }
-// Одно и то же число про одного человека — одинаково на всех экранах (doverie).
-for (const P of lateAll) {
-  assert(visible(today).includes(sp(num(P.overdue))), `Сегодня: нет просрочки ${P.n}`);
-  assert(visible(people).includes(sp(num(P.overdue))), `Покупатели: нет просрочки ${P.n}`);
-}
+assert(visible(people).includes('Предложить') && /осталось 1 платёж/.test(visible(people)), '«Скоро закроют»: кнопка и «осталось 1 платёж»');
 assert(visible(personLate).includes(`${P_.beslan.N} из ${P_.beslan.M}`), 'Беслан: вовремя 10 из 12');
 assert(visible(personLate).includes(sp(`Принять ${rub(P_.beslan.overdue)}`)), 'Беслан: кнопка «Принять 6 000 ₽»');
 assert(visible(personLate).includes('подсказка, решаете вы') && visible(personCalm).includes('подсказка, решаете вы'), 'подсказка помечена');
 // «Всего должен» плиткой — только если договоров больше одного (FINANCE §3).
 for (const [pk, html] of [['beslan', personLate], ['islam', personCalm]]) assert.equal(html.includes('class="fact total"'), P_[pk].cs.length > 1, `${pk}: плитка «Всего должен»`);
+for (const [pk, html] of [['beslan', personLate], ['islam', personCalm]]) assert.equal((group(html, 'contracts').match(/scard peek m-closed/g) || []).length, PEOPLE[pk].closed.length, `${pk}: закрытые договоры в стопке`);
 assert(V.beslan.title.startsWith('Сначала закрыть просрочку') && V.islam.title === 'Можно давать ещё', 'вердикты карточек');
 for (const a of APPS) assert(visible(application).includes(sp(num(a.after.total))) && visible(application).includes(sp(num(a.after.monthly))), `заявка ${a.pk}: «будет должен X, в месяц Y»`);
 assert(/и сначала просрочка/i.test(visible(application)) && visible(application).includes(`Да, одобрить`), 'заявка: просрочка и подтверждение');
-// Слова поведения — факт, без ярлыков «платит вовремя» / «бывают опоздания» в строках.
-assert(!/платит вовремя/.test(visible(people)) && !/платит вовремя/.test(visible(today)), 'ярлык вместо факта');
-assert(visible(people).includes('вовремя 6 из 6') && visible(people).includes('опоздала 1 раз на 5 дн. (сент.)'), 'факты Лейлы и Мадины');
-assert(visible(people).includes('Предложить') && visible(people).includes('вместо'), '«Скоро закроют»: кнопка и платёж в месяц');
+// Слова поведения — факт, без ярлыков.
+for (const h of [today, people, peopleLate]) assert(!/платит вовремя|бывают опоздания/.test(visible(h)), 'ярлык вместо факта');
 
 for (const [k, v] of Object.entries(files)) writeFileSync(`${OUT}/${k}.html`, v);
 console.log('built', Object.keys(files).length, '· сумм проверено:', bareCount);
@@ -1466,7 +1461,7 @@ console.log('built', Object.keys(files).length, '· сумм проверено:
   const r = (n) => num(n);
   const nm = (pk) => PEOPLE[pk].n;
   L.push('# Сверка чисел — вариант «Люди · 4 · Смесь» (smes)', '');
-  L.push('Файл пишет `ux2/smes-src/build.mjs` из той же модели данных, что и экраны (данные варианта srok). Сборка падает (`assert`) и не пишет HTML, если: остаток договора ≠ сумме неоплаченного графика; человек стоит в ленте «Покупатели» не ровно один раз; суммы разделов не сходятся с итогом; сводки расходятся с FINANCE.md §4 (16 500 / 10 100 / 43 400 / 28 000, 7 200 из 28 600, 26 690, 59 600, 21 400 + 22 000); «Должны магазину» на любом экране ≠ одному числу; у суммы на экране нет подписи (разбор каждого HTML: у числа с ₽ или тысячами в своём блоке должно быть слово); у суммы в строке покупателя нет подписи под ней; в тексте есть запрещённое слово («долг», «кредит», «заём», «процент», «ставка», «переплата», «пеня», «под риском», «у них», «на руках», «опаздывает»), «просрочено 0», `undefined`/`NaN`, знак % вне отчёта; просрочка человека на «Сегодня» и «Покупателях» разная; у Беслана не «10 из 12» или нет кнопки «Принять 6 000 ₽»; плитка «Всего должен» есть при одном договоре; у заявки нет «будет должен X, в месяц Y»; в строках ярлык («платит вовремя») вместо факта.', '');
+  L.push('Файл пишет `ux2/smes-src/build.mjs` из той же модели данных, что и экраны (данные варианта srok). Сборка падает (`assert`) и не пишет HTML, если: остаток договора ≠ сумме неоплаченного графика; человек стоит не ровно в одной группе (на «Сегодня»: ждём / просрочено / уже заплатили; на «Покупателях · Все»: просрочено / в графике); суммы разделов не сходятся с итогом; сводки расходятся с FINANCE.md §4 (16 500 из 26 600 / 10 100 / 43 400, 7 200 из 28 600, 26 690, 59 600, 21 400 + 22 000; 28 000 за 7 дней считается, хотя с экрана убрано); «Должны магазину» на любом экране ≠ одному числу; у суммы на экране нет подписи (разбор каждого HTML); **у суммы в карточке стопки нет слова из словаря** («просрочено», «сегодня», «следующий», «первый», «принято», «осталось», «взнос», «оплата», «вовремя») в её шапке или ячейке — имя человека подписью не считается; **в шапке карточки больше двух строк**; **в группе «Просрочено» (на «Сегодня» и на обоих экранах «Покупателей») есть слова «осталось», «из», «платёж», «вовремя»** или нет суммы, дней и обещания; **в группе «Ждём сегодня» есть «осталось», «из», «платёж», «вовремя», «следующий»**; на «Сегодня» остались «Ближайшие 7 дней», WhatsApp или «скоро закроет»; у раскрытой карточки «В графике» нет «осталось X из Y» и «вовремя N из M», или «осталось» есть у свёрнутых; **в нижнем меню не 4 вкладки или есть кнопка «Принять»**; в тексте есть запрещённое слово («долг», «кредит», «заём», «процент», «ставка», «переплата», «пеня», «под риском», «у них», «на руках», «опаздывает»), «просрочено 0», `undefined`/`NaN`, знак % вне отчёта; у Беслана не «10 из 12» или нет кнопки «Принять 6 000 ₽»; плитка «Всего должен» есть при одном договоре; закрытые договоры не в стопке карточки; у заявки нет «будет должен X, в месяц Y»; ярлык («платит вовремя», «бывают опоздания») вместо факта.', '');
   L.push(`Дата: **${WDL[dt(TODAY).getUTCDay()]}, ${dYear(TODAY)}** — настоящий календарь (16.11 — ${WDL[dt(TOMORROW).getUTCDay()]}).`, '');
   L.push('Правила: «осталось заплатить» = цена − всё принятое (со взносом) = сумма неоплаченных строк графика. Помесячно = (цена − взнос) / мес., вверх до 100 ₽; последний добирает разницу. «Следующий платёж» — ближайший неоплаченный со сроком **сегодня или позже**. «Вовремя N из M» — M: платежи со сроком в прошлом (и сегодняшние, если оплачены), включая закрытые договоры; N: оплаченные полностью не позже срока.', '');
   L.push('Изменения данных:', '', '- Как в srok: договор Мусы Оздоева (Т-000007) начат 21 марта, а не 21 мая — у него 2 платежа до конца, он «скоро закроет». Поэтому «Должны магазину» = 639 260 (в макете «Люди» было 645 260); ноябрьские суммы FINANCE.md §4.4 от этого не меняются.', '- Новое в smes: Муса в заявке просит **стиральную машину Samsung, 7 кг за 31 900 (взнос 6 900, 10 мес.)**, как в doverie, а не холодильник LG за 58 900, как в srok. Так покупка укладывается в подсказку «со взносом — до 32 000» (цена его самой крупной покупки), и главный экран заявки показывает обычный случай. На «Должны магазину» заявка не влияет.', '- Новое в smes: у закрытых договоров появились цена и дата закрытия (из doverie) — они нужны подсказке «сколько можно дать»: Беслан — телевизор 45 000 и микроволновка 14 000, Ислам — телевизор LG 43″ 32 000, Аслан — Galaxy A54 42 000 и холодильник Indesit 74 990, Зарема — Redmi Note 12 24 000. Все закрыты раньше 15 мая 2026, поэтому в «бывают опоздания за 6 мес.» не входят.', '- Спокойная карточка — Ислам Котиев (как в doverie), а не Лейла (как в srok): у Ислама есть закрытый договор без опозданий, поэтому вердикт «Можно давать ещё» без оговорок.', '');
@@ -1475,38 +1470,37 @@ console.log('built', Object.keys(files).length, '· сумм проверено:
   for (const c of C) L.push(`| ${c.id} | ${nm(c.pk)} | ${c.item} | ${r(c.price)} | ${r(c.down)} | ${c.n} × ${r(c.m)} | ${r(c.last)} | ${r(c.paidTotal)} | ${r(c.remaining)} | ${r(c.overdue)} | ${c.overdueDays || ''} | ${c.next ? `${dShort(c.next.due)} · ${r(c.next.amt - c.next.paid)} (${c.next.k} из ${c.n})` : '—'} |`);
   L.push(`| | **Итого** | ${C.length} договоров | | | | | | **${r(sum(C, (c) => c.remaining))}** | **${r(sum(C, (c) => c.overdue))}** | | |`, '');
 
-  L.push('## Лента «Покупатели»: каждая строка', '', '| Раздел | Человек | Справа крупно | Подпись под суммой | Этап | Осталось из | Последняя оплата | Факт о поведении | Обещание / метка |', '|---|---|---:|---|---|---|---|---|---|');
-  const sect = (P) => (P.state === 'late' ? 'Просрочено' : P.state === 'promised' ? 'Обещали' : `По дате: ${relDay(dateKey(P))}`);
-  for (const P of [...latePlain, ...promised, ...dated]) {
-    const m = mainOf(P);
-    const tag = P.promise ? `${P.promise.broken ? 'сорвано' : 'обещание'} ${dShort(P.promise.d)}` : '—';
-    L.push(`| ${sect(P)} | ${P.n} | ${r(m.a)} | ${m.k} | ${stageOf(P).split(' · ')[0]} | ${r(P.total)} из ${r(P.price)} | ${lastText(P)} | ${factLine(P)} | ${tag}${P.soon ? `, скоро закроет ${acc(short(P.closingC.item))}` : ''} |`);
-  }
-  L.push('');
-  L.push(`- Всего людей с открытыми договорами: ${peopleAll.length} = просрочено без обещаний ${latePlain.length} + обещали ${promised.length} + по дате платежа ${dated.length} ✓ (каждый ровно в одном разделе).`);
+  L.push('## Стопки: что стоит в шапке каждой карточки', '', 'Шапка — две строки: имя и сумма, товар (или обещание) и подпись к сумме. Последняя карточка группы раскрыта. Цвет — по состоянию: просрочка красная, в графике — по товару (телефоны и ноутбуки синие, мебель зелёная, техника фиолетовая), ждут подписи — янтарные.', '');
+  L.push('### «Просрочено» (на «Сегодня» и в «Покупателях», одна и та же стопка)', '', '| Порядок | Человек | Цвет | Строка 1 справа | Строка 2 слева | Строка 2 справа | Раскрыта |', '|---|---|---|---|---|---|---|');
+  lateStack.forEach((P, i) => { const h = headOf(P, 'late'); L.push(`| ${i + 1} | ${P.n} | ${SKIN_W[skinOf(P, 'late')]} | просрочено ${r(P.overdue)} | ${h.pText} | ${h.kText} | ${i === lateStack.length - 1 ? `да: «Просрочено ${r(P.overdue)}», «${P.days} дн.», последняя оплата ${dShort(P.lastPay.d)} · ${r(P.lastPay.amt)}` : '—'} |`); });
+  L.push('', `- Порядок — от свежей просрочки к самой давней, самая давняя внизу и раскрыта (как в «Ночном сейфе»). Сумма ${r(totalOverdue)} = ${lateStack.map((p) => r(p.overdue)).join(' + ')} ✓. Нет «осталось», «из», «платёж N из M», «вовремя» (проверяется сборкой).`);
+  L.push(`- Обещания: ${promised.map((p) => `${p.n} — ${promiseOf(p).t}${p.promise.broken ? ' (срок прошёл, денег нет — красным)' : ''}`).join('; ')}.`, '');
+  L.push('### «Ждём сегодня» (только на «Сегодня»)', '', '| Человек | Цвет | Справа | Подпись | Товар | Раскрыта |', '|---|---|---:|---|---|---|');
+  waitPeople.forEach((P, i) => L.push(`| ${P.n} | ${SKIN_W[skinOf(P, 'today')]} | ${r(P.todayLeft)} | сегодня | ${itemsOf(P.todayCs)} | ${i === waitPeople.length - 1 ? `да: «Сегодня ${r(P.todayLeft)}»` : '—'} |`));
+  L.push('', `- ${r(waitToday)} = ${waitPeople.map((p) => r(p.todayLeft)).join(' + ')} ✓. Больше в карточке ничего нет.`, '');
+  L.push('### «В графике» (Покупатели · Все)', '', '| Человек | Цвет | Справа | Подпись | Товар | Раскрыта |', '|---|---|---:|---|---|---|');
+  inPlan.forEach((P, i) => { const h = headOf(P, 'all'); L.push(`| ${P.n} | ${SKIN_W[skinOf(P, 'all')]} | ${r(h.a)} | ${h.kText} | ${h.pText} | ${i === inPlan.length - 1 ? `да: осталось ${r(P.total)} из ${r(P.price)}, полоска, «${factLine(P)}»` : '—'} |`); });
+  L.push('', `- По дате следующего платежа (сегодняшний тоже «следующий»), раскрыт последний. «Осталось X из Y» и «вовремя N из M» — только у раскрытой и в карточке клиента.`);
+  L.push(`- Всего людей с открытыми договорами: ${peopleAll.length} = просрочено ${lateStack.length} + в графике ${inPlan.length} ✓ (каждый ровно в одной стопке, проверяется).`);
   L.push(`- Должны магазину ${r(totalOut)} = сумма «осталось» ${C.length} договоров ✓.`);
-  L.push(`- Просрочено ${r(totalOverdue)} у ${lateAll.length} чел. = раздел «Просрочено» ${r(latePlainSum)} (${latePlain.map((p) => `${p.n.split(' ')[0]} ${r(p.overdue)}`).join(' + ')}) + «Обещали» ${r(promisedSum)} (${promised.map((p) => `${p.n.split(' ')[0]} ${r(p.overdue)}`).join(' + ')}) ✓.`);
-  L.push(`- Обещания: ${promised.map((p) => `${p.n} — ${dShort(p.promise.d)}, ${r(p.promise.amt)}${p.promise.broken ? ' — срок прошёл, денег нет → «не принесла/принёс», красным' : ''}`).join('; ')}.`);
-  L.push(`- Порядок «По дате платежа»: ${dateGroups.map((g) => `${relDay(g.d)} (${g.ps.map((p) => p.n.split(' ')[0]).join(', ')})`).join(' → ')}.`);
-  L.push(`- ИСПРАВЛЕНО: Руслан и Хава стоят в «Сегодня», а не «след. 11 дек.» / «след. 15 дек.»: Руслан ${r(P_.ruslan.todayLeft)} (Т-000005, платёж ${byIdTodayK('ruslan')}), Хава ${r(P_.hava.todayLeft)} (${P_.hava.todayCs.map((c) => `${c.id} ${r(c.todayInst.amt)}`).join(' + ')}).`);
-  L.push(`- ИСПРАВЛЕНО: Мадина и Муса — «бывают опоздания», а не «опаздывает» (просрочки нет; Мадина 1 раз на ${P_.madina.allLates[0]} дн., Муса 1 раз на ${P_.musa.allLates[0]} дн.).`);
-  L.push(`- Скоро закроют (раздел из etap; правило: просрочки нет, по одному из договоров осталось 1–2 платежа): ${soonPeople.map((p) => `${p.n} — ${short(p.closingC.item)}, ещё ${p.closingC.left} (последний ${dShort(p.closingC.end)}); в месяц ${r(p.monthly)} → ${r(p.monthly - p.closingC.m)} с ${MS[mon(addMonths(p.closingC.end, 1))]}; ${V[p.pk].title}`).join('; ')}. Это не строки ленты, а карточки предложения: каждый из них стоит в ленте по своей дате ровно один раз (проверяется). У Мусы вместо «Предложить» — «Заявка» (его заявка уже ждёт).`);
-  L.push(`- Закрыли все договоры: ${CLOSED_PEOPLE.length} чел. (${CLOSED_PEOPLE.map((x) => x.n).join(', ')}), в «Должны магазину» не входят.`);
+  L.push(`- Скоро закроют (внизу «Покупателей», коротко): ${soonPeople.map((p) => `${p.n} — осталось ${p.closingC.left} ${plural(p.closingC.left, 'платёж', 'платежа', 'платежей')}`).join('; ')}. У Мусы вместо «Предложить» — «Заявка» (его заявка уже ждёт).`);
+  L.push(`- Закрыли все договоры: ${CLOSED_PEOPLE.length} чел., в «Должны магазину» не входят.`);
   L.push(`- Ждут взноса или подписи: Адам — взнос ${r(8000)} не внесён (товар не выдан), Марьям — не подписала с 14 нояб.; в 16 человек и в суммы не входят.`, '');
 
-  L.push('## Сегодня, 15 ноября (4 числа — FINANCE.md §4.1)', '');
+  L.push('## Сегодня, 15 ноября (сводка и две стопки)', '');
   L.push('| Человек | Платежи по графику сегодня | Сумма | Пришло |', '|---|---|---:|---:|');
   for (const P of todayPeople) L.push(`| ${P.n} | ${P.todayCs.map((c) => `${c.id} платёж ${c.todayInst.k} из ${c.n}: ${r(c.todayInst.amt)}`).join('; ')} | ${r(P.todayAmt)} | ${r(P.todayPaid)}${P.todayT ? ` в ${P.todayT}` : ''} |`);
   L.push('');
   L.push(`1. Пришло сегодня ${r(receivedToday)} — все деньги за день; сегодня это только платежи по графику (взносов и просрочки не приносили), поэтому полоска «${r(paidSchedToday)} из ${r(planToday)} по графику» не может перевалить за 100 % ✓. Заплатили ${paidPeople.length} из ${todayPeople.length} человек.`);
   L.push(`2. Ждём сегодня ${r(waitToday)} = ${waitPeople.map((p) => `${p.n.split(' ')[0]} ${r(p.todayLeft)}`).join(' + ')}; ${r(planToday)} = ${r(paidSchedToday)} + ${r(waitToday)} ✓.`);
   L.push(`3. Просрочено ${r(totalOverdue)} у ${lateAll.length} чел.; больше месяца — ${r(sum(over30, (p) => p.overdue))} (${over30.map((p) => p.n).join(', ')}) ✓.`);
-  L.push(`4. Ближайшие 7 дней (${dShort(addDays(TODAY, 1))} – ${dShort(addDays(TODAY, 7))}): ${week.map((w) => `${wd(w.d)} ${dt(w.d).getUTCDate()}: ${w.rows.map((x) => `${PEOPLE[x.pk].n.split(' ')[0]} ${r(x.a)}`).join(', ')}`).join('; ')} → ${r(weekSum)}, ${weekPeople} чел. ✓ Дни без платежей не показаны.`, '');
+  L.push(`4. Уже заплатили — одна свёрнутая строка: ${paidPeople.map((p) => `${p.n.split(' ')[0]} — принято ${r(p.todayPaid)} в ${p.todayT}`).join(', ')}; итого принято ${r(paidSchedToday)} ✓.`);
+  L.push(`5. С экрана убрано, но считается для сверки с FINANCE.md: ближайшие 7 дней (${dShort(addDays(TODAY, 1))} – ${dShort(addDays(TODAY, 7))}): ${week.map((w) => `${wd(w.d)} ${dt(w.d).getUTCDate()}: ${w.rows.map((x) => `${PEOPLE[x.pk].n.split(' ')[0]} ${r(x.a)}`).join(', ')}`).join('; ')} → ${r(weekSum)}, ${weekPeople} чел. ✓ Дни без платежей не показаны.`, '');
 
   L.push('## Карточка Беслана (3-person) и Ислама (4-person-calm)', '');
   const B = P_.beslan, BV = B.cs[0];
   L.push(`- Беслан, получить сейчас ${r(B.overdue + B.todayLeft)} = просрочено ${r(B.overdue)} (платёж ${dShort(BV.lateInst[0].due)}, ${BV.lateInst[0].k} из ${BV.n}, ${BV.overdueDays} дн.) + сегодня ${r(B.todayLeft)} ✓. Кнопка «Принять ${r(B.overdue)}».`);
-  L.push(`- ИСПРАВЛЕНО: вместо «6 000 · весь долг» — сумма «Получить сейчас» на кнопке и варианты «${r(Math.round(B.overdue / 2 / 100) * 100)} часть», «${r(B.overdue + BV.after.amt)} с декабрём» (просрочка + платёж ${dShort(BV.after.due)}). Если принесёт часть: просрочено ${r(B.overdue - 3000)}, всего должен ${r(B.total - 3000)} ✓.`);
+  L.push(`- ИСПРАВЛЕНО: вместо «6 000 · весь долг» — сумма «Получить сейчас» на кнопке и варианты «${r(Math.round(B.overdue / 2 / 100) * 100)} часть», «${r(B.overdue + BV.after.amt)} с декабрём» (просрочка + платёж ${dShort(BV.after.due)}). Подсказку «если принесёт часть» убрали как лишнюю (15.11, v2).`);
   L.push(`- Последняя оплата ${dShort(B.lastPay.d)} · ${r(B.lastPay.amt)}, ${daysBetween(B.lastPay.d, TODAY)} дн. назад ✓.`);
   L.push(`- ИСПРАВЛЕНО: вовремя ${B.N} из ${B.M} (было «10 из 11»): закрытые ${B.closed.map((x) => `${x.item} ${x.n}`).join(' + ')} = ${sum(B.closed, (x) => x.n)} в срок; диван — 5 окт. оплачен 9 окт. (опоздание 4 дн.), 5 нояб. не оплачен → ${sum(B.closed, (x) => x.n)} + 0 из ${sum(B.closed, (x) => x.n)} + 2 ✓.`);
   L.push(`- Платит в месяц ${r(B.monthly)}; всего должен ${r(B.total)} из ${r(B.price)} = цена ${r(BV.price)} − принято ${r(BV.paidTotal)} (${BV.pays.map((x) => `${r(x.amt)} ${dShort(x.d)}${x.down ? ' взнос' : ''}`).join(' + ')}) ✓. Полоска договора: оплачено ${BV.paidCount} из ${BV.n} (5 окт.), красный — 5 нояб., остальное серое; совпадает с графиком ✓.`);
@@ -1530,8 +1524,7 @@ console.log('built', Object.keys(files).length, '· сумм проверено:
   L.push(`5. Должны магазину ${r(totalOut)}; выдано в ноябре ${issuedNov.length} (${issuedNov.map((c) => `${c.item}, в рассрочку ${r(c.fin)}`).join('; ')}); закрыто 0.`);
   L.push(`- Сходимость ноября: по графику ${r(novPlan)} = оплачено ${r(novPaidAll)} + ждём ${r(novWait)} + просрочено за ноябрь ${r(overdueNov)} ✓.`, '');
 
-  L.push('## Слова', '', '- «Осталось заплатить» — остаток договора; «Всего должен/должна» — остаток человека; «Должны магазину» — остаток магазина; «Просрочено» — неоплаченное после срока; «Ждём сегодня» / «к оплате сегодня» — сегодняшнее до конца дня; «Получить сейчас» — сумма на кнопке «Принять».', '- Слова «долг», «под риском», «у них», «опаздывает», «кредит», «заём», «процент», «ставка», «переплата», «пеня» — проверяются сборкой, их нет.', '- Под каждой суммой в строке покупателя — подпись (проверяется сборкой).');
+  L.push('## Слова', '', '- «Осталось заплатить» — остаток договора; «Всего должен/должна» — остаток человека; «Должны магазину» — остаток магазина; «Просрочено» — неоплаченное после срока; «Ждём сегодня» / «сегодня» — сегодняшнее до конца дня; «Следующий» — ближайший платёж в режиме «Все»; «Принято … в 10:05» — уже оплаченное сегодня; «Получить сейчас» — сумма на кнопке «Принять».', '- Слова «долг», «под риском», «у них», «опаздывает», «кредит», «заём», «процент», «ставка», «переплата», «пеня» — проверяются сборкой, их нет.', '- У каждой суммы в карточке стопки — слово из словаря рядом (проверяется сборкой).');
   writeFileSync(`${OUT}/CHECK.md`, L.join('\n') + '\n');
   console.log('CHECK.md written');
 }
-function byIdTodayK(pk) { const c = P_[pk].todayCs[0]; return `${c.todayInst.k} из ${c.n}`; }
