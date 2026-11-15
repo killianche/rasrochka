@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d"><title>Покупатели</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Geologica:wght@200..700&display=swap');
+:root{
+  --bg:#0b0b0d; --s1:#141518; --s2:#1b1c20; --line:rgba(255,255,255,.07);
+  --tx:#eeeae2; --tx2:#a9a49a; --tx3:#8c877d;
+  --brass:#dcbb82; --brass2:#c39f63; --sage:#93c9a5; --coral:#f2917f; --amber:#e8b964;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{width:390px;min-height:844px;font-family:'Geologica',system-ui,sans-serif;color:var(--tx);
+  background:radial-gradient(130% 48% at 85% -8%,rgba(220,187,130,.10),transparent 62%),var(--bg);
+  -webkit-font-smoothing:antialiased;font-size:15px;line-height:1.35;padding-bottom:16px;
+  font-variant-numeric:tabular-nums}
+::selection{background:rgba(220,187,130,.32);color:#fff}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.page{padding:0 16px}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.cur{color:var(--tx2);font-weight:300}
+
+/* header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;padding:26px 4px 18px}
+.top h1{font-size:30px;line-height:1.1;font-weight:500;letter-spacing:-.025em}
+.top .sub{margin-top:6px;color:var(--tx2);font-size:14px}
+.monogram{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;letter-spacing:.02em;
+  color:#1c160c;background:linear-gradient(145deg,#ead1a3,#b8925a);box-shadow:0 4px 12px -4px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.45)}
+.iconbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);color:var(--tx)}
+
+/* section heads */
+.sh{display:flex;align-items:baseline;justify-content:space-between;padding:30px 4px 12px}
+.sh h2{font-size:19px;font-weight:500;letter-spacing:-.015em}
+.sh .meta{color:var(--tx2);font-size:14px}
+.sh .meta b{color:var(--tx);font-weight:500}
+.sh .meta b.coral{color:var(--coral)}
+
+/* buttons */
+.btn{height:48px;border-radius:14px;font-weight:500;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;white-space:nowrap}
+.btn-brass{background:linear-gradient(180deg,#e6c890,#c9a466);color:#1b140a;box-shadow:0 8px 18px -8px rgba(220,187,130,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn-glass{background:rgba(255,255,255,.08);color:var(--tx)}
+.btn-line{background:transparent;color:var(--tx);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.btn svg{flex:none}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.chip.coral{background:rgba(242,145,127,.14);color:#f6a798}
+.chip.amber{background:rgba(232,185,100,.13);color:#efc57a}
+.chip.sage{background:rgba(147,201,165,.13);color:#a6d6b6}
+.chip.brass{background:rgba(220,187,130,.14);color:var(--brass)}
+.chip.mute{background:rgba(255,255,255,.07);color:var(--tx2)}
+
+/* wallet cards */
+.stack{position:relative}
+.wcard{position:relative;border-radius:var(--r);padding:14px 16px 16px;overflow:hidden;
+  box-shadow:0 -10px 22px -10px rgba(0,0,0,.75),0 18px 36px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.09)}
+.wcard::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(110% 70% at 100% 0%,rgba(255,255,255,.07),transparent 55%)}
+.wcard>*{position:relative}
+.wcard.peek{height:132px;margin-bottom:-72px}
+.m-phone{background:linear-gradient(155deg,#212c3d 0%,#161d29 55%,#11161f 100%)}
+.m-furn{background:linear-gradient(155deg,#272b21 0%,#1a1d16 55%,#141611 100%)}
+.m-appl{background:linear-gradient(155deg,#2a2631 0%,#1c1922 55%,#16141a 100%)}
+.m-late{background:linear-gradient(155deg,#3d1c1e 0%,#271314 55%,#1c0f10 100%);
+  box-shadow:0 -10px 22px -10px rgba(0,0,0,.8),0 18px 36px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(242,145,127,.38)}
+.m-late .t2,.m-late .lbl{color:#cfb2ad}
+.band{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.band .n{font-size:15.5px;font-weight:500;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band .p{font-size:13px;color:var(--tx2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band .l{min-width:0}
+.band .r{text-align:right;flex:none}
+.band .a{font-size:15.5px;font-weight:500}
+.band .d{font-size:13px;color:var(--tx2);margin-top:3px}
+.m-late .band .p,.m-late .band .d{color:#cfb2ad}
+.coral{color:var(--coral)}
+.t2{color:var(--tx2)}
+
+.ticks{display:flex;gap:4px}
+.ticks i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.13)}
+.ticks i.paid{background:var(--sage)}
+.ticks i.now{background:var(--brass)}
+.ticks i.late{background:var(--coral)}
+
+/* dock */
+.dockwrap{position:sticky;bottom:14px;z-index:40;display:flex;gap:8px;padding:0 16px;margin-top:32px}
+.dock{flex:1;height:66px;border-radius:22px;display:flex;padding:6px;
+  background:rgba(26,27,31,.88);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  box-shadow:0 14px 30px -10px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.08)}
+.dock a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;color:var(--tx2);font-size:11px;font-weight:500;position:relative}
+.dock a.on{color:var(--tx);background:rgba(220,187,130,.11)}
+.dock a.on svg{color:var(--brass)}
+.dock .badge{position:absolute;top:6px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;padding:0 5px;background:var(--brass);color:#1b140a;font-size:10.5px;font-weight:600;display:grid;place-items:center}
+.paybtn{width:78px;height:66px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:600;
+  background:linear-gradient(170deg,#e9cc95,#c39f63);color:#1b140a;box-shadow:0 14px 26px -12px rgba(220,187,130,.6),0 10px 24px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.5)}
+
+.av{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:rgba(255,255,255,.08);color:var(--tx)}
+.av.coral{background:rgba(242,145,127,.13);color:#f6b0a3}
+.av.sage{background:rgba(147,201,165,.13);color:#a6d6b6}
+.av.amber{background:rgba(232,185,100,.13);color:#efc57a}
+.av.brass{background:rgba(220,187,130,.14);color:var(--brass)}
+.list{border-radius:var(--r);background:var(--s1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);padding:2px 0}
+.list.lt{background:linear-gradient(170deg,#1f1314,#160f10);box-shadow:0 16px 32px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(242,145,127,.22)}
+.pr{display:grid;grid-template-columns:38px minmax(0,1fr) auto;column-gap:12px;padding:14px 16px;align-items:start}
+.pr+.pr,.pr+.offer+.pr{border-top:1px solid var(--line)}
+.list.lt .pr+.pr{border-top-color:rgba(242,145,127,.11)}
+.pr .hd{min-width:0;padding-top:1px}
+.pr .nm{display:block;font-size:15.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.pr .it{display:block;font-size:13px;color:var(--tx2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list.lt .pr .it,.list.lt .ft{color:#c4aaa5}
+.pr .rt{text-align:right}
+.pr .rt .k{display:block;font-size:11.5px;color:var(--tx2)}
+.pr .rt .v{display:block;font-size:16px;font-weight:500;margin-top:1px}
+.pr .rt .s{display:block;font-size:11.5px;color:var(--tx3);margin-top:1px}
+.list.lt .pr .rt .k,.list.lt .pr .rt .s{color:#b89f9a}
+.pr .bd{grid-column:2/4;margin-top:6px;min-width:0}
+.stg{display:flex;align-items:center;gap:9px}
+.stg+.stg{margin-top:7px}
+.dots{display:inline-flex;gap:3px;flex:none}
+.dt{width:10px;height:10px;border-radius:50%;display:grid;place-items:center;font-size:8.5px;font-weight:800;line-height:1;font-style:normal;flex:none}
+.dt.paid{background:var(--sage)}
+.dt.ahead{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.32)}
+.dt.today{box-shadow:inset 0 0 0 1.8px var(--brass)}
+.dt.today::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--brass)}
+.dt.late{background:var(--coral);color:#2a1012}
+.dots.lg{gap:6px}
+.dots.lg .dt{width:18px;height:18px;font-size:12px}
+.dots.lg .dt.today::after{width:6px;height:6px}
+.dots.lg .dt.ahead{box-shadow:inset 0 0 0 2px rgba(255,255,255,.30)}
+.dots.lg .dt.today{box-shadow:inset 0 0 0 2.2px var(--brass)}
+.sl{font-size:12.5px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sl b{color:var(--tx);font-weight:500}
+.list.lt .sl{color:#c4aaa5}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tags .chip svg{flex:none}
+.ft{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:7px;font-size:12.5px;color:var(--tx2)}
+.ft span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.ft .pm{color:var(--amber)} .ft .pm.br{color:var(--coral)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 4px 0;font-size:12px;color:var(--tx2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sh .meta .coral{color:var(--coral)}
+.sub2{margin:-4px 4px 12px;font-size:13px;color:var(--tx2);line-height:1.45}
+.sub2 b{color:var(--tx);font-weight:500}
+.sub2 b.coral{color:var(--coral)}
+.calm{display:flex;align-items:center;gap:10px;padding:13px 16px;border-radius:14px;background:rgba(147,201,165,.07);color:#b9dcc4;font-size:14px;line-height:1.4;box-shadow:inset 0 0 0 1px rgba(147,201,165,.14)}
+.calm svg{color:var(--sage);flex:none}
+.mini{height:34px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:500;flex:none}
+.cnt{color:var(--tx3);font-weight:400}
+
+.sum{margin:-4px 4px 16px;font-size:14px;color:var(--tx2);line-height:1.45}
+.sum b{color:var(--tx);font-weight:500}
+.sum b.coral{color:var(--coral)}
+.search{display:flex;align-items:center;gap:10px;height:46px;border-radius:14px;padding:0 14px;background:var(--s1);color:var(--tx3);font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.segs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.segs a{height:34px;padding:0 11px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;color:var(--tx2);background:var(--s1);white-space:nowrap}
+.segs a.on{background:var(--tx);color:#141414}
+.segs a .c{color:var(--tx3)}
+.segs a .c.cr{color:var(--coral)}
+.segs a.on .c{color:#6c665c}
+.wrow{display:grid;grid-template-columns:38px minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:13px 16px}
+.wrow+.wrow{border-top:1px solid var(--line)}
+.wrow .n{font-size:15px;font-weight:500}
+.wrow .p{font-size:13px;color:var(--tx2);margin-top:2px;line-height:1.4}
+.wrow .dots{margin-top:7px}
+.more{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;margin-top:10px;border-radius:14px;color:var(--tx);font-size:14.5px;font-weight:500;background:var(--s1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.more small{display:block;color:var(--tx2);font-size:12.5px;font-weight:400;margin-top:2px}
+.more svg{color:var(--tx3);flex:none}
+</style></head><body>
+<main class="page">
+  <header class="top">
+    <div><h1>Покупатели</h1></div>
+    <a class="iconbtn" href="#" aria-label="Новая рассрочка"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></a>
+  </header>
+  <p class="sum">Должны магазину <b class="num">640 760 ₽</b> · просрочено <b class="num coral">43 400 ₽</b> у 5 чел.</p>
+  <label class="search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></svg><span>Имя или телефон</span></label>
+  <nav class="segs" aria-label="Этап">
+    <a class="on" href="2-people.html">Все <span class="c">25</span></a>
+    <a class="" href="#">Просрочили <span class="c cr">5</span></a>
+    <a class="" href="#">Платят <span class="c">9</span></a>
+    <a class="" href="5-closing.html">Последний платёж <span class="c">2</span></a>
+    <a class="" href="#">Ждут подписи <span class="c">2</span></a>
+    <a class="" href="5-closing.html">Закрыли <span class="c">7</span></a>
+  </nav>
+  <div class="legend" aria-label="Обозначения шкалы"><span><i class="dt paid"></i>оплачен</span><span><i class="dt today"></i>сегодня</span><span><i class="dt late">!</i>просрочен</span><span><i class="dt ahead"></i>впереди</span></div>
+
+  <div class="sh"><h2>Ждут подписи <span class="cnt">2</span></h2><span class="meta">товар ещё не выдан</span></div>
+  <section class="list"><div class="wrow"><span class="av brass">АГ</span><span><div class="n">Адам Газиков</div><div class="p">Samsung Galaxy S24 · подписал 13 нояб., взнос <span class="num">8 000 ₽</span> не внесён — товар не выдавать</div><span class="dots" role="img" aria-label="оплачено 0 из 12"><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i></span></span><button class="btn btn-brass mini">Взнос</button></div><div class="wrow"><span class="av brass">МО</span><span><div class="n">Марьям Оздоева</div><div class="p">Холодильник Bosch · одобрена 14 нояб., договор не подписан</div><span class="dots" role="img" aria-label="оплачено 0 из 10"><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i></span></span><button class="btn btn-glass mini">Напомнить</button></div></section>
+
+  <div class="sh"><h2>Просрочили <span class="cnt">5</span></h2><span class="meta">по дням просрочки</span></div>
+  <p class="sub2">просрочено <b class="num coral">43 400 ₽</b>: до 2 недель <b class="num">12 400 ₽</b> · до месяца <b class="num">16 000 ₽</b> · больше месяца <b class="num">15 000 ₽</b></p>
+  <section class="list lt"><a class="pr" href="#">
+    <span class="av coral">ЗЕ</span>
+    <span class="hd"><span class="nm">Зарема Евлоева</span><span class="it">iPhone 15, 128 ГБ</span></span>
+    <span class="rt"><span class="k">осталось</span><span class="v num">60 000 ₽</span><span class="s num">из 84 000 ₽</span></span>
+    <span class="bd"><div class="stg"><span class="dots" role="img" aria-label="оплачено 1 из 8, просрочено 2"><i class="dt paid"></i><i class="dt late">!</i><i class="dt late">!</i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i></span><span class="sl">платёж <b>3 из 8</b></span></div><div class="tags"><span class="chip coral"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>просрочено <span class="num">15 000 ₽</span> · 40 дн.</span></div><div class="ft"><span>оплатила 20 окт. · <span class="num">3 000 ₽</span></span></div></span>
+  </a><a class="pr" href="#">
+    <span class="av coral">МБ</span>
+    <span class="hd"><span class="nm">Магомед Белхароев</span><span class="it">2 договора</span></span>
+    <span class="rt"><span class="k">осталось</span><span class="v num">117 900 ₽</span><span class="s num">из 165 900 ₽</span></span>
+    <span class="bd"><div class="stg"><span class="dots" role="img" aria-label="оплачено 2 из 10, просрочено 1"><i class="dt paid"></i><i class="dt paid"></i><i class="dt late">!</i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i></span><span class="sl">холодильник · <b>3 из 10</b></span></div><div class="stg"><span class="dots" role="img" aria-label="оплачено 0 из 6, просрочено 1"><i class="dt late">!</i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i></span><span class="sl">стиралка · <b>1 из 6</b></span></div><div class="tags"><span class="chip coral"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>просрочено <span class="num">16 000 ₽</span> · 20 дн.</span></div><div class="ft"><span>оплатил 28 сент. · <span class="num">11 000 ₽</span></span><span class="pm br"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>обещал 12 нояб. — не принёс</span></div></span>
+  </a><a class="pr" href="#">
+    <span class="av coral">ХМ</span>
+    <span class="hd"><span class="nm">Хадижат Мутальева</span><span class="it">AirPods Pro 2</span></span>
+    <span class="rt"><span class="k">осталось</span><span class="v num">8 190 ₽</span><span class="s num">из 24 990 ₽</span></span>
+    <span class="bd"><div class="stg"><span class="dots" role="img" aria-label="оплачено 4 из 6, просрочено 1"><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt late">!</i><i class="dt ahead"></i></span><span class="sl">платёж <b>5 из 6</b></span></div><div class="tags"><span class="chip coral"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>просрочено <span class="num">4 200 ₽</span> · 14 дн.</span></div><div class="ft"><span>оплатила 1 окт. · <span class="num">4 200 ₽</span></span><span class="pm"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4h12l-2 4 2 4H4"/></svg>обещала 16 нояб.</span></div></span>
+  </a><a class="pr" href="3-person.html">
+    <span class="av coral">БЦ</span>
+    <span class="hd"><span class="nm">Беслан Цечоев</span><span class="it">Диван угловой «Верона»</span></span>
+    <span class="rt"><span class="k">осталось</span><span class="v num">30 000 ₽</span><span class="s num">из 48 000 ₽</span></span>
+    <span class="bd"><div class="stg"><span class="dots" role="img" aria-label="оплачено 1 из 6, просрочено 1"><i class="dt paid"></i><i class="dt late">!</i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i></span><span class="sl">платёж <b>2 из 6</b></span></div><div class="tags"><span class="chip coral"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>просрочено <span class="num">6 000 ₽</span> · 10 дн.</span></div><div class="ft"><span>оплатил 9 окт. · <span class="num">6 000 ₽</span></span><span class="pm"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4h12l-2 4 2 4H4"/></svg>обещал до 20 нояб.</span></div></span>
+  </a><a class="pr" href="#">
+    <span class="av coral">ФП</span>
+    <span class="hd"><span class="nm">Фатима Плиева</span><span class="it">Пылесос Samsung Jet 75</span></span>
+    <span class="rt"><span class="k">осталось</span><span class="v num">15 400 ₽</span><span class="s num">из 32 900 ₽</span></span>
+    <span class="bd"><div class="stg"><span class="dots" role="img" aria-label="оплачено 2 из 6, просрочено 1"><i class="dt paid"></i><i class="dt paid"></i><i class="dt late">!</i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i></span><span class="sl">платёж <b>3 из 6</b></span></div><div class="tags"><span class="chip coral"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>просрочено <span class="num">2 200 ₽</span> · 10 дн.</span></div><div class="ft"><span>оплатила 8 нояб. · <span class="num">2 200 ₽</span></span></div></span>
+  </a></section>
+
+  <div class="sh"><h2>Платят <span class="cnt">9</span></h2><span class="meta">по дате платежа</span></div>
+  <section class="list"><a class="pr" href="#">
+    <span class="av sage">РГ</span>
+    <span class="hd"><span class="nm">Руслан Галаев</span><span class="it">2 договора</span></span>
+    <span class="rt"><span class="k">осталось</span><span class="v num">18 000 ₽</span><span class="s num">из 35 990 ₽</span></span>
+    <span class="bd"><div class="stg"><span class="dots" role="img" aria-label="оплачено 4 из 6, один платёж сегодня"><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt today"></i><i class="dt ahead"></i></span><span class="sl">стиралка · <b>5 из 6</b></span></div><div class="stg"><span class="dots" role="img" aria-label="оплачено 0 из 4"><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i></span><span class="sl">микроволновка · <b>1 из 4</b></span></div><div class="tags"><span class="chip brass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg>сегодня <span class="num">3 000 ₽</span></span><span class="chip sage"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>вовремя</span></div><div class="ft"><span>оплатил 15 окт. · <span class="num">3 000 ₽</span></span><span>дальше 11 дек. · <span class="num">3 000 ₽</span></span></div></span>
+  </a><a class="pr" href="#">
+    <span class="av ">ХЯ</span>
+    <span class="hd"><span class="nm">Хасан Яндиев</span><span class="it">Samsung Galaxy S24, 256 ГБ</span></span>
+    <span class="rt"><span class="k">осталось</span><span class="v num">79 990 ₽</span><span class="s num">из 89 990 ₽</span></span>
+    <span class="bd"><div class="stg"><span class="dots" role="img" aria-label="оплачено 0 из 10"><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i></span><span class="sl">платёж <b>1 из 10</b></span></div><div class="tags"><span class="chip mute"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>новый</span></div><div class="ft"><span>взнос 16 окт. · <span class="num">10 000 ₽</span></span><span>следующий 16 нояб. · <span class="num">8 000 ₽</span></span></div></span>
+  </a><a class="pr" href="#">
+    <span class="av amber">МА</span>
+    <span class="hd"><span class="nm">Мадина Ахильгова</span><span class="it">Samsung Galaxy S24, 128 ГБ</span></span>
+    <span class="rt"><span class="k">осталось</span><span class="v num">53 990 ₽</span><span class="s num">из 79 990 ₽</span></span>
+    <span class="bd"><div class="stg"><span class="dots" role="img" aria-label="оплачено 3 из 12"><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i></span><span class="sl">платёж <b>4 из 12</b></span></div><div class="tags"><span class="chip amber"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>бывают опоздания</span></div><div class="ft"><span>оплатила 18 окт. · <span class="num">6 000 ₽</span></span><span>следующий 18 нояб. · <span class="num">6 000 ₽</span></span></div></span>
+  </a><a class="pr" href="#">
+    <span class="av sage">ЛМ</span>
+    <span class="hd"><span class="nm">Лейла Мальсагова</span><span class="it">Пылесос Dyson V12</span></span>
+    <span class="rt"><span class="k">осталось</span><span class="v num">20 000 ₽</span><span class="s num">из 59 990 ₽</span></span>
+    <span class="bd"><div class="stg"><span class="dots" role="img" aria-label="оплачено 6 из 10"><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i></span><span class="sl">платёж <b>7 из 10</b></span></div><div class="tags"><span class="chip sage"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>вовремя</span></div><div class="ft"><span>оплатила 20 окт. · <span class="num">5 000 ₽</span></span><span>следующий 20 нояб. · <span class="num">5 000 ₽</span></span></div></span>
+  </a><a class="pr" href="#">
+    <span class="av amber">МО</span>
+    <span class="hd"><span class="nm">Муса Оздоев</span><span class="it">Телевизор LG 43″</span></span>
+    <span class="rt"><span class="k">осталось</span><span class="v num">12 000 ₽</span><span class="s num">из 32 000 ₽</span></span>
+    <span class="bd"><div class="stg"><span class="dots" role="img" aria-label="оплачено 5 из 9"><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i></span><span class="sl">платёж <b>6 из 9</b></span></div><div class="tags"><span class="chip amber"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>бывают опоздания</span></div><div class="ft"><span>оплатил 21 окт. · <span class="num">3 000 ₽</span></span><span>следующий 21 нояб. · <span class="num">3 000 ₽</span></span></div></span>
+  </a><a class="pr" href="#">
+    <span class="av sage">АД</span>
+    <span class="hd"><span class="nm">Амина Дзаурова</span><span class="it">Шкаф-купе «Лофт», 2,4 м</span></span>
+    <span class="rt"><span class="k">осталось</span><span class="v num">24 000 ₽</span><span class="s num">из 42 000 ₽</span></span>
+    <span class="bd"><div class="stg"><span class="dots" role="img" aria-label="оплачено 2 из 6"><i class="dt paid"></i><i class="dt paid"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i></span><span class="sl">платёж <b>3 из 6</b></span></div><div class="tags"><span class="chip sage"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>вовремя</span></div><div class="ft"><span>оплатила 22 окт. · <span class="num">6 000 ₽</span></span><span>следующий 22 нояб. · <span class="num">6 000 ₽</span></span></div></span>
+  </a><a class="pr" href="#">
+    <span class="av sage">ЮК</span>
+    <span class="hd"><span class="nm">Юсуп Картоев</span><span class="it">Ноутбук Lenovo IdeaPad</span></span>
+    <span class="rt"><span class="k">осталось</span><span class="v num">49 490 ₽</span><span class="s num">из 64 990 ₽</span></span>
+    <span class="bd"><div class="stg"><span class="dots" role="img" aria-label="оплачено 1 из 10"><i class="dt paid"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i></span><span class="sl">платёж <b>2 из 10</b></span></div><div class="tags"><span class="chip sage"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>вовремя</span></div><div class="ft"><span>оплатил 28 окт. · <span class="num">5 500 ₽</span></span><span>следующий 28 нояб. · <span class="num">5 500 ₽</span></span></div></span>
+  </a><a class="pr" href="#">
+    <span class="av sage">ПГ</span>
+    <span class="hd"><span class="nm">Петимат Гадаборшева</span><span class="it">Кондиционер Haier</span></span>
+    <span class="rt"><span class="k">осталось</span><span class="v num">25 000 ₽</span><span class="s num">из 38 000 ₽</span></span>
+    <span class="bd"><div class="stg"><span class="dots" role="img" aria-label="оплачено 1 из 6"><i class="dt paid"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i></span><span class="sl">платёж <b>2 из 6</b></span></div><div class="tags"><span class="chip sage"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>вовремя</span></div><div class="ft"><span>оплатила 3 нояб. · <span class="num">5 000 ₽</span></span><span>следующий 3 дек. · <span class="num">5 000 ₽</span></span></div></span>
+  </a><a class="pr" href="#">
+    <span class="av sage">ИК</span>
+    <span class="hd"><span class="nm">Ислам Котиев</span><span class="it">Холодильник Samsung RS62</span></span>
+    <span class="rt"><span class="k">осталось</span><span class="v num">84 000 ₽</span><span class="s num">из 144 000 ₽</span></span>
+    <span class="bd"><div class="stg"><span class="dots" role="img" aria-label="оплачено 3 из 10"><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i></span><span class="sl">платёж <b>4 из 10</b></span></div><div class="tags"><span class="chip sage"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>вовремя</span></div><div class="ft"><span>оплатил сегодня в 10:05 · <span class="num">12 000 ₽</span></span><span>следующий 15 дек. · <span class="num">12 000 ₽</span></span></div></span>
+  </a></section>
+
+  <div class="sh"><h2>Последний платёж <span class="cnt">2</span></h2><span class="meta">скоро закроют</span></div>
+  <section class="list"><a class="pr" href="#">
+    <span class="av sage">ХА</span>
+    <span class="hd"><span class="nm">Хава Аушева</span><span class="it">2 договора</span></span>
+    <span class="rt"><span class="k">осталось</span><span class="v num">38 300 ₽</span><span class="s num">из 59 500 ₽</span></span>
+    <span class="bd"><div class="stg"><span class="dots" role="img" aria-label="оплачено 1 из 8, один платёж сегодня"><i class="dt paid"></i><i class="dt today"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i><i class="dt ahead"></i></span><span class="sl">диван · <b>2 из 8</b></span></div><div class="stg"><span class="dots" role="img" aria-label="оплачено 5 из 6, один платёж сегодня"><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt today"></i></span><span class="sl">микроволновка · <b>6 из 6</b></span></div><div class="tags"><span class="chip brass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg>сегодня <span class="num">7 100 ₽</span></span><span class="chip sage"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>вовремя</span></div><div class="ft"><span>оплатила 15 окт. · <span class="num">7 400 ₽</span></span><span>дальше 15 дек. · <span class="num">5 200 ₽</span></span></div></span>
+  </a><a class="pr" href="6-calm.html">
+    <span class="av sage">ЗХ</span>
+    <span class="hd"><span class="nm">Залина Хамхоева</span><span class="it">Телевизор Samsung 55″</span></span>
+    <span class="rt"><span class="k">осталось</span><span class="v num">4 500 ₽</span><span class="s num">из 55 000 ₽</span></span>
+    <span class="bd"><div class="stg"><span class="dots" role="img" aria-label="оплачено 9 из 10"><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt paid"></i><i class="dt ahead"></i></span><span class="sl">платёж <b>10 из 10</b></span></div><div class="tags"><span class="chip sage"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>вовремя</span></div><div class="ft"><span>оплатила сегодня в 9:40 · <span class="num">4 500 ₽</span></span><span>следующий 15 дек. · <span class="num">4 500 ₽</span> · последний</span></div></span>
+  </a></section>
+  <a class="more" href="5-closing.html"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg> Кому предложить новую покупку<small>2 закрывают договор · 7 закрыли все договоры</small></span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+</main>
+<nav class="dockwrap" aria-label="Разделы"><div class="dock"><a href="1-today.html" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4"/><path d="M16 2.5v4"/><path d="M3 10h18"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/></svg><span>Сегодня</span></a><a href="4-applications.html" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span class="badge">3</span><span>Заявки</span></a><a href="2-people.html" class="on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Покупатели</span></a><a href="#" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Ещё</span></a></div><button class="paybtn" aria-label="Принять платёж"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 20V4.5h5a3.75 3.75 0 0 1 0 7.5H6.5"/><path d="M6.5 16h8"/></svg><span>Принять</span></button></nav>
+</body></html>

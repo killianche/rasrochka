@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d"><title>Ислам Котиев</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Geologica:wght@200..700&display=swap');
+:root{
+  --bg:#0b0b0d; --s1:#141518; --s2:#1b1c20; --line:rgba(255,255,255,.07);
+  --tx:#eeeae2; --tx2:#a9a49a; --tx3:#8c877d;
+  --brass:#dcbb82; --brass2:#c39f63; --sage:#93c9a5; --coral:#f2917f; --amber:#e8b964;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{width:390px;min-height:844px;font-family:'Geologica',system-ui,sans-serif;color:var(--tx);
+  background:radial-gradient(130% 48% at 85% -8%,rgba(220,187,130,.10),transparent 62%),var(--bg);
+  -webkit-font-smoothing:antialiased;font-size:15px;line-height:1.35;padding-bottom:16px;
+  font-variant-numeric:tabular-nums}
+::selection{background:rgba(220,187,130,.32);color:#fff}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.page{padding:0 16px}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.cur{color:var(--tx2);font-weight:300}
+
+/* header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;padding:26px 4px 18px}
+.top h1{font-size:30px;line-height:1.1;font-weight:500;letter-spacing:-.025em}
+.top .sub{margin-top:6px;color:var(--tx2);font-size:14px}
+.monogram{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;letter-spacing:.02em;
+  color:#1c160c;background:linear-gradient(145deg,#ead1a3,#b8925a);box-shadow:0 4px 12px -4px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.45)}
+.iconbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);color:var(--tx)}
+
+/* section heads */
+.sh{display:flex;align-items:baseline;justify-content:space-between;padding:30px 4px 12px}
+.sh h2{font-size:19px;font-weight:500;letter-spacing:-.015em}
+.sh .meta{color:var(--tx2);font-size:14px}
+.sh .meta b{color:var(--tx);font-weight:500}
+.sh .meta b.coral{color:var(--coral)}
+
+/* buttons */
+.btn{height:48px;border-radius:14px;font-weight:500;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;white-space:nowrap}
+.btn-brass{background:linear-gradient(180deg,#e6c890,#c9a466);color:#1b140a;box-shadow:0 8px 18px -8px rgba(220,187,130,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn-glass{background:rgba(255,255,255,.08);color:var(--tx)}
+.btn-line{background:transparent;color:var(--tx);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.btn svg{flex:none}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.chip.coral{background:rgba(242,145,127,.14);color:#f6a798}
+.chip.amber{background:rgba(232,185,100,.13);color:#efc57a}
+.chip.sage{background:rgba(147,201,165,.13);color:#a6d6b6}
+.chip.brass{background:rgba(220,187,130,.14);color:var(--brass)}
+.chip.mute{background:rgba(255,255,255,.07);color:var(--tx2)}
+
+/* wallet cards */
+.stack{position:relative}
+.wcard{position:relative;border-radius:var(--r);padding:14px 16px 16px;overflow:hidden;
+  box-shadow:0 -10px 22px -10px rgba(0,0,0,.75),0 18px 36px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.09)}
+.wcard::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(110% 70% at 100% 0%,rgba(255,255,255,.07),transparent 55%)}
+.wcard>*{position:relative}
+.wcard.peek{height:132px;margin-bottom:-72px}
+.m-phone{background:linear-gradient(155deg,#212c3d 0%,#161d29 55%,#11161f 100%)}
+.m-furn{background:linear-gradient(155deg,#272b21 0%,#1a1d16 55%,#141611 100%)}
+.m-appl{background:linear-gradient(155deg,#2a2631 0%,#1c1922 55%,#16141a 100%)}
+.m-late{background:linear-gradient(155deg,#3d1c1e 0%,#271314 55%,#1c0f10 100%);
+  box-shadow:0 -10px 22px -10px rgba(0,0,0,.8),0 18px 36px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(242,145,127,.38)}
+.m-late .t2,.m-late .lbl{color:#cfb2ad}
+.band{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.band .n{font-size:15.5px;font-weight:500;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band .p{font-size:13px;color:var(--tx2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band .l{min-width:0}
+.band .r{text-align:right;flex:none}
+.band .a{font-size:15.5px;font-weight:500}
+.band .d{font-size:13px;color:var(--tx2);margin-top:3px}
+.m-late .band .p,.m-late .band .d{color:#cfb2ad}
+.coral{color:var(--coral)}
+.t2{color:var(--tx2)}
+
+.ticks{display:flex;gap:4px}
+.ticks i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.13)}
+.ticks i.paid{background:var(--sage)}
+.ticks i.now{background:var(--brass)}
+.ticks i.late{background:var(--coral)}
+
+/* dock */
+.dockwrap{position:sticky;bottom:14px;z-index:40;display:flex;gap:8px;padding:0 16px;margin-top:32px}
+.dock{flex:1;height:66px;border-radius:22px;display:flex;padding:6px;
+  background:rgba(26,27,31,.88);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  box-shadow:0 14px 30px -10px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.08)}
+.dock a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;color:var(--tx2);font-size:11px;font-weight:500;position:relative}
+.dock a.on{color:var(--tx);background:rgba(220,187,130,.11)}
+.dock a.on svg{color:var(--brass)}
+.dock .badge{position:absolute;top:6px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;padding:0 5px;background:var(--brass);color:#1b140a;font-size:10.5px;font-weight:600;display:grid;place-items:center}
+.paybtn{width:78px;height:66px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:600;
+  background:linear-gradient(170deg,#e9cc95,#c39f63);color:#1b140a;box-shadow:0 14px 26px -12px rgba(220,187,130,.6),0 10px 24px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.5)}
+
+.av{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:rgba(255,255,255,.08);color:var(--tx)}
+.av.coral{background:rgba(242,145,127,.13);color:#f6b0a3}
+.av.sage{background:rgba(147,201,165,.13);color:#a6d6b6}
+.av.amber{background:rgba(232,185,100,.13);color:#efc57a}
+.av.brass{background:rgba(220,187,130,.14);color:var(--brass)}
+.av.mute{background:rgba(255,255,255,.08);color:var(--tx2)}
+.cap{font-size:11.5px;color:var(--tx3);letter-spacing:.01em;white-space:nowrap}
+.sage{color:var(--sage)} .amber{color:var(--amber)} .brass{color:var(--brass)}
+.list{border-radius:var(--r);background:var(--s1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);padding:2px 0}
+.list.lt{background:linear-gradient(170deg,#1f1314,#160f10);box-shadow:0 16px 32px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(242,145,127,.22)}
+.prow{display:flex;gap:12px;padding:13px 16px;align-items:flex-start}
+.prow+.prow{border-top:1px solid var(--line)}
+.list.lt .prow+.prow{border-top-color:rgba(242,145,127,.10)}
+.prow .body{flex:1;min-width:0}
+.prow .ptop{display:flex;gap:10px;align-items:flex-start}
+.prow .l{flex:1;min-width:0}
+.prow .n{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .n small{font-size:12.5px;color:var(--tx2);font-weight:400}
+.prow .p{font-size:12.5px;color:var(--tx2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .lft{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:12.5px;color:var(--tx2);white-space:nowrap}
+.prow .lft b{color:var(--tx);font-weight:500}
+.mbar{flex:1;max-width:56px;height:3px;border-radius:2px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+.mbar i{position:absolute;left:0;top:0;bottom:0;background:var(--sage);border-radius:2px}
+.list.lt .mbar i{background:#c79a8f}
+.prow .f{margin-top:5px;font-size:12.5px;color:var(--tx2);line-height:1.4}
+.list.lt .prow .p,.list.lt .prow .f,.list.lt .prow .lft{color:#c4aaa5}
+.prow .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.prow .chips .chip{height:22px;font-size:11.5px;padding:0 8px}
+.prow .r{text-align:right;flex:none;padding-top:1px}
+.prow .r .a{font-size:16px;font-weight:500;margin-top:2px}
+.prow .r .s{font-size:12px;color:var(--tx2);margin-top:2px;white-space:nowrap}
+.list.lt .prow .r .s{color:#e5a395}
+.gh{padding:28px 4px 10px}
+.gh .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.gh h2{font-size:18px;font-weight:500;letter-spacing:-.015em;line-height:1.3}
+.gh h2 small{display:block;font-size:13px;font-weight:400;color:var(--tx2);margin:1px 0 0 29px}
+.gh .meta{font-size:13px;color:var(--tx2);white-space:nowrap}
+.gh .meta b{color:var(--tx);font-weight:500}
+.gh .rule{font-size:12.5px;color:var(--tx3);margin-top:4px;line-height:1.4}
+.sh{padding:28px 4px 10px}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:16px 0 6px}
+.bar .bk{display:flex;align-items:center;gap:8px;color:var(--tx2);font-size:14px}
+.bar .bk .iconbtn{width:38px;height:38px}
+.who{display:flex;gap:12px;align-items:center;padding:10px 4px 14px}
+.who .av{width:50px;height:50px;font-size:16px}
+.who h1{font-size:24px;font-weight:500;letter-spacing:-.02em;line-height:1.15}
+.who .sub{font-size:13px;color:var(--tx2);margin-top:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.verdict{position:relative;border-radius:20px;padding:16px 18px 16px;overflow:hidden}
+.verdict.ok{background:radial-gradient(120% 90% at 0% 0%,rgba(147,201,165,.16),transparent 55%),linear-gradient(165deg,#18211b,#111512);box-shadow:0 20px 40px -20px rgba(0,0,0,.85),inset 0 1px 0 rgba(147,201,165,.28)}
+.verdict.warn{background:radial-gradient(120% 90% at 0% 0%,rgba(232,185,100,.16),transparent 55%),linear-gradient(165deg,#221d14,#15130e);box-shadow:0 20px 40px -20px rgba(0,0,0,.85),inset 0 1px 0 rgba(232,185,100,.28)}
+.verdict.stop{background:radial-gradient(120% 90% at 0% 0%,rgba(242,145,127,.18),transparent 55%),linear-gradient(165deg,#2e1718,#190e0f);box-shadow:0 20px 40px -20px rgba(0,0,0,.85),inset 0 1px 0 rgba(242,145,127,.32)}
+.verdict .k{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;letter-spacing:.02em}
+.verdict.ok .k{color:var(--sage)} .verdict.warn .k{color:var(--amber)} .verdict.stop .k{color:var(--coral)}
+.verdict h2{font-size:23px;font-weight:500;letter-spacing:-.02em;margin-top:8px;line-height:1.2}
+.verdict .why{font-size:14px;color:#d8d2c7;margin-top:8px;line-height:1.45}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}
+.fact{background:rgba(0,0,0,.25);border-radius:12px;padding:9px 10px}
+.fact .v{font-size:15px;font-weight:500;margin-top:3px;white-space:nowrap}
+.fact .s{font-size:11.5px;color:var(--tx2);margin-top:2px;line-height:1.3}
+.hint{margin-top:10px;border-radius:16px;background:var(--s1);padding:14px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.hint .hd{font-size:13px;color:var(--tx2);display:flex;justify-content:space-between;gap:8px}
+.hint .hd b{color:var(--tx);font-weight:500}
+.hint .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.hint .v{font-size:17px;font-weight:500;margin-top:3px}
+.hint .v.no{color:var(--tx2);font-size:15px;font-weight:400}
+.hint .s{font-size:12px;color:var(--tx2);margin-top:3px;line-height:1.35}
+.hint .now{font-size:13.5px;color:#f0b3a7;margin-top:8px;line-height:1.4}
+.hint .rule{font-size:11.5px;color:var(--tx3);margin-top:12px;padding-top:10px;border-top:1px solid var(--line);line-height:1.45}
+.get{margin-top:10px;border-radius:18px;padding:16px;background:linear-gradient(165deg,#1f1e21,#141416);box-shadow:0 18px 36px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.08)}
+.get .amt{font-size:38px;font-weight:300;letter-spacing:-.025em;line-height:1;margin:8px 0 10px}
+.get .amt .cur{font-size:22px;margin-left:4px;color:var(--brass)}
+.get .comp{font-size:13.5px;color:var(--tx2);line-height:1.5}
+.get .comp b{color:var(--tx);font-weight:500}
+.get .acts{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:14px}
+.calmbox{margin-top:10px;border-radius:18px;padding:16px;background:rgba(147,201,165,.06);box-shadow:inset 0 0 0 1px rgba(147,201,165,.14)}
+.calmbox .t{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500;color:#cfe8d7}
+.calmbox .t svg{color:var(--sage)}
+.calmbox .comp{font-size:13.5px;color:var(--tx2);margin-top:8px;line-height:1.55}
+.calmbox .comp b{color:var(--tx);font-weight:500}
+.ct{border-radius:var(--r);padding:14px 16px 16px}
+.ct .hdr{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ct .nm{font-size:15.5px;font-weight:500}
+.ct .id{font-size:12.5px;color:var(--tx2);margin-top:3px}
+.ct .kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 12px}
+.ct .kv .v{font-size:17px;font-weight:500;margin-top:3px}
+.ct .kv .s{font-size:12px;color:var(--tx2);margin-top:2px}
+.ct .tk{font-size:12px;color:var(--tx2);margin-top:7px}
+.hist .prow .r .a{font-size:14px}
+.note{font-size:12.5px;color:var(--tx3);line-height:1.45;padding:10px 4px 0}
+
+.m-furn{background:linear-gradient(155deg,#272b21 0%,#1a1d16 55%,#141611 100%)}
+.m-appl{background:linear-gradient(155deg,#2a2631 0%,#1c1922 55%,#16141a 100%)}
+.m-late{background:linear-gradient(155deg,#3d1c1e 0%,#271314 55%,#1c0f10 100%);box-shadow:0 18px 36px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(242,145,127,.38)}
+.m-calm{background:linear-gradient(155deg,#2a2631 0%,#1c1922 55%,#16141a 100%);box-shadow:0 18px 36px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.09)}
+.ticks i.paid{background:var(--sage)} .ticks i.late{background:var(--coral)} .ticks i.paidlate{background:linear-gradient(90deg,var(--sage) 50%,var(--amber) 50%)}
+.hrow{display:flex;gap:12px;padding:11px 16px;align-items:center;font-size:13.5px}
+.hrow+.hrow{border-top:1px solid var(--line)}
+.hrow .l{flex:1;min-width:0}
+.hrow .p{font-size:12.5px;color:var(--tx2);margin-top:2px}
+.hrow .r{text-align:right;flex:none}
+.hrow .ico{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none}
+.hrow .ico.sage{background:rgba(147,201,165,.13);color:var(--sage)} .hrow .ico.amber{background:rgba(232,185,100,.13);color:var(--amber)} .hrow .ico.coral{background:rgba(242,145,127,.13);color:var(--coral)} .hrow .ico.mute{background:rgba(255,255,255,.07);color:var(--tx2)}
+.talk{border-radius:var(--r);background:var(--s1);padding:13px 16px;font-size:14px;line-height:1.45}
+.talk .p{font-size:12.5px;color:var(--tx2);margin-bottom:4px}
+</style></head><body>
+<main class="page">
+  <div class="bar"><a class="bk" href="3-people.html"><span class="iconbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></span>Покупатели</a><button class="iconbtn" aria-label="Ещё"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg></button></div>
+  <div class="who"><span class="av sage">ИК</span><div><h1>Ислам Котиев</h1><div class="sub">+7 938 017-55-20 · покупает с 2025 г.</div></div></div>
+  <div class="two" style="margin-bottom:12px"><button class="btn btn-glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Позвонить</button><button class="btn btn-glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>WhatsApp</button></div>
+
+  <section class="verdict ok" aria-label="Давать ли ещё товар">
+    <div class="k"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Давать ли ещё товар</div>
+    <h2>Можно давать ещё</h2><p class="why">Закрыл 1 договор, 11 из 11 платежей вовремя.</p>
+    <div class="facts"><div class="fact"><span class="cap">Вовремя</span><div class="v num">11 из 11</div><div class="s">платежей за всё время</div></div><div class="fact"><span class="cap">Посл. оплата</span><div class="v">сегодня</div><div class="s num">12 000 ₽</div></div><div class="fact"><span class="cap">Платит в месяц</span><div class="v num">12 000 ₽</div><div class="s">1 договор</div></div></div>
+  </section>
+  <section class="hint"><div class="hd"><span>Сколько можно дать</span><span>подсказка, решаете вы</span></div><div class="cols"><div><span class="cap">Без взноса</span><div class="v num">до 32 000 ₽</div><div class="s">как телевизор LG 43″, закрыл без опозданий</div></div><div><span class="cap">Со взносом</span><div class="v num">до 64 000 ₽</div><div class="s">вдвое больше</div></div></div><div class="rule">Как считаем: без взноса — до цены самой крупной покупки, которую человек закрыл без опозданий; со взносом — вдвое больше. Нет такой покупки или бывают опоздания — только со взносом, до цены самой крупной его покупки. Новым — только со взносом.</div></section>
+  <section class="calmbox" aria-label="Сейчас"><div class="t"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Сейчас ничего не должен</div>
+        <div class="comp">Сегодня оплатил <b class="num">12 000 ₽</b> в 10:05 — в срок.<br>Следующий платёж 15 дек. — <b class="num">12 000 ₽</b>.</div></section>
+
+  <div class="gh"><div class="t"><h2>Договор</h2><span class="meta">платит в месяц <b class="num">12 000 ₽</b></span></div></div>
+  <article class="ct m-appl"><div class="hdr"><div><div class="nm">Холодильник Samsung RS62</div><div class="id">Т-000010 · с 15 авг. · 10 мес.</div></div></div>
+    <div class="kv"><div><span class="cap">Осталось заплатить</span><div class="v num">84 000 ₽</div><div class="s">из 144 000 ₽</div></div><div><span class="cap">Следующий</span><div class="v num">12 000 ₽</div><div class="s">15 дек. · платёж 4 из 10</div></div></div>
+    <div class="ticks" aria-hidden="true"><i class="paid"></i><i class="paid"></i><i class="paid"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><div class="tk">оплачено 3 из 10 платежей</div>
+  </article>
+
+  <div class="gh"><div class="t"><h2>История</h2><span class="meta">вовремя 11 из 11</span></div><div class="rule">Каждый платёж с датой: в срок, позже или не оплачен.</div></div>
+  <div class="list hist"><div class="hrow"><span class="ico sage"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><div class="l"><div>платёж 15 нояб. · холодильник</div><div class="p">оплатил сегодня, в срок</div></div><div class="r"><span class="num">12 000 ₽</span></div></div><div class="hrow"><span class="ico sage"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><div class="l"><div>платёж 15 окт. · холодильник</div><div class="p">оплатил 15 окт., в срок</div></div><div class="r"><span class="num">12 000 ₽</span></div></div><div class="hrow"><span class="ico sage"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><div class="l"><div>платёж 15 сент. · холодильник</div><div class="p">оплатил 15 сент., в срок</div></div><div class="r"><span class="num">12 000 ₽</span></div></div><div class="hrow"><span class="ico sage"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><div class="l"><div>Телевизор LG 43″</div><div class="p">закрыл нояб. 2025 · 8 из 8 вовремя</div></div><div class="r"><span class="cap">цена</span><div class="num">32 000 ₽</div></div></div></div>
+  <div class="gh"><div class="t"><h2>Последний разговор</h2></div></div><div class="talk"><div class="p">сегодня, 10:05</div>принёс платёж сам, принял Ахмед (кассир)</div>
+</main>
+<nav class="dockwrap" aria-label="Разделы"><div class="dock"><a href="1-today.html" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4"/><path d="M16 2.5v4"/><path d="M3 10h18"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/></svg><span>Сегодня</span></a><a href="2-application.html" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span class="badge">3</span><span>Заявки</span></a><a href="3-people.html" class="on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Покупатели</span></a><a href="6-month.html" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Ещё</span></a></div><button class="paybtn" aria-label="Принять платёж"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 20V4.5h5a3.75 3.75 0 0 1 0 7.5H6.5"/><path d="M6.5 16h8"/></svg><span>Принять</span></button></nav></body></html>

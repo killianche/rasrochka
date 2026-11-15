@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d"><title>Отчёт за ноябрь</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Geologica:wght@200..700&display=swap');
+:root{
+  --bg:#0b0b0d; --s1:#141518; --s2:#1b1c20; --line:rgba(255,255,255,.07);
+  --tx:#eeeae2; --tx2:#a9a49a; --tx3:#8c877d;
+  --brass:#dcbb82; --brass2:#c39f63; --sage:#93c9a5; --coral:#f2917f; --amber:#e8b964;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{width:390px;min-height:844px;font-family:'Geologica',system-ui,sans-serif;color:var(--tx);
+  background:radial-gradient(130% 48% at 85% -8%,rgba(220,187,130,.10),transparent 62%),var(--bg);
+  -webkit-font-smoothing:antialiased;font-size:15px;line-height:1.35;padding-bottom:16px;
+  font-variant-numeric:tabular-nums}
+::selection{background:rgba(220,187,130,.32);color:#fff}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.page{padding:0 16px}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.cur{color:var(--tx2);font-weight:300}
+
+/* header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;padding:26px 4px 18px}
+.top h1{font-size:30px;line-height:1.1;font-weight:500;letter-spacing:-.025em}
+.top .sub{margin-top:6px;color:var(--tx2);font-size:14px}
+.monogram{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;letter-spacing:.02em;
+  color:#1c160c;background:linear-gradient(145deg,#ead1a3,#b8925a);box-shadow:0 4px 12px -4px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.45)}
+.iconbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);color:var(--tx)}
+
+/* section heads */
+.sh{display:flex;align-items:baseline;justify-content:space-between;padding:30px 4px 12px}
+.sh h2{font-size:19px;font-weight:500;letter-spacing:-.015em}
+.sh .meta{color:var(--tx2);font-size:14px}
+.sh .meta b{color:var(--tx);font-weight:500}
+.sh .meta b.coral{color:var(--coral)}
+
+/* buttons */
+.btn{height:48px;border-radius:14px;font-weight:500;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;white-space:nowrap}
+.btn-brass{background:linear-gradient(180deg,#e6c890,#c9a466);color:#1b140a;box-shadow:0 8px 18px -8px rgba(220,187,130,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn-glass{background:rgba(255,255,255,.08);color:var(--tx)}
+.btn-line{background:transparent;color:var(--tx);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.btn svg{flex:none}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.chip.coral{background:rgba(242,145,127,.14);color:#f6a798}
+.chip.amber{background:rgba(232,185,100,.13);color:#efc57a}
+.chip.sage{background:rgba(147,201,165,.13);color:#a6d6b6}
+.chip.brass{background:rgba(220,187,130,.14);color:var(--brass)}
+.chip.mute{background:rgba(255,255,255,.07);color:var(--tx2)}
+
+/* wallet cards */
+.stack{position:relative}
+.wcard{position:relative;border-radius:var(--r);padding:14px 16px 16px;overflow:hidden;
+  box-shadow:0 -10px 22px -10px rgba(0,0,0,.75),0 18px 36px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.09)}
+.wcard::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(110% 70% at 100% 0%,rgba(255,255,255,.07),transparent 55%)}
+.wcard>*{position:relative}
+.wcard.peek{height:132px;margin-bottom:-72px}
+.m-phone{background:linear-gradient(155deg,#212c3d 0%,#161d29 55%,#11161f 100%)}
+.m-furn{background:linear-gradient(155deg,#272b21 0%,#1a1d16 55%,#141611 100%)}
+.m-appl{background:linear-gradient(155deg,#2a2631 0%,#1c1922 55%,#16141a 100%)}
+.m-late{background:linear-gradient(155deg,#3d1c1e 0%,#271314 55%,#1c0f10 100%);
+  box-shadow:0 -10px 22px -10px rgba(0,0,0,.8),0 18px 36px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(242,145,127,.38)}
+.m-late .t2,.m-late .lbl{color:#cfb2ad}
+.band{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.band .n{font-size:15.5px;font-weight:500;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band .p{font-size:13px;color:var(--tx2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band .l{min-width:0}
+.band .r{text-align:right;flex:none}
+.band .a{font-size:15.5px;font-weight:500}
+.band .d{font-size:13px;color:var(--tx2);margin-top:3px}
+.m-late .band .p,.m-late .band .d{color:#cfb2ad}
+.coral{color:var(--coral)}
+.t2{color:var(--tx2)}
+
+.ticks{display:flex;gap:4px}
+.ticks i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.13)}
+.ticks i.paid{background:var(--sage)}
+.ticks i.now{background:var(--brass)}
+.ticks i.late{background:var(--coral)}
+
+/* dock */
+.dockwrap{position:sticky;bottom:14px;z-index:40;display:flex;gap:8px;padding:0 16px;margin-top:32px}
+.dock{flex:1;height:66px;border-radius:22px;display:flex;padding:6px;
+  background:rgba(26,27,31,.88);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  box-shadow:0 14px 30px -10px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.08)}
+.dock a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;color:var(--tx2);font-size:11px;font-weight:500;position:relative}
+.dock a.on{color:var(--tx);background:rgba(220,187,130,.11)}
+.dock a.on svg{color:var(--brass)}
+.dock .badge{position:absolute;top:6px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;padding:0 5px;background:var(--brass);color:#1b140a;font-size:10.5px;font-weight:600;display:grid;place-items:center}
+.paybtn{width:78px;height:66px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:600;
+  background:linear-gradient(170deg,#e9cc95,#c39f63);color:#1b140a;box-shadow:0 14px 26px -12px rgba(220,187,130,.6),0 10px 24px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.5)}
+
+.av{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:rgba(255,255,255,.08);color:var(--tx)}
+.av.coral{background:rgba(242,145,127,.13);color:#f6b0a3}
+.av.sage{background:rgba(147,201,165,.13);color:#a6d6b6}
+.av.amber{background:rgba(232,185,100,.13);color:#efc57a}
+.av.brass{background:rgba(220,187,130,.14);color:var(--brass)}
+.st{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.st.coral{color:var(--coral)} .st.sage{color:var(--sage)} .st.amber{color:var(--amber)} .st.mute{color:var(--tx2)}
+.list{border-radius:var(--r);background:var(--s1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);padding:2px 0}
+.list.lt{background:linear-gradient(170deg,#1f1314,#160f10);box-shadow:0 16px 32px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(242,145,127,.22)}
+.list.pr{background:linear-gradient(170deg,#1d1713,#15110e);box-shadow:0 16px 32px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(232,185,100,.22)}
+.sub2{margin:-4px 4px 12px;font-size:13px;color:var(--tx2);line-height:1.4}
+.sub2 b{color:var(--tx);font-weight:500}
+/* строка покупателя */
+.prow{display:flex;gap:12px;padding:13px 16px 14px;align-items:flex-start}
+.prow .bd{flex:1;min-width:0}
+.prow .r1,.prow .r2{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.prow .r1 .n,.prow .r2 .p{min-width:0;flex:1}
+.prow .r1 .a,.prow .r2 .k{flex:none}
+.prow+.prow,.dh+.prow{border-top:1px solid var(--line)}
+.list.lt .prow+.prow{border-top-color:rgba(242,145,127,.10)}
+.list.pr .prow+.prow{border-top-color:rgba(232,185,100,.10)}
+.prow .av{margin-top:1px}
+.prow .n{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.prow .a{text-align:right;font-size:16px;font-weight:500;line-height:1.3}
+.prow .a .cur{font-size:14px;margin-left:1px}
+.prow .p{font-size:13px;color:var(--tx2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .k{text-align:right;font-size:12.5px;color:var(--tx2);margin-top:3px;white-space:nowrap;display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.prow .k.coral{color:var(--coral)} .prow .k.sage{color:var(--sage)} .prow .k.amber{color:var(--amber)}
+.prow .a.coral{color:#f7a99a} .prow .a.sage{color:#bfe0c9}
+.prow .rest{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:var(--tx2);white-space:nowrap}
+.prow .rest,.prow .last{}
+.prow .rest b{color:var(--tx);font-weight:500}
+.bar{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.10);position:relative;overflow:hidden;min-width:40px}
+.bar b{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:linear-gradient(90deg,#8d7046,var(--brass))}
+.prow .last{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:7px;font-size:12.5px;color:var(--tx2)}
+.prow .last .dot{width:3px;height:3px;border-radius:50%;background:var(--tx3)}
+.tag{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.tag.coral{background:rgba(242,145,127,.15);color:#f8ae9f;box-shadow:inset 0 0 0 1px rgba(242,145,127,.35)}
+.tag.amber{background:rgba(232,185,100,.13);color:#efc57a}
+.tag.sage{background:rgba(147,201,165,.12);color:#a6d6b6}
+.tag.brass{background:rgba(220,187,130,.14);color:var(--brass)}
+.tag.mute{background:rgba(255,255,255,.07);color:var(--tx2)}
+.dh{display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px 4px;font-size:12.5px;color:var(--tx2)}
+.dh b{color:var(--tx);font-weight:500;font-size:13.5px}
+.dh:first-child{padding-top:10px}
+.prow+.dh{border-top:1px solid var(--line);margin-top:0}
+.fold{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--r);background:var(--s1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);margin-top:10px}
+.fold .l{flex:1;min-width:0}
+.fold .n{font-size:15px;font-weight:500;display:flex;gap:8px;align-items:baseline}
+.fold .n .c{font-size:13px;color:var(--tx2);font-weight:400}
+.fold .p{font-size:13px;color:var(--tx2);margin-top:3px;line-height:1.4}
+.fold .ch{color:var(--tx3);transform:rotate(90deg);display:grid}
+.fold .ib{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none}
+.fold .ib.brass{background:rgba(220,187,130,.12);color:var(--brass)}
+.fold .ib.sage{background:rgba(147,201,165,.12);color:var(--sage)}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0 14px;gap:10px}
+.crumb{flex:1;font-size:14px;color:var(--tx2)}
+
+.hero{border-radius:20px;padding:20px;
+  background:radial-gradient(120% 95% at 0% 0%,rgba(220,187,130,.18),transparent 52%),linear-gradient(165deg,#1f1e21,#131315 70%);
+  box-shadow:0 24px 44px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.09)}
+.hero .k{font-size:14px;color:var(--tx2);display:flex;justify-content:space-between}
+.hero .big{font-size:44px;font-weight:250;letter-spacing:-.03em;line-height:1;margin:12px 0 4px}
+.hero .big small{font-size:20px;color:var(--tx2);font-weight:300;margin-left:6px}
+.hero .of{font-size:14px;color:var(--tx2);margin-bottom:16px}
+.hero .of b{color:var(--tx);font-weight:500}
+.hero .track{position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.09)}
+.hero .track i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#8d7046,var(--brass))}
+.hero .cmp{font-size:13px;color:var(--tx2);margin-top:12px;line-height:1.45}
+.hero .cmp b{color:var(--tx);font-weight:500}
+.lines{margin-top:14px;border-top:1px solid var(--line)}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:baseline;padding:8px 0;font-size:13.5px;border-bottom:1px solid var(--line)}
+.ln .w{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln .w small{color:var(--tx2);font-size:12.5px}
+.ln .s{font-size:12.5px;color:var(--tx2);white-space:nowrap}
+.ln .s.cr{color:var(--coral)} .ln .s.sg{color:var(--sage)} .ln .s.am{color:var(--amber)}
+.ln .a{text-align:right;font-weight:500;white-space:nowrap}
+.blk{border-radius:var(--r);padding:16px;background:var(--s1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.blk.lt{background:linear-gradient(170deg,#1f1314,#160f10);box-shadow:inset 0 1px 0 rgba(242,145,127,.22)}
+.blk .hk{font-size:13px;color:var(--tx2);display:flex;justify-content:space-between}
+.blk .hv{font-size:28px;font-weight:300;letter-spacing:-.02em;margin-top:6px}
+.blk .hv.cr{color:#f7a99a}
+.blk .hv small{font-size:16px;color:var(--tx2);margin-left:4px}
+.blk .hs{font-size:13px;color:var(--tx2);margin-top:4px;line-height:1.4}
+.blk .hs b{color:var(--tx);font-weight:500}
+.seg3{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px;margin:14px 0 4px}
+.seg3 i{display:block;height:100%}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.three>div{border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.04)}
+.three .k{font-size:12px;color:var(--tx2);line-height:1.3}
+.three .v{font-size:16px;font-weight:500;margin-top:4px}
+.three .s{font-size:11.5px;color:var(--tx3);margin-top:2px;line-height:1.3}
+</style></head><body>
+<main class="page">
+  <div class="nav">
+    <a class="iconbtn" href="#" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a>
+    <span class="crumb">Ещё</span>
+    <button class="iconbtn" aria-label="Выгрузить в Excel"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></button>
+  </div>
+  <header class="top" style="padding-top:4px"><div><h1>Ноябрь</h1><div class="sub">отчёт на 15 ноября, воскресенье</div></div></header>
+
+  <section class="hero" aria-label="Собрали по графику">
+    <div class="k"><span>Собрали по графику</span><span>платежи 1–14 нояб.</span></div>
+    <div class="big num">7 200<small>₽</small></div>
+    <div class="of">из <b class="num">28 600 ₽</b> по графику · <b>25 %</b></div>
+    <div class="track"><i style="width:25%"></i></div>
+    <div class="lines">
+      <div class="ln"><span class="w">Хадижат <small>· 1 нояб.</small></span><span class="s cr">не оплачен</span><span class="a num">4 200</span></div><div class="ln"><span class="w">Петимат <small>· 3 нояб.</small></span><span class="s sg">оплачен</span><span class="a num">5 000</span></div><div class="ln"><span class="w">Беслан <small>· 5 нояб.</small></span><span class="s cr">не оплачен</span><span class="a num">6 000</span></div><div class="ln"><span class="w">Фатима <small>· 5 нояб.</small></span><span class="s am">внесено 2 200</span><span class="a num">4 400</span></div><div class="ln"><span class="w">Зарема <small>· 6 нояб.</small></span><span class="s cr">не оплачен</span><span class="a num">9 000</span></div>
+    </div>
+    <p class="cmp">Сегодняшние платежи (<span class="num">26 600</span>, пришло <span class="num">16 500</span>) войдут сюда завтра. В октябре к 31-му собрали <b class="num">70 000</b> из <b class="num">92 000</b> — 76 %.</p>
+  </section>
+
+  <div class="sh"><h2>Пришло в ноябре</h2><span class="meta">1–15 нояб.</span></div>
+  <section class="blk">
+    <div class="hv num">26 690<small>₽</small></div>
+    <div class="hs">платежи <b class="num">23 700</b> + взносы <b class="num">2 990</b> · все деньги, что принял магазин</div>
+  </section>
+
+  <div class="sh"><h2>Просрочено</h2><span class="meta">на 15 нояб. · 5 чел.</span></div>
+  <section class="blk lt">
+    <div class="hv cr num">43 400<small>₽</small></div>
+    <div class="seg3"><i style="width:29%;background:#e8b964"></i><i style="width:37%;background:#ee9e78"></i><i style="width:35%;background:#f2917f"></i></div>
+    <div class="three"><div><div class="k" style="color:#e8b964">до 2 недель</div><div class="v num">12 400</div><div class="s">Хадижат, Беслан, Фатима</div></div><div><div class="k" style="color:#ee9e78">15–30 дней</div><div class="v num">16 000</div><div class="s">Магомед</div></div><div><div class="k" style="color:#f2917f">больше месяца</div><div class="v num">15 000</div><div class="s">Зарема</div></div></div>
+    <div class="hs" style="margin-top:10px">за все месяцы; по сроку платежа — ноябрьские <b class="num">21 400</b>, октябрьские <b class="num">22 000</b></div>
+  </section>
+
+  <div class="sh"><h2>Ждём до 30 ноября</h2><span class="meta">15–30 нояб.</span></div>
+  <section class="blk">
+    <div class="hv num">59 600<small>₽</small></div>
+    <div class="hs">неоплаченные платежи по графику, вместе с сегодняшними <span class="num">10 100</span>. Из них <b class="num">16 000</b> — у Магомеда, у которого уже 20 дн. просрочки.</div>
+  </section>
+
+  <div class="sh"><h2>Должны магазину</h2><span class="meta">всего у людей</span></div>
+  <section class="blk">
+    <div class="hv num">639 260<small>₽</small></div>
+    <div class="hs">остаток по 19 открытым договорам у 16 человек</div>
+    <div class="lines">
+      <div class="ln"><span class="w" style="white-space:normal">Выдано в ноябре <small>· Микроволновка Bosch</small></span><span class="s"></span><span class="a">1 договор</span></div>
+      <div class="ln"><span class="w">В рассрочку по новым <small>· цена − взнос</small></span><span class="s"></span><span class="a num">12 000 ₽</span></div>
+      <div class="ln" style="border-bottom:0"><span class="w">Закрыто в ноябре</span><span class="s"></span><span class="a">0 договоров</span></div>
+    </div>
+  </section>
+</main>
+<nav class="dockwrap" aria-label="Разделы"><div class="dock"><a href="1-today.html" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4"/><path d="M16 2.5v4"/><path d="M3 10h18"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/></svg><span>Сегодня</span></a><a href="2-applications.html" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span class="badge">3</span><span>Заявки</span></a><a href="3-people.html" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Покупатели</span></a><a href="6-report.html" class="on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Ещё</span></a></div><button class="paybtn" aria-label="Принять платёж"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 20V4.5h5a3.75 3.75 0 0 1 0 7.5H6.5"/><path d="M6.5 16h8"/></svg><span>Принять</span></button></nav>
+</body></html>
