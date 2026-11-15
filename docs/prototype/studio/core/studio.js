@@ -7,7 +7,7 @@
   const q = new URLSearchParams(location.search);
   const root = document.documentElement;
   root.dataset.theme = q.get("t") || "light";
-  root.dataset.concept = q.get("c") || "premium";
+  root.dataset.concept = q.get("c") || "nebo";
   root.dataset.ill = q.get("ill") || "ink";
   // Анимации появления (kit.css, «Движение»): по умолчанию включены, ?m=0 — выключить.
   root.dataset.motion = q.get("m") || "1";

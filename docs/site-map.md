@@ -15,30 +15,30 @@
 
 ### Окна
 
-- **Главная** `/` — куда ведёт: Рассрочка, Подтверждение договора, Запрос истории, Вы поручитель, Вход, Правила и обработка данных, Подтвердите, что это вы
+- **Главная** `/` — куда ведёт: Рассрочка, Подтверждение договора, Запрос истории, Вы поручитель, Вход, Правила и обработка данных, Подтвердите, что это вы, Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
   - Блоки сверху вниз: Сводка сверху (Главный платёж: ближайший или «К оплате сейчас», Просрочка по каждому магазину, Договор ждёт подтверждения, Магазин просит историю, Поручитель: приглашение и просрочка) → Платежи
-  - **Запрос истории** `/lookup/$id` — куда ведёт: нет переходов
-- **Рассрочки** `/installments` — куда ведёт: Рассрочка, Подтверждение договора, Товар, Магазин, Заявки, Вход, Правила и обработка данных, Подтвердите, что это вы
-  - **Рассрочка** `/contract/$id` — куда ведёт: Подтверждение договора
-    - **Подтверждение договора** `/contract/$id/confirm` — куда ведёт: Главная
-    - **График платежей** `/contract/$id/schedule` _(сюда не ведёт ни одно окно)_ — куда ведёт: нет переходов
-  - **Заявки** `/requests` — куда ведёт: Товар, Магазин
-- **Товары** `/catalog` — куда ведёт: Товар, Вход, Правила и обработка данных, Подтвердите, что это вы
-  - **Товар** `/product/$id` — куда ведёт: Магазин, Заявка на товар
-    - **Магазин** `/store/$id` — куда ведёт: Товар, Заявка в магазин
-      - **Заявка в магазин** `/apply-store/$id` — куда ведёт: Рассрочки
-    - **Заявка на товар** `/apply/$id` — куда ведёт: Рассрочки
-- **Профиль** `/profile` — куда ведёт: Мой QR, Избранное, Кто смотрел мою историю, Я поручитель, Удаление аккаунта, Вход, Правила и обработка данных, Подтвердите, что это вы
-  - **Избранное** `/favorites` — куда ведёт: Товар
-  - **Кто смотрел мою историю** `/history` — куда ведёт: нет переходов
-  - **Я поручитель** `/guarantees` — куда ведёт: Вы поручитель
-    - **Вы поручитель** `/guarantee/$id` — куда ведёт: нет переходов
-  - **Мой QR** `/qr` — куда ведёт: нет переходов
-  - **Удаление аккаунта** `/account/delete` — куда ведёт: нет переходов
-- **Вход** `/login` _(без входа)_ — куда ведёт: нет переходов
-- **Правила и обработка данных** `/legal` — куда ведёт: Главная
-- **Подтвердите, что это вы** `/identity` — куда ведёт: Главная, Вход
-- **Витрина компонентов** `/dev/ui` _(только демо)_ — куда ведёт: нет переходов
+  - **Запрос истории** `/lookup/$id` — куда ведёт: Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
+- **Рассрочки** `/installments` — куда ведёт: Рассрочка, Подтверждение договора, Товар, Магазин, Заявки, Вход, Правила и обработка данных, Подтвердите, что это вы, Рассрочка, Подтверждение договора, Вы поручитель, Я поручитель
+  - **Рассрочка** `/contract/$id` — куда ведёт: Подтверждение договора, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
+    - **Подтверждение договора** `/contract/$id/confirm` — куда ведёт: Главная, Рассрочка, Рассрочки, Вы поручитель, Я поручитель
+    - **График платежей** `/contract/$id/schedule` _(сюда не ведёт ни одно окно)_ — куда ведёт: Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
+  - **Заявки** `/requests` — куда ведёт: Товар, Магазин, Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
+- **Товары** `/catalog` — куда ведёт: Товар, Вход, Правила и обработка данных, Подтвердите, что это вы, Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
+  - **Товар** `/product/$id` — куда ведёт: Магазин, Заявка на товар, Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
+    - **Магазин** `/store/$id` — куда ведёт: Товар, Заявка в магазин, Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
+      - **Заявка в магазин** `/apply-store/$id` — куда ведёт: Рассрочки, Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
+    - **Заявка на товар** `/apply/$id` — куда ведёт: Рассрочки, Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
+- **Профиль** `/profile` — куда ведёт: Мой QR, Избранное, Кто смотрел мою историю, Я поручитель, Удаление аккаунта, Вход, Правила и обработка данных, Подтвердите, что это вы, Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
+  - **Избранное** `/favorites` — куда ведёт: Товар, Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
+  - **Кто смотрел мою историю** `/history` — куда ведёт: Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
+  - **Я поручитель** `/guarantees` — куда ведёт: Вы поручитель, Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель
+    - **Вы поручитель** `/guarantee/$id` — куда ведёт: Рассрочка, Подтверждение договора, Рассрочки, Я поручитель
+  - **Мой QR** `/qr` — куда ведёт: Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
+  - **Удаление аккаунта** `/account/delete` — куда ведёт: Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
+- **Вход** `/login` _(без входа)_ — куда ведёт: Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
+- **Правила и обработка данных** `/legal` — куда ведёт: Главная, Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
+- **Подтвердите, что это вы** `/identity` — куда ведёт: Главная, Вход, Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
+- **Витрина компонентов** `/dev/ui` _(только демо)_ — куда ведёт: Рассрочка, Подтверждение договора, Рассрочки, Вы поручитель, Я поручитель
 
 ### Переходы
 
@@ -74,6 +74,11 @@ flowchart LR
   n_home --> n_login
   n_home --> n_legal
   n_home --> n_identity
+  n_home --> n_contract
+  n_home --> n_contract_confirm
+  n_home --> n_installments
+  n_home --> n_guarantee
+  n_home --> n_guarantees
   n_installments --> n_contract
   n_installments --> n_contract_confirm
   n_installments --> n_product
@@ -82,10 +87,19 @@ flowchart LR
   n_installments --> n_login
   n_installments --> n_legal
   n_installments --> n_identity
+  n_installments --> n_contract
+  n_installments --> n_contract_confirm
+  n_installments --> n_guarantee
+  n_installments --> n_guarantees
   n_catalog --> n_product
   n_catalog --> n_login
   n_catalog --> n_legal
   n_catalog --> n_identity
+  n_catalog --> n_contract
+  n_catalog --> n_contract_confirm
+  n_catalog --> n_installments
+  n_catalog --> n_guarantee
+  n_catalog --> n_guarantees
   n_profile --> n_qr
   n_profile --> n_favorites
   n_profile --> n_history_log
@@ -94,21 +108,117 @@ flowchart LR
   n_profile --> n_login
   n_profile --> n_legal
   n_profile --> n_identity
+  n_profile --> n_contract
+  n_profile --> n_contract_confirm
+  n_profile --> n_installments
+  n_profile --> n_guarantee
+  n_profile --> n_guarantees
   n_contract --> n_contract_confirm
+  n_contract --> n_contract_confirm
+  n_contract --> n_installments
+  n_contract --> n_guarantee
+  n_contract --> n_guarantees
   n_contract_confirm --> n_home
+  n_contract_confirm --> n_contract
+  n_contract_confirm --> n_installments
+  n_contract_confirm --> n_guarantee
+  n_contract_confirm --> n_guarantees
+  n_contract_schedule --> n_contract
+  n_contract_schedule --> n_contract_confirm
+  n_contract_schedule --> n_installments
+  n_contract_schedule --> n_guarantee
+  n_contract_schedule --> n_guarantees
   n_product --> n_store
   n_product --> n_apply
+  n_product --> n_contract
+  n_product --> n_contract_confirm
+  n_product --> n_installments
+  n_product --> n_guarantee
+  n_product --> n_guarantees
   n_store --> n_product
   n_store --> n_apply_store
+  n_store --> n_contract
+  n_store --> n_contract_confirm
+  n_store --> n_installments
+  n_store --> n_guarantee
+  n_store --> n_guarantees
   n_apply --> n_installments
+  n_apply --> n_contract
+  n_apply --> n_contract_confirm
+  n_apply --> n_installments
+  n_apply --> n_guarantee
+  n_apply --> n_guarantees
   n_apply_store --> n_installments
+  n_apply_store --> n_contract
+  n_apply_store --> n_contract_confirm
+  n_apply_store --> n_installments
+  n_apply_store --> n_guarantee
+  n_apply_store --> n_guarantees
   n_requests --> n_product
   n_requests --> n_store
+  n_requests --> n_contract
+  n_requests --> n_contract_confirm
+  n_requests --> n_installments
+  n_requests --> n_guarantee
+  n_requests --> n_guarantees
   n_favorites --> n_product
+  n_favorites --> n_contract
+  n_favorites --> n_contract_confirm
+  n_favorites --> n_installments
+  n_favorites --> n_guarantee
+  n_favorites --> n_guarantees
+  n_lookup --> n_contract
+  n_lookup --> n_contract_confirm
+  n_lookup --> n_installments
+  n_lookup --> n_guarantee
+  n_lookup --> n_guarantees
+  n_history_log --> n_contract
+  n_history_log --> n_contract_confirm
+  n_history_log --> n_installments
+  n_history_log --> n_guarantee
+  n_history_log --> n_guarantees
   n_guarantees --> n_guarantee
+  n_guarantees --> n_contract
+  n_guarantees --> n_contract_confirm
+  n_guarantees --> n_installments
+  n_guarantees --> n_guarantee
+  n_guarantee --> n_contract
+  n_guarantee --> n_contract_confirm
+  n_guarantee --> n_installments
+  n_guarantee --> n_guarantees
+  n_qr --> n_contract
+  n_qr --> n_contract_confirm
+  n_qr --> n_installments
+  n_qr --> n_guarantee
+  n_qr --> n_guarantees
+  n_account_delete --> n_contract
+  n_account_delete --> n_contract_confirm
+  n_account_delete --> n_installments
+  n_account_delete --> n_guarantee
+  n_account_delete --> n_guarantees
+  n_login --> n_contract
+  n_login --> n_contract_confirm
+  n_login --> n_installments
+  n_login --> n_guarantee
+  n_login --> n_guarantees
   n_legal --> n_home
+  n_legal --> n_contract
+  n_legal --> n_contract_confirm
+  n_legal --> n_installments
+  n_legal --> n_guarantee
+  n_legal --> n_guarantees
   n_identity --> n_home
   n_identity --> n_login
+  n_identity --> n_contract
+  n_identity --> n_contract_confirm
+  n_identity --> n_installments
+  n_identity --> n_guarantee
+  n_identity --> n_guarantees
+  n_dev_ui --> n_contract
+  n_dev_ui --> n_contract_confirm
+  n_dev_ui --> n_installments
+  n_dev_ui --> n_guarantee
+  n_dev_ui --> n_guarantees
 ```
 
 ## Приложение магазина
@@ -124,15 +234,15 @@ flowchart LR
 
 - **Сегодня** `/` — куда ведёт: Принять платёж, Договор, Вход, Выбор магазина, Заявка
   - Блоки сверху вниз: Принято сегодня и сколько ждём → Сегодня никого → С кого начинать → Ждём сегодня
-  - **Заявка** `/request/$id` — куда ведёт: Вход, Выбор магазина
-  - **Принять платёж** `/accept/$id` _(поверх)_ — куда ведёт: Вход, Выбор магазина, Заявка
-- **Найти** `/find` — куда ведёт: Принять платёж, Договор, Вход, Выбор магазина, Заявка
-  - **Договор** `/contract/$id` — куда ведёт: Принять платёж, Вход, Выбор магазина, Заявка
-- **Касса** `/cash` — куда ведёт: Вход, Выбор магазина, Заявка
-- **Ещё** `/more` — куда ведёт: Витрина компонентов, Вход, Выбор магазина, Заявка
+  - **Заявка** `/request/$id` — куда ведёт: Вход, Выбор магазина, Сегодня
+  - **Принять платёж** `/accept/$id` _(поверх)_ — куда ведёт: Вход, Выбор магазина, Заявка, Сегодня
+- **Найти** `/find` — куда ведёт: Принять платёж, Договор, Вход, Выбор магазина, Заявка, Сегодня
+  - **Договор** `/contract/$id` — куда ведёт: Принять платёж, Вход, Выбор магазина, Заявка, Сегодня
+- **Касса** `/cash` — куда ведёт: Вход, Выбор магазина, Заявка, Сегодня
+- **Ещё** `/more` — куда ведёт: Витрина компонентов, Вход, Выбор магазина, Заявка, Сегодня
 - **Выбор магазина** `/store` — куда ведёт: Сегодня, Вход, Заявка
-- **Вход** `/login` _(без входа)_ — куда ведёт: Заявка
-- **Витрина компонентов** `/dev/ui` _(только демо)_ — куда ведёт: Заявка
+- **Вход** `/login` _(без входа)_ — куда ведёт: Заявка, Сегодня
+- **Витрина компонентов** `/dev/ui` _(только демо)_ — куда ведёт: Заявка, Сегодня
 
 ### Переходы
 
@@ -158,27 +268,35 @@ flowchart LR
   n_find --> n_login
   n_find --> n_store
   n_find --> n_request
+  n_find --> n_today
   n_cash --> n_login
   n_cash --> n_store
   n_cash --> n_request
+  n_cash --> n_today
   n_more --> n_dev_ui
   n_more --> n_login
   n_more --> n_store
   n_more --> n_request
+  n_more --> n_today
   n_contract --> n_accept
   n_contract --> n_login
   n_contract --> n_store
   n_contract --> n_request
+  n_contract --> n_today
   n_request --> n_login
   n_request --> n_store
+  n_request --> n_today
   n_accept --> n_login
   n_accept --> n_store
   n_accept --> n_request
+  n_accept --> n_today
   n_store --> n_today
   n_store --> n_login
   n_store --> n_request
   n_login --> n_request
+  n_login --> n_today
   n_dev_ui --> n_request
+  n_dev_ui --> n_today
 ```
 
 ## Веб-кабинет и админка
@@ -246,7 +364,7 @@ flowchart LR
 - **Проверка витрины** `/admin/moderation` — куда ведёт: нет переходов
 - **Люди** `/admin/people` — куда ведёт: Человек (админка), Магазин (админка)
   - **Человек (админка)** `/admin/people/$personId` — куда ведёт: Люди, Магазин (админка)
-- **Журнал уведомлений** `/admin/notifications` — куда ведёт: нет переходов
+- **Журнал уведомлений** `/admin/notifications` — куда ведёт: Магазин (админка)
 - **Аудит** `/admin/audit` — куда ведёт: Магазин (админка)
 - **Начало (переход в первый доступный раздел)** `/` — куда ведёт: Сегодня, Обзор, Регистрация магазина
 - **Вход** `/login` _(без входа)_ — куда ведёт: Начало (переход в первый доступный раздел)
@@ -338,6 +456,7 @@ flowchart LR
   n_admin_orgs --> n_admin_org
   n_admin_people --> n_admin_person
   n_admin_people --> n_admin_org
+  n_admin_notifications --> n_admin_org
   n_admin_audit --> n_admin_org
   n_today_forecast --> n_today
   n_today_forecast --> n_contract

@@ -2459,6 +2459,22 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
 - **Сайт:** только «Небо» (`color-scheme: light`).
 - **Тексты:** `t.states.theme.nebo/tetrad`.
 
+## Дизайн «Премиум» возвращён (D-143, 15.11.2026)
+
+- **Что:** вместо «Строгого» (D-127) снова «Премиум» D-104 во всех окнах: темы «Небо» /
+  «Тетрадь» с переключателем, мягкие карточки, круглые аватары с кольцом оплаты, Inter,
+  бренд `#1570A8`. Сохранённые «light»/«dark» читаются как «Небо».
+- **Токены:** `packages/tokens` — как до D-127, плюс `size.artMaterial` (84, рисунок на плашке).
+- **Рисунки:** `packages/illustrations/src/ink.ts` — контур цветной (`brandSoftInk`), на плашке —
+  `inkPaletteOnMaterial`; `Illustration onMaterial` в `packages/ui-native`.
+- **Рисунок на главной плашке покупателя:** `MoneyHero art` → `NextDueCard art` →
+  `apps/client/src/home/blocks.tsx` (`goodsArt` по названию договора ближайшего платежа).
+- **Виджет iOS:** цвета «Неба» (`apps/client/src/widget/swift.ts` → `targets/widget/Generated.swift`,
+  `expo-target.config.js`), подпись без капители (`PaymentWidget.swift`).
+- **Осталось от «Строгого»:** графики по `docs/prototype/studio/CHARTS.md` — `features/today/board.tsx`
+  кабинета (полоса к плану, долг одной полосой, метка срока, прогноз столбцами) и лента платежей
+  `PaidProgress` в карточке рассрочки покупателя.
+
 ## Логотип магазина (фаза 3, E3.1, D-128, 14.11.2026)
 
 Владелец ставит квадратный логотип в кабинете; покупатель видит его на
