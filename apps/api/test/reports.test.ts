@@ -135,3 +135,34 @@ describe("отчёт: «Собрали по графику» с 1-го по вч
     expect(r.months.at(-1).collectedKop).toBe(part + Number(down[0]?.kop));
   });
 });
+
+describe("отчёт: договоры не в работе в «Собрали по графику» не входят (ревью 5415f6e)", () => {
+  it("ждёт подписи и отменённый: их платежи со сроком с 1-го по вчера не в плане", async () => {
+    const today = businessToday();
+    const yesterday = addDays(today, -1);
+    if (yesterday.slice(0, 7) !== today.slice(0, 7)) return; // 1-е число: плана ещё нет.
+    const { owner, id } = await flow.awaitingContract();
+    const c = await t.adminPool.connect();
+    try {
+      await c.query("set session_replication_role = replica");
+      await c.query(
+        "update installments set due_date = $2::date where contract_id = $1 and seq = 1",
+        [id, yesterday],
+      );
+    } finally {
+      await c.query("set session_replication_role = origin");
+      c.release();
+    }
+    const waiting = (await flow.call(owner.orgToken, "GET", "/v1/org/reports")).json();
+    expect(waiting.monthToDate.scheduledKop).toBe(0);
+    // Как отмена в базе (0035): статус и нули, график не трогается.
+    await t.adminPool.query(
+      `update contracts set status = 'cancelled', closed_at = now(), remaining_total = 0,
+              overdue_amount = 0, overdue_days = 0, next_due_date = null, next_due_amount = null
+        where id = $1`,
+      [id],
+    );
+    const cancelled = (await flow.call(owner.orgToken, "GET", "/v1/org/reports")).json();
+    expect(cancelled.monthToDate.scheduledKop).toBe(0);
+  });
+});

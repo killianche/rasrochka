@@ -84,6 +84,7 @@ export const reportRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
                      least(i.paid_amount, i.amount - i.waived_amount) as paid
                 from public.installments i join public.contracts c on c.id = i.contract_id
                where c.org_id = public.app_org() and i.is_active
+                  and c.status not in ('draft', 'awaiting_signature', 'cancelled')
                  and i.due_date >= ${first}::date and i.status <> 'cancelled')
             select to_char(m.m, 'YYYY-MM') as month,
                    (select coalesce(sum(p.amount), 0) from public.payments p
@@ -111,11 +112,13 @@ export const reportRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
             select
               (select coalesce(sum(i.amount - i.waived_amount), 0)
                  from public.installments i join public.contracts c on c.id = i.contract_id
-                where c.org_id = public.app_org() and i.is_active and i.status <> 'cancelled'
+                where c.org_id = public.app_org() and i.is_active
+                  and c.status not in ('draft', 'awaiting_signature', 'cancelled') and i.status <> 'cancelled'
                   and i.due_date >= ${thisMonth}::date and i.due_date < ${today}::date) as scheduled,
               (select coalesce(sum(least(i.paid_amount, i.amount - i.waived_amount)), 0)
                  from public.installments i join public.contracts c on c.id = i.contract_id
-                where c.org_id = public.app_org() and i.is_active and i.status <> 'cancelled'
+                where c.org_id = public.app_org() and i.is_active
+                  and c.status not in ('draft', 'awaiting_signature', 'cancelled') and i.status <> 'cancelled'
                   and i.due_date >= ${thisMonth}::date and i.due_date < ${today}::date) as paid,
               (select coalesce(sum(p.amount) filter (where p.kind <> 'down_payment'), 0)
                  from public.payments p
@@ -126,13 +129,16 @@ export const reportRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
                 where p.org_id = public.app_org() and p.status = 'confirmed' and p.source <> 'import'
                   and p.paid_on >= ${thisMonth}::date and p.paid_on <= ${today}::date) as down`);
           const md = mtd[0] ?? {};
+          // Договоры не в работе (черновик, ждёт подписи, отменён) — не в плане и не в «вовремя»
+          // (ревью 5415f6e): отмена черновика не гасит его график.
           // Вовремя — оплачен полностью не позже срока (день оплаты — как у букв клиента).
           const { rows: ot } = await tx.execute<Json>(sql`
             with d as (
               select i.paid_amount + i.waived_amount >= i.amount as settled,
                      i.due_date, ${paidDaySql("i")} as paid_day
                 from public.installments i join public.contracts c on c.id = i.contract_id
-               where c.org_id = public.app_org() and i.is_active and i.status <> 'cancelled'
+               where c.org_id = public.app_org() and i.is_active
+                  and c.status not in ('draft', 'awaiting_signature', 'cancelled') and i.status <> 'cancelled'
                  and i.due_date > ${onTimeFrom}::date and i.due_date < ${today}::date
                  -- Целиком списанный магазином платёж — не про клиента.
                  and i.waived_amount < i.amount)
