@@ -182,7 +182,8 @@ export function DebtTile({
             {a.segments.map((s) => (
               <li
                 key={s.fromDays}
-                className="flex items-center gap-xs text-caption text-mute tabular"
+                // Узкая плитка (телефон): сумма уходит строкой ниже, срок не обрезается.
+                className="flex flex-wrap items-center gap-x-xs text-caption text-mute tabular"
               >
                 <span
                   className={cn(
@@ -190,10 +191,10 @@ export function DebtTile({
                     AGING_MARK[s.level] ?? AGING_MARK.at(-1),
                   )}
                 />
-                <span className="min-w-0 flex-1 truncate">
-                  {T.aging.bucket(s.fromDays, s.toDays)}
+                <span className="whitespace-nowrap">{T.aging.bucket(s.fromDays, s.toDays)}</span>
+                <span className="ml-auto whitespace-nowrap text-ink">
+                  {formatRubCompact(BigInt(s.amountKop))}
                 </span>
-                <span className="text-ink">{formatRubCompact(BigInt(s.amountKop))}</span>
               </li>
             ))}
           </ul>

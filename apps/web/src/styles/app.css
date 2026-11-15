@@ -189,7 +189,8 @@
 
   /* Глубина (D-104): «Небо» — мягкая тень, «Тетрадь» — контур line и сдвинутая тень. */
   --shadow-card: var(--shadow-card);
-  --shadow-raised: var(--shadow-raised);
+  /* «Тетрадь»: у поднятых (круглые кнопки, выбранный сегмент, пункт меню) — контур line, как у карточки. */
+  --shadow-raised: var(--shadow-raised), inset 0 0 0 var(--edge-width) var(--color-line);
   --shadow-button: var(--shadow-button);
   --shadow-hero: var(--material-depth);
 
