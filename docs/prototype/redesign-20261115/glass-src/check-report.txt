@@ -1,0 +1,10 @@
+== 1-today (h=1403)
+backdrop diff in dock: mean 8.02 per px
+== 2-applications (h=1126)
+backdrop diff in dock: mean 7.40 per px
+== 3-clients (h=1945)
+backdrop diff in dock: mean 6.81 per px
+== 4-contract (h=1628)
+backdrop diff in dock: mean 6.88 per px
+== 5-more (h=1124)
+backdrop diff in dock: mean 6.81 per px
