@@ -150,6 +150,8 @@
   --color-material-down: var(--material-down);
   --color-material-line: var(--material-line);
   --color-material-chip: var(--material-chip);
+  /* Цвет подложки героя — знаки «прорезью» в ленте месяцев (15.11.2026). */
+  --color-material-to: var(--color-material-to);
   --color-material-edge: var(--material-edge);
   --color-material-glow: var(--material-glow);
   --color-sheet: var(--color-sheet);
