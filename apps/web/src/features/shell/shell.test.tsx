@@ -1,7 +1,7 @@
 import * as api from "@rasrochka/api-client";
 import { t } from "@rasrochka/texts";
 import { onlineManager } from "@tanstack/react-query";
-import { act, screen, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { session } from "@/api/session";
 import { meResponse, SHOP_ID, SHOP2_ID, TOKENS } from "@/test/fixtures";
@@ -236,7 +236,7 @@ describe("переключатель магазина", () => {
   });
 });
 
-describe("телефон: шапка в одну строку и нижняя панель", () => {
+describe("телефон: без шапки, нижняя панель и «Ещё»", () => {
   beforeEach(() => {
     session.signIn(TOKENS);
     // Узкий экран: matchMedia("(min-width: 64rem)") не совпадает.
@@ -260,7 +260,9 @@ describe("телефон: шапка в одну строку и нижняя п
         .getAllByRole("link")
         .map((l) => l.textContent),
     ).toEqual(["Сегодня", "Заявки", "Клиенты"]);
-    // В шапке — только магазин: ни темы, ни выхода.
+    // Шапки нет (15.11.2026): ни магазина, ни аватара, ни темы, ни выхода на виду.
+    expect(screen.queryByRole("banner")).toBeNull();
+    expect(screen.queryByRole("button", { name: t.shell.userMenu })).toBeNull();
     expect(screen.queryByRole("radio", { name: "Тетрадь" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Выйти" })).toBeNull();
 
@@ -273,16 +275,30 @@ describe("телефон: шапка в одну строку и нижняя п
     }
     expect(within(sheet).getByRole("radio", { name: "Тетрадь" })).toBeInTheDocument();
     expect(within(sheet).getByRole("button", { name: "Выйти" })).toBeInTheDocument();
+    // Настройки магазина владельцу — в листе, раньше были в меню у аватара.
+    const store = within(sheet).getByRole("list", { name: t.shell.nav.storeSettings });
+    expect(within(store).getByRole("button", { name: t.org.whatsapp.menu })).toBeInTheDocument();
 
     await user.click(within(sheet).getByRole("link", { name: "Касса" }));
     expect(await pageTitle("Касса")).toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "Все разделы" })).toBeNull();
   });
 
+  it("настройка магазина из «Ещё»: лист закрывается, открывается настройка", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    const { user } = renderApp("/products");
+    await user.click(within(await menu()).getByRole("button", { name: "Ещё" }));
+    const sheet = await screen.findByRole("dialog", { name: "Все разделы" });
+    await user.click(within(sheet).getByRole("button", { name: t.org.whatsapp.menu }));
+    expect(screen.queryByRole("dialog", { name: "Все разделы" })).toBeNull();
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
   it("внутри договора нижней панели нет (11.11.2026); в мастере договора — есть", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     const { unmount } = renderApp("/contracts/0190a000-0000-7000-8000-00000000c001");
-    expect(await screen.findByRole("button", { name: t.shell.userMenu })).toBeInTheDocument();
+    // Панель в разметке есть, но спрятана.
+    await waitFor(() => expect(document.querySelector("nav[hidden]")).not.toBeNull());
     expect(screen.queryByRole("navigation", { name: "Разделы" })).toBeNull();
     unmount();
     renderApp("/contracts/new");

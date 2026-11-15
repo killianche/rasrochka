@@ -15,7 +15,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ChevronsUpDown } from "@/components/ui/icons";
+import { Check, ChevronsUpDown } from "@/components/ui/icons";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { cn } from "@/lib/utils";
 import { useMe } from "./me-context";
@@ -75,7 +75,20 @@ function CardText({
   );
 }
 
-export function OrgSwitcher({ compact = false }: { compact?: boolean }) {
+/**
+ * Магазин и смена магазина. `inline` — для листа «Ещё» на телефоне (15.11.2026, шапки
+ * там нет): магазины списком кнопок, без выпадающего меню — оно не встаёт поверх
+ * родного <dialog>. `onSwitched` — лист закрывается после смены.
+ */
+export function OrgSwitcher({
+  compact = false,
+  inline = false,
+  onSwitched,
+}: {
+  compact?: boolean;
+  inline?: boolean;
+  onSwitched?: () => void;
+}) {
   const me = useMe();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -84,6 +97,7 @@ export function OrgSwitcher({ compact = false }: { compact?: boolean }) {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: meQueryOptions().queryKey });
       await navigate({ to: webPath("home") });
+      onSwitched?.();
     },
   });
 
@@ -104,6 +118,41 @@ export function OrgSwitcher({ compact = false }: { compact?: boolean }) {
   }
 
   const message = failureText(switchOrg.error, 0);
+  if (inline) {
+    return (
+      <div className="flex flex-col gap-xs">
+        <ul aria-label={t.shell.orgSwitcher.stores} className="card flex flex-col py-xxs">
+          {me.orgs.map((org) => {
+            const current = org.orgId === active?.orgId;
+            return (
+              <li key={org.orgId}>
+                <button
+                  type="button"
+                  aria-pressed={current}
+                  disabled={org.status === "blocked" || switchOrg.isPending}
+                  onClick={() => {
+                    if (!current) switchOrg.mutate(org.orgId);
+                  }}
+                  className="flex min-h-touch w-full cursor-pointer items-center gap-md px-md py-xs text-left hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <OrgLogo name={org.name} compact />
+                  <CardText
+                    title={org.name}
+                    subtitle={ORG_ROLE_LABEL[org.role]}
+                    status={org.status}
+                  />
+                  {current ? (
+                    <Check className="size-icon-md shrink-0 text-brand" aria-hidden="true" />
+                  ) : null}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {message ? <FormAlert>{message}</FormAlert> : null}
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-xs">
       <DropdownMenu>

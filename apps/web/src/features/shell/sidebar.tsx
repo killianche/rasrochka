@@ -105,21 +105,47 @@ const THEMES: ReadonlyArray<{ value: ThemePreference; label: string }> = [
   { value: "tetrad", label: t.states.theme.tetrad },
 ];
 
-/** Меню пользователя: тема и выход (вместо переключателя на виду). */
+type StoreSetting = "whatsapp" | "showcase" | "reminderSms" | "onlinePay";
+
+/**
+ * Настройки магазина владельцу — одним списком для меню у аватара (ПК) и листа
+ * «Ещё» (телефон): WhatsApp (D-101), логотип (D-128), SMS-напоминания (D-134),
+ * онлайн-оплата через ЮKassa магазина (D-135). `sheet` — открытый лист настройки.
+ */
+function useStoreSettings() {
+  const allowed: Record<StoreSetting, boolean> = {
+    whatsapp: useCan("org.contacts"),
+    showcase: useCan("org.showcase"),
+    reminderSms: useCan("org.reminderSms"),
+    onlinePay: useCan("org.onlinePay"),
+  };
+  const [opened, setOpened] = useState<StoreSetting | null>(null);
+  const items = (
+    [
+      { id: "whatsapp", icon: ACTION_ICON.whatsapp, label: t.org.whatsapp.menu },
+      { id: "showcase", icon: ACTION_ICON.showcase, label: t.org.showcase.menu },
+      { id: "reminderSms", icon: ACTION_ICON.remind, label: t.org.reminderSms.menu },
+      { id: "onlinePay", icon: ACTION_ICON.onlinePay, label: t.onlinePay.settings.menu },
+    ] as const
+  ).filter((item) => allowed[item.id]);
+  const close = () => setOpened(null);
+  const sheet =
+    opened === "whatsapp" ? (
+      <StoreWhatsappSheet onClose={close} />
+    ) : opened === "showcase" ? (
+      <StoreShowcaseSheet onClose={close} />
+    ) : opened === "reminderSms" ? (
+      <StoreReminderSmsSheet onClose={close} />
+    ) : opened === "onlinePay" ? (
+      <StoreOnlinePaySheet onClose={close} />
+    ) : null;
+  return { items, open: setOpened, sheet };
+}
+
+/** Меню пользователя на ПК: тема, настройки магазина и выход. */
 function UserMenu({ trigger }: { trigger: React.ReactNode }) {
   const theme = useThemePreference();
-  // WhatsApp магазина (D-101) — владельцу: одно поле в листе.
-  const canContacts = useCan("org.contacts");
-  const [whatsapp, setWhatsapp] = useState(false);
-  // Логотип магазина (D-128) — владельцу.
-  const canShowcase = useCan("org.showcase");
-  const [showcase, setShowcase] = useState(false);
-  // SMS-напоминания покупателям (D-134) — владельцу: за SMS платит магазин.
-  const canReminderSms = useCan("org.reminderSms");
-  const [reminderSms, setReminderSms] = useState(false);
-  // Онлайн-оплата через ЮKassa магазина (D-135) — владельцу.
-  const canOnlinePay = useCan("org.onlinePay");
-  const [onlinePay, setOnlinePay] = useState(false);
+  const settings = useStoreSettings();
   return (
     <>
       <DropdownMenu>
@@ -137,41 +163,56 @@ function UserMenu({ trigger }: { trigger: React.ReactNode }) {
             ))}
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
-          {canContacts ? (
-            <DropdownMenuItem onSelect={() => setWhatsapp(true)}>
-              <Icon name={ACTION_ICON.whatsapp} size="md" />
-              {t.org.whatsapp.menu}
+          {settings.items.map((item) => (
+            <DropdownMenuItem key={item.id} onSelect={() => settings.open(item.id)}>
+              <Icon name={item.icon} size="md" />
+              {item.label}
             </DropdownMenuItem>
-          ) : null}
-          {canShowcase ? (
-            <DropdownMenuItem onSelect={() => setShowcase(true)}>
-              <Icon name={ACTION_ICON.showcase} size="md" />
-              {t.org.showcase.menu}
-            </DropdownMenuItem>
-          ) : null}
-          {canReminderSms ? (
-            <DropdownMenuItem onSelect={() => setReminderSms(true)}>
-              <Icon name={ACTION_ICON.remind} size="md" />
-              {t.org.reminderSms.menu}
-            </DropdownMenuItem>
-          ) : null}
-          {canOnlinePay ? (
-            <DropdownMenuItem onSelect={() => setOnlinePay(true)}>
-              <Icon name={ACTION_ICON.onlinePay} size="md" />
-              {t.onlinePay.settings.menu}
-            </DropdownMenuItem>
-          ) : null}
+          ))}
           <DropdownMenuItem onSelect={() => void signOut()}>
             <LogOut className="size-icon-md" aria-hidden="true" />
             {t.common.logout}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      {whatsapp ? <StoreWhatsappSheet onClose={() => setWhatsapp(false)} /> : null}
-      {showcase ? <StoreShowcaseSheet onClose={() => setShowcase(false)} /> : null}
-      {reminderSms ? <StoreReminderSmsSheet onClose={() => setReminderSms(false)} /> : null}
-      {onlinePay ? <StoreOnlinePaySheet onClose={() => setOnlinePay(false)} /> : null}
+      {settings.sheet}
     </>
+  );
+}
+
+/**
+ * Настройки магазина в листе «Ещё» (телефон): строки-кнопки. Нажатие закрывает лист
+ * и открывает настройку — два родных <dialog> друг на друге не держим.
+ */
+function SheetStoreSettings({
+  items,
+  onPick,
+}: {
+  items: ReturnType<typeof useStoreSettings>["items"];
+  onPick: (id: StoreSetting) => void;
+}) {
+  const labelId = useId();
+  if (items.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-xs">
+      <p id={labelId} className="px-xxs text-label text-mute">
+        {t.shell.nav.storeSettings}
+      </p>
+      <ul aria-labelledby={labelId} className="card flex flex-col py-xxs">
+        {items.map((item) => (
+          <li key={item.id}>
+            <button
+              type="button"
+              onClick={() => onPick(item.id)}
+              className="flex min-h-touch w-full cursor-pointer items-center gap-md px-md py-xs text-left text-body hover:bg-surface-2"
+            >
+              <Icon name={item.icon} size="md" />
+              {item.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -487,7 +528,11 @@ const tabClass = [
 const tabPill =
   "grid h-tab-pill-h w-tab-pill place-items-center rounded-full transition-colors duration-(--duration-press) ease-premium group-aria-[current=page]:bg-brand-soft group-aria-[current=page]:text-brand-soft-ink group-data-[active=true]:bg-brand-soft group-data-[active=true]:text-brand-soft-ink";
 
-/** Телефон: магазин сверху, нижняя панель с готовыми разделами и «Ещё». */
+/**
+ * Телефон: нижняя панель с готовыми разделами и «Ещё». Шапки с магазином нет
+ * (голос владельца 15.11.2026: «не нужна, занимает место»): магазин, его смена и
+ * настройки — в листе «Ещё».
+ */
 function MobileBars() {
   const me = useMe();
   const { cabinet } = visibleSections(me);
@@ -496,7 +541,6 @@ function MobileBars() {
   const tabs = groups.flatMap((g) => g.sections).slice(0, TAB_COUNT);
   const [open, setOpen] = useState(false);
   const moreButton = useRef<HTMLButtonElement>(null);
-  const header = useBarHeight<HTMLElement>("--top-bar");
   const bar = useBarHeight<HTMLElement>("--bottom-bar");
   // Клавиатура открыта — меню прячется (высота 0), низ формы встаёт над клавиатурой.
   const keyboard = useKeyboardInset();
@@ -513,29 +557,10 @@ function MobileBars() {
     (t) => pathname === t.path || (t.path !== "/admin" && isInSection(t.id, pathname)),
   );
   const name = userName(me);
+  const settings = useStoreSettings();
 
   return (
     <>
-      <header
-        ref={header}
-        // Низкое окно (зум 200 %, телефон боком) — шапка уезжает с экраном, не съедает высоту.
-        className="sticky top-0 z-20 flex min-h-icon-button items-center gap-sm bg-chrome px-lg py-xs backdrop-blur-xl short:static"
-      >
-        <div className="min-w-0 flex-1">
-          <OrgSwitcher compact />
-        </div>
-        <UserMenu
-          trigger={
-            <button
-              type="button"
-              aria-label={t.shell.userMenu}
-              className="press-round shrink-0 cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            >
-              <Avatar name={name} size="sm" />
-            </button>
-          }
-        />
-      </header>
       <nav
         ref={bar}
         aria-label={t.shell.nav.label}
@@ -574,11 +599,19 @@ function MobileBars() {
       </nav>
       {open ? (
         <MoreSheet onClose={close}>
+          {me.orgs.length > 0 ? <OrgSwitcher inline onSwitched={close} /> : null}
           {cabinet.length > 0 ? <QuickActions place="sheet" onNavigate={close} /> : null}
           {cabinet.length > 0 && can(me, "today.view") ? <SheetToday onNavigate={close} /> : null}
           {groups.map((group) => (
             <TileGroup key={group.id} group={group} onNavigate={close} />
           ))}
+          <SheetStoreSettings
+            items={settings.items}
+            onPick={(id) => {
+              close();
+              settings.open(id);
+            }}
+          />
           <div className="flex flex-col gap-xs border-t border-hairline pt-lg">
             {/* Для диктора тему называет legend переключателя. */}
             <p className="px-xxs text-label text-mute" aria-hidden="true">
@@ -593,6 +626,7 @@ function MobileBars() {
           </div>
         </MoreSheet>
       ) : null}
+      {settings.sheet}
     </>
   );
 }
