@@ -31,6 +31,17 @@ export const core = {
     format: (text: string) => `Дата платежа должна быть в виде ГГГГ-ММ-ДД: ${text}`,
     day: "День платежа — с 1 по 28, чтобы дата не прыгала по концу месяца",
   },
+  /** Свой график и «раз в 2 недели» (D-139). */
+  schedule: {
+    rowsCount: (min: number, max: number) => `В графике от ${min} до ${max} платежей`,
+    datesOrder: (seq: number) => `Платёж ${seq}: дата должна быть позже предыдущей`,
+    firstDue: (max: number) => `Первый платёж — с завтрашнего дня и не дальше ${max} дней`,
+    tooShort: (date: string) => `Последний платёж — не раньше ${date}: рассрочка дольше 60 дней`,
+    tooLong: (date: string) => `Последний платёж — не позже ${date}: срок условий плюс месяц`,
+    amountMin: (seq: number, min: string) => `Платёж ${seq}: сумма от ${min}`,
+    weights: "Веса месяцев — целые числа больше нуля",
+    overRemaining: (over: string) => `Платежи уже больше суммы к оплате на ${over}`,
+  },
   dum: {
     termOver: "Срок больше 24 месяцев — вне рекомендаций ДУМ ЧР",
     markupOver: (share: string, cap: string) =>

@@ -8,7 +8,7 @@
 //   «Поручитель — снова на бумаге»       → guarantorConfirm: "paper" (D-120: сейчас "app")
 //   «Сообщать поручителю раньше»         → guarantorNotifyDays
 
-import { daysBetween } from "./business-time";
+import { addDays, daysBetween } from "./business-time";
 
 /** Как клиент подтверждает договор. */
 /** Звонок или код (E1.4), бумага, кнопка «Подтверждаю» в приложении покупателя (E1.6г, D-081). */
@@ -26,6 +26,10 @@ export const CONTRACT_STATUSES = [
   "written_off",
 ] as const;
 export type ContractStatus = (typeof CONTRACT_STATUSES)[number];
+
+/** Вид графика (D-139): каждый месяц, раз в 2 недели, свой (даты и суммы вручную). */
+export const SCHEDULE_KINDS = ["monthly", "biweekly", "custom"] as const;
+export type ScheduleKind = (typeof SCHEDULE_KINDS)[number];
 
 /** Факультативные пункты договора фазы 1 (04 §12.2); только AAOIFI — не здесь. */
 export const CONTRACT_CLAUSES = ["acceleration", "collection_costs"] as const;
@@ -81,6 +85,25 @@ export const CONTRACTS = {
    */
   firstDue: { minDaysAhead: 1, maxDaysAhead: 60, dayMax: 28 },
   /**
+   * Вид графика (D-139). Цена от вида не зависит: наценка — по сроку условий,
+   * график раскладывает ту же сумму. Раз в 2 недели — perMonth × срок платежей
+   * через stepDays, первая дата — до firstMaxDays дней (по умолчанию через
+   * stepDays). Свой график — до maxPayments строк, каждая от minAmountKop,
+   * последний платёж не раньше minLastDays дней от сегодня (D-030: полное
+   * погашение позже 60 дней) и не позже срока условий + extraMonths месяцев;
+   * «Сезонный» — веса месяцев «меньше / обычно / больше».
+   */
+  schedule: {
+    biweekly: { stepDays: 14, perMonth: 2, firstMaxDays: 28 },
+    custom: {
+      maxPayments: 60,
+      minAmountKop: 100,
+      minLastDays: 61,
+      extraMonths: 1,
+      seasonWeights: { low: 1, normal: 2, high: 4 },
+    },
+  },
+  /**
    * Нельзя в рассрочку (HAL-06): слова денег и металлов в названии товара.
    * Существительные, а не прилагательные: «золотой iPhone» — цвет, «золото
    * 585» — металл. Регулярные выражения общие для JS (флаг i) и PostgreSQL (~*).
@@ -132,4 +155,29 @@ export function firstDueValid(due: string, today: string): boolean {
   const ahead = daysBetween(today, due);
   const { minDaysAhead, maxDaysAhead, dayMax } = CONTRACTS.firstDue;
   return day >= 1 && day <= dayMax && ahead >= minDaysAhead && ahead <= maxDaysAhead;
+}
+
+/** Первый платёж по умолчанию для вида графика: раз в 2 недели — через 14 дней (D-139). */
+export function defaultFirstDueFor(kind: ScheduleKind, today: string): string {
+  return kind === "biweekly"
+    ? addDays(today, CONTRACTS.schedule.biweekly.stepDays)
+    : defaultFirstDue(today);
+}
+
+/**
+ * Первая дата годится для вида графика (то же проверяет база, app_first_due_ok):
+ * помесячно — firstDueValid; раз в 2 недели — от завтра до firstMaxDays дней;
+ * свой — от завтра до maxDaysAhead; у двух последних — любое число месяца.
+ */
+export function firstDueValidFor(kind: ScheduleKind, due: string, today: string): boolean {
+  if (kind === "monthly") return firstDueValid(due, today);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(due) || Number.isNaN(Date.parse(`${due}T00:00:00Z`)))
+    return false;
+  if (addDays(due, 0) !== due) return false;
+  const ahead = daysBetween(today, due);
+  const max =
+    kind === "biweekly"
+      ? CONTRACTS.schedule.biweekly.firstMaxDays
+      : CONTRACTS.firstDue.maxDaysAhead;
+  return ahead >= CONTRACTS.firstDue.minDaysAhead && ahead <= max;
 }

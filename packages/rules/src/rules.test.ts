@@ -16,9 +16,11 @@ import {
   collectionOrder,
   daysBetween,
   defaultFirstDue,
+  defaultFirstDueFor,
   dueState,
   findForbiddenWords,
   firstDueValid,
+  firstDueValidFor,
   HISTORY,
   OPERATION_ACTION,
   OPERATION_REASONS,
@@ -30,6 +32,7 @@ import {
   PLATFORM_ACTIONS,
   PLATFORM_ROLES,
   reasonNeedsText,
+  SCHEDULE_KINDS,
   sqlRules,
   statusesWith,
 } from "./index";
@@ -129,6 +132,28 @@ describe("бизнес-время (04 §10)", () => {
   it("по умолчанию — всегда допустимая дата: каждый день 2024–2028", () => {
     for (let day = "2024-01-01"; day <= "2028-12-31"; day = addDays(day, 1)) {
       expect(firstDueValid(defaultFirstDue(day), day), day).toBe(true);
+    }
+  });
+
+  it("вид графика (D-139): раз в 2 недели — через 14 дней, до 28 дней, любое число; свой — до 60", () => {
+    expect(defaultFirstDueFor("biweekly", "2027-01-20")).toBe("2027-02-03");
+    expect(defaultFirstDueFor("custom", "2027-01-31")).toBe("2027-02-28");
+    expect(defaultFirstDueFor("monthly", "2027-01-31")).toBe("2027-02-28");
+    expect(firstDueValidFor("biweekly", "2027-01-31", "2027-01-17")).toBe(true);
+    expect(firstDueValidFor("biweekly", "2027-02-14", "2027-01-17")).toBe(true);
+    expect(firstDueValidFor("biweekly", "2027-02-15", "2027-01-17")).toBe(false);
+    expect(firstDueValidFor("biweekly", "2027-01-17", "2027-01-17")).toBe(false);
+    expect(firstDueValidFor("custom", "2027-03-18", "2027-01-17")).toBe(true);
+    expect(firstDueValidFor("custom", "2027-03-19", "2027-01-17")).toBe(false);
+    expect(firstDueValidFor("custom", "2027-02-30", "2027-01-17")).toBe(false);
+    expect(firstDueValidFor("custom", "31.01.2027", "2027-01-17")).toBe(false);
+    expect(firstDueValidFor("monthly", "2027-01-31", "2027-01-17")).toBe(false);
+    for (let day = "2026-01-01"; day <= "2028-12-31"; day = addDays(day, 1)) {
+      for (const kind of SCHEDULE_KINDS) {
+        expect(firstDueValidFor(kind, defaultFirstDueFor(kind, day), day), `${kind} ${day}`).toBe(
+          true,
+        );
+      }
     }
   });
 

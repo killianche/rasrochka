@@ -19,6 +19,8 @@ export {
   remainingOf,
   replayPayments,
 } from "./installments/allocate";
+export { fillRemainder, weightedSplit } from "./installments/distribute";
+export { addDays, addMonthsClamped } from "./installments/due-date";
 export {
   checkDumChr2026,
   type DumChrCheck,
@@ -53,7 +55,16 @@ export {
   type RestructureResult,
   restructure,
 } from "./installments/restructure";
-export { type ScheduleSource, schedule } from "./installments/schedule";
+export {
+  biweeklySchedule,
+  type CustomLimits,
+  type CustomRowInput,
+  customSchedule,
+  type ScheduleChoice,
+  type ScheduleSource,
+  schedule,
+  scheduleFor,
+} from "./installments/schedule";
 export { type Split, split } from "./installments/split";
 export {
   DOWN_BP_MAX,
