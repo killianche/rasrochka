@@ -492,6 +492,27 @@
   кусках, файлы `/ocr` на месте). Синтетический образец и проверка качества —
   `apps/web/scripts/passport-sample/`.
 
+## Виджет iOS «Ближайший платёж» и Live Activity (фаза 4 п. 3, D-138)
+
+- **Где:** приложение покупателя, iOS 17+ — «Домой» (малый, средний), экран
+  блокировки (прямоугольник, кружок, строка), Live Activity «Платёж сегодня»
+  (экран блокировки, Dynamic Island). Android и веб-демо — нет (мост `null`).
+- **Снимок:** `apps/client/src/widget/snapshot.ts` (`buildWidgetSnapshot` по
+  `GET /v1/me/contracts`, `amountsShown` — «Показывать суммы» `notifications.amounts`,
+  `widgetUrl`, `paymentDayPlan`); синхронизация — `sync.ts`, `widget-sync.tsx`
+  (`WidgetSync` в `app/_layout.tsx`: данные, настройка, смена дня, выход, кеш
+  прошлого человека); имена — `ids.ts`; мост — `bridge.ts` / `bridge.ios.ts`.
+- **Нативное:** локальный модуль `apps/client/modules/rasrochka-widget`
+  (`write` → App Group + перерисовка, `activitySync` → ActivityKit); цель
+  WidgetKit `apps/client/targets/widget` (плагин `@bacons/apple-targets` в
+  `app.config.ts`, App Group и `NSSupportsLiveActivities` там же);
+  `Generated.swift` (цвета токенов, `t.buyer.widget`, имена, пояс) —
+  `pnpm --filter @rasrochka/client widget:swift`.
+- **Тексты:** `t.buyer.widget`. **Права:** нет (данные самого покупателя).
+- **Тесты:** `apps/client/test/widget.test.tsx` (снимок, суммы скрыты, выход,
+  несколько магазинов, ссылка, Live Activity, `WidgetSync`, проход prebuild,
+  сверка `Generated.swift` и `PaymentDayAttributes`).
+
 ## Договоры (E1.4, D-075)
 
 - **Ядро:** `packages/core` — `quoteTariff`, `schedule`, `split` (цена и график),
