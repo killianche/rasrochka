@@ -23,7 +23,7 @@ export function Tag({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-sm px-md py-xxs text-caption",
+        "inline-flex items-center rounded-full px-md py-xxs text-caption",
         TONE[tone],
         className,
       )}

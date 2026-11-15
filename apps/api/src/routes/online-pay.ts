@@ -441,7 +441,7 @@ function demoPage(
     | { expired: true; back: string }
     | { expired: false; id: string; amount: string; description: string; back: string },
 ): string {
-  const c = colors.light;
+  const c = colors.nebo;
   const D = T.demo;
   const body = p.expired
     ? `<p>${esc(D.expired)}</p><a class="ghost" href="${esc(p.back)}">${esc(D.back)}</a>`

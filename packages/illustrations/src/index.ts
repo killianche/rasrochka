@@ -139,10 +139,12 @@ export {
   INK,
   INK_CSS,
   type InkLayer,
+  type InkMaterialColors,
   type InkPaint,
   type InkThemeColors,
   inkLayers,
   inkPalette,
+  inkPaletteOnMaterial,
   mixColor,
 } from "./ink";
 

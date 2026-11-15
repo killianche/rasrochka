@@ -1,13 +1,14 @@
-// Тема «Строгий» (14.11.2026): светлая и тёмная на выбор человека, и два
-// dev-переключателя для галереи /dev/ui: крупный шрифт ×2 и «Уменьшить движение».
-// Значения — только из @rasrochka/tokens.
+// Тема «Revolut Премиум»: две светлые темы на выбор человека (D-104) — «Небо» и
+// «Тетрадь», и два dev-переключателя для галереи /dev/ui: крупный шрифт ×2 и
+// «Уменьшить движение». Системная тёмная схема вид не меняет. Значения — только
+// из @rasrochka/tokens.
 
 import { type ColorTokens, colors, type ThemeName } from "@rasrochka/tokens";
 import { createContext, type ReactNode, useContext, useMemo, useState } from "react";
 import { useWindowDimensions } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
-/** Выбор человека: светлая или тёмная. */
+/** Выбор человека: «Небо» или «Тетрадь». */
 export type ThemeMode = ThemeName;
 
 /** Во сколько раз крупнее текст в режиме «Крупный шрифт» галереи. */
@@ -41,7 +42,7 @@ export interface ThemeProviderProps {
 
 export function ThemeProvider({
   children,
-  initialMode = "light",
+  initialMode = "nebo",
   initialLargeText = false,
   initialReduceMotion = false,
 }: ThemeProviderProps) {

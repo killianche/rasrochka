@@ -10,6 +10,7 @@ import {
   INK_CSS,
   inkLayers,
   inkPalette,
+  inkPaletteOnMaterial,
   mixColor,
 } from "./index";
 
@@ -78,15 +79,25 @@ describe("рисунки «Рисунок»", () => {
   it("цвета — из токенов: смесь бренда с поверхностью, как color-mix в студии", () => {
     expect(mixColor("#1570A8", "#FFFFFF", 0.22)).toBe("#CCE0EC");
     expect(mixColor("#000000", "#FFFFFF", 0)).toBe("#FFFFFF");
-    const palette = inkPalette({ outline: "#2B3542", brand: "#1570A8", surface: "#FFFFFF" });
+    const palette = inkPalette({ brandSoftInk: "#0F5A88", brand: "#1570A8", surface: "#FFFFFF" });
+    // «Премиум» (D-143): контур цветной — глубокий синий бренда, не графит.
     expect(palette).toEqual({
-      line: "#2B3542",
+      line: "#0F5A88",
       body: "#CCE0EC",
       soft: "#ECF4F8",
       accent: "#1570A8",
       spark: "#1570A8",
     });
     expect(INK_CSS.body).toBe("color-mix(in srgb, var(--color-brand) 22%, var(--color-surface))");
+    expect(INK_CSS.line).toBe("var(--color-brand-soft-ink)");
+    // На главной плашке «Неба»: белая линия, заливки — голубой полосы по синему.
+    expect(
+      inkPaletteOnMaterial({
+        materialInk: "#FFFFFF",
+        materialFill: "#C6EBFF",
+        materialFrom: "#125A8E",
+      }),
+    ).toMatchObject({ line: "#FFFFFF", accent: "#C6EBFF" });
     expect(() => mixColor("red", "#FFFFFF", 0.5)).toThrow(/#RRGGBB/);
   });
 

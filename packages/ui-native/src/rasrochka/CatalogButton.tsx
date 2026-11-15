@@ -30,7 +30,7 @@ export function CatalogButton({ label, open, closeLabel, onPress }: CatalogButto
       faceStyle={(pressed) => ({
         minHeight: size.input,
         paddingHorizontal: space.lg,
-        borderRadius: radius.control,
+        borderRadius: radius.full,
         flexDirection: "row",
         alignItems: "center",
         gap: space.xs,

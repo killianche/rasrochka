@@ -1,8 +1,8 @@
-// CSS-переменные для веба (09 §10): светлая тема в :root, тёмная — по атрибуту
-// data-theme="dark" на <html> («Строгий», 14.11.2026).
+// CSS-переменные для веба (09 §10, D-104): «Небо» в :root, «Тетрадь» — по атрибуту
+// data-theme="tetrad" на <html>. Обе темы светлые; системная тёмная схема не меняет вид.
 
 import { type ColorToken, colors, type ThemeName } from "./colors";
-import { controlEdge, depth, edge } from "./depth";
+import { depth, edge } from "./depth";
 import { field, fieldColors } from "./field";
 import { material } from "./material";
 import { heroUnit, motion, radius, space, typography, webFontStack } from "./scales";
@@ -21,18 +21,17 @@ function block(selector: string, lines: string[], indent = ""): string {
 /** Цвета и глубина одной темы: строки `--color-<токен>: <значение>;`. */
 export function toCssVariables(theme: ThemeName): string {
   const palette = colors[theme];
-  const lines = [`color-scheme: ${theme};`];
+  const lines = ["color-scheme: light;"];
   for (const token of Object.keys(palette) as ColorToken[]) {
     lines.push(`--color-${kebab(token)}: ${palette[token]};`);
   }
   lines.push(`--material-depth: ${material.depth[theme]};`);
   lines.push(`--sheet-depth: ${material.sheetDepth[theme]};`);
-  lines.push(`--shadow-card: ${depth.card[theme] || "0 0 #0000"};`);
-  lines.push(`--shadow-raised: ${depth.raised[theme] || "0 0 #0000"};`);
+  lines.push(`--shadow-card: ${depth.card[theme]};`);
+  lines.push(`--shadow-raised: ${depth.raised[theme]};`);
   // Пустая тень — «0 0 #0000», а не none: none в составном box-shadow Tailwind сбрасывает всё объявление.
   lines.push(`--shadow-button: ${depth.button[theme] || "0 0 #0000"};`);
   lines.push(`--edge-width: ${edge[theme]}px;`);
-  lines.push(`--control-edge-width: ${controlEdge[theme]}px;`);
   lines.push(`--material-edge-width: ${material.edgeWidth[theme]}px;`);
   // Материал героя — ссылки на палитру темы.
   lines.push(
@@ -77,8 +76,6 @@ function sharedVariables(): string[] {
   }
   for (const [name, value] of Object.entries(space)) lines.push(`--space-${name}: ${value}px;`);
   for (const [name, value] of Object.entries(radius)) lines.push(`--radius-${name}: ${value}px;`);
-  // Капитель подписи («Строгий»): у других стилей преобразования нет.
-  lines.push(`--text-transform-label: ${typography.label.textTransform ?? "none"};`);
   lines.push(`--ease: cubic-bezier(${motion.ease.join(", ")});`);
   for (const name of [
     "rise",
@@ -133,12 +130,12 @@ function sharedVariables(): string[] {
 
 /** Полный файл `dist/tokens.css`. */
 export function buildTokensCss(): string {
-  const light = toCssVariables("light").split("\n");
-  const dark = toCssVariables("dark").split("\n");
+  const nebo = toCssVariables("nebo").split("\n");
+  const tetrad = toCssVariables("tetrad").split("\n");
   return [
     "/* Сгенерировано из @rasrochka/tokens (pnpm --filter @rasrochka/tokens build:css). Не править руками. */",
-    block(":root", [...sharedVariables(), ...light]),
-    block(':root[data-theme="dark"]', dark),
+    block(":root", [...sharedVariables(), ...nebo]),
+    block(':root[data-theme="tetrad"]', tetrad),
     "",
   ].join("\n\n");
 }

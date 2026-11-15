@@ -113,7 +113,9 @@ for (const [name, app] of Object.entries(APPS)) {
         if (!file) continue;
         const found = hrefTargets(app, closure(app, [file, ...layoutsAbove(app, file)]));
         found.delete(key);
-        const declared = new Set(screen.links);
+        // Общие входы корневого _layout (push, виджет) есть и у самого окна-цели.
+        const declared = new Set<string>(screen.links);
+        declared.delete(key);
         const extra = [...found].filter((k) => !declared.has(k));
         const missing = [...declared].filter((k) => !found.has(k));
         if (extra.length || missing.length) {

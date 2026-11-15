@@ -65,10 +65,10 @@ describe("ListRow: нажатие", () => {
       initialReduceMotion: true,
     });
     const face = r.getByTestId("list-row-face");
-    expect(getComputedStyle(face).backgroundColor).not.toBe(rgb(colors.light.surfacePressed));
+    expect(getComputedStyle(face).backgroundColor).not.toBe(rgb(colors.nebo.surfacePressed));
     fireEvent.mouseDown(r.getByRole("button"), { button: 0, buttons: 1 });
     await waitFor(() =>
-      expect(getComputedStyle(face).backgroundColor).toBe(rgb(colors.light.surfacePressed)),
+      expect(getComputedStyle(face).backgroundColor).toBe(rgb(colors.nebo.surfacePressed)),
     );
     expect(face.style.transform ?? "").not.toContain("0.97");
     fireEvent.mouseUp(r.getByRole("button"), { button: 0 });

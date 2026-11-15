@@ -30,7 +30,7 @@ describe("Illustration", () => {
   });
 
   it("цвета — из темы: контур «Тетради» графитовый, заливки — смесь бренда", () => {
-    for (const mode of ["light", "dark"] as const) {
+    for (const mode of ["nebo", "tetrad"] as const) {
       const r = renderWithTheme(<Illustration name="gift" />, { initialMode: mode });
       const used = paints(r.getByTestId("art-gift"));
       const palette = inkPalette(colors[mode]);

@@ -1,4 +1,4 @@
-// Переключатель темы: светлая / тёмная (09 §10, «Строгий»). Настоящие
+// Переключатель темы: «Небо» / «Тетрадь» (09 §10, D-104). Настоящие
 // радиокнопки (стрелки и Tab работают сами), вид — сегменты по токенам:
 // выбранный — фон brand-soft, текст brand-soft-ink, край 2 px brand.
 import { t } from "@rasrochka/texts";
@@ -7,8 +7,8 @@ import { setThemePreference, type ThemePreference, useThemePreference } from "@/
 import { cn } from "@/lib/utils";
 
 const OPTIONS: Array<{ value: ThemePreference; label: string }> = [
-  { value: "light", label: t.states.theme.light },
-  { value: "dark", label: t.states.theme.dark },
+  { value: "nebo", label: t.states.theme.nebo },
+  { value: "tetrad", label: t.states.theme.tetrad },
 ];
 
 export function ThemeSwitch({ className }: { className?: string }) {

@@ -1,5 +1,5 @@
 // Контраст по WCAG 2.x и список пар, которые обязаны его держать (09 §2.2).
-// Изменили токен — тест пройдётся по всем парам в обеих темах (светлой и тёмной).
+// Изменили токен — тест пройдётся по всем парам в обеих темах («Небо» и «Тетрадь»).
 
 import { type ColorToken, colors, type ThemeName } from "./colors";
 
@@ -96,7 +96,7 @@ export interface ContrastPair {
   min: 4.5 | 3;
   /** Где пара встречается в интерфейсе. */
   use: string;
-  /** Пара есть только в этой теме. */
+  /** Пара есть только в этой теме (например, контур «Тетради»). */
   only?: ThemeName;
 }
 
@@ -176,6 +176,14 @@ export const contrastPairs: readonly ContrastPair[] = [
   { fg: "downInk", bg: "downSoft", min: TEXT, use: "дата и знак на плитке взноса" },
   { fg: "downInk", bg: "surface", min: TEXT, use: "подпись «Взнос» в строке" },
   { fg: "materialDown", bg: "materialFrom", min: NON_TEXT, use: "взнос на полосе героя" },
+  // «Тетрадь» (D-104): контур карточек и кнопок различим на холсте и на карточке.
+  {
+    fg: "line",
+    bg: "canvas",
+    min: NON_TEXT,
+    use: "контур карточки и кнопки",
+    only: "tetrad",
+  },
 ];
 
 function resolve(ref: ColorRef, theme: ThemeName): string {

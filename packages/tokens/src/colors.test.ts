@@ -18,18 +18,18 @@ function clean(cell: string): string {
   return cell.replaceAll("**", "").replaceAll("`", "").trim();
 }
 
-/** Строки таблицы §2.2: имя токена, светлая, тёмная. */
-function parseColorTable(markdown: string): Map<string, { light: string; dark: string }> {
+/** Строки таблицы §2.2: имя токена, «Небо», «Тетрадь». */
+function parseColorTable(markdown: string): Map<string, { nebo: string; tetrad: string }> {
   const start = markdown.indexOf("### 2.2.");
   const end = markdown.indexOf("### 2.3.", start);
   if (start === -1 || end === -1) throw new Error("в 09 нет раздела §2.2");
-  const rows = new Map<string, { light: string; dark: string }>();
+  const rows = new Map<string, { nebo: string; tetrad: string }>();
   for (const line of markdown.slice(start, end).split("\n")) {
     if (!line.startsWith("|")) continue;
     const cells = line.split("|").slice(1, -1);
-    const [name, light, dark] = cells.map(clean);
-    if (!name || !light || !dark || name === "Токен" || name.startsWith("---")) continue;
-    rows.set(camel(name), { light, dark });
+    const [name, nebo, tetrad] = cells.map(clean);
+    if (!name || !nebo || !tetrad || name === "Токен" || name.startsWith("---")) continue;
+    rows.set(camel(name), { nebo, tetrad });
   }
   return rows;
 }
@@ -42,16 +42,16 @@ describe("цвета совпадают с таблицей 09 §2.2", () => {
     expect(table.size).toBe(47);
   });
 
-  it("значения светлой и тёмной темы — ровно из таблицы", () => {
+  it("значения «Неба» и «Тетради» — ровно из таблицы", () => {
     for (const [token, value] of table) {
       const key = token as (typeof COLOR_TOKENS)[number];
-      expect({ token, light: colors.light[key] }).toEqual({ token, light: value.light });
-      expect({ token, dark: colors.dark[key] }).toEqual({ token, dark: value.dark });
+      expect({ token, nebo: colors.nebo[key] }).toEqual({ token, nebo: value.nebo });
+      expect({ token, tetrad: colors.tetrad[key] }).toEqual({ token, tetrad: value.tetrad });
     }
   });
 
   it("у обеих тем один и тот же набор ключей", () => {
-    expect(Object.keys(colors.light).sort()).toEqual([...COLOR_TOKENS].sort());
-    expect(Object.keys(colors.dark).sort()).toEqual([...COLOR_TOKENS].sort());
+    expect(Object.keys(colors.nebo).sort()).toEqual([...COLOR_TOKENS].sort());
+    expect(Object.keys(colors.tetrad).sort()).toEqual([...COLOR_TOKENS].sort());
   });
 });

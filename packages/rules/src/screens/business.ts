@@ -5,8 +5,9 @@
 import { defineScreens } from "./types";
 
 // Корневой _layout: вход и выбор магазина (BusinessGate), касание push «Новая
-// заявка» открывает заявку из любого окна (D-131, src/push-href.ts).
-const GATE = ["login", "store", "request"] as const;
+// заявка» открывает заявку, утренняя сводка — «Сегодня» из любого окна (D-131,
+// D-134, src/push-href.ts).
+const GATE = ["login", "store", "request", "today"] as const;
 
 export const BUSINESS_SCREENS = defineScreens({
   today: {
@@ -50,7 +51,7 @@ export const BUSINESS_SCREENS = defineScreens({
     title: "screens.business.request",
     parent: "today",
     action: "requests.view",
-    links: ["login", "store"],
+    links: ["login", "store", "today"],
   },
   accept: {
     path: "/accept/$id",
@@ -68,9 +69,9 @@ export const BUSINESS_SCREENS = defineScreens({
     path: "/login",
     title: "screens.business.login",
     public: true,
-    links: ["request"],
+    links: ["request", "today"],
   },
-  "dev-ui": { path: "/dev/ui", title: "screens.devUi", dev: true, links: ["request"] },
+  "dev-ui": { path: "/dev/ui", title: "screens.devUi", dev: true, links: ["request", "today"] },
 });
 
 export type BusinessScreen = keyof typeof BUSINESS_SCREENS;

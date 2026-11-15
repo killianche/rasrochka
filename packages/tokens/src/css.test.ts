@@ -3,65 +3,65 @@ import { colors } from "./colors";
 import { buildTokensCss, toCssVariables } from "./css";
 
 describe("toCssVariables", () => {
-  it("каждый цвет темы — переменная --color-<kebab>; светлая и тёмная схемы", () => {
-    const light = toCssVariables("light");
-    expect(light).toContain("--color-canvas: #FFFFFF;");
-    expect(light).toContain("--color-surface-pressed: #ECEEF1;");
-    expect(light).toContain("--color-brand-soft-ink: #0B4F80;");
-    expect(light).toContain("--color-material-from: #2B3542;");
-    expect(light).toContain("color-scheme: light;");
-    const dark = toCssVariables("dark");
-    expect(dark).toContain("--color-canvas: #0B0D10;");
-    expect(dark).toContain("--color-material-from: #1C2129;");
-    expect(dark).toContain("color-scheme: dark;");
-    expect(light.match(/^--color-/gm)).toHaveLength(Object.keys(colors.light).length);
+  it("каждый цвет темы — переменная --color-<kebab>, обе темы светлые", () => {
+    const nebo = toCssVariables("nebo");
+    expect(nebo).toContain("--color-canvas: #F6F7F9;");
+    expect(nebo).toContain("--color-surface-pressed: #E9E9EB;");
+    expect(nebo).toContain("--color-brand-soft-ink: #0F5A88;");
+    expect(nebo).toContain("--color-material-from: #125A8E;");
+    expect(nebo).toContain("color-scheme: light;");
+    const tetrad = toCssVariables("tetrad");
+    expect(tetrad).toContain("--color-canvas: #FFFFFF;");
+    expect(tetrad).toContain("--color-line: #2B3542;");
+    expect(tetrad).toContain("color-scheme: light;");
+    expect(nebo.match(/^--color-/gm)).toHaveLength(Object.keys(colors.nebo).length);
   });
 
-  it("«Строгий»: тонкий контур карточек вместо теней, у кнопок контура нет", () => {
-    for (const theme of ["light", "dark"] as const) {
-      const css = toCssVariables(theme);
-      expect(css).toContain("--edge-width: 1px;");
-      expect(css).toContain("--control-edge-width: 0px;");
-      expect(css).toContain("--shadow-card: 0 0 #0000;");
-      expect(css).toContain("--shadow-button: 0 0 #0000;");
-    }
+  it("контур и сдвинутая тень — только в «Тетради»", () => {
+    expect(toCssVariables("nebo")).toContain("--edge-width: 0px;");
+    expect(toCssVariables("nebo")).toContain("--shadow-button: 0 0 #0000;");
+    expect(toCssVariables("tetrad")).toContain("--edge-width: 1.5px;");
+    expect(toCssVariables("tetrad")).toContain("--shadow-button: 3px 3px 0px 0px #2B3542;");
+    expect(toCssVariables("tetrad")).toContain("--shadow-card: 3px 3px 0px 0px #CFE4F3;");
   });
 
-  it("плашка героя — ровный цвет без блика, ссылки на палитру темы", () => {
-    const light = toCssVariables("light");
-    expect(light).toContain("--material-ink: var(--color-material-ink);");
-    expect(light).toContain("linear-gradient(145deg, #2B3542 0%, #2B3542 100%);");
-    expect(light).toContain("--material-edge-width: 0px;");
-    expect(toCssVariables("dark")).toContain("--material-edge-width: 1px;");
+  it("материал героя — ссылки на палитру темы", () => {
+    const nebo = toCssVariables("nebo");
+    expect(nebo).toContain("--material-ink: var(--color-material-ink);");
+    expect(nebo).toContain(
+      "--material-bg: radial-gradient(110% 80% at 100% 0%, rgba(110,200,248,0.2) 0%, transparent 60%), linear-gradient(145deg, #125A8E 0%, #0D3A5E 100%);",
+    );
+    expect(toCssVariables("tetrad")).toContain("--material-edge-width: 1.5px;");
   });
 });
 
 describe("buildTokensCss", () => {
   const css = buildTokensCss();
 
-  it("светлая — в :root, тёмная — по data-theme", () => {
-    expect(css).toMatch(/:root \{[^}]*--color-canvas: #FFFFFF;/);
-    expect(css).toMatch(/:root\[data-theme="dark"\] \{[^}]*--color-canvas: #0B0D10;/);
+  it("«Небо» — в :root, «Тетрадь» — по data-theme, тёмной темы нет", () => {
+    expect(css).toMatch(/:root \{[^}]*--color-canvas: #F6F7F9;/);
+    expect(css).toMatch(/:root\[data-theme="tetrad"\] \{[^}]*--color-canvas: #FFFFFF;/);
     expect(css).not.toContain("prefers-color-scheme");
+    expect(css).not.toContain("color-scheme: dark");
   });
 
   it("общие шкалы: отступы, радиусы, шрифт, движение", () => {
     expect(css).toContain("--space-md: 14px;");
     expect(css).toContain("--radius-full: 9999px;");
-    expect(css).toContain("--radius-control: 8px;");
     // Шрифт — в rem: растёт с размером шрифта в настройках браузера.
-    expect(css).toContain("--font-size-display: 2.75rem;");
-    expect(css).toContain("--line-height-display: 3rem;");
+    expect(css).toContain("--font-size-display: 3.5rem;");
+    expect(css).toContain("--line-height-display: 3.5rem;");
     expect(css).toContain("--font-weight-body-strong: 600;");
-    expect(css).toContain("--text-transform-label: uppercase;");
+    expect(css).toContain("--letter-spacing-display: -0.14rem;");
     expect(css).toContain('--font-sans: "Inter"');
     expect(css).toContain("--ease: cubic-bezier(0.16, 1, 0.3, 1);");
     expect(css).toContain("--duration-rise: 420ms;");
   });
 
-  it("плашка без тени, шторка — с лёгкой тенью вверх", () => {
-    expect(css).toContain("--material-depth: 0px 0px 0px 0px rgba(0,0,0,0);");
-    expect(css).toContain("--sheet-depth: 0px -12px 32px -16px rgba(15,20,25,0.18);");
+  it("глубина материала и шторки по темам", () => {
+    expect(css).toContain("--material-depth: 0px 24px 48px -24px rgba(18,90,142,0.55);");
+    expect(css).toContain("--material-depth: 5px 5px 0px 0px #1570A8;");
+    expect(css).toContain("--sheet-depth: 0px -16px 40px -16px rgba(15,90,136,0.3);");
   });
 
   it("помечен как сгенерированный", () => {

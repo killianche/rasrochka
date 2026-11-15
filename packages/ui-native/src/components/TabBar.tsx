@@ -1,13 +1,15 @@
-// TabBar — нижняя панель веб-версии приложений («Строгий», 14.11.2026): на
-// телефоне панель рисует система (NativeTabs), в браузере — ровная полоса на всю
-// ширину цвета tabbar с волоском hairline сверху, без тени и таблеток; активная
-// вкладка — значок и подпись цветом бренда, остальные — mute. Подпись не больше
-// 16 pt даже при крупном шрифте — как у системной панели.
+// TabBar — плавающая нижняя панель веб-версии приложений (редизайн 10.11.2026,
+// §4 «Панель приложений»): на телефоне панель рисует система (NativeTabs, iOS 26
+// — «жидкое стекло»), в браузере — её силуэт: таблетка на всю ширину с полем 16,
+// полупрозрачный tabbar (expo-blur в проекте нет — без размытия), край
+// hairline, тень raised; активная вкладка — таблетка brand-soft. Подпись не
+// больше 16 pt даже при крупном шрифте — как у системной панели.
 
-import { radius, size, space, typography } from "@rasrochka/tokens";
+import { edge, radius, size, space, typography } from "@rasrochka/tokens";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PressableScale } from "../motion/PressableScale";
+import { useDepth } from "../theme/depth";
 import { useTextScale, useTheme } from "../theme/ThemeProvider";
 import { AppText } from "./AppText";
 import { Icon } from "./Icon";
@@ -25,28 +27,35 @@ export interface TabBarItem {
 const LABEL_CAP = size.iconSmall / typography.caption.fontSize;
 
 export function TabBar({ items }: { items: readonly TabBarItem[] }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
+  const raised = useDepth("raised");
   const labelScale = Math.min(useTextScale(), LABEL_CAP);
   return (
     <View
       style={{
-        backgroundColor: colors.tabbar,
-        borderTopWidth: size.hairline,
-        borderTopColor: colors.hairline,
-        paddingHorizontal: space.sm,
-        paddingTop: space.xxs,
-        paddingBottom: Math.max(insets.bottom, space.sm),
+        backgroundColor: colors.canvas,
+        paddingHorizontal: items.length > 3 ? space.lg : space.xxxl - space.sm,
+        paddingTop: space.xs,
+        paddingBottom: Math.max(insets.bottom, space.lg) + space.xs,
       }}
     >
       <View
         role="tablist"
-        style={{
-          flexDirection: "row",
-          maxWidth: size.phoneColumn,
-          width: "100%",
-          alignSelf: "center",
-        }}
+        style={[
+          {
+            flexDirection: "row",
+            padding: space.xxs,
+            borderRadius: radius.full,
+            backgroundColor: colors.tabbar,
+            maxWidth: size.phoneColumn,
+            width: "100%",
+            alignSelf: "center",
+          },
+          raised,
+          // Свой волосок — только без контура темы: в «Тетради» край даёт raised (line).
+          edge[scheme] ? null : { borderWidth: size.hairline, borderColor: colors.hairline },
+        ]}
       >
         {items.map((item) => (
           <PressableScale
@@ -57,22 +66,26 @@ export function TabBar({ items }: { items: readonly TabBarItem[] }) {
             onPress={item.onPress}
             style={{ flex: 1 }}
             faceStyle={(pressed) => ({
-              minHeight: size.input,
-              borderRadius: radius.control,
+              minHeight: size.input + space.xxs,
+              borderRadius: radius.full,
               alignItems: "center",
               justifyContent: "center",
               gap: size.selectedEdge,
-              backgroundColor: pressed ? colors.surfacePressed : "transparent",
+              backgroundColor: item.focused
+                ? colors.brandSoft
+                : pressed
+                  ? colors.surfacePressed
+                  : "transparent",
             })}
           >
             <Icon
               icon={item.icon}
               size={size.iconMedium + size.selectedEdge}
-              color={item.focused ? colors.brand : colors.mute}
+              color={item.focused ? colors.brandSoftInk : colors.mute}
             />
             <AppText
               variant="caption"
-              tone={item.focused ? "brand" : "mute"}
+              tone={item.focused ? "brandSoftInk" : "mute"}
               allowFontScaling={false}
               numberOfLines={1}
               style={{

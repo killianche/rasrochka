@@ -145,7 +145,7 @@ export const WEB_SCREENS = defineScreens({
     path: "/admin/notifications",
     title: "sections.admin-notifications.title",
     menu: { area: "admin", order: 5 },
-    links: [],
+    links: ["admin-org"],
   },
   "admin-audit": {
     path: "/admin/audit",

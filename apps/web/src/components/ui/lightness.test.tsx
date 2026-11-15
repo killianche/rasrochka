@@ -138,7 +138,7 @@ describe("EmptyState с картинкой", () => {
     expect(art?.getAttribute("class")).toContain("size-art-md");
     expect(art?.getAttribute("aria-hidden")).toBe("true");
     // Цвета — переменные темы: «Небо» и «Тетрадь» перекрашивают без перерисовки.
-    expect(art?.innerHTML).toContain("var(--color-outline)");
+    expect(art?.innerHTML).toContain("var(--color-brand-soft-ink)");
     expect(document.querySelector("img")).toBeNull();
     expect(screen.getAllByRole("button")).toHaveLength(1);
   });

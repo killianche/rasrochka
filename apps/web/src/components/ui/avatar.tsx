@@ -27,9 +27,9 @@ const TONE: Record<AvatarTone, string> = {
 };
 
 const RING: Record<"good" | "danger" | "neutral", string> = {
-  good: "bg-brand",
-  danger: "bg-danger",
-  neutral: "bg-mute",
+  good: "stroke-brand",
+  danger: "stroke-danger",
+  neutral: "stroke-mute",
 };
 
 /** «Котиев Ислам» → «КИ», «Зарема Е.» → «ЗЕ»: первые буквы двух первых слов. */
@@ -72,7 +72,7 @@ export function Avatar({
   square?: boolean;
   /** Иконка вместо инициалов (способ оплаты). */
   icon?: LucideIcon;
-  /** Полоса оплаты под аватаром («Строгий»; было кольцо): доля 0–100 и тон. */
+  /** Кольцо оплаты: доля 0–100 и тон. */
   ring?: { pct: number; tone: "good" | "danger" | "neutral" } | undefined;
   /** Подпись для диктора, если аватар — единственный носитель смысла. */
   label?: string;
@@ -84,8 +84,7 @@ export function Avatar({
     <span
       className={cn(
         "relative grid shrink-0 place-items-center tabular",
-        // «Строгий»: аватар — скруглённый квадрат.
-        square ? "rounded-md" : "rounded-avatar",
+        square ? "rounded-md" : "rounded-full",
         SIZE[size],
         TONE[toneKey],
         !ring && className,
@@ -103,23 +102,34 @@ export function Avatar({
     </span>
   );
   if (!ring) return core;
-  // «Строгий» (CHARTS.md: доля — полосой, не кольцом): под аватаром полоса оплаты.
+  // Кольцо: окружность r = 26 в квадрате 58, линия 3 (size.avatarRing / avatarRingStroke).
+  const c = 2 * Math.PI * 26;
   const pct = Math.max(0, Math.min(100, ring.pct));
   return (
     <span
-      className={cn("relative inline-flex shrink-0 flex-col items-center gap-xxs", className)}
+      className={cn(
+        "relative grid size-avatar-ring max-w-avatar-ring-cap max-h-avatar-ring-cap shrink-0 place-items-center",
+        className,
+      )}
       {...(spoken ? { role: "img", "aria-label": `${name}. ${spoken}`, title: spoken } : {})}
     >
+      <svg viewBox="0 0 58 58" aria-hidden="true" className="absolute inset-0 size-full -rotate-90">
+        <circle cx="29" cy="29" r="26" className="fill-none stroke-hairline" strokeWidth={3} />
+        {pct > 0 ? (
+          <circle
+            cx="29"
+            cy="29"
+            r="26"
+            className={cn("ring-sweep fill-none", RING[ring.tone])}
+            strokeWidth={3}
+            strokeLinecap="round"
+            strokeDasharray={c}
+            strokeDashoffset={c * (1 - pct / 100)}
+            style={{ ["--arc" as string]: String(c) }}
+          />
+        ) : null}
+      </svg>
       {core}
-      <span
-        aria-hidden="true"
-        className="block h-xxs w-full overflow-hidden rounded-full bg-surface-2"
-      >
-        <span
-          className={cn("bar-fill block h-full rounded-full", RING[ring.tone])}
-          style={{ width: `${pct}%` }}
-        />
-      </span>
     </span>
   );
 }

@@ -26,7 +26,7 @@ export function ChoiceChips<T extends string>({
         {options.map((o) => (
           <label
             key={o.value}
-            className="flex min-h-touch cursor-pointer items-center gap-sm rounded-chip border border-hairline bg-surface px-lg has-checked:border-brand has-checked:bg-brand-soft has-checked:text-brand-soft-ink"
+            className="flex min-h-touch cursor-pointer items-center gap-sm rounded-full border border-hairline bg-surface px-lg has-checked:border-brand has-checked:bg-brand-soft has-checked:text-brand-soft-ink"
           >
             <Radio
               name={name}

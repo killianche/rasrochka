@@ -1,5 +1,6 @@
-// Кнопка shadcn/ui на токенах «Строгий» (09 §4): главная — 48, радиус control 8,
-// цвет brand; вторичная — контурная (край outline, фон surface); мягкая — с волоском hairline. Нажатие — сжатие 0,97 за 120 мс и цвет нажатия.
+// Кнопка shadcn/ui, перекрашенная токенами «Премиум» (09 §4): главная —
+// пилюля 48 цвета brand, вторичная — контурная (край outline, фон canvas),
+// мягкая — на surface. Нажатие — сжатие 0,97 за 120 мс и цвет нажатия.
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import type * as React from "react";
@@ -9,7 +10,7 @@ const buttonVariants = cva(
   [
     // Подпись переносится, кнопка не шире экрана: при тексте 200 % «Выгрузить за
     // месяц» больше не раздвигает телефон вбок (разбор цикла 12, Б-1).
-    "inline-flex max-w-full cursor-pointer items-center justify-center gap-sm rounded-control text-center",
+    "inline-flex max-w-full cursor-pointer items-center justify-center gap-sm rounded-full text-center",
     "whitespace-normal py-xs",
     "text-body-strong select-none",
     "transition-[transform,background-color,color] duration-(--duration-press) ease-premium",
@@ -20,13 +21,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Контур и тень кнопки — если их задаёт тема (в «Строгом» обе нулевые).
+        // «Тетрадь» (D-104): контур line и сдвинутая тень; в «Небе» обе нулевые.
         primary:
-          "bg-brand text-on-brand shadow-button ring-(length:--control-edge-width) ring-line ring-inset hover:bg-brand-pressed active:bg-brand-pressed disabled:shadow-none disabled:ring-0",
+          "bg-brand text-on-brand shadow-button ring-(length:--edge-width) ring-line ring-inset hover:bg-brand-pressed active:bg-brand-pressed disabled:shadow-none disabled:ring-0",
         outline:
           "border border-outline bg-surface text-ink hover:bg-surface-2 active:bg-surface-pressed",
-        // «Строгий»: тихая кнопка — волосок hairline вместо тени.
-        soft: "bg-surface text-ink ring-1 ring-hairline ring-inset hover:bg-surface-2 active:bg-surface-pressed",
+        soft: "bg-surface text-ink shadow-raised hover:bg-surface-pressed active:bg-surface-pressed",
         ghost: "bg-transparent text-ink hover:bg-surface-2 active:bg-surface-pressed",
         /** Необратимое для другого человека (заблокировать магазин): пара danger-soft / danger-ink. */
         danger: "bg-danger-soft text-danger-ink hover:opacity-90 active:opacity-80",

@@ -5,6 +5,7 @@
 // Нажатие — договор этого платежа. Пара к DueNowCard (просрочка).
 
 import { rubAccessibilityLabel } from "@rasrochka/core";
+import type { IllustrationName } from "@rasrochka/illustrations";
 import type { DueState } from "@rasrochka/rules";
 import { space } from "@rasrochka/tokens";
 import type { StyleProp, ViewStyle } from "react-native";
@@ -25,6 +26,8 @@ export interface NextDueCardProps {
   when: string;
   /** Подвал: «Осталось по всем рассрочкам», сумма и «2 рассрочки». */
   footer: { label: string; remainingKop: bigint; note?: string };
+  /** Рисунок товара этого платежа справа от суммы (D-143). */
+  art?: IllustrationName;
   onPress?: () => void;
   pressHint?: string;
   style?: StyleProp<ViewStyle>;
@@ -36,6 +39,7 @@ export function NextDueCard({
   due,
   when,
   footer,
+  art,
   onPress,
   pressHint,
   style,
@@ -46,6 +50,7 @@ export function NextDueCard({
       label={label}
       kop={amountKop}
       chip={<HeroChip icon={Clock} label={dueLabel} />}
+      {...(art ? { art } : {})}
       sub={<HeroLine icon={CalendarDays}>{when}</HeroLine>}
       footer={
         <View

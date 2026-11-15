@@ -1,4 +1,4 @@
-// Лента платежей в карточке рассрочки («Строгий», CHARTS.md): отрезок = платёж.
+// Лента платежей в карточке рассрочки (CHARTS.md, D-143): отрезок = платёж.
 import { describe, expect, it } from "vitest";
 import { renderWithTheme } from "../testing/renderWithTheme";
 import { PaidProgress } from "./PaidProgress";

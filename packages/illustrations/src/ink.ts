@@ -1,6 +1,7 @@
 // Вид «Рисунок» (ink) — как в студии (kit.css, `:root[data-ill="ink"]`): у тела, второй
-// поверхности и акцента сначала сдвинутая на 3,5 заливка, поверх — графитовый контур без
-// заливки; линии — графит, искры — бренд. Подложки-круга и тени на земле нет. Здесь —
+// поверхности и акцента сначала сдвинутая на 3,5 заливка, поверх — контур без заливки.
+// «Премиум» (D-143): рисунок цветной — контур и линии глубоким синим бренда
+// (`brandSoftInk`), не графитом; искры — бренд. Подложки-круга и тени на земле нет. Здесь —
 // только слои и цвета из токенов темы; рисуют их ui-native (react-native-svg) и веб (svg).
 import { DRAWINGS, type InkGeometry, type InkRole } from "./drawings";
 import type { IllustrationName } from "./index";
@@ -55,10 +56,17 @@ export function inkLayers(name: IllustrationName): readonly InkLayer[] {
 
 /** Цвета темы, нужные рисунку (подмножество ColorTokens из @rasrochka/tokens). */
 export interface InkThemeColors {
-  /** Графитовый контур рисунка (токен outline: графит в светлой, светло-серый в тёмной). */
-  readonly outline: string;
+  /** Контур и линии рисунка — глубокий синий бренда (D-143). */
+  readonly brandSoftInk: string;
   readonly brand: string;
   readonly surface: string;
+}
+
+/** Цвета главной плашки, нужные рисунку на ней (тоже ColorTokens). */
+export interface InkMaterialColors {
+  readonly materialInk: string;
+  readonly materialFill: string;
+  readonly materialFrom: string;
 }
 
 const hex = (color: string): [number, number, number] => {
@@ -78,18 +86,31 @@ export function mixColor(a: string, b: string, share: number): string {
 
 /** Цвета слоёв для приложений — из токенов текущей темы. */
 export function inkPalette(c: InkThemeColors): Record<InkPaint, string> {
+  return paint(c.brandSoftInk, c.brand, c.surface);
+}
+
+/**
+ * Рисунок на главной плашке (hero-ill студии): линия — цвет текста плашки, заливки —
+ * голубой полосы по цвету плашки. «Небо» — белая линия на синем, «Тетрадь» — тёмно-синяя
+ * на светло-голубом.
+ */
+export function inkPaletteOnMaterial(c: InkMaterialColors): Record<InkPaint, string> {
+  return paint(c.materialInk, c.materialFill, c.materialFrom);
+}
+
+function paint(line: string, brand: string, surface: string): Record<InkPaint, string> {
   return {
-    line: c.outline,
-    body: mixColor(c.brand, c.surface, INK.bodyShare),
-    soft: mixColor(c.brand, c.surface, INK.softShare),
-    accent: c.brand,
-    spark: c.brand,
+    line,
+    body: mixColor(brand, surface, INK.bodyShare),
+    soft: mixColor(brand, surface, INK.softShare),
+    accent: brand,
+    spark: brand,
   };
 }
 
 /** Те же цвета для веба — CSS-переменные токенов: тема меняется без перерисовки. */
 export const INK_CSS: Record<InkPaint, string> = {
-  line: "var(--color-outline)",
+  line: "var(--color-brand-soft-ink)",
   body: `color-mix(in srgb, var(--color-brand) ${INK.bodyShare * 100}%, var(--color-surface))`,
   soft: `color-mix(in srgb, var(--color-brand) ${INK.softShare * 100}%, var(--color-surface))`,
   accent: "var(--color-brand)",

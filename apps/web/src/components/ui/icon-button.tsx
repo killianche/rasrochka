@@ -11,7 +11,7 @@ const TONE = {
   soft: "bg-surface-2 text-ink hover:bg-surface-pressed",
   ghost: "bg-transparent text-mute hover:bg-surface-2",
   glass: "bg-material-chip text-material-ink",
-  raised: "bg-surface text-ink ring-1 ring-hairline ring-inset hover:bg-surface-2",
+  raised: "bg-surface text-ink shadow-raised hover:bg-surface-2",
 } as const;
 
 export type IconButtonTone = keyof typeof TONE;

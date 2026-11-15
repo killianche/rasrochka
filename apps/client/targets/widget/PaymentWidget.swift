@@ -1,6 +1,6 @@
 // Виджет «Ближайший платёж» (D-138): «Домой» — малый и средний; экран
-// блокировки — прямоугольник, кружок, строка. Вид «Строгий» (D-127): белый
-// холст, волосок, подпись капителью, крупная сумма; цвета и строки —
+// блокировки — прямоугольник, кружок, строка. Вид «Премиум» (D-143): холст
+// «Неба», волосок-разделитель, подпись label, крупная сумма; цвета и строки —
 // Generated.swift. Сумма — только если она есть в снимке («Показывать суммы»,
 // D-133) и скрыта, пока телефон заблокирован (.privacySensitive).
 import SwiftUI
@@ -156,15 +156,13 @@ struct PaymentWidgetView: View {
 
 // MARK: - Части
 
-/// Подпись капителью (`label` токенов: 13, 600, разрядка).
+/// Подпись плитки (`label` токенов: 14, 500, цвет mute).
 struct Caption: View {
   let text: String
   let danger: Bool
   var body: some View {
     Text(text)
-      .font(.system(size: 13, weight: .semibold))
-      .tracking(1.04)
-      .textCase(.uppercase)
+      .font(.system(size: 14, weight: .medium))
       .foregroundStyle(danger ? Tok.dangerInk : Tok.mute)
       .lineLimit(1)
   }
@@ -228,7 +226,7 @@ struct MediumView: View {
         }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-      // Волосок вместо тени («Строгий»).
+      // Разделитель половин — волосок line.
       Rectangle().fill(Tok.line).frame(width: 1)
       VStack(alignment: .leading, spacing: Metrics.gap) {
         if let store = face.store {
@@ -252,7 +250,7 @@ struct RectangularView: View {
   let face: Face
   var body: some View {
     VStack(alignment: .leading, spacing: 1) {
-      Text(face.label).font(.system(size: 13, weight: .semibold)).textCase(.uppercase).lineLimit(1)
+      Text(face.label).font(.system(size: 14, weight: .medium)).lineLimit(1)
       if let amount = face.amount {
         Text(amount).font(.system(size: 17, weight: .bold)).lineLimit(1).privacySensitive()
       }

@@ -70,7 +70,7 @@ import { StoreWhatsappSheet } from "./store-whatsapp";
 // Телефон — шапка 56 на стекле chrome (знак, магазин, аватар с тем же меню),
 // нижняя панель на стекле tabbar: активный — таблетка brand-soft под иконкой.
 const asideClass =
-  "flex min-w-0 flex-col gap-xl px-lg pt-xl lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:py-xxl lg:border-r lg:border-hairline";
+  "flex min-w-0 flex-col gap-xl px-lg pt-xl lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:py-xxl";
 
 /** Название платформы — когда магазина нет (админ платформы). */
 function SidebarWordmark() {
@@ -101,8 +101,8 @@ function SignOutButton() {
 }
 
 const THEMES: ReadonlyArray<{ value: ThemePreference; label: string }> = [
-  { value: "light", label: t.states.theme.light },
-  { value: "dark", label: t.states.theme.dark },
+  { value: "nebo", label: t.states.theme.nebo },
+  { value: "tetrad", label: t.states.theme.tetrad },
 ];
 
 /** Меню пользователя: тема и выход (вместо переключателя на виду). */
@@ -269,8 +269,8 @@ function NavGroup({ group }: { group: SectionGroup }) {
               data-active={path !== "/admin" && isInSection(id, pathname)}
               className={cn(
                 itemClass,
-                // «Строгий»: выбранный пункт — плашка surface-2 без тени.
-                "group aria-[current=page]:bg-surface-2 data-[active=true]:bg-surface-2",
+                // Выбранный пункт — поверхность с мягкой тенью («Премиум», D-143).
+                "group aria-[current=page]:bg-surface aria-[current=page]:shadow-raised data-[active=true]:bg-surface data-[active=true]:shadow-raised",
                 main
                   ? "aria-[current=page]:text-body-strong data-[active=true]:text-body-strong"
                   : [

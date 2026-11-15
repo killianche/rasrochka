@@ -9,10 +9,10 @@ export const states = {
     offline: network.offline,
     loadFailed: common.loadFailed,
   },
-  /** Светлая и тёмная темы «Строгого» (14.11.2026). */
+  /** Две светлые темы на выбор (D-104). */
   theme: {
-    light: "Светлая",
-    dark: "Тёмная",
+    nebo: "Небо",
+    tetrad: "Тетрадь",
   },
   wait: {
     /** «1 ч 05 мин» */

@@ -497,12 +497,12 @@ describe("конфиг: плагин создаёт цель виджета", ()
         "bundleIdentifier": ".widget",
         "colors": {
           "$accent": {
-            "color": "#0F66A3",
-            "darkColor": "#4AA8E8",
+            "color": "#1570A8",
+            "darkColor": "#1570A8",
           },
           "$widgetBackground": {
-            "color": "#FFFFFF",
-            "darkColor": "#0B0D10",
+            "color": "#F6F7F9",
+            "darkColor": "#F6F7F9",
           },
         },
         "deploymentTarget": "17.0",
@@ -522,12 +522,12 @@ describe("конфиг: плагин создаёт цель виджета", ()
       }
     `);
     expect(target.colors.$widgetBackground).toEqual({
-      color: colors.light.canvas,
-      darkColor: colors.dark.canvas,
+      color: colors.nebo.canvas,
+      darkColor: colors.nebo.canvas,
     });
     expect(target.colors.$accent).toEqual({
-      color: colors.light.brand,
-      darkColor: colors.dark.brand,
+      color: colors.nebo.brand,
+      darkColor: colors.nebo.brand,
     });
     expect(target.displayName).toBe(t.buyer.appName);
   });
@@ -636,8 +636,9 @@ describe("Generated.swift", () => {
     expect(readFileSync(file, "utf8")).toBe(source);
     expect(source).toContain(`static let appGroup = "${WIDGET.appGroup}"`);
     expect(source).toContain(`static let amountHidden = "${W.amountHidden}"`);
+    // «Небо» (D-143): холст #F6F7F9 и в светлом, и в тёмном режиме телефона — тёмной темы нет.
     expect(source).toContain(
-      "static let canvas = Color(light: .init(red: 1, green: 1, blue: 1, alpha: 1)",
+      "static let canvas = Color(light: .init(red: 0.9647, green: 0.9686, blue: 0.9765, alpha: 1), dark: .init(red: 0.9647, green: 0.9686, blue: 0.9765, alpha: 1))",
     );
   });
 });

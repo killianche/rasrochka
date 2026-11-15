@@ -111,13 +111,13 @@ describe("условия рассрочки", () => {
     // Общая метка Tag: «Выключен» — тихая (surface-pressed на строке bg-surface, ревью цикла 15),
     // «для N товаров» — мягкий бренд (редизайн 10.11.2026).
     expect(within(row).getByText(t.tariffs.list.off)).toHaveClass(
-      "rounded-sm",
+      "rounded-full",
       "bg-surface-pressed",
       "text-mute",
       "text-caption",
     );
     expect(within(row).getByText(/^Для выбранных: 3 товар/)).toHaveClass(
-      "rounded-sm",
+      "rounded-full",
       "bg-brand-soft",
       "text-caption",
     );

@@ -51,7 +51,7 @@ export default function RootLayout() {
         void queryClient.prefetchQuery(identityQuery());
         void queryClient.prefetchQuery(contractsQuery());
       }),
-      prefs.get("theme").then((v) => setMode(THEME_MODES.find((m) => m === v) ?? "light")),
+      prefs.get("theme").then((v) => setMode(THEME_MODES.find((m) => m === v) ?? "nebo")),
       prefs.get("largeText").then((v) => setLargeText(v === "1")),
     ]).finally(() => setReady(true));
   }, []);
@@ -68,11 +68,10 @@ export default function RootLayout() {
 }
 
 function ThemedStack() {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   return (
     <>
-      {/* Тёмная тема — светлые значки строки состояния. */}
-      <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+      <StatusBar style="dark" />
       {/* Касание напоминания о платеже — договор (E1.7). */}
       <PushOpen />
       {/* Виджет iOS и Live Activity «Платёж сегодня» (D-138); Android и веб — ничего. */}

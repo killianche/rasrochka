@@ -1,6 +1,6 @@
 // Иллюстрация «Рисунок» из общего набора (@rasrochka/illustrations) — та же, что у
-// веба: тонкий графитовый контур, сдвинутая заливка бренда. Цвета — из токенов текущей
-// темы («Небо», «Тетрадь»). Декоративная: скрыта от диктора, смысл несёт текст рядом.
+// веба: цветной контур глубоким синим бренда, сдвинутая заливка бренда (D-143). Цвета —
+// из токенов текущей темы («Небо», «Тетрадь»); onMaterial — цвета главной плашки. Декоративная: скрыта от диктора, смысл несёт текст рядом.
 // Размер — токен size.art* («small» — строка, «hero» — вход) или side, задан заранее —
 // вёрстка не прыгает. float — рисунок мягко парит (цикл 14), кроме «уменьшить движение».
 import {
@@ -9,6 +9,7 @@ import {
   type InkLayer,
   inkLayers,
   inkPalette,
+  inkPaletteOnMaterial,
 } from "@rasrochka/illustrations";
 import { size } from "@rasrochka/tokens";
 import { type ReactNode, useMemo } from "react";
@@ -68,9 +69,18 @@ function layer(l: InkLayer, color: string, key: number): ReactNode {
 }
 
 /** Сам рисунок на всю ширину и высоту рамки. */
-export function InkDrawing({ name }: { name: IllustrationName }) {
+export function InkDrawing({
+  name,
+  onMaterial = false,
+}: {
+  name: IllustrationName;
+  onMaterial?: boolean;
+}) {
   const { colors } = useTheme();
-  const palette = useMemo(() => inkPalette(colors), [colors]);
+  const palette = useMemo(
+    () => (onMaterial ? inkPaletteOnMaterial(colors) : inkPalette(colors)),
+    [colors, onMaterial],
+  );
   const layers = useMemo(() => inkLayers(name), [name]);
   return (
     <Svg width="100%" height="100%" viewBox={`0 0 ${INK.viewBox} ${INK.viewBox}`}>
@@ -87,6 +97,8 @@ export interface IllustrationProps {
   /** Своя сторона (pt или доля рамки) вместо токена size. */
   side?: DimensionValue;
   float?: boolean;
+  /** Рисунок на главной плашке (MoneyHero): линия и заливки — цвета плашки. */
+  onMaterial?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -96,6 +108,7 @@ export function Illustration({
   size: kind = large ? "large" : "md",
   side,
   float = false,
+  onMaterial = false,
   style,
 }: IllustrationProps) {
   const edge = side ?? SIDE[kind];
@@ -107,7 +120,7 @@ export function Illustration({
       testID={`art-${name}`}
       style={[{ width: edge, height: edge, aspectRatio: 1 }, style]}
     >
-      <InkDrawing name={name} />
+      <InkDrawing name={name} onMaterial={onMaterial} />
     </View>
   );
   return float ? <Float>{art}</Float> : art;

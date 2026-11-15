@@ -38,7 +38,7 @@ export default function RootLayout() {
   useEffect(() => {
     void Promise.all([
       app.hydrate(),
-      prefs.get("theme").then((v) => setMode(THEME_MODES.find((m) => m === v) ?? "light")),
+      prefs.get("theme").then((v) => setMode(THEME_MODES.find((m) => m === v) ?? "nebo")),
       prefs.get("largeText").then((v) => setLargeText(v === "1")),
       syncClock(),
     ]).finally(() => setReady(true));
@@ -56,11 +56,10 @@ export default function RootLayout() {
 }
 
 function ThemedStack() {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   return (
     <>
-      {/* Тёмная тема — светлые значки строки состояния. */}
-      <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+      <StatusBar style="dark" />
       {/* Касание push «Новая заявка» — экран заявки (D-131). */}
       <PushOpen />
       <Stack

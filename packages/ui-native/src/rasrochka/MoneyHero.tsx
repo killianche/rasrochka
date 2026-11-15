@@ -4,11 +4,15 @@
 // тонкий разделитель: второе число и круглое действие. Не больше одного героя
 // на экран. Нажатие на героя (если есть) — переход к сути (договор).
 // Тот же компонент на вебе — components/ui/money-hero.tsx.
+// «Премиум» (D-143): справа от суммы может стоять рисунок товара (art, hero-ill студии)
+// в цветах плашки; сумма ужимается в оставшуюся ширину.
 
-import { space } from "@rasrochka/tokens";
+import type { IllustrationName } from "@rasrochka/illustrations";
+import { size, space } from "@rasrochka/tokens";
 import type { ReactNode } from "react";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import { AppText } from "../components/AppText";
+import { Illustration } from "../components/Illustration";
 import { MaterialCard } from "../components/MaterialCard";
 import { PressableScale } from "../motion/PressableScale";
 import { CountUpMoney } from "./CountUpMoney";
@@ -33,6 +37,8 @@ export interface MoneyHeroProps {
   footerAction?: ReactNode;
   /** Задержка счёта, мс: после появления блока. */
   delay?: number;
+  /** Рисунок товара справа от суммы (декоративный). */
+  art?: IllustrationName;
   /** Вся карточка — кнопка (кроме действия в подвале). */
   onPress?: () => void;
   accessibilityLabel?: string;
@@ -51,6 +57,7 @@ export function MoneyHero({
   footer,
   footerAction,
   delay,
+  art,
   onPress,
   accessibilityLabel,
   accessibilityHint,
@@ -73,7 +80,22 @@ export function MoneyHero({
         </AppText>
         {chip}
       </View>
-      <CountUpMoney kop={kop} tone="onMaterial" unit="small" {...(delay ? { delay } : {})} />
+      {art ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <CountUpMoney kop={kop} tone="onMaterial" unit="small" {...(delay ? { delay } : {})} />
+          </View>
+          <Illustration
+            name={art}
+            onMaterial
+            float
+            side={size.artMaterial}
+            style={{ marginVertical: -space.md }}
+          />
+        </View>
+      ) : (
+        <CountUpMoney kop={kop} tone="onMaterial" unit="small" {...(delay ? { delay } : {})} />
+      )}
       {progress ? (
         <ProgressLine
           tone="material"

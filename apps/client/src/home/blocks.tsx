@@ -9,6 +9,7 @@
 // тихой кнопкой. Платежи — только когда есть рассрочки.
 
 import { QueryView } from "@rasrochka/app-shell";
+import { goodsArt } from "@rasrochka/illustrations";
 import {
   type BlockIdOf,
   type BlockImpls,
@@ -160,6 +161,9 @@ function Hero({ ctx, step }: { ctx: HomeContext; step: number }) {
   // Герой (11.11.2026): главное — сколько и когда платить в ближайший раз,
   // крупно и со сроком словом; остаток по всем — в подвале.
   if (started && summary.next) {
+    const nextId = summary.next.contractId;
+    // Рисунок товара этого платежа справа от суммы («Премиум», D-143).
+    const art = goodsArt(open.find((c) => c.id === nextId)?.title);
     return (
       <Appear index={step}>
         <NextDueCard
@@ -172,7 +176,8 @@ function Hero({ ctx, step }: { ctx: HomeContext; step: number }) {
             remainingKop: BigInt(summary.remainingKop),
             note: H.activeCount(open.filter((c) => c.status === "active").length),
           }}
-          onPress={() => openContract(summary.next?.contractId as string)}
+          art={art}
+          onPress={() => openContract(nextId)}
           pressHint={H.openContract}
         />
       </Appear>

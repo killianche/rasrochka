@@ -63,8 +63,8 @@ export function SearchField({
       style={[
         {
           minHeight: size.input,
-          borderRadius: radius.control,
-          backgroundColor: colors.surface2,
+          borderRadius: radius.full,
+          backgroundColor: colors.surface,
           paddingHorizontal: space.lg,
           flexDirection: "row",
           alignItems: "center",

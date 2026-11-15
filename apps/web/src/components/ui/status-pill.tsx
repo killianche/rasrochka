@@ -57,7 +57,7 @@ export function StatusPill<K extends StatusKind>({
       key={`${kind}:${status}`}
       data-status={status}
       className={cn(
-        "inline-flex max-w-full items-center gap-xxs rounded-sm py-xxs pr-md pl-sm text-caption",
+        "inline-flex max-w-full items-center gap-xxs rounded-full py-xxs pr-md pl-sm text-caption",
         tone.pill,
         changed && "pill-in",
         className,

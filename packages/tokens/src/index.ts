@@ -1,4 +1,4 @@
-// Публичный API токенов «Строгий» (14.11.2026, docs/09-design-system.md).
+// Публичный API токенов «Revolut Премиум» (D-050, docs/09-design-system.md).
 export {
   COLOR_TOKENS,
   type ColorToken,
@@ -19,9 +19,9 @@ export {
   resolvePair,
 } from "./contrast";
 export { buildTokensCss, toCssVariables } from "./css";
-export { controlEdge, depth, edge } from "./depth";
+export { depth, edge } from "./depth";
 export { type FieldColor, field, fieldColors } from "./field";
-export { material, NO_SHADOW } from "./material";
+export { material } from "./material";
 export {
   type CubicBezier,
   type FontWeight,

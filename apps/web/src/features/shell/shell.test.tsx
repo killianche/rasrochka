@@ -261,7 +261,7 @@ describe("телефон: шапка в одну строку и нижняя п
         .map((l) => l.textContent),
     ).toEqual(["Сегодня", "Заявки", "Клиенты"]);
     // В шапке — только магазин: ни темы, ни выхода.
-    expect(screen.queryByRole("radio", { name: "Тёмная" })).toBeNull();
+    expect(screen.queryByRole("radio", { name: "Тетрадь" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Выйти" })).toBeNull();
 
     await user.click(within(nav).getByRole("button", { name: "Ещё" }));
@@ -271,7 +271,7 @@ describe("телефон: шапка в одну строку и нижняя п
     for (const name of ["Главное", "Деньги", "Настройки"]) {
       expect(within(sheet).getByRole("list", { name })).toBeInTheDocument();
     }
-    expect(within(sheet).getByRole("radio", { name: "Тёмная" })).toBeInTheDocument();
+    expect(within(sheet).getByRole("radio", { name: "Тетрадь" })).toBeInTheDocument();
     expect(within(sheet).getByRole("button", { name: "Выйти" })).toBeInTheDocument();
 
     await user.click(within(sheet).getByRole("link", { name: "Касса" }));

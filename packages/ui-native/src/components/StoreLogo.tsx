@@ -35,7 +35,7 @@ export function StoreLogo({ name, source, kind = "row", style }: StoreLogoProps)
         {
           width: side,
           height: side,
-          borderRadius: kind === "mark" ? radius.chip : radius.avatar,
+          borderRadius: kind === "mark" ? radius.sm : radius.md,
           borderCurve: "continuous",
           overflow: "hidden",
           backgroundColor: colors.thumb,
