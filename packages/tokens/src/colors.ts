@@ -89,7 +89,9 @@ const nebo: ColorTokens = {
   down: "#6E56CF",
   downSoft: "#F1EEFC",
   downInk: "#5746AF",
-  scrim: "rgba(0,0,0,0.4)",
+  // Тон чернил, а не чистый чёрный, и легче: под размытием (app.css) тёмные карточки
+  // страницы не чернеют пятнами в скруглённых углах листа (15.11.2026).
+  scrim: "rgba(27,33,40,0.32)",
   grabber: "#CBCBCF",
   photoEdge: "rgba(27,33,40,0.06)",
   heat: "#D97706",
@@ -139,7 +141,9 @@ const tetrad: ColorTokens = {
   down: "#6E56CF",
   downSoft: "#F1EEFC",
   downInk: "#5746AF",
-  scrim: "rgba(0,0,0,0.4)",
+  // Тон чернил, а не чистый чёрный, и легче: под размытием (app.css) тёмные карточки
+  // страницы не чернеют пятнами в скруглённых углах листа (15.11.2026).
+  scrim: "rgba(27,33,40,0.32)",
   grabber: "#CBCBCF",
   photoEdge: "rgba(27,33,40,0.06)",
   heat: "#D97706",

@@ -305,7 +305,7 @@ describe("телефон: без шапки, нижняя панель и «Ещ
     expect(await menu()).toBeInTheDocument();
   });
 
-  it("«Пульт»: карточка дня и быстрые действия по правам роли", async () => {
+  it("«Пульт»: быстрые действия по правам роли, без карточки дня", async () => {
     vi.mocked(api.getToday).mockReturnValue(
       sdkOk({
         date: "2026-11-04",
@@ -322,11 +322,8 @@ describe("телефон: без шапки, нижняя панель и «Ещ
     const { user } = renderApp("/products");
     await user.click(within(await menu()).getByRole("button", { name: "Ещё" }));
     const sheet = await screen.findByRole("dialog", { name: "Все разделы" });
-    expect(
-      await within(sheet).findByRole("link", {
-        name: /^Пришло сегодня .*Ждём ещё 5.000.₽$/,
-      }),
-    ).toBeInTheDocument();
+    // Карточки дня в листе нет (голос владельца 15.11.2026): деньги дня — на «Сегодня».
+    expect(within(sheet).queryByText("Пришло сегодня")).toBeNull();
     // Кассир принимает оплату, но не заводит договоры и клиентов.
     const quick = within(sheet).getByRole("list", { name: "Быстрые действия" });
     expect(

@@ -1,14 +1,5 @@
-// Боковое меню (08 §3): магазин и роль сверху, разделы по ролям, внизу тема и
-// выход. Активный раздел — brand-soft (09 §4: цвет бренда у выбранного).
-// Уже lg (телефон, узкое окно) — как в Kaspi Магазин, Ozon Seller и Revolut:
-// сверху одна строка с магазином, разделы — нижней панелью (три готовых +
-// «Ещё»), тема и выход — в «Ещё». Заголовок раздела виден сразу под шапкой.
-// Разделы — группами с подписями (D-132): «Главное» сверху и заметнее, потом
-// «Деньги» и «Настройки»; группа раздела — в карте окон (menu.group).
-import { formatRub } from "@rasrochka/core";
 import { ACTION_ICON, type OrgAction, webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
-import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { can, useCan } from "@/access/can";
@@ -19,7 +10,7 @@ import {
   sectionGroups,
   visibleSections,
 } from "@/access/sections";
-import { signOut, todayQueryOptions } from "@/api/adapter";
+import { signOut } from "@/api/adapter";
 import { SectionGlyph } from "@/components/section-glyph";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { Avatar } from "@/components/ui/avatar";
@@ -46,12 +37,9 @@ import {
   Wallet,
   X,
 } from "@/components/ui/icons";
-import { MaterialCard } from "@/components/ui/material-card";
-import { HeroAmount, HeroBar } from "@/components/ui/money-hero";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Wordmark } from "@/components/wordmark";
 import { SectionBadge } from "@/features/requests/section-badge";
-import { dayMoney } from "@/features/today/day-money";
 import { useKeyboardInset } from "@/lib/keyboard";
 import { formatPhone, parsePhoneInput } from "@/lib/phone";
 import { setThemePreference, type ThemePreference, useThemePreference } from "@/lib/theme";
@@ -342,54 +330,6 @@ function NavGroup({ group }: { group: SectionGroup }) {
 // владельца 11.11.2026): кнопки быстрых действий, карточка дня, разделы круглыми
 // значками по 4 в ряд (на крупном шрифте — меньше).
 
-/** Карточка дня: пришло сегодня, полоса к плану, «Ждём ещё»; нажатие — «Сегодня». */
-function SheetToday({ onNavigate }: { onNavigate: () => void }) {
-  // Тот же ключ, что у экрана «Сегодня»: обычно ответ уже в кэше.
-  const { data, isPending } = useQuery(todayQueryOptions());
-  const W = t.today.web;
-  // Пока ответа нет — заглушка той же высоты: действия и разделы ниже не прыгают.
-  if (isPending) {
-    return (
-      <MaterialCard aria-hidden="true" className="flex flex-col gap-sm p-lg">
-        <p className="text-label text-material-ink-2">{W.received}</p>
-        <span className="flex h-(--line-height-stat) items-center">
-          <Skeleton className="h-lg w-40 bg-material-track" />
-        </span>
-        <HeroBar pct={0} />
-        <span className="flex h-(--line-height-small) items-center">
-          <Skeleton className="h-sm w-32 bg-material-track" />
-        </span>
-      </MaterialCard>
-    );
-  }
-  if (data === undefined) return null;
-  const { receivedKop, waitingKop, planKop, pct } = dayMoney(data);
-  // Ни пришло, ни ждём — карточке нечего сказать.
-  if (planKop === 0) return null;
-  // Имя ссылки — видимый текст карточки (сумма — словами для диктора, HeroAmount).
-  return (
-    <Link
-      to={webPath("today") as string}
-      onClick={onNavigate}
-      className="block rounded-xl outline-none transition-transform duration-(--duration-press) ease-premium active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-brand"
-    >
-      <MaterialCard className="flex flex-col gap-sm p-lg">
-        <p className="text-label text-material-ink-2">{W.received}</p>
-        <HeroAmount kop={BigInt(receivedKop)} size="stat" />
-        <HeroBar pct={pct} />
-        {waitingKop > 0 ? (
-          <p className="text-small text-material-ink-2 tabular">
-            {W.waiting}{" "}
-            <span className="text-small-strong text-material-ink">
-              {formatRub(BigInt(waitingKop))}
-            </span>
-          </p>
-        ) : null}
-      </MaterialCard>
-    </Link>
-  );
-}
-
 /** Быстрые действия: по правам роли и статусу магазина; первое — главная кнопка. */
 const QUICK_ACTIONS: ReadonlyArray<{
   action: OrgAction;
@@ -601,7 +541,6 @@ function MobileBars() {
         <MoreSheet onClose={close}>
           {me.orgs.length > 0 ? <OrgSwitcher inline onSwitched={close} /> : null}
           {cabinet.length > 0 ? <QuickActions place="sheet" onNavigate={close} /> : null}
-          {cabinet.length > 0 && can(me, "today.view") ? <SheetToday onNavigate={close} /> : null}
           {groups.map((group) => (
             <TileGroup key={group.id} group={group} onNavigate={close} />
           ))}
@@ -683,7 +622,7 @@ function MoreSheet({ onClose, children }: { onClose: () => void; children: React
         // Нажатие на затемнение (мимо листа) закрывает, как у системных листов.
         if (event.target === event.currentTarget) onClose();
       }}
-      className="mx-0 mt-auto mb-0 max-h-sheet w-full max-w-none rounded-t-xl bg-sheet p-0 text-ink backdrop:bg-scrim"
+      className="more-sheet mx-0 mt-auto mb-0 max-h-sheet w-full max-w-none rounded-t-xl bg-sheet p-0 text-ink backdrop:bg-scrim"
     >
       <div className="flex flex-col gap-lg px-lg pt-md pb-[max(var(--space-xl),env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between">

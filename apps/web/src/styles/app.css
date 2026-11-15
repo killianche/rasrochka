@@ -376,6 +376,8 @@
        пишут высоту сюда: над нижней встают панели действий экранов, под
        верхнюю не уходит фокус. Нет панелей (широкий экран, загрузка) — 0. */
     --top-bar: 0px;
+    /* Размытие экрана под затемнением окон и листов (dialog::backdrop). */
+    --blur-scrim: 12px;
     --bottom-bar: 0px;
     /* Высота открытой экранной клавиатуры (app-layout, visualViewport): низ
        формы встаёт над ней. Нет клавиатуры — 0. */
@@ -757,6 +759,20 @@ dialog.sheet[open] {
   animation: sheet-up var(--duration-chart-fill) var(--ease) both;
 }
 dialog.sheet[open]::backdrop {
+  animation: scrim-in var(--duration-chart-fill) var(--ease) both;
+}
+/* Затемнение под всеми окнами и листами — с размытием, как у системных листов:
+   экран под ним уходит в мягкий фон, тёмная карточка под скруглённым углом листа
+   не проступает чёрным пятном (голос владельца 15.11.2026). */
+dialog::backdrop {
+  -webkit-backdrop-filter: blur(var(--blur-scrim));
+  backdrop-filter: blur(var(--blur-scrim));
+}
+/* Лист «Ещё» на телефоне (features/shell/sidebar.tsx) выезжает снизу, как .sheet. */
+dialog.more-sheet[open] {
+  animation: sheet-up var(--duration-chart-fill) var(--ease) both;
+}
+dialog.more-sheet[open]::backdrop {
   animation: scrim-in var(--duration-chart-fill) var(--ease) both;
 }
 @variant md {
