@@ -9633,6 +9633,12 @@ export type ListContractsResponses = {
             } | null;
             lastPaidOn: string | null;
             imported: boolean;
+            paymentsTotal: number;
+            paymentsLeft: number;
+            onTime: {
+                kept: number;
+                due: number;
+            };
         }>;
         total: number;
         pageSize: number;
@@ -13916,6 +13922,12 @@ export type GetTodayResponses = {
             } | null;
             lastPaidOn: string | null;
             imported: boolean;
+            paymentsTotal: number;
+            paymentsLeft: number;
+            onTime: {
+                kept: number;
+                due: number;
+            };
         }>;
         dueToday: Array<{
             contractId: string;
@@ -13957,6 +13969,12 @@ export type GetTodayResponses = {
             } | null;
             lastPaidOn: string | null;
             imported: boolean;
+            paymentsTotal: number;
+            paymentsLeft: number;
+            onTime: {
+                kept: number;
+                due: number;
+            };
         }>;
         total: {
             amountKop: number;

@@ -476,3 +476,40 @@ describe("«Сегодня»: раздел товара для цвета кар
     expect((row?.goods as { section: string | null } | undefined)?.section).toBe("phones");
   });
 });
+
+describe("Краткое описание договора: платежи графика (этап 5 «Сейфа»)", () => {
+  type Row = {
+    nextDueKop: number | null;
+    termMonths: number;
+    paymentsTotal: number;
+    paymentsLeft: number;
+    onTime: { kept: number; due: number };
+  };
+  const rowOf = async (token: string, personId: string) => {
+    const res = await flow.call(token, "GET", `/v1/org/contracts?personId=${personId}`);
+    expect(res.statusCode, res.body).toBe(200);
+    return res.json().items[0] as Row;
+  };
+
+  it("осталось платежей и «вовремя N из M» — по наступившим платежам", async () => {
+    const { owner, id, personId } = await flow.activeContract();
+    const fresh = await rowOf(owner.orgToken, personId);
+    expect(fresh.paymentsTotal).toBe(fresh.termMonths);
+    expect(fresh.paymentsLeft).toBe(fresh.paymentsTotal);
+    expect(fresh.onTime).toEqual({ kept: 0, due: 0 });
+
+    // Первый платёж — сегодня, заплачен сегодня: вовремя 1 из 1.
+    await setSchedule(id, businessToday());
+    const due = await rowOf(owner.orgToken, personId);
+    await accept(owner.orgToken, id, due.nextDueKop as number);
+    const paid = await rowOf(owner.orgToken, personId);
+    expect(paid.paymentsLeft).toBe(paid.paymentsTotal - 1);
+    expect(paid.onTime).toEqual({ kept: 1, due: 1 });
+
+    // Тот же график на 45 дней раньше: первый заплачен с опозданием, второй просрочен.
+    await setSchedule(id, addDays(businessToday(), -45));
+    const late = await rowOf(owner.orgToken, personId);
+    expect(late.paymentsLeft).toBe(late.paymentsTotal - 1);
+    expect(late.onTime).toEqual({ kept: 0, due: 2 });
+  });
+});

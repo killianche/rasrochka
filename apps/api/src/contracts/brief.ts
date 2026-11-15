@@ -3,6 +3,7 @@
 // сегодня» и «Рассрочки» показывают товар («Холодильник LG · 3 товара») и
 // шкалу «был платёж → следующий». Один запрос на все договоры экрана.
 import { sql } from "drizzle-orm";
+import { paidDaySql } from "../clients/marks";
 import type { DbTx } from "../db/client";
 
 export interface ContractBrief {
@@ -15,6 +16,11 @@ export interface ContractBrief {
   lastPaidOn: string | null;
   /** Перенесена из тетради (source = 'import', D-121). */
   imported: boolean;
+  /** Платежей в действующем графике и сколько ещё не закрыто. */
+  paymentsTotal: number;
+  paymentsLeft: number;
+  /** «Вовремя N из M»: M — наступившие платежи, N — закрытые без опоздания (как historyOf). */
+  onTime: { kept: number; due: number };
 }
 
 export async function loadContractBriefs(
@@ -31,7 +37,12 @@ export async function loadContractBriefs(
     count: number | string | null;
     last_paid: string | null;
     imported: boolean;
+    total_n: number | string | null;
+    left_n: number | string | null;
+    due_n: number | string | null;
+    kept_n: number | string | null;
   }>(sql`
+    with today as (select public.app_business_today() as d)
     select c.id, c.source = 'import' as imported, top.name,
            -- Раздел того же товара — корень дерева каталога любой глубины (цвет
            -- карточки в стопке). Товар и раздел — одной строкой (ревью 374fe65).
@@ -41,6 +52,7 @@ export async function loadContractBriefs(
               select k.id, k.parent_id, k.slug from public.categories k join up on k.id = up.parent_id
             ) select up.slug from up where up.parent_id is null limit 1) as section,
            (select sum(i.qty) from public.contract_items i where i.contract_id = c.id) as count,
+           sch.total_n, sch.left_n, sch.due_n, sch.kept_n,
            (select max(p.paid_on)::text from public.payments p
              where p.contract_id = c.id and p.status = 'confirmed'
                and p.kind <> 'down_payment') as last_paid
@@ -48,6 +60,22 @@ export async function loadContractBriefs(
       left join lateral (
         select i.name, i.category_id from public.contract_items i
          where i.contract_id = c.id order by i.amount desc, i.name, i.id limit 1) top on true
+      -- Платежи графика (этап 5 «Сейфа»): «осталось 1 платёж» и «вовремя N из M».
+      -- Наступивший и опоздание — те же правила, что у точек истории (historyOf).
+      left join lateral (
+        select count(*) as total_n,
+               count(*) filter (where not s.settled) as left_n,
+               count(*) filter (where s.matured) as due_n,
+               count(*) filter (where s.matured and s.settled and s.late <= 0) as kept_n
+          from (select i.paid_amount + i.waived_amount >= i.amount as settled,
+                       (i.paid_amount + i.waived_amount >= i.amount and i.due_date <= (select d from today))
+                         or i.due_date + coalesce((c.tariff_snapshot ->> 'graceDays')::int, 0)
+                              < (select d from today) as matured,
+                       case when i.paid_at is null and i.paid_amount = 0 then 0
+                            else ${paidDaySql("i")} - i.due_date
+                                 - coalesce((c.tariff_snapshot ->> 'graceDays')::int, 0) end as late
+                  from public.installments i
+                 where i.contract_id = c.id and i.is_active) s) sch on true
      where c.id = any(${`{${ids.join(",")}}`}::uuid[])`);
   for (const r of rows) {
     out.set(String(r.id), {
@@ -56,9 +84,19 @@ export async function loadContractBriefs(
         : null,
       lastPaidOn: r.last_paid ? String(r.last_paid).slice(0, 10) : null,
       imported: Boolean(r.imported),
+      paymentsTotal: Number(r.total_n ?? 0),
+      paymentsLeft: Number(r.left_n ?? 0),
+      onTime: { kept: Number(r.kept_n ?? 0), due: Number(r.due_n ?? 0) },
     });
   }
   return out;
 }
 
-export const NO_BRIEF: ContractBrief = { goods: null, lastPaidOn: null, imported: false };
+export const NO_BRIEF: ContractBrief = {
+  goods: null,
+  lastPaidOn: null,
+  imported: false,
+  paymentsTotal: 0,
+  paymentsLeft: 0,
+  onTime: { kept: 0, due: 0 },
+};

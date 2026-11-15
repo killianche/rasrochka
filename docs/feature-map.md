@@ -429,6 +429,20 @@
   телефон и ФИО (`prefillFromQuery`), после сохранения — обратно в
   `/contracts/new` с клиентом и прежним выбором (маршрут — `router.tsx`); поля — `components/form-field.tsx`
   (общие с регистрацией магазина).
+- **«Покупатели» стопками (этап 5 «Сейфа», D-144, 15.11.2026):** без поиска и
+  фильтра по букве `/clients` показывает людей стопками — «Просрочено» · «Ждут
+  подписи» · «В графике», чипы «Все · Просрочка · Сегодня · Ждут подписи»,
+  «Должны магазину», внизу «Скоро закроют» (≤ `LISTS.soonCloseLeft` платежей,
+  «Предложить» → новый договор этому человеку) и «Закрыли все договоры».
+  Данные — все договоры `active`/`awaiting_signature`/`completed` страницами
+  (`peopleBoardQueryOptions`, не больше `LISTS.peopleBoardPages`), группы —
+  `features/clients/people-groups.ts` (каждый человек ровно в одной стопке),
+  вид — `people-board.tsx`, подписанные суммы — `components/stack-money.tsx`.
+  Поиск, буква и «Все покупатели списком» — прежний список (и люди без договоров).
+  В кратком описании договора (`contracts/brief.ts`, `contractBriefFields`) —
+  `paymentsTotal`, `paymentsLeft`, `onTime {kept, due}` («вовремя N из M» по
+  правилам точек истории `historyOf`). Тесты — `people-groups.test.ts`,
+  `people-board.test.tsx`, API — `today-fast.test.ts`. Тексты — `t.clients.board`.
 - **Демо:** `apps/api/scripts/demo-seed.ts` (8 клиентов, Котиев — у двух
   магазинов), сценарий — `deploy/demo/landing/index.html`.
 - **Тесты:** `apps/api/test/clients.test.ts`, `persons.test.ts`,

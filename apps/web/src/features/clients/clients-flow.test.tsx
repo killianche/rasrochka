@@ -39,6 +39,8 @@ const CARD = {
 
 beforeEach(() => {
   session.signIn(TOKENS);
+  // Договоров нет — «Покупатели» без стопок, прежним списком (этап 5 «Сейфа»).
+  vi.mocked(api.listContracts).mockReturnValue(sdkOk({ items: [], total: 0, pageSize: 50 }));
 });
 
 describe("клиенты", () => {

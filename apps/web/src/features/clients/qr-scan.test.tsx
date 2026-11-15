@@ -36,6 +36,8 @@ const CARD = {
 
 beforeEach(() => {
   session.signIn(TOKENS);
+  // Договоров нет — «Покупатели» без стопок, прежним списком (этап 5 «Сейфа»).
+  vi.mocked(api.listContracts).mockReturnValue(sdkOk({ items: [], total: 0, pageSize: 50 }));
   vi.mocked(api.scanClientQr).mockReset();
   vi.mocked(api.listClients).mockReturnValue(sdkOk({ items: [CARD], total: 1, pageSize: 50 }));
   vi.mocked(api.getClient).mockReturnValue(sdkOk(CARD));

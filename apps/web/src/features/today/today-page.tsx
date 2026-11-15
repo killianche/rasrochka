@@ -27,6 +27,7 @@ import { type Today, type TodayRow, todayQueryOptions } from "@/api/adapter";
 import { CardStack, hueOf, type StackCard } from "@/components/card-stack";
 import { lazyPart } from "@/components/lazy-page";
 import { Page } from "@/components/page";
+import { BigMoney, Money } from "@/components/stack-money";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
@@ -402,46 +403,6 @@ function StackSection({
       </div>
       {children}
     </section>
-  );
-}
-
-/** Сумма со словом-подписью рядом: «просрочено 15 000 ₽», «принято сегодня 3 000 ₽». */
-function Money({
-  label,
-  kop,
-  tone = "ink",
-  className,
-}: {
-  label: string;
-  kop: number;
-  tone?: "ink" | "danger";
-  className?: string;
-}) {
-  return (
-    <span
-      data-money
-      className={cn("inline-flex items-baseline gap-xs whitespace-nowrap", className)}
-    >
-      <span className="text-caption text-mute">{label}</span>
-      <span
-        className={cn(
-          "text-body-strong tabular",
-          tone === "danger" ? "text-danger-ink" : "text-ink",
-        )}
-      >
-        {rub(kop)}
-      </span>
-    </span>
-  );
-}
-
-/** Крупная сумма раскрытой карточки с подписью сверху: «Сегодня / 7 100 ₽». */
-function BigMoney({ label, kop, late = false }: { label: string; kop: number; late?: boolean }) {
-  return (
-    <div data-money className="flex min-w-0 flex-col gap-xxs">
-      <span className="text-small text-mute">{label}</span>
-      <HeroAmount kop={BigInt(kop)} size="stat" className={late ? "text-danger-ink" : ""} />
-    </div>
   );
 }
 

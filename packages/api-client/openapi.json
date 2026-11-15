@@ -33561,6 +33561,36 @@
                           },
                           "imported": {
                             "type": "boolean"
+                          },
+                          "paymentsTotal": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "paymentsLeft": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "onTime": {
+                            "type": "object",
+                            "properties": {
+                              "kept": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "due": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "kept",
+                              "due"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -33582,7 +33612,10 @@
                           "sellerName",
                           "goods",
                           "lastPaidOn",
-                          "imported"
+                          "imported",
+                          "paymentsTotal",
+                          "paymentsLeft",
+                          "onTime"
                         ],
                         "additionalProperties": false
                       }
@@ -52871,6 +52904,36 @@
                           },
                           "imported": {
                             "type": "boolean"
+                          },
+                          "paymentsTotal": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "paymentsLeft": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "onTime": {
+                            "type": "object",
+                            "properties": {
+                              "kept": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "due": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "kept",
+                              "due"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -52886,7 +52949,10 @@
                           "autoReminded",
                           "goods",
                           "lastPaidOn",
-                          "imported"
+                          "imported",
+                          "paymentsTotal",
+                          "paymentsLeft",
+                          "onTime"
                         ],
                         "additionalProperties": false
                       }
@@ -53111,6 +53177,36 @@
                           },
                           "imported": {
                             "type": "boolean"
+                          },
+                          "paymentsTotal": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "paymentsLeft": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "onTime": {
+                            "type": "object",
+                            "properties": {
+                              "kept": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "due": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "kept",
+                              "due"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -53126,7 +53222,10 @@
                           "autoReminded",
                           "goods",
                           "lastPaidOn",
-                          "imported"
+                          "imported",
+                          "paymentsTotal",
+                          "paymentsLeft",
+                          "onTime"
                         ],
                         "additionalProperties": false
                       }

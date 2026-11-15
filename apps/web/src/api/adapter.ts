@@ -227,7 +227,7 @@ import {
   verifySecondStep,
   viewClientDocument,
 } from "@rasrochka/api-client";
-import { MARKETPLACE } from "@rasrochka/rules";
+import { LISTS, MARKETPLACE } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import {
   type InfiniteData,
@@ -1342,6 +1342,45 @@ export function contractsQueryOptions(f: ContractFilters) {
     getNextPageParam: (last, pages) => {
       const loaded = pages.reduce((n, p) => n + p.items.length, 0);
       return loaded < last.total ? loaded : undefined;
+    },
+  });
+}
+
+/**
+ * «Покупатели» стопками (этап 5 «Сейфа», D-144): все договоры в графике, ждущие
+ * подписи и закрытые — страницами сервера, не больше LISTS.peopleBoardPages на
+ * состояние. Ключ — под «договорами»: приём платежа и подпись обновляют и его.
+ */
+export const PEOPLE_BOARD_STATUSES = ["active", "awaiting_signature", "completed"] as const;
+
+export function peopleBoardQueryOptions() {
+  return queryOptions({
+    queryKey: ["contracts", "people-board"] as const,
+    queryFn: async ({ signal }) => {
+      const items: ContractListItem[] = [];
+      let truncated = false;
+      for (const status of PEOPLE_BOARD_STATUSES) {
+        for (let page = 0; ; page++) {
+          if (page >= LISTS.peopleBoardPages) {
+            truncated = true;
+            break;
+          }
+          const res = await unwrap(
+            listContracts({
+              query: { status, offset: items.filter((c) => c.status === status).length },
+              signal,
+              throwOnError: false,
+            }),
+          );
+          items.push(...res.items);
+          if (
+            res.items.length === 0 ||
+            items.filter((c) => c.status === status).length >= res.total
+          )
+            break;
+        }
+      }
+      return { items, truncated };
     },
   });
 }

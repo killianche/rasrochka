@@ -7,6 +7,7 @@
 // Этап 4 (новое «Сегодня», поле paidToday): API демо ещё старый — /v1 отвечает API
 // этой рабочей копии на копии демо-базы с новыми миграциями (API=http://127.0.0.1:3298):
 //   API=http://127.0.0.1:3298 DIST=/tmp/stage4/dist node docs/shots/2026-11-15-seyf/shots.mjs stage4
+// Этап 5 — то же на одноразовой базе: миграции рабочей копии + scripts/demo-seed.ts.
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { extname, join, resolve } from "node:path";
@@ -168,6 +169,30 @@ const STAGE4 = [
   ],
 ];
 
+/** Этап 5 — «Покупатели» стопками (API рабочей копии: paymentsLeft, onTime). */
+const STAGE5 = [
+  ["1-pokupateli", (page) => open(page, "/clients")],
+  ["1a-pokupateli-ves-ekran", (page) => open(page, "/clients"), { fullPage: true }],
+  [
+    "2-prosrochka",
+    async (page) => {
+      await open(page, "/clients");
+      const chip = await page.waitForSelector("::-p-xpath(//label[starts-with(normalize-space(.), 'Просрочка')])");
+      await chip.click();
+      await sleep(1000);
+    },
+    { fullPage: true },
+  ],
+  [
+    "3-pokupateli-1440",
+    async (page) => {
+      await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
+      await open(page, "/clients");
+    },
+    { fullPage: true },
+  ],
+];
+
 if (!existsSync(DIST)) throw new Error(`нет сборки ${DIST}`);
 mkdirSync(OUT, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: CHROME, args: ["--no-sandbox", "--lang=ru-RU"] });
@@ -177,7 +202,7 @@ try {
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await intercept(page);
   await open(page, LOGIN);
-  for (const [name, go, shot = {}] of STAGE === "stage4" ? STAGE4 : SCREENS) {
+  for (const [name, go, shot = {}] of STAGE === "stage5" ? STAGE5 : STAGE === "stage4" ? STAGE4 : SCREENS) {
     try {
       await go(page);
       const theme = await page.evaluate(() => document.documentElement.dataset.theme ?? "nebo");

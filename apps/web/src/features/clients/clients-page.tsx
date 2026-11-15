@@ -9,11 +9,16 @@
 import { formatRub } from "@rasrochka/core";
 import { businessToday, LISTS, webPath } from "@rasrochka/rules";
 import { formatDayMonthShort, t } from "@rasrochka/texts";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { useCan } from "@/access/can";
-import { type ClientLetterFilter, type ClientListItem, clientsQueryOptions } from "@/api/adapter";
+import {
+  type ClientLetterFilter,
+  type ClientListItem,
+  clientsQueryOptions,
+  peopleBoardQueryOptions,
+} from "@/api/adapter";
 import { LetterDot } from "@/components/client-mark";
 import { Page } from "@/components/page";
 import { ShowMoreButton, useShowMore } from "@/components/show-more";
@@ -30,6 +35,8 @@ import { PILL_CHIP, PILL_OFF, PillFilter } from "@/components/ui/pill-filter";
 import { useInstallmentTabs } from "@/features/contracts/installment-tabs";
 import { cn } from "@/lib/utils";
 import { fullName } from "./client-form";
+import { type BoardFilter, PeopleBoardView } from "./people-board";
+import { peopleBoard } from "./people-groups";
 import { QrScanButton } from "./qr-scan";
 
 export function ClientsPage() {
@@ -55,6 +62,14 @@ export function ClientsPage() {
   const letters = clients.data?.pages[0]?.letters;
   const more = useShowMore(items ?? [], LISTS.clientsPreview);
   const listId = useId();
+  // «Сейф» (этап 5, D-144): без поиска и фильтра по букве — стопки по людям;
+  // поиск, буква и «Все покупатели списком» — прежний список (и люди без договоров).
+  const [listMode, setListMode] = useState(false);
+  const [boardFilter, setBoardFilter] = useState<BoardFilter>("all");
+  const boardMode = !listMode && !q && letter === undefined && !hardFirst;
+  const boardQuery = useQuery({ ...peopleBoardQueryOptions(), enabled: boardMode });
+  const board = boardQuery.data ? peopleBoard(boardQuery.data.items, businessToday()) : undefined;
+  const boardEmpty = board !== undefined && board.people + board.closed.length === 0;
 
   const add =
     canCreate || canImport || canScan ? (
@@ -113,6 +128,16 @@ export function ClientsPage() {
               }
             : {})}
         />
+        {listMode ? (
+          <Button
+            variant="soft"
+            size="sm"
+            className="self-start"
+            onClick={() => setListMode(false)}
+          >
+            {t.clients.board.backToBoard}
+          </Button>
+        ) : null}
         {letters && hasLetters && filtersShown ? (
           <LetterFilter
             counts={letters}
@@ -122,7 +147,29 @@ export function ClientsPage() {
             onHardFirst={setHardFirst}
           />
         ) : null}
-        {items === undefined ? (
+        {boardMode && !boardEmpty ? (
+          board === undefined ? (
+            boardQuery.isError ? (
+              <ErrorState
+                error={boardQuery.error}
+                onRetry={() => void boardQuery.refetch()}
+                retrying={boardQuery.isFetching}
+              />
+            ) : (
+              <PageSkeleton />
+            )
+          ) : (
+            <>
+              <PeopleBoardView board={board} filter={boardFilter} onFilter={setBoardFilter} />
+              {boardQuery.data?.truncated ? (
+                <p className="px-lg text-small text-mute">{t.clients.board.truncated}</p>
+              ) : null}
+              <Button variant="soft" className="self-start" onClick={() => setListMode(true)}>
+                {t.clients.board.allList(total)}
+              </Button>
+            </>
+          )
+        ) : items === undefined ? (
           clients.isError ? (
             <ErrorState
               error={clients.error}
