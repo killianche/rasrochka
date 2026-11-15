@@ -1,23 +1,7 @@
 // Синхронизация снимка и Live Activity с мостом (D-138): снимок пишется,
-// только когда изменилось содержание; Live Activity — по плану дня.
+// только когда изменилось содержание; Live Activity — когда изменился план дня.
 import type { WidgetBridge } from "./bridge";
-import { type PaymentDayPlan, paymentDayPlan, sameSnapshot, type WidgetSnapshot } from "./snapshot";
-
-/** Live Activity к плану: не нужна — конец; другой ключ — заново; тот же — обновить. */
-export function syncPaymentDay(bridge: WidgetBridge, plan: PaymentDayPlan | null): void {
-  const current = bridge.activityCurrent();
-  if (!plan) {
-    if (current !== null) bridge.activityEnd();
-    return;
-  }
-  const content = JSON.stringify(plan.content);
-  if (current === plan.key) {
-    bridge.activityUpdate(content);
-    return;
-  }
-  if (current !== null) bridge.activityEnd();
-  bridge.activityStart(plan.key, content);
-}
+import { paymentDayPlan, sameSnapshot, type WidgetSnapshot } from "./snapshot";
 
 export interface WidgetSyncer {
   /** null — вышли из приложения: снимок стереть, Live Activity закончить. */
@@ -25,7 +9,8 @@ export interface WidgetSyncer {
 }
 
 export function createWidgetSyncer(bridge: WidgetBridge): WidgetSyncer {
-  // undefined — ещё не писали за этот запуск: первый раз пишем всегда.
+  // undefined — ещё не писали за этот запуск: первый раз пишем всегда (и
+  // стираем снимок или активность, оставшиеся от прошлой сессии).
   let last: WidgetSnapshot | null | undefined;
   let lastPlan: string | undefined;
   return {
@@ -36,10 +21,9 @@ export function createWidgetSyncer(bridge: WidgetBridge): WidgetSyncer {
       }
       const plan = paymentDayPlan(snapshot, today);
       const planKey = JSON.stringify(plan);
-      // Тот же план и та же активность — ничего не трогаем.
-      if (planKey === lastPlan && bridge.activityCurrent() === (plan?.key ?? null)) return;
-      syncPaymentDay(bridge, plan);
+      if (planKey === lastPlan) return;
       lastPlan = planKey;
+      bridge.activitySync(plan?.key ?? null, plan ? JSON.stringify(plan.content) : null);
     },
   };
 }

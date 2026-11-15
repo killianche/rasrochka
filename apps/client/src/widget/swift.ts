@@ -56,6 +56,7 @@ export function widgetSwiftSource(): string {
     `  static let kind = ${swiftString(WIDGET.kind)}`,
     `  static let scheme = ${swiftString(WIDGET.scheme)}`,
     `  static let timeZone = ${swiftString(BUSINESS_TIME.timeZone)}`,
+    `  static let staleAfterHours: Double = ${WIDGET.staleAfterHours}`,
     "}",
     "",
     "enum Metrics {",

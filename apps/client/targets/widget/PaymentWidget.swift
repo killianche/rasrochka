@@ -38,6 +38,11 @@ struct PaymentProvider: TimelineProvider {
       dates.append(start)
       dates.append(BusinessDay.nextMidnight(after: start))
     }
+    // Снимок устаревает (isOld) — перерисовать без суммы в этот момент.
+    if let snapshot, let written = writtenAt.date(from: snapshot.updatedAt) {
+      let staleAt = written.addingTimeInterval(WidgetIds.staleAfterHours * 3600 + 1)
+      if staleAt > now { dates.append(staleAt) }
+    }
     let entries = Array(Set(dates)).sorted().map { PaymentEntry(date: $0, snapshot: snapshot) }
     completion(Timeline(entries: entries, policy: .atEnd))
   }

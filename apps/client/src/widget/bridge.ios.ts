@@ -9,10 +9,7 @@ export type { WidgetBridge } from "./bridge";
 
 interface NativeWidget {
   write(group: string, key: string, json: string | null): void;
-  activityCurrent(): string | null;
-  activityStart(key: string, contentJson: string, timeZone: string): void;
-  activityUpdate(contentJson: string, timeZone: string): void;
-  activityEnd(): Promise<void>;
+  activitySync(key: string | null, contentJson: string | null, timeZone: string): Promise<void>;
 }
 
 const native = requireOptionalNativeModule<NativeWidget>("RasrochkaWidget");
@@ -20,10 +17,7 @@ const native = requireOptionalNativeModule<NativeWidget>("RasrochkaWidget");
 export const widgetBridge: WidgetBridge | null = native
   ? {
       write: (json) => native.write(WIDGET.appGroup, WIDGET.storageKey, json),
-      activityCurrent: () => native.activityCurrent(),
-      activityStart: (key, contentJson) =>
-        native.activityStart(key, contentJson, BUSINESS_TIME.timeZone),
-      activityUpdate: (contentJson) => native.activityUpdate(contentJson, BUSINESS_TIME.timeZone),
-      activityEnd: () => void native.activityEnd().catch(() => undefined),
+      activitySync: (key, contentJson) =>
+        void native.activitySync(key, contentJson, BUSINESS_TIME.timeZone).catch(() => undefined),
     }
   : null;

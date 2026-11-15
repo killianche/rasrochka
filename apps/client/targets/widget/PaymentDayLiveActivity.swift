@@ -1,7 +1,9 @@
 // Live Activity «Платёж сегодня» (D-138): запускает и заканчивает приложение
 // (modules/rasrochka-widget), push-to-start нет. Экран блокировки и Dynamic
 // Island. Сумма — только если приложение её передало («Показывать суммы»,
-// D-133), и скрыта, пока телефон заблокирован (.privacySensitive).
+// D-133), и скрыта, пока телефон заблокирован (.privacySensitive). После
+// конца бизнес-дня (staleDate) активность устарела: без суммы, «Обновите в
+// приложении» — день прошёл, платёж мог быть уже внесён.
 import ActivityKit
 import SwiftUI
 import WidgetKit
@@ -9,7 +11,7 @@ import WidgetKit
 struct PaymentDayLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: PaymentDayAttributes.self) { context in
-      PaymentDayLockView(state: context.state)
+      PaymentDayLockView(state: context.state, stale: context.isStale)
         .padding(Metrics.pad)
         .activityBackgroundTint(Tok.canvas)
         .activitySystemActionForegroundColor(Tok.ink)
@@ -17,13 +19,13 @@ struct PaymentDayLiveActivity: Widget {
     } dynamicIsland: { context in
       DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
-          Text(context.state.title)
+          Text(context.isStale ? L10n.stale : context.state.title)
             .font(.system(size: 15, weight: .semibold))
             .foregroundStyle(Tok.materialInk)
             .lineLimit(1)
         }
         DynamicIslandExpandedRegion(.trailing) {
-          if let amount = context.state.amount {
+          if !context.isStale, let amount = context.state.amount {
             Text(amount)
               .font(.system(size: 17, weight: .bold))
               .foregroundStyle(Tok.materialInk)
@@ -42,7 +44,7 @@ struct PaymentDayLiveActivity: Widget {
       } compactLeading: {
         Image(systemName: "calendar").foregroundStyle(Tok.materialInk)
       } compactTrailing: {
-        if let amount = context.state.amount {
+        if !context.isStale, let amount = context.state.amount {
           Text(amount)
             .font(.system(size: 13, weight: .semibold))
             .foregroundStyle(Tok.materialInk)
@@ -61,11 +63,12 @@ struct PaymentDayLiveActivity: Widget {
 
 struct PaymentDayLockView: View {
   let state: PaymentDayAttributes.ContentState
+  let stale: Bool
 
   var body: some View {
     HStack(alignment: .center, spacing: Metrics.pad) {
       VStack(alignment: .leading, spacing: Metrics.gap) {
-        Caption(text: state.title, danger: false)
+        Caption(text: stale ? L10n.stale : state.title, danger: false)
         if let store = state.store {
           Text(store)
             .font(.system(size: 15, weight: .semibold))
@@ -74,7 +77,9 @@ struct PaymentDayLockView: View {
         }
       }
       Spacer(minLength: 0)
-      if let amount = state.amount {
+      if stale {
+        EmptyView()
+      } else if let amount = state.amount {
         Text(amount)
           .font(.system(size: 26, weight: .bold))
           .foregroundStyle(Tok.ink)

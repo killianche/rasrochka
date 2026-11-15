@@ -83,18 +83,31 @@ enum BusinessDay {
   }
 }
 
+let writtenAt: ISO8601DateFormatter = {
+  let formatter = ISO8601DateFormatter()
+  formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+  return formatter
+}()
+
+/// Снимок старше WidgetIds.staleAfterHours (или без времени записи).
+func isOld(_ snapshot: WidgetSnapshot, at date: Date) -> Bool {
+  guard let written = writtenAt.date(from: snapshot.updatedAt) else { return true }
+  return date.timeIntervalSince(written) > WidgetIds.staleAfterHours * 3600
+}
+
 func widgetState(_ snapshot: WidgetSnapshot?, at date: Date) -> WidgetState {
   guard let snapshot else { return .signedOut }
   switch snapshot.kind {
   case "overdue":
-    return .overdue(snapshot)
+    // Давно не открывали: долг могли погасить в магазине — без суммы.
+    return isOld(snapshot, at: date) ? .next(.stale, snapshot) : .overdue(snapshot)
   case "next":
     guard let due = snapshot.date else { return .empty(snapshot) }
     let today = BusinessDay.key(date)
     // Даты «YYYY-MM-DD» сравниваются строкой.
     if due == today { return .next(.today, snapshot) }
     if due > today { return .next(.future, snapshot) }
-    return .next(snapshot.late ? .late : .stale, snapshot)
+    return .next(snapshot.late && !isOld(snapshot, at: date) ? .late : .stale, snapshot)
   default:
     return .empty(snapshot)
   }

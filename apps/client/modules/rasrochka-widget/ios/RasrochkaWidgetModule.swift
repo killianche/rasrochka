@@ -1,7 +1,7 @@
 // Нативная часть виджета приложения покупателя (D-138):
 //  • write — снимок JSON в UserDefaults App Group и перерисовка виджетов;
-//  • activity* — Live Activity «Платёж сегодня», запуск самим приложением на
-//    переднем плане (без push-to-start и ключей APNs).
+//  • activitySync — Live Activity «Платёж сегодня», запуск самим приложением
+//    на переднем плане (без push-to-start и ключей APNs).
 // Ничего не выбрасывает в JS: виджет — не главное, ошибка не должна ломать экран.
 import ActivityKit
 import ExpoModulesCore
@@ -9,6 +9,10 @@ import Foundation
 import WidgetKit
 
 public class RasrochkaWidgetModule: Module {
+  /// Ключ последней запущенной активности (UserDefaults приложения): её нет
+  /// среди идущих — значит, покупатель смахнул; в тот же день снова не показываем.
+  private static let startedKey = "rasrochka.paymentDay.started"
+
   public func definition() -> ModuleDefinition {
     Name("RasrochkaWidget")
 
@@ -22,40 +26,38 @@ public class RasrochkaWidgetModule: Module {
       WidgetCenter.shared.reloadAllTimelines()
     }
 
-    Function("activityCurrent") { () -> String? in
-      guard #available(iOS 17.0, *) else { return nil }
-      return Activity<PaymentDayAttributes>.activities
-        .first { $0.activityState == .active || $0.activityState == .stale }?
-        .attributes.key
-    }
-
-    Function("activityStart") { (key: String, contentJson: String, timeZone: String) in
+    // Один вызов вместо «конец» + «старт»: иначе отложенный конец мог закрыть
+    // только что запущенную активность.
+    AsyncFunction("activitySync") { (key: String?, contentJson: String?, timeZone: String) async in
       guard #available(iOS 17.0, *) else { return }
+      let defaults = UserDefaults.standard
+      let all = Activity<PaymentDayAttributes>.activities
+      for activity in all where activity.attributes.key != key {
+        await activity.end(nil, dismissalPolicy: .immediate)
+      }
+      guard let key, let contentJson, let state = RasrochkaWidgetModule.decode(contentJson) else {
+        defaults.removeObject(forKey: RasrochkaWidgetModule.startedKey)
+        return
+      }
+      let content = ActivityContent(
+        state: state,
+        staleDate: RasrochkaWidgetModule.endOfDay(in: timeZone)
+      )
+      let running = all.first {
+        $0.attributes.key == key && ($0.activityState == .active || $0.activityState == .stale)
+      }
+      if let running {
+        await running.update(content)
+        return
+      }
+      if defaults.string(forKey: RasrochkaWidgetModule.startedKey) == key { return }
       guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-      guard let state = Self.decode(contentJson) else { return }
-      let content = ActivityContent(state: state, staleDate: Self.endOfDay(in: timeZone))
-      _ = try? Activity.request(
+      if (try? Activity.request(
         attributes: PaymentDayAttributes(key: key),
         content: content,
         pushType: nil
-      )
-    }
-
-    Function("activityUpdate") { (contentJson: String, timeZone: String) in
-      guard #available(iOS 17.0, *) else { return }
-      guard let state = Self.decode(contentJson) else { return }
-      let content = ActivityContent(state: state, staleDate: Self.endOfDay(in: timeZone))
-      for activity in Activity<PaymentDayAttributes>.activities {
-        Task { await activity.update(content) }
-      }
-    }
-
-    // Список берём сразу: активность, запущенная следом (новый ключ), не попадёт под конец.
-    AsyncFunction("activityEnd") { () async in
-      guard #available(iOS 17.0, *) else { return }
-      let current = Activity<PaymentDayAttributes>.activities
-      for activity in current {
-        await activity.end(nil, dismissalPolicy: .immediate)
+      )) != nil {
+        defaults.set(key, forKey: RasrochkaWidgetModule.startedKey)
       }
     }
   }

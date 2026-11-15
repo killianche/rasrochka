@@ -11,4 +11,9 @@ export const WIDGET = {
   storageKey: "nextPayment.v1",
   /** Вид виджета (WidgetKit `kind`). */
   kind: "PaymentWidget",
+  /**
+   * Снимок старше стольких часов при просрочке или прошедшем сроке — без
+   * суммы и «Обновите в приложении»: долг могли погасить в магазине.
+   */
+  staleAfterHours: 72,
 } as const;

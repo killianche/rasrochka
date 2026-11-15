@@ -13,9 +13,9 @@ import { clientHref } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { colors } from "@rasrochka/tokens";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render } from "@testing-library/react";
+import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { MyContractRow, MyContracts } from "@/api/queries";
+import { keys, type MyContractRow, type MyContracts } from "@/api/queries";
 import { rub } from "@/format";
 import type { WidgetBridge } from "@/widget/bridge";
 import { WIDGET } from "@/widget/ids";
@@ -28,7 +28,7 @@ import {
   widgetUrl,
 } from "@/widget/snapshot";
 import { widgetSwiftSource } from "@/widget/swift";
-import { createWidgetSyncer, syncPaymentDay } from "@/widget/sync";
+import { createWidgetSyncer } from "@/widget/sync";
 import appConfig from "../app.config";
 
 const signedIn = vi.hoisted(() => ({ value: true }));
@@ -307,23 +307,20 @@ describe("Live Activity «Платёж сегодня»", () => {
   });
 });
 
-function fakeBridge(current: string | null = null) {
+function fakeBridge() {
   const calls: string[] = [];
-  let active = current;
+  const written: (string | null)[] = [];
   const bridge: WidgetBridge = {
-    write: (json) => calls.push(json === null ? "write:null" : "write"),
-    activityCurrent: () => active,
-    activityStart: (key) => {
-      calls.push(`start:${key}`);
-      active = key;
+    write: (json) => {
+      written.push(json);
+      calls.push(json === null ? "write:null" : "write");
     },
-    activityUpdate: () => calls.push("update"),
-    activityEnd: () => {
-      calls.push("end");
-      active = null;
+    activitySync: (key, content) => {
+      calls.push(key === null ? "activity:end" : `activity:${key}`);
+      if (content !== null) written.push(content);
     },
   };
-  return { bridge, calls };
+  return { bridge, calls, written };
 }
 
 describe("синхронизация с виджетом", () => {
@@ -331,6 +328,7 @@ describe("синхронизация с виджетом", () => {
     ...(oneNext.summary.next as NonNullable<MyContracts["summary"]["next"]>),
     date: TODAY,
   });
+  const todayKey = `activity:rasrochka-client://contract/${ID_A}@${TODAY}`;
 
   it("тот же снимок второй раз не пишется; изменился — пишется", () => {
     const { bridge, calls } = fakeBridge();
@@ -341,7 +339,8 @@ describe("синхронизация с виджетом", () => {
       TODAY,
     );
     sync.apply(snap(oneNext, hidden), TODAY);
-    expect(calls).toEqual(["write", "write"]);
+    // Live Activity не нужна — один вызов «закончить» (от прошлой сессии), дальше тишина.
+    expect(calls).toEqual(["write", "activity:end", "write"]);
   });
 
   it("выход — снимок стёрт, Live Activity закончена", () => {
@@ -349,42 +348,34 @@ describe("синхронизация с виджетом", () => {
     const sync = createWidgetSyncer(bridge);
     sync.apply(snap(todayData), TODAY);
     sync.apply(null, TODAY);
-    expect(calls).toEqual([
-      "write",
-      `start:rasrochka-client://contract/${ID_A}@${TODAY}`,
-      "write:null",
-      "end",
-    ]);
+    expect(calls).toEqual(["write", todayKey, "write:null", "activity:end"]);
   });
 
-  it("первый запуск без входа — стирает снимок прошлой сессии", () => {
+  it("первый запуск без входа — стирает снимок и активность прошлой сессии", () => {
     const { bridge, calls } = fakeBridge();
     createWidgetSyncer(bridge).apply(null, TODAY);
-    expect(calls).toEqual(["write:null"]);
+    expect(calls).toEqual(["write:null", "activity:end"]);
   });
 
-  it("план: другой ключ — конец и новая; тот же — обновить; не нужна — конец", () => {
-    const plan = paymentDayPlan(snap(todayData), TODAY);
-    const a = fakeBridge("old@2026-11-13");
-    syncPaymentDay(a.bridge, plan);
-    expect(a.calls).toEqual(["end", `start:${plan?.key}`]);
-    const b = fakeBridge(plan?.key ?? null);
-    syncPaymentDay(b.bridge, plan);
-    expect(b.calls).toEqual(["update"]);
-    const c = fakeBridge("old@2026-11-13");
-    syncPaymentDay(c.bridge, null);
-    expect(c.calls).toEqual(["end"]);
-    const d = fakeBridge();
-    syncPaymentDay(d.bridge, null);
-    expect(d.calls).toEqual([]);
-  });
-
-  it("выключили суммы в день платежа — Live Activity обновлена без суммы", () => {
+  it("Live Activity — одним вызовом и только при смене плана; новый день — новый ключ", () => {
     const { bridge, calls } = fakeBridge();
     const sync = createWidgetSyncer(bridge);
     sync.apply(snap(todayData), TODAY);
+    sync.apply(snap(todayData), TODAY);
+    // Назавтра платёж «вчерашний» — Live Activity не нужна.
+    sync.apply(snap(todayData, shown, "2026-11-15"), "2026-11-15");
+    expect(calls.filter((c) => c.startsWith("activity"))).toEqual([todayKey, "activity:end"]);
+  });
+
+  it("выключили суммы в день платежа — Live Activity получает содержимое без суммы", () => {
+    const { bridge, calls, written } = fakeBridge();
+    const sync = createWidgetSyncer(bridge);
+    sync.apply(snap(todayData), TODAY);
     sync.apply(snap(todayData, hidden), TODAY);
-    expect(calls.slice(-2)).toEqual(["write", "update"]);
+    expect(calls).toEqual(["write", todayKey, "write", todayKey]);
+    const last = JSON.parse(written.at(-1) as string);
+    expect(last.amount).toBeNull();
+    expect(written.at(-1)).not.toContain("₽");
   });
 });
 
@@ -394,29 +385,91 @@ describe("WidgetSync в корне приложения", () => {
     signedIn.value = true;
   });
 
-  it("не вошёл — снимок стёрт сразу, без запросов", async () => {
+  const verifiedId = { found: true, verified: true };
+  // Без сети: данные кладём в кеш сами, повторных запросов нет.
+  const makeClient = () =>
+    new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+
+  async function mount(client: QueryClient, bridge: WidgetBridge | null) {
     const { WidgetSync } = await import("@/widget/widget-sync");
-    signedIn.value = false;
-    const { bridge, calls } = fakeBridge("x@2026-11-14");
-    const client = new QueryClient();
-    render(
+    // Каждый раз новый элемент: иначе React не перерисует (вход — смена useSignedIn).
+    const view = () => (
       <QueryClientProvider client={client}>
         <WidgetSync bridge={bridge} />
-      </QueryClientProvider>,
+      </QueryClientProvider>
     );
-    expect(calls).toEqual(["write:null", "end"]);
+    const r = render(view());
+    return { rerender: () => r.rerender(view()) };
+  }
+
+  it("не вошёл — снимок стёрт сразу, без запросов", async () => {
+    signedIn.value = false;
+    const { bridge, calls } = fakeBridge();
+    const client = makeClient();
+    await mount(client, bridge);
+    expect(calls).toEqual(["write:null", "activity:end"]);
     expect(client.getQueryCache().findAll({ fetchStatus: "fetching" })).toHaveLength(0);
   });
 
   it("без моста (Android, веб-демо) — ничего не делает и не запрашивает", async () => {
-    const { WidgetSync } = await import("@/widget/widget-sync");
-    const client = new QueryClient();
-    render(
-      <QueryClientProvider client={client}>
-        <WidgetSync bridge={null} />
-      </QueryClientProvider>,
-    );
+    const client = makeClient();
+    await mount(client, null);
     expect(client.getQueryCache().findAll({ fetchStatus: "fetching" })).toHaveLength(0);
+  });
+
+  it("подтверждён — снимок из «Рассрочек» с суммой по настройке", async () => {
+    const client = makeClient();
+    client.setQueryData(keys.identity, verifiedId as never);
+    client.setQueryData(keys.contracts, oneNext);
+    client.setQueryData(keys.notificationPrefs, shown);
+    const { bridge, written } = fakeBridge();
+    await mount(client, bridge);
+    expect(JSON.parse(written[0] as string)).toMatchObject({ kind: "next", amountKop: 710_000 });
+  });
+
+  it("личность не подтверждена — снимок стёрт", async () => {
+    const client = makeClient();
+    client.setQueryData(keys.identity, { found: true, verified: false } as never);
+    client.setQueryData(keys.contracts, oneNext);
+    const { bridge, calls } = fakeBridge();
+    await mount(client, bridge);
+    expect(calls).toEqual(["write:null", "activity:end"]);
+  });
+
+  it("вход другого человека: кеш прошлого не попадает в виджет, свежие данные — да", async () => {
+    signedIn.value = false;
+    const client = makeClient();
+    const old = { updatedAt: Date.now() - 60_000 };
+    client.setQueryData(keys.identity, verifiedId as never, old);
+    client.setQueryData(keys.contracts, oneNext, old);
+    client.setQueryData(keys.notificationPrefs, shown, old);
+    const { bridge, calls, written } = fakeBridge();
+    const { rerender } = await mount(client, bridge);
+    signedIn.value = true;
+    rerender();
+    expect(calls).toEqual(["write:null", "activity:end"]);
+    // Ответы после входа — новый человек: его рассрочки, настройка ещё не пришла — без суммы.
+    await act(async () => {
+      client.setQueryData(keys.identity, verifiedId as never);
+      client.setQueryData(keys.contracts, oneNext);
+    });
+    // Оповещения react-query приходят следующим тиком (notifyManager).
+    await waitFor(() =>
+      expect(JSON.parse(written.at(-1) ?? "null")).toMatchObject({ kind: "next", amountKop: null }),
+    );
+  });
+
+  it("только договоры на подписи — «платить нечего»", async () => {
+    const client = makeClient();
+    client.setQueryData(keys.identity, verifiedId as never);
+    client.setQueryData(
+      keys.contracts,
+      data([row({ id: ID_A, status: "awaiting_signature", awaitsMe: true })], null),
+    );
+    client.setQueryData(keys.notificationPrefs, shown);
+    const { bridge, written } = fakeBridge();
+    await mount(client, bridge);
+    expect(JSON.parse(written[0] as string)).toMatchObject({ kind: "none", installments: 0 });
   });
 });
 
@@ -555,13 +608,7 @@ describe("конфиг: плагин создаёт цель виджета", ()
       path("../modules/rasrochka-widget/ios/RasrochkaWidgetModule.swift"),
       "utf8",
     );
-    for (const fn of [
-      "write",
-      "activityCurrent",
-      "activityStart",
-      "activityUpdate",
-      "activityEnd",
-    ]) {
+    for (const fn of ["write", "activitySync"]) {
       expect(swift).toContain(`("${fn}")`);
     }
     expect(swift).toContain('Name("RasrochkaWidget")');

@@ -9,6 +9,7 @@ enum WidgetIds {
   static let kind = "PaymentWidget"
   static let scheme = "rasrochka-client"
   static let timeZone = "Europe/Moscow"
+  static let staleAfterHours: Double = 72
 }
 
 enum Metrics {
