@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d"><title>Ещё</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Geologica:wght@200..700&display=swap');
+:root{
+  --bg:#0b0b0d; --s1:#141518; --s2:#1b1c20; --line:rgba(255,255,255,.07);
+  --tx:#eeeae2; --tx2:#a9a49a; --tx3:#8c877d;
+  --brass:#dcbb82; --brass2:#c39f63; --sage:#93c9a5; --coral:#f2917f; --amber:#e8b964;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{width:390px;min-height:844px;font-family:'Geologica',system-ui,sans-serif;color:var(--tx);
+  background:radial-gradient(130% 48% at 85% -8%,rgba(220,187,130,.10),transparent 62%),var(--bg);
+  -webkit-font-smoothing:antialiased;font-size:15px;line-height:1.35;padding-bottom:16px;
+  font-variant-numeric:tabular-nums}
+::selection{background:rgba(220,187,130,.32);color:#fff}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.page{padding:0 16px}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.cur{color:var(--tx2);font-weight:300}
+
+/* header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;padding:26px 4px 18px}
+.top h1{font-size:30px;line-height:1.1;font-weight:500;letter-spacing:-.025em}
+.top .sub{margin-top:6px;color:var(--tx2);font-size:14px}
+.monogram{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;letter-spacing:.02em;
+  color:#1c160c;background:linear-gradient(145deg,#ead1a3,#b8925a);box-shadow:0 4px 12px -4px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.45)}
+.iconbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);color:var(--tx)}
+
+/* section heads */
+.sh{display:flex;align-items:baseline;justify-content:space-between;padding:30px 4px 12px}
+.sh h2{font-size:19px;font-weight:500;letter-spacing:-.015em}
+.sh .meta{color:var(--tx2);font-size:14px}
+.sh .meta b{color:var(--tx);font-weight:500}
+.sh .meta b.coral{color:var(--coral)}
+
+/* buttons */
+.btn{height:48px;border-radius:14px;font-weight:500;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;white-space:nowrap}
+.btn-brass{background:linear-gradient(180deg,#e6c890,#c9a466);color:#1b140a;box-shadow:0 8px 18px -8px rgba(220,187,130,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn-glass{background:rgba(255,255,255,.08);color:var(--tx)}
+.btn-line{background:transparent;color:var(--tx);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.btn svg{flex:none}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.chip.coral{background:rgba(242,145,127,.14);color:#f6a798}
+.chip.amber{background:rgba(232,185,100,.13);color:#efc57a}
+.chip.sage{background:rgba(147,201,165,.13);color:#a6d6b6}
+.chip.brass{background:rgba(220,187,130,.14);color:var(--brass)}
+.chip.mute{background:rgba(255,255,255,.07);color:var(--tx2)}
+
+/* wallet cards */
+.stack{position:relative}
+.wcard{position:relative;border-radius:var(--r);padding:14px 16px 16px;overflow:hidden;
+  box-shadow:0 -10px 22px -10px rgba(0,0,0,.75),0 18px 36px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.09)}
+.wcard::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(110% 70% at 100% 0%,rgba(255,255,255,.07),transparent 55%)}
+.wcard>*{position:relative}
+.wcard.peek{height:132px;margin-bottom:-72px}
+.m-phone{background:linear-gradient(155deg,#212c3d 0%,#161d29 55%,#11161f 100%)}
+.m-furn{background:linear-gradient(155deg,#272b21 0%,#1a1d16 55%,#141611 100%)}
+.m-appl{background:linear-gradient(155deg,#2a2631 0%,#1c1922 55%,#16141a 100%)}
+.m-late{background:linear-gradient(155deg,#3d1c1e 0%,#271314 55%,#1c0f10 100%);
+  box-shadow:0 -10px 22px -10px rgba(0,0,0,.8),0 18px 36px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(242,145,127,.38)}
+.m-late .t2,.m-late .lbl{color:#cfb2ad}
+.band{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.band .n{font-size:15.5px;font-weight:500;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band .p{font-size:13px;color:var(--tx2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band .l{min-width:0}
+.band .r{text-align:right;flex:none}
+.band .a{font-size:15.5px;font-weight:500}
+.band .d{font-size:13px;color:var(--tx2);margin-top:3px}
+.m-late .band .p,.m-late .band .d{color:#cfb2ad}
+.coral{color:var(--coral)}
+.t2{color:var(--tx2)}
+
+.ticks{display:flex;gap:4px}
+.ticks i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.13)}
+.ticks i.paid{background:var(--sage)}
+.ticks i.now{background:var(--brass)}
+.ticks i.late{background:var(--coral)}
+
+/* dock */
+.dockwrap{position:sticky;bottom:14px;z-index:40;display:flex;gap:8px;padding:0 16px;margin-top:32px}
+.dock{flex:1;height:66px;border-radius:22px;display:flex;padding:6px;
+  background:rgba(26,27,31,.88);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  box-shadow:0 14px 30px -10px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.08)}
+.dock a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;color:var(--tx2);font-size:11px;font-weight:500;position:relative}
+.dock a.on{color:var(--tx);background:rgba(220,187,130,.11)}
+.dock a.on svg{color:var(--brass)}
+.dock .badge{position:absolute;top:6px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;padding:0 5px;background:var(--brass);color:#1b140a;font-size:10.5px;font-weight:600;display:grid;place-items:center}
+.paybtn{width:78px;height:66px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:600;
+  background:linear-gradient(170deg,#e9cc95,#c39f63);color:#1b140a;box-shadow:0 14px 26px -12px rgba(220,187,130,.6),0 10px 24px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.5)}
+
+.gold{position:relative;border-radius:20px;padding:18px 18px 16px;overflow:hidden;color:#20180c;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(255,250,235,.55),transparent 50%),linear-gradient(150deg,#ecd3a4 0%,#cfae74 45%,#a98552 100%);
+  box-shadow:0 30px 50px -24px rgba(0,0,0,.95),0 10px 30px -18px rgba(220,187,130,.35),inset 0 1px 0 rgba(255,255,255,.6)}
+.gold .row{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:#4a3a20}
+.gold .row b{font-weight:600;color:#20180c}
+.gold .gbig{font-size:52px;line-height:1;font-weight:300;letter-spacing:-.03em;margin:12px 0 16px}
+.gold .gbig .cur{font-size:28px;margin-left:6px;color:#5a4626;font-weight:300}
+.gbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:rgba(60,40,10,.14);gap:2px}
+.gbar i{display:block;height:100%}
+.gbar .a{background:#3a2a12}
+.gbar .b{background:rgba(58,42,18,.34)}
+.gleg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.gleg .k{font-size:12.5px;color:#5a4626;display:flex;align-items:center;gap:6px}
+.gleg .v{font-size:18px;font-weight:500;margin-top:3px}
+.gleg .c{font-size:12.5px;color:#5a4626;margin-top:1px}
+.sw{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.sw.a{background:#3a2a12}.sw.b{background:rgba(58,42,18,.34)}
+.grisk{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:16px;padding:12px 14px;border-radius:14px;background:rgba(122,32,22,.12);box-shadow:inset 0 0 0 1px rgba(122,32,22,.18)}
+.grisk .k{font-size:12.5px;color:#6b3a2a}
+.grisk .v{font-size:20px;font-weight:500;color:#7d2416;margin:2px 0 1px}
+.grisk .r{text-align:right;flex:none}
+.grisk .v2{font-size:16px;font-weight:500;color:#7d2416;margin-top:2px}
+.gnote{font-size:12.5px;color:#4a3a20;margin-top:10px;line-height:1.4}
+
+.list{border-radius:var(--r);background:var(--s1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.lr{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px}
+.lr+.lr{border-top:1px solid var(--line)}
+.lr .l{flex:1;min-width:0}
+.lr .n{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .p{font-size:13px;color:var(--tx2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .r{text-align:right;flex:none}
+.lr .a{font-size:15px;font-weight:500}
+.lr .s{font-size:12.5px;color:var(--tx2);margin-top:2px}
+.st{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;font-weight:600}
+.st.ok{background:rgba(147,201,165,.14);color:var(--sage)}
+.st.wait{box-shadow:inset 0 0 0 1.5px var(--brass);color:var(--brass)}
+.st.bad{background:rgba(242,145,127,.15);color:var(--coral)}
+.st.mute{background:rgba(255,255,255,.07);color:var(--tx2)}
+.mini{height:34px;padding:0 12px;border-radius:11px;font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.mini.brass{background:linear-gradient(180deg,#e6c890,#c9a466);color:#1b140a}
+.mini.glass{background:rgba(255,255,255,.08)}
+.sage{color:var(--sage)} .amber{color:var(--amber)}
+.dotm{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+
+.member{position:relative;border-radius:18px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;overflow:hidden;color:#20180c;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(255,250,235,.55),transparent 50%),linear-gradient(150deg,#ecd3a4 0%,#cfae74 45%,#a98552 100%);
+  box-shadow:0 30px 50px -24px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.6)}
+.member .shop{font-size:20px;font-weight:500;letter-spacing:-.02em}
+.member .role{font-size:13.5px;color:#4a3a20;margin-top:4px}
+.member .chipm{width:40px;height:30px;border-radius:7px;background:linear-gradient(135deg,#f3e2bf,#bf9c62);box-shadow:inset 0 0 0 1px rgba(70,50,20,.25)}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.q{display:flex;align-items:center;gap:10px;padding:12px;border-radius:var(--r);background:var(--s1);font-size:14px;font-weight:500;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.q .ib{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);flex:none}
+.q.main .ib{background:linear-gradient(170deg,#e9cc95,#c39f63);color:#1b140a}
+.rep{border-radius:var(--r);background:var(--s1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);padding:16px}
+.rep .h{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--tx2)}
+.rep .h b{color:var(--tx);font-weight:500}
+.chart{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:end;height:150px;margin-top:22px;padding:0 4px;border-bottom:1px solid rgba(255,255,255,.16)}
+.col{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.col i{display:block;width:100%}
+.col .p{background:var(--brass);border-radius:0 0 3px 3px}
+.col .w{border-radius:4px 4px 0 0;background:rgba(220,187,130,.10);box-shadow:inset 0 0 0 1.5px rgba(220,187,130,.45)}
+.col .p:first-child,.col .w+.p{border-radius:4px 4px 0 0}
+.col .w+.p{border-radius:0}
+.col .lab{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:500;color:var(--tx)}
+.xl{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:6px 4px 0;font-size:12px;color:var(--tx2);text-align:center}
+.xl .on{color:var(--tx);font-weight:500}
+.leg2{display:flex;gap:16px;margin-top:14px;font-size:12.5px;color:var(--tx2)}
+.leg2 span{display:flex;align-items:center;gap:6px}
+.rows{margin-top:14px;border-top:1px solid var(--line)}
+.rows div{display:flex;justify-content:space-between;padding:9px 0;font-size:14px;color:var(--tx2)}
+.rows div+div{border-top:1px solid var(--line)}
+.rows b{color:var(--tx);font-weight:500}
+.rows .tot{color:var(--tx)}
+.rows .tot b{font-size:16px}
+.sbar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin-top:14px}
+.sbar i{display:block;height:100%}
+.group{border-radius:var(--r);background:var(--s1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.grow{display:flex;align-items:center;gap:14px;padding:13px 14px 13px 16px}
+.grow+.grow{border-top:1px solid var(--line)}
+.grow .gi{color:var(--brass);flex:none;display:grid}
+.grow .l{flex:1;min-width:0}
+.grow .n{font-size:15px;font-weight:500}
+.grow .p{font-size:13px;color:var(--tx2);margin-top:2px}
+.grow .ch{color:var(--tx3);display:grid}
+.ver{text-align:center;color:var(--tx3);font-size:12.5px;margin-top:22px}
+</style></head><body>
+<main class="page">
+  <header class="top"><div><h1>Ещё</h1></div></header>
+  <section class="member" aria-label="Магазин">
+    <div><div class="shop">Электроника Назрань</div><div class="role">Тимур Евлоев · владелец</div></div>
+    <span class="chipm" aria-hidden="true"></span>
+  </section>
+  <nav class="quick">
+    <a class="q main" href="#"><span class="ib"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg></span>Новая рассрочка</a>
+    <a class="q" href="#"><span class="ib"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M8 6h8"/><path d="M16 14v4"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg></span>Калькулятор</a>
+  </nav>
+
+  <div class="sh"><h2>Отчёт за ноябрь</h2><span class="meta">на 15 ноября</span></div>
+  <section class="rep">
+    <div class="h"><span>Платежи по неделям</span><span>дни месяца</span></div>
+    <div class="chart" role="img" aria-label="Платежи ноября по неделям"><div class="col"><i class="p" style="height:57.36263736263736px"></i></div><div class="col"><i class="p" style="height:101.07692307692308px"></i></div><div class="col"><span class="lab num" style="bottom:132px">63 700 ₽</span><i class="w" style="height:115.71428571428572px"></i><i class="p" style="height:10.285714285714285px"></i></div><div class="col"><i class="w" style="height:45.69230769230769px"></i></div></div><div class="xl"><span class="">1–7</span><span class="">8–14</span><span class="on">15–21, сейчас</span><span class="">22–30</span></div>
+    <div class="leg2"><span><span class="sw" style="background:var(--brass)"></span>пришло</span><span><span class="sw" style="box-shadow:inset 0 0 0 1.5px rgba(220,187,130,.6)"></span>ждём</span></div>
+    <div class="rows">
+      <div><span>1–7 ноября</span><span class="num">пришло <b>29 000 ₽</b></span></div><div><span>8–14 ноября</span><span class="num">пришло <b>51 100 ₽</b></span></div><div><span>15–21 ноября</span><span class="num">пришло <b>5 200 ₽</b> · ждём <b>58 500 ₽</b></span></div><div><span>22–30 ноября</span><span class="num">ждём <b>23 100 ₽</b></span></div>
+      <div class="tot"><span>Вернётся в ноябре</span><b class="num">166 900 ₽</b></div>
+      <div><span>Взносы новых договоров</span><span class="num"><b>10 000 ₽</b> · 1 договор</span></div>
+      <div><span>Отдали товаром в ноябре</span><span class="num"><b>59 990 ₽</b></span></div>
+    </div>
+  </section>
+
+  <div class="sh"><h2>Кто как платит</h2><span class="meta">у покупателей <b class="num">768 040 ₽</b></span></div>
+  <section class="rep">
+    <div class="sbar" role="img" aria-label="Остаток по группам"><i style="width:60.51%;background:var(--sage)"></i><i style="width:16.86%;background:var(--amber)"></i><i style="width:22.63%;background:var(--coral)"></i></div>
+    <div class="rows" style="border-top:0;margin-top:8px">
+      <div><span><span class="dotm" style="background:var(--sage)"></span>Платят вовремя · 14</span><b class="num">464 750 ₽</b></div>
+      <div><span><span class="dotm" style="background:var(--amber)"></span>С опозданием · 4</span><b class="num">129 500 ₽</b></div>
+      <div><span><span class="dotm" style="background:var(--coral)"></span>Под риском · 5</span><b class="num coral">173 790 ₽</b></div>
+    </div>
+  </section>
+
+  <div class="sh"><h2>Магазин</h2></div>
+  <section class="group">
+    <a class="grow" href="#"><span class="gi"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.7 4.73a2 2 0 0 0 2 0L20.7 7"/></svg></span><span class="l"><div class="n">Товары</div><div class="p">148 позиций в витрине</div></span><span class="ch"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
+    <a class="grow" href="#"><span class="gi"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="l"><div class="n">Варианты рассрочки</div><div class="p">3, 4, 5, 6, 8, 10 и 12 месяцев</div></span><span class="ch"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
+    <a class="grow" href="#"><span class="gi"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="l"><div class="n">Сотрудники</div><div class="p">Тимур (вы), Ибрагим — продавец</div></span><span class="ch"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
+    <a class="grow" href="#"><span class="gi"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><span class="l"><div class="n">WhatsApp и витрина</div><div class="p">заявки приходят сюда</div></span><span class="ch"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
+  </section>
+
+  <div class="sh"><h2>Настройки</h2></div>
+  <section class="group">
+    <a class="grow" href="#"><span class="gi"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/></svg></span><span class="l"><div class="n">Магазин и реквизиты</div></span><span class="ch"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
+    <a class="grow" href="#"><span class="gi"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></span><span class="l"><div class="n">Вход и безопасность</div></span><span class="ch"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
+  </section>
+  <p class="ver">Рассрочка · Назрань</p>
+</main>
+<nav class="dockwrap" aria-label="Разделы"><div class="dock"><a href="1-month.html" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4"/><path d="M16 2.5v4"/><path d="M3 10h18"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/></svg><span>Ноябрь</span></a><a href="2-applications.html" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span class="badge">3</span><span>Заявки</span></a><a href="3-contracts.html" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2.5"/><path d="M5 6h14"/><path d="M7.5 3h9"/><path d="M3 13.5h18"/></svg><span>Договоры</span></a><a href="5-more.html" class="on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Ещё</span></a></div><button class="paybtn" aria-label="Принять платёж"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 20V4.5h5a3.75 3.75 0 0 1 0 7.5H6.5"/><path d="M6.5 16h8"/></svg><span>Принять</span></button></nav>
+</body></html>
