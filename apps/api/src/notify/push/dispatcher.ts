@@ -90,6 +90,20 @@ export function noticeMessage(
       },
     };
   }
+  if (row.code === "contract.confirm" && row.contract_id && typeof d.store === "string") {
+    return {
+      app: "client",
+      message: {
+        title: t.notifications.contractConfirm.title,
+        body: t.notifications.contractConfirm.body(d.store, String(d.number ?? "")),
+        data: {
+          type: "contract.confirm",
+          contractId: row.contract_id,
+          path: clientHref("contract-confirm", { id: row.contract_id }),
+        },
+      },
+    };
+  }
   return null;
 }
 

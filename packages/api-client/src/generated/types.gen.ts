@@ -11469,6 +11469,131 @@ export type StartContractSigningResponses = {
 
 export type StartContractSigningResponse = StartContractSigningResponses[keyof StartContractSigningResponses];
 
+export type RequestContractConfirmData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/org/contracts/{id}/confirm/request';
+};
+
+export type RequestContractConfirmErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    412: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    428: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        error: {
+            code: string;
+            message: string;
+            details?: unknown;
+        };
+    };
+};
+
+export type RequestContractConfirmError = RequestContractConfirmErrors[keyof RequestContractConfirmErrors];
+
+export type RequestContractConfirmResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        result: 'sent' | 'recent' | 'no_app' | 'confirmed';
+    };
+};
+
+export type RequestContractConfirmResponse = RequestContractConfirmResponses[keyof RequestContractConfirmResponses];
+
 export type StartContractConfirmData = {
     body?: never;
     path: {

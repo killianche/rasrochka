@@ -1168,6 +1168,13 @@ describe("напоминания о платеже в «Профиле» (E1.7, 
     expect(pushHref({ type: "guarantor.overdue", contractId: "x/../y" })).toBe(
       clientHref("guarantees"),
     );
+    // Запрос подтверждения (D-142) — окно подтверждения этого договора.
+    expect(pushHref({ type: "contract.confirm", contractId: id })).toBe(
+      clientHref("contract-confirm", { id }),
+    );
+    expect(pushHref({ type: "contract.confirm", contractId: "x/../y" })).toBe(
+      clientHref("installments"),
+    );
   });
 });
 

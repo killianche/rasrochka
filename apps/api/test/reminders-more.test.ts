@@ -585,3 +585,118 @@ describe("догон плана", () => {
     expect(clock[0]?.ok).toBe(true);
   });
 });
+
+describe("запрос подтверждения договора покупателю (D-142)", () => {
+  const confirmRows = (contractId: string) =>
+    rows("contract_id = $1 and code = 'contract.confirm'", [contractId]);
+
+  it("нет приложения — no_app; есть — push сам при фиксации условий и по «ещё раз», не чаще; без сумм", async () => {
+    const a = await flow.awaitingContract();
+    // На фиксации условий приложения у покупателя не было — в очереди пусто.
+    expect(await confirmRows(a.id)).toEqual([]);
+    const none = await call(a.owner.orgToken, "POST", `/v1/org/contracts/${a.id}/confirm/request`);
+    expect(none.statusCode, none.body).toBe(200);
+    expect(none.json()).toEqual({ result: "no_app" });
+
+    const buyer = await flow.buyerLogin(a.personId, a.phone);
+    await device(buyer, "client");
+    const sent = await call(a.owner.orgToken, "POST", `/v1/org/contracts/${a.id}/confirm/request`);
+    expect(sent.json()).toEqual({ result: "sent" });
+    const again = await call(a.owner.orgToken, "POST", `/v1/org/contracts/${a.id}/confirm/request`);
+    expect(again.json()).toEqual({ result: "recent" });
+    await deliver();
+    const msg = push.sent.find((p) => p.message.data?.type === "contract.confirm")?.message;
+    expect(msg).toMatchObject({
+      title: texts.notifications.contractConfirm.title,
+      data: { type: "contract.confirm", contractId: a.id },
+    });
+    expect(msg?.body).toContain(a.card.number);
+    expect(msg?.body).not.toMatch(/₽|\d{2,} \d{3}/);
+    expect((await confirmRows(a.id)).map((r) => r.status)).toEqual(["sent"]);
+
+    // Второй договор тому же покупателю: запрос уходит сам, без кнопки.
+    const body = {
+      personId: a.personId,
+      tariffId: a.card.tariffId,
+      items: [{ name: "Чайник", qty: 1, unitPriceKop: 1_500_000 }],
+      termMonths: a.card.termMonths,
+      downKop: 300_000,
+      firstDueDate: a.card.firstDueDate,
+      clauses: [],
+    };
+    const draft = await call(a.owner.orgToken, "POST", "/v1/org/contracts", body);
+    expect(draft.statusCode, draft.body).toBe(201);
+    const id2 = draft.json().id as string;
+    await call(a.owner.orgToken, "POST", `/v1/org/contracts/${id2}/goods-inspected`);
+    const signed = await call(a.owner.orgToken, "POST", `/v1/org/contracts/${id2}/sign/start`);
+    expect(signed.statusCode, signed.body).toBe(200);
+    push.sent = [];
+    await app.pushDispatcher.drain();
+    expect((await confirmRows(id2)).map((r) => r.status)).toEqual(["sent"]);
+    expect(push.sent.map((p) => p.message.data?.contractId)).toEqual([id2]);
+
+    // Покупатель подтвердил, а запрос ещё в очереди — снимается, push не уходит.
+    const sha = (await call(buyer, "GET", `/v1/me/contracts/${id2}`)).json().terms.confirmation
+      .documentSha256 as string;
+    const ok = await call(buyer, "POST", `/v1/me/contracts/${id2}/confirm`, {
+      documentSha256: sha,
+    });
+    expect(ok.statusCode, ok.body).toBe(200);
+    await t.adminPool.query(
+      `insert into notifications (user_id, person_id, org_id, contract_id, code, channel, payload)
+       select user_id, person_id, org_id, contract_id, code, channel, payload
+         from notifications where contract_id = $1 and code = 'contract.confirm'`,
+      [id2],
+    );
+    push.sent = [];
+    await deliver();
+    expect(push.sent).toEqual([]);
+    expect((await confirmRows(id2)).map((r) => `${r.status} ${r.error ?? ""}`).sort()).toEqual([
+      "cancelled closed",
+      "sent ",
+    ]);
+    // Подтверждён — просить нечего.
+    const done = await call(a.owner.orgToken, "POST", `/v1/org/contracts/${id2}/confirm/request`);
+    expect(done.json()).toEqual({ result: "confirmed" });
+  });
+
+  it("покупатель сказал «Это не я» — больше не просим (412), запрос в очереди снимается", async () => {
+    const a = await flow.awaitingContract();
+    const buyer = await flow.buyerLogin(a.personId, a.phone);
+    await device(buyer, "client");
+    const sent = await call(a.owner.orgToken, "POST", `/v1/org/contracts/${a.id}/confirm/request`);
+    expect(sent.json()).toEqual({ result: "sent" });
+    await deliver();
+    const no = await call(buyer, "POST", `/v1/me/contracts/${a.id}/dispute`, { reason: "not_me" });
+    expect(no.statusCode, no.body).toBe(200);
+    // Запрос, вставший в очередь до «Это не я», не уходит.
+    await t.adminPool.query(
+      `insert into notifications (user_id, person_id, org_id, contract_id, code, channel, payload)
+       select user_id, person_id, org_id, contract_id, code, channel, payload
+         from notifications where contract_id = $1 and code = 'contract.confirm'`,
+      [a.id],
+    );
+    push.sent = [];
+    await deliver();
+    expect(push.sent).toEqual([]);
+    expect((await confirmRows(a.id)).map((r) => `${r.status} ${r.error ?? ""}`).sort()).toEqual([
+      "cancelled closed",
+      "sent ",
+    ]);
+    const again = await call(a.owner.orgToken, "POST", `/v1/org/contracts/${a.id}/confirm/request`);
+    expect(again.statusCode, again.body).toBe(412);
+  });
+
+  it("действующий договор — 412; чужой магазин — 404", async () => {
+    const a = await flow.activeContract();
+    const res = await call(a.owner.orgToken, "POST", `/v1/org/contracts/${a.id}/confirm/request`);
+    expect(res.statusCode, res.body).toBe(412);
+    const other = await flow.awaitingContract();
+    const foreign = await call(
+      other.owner.orgToken,
+      "POST",
+      `/v1/org/contracts/${a.id}/confirm/request`,
+    );
+    expect(foreign.statusCode, foreign.body).toBe(404);
+  });
+});

@@ -283,6 +283,16 @@ export const contractConfirmStartSchema = z.discriminatedUnion("method", [
   }),
 ]);
 
+/**
+ * Запрос подтверждения в приложение покупателя (D-142): sent — push в очереди;
+ * recent — только что отправляли; no_app — приложения нет, подтвердить при
+ * клиенте (звонок или код); confirmed — уже подтверждён или подписан на бумаге.
+ */
+export const contractConfirmRequestSchema = z.object({
+  result: z.enum(["sent", "recent", "no_app", "confirmed"]),
+});
+export type ContractConfirmRequest = z.infer<typeof contractConfirmRequestSchema>;
+
 export const contractConfirmWaitingSchema = z.object({
   status: z.literal("waiting"),
   retryInSec: z.int(),

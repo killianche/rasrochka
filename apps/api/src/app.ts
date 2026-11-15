@@ -278,6 +278,7 @@ export function buildApp({
         provider,
         storage: files,
         vault,
+        push: pushDispatcher,
       });
       await v1.register(paymentRoutes, {
         authenticate: requireAuth,

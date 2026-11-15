@@ -259,6 +259,7 @@ export const admin = {
       "overdue.d30": "Просрочка 30 дней",
       "digest.daily": "Утренняя сводка магазину",
       "guarantor.overdue": "Поручителю о просрочке",
+      "contract.confirm": "Подтвердить договор",
       "payment.receipt": "Чек об оплате",
       "payment.reversed": "Сторно платежа",
       "contract.early_payoff": "Досрочное погашение",

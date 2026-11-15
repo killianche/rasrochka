@@ -22,9 +22,11 @@
 import { createHash, randomUUID } from "node:crypto";
 import {
   type ContractCard,
+  type ContractConfirmRequest,
   contractActivateBodySchema,
   contractCancelBodySchema,
   contractCardSchema,
+  contractConfirmRequestSchema,
   contractConfirmStartSchema,
   contractConfirmWaitingSchema,
   contractDocumentLinkSchema,
@@ -376,10 +378,28 @@ export const contractRoutes: FastifyPluginAsyncZod<{
   provider: OtpProvider;
   storage: FileStorage;
   vault: PassportVault | null;
-}> = async (app, { authenticate, db, config, provider, storage, vault }) => {
+  /** Очередь push: запрос подтверждения покупателю уходит сразу (D-142). */
+  push: { kick(): void };
+}> = async (app, { authenticate, db, config, provider, storage, vault, push }) => {
   const urls = new DocumentUrls(config.JWT_SECRET);
   const checks = phoneChecks(db, config, provider);
   const payoffChecks = new IpWindow(PAYOFF_CERTIFICATE.checkPerMinute);
+
+  // Запрос подтверждения в приложение покупателя (D-142): своя транзакция —
+  // сбой запроса не откатывает фиксацию условий; в очереди — будим её сразу.
+  const requestConfirm = async (
+    withRls: <T>(fn: (tx: DbTx) => Promise<T>) => Promise<T>,
+    id: string,
+  ): Promise<ContractConfirmRequest["result"]> => {
+    const result = await withRls(async (tx) => {
+      const { rows } = await tx.execute<{ r: string }>(
+        sql`select public.contract_confirm_request(${id}::uuid) as r`,
+      );
+      return rows[0]?.r as ContractConfirmRequest["result"];
+    });
+    if (result === "sent") push.kick();
+    return result;
+  };
 
   // Проверка справки «Долга нет» по коду — без входа (цикл 11): только магазин,
   // номер договора и даты; код — 80 бит случайности, перебором не подобрать.
@@ -758,7 +778,7 @@ export const contractRoutes: FastifyPluginAsyncZod<{
           throw new ApiError(503, "client.vault_unavailable", t.api.clients.vaultUnavailable);
         }
         const id = request.params.id;
-        return request
+        const signed = await request
           .withRls(async (tx) => {
             // Сначала данные PDF — они берут договор под замок; карточка читается
             // уже под ним: PDF строится ровно по тем условиям, что фиксируются.
@@ -830,6 +850,38 @@ export const contractRoutes: FastifyPluginAsyncZod<{
             return card(tx, id);
           })
           .catch(rethrow);
+        // Запрос подтверждения — сам (D-142). Не вышел — договор подписан всё
+        // равно, магазин отправит из «⋯» или подтвердит при клиенте. Функция
+        // проверяет право contracts.sign: у тех же ролей, что contracts.create
+        // (permissions.ts), — разведёте права, проверьте и это место.
+        await requestConfirm((fn) => request.withRls(fn), id).catch((error: unknown) => {
+          request.log.warn({ err: error, contractId: id }, "запрос подтверждения не ушёл");
+        });
+        return signed;
+      },
+    );
+
+    // Запрос покупателю уходит сам после фиксации условий (D-142); повтор —
+    // «⋯» → «Отправить запрос ещё раз» в карточке договора.
+    org.post(
+      "/org/contracts/:id/confirm/request",
+      {
+        config: { action: "contracts.sign" },
+        schema: {
+          operationId: "requestContractConfirm",
+          tags: ["contracts"],
+          summary:
+            "Запросить подтверждение в приложении покупателя (push); нет приложения — no_app",
+          security: BEARER,
+          params: contractIdParamsSchema,
+          response: { 200: contractConfirmRequestSchema, ...errors },
+        },
+      },
+      async (request) => {
+        const result = await requestConfirm((fn) => request.withRls(fn), request.params.id).catch(
+          rethrow,
+        );
+        return { result };
       },
     );
 

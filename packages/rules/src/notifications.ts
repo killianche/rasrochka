@@ -59,10 +59,11 @@ export const NOTIFICATIONS = {
 
 /**
  * Push не о заявке и не напоминание покупателю (E1.7, D-134): сводка магазину
- * и поручителю о просрочке. Их планирует ночной пересчёт (app_notices_plan),
- * отправляет та же очередь API.
+ * и поручителю о просрочке — их планирует ночной пересчёт (app_notices_plan);
+ * запрос подтверждения договора покупателю (D-142) — кладёт кабинет. Отправляет
+ * та же очередь API.
  */
-export const NOTICE_CODES = ["digest.daily", "guarantor.overdue"] as const;
+export const NOTICE_CODES = ["digest.daily", "guarantor.overdue", "contract.confirm"] as const;
 export type NoticeCode = (typeof NOTICE_CODES)[number];
 
 /** Коды напоминаний покупателю (docs/06 §2). */

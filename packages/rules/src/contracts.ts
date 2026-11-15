@@ -44,6 +44,12 @@ export const CONTRACTS = {
   confirm: { call: true, paper: true, app: true } satisfies Record<ContractConfirmMethod, boolean>,
   /** Как часто кабинет спрашивает, подтвердил ли покупатель в приложении (с). */
   appConfirmPollSec: 5,
+  /**
+   * Запрос подтверждения в приложение покупателя (D-142): уходит сам, когда
+   * условия зафиксированы; «Отправить запрос ещё раз» — не чаще раза в столько
+   * секунд на договор.
+   */
+  confirmRequestResendSec: 60,
   /** Паспорт клиента обязателен для договора. */
   passportRequired: true,
   /**

@@ -58,6 +58,7 @@ import {
   openPayoffCertificate,
   type Payment,
   paymentsQueryOptions,
+  requestConfirm,
 } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
 import { PaymentProgress } from "@/components/charts/payment-progress";
@@ -155,6 +156,9 @@ type Tab = "payments" | "contract" | "client" | "history";
 
 function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const canCreate = useCan("contracts.create");
+  const canSign = useCan("contracts.sign");
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const canDocs = useCan("contracts.documents");
   const canRemind = useCan("contracts.remind");
   const canAccept = useCan("payments.accept");
@@ -167,6 +171,27 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const next = card.schedule.find((r) => r.openKop > 0);
   const pdf = card.documents.findLast((d) => d.kind === "contract_pdf");
   const inProgress = card.status === "draft" || card.status === "awaiting_signature";
+  // «Тихий статус» (D-142): клиент ещё не подтвердил — метка под именем, запрос
+  // в приложение ушёл сам при фиксации условий; повтор и код — в «⋯». После
+  // «Это не я» не просим: у карточки своя плашка спора.
+  const unconfirmed =
+    card.status === "awaiting_signature" &&
+    !card.confirmedByClient &&
+    card.confirmationMethod !== "paper";
+  const awaitingClient = unconfirmed && !card.clientDispute;
+  // Главная кнопка мастера — только когда шаг за магазином: черновик или взнос.
+  const resume = canCreate && inProgress && !unconfirmed;
+  const confirmRequest = useMutation({
+    mutationFn: () => requestConfirm(card.id),
+    onSuccess: (r) => {
+      if (r === "confirmed") void queryClient.invalidateQueries({ queryKey: contractKey(card.id) });
+    },
+  });
+  const confirmNote = confirmRequest.isError
+    ? C.confirmResult.failed
+    : confirmRequest.data
+      ? C.confirmResult[confirmRequest.data]
+      : null;
   const reminder = useReminder(card.id);
   const year = businessToday().slice(0, 4);
   const payments = useQuery(paymentsQueryOptions(card.id));
@@ -244,6 +269,24 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
           }
           remindPending={reminder.pending}
           onCancel={() => setCancelling(true)}
+          onConfirmResend={
+            awaitingClient && canSign
+              ? () => {
+                  confirmRequest.reset();
+                  confirmRequest.mutate();
+                }
+              : null
+          }
+          confirmPending={confirmRequest.isPending}
+          onConfirmCode={
+            awaitingClient && canSign && CONTRACTS.confirm.call
+              ? () =>
+                  void navigate({
+                    to: webPath("contract-new"),
+                    search: { draft: card.id, step: "confirm", method: "call" },
+                  })
+              : null
+          }
           onMarkOverdue={
             delinquency.canSet && card.delinquency.status === "none"
               ? () => {
@@ -273,6 +316,15 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
               </Link>
             </h2>
             <ClientMark mark={card.client.mark} size="sm" />
+            {awaitingClient ? (
+              <p className="flex items-center gap-xxs text-small text-mute" aria-live="polite">
+                <Icon name="hourglass" size="sm" />
+                <span>
+                  {C.notConfirmed}
+                  {confirmNote ? ` · ${confirmNote}` : null}
+                </span>
+              </p>
+            ) : null}
           </div>
           {card.client.phone ? (
             <IconButton
@@ -366,7 +418,7 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
 
       {/* Одна главная кнопка — сразу под героем, в потоке: не закреплена внизу (голос владельца 12.11.2026). */}
       {(canAccept && card.status === "active" && !overdue) ||
-      (inProgress && canCreate) ||
+      resume ||
       (canPayoff && PAYOFF_CERTIFICATE.contractStatuses.includes(card.status)) ? (
         <div className="flex flex-col gap-sm sm:flex-row max-sm:[&>*]:w-full">
           {canAccept && card.status === "active" && !overdue ? (
@@ -375,13 +427,13 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
               {P.accept.openFull}
             </Button>
           ) : null}
-          {inProgress && canCreate ? (
+          {resume ? (
             <Link
               to={webPath("contract-new")}
               search={{ draft: card.id }}
               className={buttonVariants({ variant: "primary" })}
             >
-              {card.status === "draft" ? C.continueDraft : C.continueSign}
+              {card.status === "draft" ? C.continueDraft : C.continueStart}
             </Link>
           ) : null}
           {canPayoff && PAYOFF_CERTIFICATE.contractStatuses.includes(card.status) ? (
@@ -1163,6 +1215,9 @@ function Section({
 function MoreMenu({
   card,
   onCancel,
+  onConfirmCode,
+  onConfirmResend,
+  confirmPending,
   onMarkOverdue,
   onPrint,
   onRemind,
@@ -1170,6 +1225,12 @@ function MoreMenu({
 }: {
   card: ContractCard;
   onCancel: () => void;
+  /** «Отправить запрос ещё раз» (D-142): push в приложение покупателя; null — нечего. */
+  onConfirmResend: (() => void) | null;
+  /** Запрос уходит — пункт закрыт, второй не уйдёт. */
+  confirmPending: boolean;
+  /** «Ввести код клиента» (D-142): клиент рядом — шаг подтверждения мастера. */
+  onConfirmCode: (() => void) | null;
   /** «Распечатать договор» (цикл 12): было кнопкой рядом с главной. */
   onPrint: (() => void) | null;
   /** «Напомнить» (цикл 12): было кнопкой рядом с главной. */
@@ -1188,7 +1249,16 @@ function MoreMenu({
   const early = card.status === "draft" || card.status === "awaiting_signature";
   const cancelOpen = canCancel && (early || card.cancelUntil !== null);
   const cancelShown = canCancel && (early || active);
-  if (screens.length === 0 && !cancelShown && !onMarkOverdue && !onPrint && !onRemind) return null;
+  if (
+    screens.length === 0 &&
+    !cancelShown &&
+    !onMarkOverdue &&
+    !onPrint &&
+    !onRemind &&
+    !onConfirmResend &&
+    !onConfirmCode
+  )
+    return null;
   const paid = card.schedule.some((r) => r.paidKop > 0);
   return (
     <DropdownMenu>
@@ -1198,6 +1268,18 @@ function MoreMenu({
         </IconButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        {onConfirmResend ? (
+          <DropdownMenuItem onSelect={onConfirmResend} disabled={confirmPending}>
+            <Icon name={ACTION_ICON.remind} size="md" />
+            {C.confirmResend}
+          </DropdownMenuItem>
+        ) : null}
+        {onConfirmCode ? (
+          <DropdownMenuItem onSelect={onConfirmCode}>
+            <Icon name={ACTION_ICON.confirm} size="md" />
+            {C.confirmCode}
+          </DropdownMenuItem>
+        ) : null}
         {onPrint ? (
           <DropdownMenuItem onSelect={onPrint}>
             <Icon name={ACTION_ICON.print} size="md" />

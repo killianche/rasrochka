@@ -173,6 +173,7 @@ import {
   productsTemplate,
   type RegisterOrgData,
   type RequestClientHistoryResponse,
+  type RequestContractConfirmResponse,
   type ReturnContractGoodsData,
   type RevealClientPassportResponse,
   type ReversePaymentData,
@@ -180,6 +181,7 @@ import {
   registerOrg,
   removeContractGuarantor,
   requestClientHistory,
+  requestContractConfirm,
   resolvePaymentRejection,
   resolveSimilarPayment,
   restoreProduct,
@@ -1384,6 +1386,18 @@ export function startSigning(id: string) {
 
 export function startConfirm(id: string): Promise<ContractConfirmStart> {
   return unwrap(startContractConfirm({ path: { id }, throwOnError: false }));
+}
+
+/**
+ * «Отправить запрос ещё раз» (D-142): push в приложение покупателя. Итог —
+ * sent, recent (только что), no_app (подтвердить при клиенте), confirmed.
+ */
+export type ContractConfirmRequestResult = RequestContractConfirmResponse["result"];
+
+export function requestConfirm(id: string): Promise<ContractConfirmRequestResult> {
+  return unwrap(requestContractConfirm({ path: { id }, throwOnError: false })).then(
+    (r) => r.result,
+  );
 }
 
 export type ContractConfirmResult =

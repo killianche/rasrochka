@@ -144,6 +144,7 @@ export const removeContractGuarantor = vi.fn();
 export const markContractGoodsInspected = vi.fn();
 export const startContractSigning = vi.fn();
 export const startContractConfirm = vi.fn();
+export const requestContractConfirm = vi.fn();
 export const verifyContractConfirm = vi.fn();
 export const signContractOnPaper = vi.fn();
 export const activateContract = vi.fn();

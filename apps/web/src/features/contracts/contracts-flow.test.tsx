@@ -423,3 +423,46 @@ describe("список договоров", () => {
     expect(screen.getByRole("progressbar", { name: /^Оплачено 25 %/ })).toBeInTheDocument();
   });
 });
+
+describe("карточка договора: клиент ещё не подтвердил (D-142)", () => {
+  const C = t.contracts.card;
+  const waiting = () =>
+    card({
+      status: "awaiting_signature",
+      confirmationMethod: null,
+      confirmedByClient: false,
+      operations: [],
+    });
+
+  it("без большой кнопки: тихая метка; «⋯» — «ещё раз» (итог в метке) и «Ввести код клиента»", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.getContract).mockReturnValue(sdkOk(waiting()));
+    vi.mocked(api.listContractPayments).mockReturnValue(sdkOk({ items: [] }));
+    vi.mocked(api.requestContractConfirm).mockReturnValue(sdkOk({ result: "sent" }));
+    const { user } = renderApp(`/contracts/${CONTRACT}`);
+    expect(await screen.findByText(C.notConfirmed, {}, SLOW)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: C.continueStart })).toBeNull();
+    expect(screen.queryByRole("link", { name: C.continueDraft })).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: t.operations.menu.label }));
+    await user.click(await screen.findByRole("menuitem", { name: C.confirmResend }));
+    expect(api.requestContractConfirm).toHaveBeenCalledWith(
+      expect.objectContaining({ path: { id: CONTRACT } }),
+    );
+    expect(await screen.findByText(new RegExp(C.confirmResult.sent))).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: t.operations.menu.label }));
+    expect(await screen.findByRole("menuitem", { name: C.confirmCode })).toBeInTheDocument();
+  });
+
+  it("клиент подтвердил, взноса нет — метки нет, главная кнопка «Начать договор»", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    vi.mocked(api.getContract).mockReturnValue(
+      sdkOk({ ...waiting(), confirmationMethod: "otp", confirmedByClient: true }),
+    );
+    vi.mocked(api.listContractPayments).mockReturnValue(sdkOk({ items: [] }));
+    renderApp(`/contracts/${CONTRACT}`);
+    expect(await screen.findByRole("link", { name: C.continueStart }, SLOW)).toBeInTheDocument();
+    expect(screen.queryByText(C.notConfirmed)).toBeNull();
+  });
+});

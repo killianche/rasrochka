@@ -473,6 +473,7 @@ export const ROUTE_MATRIX: Record<string, RouteRow> = {
   "POST /v1/org/contracts/{id}/goods-inspected": { guard: "org", params: { id: "draftA" } },
   "POST /v1/org/contracts/{id}/sign/start": { guard: "org", params: { id: "draftA" } },
   "POST /v1/org/contracts/{id}/confirm/start": { guard: "org", params: { id: "draftA" } },
+  "POST /v1/org/contracts/{id}/confirm/request": { guard: "org", params: { id: "draftA" } },
   "POST /v1/org/contracts/{id}/confirm/verify": {
     guard: "org",
     params: { id: "draftA" },
