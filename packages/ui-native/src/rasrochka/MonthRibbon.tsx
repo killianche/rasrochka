@@ -20,6 +20,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { AppText } from "../components/AppText";
+import { Icon } from "../components/Icon";
+import { Check, TriangleAlert } from "../components/icons";
 import { EASE } from "../motion/easing";
 import { useLargeTextLayout, useTheme } from "../theme/ThemeProvider";
 
@@ -128,6 +130,11 @@ function Cell({
   );
   // Просроченная — вся красная: доля внесённого не прячет, что срок прошёл.
   const fraction = overdue ? 1 : part.fraction;
+  const mark = overdue
+    ? TriangleAlert
+    : part.kind === "down" || (part.kind === "paid" && part.fraction >= 1)
+      ? Check
+      : null;
   return (
     <View style={{ flex: 1, minWidth: 0, gap: space.xxs, alignItems: "center" }}>
       <View
@@ -157,6 +164,20 @@ function Cell({
             animated,
           ]}
         />
+        {label && mark ? (
+          // Знак (голос владельца 15.11.2026): галочка — взнос и оплачено, треугольник —
+          // просрочка; цвет подложки героя, как прорезь. Тот же знак — RibbonMark в вебе.
+          <View
+            style={{
+              position: "absolute",
+              inset: 0,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Icon icon={mark} size={size.iconSmall} color={colors.materialTo} />
+          </View>
+        ) : null}
       </View>
       {label ? (
         <AppText

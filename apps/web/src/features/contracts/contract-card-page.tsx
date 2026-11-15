@@ -892,6 +892,7 @@ function ScheduleBar({ parts, label }: { parts: readonly RibbonPart[]; label: st
                   style={{ width: `${fraction * 100}%` }}
                 />
               ) : null}
+              {labels ? <RibbonMark kind={p.kind} fraction={p.fraction} /> : null}
             </span>
             {labels ? (
               <span
@@ -907,6 +908,27 @@ function ScheduleBar({ parts, label }: { parts: readonly RibbonPart[]; label: st
         );
       })}
     </div>
+  );
+}
+
+/**
+ * Знак в части ленты (голос владельца 15.11.2026: «непонятно по цветам, что
+ * оплачено»): галочка — взнос и оплаченный платёж, треугольник — просрочка. Цвет
+ * знака — цвет подложки героя, как прорезь в заливке. Тот же знак — MonthRibbon в
+ * packages/ui-native.
+ */
+function RibbonMark({ kind, fraction }: { kind: RibbonPart["kind"]; fraction: number }) {
+  const Mark =
+    kind === "overdue"
+      ? TriangleAlert
+      : kind === "down" || (kind === "paid" && fraction >= 1)
+        ? Check
+        : null;
+  if (!Mark) return null;
+  return (
+    <span aria-hidden="true" className="absolute inset-0 grid place-items-center text-material-to">
+      <Mark className="size-icon-sm" strokeWidth={3} />
+    </span>
   );
 }
 
