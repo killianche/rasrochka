@@ -32,19 +32,22 @@ export async function loadContractBriefs(
     last_paid: string | null;
     imported: boolean;
   }>(sql`
-    select c.id, c.source = 'import' as imported,
-           (select i.name from public.contract_items i
-             where i.contract_id = c.id order by i.amount desc, i.name limit 1) as name,
-           -- Раздел того же товара — корень дерева каталога (цвет карточки в стопке).
-           (select coalesce(r.slug, k.slug) from public.contract_items i
-              left join public.categories k on k.id = i.category_id
-              left join public.categories r on r.id = k.parent_id
-             where i.contract_id = c.id order by i.amount desc, i.name limit 1) as section,
+    select c.id, c.source = 'import' as imported, top.name,
+           -- Раздел того же товара — корень дерева каталога любой глубины (цвет
+           -- карточки в стопке). Товар и раздел — одной строкой (ревью 374fe65).
+           (with recursive up(id, parent_id, slug) as (
+              select k.id, k.parent_id, k.slug from public.categories k where k.id = top.category_id
+              union all
+              select k.id, k.parent_id, k.slug from public.categories k join up on k.id = up.parent_id
+            ) select up.slug from up where up.parent_id is null limit 1) as section,
            (select sum(i.qty) from public.contract_items i where i.contract_id = c.id) as count,
            (select max(p.paid_on)::text from public.payments p
              where p.contract_id = c.id and p.status = 'confirmed'
                and p.kind <> 'down_payment') as last_paid
       from public.contracts c
+      left join lateral (
+        select i.name, i.category_id from public.contract_items i
+         where i.contract_id = c.id order by i.amount desc, i.name, i.id limit 1) top on true
      where c.id = any(${`{${ids.join(",")}}`}::uuid[])`);
   for (const r of rows) {
     out.set(String(r.id), {

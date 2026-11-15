@@ -456,4 +456,23 @@ describe("«Сегодня»: раздел товара для цвета кар
     const again = [...after.overdue, ...after.dueToday].find((r) => r.contractId === s.overdueId);
     expect((again?.goods as { section: string | null } | undefined)?.section).toBe("phones");
   });
+
+  it("раздел третьего уровня — всё равно корень дерева (ревью 374fe65, п. 1)", async () => {
+    const s = await bigBoard();
+    await raw(
+      `insert into categories (slug, name, parent_id)
+       select 'iphone-' || substr(md5(random()::text), 1, 8), 'iPhone', id from categories where slug = 'smartphones'
+       returning id`,
+      [],
+    );
+    await raw(
+      `update contract_items set category_id = (
+          select id from categories where name = 'iPhone' order by id desc limit 1)
+        where contract_id = $1`,
+      [s.overdueId],
+    );
+    const b = await board(s.owner.orgToken);
+    const row = [...b.overdue, ...b.dueToday].find((r) => r.contractId === s.overdueId);
+    expect((row?.goods as { section: string | null } | undefined)?.section).toBe("phones");
+  });
 });
