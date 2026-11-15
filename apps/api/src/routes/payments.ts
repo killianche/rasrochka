@@ -890,6 +890,14 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
           const { rows: paidRows } = await tx.execute<{ paid: Json[] | null }>(
             sql`select public.org_today_paid(${own}::uuid) as paid`,
           );
+          // «По графику на сегодня» (5а): все платежи графика со сроком сегодня — и уже
+          // оплаченные (договор мог закрыться сегодня), без списаний и без черновиков.
+          const { rows: planRows } = await tx.execute<{ kop: string | number | null }>(sql`
+            select coalesce(sum(i.amount - i.waived_amount), 0) as kop
+              from public.installments i
+              join public.contracts c on c.id = i.contract_id
+             where c.org_id = public.app_org() and c.status in ('active', 'completed')
+               and i.is_active and i.due_date = ${today}::date`);
           type Client = {
             personId: string;
             lastName: string;
@@ -997,6 +1005,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
             })),
             setup,
             date: today,
+            scheduledTodayKop: num(planRows[0]?.kop),
             paidToday: (paidRows[0]?.paid ?? []).map((p) => ({
               personId: String(p.personId),
               lastName: String(p.lastName),

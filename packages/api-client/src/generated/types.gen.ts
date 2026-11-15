@@ -13996,6 +13996,7 @@ export type GetTodayResponses = {
             date: string;
             amountKop: number;
         }>;
+        scheduledTodayKop: number;
         paidToday: Array<{
             personId: string;
             lastName: string;
@@ -17697,6 +17698,12 @@ export type GetReportsResponses = {
             newContracts: number;
             newKop: number;
         }>;
+        monthToDate: {
+            scheduledKop: number;
+            paidKop: number;
+            paymentsKop: number;
+            downPaymentsKop: number;
+        };
         onTime: {
             days: number;
             due: number;

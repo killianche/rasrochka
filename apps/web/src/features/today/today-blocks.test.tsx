@@ -54,6 +54,8 @@ const today = {
   date: "2026-11-04",
   overdue: [row(1, 1, { dueKop: 710_000, overdueKop: 710_000, overdueDays: 5 })],
   dueToday: [row(2, 2), row(3, 3, { dueKop: 300_000 }), row(4, 1, { dueKop: 250_000 })],
+  // По графику сегодня (оплаченные и нет) — c-2, c-3, c-4 и уже закрытый c-5.
+  scheduledTodayKop: 1_560_000,
   paidToday: [
     {
       personId: person(5),
@@ -179,6 +181,21 @@ describe("«Сегодня» кабинета: блоки по реестру о
       "href",
       "/reports",
     );
+  });
+
+  it("герой: «из Y по графику на сегодня» — Y из API, а не «пришло + ждём» (разбор 5а)", async () => {
+    renderApp("/today");
+    await regions();
+    const hero = screen.getByRole("region", { name: T.web.received });
+    // Пришло 4 000 (в том числе просрочка) из 15 600 по графику; «пришло + ждём» было бы 16 600.
+    expect(within(hero).getByRole("img")).toHaveAccessibleName(
+      D.scheduleBar(rub(400_000), rub(1_560_000)),
+    );
+    const flat = (x: string | null) => (x ?? "").replace(/\s+/g, " ");
+    expect(flat(hero.textContent)).toContain(
+      flat(`${D.ofSchedule} ${rub(1_560_000)} ${D.scheduleWord}`),
+    );
+    expect(flat(hero.textContent)).not.toContain(flat(rub(1_660_000)));
   });
 
   it("плитки: сумма и число людей, а не договоров; ведут к стопкам ниже", async () => {

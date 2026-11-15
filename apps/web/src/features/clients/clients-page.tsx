@@ -165,7 +165,7 @@ export function ClientsPage() {
                 <p className="px-lg text-small text-mute">{t.clients.board.truncated}</p>
               ) : null}
               <Button variant="soft" className="self-start" onClick={() => setListMode(true)}>
-                {t.clients.board.allList(total)}
+                {t.clients.board.allList}
               </Button>
             </>
           )

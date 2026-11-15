@@ -22,10 +22,14 @@ export const reports = {
   onTimeSub: (days: number, n: number) =>
     `за ${count(days, "день", "дня", "дней")} · ${count(n, "платёж", "платежа", "платежей")}`,
   onTimeEmpty: "Сроков ещё не было",
-  month: "Собрано в этом месяце",
-  /** «из 120 000 ₽ по графику» */
-  monthSub: (scheduled: string) => `из ${scheduled} по графику`,
-  monthNoPlan: "По графику в этом месяце ничего",
+  /** FINANCE.md §4.4: оплачено по платежам со сроком с 1-го по вчера (разбор «Сейфа» 5а). */
+  month: "Собрали по графику",
+  /** «из 28 600 ₽ по графику с 1-го по вчера» */
+  monthSub: (scheduled: string) => `из ${scheduled} по графику с 1-го по вчера`,
+  monthNoPlan: "С 1-го по вчера по графику платить было некому",
+  /** «Пришло с 1-го 26 690 ₽: платежи 23 700 ₽, взносы 2 990 ₽» */
+  monthCame: (total: string, payments: string, down: string) =>
+    `Пришло с 1-го ${total}: платежи ${payments}, взносы ${down}`,
   collected: {
     title: "Поступления по месяцам",
     sub: "Пришло и сколько ждали по графику",

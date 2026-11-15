@@ -39,6 +39,7 @@ type Board = Json & {
   previousDays: { date: string; amountKop: number }[];
   overdue: (Json & { contractId: string; remindedToday: number })[];
   dueToday: (Json & { contractId: string; remindedToday: number })[];
+  scheduledTodayKop: number;
   total: Json & { byStaff: { name: string | null; amountKop: number; count: number }[] };
 };
 
@@ -377,6 +378,45 @@ describe("«Сегодня» магазина «только чтение»", ()
     const days = [...b.previousDays, ...b.days];
     expect(days.reduce((sum, d) => sum + d.amountKop, 0)).toBe(1_000_000);
     expect(days.at(-1)?.amountKop).toBe(1_000_000);
+  });
+});
+
+describe("«Сегодня»: «по графику на сегодня» (разбор «Сейфа» 5а)", () => {
+  it("Σ платежей со сроком сегодня — оплаченных и нет; просрочка и сторона кассы план не меняют", async () => {
+    const { owner, id } = await flow.activeContract();
+    const today = businessToday();
+    // Первый платёж — сегодня, второй — 10 дней назад (просрочка), остальные — в будущем.
+    await raw(
+      `update installments set due_date = case seq when 1 then $2::date when 2 then $2::date - 10
+         else due_date end where contract_id = $1`,
+      [id, today],
+    );
+    await t.adminPool.query("select public.app_contract_recalc($1)", [id]);
+    const { rows } = await t.adminPool.query<{ kop: string }>(
+      "select amount - waived_amount as kop from installments where contract_id = $1 and seq = 1",
+      [id],
+    );
+    const planKop = Number(rows[0]?.kop);
+    expect(planKop).toBeGreaterThan(0);
+
+    const before = await board(owner.orgToken);
+    expect(before.scheduledTodayKop).toBe(planKop);
+    // Принесли просрочку (гасит самый старый платёж) — пришло больше, план дня тот же.
+    await accept(owner.orgToken, id, planKop);
+    const after = await board(owner.orgToken);
+    expect(after.scheduledTodayKop).toBe(planKop);
+    expect(after.total.amountKop as number).toBeGreaterThanOrEqual(planKop);
+
+    // Чужой магазин сегодняшних платежей этого договора не видит.
+    const stranger = await flow.activeContract();
+    const { rows: own } = await t.adminPool.query<{ kop: string }>(
+      `select coalesce(sum(i.amount - i.waived_amount), 0) as kop from installments i
+         join contracts c on c.id = i.contract_id
+        where c.org_id = (select org_id from contracts where id = $1)
+          and c.status in ('active', 'completed') and i.is_active and i.due_date = $2::date`,
+      [stranger.id, today],
+    );
+    expect((await board(stranger.owner.orgToken)).scheduledTodayKop).toBe(Number(own[0]?.kop));
   });
 });
 

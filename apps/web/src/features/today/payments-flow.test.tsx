@@ -71,6 +71,8 @@ const today = (over: object = {}) => ({
   },
   disputes: [],
   checks: [],
+  // По графику сегодня — один платёж row() 7 100 ₽.
+  scheduledTodayKop: 710_000,
   paidToday: [],
   ...over,
 });

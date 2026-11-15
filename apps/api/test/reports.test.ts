@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { App } from "../src/app";
 import { monthStart } from "../src/routes/reports";
 import { type CapturedCodes, startApp } from "./support/business";
-import { contractFlow } from "./support/contract-flow";
+import { contractFlow, key } from "./support/contract-flow";
 import { createTestDatabase, type TestDatabase } from "./support/database";
 
 const KEYS = {
@@ -81,5 +81,57 @@ describe("отчёты магазина", () => {
     expect((await flow.call(cashier.orgToken, "GET", "/v1/org/reports")).statusCode).toBe(403);
     const viewer = await flow.member(owner.orgId, "viewer");
     expect((await flow.call(viewer.orgToken, "GET", "/v1/org/reports")).statusCode).toBe(200);
+  });
+});
+
+describe("отчёт: «Собрали по графику» с 1-го по вчера (разбор «Сейфа» 5а)", () => {
+  it("сегодняшние платежи не входят; пришло = платежи + взносы", async () => {
+    const today = businessToday();
+    const yesterday = addDays(today, -1);
+    const { owner, id } = await flow.activeContract();
+    // seq 1 — вчера, seq 2 — сегодня, остальные — через месяц и дальше.
+    const c = await t.adminPool.connect();
+    try {
+      await c.query("set session_replication_role = replica");
+      await c.query(
+        `update installments set due_date = case seq when 1 then $2::date when 2 then $3::date
+           else $3::date + 31 * (seq - 1) end where contract_id = $1 and is_active`,
+        [id, yesterday, today],
+      );
+    } finally {
+      await c.query("set session_replication_role = origin");
+      c.release();
+    }
+    await t.adminPool.query("select public.app_contract_recalc($1)", [id]);
+    const { rows } = await t.adminPool.query<{ seq: number; amount: string }>(
+      "select seq, amount - waived_amount as amount from installments where contract_id = $1 and seq <= 2 order by seq",
+      [id],
+    );
+    const first = Number(rows[0]?.amount);
+    const part = Math.floor(first / 2);
+    // Часть вчерашнего платежа принесли сегодня — она «собрана по графику».
+    const res = await flow.call(
+      owner.orgToken,
+      "POST",
+      `/v1/org/contracts/${id}/payments`,
+      { amountKop: part, method: "cash", confirmUnusual: true },
+      key(),
+    );
+    expect(res.statusCode, res.body).toBe(200);
+    const { rows: down } = await t.adminPool.query<{ kop: string }>(
+      "select coalesce(sum(amount), 0) as kop from payments where contract_id = $1 and kind = 'down_payment' and status = 'confirmed'",
+      [id],
+    );
+
+    const r = (await flow.call(owner.orgToken, "GET", "/v1/org/reports")).json();
+    const sameMonth = yesterday.slice(0, 7) === today.slice(0, 7);
+    expect(r.monthToDate).toEqual({
+      // Сегодняшний seq 2 не входит, пока день не кончился.
+      scheduledKop: sameMonth ? first : 0,
+      paidKop: sameMonth ? part : 0,
+      paymentsKop: part,
+      downPaymentsKop: Number(down[0]?.kop),
+    });
+    expect(r.months.at(-1).collectedKop).toBe(part + Number(down[0]?.kop));
   });
 });

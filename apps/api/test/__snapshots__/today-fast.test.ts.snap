@@ -219,6 +219,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "date": "today-14",
     },
   ],
+  "scheduledTodayKop": 710000,
   "setup": {
     "clients": true,
     "contracts": true,
@@ -465,6 +466,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "date": "today-14",
     },
   ],
+  "scheduledTodayKop": 710000,
   "setup": {
     "clients": true,
     "contracts": true,
@@ -695,6 +697,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "date": "today-14",
     },
   ],
+  "scheduledTodayKop": 710000,
   "setup": {
     "clients": true,
     "contracts": true,

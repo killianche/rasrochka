@@ -53345,6 +53345,11 @@
                         "additionalProperties": false
                       }
                     },
+                    "scheduledTodayKop": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
                     "paidToday": {
                       "type": "array",
                       "items": {
@@ -53488,6 +53493,7 @@
                     "total",
                     "days",
                     "previousDays",
+                    "scheduledTodayKop",
                     "paidToday",
                     "disputes",
                     "setup"
@@ -67685,6 +67691,38 @@
                         "additionalProperties": false
                       }
                     },
+                    "monthToDate": {
+                      "type": "object",
+                      "properties": {
+                        "scheduledKop": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "paidKop": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "paymentsKop": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "downPaymentsKop": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "scheduledKop",
+                        "paidKop",
+                        "paymentsKop",
+                        "downPaymentsKop"
+                      ],
+                      "additionalProperties": false
+                    },
                     "onTime": {
                       "type": "object",
                       "properties": {
@@ -67818,6 +67856,7 @@
                     "date",
                     "portfolio",
                     "months",
+                    "monthToDate",
                     "onTime",
                     "staff",
                     "aging"

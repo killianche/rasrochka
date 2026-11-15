@@ -110,7 +110,7 @@ describe("«Покупатели» стопками", () => {
     expect(screen.queryByRole("list", { name: B.scheduleTitle })).not.toBeInTheDocument();
     expect(screen.queryByText(B.soonTitle)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: B.allList(5) }));
+    await user.click(screen.getByRole("button", { name: B.allList }));
     expect(screen.queryByRole("list", { name: B.lateTitle })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: B.backToBoard }));
     expect(await screen.findByRole("list", { name: B.lateTitle }, SLOW)).toBeInTheDocument();

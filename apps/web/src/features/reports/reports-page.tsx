@@ -82,7 +82,7 @@ function share(part: number, whole: number): number | null {
 function ReportBody({ data }: { data: Reports }) {
   const p = data.portfolio;
   const year = Number(data.date.slice(0, 4));
-  const current = data.months.at(-1);
+  const mtd = data.monthToDate;
   const onTimeShare = share(data.onTime.onTime, data.onTime.due);
   const overdueShare = share(p.overdueKop, p.remainingKop) ?? 0;
   const freshCount = data.months.reduce((s, m) => s + m.newContracts, 0);
@@ -128,12 +128,21 @@ function ReportBody({ data }: { data: Reports }) {
           step={3}
           icon={CalendarRange}
           label={R.month}
-          value={<HeroAmount kop={BigInt(current?.collectedKop ?? 0)} size="stat" />}
-          sub={
-            current && current.scheduledKop > 0
-              ? R.monthSub(formatRub(BigInt(current.scheduledKop)))
-              : R.monthNoPlan
+          // «Собрали по графику» (FINANCE §4.4): сроки с 1-го по вчера, а не все деньги
+          // месяца против всего графика; «Пришло» — отдельной строкой, платежи + взносы.
+          value={
+            mtd.scheduledKop > 0 ? (
+              <HeroAmount kop={BigInt(mtd.paidKop)} size="stat" />
+            ) : (
+              <span className="text-body text-mute">{R.monthNoPlan}</span>
+            )
           }
+          sub={mtd.scheduledKop > 0 ? R.monthSub(formatRub(BigInt(mtd.scheduledKop))) : ""}
+          extra={R.monthCame(
+            formatRub(BigInt(mtd.paymentsKop + mtd.downPaymentsKop)),
+            formatRub(BigInt(mtd.paymentsKop)),
+            formatRub(BigInt(mtd.downPaymentsKop)),
+          )}
         />
       </div>
 
@@ -185,6 +194,7 @@ function StatTile({
   label,
   value,
   sub,
+  extra,
   tone = "neutral",
   step,
 }: {
@@ -192,11 +202,17 @@ function StatTile({
   label: string;
   value: ReactNode;
   sub: string;
+  /** Вторая мелкая строка под подписью (расшифровка). */
+  extra?: string;
   tone?: "neutral" | "danger";
   step: number;
 }) {
   return (
-    <Card className="rise flex min-w-0 flex-col gap-sm" style={{ ["--rise-step" as string]: step }}>
+    <Card
+      data-tile
+      className="rise flex min-w-0 flex-col gap-sm"
+      style={{ ["--rise-step" as string]: step }}
+    >
       <p className="flex items-center gap-sm text-label text-mute">
         <span
           className={cn(
@@ -209,7 +225,8 @@ function StatTile({
         {label}
       </p>
       {value}
-      <p className="text-small text-mute tabular">{sub}</p>
+      {sub ? <p className="text-small text-mute tabular">{sub}</p> : null}
+      {extra ? <p className="text-small text-mute tabular">{extra}</p> : null}
     </Card>
   );
 }

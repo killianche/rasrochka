@@ -53,6 +53,7 @@ const today = {
   },
   disputes: [],
   checks: [],
+  scheduledTodayKop: 0,
   paidToday: [],
 };
 

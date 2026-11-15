@@ -105,6 +105,27 @@ export const reportRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
                        and coalesce(c.signed_on, public.app_business_day(c.activated_at)) < m.n)
                      as new_kop
               from m order by m.m`);
+          // Текущий месяц на сегодня (5а): «Собрали по графику» — сроки с 1-го по вчера;
+          // «Пришло» — те же деньги, что collected текущего месяца, платежи и взносы отдельно.
+          const { rows: mtd } = await tx.execute<Json>(sql`
+            select
+              (select coalesce(sum(i.amount - i.waived_amount), 0)
+                 from public.installments i join public.contracts c on c.id = i.contract_id
+                where c.org_id = public.app_org() and i.is_active and i.status <> 'cancelled'
+                  and i.due_date >= ${thisMonth}::date and i.due_date < ${today}::date) as scheduled,
+              (select coalesce(sum(least(i.paid_amount, i.amount - i.waived_amount)), 0)
+                 from public.installments i join public.contracts c on c.id = i.contract_id
+                where c.org_id = public.app_org() and i.is_active and i.status <> 'cancelled'
+                  and i.due_date >= ${thisMonth}::date and i.due_date < ${today}::date) as paid,
+              (select coalesce(sum(p.amount) filter (where p.kind <> 'down_payment'), 0)
+                 from public.payments p
+                where p.org_id = public.app_org() and p.status = 'confirmed' and p.source <> 'import'
+                  and p.paid_on >= ${thisMonth}::date and p.paid_on <= ${today}::date) as payments,
+              (select coalesce(sum(p.amount) filter (where p.kind = 'down_payment'), 0)
+                 from public.payments p
+                where p.org_id = public.app_org() and p.status = 'confirmed' and p.source <> 'import'
+                  and p.paid_on >= ${thisMonth}::date and p.paid_on <= ${today}::date) as down`);
+          const md = mtd[0] ?? {};
           // Вовремя — оплачен полностью не позже срока (день оплаты — как у букв клиента).
           const { rows: ot } = await tx.execute<Json>(sql`
             with d as (
@@ -160,6 +181,12 @@ export const reportRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
               newContracts: num(m.new_contracts),
               newKop: num(m.new_kop),
             })),
+            monthToDate: {
+              scheduledKop: num(md.scheduled),
+              paidKop: num(md.paid),
+              paymentsKop: num(md.payments),
+              downPaymentsKop: num(md.down),
+            },
             onTime: {
               days: COLLECTIONS.reportOnTimeDays,
               due: num(o.due),
