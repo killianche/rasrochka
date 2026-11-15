@@ -16,8 +16,10 @@ import {
   type RouterHistory,
   redirect,
   useNavigate,
+  useRouterState,
   useSearch,
 } from "@tanstack/react-router";
+import { useLayoutEffect } from "react";
 import { SECTIONS, type SectionId } from "@/access/sections";
 import { rememberReturnTo } from "@/api/return-to";
 import { session } from "@/api/session";
@@ -38,6 +40,7 @@ import { SectionPage } from "@/features/sections/section-page";
 import { AppLayout } from "@/features/shell/app-layout";
 import { validateCashSearch } from "@/features/today/cash-page";
 import { TodayPage } from "@/features/today/today-page";
+import { syncThemeWithPath } from "@/lib/theme";
 
 // Экраны, которые нужны не на старте (админка, загрузка Excel, фото, редакторы,
 // мастер договора), — отдельными кусками: первая загрузка на слабом телефоне
@@ -107,8 +110,18 @@ export interface RouterContext {
   queryClient: QueryClient;
 }
 
+/**
+ * Корень: тема следует за адресом, пока человек её не выбрал (D-144): кабинет —
+ * «Сейф», админка и открытые страницы — «Небо». До отрисовки, чтобы не мигала.
+ */
+function ThemedRoot() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  useLayoutEffect(() => syncThemeWithPath(pathname), [pathname]);
+  return <Outlet />;
+}
+
 const rootRoute = createRootRouteWithContext<RouterContext>()({
-  component: Outlet,
+  component: ThemedRoot,
   notFoundComponent: NotFoundPage,
 });
 

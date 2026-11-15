@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildTokensCss, size } from "@rasrochka/tokens";
+import { buildTokensCss, buildWebThemesCss, size } from "@rasrochka/tokens";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
@@ -18,12 +18,13 @@ const kebab = (name: string) => name.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCas
  * элементов `--size-*` (поле 56, кнопка 48, строка 52…) — их tokens.css не отдаёт.
  * Размеры — в rem (56 px = 3.5rem при 16 px): при крупном шрифте в браузере поле
  * и кнопка растут вместе с текстом, а не обрезают его (разбор 2026-11-04, угол 2).
+ * Плюс тёмная тема кабинета «Сейф» (D-144, `data-theme="seyf"`) — её знает только веб.
  */
 export function webTokensCss(): string {
   const sizes = Object.entries(size).map(
     ([name, value]) => `  --size-${kebab(name)}: ${value / 16}rem;`,
   );
-  return `${buildTokensCss()}\n:root {\n${sizes.join("\n")}\n}\n`;
+  return `${buildTokensCss()}\n${buildWebThemesCss()}\n:root {\n${sizes.join("\n")}\n}\n`;
 }
 
 /** Модуль `virtual:tokens.css`. */

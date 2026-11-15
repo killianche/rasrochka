@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { COLOR_TOKENS, colors } from "./colors";
+import { COLOR_TOKENS, colors, webColors } from "./colors";
 
 const DOC = fileURLToPath(new URL("../../../docs/09-design-system.md", import.meta.url));
 
@@ -18,18 +18,20 @@ function clean(cell: string): string {
   return cell.replaceAll("**", "").replaceAll("`", "").trim();
 }
 
-/** Строки таблицы §2.2: имя токена, «Небо», «Тетрадь». */
-function parseColorTable(markdown: string): Map<string, { nebo: string; tetrad: string }> {
+type Row = { nebo: string; tetrad: string; seyf: string };
+
+/** Строки таблицы §2.2: имя токена, «Небо», «Тетрадь», «Сейф» (D-144). */
+function parseColorTable(markdown: string): Map<string, Row> {
   const start = markdown.indexOf("### 2.2.");
   const end = markdown.indexOf("### 2.3.", start);
   if (start === -1 || end === -1) throw new Error("в 09 нет раздела §2.2");
-  const rows = new Map<string, { nebo: string; tetrad: string }>();
+  const rows = new Map<string, Row>();
   for (const line of markdown.slice(start, end).split("\n")) {
     if (!line.startsWith("|")) continue;
     const cells = line.split("|").slice(1, -1);
-    const [name, nebo, tetrad] = cells.map(clean);
-    if (!name || !nebo || !tetrad || name === "Токен" || name.startsWith("---")) continue;
-    rows.set(camel(name), { nebo, tetrad });
+    const [name, nebo, tetrad, seyf] = cells.map(clean);
+    if (!name || !nebo || !tetrad || !seyf || name === "Токен" || name.startsWith("---")) continue;
+    rows.set(camel(name), { nebo, tetrad, seyf });
   }
   return rows;
 }
@@ -37,21 +39,28 @@ function parseColorTable(markdown: string): Map<string, { nebo: string; tetrad: 
 describe("цвета совпадают с таблицей 09 §2.2", () => {
   const table = parseColorTable(readFileSync(DOC, "utf8"));
 
-  it("в таблице все 47 токенов, и других нет", () => {
+  it("в таблице все 50 токенов, и других нет", () => {
     expect([...table.keys()].sort()).toEqual([...COLOR_TOKENS].sort());
-    expect(table.size).toBe(47);
+    expect(table.size).toBe(50);
   });
 
-  it("значения «Неба» и «Тетради» — ровно из таблицы", () => {
+  it("значения «Неба», «Тетради» и «Сейфа» — ровно из таблицы", () => {
     for (const [token, value] of table) {
       const key = token as (typeof COLOR_TOKENS)[number];
       expect({ token, nebo: colors.nebo[key] }).toEqual({ token, nebo: value.nebo });
       expect({ token, tetrad: colors.tetrad[key] }).toEqual({ token, tetrad: value.tetrad });
+      expect({ token, seyf: webColors.seyf[key] }).toEqual({ token, seyf: value.seyf });
     }
   });
 
-  it("у обеих тем один и тот же набор ключей", () => {
-    expect(Object.keys(colors.nebo).sort()).toEqual([...COLOR_TOKENS].sort());
-    expect(Object.keys(colors.tetrad).sort()).toEqual([...COLOR_TOKENS].sort());
+  it("у всех тем один и тот же набор ключей", () => {
+    for (const palette of Object.values(webColors)) {
+      expect(Object.keys(palette).sort()).toEqual([...COLOR_TOKENS].sort());
+    }
+  });
+
+  it("«Сейф» — только у веба: в темах приложений его нет (D-144)", () => {
+    expect(Object.keys(colors).sort()).toEqual(["nebo", "tetrad"]);
+    expect(webColors.nebo).toBe(colors.nebo);
   });
 });

@@ -12,7 +12,7 @@ import {
 } from "@/access/sections";
 import { signOut } from "@/api/adapter";
 import { SectionGlyph } from "@/components/section-glyph";
-import { ThemeSwitch } from "@/components/theme-switch";
+import { THEME_OPTIONS, ThemeSwitch } from "@/components/theme-switch";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,9 +30,9 @@ import { iconButtonClass } from "@/components/ui/icon-button";
 import {
   Ellipsis,
   FilePlus,
+  LayoutGrid,
   LogOut,
   type LucideIcon,
-  Menu,
   UserPlus,
   Wallet,
   X,
@@ -55,8 +55,9 @@ import { StoreWhatsappSheet } from "./store-whatsapp";
 // Редизайн 10.11.2026 (§4): меню легче содержимого. ПК — знак и название
 // магазина, разделы (активный — белая «таблетка» с тенью и иконкой brand),
 // неготовые («скоро») скрыты, тема и выход — в меню «⋯» у имени внизу.
-// Телефон — шапка 56 на стекле chrome (знак, магазин, аватар с тем же меню),
-// нижняя панель на стекле tabbar: активный — таблетка brand-soft под иконкой.
+// Телефон — нижняя панель на стекле tabbar: ровный ряд из четырёх вкладок
+// «Сегодня · Заявки · Покупатели · Ещё» без выделенной кнопки, активная — цветом
+// бренда (в «Сейфе» — латунь, D-144); магазин и настройки — в листе «Ещё».
 const asideClass =
   "flex min-w-0 flex-col gap-xl px-lg pt-xl lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:py-xxl";
 
@@ -87,11 +88,6 @@ function SignOutButton() {
     </button>
   );
 }
-
-const THEMES: ReadonlyArray<{ value: ThemePreference; label: string }> = [
-  { value: "nebo", label: t.states.theme.nebo },
-  { value: "tetrad", label: t.states.theme.tetrad },
-];
 
 type StoreSetting = "whatsapp" | "showcase" | "reminderSms" | "onlinePay";
 
@@ -144,7 +140,7 @@ function UserMenu({ trigger }: { trigger: React.ReactNode }) {
             value={theme}
             onValueChange={(v) => setThemePreference(v as ThemePreference)}
           >
-            {THEMES.map((o) => (
+            {THEME_OPTIONS.map((o) => (
               <DropdownMenuRadioItem key={o.value} value={o.value}>
                 {o.label}
               </DropdownMenuRadioItem>
@@ -458,15 +454,15 @@ const TAB_COUNT = 3;
 /** Карточка договора и операции над ним — без нижней панели; мастер «/contracts/new» — с ней. */
 const CONTRACT_PAGE = /^\/contracts\/(?!new(?:\/|$))[^/]+/;
 
+/**
+ * Вкладка нижней панели (прототип «Ночной сейф», D-144): значок над подписью,
+ * все вкладки равны; активная — значок и подпись цветом бренда, без подложки.
+ */
 const tabClass = [
-  "group flex min-h-touch min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-xxs rounded-md px-xxs py-xxs text-[min(var(--font-size-caption),var(--spacing-tab-label))] text-mute",
-  "transition-colors duration-(--duration-press) ease-premium",
-  "aria-[current=page]:text-ink data-[active=true]:text-ink",
+  "flex min-h-touch min-w-0 cursor-pointer flex-col items-center justify-center gap-xxs rounded-md px-xxs py-xxs text-[min(var(--font-size-caption),var(--spacing-tab-label))] font-medium text-mute",
+  "transition-colors duration-(--duration-press) ease-premium hover:text-ink",
+  "aria-[current=page]:text-brand data-[active=true]:text-brand",
 ].join(" ");
-
-/** Таблетка под иконкой вкладки: у активной — brand-soft. */
-const tabPill =
-  "grid h-tab-pill-h w-tab-pill place-items-center rounded-full transition-colors duration-(--duration-press) ease-premium group-aria-[current=page]:bg-brand-soft group-aria-[current=page]:text-brand-soft-ink group-data-[active=true]:bg-brand-soft group-data-[active=true]:text-brand-soft-ink";
 
 /**
  * Телефон: нижняя панель с готовыми разделами и «Ещё». Шапки с магазином нет
@@ -505,7 +501,7 @@ function MobileBars() {
         ref={bar}
         aria-label={t.shell.nav.label}
         hidden={keyboard || insideContract}
-        className="fixed inset-x-0 bottom-0 z-20 flex gap-xxs [&[hidden]]:hidden bg-tabbar px-xxs pt-xs pb-[max(var(--space-xs),env(safe-area-inset-bottom))] shadow-[0_calc(var(--size-hairline)*-1)_0_var(--color-hairline)] backdrop-blur-2xl"
+        className="fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col gap-xxs [&[hidden]]:hidden bg-tabbar px-xxs pt-xs pb-[max(var(--space-xs),env(safe-area-inset-bottom))] shadow-[0_calc(var(--size-hairline)*-1)_0_var(--color-hairline)] backdrop-blur-2xl"
       >
         {tabs.map(({ id, path, title, shortTitle }) => (
           <Link
@@ -516,8 +512,9 @@ function MobileBars() {
             className={tabClass}
             aria-label={title}
           >
-            <span className={tabPill}>
+            <span className="relative grid place-items-center">
               <SectionGlyph id={id} className="size-icon-md shrink-0" />
+              <SectionBadge id={id} className="absolute -top-xs left-[calc(50%+var(--space-xs))]" />
             </span>
             {/* Очень узкое окно — только значки; название — в aria-label. */}
             <span className="max-w-full truncate max-narrow:sr-only">{shortTitle ?? title}</span>
@@ -531,9 +528,7 @@ function MobileBars() {
           aria-haspopup="dialog"
           onClick={() => setOpen(true)}
         >
-          <span className={tabPill}>
-            <Menu className="size-icon-md shrink-0" aria-hidden="true" />
-          </span>
+          <LayoutGrid className="size-icon-md shrink-0" aria-hidden="true" />
           <span className="max-narrow:sr-only">{t.common.more}</span>
         </button>
       </nav>

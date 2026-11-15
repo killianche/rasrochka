@@ -9,8 +9,9 @@ export const states = {
     offline: network.offline,
     loadFailed: common.loadFailed,
   },
-  /** Две светлые темы на выбор (D-104). */
+  /** Темы на выбор: две светлые (D-104) и тёмная «Сейф» веб-кабинета (D-144). */
   theme: {
+    seyf: "Сейф",
     nebo: "Небо",
     tetrad: "Тетрадь",
   },

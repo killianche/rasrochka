@@ -2,27 +2,33 @@
 // одна мягкая тень, контура нет. «Тетрадь» — графитовый контур `line` и тень,
 // сдвинутая вправо-вниз без размытия (как заливка у рисунков «Рисунок»).
 
-import { colors, type ThemeName } from "./colors";
+import { colors, type WebThemeName } from "./colors";
 
-type ByTheme = Readonly<Record<ThemeName, string>>;
+type ByTheme = Readonly<Record<WebThemeName, string>>;
 
 export const depth: Readonly<Record<"card" | "raised" | "button", ByTheme>> = {
   /** Карточка на холсте. */
   card: {
     nebo: "0px 1px 1px rgba(16,28,40,0.03), 0px 14px 34px -20px rgba(16,28,40,0.2)",
     tetrad: `3px 3px 0px 0px ${colors.tetrad.offset}`,
+    // «Сейф» (D-144): на тёмном тень почти не видна — карточку отделяет светлый
+    // волосок по верхнему краю и глубокая тень вниз, как у карт в прототипе.
+    seyf: "inset 0px 1px 0px 0px rgba(255,255,255,0.06), 0px 18px 36px -18px rgba(0,0,0,0.8)",
   },
   /** Выбранный сегмент, активный пункт меню, плавающая панель. */
   raised: {
     nebo: "0px 1px 2px rgba(16,28,40,0.06), 0px 4px 12px -4px rgba(16,28,40,0.12)",
     tetrad: `2px 2px 0px 0px ${colors.tetrad.line}`,
+    seyf: "inset 0px 1px 0px 0px rgba(255,255,255,0.07), 0px 2px 8px -2px rgba(0,0,0,0.6)",
   },
   /** Главная и мягкая кнопка: в «Небе» без тени. */
   button: {
     nebo: "",
     tetrad: `3px 3px 0px 0px ${colors.tetrad.line}`,
+    // Латунная кнопка: блик сверху и тёплое свечение вниз.
+    seyf: "inset 0px 1px 0px 0px rgba(255,255,255,0.35), 0px 8px 18px -8px rgba(220,187,130,0.45)",
   },
 };
 
 /** Толщина контура `line` у карточек, кнопок и аватаров: 0 — контура нет. */
-export const edge: Readonly<Record<ThemeName, number>> = { nebo: 0, tetrad: 1.5 };
+export const edge: Readonly<Record<WebThemeName, number>> = { nebo: 0, tetrad: 1.5, seyf: 0 };

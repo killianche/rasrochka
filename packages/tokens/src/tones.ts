@@ -11,8 +11,11 @@ export type Tone = (typeof TONES)[number];
 export const toneColors: Readonly<
   Record<Tone, { mark: ColorToken; soft: ColorToken; ink: ColorToken }>
 > = {
-  /** Оплачен вовремя, буква А, оплаченная часть полосы. */
-  good: { mark: "brand", soft: "brandSoft", ink: "brandSoftInk" },
+  /**
+   * Оплачен вовремя, буква А, оплаченная часть полосы. Свои токены `good*`: в светлых
+   * темах они равны бренду, в «Сейфе» веба (D-144) — шалфей, а бренд там — латунь.
+   */
+  good: { mark: "good", soft: "goodSoft", ink: "goodInk" },
   /** Оплачен с опозданием, частично, буква Б. */
   warning: { mark: "warningInk", soft: "warningSoft", ink: "warningInk" },
   /** Просрочен, буква В. */

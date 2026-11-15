@@ -2300,8 +2300,10 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   `NavGroup` / `TileGroup` (`features/shell/sidebar.tsx`). «Главное» — подпись и значки ink,
   названия body; остальные — тише (mute, small). Карта окон показывает группы
   (`packages/site-map`).
-- **Нижняя панель телефона:** Сегодня, Заявки, Клиенты + «Ещё» (первые три раздела).
-- Раздел `/contracts` в меню — «Клиенты» (`t.sections.contracts.title`), вкладки внутри —
+- **Нижняя панель телефона:** Сегодня, Заявки, Покупатели + «Ещё» (первые три раздела;
+  с D-144 — ровный ряд из 4 вкладок, активная цветом бренда, без подложки).
+- Раздел `/contracts` в меню — «Покупатели» (с D-144; до того «Клиенты»,
+  `t.sections.contracts.title`), вкладки внутри —
   «Рассрочки» (`t.sections.contracts.tab`) и «Все клиенты» (`/clients`,
   `t.sections.clients.title`). Тесты: `access/sections.test.ts`, `shell/shell.test.tsx`,
   `rules/src/screens/screens.test.ts`.
@@ -2482,6 +2484,26 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
 - **Осталось от «Строгого»:** графики по `docs/prototype/studio/CHARTS.md` — `features/today/board.tsx`
   кабинета (полоса к плану, долг одной полосой, метка срока, прогноз столбцами) и лента платежей
   `PaidProgress` в карточке рассрочки покупателя.
+
+## Тема «Сейф» веб-кабинета и меню из 4 вкладок (D-144, 15.11.2026)
+
+- **Что:** третья, тёмная тема «Сейф» (прототип «Ночной сейф · Люди · Смесь v2»,
+  `docs/prototype/redesign-20261115/ux2/smes`) — только у веба. Кабинет без сохранённого
+  выбора — «Сейф», админка и открытые страницы (`/photo`, `/proverka`) — «Небо»;
+  выбор «Сейф · Небо · Тетрадь» запоминается и действует везде. Латунь — бренд (кнопки,
+  активная вкладка, фокус), коралл — просрочка, шалфей — «оплачено вовремя», янтарь — «ждёт».
+- **Токены:** `packages/tokens/src/colors.ts` — `webColors.seyf`, `WEB_THEMES`,
+  `WebThemeName` (`ThemeName` приложений не расширен); новые токены `good`, `goodSoft`,
+  `goodInk` (тон `good`; в светлых темах = бренд); глубина — `depth.ts`, `material.ts`
+  (ключ `seyf`); CSS — `buildWebThemesCss()` в `css.ts`, подключает
+  `apps/web/vite.config.ts`. Таблица — 09 §2.2 (колонка «Сейф»), контраст — тот же тест.
+- **Веб:** `apps/web/src/lib/theme.ts` (`defaultTheme(pathname)`, `syncThemeWithPath`),
+  `public/theme-init.js` (то же правило до отрисовки, сверяет `lib/theme.test.ts`),
+  корень маршрутов `ThemedRoot` (`router.tsx`) — тема следует за адресом;
+  переключатель — `THEME_OPTIONS` в `components/theme-switch.tsx`.
+- **Меню телефона:** `MobileBars` в `features/shell/sidebar.tsx` — «Сегодня · Заявки ·
+  Покупатели · Ещё», счётчик заявок у значка; тест — `shell.test.tsx`.
+- **Тексты:** `t.states.theme.seyf`, `t.sections.contracts.title` = «Покупатели».
 
 ## Логотип магазина (фаза 3, E3.1, D-128, 14.11.2026)
 

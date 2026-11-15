@@ -1,7 +1,8 @@
 // Контраст по WCAG 2.x и список пар, которые обязаны его держать (09 §2.2).
-// Изменили токен — тест пройдётся по всем парам в обеих темах («Небо» и «Тетрадь»).
+// Изменили токен — тест пройдётся по всем парам во всех темах: «Небо», «Тетрадь»
+// и «Сейф» веб-кабинета (D-144).
 
-import { type ColorToken, colors, type ThemeName } from "./colors";
+import { type ColorToken, type WebThemeName, webColors } from "./colors";
 
 export interface Rgba {
   r: number;
@@ -58,8 +59,8 @@ export function composite(fg: string, bg: string): string {
 }
 
 /** Самая светлая точка материальной карточки: блик `materialGlow` поверх начала градиента. */
-export function glowPeak(theme: ThemeName): string {
-  return composite(colors[theme].materialGlow, colors[theme].materialFrom);
+export function glowPeak(theme: WebThemeName): string {
+  return composite(webColors[theme].materialGlow, webColors[theme].materialFrom);
 }
 
 /** Ссылка на самую светлую точку материала: подставляется по теме в resolvePair. */
@@ -97,7 +98,7 @@ export interface ContrastPair {
   /** Где пара встречается в интерфейсе. */
   use: string;
   /** Пара есть только в этой теме (например, контур «Тетради»). */
-  only?: ThemeName;
+  only?: WebThemeName;
 }
 
 const TEXT = 4.5;
@@ -176,6 +177,11 @@ export const contrastPairs: readonly ContrastPair[] = [
   { fg: "downInk", bg: "downSoft", min: TEXT, use: "дата и знак на плитке взноса" },
   { fg: "downInk", bg: "surface", min: TEXT, use: "подпись «Взнос» в строке" },
   { fg: "materialDown", bg: "materialFrom", min: NON_TEXT, use: "взнос на полосе героя" },
+  // «Оплачено вовремя» (тон good): свой токен — в «Сейфе» шалфей, а не бренд (D-144).
+  { fg: "good", bg: "surface", min: NON_TEXT, use: "знак «оплачено вовремя», буква А" },
+  { fg: "good", bg: "canvas", min: NON_TEXT, use: "оплаченная часть полосы на фоне экрана" },
+  { fg: "goodInk", bg: "goodSoft", min: TEXT, use: "плашка «Оплачено вовремя»" },
+  { fg: "goodInk", bg: "surface", min: TEXT, use: "«Оплачено» в карточке" },
   // «Тетрадь» (D-104): контур карточек и кнопок различим на холсте и на карточке.
   {
     fg: "line",
@@ -186,12 +192,13 @@ export const contrastPairs: readonly ContrastPair[] = [
   },
 ];
 
-function resolve(ref: ColorRef, theme: ThemeName): string {
+function resolve(ref: ColorRef, theme: WebThemeName): string {
   if (ref === GLOW_PEAK) return glowPeak(theme);
-  return ref in colors[theme] ? colors[theme][ref as ColorToken] : ref;
+  const palette = webColors[theme];
+  return ref in palette ? palette[ref as ColorToken] : ref;
 }
 
 /** Пара с подставленными значениями темы. */
-export function resolvePair(pair: ContrastPair, theme: ThemeName): { fg: string; bg: string } {
+export function resolvePair(pair: ContrastPair, theme: WebThemeName): { fg: string; bg: string } {
   return { fg: resolve(pair.fg, theme), bg: resolve(pair.bg, theme) };
 }

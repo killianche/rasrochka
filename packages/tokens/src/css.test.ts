@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { colors } from "./colors";
-import { buildTokensCss, toCssVariables } from "./css";
+import { buildTokensCss, buildWebThemesCss, toCssVariables } from "./css";
 
 describe("toCssVariables", () => {
   it("каждый цвет темы — переменная --color-<kebab>, обе темы светлые", () => {
@@ -66,5 +66,23 @@ describe("buildTokensCss", () => {
 
   it("помечен как сгенерированный", () => {
     expect(css.startsWith("/* Сгенерировано")).toBe(true);
+  });
+});
+
+describe("buildWebThemesCss: «Сейф» только для веб-кабинета (D-144)", () => {
+  const css = buildWebThemesCss();
+
+  it("блок по data-theme=seyf, тёмная схема, те же имена переменных", () => {
+    expect(css).toMatch(/^:root\[data-theme="seyf"\] \{/);
+    expect(css).toContain("color-scheme: dark;");
+    expect(css).toContain("--color-canvas: #0B0B0D;");
+    expect(css).toContain("--color-brand: #DCBB82;");
+    expect(css).toContain("--color-good: #93C9A5;");
+    const names = (block: string) => block.match(/--[a-z0-9-]+(?=:)/g)?.sort();
+    expect(names(css)).toEqual(names(toCssVariables("nebo")));
+  });
+
+  it("общий tokens.css «Сейф» не несёт", () => {
+    expect(buildTokensCss()).not.toContain("seyf");
   });
 });

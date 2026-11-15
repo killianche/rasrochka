@@ -6,6 +6,9 @@ export {
   colors,
   THEMES,
   type ThemeName,
+  WEB_THEMES,
+  type WebThemeName,
+  webColors,
 } from "./colors";
 export {
   type ColorRef,
@@ -18,7 +21,7 @@ export {
   type Rgba,
   resolvePair,
 } from "./contrast";
-export { buildTokensCss, toCssVariables } from "./css";
+export { buildTokensCss, buildWebThemesCss, toCssVariables } from "./css";
 export { depth, edge } from "./depth";
 export { type FieldColor, field, fieldColors } from "./field";
 export { material } from "./material";

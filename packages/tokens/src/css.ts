@@ -1,7 +1,9 @@
 // CSS-переменные для веба (09 §10, D-104): «Небо» в :root, «Тетрадь» — по атрибуту
 // data-theme="tetrad" на <html>. Обе темы светлые; системная тёмная схема не меняет вид.
+// Тёмная «Сейф» (D-144) — отдельным блоком buildWebThemesCss(): она только у
+// веб-кабинета, общий tokens.css (сайт, письма) её не несёт.
 
-import { type ColorToken, colors, type ThemeName } from "./colors";
+import { type ColorToken, type WebThemeName, webColors } from "./colors";
 import { depth, edge } from "./depth";
 import { field, fieldColors } from "./field";
 import { material } from "./material";
@@ -19,9 +21,10 @@ function block(selector: string, lines: string[], indent = ""): string {
 }
 
 /** Цвета и глубина одной темы: строки `--color-<токен>: <значение>;`. */
-export function toCssVariables(theme: ThemeName): string {
-  const palette = colors[theme];
-  const lines = ["color-scheme: light;"];
+export function toCssVariables(theme: WebThemeName): string {
+  const palette = webColors[theme];
+  // «Сейф» — тёмная: полосы прокрутки, поля даты и автозаполнение браузер рисует тёмными.
+  const lines = [`color-scheme: ${theme === "seyf" ? "dark" : "light"};`];
   for (const token of Object.keys(palette) as ColorToken[]) {
     lines.push(`--color-${kebab(token)}: ${palette[token]};`);
   }
@@ -138,4 +141,9 @@ export function buildTokensCss(): string {
     block(':root[data-theme="tetrad"]', tetrad),
     "",
   ].join("\n\n");
+}
+
+/** Темы только веб-кабинета (D-144): «Сейф» по атрибуту data-theme="seyf" на <html>. */
+export function buildWebThemesCss(): string {
+  return `${block(':root[data-theme="seyf"]', toCssVariables("seyf").split("\n"))}\n`;
 }

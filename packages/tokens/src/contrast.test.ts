@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { colors } from "./colors";
+import { colors, webColors } from "./colors";
 import {
   composite,
   contrast,
@@ -45,6 +45,10 @@ describe("contrast по WCAG 2.x", () => {
       4.5,
     );
     expect(glowPeak("tetrad")).toBe(colors.tetrad.materialFrom);
+    // «Сейф» (D-144): латунный блик на тёмной плашке — вторичный текст под ним ≥ 4,5.
+    expect(contrast(webColors.seyf.materialInkSecondary, glowPeak("seyf"))).toBeGreaterThanOrEqual(
+      4.5,
+    );
   });
 
   it("подложка обязана быть непрозрачной", () => {
@@ -59,8 +63,8 @@ describe("contrast по WCAG 2.x", () => {
   });
 });
 
-describe("contrastPairs: все пары проходят в «Небе» и «Тетради»", () => {
-  for (const theme of ["nebo", "tetrad"] as const) {
+describe("contrastPairs: все пары проходят в «Небе», «Тетради» и «Сейфе»", () => {
+  for (const theme of ["nebo", "tetrad", "seyf"] as const) {
     for (const pair of contrastPairs.filter((p) => !p.only || p.only === theme)) {
       const { fg, bg } = resolvePair(pair, theme);
       it(`${theme}: ${pair.fg} на ${pair.bg} ≥ ${pair.min} (${pair.use})`, () => {
@@ -88,6 +92,7 @@ describe("contrastPairs: состав списка", () => {
       expect(has("dangerInk", bg, 4.5)).toBe(true);
     for (const bg of ["warningSoft", "canvas", "surface"])
       expect(has("warningInk", bg, 4.5)).toBe(true);
+    expect(has("goodInk", "goodSoft", 4.5)).toBe(true);
     expect(has("materialInk", "materialFrom", 4.5)).toBe(true);
   });
 

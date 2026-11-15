@@ -1,15 +1,15 @@
-// Переключатель темы: «Небо» / «Тетрадь» (09 §10, D-104). Настоящие
+// Переключатель темы: «Сейф» / «Небо» / «Тетрадь» (09 §10, D-104, D-144). Настоящие
 // радиокнопки (стрелки и Tab работают сами), вид — сегменты по токенам:
 // выбранный — фон brand-soft, текст brand-soft-ink, край 2 px brand.
 import { t } from "@rasrochka/texts";
+import { WEB_THEMES } from "@rasrochka/tokens";
 import { Radio } from "@/components/ui/field";
 import { setThemePreference, type ThemePreference, useThemePreference } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-const OPTIONS: Array<{ value: ThemePreference; label: string }> = [
-  { value: "nebo", label: t.states.theme.nebo },
-  { value: "tetrad", label: t.states.theme.tetrad },
-];
+/** Пункты по порядку WEB_THEMES: «Сейф» — первый, он и по умолчанию в кабинете. */
+export const THEME_OPTIONS: ReadonlyArray<{ value: ThemePreference; label: string }> =
+  WEB_THEMES.map((value) => ({ value, label: t.states.theme[value] }));
 
 export function ThemeSwitch({ className }: { className?: string }) {
   const current = useThemePreference();
@@ -18,7 +18,7 @@ export function ThemeSwitch({ className }: { className?: string }) {
       className={cn("m-0 flex min-w-0 gap-xxs rounded-full border-0 bg-surface-2 p-xxs", className)}
     >
       <legend className="sr-only">{t.common.theme}</legend>
-      {OPTIONS.map(({ value, label }) => (
+      {THEME_OPTIONS.map(({ value, label }) => (
         <label
           key={value}
           className={cn(

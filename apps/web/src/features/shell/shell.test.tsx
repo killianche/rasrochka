@@ -18,11 +18,11 @@ describe("раскладка по ролям", () => {
     session.signIn(TOKENS);
   });
 
-  it("«Все клиенты» — вкладка раздела «Клиенты» (D-132): подсвечен пункт «Клиенты», вверху — вкладки обеих", async () => {
+  it("«Все клиенты» — вкладка раздела «Покупатели» (D-132, D-144): подсвечен пункт «Покупатели», вверху — вкладки обеих", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     renderApp("/clients");
     const nav = await menu();
-    expect(within(nav).getByRole("link", { name: "Клиенты" })).toHaveAttribute(
+    expect(within(nav).getByRole("link", { name: "Покупатели" })).toHaveAttribute(
       "data-active",
       "true",
     );
@@ -38,10 +38,10 @@ describe("раскладка по ролям", () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
     renderApp("/today");
     const nav = await menu();
-    for (const name of ["Сегодня", "Заявки", "Клиенты", "Товары", "Касса", "Калькулятор"]) {
+    for (const name of ["Сегодня", "Заявки", "Покупатели", "Товары", "Касса", "Калькулятор"]) {
       expect(within(nav).getByRole("link", { name })).toBeInTheDocument();
     }
-    // «Все клиенты» — вкладка раздела «Клиенты» (D-132), не пункт меню.
+    // «Все клиенты» — вкладка раздела «Покупатели» (D-132), не пункт меню.
     expect(within(nav).queryByRole("link", { name: "Все клиенты" })).toBeNull();
     // Группы с подписями: главное сверху (D-132).
     expect(within(nav).getByRole("list", { name: "Главное" })).toBeInTheDocument();
@@ -115,7 +115,7 @@ describe("раскладка по ролям", () => {
     for (const name of ["Обзор", "Магазины", "Аудит", "Люди", "Журнал уведомлений"]) {
       expect(within(nav).getByRole("link", { name })).toBeInTheDocument();
     }
-    expect(within(nav).queryByRole("link", { name: "Клиенты" })).toBeNull();
+    expect(within(nav).queryByRole("link", { name: "Покупатели" })).toBeNull();
   });
 
   it("кассир по адресу /staff получает «Нет доступа», а не пустую страницу", async () => {
@@ -183,7 +183,7 @@ describe("состояния экрана", () => {
   it("нет сети — плашка поверх раздела", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     renderApp("/contracts");
-    await pageTitle("Клиенты");
+    await pageTitle("Покупатели");
     act(() => {
       onlineManager.setOnline(false);
     });
@@ -251,7 +251,7 @@ describe("телефон: без шапки, нижняя панель и «Ещ
     vi.unstubAllGlobals();
   });
 
-  it("внизу — готовые разделы и «Ещё»; тема и выход — в «Ещё», а не в шапке", async () => {
+  it("внизу — ровно четыре вкладки «Сегодня · Заявки · Покупатели · Ещё» (D-144); тема и выход — в «Ещё»", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     const { user } = renderApp("/products");
     const nav = await menu();
@@ -259,7 +259,12 @@ describe("телефон: без шапки, нижняя панель и «Ещ
       within(nav)
         .getAllByRole("link")
         .map((l) => l.textContent),
-    ).toEqual(["Сегодня", "Заявки", "Клиенты"]);
+    ).toEqual(["Сегодня", "Заявки", "Покупатели"]);
+    expect(
+      within(nav)
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual(["Ещё"]);
     // Шапки нет (15.11.2026): ни магазина, ни аватара, ни темы, ни выхода на виду.
     expect(screen.queryByRole("banner")).toBeNull();
     expect(screen.queryByRole("button", { name: t.shell.userMenu })).toBeNull();
@@ -273,7 +278,13 @@ describe("телефон: без шапки, нижняя панель и «Ещ
     for (const name of ["Главное", "Деньги", "Настройки"]) {
       expect(within(sheet).getByRole("list", { name })).toBeInTheDocument();
     }
-    expect(within(sheet).getByRole("radio", { name: "Тетрадь" })).toBeInTheDocument();
+    // Три темы: «Сейф» (по умолчанию в кабинете, D-144), «Небо», «Тетрадь».
+    expect(
+      within(sheet)
+        .getAllByRole("radio")
+        .map((r) => r.closest("label")?.textContent),
+    ).toEqual(["Сейф", "Небо", "Тетрадь"]);
+    expect(within(sheet).getByRole("radio", { name: "Сейф" })).toBeChecked();
     expect(within(sheet).getByRole("button", { name: "Выйти" })).toBeInTheDocument();
     // Настройки магазина владельцу — в листе, раньше были в меню у аватара.
     const store = within(sheet).getByRole("list", { name: t.shell.nav.storeSettings });

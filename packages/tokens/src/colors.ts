@@ -1,7 +1,8 @@
 // Цвета «Revolut Премиум»: бренд сине-голубой (просьба владельца 10.11.2026,
 // вместо изумруда D-050), мягкие контрасты, не чистый чёрный. Две светлые темы на выбор
 // человека (D-104, 12.11.2026): «Небо» — мягкие тени и синяя плашка, «Тетрадь» —
-// графитовый контур, сдвинутая тень и светлая плашка. Тёмной темы нет.
+// графитовый контур, сдвинутая тень и светлая плашка. В приложениях тёмной темы нет;
+// у веб-кабинета магазина есть третья, тёмная «Сейф» (D-144) — только для веба.
 // Источник истины для кода; таблица в docs/09-design-system.md §2.2 обязана совпадать — это проверяет тест.
 // Значения записаны ровно как в таблице, чтобы сравнение было посимвольным.
 
@@ -32,6 +33,9 @@ export const COLOR_TOKENS = [
   "down",
   "downSoft",
   "downInk",
+  "good",
+  "goodSoft",
+  "goodInk",
   "scrim",
   "grabber",
   "photoEdge",
@@ -57,10 +61,15 @@ export const COLOR_TOKENS = [
 
 export type ColorToken = (typeof COLOR_TOKENS)[number];
 export type ColorTokens = Readonly<Record<ColorToken, string>>;
+/** Темы приложений (Expo) и общего вида: две светлые (D-104). */
 export type ThemeName = "nebo" | "tetrad";
+/** Темы веб-кабинета: две светлые и тёмная «Сейф» (D-144) — её нет в приложениях. */
+export type WebThemeName = ThemeName | "seyf";
 
 /** Темы в порядке переключателя; первая — по умолчанию. */
 export const THEMES: readonly ThemeName[] = ["nebo", "tetrad"];
+/** Темы веба в порядке переключателя: «Сейф» — по умолчанию в кабинете магазина (D-144). */
+export const WEB_THEMES: readonly WebThemeName[] = ["seyf", "nebo", "tetrad"];
 
 const nebo: ColorTokens = {
   canvas: "#F6F7F9",
@@ -89,6 +98,10 @@ const nebo: ColorTokens = {
   down: "#6E56CF",
   downSoft: "#F1EEFC",
   downInk: "#5746AF",
+  // «Оплачено вовремя» (тон good): в светлых темах — цвет бренда, в «Сейфе» — шалфей.
+  good: "#1570A8",
+  goodSoft: "#E6F1F9",
+  goodInk: "#0F5A88",
   // Тон чернил, а не чистый чёрный, и легче: под размытием (app.css) тёмные карточки
   // страницы не чернеют пятнами в скруглённых углах листа (15.11.2026).
   scrim: "rgba(27,33,40,0.32)",
@@ -141,6 +154,10 @@ const tetrad: ColorTokens = {
   down: "#6E56CF",
   downSoft: "#F1EEFC",
   downInk: "#5746AF",
+  // «Оплачено вовремя» (тон good): в светлых темах — цвет бренда, в «Сейфе» — шалфей.
+  good: "#1570A8",
+  goodSoft: "#E6F1F9",
+  goodInk: "#0F5A88",
   // Тон чернил, а не чистый чёрный, и легче: под размытием (app.css) тёмные карточки
   // страницы не чернеют пятнами в скруглённых углах листа (15.11.2026).
   scrim: "rgba(27,33,40,0.32)",
@@ -166,4 +183,63 @@ const tetrad: ColorTokens = {
   materialEdge: "#2B3542",
 };
 
+// «Ночной сейф» (D-144, прототип docs/prototype/redesign-20261115/ux2/smes): тёмный
+// тёплый холст, латунь — главный акцент, коралл — просрочка, шалфей — «оплачено вовремя»,
+// янтарь — «ждёт». Только веб-кабинет; мягкие подложки — непрозрачные (наложение
+// цвета 12–14 % на surface), чтобы контраст текста на них проверялся тестом.
+const seyf: ColorTokens = {
+  canvas: "#0B0B0D",
+  surface: "#141518",
+  surfacePressed: "#232428",
+  surface2: "#1B1C20",
+  sheet: "#101113",
+  thumb: "#1B1C20",
+  ink: "#EEEAE2",
+  mute: "#A9A49A",
+  hairline: "rgba(255,255,255,0.07)",
+  fieldEdge: "#77726A",
+  brand: "#DCBB82",
+  onBrand: "#1B140A",
+  brandPressed: "#C39F63",
+  brandSoft: "#302C27",
+  brandSoftInk: "#E6C890",
+  badge: "#322C23",
+  badgeInk: "#EFC57A",
+  outline: "rgba(255,255,255,0.18)",
+  danger: "#F2917F",
+  dangerInk: "#F7A99A",
+  dangerSoft: "#332626",
+  warningInk: "#EFC57A",
+  warningSoft: "#2D2921",
+  down: "#A08BE8",
+  downSoft: "#2B2936",
+  downInk: "#C3B4F5",
+  good: "#93C9A5",
+  goodSoft: "#262E2C",
+  goodInk: "#A6D6B6",
+  scrim: "rgba(0,0,0,0.55)",
+  grabber: "#3A3B40",
+  photoEdge: "rgba(255,255,255,0.06)",
+  heat: "#E8A15A",
+  aging1: "#E8735F",
+  aging2: "#C4543F",
+  tabbar: "rgba(13,13,15,0.96)",
+  chrome: "rgba(11,11,13,0.86)",
+  line: "rgba(255,255,255,0.07)",
+  offset: "rgba(0,0,0,0)",
+  materialFrom: "#1F1E21",
+  materialTo: "#131315",
+  materialGlow: "rgba(220,187,130,0.18)",
+  materialInk: "#EEEAE2",
+  materialInkSecondary: "#B3AEA4",
+  materialTrack: "rgba(255,255,255,0.09)",
+  materialFill: "#DCBB82",
+  materialDown: "#B9A6F0",
+  materialLine: "rgba(255,255,255,0.04)",
+  materialChip: "rgba(255,255,255,0.08)",
+  materialEdge: "rgba(255,255,255,0.09)",
+};
+
 export const colors: Readonly<Record<ThemeName, ColorTokens>> = { nebo, tetrad };
+/** Палитры веба: темы приложений и «Сейф» (D-144). */
+export const webColors: Readonly<Record<WebThemeName, ColorTokens>> = { nebo, tetrad, seyf };

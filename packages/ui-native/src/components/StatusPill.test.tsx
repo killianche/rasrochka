@@ -47,7 +47,8 @@ describe("StatusPill: статус никогда не передаётся то
       }),
     );
     expect(table).toEqual({
-      paid: ["circle-check", "brand", "brandSoftInk", "brandSoft"],
+      // Тон good — свои токены (D-144): в «Небе» и «Тетради» они равны бренду.
+      paid: ["circle-check", "good", "goodInk", "goodSoft"],
       today: ["calendar-clock", "brand", "badgeInk", "badge"],
       next: ["clock", "brand", "badgeInk", "badge"],
       future: ["circle", "mute", "mute", "surface2"],
@@ -55,7 +56,7 @@ describe("StatusPill: статус никогда не передаётся то
       partial: ["circle-dashed", "warningInk", "warningInk", "warningSoft"],
       pending: ["hourglass", "warningInk", "warningInk", "warningSoft"],
       moved: ["calendar-sync", "mute", "mute", "surface2"],
-      closed: ["badge-check", "brand", "brandSoftInk", "brandSoft"],
+      closed: ["badge-check", "good", "goodInk", "goodSoft"],
       refunded: ["undo-2", "mute", "mute", "surface2"],
       // Первый взнос (D-103) — свой сиреневый тон и кошелёк.
       down: ["wallet", "down", "downInk", "downSoft"],

@@ -29,7 +29,7 @@ const ids = (viewer: Viewer) => {
 describe("меню по ролям", () => {
   it("продавец видит кабинет без тарифов и сотрудников и не видит админку", () => {
     expect(ids(seller)).toEqual({
-      // «Все клиенты» — вкладка раздела «Клиенты» (D-132): своего пункта нет.
+      // «Все клиенты» — вкладка раздела «Покупатели» (D-132): своего пункта нет.
       cabinet: ["today", "requests", "contracts", "products", "cash", "calculator", "reports"],
       admin: [],
     });
@@ -65,8 +65,8 @@ describe("меню по ролям", () => {
     expect(groups(admin)).toHaveLength(1);
     expect(groups(admin)[0]?.[0]).toBeUndefined();
     expect(groups(adminWithShop).at(-1)?.[0]).toBe("Платформа");
-    // Раздел «Клиенты»: вкладки «Рассрочки» и «Все клиенты».
-    expect(sectionById("contracts").title).toBe("Клиенты");
+    // Раздел «Покупатели» (D-144): вкладки «Рассрочки» и «Все клиенты».
+    expect(sectionById("contracts").title).toBe("Покупатели");
     expect(sectionById("clients").title).toBe("Все клиенты");
   });
 
