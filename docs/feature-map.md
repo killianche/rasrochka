@@ -523,6 +523,8 @@
   черновик), `/:id` (карточка, правка черновика), `/:id/guarantors/:personId`,
   `/:id/goods-inspected`, `/:id/sign/start` (фиксация условий + PDF),
   `/:id/confirm/start` и `/confirm/verify` (звонок клиента, у dev — код),
+  `/:id/confirm/request` (push покупателю «Подтвердите договор»; сам уходит
+  после `sign/start`, D-142),
   `/:id/sign/paper` (фото подписи), `/:id/activate` (взнос, `Idempotency-Key`),
   `/:id/cancel`, `/:id/documents/:docId` (ссылка на 5 минут) и
   `/v1/contract-documents/:docId` (байты по подписи). Провайдер звонка — тот же,
@@ -533,7 +535,8 @@
   `contract_confirm_start`, `contract_sign_confirm`, `contract_sign_paper`,
   `contract_activate`, `cancel_contract`, `org_contract_list`,
   `org_contract_card`, `org_contract_pdf_data`, `org_contract_document`,
-  `contract_file_for_download`; стражи — `contracts_frozen_guard`,
+  `contract_file_for_download`; 0080 — `contract_confirm_request` и код
+  `contract.confirm` в очереди push (`app_notice_claim`, D-142); стражи — `contracts_frozen_guard`,
   `contract_children_frozen_guard` (график, товары, поручители),
   `contracts_schedule_guard`, `contract_items_goods_guard`,
   `payments_frozen_guard`; общие — `app_contract_guard`, `app_contract_check`,
@@ -546,7 +549,10 @@
   части (статус, итог, график, открыть PDF) — `parts.tsx`; поля условий — общие с
   калькулятором `features/calculator/fields.tsx`; «Оформить договор» — в
   `calculator-page.tsx`; договоры клиента и «Новый договор» — в
-  `features/clients/client-card-page.tsx`; запросы — `api/adapter.ts` (раздел
+  `features/clients/client-card-page.tsx`; клиент не подтвердил — тихая метка
+  «Клиент не подтвердил» в карточке, «Отправить запрос ещё раз» и «Ввести код
+  клиента» в «⋯» (D-142), переход по push в приложении покупателя —
+  `apps/client/src/push-href.ts`; запросы — `api/adapter.ts` (раздел
   «договоры»); ленивая загрузка — `components/lazy-page.tsx`.
 - **Демо:** `apps/api/scripts/demo-seed.ts` (`seedContracts`: действует, ждёт
   подтверждения, черновик, отменён; Цечоев — просрочка), сценарий —
