@@ -19,6 +19,7 @@ describe("тёмная просрочка", () => {
         ["mute", l.mute],
         ["accent", l.accent],
         ["warning", l.warning],
+        ["good", l.good],
       ] as const) {
         it(`${theme}: ${name} ${fg} на ${bg} ≥ 4,5`, () => {
           expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
@@ -30,6 +31,7 @@ describe("тёмная просрочка", () => {
       expect(css).toContain(`.stack-card[data-tone="late"]`);
       expect(css).toContain(`.tone-panel[data-tone="danger"]`);
       expect(css).toContain(`--color-ink: ${l.ink};`);
+      expect(css).toContain(`color: ${l.ink};`);
     });
   }
 });

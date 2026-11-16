@@ -291,8 +291,9 @@ const seyf: ColorTokens = {
 // «Сейф · день» (D-147 → … → D-152 → D-153, владелец 16.11.2026: из пяти акцентов выбрал
 // «Графит»). Светлая тема без цветного бренда: холст светло-серый, карточки белые с тонким
 // контуром, всё главное — графит: герой-плашка с белой суммой, главная кнопка, ссылки,
-// активная вкладка. Цвет оставлен только смыслам: просрочка — бордо (стопка просрочки тёмная,
-// цвета внутри неё — `late.ts`), «оплачено» — бутылочный зелёный, «ждёт» — янтарь, взнос — лиловый.
+// активная вкладка. Цветов всего три (D-154, владелец 16.11.2026: «жёлтый неподходящий»):
+// графит, бордо — просрочка (стопка просрочки тёмная, цвета внутри неё — `late.ts`) и
+// бутылочный зелёный — «оплачено». «Ждёт», «с опозданием», частичная оплата и взнос — серые.
 const seyfDay: ColorTokens = {
   canvas: "#F4F4F2",
   surface: "#FFFFFF",
@@ -317,19 +318,19 @@ const seyfDay: ColorTokens = {
   danger: "#B0244A",
   dangerInk: "#8E1B3A",
   dangerSoft: "#F8E6EA",
-  warning: "#B86E00",
-  warningInk: "#8A4F00",
-  warningSoft: "#FFF2D6",
-  down: "#6B4FD8",
-  downSoft: "#EEEAFB",
-  downInk: "#4F37B8",
+  warning: "#8A8A85",
+  warningInk: "#4A4A46",
+  warningSoft: "#EFEFEC",
+  down: "#8A8A85",
+  downSoft: "#EFEFEC",
+  downInk: "#4A4A46",
   good: "#1E5B43",
   goodSoft: "#DCE7E1",
   goodInk: "#1E5B43",
   scrim: "rgba(14,15,12,0.4)",
   grabber: "#CFCFCB",
   photoEdge: "rgba(14,15,12,0.06)",
-  heat: "#C27A1B",
+  heat: "#C9506D",
   aging1: "#C23A5A",
   aging2: "#7E1A36",
   tabbar: "rgba(255,255,255,0.96)",
@@ -344,7 +345,7 @@ const seyfDay: ColorTokens = {
   materialInkSecondary: "#D6D6D2",
   materialTrack: "rgba(255,255,255,0.15)",
   materialFill: "#FFFFFF",
-  materialDown: "#A898F0",
+  materialDown: "#BDBDB8",
   materialLine: "rgba(0,0,0,0)",
   materialChip: "rgba(255,255,255,0.1)",
   materialEdge: "rgba(0,0,0,0)",
@@ -353,7 +354,7 @@ const seyfDay: ColorTokens = {
   stackBlue: "#FFFFFF",
   stackGreen: "#FFFFFF",
   stackViolet: "#FFFFFF",
-  stackPending: "#FFF6D6",
+  stackPending: "#FFFFFF",
   stackClosed: "#FFFFFF",
   stackShade: "rgba(0,0,0,0)",
 };

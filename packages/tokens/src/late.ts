@@ -23,6 +23,8 @@ export interface LateInverse {
   line: string;
   /** Контур полей и кнопок. */
   outline: string;
+  /** «Оплачено» на бордо: полоса платежей и галочка (бутылочный зелёный здесь не читается). */
+  good: string;
   /** Тень карточки: бордовое свечение вниз и светлый волосок. */
   shadow: string;
 }
@@ -34,10 +36,11 @@ export const lateInverse: Readonly<Partial<Record<WebThemeName, LateInverse>>> =
     ink: "#FFFFFF",
     mute: "#E9C7CF",
     accent: "#FFB4C2",
-    warning: "#FFD38A",
+    warning: "#F6E3E8",
     tint: "rgba(255,255,255,0.14)",
     line: "rgba(255,255,255,0.18)",
     outline: "rgba(255,255,255,0.3)",
+    good: "#9ED6B9",
     shadow: "0px 12px 24px -12px rgba(74,12,31,0.6), 0px 0px 0px 1px rgba(255,255,255,0.08)",
   },
 };
@@ -55,6 +58,8 @@ export function lateInverseCss(theme: WebThemeName): string | null {
     `:root[data-theme="${theme}"] .tone-panel[data-tone="danger"]`,
   ].join(",\n");
   const vars = [
+    // Текст без своего класса (крупная сумма) наследует цвет — задаём его здесь.
+    `color: ${l.ink};`,
     `--stack-bg: ${bg};`,
     `--panel-bg: ${bg};`,
     "--stack-top: rgba(255,255,255,0.1);",
@@ -68,6 +73,9 @@ export function lateInverseCss(theme: WebThemeName): string | null {
     `--color-danger: ${l.accent};`,
     `--color-danger-ink: ${l.accent};`,
     `--color-danger-soft: ${l.tint};`,
+    `--color-warning: ${l.mute};`,
+    `--color-good: ${l.good};`,
+    `--color-good-ink: ${l.good};`,
     `--color-warning-ink: ${l.warning};`,
     `--color-hairline: ${l.line};`,
     `--color-line: ${l.line};`,
