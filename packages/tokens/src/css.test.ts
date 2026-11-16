@@ -88,7 +88,7 @@ describe("buildWebThemesCss: «Сейф» только для веб-кабин�
     expect(day).toMatch(/^:root\[data-theme="seyfDay"\] \{/);
     expect(day).toContain("color-scheme: light;");
     expect(day).toContain("--color-canvas: #FFFFFF;");
-    expect(day).toContain("--color-brand: #7F1D2D;");
+    expect(day).toContain("--color-brand: #1C1C1E;");
     const names = (block: string) => block.match(/--[a-z0-9-]+(?=:)/g)?.sort();
     expect(names(day)).toEqual(names(toCssVariables("nebo")));
   });
