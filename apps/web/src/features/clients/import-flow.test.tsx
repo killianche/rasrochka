@@ -92,7 +92,7 @@ describe("перенос из тетради", () => {
       }),
     );
     expect(await screen.findByText("Готово", {}, SLOW)).toBeInTheDocument();
-    expect(screen.getByText("2 клиента, 1 рассрочка")).toBeInTheDocument();
+    expect(screen.getByText("2 покупателя, 1 рассрочка")).toBeInTheDocument();
   });
 
   it("не владелец — окно закрыто", async () => {

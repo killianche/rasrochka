@@ -30,7 +30,7 @@ export const status = {
     confirmed: "Принят",
     pending: "Ждёт подтверждения",
     rejected: "Отклонён",
-    reversed: "Сторно",
+    reversed: "Отменён",
   },
   /** payments.status — как платёж видит покупатель. */
   buyerPayment: {

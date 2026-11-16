@@ -54,7 +54,7 @@ async function openScanner(role: "owner" | "cashier" = "owner") {
 }
 
 describe("скан QR покупателя", () => {
-  it("кассир: код ручным сканером → карточка своего клиента; камеры нет — так и сказано", async () => {
+  it("кассир: код ручным сканером → карточка своего покупателя; камеры нет — так и сказано", async () => {
     vi.mocked(api.scanClientQr).mockReturnValue(sdkOk({ result: "client", personId: PERSON }));
     const { user } = await openScanner("cashier");
     expect(screen.getByText(S.cameraOff)).toBeInTheDocument();
@@ -64,7 +64,7 @@ describe("скан QR покупателя", () => {
     expect(screen.queryByRole("dialog", { name: S.title })).not.toBeInTheDocument();
   });
 
-  it("не клиент: «нет среди ваших клиентов» и «Новый клиент», ни имени, ни телефона", async () => {
+  it("не покупатель: «нет среди ваших покупателей» и «Новый покупатель», ни имени, ни телефона", async () => {
     vi.mocked(api.scanClientQr).mockReturnValue(sdkOk({ result: "not_client" }));
     const { user } = await openScanner();
     await user.type(screen.getByLabelText(S.field), `${CODE}{Enter}`);

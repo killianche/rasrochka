@@ -8,13 +8,13 @@ import { BIG_CONTRACTS, BIG_OVERDUE_AGES, bigClients, bigPlan } from "../scripts
 import { TARIFF } from "./support/contract-flow";
 
 describe("демо «Большой магазин»", () => {
-  it("клиентов не больше дневного лимита магазина, номера разные", () => {
+  it("покупателей не больше дневного лимита магазина, номера разные", () => {
     const clients = bigClients();
     expect(clients.length).toBeLessThanOrEqual(CLIENTS.createPerOrgDay.active);
     expect(new Set(clients.map((c) => c.phone)).size).toBe(clients.length);
   });
 
-  it("150 договоров на этих клиентов, 20 просрочек", () => {
+  it("150 договоров на этих покупателей, 20 просрочек", () => {
     const clients = bigClients();
     const plan = bigPlan(
       businessToday(),

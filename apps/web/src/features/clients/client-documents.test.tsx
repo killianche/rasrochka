@@ -73,7 +73,7 @@ async function openCard(role: "owner" | "manager" | "cashier") {
   return view;
 }
 
-describe("фото документов клиента", () => {
+describe("фото документов покупателя", () => {
   it("превью → «запишется в журнал» → снимок в окне без скачивания; закрыли — blob отозван", async () => {
     vi.mocked(api.listClientDocuments).mockReturnValue(sdkOk(ONE));
     vi.mocked(api.viewClientDocument).mockReturnValue(

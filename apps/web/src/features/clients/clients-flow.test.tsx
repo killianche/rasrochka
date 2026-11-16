@@ -43,7 +43,7 @@ beforeEach(() => {
   vi.mocked(api.listContracts).mockReturnValue(sdkOk({ items: [], total: 0, pageSize: 50 }));
 });
 
-describe("клиенты", () => {
+describe("покупатели", () => {
   it("владелец: номер → не найден → форма → карточка; паспорт целиком — по кнопке", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.listClients).mockReturnValue(sdkOk({ items: [], total: 0, pageSize: 50 }));
@@ -63,9 +63,12 @@ describe("клиенты", () => {
     );
 
     const { user } = renderApp("/clients");
-    expect(await screen.findByText("Клиентов пока нет", undefined, SLOW)).toBeInTheDocument();
-    await user.click(screen.getByRole("link", { name: "Добавить клиента" }));
-    await user.type(await screen.findByLabelText("Телефон клиента", undefined, SLOW), "9381234567");
+    expect(await screen.findByText("Покупателей пока нет", undefined, SLOW)).toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "Добавить покупателя" }));
+    await user.type(
+      await screen.findByLabelText("Телефон покупателя", undefined, SLOW),
+      "9381234567",
+    );
     await user.click(screen.getByRole("button", { name: "Найти" }));
     expect(api.lookupPerson).toHaveBeenCalledWith(
       expect.objectContaining({ body: { phone: "+79381234567" } }),
@@ -74,7 +77,7 @@ describe("клиенты", () => {
     await user.type(screen.getByLabelText("Имя"), "Ислам");
     await user.type(screen.getByLabelText("Серия"), "0000");
     await user.type(screen.getByLabelText("Номер"), "100042");
-    await user.click(screen.getByRole("button", { name: "Сохранить клиента" }));
+    await user.click(screen.getByRole("button", { name: "Сохранить покупателя" }));
     expect(api.createClient).toHaveBeenCalledWith(
       expect.objectContaining({
         body: expect.objectContaining({
@@ -116,7 +119,10 @@ describe("клиенты", () => {
     vi.mocked(api.getClient).mockReturnValue(sdkOk({ ...CARD, createdHere: false, address: null }));
 
     const { user } = renderApp("/clients/new");
-    await user.type(await screen.findByLabelText("Телефон клиента", undefined, SLOW), "9381234567");
+    await user.type(
+      await screen.findByLabelText("Телефон покупателя", undefined, SLOW),
+      "9381234567",
+    );
     await user.click(screen.getByRole("button", { name: "Найти" }));
     expect(
       await screen.findByText("Ислам К. уже есть на платформе", undefined, SLOW),
@@ -177,6 +183,6 @@ describe("клиенты", () => {
     expect(await screen.findByText("платит по пятницам", undefined, SLOW)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Показать паспорт" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Сохранить заметку" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Добавить клиента" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Добавить покупателя" })).not.toBeInTheDocument();
   });
 });

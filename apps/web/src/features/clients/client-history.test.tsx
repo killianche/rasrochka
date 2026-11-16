@@ -76,8 +76,8 @@ async function open(role: "owner" | "cashier", status: "active" | "pending" = "a
   return view;
 }
 
-describe("история платежей в карточке клиента", () => {
-  it("ввёл паспорт — ждём ответа в приложении; клиент подтвердил → «Показать историю» → сводка", async () => {
+describe("история платежей в карточке покупателя", () => {
+  it("ввёл паспорт — ждём ответа в приложении; покупатель подтвердил → «Показать историю» → сводка", async () => {
     vi.mocked(api.getClientHistoryState).mockReturnValue(sdkOk(STATE));
     vi.mocked(api.getClientHistorySummary).mockReturnValue(sdkOk(SUMMARY));
     const { user } = await open("owner");
@@ -110,14 +110,14 @@ describe("история платежей в карточке клиента", (
     expect(screen.queryByRole("button", { name: H.again })).toBeNull();
   });
 
-  it("клиент ответил «не давал» — так и сказано, спросить снова нельзя", async () => {
+  it("покупатель ответил «не давал» — так и сказано, спросить снова нельзя", async () => {
     vi.mocked(api.getClientHistoryState).mockReturnValue(sdkOk({ ...STATE, status: "denied" }));
     await open("owner");
     expect(await screen.findByText(H.denied, {}, SLOW)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: H.again })).toBeNull();
   });
 
-  it("клиент закрыл доступ — так и сказано, спросить снова нельзя", async () => {
+  it("покупатель закрыл доступ — так и сказано, спросить снова нельзя", async () => {
     vi.mocked(api.getClientHistoryState).mockReturnValue(sdkOk({ ...STATE, status: "revoked" }));
     await open("owner");
     expect(await screen.findByText(H.revoked, {}, SLOW)).toBeInTheDocument();

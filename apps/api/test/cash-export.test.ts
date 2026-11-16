@@ -80,7 +80,7 @@ describe("выгрузка для бухгалтера", () => {
     const file = res.json();
     expect(file.fileName).toMatch(new RegExp(`${month()}\\.xlsx$`));
     const { wb, rows } = book(file.contentBase64);
-    expect(wb.SheetNames).toEqual(["Итоги по дням", "Платежи", "Сторно", "Списания", "Договоры"]);
+    expect(wb.SheetNames).toEqual(["Итоги по дням", "Платежи", "Отмены", "Списания", "Договоры"]);
 
     const days = rows("Итоги по дням").slice(1, -1);
     const first = `${month()}-01`;
@@ -111,8 +111,8 @@ describe("выгрузка для бухгалтера", () => {
     const pays = rows("Платежи").slice(1, -1) as unknown[][];
     expect(pays).toHaveLength(3);
     expect(pays.reduce((s, r) => s + kop(r[4]), 0)).toBe(accepted);
-    expect(pays.map((r) => r[8]).sort()).toEqual(["принят", "принят", "сторнирован"]);
-    const revs = rows("Сторно").slice(1, -1) as unknown[][];
+    expect(pays.map((r) => r[8]).sort()).toEqual(["отменён", "принят", "принят"]);
+    const revs = rows("Отмены").slice(1, -1) as unknown[][];
     expect(revs).toHaveLength(1);
     expect(kop(revs[0]?.[4])).toBe(reversed);
     expect(revs[0]?.[5]).toBe(T.payments.reverse.reasons.wrong_contract);

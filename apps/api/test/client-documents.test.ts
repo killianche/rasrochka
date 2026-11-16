@@ -124,7 +124,7 @@ async function storedFiles(doc: string) {
   return row;
 }
 
-describe("фото документов клиента", () => {
+describe("фото документов покупателя", () => {
   it("загрузка: зашифровано, без EXIF, превью размыто и мало; список — только превью", async () => {
     const owner = await store();
     const person = await client(owner.orgToken);
@@ -167,7 +167,7 @@ describe("фото документов клиента", () => {
     expect(rows).toEqual([{ action: "client.document_add" }]);
   });
 
-  it("не картинка — 400; предел снимков у клиента — 409", async () => {
+  it("не картинка — 400; предел снимков у покупателя — 409", async () => {
     const owner = await store();
     const person = await client(owner.orgToken);
     const bad = await upload(owner.orgToken, person, Buffer.from("<html>").toString("base64"));

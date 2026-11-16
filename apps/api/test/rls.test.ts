@@ -117,14 +117,14 @@ describe("RLS: изоляция магазинов", () => {
   });
 });
 
-describe("RLS: клиент", () => {
-  it("клиент видит свои договоры — только во входе, где подтвердил личность (D-079)", async () => {
+describe("RLS: покупатель", () => {
+  it("покупатель видит свои договоры — только во входе, где подтвердил личность (D-079)", async () => {
     expect((await visible(client)).contracts).toBe(2);
     expect((await visible({ ...client, sessionId: UNVERIFIED_SESSION })).contracts).toBe(0);
     expect((await visible({ ...client, sessionId: null })).contracts).toBe(0);
   });
 
-  it("платёж напрямую не пишет никто: ни клиент, ни магазин — только функции базы (0015, Ш-5)", async () => {
+  it("платёж напрямую не пишет никто: ни покупатель, ни магазин — только функции базы (0015, Ш-5)", async () => {
     await expectPgError(
       withRlsContext(t.appDb, client, (tx) =>
         tx.insert(payments).values(clientPayment("client_report", "pending")),
@@ -139,7 +139,7 @@ describe("RLS: клиент", () => {
     );
   });
 
-  it("клиент не может сам подтвердить платёж", async () => {
+  it("покупатель не может сам подтвердить платёж", async () => {
     await expectPgError(
       withRlsContext(t.appDb, client, (tx) =>
         tx.insert(payments).values(clientPayment("merchant", "confirmed")),
@@ -300,7 +300,7 @@ describe("RLS: сотрудники и журнал магазина (ревью
   });
 });
 
-describe("RLS: клиент и админка не пишут в договор (ревью E0.4)", () => {
+describe("RLS: покупатель и админка не пишут в договор (ревью E0.4)", () => {
   let disputeId: string;
 
   beforeAll(async () => {
@@ -319,7 +319,7 @@ describe("RLS: клиент и админка не пишут в договор 
     return rows[0];
   }
 
-  it("клиент не отмечает свой график оплаченным и не удаляет строки", async () => {
+  it("покупатель не отмечает свой график оплаченным и не удаляет строки", async () => {
     const before = await scheduleState();
     // С 0015 у роли API нет прав на запись в график — отказ ещё до RLS.
     await expectPgError(
@@ -337,7 +337,7 @@ describe("RLS: клиент и админка не пишут в договор 
     expect(await scheduleState()).toEqual(before);
   });
 
-  it("клиент не добавляет строку графика", async () => {
+  it("покупатель не добавляет строку графика", async () => {
     await expectPgError(
       withRlsContext(t.appDb, client, (tx) =>
         tx.execute(
@@ -348,7 +348,7 @@ describe("RLS: клиент и админка не пишут в договор 
     );
   });
 
-  it("клиент не записывает закупку мурабахи «товар получен»", async () => {
+  it("покупатель не записывает закупку мурабахи «товар получен»", async () => {
     await expectPgError(
       withRlsContext(t.appDb, client, (tx) =>
         tx.execute(sql`insert into murabaha_purchases (contract_id, supplier_name, purchase_price, paid_by_company,
@@ -362,7 +362,7 @@ describe("RLS: клиент и админка не пишут в договор 
   // Спор по отметке просрочки — фаза 2, функцией базы (D-085). С цикла 8 роль API
   // напрямую не пишет в delinquency_disputes никому (0031): ни закрыть, ни удалить,
   // ни открыть спор мимо функции нельзя.
-  it("клиент не закрывает и не удаляет спор о просрочке", async () => {
+  it("покупатель не закрывает и не удаляет спор о просрочке", async () => {
     await expectPgError(
       withRlsContext(t.appDb, client, (tx) =>
         tx.execute(

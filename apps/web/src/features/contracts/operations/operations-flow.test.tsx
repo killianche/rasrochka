@@ -176,7 +176,7 @@ describe("«Ещё» в карточке договора", { timeout: 20_000 },
     await vi.waitFor(() => expect(submit).toBeEnabled(), SLOW);
     await user.click(submit);
     expect(await screen.findByRole("heading", { name: "Готово" }, SLOW)).toBeInTheDocument();
-    expect(screen.getByText("Клиенту отправлено SMS")).toBeInTheDocument();
+    expect(screen.getByText("Покупателю отправлено SMS")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Распечатать лист" })).toBeInTheDocument();
     const call = vi.mocked(api.forgiveContractDebt).mock.calls[0]?.[0];
     expect(call?.body).toMatchObject({ amountKop: 100_000, expectedRemainingKop: 2_768_000 });

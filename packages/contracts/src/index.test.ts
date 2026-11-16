@@ -95,7 +95,7 @@ describe("регистрация магазина", () => {
   });
 });
 
-describe("название условий видят клиенты (D-054)", () => {
+describe("название условий видят покупатели (D-054)", () => {
   const name = tariffReplaceBodySchema.shape.name;
   it("без знака % и слов, которых нет в исламской рассрочке", () => {
     expect(name.safeParse("Экспресс").success).toBe(true);

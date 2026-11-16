@@ -25,29 +25,29 @@ export const payments = {
   unknownOutcome:
     "Не знаем, дошло ли до сервера: связь оборвалась или сервер не ответил. Нажмите «Повторить» — второго платежа не будет.",
   unknownOutcomeReverse:
-    "Не знаем, дошло ли сторно до сервера: связь оборвалась или сервер не ответил. Нажмите «Повторить» — второго сторно не будет.",
+    "Не знаем, дошла ли отмена до сервера: связь оборвалась или сервер не ответил. Нажмите «Повторить» — второй отмены не будет.",
   accept: {
     open: "Принять",
     openFull: "Принять платёж",
     /** «Мурад Аушев · А-000012» */
     title: "Принять платёж",
-    next: (amount: string) => `Очередной платёж ${amount}`,
+    next: (amount: string) => `Получить сейчас ${amount}`,
     left: (amount: string) => `осталось ${amount}`,
     amount: "Сумма, ₽",
     amountHint: (left: string) => `Можно больше очередного платежа, но не больше остатка ${left}`,
     /** Быстрые суммы под полем. */
     quickDue: (amount: string) => `Платёж ${amount}`,
-    quickAll: (amount: string) => `Весь остаток ${amount}`,
+    quickAll: (amount: string) => `Осталось заплатить ${amount}`,
     method: "Способ",
     comment: "Комментарий",
     /** «Принять 7 100 ₽» */
     submit: (amount: string) => `Принять ${amount}`,
     sending: "Принимаем",
     doneTitle: "Принято",
-    doneReceipt: "Чек отправлен клиенту",
-    doneNoPhone: "Чек не отправлен: у клиента нет телефона",
+    doneReceipt: "Чек отправлен покупателю",
+    doneNoPhone: "Чек не отправлен: у покупателя нет телефона",
     doneReceiptFailed: "Чек не ушёл — SMS не отправилось. Платёж принят",
-    doneReceiptSending: "Чек отправляется клиенту",
+    doneReceiptSending: "Чек отправляется покупателю",
     doneLeft: (amount: string) => `Осталось ${amount}`,
     doneCompleted: "Договор оплачен полностью",
     done: "Готово",
@@ -70,13 +70,13 @@ export const payments = {
     fixAmount: "Исправить сумму",
   },
   reverse: {
-    open: "Сторно",
-    title: (amount: string, date: string) => `Сторно платежа ${amount} от ${date}`,
-    lead: "Платёж не удаляется: он останется в журнале с пометкой «сторно» и причиной.",
+    open: "Отменить платёж",
+    title: (amount: string, date: string) => `Отменить платёж ${amount} от ${date}`,
+    lead: "Платёж не удаляется: он останется в журнале с пометкой «отменён» и причиной.",
     reason: "Причина",
     reasonText: "Что случилось",
     reasonTextRequired: "Опишите причину",
-    submit: (amount: string) => `Сторно ${amount}`,
+    submit: (amount: string) => `Отменить платёж ${amount}`,
     sending: "Отменяем",
     cancel: "Отмена",
     done: (left: string) => `Платёж отменён. Остаток ${left}`,
@@ -95,7 +95,7 @@ export const payments = {
   },
   /** Строка платежа: «Наличные · принял Тимур А.» */
   receivedBy: (who: string) => `принял ${who}`,
-  reversedBecause: (reason: string) => `Сторно: ${reason}`,
+  reversedBecause: (reason: string) => `Отменён: ${reason}`,
   /**
    * Чек клиенту (04 §6.3) — SMS. Короткий: одна SMS кириллицей — 70 знаков,
    * длиннее — несколько. Слова «кредит», «процент» и т. п. запрещены (check-texts).
@@ -129,20 +129,20 @@ export const today = {
     staff: "Пригласите продавца или кассира",
     staffHint: "По номеру телефона: он войдёт в кабинет и примет приглашение",
     contract: "Оформите первый договор",
-    contractHint: "Клиент, товар, условия и подтверждение клиента",
+    contractHint: "Покупатель, товар, условия и подтверждение покупателя",
     optional: "по желанию",
     done: "Сделано",
   },
   dueToday: "Ждём сегодня",
   /** «Это не я» в приложении покупателя (D-081). */
-  disputes: "Клиент не подтвердил",
+  disputes: "Покупатель не подтвердил",
   /**
    * «Проверьте» (D-092, цикл 13): похожий приём (тот же договор, сумма и день) и
    * приём без сети, который сервер не принял. Решение — с причиной, в журнал.
    */
   checks: {
     title: "Проверьте",
-    hint: "Деньги могли прийти дважды или вернуться клиенту. Решите — и строка уйдёт",
+    hint: "Деньги могли прийти дважды или вернуться покупателю. Решите — и строка уйдёт",
     open: "Проверить",
     /** «5 600 ₽ дважды сегодня» */
     similarLine: (amount: string) => `${amount} дважды за день`,
@@ -159,11 +159,11 @@ export const today = {
     rejectedTitle: (number: string) => `Приём без сети по ${number}`,
     rejectedTitleNoContract: "Приём без сети",
     decision: "Что это было",
-    different: "Разные платежи — клиент правда заплатил дважды",
-    duplicate: "Ошибка — второй приём лишний, сторно",
+    different: "Разные платежи — покупатель правда заплатил дважды",
+    duplicate: "Ошибка — второй приём лишний, отменить",
     differentNote: "Почему разные",
     rejectedLead:
-      "Кассир принял деньги без сети, но сервер платёж не принял. Деньги у кассира: верните их клиенту или внесите платёж заново.",
+      "Кассир принял деньги без сети, но сервер платёж не принял. Деньги у кассира: верните их покупателю или внесите платёж заново.",
     rejectedNote: "Что сделали с деньгами",
     noteRequired: "Напишите причину — она останется в журнале",
     save: "Сохранить",
@@ -193,7 +193,7 @@ export const today = {
    * с подписью; весь долг и когда платил — фактами под именем.
    */
   overdueAmount: "просрочено",
-  overdueSpoken: (amount: string, debt: string) => `Просрочено ${amount} из долга ${debt}`,
+  overdueSpoken: (amount: string, debt: string) => `Просрочено ${amount} из остатка ${debt}`,
   debtTotal: (amount: string) => `долг ${amount}`,
   paidSince: (date: string) => `платил ${date}`,
   neverPaid: "ни разу не платил",
@@ -248,7 +248,7 @@ export const today = {
     barEmpty: "нет",
   },
   aging: {
-    title: "Возраст долга",
+    title: "Просрочено по срокам",
     total: (amount: string) => `Всего ${amount}`,
     /** «1–7 дней», «больше 90 дней» */
     bucket: (from: number, to: number | null) =>
@@ -258,7 +258,7 @@ export const today = {
     contracts: (n: number) => count(n, "договор", "договора", "договоров"),
     empty: "Просрочек нет",
     /** Под лесенкой (11.11.2026): «Больше 90 дней — 38 % долга». */
-    oldShare: (bucket: string, pct: number) => `${bucket} — ${pct} % долга`,
+    oldShare: (bucket: string, pct: number) => `${bucket} — ${pct} % просрочки`,
     /** «8–30 дней: 9 900 ₽, 2 договора» — часть полосы для диктора и легенды. */
     part: (bucket: string, amount: string, contracts: string) =>
       `${bucket}: ${amount}, ${contracts}`,
@@ -271,7 +271,7 @@ export const today = {
     label: "Принято сегодня",
     /** «ждём ещё 47 300 ₽ · 5 клиентов» */
     waiting: (amount: string, n: number) =>
-      `ждём ещё ${amount} · ${count(n, "клиент", "клиента", "клиентов")}`,
+      `ждём ещё ${amount} · ${count(n, "покупатель", "покупателя", "покупателей")}`,
     /** «3 платежа» под суммой, когда ждать уже некого. */
     done: (n: number) => `${count(n, "платёж", "платежа", "платежей")} · больше никого не ждём`,
   },
@@ -294,7 +294,7 @@ export const today = {
     /** «Ждём ещё» + сумма жирно. */
     waiting: "Ждём ещё",
     /** «от 3 клиентов» — после суммы «Ждём ещё»: сколько людей ещё должны заплатить. */
-    waitingFrom: (n: number) => `от ${count(n, "клиента", "клиентов", "клиентов")}`,
+    waitingFrom: (n: number) => `от ${count(n, "покупателя", "покупателей", "покупателей")}`,
     overdue: "Просрочено",
     /** «Все просрочки: 5 договоров» — подпись ссылки для диктора. */
     overdueLink: (contracts: string) => `Все просрочки: ${contracts}`,
@@ -302,7 +302,7 @@ export const today = {
     cashSub: (n: number, reversed: number) =>
       reversed === 0
         ? count(n, "платёж", "платежа", "платежей")
-        : `${count(n, "платёж", "платежа", "платежей")}, ${reversed} сторно`,
+        : `${count(n, "платёж", "платежа", "платежей")}, ${reversed} отменено`,
     /** «61 500 ₽ за 4 недели» */
     forecastSub: (amount: string, weeks: number) =>
       `${amount} за ${count(weeks, "неделю", "недели", "недель")}`,
@@ -326,14 +326,14 @@ export const today = {
       wait: "Ждём",
       /** «Ждём · Ислам К.» — один клиент; «Ждём · 3 клиента» — несколько. */
       waitWho: (who: string) => `Ждём · ${who}`,
-      clients: (n: number) => count(n, "клиент", "клиента", "клиентов"),
+      clients: (n: number) => count(n, "покупатель", "покупателя", "покупателей"),
       /** Плитка прогноза: недели — подписями дней под графиком. */
       forecast: "Придёт",
       cash: "Касса",
       /** Слово под числом платежей: «24 платежа». */
       paymentsWord: (n: number) => plural(n, "платёж", "платежа", "платежей"),
       /** «1 сторно» — под числом платежей. */
-      reversed: (n: number) => `${n} сторно`,
+      reversed: (n: number) => `${n} отменено`,
       /** Срок просрочки в очереди — диктору словом. */
       daysSpoken: (days: string) => `просрочка ${days}`,
     },
@@ -403,7 +403,7 @@ export const cash = {
   /** Заголовок экрана: день — в переключателе под ним. */
   short: "Касса",
   acceptedLabel: "Принято",
-  reversedLabel: "Сторно",
+  reversedLabel: "Отменён",
   /** «Касса · 4 ноября» */
   heading: (date: string) => `Касса · ${date}`,
   prevDay: "Предыдущий день",
@@ -416,19 +416,19 @@ export const cash = {
   /** «принято: 3 платежа на 21 300 ₽» — итог дня = принято − сторно. */
   accepted: (payments: string, amount: string) => `принято: ${payments} на ${amount}`,
   /** «сторно: 1 на 7 100 ₽» */
-  reversed: (n: number, amount: string) => `сторно: ${n} на ${amount}`,
+  reversed: (n: number, amount: string) => `отменено: ${n} на ${amount}`,
   byMethod: "По способам",
   byStaff: "По сотрудникам",
   /** Подпись под суммой дня (цикл 13, А-9): одна сумма крупно, под ней — сколько платежей. */
   countLine: (payments: string) => payments,
   /** «Сторно за день · 1 на 1 000 ₽» — раскрывается списком (Б-3 цикла 13). */
   reversalsTitle: (n: number, amount: string) =>
-    `Сторно: ${count(n, "платёж", "платежа", "платежей")} на ${amount}`,
+    `Отменено: ${count(n, "платёж", "платежа", "платежей")} на ${amount}`,
   reversalsHint: "кто, кому и почему",
   /** «А-000004 · 1 000 ₽ · 10:05» */
   reversalLine: (number: string, amount: string, time: string) => `${number} · ${amount} · ${time}`,
   /** «Сторно: Хадижат Б. · принимала она же» */
-  reversalBy: (by: string) => `Сторно: ${by}`,
+  reversalBy: (by: string) => `Отменил: ${by}`,
   reversalReceived: (who: string) => `принимал(а): ${who}`,
   onlyOwn: "Вы видите свои платежи. Кассу всех сотрудников видит владелец.",
   emptyTitle: "За этот день платежей нет",
@@ -437,7 +437,7 @@ export const cash = {
   export: {
     open: "Выгрузить за месяц",
     title: "Выгрузка для бухгалтера",
-    lead: "Файл Excel за месяц: итоги по дням — как в «Кассе», платежи, сторно с причиной, списания и договоры. Паспортов в файле нет.",
+    lead: "Файл Excel за месяц: итоги по дням — как в «Кассе», платежи, отмены с причиной, списания и договоры. Паспортов в файле нет.",
     month: "Месяц",
     submit: "Скачать файл",
     done: "Файл скачан",
@@ -446,7 +446,7 @@ export const cash = {
     sheets: {
       days: "Итоги по дням",
       payments: "Платежи",
-      reversals: "Сторно",
+      reversals: "Отмены",
       adjustments: "Списания",
       contracts: "Договоры",
     },
@@ -455,8 +455,8 @@ export const cash = {
       day: "Дата",
       acceptedKop: "Принято, ₽",
       acceptedCount: "Платежей",
-      reversedKop: "Сторно, ₽",
-      reversedCount: "Сторно, шт.",
+      reversedKop: "Отменено, ₽",
+      reversedCount: "Отменено, шт.",
       netKop: "Итог дня, ₽",
       paidOn: "Дата приёма",
       time: "Время",
@@ -467,7 +467,7 @@ export const cash = {
       kind: "Вид",
       receivedBy: "Принял",
       status: "Состояние",
-      reversedOn: "Дата сторно",
+      reversedOn: "Дата отмены",
       reason: "Причина",
       reversedBy: "Кто сделал",
       adjustedOn: "Дата",
@@ -485,7 +485,7 @@ export const cash = {
     /** Итоговая строка листа. */
     totalRow: "Итого",
     /** Платёж в листе «Платежи», который потом сторнировали. */
-    paymentReversed: "сторнирован",
+    paymentReversed: "отменён",
     paymentOk: "принят",
     /** Списание по виду операции (contract_adjustments.kind). */
     adjustmentKind: {

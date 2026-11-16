@@ -240,7 +240,7 @@ export const products = {
     /** «В рассрочку — от 4 990 ₽ в месяц, 12 месяцев. Все сроки — в расчёте» */
     priceQuick: (monthly: string, months: string) =>
       `В рассрочку — от ${monthly} в месяц, ${months}. Все сроки — в расчёте`,
-    priceHint: "Её клиент увидит как цену товара",
+    priceHint: "Её покупатель увидит как цену товара",
     photosSaved: (max: number) =>
       `Первое — главное. До ${max} снимков, мы уменьшим их сами. Фото сохраняются сразу.`,
     photosQueued: (max: number) =>

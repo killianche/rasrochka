@@ -35,18 +35,18 @@ describe("paymentView", () => {
     expect(v).toMatchObject({ down: false, downKind: true, confirmed: false, struck: true });
   });
 
-  it("сторно: покупателю — «Отменён магазином: …», магазину — «Сторно: …», «Другое» — своими словами", () => {
+  it("отмена: покупателю — «Отменён магазином: …», магазину — «Отменён: …» (5в), «Другое» — своими словами", () => {
     const reversed = { ...cash, status: "reversed", reversalCode: "duplicate" } as const;
     expect(paymentView(reversed, "buyer")).toMatchObject({
       status: "Отменён",
       note: "Отменён магазином: Принят дважды",
     });
     expect(paymentView(reversed, "store")).toMatchObject({
-      status: "Сторно",
-      note: "Сторно: Принят дважды",
+      status: "Отменён",
+      note: "Отменён: Принят дважды",
     });
     const other = { ...reversed, reversalCode: "other", reversalReason: "ошибся кассир" } as const;
-    expect(paymentView(other, "store").note).toBe("Сторно: ошибся кассир");
+    expect(paymentView(other, "store").note).toBe("Отменён: ошибся кассир");
     expect(paymentView(other, "buyer").note).toBe("Отменён магазином: Другое");
   });
 

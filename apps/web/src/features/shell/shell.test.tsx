@@ -26,7 +26,7 @@ describe("раскладка по ролям", () => {
       "data-active",
       "true",
     );
-    expect(screen.queryByRole("navigation", { name: "Все клиенты" })).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Все покупатели" })).toBeNull();
   });
 
   it("продавец видит кабинет, но не админку, тарифы и сотрудников", async () => {
@@ -37,7 +37,7 @@ describe("раскладка по ролям", () => {
       expect(within(nav).getByRole("link", { name })).toBeInTheDocument();
     }
     // «Все клиенты» — вкладка раздела «Покупатели» (D-132), не пункт меню.
-    expect(within(nav).queryByRole("link", { name: "Все клиенты" })).toBeNull();
+    expect(within(nav).queryByRole("link", { name: "Все покупатели" })).toBeNull();
     // Группы с подписями: главное сверху (D-132).
     expect(within(nav).getByRole("list", { name: "Главное" })).toBeInTheDocument();
     expect(
@@ -68,7 +68,7 @@ describe("раскладка по ролям", () => {
     expect(links.map((l) => [l.textContent, l.getAttribute("data-variant")])).toEqual([
       ["Новая рассрочка", "primary"],
       ["Принять платёж", "outline"],
-      ["Новый клиент", "outline"],
+      ["Новый покупатель", "outline"],
     ]);
     // Кнопки — не пункты меню: вне навигации по разделам.
     expect(within(await menu()).queryByRole("link", { name: "Новая рассрочка" })).toBeNull();

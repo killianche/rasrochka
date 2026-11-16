@@ -107,7 +107,7 @@ beforeEach(() => {
 });
 
 describe("«Сегодня» и приём", () => {
-  it("«Это не я» в приложении — блок «Клиент не подтвердил» с причиной и звонком (D-081)", async () => {
+  it("«Это не я» в приложении — блок «Покупатель не подтвердил» с причиной и звонком (D-081)", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.getToday).mockReturnValue(
       sdkOk(
@@ -127,7 +127,7 @@ describe("«Сегодня» и приём", () => {
       ),
     );
     renderApp("/today");
-    const block = await screen.findByRole("region", { name: /Клиент не подтвердил/ });
+    const block = await screen.findByRole("region", { name: /Покупатель не подтвердил/ });
     // Цикл 15: причина — красной меткой (Tag), номер договора — тихим текстом рядом.
     const reason = within(block).getByText(/^«Это не я»: покупатель не оформлял эту рассрочку$/);
     expect(reason).toHaveClass("bg-danger-soft", "text-danger-ink", "rounded-full");
@@ -198,7 +198,7 @@ describe("«Сегодня» и приём", () => {
     // 5б: товар договора — одной строкой под именем (однофамильцы).
     expect(dialog).toHaveTextContent("Холодильник LG");
     await user.click(within(dialog).getByRole("button", { name: /^Принять 7\s100\s₽$/ }));
-    expect(await screen.findByText("Чек отправлен клиенту")).toBeInTheDocument();
+    expect(await screen.findByText("Чек отправлен покупателю")).toBeInTheDocument();
     // Экран успеха (цикл 12): «Платёж принят», сумма и остаток одной строкой, одна кнопка.
     expect(screen.getByRole("heading", { name: "Платёж принят" })).toBeInTheDocument();
     expect(screen.getByText(/^7\s100\s₽ · Осталось 35\s500\s₽$/)).toBeInTheDocument();
@@ -241,7 +241,7 @@ describe("«Сегодня» и приём", () => {
     ).toBeInTheDocument();
     expect(api.acceptPayment).not.toHaveBeenCalled();
     await user.click(within(dialog).getByRole("button", { name: /^Да, принять 35\s000\s₽$/ }));
-    expect(await screen.findByText("Чек отправлен клиенту")).toBeInTheDocument();
+    expect(await screen.findByText("Чек отправлен покупателю")).toBeInTheDocument();
     const call = vi.mocked(api.acceptPayment).mock.calls[0]?.[0] as { body: unknown };
     expect(call.body).toEqual({ amountKop: 3_500_000, method: "cash", confirmUnusual: true });
   });
@@ -448,17 +448,17 @@ describe("сторно", () => {
     // Платежи — своя вкладка карточки (11.11.2026).
     await user.click(await screen.findByRole("tab", { name: t.contracts.card.tab.payments }));
     // Сторно — в «⋯» строки платежа (цикл 12, А-4), а не кнопкой на виду.
-    expect(screen.queryByRole("button", { name: "Сторно" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Отменить платёж" })).toBeNull();
     await user.click(await screen.findByRole("button", { name: /^Ещё действия: 7\s100/ }));
-    await user.click(await screen.findByRole("menuitem", { name: "Сторно" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Отменить платёж" }));
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("radio", { name: "Другое" }));
-    await user.click(within(dialog).getByRole("button", { name: /^Сторно 7\s100/ }));
+    await user.click(within(dialog).getByRole("button", { name: /^Отменить платёж 7\s100/ }));
     expect(within(dialog).getByText("Опишите причину")).toBeInTheDocument();
     expect(within(dialog).getByLabelText("Что случилось")).toHaveFocus();
     expect(api.reversePayment).not.toHaveBeenCalled();
     await user.click(within(dialog).getByRole("radio", { name: "Принят дважды" }));
-    await user.click(within(dialog).getByRole("button", { name: /^Сторно 7\s100/ }));
+    await user.click(within(dialog).getByRole("button", { name: /^Отменить платёж 7\s100/ }));
     expect(await screen.findByText(/Платёж отменён/)).toBeInTheDocument();
     expect(api.reversePayment).toHaveBeenCalledWith(
       expect.objectContaining({ body: { reason: "duplicate", text: null } }),
@@ -581,7 +581,7 @@ function cardOf() {
 }
 
 describe("разделы карточки договора (голос владельца 11.11.2026)", () => {
-  it("сверху — товар, когда взял и долг; график открыт первым: просрочка и опоздание видны; клиент — во вкладке", async () => {
+  it("сверху — товар, когда взял и долг; график открыт первым: просрочка и опоздание видны; покупатель — во вкладке", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.listContractPayments).mockReturnValue(sdkOk({ items: [payment()] }));
     vi.mocked(api.getClient).mockReturnValue(

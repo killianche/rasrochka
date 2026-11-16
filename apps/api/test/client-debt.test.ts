@@ -32,7 +32,7 @@ afterAll(async () => {
 const get = (token: string, url: string) =>
   app.inject({ method: "GET", url, headers: bearer(token) });
 
-describe("долг клиента в этом магазине", () => {
+describe("долг покупателя в этом магазине", () => {
   it("список и карточка: остаток, просрочка, ближайший платёж — как у договора", async () => {
     const { owner, id, personId } = await flow.activeContract();
     const { rows } = await t.adminPool.query<{
@@ -66,7 +66,7 @@ describe("долг клиента в этом магазине", () => {
     expect(card.json().debt).toEqual(expected);
   });
 
-  it("клиент без действующих договоров — долга нет", async () => {
+  it("покупатель без действующих договоров — долга нет", async () => {
     const { owner, personId } = await flow.awaitingContract();
     const card = await get(owner.orgToken, `/v1/org/clients/${personId}`);
     expect(card.statusCode, card.body).toBe(200);
@@ -79,7 +79,7 @@ describe("долг клиента в этом магазине", () => {
     });
   });
 
-  it("другой магазин долга этого клиента не видит, хотя человек и у него в клиентах", async () => {
+  it("другой магазин долга этого покупателя не видит, хотя человек и у него в покупателях", async () => {
     const { personId } = await flow.activeContract();
     const other = await ownerWithStore(app, codes);
     await t.adminPool.query(

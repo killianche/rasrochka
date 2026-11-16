@@ -129,7 +129,7 @@ describe("EmptyState с картинкой", () => {
       <EmptyState
         icon={Inbox}
         art="bags"
-        title="Клиентов пока нет"
+        title="Покупателей пока нет"
         text="Добавьте первого"
         action={<button type="button">Добавить клиента</button>}
       />,

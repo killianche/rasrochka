@@ -56,7 +56,7 @@ const call = (token: string, method: "GET" | "POST", url: string, payload?: obje
 function book(rows: string[][]): string {
   const sheet = XLSX.utils.aoa_to_sheet(rows);
   const b = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(b, sheet, "Клиенты");
+  XLSX.utils.book_append_sheet(b, sheet, "Покупатели");
   return (XLSX.write(b, { type: "buffer", bookType: "xlsx" }) as Buffer).toString("base64");
 }
 
@@ -205,7 +205,7 @@ async function personByPhone(orgId: string, phone: string): Promise<string> {
     `select person_id from org_clients where org_id = $1 and phone = $2`,
     [orgId, phone],
   );
-  expect(rows, `нет клиента ${phone}`).toHaveLength(1);
+  expect(rows, `нет покупателя ${phone}`).toHaveLength(1);
   return rows[0]?.person_id as string;
 }
 
@@ -321,7 +321,7 @@ describe("перенос из тетради (E2.5, D-121)", () => {
     await personByPhone(s.orgId, phone);
   });
 
-  it("загрузка: клиенты и рассрочки «из тетради», журнал; повтор файла ничего не задваивает", async () => {
+  it("загрузка: покупатели и рассрочки «из тетради», журнал; повтор файла ничего не задваивает", async () => {
     const s = await activeStore();
     const linked = await platformPerson();
     const { file, phones } = sample(linked.passport, linked.phone);
@@ -449,7 +449,7 @@ describe("перенос из тетради (E2.5, D-121)", () => {
     void phones;
   });
 
-  it("пример тетради для демо загружается как есть: 5 клиентов, 4 рассрочки, 2 ошибки", async () => {
+  it("пример тетради для демо загружается как есть: 5 покупателей, 4 рассрочки, 2 ошибки", async () => {
     const s = await activeStore();
     const file = {
       fileName: "пример.xlsx",

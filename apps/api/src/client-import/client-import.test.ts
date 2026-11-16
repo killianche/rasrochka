@@ -144,7 +144,7 @@ describe("паспорт, срок, ФИО", () => {
 describe("колонки", () => {
   it("русские заголовки узнаются", () => {
     expect(fieldFor("ФИО")).toBe("fullName");
-    expect(fieldFor("Телефон клиента")).toBe("phone");
+    expect(fieldFor("Телефон покупателя")).toBe("phone");
     expect(fieldFor("Сумма в рассрочку, руб.")).toBe("totalPrice");
     expect(fieldFor("Первый взнос")).toBe("down");
     expect(fieldFor("Срок, мес.")).toBe("termMonths");
@@ -245,7 +245,7 @@ describe("план строки", () => {
     expect(c?.items).toEqual([{ name: "Холодильник Атлант", qty: 1, unitPrice: 3_600_000 }]);
   });
 
-  it("только клиент — без рассрочки", () => {
+  it("только покупатель — без рассрочки", () => {
     const [r] = plan([{ fullName: "Оздоев Ислам", phone: "9287654321" }]);
     expect(r?.status).toBe("ready");
     expect(r?.contract).toBeNull();
@@ -330,7 +330,7 @@ describe("план строки", () => {
     expect(d?.contract?.ref).toBe(e?.contract?.ref);
   });
 
-  it("свои данные магазина: уже загружена, телефон у другого клиента", () => {
+  it("свои данные магазина: уже загружена, телефон у другого покупателя", () => {
     const rows = plan([{ ...BASE }, { ...BASE, phone: "9280000003", passport: "2615 999999" }]);
     const known: Known = {
       clients: new Map([

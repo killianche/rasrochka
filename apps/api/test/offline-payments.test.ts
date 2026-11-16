@@ -110,7 +110,7 @@ describe("приём без сети: время телефона", () => {
       owner.orgToken,
       "POST",
       `/v1/org/payment-rejections/${rejected[0].id}/resolve`,
-      { note: "Вернули клиенту" },
+      { note: "Вернули покупателю" },
     );
     expect(resolved.statusCode, resolved.body).toBe(204);
     const after = (await flow.call(owner.orgToken, "GET", "/v1/org/today")).json();
@@ -195,7 +195,7 @@ describe("похожий приём (D-092): два сотрудника при�
     });
     expect(empty.statusCode).toBe(400);
     const ok = await flow.call(owner.orgToken, "POST", `/v1/org/payments/${check.id}/similar`, {
-      note: "Клиент заплатил за два месяца",
+      note: "Покупатель заплатил за два месяца",
     });
     expect(ok.statusCode, ok.body).toBe(204);
     const after = (await flow.call(owner.orgToken, "GET", "/v1/org/today")).json();

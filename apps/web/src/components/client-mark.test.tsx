@@ -11,13 +11,13 @@ const B = {
   stop: null,
 };
 
-describe("Метка клиента", () => {
+describe("Метка покупателя", () => {
   it("словами, подпись для диктора — смысл и главная причина", () => {
     render(<ClientMark mark={B} />);
     const mark = screen.getByRole("button", {
-      name: "Бывают задержки. Сейчас просрочка 15 дн.",
+      name: "Бывают опоздания. Сейчас просрочка 15 дн.",
     });
-    expect(mark.textContent).toBe("Бывают задержки");
+    expect(mark.textContent).toBe("Бывают опоздания");
   });
 
   it("«Не оформлять» — ⊘ рядом и в подписи; по нажатию — причина и кто отметил", async () => {
@@ -45,6 +45,6 @@ describe("Метка клиента", () => {
   it("внутри другой кнопки — без своей кнопки, но с подписью", () => {
     render(<ClientMark mark={B} interactive={false} />);
     expect(screen.queryByRole("button")).toBeNull();
-    expect(screen.getByRole("img", { name: /Бывают задержки/ })).toBeTruthy();
+    expect(screen.getByRole("img", { name: /Бывают опоздания/ })).toBeTruthy();
   });
 });

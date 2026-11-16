@@ -83,7 +83,7 @@ export const common = {
     reasonRequired: "нужна причина",
     barcode: "Штрихкод — от 8 до 14 цифр, как под полосками на коробке",
     /** Название варианта видят клиенты: без «%» и слов, которых в рассрочке нет (D-054). */
-    notForClient: () => `Название видят клиенты: без знака % и слов ${quoted(FORBIDDEN_WORDS)}`,
+    notForClient: () => `Название видят покупатели: без знака % и слов ${quoted(FORBIDDEN_WORDS)}`,
   },
   /** «3 из 10» */
   ofTotal: (done: number, total: number) => `${done} из ${total}`,

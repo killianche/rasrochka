@@ -160,7 +160,7 @@ describe("«Сегодня» кабинета: блоки по реестру о
     expect(Object.keys(TODAY_BLOCKS).sort()).toEqual(blockIds(WEB_SCREENS.today.blocks).sort());
   });
 
-  it("порядок на экране — как в реестре (сводка, плитки, «Проверьте», «Клиент не подтвердил», стопки, «Уже заплатили»)", async () => {
+  it("порядок на экране — как в реестре (сводка, плитки, «Проверьте», «Покупатель не подтвердил», стопки, «Уже заплатили»)", async () => {
     renderApp("/today");
     const r = await regions();
     const byBlock: Record<string, () => Element> = {

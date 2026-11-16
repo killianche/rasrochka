@@ -120,7 +120,7 @@ describe("код покупателя", () => {
 });
 
 describe("скан в кабинете", () => {
-  it("свой клиент → карточка; покупатель видит магазин; повтор — устарел", async () => {
+  it("свой покупатель → карточка; покупатель видит магазин; повтор — устарел", async () => {
     const owner = await store("Электроника Магас");
     const b = await buyerOf(owner);
     const qr = await issue(b.token);
@@ -139,7 +139,7 @@ describe("скан в кабинете", () => {
     expect(again.json().error.code).toBe("client_qr.expired");
   });
 
-  it("чужой магазин: «не ваш клиент» без имени, телефона и id", async () => {
+  it("чужой магазин: «не ваш покупатель» без имени, телефона и id", async () => {
     const owner = await store("Мебель Магас");
     const other = await store("Дом и уют Карабулак");
     const b = await buyerOf(owner);
@@ -246,7 +246,7 @@ describe("граничные случаи (ревью)", () => {
     expect([x.statusCode, y.statusCode].sort()).toEqual([200, 404]);
   });
 
-  it("приостановленный магазин находит своего клиента, заблокированный — нет", async () => {
+  it("приостановленный магазин находит своего покупателя, заблокированный — нет", async () => {
     const owner = await store("Электроника Яндаре");
     const b = await buyerOf(owner);
     await t.adminPool.query(`update orgs set status = 'suspended' where id = $1`, [owner.orgId]);

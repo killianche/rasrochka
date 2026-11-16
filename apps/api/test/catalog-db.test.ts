@@ -58,7 +58,7 @@ describe("кто видит товары (Б-6)", () => {
     expect(seen).not.toContain(other);
   });
 
-  it("клиенту — только витрина проверенного и показанного магазина с активной категорией", async () => {
+  it("покупателю — только витрина проверенного и показанного магазина с активной категорией", async () => {
     await t.adminPool.query("update orgs set is_listed = true where id = $1", [ids.orgA]);
     // С 0072 флаг витрины включён по умолчанию — второй магазин выключаем явно.
     await t.adminPool.query("update orgs set is_listed = false where id = $1", [ids.orgB]);

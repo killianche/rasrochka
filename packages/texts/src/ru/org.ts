@@ -14,9 +14,9 @@ export const org = {
     kindLegend: "Кто вы",
     kindHint: {
       store: "Продаёте свой товар в рассрочку",
-      installment_company: "Покупаете товар под клиента и продаёте ему",
+      installment_company: "Покупаете товар под покупателя и продаёте ему",
     },
-    nameHint: "Так магазин увидят клиенты",
+    nameHint: "Так магазин увидят покупатели",
     ownerName: "Ваше имя",
     ownerNameHint: "Так вас увидят сотрудники, касса и журнал договора: «Руслан К.»",
     optional: common.optional,

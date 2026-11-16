@@ -9,14 +9,14 @@ export const reports = {
   open: "Отчёты",
   /** Ссылка в шапке «Отчётов» на прогноз по графику (с «Сегодня» его убрали, этап 4 «Сейфа»). */
   forecast: "Придёт по графику",
-  owed: "Должны всего",
+  owed: "Должны магазину",
   /** «12 рассрочек · 9 клиентов» */
   owedSub: (contracts: number, clients: number) =>
-    `${count(contracts, "рассрочка", "рассрочки", "рассрочек")} · ${count(clients, "клиент", "клиента", "клиентов")}`,
+    `${count(contracts, "рассрочка", "рассрочки", "рассрочек")} · ${count(clients, "покупатель", "покупателя", "покупателей")}`,
   overdue: "Просрочено",
   /** «11 % долга · 3 договора» */
   overdueSub: (share: number, contracts: number) =>
-    `${share} % долга · ${count(contracts, "договор", "договора", "договоров")}`,
+    `${share} % остатка · ${count(contracts, "договор", "договора", "договоров")}`,
   onTime: "Платят вовремя",
   /** «за 90 дней · 40 платежей» */
   onTimeSub: (days: number, n: number) =>
@@ -54,7 +54,7 @@ export const reports = {
     sub: (n: number, amount: string) =>
       `${count(n, "рассрочка", "рассрочки", "рассрочек")} на ${amount} за полгода`,
   },
-  aging: "Возраст долга",
+  aging: "Просрочено по срокам",
   staff: {
     /** «Сотрудники · ноябрь» */
     title: (month: string) => `Сотрудники · ${month}`,

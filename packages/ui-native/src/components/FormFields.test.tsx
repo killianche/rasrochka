@@ -19,12 +19,12 @@ describe("поля форм", () => {
         value="b"
         options={[
           { value: "a", label: "Брак" },
-          { value: "b", label: "Трудности у клиента" },
+          { value: "b", label: "Трудности у покупателя" },
         ]}
         onChange={() => {}}
       />,
     );
-    expect(r.getByLabelText("Причина: Трудности у клиента")).toBeTruthy();
+    expect(r.getByLabelText("Причина: Трудности у покупателя")).toBeTruthy();
   });
 
   it("дата — нашим форматом", () => {

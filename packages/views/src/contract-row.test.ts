@@ -69,7 +69,7 @@ describe("storeContractRow", () => {
     });
   });
 
-  it("в карточке клиента: заголовок — товар, под ним — номер договора", () => {
+  it("в карточке покупателя: заголовок — товар, под ним — номер договора", () => {
     const r = storeContractRow(listItem, { withClient: false });
     expect(r.title).toBe("Холодильник");
     expect(r.goods).toEqual({ name: "Р-12", count: 2 });

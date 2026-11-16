@@ -30,15 +30,15 @@ export const operations = {
   /** Причины — коды OPERATION_REASONS (packages/rules). */
   reasons: {
     goodwill: "По доброй воле магазина",
-    regular_client: "Постоянный клиент",
-    hardship: "Трудности у клиента",
+    regular_client: "Постоянный покупатель",
+    hardship: "Трудности у покупателя",
     force_majeure: "Форс-мажор",
     /** Причина старых записей «новый график» (D-097). */
-    client_request: "Клиент попросил другой день платежа",
+    client_request: "Покупатель попросил другой день платежа",
     defect: "Брак",
     agreed_return: "Исправный товар — магазин согласен принять",
     partial_goods: "Возвращена часть товара",
-    death: "Смерть клиента",
+    death: "Смерть покупателя",
     other: "Другое",
   } as Record<string, string>,
   page: {
@@ -58,8 +58,8 @@ export const operations = {
     done: "Готово",
     toContract: "К договору",
     printSheet: "Распечатать лист",
-    noticeSent: "Клиенту отправлено SMS",
-    noticeNotSent: "SMS не отправлено: у клиента нет телефона",
+    noticeSent: "Покупателю отправлено SMS",
+    noticeNotSent: "SMS не отправлено: у покупателя нет телефона",
   },
   /** Итог крупно (08 §4.8): одна фраза — что стало с долгом. */
   verdict: {
@@ -100,11 +100,11 @@ export const operations = {
   },
   returns: {
     full: "Весь товар",
-    fullHint: "Договор расторгается: остаток аннулируется, уплаченное возвращается клиенту",
+    fullHint: "Договор расторгается: остаток аннулируется, уплаченное возвращается покупателю",
     partial: "Уменьшить цену",
     partialHint: "Брак или часть товара: цена уменьшается за счёт последних платежей",
     amount: "На сколько уменьшить цену",
-    refund: "Вернуть клиенту",
+    refund: "Вернуть покупателю",
     refundParts: (down: string, paid: string) => `первый взнос ${down} и платежи ${paid}`,
     annulled: (amount: string) => `Аннулируется: ${amount}`,
     noHold: "Удерживать за время пользования нельзя",

@@ -463,7 +463,7 @@ describe("правила договора в базе", () => {
     });
   });
 
-  it("без паспорта клиента договор не оформить", async () => {
+  it("без паспорта покупателя договор не оформить", async () => {
     const { owner, tariffId } = await shop();
     const noPassport = await newClient(owner.orgToken, false);
     const res = await call(
@@ -476,7 +476,7 @@ describe("правила договора в базе", () => {
     expect(res.json().error.code).toBe("contract.passport_required");
   });
 
-  it("клиент с просрочкой в этом магазине: продавцу — отказ, владельцу — только с причиной (HAL-61)", async () => {
+  it("покупатель с просрочкой в этом магазине: продавцу — отказ, владельцу — только с причиной (HAL-61)", async () => {
     const { owner, tariffId, client } = await shop();
     // Старый договор из тетради (импорт): платёж 40 дней назад не оплачен. Договор
     // и его график — одной транзакцией (0015). Только тестовые данные.
@@ -512,7 +512,7 @@ describe("правила договора в базе", () => {
       "POST",
       "/v1/org/contracts",
       draftBody(client.id, tariffId, {
-        overrideReason: "просрочка — ошибка, клиент заплатил наличными",
+        overrideReason: "просрочка — ошибка, покупатель заплатил наличными",
       }),
     );
     expect(withReason.statusCode, withReason.body).toBe(201);
@@ -576,7 +576,7 @@ describe("права и изоляция", () => {
     ).toBe(404);
   });
 
-  it("поиск договора по серии и номеру паспорта клиента — только целиком и только в своём магазине", async () => {
+  it("поиск договора по серии и номеру паспорта покупателя — только целиком и только в своём магазине", async () => {
     const a = await shop();
     const b = await shop();
     const c = await draft(a.owner.orgToken, a.client.id, a.tariffId);
@@ -610,7 +610,7 @@ describe("права и изоляция", () => {
     expect(notOwn.statusCode).toBe(403);
     const own = await draft(manager, client.id, tariffId);
     const cancelled = await call(manager, "POST", `/v1/org/contracts/${own.id}/cancel`, {
-      reason: "клиент передумал",
+      reason: "покупатель передумал",
     });
     expect(cancelled.statusCode, cancelled.body).toBe(200);
     expect(cancelled.json().status).toBe("cancelled");
@@ -806,7 +806,7 @@ describe("ревью E1.4а: регрессии", () => {
     );
   });
 
-  it("п. 5: замена товара при той же цене снимает «клиент видел товар»", async () => {
+  it("п. 5: замена товара при той же цене снимает «покупатель видел товар»", async () => {
     const { owner, tariffId, client } = await shop();
     const c = await draft(owner.orgToken, client.id, tariffId);
     await call(owner.orgToken, "POST", `/v1/org/contracts/${c.id}/goods-inspected`);
@@ -873,7 +873,7 @@ describe("ревью E1.4а: регрессии", () => {
     expect(late.statusCode).toBe(400);
   });
 
-  it("п. 8: после подтверждения клиентом бумажной подписи уже нет", async () => {
+  it("п. 8: после подтверждения покупателем бумажной подписи уже нет", async () => {
     const { owner, tariffId, client } = await shop();
     const c = await frozen(owner.orgToken, client.id, tariffId);
     await confirmByCode(owner.orgToken, c.id, client.phone);

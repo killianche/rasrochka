@@ -38,7 +38,7 @@ beforeEach(() => {
   vi.mocked(api.listContracts).mockReturnValue(sdkOk({ items: [], total: 0, pageSize: 50 }));
 });
 
-describe("WhatsApp клиента", () => {
+describe("WhatsApp покупателя", () => {
   it("номер есть — ссылка wa.me в новой вкладке рядом со звонком; нет — кнопки нет", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "cashier" })));
     vi.mocked(api.getClient).mockReturnValue(sdkOk({ ...CARD, whatsapp: "+79387654321" }));
@@ -78,7 +78,7 @@ describe("WhatsApp клиента", () => {
     );
   });
 
-  it("новый клиент: WhatsApp необязателен; «Тот же номер» — в тело запроса", async () => {
+  it("новый покупатель: WhatsApp необязателен; «Тот же номер» — в тело запроса", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.lookupPerson).mockReturnValue(
       sdkOk({ found: false, person: null, leftToday: 49 }),
@@ -86,12 +86,15 @@ describe("WhatsApp клиента", () => {
     vi.mocked(api.createClient).mockReturnValue(sdkOk({ client: CARD }, 201));
     vi.mocked(api.getClient).mockReturnValue(sdkOk(CARD));
     const { user } = renderApp("/clients/new");
-    await user.type(await screen.findByLabelText("Телефон клиента", undefined, SLOW), "9381234567");
+    await user.type(
+      await screen.findByLabelText("Телефон покупателя", undefined, SLOW),
+      "9381234567",
+    );
     await user.click(screen.getByRole("button", { name: "Найти" }));
     await user.type(await screen.findByLabelText("Фамилия", undefined, SLOW), "Котиев");
     await user.type(screen.getByLabelText("Имя"), "Ислам");
     await user.click(screen.getByRole("button", { name: t.clients.form.samePhone }));
-    await user.click(screen.getByRole("button", { name: "Сохранить клиента" }));
+    await user.click(screen.getByRole("button", { name: "Сохранить покупателя" }));
     expect(api.createClient).toHaveBeenCalledWith(
       expect.objectContaining({
         body: expect.objectContaining({ phone: "+79381234567", whatsapp: "+79381234567" }),

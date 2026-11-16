@@ -49,7 +49,7 @@ afterAll(async () => {
   await t.drop();
 });
 
-describe("сгенерированный клиент против API", () => {
+describe("сгенерированный покупатель против API", () => {
   it("getHealth — типизированный ответ { status: 'ok', db: 'ok' }", async () => {
     configureApiClient({
       baseUrl,
@@ -73,7 +73,7 @@ describe("сгенерированный клиент против API", () => {
     expect(error?.error.code).toBe("auth.phone_invalid");
   });
 
-  it("вход через клиент: код → токены → /me; истёкший access обновляется сам", async () => {
+  it("вход через покупатель: код → токены → /me; истёкший access обновляется сам", async () => {
     const phone = `+7928${String(randomInt(0, 10_000_000)).padStart(7, "0")}`;
     let access: string | null = null;
     let refresh = "";

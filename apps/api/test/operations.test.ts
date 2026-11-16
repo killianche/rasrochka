@@ -491,7 +491,7 @@ describe("покупатель видит отменённый договор", 
   it("отменили после отправки на подтверждение — «Отменён» в списке покупателя", async () => {
     const { owner, id, personId, phone } = await flow.awaitingContract();
     const res = await flow.call(owner.orgToken, "POST", `/v1/org/contracts/${id}/cancel`, {
-      reason: "Клиент передумал",
+      reason: "Покупатель передумал",
     });
     expect(res.statusCode, res.body).toBe(200);
     const token = await flow.buyerLogin(personId, phone);
@@ -516,7 +516,7 @@ describe("отмена по сроку (23 ч 59 мин и 24 ч 01 мин)", ()
       "POST",
       `/v1/org/contracts/${early.id}/cancel`,
       {
-        reason: "Клиент передумал",
+        reason: "Покупатель передумал",
       },
     );
     expect(ok.statusCode, ok.body).toBe(200);
@@ -527,7 +527,7 @@ describe("отмена по сроку (23 ч 59 мин и 24 ч 01 мин)", ()
     );
     expect((await cardOf(late.owner.orgToken, late.id)).cancelUntil).toBeNull();
     const no = await flow.call(late.owner.orgToken, "POST", `/v1/org/contracts/${late.id}/cancel`, {
-      reason: "Клиент передумал",
+      reason: "Покупатель передумал",
     });
     expect(no.statusCode).toBe(412);
     expect(no.json().error.code).toBe("contract.cancel_too_late");

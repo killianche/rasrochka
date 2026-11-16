@@ -150,7 +150,7 @@ describe("счёт в базе = ядро", () => {
 });
 
 describe("факты рейтинга (версия 3)", () => {
-  it("нет договоров и новый договор без наступивших платежей — «Новый клиент»", async () => {
+  it("нет договоров и новый договор без наступивших платежей — «Новый покупатель»", async () => {
     const { owner, personId } = await flow.activeContract();
     const lonely = await flow.call(owner.orgToken, "POST", "/v1/org/clients", {
       lastName: "Евлоев",
@@ -170,7 +170,7 @@ describe("факты рейтинга (версия 3)", () => {
     expect(await recompute(personId)).toMatchObject({ tier: "new", score: null });
   });
 
-  it("только бумажный договор (не подтверждён клиентом) — не в рейтинге", async () => {
+  it("только бумажный договор (не подтверждён покупателем) — не в рейтинге", async () => {
     const { id, personId } = await flow.activeContract();
     await overdueFirst(id, 45);
     expect((await recompute(personId)).tier).not.toBe("new");

@@ -168,7 +168,7 @@ describe("«Заявки» магазина", () => {
     );
   });
 
-  it("«Отказ» из «⋯» — лист с причиной по желанию; «Оформить договор» — мастер с клиентом и товаром", async () => {
+  it("«Отказ» из «⋯» — лист с причиной по желанию; «Оформить договор» — мастер с покупателем и товаром", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.listOrgProductRequests).mockReturnValue(
       sdkOk({

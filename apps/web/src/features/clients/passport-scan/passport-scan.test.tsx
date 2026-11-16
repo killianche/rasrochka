@@ -70,7 +70,7 @@ async function openNewClientForm() {
   vi.mocked(api.lookupPerson).mockReturnValue(sdkOk({ found: false, person: null, leftToday: 49 }));
   const view = renderApp("/clients/new");
   await view.user.type(
-    await screen.findByLabelText("Телефон клиента", undefined, SLOW),
+    await screen.findByLabelText("Телефон покупателя", undefined, SLOW),
     "9381234567",
   );
   await view.user.click(screen.getByRole("button", { name: "Найти" }));
@@ -140,7 +140,7 @@ describe("скан паспорта", () => {
       expect(screen.getByLabelText("Имя")).not.toHaveAttribute("data-scanned");
       expect(screen.getAllByText(S.check)).toHaveLength(8);
 
-      await user.click(screen.getByRole("button", { name: "Сохранить клиента" }));
+      await user.click(screen.getByRole("button", { name: "Сохранить покупателя" }));
       await waitFor(() => expect(api.createClient).toHaveBeenCalled());
       expect(api.createClient).toHaveBeenCalledWith(
         expect.objectContaining({

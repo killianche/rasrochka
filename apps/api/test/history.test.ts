@@ -437,7 +437,7 @@ describe("история: паспорт ввёл магазин, человек
     expect((await flow.call(buyer, "GET", "/v1/me/lookups")).json().closed).toEqual([]);
   });
 
-  it("сотрудник магазина не может ответить «Да» за клиента своего магазина", async () => {
+  it("сотрудник магазина не может ответить «Да» за покупателя своего магазина", async () => {
     const { owner, personId, phone } = await flow.activeContract();
     const buyer = await flow.buyerLogin(personId, phone);
     const id = await question(buyer, STORE);

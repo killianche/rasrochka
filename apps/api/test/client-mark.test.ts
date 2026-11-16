@@ -78,8 +78,8 @@ async function buyerTexts(token: string, contractId: string) {
   return out.join("\n");
 }
 
-describe("буква клиента", () => {
-  it("новый клиент — Н; договор без наступивших платежей — тоже Н", async () => {
+describe("буква покупателя", () => {
+  it("новый покупатель — Н; договор без наступивших платежей — тоже Н", async () => {
     const c = await flow.activeContract();
     const res = await flow.call(c.owner.orgToken, "GET", `/v1/org/clients/${c.personId}`);
     expect(res.statusCode, res.body).toBe(200);
@@ -261,7 +261,7 @@ describe("«Не оформлять»", () => {
     ]);
   });
 
-  it("новый договор такому клиенту: менеджеру — отказ; владельцу — только с причиной, причина в журнале", async () => {
+  it("новый договор такому покупателю: менеджеру — отказ; владельцу — только с причиной, причина в журнале", async () => {
     const c = await flow.activeContract();
     await flow.call(c.owner.orgToken, "PUT", `/v1/org/clients/${c.personId}/stop`, {
       reason: "unpaid",

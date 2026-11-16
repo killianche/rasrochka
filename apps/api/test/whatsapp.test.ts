@@ -45,7 +45,7 @@ async function activeStore() {
   return owner;
 }
 
-describe("WhatsApp клиента", () => {
+describe("WhatsApp покупателя", () => {
   it("при создании — в той же форме, что телефон; правка, очистка, неверный номер — 400", async () => {
     const owner = await activeStore();
     const phone = mobile();

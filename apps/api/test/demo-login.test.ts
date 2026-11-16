@@ -73,7 +73,7 @@ const demoLogin = (app: App, who: string) =>
   app.inject({ method: "POST", url: "/v1/auth/demo-login", payload: { who } });
 
 describe("вход по демо-ссылке", () => {
-  it("с to — сразу на страницу: договор по номеру, клиент по фамилии; чужой сайт — нет", async () => {
+  it("с to — сразу на страницу: договор по номеру, покупатель по фамилии; чужой сайт — нет", async () => {
     const go = (to: string) =>
       demo.app.inject({
         method: "POST",

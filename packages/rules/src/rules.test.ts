@@ -211,7 +211,7 @@ describe("сверка часов (цикл 13)", () => {
   });
 });
 
-describe("история клиента с согласия (E2.1, D-116)", () => {
+describe("история покупателя с согласия (E2.1, D-116)", () => {
   it("запрашивает только работающий магазин, владелец и продавец", () => {
     expect(statusesWith("history")).toEqual(["active"]);
     expect(ORG_ACTIONS["clients.history"]).toEqual(["owner", "manager"]);
@@ -223,8 +223,8 @@ describe("история клиента с согласия (E2.1, D-116)", () =
   });
 });
 
-describe("QR клиента (E2.8, D-123)", () => {
-  it("сканирует касса, наблюдатель — нет; найти клиента — это чтение", () => {
+describe("QR покупателя (E2.8, D-123)", () => {
+  it("сканирует касса, наблюдатель — нет; найти покупателя — это чтение", () => {
     expect(ORG_ACTIONS["clients.qrScan"]).toEqual(["owner", "manager", "cashier"]);
     expect(ORG_ACTION_NEEDS["clients.qrScan"]).toBe("read");
   });

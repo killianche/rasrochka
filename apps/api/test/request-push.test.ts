@@ -212,7 +212,7 @@ describe("кому", () => {
     expect(manager).toMatchObject({ status: "cancelled", error: "no_device" });
   });
 
-  it("имя — только клиента магазина, коротко (D-111)", async () => {
+  it("имя — только покупателя магазина, коротко (D-111)", async () => {
     await device({ userId: store.userId, orgToken: store.orgToken }, "apns");
     const buyer = await login(app, codes, "client");
     const { rows } = await t.adminPool.query<{ id: string }>(

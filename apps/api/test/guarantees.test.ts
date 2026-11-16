@@ -303,7 +303,7 @@ describe("кто добавляет и кто отвечает", () => {
     expect(res.json().error.code).toBe("contract.guarantor_no_app");
   });
 
-  it("кассир и наблюдатель не добавляют; чужой магазин — 404; не свой клиент и сам покупатель — 400", async () => {
+  it("кассир и наблюдатель не добавляют; чужой магазин — 404; не свой покупатель и сам покупатель — 400", async () => {
     const { owner, tariffId } = await store();
     const buyer = await client(owner, "Аушев", "Мурад");
     const g = await client(owner, "Евлоев", "Руслан");

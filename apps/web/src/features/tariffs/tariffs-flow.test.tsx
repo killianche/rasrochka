@@ -62,7 +62,7 @@ describe("условия рассрочки", () => {
       await screen.findByRole("heading", { level: 1, name: "Основной" }, SLOW),
     ).toBeInTheDocument();
     // Пример сразу: 45 990 ₽ при минимальном взносе 9 198 ₽, на 6 мес — 7 250 ₽ в месяц.
-    const preview = screen.getByRole("complementary", { name: "Как увидит клиент" });
+    const preview = screen.getByRole("complementary", { name: "Как увидит покупатель" });
     expect(within(preview).getAllByText(rub("7 250 ₽")).length).toBeGreaterThan(0);
 
     // Магазин меняет наценку на 6 мес — пример пересчитывается сразу.
@@ -192,7 +192,7 @@ describe("условия рассрочки", () => {
   it("коэффициент ×1,18 и обратно — значения не теряются, пример тот же", async () => {
     const { user } = renderApp("/tariffs/new");
     await screen.findByLabelText("6 месяцев", {}, SLOW);
-    const preview = screen.getByRole("complementary", { name: "Как увидит клиент" });
+    const preview = screen.getByRole("complementary", { name: "Как увидит покупатель" });
     await user.click(screen.getByText(/Другой способ расчёта/));
     await user.click(screen.getByLabelText(/Вводить коэффициентом/));
     expect(screen.getByLabelText("6 месяцев")).toHaveValue("1,18");
@@ -217,7 +217,7 @@ describe("условия рассрочки", () => {
     ] as const) {
       await user.type(screen.getByLabelText(term), amount);
     }
-    const preview = screen.getByRole("complementary", { name: "Как увидит клиент" });
+    const preview = screen.getByRole("complementary", { name: "Как увидит покупатель" });
     // 45 990 − 9 198 = 36 792 + 6 000 = 42 792 / 6 → 7 150 (кратность 50 ₽)
     expect(within(preview).getAllByText(rub("7 150 ₽")).length).toBeGreaterThan(0);
     await user.click(screen.getByRole("button", { name: "Сохранить" }));

@@ -364,7 +364,7 @@ describe("«Сегодня»: строка очереди", () => {
     expect(pill.getAttribute("aria-label")).toBe(t.today.overduePill(9));
   });
 
-  it("метка клиента — буквой в углу аватара, словом — в подписи строки для диктора", async () => {
+  it("метка покупателя — буквой в углу аватара, словом — в подписи строки для диктора", async () => {
     await useBox([]);
     renderScreen(
       <TodayScreen />,
@@ -459,7 +459,7 @@ describe("Договор у прилавка: всё на экране «При�
     expect(router.push).toHaveBeenCalledWith("/contract/c1");
   });
 
-  it("шапка клиента: WhatsApp рядом со звонком — только если номер указан (D-101)", async () => {
+  it("шапка покупателя: WhatsApp рядом со звонком — только если номер указан (D-101)", async () => {
     const label = t.today.whatsappLabel("Евлоева Зарема");
     await useBox([]);
     params = { id: "c1" };

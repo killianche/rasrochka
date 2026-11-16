@@ -313,7 +313,7 @@ describe("магазин: входящие и статус заявки", () => 
     expect(ok.statusCode, ok.body).toBe(200);
   });
 
-  it("клиент магазина — с именем (D-111)", async () => {
+  it("покупатель магазина — с именем (D-111)", async () => {
     const buyer3 = await login(app, codes, "client");
     const { rows } = await t.adminPool.query<{ id: string }>(
       `insert into persons (user_id, last_name, first_name) values ($1, 'Ахильгова', 'Мадина') returning id`,

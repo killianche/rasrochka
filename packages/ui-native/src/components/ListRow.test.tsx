@@ -12,13 +12,13 @@ describe("ListRow: подпись для читалки", () => {
   it("сумма справа попадает в подпись строки (trailingLabel)", () => {
     const r = renderWithTheme(
       <ListRow
-        title="Ещё 1 клиент"
+        title="Ещё 1 покупатель"
         trailing={<Money kop={120000n} />}
         trailingLabel={`1${NB}200${NB}₽`}
         onPress={() => {}}
       />,
     );
-    expect(r.getByRole("button").getAttribute("aria-label")).toBe("Ещё 1 клиент, 1200 рублей");
+    expect(r.getByRole("button").getAttribute("aria-label")).toBe("Ещё 1 покупатель, 1200 рублей");
   });
 
   it("суммы во второй строке читаются словами", () => {

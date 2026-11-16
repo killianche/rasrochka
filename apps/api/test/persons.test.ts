@@ -61,7 +61,7 @@ async function activeStore() {
 }
 
 describe("POST /v1/org/persons/lookup", () => {
-  it("находит по телефону в любой записи: «Имя Ф.», не клиент; в аудите — 4 последние цифры", async () => {
+  it("находит по телефону в любой записи: «Имя Ф.», не покупатель; в аудите — 4 последние цифры", async () => {
     const owner = await activeStore();
     const p = await person();
     const res = await lookup(owner.orgToken, `8 ${p.phone.slice(2)}`);
@@ -88,7 +88,7 @@ describe("POST /v1/org/persons/lookup", () => {
     expect(res.json()).toMatchObject({ found: false, person: null, leftToday: 49 });
   });
 
-  it("уже клиент магазина — isClient: true", async () => {
+  it("уже покупатель магазина — isClient: true", async () => {
     const owner = await activeStore();
     const p = await person("Зарема", "Евлоева");
     await t.adminPool.query(`insert into org_clients (org_id, person_id) values ($1, $2)`, [
@@ -168,7 +168,7 @@ describe("POST /v1/org/persons/lookup", () => {
 });
 
 describe("RLS людей (0012, 0014)", () => {
-  it("магазин видит только своих клиентов, напрямую людей не читает и не пишет", async () => {
+  it("магазин видит только своих покупателей, напрямую людей не читает и не пишет", async () => {
     const owner = await activeStore();
     const mine = await person("Ахмед", "Оздоев");
     const other = await person("Лейла", "Мальсагова");
@@ -205,7 +205,7 @@ describe("RLS людей (0012, 0014)", () => {
     ).rejects.toThrow();
   });
 
-  it("магазин не может сам вписать в свои клиенты чужого человека", async () => {
+  it("магазин не может сам вписать в свои покупатели чужого человека", async () => {
     const owner = await activeStore();
     const stranger = await person("Ислам", "Котиев");
     await expect(

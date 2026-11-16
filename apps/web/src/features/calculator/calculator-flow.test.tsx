@@ -116,15 +116,15 @@ describe("калькулятор у прилавка", () => {
       .toBeLessThanOrEqual(6000);
   });
 
-  it("товар — поиском; «Показать клиенту» — крупно, без служебного, «Закрыть» закрывает", async () => {
+  it("товар — поиском; «Показать покупателю» — крупно, без служебного, «Закрыть» закрывает", async () => {
     const { user } = renderApp("/calculator");
     await user.type(await screen.findByLabelText("Найти товар", {}, SLOW), "a55");
     await user.click(await screen.findByRole("button", { name: /Samsung Galaxy A55/ }, SLOW));
     expect((screen.getByLabelText("Цена товара, ₽") as HTMLInputElement).value).toMatch(
       rub("45 990"),
     );
-    await user.click(screen.getByRole("button", { name: "Показать клиенту" }));
-    const dialog = screen.getByRole("dialog", { name: "Расчёт для клиента" });
+    await user.click(screen.getByRole("button", { name: "Показать покупателю" }));
+    const dialog = screen.getByRole("dialog", { name: "Расчёт для покупателя" });
     expect(within(dialog).getByRole("heading", { name: "Samsung Galaxy A55" })).toBeInTheDocument();
     expect(within(dialog).getByText(/не растёт/)).toBeInTheDocument();
     expect(dialog.textContent).not.toMatch(/%/);

@@ -61,7 +61,7 @@ const call = (token: string, method: "GET" | "POST" | "PATCH", url: string, payl
 const create = (token: string, body: object) => call(token, "POST", "/v1/org/clients", body);
 
 describe("создание и карточка", () => {
-  it("новый клиент без паспорта: карточка, список, поиск по ФИО и цифрам телефона", async () => {
+  it("новый покупатель без паспорта: карточка, список, поиск по ФИО и цифрам телефона", async () => {
     const owner = await store();
     const phone = mobile();
     const res = await create(owner.orgToken, {
@@ -174,7 +174,7 @@ describe("дубли и добавление существующего чело
     expect(byPassport.json().error.code).toBe("client.passport_taken");
   });
 
-  it("добавить по паспорту: верный — клиент, но без чужого адреса; неверный — «не совпало» и запись в журнал", async () => {
+  it("добавить по паспорту: верный — покупатель, но без чужого адреса; неверный — «не совпало» и запись в журнал", async () => {
     const a = await store();
     const b = await store();
     const phone = mobile();
@@ -350,7 +350,7 @@ describe("права и изоляция", () => {
     expect(other.json().items).toEqual([]);
   });
 
-  it("чужой магазин не видит клиента ни в списке, ни в карточке, ни паспорт", async () => {
+  it("чужой магазин не видит покупателя ни в списке, ни в карточке, ни паспорт", async () => {
     const a = await store();
     const b = await store();
     const made = await create(a.orgToken, {
@@ -365,7 +365,7 @@ describe("права и изоляция", () => {
     expect((await call(b.orgToken, "POST", `/v1/org/clients/${id}/passport`)).statusCode).toBe(404);
   });
 
-  it("роль API не читает паспорт, адреса и ФИО из persons напрямую — даже своего клиента", async () => {
+  it("роль API не читает паспорт, адреса и ФИО из persons напрямую — даже своего покупателя", async () => {
     const a = await store();
     const made = await create(a.orgToken, {
       lastName: "Оздоев",

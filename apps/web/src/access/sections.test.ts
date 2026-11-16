@@ -67,7 +67,7 @@ describe("меню по ролям", () => {
     expect(groups(adminWithShop).at(-1)?.[0]).toBe("Платформа");
     // Раздел «Покупатели» (D-144): вкладки «Рассрочки» и «Все клиенты».
     expect(sectionById("contracts").title).toBe("Покупатели");
-    expect(sectionById("clients").title).toBe("Все клиенты");
+    expect(sectionById("clients").title).toBe("Все покупатели");
   });
 
   it("админ платформы без магазина видит только админку", () => {

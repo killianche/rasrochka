@@ -268,13 +268,13 @@ describe("ревью E0.4: ошибки и логи", () => {
             try {
               await t.appPool.query("select $1::uuid", ["+79280000001"]);
             } catch (cause) {
-              throw new Error("не удалось найти клиента", { cause });
+              throw new Error("не удалось найти покупателя", { cause });
             }
           }),
       },
     );
     const text = logs.join("");
-    expect(text).toContain("не удалось найти клиента");
+    expect(text).toContain("не удалось найти покупателя");
     expect(text).toContain("22P02");
     expect(text).not.toContain("79280000001");
   });
@@ -372,10 +372,10 @@ describe("контекст запроса для RLS (сюда подключи�
   });
 });
 
-describe("адрес клиента за прокси", () => {
+describe("адрес покупателя за прокси", () => {
   const ipRoute = (app: App) => app.get("/test/ip", async (request) => ({ ip: request.ip }));
 
-  it("X-Forwarded-For от локального прокси (Caddy) даёт адрес клиента", async () => {
+  it("X-Forwarded-For от локального прокси (Caddy) даёт адрес покупателя", async () => {
     await withApp(
       async (app) => {
         const res = await app.inject({

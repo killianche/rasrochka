@@ -88,7 +88,7 @@ async function shiftScheduleBack(id: string, days: number) {
 }
 
 describe("приём платежа", () => {
-  it("очередной платёж: разнесение FIFO ядром, остаток, чек клиенту без запрещённых слов", async () => {
+  it("очередной платёж: разнесение FIFO ядром, остаток, чек покупателю без запрещённых слов", async () => {
     const { owner, id, phone, card } = await activeContract();
     const first = card.schedule[0].amountKop as number;
     const res = await accept(owner.orgToken, id, first);

@@ -128,7 +128,7 @@ beforeEach(() => {
 });
 
 describe("мастер договора", () => {
-  it("из калькулятора: клиент → условия (итог = ядро) → черновик → проверка → код → взнос → «Договор оформлен»", async () => {
+  it("из калькулятора: покупатель → условия (итог = ядро) → черновик → проверка → код → взнос → «Договор оформлен»", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.createContractDraft).mockReturnValue(sdkOk(card(), 201));
     vi.mocked(api.getContract).mockReturnValue(sdkOk(card()));
@@ -196,7 +196,7 @@ describe("мастер договора", () => {
     await user.click(await screen.findByRole("button", { name: "Дальше" }, SLOW));
     const send = await screen.findByRole("button", { name: "Зафиксировать условия" }, SLOW);
     expect(send).toBeDisabled();
-    await user.click(screen.getByRole("checkbox", { name: /Клиент видел товар/ }));
+    await user.click(screen.getByRole("checkbox", { name: /Покупатель видел товар/ }));
     expect(api.markContractGoodsInspected).toHaveBeenCalled();
     await user.click(await screen.findByRole("button", { name: "Зафиксировать условия" }));
     expect(api.startContractSigning).toHaveBeenCalled();
@@ -280,19 +280,19 @@ describe("мастер договора", () => {
       `/contracts/new?items=${encodeURIComponent(items ?? "")}&tariff=${tariff.id}&term=${TERM}&step=client`,
     );
     await user.type(
-      await screen.findByRole("searchbox", { name: "Найти среди ваших клиентов" }, SLOW),
+      await screen.findByRole("searchbox", { name: "Найти среди ваших покупателей" }, SLOW),
       "Котиев Ислам 8 938 123-45-67",
     );
     await user.click(
       await screen.findByRole("link", { name: "Добавить «Котиев Ислам 8 938 123-45-67»" }, SLOW),
     );
-    expect(await screen.findByLabelText("Телефон клиента", undefined, SLOW)).toHaveValue(
+    expect(await screen.findByLabelText("Телефон покупателя", undefined, SLOW)).toHaveValue(
       "+7 (938) 123-45-67",
     );
     await user.click(screen.getByRole("button", { name: "Найти" }));
     expect(await screen.findByLabelText("Фамилия", undefined, SLOW)).toHaveValue("Котиев");
     expect(screen.getByLabelText("Имя")).toHaveValue("Ислам");
-    await user.click(screen.getByRole("button", { name: "Сохранить клиента" }));
+    await user.click(screen.getByRole("button", { name: "Сохранить покупателя" }));
     expect(api.createClient).toHaveBeenCalledWith(
       expect.objectContaining({
         body: expect.objectContaining({
@@ -311,7 +311,7 @@ describe("мастер договора", () => {
     expect(within(summary).getByText(rub(quote.total))).toBeInTheDocument();
   });
 
-  it("клиент с просрочкой в этом магазине: плашка, продавцу дальше нельзя", async () => {
+  it("покупатель с просрочкой в этом магазине: плашка, продавцу дальше нельзя", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
     vi.mocked(api.listContracts).mockReturnValue(
       sdkOk({
@@ -344,13 +344,13 @@ describe("мастер договора", () => {
     );
     renderApp(`/contracts/new?client=${PERSON}&step=client`);
     expect(
-      await screen.findByText("У клиента просрочка в вашем магазине", undefined, SLOW),
+      await screen.findByText("У покупателя просрочка в вашем магазине", undefined, SLOW),
     ).toBeInTheDocument();
     expect(screen.getByText("Оформить может только владелец магазина.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Дальше" })).toBeDisabled();
   });
 
-  it("из карточки клиента без срока: срок — первый подходящий, «Дальше» сохраняет черновик", async () => {
+  it("из карточки покупателя без срока: срок — первый подходящий, «Дальше» сохраняет черновик", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "manager" })));
     vi.mocked(api.createContractDraft).mockReturnValue(sdkOk(card(), 201));
     vi.mocked(api.getContract).mockReturnValue(sdkOk(card()));
@@ -370,7 +370,7 @@ describe("мастер договора", () => {
 });
 
 describe("список договоров", () => {
-  it("просрочка в строке — пилюля статуса (цвет + знак + слово), как в «Клиентах» (цикл 15)", async () => {
+  it("просрочка в строке — пилюля статуса (цвет + знак + слово), как в «Покупателях» (цикл 15)", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.listContracts).mockReturnValue(
       sdkOk({
@@ -424,7 +424,7 @@ describe("список договоров", () => {
   });
 });
 
-describe("карточка договора: клиент ещё не подтвердил (D-142)", () => {
+describe("карточка договора: покупатель ещё не подтвердил (D-142)", () => {
   const C = t.contracts.card;
   const waiting = () =>
     card({
@@ -434,7 +434,7 @@ describe("карточка договора: клиент ещё не подтв
       operations: [],
     });
 
-  it("без большой кнопки: тихая метка; «⋯» — «ещё раз» (итог в метке) и «Ввести код клиента»", async () => {
+  it("без большой кнопки: тихая метка; «⋯» — «ещё раз» (итог в метке) и «Ввести код покупателя»", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.getContract).mockReturnValue(sdkOk(waiting()));
     vi.mocked(api.listContractPayments).mockReturnValue(sdkOk({ items: [] }));
@@ -455,7 +455,7 @@ describe("карточка договора: клиент ещё не подтв
     expect(await screen.findByRole("menuitem", { name: C.confirmCode })).toBeInTheDocument();
   });
 
-  it("клиент подтвердил, взноса нет — метки нет, главная кнопка «Начать договор»", async () => {
+  it("покупатель подтвердил, взноса нет — метки нет, главная кнопка «Начать договор»", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.getContract).mockReturnValue(
       sdkOk({ ...waiting(), confirmationMethod: "otp", confirmedByClient: true }),
