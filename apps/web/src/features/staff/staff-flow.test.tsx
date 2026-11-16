@@ -104,7 +104,7 @@ describe("«Сотрудники» владельца", () => {
     const main = screen.getByRole("main");
     const filled = within(main)
       .getAllByRole("button")
-      .filter((b) => b.classList.contains("bg-brand"));
+      .filter((b) => b.classList.contains("bg-action"));
     expect(filled.map((b) => b.textContent)).toEqual([t.staff.invite.open]);
 
     await user.click(

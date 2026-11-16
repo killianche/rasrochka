@@ -209,7 +209,7 @@ function Late({ data }: { data: Reports }) {
   ];
   const sums = groups.map((g) => g.reduce((s, p) => s + p.overdueKop, 0));
   const ink = ["text-warning-ink", "text-danger-ink", "text-danger-ink"] as const;
-  const bar = ["bg-warning-ink", "bg-danger/80", "bg-danger"] as const;
+  const bar = ["bg-warning", "bg-danger/80", "bg-danger"] as const;
   return (
     <Block
       id="r-late"

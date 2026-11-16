@@ -16,8 +16,11 @@ export const toneColors: Readonly<
    * темах они равны бренду, в «Сейфе» веба (D-144) — шалфей, а бренд там — латунь.
    */
   good: { mark: "good", soft: "goodSoft", ink: "goodInk" },
-  /** Оплачен с опозданием, частично, буква Б. */
-  warning: { mark: "warningInk", soft: "warningSoft", ink: "warningInk" },
+  /**
+   * Оплачен с опозданием, частично, буква Б. Знак — свой токен `warning` (D-151): в «Сейфе · день»
+   * светлее текста (янтарь, а не коричневый), в остальных темах равен `warningInk`.
+   */
+  warning: { mark: "warning", soft: "warningSoft", ink: "warningInk" },
   /** Просрочен, буква В. */
   danger: { mark: "danger", soft: "dangerSoft", ink: "dangerInk" },
   /** Впереди, отменён, прощён, буква Н (истории нет). */

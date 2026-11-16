@@ -163,6 +163,9 @@
   --color-brand-pressed: var(--color-brand-pressed);
   --color-brand-soft: var(--color-brand-soft);
   --color-brand-soft-ink: var(--color-brand-soft-ink);
+  /* Главная кнопка (D-151): в «Сейфе · день» чёрная, в других темах = brand. */
+  --color-action: var(--color-action);
+  --color-action-pressed: var(--color-action-pressed);
   --color-badge: var(--color-badge);
   --color-badge-ink: var(--color-badge-ink);
   --color-outline: var(--color-outline);
@@ -170,6 +173,7 @@
   --color-danger: var(--color-danger);
   --color-danger-ink: var(--color-danger-ink);
   --color-danger-soft: var(--color-danger-soft);
+  --color-warning: var(--color-warning);
   --color-warning-ink: var(--color-warning-ink);
   --color-warning-soft: var(--color-warning-soft);
   /* «Оплачено вовремя» — шалфей «Сейфа» (D-144): полоска платежей, «вовремя N из M». */

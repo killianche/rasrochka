@@ -1,5 +1,5 @@
 // Кнопка shadcn/ui, перекрашенная токенами «Премиум» (09 §4): главная —
-// пилюля 48 цвета brand, вторичная — контурная (край outline, фон canvas),
+// пилюля 48 цвета action (D-151: в «Сейфе · день» чёрная, в других темах = brand), вторичная — контурная (край outline, фон canvas),
 // мягкая — на surface. Нажатие — сжатие 0,97 за 120 мс и цвет нажатия.
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
@@ -23,7 +23,7 @@ const buttonVariants = cva(
       variant: {
         // «Тетрадь» (D-104): контур line и сдвинутая тень; в «Небе» обе нулевые.
         primary:
-          "bg-brand text-on-brand shadow-button ring-(length:--edge-width) ring-line ring-inset hover:bg-brand-pressed active:bg-brand-pressed disabled:shadow-none disabled:ring-0",
+          "bg-action text-on-brand shadow-button ring-(length:--edge-width) ring-line ring-inset hover:bg-action-pressed active:bg-action-pressed disabled:shadow-none disabled:ring-0",
         outline:
           "border border-outline bg-surface text-ink hover:bg-surface-2 active:bg-surface-pressed",
         soft: "bg-surface text-ink shadow-raised hover:bg-surface-pressed active:bg-surface-pressed",
