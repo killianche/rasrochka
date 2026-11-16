@@ -17727,7 +17727,30 @@ export type GetReportsResponses = {
             paidKop: number;
             paymentsKop: number;
             downPaymentsKop: number;
+            people: Array<{
+                personId: string;
+                firstName: string;
+                lastName: string;
+                firstDue: string;
+                dueKop: number;
+                paidKop: number;
+            }>;
+            closedContracts: number;
+            newFinancedKop: number;
         };
+        restOfMonth: {
+            until: string;
+            waitKop: number;
+            fromLateKop: number;
+            fromLatePeople: number;
+        };
+        overduePeople: Array<{
+            personId: string;
+            firstName: string;
+            lastName: string;
+            overdueKop: number;
+            overdueDays: number;
+        }>;
         onTime: {
             days: number;
             due: number;

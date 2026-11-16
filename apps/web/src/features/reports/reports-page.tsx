@@ -8,11 +8,9 @@ import { formatRub, formatRubCompact } from "@rasrochka/core";
 import { formatMonth, formatMonthShort, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
 import { useCan } from "@/access/can";
 import { sectionById } from "@/access/sections";
 import { type Reports, reportsQueryOptions } from "@/api/adapter";
-import { AgingBar } from "@/components/charts/aging-bar";
 import { Bars } from "@/components/charts/bars";
 import { Page } from "@/components/page";
 import { ErrorState } from "@/components/states/error-state";
@@ -20,18 +18,11 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Avatar } from "@/components/ui/avatar";
 import { Card, CardHead } from "@/components/ui/card";
-import {
-  CalendarRange,
-  ChartColumn,
-  CircleCheck,
-  FilePlus,
-  TriangleAlert,
-  Users,
-} from "@/components/ui/icons";
-import { HeroAmount } from "@/components/ui/money-hero";
+import { CalendarRange, ChartColumn, CircleCheck, FilePlus, Users } from "@/components/ui/icons";
 import { NoAccess } from "@/features/sections/no-access";
 import { FORECAST_PATH } from "@/features/today/collections";
 import { cn } from "@/lib/utils";
+import { MonthReport } from "./month-report";
 
 const R = t.reports;
 
@@ -44,6 +35,7 @@ export function ReportsPage() {
   return (
     <Page
       title={section.title}
+      {...(q.data ? { titleMute: formatMonth(q.data.date.slice(0, 7)) } : {})}
       // Прогноз по графику (E1.9б) — отсюда: с «Сегодня» его убрали (этап 4 «Сейфа»).
       action={
         canForecast ? (
@@ -74,77 +66,15 @@ export function ReportsPage() {
   );
 }
 
-/** Доля целым числом: 0 из 0 — null (показывать нечего). */
-function share(part: number, whole: number): number | null {
-  return whole > 0 ? Math.round((part * 100) / whole) : null;
-}
-
 function ReportBody({ data }: { data: Reports }) {
-  const p = data.portfolio;
+  const _p = data.portfolio;
   const year = Number(data.date.slice(0, 4));
-  const mtd = data.monthToDate;
-  const onTimeShare = share(data.onTime.onTime, data.onTime.due);
-  const overdueShare = share(p.overdueKop, p.remainingKop) ?? 0;
   const freshCount = data.months.reduce((s, m) => s + m.newContracts, 0);
   const freshKop = data.months.reduce((s, m) => s + m.newKop, 0);
   return (
     <div data-wide className="flex flex-col gap-lg">
-      <div className="grid grid-cols-1 gap-md sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile
-          step={0}
-          icon={ChartColumn}
-          label={R.owed}
-          value={<HeroAmount kop={BigInt(p.remainingKop)} size="stat" />}
-          sub={R.owedSub(p.activeContracts, p.clients)}
-        />
-        <StatTile
-          step={1}
-          icon={TriangleAlert}
-          tone={p.overdueKop > 0 ? "danger" : "neutral"}
-          label={R.overdue}
-          value={
-            <HeroAmount
-              kop={BigInt(p.overdueKop)}
-              size="stat"
-              className={p.overdueKop > 0 ? "text-danger-ink" : undefined}
-            />
-          }
-          sub={R.overdueSub(overdueShare, p.overdueContracts)}
-        />
-        <StatTile
-          step={2}
-          icon={CircleCheck}
-          label={R.onTime}
-          value={
-            onTimeShare === null ? (
-              <span className="text-body text-mute">{R.onTimeEmpty}</span>
-            ) : (
-              <span className="text-stat tabular">{onTimeShare} %</span>
-            )
-          }
-          sub={R.onTimeSub(data.onTime.days, data.onTime.due)}
-        />
-        <StatTile
-          step={3}
-          icon={CalendarRange}
-          label={R.month}
-          // «Собрали по графику» (FINANCE §4.4): сроки с 1-го по вчера, а не все деньги
-          // месяца против всего графика; «Пришло» — отдельной строкой, платежи + взносы.
-          value={
-            mtd.scheduledKop > 0 ? (
-              <HeroAmount kop={BigInt(mtd.paidKop)} size="stat" />
-            ) : (
-              <span className="text-body text-mute">{R.monthNoPlan}</span>
-            )
-          }
-          sub={mtd.scheduledKop > 0 ? R.monthSub(formatRub(BigInt(mtd.scheduledKop))) : ""}
-          extra={R.monthCame(
-            formatRub(BigInt(mtd.paymentsKop + mtd.downPaymentsKop)),
-            formatRub(BigInt(mtd.paymentsKop)),
-            formatRub(BigInt(mtd.downPaymentsKop)),
-          )}
-        />
-      </div>
+      {/* Этап 8 «Сейфа»: месяц пятью ответами (FINANCE.md §4.4); ниже — графики. */}
+      <MonthReport data={data} />
 
       <div className="grid grid-cols-1 gap-lg lg:grid-cols-12">
         <Card className="rise flex flex-col gap-md [--rise-step:2] lg:col-span-7">
@@ -158,10 +88,6 @@ function ReportBody({ data }: { data: Reports }) {
             sub={R.onTimeSub(data.onTime.days, data.onTime.due)}
           />
           <Punctual onTime={data.onTime} />
-          <div className="border-t border-hairline pt-md">
-            <p className="pb-sm text-label text-mute">{R.aging}</p>
-            <AgingBar buckets={data.aging} compact />
-          </div>
         </Card>
         <Card className="rise flex flex-col gap-md [--rise-step:4] lg:col-span-7">
           <CardHead
@@ -189,52 +115,6 @@ function ReportBody({ data }: { data: Reports }) {
   );
 }
 
-function StatTile({
-  icon: Glyph,
-  label,
-  value,
-  sub,
-  extra,
-  tone = "neutral",
-  step,
-}: {
-  icon: typeof ChartColumn;
-  label: string;
-  value: ReactNode;
-  sub: string;
-  /** Вторая мелкая строка под подписью (расшифровка). */
-  extra?: string;
-  tone?: "neutral" | "danger";
-  step: number;
-}) {
-  return (
-    <Card
-      data-tile
-      className="rise flex min-w-0 flex-col gap-sm"
-      style={{ ["--rise-step" as string]: step }}
-    >
-      <p className="flex items-center gap-sm text-label text-mute">
-        <span
-          className={cn(
-            "grid size-touch place-items-center rounded-full",
-            tone === "danger" ? "bg-danger-soft text-danger" : "bg-brand-soft text-brand-soft-ink",
-          )}
-        >
-          <Glyph className="size-icon-md" aria-hidden="true" />
-        </span>
-        {label}
-      </p>
-      {value}
-      {sub ? <p className="text-small text-mute tabular">{sub}</p> : null}
-      {extra ? <p className="text-small text-mute tabular">{extra}</p> : null}
-    </Card>
-  );
-}
-
-/**
- * Пришло против графика: на каждый месяц — контур «по графику» и заливка
- * «пришло» рядом (одна шкала, без второй оси), сумма «пришло» сверху.
- */
 function PlanBars({ months, year }: { months: Reports["months"]; year: number }) {
   const C = R.collected;
   const max = Math.max(1, ...months.flatMap((m) => [m.collectedKop, m.scheduledKop]));

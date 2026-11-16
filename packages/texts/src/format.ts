@@ -154,6 +154,22 @@ export const formatMonth = (month: string, currentYear?: number) => {
   const name = monthName.format(new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, 1)));
   return currentYear === undefined || currentYear === y ? name : `${name} ${y}`;
 };
+const MONTH_IN = [
+  "январе",
+  "феврале",
+  "марте",
+  "апреле",
+  "мае",
+  "июне",
+  "июле",
+  "августе",
+  "сентябре",
+  "октябре",
+  "ноябре",
+  "декабре",
+] as const;
+/** «ноябре» — месяц «YYYY-MM» после «в»: «Пришло в ноябре» (отчёт «Сейфа»). */
+export const formatMonthIn = (month: string) => MONTH_IN[Number(month.slice(5, 7)) - 1] ?? month;
 /** «понедельник, 2 ноября» — для дня «YYYY-MM-DD». */
 export const formatWeekdayDay = (day: string) =>
   weekdayDay.format(calendarDay(day) ?? new Date(day));

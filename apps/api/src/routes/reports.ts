@@ -129,6 +129,58 @@ export const reportRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
                 where p.org_id = public.app_org() and p.status = 'confirmed' and p.source <> 'import'
                   and p.paid_on >= ${thisMonth}::date and p.paid_on <= ${today}::date) as down`);
           const md = mtd[0] ?? {};
+          // Этап 8 «Сейфа»: «Собрали по графику» людьми — те же платежи, что в scheduled/paid.
+          const { rows: mtdPeople } = await tx.execute<Json>(sql`
+            select c.person_id as id, min(i.due_date)::text as first_due,
+                   sum(i.amount - i.waived_amount) as due,
+                   sum(least(i.paid_amount, i.amount - i.waived_amount)) as paid
+              from public.installments i
+              join public.contracts c on c.id = i.contract_id
+             where c.org_id = public.app_org() and i.is_active
+               and c.status not in ('draft', 'awaiting_signature', 'cancelled') and i.status <> 'cancelled'
+               and i.due_date >= ${thisMonth}::date and i.due_date < ${today}::date
+               and i.amount > i.waived_amount
+             group by c.person_id
+             order by min(i.due_date), c.person_id`);
+          const nextMonth = monthStart(today, -1);
+          // Закрыто и выдано с 1-го; ждём с сегодня до конца месяца (у идущих договоров).
+          const { rows: more } = await tx.execute<Json>(sql`
+            with late as (
+              select distinct c.person_id from public.contracts c
+               where c.org_id = public.app_org() and c.status = 'active' and c.overdue_amount > 0),
+            wait as (
+              select c.person_id, i.amount - i.paid_amount - i.waived_amount as open
+                from public.installments i join public.contracts c on c.id = i.contract_id
+               where c.org_id = public.app_org() and c.status = 'active' and i.is_active
+                 and i.due_date >= ${today}::date and i.due_date < ${nextMonth}::date
+                 and i.paid_amount + i.waived_amount < i.amount)
+            select
+              (select count(*) from public.contracts c
+                where c.org_id = public.app_org() and c.status = 'completed' and c.closed_at is not null
+                  and public.app_business_day(c.closed_at) >= ${thisMonth}::date) as closed,
+              (select coalesce(sum(c.financed_amount), 0) from public.contracts c
+                where c.org_id = public.app_org() and c.activated_at is not null and c.source <> 'import'
+                  and coalesce(c.signed_on, public.app_business_day(c.activated_at)) >= ${thisMonth}::date)
+                as new_financed,
+              (select coalesce(sum(w.open), 0) from wait w) as wait,
+              (select coalesce(sum(w.open), 0) from wait w where w.person_id in (select person_id from late))
+                as wait_late,
+              (select count(distinct w.person_id) from wait w where w.person_id in (select person_id from late))
+                as wait_late_people`);
+          const mo = more[0] ?? {};
+          const { rows: latePeople } = await tx.execute<Json>(sql`
+            select c.person_id as id, sum(c.overdue_amount) as overdue, max(c.overdue_days) as days
+              from public.contracts c
+             where c.org_id = public.app_org() and c.status = 'active' and c.overdue_amount > 0
+             group by c.person_id
+             order by max(c.overdue_days) desc, sum(c.overdue_amount) desc, c.person_id`);
+          // Имена — через функцию базы (0082): роль API persons напрямую не читает.
+          const ids = [...new Set([...mtdPeople, ...latePeople].map((r) => String(r.id)))];
+          const { rows: nm } = await tx.execute<{
+            j: Record<string, { firstName: string; lastName: string }>;
+          }>(sql`select public.org_report_names(${`{${ids.join(",")}}`}::uuid[]) as j`);
+          const names = nm[0]?.j ?? {};
+          const nameOf = (id: unknown) => names[String(id)] ?? { firstName: "", lastName: "" };
           // Договоры не в работе (черновик, ждёт подписи, отменён) — не в плане и не в «вовремя»
           // (ревью 5415f6e): отмена черновика не гасит его график.
           // Вовремя — оплачен полностью не позже срока (день оплаты — как у букв клиента).
@@ -192,7 +244,28 @@ export const reportRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
               paidKop: num(md.paid),
               paymentsKop: num(md.payments),
               downPaymentsKop: num(md.down),
+              people: mtdPeople.map((r) => ({
+                personId: String(r.id),
+                ...nameOf(r.id),
+                firstDue: String(r.first_due).slice(0, 10),
+                dueKop: num(r.due),
+                paidKop: num(r.paid),
+              })),
+              closedContracts: num(mo.closed),
+              newFinancedKop: num(mo.new_financed),
             },
+            restOfMonth: {
+              until: addDays(nextMonth, -1),
+              waitKop: num(mo.wait),
+              fromLateKop: num(mo.wait_late),
+              fromLatePeople: num(mo.wait_late_people),
+            },
+            overduePeople: latePeople.map((r) => ({
+              personId: String(r.id),
+              ...nameOf(r.id),
+              overdueKop: num(r.overdue),
+              overdueDays: num(r.days),
+            })),
             onTime: {
               days: COLLECTIONS.reportOnTimeDays,
               due: num(o.due),

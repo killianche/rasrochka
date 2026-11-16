@@ -88,7 +88,7 @@ describe("отчёт: «Собрали по графику» с 1-го по вч
   it("сегодняшние платежи не входят; пришло = платежи + взносы", async () => {
     const today = businessToday();
     const yesterday = addDays(today, -1);
-    const { owner, id } = await flow.activeContract();
+    const { owner, id, personId } = await flow.activeContract();
     // seq 1 — вчера, seq 2 — сегодня, остальные — через месяц и дальше.
     const c = await t.adminPool.connect();
     try {
@@ -125,7 +125,7 @@ describe("отчёт: «Собрали по графику» с 1-го по вч
 
     const r = (await flow.call(owner.orgToken, "GET", "/v1/org/reports")).json();
     const sameMonth = yesterday.slice(0, 7) === today.slice(0, 7);
-    expect(r.monthToDate).toEqual({
+    expect(r.monthToDate).toMatchObject({
       // Сегодняшний seq 2 не входит, пока день не кончился.
       scheduledKop: sameMonth ? first : 0,
       paidKop: sameMonth ? part : 0,
@@ -133,6 +133,48 @@ describe("отчёт: «Собрали по графику» с 1-го по вч
       downPaymentsKop: Number(down[0]?.kop),
     });
     expect(r.months.at(-1).collectedKop).toBe(part + Number(down[0]?.kop));
+    // Этап 8: «Собрали по графику» людьми — тот же вчерашний платёж и его оплаченная часть.
+    const me = r.monthToDate.people.filter((x: { personId: string }) => x.personId === personId);
+    expect(me).toEqual(
+      sameMonth
+        ? [expect.objectContaining({ firstDue: yesterday, dueKop: first, paidKop: part })]
+        : [],
+    );
+    // «Ждём до конца месяца»: сегодняшний seq 2 целиком (следующие — после конца месяца).
+    const second = Number(rows[1]?.amount);
+    expect(r.restOfMonth.waitKop).toBeGreaterThanOrEqual(second);
+    expect(r.restOfMonth.until.slice(0, 7)).toBe(today.slice(0, 7));
+  });
+
+  it("этап 8: просрочка людьми и «ждём до конца месяца» у тех, кто в просрочке", async () => {
+    const today = businessToday();
+    const { owner, id, personId } = await flow.activeContract();
+    // Первый платёж — 20 дней назад, второй — сегодня: просрочка 20 дн. и сегодняшний в «ждём».
+    const c = await t.adminPool.connect();
+    try {
+      await c.query("set session_replication_role = replica");
+      await c.query(
+        `update installments set due_date = case seq when 1 then $2::date when 2 then $3::date
+           else $3::date + 31 * (seq - 1) end where contract_id = $1 and is_active`,
+        [id, addDays(today, -20), today],
+      );
+    } finally {
+      await c.query("set session_replication_role = origin");
+      c.release();
+    }
+    await t.adminPool.query("select public.app_contract_recalc($1)", [id]);
+    const { rows } = await t.adminPool.query<{ seq: number; amount: string }>(
+      "select seq, amount from installments where contract_id = $1 and seq <= 2 order by seq",
+      [id],
+    );
+    const r = (await flow.call(owner.orgToken, "GET", "/v1/org/reports")).json();
+    const late = r.overduePeople.find((x: { personId: string }) => x.personId === personId);
+    expect(late).toMatchObject({ overdueKop: Number(rows[0]?.amount), overdueDays: 20 });
+    // Имя — через функцию базы 0082 (persons роль API не читает).
+    expect(late.firstName.length).toBeGreaterThan(0);
+    expect(late.lastName.length).toBeGreaterThan(0);
+    expect(r.restOfMonth.fromLateKop).toBeGreaterThanOrEqual(Number(rows[1]?.amount));
+    expect(r.restOfMonth.fromLatePeople).toBeGreaterThanOrEqual(1);
   });
 });
 

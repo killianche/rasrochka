@@ -67,4 +67,50 @@ export const reports = {
       `оформил ${count(n, "рассрочку", "рассрочки", "рассрочек")} · ${amount}`,
     empty: "В этом месяце платежей и новых рассрочек пока нет",
   },
+  /**
+   * Месяц в «Сейфе» (этап 8, FINANCE.md §4.4, макет ux2/smes/6-report): пять ответов —
+   * собрали по графику, пришло, просрочено по срокам, ждём до конца месяца, должны.
+   */
+  seyf: {
+    asOf: (day: string) => `отчёт на ${day}`,
+    collected: "Собрали по графику",
+    collectedRange: (from: string, to: string) => `платежи ${from}–${to}`,
+    collectedOf: (sum: string, share: number) => `из ${sum} по графику · ${share} %`,
+    noPlan: "С 1-го числа по вчера платежей по графику не было",
+    paid: "оплачен",
+    partly: (sum: string) => `внесено ${sum}`,
+    unpaid: "не оплачен",
+    morePeople: (n: number) => `и ещё ${count(n, "человек", "человека", "человек")}`,
+    todayLater: "Сегодняшние платежи войдут сюда завтра.",
+    lastMonth: (month: string, paid: string, plan: string, share: number) =>
+      `В ${month} собрали ${paid} из ${plan} — ${share} %.`,
+    came: (month: string) => `Пришло в ${month}`,
+    cameRange: (from: string, to: string) => `${from}–${to}`,
+    cameSplit: (payments: string, down: string) =>
+      `платежи ${payments} + взносы ${down} · все деньги, что принял магазин`,
+    late: "Просрочено",
+    lateWhen: (day: string, people: number) =>
+      `на ${day} · ${count(people, "чел.", "чел.", "чел.")}`,
+    lateNone: "Просрочки нет",
+    buckets: ["до 2 недель", "15–30 дней", "больше месяца"] as const,
+    bucketPeople: (names: readonly string[]) =>
+      names.length <= 3
+        ? names.join(", ")
+        : `${names.slice(0, 2).join(", ")} и ещё ${names.length - 2}`,
+    wait: (until: string) => `Ждём до ${until}`,
+    waitRange: (from: string, to: string) => `${from}–${to}`,
+    waitText: "неоплаченные платежи по графику, вместе с сегодняшними.",
+    waitLate: (sum: string, people: number) =>
+      ` Из них ${sum} — у ${count(people, "человека", "человек", "человек")} с просрочкой.`,
+    owed: "Должны магазину",
+    owedWho: "всего у людей",
+    owedText: (contracts: number, people: number) =>
+      `остаток по ${count(contracts, "открытому договору", "открытым договорам", "открытым договорам")} у ${count(people, "человека", "человек", "человек")}`,
+    issued: (month: string) => `Выдано в ${month}`,
+    issuedValue: (n: number) => count(n, "договор", "договора", "договоров"),
+    financed: "В рассрочку по новым",
+    financedNote: "цена − взнос",
+    closed: (month: string) => `Закрыто в ${month}`,
+    closedValue: (n: number) => count(n, "договор", "договора", "договоров"),
+  },
 } as const;
