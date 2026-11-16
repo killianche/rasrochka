@@ -2,6 +2,7 @@
 // буква с причинами, отметка магазина с причиной, кто и когда поставил.
 // Ставит и снимает только владелец (clients.stop); видят — сотрудники этого
 // магазина. Слов «чёрный список» нет (05 §4.4, THREAT_WORDS).
+
 import { CLIENT_STOP, type ClientStopReason, stopNeedsComment } from "@rasrochka/rules";
 import { formatDate, t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -24,6 +25,7 @@ import { Field, FormGrid, Textarea } from "@/components/ui/field";
 import { Ban } from "@/components/ui/icons";
 import { StopSign } from "@/components/ui/stop-sign";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
+import { cn } from "@/lib/utils";
 
 const M = t.clientMark;
 
@@ -31,9 +33,21 @@ const M = t.clientMark;
  * «Как платит» (редизайн 10.11.2026): буква и слово, почему — коротко тихим
  * текстом, история — столбиками. Пустая история не повторяет причину словами.
  */
-export function MarkBlock({ mark, history }: { mark: ClientMark; history?: ReactNode }) {
+export function MarkBlock({
+  mark,
+  history,
+  plain = false,
+}: {
+  mark: ClientMark;
+  history?: ReactNode;
+  /** Внутри «Подробнее» — без своей карточки (вложенных карточек нет). */
+  plain?: boolean;
+}) {
   return (
-    <section className="flex flex-col gap-md card p-lg" aria-labelledby="mark-title">
+    <section
+      className={cn("flex flex-col gap-md", plain ? "" : "card p-lg")}
+      aria-labelledby="mark-title"
+    >
       <div className="flex items-center gap-md">
         <MarkDot letter={mark.letter} large />
         <h2 id="mark-title" className="text-heading">

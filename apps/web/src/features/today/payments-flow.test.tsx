@@ -581,7 +581,7 @@ function cardOf() {
 }
 
 describe("разделы карточки договора (голос владельца 11.11.2026)", () => {
-  it("сверху — товар, когда взял и долг; график открыт первым: просрочка и опоздание видны; покупатель — во вкладке", async () => {
+  it("сверху — товар, когда взял и долг; график открыт первым: просрочка и опоздание видны; номер и поручители — в «Товар и условия»", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     vi.mocked(api.listContractPayments).mockReturnValue(sdkOk({ items: [payment()] }));
     vi.mocked(api.getClient).mockReturnValue(
@@ -665,7 +665,7 @@ describe("разделы карточки договора (голос влад�
     );
     const { user } = renderApp(`/contracts/${CONTRACT}`);
     const C = t.contracts.card;
-    expect(await screen.findByText("Холодильник Atlant")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Холодильник Atlant");
     const others = await screen.findByRole("region", { name: new RegExp(`^${C.others.title}`) });
     expect(
       within(others).getByRole("link", { name: /^Телевизор LG: осталось 15\s000/ }),
@@ -686,19 +686,20 @@ describe("разделы карточки договора (голос влад�
     // Личные данные — не на первом экране.
     expect(screen.queryByText("26 •• ••••12")).toBeNull();
 
-    await user.click(screen.getByRole("tab", { name: C.tab.client }));
-    const client = screen.getByRole("tabpanel", { name: C.tab.client });
-    expect(within(client).getByText("26 •• ••••12")).toBeInTheDocument();
-    expect(await within(client).findByText("Платит после 10-го, зарплата")).toBeInTheDocument();
-    expect(within(client).getByText(C.noGuarantors)).toBeInTheDocument();
+    // Этап 6 «Сейфа»: заголовок — товар; вкладки «Покупатель» нет (паспорт и заметка —
+    // в карточке покупателя), номер и поручители — во вкладке «Товар и условия».
+    expect(screen.queryByRole("tab", { name: C.tab.client })).toBeNull();
+    expect(within(panel).getByText(/^Принято 7\s100\s₽/)).toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: C.tab.contract }));
-    expect(screen.getByRole("tabpanel", { name: C.tab.contract })).toHaveTextContent("SN-77");
+    const terms = screen.getByRole("tabpanel", { name: C.tab.contract });
+    expect(terms).toHaveTextContent("SN-77");
+    expect(terms).toHaveTextContent(C.numberLabel);
+    expect(within(terms).getByText(C.noGuarantors)).toBeInTheDocument();
 
     // Стрелка вправо — следующая вкладка, фокус на ней.
     await user.keyboard("{ArrowRight}");
-    expect(screen.getByRole("tab", { name: C.tab.client })).toHaveFocus();
-    expect(screen.getByRole("tabpanel", { name: C.tab.client })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: C.tab.history })).toHaveFocus();
   });
 });
 

@@ -23,6 +23,14 @@ export interface ContractBrief {
   paymentsLeft: number;
   /** «Вовремя N из M»: M — наступившие платежи, N — закрытые без опоздания (как historyOf). */
   onTime: { kept: number; due: number };
+  /** Обычный платёж графика — самая частая сумма строки (последняя бывает меньше). */
+  monthlyKop: number;
+  /** Неоплачено по платежам со сроком сегодня и раньше («Получить сейчас»). */
+  dueNowKop: number;
+  /** Из них — по платежам со сроком сегодня. */
+  todayKop: number;
+  /** Первый неоплаченный платёж со сроком после сегодня. */
+  after: { date: string; kop: number } | null;
 }
 
 export async function loadContractBriefs(
@@ -44,6 +52,11 @@ export async function loadContractBriefs(
     left_n: number | string | null;
     due_n: number | string | null;
     kept_n: number | string | null;
+    monthly_kop: number | string | null;
+    due_now_kop: number | string | null;
+    today_kop: number | string | null;
+    after_date: string | null;
+    after_kop: number | string | null;
   }>(sql`
     with today as (select public.app_business_today() as d)
     select c.id, c.source = 'import' as imported, top.name,
@@ -56,6 +69,7 @@ export async function loadContractBriefs(
             ) select up.slug from up where up.parent_id is null limit 1) as section,
            (select sum(i.qty) from public.contract_items i where i.contract_id = c.id) as count,
            sch.total_n, sch.left_n, sch.due_n, sch.kept_n,
+           sch.monthly_kop, sch.due_now_kop, sch.today_kop, nx.d::text as after_date, nx.open as after_kop,
            lp.d::text as last_paid, lp.kop as last_paid_kop
       from public.contracts c
       -- Последняя оплата — день и сколько в тот день принесли (5б «Сейфа»).
@@ -72,8 +86,14 @@ export async function loadContractBriefs(
         select count(*) as total_n,
                count(*) filter (where not s.settled) as left_n,
                count(*) filter (where s.matured) as due_n,
-               count(*) filter (where s.matured and s.settled and s.late <= 0) as kept_n
+               count(*) filter (where s.matured and s.settled and s.late <= 0) as kept_n,
+               -- Этап 6: «платит в месяц», «получить сейчас» и сегодняшняя часть.
+               mode() within group (order by s.amount) as monthly_kop,
+               sum(s.open) filter (where s.due_date <= (select d from today)) as due_now_kop,
+               sum(s.open) filter (where s.due_date = (select d from today)) as today_kop
           from (select i.paid_amount + i.waived_amount >= i.amount as settled,
+                       i.amount, i.due_date,
+                       greatest(i.amount - i.paid_amount - i.waived_amount, 0) as open,
                        (i.paid_amount + i.waived_amount >= i.amount and i.due_date <= (select d from today))
                          or i.due_date + coalesce((c.tariff_snapshot ->> 'graceDays')::int, 0)
                               < (select d from today) as matured,
@@ -82,6 +102,12 @@ export async function loadContractBriefs(
                                  - coalesce((c.tariff_snapshot ->> 'graceDays')::int, 0) end as late
                   from public.installments i
                  where i.contract_id = c.id and i.is_active) s) sch on true
+      left join lateral (
+        select i.due_date as d, i.amount - i.paid_amount - i.waived_amount as open
+          from public.installments i
+         where i.contract_id = c.id and i.is_active and i.due_date > (select d from today)
+           and i.paid_amount + i.waived_amount < i.amount
+         order by i.due_date, i.seq limit 1) nx on true
      where c.id = any(${`{${ids.join(",")}}`}::uuid[])`);
   for (const r of rows) {
     out.set(String(r.id), {
@@ -94,6 +120,12 @@ export async function loadContractBriefs(
       paymentsTotal: Number(r.total_n ?? 0),
       paymentsLeft: Number(r.left_n ?? 0),
       onTime: { kept: Number(r.kept_n ?? 0), due: Number(r.due_n ?? 0) },
+      monthlyKop: Number(r.monthly_kop ?? 0),
+      dueNowKop: Number(r.due_now_kop ?? 0),
+      todayKop: Number(r.today_kop ?? 0),
+      after: r.after_date
+        ? { date: String(r.after_date).slice(0, 10), kop: Number(r.after_kop ?? 0) }
+        : null,
     });
   }
   return out;
@@ -107,4 +139,8 @@ export const NO_BRIEF: ContractBrief = {
   paymentsTotal: 0,
   paymentsLeft: 0,
   onTime: { kept: 0, due: 0 },
+  monthlyKop: 0,
+  dueNowKop: 0,
+  todayKop: 0,
+  after: null,
 };

@@ -359,6 +359,11 @@ export const contracts = {
     /** Первая строка графика — взнос, внесённый при оформлении. */
     downPayment: "Взнос",
     downPaidOn: (date: string) => `при оформлении, ${date}`,
+    /** Над графиком (этап 6 «Сейфа», FINANCE.md §5): все принятые деньги, со взносом. */
+    receivedLine: (sum: string, withDown: boolean) =>
+      withDown ? `Принято ${sum} со взносом` : `Принято ${sum}`,
+    /** Во вкладке «Товар и условия» (этап 6: в шапке договора — товар). */
+    numberLabel: "Номер договора",
     /** «Взнос 6 499 ₽ + 3 платежа по 20 700 ₽» над графиком. */
     planSummary: (down: string | null, regular: string, n: number) =>
       `${down ? `Взнос ${down} + ` : ""}${count(n, "платёж", "платежа", "платежей")} по ${regular}`,

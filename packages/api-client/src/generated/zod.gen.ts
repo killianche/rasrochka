@@ -3472,7 +3472,14 @@ export const zListContractsResponse = z.object({
         onTime: z.object({
             kept: z.int().check(z.gte(0), z.lte(9007199254740991)),
             due: z.int().check(z.gte(0), z.lte(9007199254740991))
-        })
+        }),
+        monthlyKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        dueNowKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        todayKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        after: z.nullable(z.object({
+            date: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+            kop: z.int().check(z.gte(0), z.lte(9007199254740991))
+        }))
     })),
     total: z.int().check(z.gte(0), z.lte(9007199254740991)),
     pageSize: z.int().check(z.gte(1), z.lte(9007199254740991))
@@ -5995,7 +6002,14 @@ export const zGetTodayResponse = z.object({
         onTime: z.object({
             kept: z.int().check(z.gte(0), z.lte(9007199254740991)),
             due: z.int().check(z.gte(0), z.lte(9007199254740991))
-        })
+        }),
+        monthlyKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        dueNowKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        todayKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        after: z.nullable(z.object({
+            date: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+            kop: z.int().check(z.gte(0), z.lte(9007199254740991))
+        }))
     })),
     dueToday: z.array(z.object({
         contractId: z.uuid().check(z.regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
@@ -6048,7 +6062,14 @@ export const zGetTodayResponse = z.object({
         onTime: z.object({
             kept: z.int().check(z.gte(0), z.lte(9007199254740991)),
             due: z.int().check(z.gte(0), z.lte(9007199254740991))
-        })
+        }),
+        monthlyKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        dueNowKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        todayKop: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        after: z.nullable(z.object({
+            date: z.iso.date().check(z.regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)),
+            kop: z.int().check(z.gte(0), z.lte(9007199254740991))
+        }))
     })),
     total: z.object({
         amountKop: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),

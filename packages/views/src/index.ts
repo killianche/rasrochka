@@ -3,6 +3,15 @@
 // apps/web и packages/ui-native только рисуют то, что вернули эти функции.
 export type { Audience } from "./audience";
 export {
+  type BuyerContractInput,
+  type BuyerInput,
+  type BuyerPayer,
+  type BuyerTone,
+  type BuyerVerdictKind,
+  type BuyerView,
+  buyerView,
+} from "./buyer";
+export {
   type ContractHeroInput,
   type ContractHeroView,
   contractHero,

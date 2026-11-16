@@ -2,19 +2,20 @@
 // телефон, паспорт маской — целиком по кнопке и с записью в журнал, заметка
 // магазина, договоры (появятся в E1.4). Чужих телефонов и адресов нет.
 //
-// Цикл 12 (разбор А-5): главное — сколько клиент должен в этом магазине (с
-// пилюлей просрочки и следующим платежом), буква и «Не оформлять» — на виду;
-// паспорт, адрес, дата рождения и заметка — в «Подробнее» (раскрыто, если
-// заметка есть). Главное действие — «Новый договор». Фото документов (E1.3б,
+// Этап 6 «Сейфа» (D-144/D-146, FINANCE.md §3): первым — ответ «давать ли ещё
+// товар», «Получить сейчас» с «Принять X ₽», подсказка «сколько можно дать» и
+// договоры стопкой (buyer-panels.tsx); буква — в «Подробнее» вместе с паспортом,
+// адресом, датой рождения и заметкой (раскрыто, если заметка есть). Фото документов (E1.3б,
 // D-049) — там же, рядом с паспортом: размытые превью, целиком — с журналом.
-import { formatRub } from "@rasrochka/core";
-import { businessToday, webPath } from "@rasrochka/rules";
-import { formatDate, formatDateNear, formatPhoneE164, t } from "@rasrochka/texts";
+import { ACTION_ICON, businessToday, webPath, whatsappUrl } from "@rasrochka/rules";
+import { formatDate, formatPhoneE164, t } from "@rasrochka/texts";
+import { buyerView, shortGoodsName } from "@rasrochka/views";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { useCan, useRoleCan } from "@/access/can";
 import {
+  type ClientCard,
   clientQueryOptions,
   contractsQueryOptions,
   type PassportFull,
@@ -23,39 +24,30 @@ import {
   saveClientWhatsapp,
 } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
-import { HistoryDots } from "@/components/charts/history-dots";
+import { lazyPart } from "@/components/lazy-page";
 import { Spinner } from "@/components/spinner";
 import { ErrorState } from "@/components/states/error-state";
 import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { SectionTitle } from "@/components/ui/card";
-import { Count } from "@/components/ui/count";
 import { Details } from "@/components/ui/details";
 import { FieldMessage, Textarea } from "@/components/ui/field";
+import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
-import {
-  ArrowLeft,
-  CircleCheck,
-  FileText,
-  Phone,
-  Plus,
-  TriangleAlert,
-  UserX,
-} from "@/components/ui/icons";
+import { ArrowLeft, FileText, Phone, Plus, UserX } from "@/components/ui/icons";
 import { Label } from "@/components/ui/label";
-import { List } from "@/components/ui/list-row";
-import { HeroChip, HeroFact, MoneyHero } from "@/components/ui/money-hero";
-import { WhatsAppButton } from "@/components/whatsapp-button";
 import { FormAlert, failureText } from "@/features/auth/form-alert";
 import { PhoneField } from "@/features/auth/phone-field";
-import { ContractRow } from "@/features/contracts/contract-row";
+import type { AcceptTarget } from "@/features/payments/accept-dialog";
 import { isMobileNational, parsePhoneInput, toE164 } from "@/lib/phone";
+import { ContractsStack, LimitPanel, NowPanel, VerdictPanel } from "./buyer-panels";
 import { ClientDocumentsBlock } from "./client-documents";
 import { fullName } from "./client-form";
 import { ClientHistoryBlock } from "./client-history";
 import { MarkBlock, StopMenu, StopPlate } from "./client-stop";
+
+const AcceptDialog = lazyPart(() => import("@/features/payments/accept-dialog"), "AcceptDialog");
 
 /** Адреса разделов — из списка SECTIONS, у них тип string (как в «Товарах»). */
 const CLIENTS_PATH: string = webPath("clients");
@@ -100,92 +92,72 @@ export function ClientCardPage({ id }: { id: string }) {
     </IconButton>
   );
   const c = client.data;
-  const next = c.debt.next && c.debt.next.date >= businessToday() ? c.debt.next : null;
-  const year = businessToday().slice(0, 4);
+  const year = c.createdAt.slice(0, 4);
   return (
     <div className="flex max-w-content flex-col gap-lg">
-      {/* Редизайн 10.11.2026 (§5.1 «Клиент», как договор): назад кружком · «⋯»;
-          шапка — аватар 56 с буквой, имя, телефон и звонок; ниже — главный ответ
-          «сколько должен» одной цифрой. «Клиент с …» — в «Подробнее». */}
+      {/* Этап 6 «Сейфа» (FINANCE.md §3, макет ux2/smes/3-person): назад · «⋯»; имя,
+          телефон и «покупает с …»; «Позвонить» и WhatsApp — широкими кнопками; ниже —
+          ответ «давать ли ещё товар», «Получить сейчас», подсказка и договоры стопкой. */}
       <div className="flex items-center justify-between gap-md">
         {back}
         <StopMenu client={c} />
       </div>
-      <header className="rise flex items-center gap-lg">
-        <Avatar name={fullName(c)} mark={c.mark} size="lg" />
-        <div className="flex min-w-0 flex-1 flex-col gap-xxs">
-          <h1 className="text-title wrap-break-word">{fullName(c)}</h1>
-          {/* Телефон — без табличных цифр: у Inter они раздвигают дефисы. */}
-          {c.phone ? (
+      <header className="rise flex flex-col gap-md">
+        <div className="flex items-center gap-lg">
+          <Avatar name={fullName(c)} mark={c.mark} size="lg" />
+          <div className="flex min-w-0 flex-1 flex-col gap-xxs">
+            <h1 className="text-title wrap-break-word">{fullName(c)}</h1>
+            {/* Телефон — без табличных цифр: у Inter они раздвигают дефисы. */}
             <span className="text-small text-mute">
-              <span className="sr-only">{t.clients.card.phone}: </span>
-              {formatPhoneE164(c.phone)}
+              {c.phone ? (
+                <>
+                  <span className="sr-only">{t.clients.card.phone}: </span>
+                  {formatPhoneE164(c.phone)} ·{" "}
+                </>
+              ) : null}
+              {t.clients.buyer.since(year)}
             </span>
-          ) : null}
+          </div>
         </div>
-        {c.phone ? (
-          <IconButton
-            asChild
-            label={t.today.callLabel(`${fullName(c)} ${formatPhoneE164(c.phone)}`)}
-          >
-            <a href={`tel:${c.phone}`}>
-              <Phone aria-hidden="true" />
-            </a>
-          </IconButton>
+        {c.phone || c.whatsapp ? (
+          <div className={c.phone && c.whatsapp ? "grid grid-cols-2 gap-sm" : "grid gap-sm"}>
+            {c.phone ? (
+              <a
+                href={`tel:${c.phone}`}
+                aria-label={t.today.callLabel(`${fullName(c)} ${formatPhoneE164(c.phone)}`)}
+                className={buttonVariants({ variant: "soft" })}
+              >
+                <Phone className="size-icon-md" aria-hidden="true" />
+                {t.clients.buyer.call}
+              </a>
+            ) : null}
+            {c.whatsapp ? (
+              <a
+                href={whatsappUrl(c.whatsapp)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t.today.whatsappLabel(fullName(c))}
+                className={buttonVariants({ variant: "soft" })}
+              >
+                <Icon name={ACTION_ICON.whatsapp} size="md" />
+                WhatsApp
+              </a>
+            ) : null}
+          </div>
         ) : null}
-        <WhatsAppButton phone={c.whatsapp} label={t.today.whatsappLabel(fullName(c))} />
       </header>
 
       <StopPlate client={c} />
 
-      {c.debt.activeContracts > 0 ? (
-        <MoneyHero
-          className="rise [--rise-step:1]"
-          label={t.clients.card.debt}
-          kop={BigInt(c.debt.remainingKop)}
-          {...(c.debt.overdueKop > 0
-            ? {
-                pill: (
-                  <HeroChip
-                    tone="danger"
-                    icon={<TriangleAlert className="size-icon-sm text-danger" aria-hidden="true" />}
-                  >
-                    {t.clients.list.overdue(formatRub(BigInt(c.debt.overdueKop)))}
-                  </HeroChip>
-                ),
-              }
-            : {})}
-          footer={
-            <dl className="grid grid-cols-2 gap-md">
-              <HeroFact
-                label={t.contracts.card.heroNext}
-                amount={next ? formatRub(BigInt(next.amountKop)) : null}
-                date={next ? formatDateNear(next.date, year) : null}
-              />
-              <HeroFact
-                label={t.clients.card.activeLabel}
-                amount={String(c.debt.activeContracts)}
-                date={null}
-              />
-            </dl>
-          }
-        />
-      ) : (
-        <p className="rise flex items-center gap-sm card px-lg py-md text-body-strong text-tone-good-ink">
-          <CircleCheck className="size-icon-md shrink-0 text-tone-good" aria-hidden="true" />
-          {t.clients.card.noDebt}
-        </p>
-      )}
+      <BuyerMoney client={c} />
 
-      <MarkBlock mark={c.mark} history={<HistoryDots items={c.history} />} />
-
-      {/* История на платформе с согласия клиента (E2.1, D-116). */}
+      {/* История на платформе с согласия покупателя (E2.1, D-116). */}
       <ClientHistoryBlock personId={c.id} />
 
-      <ClientContracts personId={c.id} today={businessToday()} />
-
-      {/* Подробнее (цикл 12, А-5): справочное — не пропало, а не занимает пол-экрана. */}
+      {/* Подробнее (цикл 12, А-5): справочное — не пропало, а не занимает пол-экрана.
+          Буква и её причины — здесь же (этап 6: первым идёт ответ «давать ли ещё»). */}
       <Details hint={t.clients.card.detailsHint} defaultOpen={c.note !== null}>
+        <MarkBlock mark={c.mark} plain />
         <dl className="flex flex-col">
           <Fact label={t.clients.card.sinceLabel}>{formatDate(c.createdAt)}</Fact>
           {c.birthDate ? (
@@ -204,6 +176,120 @@ export function ClientCardPage({ id }: { id: string }) {
         <NoteBlock id={c.id} note={c.note} />
       </Details>
     </div>
+  );
+}
+
+/**
+ * Деньги покупателя (этап 6): ответ «давать ли ещё», «Получить сейчас», подсказка и
+ * договоры. Договоры — все страницы списка (у человека их немного); цифры — buyerView.
+ */
+function BuyerMoney({ client: c }: { client: ClientCard }) {
+  const canCreate = useCan("contracts.create");
+  const canAccept = useCan("payments.accept");
+  const contracts = useInfiniteQuery(contractsQueryOptions({ personId: c.id }));
+  const [accepting, setAccepting] = useState<AcceptTarget | null>(null);
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = contracts;
+  useEffect(() => {
+    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const items = contracts.data?.pages.flatMap((p) => p.items);
+  const today = businessToday();
+  const view = useMemo(
+    () =>
+      items === undefined || hasNextPage
+        ? null
+        : buyerView({
+            today,
+            letter: c.mark.letter,
+            history: c.history,
+            contracts: items.map((k) => ({
+              id: k.id,
+              status: k.status,
+              goodsName: k.goods?.name ?? null,
+              totalKop: k.totalKop,
+              remainingKop: k.remainingKop,
+              overdueKop: k.overdueKop,
+              overdueDays: k.overdueDays,
+              monthlyKop: k.monthlyKop,
+              dueNowKop: k.dueNowKop,
+              todayKop: k.todayKop,
+              after: k.after,
+              lastPaidOn: k.lastPaidOn,
+              lastPaidKop: k.lastPaidKop,
+              onTime: k.onTime,
+            })),
+          }),
+    [items, hasNextPage, today, c.mark.letter, c.history],
+  );
+
+  const newContract = canCreate ? (
+    <Link
+      to={webPath("contract-new")}
+      search={{ client: c.id, step: "goods" }}
+      className={buttonVariants({ variant: "soft", size: "sm" })}
+    >
+      <Plus className="size-icon-md" aria-hidden="true" />
+      {t.contracts.newContract}
+    </Link>
+  ) : null;
+
+  if (items === undefined || view === null) {
+    return contracts.isError ? (
+      <ErrorState
+        error={contracts.error}
+        onRetry={() => void contracts.refetch()}
+        retrying={contracts.isFetching}
+      />
+    ) : (
+      <Spinner />
+    );
+  }
+  if (items.length === 0) {
+    return (
+      <StateCard
+        icon={FileText}
+        title={t.sections.contracts.empty.title}
+        art="contract"
+        action={newContract}
+      >
+        <p>{t.clients.card.contractsEmpty}</p>
+      </StateCard>
+    );
+  }
+  const byId = new Map(items.map((k) => [k.id, k]));
+  const goodsOf = (id: string) => {
+    const k = byId.get(id);
+    return k?.goods ? shortGoodsName(k.goods.name) : (k?.number ?? "");
+  };
+  const stopped = c.mark.stop !== null;
+  return (
+    <>
+      {stopped ? null : <VerdictPanel view={view} />}
+      <NowPanel
+        view={view}
+        goodsOf={goodsOf}
+        onAccept={
+          canAccept
+            ? (ask) => {
+                const k = byId.get(ask.contractId);
+                if (!k) return;
+                setAccepting({
+                  contractId: k.id,
+                  number: k.number,
+                  clientName: `${c.lastName} ${c.firstName}`,
+                  goods: k.goods?.name ?? null,
+                  dueKop: ask.kop,
+                  remainingKop: k.remainingKop,
+                });
+              }
+            : null
+        }
+      />
+      {stopped ? null : <LimitPanel view={view} />}
+      <ContractsStack contracts={items} view={view} today={today} />
+      {newContract ? <div className="-mt-sm">{newContract}</div> : null}
+      {accepting ? <AcceptDialog target={accepting} onClose={() => setAccepting(null)} /> : null}
+    </>
   );
 }
 
@@ -398,62 +484,5 @@ function NoteBlock({ id, note }: { id: string; note: string | null }) {
         {t.clients.card.noteSave}
       </Button>
     </form>
-  );
-}
-
-/** Договоры клиента в этом магазине и «Новый договор» (клиент уже выбран). */
-function ClientContracts({ personId, today }: { personId: string; today: string }) {
-  const canCreate = useCan("contracts.create");
-  const contracts = useInfiniteQuery(contractsQueryOptions({ personId }));
-  const items = contracts.data?.pages.flatMap((p) => p.items);
-  return (
-    <section className="flex flex-col gap-md pt-sm" aria-labelledby="contracts-title">
-      <SectionTitle
-        id="contracts-title"
-        count={
-          items && items.length > 0 ? (
-            <span aria-hidden="true">
-              <Count value={items.length} />
-            </span>
-          ) : null
-        }
-        after={
-          canCreate ? (
-            <Link
-              to={webPath("contract-new")}
-              search={{ client: personId, step: "goods" }}
-              className={buttonVariants({ variant: "soft", size: "sm" })}
-            >
-              <Plus className="size-icon-md" aria-hidden="true" />
-              {t.contracts.newContract}
-            </Link>
-          ) : null
-        }
-      >
-        {t.clients.card.contracts}
-      </SectionTitle>
-      {items === undefined ? (
-        contracts.isError ? (
-          <ErrorState
-            error={contracts.error}
-            onRetry={() => void contracts.refetch()}
-            retrying={contracts.isFetching}
-          />
-        ) : (
-          <Spinner />
-        )
-      ) : items.length === 0 ? (
-        <StateCard icon={FileText} title={t.sections.contracts.empty.title} art="contract">
-          <p>{t.clients.card.contractsEmpty}</p>
-        </StateCard>
-      ) : (
-        // Та же строка, что в «Рассрочках» (contract-row): товар, шкала оплаты, остаток.
-        <List inset="ring">
-          {items.map((k, i) => (
-            <ContractRow key={k.id} c={k} today={today} step={i} withClient={false} />
-          ))}
-        </List>
-      )}
-    </section>
   );
 }

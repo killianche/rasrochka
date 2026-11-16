@@ -218,6 +218,26 @@ const STAGE5V = [
   ],
 ];
 
+/** Этап 6 (16.11.2026) — карточка покупателя: просрочка, два договора, спокойный, крупный шрифт. */
+const person = (id) => (page) => open(page, `/clients/${id}`);
+const STAGE6 = [
+  ["1-beslan", person("424b264d-ec2b-45c4-bcae-15f3f7ca7a8a"), { fullPage: true }],
+  ["1a-beslan-ekran", person("424b264d-ec2b-45c4-bcae-15f3f7ca7a8a")],
+  ["2-zarema", person("9b01affc-4221-4099-9910-03c8c579ba9d"), { fullPage: true }],
+  ["3-kotiev", person("d1e18796-986d-471a-9fb1-c5756ccebc06"), { fullPage: true }],
+  ["4-hava", person("c8c0d92d-674d-4fa5-96e1-6ef180c2510a"), { fullPage: true }],
+  [
+    "5-beslan-krupnyy-shrift",
+    async (page) => {
+      await person("424b264d-ec2b-45c4-bcae-15f3f7ca7a8a")(page);
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = "150%";
+      });
+      await sleep(800);
+    },
+  ],
+];
+
 if (!existsSync(DIST)) throw new Error(`нет сборки ${DIST}`);
 mkdirSync(OUT, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: CHROME, args: ["--no-sandbox", "--lang=ru-RU"] });
@@ -227,7 +247,7 @@ try {
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await intercept(page);
   await open(page, LOGIN);
-  for (const [name, go, shot = {}] of STAGE === "stage5v" ? STAGE5V : STAGE === "stage5" ? STAGE5 : STAGE === "stage4" ? STAGE4 : SCREENS) {
+  for (const [name, go, shot = {}] of STAGE === "stage6" ? STAGE6 : STAGE === "stage5v" ? STAGE5V : STAGE === "stage5" ? STAGE5 : STAGE === "stage4" ? STAGE4 : SCREENS) {
     try {
       await go(page);
       const theme = await page.evaluate(() => document.documentElement.dataset.theme ?? "nebo");

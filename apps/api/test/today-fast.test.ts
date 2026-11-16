@@ -528,6 +528,11 @@ describe("Краткое описание договора: платежи гр�
     paymentsTotal: number;
     paymentsLeft: number;
     onTime: { kept: number; due: number };
+    overdueKop: number;
+    monthlyKop: number;
+    dueNowKop: number;
+    todayKop: number;
+    after: { date: string; kop: number } | null;
   };
   const rowOf = async (token: string, personId: string) => {
     const res = await flow.call(token, "GET", `/v1/org/contracts?personId=${personId}`);
@@ -555,5 +560,35 @@ describe("Краткое описание договора: платежи гр�
     const late = await rowOf(owner.orgToken, personId);
     expect(late.paymentsLeft).toBe(late.paymentsTotal - 1);
     expect(late.onTime).toEqual({ kept: 0, due: 2 });
+  });
+
+  it("этап 6: получить сейчас, сегодня, платёж в месяц и следующий после сегодня", async () => {
+    const { owner, id, personId } = await flow.activeContract();
+    const fresh = await rowOf(owner.orgToken, personId);
+    expect(fresh.monthlyKop).toBeGreaterThan(0);
+    expect(fresh.dueNowKop).toBe(0);
+    expect(fresh.todayKop).toBe(0);
+    expect(fresh.after?.kop).toBe(fresh.nextDueKop);
+
+    // Первый платёж — сегодня: получить сейчас = сегодняшний платёж; следующий — через 30 дней.
+    await setSchedule(id, businessToday());
+    const today = await rowOf(owner.orgToken, personId);
+    expect(today.dueNowKop).toBe(today.nextDueKop);
+    expect(today.todayKop).toBe(today.nextDueKop);
+    expect(today.after?.date).toBe(addDays(businessToday(), 30));
+
+    // Сегодняшний заплатили частью: остаток сегодняшнего — и в «сейчас», и в «сегодня».
+    await accept(owner.orgToken, id, 100_00);
+    const part = await rowOf(owner.orgToken, personId);
+    expect(part.todayKop).toBe((today.nextDueKop as number) - 100_00);
+    expect(part.dueNowKop).toBe(part.todayKop);
+
+    // График на 45 дней раньше: первый (-45) закрыт не до конца, второй (-15) просрочен —
+    // «сейчас» = вся просрочка, сегодняшнего нет, следующий — третий (+15).
+    await setSchedule(id, addDays(businessToday(), -45));
+    const late = await rowOf(owner.orgToken, personId);
+    expect(late.todayKop).toBe(0);
+    expect(late.dueNowKop).toBe(late.overdueKop);
+    expect(late.after?.date).toBe(addDays(businessToday(), 15));
   });
 });

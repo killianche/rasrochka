@@ -1,6 +1,6 @@
 // Клиенты магазина (E1.3, D-074): список, добавление, карточка.
 import { CLIENTS, PERSON_LOOKUP } from "@rasrochka/rules";
-import { count } from "../format";
+import { count, plural } from "../format";
 import { common } from "./common";
 import { domain } from "./domain";
 
@@ -228,6 +228,116 @@ export const clients = {
     removing: "Убираем",
     /** Водяной знак на полном снимке: магазин, который смотрит, и когда. */
     watermark: (store: string, at: string) => `${store} · ${at}`,
+  },
+  /**
+   * Карточка покупателя в «Сейфе» (этап 6, D-144, FINANCE.md §3, макет ux2/smes/3-person):
+   * сначала ответ «давать ли ещё товар» и «получить сейчас», потом договоры.
+   * Слова без рода: «закрыто 2 договора», а не «закрыл».
+   */
+  buyer: {
+    since: (year: string) => `покупает с ${year} г.`,
+    call: "Позвонить",
+    verdictLabel: "Давать ли ещё товар",
+    verdict: {
+      late: (sum: string) => `Сначала закрыть просрочку ${sum}`,
+      careful: "Лучше не давать",
+      withDown: "Можно, со взносом",
+      yes: "Можно давать ещё",
+      fresh: "Новый покупатель",
+    },
+    /** Части причины под ответом — собираются по порядку, пустые пропускаются. */
+    why: {
+      late: (days: number, last: string | null) =>
+        `Просрочено ${days} ${plural(days, "день", "дня", "дней")}${last ? `, последняя оплата ${last}` : ", оплат ещё не было"}.`,
+      closed: (n: number) =>
+        `Раньше ${plural(n, "закрыт", "закрыто", "закрыто")} ${n} ${plural(n, "договор", "договора", "договоров")} без опозданий.`,
+      onTime: (kept: number, due: number) =>
+        `Всего ${kept} из ${due} ${plural(due, "платежа", "платежей", "платежей")} вовремя.`,
+      worst: (days: number) => `Опоздания — до ${days} ${plural(days, "дня", "дней", "дней")}.`,
+      clean: "Сейчас просрочки нет.",
+      fresh: "Сроков платежей ещё не было — истории нет.",
+    },
+    tiles: {
+      lastPaid: "Посл. оплата",
+      lastPaidNone: "не было",
+      daysAgo: (n: number) =>
+        n === 0 ? "сегодня" : `${n} ${plural(n, "день", "дня", "дней")} назад`,
+      onTime: "Вовремя",
+      onTimeValue: (kept: number, due: number) => `${kept} из ${due}`,
+      onTimeNote: "платежей за всё время",
+      monthly: "Платит в месяц",
+      monthlyNote: (n: number) => `по ${n} ${plural(n, "договору", "договорам", "договорам")}`,
+      owes: "Всего должен",
+      owesNote: (n: number) => `по ${n} ${plural(n, "договору", "договорам", "договорам")}`,
+    },
+    now: {
+      title: "Получить сейчас",
+      late: (days: number, due: string) => `просрочено ${days} дн. · платёж ${due}`,
+      grace: "срок прошёл, ещё льготные дни",
+      today: "сегодня по графику",
+      accept: (sum: string) => `Принять ${sum}`,
+      /** Несколько договоров с долгом — кнопка у каждого: «Принять 6 000 ₽ · Диван». */
+      acceptFor: (sum: string, goods: string) => `Принять ${sum} · ${goods}`,
+      other: "или другая сумма",
+      part: "часть",
+      withMonth: (month: number) =>
+        [
+          "с январём",
+          "с февралём",
+          "с мартом",
+          "с апрелем",
+          "с маем",
+          "с июнем",
+          "с июлем",
+          "с августом",
+          "с сентябрём",
+          "с октябрём",
+          "с ноябрём",
+          "с декабрём",
+        ][month - 1] ?? "со следующим",
+      calm: "Сейчас ничего не должен",
+      calmNext: (sum: string, day: string) => `следующий платёж ${sum} · ${day}`,
+      calmNone: "Открытых платежей нет",
+    },
+    limit: {
+      title: "Сколько можно дать",
+      hint: "подсказка, решаете вы",
+      late: (sum: string) => `Сейчас — ничего нового, пока не закроет просрочку ${sum}.`,
+      without: "Без взноса",
+      with: "Со взносом",
+      upTo: (sum: string) => `до ${sum}`,
+      like: (goods: string) => `как ${goods}`,
+      no: "не советуем",
+      noClosed: "ещё нет договора, закрытого без опозданий",
+      noHistory: "истории ещё нет",
+      yours: "на ваше усмотрение",
+      rule: "Как считаем: без взноса — до цены самой крупной покупки, закрытой без опозданий; со взносом — вдвое больше.",
+      ruleNoClosed:
+        "Как считаем: пока нет договора, закрытого без опозданий, — только со взносом и до цены самой крупной покупки.",
+    },
+    contracts: {
+      title: "Договоры",
+      counts: (open: number, closed: number) =>
+        [
+          open > 0 ? `${open} ${plural(open, "открыт", "открыто", "открыто")}` : null,
+          closed > 0 ? `${closed} ${plural(closed, "закрыт", "закрыто", "закрыто")}` : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      remaining: "Осталось заплатить",
+      left: "осталось",
+      taken: (number: string, day: string) => `${number} · взят ${day}`,
+      takenOnly: (day: string) => `взят ${day}`,
+      draft: "черновик",
+      of: (sum: string) => `из ${sum}`,
+      paidOf: (paid: number, total: number) => `оплачено ${paid} из ${total}`,
+      closed: "закрыт",
+      closedNote: (kept: number, due: number) => `вовремя ${kept} из ${due}`,
+      pending: "ждёт подписи",
+      next: "следующий",
+      late: "просрочено",
+      toContract: "График и платежи",
+    },
   },
   /** «Добавлять клиентов могут владелец и продавец.» — из матрицы прав. */
   noAccessCreate: () => `${domain.deniedBy("clients.create")}.`,

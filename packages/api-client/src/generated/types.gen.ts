@@ -9640,6 +9640,13 @@ export type ListContractsResponses = {
                 kept: number;
                 due: number;
             };
+            monthlyKop: number;
+            dueNowKop: number;
+            todayKop: number;
+            after: {
+                date: string;
+                kop: number;
+            } | null;
         }>;
         total: number;
         pageSize: number;
@@ -13930,6 +13937,13 @@ export type GetTodayResponses = {
                 kept: number;
                 due: number;
             };
+            monthlyKop: number;
+            dueNowKop: number;
+            todayKop: number;
+            after: {
+                date: string;
+                kop: number;
+            } | null;
         }>;
         dueToday: Array<{
             contractId: string;
@@ -13978,6 +13992,13 @@ export type GetTodayResponses = {
                 kept: number;
                 due: number;
             };
+            monthlyKop: number;
+            dueNowKop: number;
+            todayKop: number;
+            after: {
+                date: string;
+                kop: number;
+            } | null;
         }>;
         total: {
             amountKop: number;

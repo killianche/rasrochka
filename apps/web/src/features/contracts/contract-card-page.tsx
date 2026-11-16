@@ -37,7 +37,7 @@ import {
   nameOrPhone,
   t,
 } from "@rasrochka/texts";
-import { contractHero, paymentView } from "@rasrochka/views";
+import { contractHero, paymentView, shortGoodsName } from "@rasrochka/views";
 import {
   type UseQueryResult,
   useInfiniteQuery,
@@ -51,7 +51,6 @@ import { can, useCan } from "@/access/can";
 import {
   type ContractCard,
   cancelContractWithReason,
-  clientQueryOptions,
   contractKey,
   contractQueryOptions,
   contractsQueryOptions,
@@ -196,6 +195,10 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
   const year = businessToday().slice(0, 4);
   const payments = useQuery(paymentsQueryOptions(card.id));
   const lastPaid = payments.data?.items.find((p) => p.status === "confirmed");
+  // «Принято» над графиком (этап 6): все подтверждённые деньги по договору, со взносом.
+  const receivedKop = (payments.data?.items ?? [])
+    .filter((p) => p.status === "confirmed")
+    .reduce((sum, p) => sum + p.amountKop, 0);
   const P = t.payments;
   const monthly = monthlyKop(card.schedule);
   const regular = BigInt(monthly ?? 0);
@@ -236,7 +239,6 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
         ]
       : []),
     { key: "contract", label: C.tab.contract },
-    { key: "client", label: C.tab.client },
     { key: "history", label: C.tab.history },
   ];
   const name = fullName(card.client);
@@ -250,9 +252,11 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
       {/* Шапка: назад · номер тихо · «⋯» (печать, напоминание, операции, отмена). */}
       <div className="flex items-center gap-md">
         {back}
-        <h1 className="min-w-0 flex-1 text-center text-body text-mute">
-          <span className="sr-only">{C.title(card.number)}</span>
-          <span aria-hidden="true">{card.number}</span>
+        {/* Этап 6 «Сейфа»: заголовок — товар (короткое название); номер — во вкладке
+            «Товар и условия», диктору — и номер. */}
+        <h1 className="min-w-0 flex-1 truncate text-center text-body-strong text-ink">
+          <span className="sr-only">{C.title(card.number)}: </span>
+          {firstItem ? shortGoodsName(firstItem.name) : card.number}
         </h1>
         <MoreMenu
           card={card}
@@ -502,6 +506,11 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
                     card.schedule.length,
                   )}
                 </p>
+                {receivedKop > 0 ? (
+                  <p data-money className="-mt-xs px-xxs text-small-strong text-ink tabular">
+                    {C.receivedLine(formatRub(BigInt(receivedKop)), card.downKop > 0)}
+                  </p>
+                ) : null}
                 <ScheduleTimeline card={card} dots={dots} taken={taken} />
               </>
             ) : null}
@@ -516,9 +525,9 @@ function Card({ card, back }: { card: ContractCard; back: React.ReactNode }) {
           <>
             <GoodsTab card={card} />
             <TermsTab card={card} regular={regular} onError={setDocError} canDocs={canDocs} />
+            <GuarantorsSection card={card} />
           </>
         ) : null}
-        {tab === "client" ? <ClientTab card={card} /> : null}
         {tab === "history" ? <HistoryTab card={card} /> : null}
       </TabPanel>
 
@@ -550,7 +559,8 @@ function OtherContracts({ card }: { card: ContractCard }) {
   const list = useInfiniteQuery(contractsQueryOptions({ personId: card.client.id }));
   const id = useId();
   const others = (list.data?.pages.flatMap((p) => p.items) ?? []).filter(
-    (c) => c.id !== card.id && c.status !== "draft" && c.status !== "cancelled",
+    // Закрытые — в карточке покупателя (этап 6 «Сейфа»), здесь только идущие.
+    (c) => c.id !== card.id && (c.status === "active" || c.status === "awaiting_signature"),
   );
   if (others.length === 0) return null;
   const O = C.others;
@@ -691,6 +701,7 @@ function TermsTab({
       </Surface>
       <Surface>
         <dl className="flex flex-col gap-xs">
+          <FactRow label={C.numberLabel}>{card.number}</FactRow>
           {card.tariffName ? <FactRow label={C.tariff}>{card.tariffName}</FactRow> : null}
           <FactRow label={C.payDay}>{C.payDayValue(card.paymentDay)}</FactRow>
           {card.signedOn ? (
@@ -735,84 +746,52 @@ function TermsTab({
 }
 
 /**
- * Вкладка «Клиент»: телефон, паспорт (маска), заметка магазина
- * о клиенте, поручители; всё остальное — в карточке клиента.
+ * Поручители договора — во вкладке «Товар и условия» (этап 6 «Сейфа»: вкладки
+ * «Покупатель» больше нет — телефон, паспорт и заметка в карточке покупателя).
  */
-function ClientTab({ card }: { card: ContractCard }) {
-  const canView = useCan("clients.view");
-  const client = useQuery({ ...clientQueryOptions(card.client.id), enabled: canView });
-  const note = client.data?.note?.trim();
+function GuarantorsSection({ card }: { card: ContractCard }) {
   return (
-    <>
-      {/* Имя, знак и звонок — в шапке карточки; здесь — данные и заметка. */}
-      <Surface className="flex flex-col gap-lg">
-        <dl className="flex flex-col gap-xs">
-          {card.client.phone ? (
-            <FactRow label={C.phone}>{formatPhoneE164(card.client.phone)}</FactRow>
-          ) : null}
-          {card.client.passportMasked ? (
-            <FactRow label={C.passport}>{card.client.passportMasked}</FactRow>
-          ) : null}
-        </dl>
-        {note ? (
-          <div className="flex flex-col gap-xxs">
-            <p className="text-small text-mute">{C.clientNote}</p>
-            <p className="text-body whitespace-pre-line wrap-break-word">{note}</p>
-          </div>
-        ) : null}
-        <Link
-          to={webPath("client")}
-          params={{ personId: card.client.id }}
-          className={buttonVariants({ variant: "outline", className: "self-start" })}
-        >
-          {C.openClient}
-        </Link>
-      </Surface>
-      <Section title={C.guarantors} count={card.guarantors.length}>
-        {card.guarantors.length === 0 ? (
-          <p className="px-xxs text-body text-mute">{C.noGuarantors}</p>
-        ) : (
-          <List>
-            {card.guarantors.map((g, n) => (
-              <ListRow
-                key={g.personId}
-                step={n}
-                leading={<Avatar name={fullName(g)} />}
-                title={fullName(g)}
-                fact={
-                  <Fact>
-                    {[g.relation, g.phone ? formatPhoneE164(g.phone) : null]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </Fact>
-                }
-                sub={<StatusPill kind="guarantor" status={g.status} />}
-                action={
-                  g.phone || g.whatsapp ? (
-                    <>
-                      {g.phone ? (
-                        <IconButton
-                          asChild
-                          label={t.today.callLabel(`${fullName(g)} ${formatPhoneE164(g.phone)}`)}
-                        >
-                          <a href={`tel:${g.phone}`}>
-                            <Phone aria-hidden="true" />
-                          </a>
-                        </IconButton>
-                      ) : null}
-                      <WhatsAppButton
-                        phone={g.whatsapp}
-                        label={t.today.whatsappLabel(fullName(g))}
-                      />
-                    </>
-                  ) : null
-                }
-              />
-            ))}
-          </List>
-        )}
-      </Section>
-    </>
+    <Section title={C.guarantors} count={card.guarantors.length}>
+      {card.guarantors.length === 0 ? (
+        <p className="px-xxs text-body text-mute">{C.noGuarantors}</p>
+      ) : (
+        <List>
+          {card.guarantors.map((g, n) => (
+            <ListRow
+              key={g.personId}
+              step={n}
+              leading={<Avatar name={fullName(g)} />}
+              title={fullName(g)}
+              fact={
+                <Fact>
+                  {[g.relation, g.phone ? formatPhoneE164(g.phone) : null]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </Fact>
+              }
+              sub={<StatusPill kind="guarantor" status={g.status} />}
+              action={
+                g.phone || g.whatsapp ? (
+                  <>
+                    {g.phone ? (
+                      <IconButton
+                        asChild
+                        label={t.today.callLabel(`${fullName(g)} ${formatPhoneE164(g.phone)}`)}
+                      >
+                        <a href={`tel:${g.phone}`}>
+                          <Phone aria-hidden="true" />
+                        </a>
+                      </IconButton>
+                    ) : null}
+                    <WhatsAppButton phone={g.whatsapp} label={t.today.whatsappLabel(fullName(g))} />
+                  </>
+                ) : null
+              }
+            />
+          ))}
+        </List>
+      )}
+    </Section>
   );
 }
 

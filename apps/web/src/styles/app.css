@@ -493,6 +493,43 @@
 }
 
 /*
+ * Панель с тоном (этап 6 «Сейфа», карточка покупателя и заявка): ответ «давать
+ * ли ещё», «Получить сейчас». Подложка — те же токены stack-*, что у стопки, по
+ * data-tone: danger — коралл, warn — янтарь, good — шалфей, neutral — серый.
+ * Внутренние плитки — tone-tile (полупрозрачная тень холста, не вложенная карточка).
+ */
+@utility tone-panel {
+  --panel-top: transparent;
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(155deg, transparent 0%, var(--color-stack-shade) 100%),
+    var(--panel-bg, var(--color-surface));
+  box-shadow:
+    var(--shadow-card),
+    inset 0 1px 0 var(--panel-top),
+    inset 0 0 0 var(--edge-width) var(--color-line);
+  &[data-tone="danger"] {
+    --panel-bg: var(--color-stack-late);
+    --panel-top: color-mix(in srgb, var(--color-danger) 38%, transparent);
+  }
+  &[data-tone="warn"] {
+    --panel-bg: var(--color-stack-pending);
+    --panel-top: color-mix(in srgb, var(--color-warning-ink) 30%, transparent);
+  }
+  &[data-tone="good"] {
+    --panel-bg: var(--color-stack-green);
+  }
+  &[data-tone="neutral"] {
+    --panel-bg: var(--color-stack-closed);
+  }
+}
+
+@utility tone-tile {
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--color-canvas) 42%, transparent);
+}
+
+/*
  * Материальная карточка — герой корневого экрана (не больше одной на экран).
  * Фон, текст, край и глубина — по теме (D-104): «Небо» — синий градиент с бликом
  * и мягкой тенью, «Тетрадь» — светлая плашка, контур и сдвинутая тень бренда.

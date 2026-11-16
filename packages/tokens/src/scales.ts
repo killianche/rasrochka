@@ -208,6 +208,11 @@ export const size = {
   row: 72,
   iconButton: 44,
   productArt: 88,
+  /**
+   * Плитка решения в карточке покупателя (этап 6 «Сейфа»): не уже этого — плиток в
+   * ряд столько, сколько влезает (в rem, крупный шрифт переносит их строкой ниже).
+   */
+  tileMin: 88,
 } as const;
 
 export type CubicBezier = readonly [number, number, number, number];
