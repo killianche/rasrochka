@@ -14,16 +14,16 @@ export const depth: Readonly<Record<"card" | "raised" | "button" | "stack", ByTh
     // «Сейф» (D-144): на тёмном тень почти не видна — карточку отделяет светлый
     // волосок по верхнему краю и глубокая тень вниз, как у карт в прототипе.
     seyf: "inset 0px 1px 0px 0px rgba(255,255,255,0.06), 0px 18px 36px -18px rgba(0,0,0,0.8)",
-    // «Сейф · день» (D-148): белая карта на фарфоре — короткая плотная тень у края и
-    // длинная мягкая вниз, графитовые, без коричневого и без контура.
-    seyfDay: "0px 1px 2px rgba(24,23,21,0.06), 0px 12px 28px -18px rgba(24,23,21,0.2)",
+    // «Сейф · день» (D-149): белая карта на белом холсте, как в iOS — короткая тень у
+    // края и широкая мягкая вниз, нейтральные чёрные, без контура.
+    seyfDay: "0px 1px 3px rgba(0,0,0,0.06), 0px 6px 20px rgba(0,0,0,0.06)",
   },
   /** Выбранный сегмент, активный пункт меню, плавающая панель. */
   raised: {
     nebo: "0px 1px 2px rgba(16,28,40,0.06), 0px 4px 12px -4px rgba(16,28,40,0.12)",
     tetrad: `2px 2px 0px 0px ${colors.tetrad.line}`,
     seyf: "inset 0px 1px 0px 0px rgba(255,255,255,0.07), 0px 2px 8px -2px rgba(0,0,0,0.6)",
-    seyfDay: "0px 1px 2px rgba(24,23,21,0.08), 0px 4px 12px -4px rgba(24,23,21,0.14)",
+    seyfDay: "0px 1px 2px rgba(0,0,0,0.06), 0px 3px 10px rgba(0,0,0,0.08)",
   },
   /** Главная и мягкая кнопка: в «Небе» без тени. */
   button: {
@@ -31,8 +31,8 @@ export const depth: Readonly<Record<"card" | "raised" | "button" | "stack", ByTh
     tetrad: `3px 3px 0px 0px ${colors.tetrad.line}`,
     // Латунная кнопка: блик сверху и тёплое свечение вниз.
     seyf: "inset 0px 1px 0px 0px rgba(255,255,255,0.35), 0px 8px 18px -8px rgba(220,187,130,0.45)",
-    // Графитовая кнопка: тонкий блик сверху, короткая тень вниз.
-    seyfDay: "inset 0px 1px 0px 0px rgba(255,255,255,0.12), 0px 6px 14px -8px rgba(24,23,21,0.5)",
+    // Бордовая кнопка: тонкий блик сверху, короткая бордовая тень вниз.
+    seyfDay: "inset 0px 1px 0px 0px rgba(255,255,255,0.14), 0px 4px 12px -4px rgba(127,29,45,0.35)",
   },
   /**
    * Карточка стопки (как в Apple Wallet): тень вверх отделяет её от карточки под
@@ -45,7 +45,7 @@ export const depth: Readonly<Record<"card" | "raised" | "button" | "stack", ByTh
     tetrad: "0px -6px 12px -10px rgba(16,28,40,0.14)",
     seyf: "0px -10px 22px -10px rgba(0,0,0,0.75), 0px 18px 36px -18px rgba(0,0,0,0.8), inset 0px 1px 0px 0px rgba(255,255,255,0.09)",
     seyfDay:
-      "0px -6px 16px -10px rgba(24,23,21,0.16), 0px 12px 28px -18px rgba(24,23,21,0.2), inset 0px 1px 0px 0px rgba(255,255,255,0.9)",
+      "0px -4px 12px -8px rgba(0,0,0,0.1), 0px 8px 24px -12px rgba(0,0,0,0.14), inset 0px 1px 0px 0px rgba(255,255,255,0.8)",
   },
 };
 

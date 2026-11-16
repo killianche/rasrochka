@@ -49,7 +49,7 @@ describe("contrast по WCAG 2.x", () => {
     expect(contrast(webColors.seyf.materialInkSecondary, glowPeak("seyf"))).toBeGreaterThanOrEqual(
       4.5,
     );
-    // «Сейф · день» (D-147): та же тёмная латунная плашка.
+    // «Сейф · день» (D-149): бордовая плашка с золотым бликом.
     expect(
       contrast(webColors.seyfDay.materialInkSecondary, glowPeak("seyfDay")),
     ).toBeGreaterThanOrEqual(4.5);
