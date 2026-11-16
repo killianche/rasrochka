@@ -62,7 +62,7 @@ export function ListRow({
   sub?: ReactNode;
   /** Один факт второй строкой. */
   fact?: ReactNode;
-  /** Шкала «был платёж → следующий»: на ПК — колонкой перед суммой, на телефоне — снизу. */
+  /** Отрезки по платежам: на ПК — колонкой перед суммой, на телефоне — снизу. */
   meter?: ReactNode;
   amount?: ReactNode;
   /** Сумма тише (закрытый договор). */
@@ -96,6 +96,8 @@ export function ListRow({
         <span
           className={cn(
             "ml-auto whitespace-nowrap text-right tabular",
+            // Со шкалой — колонка суммы одной ширины: отрезки стоят ровно при любой сумме.
+            meter && "sm:min-w-32",
             amountMute ? "text-body text-mute" : "text-body-strong",
           )}
         >

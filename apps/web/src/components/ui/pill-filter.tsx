@@ -34,7 +34,9 @@ export function PillFilter<K extends string>({
   return (
     <fieldset
       className={cn(
-        "flex items-center gap-sm",
+        // min-w-0: fieldset по умолчанию шире ряда (min-content) — прокрутка не срабатывала
+        // и страница на телефоне ехала вбок.
+        "flex min-w-0 items-center gap-sm",
         row ? "-mx-xxs flex-nowrap overflow-x-auto px-xxs pb-xxs [&>label]:shrink-0" : "flex-wrap",
       )}
     >

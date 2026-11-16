@@ -153,20 +153,24 @@ export function PeopleBoardView({
           </>
         ) : null}
       </p>
-      <PillFilter
-        row
-        legend={B.chipsLegend}
-        value={filter}
-        onChange={onFilter}
-        options={[
-          { key: "all", label: B.chipAll },
-          { key: "late", label: B.chipLate, count: board.late.length },
-          { key: "today", label: B.chipToday, count: board.today.length },
-          { key: "pending", label: B.chipPending, count: board.pending.length },
-        ]}
-      >
+      {/* Чипы прокручиваются вбок, порядок — всегда на виду справа. */}
+      <div className="flex items-center gap-sm">
+        <div className="min-w-0 flex-1">
+          <PillFilter
+            row
+            legend={B.chipsLegend}
+            value={filter}
+            onChange={onFilter}
+            options={[
+              { key: "all", label: B.chipAll },
+              { key: "late", label: B.chipLate, count: board.late.length },
+              { key: "today", label: B.chipToday, count: board.today.length },
+              { key: "pending", label: B.chipPending, count: board.pending.length },
+            ]}
+          />
+        </div>
         {onSort && items ? <SortMenu value={sort} onChange={onSort} /> : null}
-      </PillFilter>
+      </div>
       {sort !== "board" && items ? (
         <ContractFeed
           items={sortContracts(
