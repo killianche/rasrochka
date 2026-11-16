@@ -613,7 +613,7 @@ function PaidRow({ paid, totalKop }: { paid: readonly PaidPerson[]; totalKop: nu
         onClick={() => setOpen((v) => !v)}
         className="flex w-full min-w-0 cursor-pointer items-center gap-md rounded-lg p-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
-        <span className="grid size-touch shrink-0 place-items-center rounded-full bg-tone-good-soft text-tone-good-ink">
+        <span className="grid size-touch shrink-0 place-items-center rounded-full bg-tone-good text-on-brand">
           <Check className="size-icon-md" aria-hidden="true" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-xxs">

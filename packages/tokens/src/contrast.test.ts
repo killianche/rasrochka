@@ -69,7 +69,9 @@ describe("contrast по WCAG 2.x", () => {
 
 describe("contrastPairs: все пары проходят в «Небе», «Тетради», «Сейфе» и «Сейфе · день»", () => {
   for (const theme of ["nebo", "tetrad", "seyf", "seyfDay"] as const) {
-    for (const pair of contrastPairs.filter((p) => !p.only || p.only === theme)) {
+    for (const pair of contrastPairs.filter(
+      (p) => (!p.only || p.only === theme) && !p.except?.includes(theme),
+    )) {
       const { fg, bg } = resolvePair(pair, theme);
       it(`${theme}: ${pair.fg} на ${pair.bg} ≥ ${pair.min} (${pair.use})`, () => {
         expect(contrast(fg, bg)).toBeGreaterThanOrEqual(pair.min);

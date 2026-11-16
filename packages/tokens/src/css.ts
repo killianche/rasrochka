@@ -3,9 +3,10 @@
 // Тёмная «Сейф» (D-144) — отдельным блоком buildWebThemesCss(): она только у
 // веб-кабинета, общий tokens.css (сайт, письма) её не несёт.
 
-import { type ColorToken, type WebThemeName, webColors } from "./colors";
+import { type ColorToken, WEB_THEMES, type WebThemeName, webColors } from "./colors";
 import { depth, edge } from "./depth";
 import { field, fieldColors } from "./field";
+import { lateInverseCss } from "./late";
 import { material } from "./material";
 import { heroUnit, motion, radius, space, typography, webFontStack } from "./scales";
 import { toneColors } from "./tones";
@@ -150,6 +151,8 @@ export function buildWebThemesCss(): string {
     block(':root[data-theme="seyf"]', toCssVariables("seyf").split("\n")),
     // «Сейф · день» (D-147): светлая пара «Сейфа».
     block(':root[data-theme="seyfDay"]', toCssVariables("seyfDay").split("\n")),
+    // D-153: тёмная бордовая просрочка внутри светлой темы.
+    ...WEB_THEMES.map(lateInverseCss).filter((css): css is string => css !== null),
     "",
   ].join("\n\n");
 }

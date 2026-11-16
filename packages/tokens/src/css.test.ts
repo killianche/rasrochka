@@ -84,12 +84,14 @@ describe("buildWebThemesCss: «Сейф» только для веб-кабин�
   });
 
   it("«Сейф · день» (D-147) — свой блок, светлая схема, те же имена переменных", () => {
-    const day = css.slice(css.indexOf(':root[data-theme="seyfDay"]'));
+    const from = css.indexOf(':root[data-theme="seyfDay"]');
+    // После блока темы идёт блок тёмной просрочки (D-153) — его проверяет late.test.ts.
+    const day = css.slice(from, css.indexOf(':root[data-theme="seyfDay"] .stack-card'));
     expect(day).toMatch(/^:root\[data-theme="seyfDay"\] \{/);
     expect(day).toContain("color-scheme: light;");
-    expect(day).toContain("--color-canvas: #EDEBE6;");
-    expect(day).toContain("--color-brand: #835F0B;");
-    expect(day).toContain("--color-action: #966C10;");
+    expect(day).toContain("--color-canvas: #F4F4F2;");
+    expect(day).toContain("--color-brand: #1C1C1A;");
+    expect(day).toContain("--color-action: #1C1C1A;");
     const names = (block: string) => block.match(/--[a-z0-9-]+(?=:)/g)?.sort();
     expect(names(day)).toEqual(names(toCssVariables("nebo")));
   });

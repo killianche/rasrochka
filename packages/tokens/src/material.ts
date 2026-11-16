@@ -21,14 +21,14 @@ export const material = {
     tetrad: `5px 5px 0px 0px ${colors.tetrad.brand}`,
     // «Сейф» (D-144): тёмная плашка с латунным бликом, глубокая тень вниз.
     seyf: "0px 24px 44px -18px rgba(0,0,0,0.85)",
-    // «Сейф · день» (D-152): светлая шампань с золотым краем — тёплая глубокая тень вниз.
-    seyfDay: "0px 1px 2px rgba(28,26,22,0.06), 0px 24px 44px -22px rgba(70,52,16,0.36)",
+    // «Сейф · день» (D-153): графитовая плашка лежит плоско, без тени.
+    seyfDay: "0 0 #0000",
   },
   /** Шторка у нижнего края: тень вверх. */
   sheetDepth: {
     nebo: "0px -16px 40px -16px rgba(15,90,136,0.3)",
     tetrad: "0px -12px 32px -16px rgba(43,53,66,0.22)",
     seyf: "0px -16px 40px -16px rgba(0,0,0,0.7)",
-    seyfDay: "0px -10px 32px -12px rgba(40,30,14,0.2)",
+    seyfDay: "0px -10px 32px -12px rgba(14,15,12,0.18)",
   },
 } as const;

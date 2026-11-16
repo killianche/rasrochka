@@ -3,6 +3,7 @@
 // и «Сейф» веб-кабинета (D-144).
 
 import { type ColorToken, type WebThemeName, webColors } from "./colors";
+import { LATE_INVERSE_THEMES } from "./late";
 
 export interface Rgba {
   r: number;
@@ -99,6 +100,8 @@ export interface ContrastPair {
   use: string;
   /** Пара есть только в этой теме (например, контур «Тетради»). */
   only?: WebThemeName;
+  /** Пары нет в этих темах (там просрочка тёмная, её цвета проверяет late.test.ts). */
+  except?: readonly WebThemeName[];
 }
 
 const TEXT = 4.5;
@@ -188,17 +191,39 @@ export const contrastPairs: readonly ContrastPair[] = [
   { fg: "good", bg: "surface", min: NON_TEXT, use: "знак «оплачено вовремя», буква А" },
   { fg: "good", bg: "canvas", min: NON_TEXT, use: "оплаченная часть полосы на фоне экрана" },
   { fg: "goodInk", bg: "goodSoft", min: TEXT, use: "плашка «Оплачено вовремя»" },
+  { fg: "onBrand", bg: "good", min: NON_TEXT, use: "галочка в круге «Уже заплатили» (D-153)" },
   { fg: "goodInk", bg: "surface", min: TEXT, use: "«Оплачено» в карточке" },
   // Стопка карточек кабинета (этап 3 «Сейфа»): шапка и раскрытая карточка — на подложке состояния.
   ...(
     ["stackLate", "stackBlue", "stackGreen", "stackViolet", "stackPending", "stackClosed"] as const
-  ).flatMap((bg): ContrastPair[] => [
-    { fg: "ink", bg, min: TEXT, use: "имя и сумма в карточке стопки" },
-    { fg: "mute", bg, min: TEXT, use: "товар и подпись к сумме в карточке стопки" },
-    { fg: "brand", bg, min: TEXT, use: "ссылка «Карточка покупателя» в раскрытой карточке" },
-  ]),
-  { fg: "dangerInk", bg: "stackLate", min: TEXT, use: "«просрочено» и дни в карточке просрочки" },
-  { fg: "warningInk", bg: "stackLate", min: TEXT, use: "обещание оплатить в карточке просрочки" },
+  ).flatMap((bg): ContrastPair[] => {
+    const except = bg === "stackLate" ? LATE_INVERSE_THEMES : undefined;
+    return [
+      { fg: "ink", bg, min: TEXT, use: "имя и сумма в карточке стопки", except },
+      { fg: "mute", bg, min: TEXT, use: "товар и подпись к сумме в карточке стопки", except },
+      {
+        fg: "brand",
+        bg,
+        min: TEXT,
+        use: "ссылка «Карточка покупателя» в раскрытой карточке",
+        except,
+      },
+    ];
+  }),
+  {
+    fg: "dangerInk",
+    bg: "stackLate",
+    min: TEXT,
+    use: "«просрочено» и дни в карточке просрочки",
+    except: LATE_INVERSE_THEMES,
+  },
+  {
+    fg: "warningInk",
+    bg: "stackLate",
+    min: TEXT,
+    use: "обещание оплатить в карточке просрочки",
+    except: LATE_INVERSE_THEMES,
+  },
   { fg: "warningInk", bg: "stackPending", min: TEXT, use: "«ждёт подписи» в янтарной карточке" },
   // «Тетрадь» (D-104): контур карточек и кнопок различим на холсте и на карточке.
   {

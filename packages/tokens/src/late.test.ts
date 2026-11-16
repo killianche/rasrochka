@@ -1,0 +1,35 @@
+// Тёмная просрочка (D-153): текст и суммы читаются на обоих концах градиента.
+import { describe, expect, it } from "vitest";
+import { webColors } from "./colors";
+import { contrast } from "./contrast";
+import { LATE_INVERSE_THEMES, lateInverse, lateInverseCss } from "./late";
+
+describe("тёмная просрочка", () => {
+  it("есть в «Сейфе · день» и только в нём", () => {
+    expect(LATE_INVERSE_THEMES).toEqual(["seyfDay"]);
+    expect(lateInverseCss("nebo")).toBeNull();
+  });
+
+  for (const theme of LATE_INVERSE_THEMES) {
+    const l = lateInverse[theme];
+    if (!l) continue;
+    for (const bg of [l.from, l.to, webColors[theme].stackLate]) {
+      for (const [name, fg] of [
+        ["ink", l.ink],
+        ["mute", l.mute],
+        ["accent", l.accent],
+        ["warning", l.warning],
+      ] as const) {
+        it(`${theme}: ${name} ${fg} на ${bg} ≥ 4,5`, () => {
+          expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+        });
+      }
+    }
+    it(`${theme}: CSS перекрашивает карточку просрочки и панель danger`, () => {
+      const css = lateInverseCss(theme) ?? "";
+      expect(css).toContain(`.stack-card[data-tone="late"]`);
+      expect(css).toContain(`.tone-panel[data-tone="danger"]`);
+      expect(css).toContain(`--color-ink: ${l.ink};`);
+    });
+  }
+});
