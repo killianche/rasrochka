@@ -85,6 +85,7 @@ export function PeopleBoardView({
         ) : null}
       </p>
       <PillFilter
+        row
         legend={B.chipsLegend}
         value={filter}
         onChange={onFilter}

@@ -53,6 +53,8 @@ export const payments = {
     done: "Готово",
     /** Экран успеха (цикл 12, А-6): крупно — «Платёж принят», под ним сумма и остаток. */
     doneHeading: "Платёж принят",
+    /** Под «Платёж принят» (5б «Сейфа»): ведёт в договор, где платёж отменяют. */
+    doneFix: "Ошиблись? Исправить",
     doneLine: (amount: string, rest: string) => `${amount} · ${rest}`,
     amountRequired: "Введите сумму",
     amountTooBig: (left: string) => `Больше остатка: по договору осталось ${left}`,

@@ -10,7 +10,7 @@ import { formatRub } from "@rasrochka/core";
 import { businessToday, LISTS, webPath } from "@rasrochka/rules";
 import { formatDayMonthShort, t } from "@rasrochka/texts";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { useCan } from "@/access/can";
 import {
@@ -27,9 +27,23 @@ import { PageSkeleton } from "@/components/states/page-skeleton";
 import { StateCard } from "@/components/states/state-card";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Checkbox, SearchInput } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
-import { ArrowDownWideNarrow, Plus, SlidersHorizontal, Upload, Users } from "@/components/ui/icons";
+import {
+  ArrowDownWideNarrow,
+  Plus,
+  ScanQrCode,
+  SlidersHorizontal,
+  Upload,
+  UserPlus,
+  Users,
+} from "@/components/ui/icons";
 import { Fact, List, ListRow } from "@/components/ui/list-row";
 import { PILL_CHIP, PILL_OFF, PillFilter } from "@/components/ui/pill-filter";
 import { useInstallmentTabs } from "@/features/contracts/installment-tabs";
@@ -37,7 +51,7 @@ import { cn } from "@/lib/utils";
 import { fullName } from "./client-form";
 import { type BoardFilter, PeopleBoardView } from "./people-board";
 import { peopleBoard } from "./people-groups";
-import { QrScanButton } from "./qr-scan";
+import { QrScanDialog } from "./qr-scan";
 
 export function ClientsPage() {
   const canCreate = useCan("clients.create");
@@ -45,6 +59,8 @@ export function ClientsPage() {
   const canImport = useCan("clients.import");
   // Сканировать QR покупателя (E2.8, D-123): и кассир — он стоит у кассы.
   const canScan = useCan("clients.qrScan");
+  // «Принять платёж» из меню (5б): ?find=pay — поле поиска в фокусе, подсказка «кому».
+  const forPay = (useSearch({ strict: false }) as { find?: string }).find === "pay";
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
   useEffect(() => {
@@ -71,24 +87,17 @@ export function ClientsPage() {
   const board = boardQuery.data ? peopleBoard(boardQuery.data.items, businessToday()) : undefined;
   const boardEmpty = board !== undefined && board.people + board.closed.length === 0;
 
+  // Пустой раздел — одна понятная кнопка в карточке «Клиентов пока нет».
+  const addEmpty = canCreate ? (
+    <Link to={webPath("client-new")} className={buttonVariants({ variant: "primary" })}>
+      <Plus className="size-icon-md" aria-hidden="true" />
+      {t.clients.add}
+    </Link>
+  ) : null;
+  // 5б «Сейфа»: QR, Excel и «Добавить» — одним меню «+» в шапке, а не тремя кнопками.
   const add =
     canCreate || canImport || canScan ? (
-      <div className="flex flex-wrap gap-sm">
-        {/* QR покупателя (E2.8, D-123): найти своего клиента за один скан. */}
-        <QrScanButton />
-        {canImport ? (
-          <Link to={webPath("client-import")} className={buttonVariants({ variant: "soft" })}>
-            <Upload className="size-icon-md" aria-hidden="true" />
-            {t.clientImport.entry}
-          </Link>
-        ) : null}
-        {canCreate ? (
-          <Link to={webPath("client-new")} className={buttonVariants({ variant: "primary" })}>
-            <Plus className="size-icon-md" aria-hidden="true" />
-            {t.clients.add}
-          </Link>
-        ) : null}
-      </div>
+      <AddMenu canCreate={canCreate} canImport={canImport} canScan={canScan} />
     ) : null;
 
   const hasLetters = Boolean(letters && letters.A + letters.B + letters.V + letters.N > 0);
@@ -97,19 +106,28 @@ export function ClientsPage() {
   // Редизайн 10.11.2026 (§5.1 «Клиенты»): «+ Добавить» — в шапке; фильтры по букве и
   // «Сначала трудные» — за кнопкой в поле поиска; в строке — аватар с буквой, один
   // факт (просрочка или следующий платёж) и остаток справа; телефон — в карточке.
-  const tabs = useInstallmentTabs();
+  // Вкладки «Рассрочки | Все клиенты» — только у прежнего списка; у стопок вместо
+  // них ссылки внизу (5б «Сейфа»).
+  const installmentTabs = useInstallmentTabs();
+  const tabs = boardMode ? undefined : installmentTabs;
   return (
     <Page
       title={t.sections.clients.title}
       {...(tabs ? { tabs } : {})}
       // Клиентов нет совсем — кнопка одна, в пустом состоянии с картинкой.
-      action={items !== undefined && items.length === 0 && !q && !letter ? null : add}
+      // В виде стопками — по стопкам (люди с договорами есть, даже если список не пришёл).
+      action={
+        items !== undefined && items.length === 0 && !q && !letter && (!boardMode || boardEmpty)
+          ? null
+          : add
+      }
     >
       <div className="flex flex-col gap-lg">
         <SearchInput
           className="min-w-0 rounded-full border-hairline pr-xs shadow-card"
           aria-label={t.clients.list.searchLabel}
-          placeholder={t.clients.list.searchPlaceholder}
+          placeholder={forPay ? t.clients.list.payPlaceholder : t.clients.list.searchPlaceholder}
+          autoFocus={forPay}
           value={text}
           onChange={(e) => setText(e.target.value)}
           {...(hasLetters
@@ -164,9 +182,19 @@ export function ClientsPage() {
               {boardQuery.data?.truncated ? (
                 <p className="px-lg text-small text-mute">{t.clients.board.truncated}</p>
               ) : null}
-              <Button variant="soft" className="self-start" onClick={() => setListMode(true)}>
-                {t.clients.board.allList}
-              </Button>
+              <div className="flex flex-wrap gap-sm">
+                <Button variant="soft" onClick={() => setListMode(true)}>
+                  {t.clients.board.allList}
+                </Button>
+                {installmentTabs ? (
+                  <Link
+                    to={webPath("contracts") as string}
+                    className={buttonVariants({ variant: "soft" })}
+                  >
+                    {t.clients.board.contractsList}
+                  </Link>
+                ) : null}
+              </div>
             </>
           )
         ) : items === undefined ? (
@@ -182,7 +210,7 @@ export function ClientsPage() {
         ) : items.length === 0 ? (
           <StateCard
             icon={Users}
-            {...(q || letter ? {} : { art: "bags" as const, action: add })}
+            {...(q || letter ? {} : { art: "bags" as const, action: addEmpty })}
             title={q || letter ? t.common.nothingFound : t.sections.clients.empty.title}
           >
             <p>{q || letter ? t.clients.list.notFoundText : t.sections.clients.empty.text}</p>
@@ -322,5 +350,54 @@ function LetterFilter({
         </label>
       </PillFilter>
     </div>
+  );
+}
+
+/** Меню «+» шапки «Покупателей»: добавить покупателя, загрузить из Excel, сканировать QR. */
+function AddMenu({
+  canCreate,
+  canImport,
+  canScan,
+}: {
+  canCreate: boolean;
+  canImport: boolean;
+  canScan: boolean;
+}) {
+  const [scan, setScan] = useState(false);
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <IconButton tone="brand" label={t.clients.addMenu}>
+            <Plus aria-hidden="true" />
+          </IconButton>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {canCreate ? (
+            <DropdownMenuItem asChild>
+              <Link to={webPath("client-new")}>
+                <UserPlus aria-hidden="true" />
+                {t.clients.add}
+              </Link>
+            </DropdownMenuItem>
+          ) : null}
+          {canImport ? (
+            <DropdownMenuItem asChild>
+              <Link to={webPath("client-import")}>
+                <Upload aria-hidden="true" />
+                {t.clientImport.entry}
+              </Link>
+            </DropdownMenuItem>
+          ) : null}
+          {canScan ? (
+            <DropdownMenuItem onSelect={() => setScan(true)}>
+              <ScanQrCode aria-hidden="true" />
+              {t.clientQr.scan.open}
+            </DropdownMenuItem>
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {scan ? <QrScanDialog onClose={() => setScan(false)} /> : null}
+    </>
   );
 }

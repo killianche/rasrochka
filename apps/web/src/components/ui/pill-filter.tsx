@@ -17,6 +17,7 @@ export function PillFilter<K extends string>({
   value,
   onChange,
   children,
+  row = false,
 }: {
   legend: string;
   options: readonly { key: K; label: ReactNode; count?: number }[];
@@ -24,10 +25,17 @@ export function PillFilter<K extends string>({
   onChange: (key: K) => void;
   /** Ещё пилюли в той же строке (например, «Сначала трудные»). */
   children?: ReactNode;
+  /** Одной строкой с прокруткой вбок, без переноса (5б «Сейфа», «Покупатели»). */
+  row?: boolean;
 }) {
   const name = useId();
   return (
-    <fieldset className="flex flex-wrap items-center gap-sm">
+    <fieldset
+      className={cn(
+        "flex items-center gap-sm",
+        row ? "-mx-xxs flex-nowrap overflow-x-auto px-xxs pb-xxs [&>label]:shrink-0" : "flex-wrap",
+      )}
+    >
       <legend className="sr-only">{legend}</legend>
       {options.map((o) => {
         const on = value === o.key;

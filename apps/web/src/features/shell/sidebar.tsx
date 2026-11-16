@@ -333,6 +333,7 @@ const QUICK_ACTIONS: ReadonlyArray<{
   to: string;
   icon: LucideIcon;
   label: string;
+  search?: Record<string, string>;
 }> = [
   {
     action: "contracts.create",
@@ -340,10 +341,11 @@ const QUICK_ACTIONS: ReadonlyArray<{
     icon: FilePlus,
     label: t.shell.nav.quick.newContract,
   },
-  // Оплата принимается по договору: «Сегодня» — очередь, у каждой строки «Принять».
+  // Оплата принимается по договору: найти человека (5б «Сейфа»), в его карточке — «Принять».
   {
     action: "payments.accept",
-    to: webPath("today") as string,
+    to: webPath("clients"),
+    search: { find: "pay" },
     icon: Wallet,
     label: t.shell.nav.quick.acceptPayment,
   },
@@ -370,9 +372,10 @@ function QuickActions({
   onNavigate?: () => void;
 }) {
   const me = useMe();
-  const actions = QUICK_ACTIONS.filter((a) => can(me, a.action));
-  if (actions.length === 0) return null;
   const sheet = place === "sheet";
+  // В листе «Ещё» — одна главная кнопка (5б «Сейфа»): остальное есть в разделах.
+  const actions = QUICK_ACTIONS.filter((a) => can(me, a.action)).slice(0, sheet ? 1 : undefined);
+  if (actions.length === 0) return null;
   return (
     <ul
       aria-label={t.shell.nav.quick.label}
@@ -382,7 +385,7 @@ function QuickActions({
           : "flex flex-col gap-xs"
       }
     >
-      {actions.map(({ action, to, icon: Icon, label }, i) => (
+      {actions.map(({ action, to, search, icon: Icon, label }, i) => (
         <li key={action} className={cn("flex min-w-0", i === 0 && "col-span-full")}>
           <Button
             asChild
@@ -391,7 +394,11 @@ function QuickActions({
             // В листе вторичные — той же высоты, что главная; узкие поля — подпись в строку.
             className={cn("w-full", i > 0 && sheet && "min-h-button px-sm")}
           >
-            <Link to={to} {...(onNavigate ? { onClick: onNavigate } : {})}>
+            <Link
+              to={to}
+              {...(search ? { search } : {})}
+              {...(onNavigate ? { onClick: onNavigate } : {})}
+            >
               <Icon aria-hidden="true" />
               {label}
             </Link>
@@ -475,6 +482,10 @@ function MobileBars() {
   const groups = useMenuGroups();
   // Нижняя панель — первые готовые разделы (у кабинета — «Главное», D-132).
   const tabs = groups.flatMap((g) => g.sections).slice(0, TAB_COUNT);
+  // В листе «Ещё» — без разделов нижней панели (5б «Сейфа»: повтор меню).
+  const sheetGroups = groups
+    .map((g) => ({ ...g, sections: g.sections.filter((s) => !tabs.some((x) => x.id === s.id)) }))
+    .filter((g) => g.sections.length > 0);
   const [open, setOpen] = useState(false);
   const moreButton = useRef<HTMLButtonElement>(null);
   const bar = useBarHeight<HTMLElement>("--bottom-bar");
@@ -536,7 +547,7 @@ function MobileBars() {
         <MoreSheet onClose={close}>
           {me.orgs.length > 0 ? <OrgSwitcher inline onSwitched={close} /> : null}
           {cabinet.length > 0 ? <QuickActions place="sheet" onNavigate={close} /> : null}
-          {groups.map((group) => (
+          {sheetGroups.map((group) => (
             <TileGroup key={group.id} group={group} onNavigate={close} />
           ))}
           <SheetStoreSettings

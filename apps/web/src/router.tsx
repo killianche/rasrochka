@@ -30,6 +30,7 @@ import { LoginPage } from "@/features/auth/login-page";
 import { CalculatorPage } from "@/features/calculator/calculator-page";
 import { ClientCardPage } from "@/features/clients/client-card-page";
 import { ClientsPage } from "@/features/clients/clients-page";
+import { validateClientsSearch } from "@/features/clients/clients-search";
 import { validateContractsSearch } from "@/features/contracts/contract-filters";
 import { validateWizardSearch } from "@/features/contracts/contract-form";
 import { ContractsPage } from "@/features/contracts/contracts-page";
@@ -255,6 +256,7 @@ const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
 /** Разделы, у которых состояние экрана — в адресе (фильтры, день). */
 const SECTION_SEARCH: Partial<Record<SectionId, (raw: Record<string, unknown>) => object>> = {
   contracts: validateContractsSearch,
+  clients: validateClientsSearch,
   cash: validateCashSearch,
 };
 

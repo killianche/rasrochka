@@ -18,7 +18,7 @@ describe("раскладка по ролям", () => {
     session.signIn(TOKENS);
   });
 
-  it("«Все клиенты» — вкладка раздела «Покупатели» (D-132, D-144): подсвечен пункт «Покупатели», вверху — вкладки обеих", async () => {
+  it("«Покупатели» (D-132, D-144, 5б): подсвечен пункт «Покупатели»; вместо вкладок — ссылки внизу", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     renderApp("/clients");
     const nav = await menu();
@@ -26,12 +26,7 @@ describe("раскладка по ролям", () => {
       "data-active",
       "true",
     );
-    const tabs = await screen.findByRole("navigation", { name: "Все клиенты" });
-    expect(within(tabs).getByRole("link", { name: "Рассрочки" })).toBeInTheDocument();
-    expect(within(tabs).getByRole("link", { name: "Все клиенты" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    expect(screen.queryByRole("navigation", { name: "Все клиенты" })).toBeNull();
   });
 
   it("продавец видит кабинет, но не админку, тарифы и сотрудников", async () => {
@@ -344,6 +339,24 @@ describe("телефон: без шапки, нижняя панель и «Ещ
     ).toEqual(["Принять платёж"]);
     // Кнопкой, как на экранах (14.11.2026), а не плиткой меню.
     expect(within(quick).getByRole("link")).toHaveAttribute("data-slot", "button");
+    // 5б: «Принять платёж» — поиск покупателя, а не «Сегодня».
+    expect(within(quick).getByRole("link")).toHaveAttribute("href", "/clients?find=pay");
+  });
+
+  it("5б: в листе одна быстрая кнопка и нет разделов нижнего меню", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    const { user } = renderApp("/products");
+    const bar = await menu();
+    const tabs = within(bar)
+      .getAllByRole("link")
+      .map((l) => l.getAttribute("aria-label"));
+    await user.click(within(bar).getByRole("button", { name: "Ещё" }));
+    const sheet = await screen.findByRole("dialog", { name: "Все разделы" });
+    const quick = within(sheet).getByRole("list", { name: "Быстрые действия" });
+    expect(within(quick).getAllByRole("link")).toHaveLength(1);
+    for (const title of tabs) {
+      expect(within(sheet).queryByRole("link", { name: title as string })).toBeNull();
+    }
   });
 });
 

@@ -46,7 +46,9 @@ beforeEach(() => {
 async function openScanner(role: "owner" | "cashier" = "owner") {
   vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role })));
   const view = renderApp("/clients");
-  await view.user.click(await screen.findByRole("button", { name: S.open }, SLOW));
+  // 5б «Сейфа»: QR, Excel и «Добавить» — в меню «+» шапки.
+  await view.user.click(await screen.findByRole("button", { name: t.clients.addMenu }, SLOW));
+  await view.user.click(await screen.findByRole("menuitem", { name: S.open }));
   expect(await screen.findByRole("dialog", { name: S.title })).toBeInTheDocument();
   return view;
 }

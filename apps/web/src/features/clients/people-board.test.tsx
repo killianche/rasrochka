@@ -124,6 +124,30 @@ describe("«Покупатели» стопками", () => {
     expect(document.body).toHaveTextContent(/просрочено\s*15\s000\s₽/);
   });
 
+  it("5б: шапка — одно меню «+» (QR, Excel, «Добавить»); внизу — «Все рассрочки списком»", async () => {
+    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
+    const { user } = renderApp("/clients");
+    await screen.findByRole("list", { name: B.lateTitle }, SLOW);
+    expect(screen.queryByRole("link", { name: t.clients.add })).toBeNull();
+    expect(screen.getByRole("link", { name: B.contractsList })).toHaveAttribute(
+      "href",
+      "/contracts",
+    );
+    await user.click(screen.getByRole("button", { name: t.clients.addMenu }));
+    const items = await screen.findAllByRole("menuitem");
+    expect(items.map((i) => i.textContent)).toEqual([
+      t.clients.add,
+      t.clientImport.entry,
+      t.clientQr.scan.open,
+    ]);
+  });
+
+  it("5б: из «Принять платёж» (?find=pay) — поле поиска в фокусе с подсказкой «кто платит»", async () => {
+    renderApp("/clients?find=pay");
+    const input = await screen.findByPlaceholderText(t.clients.list.payPlaceholder, {}, SLOW);
+    expect(input).toHaveFocus();
+  });
+
   it("чип «Просрочка» — только просроченные; «Все покупатели списком» — прежний список", async () => {
     const { user } = renderApp("/clients");
     await screen.findByRole("list", { name: B.lateTitle }, SLOW);

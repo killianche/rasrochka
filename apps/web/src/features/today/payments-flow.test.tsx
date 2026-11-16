@@ -31,6 +31,7 @@ const row = (over: object = {}) => ({
   overdueKop: 0,
   overdueDays: 0,
   remainingKop: 4_260_000,
+  goods: { name: "Холодильник LG", count: 1, section: null },
   ...over,
 });
 const payment = (over: object = {}) => ({
@@ -194,11 +195,18 @@ describe("«Сегодня» и приём", () => {
     await user.click(accept);
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("radio", { name: "Наличные" })).toBeChecked();
+    // 5б: товар договора — одной строкой под именем (однофамильцы).
+    expect(dialog).toHaveTextContent("Холодильник LG");
     await user.click(within(dialog).getByRole("button", { name: /^Принять 7\s100\s₽$/ }));
     expect(await screen.findByText("Чек отправлен клиенту")).toBeInTheDocument();
     // Экран успеха (цикл 12): «Платёж принят», сумма и остаток одной строкой, одна кнопка.
     expect(screen.getByRole("heading", { name: "Платёж принят" })).toBeInTheDocument();
     expect(screen.getByText(/^7\s100\s₽ · Осталось 35\s500\s₽$/)).toBeInTheDocument();
+    // 5б: «Ошиблись? Исправить» — в договор, где отменяют платёж.
+    expect(screen.getByRole("link", { name: t.payments.accept.doneFix })).toHaveAttribute(
+      "href",
+      `/contracts/${CONTRACT}`,
+    );
     expect(api.acceptPayment).toHaveBeenCalledTimes(1);
     const call = vi.mocked(api.acceptPayment).mock.calls[0]?.[0] as {
       body: unknown;

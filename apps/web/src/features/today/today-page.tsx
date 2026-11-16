@@ -711,6 +711,7 @@ function targetOf(r: TodayRow): AcceptTarget {
     contractId: r.contractId,
     number: r.number,
     clientName: `${r.client.lastName} ${r.client.firstName}`,
+    goods: r.goods?.name ?? null,
     dueKop: r.dueKop,
     remainingKop: r.remainingKop,
   };

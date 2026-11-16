@@ -4,9 +4,10 @@
 // открытое окно: повторное нажатие или повтор после обрыва не создаст второй
 // платёж. Разнесение считает сервер ядром.
 import { formatRub } from "@rasrochka/core";
-import { acceptDefaultKop, PAYMENTS, unusualPaymentTimes } from "@rasrochka/rules";
+import { acceptDefaultKop, PAYMENTS, unusualPaymentTimes, webPath } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useId, useRef, useState } from "react";
 import { acceptContractPayment, type PaymentResult } from "@/api/adapter";
 import { ApiFailure } from "@/api/errors";
@@ -29,6 +30,8 @@ export interface AcceptTarget {
   contractId: string;
   number: string;
   clientName: string;
+  /** Товар договора одной строкой — различать однофамильцев (5б «Сейфа»). */
+  goods?: string | null;
   /** Очередной платёж (или просрочка) — сумма по умолчанию. */
   dueKop: number;
   remainingKop: number;
@@ -78,7 +81,8 @@ export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClos
     },
   });
 
-  if (accept.data) return <Done result={accept.data} onClose={onClose} />;
+  if (accept.data)
+    return <Done result={accept.data} contractId={target.contractId} onClose={onClose} />;
 
   return (
     <ModalDialog title={A.title} onClose={onClose}>
@@ -106,6 +110,7 @@ export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClos
             <Avatar name={target.clientName} />
             <div className="flex min-w-0 flex-col">
               <p className="text-body-strong wrap-break-word">{target.clientName}</p>
+              {target.goods ? <p className="truncate text-small text-ink">{target.goods}</p> : null}
               <p className="flex flex-wrap gap-x-md text-small text-mute">
                 <span>{target.number}</span>
                 <span>{A.next(formatRub(BigInt(target.dueKop)))}</span>
@@ -241,7 +246,15 @@ export function AcceptDialog({ target, onClose }: { target: AcceptTarget; onClos
  * «Платёж принят», сумма и остаток одной строкой, что с чеком — тихо; одна
  * кнопка «Готово».
  */
-function Done({ result, onClose }: { result: PaymentResult; onClose: () => void }) {
+function Done({
+  result,
+  contractId,
+  onClose,
+}: {
+  result: PaymentResult;
+  contractId: string;
+  onClose: () => void;
+}) {
   const receipt =
     result.receipt === "sent"
       ? A.doneReceipt
@@ -267,6 +280,15 @@ function Done({ result, onClose }: { result: PaymentResult; onClose: () => void 
                 )}
               </span>
               <span className="mt-xs block text-small">{receipt}</span>
+              {/* 5б «Сейфа»: ошибку видно сразу — в договор, где платёж отменяют с причиной. */}
+              <Link
+                to={webPath("contract")}
+                params={{ contractId }}
+                onClick={onClose}
+                className="mt-sm inline-flex min-h-touch items-center rounded-md text-small-strong text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
+              >
+                {A.doneFix}
+              </Link>
             </>
           }
           doneLabel={A.done}
