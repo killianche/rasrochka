@@ -45,6 +45,7 @@ function row(lastName: string, firstName: string, over: Partial<ContractListItem
     sellerName: null,
     goods: { name: "Холодильник Samsung", count: 1, section: "appliances" },
     lastPaidOn: "2026-10-20",
+    lastPaidKop: 300_000,
     imported: false,
     paymentsTotal: 12,
     paymentsLeft: 7,
@@ -90,7 +91,12 @@ describe("«Покупатели» стопками", () => {
     expect(within(schedule).getByText("Ислам Котиев")).toBeInTheDocument();
     expect(within(schedule).getByText("Руслан Галаев")).toBeInTheDocument();
     expect(schedule).not.toHaveTextContent("Зарема");
-    // Раскрыта последняя: осталось из, полоска и «вовремя N из M».
+    // 5б: в «В графике» все свёрнуты (тело — в DOM под inert): осталось из, полоска, «вовремя».
+    expect(
+      within(schedule)
+        .getAllByRole("button")
+        .map((b) => b.getAttribute("aria-expanded")),
+    ).toEqual(["false", "false"]);
     expect(schedule).toHaveTextContent(B.onTime(5, 5));
     expect(within(schedule).getByRole("img", { name: B.barLabel(5, 12) })).toBeInTheDocument();
 
@@ -100,6 +106,22 @@ describe("«Покупатели» стопками", () => {
     expect(screen.getByText("Аслан Мальсагов")).toBeInTheDocument();
     // «Должны магазину» — остаток трёх договоров в графике, без ждущего подписи.
     expect(document.body).toHaveTextContent(/Должны магазину\s*252\s000\s₽/);
+  });
+
+  it("5б: «Скоро закроют» выше «В графике»; в «Просрочке» сумма в шапке; имя — ссылка", async () => {
+    const { user } = renderApp("/clients");
+    const late = await screen.findByRole("list", { name: B.lateTitle }, SLOW);
+    const soon = screen.getByRole("link", { name: B.offerLabel("Руслан Галаев") });
+    const schedule = screen.getByRole("list", { name: B.scheduleTitle });
+    expect(soon.compareDocumentPosition(schedule) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Раскрытая просрочка — имя-ссылка в карточку, отдельной «Карточка покупателя» нет.
+    expect(within(late).getByRole("link", { name: "Зарема Евлоева" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/clients\//),
+    );
+    expect(screen.queryByRole("link", { name: t.today.web.day.toClient })).toBeNull();
+    await user.click(screen.getByRole("radio", { name: new RegExp(B.chipLate) }));
+    expect(document.body).toHaveTextContent(/просрочено\s*15\s000\s₽/);
   });
 
   it("чип «Просрочка» — только просроченные; «Все покупатели списком» — прежний список", async () => {

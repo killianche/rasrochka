@@ -9632,6 +9632,7 @@ export type ListContractsResponses = {
                 section?: string | null;
             } | null;
             lastPaidOn: string | null;
+            lastPaidKop: number | null;
             imported: boolean;
             paymentsTotal: number;
             paymentsLeft: number;
@@ -13921,6 +13922,7 @@ export type GetTodayResponses = {
                 section?: string | null;
             } | null;
             lastPaidOn: string | null;
+            lastPaidKop: number | null;
             imported: boolean;
             paymentsTotal: number;
             paymentsLeft: number;
@@ -13968,6 +13970,7 @@ export type GetTodayResponses = {
                 section?: string | null;
             } | null;
             lastPaidOn: string | null;
+            lastPaidKop: number | null;
             imported: boolean;
             paymentsTotal: number;
             paymentsLeft: number;

@@ -14,6 +14,8 @@ export interface ContractBrief {
   goods: { name: string; count: number; section: string | null } | null;
   /** День последнего подтверждённого платежа (без первого взноса); не платил — null. */
   lastPaidOn: string | null;
+  /** Сколько принесли в день lastPaidOn (все подтверждённые платежи дня, без взноса). */
+  lastPaidKop: number | null;
   /** Перенесена из тетради (source = 'import', D-121). */
   imported: boolean;
   /** Платежей в действующем графике и сколько ещё не закрыто. */
@@ -36,6 +38,7 @@ export async function loadContractBriefs(
     section: string | null;
     count: number | string | null;
     last_paid: string | null;
+    last_paid_kop: string | number | null;
     imported: boolean;
     total_n: number | string | null;
     left_n: number | string | null;
@@ -53,10 +56,13 @@ export async function loadContractBriefs(
             ) select up.slug from up where up.parent_id is null limit 1) as section,
            (select sum(i.qty) from public.contract_items i where i.contract_id = c.id) as count,
            sch.total_n, sch.left_n, sch.due_n, sch.kept_n,
-           (select max(p.paid_on)::text from public.payments p
-             where p.contract_id = c.id and p.status = 'confirmed'
-               and p.kind <> 'down_payment') as last_paid
+           lp.d::text as last_paid, lp.kop as last_paid_kop
       from public.contracts c
+      -- Последняя оплата — день и сколько в тот день принесли (5б «Сейфа»).
+      left join lateral (
+        select p.paid_on as d, sum(p.amount) as kop from public.payments p
+         where p.contract_id = c.id and p.status = 'confirmed' and p.kind <> 'down_payment'
+         group by p.paid_on order by p.paid_on desc limit 1) lp on true
       left join lateral (
         select i.name, i.category_id from public.contract_items i
          where i.contract_id = c.id order by i.amount desc, i.name, i.id limit 1) top on true
@@ -83,6 +89,7 @@ export async function loadContractBriefs(
         ? { name: r.name, count: Math.max(1, Number(r.count ?? 1)), section: r.section ?? null }
         : null,
       lastPaidOn: r.last_paid ? String(r.last_paid).slice(0, 10) : null,
+      lastPaidKop: r.last_paid ? Number(r.last_paid_kop ?? 0) : null,
       imported: Boolean(r.imported),
       paymentsTotal: Number(r.total_n ?? 0),
       paymentsLeft: Number(r.left_n ?? 0),
@@ -95,6 +102,7 @@ export async function loadContractBriefs(
 export const NO_BRIEF: ContractBrief = {
   goods: null,
   lastPaidOn: null,
+  lastPaidKop: null,
   imported: false,
   paymentsTotal: 0,
   paymentsLeft: 0,

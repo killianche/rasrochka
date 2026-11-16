@@ -190,7 +190,7 @@ describe("«Сегодня» и приём", () => {
     const accept = screen.getByRole("button", { name: /Принять 7\s100\s₽: Мурад А\./ });
     // Редизайн 10.11.2026: «Принять» в строке «Ждём сегодня» — словом (единственная
     // залитая кнопка экрана), полное «Принять 7 100 ₽: Мурад А.» — в aria-label.
-    expect(within(accept).getByText(t.payments.accept.open)).toBeInTheDocument();
+    expect(within(accept).getByText(/^Принять \d/)).toBeInTheDocument();
     await user.click(accept);
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("radio", { name: "Наличные" })).toBeChecked();
@@ -287,8 +287,12 @@ describe("«Сегодня» и приём", () => {
       expect.stringContaining("Имя1 Аушев"),
       expect.stringContaining("Имя2 Аушев"),
     ]);
-    const open = within(stack).getByRole("button", { expanded: true });
-    expect(open).toHaveTextContent("Имя0 Аушев");
+    // У раскрытой шапка — имя-ссылка в карточку покупателя (5б), не кнопка.
+    expect(within(stack).queryByRole("button", { expanded: true })).toBeNull();
+    expect(within(stack).getByRole("link", { name: "Имя0 Аушев" })).toHaveAttribute(
+      "href",
+      "/clients/p-0",
+    );
     // Тело свёрнутой — inert (jsdom его не прячет из дерева): живые — вне [inert].
     const live = (els: HTMLElement[]) => els.filter((e) => !e.closest("[inert]"));
     expect(live(within(stack).getAllByRole("button", { name: /^Принять/ }))).toHaveLength(1);
@@ -296,15 +300,22 @@ describe("«Сегодня» и приём", () => {
     const second = heads[1] as HTMLElement;
     expect(document.getElementById(second.getAttribute("aria-controls") ?? "")).not.toBeNull();
     await user.click(second);
-    expect(second).toHaveAttribute("aria-expanded", "true");
-    expect(open).toHaveAttribute("aria-expanded", "false");
+    expect(within(stack).getByRole("button", { name: /Имя0 Аушев/ })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
     expect(
       live(within(stack).getAllByRole("button", { name: /^Принять/ })).map((b) =>
         b.getAttribute("aria-label"),
       ),
     ).toEqual([expect.stringMatching(/^Принять 3\s000\s₽: Имя2 А\./)]);
-    // У раскрытой — ссылка на карточку покупателя.
-    const links = live(within(stack).getAllByRole("link", { name: t.today.web.day.toClient }));
+    // На кнопке — сумма; имя раскрытой — ссылка; отдельной ссылки «К покупателю» нет.
+    expect(live(within(stack).getAllByRole("button", { name: /^Принять/ }))[0]).toHaveTextContent(
+      /Принять 3\s000\s₽/,
+    );
+    const links = live(within(stack).getAllByRole("link")).filter(
+      (a) => !a.getAttribute("href")?.startsWith("tel:"),
+    );
     expect(links.map((a) => a.getAttribute("href"))).toEqual(["/clients/p-2"]);
     // Прогноза и кассы на «Сегодня» больше нет — их окна свои.
     expect(screen.queryByRole("link", { name: /^Придёт по графику/ })).toBeNull();
@@ -637,6 +648,7 @@ describe("разделы карточки договора (голос влад�
             createdAt: "2026-06-01T10:00:00.000Z",
             goods: { name: "Телевизор LG", count: 1 },
             lastPaidOn: null,
+            lastPaidKop: null,
           },
         ],
         total: 1,

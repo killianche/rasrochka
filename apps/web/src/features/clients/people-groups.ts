@@ -11,6 +11,7 @@
 // (льготные дни): просроченных среди них нет, они в своей стопке.
 import { LISTS } from "@rasrochka/rules";
 import type { ContractListItem } from "@/api/adapter";
+import { lastPaidOf } from "@/lib/last-paid";
 
 type Client = ContractListItem["client"];
 
@@ -29,6 +30,8 @@ export interface BoardPerson {
   number: string;
   /** День последней оплаты — самый поздний по договорам; не платил — null. */
   lastPaidOn: string | null;
+  /** Сколько принесли в тот день по всем договорам (lastPaidOf); не платил — null. */
+  lastPaidKop: number | null;
   /** Договоры в графике: Σ остатка и Σ рассрочки (цена − взнос). */
   remainingKop: number;
   scheduleKop: number;
@@ -73,7 +76,7 @@ function personOf(rows: ContractListItem[]): BoardPerson {
   const first = ordered[0] as ContractListItem;
   const dates = active.map((r) => r.nextDueDate).filter((d): d is string => d !== null);
   const nextDate = dates.sort()[0] ?? null;
-  const paidOn = ordered.map((r) => r.lastPaidOn).filter((d): d is string => d !== null);
+  const last = lastPaidOf(ordered);
   return {
     personId: first.client.id,
     client: first.client,
@@ -83,7 +86,8 @@ function personOf(rows: ContractListItem[]): BoardPerson {
     goods: [...new Set(ordered.flatMap((r) => (r.goods ? [r.goods.name] : [])))],
     section: ordered.find((r) => r.goods)?.goods?.section ?? null,
     number: first.number,
-    lastPaidOn: paidOn.sort().at(-1) ?? null,
+    lastPaidOn: last.on,
+    lastPaidKop: last.kop,
     remainingKop: sum(active.map((r) => r.remainingKop)),
     scheduleKop: sum(active.map((r) => r.totalKop - r.downKop)),
     paymentsTotal: sum(active.map((r) => r.paymentsTotal)),

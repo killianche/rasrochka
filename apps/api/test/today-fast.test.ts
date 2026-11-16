@@ -473,6 +473,10 @@ describe("«Сегодня»: «Уже заплатили» по людям (э�
     // Сторно — того же дня: «Уже заплатили» сходится с итогом дня до копейки.
     expect(sum(rows)).toBe(b.total.amountKop);
     expect(rows[0]?.amountKop).toBe((b.total.acceptedKop as number) - 50_000);
+    // «Последняя оплата» с суммой (5б): два платежа дня складываются, сторно — нет.
+    const list = await flow.call(owner.orgToken, "GET", "/v1/org/contracts?status=active");
+    const mine = (list.json().items as Json[]).find((r) => r.id === id);
+    expect(mine).toMatchObject({ lastPaidOn: businessToday(), lastPaidKop: 120_000 + 80_000 });
 
     const stranger = await flow.activeContract();
     const foreign = paidOf(await board(stranger.owner.orgToken));

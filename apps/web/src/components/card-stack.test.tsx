@@ -2,6 +2,7 @@
 // aria-expanded, тело свёрнутой — inert; цвет — по разделу товара или номеру.
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { CardStack, hueOf, type StackCard } from "./card-stack";
 
@@ -50,6 +51,35 @@ describe("CardStack", () => {
     const name = screen.getByText(long);
     expect(name).toHaveClass("wrap-break-word");
     expect(name).not.toHaveClass("truncate");
+  });
+});
+
+describe("CardStack: разбор «Сейфа» 5б", () => {
+  it('open="none" — все свёрнуты, пока не нажали', async () => {
+    const user = userEvent.setup();
+    render(<CardStack label="Список" open="none" cards={[card("a"), card("b")]} />);
+    const [a, b] = screen.getAllByRole("button") as [HTMLElement, HTMLElement];
+    expect([a, b].map((x) => x.getAttribute("aria-expanded"))).toEqual(["false", "false"]);
+    await user.click(a);
+    expect(a).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("у раскрытой с nameLink имя — ссылка в карточку покупателя", () => {
+    const nameLink = (id: string) => (name: ReactNode, className: string) => (
+      <a href={`/clients/${id}`} className={className}>
+        {name}
+      </a>
+    );
+    render(
+      <CardStack
+        label="Список"
+        cards={[card("a", { nameLink: nameLink("p-a") }), card("b", { nameLink: nameLink("p-b") })]}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Имя b" })).toHaveAttribute("href", "/clients/p-b");
+    // У свёрнутой имя — часть кнопки-шапки, не ссылка.
+    expect(screen.queryByRole("link", { name: "Имя a" })).toBeNull();
+    expect(screen.getByRole("button", { name: /Имя a/ })).toHaveAttribute("aria-expanded", "false");
   });
 });
 

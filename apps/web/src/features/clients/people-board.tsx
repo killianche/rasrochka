@@ -9,7 +9,7 @@
 // платежей и «вовремя N из M». Группы — people-groups.ts.
 import { formatRub } from "@rasrochka/core";
 import { businessToday, webPath } from "@rasrochka/rules";
-import { formatDayMonth, formatDayMonthShort, formatPhoneE164, t } from "@rasrochka/texts";
+import { formatDayMonthShort, formatPhoneE164, t } from "@rasrochka/texts";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useId, useState } from "react";
 import { useCan } from "@/access/can";
@@ -18,7 +18,7 @@ import { BigMoney, Money } from "@/components/stack-money";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
-import { Check, ChevronDown, ChevronRight, Phone, TriangleAlert } from "@/components/ui/icons";
+import { Check, ChevronDown, Phone, TriangleAlert } from "@/components/ui/icons";
 import { PillFilter } from "@/components/ui/pill-filter";
 import { Tag } from "@/components/ui/tag";
 import { cn } from "@/lib/utils";
@@ -29,7 +29,15 @@ const B = t.clients.board;
 const D = t.today.web.day;
 const rub = (kop: number) => formatRub(BigInt(kop));
 const name = (c: { lastName: string; firstName: string }) => `${c.firstName} ${c.lastName}`;
-const goodsLine = (p: BoardPerson) => (p.goods.length > 0 ? p.goods.join(", ") : D.noGoods);
+/** Товары одной строкой; нет товара — строки нет (5б: «Без товаров» убрано). */
+const goodsLine = (p: BoardPerson) => (p.goods.length > 0 ? p.goods.join(", ") : undefined);
+
+/** Имя раскрытой карточки — ссылка в карточку покупателя (5б, вместо отдельной ссылки). */
+const toPerson = (personId: string) => (title: ReactNode, className: string) => (
+  <Link to={webPath("client")} params={{ personId }} className={className}>
+    {title}
+  </Link>
+);
 
 export type BoardFilter = "all" | "late" | "today" | "pending";
 
@@ -47,6 +55,8 @@ export function PeopleBoardView({
   onFilter: (f: BoardFilter) => void;
 }) {
   const today = businessToday();
+  // Режим «Просрочка» (5б): в шапке — сколько просрочено у этих людей.
+  const lateKop = board.late.reduce((sum, p) => sum + p.overdueKop, 0);
   const lateStack = (
     <BoardSection title={B.lateTitle} count={board.late.length}>
       <CardStack label={B.lateTitle} cards={board.late.map(lateCard)} />
@@ -56,7 +66,15 @@ export function PeopleBoardView({
     <div className="flex flex-col gap-xl">
       <p className="px-xxs text-small text-mute">
         {B.people(board.people)}
-        {board.owedKop > 0 ? (
+        {filter === "late" && lateKop > 0 ? (
+          <>
+            {" · "}
+            <span data-money className="whitespace-nowrap">
+              {D.lateWord}{" "}
+              <span className="text-body-strong text-danger-ink tabular">{rub(lateKop)}</span>
+            </span>
+          </>
+        ) : board.owedKop > 0 ? (
           <>
             {" · "}
             <span data-money className="whitespace-nowrap">
@@ -116,15 +134,18 @@ export function PeopleBoardView({
               />
             </BoardSection>
           ) : null}
+          {/* 5б: «Скоро закроют» — выше «В графике» (к ним есть дело: предложить новое);
+              в «В графике» все свёрнуты — раскрытая доставалась случайному человеку. */}
+          {board.soon.length > 0 ? <SoonList people={board.soon} /> : null}
           {board.schedule.length > 0 ? (
             <BoardSection title={B.scheduleTitle} count={board.schedule.length}>
               <CardStack
                 label={B.scheduleTitle}
+                open="none"
                 cards={board.schedule.map((p) => scheduleCard(p, today))}
               />
             </BoardSection>
           ) : null}
-          {board.soon.length > 0 ? <SoonList people={board.soon} /> : null}
           {board.closed.length > 0 ? <ClosedRow people={board.closed} /> : null}
         </>
       )}
@@ -162,7 +183,7 @@ function BoardSection({
   );
 }
 
-/** Позвонить и ссылка на карточку покупателя — низ каждой раскрытой карточки. */
+/** Позвонить — низ каждой раскрытой карточки; карточка покупателя — по имени в шапке. */
 function Contact({ p, extra }: { p: BoardPerson; extra?: ReactNode }) {
   const phone = p.client.phone;
   const who = name(p.client);
@@ -176,14 +197,6 @@ function Contact({ p, extra }: { p: BoardPerson; extra?: ReactNode }) {
           </a>
         </IconButton>
       ) : null}
-      <Link
-        to={webPath("client")}
-        params={{ personId: p.personId }}
-        className="ml-auto inline-flex min-h-touch items-center gap-xxs rounded-md text-small-strong text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
-      >
-        {D.toClient}
-        <ChevronRight className="size-icon-sm" aria-hidden="true" />
-      </Link>
     </div>
   );
 }
@@ -196,6 +209,7 @@ function lateCard(p: BoardPerson): StackCard {
     id: p.personId,
     tone: "late",
     title: name(p.client),
+    nameLink: toPerson(p.personId),
     amount: <Money label={D.lateWord} kop={p.overdueKop} tone="danger" />,
     note: (
       <span className="whitespace-nowrap text-body-strong text-danger-ink tabular">
@@ -215,10 +229,12 @@ function lateCard(p: BoardPerson): StackCard {
       <>
         <div className="flex flex-wrap items-end justify-between gap-md">
           <BigMoney label={D.lateLabel} kop={p.overdueKop} late />
-          <div className="flex min-w-0 flex-col items-end gap-xxs text-right">
+          <div data-money className="flex min-w-0 flex-col items-end gap-xxs text-right">
             <span className="text-small text-mute">{D.lastPaid}</span>
             <span className="text-body-strong text-ink tabular">
-              {p.lastPaidOn ? formatDayMonth(p.lastPaidOn) : D.neverPaid}
+              {p.lastPaidOn
+                ? D.lastPaidLine(formatDayMonthShort(p.lastPaidOn), rub(p.lastPaidKop ?? 0))
+                : D.neverPaid}
             </span>
           </div>
         </div>
@@ -236,6 +252,7 @@ function pendingCard(p: BoardPerson, today: string): StackCard {
     id: p.personId,
     tone: "pending",
     title: name(p.client),
+    nameLink: toPerson(p.personId),
     ...(p.downKop > 0 ? { amount: <Money label={B.downWord} kop={p.downKop} /> } : {}),
     note: (
       <span className="whitespace-nowrap text-warning-ink">
@@ -282,6 +299,7 @@ function scheduleCard(p: BoardPerson, today: string): StackCard {
     id: p.personId,
     tone: hueOf(p.section, p.number),
     title: name(p.client),
+    nameLink: toPerson(p.personId),
     ...(next
       ? {
           amount: (

@@ -89,6 +89,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
         "section": null,
       },
       "imported": false,
+      "lastPaidKop": null,
       "lastPaidOn": null,
       "number": "А-000002",
       "onTime": {
@@ -131,6 +132,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
         "section": null,
       },
       "imported": false,
+      "lastPaidKop": 250000,
       "lastPaidOn": "today+0",
       "number": "А-000001",
       "onTime": {
@@ -343,6 +345,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
         "section": null,
       },
       "imported": false,
+      "lastPaidKop": null,
       "lastPaidOn": null,
       "number": "А-000002",
       "onTime": {
@@ -385,6 +388,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
         "section": null,
       },
       "imported": false,
+      "lastPaidKop": 250000,
       "lastPaidOn": "today+0",
       "number": "А-000001",
       "onTime": {
@@ -574,6 +578,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
         "section": null,
       },
       "imported": false,
+      "lastPaidKop": null,
       "lastPaidOn": null,
       "number": "А-000002",
       "onTime": {
@@ -616,6 +621,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
         "section": null,
       },
       "imported": false,
+      "lastPaidKop": 250000,
       "lastPaidOn": "today+0",
       "number": "А-000001",
       "onTime": {

@@ -12,6 +12,9 @@
 // Раскрытие — высотой тела (grid 0fr → 1fr); при уменьшении движения — сразу
 // (общее правило prefers-reduced-motion в app.css).
 // Цвет — по состоянию, только токенами stack-* (data-tone), во всех трёх темах.
+// Разбор 5б: у раскрытой карточки с nameLink шапка — не кнопка, а имя-ссылка в
+// карточку покупателя (отдельной ссылки «К покупателю» больше нет); open="none" —
+// все свёрнуты (стопка «В графике»: раскрытая карточка доставалась случайному человеку).
 import { type ReactNode, useId, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -58,25 +61,34 @@ export interface StackCard {
   openAside?: ReactNode;
   /** Подпись шапки для диктора, если текста шапки мало (имя без суммы). */
   label?: string;
-  /** Тело раскрытой карточки: крупная сумма, действия, ссылка на покупателя. */
+  /** Тело раскрытой карточки: крупная сумма, действия. */
   body: ReactNode;
+  /** Имя раскрытой карточки — ссылкой (страница рисует Link): имя и его классы. */
+  nameLink?: (name: ReactNode, className: string) => ReactNode;
 }
 
 export function CardStack({
   cards,
   label,
+  open: initial = "last",
   className,
 }: {
   cards: readonly StackCard[];
   /** Название списка для диктора: «Просрочено». */
   label: string;
+  /** Что раскрыто, пока не нажали: последняя (по умолчанию) или ничего. */
+  open?: "last" | "none";
   className?: string;
 }) {
   const id = useId();
   const [picked, setPicked] = useState<string | null>(null);
-  // Раскрыта выбранная; её нет (обновился список) — последняя.
+  // Раскрыта выбранная; её нет (обновился список) — последняя (или ничего).
   const openId =
-    picked !== null && cards.some((c) => c.id === picked) ? picked : (cards.at(-1)?.id ?? null);
+    picked !== null && cards.some((c) => c.id === picked)
+      ? picked
+      : initial === "last"
+        ? (cards.at(-1)?.id ?? null)
+        : null;
   return (
     <ul aria-label={label} className={cn("flex flex-col", className)}>
       {cards.map((card, i) => {
@@ -84,39 +96,54 @@ export function CardStack({
         const bodyId = `${id}-${i}`;
         return (
           <li key={card.id} data-tone={card.tone} data-open={open} className="stack-card">
-            <button
-              type="button"
-              aria-expanded={open}
-              aria-controls={bodyId}
-              {...(card.label ? { "aria-label": card.label } : {})}
-              // Шапка свёрнутой — пара «сумма и подпись к ней» (две строки справа):
-              // проверка «у каждой суммы есть подпись» ищет её по data-money.
-              {...(card.amount !== undefined ? { "data-money": "" } : {})}
-              onClick={() => setPicked(card.id)}
-              className="flex w-full min-w-0 cursor-pointer flex-col gap-xxs rounded-lg px-lg pt-md pb-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset"
-            >
-              <span className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-md gap-y-xxs">
-                {/* Без min-w-0: имя сжимается до самого длинного слова, дальше сумма
-                    уходит строкой ниже — слова не рвутся посередине на крупном шрифте. */}
-                <span
-                  className={cn(
-                    "flex-1 wrap-break-word text-ink",
-                    open ? "text-heading" : "text-body-strong",
+            {open && card.nameLink ? (
+              <div className="flex min-w-0 flex-col gap-xxs px-lg pt-md pb-sm">
+                <span className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-md gap-y-xxs">
+                  {card.nameLink(
+                    card.title,
+                    "flex-1 wrap-break-word rounded-md text-heading text-ink underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand",
                   )}
-                >
-                  {card.title}
+                  {card.openAside}
                 </span>
-                {open ? card.openAside : card.amount}
-              </span>
-              {card.sub !== undefined || (!open && card.note !== undefined) ? (
-                <span className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-md gap-y-xxs text-small text-mute">
-                  <span className={cn("min-w-0 flex-1", open ? "wrap-break-word" : "truncate")}>
-                    {card.sub}
+                {card.sub !== undefined ? (
+                  <span className="min-w-0 wrap-break-word text-small text-mute">{card.sub}</span>
+                ) : null}
+              </div>
+            ) : (
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls={bodyId}
+                {...(card.label ? { "aria-label": card.label } : {})}
+                // Шапка свёрнутой — пара «сумма и подпись к ней» (две строки справа):
+                // проверка «у каждой суммы есть подпись» ищет её по data-money.
+                {...(card.amount !== undefined ? { "data-money": "" } : {})}
+                onClick={() => setPicked(card.id)}
+                className="flex w-full min-w-0 cursor-pointer flex-col gap-xxs rounded-lg px-lg pt-md pb-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset"
+              >
+                <span className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-md gap-y-xxs">
+                  {/* Без min-w-0: имя сжимается до самого длинного слова, дальше сумма
+                      уходит строкой ниже — слова не рвутся посередине на крупном шрифте. */}
+                  <span
+                    className={cn(
+                      "flex-1 wrap-break-word text-ink",
+                      open ? "text-heading" : "text-body-strong",
+                    )}
+                  >
+                    {card.title}
                   </span>
-                  {open ? null : card.note}
+                  {open ? card.openAside : card.amount}
                 </span>
-              ) : null}
-            </button>
+                {card.sub !== undefined || (!open && card.note !== undefined) ? (
+                  <span className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-md gap-y-xxs text-small text-mute">
+                    <span className={cn("min-w-0 flex-1", open ? "wrap-break-word" : "truncate")}>
+                      {card.sub}
+                    </span>
+                    {open ? null : card.note}
+                  </span>
+                ) : null}
+              </button>
+            )}
             <div
               id={bodyId}
               className={cn(

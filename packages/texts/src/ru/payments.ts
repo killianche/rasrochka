@@ -203,6 +203,8 @@ export const today = {
   /** «WhatsApp: Беслан Ц.» — кнопка рядом со звонком, для диктора (D-101). */
   whatsappLabel: (who: string) => `WhatsApp: ${who}`,
   acceptLabel: (who: string, amount: string) => `Принять ${amount}: ${who}`,
+  /** Видимая надпись кнопки — с суммой (разбор «Сейфа» 5б): «Принять 6 000 ₽». */
+  acceptSum: (amount: string) => `Принять ${amount}`,
   /** «С кого начинать» (E1.9б, D-084): очередь должников по правилу COLLECTIONS.priority. */
   queue: {
     title: "С кого начинать",
@@ -368,7 +370,14 @@ export const today = {
       lateLabel: "Просрочено",
       /** Справа в раскрытой просрочке: «последняя оплата · 20 окт.». */
       lastPaid: "последняя оплата",
+      /** Значение под «последняя оплата» (5б, FINANCE §1.1 — дата и сумма): «20 окт. · 3 000 ₽». */
+      lastPaidLine: (day: string, sum: string) => `${day} · ${sum}`,
       neverPaid: "оплат не было",
+      /** «Уже заплатили»: два имени и сколько ещё — «Хасан, Ислам и ещё 6» (5б, вместо «…»). */
+      namesShort: (names: readonly string[]) =>
+        names.length <= 2
+          ? names.join(", ")
+          : `${names.slice(0, 2).join(", ")} и ещё ${names.length - 2}`,
       /** У просрочившего есть и сегодняшний платёж по другому договору. */
       alsoToday: "сегодня",
       /** Заплатил часть сегодня, но ещё в стопке. */

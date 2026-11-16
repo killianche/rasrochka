@@ -11,6 +11,7 @@
 // Порядок «Просрочено» — как в «Ночном сейфе»: свежая просрочка сверху, самая
 // давняя внизу (её карточка раскрыта). «Ждём сегодня» — порядок API (срок, номер).
 import type { Today, TodayRow } from "@/api/adapter";
+import { lastPaidOf } from "@/lib/last-paid";
 
 export interface TodayPerson {
   personId: string;
@@ -31,6 +32,8 @@ export interface TodayPerson {
   section: string | null;
   /** День последней оплаты — самый поздний по договорам; не платил — null. */
   lastPaidOn: string | null;
+  /** Сколько принесли в тот день по всем договорам (lastPaidOf); не платил — null. */
+  lastPaidKop: number | null;
   /**
    * Обещание оплатить (этап 7, payment_promises): шапка просрочки показывает его
    * вместо товара. API ещё нет — всегда null; место в модели оставлено.
@@ -65,7 +68,7 @@ function personOf(rows: TodayRow[], paidKop: number): TodayPerson {
   const due = rows.filter((r) => r.overdueKop === 0);
   const ordered = [...late, ...due];
   const first = ordered[0] as TodayRow;
-  const paidOn = ordered.map((r) => r.lastPaidOn).filter((d): d is string => d !== null);
+  const last = lastPaidOf(ordered);
   return {
     personId: first.client.personId,
     client: first.client,
@@ -76,7 +79,8 @@ function personOf(rows: TodayRow[], paidKop: number): TodayPerson {
     paidKop,
     goods: [...new Set(ordered.flatMap((r) => (r.goods ? [r.goods.name] : [])))],
     section: ordered.find((r) => r.goods)?.goods?.section ?? null,
-    lastPaidOn: paidOn.sort().at(-1) ?? null,
+    lastPaidOn: last.on,
+    lastPaidKop: last.kop,
     promise: null,
   };
 }

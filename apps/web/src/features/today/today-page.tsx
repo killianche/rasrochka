@@ -18,7 +18,7 @@ import {
   WEB_SCREENS,
   webPath,
 } from "@rasrochka/rules";
-import { formatDayMonth, formatPhoneE164, t } from "@rasrochka/texts";
+import { formatDayMonth, formatDayMonthShort, formatPhoneE164, t } from "@rasrochka/texts";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Fragment, type ReactNode, useId, useState } from "react";
@@ -39,7 +39,6 @@ import {
   ChartColumn,
   Check,
   ChevronDown,
-  ChevronRight,
   CircleCheck,
   Phone,
   TriangleAlert,
@@ -336,10 +335,7 @@ function PeopleTile({
 }) {
   const body = (
     <>
-      <span className="flex items-center justify-between gap-xs text-label text-mute">
-        <span className="min-w-0 truncate">{title}</span>
-        {people > 0 ? <ChevronDown className="size-icon-md shrink-0" aria-hidden="true" /> : null}
-      </span>
+      <span className="min-w-0 truncate text-label text-mute">{title}</span>
       {people > 0 ? (
         <>
           <HeroAmount kop={BigInt(kop)} size="stat" className={late ? "text-danger-ink" : ""} />
@@ -406,8 +402,15 @@ function StackSection({
   );
 }
 
-/** Товары человека одной строкой; товара нет — «Без товаров». */
-const goodsLine = (p: TodayPerson) => (p.goods.length > 0 ? p.goods.join(", ") : D.noGoods);
+/** Товары человека одной строкой; товара нет — строки нет (5б: «Без товаров» убрано). */
+const goodsLine = (p: TodayPerson) => (p.goods.length > 0 ? p.goods.join(", ") : undefined);
+
+/** Имя раскрытой карточки — ссылка в карточку покупателя (5б, вместо отдельной ссылки). */
+const toPerson = (personId: string) => (name: ReactNode, className: string) => (
+  <Link to={webPath("client")} params={{ personId }} className={className}>
+    {name}
+  </Link>
+);
 
 /** Карточка «Ждём сегодня»: шапка — имя, «X ₽ · сегодня», товар. Больше ничего. */
 function waitCard(
@@ -422,6 +425,7 @@ function waitCard(
   return {
     id: p.personId,
     tone: hueOf(p.section, first.number),
+    nameLink: toPerson(p.personId),
     title: fullName(p.client),
     amount: (
       <span className="text-body-strong text-ink tabular whitespace-nowrap">{rub(p.todayKop)}</span>
@@ -453,6 +457,7 @@ function lateCard(
   return {
     id: p.personId,
     tone: "late",
+    nameLink: toPerson(p.personId),
     title: fullName(p.client),
     amount: <Money label={D.lateWord} kop={p.overdueKop} tone="danger" />,
     note: (
@@ -473,10 +478,12 @@ function lateCard(
       <>
         <div className="flex flex-wrap items-end justify-between gap-md">
           <BigMoney label={D.lateLabel} kop={p.overdueKop} late />
-          <div className="flex min-w-0 flex-col items-end gap-xxs text-right">
+          <div data-money className="flex min-w-0 flex-col items-end gap-xxs text-right">
             <span className="text-small text-mute">{D.lastPaid}</span>
             <span className="text-body-strong text-ink tabular">
-              {p.lastPaidOn ? formatDayMonth(p.lastPaidOn) : D.neverPaid}
+              {p.lastPaidOn
+                ? D.lastPaidLine(formatDayMonthShort(p.lastPaidOn), rub(p.lastPaidKop ?? 0))
+                : D.neverPaid}
             </span>
           </div>
         </div>
@@ -517,8 +524,8 @@ function RemindedLine({ person }: { person: TodayPerson }) {
 }
 
 /**
- * Действия раскрытой карточки: «Принять» (у человека с несколькими договорами —
- * по каждому, с его суммой), позвонить, WhatsApp, напомнить; ссылка на покупателя.
+ * Действия раскрытой карточки: «Принять X ₽» (у человека с несколькими договорами —
+ * по каждому, с его суммой), позвонить, напомнить (или WhatsApp).
  */
 function CardActions({
   person,
@@ -566,7 +573,7 @@ function CardActions({
             aria-label={T.acceptLabel(who, rub(remindRow.dueKop))}
           >
             <Wallet className="size-icon-md" aria-hidden="true" />
-            {t.payments.accept.open}
+            {T.acceptSum(rub(remindRow.dueKop))}
           </Button>
         ) : null}
         {phone ? (
@@ -576,18 +583,13 @@ function CardActions({
             </a>
           </IconButton>
         ) : null}
-        <WhatsAppButton phone={person.client.whatsapp} label={T.whatsappLabel(who)} />
+        {/* 5б: одна кнопка — «Напомнить» сама предлагает WhatsApp, MAX или SMS;
+            без права напоминать — WhatsApp. Карточка покупателя — по имени в шапке. */}
         {canRemind && phone ? (
           <RemindButton contractId={remindRow.contractId} name={who} variant="soft" />
-        ) : null}
-        <Link
-          to={webPath("client")}
-          params={{ personId: person.personId }}
-          className="ml-auto inline-flex min-h-touch items-center gap-xxs rounded-md text-small-strong text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
-        >
-          {D.toClient}
-          <ChevronRight className="size-icon-sm" aria-hidden="true" />
-        </Link>
+        ) : (
+          <WhatsAppButton phone={person.client.whatsapp} label={T.whatsappLabel(who)} />
+        )}
       </div>
     </div>
   );
@@ -599,7 +601,7 @@ function CardActions({
 function PaidRow({ paid, totalKop }: { paid: readonly PaidPerson[]; totalKop: number }) {
   const [open, setOpen] = useState(false);
   const id = useId();
-  const names = paid.map((p) => p.firstName).join(", ");
+  const names = D.namesShort(paid.map((p) => p.firstName));
   return (
     <section aria-labelledby={`${id}-title`} className="card min-w-0">
       <button

@@ -21,6 +21,7 @@ vi.mock("@rasrochka/api-client", () => import("@/test/api-client-mock"));
 const T = t.today;
 const D = T.web.day;
 const rub = (kop: number) => formatRub(BigInt(kop));
+const flat = (x: string | null | undefined) => (x ?? "").replace(/\s+/g, " ");
 const person = (i: number) => `0190a000-0000-7000-8000-0000000000e${i}`;
 const client = (i: number) => ({
   personId: person(i),
@@ -43,6 +44,7 @@ const row = (i: number, who: number, over: object = {}) => ({
   autoReminded: null,
   goods: { name: `Товар ${i}`, count: 1, section: null },
   lastPaidOn: null,
+  lastPaidKop: null,
   imported: false,
   ...over,
 });
@@ -52,7 +54,15 @@ const row = (i: number, who: number, over: object = {}) => ({
  */
 const today = {
   date: "2026-11-04",
-  overdue: [row(1, 1, { dueKop: 710_000, overdueKop: 710_000, overdueDays: 5 })],
+  overdue: [
+    row(1, 1, {
+      dueKop: 710_000,
+      overdueKop: 710_000,
+      overdueDays: 5,
+      lastPaidOn: "2026-10-20",
+      lastPaidKop: 300_000,
+    }),
+  ],
   dueToday: [row(2, 2), row(3, 3, { dueKop: 300_000 }), row(4, 1, { dueKop: 250_000 })],
   // По графику сегодня (оплаченные и нет) — c-2, c-3, c-4 и уже закрытый c-5.
   scheduledTodayKop: 1_560_000,
@@ -191,11 +201,18 @@ describe("«Сегодня» кабинета: блоки по реестру о
     expect(within(hero).getByRole("img")).toHaveAccessibleName(
       D.scheduleBar(rub(400_000), rub(1_560_000)),
     );
-    const flat = (x: string | null) => (x ?? "").replace(/\s+/g, " ");
     expect(flat(hero.textContent)).toContain(
       flat(`${D.ofSchedule} ${rub(1_560_000)} ${D.scheduleWord}`),
     );
     expect(flat(hero.textContent)).not.toContain(flat(rub(1_660_000)));
+  });
+
+  it("5б: в просрочке «посл. оплата 20 окт. · 3 000 ₽», без «Без товаров» и «К покупателю»", async () => {
+    renderApp("/today");
+    const r = await regions();
+    expect(flat(r.late.textContent)).toContain(flat(D.lastPaidLine("20 окт.", rub(300_000))));
+    expect(document.body).not.toHaveTextContent(D.noGoods);
+    expect(screen.queryByRole("link", { name: D.toClient })).toBeNull();
   });
 
   it("плитки: сумма и число людей, а не договоров; ведут к стопкам ниже", async () => {
@@ -215,12 +232,15 @@ describe("«Сегодня» кабинета: блоки по реестру о
   it("у каждой суммы рядом слово-подпись (сводка, плитки, стопки, «Уже заплатили»)", async () => {
     renderApp("/today");
     const r = await regions();
-    const words = /пришло сегодня|по графику|ждём сегодня|просрочено|сегодня|принято|срок был/i;
+    const words =
+      /пришло сегодня|по графику|ждём сегодня|просрочено|сегодня|принято|срок был|последняя оплата/i;
     let checked = 0;
     for (const region of Object.values(r)) {
       for (const node of textNodes(region)) {
         if (!node.data.includes("₽")) continue;
         checked += 1;
+        // «Принять 7 100 ₽» (5б) — подпись в той же строке, глагол кнопки.
+        if (/^Принять /.test(node.data)) continue;
         const pair = node.parentElement?.closest("[data-money]");
         expect(pair, `сумма без подписи: «${node.data}»`).not.toBeNull();
         expect(pair?.textContent ?? "").toMatch(words);
@@ -239,7 +259,7 @@ describe("«Сегодня» кабинета: блоки по реестру о
       expect(el.getAttribute("aria-label")).not.toMatch(banned);
     }
     // Шапка: имя, «просрочено X ₽», крупно «N дн.», товар.
-    const head = within(late).getByRole("button", { expanded: true });
+    const head = late.querySelector('[data-open="true"]') as HTMLElement;
     expect(head).toHaveTextContent("Имя1 Фамилия1");
     expect(head).toHaveTextContent("5 дн.");
     expect(head).toHaveTextContent("Товар 1");

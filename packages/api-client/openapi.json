@@ -33559,6 +33559,18 @@
                               }
                             ]
                           },
+                          "lastPaidKop": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "imported": {
                             "type": "boolean"
                           },
@@ -33612,6 +33624,7 @@
                           "sellerName",
                           "goods",
                           "lastPaidOn",
+                          "lastPaidKop",
                           "imported",
                           "paymentsTotal",
                           "paymentsLeft",
@@ -52902,6 +52915,18 @@
                               }
                             ]
                           },
+                          "lastPaidKop": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "imported": {
                             "type": "boolean"
                           },
@@ -52949,6 +52974,7 @@
                           "autoReminded",
                           "goods",
                           "lastPaidOn",
+                          "lastPaidKop",
                           "imported",
                           "paymentsTotal",
                           "paymentsLeft",
@@ -53175,6 +53201,18 @@
                               }
                             ]
                           },
+                          "lastPaidKop": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "imported": {
                             "type": "boolean"
                           },
@@ -53222,6 +53260,7 @@
                           "autoReminded",
                           "goods",
                           "lastPaidOn",
+                          "lastPaidKop",
                           "imported",
                           "paymentsTotal",
                           "paymentsLeft",
