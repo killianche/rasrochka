@@ -9,15 +9,14 @@
 // D-049) — там же, рядом с паспортом: размытые превью, целиком — с журналом.
 import { ACTION_ICON, businessToday, webPath, whatsappUrl } from "@rasrochka/rules";
 import { formatDate, formatPhoneE164, t } from "@rasrochka/texts";
-import { buyerView, shortGoodsName } from "@rasrochka/views";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { shortGoodsName } from "@rasrochka/views";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { type FormEvent, useEffect, useMemo, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { useCan, useRoleCan } from "@/access/can";
 import {
   type ClientCard,
   clientQueryOptions,
-  contractsQueryOptions,
   type PassportFull,
   revealPassport,
   saveClientNote,
@@ -46,6 +45,7 @@ import { ClientDocumentsBlock } from "./client-documents";
 import { fullName } from "./client-form";
 import { ClientHistoryBlock } from "./client-history";
 import { MarkBlock, StopMenu, StopPlate } from "./client-stop";
+import { useBuyer } from "./use-buyer";
 
 const AcceptDialog = lazyPart(() => import("@/features/payments/accept-dialog"), "AcceptDialog");
 
@@ -186,41 +186,11 @@ export function ClientCardPage({ id }: { id: string }) {
 function BuyerMoney({ client: c }: { client: ClientCard }) {
   const canCreate = useCan("contracts.create");
   const canAccept = useCan("payments.accept");
-  const contracts = useInfiniteQuery(contractsQueryOptions({ personId: c.id }));
+  const buyer = useBuyer(c.id);
   const [accepting, setAccepting] = useState<AcceptTarget | null>(null);
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = contracts;
-  useEffect(() => {
-    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
-  const items = contracts.data?.pages.flatMap((p) => p.items);
+  const items = buyer.contracts;
+  const view = buyer.view;
   const today = businessToday();
-  const view = useMemo(
-    () =>
-      items === undefined || hasNextPage
-        ? null
-        : buyerView({
-            today,
-            letter: c.mark.letter,
-            history: c.history,
-            contracts: items.map((k) => ({
-              id: k.id,
-              status: k.status,
-              goodsName: k.goods?.name ?? null,
-              totalKop: k.totalKop,
-              remainingKop: k.remainingKop,
-              overdueKop: k.overdueKop,
-              overdueDays: k.overdueDays,
-              monthlyKop: k.monthlyKop,
-              dueNowKop: k.dueNowKop,
-              todayKop: k.todayKop,
-              after: k.after,
-              lastPaidOn: k.lastPaidOn,
-              lastPaidKop: k.lastPaidKop,
-              onTime: k.onTime,
-            })),
-          }),
-    [items, hasNextPage, today, c.mark.letter, c.history],
-  );
 
   const newContract = canCreate ? (
     <Link
@@ -234,12 +204,8 @@ function BuyerMoney({ client: c }: { client: ClientCard }) {
   ) : null;
 
   if (items === undefined || view === null) {
-    return contracts.isError ? (
-      <ErrorState
-        error={contracts.error}
-        onRetry={() => void contracts.refetch()}
-        retrying={contracts.isFetching}
-      />
+    return buyer.isError ? (
+      <ErrorState error={buyer.error} onRetry={buyer.refetch} retrying={buyer.isFetching} />
     ) : (
       <Spinner />
     );
