@@ -8,7 +8,9 @@ import { cn } from "@/lib/utils";
 
 export const PILL_CHIP =
   "flex min-h-touch cursor-pointer items-center gap-xs rounded-full border px-lg text-small-strong has-focus-visible:ring-2 has-focus-visible:ring-brand";
-export const PILL_ON = "border-brand bg-brand-soft text-brand-soft-ink";
+// Выбранная — сплошная фирменная заливка (владелец, 16.11.2026: чёрная обводка с серой
+// заливкой «не очень красиво»): в «Сейфе · день» графит с белым текстом.
+export const PILL_ON = "border-brand bg-brand text-on-brand";
 export const PILL_OFF = "border-hairline bg-surface text-ink hover:bg-surface-pressed";
 
 export function PillFilter<K extends string>({
@@ -43,7 +45,9 @@ export function PillFilter<K extends string>({
           <label key={o.key} className={cn(PILL_CHIP, on ? PILL_ON : PILL_OFF)}>
             <Radio name={name} className="sr-only" checked={on} onChange={() => onChange(o.key)} />
             {o.label}
-            {o.count === undefined ? null : <span className="tabular text-mute">{o.count}</span>}
+            {o.count === undefined ? null : (
+              <span className={cn("tabular", on ? "opacity-70" : "text-mute")}>{o.count}</span>
+            )}
           </label>
         );
       })}

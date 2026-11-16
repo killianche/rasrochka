@@ -8,22 +8,41 @@
 // в «В графике» — следующий платёж, у раскрытой — «осталось X из Y», полоска
 // платежей и «вовремя N из M». Группы — people-groups.ts.
 import { formatRub } from "@rasrochka/core";
-import { businessToday, webPath } from "@rasrochka/rules";
+import { businessToday, LISTS, webPath } from "@rasrochka/rules";
 import { formatDayMonthShort, formatPhoneE164, t } from "@rasrochka/texts";
 import { shortGoodsName } from "@rasrochka/views";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useId, useState } from "react";
 import { useCan } from "@/access/can";
+import type { ContractListItem } from "@/api/adapter";
 import { CardStack, hueOf, type StackCard } from "@/components/card-stack";
+import { ShowMoreButton, useShowMore } from "@/components/show-more";
 import { BigMoney, Money } from "@/components/stack-money";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
-import { Check, ChevronDown, Phone, TriangleAlert } from "@/components/ui/icons";
-import { PillFilter } from "@/components/ui/pill-filter";
+import {
+  ArrowDownWideNarrow,
+  Check,
+  ChevronDown,
+  Phone,
+  TriangleAlert,
+} from "@/components/ui/icons";
+import { List } from "@/components/ui/list-row";
+import { PILL_CHIP, PILL_OFF, PILL_ON, PillFilter } from "@/components/ui/pill-filter";
 import { Tag } from "@/components/ui/tag";
+import { ContractRow } from "@/features/contracts/contract-row";
 import { cn } from "@/lib/utils";
 import { fullName } from "./client-form";
+import { CONTRACT_SORTS, type ContractSort, sortContracts } from "./contract-sort";
 import type { BoardPerson, ClosedPerson, PeopleBoard } from "./people-groups";
 
 const B = t.clients.board;
@@ -47,14 +66,62 @@ export type BoardFilter = "all" | "late" | "today" | "pending";
 const daysBetween = (from: string, to: string) =>
   Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000));
 
+/** «По делам» — стопки; остальное — лента рассрочек в этом порядке (D-156). */
+export type BoardSort = "board" | ContractSort;
+
+/** Рассрочки под чипом — тем же правилом, что люди в стопках (people-groups.ts). */
+function inFilter(c: ContractListItem, filter: BoardFilter, today: string): boolean {
+  if (filter === "all") return true;
+  if (filter === "pending") return c.status === "awaiting_signature";
+  if (c.status !== "active") return false;
+  if (filter === "late") return c.overdueKop > 0;
+  return c.overdueKop === 0 && c.nextDueDate !== null && c.nextDueDate <= today;
+}
+
+/** Меню порядка — пилюлей в ряду чипов: «⇅ По делам». */
+function SortMenu({ value, onChange }: { value: BoardSort; onChange: (s: BoardSort) => void }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className={cn(
+          PILL_CHIP,
+          "shrink-0 whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-brand",
+          value === "board" ? PILL_OFF : PILL_ON,
+        )}
+      >
+        <ArrowDownWideNarrow className="size-icon-sm" aria-hidden="true" />
+        <span className="sr-only">{B.sortLegend}: </span>
+        {B.sort[value]}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel>{B.sortLegend}</DropdownMenuLabel>
+        <DropdownMenuRadioGroup value={value} onValueChange={(v) => onChange(v as BoardSort)}>
+          {(["board", ...CONTRACT_SORTS] as const).map((k) => (
+            <DropdownMenuRadioItem key={k} value={k}>
+              {B.sort[k]}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export function PeopleBoardView({
   board,
+  items,
   filter,
   onFilter,
+  sort = "board",
+  onSort,
 }: {
   board: PeopleBoard;
+  /** Рассрочки стопок — для ленты. */
+  items?: readonly ContractListItem[];
   filter: BoardFilter;
   onFilter: (f: BoardFilter) => void;
+  sort?: BoardSort;
+  onSort?: (s: BoardSort) => void;
 }) {
   const today = businessToday();
   // Режим «Просрочка» (5б): в шапке — сколько просрочено у этих людей.
@@ -97,8 +164,18 @@ export function PeopleBoardView({
           { key: "today", label: B.chipToday, count: board.today.length },
           { key: "pending", label: B.chipPending, count: board.pending.length },
         ]}
-      />
-      {filter === "late" ? (
+      >
+        {onSort && items ? <SortMenu value={sort} onChange={onSort} /> : null}
+      </PillFilter>
+      {sort !== "board" && items ? (
+        <ContractFeed
+          items={sortContracts(
+            items.filter((c) => inFilter(c, filter, today)),
+            sort,
+          )}
+          today={today}
+        />
+      ) : filter === "late" ? (
         board.late.length > 0 ? (
           lateStack
         ) : (
@@ -152,6 +229,33 @@ export function PeopleBoardView({
           {board.closed.length > 0 ? <ClosedRow people={board.closed} /> : null}
         </>
       )}
+    </div>
+  );
+}
+
+/** Лента рассрочек: строка — ContractRow (ближайший платёж, отрезки, остаток). */
+function ContractFeed({ items, today }: { items: readonly ContractListItem[]; today: string }) {
+  const more = useShowMore(items, LISTS.contractsPreview);
+  const listId = useId();
+  if (items.length === 0) return <Empty />;
+  return (
+    <div className="flex flex-col gap-sm">
+      <p className="px-xxs text-small text-mute" aria-live="polite">
+        {B.listCount(items.length)}
+      </p>
+      <List id={listId}>
+        {more.visible.map((c, i) => (
+          <ContractRow key={c.id} c={c} today={today} step={Math.min(i, 8)} />
+        ))}
+      </List>
+      {items.length > LISTS.contractsPreview ? (
+        <ShowMoreButton
+          open={more.open}
+          total={items.length}
+          controls={listId}
+          onToggle={more.toggle}
+        />
+      ) : null}
     </div>
   );
 }

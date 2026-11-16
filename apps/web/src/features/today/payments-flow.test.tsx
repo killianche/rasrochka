@@ -466,24 +466,7 @@ describe("сторно", () => {
   });
 });
 
-describe("фильтры договоров и касса", () => {
-  it("фильтры — из адреса страницы и в запрос", async () => {
-    vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
-    vi.mocked(api.listContracts).mockReturnValue(sdkOk({ items: [], total: 0, pageSize: 50 }));
-    const { user, router } = renderApp("/contracts?status=active&overdue=1&from=2026-11-01");
-    expect(await screen.findByText("Ничего не нашли")).toBeInTheDocument();
-    expect(api.listContracts).toHaveBeenCalledWith(
-      expect.objectContaining({
-        query: expect.objectContaining({ status: "active", overdue: "1", from: "2026-11-01" }),
-      }),
-    );
-    // «Просрочка» — пилюлей над списком (цикл 13); «Все» снимает фильтр.
-    await user.click(screen.getByRole("radio", { name: /^Все · / }));
-    expect(router.state.location.search).not.toHaveProperty("overdue");
-    await user.click(screen.getByRole("button", { name: "Сбросить фильтры" }));
-    expect(router.state.location.search).toEqual({});
-  });
-
+describe("касса", () => {
   it("касса кассира — только своя строка с пояснением", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "cashier" })));
     vi.mocked(api.getCashDay).mockReturnValue(

@@ -78,8 +78,9 @@ describe("реестр окон: вкладки и меню", () => {
     expect(menuOf(WEB_SCREENS, "cabinet")).toEqual([
       "today",
       "requests",
-      "contracts",
+      // «Покупатели» — третьим (D-156); «Рассрочки» — внутри них, своего пункта нет.
       "clients",
+      "contracts",
       "products",
       "cash",
       "calculator",

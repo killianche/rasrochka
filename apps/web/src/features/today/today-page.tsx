@@ -215,10 +215,7 @@ export const TODAY_BLOCKS: BlockImpls<TodayBlock, TodayContext, ReactNode> = {
           art="calendar"
           title={T.emptyTitle}
           action={
-            <Link
-              to={webPath("contracts") as string}
-              className={buttonVariants({ variant: "soft" })}
-            >
+            <Link to={webPath("clients") as string} className={buttonVariants({ variant: "soft" })}>
               {T.toContracts}
             </Link>
           }

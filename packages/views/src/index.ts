@@ -23,6 +23,8 @@ export {
   buyerContractRow,
   type ContractStatusView,
   contractStatusView,
+  type PaySegments,
+  type PayState,
   type StoreContractRow,
   type StoreContractRowInput,
   storeContractRow,

@@ -33584,6 +33584,11 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "paymentsLate": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "onTime": {
                             "type": "object",
                             "properties": {
@@ -33670,6 +33675,7 @@
                           "imported",
                           "paymentsTotal",
                           "paymentsLeft",
+                          "paymentsLate",
                           "onTime",
                           "monthlyKop",
                           "dueNowKop",
@@ -52986,6 +52992,11 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "paymentsLate": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "onTime": {
                             "type": "object",
                             "properties": {
@@ -53066,6 +53077,7 @@
                           "imported",
                           "paymentsTotal",
                           "paymentsLeft",
+                          "paymentsLate",
                           "onTime",
                           "monthlyKop",
                           "dueNowKop",
@@ -53318,6 +53330,11 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "paymentsLate": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "onTime": {
                             "type": "object",
                             "properties": {
@@ -53398,6 +53415,7 @@
                           "imported",
                           "paymentsTotal",
                           "paymentsLeft",
+                          "paymentsLate",
                           "onTime",
                           "monthlyKop",
                           "dueNowKop",

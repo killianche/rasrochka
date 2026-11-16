@@ -9636,6 +9636,7 @@ export type ListContractsResponses = {
             imported: boolean;
             paymentsTotal: number;
             paymentsLeft: number;
+            paymentsLate: number;
             onTime: {
                 kept: number;
                 due: number;
@@ -13933,6 +13934,7 @@ export type GetTodayResponses = {
             imported: boolean;
             paymentsTotal: number;
             paymentsLeft: number;
+            paymentsLate: number;
             onTime: {
                 kept: number;
                 due: number;
@@ -13988,6 +13990,7 @@ export type GetTodayResponses = {
             imported: boolean;
             paymentsTotal: number;
             paymentsLeft: number;
+            paymentsLate: number;
             onTime: {
                 kept: number;
                 due: number;

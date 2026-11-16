@@ -539,9 +539,6 @@ function DoneStep({ value, onRestart }: { value: ClientImportReport; onRestart: 
           <Link to={CLIENTS_PATH} className={buttonVariants({ variant: "primary" })}>
             {T.done.toClients}
           </Link>
-          <Link to={webPath("contracts") as string} className={buttonVariants({ variant: "soft" })}>
-            {T.done.toContracts}
-          </Link>
           <Button variant="ghost" onClick={onRestart}>
             {T.check.another}
           </Button>

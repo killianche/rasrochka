@@ -281,7 +281,7 @@ export const today = {
   toCash: "Касса за день",
   emptyTitle: "Сегодня никто не должен платить",
   emptyText: "Просрочек нет, сообщений об оплате нет.",
-  toContracts: "Все договоры",
+  toContracts: "К покупателям",
   blockEmpty: "Нет",
   /**
    * Веб «Сегодня» после редизайна 10.11.2026 (docs/reviews/2026-11-10-redesign.md

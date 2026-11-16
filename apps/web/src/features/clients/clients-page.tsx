@@ -46,10 +46,9 @@ import {
 } from "@/components/ui/icons";
 import { Fact, List, ListRow } from "@/components/ui/list-row";
 import { PILL_CHIP, PILL_OFF, PillFilter } from "@/components/ui/pill-filter";
-import { useInstallmentTabs } from "@/features/contracts/installment-tabs";
 import { cn } from "@/lib/utils";
 import { fullName } from "./client-form";
-import { type BoardFilter, PeopleBoardView } from "./people-board";
+import { type BoardFilter, type BoardSort, PeopleBoardView } from "./people-board";
 import { peopleBoard } from "./people-groups";
 import { QrScanDialog } from "./qr-scan";
 
@@ -78,11 +77,12 @@ export function ClientsPage() {
   const letters = clients.data?.pages[0]?.letters;
   const more = useShowMore(items ?? [], LISTS.clientsPreview);
   const listId = useId();
-  // «Сейф» (этап 5, D-144): без поиска и фильтра по букве — стопки по людям;
-  // поиск, буква и «Все покупатели списком» — прежний список (и люди без договоров).
-  const [listMode, setListMode] = useState(false);
+  // «Сейф» (этап 5, D-144): без поиска и фильтра по букве — стопки по людям или
+  // лента рассрочек в выбранном порядке (D-156); поиск и буква — список людей
+  // (и люди без договоров).
   const [boardFilter, setBoardFilter] = useState<BoardFilter>("all");
-  const boardMode = !listMode && !q && letter === undefined && !hardFirst;
+  const [boardSort, setBoardSort] = useState<BoardSort>("board");
+  const boardMode = !q && letter === undefined && !hardFirst;
   const boardQuery = useQuery({ ...peopleBoardQueryOptions(), enabled: boardMode });
   const board = boardQuery.data ? peopleBoard(boardQuery.data.items, businessToday()) : undefined;
   const boardEmpty = board !== undefined && board.people + board.closed.length === 0;
@@ -106,14 +106,10 @@ export function ClientsPage() {
   // Редизайн 10.11.2026 (§5.1 «Клиенты»): «+ Добавить» — в шапке; фильтры по букве и
   // «Сначала трудные» — за кнопкой в поле поиска; в строке — аватар с буквой, один
   // факт (просрочка или следующий платёж) и остаток справа; телефон — в карточке.
-  // Вкладки «Рассрочки | Все клиенты» — только у прежнего списка; у стопок вместо
-  // них ссылки внизу (5б «Сейфа»).
-  const installmentTabs = useInstallmentTabs();
-  const tabs = boardMode ? undefined : installmentTabs;
+  // Вкладок и ссылок «…списком» нет (D-156): лента рассрочек — порядком в стопках.
   return (
     <Page
       title={t.sections.clients.title}
-      {...(tabs ? { tabs } : {})}
       // Клиентов нет совсем — кнопка одна, в пустом состоянии с картинкой.
       // В виде стопками — по стопкам (люди с договорами есть, даже если список не пришёл).
       action={
@@ -146,16 +142,6 @@ export function ClientsPage() {
               }
             : {})}
         />
-        {listMode ? (
-          <Button
-            variant="soft"
-            size="sm"
-            className="self-start"
-            onClick={() => setListMode(false)}
-          >
-            {t.clients.board.backToBoard}
-          </Button>
-        ) : null}
         {letters && hasLetters && filtersShown ? (
           <LetterFilter
             counts={letters}
@@ -178,23 +164,17 @@ export function ClientsPage() {
             )
           ) : (
             <>
-              <PeopleBoardView board={board} filter={boardFilter} onFilter={setBoardFilter} />
+              <PeopleBoardView
+                board={board}
+                items={boardQuery.data?.items}
+                filter={boardFilter}
+                onFilter={setBoardFilter}
+                sort={boardSort}
+                onSort={setBoardSort}
+              />
               {boardQuery.data?.truncated ? (
                 <p className="px-lg text-small text-mute">{t.clients.board.truncated}</p>
               ) : null}
-              <div className="flex flex-wrap gap-sm">
-                <Button variant="soft" onClick={() => setListMode(true)}>
-                  {t.clients.board.allList}
-                </Button>
-                {installmentTabs ? (
-                  <Link
-                    to={webPath("contracts") as string}
-                    className={buttonVariants({ variant: "soft" })}
-                  >
-                    {t.clients.board.contractsList}
-                  </Link>
-                ) : null}
-              </div>
             </>
           )
         ) : items === undefined ? (

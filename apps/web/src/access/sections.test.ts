@@ -29,8 +29,8 @@ const ids = (viewer: Viewer) => {
 describe("меню по ролям", () => {
   it("продавец видит кабинет без тарифов и сотрудников и не видит админку", () => {
     expect(ids(seller)).toEqual({
-      // «Все клиенты» — вкладка раздела «Покупатели» (D-132): своего пункта нет.
-      cabinet: ["today", "requests", "contracts", "products", "cash", "calculator", "reports"],
+      // «Рассрочки» — внутри «Покупателей» (D-156): своего пункта нет.
+      cabinet: ["today", "requests", "clients", "products", "cash", "calculator", "reports"],
       admin: [],
     });
   });
@@ -39,7 +39,7 @@ describe("меню по ролям", () => {
     expect(ids(owner).cabinet).toEqual([
       "today",
       "requests",
-      "contracts",
+      "clients",
       "products",
       "cash",
       "calculator",
@@ -55,7 +55,7 @@ describe("меню по ролям", () => {
       return sectionGroups(cabinet, admin).map((g) => [g.label, g.sections.map((s) => s.id)]);
     };
     expect(groups(owner)).toEqual([
-      ["Главное", ["today", "requests", "contracts", "products"]],
+      ["Главное", ["today", "requests", "clients", "products"]],
       ["Деньги", ["cash", "calculator", "reports"]],
       ["Настройки", ["tariffs", "staff"]],
     ]);
@@ -65,9 +65,9 @@ describe("меню по ролям", () => {
     expect(groups(admin)).toHaveLength(1);
     expect(groups(admin)[0]?.[0]).toBeUndefined();
     expect(groups(adminWithShop).at(-1)?.[0]).toBe("Платформа");
-    // Раздел «Покупатели» (D-144): вкладки «Рассрочки» и «Все клиенты».
-    expect(sectionById("contracts").title).toBe("Покупатели");
-    expect(sectionById("clients").title).toBe("Все покупатели");
+    // Раздел «Покупатели» (D-144, D-156): стопки и лента; «Рассрочки» — внутри, без пункта.
+    expect(sectionById("clients").title).toBe("Покупатели");
+    expect(sectionById("contracts").inside).toBe("clients");
   });
 
   it("админ платформы без магазина видит только админку", () => {

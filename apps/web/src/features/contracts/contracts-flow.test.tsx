@@ -369,58 +369,12 @@ describe("мастер договора", () => {
   });
 });
 
-describe("список договоров", () => {
-  it("просрочка в строке — пилюля статуса (цвет + знак + слово), как в «Покупателях» (цикл 15)", async () => {
+describe("прежний список «Рассрочки»", () => {
+  // D-156 (владелец 16.11.2026): страница убрана — закладка ведёт в «Покупатели».
+  it("/contracts открывает «Покупатели»", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
-    vi.mocked(api.listContracts).mockReturnValue(
-      sdkOk({
-        items: [
-          {
-            id: CONTRACT,
-            number: "А-000001",
-            status: "active",
-            client: {
-              id: PERSON,
-              lastName: "Котиев",
-              firstName: "Ислам",
-              middleName: null,
-              phone: null,
-              mark: MARK_A,
-            },
-            totalKop: 2_000_000,
-            downKop: 0,
-            remainingKop: 1_500_000,
-            waivedKop: 0,
-            termMonths: 6,
-            nextDueDate: "2026-10-05",
-            overdueKop: 350_000,
-            overdueDays: 10,
-            createdAt: "2026-06-01T10:00:00.000Z",
-          },
-        ],
-        total: 1,
-        pageSize: 50,
-      }),
-    );
-    renderApp("/contracts");
-    const label = t.contracts.list.overdueLine(10, formatRub(350_000n));
-    // Сравниваем textContent: в суммах узкие неразрывные пробелы, нормализатор их меняет.
-    const matches = await screen.findAllByText(
-      (_, el) => el?.textContent === label,
-      undefined,
-      SLOW,
-    );
-    // Редизайн 10.11.2026: просрочка — фактом со знаком (цвет + знак + слово), полная
-    // строка с днями — для диктора и в подсказке; на виду — «Просрочка 3 500 ₽».
-    const text = matches.at(-1);
-    expect(text?.closest(".text-danger-ink")).not.toBeNull();
-    expect(
-      screen.getByText(t.contracts.list.overdueFact(formatRub(350_000n)).replace(/\s/g, " "), {
-        normalizer: (v) => v.replace(/\s/g, " "),
-      }),
-    ).toBeInTheDocument();
-    // Полоса оплаты и её подпись для диктора — на месте.
-    expect(screen.getByRole("progressbar", { name: /^Оплачено 25 %/ })).toBeInTheDocument();
+    const { router } = renderApp("/contracts");
+    await waitFor(() => expect(router.state.location.pathname).toBe("/clients"), SLOW);
   });
 });
 

@@ -7,14 +7,17 @@
 
 import { formatRub } from "@rasrochka/core";
 import {
+  BUYER_DUE,
   CLIENT,
+  COLLECTIONS,
   type CONTRACT_STATUSES,
   type DueState,
+  daysBetween,
   dueState,
   type StatusTone,
   statusLook,
 } from "@rasrochka/rules";
-import { formatDayMonth, t } from "@rasrochka/texts";
+import { formatDayMonth, formatDayMonthShort, t } from "@rasrochka/texts";
 import type { Audience } from "./audience";
 
 type ContractStatus = (typeof CONTRACT_STATUSES)[number];
@@ -61,6 +64,42 @@ export interface StoreContractRowInput {
   goods: { name: string; count: number } | null;
   /** Перенесена из тетради (E2.5, D-121). */
   imported?: boolean;
+  /** Самый ранний незакрытый срок; погашен — null. */
+  nextDueDate?: string | null;
+  /** Неоплачено по срокам сегодня и раньше; из них — со сроком сегодня. */
+  dueNowKop?: number;
+  todayKop?: number;
+  /** Первый незакрытый платёж со сроком после сегодня. */
+  after?: { date: string; kop: number } | null;
+  /** Платежи графика: всего, не закрыто, из них просрочено. */
+  paymentsTotal?: number;
+  paymentsLeft?: number;
+  paymentsLate?: number;
+}
+
+/**
+ * Что с ближайшим платежом (владелец 16.11.2026, разбор финансиста): просрочка с днями,
+ * льготные дни, сегодня, скоро, обычный срок или первый платёж. Сумма — сколько ждём.
+ */
+export interface PayState {
+  kind: "late" | "grace" | "today" | "soon" | "next" | "first";
+  label: string;
+  amount: string;
+  /** late — красный, grace и today — латунь, soon — обычный, next и first — тихий. */
+  tone: "danger" | "warning" | "ink" | "mute";
+  /** Просрочка дольше верхней границы отчёта (больше месяца) — плашкой. */
+  severe: boolean;
+}
+
+/** Отрезки по платежам: оплачено, просрочено (после оплаченных), текущий — латунью. */
+export interface PaySegments {
+  total: number;
+  paid: number;
+  late: number;
+  /** Следующий после просроченных — срок сегодня или в льготные дни. */
+  current: boolean;
+  caption: string;
+  spoken: string;
 }
 
 export interface StoreContractRow {
@@ -72,38 +111,82 @@ export interface StoreContractRow {
   title: string;
   /** Строка под заголовком: товар и сколько их; в карточке клиента — номер. */
   goods: { name: string; count: number } | null;
-  /** Доля оплаты графика (без взноса и списанного), целые проценты. */
-  pct: number;
-  /** Доля оплаты для диктора. */
-  paidSpoken: string;
   /** Справа: остаток у действующего, итог у остальных. */
   amount: string;
   amountLabel: string;
   amountMute: boolean;
   /** Метка «Из тетради» и подсказка: клиент не подтверждал (D-121); нет — null. */
   tag: { label: string; hint: string } | null;
-  /** Факт справа: просрочка или статус не действующего; нет — null. */
-  fact:
-    | { kind: "overdue"; label: string; spoken: string }
-    | { kind: "status"; label: string; tone: ContractStatusView["fact"]; icon: string }
-    | null;
+  /** Статус не действующего («Погашен», «Ждёт подписи»); у действующего — null. */
+  fact: { kind: "status"; label: string; tone: ContractStatusView["fact"]; icon: string } | null;
+  /** Ближайший платёж у действующего; нечего ждать — null. */
+  state: PayState | null;
+  /** Отрезки у действующего и погашенного; нет графика — null. */
+  segments: PaySegments | null;
+}
+
+const B = t.contracts.brief;
+
+function payState(c: StoreContractRowInput, today: string): PayState | null {
+  const rub = (kop: number) => formatRub(BigInt(kop));
+  const quiet = (kind: PayState["kind"], label: string, kop: number, tone: PayState["tone"]) => ({
+    kind,
+    label,
+    amount: rub(kop),
+    tone,
+    severe: false,
+  });
+  if (c.overdueKop > 0) {
+    return {
+      kind: "late",
+      label: B.late(c.overdueDays),
+      amount: rub(c.overdueKop),
+      tone: "danger",
+      severe: c.overdueDays > (COLLECTIONS.reportOverdueBuckets.at(-1) ?? 30),
+    };
+  }
+  const dueNow = c.dueNowKop ?? 0;
+  const todayKop = c.todayKop ?? 0;
+  // Срок прошёл, но льготные дни ещё идут: просрочки в базе пока нет.
+  if (dueNow - todayKop > 0 && c.nextDueDate && c.nextDueDate < today) {
+    return quiet("grace", B.grace(formatDayMonthShort(c.nextDueDate)), dueNow, "warning");
+  }
+  if (todayKop > 0) return quiet("today", B.today, todayKop, "warning");
+  const after = c.after;
+  if (!after) return null;
+  const ahead = daysBetween(today, after.date);
+  if (ahead <= BUYER_DUE.soonDays) {
+    return quiet("soon", ahead <= 1 ? B.tomorrow : B.inDays(ahead), after.kop, "ink");
+  }
+  const day = formatDayMonthShort(after.date);
+  const first = !c.imported && (c.paymentsLeft ?? 0) === (c.paymentsTotal ?? 0);
+  return quiet(first ? "first" : "next", first ? B.first(day) : B.next(day), after.kop, "mute");
+}
+
+function paySegments(c: StoreContractRowInput, active: boolean): PaySegments | null {
+  const total = c.paymentsTotal ?? 0;
+  if (total === 0 || (!active && c.status !== "completed")) return null;
+  const left = Math.min(total, Math.max(0, c.paymentsLeft ?? 0));
+  const paid = total - left;
+  const late = active ? Math.min(left, Math.max(0, c.paymentsLate ?? 0)) : 0;
+  const current = active && late < left && ((c.dueNowKop ?? 0) > 0 || (c.todayKop ?? 0) > 0);
+  return {
+    total,
+    paid,
+    late,
+    current,
+    caption: c.imported && active ? B.leftOf(left) : B.paidOf(paid, total),
+    spoken: B.spoken(paid, total, late),
+  };
 }
 
 export function storeContractRow(
   c: StoreContractRowInput,
-  { withClient }: { withClient: boolean },
+  { withClient, today }: { withClient: boolean; today: string },
 ): StoreContractRow {
   const total = BigInt(c.totalKop);
   const active = c.status === "active";
   const overdue = c.overdueKop > 0;
-  // Как полоса в карточке договора (paymentProgress): доля графика без первого
-  // взноса и без списанного магазином — иначе в списке «Оплачено 9 %», а в
-  // карточке «0 ₽ из 13 094 ₽», и прощённый долг выглядит оплаченным.
-  const plan = total - BigInt(c.downKop) - BigInt(c.waivedKop);
-  const paid = plan - BigInt(c.remainingKop);
-  // Доля — только для рисунка и подписи; деньги — копейками, без float.
-  const pct = plan > 0n ? Number((paid * 100n) / plan) : 100;
-  const overdueRub = formatRub(BigInt(c.overdueKop));
   const status = contractStatusView(c.status);
   return {
     active,
@@ -111,21 +194,15 @@ export function storeContractRow(
     thumbDanger: active && overdue,
     title: withClient ? `${c.client.lastName} ${c.client.firstName}` : (c.goods?.name ?? c.number),
     goods: withClient ? c.goods : c.goods ? { name: c.number, count: c.goods.count } : null,
-    pct,
-    paidSpoken: L.paidSpoken(pct, formatRub(paid), formatRub(plan)),
     amount: formatRub(active ? BigInt(c.remainingKop) : total),
     amountLabel: active ? L.leftLabel : L.totalLabel,
     amountMute: !active,
     tag: c.imported ? { label: t.clientImport.badge, hint: t.clientImport.badgeHint } : null,
-    fact: overdue
-      ? {
-          kind: "overdue",
-          label: L.overdueFact(overdueRub),
-          spoken: L.overdueLine(c.overdueDays, overdueRub),
-        }
-      : active
-        ? null
-        : { kind: "status", label: status.label, tone: status.fact, icon: status.icon },
+    fact: active
+      ? null
+      : { kind: "status", label: status.label, tone: status.fact, icon: status.icon },
+    state: active ? payState(c, today) : null,
+    segments: paySegments(c, active),
   };
 }
 

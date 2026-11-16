@@ -118,14 +118,14 @@ import { OPERATION_SCREENS, SCREEN_ACTION } from "./operations/screens";
 import { openDocument, TotalsBlock } from "./parts";
 import { useReminder } from "./remind";
 
-const CONTRACTS_PATH: string = webPath("contracts");
+const CLIENTS_PATH: string = webPath("clients");
 const C = t.contracts.card;
 
 export function ContractCardPage({ id }: { id: string }) {
   const contract = useQuery(contractQueryOptions(id));
   const back = (
-    <IconButton asChild tone="raised" label={t.sections.contracts.tab}>
-      <Link to={CONTRACTS_PATH}>
+    <IconButton asChild tone="raised" label={t.sections.clients.title}>
+      <Link to={CLIENTS_PATH}>
         <ArrowLeft aria-hidden="true" />
       </Link>
     </IconButton>

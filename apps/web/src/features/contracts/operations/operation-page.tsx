@@ -56,7 +56,7 @@ export function OperationPage({ id, screen }: { id: string; screen: OperationScr
       className={buttonVariants({ variant: "link", className: "self-start" })}
     >
       <ArrowLeft className="size-icon-md" aria-hidden="true" />
-      {contract.data ? O.page.back(contract.data.number) : t.sections.contracts.tab}
+      {contract.data ? O.page.back(contract.data.number) : t.sections.contracts.title}
     </Link>
   );
   if (contract.data === undefined) {

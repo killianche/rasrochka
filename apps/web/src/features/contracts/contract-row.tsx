@@ -1,13 +1,13 @@
 // Строка рассрочки (11.11.2026): одна на «Рассрочки» и карточку клиента —
 // правка здесь меняет обе; что в ней показать — storeContractRow (@rasrochka/views).
-// Товар и шкала оплаты — components/ui/contract-brief.
+// Товар и отрезки по платежам — components/ui/contract-brief.
 
 import { goodsArt } from "@rasrochka/illustrations";
 import { webPath } from "@rasrochka/rules";
 import { storeContractRow } from "@rasrochka/views";
 import type { ContractListItem } from "@/api/adapter";
 import { Illustration } from "@/components/illustration";
-import { GoodsLine, PayMeter } from "@/components/ui/contract-brief";
+import { GoodsLine, PaySegments } from "@/components/ui/contract-brief";
 import { ICON_BY_NAME } from "@/components/ui/icons";
 import { Fact, ListRow } from "@/components/ui/list-row";
 import { Tag } from "@/components/ui/tag";
@@ -16,8 +16,7 @@ import { cn } from "@/lib/utils";
 /**
  * Квадрат с картинкой товара (11.11.2026): строка рассрочки начинается с вещи,
  * а не с человека — «Рассрочки» и «Клиенты» больше не путаются (у клиента —
- * круглый аватар с инициалами). Просрочка — красная подложка и край; доля
- * оплаты — шкалой в строке (PayMeter) и для диктора.
+ * круглый аватар с инициалами). Просрочка — красная подложка и край.
  */
 function GoodsThumb({ goods, overdue }: { goods: string | undefined; overdue: boolean }) {
   return (
@@ -32,9 +31,18 @@ function GoodsThumb({ goods, overdue }: { goods: string | undefined; overdue: bo
   );
 }
 
+/** Тон состояния платежа — постоянные классы (Tailwind не видит собранные на лету). */
+const STATE_TONE = {
+  danger: "text-small-strong text-danger-ink",
+  warning: "text-small-strong text-tone-warning-ink",
+  ink: "text-small-strong text-ink",
+  mute: "text-small text-mute",
+} as const;
+
 /**
- * Строка рассрочки: картинка товара (красная при просрочке), имя, товар, шкала
- * «был платёж → следующий» и остаток справа. Доля оплаты — для диктора. В
+ * Строка рассрочки (16.11.2026, разбор финансиста): картинка товара (красная при
+ * просрочке), имя, товар, под ним — ближайший платёж («Просрочка 10 дн. · 6 000 ₽»,
+ * «Сегодня», «Платёж 6 дек.»), отрезки по платежам и остаток справа. В
  * карточке клиента (`withClient={false}`) имя не нужно: заголовок — товар, под
  * ним — номер договора.
  */
@@ -51,28 +59,13 @@ export function ContractRow({
 }) {
   // Какие сведения в строке (имя, товар, доля оплаты, факт, сумма) — storeContractRow
   // (@rasrochka/views): добавить или убрать сведение — правка там.
-  const v = storeContractRow(c, { withClient });
-  const active = v.active;
+  const v = storeContractRow(c, { withClient, today });
+  const state = v.state;
   return (
     <ListRow
       step={step}
       link={{ to: webPath("contract"), params: { contractId: c.id } }}
-      leading={
-        <span
-          className="contents"
-          {...(active
-            ? {
-                role: "progressbar",
-                "aria-label": v.paidSpoken,
-                "aria-valuemin": 0,
-                "aria-valuemax": 100,
-                "aria-valuenow": v.pct,
-              }
-            : {})}
-        >
-          <GoodsThumb goods={c.goods?.name} overdue={v.thumbDanger} />
-        </span>
-      }
+      leading={<GoodsThumb goods={c.goods?.name} overdue={v.thumbDanger} />}
       title={v.title}
       sub={
         v.tag ? (
@@ -87,26 +80,21 @@ export function ContractRow({
           <GoodsLine goods={v.goods} />
         ) : null
       }
-      meter={
-        active ? (
-          <PayMeter
-            lastPaidOn={c.lastPaidOn}
-            nextDueDate={c.nextDueDate}
-            startedOn={c.createdAt.slice(0, 10)}
-            today={today}
-          />
-        ) : null
-      }
+      meter={v.segments ? <PaySegments segments={v.segments} closed={!v.active} /> : null}
       fact={
-        v.fact?.kind === "overdue" ? (
-          // Просрочка: знак, слово и сумма; дни — подсказкой и для диктора.
-          <span title={v.fact.spoken}>
-            <Fact tone="danger">
-              <span aria-hidden="true">{v.fact.label}</span>
-              <span className="sr-only">{v.fact.spoken}</span>
-            </Fact>
+        state ? (
+          // Ближайший платёж: «Просрочка 10 дн. · 6 000 ₽», «Сегодня · …», «Платёж 6 дек. · …».
+          <span
+            data-money
+            className={cn(
+              "whitespace-nowrap tabular",
+              STATE_TONE[state.tone],
+              state.severe && "rounded-sm bg-danger px-xs text-on-brand",
+            )}
+          >
+            {state.label} · {state.amount}
           </span>
-        ) : v.fact?.kind === "status" ? (
+        ) : v.fact ? (
           <Fact tone={v.fact.tone} icon={ICON_BY_NAME[v.fact.icon as keyof typeof ICON_BY_NAME]}>
             {v.fact.label}
           </Fact>

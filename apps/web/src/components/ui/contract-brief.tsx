@@ -1,12 +1,8 @@
-// Коротко о договоре в строке списка (11.11.2026, просьба владельца): что
-// купили и шкала «был платёж → следующий». Один кусок для «С кого начинать»,
-// «Ждём сегодня», «Рассрочек» и карточки клиента — правка здесь меняет все.
-//
-// Шкала: левый край — последний платёж (не платил — день оформления), правый —
-// следующий срок, заливка — сколько времени прошло. Ближе к сроку — жёлтая,
-// срок прошёл — красная во всю длину. Заливка вырастает при открытии.
-import { daysBetween } from "@rasrochka/rules";
-import { formatDayMonthShort, t } from "@rasrochka/texts";
+// Коротко о договоре в строке списка (11.11.2026, просьба владельца): что купили
+// и отрезки по платежам (16.11.2026 вместо шкалы «был платёж → срок»). Один кусок
+// для строк рассрочек — правка здесь меняет все.
+import { t } from "@rasrochka/texts";
+import type { PaySegments as Segments } from "@rasrochka/views";
 import { cn } from "@/lib/utils";
 
 const B = t.contracts.brief;
@@ -28,58 +24,61 @@ export function GoodsLine({
   );
 }
 
-/** Доля пути к сроку: 0 — только заплатил, 1 — срок сегодня или прошёл. */
-export function payProgress(start: string, next: string, today: string): number {
-  const span = daysBetween(start, next);
-  if (span <= 0) return today >= next ? 1 : 0;
-  return Math.min(1, Math.max(0, daysBetween(start, today) / span));
-}
+/** Больше стольких платежей — сплошная полоса долями: отрезки слиплись бы в кашу. */
+const SEGMENTS_MAX = 24;
 
-export function PayMeter({
-  lastPaidOn,
-  nextDueDate,
-  startedOn,
-  today,
+/**
+ * Отрезки по платежам (владелец 16.11.2026: вместо шкалы «был → срок», разбор
+ * финансиста): оплаченные — фирменным цветом, просроченные — красным, текущий
+ * (срок сегодня или льготные дни) — латунной обводкой, будущие — серые. Ширина
+ * блока одна при любом числе платежей — строки стоят ровной колонкой.
+ */
+export function PaySegments({
+  segments,
+  closed = false,
   className,
 }: {
-  lastPaidOn: string | null;
-  /** Ближайший неоплаченный срок; нет — шкалы нет (погашен). */
-  nextDueDate: string | null;
-  /** Начало шкалы, если платежей ещё не было (день оформления). */
-  startedOn?: string | null;
-  today: string;
+  segments: Segments;
+  /** Погашен: всё заполнено, тише. */
+  closed?: boolean;
   className?: string;
 }) {
-  if (!nextDueDate) return null;
-  const start = lastPaidOn ?? startedOn ?? null;
-  const late = nextDueDate < today;
-  const share = late ? 1 : start ? payProgress(start, nextDueDate, today) : 0.5;
-  const tone = late ? "bg-danger" : share >= 0.75 ? "bg-tone-warning" : "bg-brand";
-  const last = lastPaidOn ? formatDayMonthShort(lastPaidOn) : null;
-  const next = formatDayMonthShort(nextDueDate);
+  const { total, paid, late, current, caption, spoken } = segments;
   return (
     <span
-      className={cn("flex min-w-0 flex-col gap-xxs", className)}
+      className={cn("flex min-w-0 flex-col gap-xxs", closed && "opacity-60", className)}
       role="img"
-      aria-label={B.spoken(last, next, late)}
+      aria-label={spoken}
     >
-      <span
-        aria-hidden="true"
-        className="relative block h-staff-bar overflow-hidden rounded-full bg-surface-2"
-      >
+      {total > SEGMENTS_MAX ? (
         <span
-          className={cn("bar-fill absolute inset-y-0 left-0 rounded-full", tone)}
-          style={{ width: `${Math.max(4, Math.round(share * 100))}%` }}
-        />
-      </span>
-      <span
-        aria-hidden="true"
-        className="flex justify-between gap-sm text-caption text-mute tabular whitespace-nowrap"
-      >
-        <span>{last ? B.paid(last) : B.neverPaid}</span>
-        <span className={cn(late && "text-danger-ink")}>
-          {late ? B.dueWas(next) : B.next(next)}
+          aria-hidden="true"
+          className="flex h-staff-bar overflow-hidden rounded-full bg-surface-2"
+        >
+          <span className="bg-brand" style={{ width: `${(paid / total) * 100}%` }} />
+          <span className="bg-danger" style={{ width: `${(late / total) * 100}%` }} />
         </span>
+      ) : (
+        <span aria-hidden="true" className={cn("flex", total > 12 ? "gap-px" : "gap-xxs")}>
+          {Array.from({ length: total }, (_, i) => (
+            <span
+              key={i}
+              className={cn(
+                "h-staff-bar min-w-0 flex-1 rounded-full",
+                i < paid
+                  ? "bg-brand"
+                  : i < paid + late
+                    ? "bg-danger"
+                    : i === paid + late && current
+                      ? "bg-surface-2 ring-1 ring-tone-warning ring-inset"
+                      : "bg-surface-2",
+              )}
+            />
+          ))}
+        </span>
+      )}
+      <span aria-hidden="true" className="text-caption text-mute tabular whitespace-nowrap">
+        {caption}
       </span>
     </span>
   );

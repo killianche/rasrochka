@@ -1,5 +1,5 @@
 // «Покупатели» стопками (этап 5 «Сейфа», D-144): группы, чипы, подписи сумм,
-// «Скоро закроют» и переход к прежнему списку.
+// «Скоро закроют» и лента рассрочек в выбранном порядке (D-156).
 import * as api from "@rasrochka/api-client";
 import { businessToday } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
@@ -124,15 +124,13 @@ describe("«Покупатели» стопками", () => {
     expect(document.body).toHaveTextContent(/просрочено\s*15\s000\s₽/);
   });
 
-  it("5б: шапка — одно меню «+» (QR, Excel, «Добавить»); внизу — «Все рассрочки списком»", async () => {
+  it("5б: шапка — одно меню «+» (QR, Excel, «Добавить»); ссылок «…списком» и вкладок нет (D-156)", async () => {
     vi.mocked(api.getMe).mockReturnValue(sdkOk(meResponse({ role: "owner" })));
     const { user } = renderApp("/clients");
     await screen.findByRole("list", { name: B.lateTitle }, SLOW);
     expect(screen.queryByRole("link", { name: t.clients.add })).toBeNull();
-    expect(screen.getByRole("link", { name: B.contractsList })).toHaveAttribute(
-      "href",
-      "/contracts",
-    );
+    expect(screen.queryByText(/списком/)).toBeNull();
+    expect(screen.queryByRole("tablist")).toBeNull();
     await user.click(screen.getByRole("button", { name: t.clients.addMenu }));
     const items = await screen.findAllByRole("menuitem");
     expect(items.map((i) => i.textContent)).toEqual([
@@ -148,17 +146,38 @@ describe("«Покупатели» стопками", () => {
     expect(input).toHaveFocus();
   });
 
-  it("чип «Просрочка» — только просроченные; «Все покупатели списком» — прежний список", async () => {
+  it("чип «Просрочка» — только просроченные", async () => {
     const { user } = renderApp("/clients");
     await screen.findByRole("list", { name: B.lateTitle }, SLOW);
     await user.click(screen.getByRole("radio", { name: new RegExp(B.chipLate) }));
     expect(screen.getByRole("list", { name: B.lateTitle })).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: B.scheduleTitle })).not.toBeInTheDocument();
     expect(screen.queryByText(B.soonTitle)).not.toBeInTheDocument();
+  });
 
-    await user.click(screen.getByRole("button", { name: B.allList }));
+  // Владелец 16.11.2026 (D-156): вместо страниц «…списком» — порядок в том же окне.
+  it("порядок «По имени» — лента рассрочек по алфавиту; чип сужает ленту; «По делам» — снова стопки", async () => {
+    const { user } = renderApp("/clients");
+    await screen.findByRole("list", { name: B.lateTitle }, SLOW);
+    await user.click(screen.getByRole("button", { name: new RegExp(B.sort.board) }));
+    await user.click(await screen.findByRole("menuitemradio", { name: B.sort.name }));
     expect(screen.queryByRole("list", { name: B.lateTitle })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: B.backToBoard }));
+    expect(screen.getByText(B.listCount(5))).toBeInTheDocument();
+    const names = screen
+      .getAllByRole("link")
+      .map((a) => a.textContent ?? "")
+      .filter((s) => /Евлоева|Газиков|Котиев|Галаев|Мальсагов/.test(s))
+      .map((s) => s.match(/Евлоева|Газиков|Котиев|Галаев|Мальсагов/)?.[0]);
+    expect(names).toEqual(["Газиков", "Галаев", "Евлоева", "Котиев", "Мальсагов"]);
+    // В строке просрочки — дни и сумма, а не шкала «был → срок».
+    expect(document.body).toHaveTextContent(/Просрочка 40 дн\. · 15\s000\s₽/);
+    expect(document.body).not.toHaveTextContent(/был \d/);
+
+    await user.click(screen.getByRole("radio", { name: new RegExp(B.chipLate) }));
+    expect(screen.getByText(B.listCount(1))).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: new RegExp(B.sort.name) }));
+    await user.click(await screen.findByRole("menuitemradio", { name: B.sort.board }));
     expect(await screen.findByRole("list", { name: B.lateTitle }, SLOW)).toBeInTheDocument();
   });
 });

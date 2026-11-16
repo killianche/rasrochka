@@ -3469,6 +3469,7 @@ export const zListContractsResponse = z.object({
         imported: z.boolean(),
         paymentsTotal: z.int().check(z.gte(0), z.lte(9007199254740991)),
         paymentsLeft: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        paymentsLate: z.int().check(z.gte(0), z.lte(9007199254740991)),
         onTime: z.object({
             kept: z.int().check(z.gte(0), z.lte(9007199254740991)),
             due: z.int().check(z.gte(0), z.lte(9007199254740991))
@@ -5999,6 +6000,7 @@ export const zGetTodayResponse = z.object({
         imported: z.boolean(),
         paymentsTotal: z.int().check(z.gte(0), z.lte(9007199254740991)),
         paymentsLeft: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        paymentsLate: z.int().check(z.gte(0), z.lte(9007199254740991)),
         onTime: z.object({
             kept: z.int().check(z.gte(0), z.lte(9007199254740991)),
             due: z.int().check(z.gte(0), z.lte(9007199254740991))
@@ -6059,6 +6061,7 @@ export const zGetTodayResponse = z.object({
         imported: z.boolean(),
         paymentsTotal: z.int().check(z.gte(0), z.lte(9007199254740991)),
         paymentsLeft: z.int().check(z.gte(0), z.lte(9007199254740991)),
+        paymentsLate: z.int().check(z.gte(0), z.lte(9007199254740991)),
         onTime: z.object({
             kept: z.int().check(z.gte(0), z.lte(9007199254740991)),
             due: z.int().check(z.gte(0), z.lte(9007199254740991))

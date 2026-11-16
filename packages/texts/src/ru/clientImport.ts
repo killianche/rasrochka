@@ -88,7 +88,6 @@ export const clientImport = {
     already: "Уже были",
     errors: "Не загрузились",
     toClients: "К покупателям",
-    toContracts: "К рассрочкам",
   },
   recent: {
     title: "Прошлые загрузки",

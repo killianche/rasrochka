@@ -308,7 +308,7 @@ flowchart LR
 1. Сегодня — кому: владельцу, продавцу, кассиру и наблюдателю
 2. Заявки — кому: владельцу, продавцу, кассиру и наблюдателю
 3. Покупатели — кому: владельцу, продавцу, кассиру и наблюдателю
-4. Все покупатели (вкладка внутри «Покупатели») — кому: владельцу, продавцу, кассиру и наблюдателю
+4. Рассрочки (вкладка внутри «Покупатели») — кому: владельцу, продавцу, кассиру и наблюдателю
 5. Товары — кому: владельцу, продавцу, кассиру и наблюдателю
 
 *Деньги:*
@@ -337,14 +337,14 @@ flowchart LR
   - Блоки сверху вниз: Первые шаги нового магазина → Сводка дня (Пришло сегодня из графика, Плитка «Ждём сегодня»: сумма и люди, Плитка «Просрочено»: сумма и люди) → Сегодня никто не должен платить → Проверьте → Покупатель не подтвердил → Стопки карточек (Стопка «Ждём сегодня», Стопка «Просрочено») → Уже заплатили
   - **Придёт по графику** `/today/forecast` — куда ведёт: Сегодня, Карточка договора
 - **Заявки** `/requests` — куда ведёт: Новый договор
-- **Покупатели** `/contracts` — куда ведёт: Карточка договора, Новый договор, Все покупатели
+- **Покупатели** `/clients` — куда ведёт: Карточка покупателя, Новый покупатель, Перенос из тетради, Карточка договора, Новый договор
+  - **Перенос из тетради** `/clients/import` — куда ведёт: Покупатели
+  - **Новый покупатель** `/clients/new` — куда ведёт: Карточка покупателя, Покупатели, Новый договор
+  - **Карточка покупателя** `/clients/$personId` — куда ведёт: Покупатели, Карточка договора, Новый договор
+- **Рассрочки** `/contracts` — куда ведёт: Покупатели
   - **Новый договор** `/contracts/new` — куда ведёт: Карточка договора, Карточка покупателя, Новый покупатель
   - **Карточка договора** `/contracts/$contractId` — куда ведёт: Покупатели, Карточка покупателя, Изменение договора, Новый договор
     - **Изменение договора** `/contracts/$contractId/change/$screen` — куда ведёт: Карточка договора, Покупатели, Карточка покупателя, Новый договор
-- **Все покупатели** `/clients` — куда ведёт: Карточка покупателя, Новый покупатель, Перенос из тетради, Покупатели
-  - **Перенос из тетради** `/clients/import` — куда ведёт: Все покупатели, Покупатели
-  - **Новый покупатель** `/clients/new` — куда ведёт: Карточка покупателя, Все покупатели, Новый договор
-  - **Карточка покупателя** `/clients/$personId` — куда ведёт: Все покупатели, Карточка договора, Новый договор
 - **Товары** `/products` — куда ведёт: Товар, Новый товар, Загрузка из Excel, Итог загрузки, Фото товаров, Варианты рассрочки
   - **Новый товар** `/products/new` — куда ведёт: Товары, Калькулятор, Варианты рассрочки
   - **Загрузка из Excel** `/products/import` — куда ведёт: Товары, Итог загрузки, Фото товаров
@@ -383,8 +383,8 @@ flowchart LR
   n_home["Начало (переход в первый доступный раздел)"]
   n_today["Сегодня"]
   n_calculator["Калькулятор"]
-  n_contracts["Покупатели"]
-  n_clients["Все покупатели"]
+  n_contracts["Рассрочки"]
+  n_clients["Покупатели"]
   n_cash["Касса"]
   n_requests["Заявки"]
   n_products["Товары"]
@@ -424,7 +424,7 @@ flowchart LR
   n_home --> n_register
   n_today --> n_contract
   n_today --> n_client
-  n_today --> n_contracts
+  n_today --> n_clients
   n_today --> n_reports
   n_today --> n_contract_new
   n_today --> n_product_new
@@ -432,13 +432,12 @@ flowchart LR
   n_today --> n_tariffs
   n_calculator --> n_contract_new
   n_calculator --> n_tariffs
-  n_contracts --> n_contract
-  n_contracts --> n_contract_new
   n_contracts --> n_clients
   n_clients --> n_client
   n_clients --> n_client_new
   n_clients --> n_client_import
-  n_clients --> n_contracts
+  n_clients --> n_contract
+  n_clients --> n_contract_new
   n_cash --> n_contract
   n_requests --> n_contract_new
   n_products --> n_product
@@ -476,7 +475,6 @@ flowchart LR
   n_product --> n_calculator
   n_product --> n_tariffs
   n_client_import --> n_clients
-  n_client_import --> n_contracts
   n_client_new --> n_client
   n_client_new --> n_clients
   n_client_new --> n_contract_new
@@ -486,12 +484,12 @@ flowchart LR
   n_contract_new --> n_contract
   n_contract_new --> n_client
   n_contract_new --> n_client_new
-  n_contract --> n_contracts
+  n_contract --> n_clients
   n_contract --> n_client
   n_contract --> n_contract_operation
   n_contract --> n_contract_new
   n_contract_operation --> n_contract
-  n_contract_operation --> n_contracts
+  n_contract_operation --> n_clients
   n_contract_operation --> n_client
   n_contract_operation --> n_contract_new
   n_admin_org --> n_admin_orgs

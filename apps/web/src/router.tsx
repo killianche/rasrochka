@@ -31,9 +31,7 @@ import { CalculatorPage } from "@/features/calculator/calculator-page";
 import { ClientCardPage } from "@/features/clients/client-card-page";
 import { ClientsPage } from "@/features/clients/clients-page";
 import { validateClientsSearch } from "@/features/clients/clients-search";
-import { validateContractsSearch } from "@/features/contracts/contract-filters";
 import { validateWizardSearch } from "@/features/contracts/contract-form";
-import { ContractsPage } from "@/features/contracts/contracts-page";
 import { OPERATION_SCREENS, type OperationScreen } from "@/features/contracts/operations/screens";
 import { HomePage } from "@/features/sections/home-page";
 import { NotFoundPage } from "@/features/sections/not-found-page";
@@ -246,7 +244,6 @@ const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
   calculator: () => <CalculatorPage />,
   products: () => <ProductsPage />,
   clients: () => <ClientsPage />,
-  contracts: () => <ContractsPage />,
   today: () => <TodayPage />,
   cash: () => <CashPage />,
   requests: () => <RequestsPage />,
@@ -255,7 +252,6 @@ const SECTION_PAGES: Partial<Record<SectionId, () => React.ReactNode>> = {
 
 /** Разделы, у которых состояние экрана — в адресе (фильтры, день). */
 const SECTION_SEARCH: Partial<Record<SectionId, (raw: Record<string, unknown>) => object>> = {
-  contracts: validateContractsSearch,
   clients: validateClientsSearch,
   cash: validateCashSearch,
 };
@@ -265,6 +261,14 @@ const sectionRoutes = SECTIONS.map((section) =>
     getParentRoute: () => appRoute,
     path: section.path,
     ...(SECTION_SEARCH[section.id] ? { validateSearch: SECTION_SEARCH[section.id] } : {}),
+    // Прежний список «Рассрочки» убран (D-156): закладки и старые ссылки — в «Покупатели».
+    ...(section.id === "contracts"
+      ? {
+          beforeLoad: () => {
+            throw redirect({ to: webPath("clients") as never, replace: true });
+          },
+        }
+      : {}),
     component: SECTION_PAGES[section.id] ?? (() => <SectionPage id={section.id} />),
   }),
 );

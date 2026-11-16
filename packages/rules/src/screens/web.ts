@@ -25,7 +25,7 @@ export const WEB_SCREENS = defineScreens({
     links: [
       "contract",
       "client",
-      "contracts",
+      "clients",
       "reports",
       "contract-new",
       "product-new",
@@ -52,22 +52,23 @@ export const WEB_SCREENS = defineScreens({
     action: "tariffs.view",
     links: ["contract-new", "tariffs"],
   },
+  // Прежний список «Рассрочки» (владелец 16.11.2026, D-156: «убрать эти страницы»):
+  // адрес остался ради закладок и вложенных окон договора, ведёт в «Покупатели».
   contracts: {
     path: "/contracts",
     title: "sections.contracts.title",
-    menu: { area: "cabinet", order: 3, group: "main" },
+    menu: { area: "cabinet", order: 4, inside: "clients", group: "main" },
     action: "contracts.view",
-    links: ["contract", "contract-new", "clients"],
+    links: ["clients"],
   },
-  // «Все клиенты» — вкладка раздела «Покупатели» рядом с «Рассрочками» (просьба
-  // владельца 11.11.2026, название раздела — D-132, «Покупатели» — D-144): у
-  // человека бывает несколько рассрочек, а раздел в меню один.
+  // «Покупатели» (D-144, D-156): стопки по делам, а «списком» — порядок в том же окне
+  // (по сроку, просрочке, остатку, «скоро закроют», по имени) вместо двух старых страниц.
   clients: {
     path: "/clients",
     title: "sections.clients.title",
-    menu: { area: "cabinet", order: 4, inside: "contracts", group: "main" },
+    menu: { area: "cabinet", order: 3, group: "main" },
     action: "clients.view",
-    links: ["client", "client-new", "client-import", "contracts"],
+    links: ["client", "client-new", "client-import", "contract", "contract-new"],
   },
   cash: {
     path: "/cash",
@@ -210,7 +211,7 @@ export const WEB_SCREENS = defineScreens({
     title: "screens.web.clientImport",
     parent: "clients",
     action: "clients.import",
-    links: ["clients", "contracts"],
+    links: ["clients"],
   },
   "client-new": {
     path: "/clients/new",
@@ -234,14 +235,14 @@ export const WEB_SCREENS = defineScreens({
     path: "/contracts/$contractId",
     title: "screens.web.contract",
     parent: "contracts",
-    links: ["contracts", "client", "contract-operation", "contract-new"],
+    links: ["clients", "client", "contract-operation", "contract-new"],
   },
   "contract-operation": {
     path: "/contracts/$contractId/change/$screen",
     title: "screens.web.contractOperation",
     parent: "contract",
     // Неизвестная операция в адресе — карточка договора с её переходами.
-    links: ["contract", "contracts", "client", "contract-new"],
+    links: ["contract", "clients", "client", "contract-new"],
   },
   "admin-org": {
     path: "/admin/orgs/$orgId",
