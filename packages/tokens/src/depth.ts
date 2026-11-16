@@ -14,12 +14,15 @@ export const depth: Readonly<Record<"card" | "raised" | "button" | "stack", ByTh
     // «Сейф» (D-144): на тёмном тень почти не видна — карточку отделяет светлый
     // волосок по верхнему краю и глубокая тень вниз, как у карт в прототипе.
     seyf: "inset 0px 1px 0px 0px rgba(255,255,255,0.06), 0px 18px 36px -18px rgba(0,0,0,0.8)",
+    // «Сейф · день» (D-147): тёплая тень бумаги, без контура.
+    seyfDay: "0px 1px 1px rgba(60,44,20,0.04), 0px 16px 34px -20px rgba(60,44,20,0.22)",
   },
   /** Выбранный сегмент, активный пункт меню, плавающая панель. */
   raised: {
     nebo: "0px 1px 2px rgba(16,28,40,0.06), 0px 4px 12px -4px rgba(16,28,40,0.12)",
     tetrad: `2px 2px 0px 0px ${colors.tetrad.line}`,
     seyf: "inset 0px 1px 0px 0px rgba(255,255,255,0.07), 0px 2px 8px -2px rgba(0,0,0,0.6)",
+    seyfDay: "0px 1px 2px rgba(60,44,20,0.07), 0px 4px 12px -4px rgba(60,44,20,0.14)",
   },
   /** Главная и мягкая кнопка: в «Небе» без тени. */
   button: {
@@ -27,6 +30,8 @@ export const depth: Readonly<Record<"card" | "raised" | "button" | "stack", ByTh
     tetrad: `3px 3px 0px 0px ${colors.tetrad.line}`,
     // Латунная кнопка: блик сверху и тёплое свечение вниз.
     seyf: "inset 0px 1px 0px 0px rgba(255,255,255,0.35), 0px 8px 18px -8px rgba(220,187,130,0.45)",
+    // Бронзовая кнопка: тот же блик сверху, тёплая тень вниз.
+    seyfDay: "inset 0px 1px 0px 0px rgba(255,255,255,0.22), 0px 8px 16px -8px rgba(122,90,33,0.45)",
   },
   /**
    * Карточка стопки (как в Apple Wallet): тень вверх отделяет её от карточки под
@@ -38,8 +43,15 @@ export const depth: Readonly<Record<"card" | "raised" | "button" | "stack", ByTh
     nebo: "0px -8px 18px -12px rgba(16,28,40,0.22), 0px 14px 30px -20px rgba(16,28,40,0.24), inset 0px 1px 0px 0px rgba(255,255,255,0.7)",
     tetrad: "0px -6px 12px -10px rgba(16,28,40,0.14)",
     seyf: "0px -10px 22px -10px rgba(0,0,0,0.75), 0px 18px 36px -18px rgba(0,0,0,0.8), inset 0px 1px 0px 0px rgba(255,255,255,0.09)",
+    seyfDay:
+      "0px -8px 18px -12px rgba(60,44,20,0.2), 0px 14px 30px -20px rgba(60,44,20,0.24), inset 0px 1px 0px 0px rgba(255,255,255,0.75)",
   },
 };
 
 /** Толщина контура `line` у карточек, кнопок и аватаров: 0 — контура нет. */
-export const edge: Readonly<Record<WebThemeName, number>> = { nebo: 0, tetrad: 1.5, seyf: 0 };
+export const edge: Readonly<Record<WebThemeName, number>> = {
+  nebo: 0,
+  tetrad: 1.5,
+  seyf: 0,
+  seyfDay: 0,
+};

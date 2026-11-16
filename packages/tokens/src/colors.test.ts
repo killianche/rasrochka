@@ -18,9 +18,9 @@ function clean(cell: string): string {
   return cell.replaceAll("**", "").replaceAll("`", "").trim();
 }
 
-type Row = { nebo: string; tetrad: string; seyf: string };
+type Row = { nebo: string; tetrad: string; seyf: string; seyfDay: string };
 
-/** Строки таблицы §2.2: имя токена, «Небо», «Тетрадь», «Сейф» (D-144). */
+/** Строки таблицы §2.2: имя токена, «Небо», «Тетрадь», «Сейф» (D-144), «Сейф · день» (D-147). */
 function parseColorTable(markdown: string): Map<string, Row> {
   const start = markdown.indexOf("### 2.2.");
   const end = markdown.indexOf("### 2.3.", start);
@@ -29,9 +29,10 @@ function parseColorTable(markdown: string): Map<string, Row> {
   for (const line of markdown.slice(start, end).split("\n")) {
     if (!line.startsWith("|")) continue;
     const cells = line.split("|").slice(1, -1);
-    const [name, nebo, tetrad, seyf] = cells.map(clean);
-    if (!name || !nebo || !tetrad || !seyf || name === "Токен" || name.startsWith("---")) continue;
-    rows.set(camel(name), { nebo, tetrad, seyf });
+    const [name, nebo, tetrad, seyf, seyfDay] = cells.map(clean);
+    if (!name || !nebo || !tetrad || !seyf || !seyfDay) continue;
+    if (name === "Токен" || name.startsWith("---")) continue;
+    rows.set(camel(name), { nebo, tetrad, seyf, seyfDay });
   }
   return rows;
 }
@@ -50,6 +51,7 @@ describe("цвета совпадают с таблицей 09 §2.2", () => {
       expect({ token, nebo: colors.nebo[key] }).toEqual({ token, nebo: value.nebo });
       expect({ token, tetrad: colors.tetrad[key] }).toEqual({ token, tetrad: value.tetrad });
       expect({ token, seyf: webColors.seyf[key] }).toEqual({ token, seyf: value.seyf });
+      expect({ token, seyfDay: webColors.seyfDay[key] }).toEqual({ token, seyfDay: value.seyfDay });
     }
   });
 

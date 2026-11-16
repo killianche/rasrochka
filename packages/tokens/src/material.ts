@@ -14,18 +14,21 @@ export const material = {
   radius: radius.hero,
   padding: space.lg,
   /** Толщина края `materialEdge`: в «Небе» — волосок поверх градиента, в «Тетради» — контур. */
-  edgeWidth: { nebo: 1, tetrad: 1.5, seyf: 1 },
+  edgeWidth: { nebo: 1, tetrad: 1.5, seyf: 1, seyfDay: 1 },
   /** `boxShadow` по теме (для CSS и React Native). */
   depth: {
     nebo: "0px 24px 48px -24px rgba(18,90,142,0.55)",
     tetrad: `5px 5px 0px 0px ${colors.tetrad.brand}`,
     // «Сейф» (D-144): тёмная плашка с латунным бликом, глубокая тень вниз.
     seyf: "0px 24px 44px -18px rgba(0,0,0,0.85)",
+    // «Сейф · день»: тёмная латунная плашка на бумаге — тень мягче и теплее.
+    seyfDay: "0px 22px 40px -20px rgba(43,38,30,0.55)",
   },
   /** Шторка у нижнего края: тень вверх. */
   sheetDepth: {
     nebo: "0px -16px 40px -16px rgba(15,90,136,0.3)",
     tetrad: "0px -12px 32px -16px rgba(43,53,66,0.22)",
     seyf: "0px -16px 40px -16px rgba(0,0,0,0.7)",
+    seyfDay: "0px -14px 34px -16px rgba(60,44,20,0.24)",
   },
 } as const;

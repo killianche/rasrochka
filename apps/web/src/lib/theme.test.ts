@@ -70,6 +70,10 @@ describe("тема веба: «Сейф» в кабинете по умолча�
     expect(initTheme("/today")).toBe("tetrad");
     localStorage.setItem("rasrochka.theme", "nebo");
     expect(initTheme("/today")).toBe("nebo");
+    // «Сейф · день» (D-147) — тоже выбор человека, держится и в админке.
+    localStorage.setItem("rasrochka.theme", "seyfDay");
+    expect(initTheme("/today")).toBe("seyfDay");
+    expect(initTheme("/admin")).toBe("seyfDay");
     localStorage.setItem("rasrochka.theme", "dark");
     expect(initTheme("/today")).toBe("seyf");
   });

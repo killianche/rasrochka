@@ -69,7 +69,7 @@ describe("материальная карточка 09 §2.3", () => {
     expect(colors.nebo.materialInk).toBe("#FFFFFF");
     expect(colors.tetrad.materialInk).toBe("#10324D");
     expect(colors.tetrad.materialFrom).toBe(colors.tetrad.materialTo);
-    expect(material.edgeWidth).toEqual({ nebo: 1, tetrad: 1.5, seyf: 1 });
+    expect(material.edgeWidth).toEqual({ nebo: 1, tetrad: 1.5, seyf: 1, seyfDay: 1 });
     expect(material.depth.tetrad).toBe("5px 5px 0px 0px #1570A8");
   });
 });

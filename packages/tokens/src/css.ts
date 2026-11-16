@@ -146,5 +146,10 @@ export function buildTokensCss(): string {
 
 /** Темы только веб-кабинета (D-144): «Сейф» по атрибуту data-theme="seyf" на <html>. */
 export function buildWebThemesCss(): string {
-  return `${block(':root[data-theme="seyf"]', toCssVariables("seyf").split("\n"))}\n`;
+  return [
+    block(':root[data-theme="seyf"]', toCssVariables("seyf").split("\n")),
+    // «Сейф · день» (D-147): светлая пара «Сейфа».
+    block(':root[data-theme="seyfDay"]', toCssVariables("seyfDay").split("\n")),
+    "",
+  ].join("\n\n");
 }

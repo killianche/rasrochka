@@ -70,13 +70,16 @@ export type ColorToken = (typeof COLOR_TOKENS)[number];
 export type ColorTokens = Readonly<Record<ColorToken, string>>;
 /** Темы приложений (Expo) и общего вида: две светлые (D-104). */
 export type ThemeName = "nebo" | "tetrad";
-/** Темы веб-кабинета: две светлые и тёмная «Сейф» (D-144) — её нет в приложениях. */
-export type WebThemeName = ThemeName | "seyf";
+/**
+ * Темы веб-кабинета: две светлые, тёмная «Сейф» (D-144) и её светлая пара
+ * «Сейф · день» (D-147) — их нет в приложениях.
+ */
+export type WebThemeName = ThemeName | "seyf" | "seyfDay";
 
 /** Темы в порядке переключателя; первая — по умолчанию. */
 export const THEMES: readonly ThemeName[] = ["nebo", "tetrad"];
 /** Темы веба в порядке переключателя: «Сейф» — по умолчанию в кабинете магазина (D-144). */
-export const WEB_THEMES: readonly WebThemeName[] = ["seyf", "nebo", "tetrad"];
+export const WEB_THEMES: readonly WebThemeName[] = ["seyf", "seyfDay", "nebo", "tetrad"];
 
 const nebo: ColorTokens = {
   canvas: "#F6F7F9",
@@ -273,6 +276,76 @@ const seyf: ColorTokens = {
   stackShade: "rgba(0,0,0,0.45)",
 };
 
+// «Сейф · день» (D-147, владелец 16.11.2026: «придумай светлую версию этой темы»): тот же
+// сейф при дневном свете — тёплая бумага вместо чёрного холста, латунь темнее (бронза),
+// чтобы читалась текстом на светлом; коралл, шалфей и янтарь — те же смыслы, глубже по
+// тону. Герой-плашка остаётся тёмной латунной «дверцей сейфа» — узнаваемый знак темы.
+// Стопки — светлые тона состояния. Контраст пар проверяет contrast.test.ts.
+const seyfDay: ColorTokens = {
+  canvas: "#F3EFE6",
+  surface: "#FFFDF8",
+  surfacePressed: "#EAE4D8",
+  surface2: "#F8F4EC",
+  sheet: "#FFFDF8",
+  thumb: "#EFEADF",
+  ink: "#1E1A14",
+  mute: "#655E52",
+  hairline: "rgba(30,26,20,0.09)",
+  fieldEdge: "#878073",
+  brand: "#7A5A21",
+  onBrand: "#FFF9EC",
+  brandPressed: "#634818",
+  brandSoft: "#F1E7D3",
+  brandSoftInk: "#5C4314",
+  badge: "#EFE1C3",
+  badgeInk: "#5C4314",
+  outline: "rgba(30,26,20,0.24)",
+  danger: "#C24A3B",
+  dangerInk: "#A23A2D",
+  dangerSoft: "#F7E4DF",
+  warningInk: "#835600",
+  warningSoft: "#F6EAD2",
+  down: "#6A55C4",
+  downSoft: "#ECE8F7",
+  downInk: "#4B389A",
+  good: "#4E8A62",
+  goodSoft: "#E2EEE4",
+  goodInk: "#2D6942",
+  scrim: "rgba(30,26,20,0.38)",
+  grabber: "#D2CABB",
+  photoEdge: "rgba(30,26,20,0.08)",
+  heat: "#C47A30",
+  aging1: "#CF6450",
+  aging2: "#A6432F",
+  tabbar: "rgba(250,247,240,0.96)",
+  chrome: "rgba(243,239,230,0.88)",
+  line: "rgba(30,26,20,0.08)",
+  offset: "rgba(0,0,0,0)",
+  materialFrom: "#2B261E",
+  materialTo: "#16130E",
+  materialGlow: "rgba(217,184,120,0.24)",
+  materialInk: "#F4EFE5",
+  materialInkSecondary: "#C4BCAC",
+  materialTrack: "rgba(255,255,255,0.12)",
+  materialFill: "#D9B878",
+  materialDown: "#B9A6F0",
+  materialLine: "rgba(255,255,255,0.05)",
+  materialChip: "rgba(255,255,255,0.1)",
+  materialEdge: "rgba(255,255,255,0.1)",
+  stackLate: "#F6E0DA",
+  stackBlue: "#E1E8F2",
+  stackGreen: "#E4ECDC",
+  stackViolet: "#E9E4F3",
+  stackPending: "#F5E9CF",
+  stackClosed: "#ECE8E0",
+  stackShade: "rgba(120,96,56,0.07)",
+};
+
 export const colors: Readonly<Record<ThemeName, ColorTokens>> = { nebo, tetrad };
-/** Палитры веба: темы приложений и «Сейф» (D-144). */
-export const webColors: Readonly<Record<WebThemeName, ColorTokens>> = { nebo, tetrad, seyf };
+/** Палитры веба: темы приложений, «Сейф» (D-144) и «Сейф · день» (D-147). */
+export const webColors: Readonly<Record<WebThemeName, ColorTokens>> = {
+  nebo,
+  tetrad,
+  seyf,
+  seyfDay,
+};

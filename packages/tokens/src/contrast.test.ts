@@ -49,6 +49,10 @@ describe("contrast по WCAG 2.x", () => {
     expect(contrast(webColors.seyf.materialInkSecondary, glowPeak("seyf"))).toBeGreaterThanOrEqual(
       4.5,
     );
+    // «Сейф · день» (D-147): та же тёмная латунная плашка.
+    expect(
+      contrast(webColors.seyfDay.materialInkSecondary, glowPeak("seyfDay")),
+    ).toBeGreaterThanOrEqual(4.5);
   });
 
   it("подложка обязана быть непрозрачной", () => {
@@ -63,8 +67,8 @@ describe("contrast по WCAG 2.x", () => {
   });
 });
 
-describe("contrastPairs: все пары проходят в «Небе», «Тетради» и «Сейфе»", () => {
-  for (const theme of ["nebo", "tetrad", "seyf"] as const) {
+describe("contrastPairs: все пары проходят в «Небе», «Тетради», «Сейфе» и «Сейфе · день»", () => {
+  for (const theme of ["nebo", "tetrad", "seyf", "seyfDay"] as const) {
     for (const pair of contrastPairs.filter((p) => !p.only || p.only === theme)) {
       const { fg, bg } = resolvePair(pair, theme);
       it(`${theme}: ${pair.fg} на ${pair.bg} ≥ ${pair.min} (${pair.use})`, () => {

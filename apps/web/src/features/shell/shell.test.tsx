@@ -278,7 +278,7 @@ describe("телефон: без шапки, нижняя панель и «Ещ
       within(sheet)
         .getAllByRole("radio")
         .map((r) => r.closest("label")?.textContent),
-    ).toEqual(["Сейф", "Небо", "Тетрадь"]);
+    ).toEqual(["Сейф", "День", "Небо", "Тетрадь"]);
     expect(within(sheet).getByRole("radio", { name: "Сейф" })).toBeChecked();
     expect(within(sheet).getByRole("button", { name: "Выйти" })).toBeInTheDocument();
     // Настройки магазина владельцу — в листе, раньше были в меню у аватара.

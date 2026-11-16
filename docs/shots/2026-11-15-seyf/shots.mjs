@@ -254,6 +254,23 @@ const STAGE8 = [
   ["3-otchet", (page) => open(page, "/reports"), { fullPage: true }],
 ];
 
+/** «Сейф · день» (D-147, 16.11.2026) — светлая пара «Сейфа» на тех же экранах. */
+const day = (path) => async (page) => {
+  await page.evaluate(() => localStorage.setItem("rasrochka.theme", "seyfDay"));
+  await open(page, path);
+};
+const DAY = [
+  ["1-segodnya", day("/today"), { fullPage: true }],
+  ["2-pokupateli", day("/clients"), { fullPage: true }],
+  ["3-beslan", day("/clients/424b264d-ec2b-45c4-bcae-15f3f7ca7a8a"), { fullPage: true }],
+  ["4-zayavki", day("/requests"), { fullPage: true }],
+  ["5-otchet", day("/reports"), { fullPage: true }],
+  ["6-dogovor-1440", async (page) => {
+    await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
+    await day("/today")(page);
+  }, { fullPage: true }],
+];
+
 if (!existsSync(DIST)) throw new Error(`нет сборки ${DIST}`);
 mkdirSync(OUT, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: CHROME, args: ["--no-sandbox", "--lang=ru-RU"] });
@@ -263,7 +280,7 @@ try {
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await intercept(page);
   await open(page, LOGIN);
-  for (const [name, go, shot = {}] of STAGE === "stage8" ? STAGE8 : STAGE === "stage6" ? STAGE6 : STAGE === "stage5v" ? STAGE5V : STAGE === "stage5" ? STAGE5 : STAGE === "stage4" ? STAGE4 : SCREENS) {
+  for (const [name, go, shot = {}] of STAGE === "den" ? DAY : STAGE === "stage8" ? STAGE8 : STAGE === "stage6" ? STAGE6 : STAGE === "stage5v" ? STAGE5V : STAGE === "stage5" ? STAGE5 : STAGE === "stage4" ? STAGE4 : SCREENS) {
     try {
       await go(page);
       const theme = await page.evaluate(() => document.documentElement.dataset.theme ?? "nebo");

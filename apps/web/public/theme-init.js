@@ -10,7 +10,7 @@
   } catch {
     // Хранилище запрещено настройками браузера — тема по адресу.
   }
-  if (theme !== "seyf" && theme !== "nebo" && theme !== "tetrad") {
+  if (theme !== "seyf" && theme !== "seyfDay" && theme !== "nebo" && theme !== "tetrad") {
     const path = location.pathname;
     const light = ["/admin", "/photo", "/proverka"].some(
       (p) => path === p || path.startsWith(`${p}/`),
