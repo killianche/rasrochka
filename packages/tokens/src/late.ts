@@ -19,6 +19,8 @@ export interface LateInverse {
   warning: string;
   /** Плашки и вторичные кнопки внутри карточки. */
   tint: string;
+  /** Наведение и нажатие на вторичную кнопку: чуть светлее бордо, белый текст читается. */
+  hover: string;
   /** Разделители. */
   line: string;
   /** Контур полей и кнопок. */
@@ -47,6 +49,7 @@ export const lateInverse: Readonly<Partial<Record<WebThemeName, LateInverse>>> =
     accent: "#FFFFFF",
     warning: "#E2C47E",
     tint: "rgba(0,0,0,0.2)",
+    hover: "rgba(255,255,255,0.14)",
     line: "rgba(255,255,255,0.16)",
     outline: "rgba(255,255,255,0.42)",
     good: "#A9D9C0",
@@ -99,6 +102,9 @@ export function lateInverseCss(theme: WebThemeName): string | null {
     `--color-on-brand: ${l.onAction};`,
     "--color-surface: transparent;",
     `--color-surface-2: ${l.tint};`,
+    // Наведение и нажатие (кнопки soft, ghost, outline, строки): светлый фон темы дал бы
+    // белый текст на светло-сером (владелец, 16.11.2026: «Напомнить» при наведении).
+    `--color-surface-pressed: ${l.hover};`,
     "--color-brand-soft: transparent;",
     `--color-brand-soft-ink: ${l.ink};`,
   ];
