@@ -24,7 +24,6 @@ import { Link } from "@tanstack/react-router";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { useCan } from "@/access/can";
 import {
-  type ContractListItem,
   type OrgRequest,
   type RequestsFilter,
   requestsKey,
@@ -207,7 +206,7 @@ function RequestCard({ r, tariffs }: { r: OrgRequest; tariffs: TariffDto[] | und
         ? setConverting(true)
         : change.mutate({ status, reason: null });
   const view = buyer.view;
-  const nowOwes = view ? openRemaining(buyer) : 0;
+  const nowOwes = view?.tiles.remainingKop ?? 0;
   const nowMonthly = view?.tiles.monthlyKop ?? 0;
   const lateKop = view?.now.overdueKop ?? 0;
   return (
@@ -445,13 +444,6 @@ function RequestCard({ r, tariffs }: { r: OrgRequest; tariffs: TariffDto[] | und
 }
 
 const rub = (kop: number) => formatRub(BigInt(kop));
-
-/** Сколько покупатель должен сейчас: Σ «осталось заплатить» по открытым договорам. */
-function openRemaining(buyer: { contracts: readonly ContractListItem[] | undefined }): number {
-  return (buyer.contracts ?? [])
-    .filter((k) => k.status === "active")
-    .reduce((sum, k) => sum + k.remainingKop, 0);
-}
 
 function Cell({ label, children }: { label: string; children: ReactNode }) {
   return (

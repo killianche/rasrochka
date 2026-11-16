@@ -55,6 +55,8 @@ export interface BuyerView {
     monthlyCount: number;
     /** «Всего должен» — только при двух и больше открытых договорах. */
     owes: { kop: number; count: number } | null;
+    /** Σ «осталось заплатить» по открытым договорам (для «после покупки» в заявке). */
+    remainingKop: number;
   };
   now: {
     kop: number;
@@ -228,6 +230,7 @@ export function buyerView(input: BuyerInput): BuyerView {
       monthlyCount: open.length,
       owes:
         open.length >= 2 ? { kop: sum(open.map((c) => c.remainingKop)), count: open.length } : null,
+      remainingKop: sum(open.map((c) => c.remainingKop)),
     },
     now: {
       kop: nowKop,

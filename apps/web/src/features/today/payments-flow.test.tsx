@@ -665,7 +665,9 @@ describe("разделы карточки договора (голос влад�
     );
     const { user } = renderApp(`/contracts/${CONTRACT}`);
     const C = t.contracts.card;
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Холодильник Atlant");
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
+      "Холодильник Atlant",
+    );
     const others = await screen.findByRole("region", { name: new RegExp(`^${C.others.title}`) });
     expect(
       within(others).getByRole("link", { name: /^Телевизор LG: осталось 15\s000/ }),

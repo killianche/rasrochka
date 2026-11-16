@@ -97,11 +97,13 @@ export const reportRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
                      where s.due_date >= m.m and s.due_date < m.n) as scheduled_paid,
                    (select count(*) from public.contracts c
                      where c.org_id = public.app_org() and c.activated_at is not null and c.source <> 'import'
+                  and c.status <> 'cancelled'
                        and coalesce(c.signed_on, public.app_business_day(c.activated_at)) >= m.m
                        and coalesce(c.signed_on, public.app_business_day(c.activated_at)) < m.n)
                      as new_contracts,
                    (select coalesce(sum(c.total_price), 0) from public.contracts c
                      where c.org_id = public.app_org() and c.activated_at is not null and c.source <> 'import'
+                  and c.status <> 'cancelled'
                        and coalesce(c.signed_on, public.app_business_day(c.activated_at)) >= m.m
                        and coalesce(c.signed_on, public.app_business_day(c.activated_at)) < m.n)
                      as new_kop
@@ -152,7 +154,13 @@ export const reportRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
               select c.person_id, i.amount - i.paid_amount - i.waived_amount as open
                 from public.installments i join public.contracts c on c.id = i.contract_id
                where c.org_id = public.app_org() and c.status = 'active' and i.is_active
-                 and i.due_date >= ${today}::date and i.due_date < ${nextMonth}::date
+                 -- Со сроком с сегодня до конца месяца и прошедшие, но ещё в льготных
+                 -- днях (не просрочка) — иначе они выпали бы и отсюда, и из просрочки
+                 -- (ревью ed7eecb; как org_forecast_rows, 0042).
+                 and (i.due_date >= ${today}::date
+                      or i.due_date + coalesce((c.tariff_snapshot ->> 'graceDays')::int, 0)
+                           >= ${today}::date)
+                 and i.due_date < ${nextMonth}::date
                  and i.paid_amount + i.waived_amount < i.amount)
             select
               (select count(*) from public.contracts c
@@ -160,6 +168,7 @@ export const reportRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
                   and public.app_business_day(c.closed_at) >= ${thisMonth}::date) as closed,
               (select coalesce(sum(c.financed_amount), 0) from public.contracts c
                 where c.org_id = public.app_org() and c.activated_at is not null and c.source <> 'import'
+                  and c.status <> 'cancelled'
                   and coalesce(c.signed_on, public.app_business_day(c.activated_at)) >= ${thisMonth}::date)
                 as new_financed,
               (select coalesce(sum(w.open), 0) from wait w) as wait,
@@ -210,6 +219,7 @@ export const reportRoutes: FastifyPluginAsyncZod<{ authenticate: onRequestHookHa
               select c.created_by as uid, count(*) as n, sum(c.total_price) as amount
                 from public.contracts c
                where c.org_id = public.app_org() and c.activated_at is not null and c.source <> 'import'
+                  and c.status <> 'cancelled'
                  and c.created_by is not null
                  and coalesce(c.signed_on, public.app_business_day(c.activated_at)) >= ${thisMonth}::date
                group by 1)

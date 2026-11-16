@@ -15,6 +15,11 @@ export interface RequestQuote {
 
 type Ask = Pick<OrgRequest, "priceKop" | "termMonths" | "downKind" | "downKop">;
 
+/**
+ * Лучшие условия: со взносом покупателя — наименьший платёж; без него (взнос
+ * наименьший по условиям) — наименьший взнос, при равенстве — платёж (ревью ed7eecb:
+ * магазину надо просить как можно меньший взнос).
+ */
 function best(
   tariffs: readonly TariffDto[],
   price: bigint,
@@ -29,7 +34,10 @@ function best(
         tariffFromKop(tariff),
         down === undefined ? { price, termMonths } : { price, termMonths, down },
       );
-      if (top === null || q.regular < top.regular) top = q;
+      const better =
+        top === null ||
+        (down === undefined && q.down !== top.down ? q.down < top.down : q.regular < top.regular);
+      if (better) top = q;
     } catch (error) {
       // Цена вне условий, срока нет, взнос не по правилам — эти условия не подходят.
       if (!(error instanceof CoreError)) throw error;

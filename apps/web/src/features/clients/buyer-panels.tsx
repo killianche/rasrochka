@@ -459,7 +459,6 @@ function contractCard(c: ContractListItem, today: string): StackCard {
             >
               {Array.from({ length: c.paymentsTotal }, (_, i) => (
                 <span
-                  // biome-ignore lint/suspicious/noArrayIndexKey: деления полоски — по номеру платежа
                   key={i}
                   className={cn(
                     "h-1 flex-1 rounded-full",

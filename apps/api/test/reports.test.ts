@@ -142,7 +142,13 @@ describe("отчёт: «Собрали по графику» с 1-го по вч
     );
     // «Ждём до конца месяца»: сегодняшний seq 2 целиком (следующие — после конца месяца).
     const second = Number(rows[1]?.amount);
-    expect(r.restOfMonth.waitKop).toBeGreaterThanOrEqual(second);
+    // Вчерашний остаток — ещё в льготных днях (не просрочка): он тоже в «ждём» (ревью ed7eecb).
+    const { rows: g } = await t.adminPool.query<{ grace: number }>(
+      "select coalesce((tariff_snapshot ->> 'graceDays')::int, 0) as grace from contracts where id = $1",
+      [id],
+    );
+    const inGrace = Number(g[0]?.grace) >= 1 ? first - part : 0;
+    expect(r.restOfMonth.waitKop).toBeGreaterThanOrEqual(second + inGrace);
     expect(r.restOfMonth.until.slice(0, 7)).toBe(today.slice(0, 7));
   });
 
@@ -206,5 +212,21 @@ describe("отчёт: договоры не в работе в «Собрали 
     );
     const cancelled = (await flow.call(owner.orgToken, "GET", "/v1/org/reports")).json();
     expect(cancelled.monthToDate.scheduledKop).toBe(0);
+  });
+
+  it("отменённый после выдачи — не «выдано» и не «в рассрочку по новым» (ревью ed7eecb)", async () => {
+    const { owner, id } = await flow.activeContract();
+    const before = (await flow.call(owner.orgToken, "GET", "/v1/org/reports")).json();
+    expect(before.monthToDate.newFinancedKop).toBeGreaterThan(0);
+    expect(before.months.at(-1).newContracts).toBe(1);
+    await t.adminPool.query(
+      `update contracts set status = 'cancelled', closed_at = now(), remaining_total = 0,
+              overdue_amount = 0, overdue_days = 0, next_due_date = null, next_due_amount = null
+        where id = $1`,
+      [id],
+    );
+    const after = (await flow.call(owner.orgToken, "GET", "/v1/org/reports")).json();
+    expect(after.monthToDate.newFinancedKop).toBe(0);
+    expect(after.months.at(-1)).toMatchObject({ newContracts: 0, newKop: 0 });
   });
 });
