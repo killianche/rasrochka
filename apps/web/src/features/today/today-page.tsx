@@ -19,6 +19,7 @@ import {
   webPath,
 } from "@rasrochka/rules";
 import { formatDayMonth, formatDayMonthShort, formatPhoneE164, t } from "@rasrochka/texts";
+import { shortGoodsName } from "@rasrochka/views";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Fragment, type ReactNode, useId, useState } from "react";
@@ -403,7 +404,8 @@ function StackSection({
 }
 
 /** Товары человека одной строкой; товара нет — строки нет (5б: «Без товаров» убрано). */
-const goodsLine = (p: TodayPerson) => (p.goods.length > 0 ? p.goods.join(", ") : undefined);
+const goodsLine = (p: TodayPerson) =>
+  p.goods.length > 0 ? p.goods.map(shortGoodsName).join(", ") : undefined;
 
 /** Имя раскрытой карточки — ссылка в карточку покупателя (5б, вместо отдельной ссылки). */
 const toPerson = (personId: string) => (name: ReactNode, className: string) => (
@@ -547,7 +549,7 @@ function CardActions({
           {person.rows.map((r) => (
             <li key={r.contractId} className="flex items-center gap-sm">
               <span className="min-w-0 flex-1 truncate text-small text-mute">
-                {r.goods?.name ?? r.number}
+                {r.goods ? shortGoodsName(r.goods.name) : r.number}
               </span>
               <Money
                 label={r.overdueKop > 0 ? D.lateWord : D.todayWord}
@@ -644,14 +646,23 @@ function PaidRow({ paid, totalKop }: { paid: readonly PaidPerson[]; totalKop: nu
         <div className="min-h-0 overflow-hidden" inert={!open}>
           <ul className="flex flex-col divide-y divide-hairline px-lg pb-sm">
             {paid.map((p) => (
-              <li key={p.personId}>
+              <li key={p.personId} className="flex min-h-touch items-center gap-md py-xs">
                 <Link
                   to={webPath("client")}
                   params={{ personId: p.personId }}
-                  className="flex min-h-touch items-center justify-between gap-md rounded-md py-xs outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="min-w-0 flex-1 truncate rounded-md text-body text-ink outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
                 >
-                  <span className="min-w-0 truncate text-body text-ink">{fullName(p)}</span>
-                  <Money label={D.acceptedWord} kop={p.amountKop} />
+                  {fullName(p)}
+                </Link>
+                <Money label={D.acceptedWord} kop={p.amountKop} />
+                {/* 5б: ошибка в приёме — в договор, там платёж отменяют с причиной. */}
+                <Link
+                  to={webPath("contract")}
+                  params={{ contractId: p.contractId }}
+                  aria-label={D.paidFixLabel(fullName(p))}
+                  className="inline-flex min-h-touch shrink-0 items-center rounded-md text-small-strong text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
+                >
+                  {D.paidFix}
                 </Link>
               </li>
             ))}

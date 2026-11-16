@@ -18,6 +18,7 @@ export {
   type StoreContractRowInput,
   storeContractRow,
 } from "./contract-row";
+export { GOODS_SHORT_MAX, shortGoodsName } from "./goods";
 export {
   HISTORY_FACT_LABELS,
   type HistoryFact,

@@ -10,6 +10,7 @@
 import { formatRub } from "@rasrochka/core";
 import { businessToday, webPath } from "@rasrochka/rules";
 import { formatDayMonthShort, formatPhoneE164, t } from "@rasrochka/texts";
+import { shortGoodsName } from "@rasrochka/views";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useId, useState } from "react";
 import { useCan } from "@/access/can";
@@ -30,7 +31,8 @@ const D = t.today.web.day;
 const rub = (kop: number) => formatRub(BigInt(kop));
 const name = (c: { lastName: string; firstName: string }) => `${c.firstName} ${c.lastName}`;
 /** Товары одной строкой; нет товара — строки нет (5б: «Без товаров» убрано). */
-const goodsLine = (p: BoardPerson) => (p.goods.length > 0 ? p.goods.join(", ") : undefined);
+const goodsLine = (p: BoardPerson) =>
+  p.goods.length > 0 ? p.goods.map(shortGoodsName).join(", ") : undefined;
 
 /** Имя раскрытой карточки — ссылка в карточку покупателя (5б, вместо отдельной ссылки). */
 const toPerson = (personId: string) => (title: ReactNode, className: string) => (

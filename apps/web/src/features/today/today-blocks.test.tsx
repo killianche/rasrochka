@@ -302,10 +302,14 @@ describe("«Сегодня» кабинета: блоки по реестру о
     await user.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(paid.querySelector("[inert]")).toBeNull();
-    expect(within(paid).getByRole("link", { name: /Имя5 Фамилия5/ })).toHaveAttribute(
+    expect(within(paid).getByRole("link", { name: /^Имя5 Фамилия5$/ })).toHaveAttribute(
       "href",
       `/clients/${person(5)}`,
     );
+    // 5б: «Исправить» — в договор, где оплату отменяют с причиной.
+    expect(
+      within(paid).getByRole("link", { name: "Исправить оплату: Имя5 Фамилия5" }),
+    ).toHaveAttribute("href", "/contracts/c-5");
   });
 });
 
