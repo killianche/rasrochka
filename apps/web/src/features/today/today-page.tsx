@@ -618,11 +618,9 @@ function PaidRow({ paid, totalKop }: { paid: readonly PaidPerson[]; totalKop: nu
           <span id={`${id}-title`} className="text-body-strong text-ink">
             {D.paidTitle}
           </span>
-          {/* Имён много — обрезаются они, а «· 8 человек» остаётся видно. */}
-          <span className="flex min-w-0 text-small text-mute">
-            <span className="truncate">{names}</span>
-            <span className="shrink-0 whitespace-pre"> · {D.people(paid.length)}</span>
-          </span>
+          {/* 5б: «Хасан, Ислам и ещё 6» — сколько людей, видно из строки; «· 8 человек»
+              не влезало и обрезало имена до «Хасан, …». */}
+          <span className="truncate text-small text-mute">{names}</span>
         </span>
         <span data-money className="flex shrink-0 flex-col items-end gap-xxs">
           <span className="text-body-strong text-tone-good-ink tabular">{rub(totalKop)}</span>

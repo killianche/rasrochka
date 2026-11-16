@@ -193,6 +193,31 @@ const STAGE5 = [
   ],
 ];
 
+/** Этапы 5а–5в (16.11.2026) — демо уже на этом коде: DIST=/opt/rasrochka-demo/current/apps/web/dist. */
+const STAGE5V = [
+  ["1-segodnya", (page) => open(page, "/today"), { fullPage: true }],
+  ["2-pokupateli", (page) => open(page, "/clients"), { fullPage: true }],
+  [
+    "3-prosrochka",
+    async (page) => {
+      await open(page, "/clients");
+      const chip = await page.waitForSelector("::-p-xpath(//label[starts-with(normalize-space(.), 'Просрочка')])");
+      await chip.click();
+      await sleep(1000);
+    },
+  ],
+  ["4-otchet", (page) => open(page, "/reports"), { fullPage: true }],
+  [
+    "5-eshche",
+    async (page) => {
+      await open(page, "/today");
+      const more = await page.waitForSelector("::-p-xpath(//nav//button[normalize-space(.)='Ещё'])");
+      await more.click();
+      await sleep(1200);
+    },
+  ],
+];
+
 if (!existsSync(DIST)) throw new Error(`нет сборки ${DIST}`);
 mkdirSync(OUT, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: CHROME, args: ["--no-sandbox", "--lang=ru-RU"] });
@@ -202,7 +227,7 @@ try {
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await intercept(page);
   await open(page, LOGIN);
-  for (const [name, go, shot = {}] of STAGE === "stage5" ? STAGE5 : STAGE === "stage4" ? STAGE4 : SCREENS) {
+  for (const [name, go, shot = {}] of STAGE === "stage5v" ? STAGE5V : STAGE === "stage5" ? STAGE5 : STAGE === "stage4" ? STAGE4 : SCREENS) {
     try {
       await go(page);
       const theme = await page.evaluate(() => document.documentElement.dataset.theme ?? "nebo");

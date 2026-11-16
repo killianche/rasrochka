@@ -278,7 +278,9 @@ describe("«Сегодня» кабинета: блоки по реестру о
     expect(r.late.textContent).toContain("Имя1");
     expect(r.wait.textContent).toContain("Имя2");
     // «Уже заплатили» — только Имя5; Имя2 принёс часть, но его ещё ждём.
-    expect(within(r.paid).getByRole("button")).toHaveTextContent(`Имя5 · ${D.people(1)}`);
+    // 5б: «Хасан, Ислам и ещё 6» — число людей уже в строке, без «· 8 человек».
+    expect(within(r.paid).getByRole("button")).toHaveTextContent("Имя5");
+    expect(within(r.paid).getByRole("button")).not.toHaveTextContent(D.people(1));
     expect(r.paid.textContent).toContain(rub(300_000));
     // В раскрытой карточке Имени1: просрочка и сегодняшний платёж второго договора — по «Принять».
     const accepts = within(r.late)
