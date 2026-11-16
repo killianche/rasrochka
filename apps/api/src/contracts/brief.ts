@@ -69,7 +69,7 @@ export async function loadContractBriefs(
             ) select up.slug from up where up.parent_id is null limit 1) as section,
            (select sum(i.qty) from public.contract_items i where i.contract_id = c.id) as count,
            sch.total_n, sch.left_n, sch.due_n, sch.kept_n,
-           sch.monthly_kop, sch.due_now_kop, sch.today_kop, nx.d::text as after_date, nx.open as after_kop,
+           mo.amount as monthly_kop, sch.due_now_kop, sch.today_kop, nx.d::text as after_date, nx.open as after_kop,
            lp.d::text as last_paid, lp.kop as last_paid_kop
       from public.contracts c
       -- Последняя оплата — день и сколько в тот день принесли (5б «Сейфа»).
@@ -87,8 +87,7 @@ export async function loadContractBriefs(
                count(*) filter (where not s.settled) as left_n,
                count(*) filter (where s.matured) as due_n,
                count(*) filter (where s.matured and s.settled and s.late <= 0) as kept_n,
-               -- Этап 6: «платит в месяц», «получить сейчас» и сегодняшняя часть.
-               mode() within group (order by s.amount) as monthly_kop,
+               -- Этап 6: «получить сейчас» и сегодняшняя часть.
                sum(s.open) filter (where s.due_date <= (select d from today)) as due_now_kop,
                sum(s.open) filter (where s.due_date = (select d from today)) as today_kop
           from (select i.paid_amount + i.waived_amount >= i.amount as settled,
@@ -102,6 +101,12 @@ export async function loadContractBriefs(
                                  - coalesce((c.tariff_snapshot ->> 'graceDays')::int, 0) end as late
                   from public.installments i
                  where i.contract_id = c.id and i.is_active) s) sch on true
+      -- «Платит в месяц» — как monthlyKop ядра (packages/core visual/payments.ts): самая
+      -- частая сумма строки графика, при равенстве — та, что раньше (ревью bbaf856).
+      left join lateral (
+        select i.amount from public.installments i
+         where i.contract_id = c.id and i.is_active
+         group by i.amount order by count(*) desc, min(i.seq) limit 1) mo on true
       left join lateral (
         select i.due_date as d, i.amount - i.paid_amount - i.waived_amount as open
           from public.installments i

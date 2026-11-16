@@ -65,6 +65,10 @@ exports[`«Сегодня» на одинаковых данных — тот ж
   "disputes": [],
   "dueToday": [
     {
+      "after": {
+        "date": "today+30",
+        "kop": 710000,
+      },
       "autoReminded": null,
       "client": {
         "firstName": "Ахмед",
@@ -83,6 +87,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "contractId": "id#3",
       "dueDate": "today+0",
       "dueKop": 710000,
+      "dueNowKop": 710000,
       "goods": {
         "count": 1,
         "name": "Холодильник LG",
@@ -91,6 +96,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "imported": false,
       "lastPaidKop": null,
       "lastPaidOn": null,
+      "monthlyKop": 710000,
       "number": "А-000002",
       "onTime": {
         "due": 0,
@@ -102,10 +108,15 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "paymentsTotal": 6,
       "remainingKop": 4246800,
       "remindedToday": 1,
+      "todayKop": 710000,
     },
   ],
   "overdue": [
     {
+      "after": {
+        "date": "today+20",
+        "kop": 710000,
+      },
       "autoReminded": null,
       "client": {
         "firstName": "Мурад",
@@ -126,6 +137,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "contractId": "id#1",
       "dueDate": "today-40",
       "dueKop": 1170000,
+      "dueNowKop": 1170000,
       "goods": {
         "count": 1,
         "name": "Samsung Galaxy A55 8/256",
@@ -134,6 +146,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "imported": false,
       "lastPaidKop": 250000,
       "lastPaidOn": "today+0",
+      "monthlyKop": 710000,
       "number": "А-000001",
       "onTime": {
         "due": 2,
@@ -145,6 +158,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "paymentsTotal": 6,
       "remainingKop": 3996800,
       "remindedToday": 2,
+      "todayKop": 0,
     },
   ],
   "paidToday": [
@@ -321,6 +335,10 @@ exports[`«Сегодня» на одинаковых данных — тот ж
   "disputes": [],
   "dueToday": [
     {
+      "after": {
+        "date": "today+30",
+        "kop": 710000,
+      },
       "autoReminded": null,
       "client": {
         "firstName": "Ахмед",
@@ -339,6 +357,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "contractId": "id#3",
       "dueDate": "today+0",
       "dueKop": 710000,
+      "dueNowKop": 710000,
       "goods": {
         "count": 1,
         "name": "Холодильник LG",
@@ -347,6 +366,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "imported": false,
       "lastPaidKop": null,
       "lastPaidOn": null,
+      "monthlyKop": 710000,
       "number": "А-000002",
       "onTime": {
         "due": 0,
@@ -358,10 +378,15 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "paymentsTotal": 6,
       "remainingKop": 4246800,
       "remindedToday": 1,
+      "todayKop": 710000,
     },
   ],
   "overdue": [
     {
+      "after": {
+        "date": "today+20",
+        "kop": 710000,
+      },
       "autoReminded": null,
       "client": {
         "firstName": "Мурад",
@@ -382,6 +407,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "contractId": "id#1",
       "dueDate": "today-40",
       "dueKop": 1170000,
+      "dueNowKop": 1170000,
       "goods": {
         "count": 1,
         "name": "Samsung Galaxy A55 8/256",
@@ -390,6 +416,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "imported": false,
       "lastPaidKop": 250000,
       "lastPaidOn": "today+0",
+      "monthlyKop": 710000,
       "number": "А-000001",
       "onTime": {
         "due": 2,
@@ -401,6 +428,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "paymentsTotal": 6,
       "remainingKop": 3996800,
       "remindedToday": 2,
+      "todayKop": 0,
     },
   ],
   "paidToday": [
@@ -554,6 +582,10 @@ exports[`«Сегодня» на одинаковых данных — тот ж
   "disputes": [],
   "dueToday": [
     {
+      "after": {
+        "date": "today+30",
+        "kop": 710000,
+      },
       "autoReminded": null,
       "client": {
         "firstName": "Ахмед",
@@ -572,6 +604,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "contractId": "id#3",
       "dueDate": "today+0",
       "dueKop": 710000,
+      "dueNowKop": 710000,
       "goods": {
         "count": 1,
         "name": "Холодильник LG",
@@ -580,6 +613,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "imported": false,
       "lastPaidKop": null,
       "lastPaidOn": null,
+      "monthlyKop": 710000,
       "number": "А-000002",
       "onTime": {
         "due": 0,
@@ -591,10 +625,15 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "paymentsTotal": 6,
       "remainingKop": 4246800,
       "remindedToday": 1,
+      "todayKop": 710000,
     },
   ],
   "overdue": [
     {
+      "after": {
+        "date": "today+20",
+        "kop": 710000,
+      },
       "autoReminded": null,
       "client": {
         "firstName": "Мурад",
@@ -615,6 +654,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "contractId": "id#1",
       "dueDate": "today-40",
       "dueKop": 1170000,
+      "dueNowKop": 1170000,
       "goods": {
         "count": 1,
         "name": "Samsung Galaxy A55 8/256",
@@ -623,6 +663,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "imported": false,
       "lastPaidKop": 250000,
       "lastPaidOn": "today+0",
+      "monthlyKop": 710000,
       "number": "А-000001",
       "onTime": {
         "due": 2,
@@ -634,6 +675,7 @@ exports[`«Сегодня» на одинаковых данных — тот ж
       "paymentsTotal": 6,
       "remainingKop": 3996800,
       "remindedToday": 2,
+      "todayKop": 0,
     },
   ],
   "paidToday": [

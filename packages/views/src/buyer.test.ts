@@ -171,3 +171,36 @@ describe("карточка покупателя: спокойные случаи
     expect(two.now.payers.map((p) => p.id)).toEqual(["a", "b"]);
   });
 });
+
+describe("ревью bbaf856", () => {
+  it("возвращённый договор с опозданиями — не «новый покупатель»; его платежи — во «вовремя»", () => {
+    const v = buyerView({
+      today: TODAY,
+      letter: "B",
+      history: [
+        { dueDate: "2026-08-01", lateDays: 5, settled: true },
+        { dueDate: "2026-09-01", lateDays: 7, settled: true },
+      ],
+      contracts: [
+        contract({ status: "returned", remainingKop: 0, after: null, onTime: { kept: 0, due: 2 } }),
+      ],
+    });
+    expect(v.verdict.kind).toBe("withDown");
+    expect(v.tiles.onTime).toEqual({ kept: 0, due: 2 });
+    expect(v.tiles.lastPaid?.on).toBe("2026-10-09");
+  });
+
+  it("ответ «со взносом» — подсказка без взноса не советует, даже при чистом закрытом", () => {
+    const v = buyerView({
+      today: TODAY,
+      letter: "B",
+      history: [{ dueDate: "2026-11-01", lateDays: 3, settled: true }],
+      contracts: [
+        closedOk("old", 32_000, "Холодильник", 6),
+        contract({ onTime: { kept: 1, due: 2 } }),
+      ],
+    });
+    expect(v.verdict.kind).toBe("withDown");
+    expect(v.limit).toMatchObject({ without: null, withDown: { kop: k(64_000) } });
+  });
+});

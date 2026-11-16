@@ -102,7 +102,10 @@ export function buyerView(input: BuyerInput): BuyerView {
   const { today, contracts } = input;
   const open = contracts.filter((c) => c.status === "active");
   const closed = contracts.filter((c) => c.status === "completed");
-  const counted = [...open, ...closed];
+  // Возвращённые и прощённые тоже история: их платежи входят во «вовремя» и в
+  // последнюю оплату (FINANCE.md §1.2 «по всем договорам»), но не в «чистые закрытые».
+  const ended = contracts.filter((c) => c.status === "returned" || c.status === "written_off");
+  const counted = [...open, ...closed, ...ended];
 
   // Последняя оплата — по всем договорам: дата и сколько принесли в тот день.
   let lastOn: string | null = null;
@@ -150,7 +153,7 @@ export function buyerView(input: BuyerInput): BuyerView {
         title: B.verdict.careful,
         reason: join(parts.onTime, parts.worst),
       };
-    if (onTime.due === 0)
+    if (onTime.due === 0 && input.history.length === 0)
       return { kind: "fresh", tone: "neutral", title: B.verdict.fresh, reason: B.why.fresh };
     if (input.letter === "B" || recentLate)
       return {
@@ -197,11 +200,13 @@ export function buyerView(input: BuyerInput): BuyerView {
     if (overdueKop > 0) return { kind: "late", kop: overdueKop };
     if (input.letter === "V") return { kind: "none" };
     const base = cleanClosed.length >= BUYER_LIMIT.cleanClosedMin ? biggest(cleanClosed) : null;
+    // Ответ «можно, со взносом» — подсказка без взноса его не противоречит (ревью bbaf856).
+    const downOnly = verdict.kind === "withDown";
     if (base)
       return {
         kind: "hint",
-        without: { kop: base.totalKop, like: base.goodsName },
-        withoutWhy: "",
+        without: downOnly ? null : { kop: base.totalKop, like: base.goodsName },
+        withoutWhy: downOnly ? B.limit.lateBefore : "",
         withDown: { kop: base.totalKop * BUYER_LIMIT.withDownTimes, like: null },
       };
     // Чистого закрытого нет: со взносом — до самой крупной покупки, которую уже платит.
