@@ -26,12 +26,18 @@ describe("тёмная просрочка", () => {
         });
       }
     }
+    it(`${theme}: текст ${l.onAction} на кнопке ${l.action} ≥ 4,5`, () => {
+      expect(contrast(l.onAction, l.action)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(l.onAction, l.actionPressed)).toBeGreaterThanOrEqual(4.5);
+    });
     it(`${theme}: CSS перекрашивает карточку просрочки и панель danger`, () => {
       const css = lateInverseCss(theme) ?? "";
       expect(css).toContain(`.stack-card[data-tone="late"]`);
       expect(css).toContain(`.tone-panel[data-tone="danger"]`);
       expect(css).toContain(`--color-ink: ${l.ink};`);
       expect(css).toContain(`color: ${l.ink};`);
+      expect(css).toContain(`--color-action: ${l.action};`);
+      expect(css).toContain(`.tone-tile`);
     });
   }
 });

@@ -1,5 +1,5 @@
-// Тёмная просрочка в светлой теме (D-153, владелец 16.11.2026: «Бордо: тёмное вино, белый
-// текст, розовые суммы»). В «Сейфе · день» карточки стопки «Просрочено» и панель с тоном
+// Тёмная просрочка в светлой теме (D-153; D-155, владелец 16.11.2026: бледно-розовые суммы и
+// кнопки на бордо «выглядят как ошибка» — внутри только белое и нейтральное). В «Сейфе · день» карточки стопки «Просрочено» и панель с тоном
 // danger — тёмное бордо, поэтому внутри них свои цвета текста, сумм, линий и плашек.
 // Тема без записи здесь рисует просрочку обычными токенами палитры (stackLate + ink).
 
@@ -25,23 +25,36 @@ export interface LateInverse {
   outline: string;
   /** «Оплачено» на бордо: полоса платежей и галочка (бутылочный зелёный здесь не читается). */
   good: string;
+  /** Главная кнопка («Принять») и ярлык дней: светлая заливка… */
+  action: string;
+  /** …нажатое состояние… */
+  actionPressed: string;
+  /** …и бордовый текст на ней. */
+  onAction: string;
+  /** Плитки внутри карточки — тёмные «колодцы», а не светлые плашки. */
+  well: string;
   /** Тень карточки: бордовое свечение вниз и светлый волосок. */
   shadow: string;
 }
 
 export const lateInverse: Readonly<Partial<Record<WebThemeName, LateInverse>>> = {
+  // D-155 «Вино и серебро»: внутри бордо только белое и нейтральное, без розового.
   seyfDay: {
-    from: "#7E1A36",
-    to: "#4A0C1F",
+    from: "#6E1631",
+    to: "#3F0A1B",
     ink: "#FFFFFF",
-    mute: "#E9C7CF",
-    accent: "#FFB4C2",
-    warning: "#F6E3E8",
-    tint: "rgba(255,255,255,0.14)",
-    line: "rgba(255,255,255,0.18)",
-    outline: "rgba(255,255,255,0.3)",
-    good: "#9ED6B9",
-    shadow: "0px 12px 24px -12px rgba(74,12,31,0.6), 0px 0px 0px 1px rgba(255,255,255,0.08)",
+    mute: "#DAD7D8",
+    accent: "#FFFFFF",
+    warning: "#E2C47E",
+    tint: "rgba(0,0,0,0.2)",
+    line: "rgba(255,255,255,0.16)",
+    outline: "rgba(255,255,255,0.42)",
+    good: "#A9D9C0",
+    action: "#FFFFFF",
+    actionPressed: "#ECE9EA",
+    onAction: "#5A1028",
+    well: "rgba(0,0,0,0.22)",
+    shadow: "0px 14px 28px -14px rgba(63,10,27,0.55), 0px 0px 0px 1px rgba(0,0,0,0.12)",
   },
 };
 
@@ -62,28 +75,45 @@ export function lateInverseCss(theme: WebThemeName): string | null {
     `color: ${l.ink};`,
     `--stack-bg: ${bg};`,
     `--panel-bg: ${bg};`,
-    "--stack-top: rgba(255,255,255,0.1);",
-    "--panel-top: rgba(255,255,255,0.1);",
+    "--stack-top: rgba(255,255,255,0.08);",
+    "--panel-top: rgba(255,255,255,0.08);",
     "--color-stack-shade: rgba(0,0,0,0);",
     `--shadow-stack: ${l.shadow};`,
     `--shadow-card: ${l.shadow};`,
+    `--shadow-raised: inset 0 0 0 1.5px ${l.outline};`,
     `--color-ink: ${l.ink};`,
     `--color-mute: ${l.mute};`,
     `--color-brand: ${l.ink};`,
     `--color-danger: ${l.accent};`,
     `--color-danger-ink: ${l.accent};`,
-    `--color-danger-soft: ${l.tint};`,
-    `--color-warning: ${l.mute};`,
+    `--color-danger-soft: ${l.action};`,
+    `--color-warning: ${l.warning};`,
     `--color-good: ${l.good};`,
     `--color-good-ink: ${l.good};`,
     `--color-warning-ink: ${l.warning};`,
     `--color-hairline: ${l.line};`,
     `--color-line: ${l.line};`,
     `--color-outline: ${l.outline};`,
-    `--color-surface: ${l.tint};`,
+    `--color-action: ${l.action};`,
+    `--color-action-pressed: ${l.actionPressed};`,
+    `--color-on-brand: ${l.onAction};`,
+    "--color-surface: transparent;",
     `--color-surface-2: ${l.tint};`,
-    `--color-brand-soft: ${l.tint};`,
+    "--color-brand-soft: transparent;",
     `--color-brand-soft-ink: ${l.ink};`,
   ];
-  return `${selector} {\n${vars.map((v) => `  ${v}`).join("\n")}\n}`;
+  const inside = (cls: string) =>
+    [
+      `:root[data-theme="${theme}"] .stack-card[data-tone="late"] ${cls}`,
+      `:root[data-theme="${theme}"] .tone-panel[data-tone="danger"] ${cls}`,
+    ].join(",\n");
+  const extra = [
+    // Ярлык дней: светлая плашка с бордовым текстом.
+    `${inside(".bg-danger-soft")} {\n  color: ${l.onAction};\n}`,
+    // Круглые кнопки — контур без заливки.
+    `${inside(".press-round")} {\n  box-shadow: inset 0 0 0 1.5px ${l.outline};\n}`,
+    // Плитки — тёмные колодцы.
+    `${inside(".tone-tile")} {\n  background: ${l.well};\n  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);\n}`,
+  ];
+  return [`${selector} {\n${vars.map((v) => `  ${v}`).join("\n")}\n}`, ...extra].join("\n");
 }
