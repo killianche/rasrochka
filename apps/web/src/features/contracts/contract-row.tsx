@@ -90,12 +90,14 @@ export function ContractRow({
           <span
             data-money
             className={cn(
-              "whitespace-nowrap tabular",
+              "tabular",
               STATE_TONE[state.tone],
-              state.severe && "rounded-sm bg-danger px-xs text-on-brand",
+              // Узко (телефон) — переносится между днями и суммой, а не наезжает на остаток.
+              state.severe && "box-decoration-clone rounded-sm bg-danger px-xs text-on-brand",
             )}
           >
-            {state.label} · {state.amount}
+            <span className="whitespace-nowrap">{state.label} ·</span>{" "}
+            <span className="whitespace-nowrap">{state.amount}</span>
           </span>
         ) : v.fact ? (
           <Fact tone={v.fact.tone} icon={ICON_BY_NAME[v.fact.icon as keyof typeof ICON_BY_NAME]}>

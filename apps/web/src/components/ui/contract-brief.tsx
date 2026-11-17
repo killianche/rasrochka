@@ -77,15 +77,14 @@ export function PaySegments({
           ))}
         </span>
       )}
-      {/* Подпись объясняет цвета отрезков: «оплачено 0 из 6», ниже красным «просрочено 2» (владелец 17.11.2026). */}
-      <span aria-hidden="true" className="text-caption text-mute tabular whitespace-nowrap">
-        {caption}
+      {/* Подпись объясняет цвета отрезков: «оплачено 0 из 6» и красным «просрочено 2» (узко — строкой ниже) (владелец 17.11.2026). */}
+      <span
+        aria-hidden="true"
+        className="flex flex-wrap gap-x-md gap-y-xxs text-caption tabular whitespace-nowrap"
+      >
+        <span className="text-mute">{caption}</span>
+        {lateNote && !closed ? <span className="text-danger-ink">{lateNote}</span> : null}
       </span>
-      {lateNote && !closed ? (
-        <span aria-hidden="true" className="text-caption text-danger-ink tabular whitespace-nowrap">
-          {lateNote}
-        </span>
-      ) : null}
     </span>
   );
 }
