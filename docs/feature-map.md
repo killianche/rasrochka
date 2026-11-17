@@ -2530,7 +2530,10 @@ WhatsApp, «Позвонить», «Подать заявку». Заявка �
   анимация `aging-pour` и `aging-row` (`styles/app.css`), самая давняя группа штрихована
   (`aging-hatch`), под лесенкой — её доля (`t.today.aging.oldShare`).
 - **Списки:** строка рассрочки начинается с картинки товара (`GoodsThumb` в
-  `features/contracts/contract-row.tsx`, красная при просрочке) — не путается с клиентом.
+  `features/contracts/contract-row.tsx`; плитка всегда спокойная, при просрочке — красная
+  точка в углу, 17.11.2026) — не путается с клиентом. Под отрезками — «оплачено N из M» и
+  красным «просрочено K» (`PaySegments.lateNote`, `t.contracts.brief.lateOf`), под суммой
+  справа видна подпись «осталось» / «итого».
 - **«Не оформлять»:** знак ⊘ — `apps/web/src/components/ui/stop-sign.tsx`,
   `packages/ui-native/src/components/StopSign.tsx`; тон `stop` — цвета опасности.
 - **Поиск по паспорту:** серия и номер целиком (10 цифр, пробелы и «№» можно) в «Клиентах» и
