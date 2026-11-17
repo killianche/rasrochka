@@ -43,7 +43,7 @@ export function PaySegments({
   closed?: boolean;
   className?: string;
 }) {
-  const { total, paid, late, current, caption, spoken } = segments;
+  const { total, paid, late, current, caption, lateNote, spoken } = segments;
   return (
     <span
       className={cn("flex min-w-0 flex-col gap-xxs", closed && "opacity-60", className)}
@@ -77,8 +77,18 @@ export function PaySegments({
           ))}
         </span>
       )}
-      <span aria-hidden="true" className="text-caption text-mute tabular whitespace-nowrap">
-        {caption}
+      {/* Подпись объясняет цвета отрезков: «оплачено 0 из 6 · просрочено 2» (владелец 17.11.2026). */}
+      <span
+        aria-hidden="true"
+        className="flex flex-wrap gap-x-xs text-caption text-mute tabular whitespace-nowrap"
+      >
+        <span>{caption}</span>
+        {lateNote && !closed ? (
+          <span className="text-danger-ink">
+            <span className="text-mute">· </span>
+            {lateNote}
+          </span>
+        ) : null}
       </span>
     </span>
   );

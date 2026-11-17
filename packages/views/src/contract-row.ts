@@ -99,6 +99,8 @@ export interface PaySegments {
   /** Следующий после просроченных — срок сегодня или в льготные дни. */
   current: boolean;
   caption: string;
+  /** «просрочено 2» — красным рядом с подписью; нет просроченных — null. */
+  lateNote: string | null;
   spoken: string;
 }
 
@@ -176,6 +178,7 @@ function paySegments(c: StoreContractRowInput, active: boolean): PaySegments | n
     late,
     current,
     caption: c.imported && active ? B.leftOf(left) : B.paidOf(paid, total),
+    lateNote: late > 0 ? B.lateOf(late) : null,
     spoken: B.spoken(paid, total, late),
   };
 }

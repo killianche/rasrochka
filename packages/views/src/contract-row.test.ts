@@ -137,6 +137,9 @@ describe("storeContractRow", () => {
     const late = row({ overdueKop: 1, overdueDays: 5, paymentsLate: 2, dueNowKop: 3 }).segments;
     expect(late).toMatchObject({ paid: 2, late: 2, current: true });
     expect(late?.spoken).toBe("Оплачено 2 платежа из 6, просрочено 2 платежа");
+    // Красные отрезки подписаны: «оплачено 0 из 6» без них непонятно (владелец 17.11.2026).
+    expect(late?.lateNote).toBe("просрочено 2");
+    expect(row().segments?.lateNote).toBeNull();
     // Просроченных не больше, чем незакрытых.
     expect(row({ paymentsLate: 9 }).segments?.late).toBe(4);
   });

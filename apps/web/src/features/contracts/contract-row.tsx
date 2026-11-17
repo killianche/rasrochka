@@ -16,17 +16,20 @@ import { cn } from "@/lib/utils";
 /**
  * Квадрат с картинкой товара (11.11.2026): строка рассрочки начинается с вещи,
  * а не с человека — «Рассрочки» и «Клиенты» больше не путаются (у клиента —
- * круглый аватар с инициалами). Просрочка — красная подложка и край.
+ * круглый аватар с инициалами). Плитка всегда спокойная (владелец 17.11.2026:
+ * красная рамка вокруг чёрного рисунка некрасива); просрочка — красная точка в
+ * углу, сама просрочка словами — строкой ниже имени.
  */
 function GoodsThumb({ goods, overdue }: { goods: string | undefined; overdue: boolean }) {
   return (
-    <span
-      className={cn(
-        "grid size-avatar-ring shrink-0 place-items-center rounded-lg",
-        overdue ? "bg-danger-soft ring-1 ring-danger ring-inset" : "bg-surface-2",
-      )}
-    >
+    <span className="relative grid size-avatar-ring shrink-0 place-items-center rounded-lg bg-surface-2">
       <Illustration name={goodsArt(goods)} size="sm" />
+      {overdue ? (
+        <span
+          aria-hidden="true"
+          className="absolute -top-xxs -right-xxs size-dot-sm rounded-full bg-danger ring-2 ring-surface"
+        />
+      ) : null}
     </span>
   );
 }
@@ -101,10 +104,11 @@ export function ContractRow({
         ) : null
       }
       amount={
-        <>
-          <span className="sr-only">{v.amountLabel} </span>
-          {v.amount}
-        </>
+        // Сумма с подписью «осталось» / «итого»: голая цифра непонятна (владелец 17.11.2026).
+        <span className="flex flex-col items-end">
+          <span>{v.amount}</span>
+          <span className="text-caption text-mute font-normal">{v.amountLabel}</span>
+        </span>
       }
       amountMute={v.amountMute}
     />
