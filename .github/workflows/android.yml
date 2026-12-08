@@ -23,6 +23,7 @@ jobs:
     env:
       RASROCHKA_GITHUB_RELEASE: "1"
       EXPO_PUBLIC_API_URL: ${{ vars.PREVIEW_API_URL }}
+      EXPO_PUBLIC_PREVIEW_ACCOUNTS: "1"
       ANDROID_PACKAGE: ${{ vars.ANDROID_PACKAGE }}
       ANDROID_VERSION_CODE: ${{ github.run_number }}
 

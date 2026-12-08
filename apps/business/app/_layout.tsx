@@ -17,6 +17,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { syncClock } from "@/device";
+import { accountPreviewEnabled } from "@/preview-settings";
 import { PushOpen } from "@/push";
 import { createQueryClient } from "@/queries";
 import { app, prefs, setupApi } from "@/session";
@@ -37,7 +38,7 @@ export default function RootLayout() {
   const [largeText, setLargeText] = useState(false);
   useEffect(() => {
     void Promise.all([
-      app.hydrate(),
+      accountPreviewEnabled ? Promise.resolve() : app.hydrate(),
       prefs.get("theme").then((v) => setMode(THEME_MODES.find((m) => m === v) ?? "nebo")),
       prefs.get("largeText").then((v) => setLargeText(v === "1")),
       syncClock(),

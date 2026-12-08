@@ -40,6 +40,7 @@ try {
   const env = { ...process.env, NODE_ENV: "production" };
   delete env.EXPO_PUBLIC_DEMO_LOGIN;
   delete env.EXPO_PUBLIC_DEMO;
+  delete env.EXPO_PUBLIC_PREVIEW_ACCOUNTS;
   execFileSync("npx", ["expo", "export", "--platform", "web", "--output-dir", OUT], {
     cwd: APP,
     env,
@@ -48,7 +49,9 @@ try {
   for (const file of readdirSync(join(OUT, "_expo/static/js/web"))) {
     if (/^(demo|\[who\])/.test(file)) hits.push(`сборка: кусок маршрута ${file}`);
     // Переключатель «нет сети» есть только в демо: в рабочей сборке его текста быть не должно.
-    if (readFileSync(join(OUT, "_expo/static/js/web", file), "utf8").includes(DEMO_OFFLINE)) {
+    const bundle = readFileSync(join(OUT, "_expo/static/js/web", file), "utf8");
+    if (bundle.includes("preview-account-choice")) hits.push(`сборка: учебный вход в ${file}`);
+    if (bundle.includes(DEMO_OFFLINE)) {
       hits.push(`сборка: переключатель демо «${DEMO_OFFLINE}» в ${file}`);
     }
   }

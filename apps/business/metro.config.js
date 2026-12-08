@@ -10,6 +10,9 @@ const DEMO = process.env.EXPO_PUBLIC_DEMO === "1";
 const OFF = path.join(__dirname, "src/demo-offline.off.tsx");
 
 config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (process.env.EXPO_PUBLIC_PREVIEW_ACCOUNTS === "1" && moduleName === "@/preview-entry") {
+    return { type: "sourceFile", filePath: path.join(__dirname, "preview/account-entry.tsx") };
+  }
   if (!DEMO && /(^@\/|\/)demo-offline$/.test(moduleName)) {
     return { type: "sourceFile", filePath: OFF };
   }

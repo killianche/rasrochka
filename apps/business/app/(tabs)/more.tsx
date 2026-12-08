@@ -30,6 +30,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { DemoOfflineSwitch } from "@/demo-offline";
 import { clearCache } from "@/device";
+import { accountPreviewEnabled } from "@/preview-settings";
 import { useCan, useMe } from "@/gate";
 import { NotificationPrefs } from "@/notification-prefs";
 import { useOutbox } from "@/outbox";
@@ -140,7 +141,7 @@ export default function MoreScreen() {
           />
         </Card>
         <Button
-          title={M.signOut}
+          title={accountPreviewEnabled ? "Сменить учебный аккаунт" : M.signOut}
           variant="soft"
           disabled={blocked}
           loading={leaving}

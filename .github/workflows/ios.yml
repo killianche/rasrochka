@@ -39,6 +39,7 @@ jobs:
     env:
       RASROCHKA_GITHUB_RELEASE: "1"
       EXPO_PUBLIC_API_URL: ${{ vars.PREVIEW_API_URL }}
+      EXPO_PUBLIC_PREVIEW_ACCOUNTS: "1"
       IOS_BUNDLE_IDENTIFIER: ${{ vars.IOS_BUNDLE_IDENTIFIER }}
       IOS_BUILD_NUMBER: ${{ github.run_number }}
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
