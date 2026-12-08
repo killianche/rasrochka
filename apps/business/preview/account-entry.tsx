@@ -1,11 +1,22 @@
 import { demoLogin, unwrap } from "@rasrochka/api-client";
-import { space } from "@rasrochka/tokens";
-import { AppText, Button, Card, ListRow, Screen } from "@rasrochka/ui-native";
+import { linearColors, space } from "@rasrochka/tokens";
+import {
+  AppText,
+  Button,
+  Card,
+  Icon,
+  icons,
+  ListRow,
+  Screen,
+  ThemePalette,
+  useTheme,
+} from "@rasrochka/ui-native";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { openBrowserAsync, WebBrowserPresentationStyle } from "expo-web-browser";
 import { type ReactNode, useState } from "react";
-import { View } from "react-native";
+import { useColorScheme, View } from "react-native";
 import { accountPreviewEnabled, type BuyerPreview, buyerPreviewUrl } from "@/preview-settings";
 import { app } from "@/session";
 
@@ -21,11 +32,18 @@ const profiles = [
 
 export function PreviewEntry({ children }: { children: ReactNode }) {
   const [phoneLogin, setPhoneLogin] = useState(false);
+  const dark = useColorScheme() === "dark";
   if (!accountPreviewEnabled || phoneLogin) return children;
-  return <AccountPicker onPhoneLogin={() => setPhoneLogin(true)} />;
+  return (
+    <ThemePalette colors={dark ? linearColors.dark : linearColors.light}>
+      <StatusBar style={dark ? "light" : "dark"} />
+      <AccountPicker onPhoneLogin={() => setPhoneLogin(true)} />
+    </ThemePalette>
+  );
 }
 
 function AccountPicker({ onPhoneLogin }: { onPhoneLogin: () => void }) {
+  const { colors } = useTheme();
   const router = useRouter();
   const queryClient = useQueryClient();
   const choose = useMutation({
@@ -65,6 +83,7 @@ function AccountPicker({ onPhoneLogin }: { onPhoneLogin: () => void }) {
               key={profile.id}
               title={profile.title}
               titleVariant="bodyStrong"
+              action={<Icon icon={icons.ChevronRight} color={colors.mute} />}
               subtitle={
                 choose.isPending && choose.variables === profile.id
                   ? "Открываем…"
