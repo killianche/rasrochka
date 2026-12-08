@@ -46,6 +46,7 @@ export default function MoreScreen() {
   const { mode, setMode } = useTheme();
   const canHandleRequests = useCan("requests.handle");
   const canDigest = useCan("today.digest");
+  const canViewClients = useCan("clients.view");
   const [leaving, setLeaving] = useState(false);
   const waiting = entries.filter((e) => e.status === "queued" || e.status === "sending");
   const store = me.orgs.find((o) => o.id === me.org?.id);
@@ -90,6 +91,17 @@ export default function MoreScreen() {
           <AppText tone="dangerInk" role="alert">
             {`${M.pendingBlocks(waiting.length)} · ${formatRub(BigInt(waiting.reduce((s, e) => s + e.amountKop, 0)))}`}
           </AppText>
+        ) : null}
+        {canViewClients ? (
+          <Card variant="list">
+            <ListRow
+              title={t.screens.business.clients}
+              leading={<IconTile icon={icons.Users} />}
+              leadingWidth={size.avatar}
+              action={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
+              onPress={() => router.push(businessHref("clients"))}
+            />
+          </Card>
         ) : null}
         <View style={{ gap: space.sm }}>
           <AppText variant="label" tone="mute" style={{ paddingHorizontal: space.xxs }}>

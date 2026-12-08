@@ -24,6 +24,7 @@ export {
 export { buildTokensCss, buildWebThemesCss, toCssVariables } from "./css";
 export { depth, edge } from "./depth";
 export { type FieldColor, field, fieldColors } from "./field";
+export { linearColors } from "./linear";
 export { material } from "./material";
 export {
   type CubicBezier,

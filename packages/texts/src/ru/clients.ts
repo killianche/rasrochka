@@ -12,7 +12,7 @@ export const clients = {
   addMenu: "Добавить",
   list: {
     searchLabel: "Найти покупателя",
-    searchPlaceholder: "ФИО, телефон или паспорт",
+    searchPlaceholder: "Имя, телефон, паспорт",
     /** «Принять платёж» из меню (5б «Сейфа»): сначала найти, кто платит. */
     payPlaceholder: "Кто платит? Имя или телефон",
     total: (n: number) => count(n, "покупатель", "покупателя", "покупателей"),

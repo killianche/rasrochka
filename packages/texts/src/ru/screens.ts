@@ -25,6 +25,8 @@ export const screens = {
     identity: "Подтвердите, что это вы",
   },
   business: {
+    clients: "Клиенты",
+    client: "Карточка клиента",
     contract: "Договор",
     request: "Заявка",
     accept: "Принять платёж",

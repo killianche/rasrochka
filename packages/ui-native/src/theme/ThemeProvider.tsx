@@ -96,3 +96,9 @@ export function useTheme(): Theme {
   if (!theme) throw new Error("useTheme() вызван вне <ThemeProvider>");
   return theme;
 }
+
+export function ThemePalette({ colors, children }: { colors: ColorTokens; children: ReactNode }) {
+  const parent = useTheme();
+  const theme = useMemo(() => ({ ...parent, colors }), [parent, colors]);
+  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
+}

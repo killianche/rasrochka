@@ -37,7 +37,21 @@ export const BUSINESS_SCREENS = defineScreens({
     path: "/more",
     title: "business.tabs.more",
     menu: { area: "tabs", order: 4 },
-    links: ["dev-ui", ...GATE],
+    links: ["clients", "dev-ui", ...GATE],
+  },
+  clients: {
+    path: "/clients",
+    title: "screens.business.clients",
+    parent: "more",
+    action: "clients.view",
+    links: ["client", "more", ...GATE],
+  },
+  client: {
+    path: "/clients/$id",
+    title: "screens.business.client",
+    parent: "clients",
+    action: "clients.view",
+    links: ["clients", "contract", ...GATE],
   },
   contract: {
     path: "/contract/$id",

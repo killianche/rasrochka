@@ -46,3 +46,7 @@ GoogleService-Info.plist
 apps/client/ios/
 apps/client/android/
 apps/client/targets/*/Assets.xcassets/
+
+# Нативные проекты приложения магазина создаёт Expo prebuild на CI.
+apps/business/ios/
+apps/business/android/

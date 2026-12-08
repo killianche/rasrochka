@@ -37,6 +37,27 @@ export const business = {
     nothing: "Ничего не нашли",
     nothingText: "Проверьте номер договора или ищите по фамилии.",
   },
+  clients: {
+    empty: "В магазине пока нет клиентов",
+    all: "Все клиенты",
+    matches: "Результаты поиска",
+    phoneEnding: (digits: string) => `Тел.\u00a0••${digits}`,
+    passportEnding: (digits: string) => `Паспорт\u00a0••${digits}`,
+    overview: "Сводка",
+    details: "Данные клиента",
+    installments: "Рассрочки в нашем магазине",
+    balance: "Остаток по рассрочкам",
+    active: "Действующие рассрочки",
+    activeCount: (n: number) =>
+      n === 0
+        ? "Нет активных рассрочек"
+        : count(n, "активная рассрочка", "активные рассрочки", "активных рассрочек"),
+    nextPayment: "Ближайший платёж",
+    passportMissing: "Не указан",
+    stop: "Не оформлять",
+    nextPage: "Следующая страница",
+    previousPage: "Предыдущая страница",
+  },
   accept: {
     /** Под первым товаром на экране «Принять» (11.11.2026): «Куплено 3 октября». */
     bought: (date: string) => `Куплено ${date}`,

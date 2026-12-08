@@ -1,0 +1,27 @@
+{
+  "cli": {
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "testflight": {
+      "distribution": "store",
+      "environment": "preview",
+      "node": "22.23.5",
+      "pnpm": "10.26.2",
+      "autoIncrement": true,
+      "ios": {
+        "image": "auto"
+      }
+    },
+    "android-preview": {
+      "distribution": "internal",
+      "environment": "preview",
+      "node": "22.23.5",
+      "pnpm": "10.26.2",
+      "autoIncrement": true,
+      "android": {
+        "buildType": "apk"
+      }
+    }
+  }
+}

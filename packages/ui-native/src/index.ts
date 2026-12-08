@@ -190,6 +190,7 @@ export {
   LARGE_TEXT_SCALE,
   type Theme,
   type ThemeMode,
+  ThemePalette,
   ThemeProvider,
   type ThemeProviderProps,
   useLargeTextLayout,

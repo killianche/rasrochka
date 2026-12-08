@@ -520,3 +520,14 @@ describe("«Сегодня»: блоки по реестру окон (D-115, ф
     expect(sorted(none)).toEqual(none);
   });
 });
+
+describe("Карточка покупателя", () => {
+  it("не показывает данные сотруднику без доступа к покупателям", async () => {
+    const { default: ClientRoute } = await import("../app/clients/[id]");
+    params = { id: "person-1" };
+    denied.add("clients.view");
+    renderScreen(<ClientRoute />, today());
+
+    expect(screen.getByTestId("redirect").textContent).toBe("/more");
+  });
+});

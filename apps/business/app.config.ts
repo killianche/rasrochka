@@ -1,26 +1,36 @@
-// Бизнес-приложение для магазинов (Expo SDK 58). Только каркас для галереи UI-кита /dev/ui;
-// навигация, вход и вкладки — эпик E0.7.
+// Бизнес-приложение для магазинов (Expo SDK 58).
 //
 // ВРЕМЕННО: название и знак бренда не выбраны (D-001) — «Рассрочка Бизнес» и
 // идентификатор `app.rasrochka.business.dev` заменить после решения владельца.
 
 import type { ExpoConfig } from "expo/config";
 
+const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+const githubRelease = process.env.RASROCHKA_GITHUB_RELEASE === "1";
+const release = process.env.EAS_BUILD === "true" || githubRelease;
+if (release && !apiUrl?.startsWith("https://")) {
+  throw new Error("Укажите HTTPS-адрес API в EXPO_PUBLIC_API_URL для сборки магазина.");
+}
+
 const config: ExpoConfig = {
   name: "Рассрочка Бизнес",
   slug: "rasrochka-business",
   scheme: "rasrochka-business",
-  version: "0.0.0",
+  version: "0.1.0",
   orientation: "portrait",
-  // Обе темы обязательны (09 §1): система решает, ручной режим — в приложении.
-  // Обе темы светлые (D-104): системные шторки, выбор даты и меню — тоже светлые.
-  userInterfaceStyle: "light",
+  // Экраны Linear выбирают светлую или тёмную палитру по настройке устройства.
+  userInterfaceStyle: "automatic",
   ios: {
-    bundleIdentifier: "app.rasrochka.business.dev",
+    bundleIdentifier: process.env.IOS_BUNDLE_IDENTIFIER || "app.rasrochka.business.dev",
+    ...(process.env.IOS_BUILD_NUMBER ? { buildNumber: process.env.IOS_BUILD_NUMBER } : {}),
+    ...(githubRelease ? { entitlements: { "aps-environment": "production" } } : {}),
     supportsTablet: false,
   },
   android: {
-    package: "app.rasrochka.business.dev",
+    package: process.env.ANDROID_PACKAGE || "app.rasrochka.business.dev",
+    ...(process.env.ANDROID_VERSION_CODE
+      ? { versionCode: Number(process.env.ANDROID_VERSION_CODE) }
+      : {}),
     // Push на Android (FCM, D-131): файл проекта Firebase приложения магазина —
     // путь в окружении сборки; без него сборка идёт, но токена push не будет.
     ...(process.env.GOOGLE_SERVICES_JSON
