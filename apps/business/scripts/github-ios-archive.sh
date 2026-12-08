@@ -34,7 +34,7 @@ cp "$signing_dir/profile.mobileprovision" "$installed_profile"
 
 keychain_password=$(openssl rand -hex 24)
 security create-keychain -p "$keychain_password" "$keychain"
-security set-keychain-settings -lut 3600 "$keychain"
+security set-keychain-settings -lut 7200 "$keychain"
 security unlock-keychain -p "$keychain_password" "$keychain"
 security list-keychains -d user -s "$keychain" login.keychain-db
 printf '%s' "$APPLE_CERT_P12_BASE64" | base64 -D > "$signing_dir/distribution.p12"
