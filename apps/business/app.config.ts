@@ -1,7 +1,4 @@
 // Бизнес-приложение для магазинов (Expo SDK 58).
-//
-// ВРЕМЕННО: название и знак бренда не выбраны (D-001) — «Рассрочка Бизнес» и
-// идентификатор `app.rasrochka.business.dev` заменить после решения владельца.
 
 import type { ExpoConfig } from "expo/config";
 
@@ -13,10 +10,11 @@ if (release && !apiUrl?.startsWith("https://")) {
 }
 
 const config: ExpoConfig = {
-  name: "Рассрочка Бизнес",
+  name: "Рассрочка Way",
   slug: "rasrochka-business",
   scheme: "rasrochka-business",
   version: "0.1.0",
+  icon: "./assets/one-icon.png",
   orientation: "portrait",
   // Экраны Linear выбирают светлую или тёмную палитру по настройке устройства.
   userInterfaceStyle: "automatic",
@@ -28,6 +26,12 @@ const config: ExpoConfig = {
   },
   android: {
     package: process.env.ANDROID_PACKAGE || "app.rasrochka.business.dev",
+    adaptiveIcon: {
+      foregroundImage: "./assets/one-adaptive-foreground.png",
+      backgroundImage: "./assets/one-adaptive-background.png",
+      monochromeImage: "./assets/one-adaptive-foreground.png",
+      backgroundColor: "#1570A8",
+    },
     ...(process.env.ANDROID_VERSION_CODE
       ? { versionCode: Number(process.env.ANDROID_VERSION_CODE) }
       : {}),
