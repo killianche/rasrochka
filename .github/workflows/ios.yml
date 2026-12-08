@@ -31,7 +31,7 @@ concurrency:
 jobs:
   build:
     runs-on: ${{ inputs.macos_runner || 'macos-26' }}
-    timeout-minutes: 60
+    timeout-minutes: 120
     defaults:
       run:
         shell: bash
