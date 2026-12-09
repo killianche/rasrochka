@@ -100,18 +100,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
-        run: |
-          : "${ASC_KEY_ID:?Создайте секрет ASC_KEY_ID}"
-          : "${ASC_ISSUER_ID:?Создайте секрет ASC_ISSUER_ID}"
-          : "${ASC_KEY_P8_BASE64:?Создайте секрет ASC_KEY_P8_BASE64}"
-          umask 077
-          mkdir -p "$HOME/private_keys"
-          key="$HOME/private_keys/AuthKey_$ASC_KEY_ID.p8"
-          trap 'rm -f "$key"' EXIT
-          printf '%s' "$ASC_KEY_P8_BASE64" | base64 -D > "$key"
-          ipa=("$RUNNER_TEMP"/rasrochka-ios-export/*.ipa)
-          xcrun altool --upload-app -t ios -f "${ipa[0]}" \
-            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+        run: bash scripts/github-ios-upload.sh "$RUNNER_TEMP/rasrochka-ios-export"
 
       - name: Сохранить журнал Xcode
         if: always()
