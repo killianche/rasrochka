@@ -10,10 +10,13 @@ export const accountPreviewEnabled = isAccountPreview(
   process.env.EXPO_PUBLIC_API_URL,
 );
 
-export type BuyerPreview = "buyer" | "buyer-two-stores";
+export type PreviewProfile = "store" | "buyer" | "buyer-two-stores";
 
-export function buyerPreviewUrl(profile: BuyerPreview): string {
-  const url = new URL(`https://buyer.${sandbox}/demo/${profile}`);
-  url.searchParams.set("to", "/installments");
+export function accountPreviewUrl(profile: PreviewProfile): string {
+  const store = profile === "store";
+  const url = store
+    ? new URL("/demo/owner-electronics", cabinet)
+    : new URL(`https://buyer.${sandbox}/demo/${profile}`);
+  url.searchParams.set("to", store ? "/today" : "/installments");
   return url.toString();
 }

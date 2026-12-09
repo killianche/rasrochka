@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buyerPreviewUrl, isAccountPreview } from "../src/preview-settings";
+import { accountPreviewUrl, isAccountPreview } from "../src/preview-settings";
 
 const sandbox = "https://cabinet.rasrochka-linear.98-159-103-13.sslip.io";
 
@@ -11,10 +11,16 @@ describe("TestFlight account preview", () => {
     expect(isAccountPreview("1", `${sandbox}.example.com`)).toBe(false);
   });
 
+  it("opens the store at the current Linear workspace", () => {
+    expect(accountPreviewUrl("store")).toBe(
+      sandbox + "/demo/owner-electronics?to=%2Ftoday",
+    );
+  });
+
   it("opens each buyer fixture exclusively at the sandbox buyer origin", () => {
-    expect(buyerPreviewUrl("buyer")).toBe(
+    expect(accountPreviewUrl("buyer")).toBe(
       "https://buyer.rasrochka-linear.98-159-103-13.sslip.io/demo/buyer?to=%2Finstallments",
     );
-    expect(buyerPreviewUrl("buyer-two-stores")).toContain("/demo/buyer-two-stores?");
+    expect(accountPreviewUrl("buyer-two-stores")).toContain("/demo/buyer-two-stores?");
   });
 });

@@ -1,4 +1,3 @@
-import { demoLogin, unwrap } from "@rasrochka/api-client";
 import { linearColors, space } from "@rasrochka/tokens";
 import {
   AppText,
@@ -11,14 +10,12 @@ import {
   ThemePalette,
   useTheme,
 } from "@rasrochka/ui-native";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
+import { useMutation } from "@tanstack/react-query";
 import { StatusBar } from "expo-status-bar";
 import { openBrowserAsync, WebBrowserPresentationStyle } from "expo-web-browser";
 import { type ReactNode, useState } from "react";
 import { useColorScheme, View } from "react-native";
-import { accountPreviewEnabled, type BuyerPreview, buyerPreviewUrl } from "@/preview-settings";
-import { app } from "@/session";
+import { accountPreviewEnabled, type PreviewProfile, accountPreviewUrl } from "@/preview-settings";
 
 const profiles = [
   { id: "store", title: "Магазин", description: "Кабинет «Электроника Назрань»" },
@@ -44,28 +41,12 @@ export function PreviewEntry({ children }: { children: ReactNode }) {
 
 function AccountPicker({ onPhoneLogin }: { onPhoneLogin: () => void }) {
   const { colors } = useTheme();
-  const router = useRouter();
-  const queryClient = useQueryClient();
   const choose = useMutation({
-    mutationFn: async (profile: "store" | BuyerPreview) => {
-      if (profile !== "store") {
-        await openBrowserAsync(buyerPreviewUrl(profile), {
-          presentationStyle: WebBrowserPresentationStyle.PAGE_SHEET,
-        });
-        return null;
-      }
-      const result = await unwrap(demoLogin({ body: { who: "owner-electronics" } }));
-      if (result.next !== "home" || result.orgId === null)
-        throw new Error("Учебный магазин недоступен");
-      return { ...result, orgId: result.orgId };
-    },
-    onSuccess: (result) => {
-      if (result === null) return;
-      queryClient.clear();
-      app.setOrg(result.orgId);
-      app.store.signIn(result);
-      router.replace("/");
-    },
+    mutationFn: (profile: PreviewProfile) =>
+      openBrowserAsync(accountPreviewUrl(profile), {
+        presentationStyle: WebBrowserPresentationStyle.FULL_SCREEN,
+        dismissButtonStyle: "close",
+      }),
   });
 
   return (
