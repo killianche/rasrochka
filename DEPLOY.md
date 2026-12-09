@@ -1,19 +1,13 @@
 # Где работает «Рассрочка»
 
-Только этот сервер (США, синтетические данные). Прода в РФ пока нет.
+Действующий учебный кабинет магазина Linear открывается из браузера и тестового приложения. Для демонстраций, проверки экранов и ссылок владельцу используйте один адрес. [Кабинет магазина](https://cabinet.rasrochka-linear.98-159-103-13.sslip.io/demo/owner-electronics?to=%2Ftoday)
 
-- **Демо** — приложение покупателя https://rasrochka-klient.217-177-75-68.sslip.io,
-  кабинет магазина https://rasrochka-kabinet.217-177-75-68.sslip.io
-  (вход по ссылке `/demo/<кто>`). Вход в демо — https://rasrochka-demo.217-177-75-68.sslip.io/
-  (выбор места и роли), карта проекта для владельца — https://rasrochka-demo.217-177-75-68.sslip.io/karta/
-  (`deploy/demo/landing`, статичные страницы; правку можно скопировать в
-  `/opt/rasrochka-demo/current/deploy/demo/landing` без пересборки). Выпуски — `/opt/rasrochka-demo/releases/<дата>-<коммит>`,
-  `current` — работающий. Собрать из рабочей копии: `bash deploy/demo/build.sh`;
-  данные к исходным (после новых миграций обязательно): `bash deploy/demo/reset.sh`,
-  ночью — таймер `rasrochka-demo-reset.timer`. Caddy — `deploy/demo/Caddyfile.demo`.
-- **Макеты и студия** — https://rasrochka.217-177-75-68.sslip.io/ (`bash docs/prototype/publish.sh`).
-  Карта окон для владельца — https://rasrochka.217-177-75-68.sslip.io/karta/
-  (`docs/prototype/karta/`, собирается из реестра окон: `pnpm --filter @rasrochka/site-map generate`).
+- [Выбор учебной роли](https://rasrochka-linear.98-159-103-13.sslip.io/)
+- [Кабинет покупателя](https://buyer.rasrochka-linear.98-159-103-13.sslip.io/demo/buyer?to=%2Finstallments)
+- [Утверждённые макеты](https://rasrochka-linear.98-159-103-13.sslip.io/studio/)
+- [Карта проекта](https://rasrochka-linear.98-159-103-13.sslip.io/karta/)
+
+Публикация учебного сайта и выпуск подписанной сборки в TestFlight выполняются отдельно. Статус установки проверяйте по номеру сборки в App Store Connect. [Сборки приложения магазина](apps/business/BETA.md)
 
 ## Журнал
 

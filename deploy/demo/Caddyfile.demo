@@ -29,31 +29,24 @@ rasrochka-demo.217-177-75-68.sslip.io {
 	file_server
 }
 
-# Веб-кабинет магазина + API демо. CSP: только свои скрипты — украденный
-# скриптом refresh админа открыл бы админку (ревью безопасности E1.1б);
-# style 'unsafe-inline' — для атрибутов style (прокрутка списка, плашка ДЕМО);
-# 'wasm-unsafe-eval' — только компиляция WebAssembly для скана паспорта в
-# браузере (D-136), eval JS по-прежнему запрещён.
-rasrochka-kabinet.217-177-75-68.sslip.io {
+# Ссылки на учебные роли открывают актуальный кабинет. Старые записи относятся
+# к другой учебной базе, поэтому остальные закладки ведут на выбор роли.
+rasrochka-kabinet.217-177-75-68.sslip.io, rasrochka-magazin.217-177-75-68.sslip.io {
 	import rasrochka_demo_common
-	header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
-	header X-Frame-Options "DENY"
 	header Referrer-Policy "no-referrer"
 	handle /v1/* {
 		reverse_proxy 127.0.0.1:3210 {
 			header_up X-Forwarded-For {remote_host}
 		}
 	}
-	# Движок и модель скана паспорта (D-136): в адресе — версии tesseract.js,
-	# ядра и модели, поэтому кэш вечный; нет файла — 404, а не index.html.
-	handle /ocr/* {
-		root * /opt/rasrochka-demo/current/apps/web/dist
-		header Cache-Control "public, max-age=31536000, immutable"
-		file_server
+	handle /demo/* {
+		redir https://cabinet.rasrochka-linear.98-159-103-13.sslip.io{uri} 302
+	}
+	handle /login {
+		redir https://cabinet.rasrochka-linear.98-159-103-13.sslip.io/login 302
 	}
 	handle {
-		root * /opt/rasrochka-demo/current/apps/web/dist
-		import rasrochka_demo_spa
+		redir https://rasrochka-linear.98-159-103-13.sslip.io/ 302
 	}
 }
 
@@ -91,38 +84,6 @@ rasrochka-klient.217-177-75-68.sslip.io {
 	}
 	handle {
 		root * /opt/rasrochka-demo/current/apps/client/dist/web
-		import rasrochka_demo_spa
-	}
-}
-
-# Приложение магазина (Expo web, цикл 13): вход, «Сегодня», «Найти», «Принять»
-# без сети, «Касса», «Ещё» + тот же API демо. Вход по ссылке /demo/<кто> —
-# страница deploy/demo/business-demo (в сборке приложения её нет). CSP — как у
-# приложения покупателя.
-rasrochka-magazin.217-177-75-68.sslip.io {
-	import rasrochka_demo_common
-	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
-	header X-Frame-Options "DENY"
-	header Referrer-Policy "no-referrer"
-	handle /v1/* {
-		reverse_proxy 127.0.0.1:3210 {
-			header_up X-Forwarded-For {remote_host}
-		}
-	}
-	handle /demo/login.js {
-		root * /opt/rasrochka-demo/current/deploy/demo/business-demo
-		rewrite * /login.js
-		header Cache-Control "no-cache"
-		file_server
-	}
-	handle /demo/* {
-		root * /opt/rasrochka-demo/current/deploy/demo/business-demo
-		rewrite * /index.html
-		header Cache-Control "no-cache"
-		file_server
-	}
-	handle {
-		root * /opt/rasrochka-demo/current/apps/business/dist/web
 		import rasrochka_demo_spa
 	}
 }

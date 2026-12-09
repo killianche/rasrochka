@@ -37,45 +37,25 @@ cd "$REL"
 # На сервере NODE_ENV=production: без явного development pnpm не поставит
 # devDependencies, а сборщики (Vite, Expo) — в них.
 NODE_ENV=development CI=1 pnpm install --frozen-lockfile --reporter=append-only \
-  --filter '@rasrochka/api...' --filter '@rasrochka/web...' \
-  --filter '@rasrochka/client...' --filter '@rasrochka/business...' \
+  --filter '@rasrochka/api...' \
+  --filter '@rasrochka/client...' \
   --filter '@rasrochka/site...' \
   | tail -3
 
-log "3. кабинет (Vite)"
-# VITE_DEMO_LOGIN=1 — вход по ссылке /demo/<кто>; в рабочей сборке его нет
-# (проверка apps/web/scripts/check-prod-build.mjs в pnpm check).
-(cd apps/web && VITE_DEMO_LOGIN=1 pnpm build | tail -2)
-
-log "4. приложения покупателя и магазина (Expo web)"
+log "4. приложение покупателя (Expo web)"
 # Покупатель — export:web (tree shaking Metro, E1.6: «Рассрочки» на слабом
 # телефоне); вход по ссылке /demo/<кто> — страница deploy/demo/client-demo.
 # Ссылки «Правила» и «Вопросы и ответы» в профиле — на сайт демо (1.21).
 (cd apps/client && EXPO_PUBLIC_SITE_URL=https://rasrochka-sait.217-177-75-68.sslip.io pnpm export:web | tail -2)
-# Магазин (цикл 13): EXPO_PUBLIC_DEMO=1 — переключатель «Представить, что нет
-# сети» в «Ещё» (в рабочей сборке его нет: apps/business/metro.config.js);
-# вход по ссылке /demo/<кто> — страница deploy/demo/business-demo.
-(cd apps/business && EXPO_PUBLIC_DEMO=1 pnpm export:web | tail -2)
-
 log "4б. сайт (1.21): страницы из packages/texts и packages/tokens, noindex"
 (cd apps/site && SITE_DEMO=1 SITE_CLIENT_URL=https://rasrochka-klient.217-177-75-68.sslip.io \
   SITE_CABINET_URL=https://rasrochka-kabinet.217-177-75-68.sslip.io pnpm build | tail -1)
 
 log "5. плашка «ДЕМО» и запрет индексации"
 node "$REL/deploy/demo/inject-banner.mjs" \
-  apps/web/dist/index.html apps/client/dist/web/index.html apps/business/dist/web/index.html
+  apps/client/dist/web/index.html
 if [[ -f deploy/demo/photos/SOURCES.md ]]; then
   node deploy/demo/credits.mjs deploy/demo/photos/SOURCES.md deploy/demo/landing/credits.html
-fi
-
-# Куски сборки прошлого выпуска — рядом с новыми (11.11.2026): вкладка, открытая
-# до выкладки, догружает разделы по старым именам и не падает в «Не удалось
-# загрузить». Имена с хешем — новые файлы старые не перезаписывают.
-PREV="$(readlink -f "$ROOT/current" 2>/dev/null || true)"
-if [[ -n "$PREV" && -d "$PREV/apps/web/dist/assets" ]]; then
-  # -p сохраняет время файла: куски старше двух суток уходят, папка не растёт.
-  cp -rnp "$PREV/apps/web/dist/assets/." apps/web/dist/assets/
-  find apps/web/dist/assets -type f -mtime +2 -delete
 fi
 
 log "6. переключение, миграции и правила базы, перезапуск API"
