@@ -21,9 +21,11 @@ Disallow: /
 	file_server
 }
 
-# Главная демо: ссылки на все части и входы по ролям.
+# Основная ссылка ведёт сразу на действующий обзор магазина.
 rasrochka-demo.217-177-75-68.sslip.io {
 	import rasrochka_demo_common
+	@entry path / /index.html /demo /demo/
+	redir @entry https://cabinet.rasrochka-linear.98-159-103-13.sslip.io/demo/owner-electronics?to=%2Ftoday 302
 	root * /opt/rasrochka-demo/current/deploy/demo/landing
 	header Cache-Control "no-cache"
 	file_server
