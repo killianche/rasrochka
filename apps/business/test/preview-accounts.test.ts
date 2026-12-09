@@ -17,6 +17,10 @@ describe("TestFlight account preview", () => {
     );
   });
 
+  it("keeps phone sign-in in the same merchant cabinet", () => {
+    expect(accountPreviewUrl("phone")).toBe(sandbox + "/login");
+  });
+
   it("opens each buyer fixture exclusively at the sandbox buyer origin", () => {
     expect(accountPreviewUrl("buyer")).toBe(
       "https://buyer.rasrochka-linear.98-159-103-13.sslip.io/demo/buyer?to=%2Finstallments",

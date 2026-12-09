@@ -13,7 +13,7 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { StatusBar } from "expo-status-bar";
 import { openBrowserAsync, WebBrowserPresentationStyle } from "expo-web-browser";
-import { type ReactNode, useState } from "react";
+import { type ReactNode } from "react";
 import { useColorScheme, View } from "react-native";
 import { accountPreviewEnabled, type PreviewProfile, accountPreviewUrl } from "@/preview-settings";
 
@@ -28,18 +28,17 @@ const profiles = [
 ] as const;
 
 export function PreviewEntry({ children }: { children: ReactNode }) {
-  const [phoneLogin, setPhoneLogin] = useState(false);
   const dark = useColorScheme() === "dark";
-  if (!accountPreviewEnabled || phoneLogin) return children;
+  if (!accountPreviewEnabled) return children;
   return (
     <ThemePalette colors={dark ? linearColors.dark : linearColors.light}>
       <StatusBar style={dark ? "light" : "dark"} />
-      <AccountPicker onPhoneLogin={() => setPhoneLogin(true)} />
+      <AccountPicker />
     </ThemePalette>
   );
 }
 
-function AccountPicker({ onPhoneLogin }: { onPhoneLogin: () => void }) {
+function AccountPicker() {
   const { colors } = useTheme();
   const choose = useMutation({
     mutationFn: (profile: PreviewProfile) =>
@@ -84,7 +83,7 @@ function AccountPicker({ onPhoneLogin }: { onPhoneLogin: () => void }) {
           title="Войти по номеру"
           variant="soft"
           disabled={choose.isPending}
-          onPress={onPhoneLogin}
+          onPress={() => choose.mutate("phone")}
         />
       </View>
     </Screen>

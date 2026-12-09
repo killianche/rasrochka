@@ -10,9 +10,10 @@ export const accountPreviewEnabled = isAccountPreview(
   process.env.EXPO_PUBLIC_API_URL,
 );
 
-export type PreviewProfile = "store" | "buyer" | "buyer-two-stores";
+export type PreviewProfile = "phone" | "store" | "buyer" | "buyer-two-stores";
 
 export function accountPreviewUrl(profile: PreviewProfile): string {
+  if (profile === "phone") return new URL("/login", cabinet).toString();
   const store = profile === "store";
   const url = store
     ? new URL("/demo/owner-electronics", cabinet)

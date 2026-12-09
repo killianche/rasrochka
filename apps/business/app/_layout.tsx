@@ -17,6 +17,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { syncClock } from "@/device";
+import { PreviewEntry } from "@/preview-entry";
 import { accountPreviewEnabled } from "@/preview-settings";
 import { PushOpen } from "@/push";
 import { createQueryClient } from "@/queries";
@@ -49,7 +50,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider initialMode={mode} initialLargeText={largeText}>
         <QueryClientProvider client={queryClient}>
-          <ThemedStack />
+          <PreviewEntry>
+            <ThemedStack />
+          </PreviewEntry>
         </QueryClientProvider>
       </ThemeProvider>
     </SafeAreaProvider>
