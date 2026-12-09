@@ -2,9 +2,16 @@
 
 import type { ExpoConfig } from "expo/config";
 
+// Expo resolves the explicit TypeScript filename when it evaluates the config in Node.
+const { isAccountPreview }: typeof import("./src/preview-settings") = require("./src/preview-settings.ts");
+
 const apiUrl = process.env.EXPO_PUBLIC_API_URL;
 const githubRelease = process.env.RASROCHKA_GITHUB_RELEASE === "1";
 const release = process.env.EAS_BUILD === "true" || githubRelease;
+if (githubRelease && !isAccountPreview(process.env.EXPO_PUBLIC_PREVIEW_ACCOUNTS, apiUrl)) {
+  throw new Error("Для учебной сборки нужен действующий кабинет Linear и включённый выбор аккаунта.");
+}
+
 if (release && !apiUrl?.startsWith("https://")) {
   throw new Error("Укажите HTTPS-адрес API в EXPO_PUBLIC_API_URL для сборки магазина.");
 }
